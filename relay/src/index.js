@@ -1,0 +1,141 @@
+// Seymour's relay (Cloudflare Worker).
+//
+// During Phase 1 this Worker serves the spikes as static files and answers /api/*.
+// It stores nothing about anyone: no accounts, no logs of requests, no tokens. Spike 2
+// adds the sign-in helper below; spike 3 adds feed fetching.
+//
+// Sign-in helper: Google and Microsoft only hand out long-lived sign-ins to apps that
+// can prove who they are with a secret, and a secret can't be kept inside a web page.
+// So the page signs the person in directly with the provider, then passes the one-time
+// code (or a later refresh) through here; the relay adds Seymour's secret, forwards the
+// request to the provider, and hands the answer straight back. Files never pass through
+// the relay; the page talks to Google Drive, Dropbox and OneDrive directly.
+
+const PROVIDERS = {
+  google: {
+    tokenUrl: 'https://oauth2.googleapis.com/token',
+    clientId: (env) => env.GOOGLE_CLIENT_ID,
+    secret: (env) => env.GOOGLE_CLIENT_SECRET,
+  },
+  microsoft: {
+    tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+    clientId: (env) => env.MICROSOFT_CLIENT_ID,
+    secret: (env) => env.MICROSOFT_CLIENT_SECRET,
+    // Microsoft wants the scopes repeated on every token request.
+    scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder offline_access',
+  },
+};
+
+const MAX_BODY = 8 * 1024;
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  },
+});
+
+const fail = (status, error, description) => json({ error, error_description: description }, status);
+
+// The page and the relay share an origin, so a browser request from anywhere else is
+// refused. (Native apps get their own origins in Phase 3.)
+function allowedOrigins(env, url) {
+  const extra = (env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+  return new Set([url.origin, ...extra]);
+}
+
+function publicConfig(env) {
+  return {
+    google: env.GOOGLE_CLIENT_ID ? {
+      clientId: env.GOOGLE_CLIENT_ID,
+      apiKey: env.GOOGLE_API_KEY || null,
+      appId: env.GOOGLE_PROJECT_NUMBER || null,
+      ready: Boolean(env.GOOGLE_CLIENT_SECRET),
+    } : null,
+    microsoft: env.MICROSOFT_CLIENT_ID ? {
+      clientId: env.MICROSOFT_CLIENT_ID,
+      ready: Boolean(env.MICROSOFT_CLIENT_SECRET),
+    } : null,
+    dropbox: env.DROPBOX_APP_KEY ? { appKey: env.DROPBOX_APP_KEY, ready: true } : null,
+  };
+}
+
+async function token(request, env, url) {
+  const origin = request.headers.get('origin');
+  if (!origin || !allowedOrigins(env, url).has(origin)) {
+    return fail(403, 'origin_not_allowed', 'Requests must come from the Seymour app.');
+  }
+  if (!(request.headers.get('content-type') || '').startsWith('application/json')) {
+    return fail(415, 'invalid_request', 'Send JSON.');
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY) return fail(413, 'invalid_request', 'Request too large.');
+  let body;
+  try { body = JSON.parse(text); } catch { return fail(400, 'invalid_request', 'Request is not valid JSON.'); }
+
+  const provider = PROVIDERS[body.provider];
+  if (!provider) return fail(400, 'invalid_request', 'Unknown provider.');
+  const clientId = provider.clientId(env);
+  const secret = provider.secret(env);
+  if (!clientId || !secret) return fail(503, 'not_configured', `Sign-in with ${body.provider} isn't set up on this relay yet.`);
+
+  const form = new URLSearchParams({ client_id: clientId, client_secret: secret });
+  if (body.grant_type === 'authorization_code') {
+    const { code, code_verifier: verifier, redirect_uri: redirect } = body;
+    if (typeof code !== 'string' || typeof verifier !== 'string' || typeof redirect !== 'string') {
+      return fail(400, 'invalid_request', 'Missing code, code_verifier or redirect_uri.');
+    }
+    // The code must be redeemed for the same address it was issued to, which must be ours.
+    let redirectUrl;
+    try { redirectUrl = new URL(redirect); } catch { return fail(400, 'invalid_request', 'Bad redirect_uri.'); }
+    if (!allowedOrigins(env, url).has(redirectUrl.origin)) return fail(400, 'invalid_request', 'redirect_uri not allowed.');
+    form.set('grant_type', 'authorization_code');
+    form.set('code', code);
+    form.set('code_verifier', verifier);
+    form.set('redirect_uri', redirect);
+  } else if (body.grant_type === 'refresh_token') {
+    if (typeof body.refresh_token !== 'string') return fail(400, 'invalid_request', 'Missing refresh_token.');
+    form.set('grant_type', 'refresh_token');
+    form.set('refresh_token', body.refresh_token);
+  } else {
+    return fail(400, 'unsupported_grant_type', 'Use authorization_code or refresh_token.');
+  }
+  if (provider.scope) form.set('scope', provider.scope);
+
+  let answer;
+  try {
+    answer = await fetch(provider.tokenUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' },
+      body: form,
+    });
+  } catch {
+    return fail(502, 'provider_unreachable', `Couldn't reach ${body.provider}.`);
+  }
+  let data;
+  try { data = await answer.json(); } catch { return fail(502, 'provider_error', `${body.provider} sent an unreadable answer.`); }
+  // Pass back only what the app needs.
+  const keep = ['access_token', 'refresh_token', 'expires_in', 'scope', 'token_type', 'error', 'error_description'];
+  return json(Object.fromEntries(keep.filter((k) => k in data).map((k) => [k, data[k]])), answer.status);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/health') {
+      return json({ ok: true, service: 'seymour-relay', phase: 1 });
+    }
+    if (url.pathname === '/api/config' && request.method === 'GET') {
+      return json(publicConfig(env));
+    }
+    if (url.pathname === '/api/auth/token') {
+      if (request.method !== 'POST') return fail(405, 'invalid_request', 'Use POST.');
+      return token(request, env, url);
+    }
+    if (url.pathname.startsWith('/api/')) return fail(404, 'not_found', 'No such relay address.');
+    // Anything else that isn't a static file: let the static assets answer with their 404.
+    return env.ASSETS.fetch(request);
+  },
+};

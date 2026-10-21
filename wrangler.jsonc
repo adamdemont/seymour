@@ -1,11 +1,25 @@
-// Cloudflare deployment. During Phase 1 this serves the spikes as static files;
-// Phase 3 replaces it with the real app and adds the feed relay as its own Worker.
+// Cloudflare deployment. During Phase 1 this serves the spikes as static files and
+// runs the relay (relay/src) for /api/*. Phase 3 replaces the spikes with the real app.
+//
+// Public settings live under "vars". Secrets are set in the Cloudflare dashboard
+// (Workers & Pages > seymour > Settings > Variables and Secrets), never in this file:
+//   GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_SECRET
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "seymour",
+  "main": "relay/src/index.js",
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./spikes",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false },
+  "vars": {
+    "DROPBOX_APP_KEY": "",
+    "MICROSOFT_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_API_KEY": "",
+    "GOOGLE_PROJECT_NUMBER": ""
   }
 }
