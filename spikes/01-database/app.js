@@ -4,6 +4,7 @@
 const $ = (selector) => document.querySelector(selector);
 const report = {
   spike: 'database',
+  version: 2,
   started: new Date().toISOString(),
   userAgent: navigator.userAgent,
   standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
@@ -11,7 +12,9 @@ const report = {
 
 // From the requirements: search within 300 ms; lists and single changes feel instant;
 // bulk changes run in the background and the screen never freezes.
-const TARGETS = { search: 300, list: 100, 'write-one': 50, 'write-bulk': 1000, frame: 50 };
+const TARGETS = { search: 300, list: 100, 'write-one': 50, 'write-bulk': 1000, frame: 50, exact: 1000 };
+// Checks with an "ok" answer pass on correctness; the rest pass on time.
+const passed = (r) => (r.ok !== undefined ? r.ok : r.ms <= TARGETS[r.kind]);
 const fmtMs = (ms) => (ms < 10 ? `${ms.toFixed(1)} ms` : `${Math.round(ms).toLocaleString()} ms`);
 const fmtBytes = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`);
 
@@ -43,6 +46,7 @@ async function showDevice(caps, loadMs, openMs) {
     deviceRow('Fast file access in workers', caps.sync_access_handles ? 'Available' : 'Missing', caps.sync_access_handles),
     deviceRow('Full-text search (FTS5)', caps.fts5 ? 'Built in' : 'Missing', caps.fts5),
     deviceRow('Write-ahead journal', caps.journal_mode === 'wal' ? 'On' : `Not available (${caps.journal_mode || 'unknown'})`, caps.journal_mode === 'wal'),
+    deviceRow('Local time in the database', caps.local_time ? 'Matches this device' : 'Differs from this device', caps.local_time),
     deviceRow('Database engine load', fmtMs(loadMs)),
     deviceRow('Database open', fmtMs(openMs)),
     deviceRow('Storage kept permanently', persisted === null ? 'Unknown' : persisted ? 'Yes' : 'Not yet', persisted),
@@ -58,18 +62,20 @@ function showResults(data) {
   const rows = [];
   if (report.fill) {
     const f = report.fill;
-    rows.push(`<tr><td>Import ${f.total.toLocaleString()} posts<br><span class="muted">${fmtMs(f.rowsMs)} writing, ${fmtMs(f.indexMs)} building the search index; making up the test posts took another ${fmtMs(f.generateMs)}</span></td><td class="num">${fmtMs(f.insertMs)}</td><td>For information</td><td><span class="badge info">${Math.round(f.total / (f.insertMs / 1000)).toLocaleString()} a second</span></td></tr>`);
+    rows.push(`<tr><td>Import ${f.total.toLocaleString()} posts<br><span class="muted">${fmtMs(f.rowsMs)} writing, ${fmtMs(f.indexMs)} building the search index, ${fmtMs(f.totalsMs ?? 0)} counting totals; making up the test posts took another ${fmtMs(f.generateMs)}</span></td><td class="num">${fmtMs(f.insertMs)}</td><td>For information</td><td><span class="badge info">${Math.round(f.total / (f.insertMs / 1000)).toLocaleString()} a second</span></td></tr>`);
   }
   for (const r of data.results) {
-    const target = TARGETS[r.kind];
-    const pass = r.ms <= target;
-    const detail = r.kind === 'search' ? `<br><span class="muted">${r.query}: ${r.matches.toLocaleString()} matches</span>` : '';
-    rows.push(`<tr><td>${r.label}${detail}</td><td class="num">${fmtMs(r.ms)}</td><td>Under ${target} ms</td><td><span class="badge ${pass ? 'pass' : 'fail'}">${pass ? 'Pass' : 'Too slow'}</span></td></tr>`);
+    const pass = passed(r);
+    const detail = r.kind === 'search' ? `<br><span class="muted">${r.query}: ${r.matches.toLocaleString()} matches</span>`
+      : r.detail ? `<br><span class="muted">${r.detail}</span>` : '';
+    const target = r.ok !== undefined ? 'Must match' : `Under ${TARGETS[r.kind]} ms`;
+    const verdict = pass ? 'Pass' : r.ok !== undefined ? 'Wrong' : 'Too slow';
+    rows.push(`<tr><td>${r.label}${detail}</td><td class="num">${fmtMs(r.ms)}</td><td>${target}</td><td><span class="badge ${pass ? 'pass' : 'fail'}">${verdict}</span></td></tr>`);
   }
   rows.push(`<tr><td>Database size</td><td class="num">${fmtBytes(data.bytes)}</td><td>For information</td><td></td></tr>`);
   $('#results').innerHTML = rows.join('');
 
-  const failures = data.results.filter((r) => r.ms > TARGETS[r.kind]);
+  const failures = data.results.filter((r) => !passed(r));
   const at50k = data.total >= 50000;
   $('#verdict').textContent = failures.length
     ? `${failures.length} of ${data.results.length} checks missed their target with ${data.total.toLocaleString()} posts.`
