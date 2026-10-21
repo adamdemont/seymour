@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Seymour Phase 1 tests</title>
+  <style>
+    :root { --bg: #0f1412; --ink: #e8eee9; --muted: #9db0a5; --accent: #7fd18f; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: light) { :root { --bg: #f6f8f6; --ink: #17201c; --muted: #4f6158; --accent: #1d6a2e; } }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+    a { color: var(--accent); }
+    li { margin: 10px 0; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Seymour Phase 1 tests</h1>
+  <p class="muted">Throwaway prototypes that prove the risky parts of Seymour work before the real app is built.</p>
+  <ol>
+    <li><a href="./01-database/">The database</a> <span class="muted">: SQLite with full-text search, stored in the browser</span></li>
+  </ol>
+</main>
+</body>
+</html>

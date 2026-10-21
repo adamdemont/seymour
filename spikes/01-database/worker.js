@@ -1,0 +1,326 @@
+// Spike 1: Seymour's database in the browser.
+//
+// Runs SQLite (with FTS5 full-text search) inside a worker, stored in the browser's
+// private file system through the "opfs-sahpool" storage mode, which needs no special
+// server headers. Measures what the requirements care about: insert speed, search speed
+// at 50,000 posts, list speed, and whether the data survives a reload.
+
+import sqlite3InitModule from './vendor/index.mjs';
+
+const POOL_NAME = 'seymour-spike';
+const DB_FILE = '/seymour-spike.db';
+
+let sqlite3 = null;
+let pool = null;
+let db = null;
+
+const post = (type, data) => self.postMessage({ type, ...data });
+const log = (text) => post('log', { text });
+
+/* ------------------------------------------------------------ test data */
+
+// A small deterministic random generator, so every device gets the same library.
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Made-up words with a natural-looking spread of lengths, plus real words that the
+// test searches look for, mixed in at known rates.
+function buildVocabulary(rand) {
+  const syllables = ['ka', 'lo', 'mi', 'ter', 'van', 'su', 'ra', 'pel', 'no', 'dis', 'qua', 'ber', 'ton', 'li',
+    'ex', 'mar', 'go', 'fen', 'ru', 'sa', 'tic', 'pro', 'den', 'al', 'ves', 'cor', 'um', 'zi', 'hal', 'ost'];
+  const words = new Set();
+  while (words.size < 4000) {
+    const n = 1 + Math.floor(rand() * 3);
+    let w = '';
+    for (let i = 0; i < n; i += 1) w += syllables[Math.floor(rand() * syllables.length)];
+    words.add(w);
+  }
+  return [...words];
+}
+
+const PLANTED = [
+  // word or phrase, roughly one post in N contains it
+  ['kubernetes', 40],
+  ['climate policy', 60],
+  ['recipe', 30],
+  ['vegan', 90],
+  ['championship', 50],
+  ['election', 45],
+  ['debate', 70],
+  ['café', 120], // an accented word, to check accent-insensitive search
+];
+
+function sentence(rand, vocab, words) {
+  const out = [];
+  for (let i = 0; i < words; i += 1) {
+    // Zipf-like: common words appear far more often than rare ones.
+    const r = rand();
+    out.push(vocab[Math.floor(r * r * vocab.length)]);
+  }
+  return out;
+}
+
+function makePost(rand, vocab, i, total, feedCount, categoryCount) {
+  const title = sentence(rand, vocab, 6 + Math.floor(rand() * 6));
+  const body = sentence(rand, vocab, 80 + Math.floor(rand() * 140));
+  for (const [term, every] of PLANTED) {
+    if (rand() < 1 / every) body.splice(Math.floor(rand() * body.length), 0, term);
+    if (rand() < 1 / (every * 4)) title.splice(Math.floor(rand() * title.length), 0, term);
+  }
+  title[0] = title[0][0].toUpperCase() + title[0].slice(1);
+  const now = Date.UTC(2026, 9, 21);
+  return {
+    feed_id: 1 + (i % feedCount),
+    title: title.join(' '),
+    summary: body.slice(0, 40).join(' '),
+    content: `<p>${body.join(' ')}</p>`,
+    author: `Author ${1 + Math.floor(rand() * 400)}`,
+    published_at: now - Math.floor(((total - i) / total) * 3 * 365 * 86400000) + Math.floor(rand() * 3600000),
+    is_read: rand() < 0.95 - 0.7 * (i / total) ? 1 : 0,
+    is_favorite: rand() < 0.03 ? 1 : 0,
+    category_id: 1 + Math.floor(rand() * categoryCount),
+  };
+}
+
+/* ---------------------------------------------------------------- schema */
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS feeds (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  feed_type TEXT NOT NULL
+);
+-- What lists, filters and counts need: small rows, many to a page.
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY,
+  feed_id INTEGER NOT NULL REFERENCES feeds(id),
+  title TEXT NOT NULL,
+  author TEXT,
+  published_at INTEGER NOT NULL,
+  is_read INTEGER NOT NULL DEFAULT 0,
+  is_favorite INTEGER NOT NULL DEFAULT 0,
+  category_id INTEGER
+);
+-- The heavy text, read only when a post is opened or searched.
+CREATE TABLE IF NOT EXISTS post_bodies (
+  post_id INTEGER PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  summary TEXT,
+  content TEXT
+);
+-- Only unread posts are indexed here, so marking a post read just drops it out.
+CREATE INDEX IF NOT EXISTS posts_unread_date ON posts(published_at DESC) WHERE is_read = 0;
+CREATE INDEX IF NOT EXISTS posts_category_date ON posts(category_id, published_at DESC);
+CREATE INDEX IF NOT EXISTS posts_feed_date ON posts(feed_id, published_at DESC);
+CREATE VIRTUAL TABLE IF NOT EXISTS posts_fts USING fts5(
+  title, content,
+  content='post_bodies', content_rowid='post_id',
+  tokenize='unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS bodies_ai AFTER INSERT ON post_bodies BEGIN
+  INSERT INTO posts_fts(rowid, title, content) VALUES (new.post_id, new.title, new.content);
+END;
+CREATE TRIGGER IF NOT EXISTS bodies_ad AFTER DELETE ON post_bodies BEGIN
+  INSERT INTO posts_fts(posts_fts, rowid, title, content) VALUES ('delete', old.post_id, old.title, old.content);
+END;
+`;
+
+/* ----------------------------------------------------------------- steps */
+
+function timed(fn) {
+  const t0 = performance.now();
+  const value = fn();
+  return { value, ms: performance.now() - t0 };
+}
+
+function median(values) {
+  const s = [...values].sort((a, b) => a - b);
+  return s[Math.floor(s.length / 2)];
+}
+
+const count = () => db.selectValue('SELECT count(*) FROM posts');
+
+function dbBytes() {
+  const pages = db.selectValue('PRAGMA page_count');
+  const size = db.selectValue('PRAGMA page_size');
+  return pages * size;
+}
+
+async function open() {
+  const t0 = performance.now();
+  sqlite3 = await sqlite3InitModule();
+  const loadMs = performance.now() - t0;
+
+  const caps = {
+    sqlite_version: sqlite3.version.libVersion,
+    opfs_available: typeof navigator.storage?.getDirectory === 'function',
+    sync_access_handles: typeof self.FileSystemFileHandle?.prototype?.createSyncAccessHandle === 'function',
+    fts5: false,
+  };
+
+  const t1 = performance.now();
+  pool = await sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6 });
+  db = new pool.OpfsSAHPoolDb(DB_FILE);
+  const openMs = performance.now() - t1;
+
+  // One connection owns the database, so the write-ahead log can run without shared
+  // memory. Each change is written once, and committing is an append.
+  db.exec('PRAGMA locking_mode = EXCLUSIVE;');
+  const journal = db.selectValue('PRAGMA journal_mode = WAL');
+  db.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON; PRAGMA cache_size = -16000;');
+  caps.journal_mode = journal;
+  db.exec(SCHEMA);
+  caps.fts5 = !!db.selectValue("SELECT 1 FROM pragma_compile_options WHERE compile_options = 'ENABLE_FTS5'");
+
+  const existing = count();
+  post('opened', { caps, loadMs, openMs, existing, bytes: dbBytes() });
+}
+
+function fill(total) {
+  db.exec('DELETE FROM post_bodies; DELETE FROM posts; DELETE FROM feeds;');
+  db.exec("INSERT INTO posts_fts(posts_fts) VALUES ('rebuild')");
+
+  const rand = mulberry32(20261021);
+  const vocab = buildVocabulary(rand);
+  const feedCount = 400;
+  const categoryCount = 70;
+
+  db.transaction(() => {
+    const stmt = db.prepare('INSERT INTO feeds (id, title, feed_type) VALUES (?, ?, ?)');
+    const types = ['blog', 'calendar', 'forum', 'podcast', 'software', 'youtube'];
+    for (let f = 1; f <= feedCount; f += 1) stmt.bind([f, `Feed ${f}`, types[f % types.length]]).stepReset();
+    stmt.finalize();
+  });
+
+  const insert = db.prepare(`INSERT INTO posts
+    (feed_id, title, author, published_at, is_read, is_favorite, category_id)
+    VALUES ($feed_id, $title, $author, $published_at, $is_read, $is_favorite, $category_id)`);
+  const insertBody = db.prepare('INSERT INTO post_bodies (post_id, title, summary, content) VALUES (?, ?, ?, ?)');
+
+  const batch = 5000;
+  db.exec('PRAGMA wal_autocheckpoint = 0; DROP TRIGGER IF EXISTS bodies_ai;');
+  const t0 = performance.now();
+  let generateMs = 0;
+  for (let start = 0; start < total; start += batch) {
+    db.transaction(() => {
+      for (let i = start; i < Math.min(total, start + batch); i += 1) {
+        const g0 = performance.now();
+        const p = makePost(rand, vocab, i, total, feedCount, categoryCount);
+        generateMs += performance.now() - g0;
+        insert.bind({
+          $feed_id: p.feed_id, $title: p.title, $author: p.author, $published_at: p.published_at,
+          $is_read: p.is_read, $is_favorite: p.is_favorite, $category_id: p.category_id,
+        }).stepReset();
+        const id = db.selectValue('SELECT last_insert_rowid()');
+        insertBody.bind([id, p.title, p.summary, p.content]).stepReset();
+      }
+    });
+    post('progress', { done: Math.min(total, start + batch), total });
+  }
+  insert.finalize();
+  insertBody.finalize();
+  const rowsMs = performance.now() - t0 - generateMs;
+  const r0 = performance.now();
+  db.exec("INSERT INTO posts_fts(posts_fts) VALUES ('rebuild')");
+  const indexMs = performance.now() - r0;
+  db.exec(SCHEMA); // puts the per-post trigger back for everyday use
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 1000;');
+  const insertMs = performance.now() - t0 - generateMs;
+
+  const optimize = timed(() => db.exec("INSERT INTO posts_fts(posts_fts) VALUES ('optimize')"));
+  post('filled', { total: count(), insertMs, rowsMs, indexMs, generateMs, optimizeMs: optimize.ms, bytes: dbBytes() });
+}
+
+const SEARCHES = [
+  ['A single word', 'kubernetes'],
+  ['An exact phrase', '"climate policy"'],
+  ['Excluding a word', 'recipe NOT vegan'],
+  ['A prefix', 'champ*'],
+  ['Two words together', 'election AND debate'],
+  ['Accent-insensitive', 'cafe'],
+];
+
+function measure() {
+  const results = [];
+  const runs = 5;
+
+  for (const [label, query] of SEARCHES) {
+    const times = [];
+    let hits = 0;
+    for (let r = 0; r < runs; r += 1) {
+      const t = timed(() => db.selectObjects(`
+        SELECT p.id, p.title, p.published_at
+        FROM posts_fts f JOIN posts p ON p.id = f.rowid
+        WHERE posts_fts MATCH ?
+        ORDER BY bm25(posts_fts) LIMIT 200`, [query]));
+      times.push(t.ms);
+      hits = t.value.length;
+    }
+    const total = db.selectValue('SELECT count(*) FROM posts_fts WHERE posts_fts MATCH ?', [query]);
+    results.push({ kind: 'search', label, query, ms: median(times), shown: hits, matches: total });
+  }
+
+  const lists = [
+    ['Unread, newest first (200)', 'SELECT id, title, published_at FROM posts WHERE is_read = 0 ORDER BY published_at DESC LIMIT 200'],
+    ['One category, newest first (200)', 'SELECT id, title, published_at FROM posts WHERE category_id = 12 ORDER BY published_at DESC LIMIT 200'],
+    ['One feed, newest first (200)', 'SELECT id, title, published_at FROM posts WHERE feed_id = 37 ORDER BY published_at DESC LIMIT 200'],
+    ['Unread counts by category (sidebar)', 'SELECT category_id, count(*) FROM posts WHERE is_read = 0 GROUP BY category_id'],
+    ['Posts per month (dashboard)', "SELECT strftime('%Y-%m', published_at / 1000, 'unixepoch') AS m, count(*) FROM posts GROUP BY m"],
+  ];
+  for (const [label, sql] of lists) {
+    const times = [];
+    let rows = 0;
+    for (let r = 0; r < runs; r += 1) {
+      const t = timed(() => db.selectArrays(sql));
+      times.push(t.ms);
+      rows = t.value.length;
+    }
+    results.push({ kind: 'list', label, ms: median(times), rows });
+  }
+
+  const openPost = [];
+  for (let r = 0; r < runs; r += 1) {
+    const id = 1 + Math.floor(Math.random() * count());
+    openPost.push(timed(() => db.selectObject(
+      'SELECT p.*, b.summary, b.content FROM posts p JOIN post_bodies b ON b.post_id = p.id WHERE p.id = ?', [id])).ms);
+  }
+  results.push({ kind: 'list', label: 'Open a post with its full text', ms: median(openPost), rows: 1 });
+
+  const one = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE id = (SELECT id FROM posts WHERE is_read = 0 LIMIT 1)'));
+  results.push({ kind: 'write-one', label: 'Mark one post read', ms: one.ms });
+  const five = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE id IN (SELECT id FROM posts WHERE is_read = 0 LIMIT 500)'));
+  results.push({ kind: 'write-bulk', label: 'Mark 500 posts read', ms: five.ms });
+  const all = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE category_id = 12 AND is_read = 0'));
+  results.push({ kind: 'write-bulk', label: 'Mark a whole category read', ms: all.ms });
+  db.exec('UPDATE posts SET is_read = 0 WHERE id % 5 < 2'); // put unread posts back for the next run
+
+  post('measured', { results, total: count(), bytes: dbBytes() });
+}
+
+async function wipe() {
+  db?.close();
+  await pool?.wipeFiles();
+  db = new pool.OpfsSAHPoolDb(DB_FILE);
+  db.exec(SCHEMA);
+  post('wiped', { total: count() });
+}
+
+self.onmessage = async (event) => {
+  const { action, total } = event.data;
+  try {
+    if (action === 'open') await open();
+    else if (action === 'fill') fill(total);
+    else if (action === 'measure') measure();
+    else if (action === 'wipe') await wipe();
+  } catch (err) {
+    post('error', { action, message: String(err?.message || err), stack: String(err?.stack || '') });
+  }
+};
