@@ -1,0 +1,11 @@
+// Cloudflare deployment. During Phase 1 this serves the spikes as static files;
+// Phase 3 replaces it with the real app and adds the feed relay as its own Worker.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "seymour",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./spikes",
+    "not_found_handling": "404-page"
+  }
+}
