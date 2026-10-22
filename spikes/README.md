@@ -7,17 +7,23 @@ document and decision records.
 | Spike | Question it answers | Status |
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | Passing on Windows and Android; iPhone checked at the end of Phase 1 |
+| [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Engine proven in tests; waiting on real-device tests with Dropbox, Google Drive and OneDrive |
 
 ## Running locally
 
-Any static server on `localhost` works, since the browser's private file storage needs
-a secure context:
+The browser's private file storage needs a secure context, which `localhost` is.
 
 ```sh
-cd spikes
-python3 -m http.server 8765
-# open http://localhost:8765/01-database/
+npm install
+npx wrangler dev          # serves the spikes and the relay at http://localhost:8787
+npm test                  # unit, scenario and provider-adapter tests
+npm run simulate -- 200   # randomized multi-device sync runs
+npm run measure           # sync sizes and speeds for a 50,000-post library
 ```
+
+Spike 2 has a testing mode for two tabs acting as two devices, with pretend cloud
+storage inside the browser: open `/02-sync/?cloud=local&device=1` and
+`/02-sync/?cloud=local&device=2`.
 
 ## Spike 1 results on real devices (50,000 posts)
 
@@ -66,3 +72,63 @@ Phase 1.
   sizes on a phone.
 - Even the Pixel 3a imports about 2,000 posts a second, but a new device should still
   download a database snapshot rather than replay every change.
+
+## Spike 2: sync through the person's own cloud storage
+
+### How it works
+
+- **Each device writes only its own files**, so two devices never fight over one file.
+  A library is a folder with `library.json`, `devices/<device>.json`,
+  `logs/<device>-<first>-<last>.seylog` and `snapshots/`.
+- **Changes are stamped with hybrid logical clocks**, so devices agree on which change is
+  newest even when their clocks are wrong, and a change made after seeing another always
+  wins over it.
+- **Merge rules:** creating a row sets defaults that never undo a deliberate change, so a
+  second device fetching the same post can't mark it unread again. The newest deliberate
+  change to a field wins. A delete wipes out older changes. The rules give the same
+  result in any order, and applying a change twice does nothing.
+- **New devices start from a snapshot**, then read the logs written after it.
+- **Self-healing:** if a device falls behind logs that were cleaned up while it was away,
+  it reloads from a snapshot that leaves no gaps. It keeps its unsent changes and reads
+  its own uploaded ones back. If no such snapshot exists, it flags itself in its device
+  file, and the next device to sync writes a fresh one.
+- **Files are gzip-compressed**, and optionally encrypted with AES-256-GCM. The library
+  key is wrapped by a key derived from the passphrase with Argon2id (64 MiB, 3 passes).
+- **Snapshots stream in 1 MiB pieces.** Each piece is encrypted on its own, numbered, and
+  the last is marked, so dropped, reordered, added, altered or cut-short pieces are all
+  detected. A snapshot never has to fit in memory whole.
+- **Sign-in:** OAuth with PKCE. Dropbox swaps tokens directly. Google and Microsoft only
+  give lasting sign-ins to apps holding a secret, so their token swaps pass through the
+  relay. The relay adds the secret and stores nothing. Files never pass through it.
+
+### Results so far (Node, this machine)
+
+- **Tests:** 16 tests cover the merge rules, recovery, encryption, and each provider
+  adapter run against an imitation of its API.
+- **Randomized runs:** 300 runs of 2–5 devices made 411,569 changes through a cloud
+  folder that lists new files late and failed 21,831 requests, some after saving. Clocks
+  were up to two hours out, and devices went away past cleanup. Every device matched
+  every other device, and matched the result of applying every change in time order.
+  That included 81 recoveries from snapshots.
+- **A 50,000-post library:**
+
+| | Result |
+| --- | --- |
+| Log files for 50,000 new posts | 22.5 MB compressed, from 62.6 MB of text |
+| A day of reading (500 new posts, 400 read, 10 favorites) | 0.2 MB |
+| Marking 20,000 posts read | 0.3 MB |
+| Snapshot of the whole library | 22.9 MB; the same encrypted |
+| Unlocking with a passphrase (Argon2id) | 0.3 s |
+| New device: load the snapshot | 2.8 s |
+| New device: replay every log instead | 3.4 s |
+
+A snapshot made from the database file itself would be about the same size (24 MB
+without the search index, 43 MB with it). It would load faster, but it would tie the
+cloud format to the app's database layout. The streamed snapshot is kept for now; the
+phone tests decide.
+
+### Still to prove on real devices
+
+Sign-in and staying signed in with each provider; listing, reading and writing in each
+provider's folder; two devices syncing; and the full-size test (building, uploading,
+snapshotting and starting fresh) on the Pixel 3a.
