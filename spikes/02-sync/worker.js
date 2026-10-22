@@ -126,6 +126,7 @@ async function joinOrCreate({ name, passphrase, create, googleParent }) {
     ({ info, key } = await createLibrary(cloud, { name, passphrase }));
   } else {
     info = await readLibrary(cloud);
+    if (info.encryption && !passphrase) throw new Error(`${name} is encrypted. Enter its passphrase, then tap Join.`);
     try { key = await unlockLibrary(info, passphrase); } catch (e) {
       if (e instanceof WrongPassphrase) throw new Error('That passphrase does not unlock this library.');
       throw e;
