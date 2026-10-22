@@ -106,7 +106,7 @@ rows.push(['New device matches the original', match ? 'Yes' : 'NO']);
 
 // Applying another device's log of 5,000 new posts.
 const c = new Replica(await openDb(), { deviceId: 'cccccccccccc' });
-const logFile = [...cloud.files.keys()].find((p) => p.includes('/log/'));
+const logFile = [...cloud.files.keys()].find((p) => p.startsWith('logs/'));
 const { body } = await decodeFile(cloud.files.get(logFile).bytes, null);
 const applyLog = await timed(() => c.applyRemote('aaaaaaaaaaaa', 5000, body));
 rows.push([`Apply one log file of ${body.length.toLocaleString()} new posts on another device`, s(applyLog.ms)]);

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Seymour spike 2: sync</title>
+  <style>
+    :root {
+      --bg: #0f1412; --surface: #17201c; --rule: #2a3631; --ink: #e8eee9; --muted: #9db0a5;
+      --accent: #267937; --accent-text: #7fd18f; --good: #4cc26a; --warn: #e1a33a; --bad: #e5585a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #f6f8f6; --surface: #ffffff; --rule: #d8e0db; --ink: #17201c; --muted: #4f6158; --accent-text: #1d6a2e; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    h2 { font-size: 1.05rem; margin: 26px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+    h2 .step { color: var(--muted); font-weight: 600; }
+    p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; margin-top: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    button, input {
+      font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rule);
+      background: var(--surface); color: var(--ink); min-height: 44px;
+    }
+    input { min-width: 0; flex: 1 1 180px; background: var(--bg); }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--bad); }
+    button:disabled { opacity: .5; cursor: default; }
+    label { display: block; font-size: .9rem; color: var(--muted); margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .ok { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+    .bad { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
+    .info { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); }
+    .read { color: var(--muted); }
+    #log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; white-space: pre-wrap; color: var(--muted); max-height: 200px; overflow: auto; }
+    .stat { font-weight: 600; }
+    [hidden] { display: none !important; }
+    .notice { border-left: 3px solid var(--warn); padding-left: 10px; }
+    .error { border-left: 3px solid var(--bad); padding-left: 10px; color: var(--bad); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Seymour spike 2: sync between devices</h1>
+  <p class="muted">Tests whether Seymour can keep a library the same on several devices using only your own cloud storage. Seymour keeps no copy and has no accounts. Use this page on two devices at once.</p>
+  <p id="banner" class="error" hidden></p>
+
+  <h2><span class="step">1</span> This device</h2>
+  <div class="card">
+    <label for="device-name">Name it so you can tell your devices apart</label>
+    <div class="row"><input id="device-name" maxlength="40" autocomplete="off"><button data-do="save-name">Save</button></div>
+  </div>
+
+  <h2><span class="step">2</span> Your cloud storage</h2>
+  <div class="card" id="cloud">
+    <div id="connect">
+      <p>Connect the storage that will hold your library.</p>
+      <div class="row">
+        <button data-connect="dropbox">Dropbox</button>
+        <button data-connect="google">Google Drive</button>
+        <button data-connect="microsoft">OneDrive</button>
+      </div>
+      <p class="muted" id="not-ready"></p>
+    </div>
+    <div id="connected" hidden>
+      <p id="account"></p>
+      <p class="muted" id="where"></p>
+      <div class="row"><button class="danger" data-do="disconnect">Disconnect</button></div>
+    </div>
+  </div>
+
+  <h2><span class="step">3</span> Library</h2>
+  <div class="card" id="library-card">
+    <p class="muted" id="library-needs-cloud">Connect your cloud storage first.</p>
+    <div id="library-choose" hidden>
+      <div id="existing"></div>
+      <p><strong>Create a library</strong></p>
+      <label for="lib-name">Name</label>
+      <input id="lib-name" value="Personal" maxlength="60">
+      <label for="lib-pass">Passphrase to encrypt it (optional)</label>
+      <input id="lib-pass" type="password" autocomplete="new-password">
+      <p class="muted">With a passphrase, your cloud provider can't read your library. Lose the passphrase and the library can't be opened, by anyone, ever.</p>
+      <div class="row" id="google-place" hidden><button data-do="pick-folder">Choose where the Seymour folder goes</button><span class="muted" id="picked">My Drive</span></div>
+      <div class="row"><button class="primary" data-do="create">Create library</button></div>
+    </div>
+    <div id="library-joined" hidden>
+      <p id="library-line"></p>
+      <table><thead><tr><th>Devices in this library</th><th>Last synced</th></tr></thead><tbody id="devices"></tbody></table>
+      <div class="row"><button class="danger" data-do="leave">Leave library on this device</button></div>
+    </div>
+  </div>
+
+  <h2><span class="step">4</span> Try it</h2>
+  <div class="card" id="try" hidden>
+    <p>Make changes here, then watch them appear on your other device. Syncing runs every 60 seconds and right after each change.</p>
+    <div class="row">
+      <button data-act="add">Fetch 5 posts</button>
+      <button data-act="read">Mark 3 read</button>
+      <button data-act="unread">Mark 3 unread</button>
+      <button data-act="favorite">Favorite newest</button>
+      <button data-act="rename">Rename category</button>
+      <button data-act="theme">Switch theme</button>
+      <button data-act="delete" class="danger">Delete newest</button>
+    </div>
+    <div class="row"><button class="primary" data-do="sync">Sync now</button><span id="sync-line" class="muted"></span></div>
+    <table>
+      <tbody>
+        <tr><th>Category name</th><td id="v-category"></td></tr>
+        <tr><th>Theme setting</th><td id="v-theme"></td></tr>
+        <tr><th>Posts</th><td id="v-posts"></td></tr>
+      </tbody>
+    </table>
+    <table><thead><tr><th>Newest posts</th><th></th></tr></thead><tbody id="v-newest"></tbody></table>
+  </div>
+
+  <h2><span class="step">5</span> A full-size library</h2>
+  <div class="card" id="big" hidden>
+    <p>Times the heavy parts on this device: building 50,000 posts and uploading them, writing a snapshot for new devices, and starting a device from that snapshot. Uses about 50 MB of your cloud storage, and takes a few minutes on a phone. Keep the screen on.</p>
+    <div class="row">
+      <button data-do="big">Build and upload 50,000 posts</button>
+      <button data-do="restart">Start this device fresh from the snapshot</button>
+      <button data-do="kdf">Time the passphrase</button>
+    </div>
+    <table><tbody id="big-results"><tr><td class="muted">No results yet.</td></tr></tbody></table>
+  </div>
+
+  <h2>Log</h2>
+  <div class="card">
+    <div class="row"><button data-do="copy">Copy results</button></div>
+    <div id="log"></div>
+  </div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

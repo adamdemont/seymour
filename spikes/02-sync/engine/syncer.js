@@ -3,11 +3,13 @@
 // The folder holds only plain files, and each device writes only its own, so two devices
 // never fight over the same file:
 //
-//   library.json                          name, id, format, encryption settings
-//   devices/<device>/device.json          name, last seen, how far it has synced
-//   devices/<device>/log/<first>-<last>.seylog   its changes, numbered, never edited
-//   snapshots/<stamp>-<device>.seysnap    the whole library, for starting a device
-//   snapshots/<stamp>-<device>.vector.json   which changes that snapshot includes
+//   library.json                            name, id, format, encryption settings
+//   devices/<device>.json                   name, last seen, how far it has synced
+//   logs/<device>-<first>-<last>.seylog     its changes, numbered, never edited
+//   snapshots/<stamp>-<device>.seysnap      the whole library, for starting a device
+//   snapshots/<stamp>-<device>.vector.json  which changes that snapshot includes
+//
+// Three flat folders, so any provider can list a whole library in a few requests.
 //
 // Pushing turns waiting local changes into a new log file. Pulling lists the folder and
 // applies other devices' log files in order. A new device starts from a snapshot.
@@ -23,10 +25,10 @@ import { encodeFile, decodeFile, encodeStream, decodeStream, DamagedFile } from 
 
 const SEQ_WIDTH = 10;
 const pad = (n) => String(n).padStart(SEQ_WIDTH, '0');
-const LOG_RE = /^devices\/([a-z2-7]{12})\/log\/(\d{10})-(\d{10})\.seylog$/;
+const LOG_RE = /^logs\/([a-z2-7]{12})-(\d{10})-(\d{10})\.seylog$/;
 const SNAP_RE = /^snapshots\/([0-9a-z]{14})-([a-z2-7]{12})\.seysnap$/;
 const VECTOR_RE = /^snapshots\/([0-9a-z]{14})-([a-z2-7]{12})\.vector\.json$/;
-const DEVICE_RE = /^devices\/([a-z2-7]{12})\/device\.json$/;
+const DEVICE_RE = /^devices\/([a-z2-7]{12})\.json$/;
 const concat = (pieces, size) => {
   const out = new Uint8Array(size);
   let at = 0;
@@ -71,7 +73,7 @@ export class Syncer {
         { kind: 'log', library: this.libraryId, device: this.deviceId, first, last },
         waiting.map((w) => w.change), this.key);
       // Same name and same changes if a retry follows a write that half-succeeded.
-      await this.cloud.write(`devices/${this.deviceId}/log/${pad(first)}-${pad(last)}.seylog`, bytes);
+      await this.cloud.write(`logs/${this.deviceId}-${pad(first)}-${pad(last)}.seylog`, bytes);
       this.replica.markUploaded(last);
       this.stats.logsWritten += 1;
       this.stats.bytesWritten += bytes.length;
@@ -261,7 +263,7 @@ export class Syncer {
     const first = mine[0].first;
     const last = Math.max(...mine.map((f) => f.last));
     const bytes = await encodeFile({ kind: 'log', library: this.libraryId, device: this.deviceId, first, last }, changes, this.key);
-    await this.cloud.write(`devices/${this.deviceId}/log/${pad(first)}-${pad(last)}.seylog`, bytes);
+    await this.cloud.write(`logs/${this.deviceId}-${pad(first)}-${pad(last)}.seylog`, bytes);
     for (const f of mine) {
       if (f.first !== first || f.last !== last) await this.cloud.remove(f.path);
     }
@@ -302,7 +304,7 @@ export class Syncer {
       device: this.deviceId, name: this.deviceName, lastSeen: this.now(), stuck: this.stuck,
       applied: { ...this.replica.appliedAll(), [this.deviceId]: this.replica.uploadedSeq() }, ...extra,
     };
-    await this.cloud.write(`devices/${this.deviceId}/device.json`, await encodeFile({ kind: 'device', library: this.libraryId, device: this.deviceId }, info, this.key));
+    await this.cloud.write(`devices/${this.deviceId}.json`, await encodeFile({ kind: 'device', library: this.libraryId, device: this.deviceId }, info, this.key));
     return info;
   }
 
