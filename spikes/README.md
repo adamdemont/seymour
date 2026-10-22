@@ -6,7 +6,7 @@ document and decision records.
 
 | Spike | Question it answers | Status |
 | --- | --- | --- |
-| [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | Passing on Windows and Android; iPhone checked at the end of Phase 1 |
+| [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Engine proven in tests; waiting on real-device tests with Dropbox, Google Drive and OneDrive |
 
 ## Running locally
@@ -46,6 +46,25 @@ Only the summary of the Edge run was kept, so its list timings show the slowest 
 The iPhone check waits for a borrowed iPhone or a cloud device service at the end of
 Phase 1.
 
+### Pixel 3a, versions 2 and 3 (50,000 posts)
+
+| | Version 1 | Version 2: running totals | Version 3: bulk changes in one step |
+| --- | --- | --- | --- |
+| Unread counts by category | 98.7 ms | 0.8 ms | 0.6 ms |
+| Unread counts by feed | — | 2.4 ms | 2.4 ms |
+| Posts per month | **134 ms** | 3.7 ms | 0.7 ms |
+| Mark one post read | 13.7 ms | 18.4 ms | 4.3 ms |
+| Mark 500 posts read | 10.9 ms | 48 ms | 17.6 ms |
+| Mark a whole category read | 108 ms | 395 ms | 24.5 ms |
+| Mark 20,000 posts unread at once | — | — | 170 ms |
+| Searches | 3–17 ms | 3–17 ms | 4–62 ms |
+| Longest screen freeze | 33.5 ms | 972 ms | none while the page was showing |
+| Checks passed | 15 of 16 | 17 of 18 | **19 of 19** |
+
+Version 2's 972 ms "freeze" was most likely the page being hidden (switching apps or the
+screen turning off), when the browser stops drawing. Version 3 records the step behind
+each pause and whether the page was hidden; its only pause (941 ms) was while hidden.
+
 ## Spike 1 findings
 
 - Storage mode: `opfs-sahpool`, which needs no special server headers.
@@ -56,6 +75,10 @@ Phase 1.
 - An index on unread posts only (`WHERE is_read = 0`) keeps marking posts read cheap.
 - Bulk imports drop the per-post triggers, then rebuild the search index and running
   totals once at the end.
+- **Bulk changes update the totals in one step (version 3).** Version 2's triggers
+  updated the totals post by post, which made marking a category read 3.7 times slower
+  on the Pixel (395 ms). Bulk changes now switch the trigger off, adjust each affected
+  feed and category once, and switch it back on, in one transaction: 25 ms.
 - **Counts come from running totals, not recounts (version 2).** Posts are never
   deleted automatically, so libraries only grow. Recounting unread posts by category
   and posts per month took 99 ms and 134 ms on the Pixel 3a at 50,000 posts and would
