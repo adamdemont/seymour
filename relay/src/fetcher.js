@@ -29,9 +29,10 @@ export async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT
   const abort = signal ? AbortSignal.any([signal, timeout]) : timeout;
   for (;;) {
     const headers = new Headers({ 'user-agent': USER_AGENT, accept });
-    // Conditional headers only for the address the app asked about, not a redirect target.
-    if (!redirects.length && etag) headers.set('if-none-match', etag);
-    if (!redirects.length && modified) headers.set('if-modified-since', modified);
+    // Sent at every hop: the ETag and date came from the final address last time, and a
+    // redirecting address just ignores them.
+    if (etag) headers.set('if-none-match', etag);
+    if (modified) headers.set('if-modified-since', modified);
     if (range) headers.set('range', range);
     if (budget) {
       if (budget.left <= 0) throw new FetchProblem('This batch reached its limit of requests; check this feed again in the next batch.', 'busy');

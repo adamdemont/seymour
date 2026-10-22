@@ -41,16 +41,25 @@ const get = (path, headers = { 'sec-fetch-site': 'same-origin' }) => worker.fetc
 const post = (path, body, headers = { 'sec-fetch-site': 'same-origin', origin: O }) => worker.fetch(new Request(O + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }), env, { waitUntil() {} });
 const q = (u) => encodeURIComponent(u);
 
+// Reads the batch messages back into one { details, body } per feed.
 async function frames(res) {
   const bytes = new Uint8Array(await res.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const feeds = new Map();
   const out = [];
   let at = 0;
-  const view = new DataView(bytes.buffer);
   while (at < bytes.length) {
-    const m = view.getUint32(at, true); at += 4;
-    const details = JSON.parse(new TextDecoder().decode(bytes.subarray(at, at + m))); at += m;
-    const b = view.getUint32(at, true); at += 4;
-    out.push({ details, body: new TextDecoder().decode(bytes.subarray(at, at + b)) }); at += b;
+    const kind = bytes[at];
+    const index = view.getUint16(at + 1, true);
+    const length = view.getUint32(at + 3, true);
+    const payload = bytes.subarray(at + 7, at + 7 + length);
+    at += 7 + length;
+    const f = feeds.get(index) || { details: { i: index }, chunks: [] };
+    feeds.set(index, f);
+    if (kind === 1) Object.assign(f.details, JSON.parse(new TextDecoder().decode(payload)));
+    else if (kind === 2) f.chunks.push(payload.slice());
+    else if (kind === 3) { Object.assign(f.details, JSON.parse(new TextDecoder().decode(payload))); out.push({ details: f.details, body: new TextDecoder().decode(Buffer.concat(f.chunks)) }); }
+    else if (kind === 4) out.push({ details: { done: true } });
   }
   return out;
 }
@@ -104,7 +113,7 @@ test('a batch checks many feeds in one request and reports each one', async () =
     { url: 'https://nowhere.example.com/feed' },
   ];
   const res = await post('/api/fetch-batch', { items });
-  assert.equal(res.headers.get('content-type'), 'application/vnd.seymour.frames');
+  assert.equal(res.headers.get('x-seymour-format'), 'frames-2');
   const out = await frames(res);
   assert.equal(out.at(-1).details.done, true);
   const byIndex = Object.fromEntries(out.filter((f) => !f.details.done).map((f) => [f.details.i, f]));
@@ -139,4 +148,22 @@ test('per-minute limits answer 429', async () => {
   const third = await ask();
   assert.equal(third.status, 429);
   assert.equal(third.headers.get('retry-after'), '60');
+});
+
+test('feeds arriving at the same time come back intact, piece by piece', async () => {
+  // Three feeds that each arrive in 50 small pieces, interleaved with each other.
+  const make = (letter) => () => new Response(new ReadableStream({
+    async start(c) {
+      for (let k = 0; k < 50; k += 1) { c.enqueue(new TextEncoder().encode(`${letter}${k};`)); await new Promise((r) => setTimeout(r, Math.random() * 3)); }
+      c.close();
+    },
+  }), { headers: { 'content-type': 'application/rss+xml' } });
+  for (const l of ['a', 'b', 'c']) sites.set(`https://feeds.example.com/slow-${l}`, make(l));
+  const res = await post('/api/fetch-batch', { items: ['a', 'b', 'c'].map((l) => ({ url: `https://feeds.example.com/slow-${l}` })) });
+  const out = (await frames(res)).filter((f) => !f.details.done);
+  for (const f of out) {
+    const l = ['a', 'b', 'c'][f.details.i];
+    assert.equal(f.body, Array.from({ length: 50 }, (_, k) => `${l}${k};`).join(''));
+    assert.equal(f.details.bytes, f.body.length);
+  }
 });

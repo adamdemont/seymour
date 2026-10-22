@@ -33,9 +33,9 @@ function expandV6(host) {
     if (!v4) return null;
     h = h.slice(0, -tail[1].length) + `${(v4[0] << 8 | v4[1]).toString(16)}:${(v4[2] << 8 | v4[3]).toString(16)}`;
   }
-  const [head, rest] = h.split("::");
+  const [head2, rest] = h.split("::");
   if (h.split("::").length > 2) return null;
-  const left = head ? head.split(":") : [];
+  const left = head2 ? head2.split(":") : [];
   const right = rest !== void 0 && rest !== "" ? rest.split(":") : [];
   const missing = 8 - left.length - right.length;
   if (rest === void 0 ? left.length !== 8 : missing < 1) return null;
@@ -106,8 +106,8 @@ async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT, cache
   const abort = signal ? AbortSignal.any([signal, timeout]) : timeout;
   for (; ; ) {
     const headers = new Headers({ "user-agent": USER_AGENT, accept });
-    if (!redirects.length && etag) headers.set("if-none-match", etag);
-    if (!redirects.length && modified) headers.set("if-modified-since", modified);
+    if (etag) headers.set("if-none-match", etag);
+    if (modified) headers.set("if-modified-since", modified);
     if (range) headers.set("range", range);
     if (budget) {
       if (budget.left <= 0) throw new FetchProblem("This batch reached its limit of requests; check this feed again in the next batch.", "busy");
@@ -152,36 +152,6 @@ async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT, cache
   }
 }
 __name(safeFetch, "safeFetch");
-async function readLimited(response, maxBytes = LIMITS.maxBytes) {
-  const declared = Number(response.headers.get("content-length"));
-  if (declared > maxBytes) {
-    response.body?.cancel();
-    throw new FetchProblem(`The file is larger than ${maxBytes / 1048576} MB.`, "too_large");
-  }
-  if (!response.body) return new Uint8Array(0);
-  const reader = response.body.getReader();
-  const parts = [];
-  let size = 0;
-  for (; ; ) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > maxBytes) {
-      reader.cancel();
-      throw new FetchProblem(`The file is larger than ${maxBytes / 1048576} MB.`, "too_large");
-    }
-    parts.push(value);
-  }
-  if (parts.length === 1) return parts[0];
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const p of parts) {
-    out.set(p, at);
-    at += p.length;
-  }
-  return out;
-}
-__name(readLimited, "readLimited");
 
 // relay/src/feeds.js
 var BATCH = { maxItems: 30, parallel: 6, cacheTtl: 300, subrequests: 48 };
@@ -224,17 +194,16 @@ async function fetchOne(request) {
   }
 }
 __name(fetchOne, "fetchOne");
-function frame(details, body = new Uint8Array(0)) {
-  const meta = encoder.encode(JSON.stringify(details));
-  const out = new Uint8Array(8 + meta.length + body.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, meta.length, true);
-  out.set(meta, 4);
-  view.setUint32(4 + meta.length, body.length, true);
-  out.set(body, 8 + meta.length);
-  return out;
+var KIND = { start: 1, data: 2, end: 3, done: 4 };
+function head(kind, index, length) {
+  const h = new Uint8Array(7);
+  const view = new DataView(h.buffer);
+  h[0] = kind;
+  view.setUint16(1, index, true);
+  view.setUint32(3, length, true);
+  return h;
 }
-__name(frame, "frame");
+__name(head, "head");
 async function fetchBatch(request, ctx) {
   let items;
   try {
@@ -247,6 +216,11 @@ async function fetchBatch(request, ctx) {
   if (items.length > BATCH.maxItems) return json({ error: `At most ${BATCH.maxItems} feeds per batch.` }, 400);
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
+  const send = /* @__PURE__ */ __name((kind, index, payload) => {
+    writer.write(head(kind, index, payload.length));
+    return writer.write(payload);
+  }, "send");
+  const sendJson = /* @__PURE__ */ __name((kind, index, obj) => send(kind, index, encoder.encode(JSON.stringify(obj))), "sendJson");
   const budget = { left: BATCH.subrequests };
   const work = (async () => {
     let next = 0;
@@ -255,11 +229,10 @@ async function fetchBatch(request, ctx) {
         const i = next++;
         const item = items[i] || {};
         const t0 = Date.now();
-        const details = { i, url: item.url };
-        let body;
+        let bytes = 0;
         try {
           const { response, finalUrl, redirects } = await safeFetch(item.url, { etag: item.etag, modified: item.modified, cacheTtl: BATCH.cacheTtl, budget });
-          Object.assign(details, {
+          await sendJson(KIND.start, i, {
             status: response.status,
             finalUrl,
             redirects: redirects.length,
@@ -268,22 +241,35 @@ async function fetchBatch(request, ctx) {
             modified: response.headers.get("last-modified") || "",
             cache: response.headers.get("cf-cache-status") || "none"
           });
-          body = response.status === 304 ? void 0 : await readLimited(response);
-          if (!response.ok && response.status !== 304) body = void 0;
+          if (response.ok && response.body) {
+            const declared = Number(response.headers.get("content-length"));
+            if (declared > LIMITS.maxBytes) throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, "too_large");
+            const reader = response.body.getReader();
+            for (; ; ) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              bytes += value.length;
+              if (bytes > LIMITS.maxBytes) {
+                reader.cancel();
+                throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, "too_large");
+              }
+              await send(KIND.data, i, value);
+            }
+          } else {
+            response.body?.cancel();
+          }
+          await sendJson(KIND.end, i, { bytes, ms: Date.now() - t0 });
         } catch (e) {
-          Object.assign(details, problem(e));
+          await sendJson(KIND.end, i, { ...problem(e), bytes, ms: Date.now() - t0 });
         }
-        details.ms = Date.now() - t0;
-        details.bytes = body?.length ?? 0;
-        await writer.write(frame(details, body));
       }
     }, "lane");
     await Promise.all(Array.from({ length: Math.min(BATCH.parallel, items.length) }, lane));
-    await writer.write(frame({ done: true }));
+    await send(KIND.done, 0, new Uint8Array(0));
     await writer.close();
   })().catch((e) => writer.abort(e));
   ctx?.waitUntil?.(work);
-  return new Response(readable, { headers: { "content-type": "application/vnd.seymour.frames", "cache-control": "no-store" } });
+  return new Response(readable, { headers: { "content-type": "text/plain; charset=x-user-defined", "x-seymour-format": "frames-2", "cache-control": "no-store" } });
 }
 __name(fetchBatch, "fetchBatch");
 
@@ -506,7 +492,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env, _ctx, middlewareCtx)
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-VyfnHE/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-iJYWNY/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -520,14 +506,14 @@ function __facade_register__(...args) {
 }
 __name(__facade_register__, "__facade_register__");
 function __facade_invokeChain__(request, env, ctx, dispatch, middlewareChain) {
-  const [head, ...tail] = middlewareChain;
+  const [head2, ...tail] = middlewareChain;
   const middlewareCtx = {
     dispatch,
     next(newRequest, newEnv) {
       return __facade_invokeChain__(newRequest, newEnv, ctx, dispatch, tail);
     }
   };
-  return head(request, env, ctx, middlewareCtx);
+  return head2(request, env, ctx, middlewareCtx);
 }
 __name(__facade_invokeChain__, "__facade_invokeChain__");
 function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
@@ -538,7 +524,7 @@ function __facade_invoke__(request, env, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-VyfnHE/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-iJYWNY/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;

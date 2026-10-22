@@ -18,7 +18,7 @@ export function decodeText(bytes, contentType = '') {
 
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
-function guessType({ format, url, text, doc }) {
+function guessType({ format, url, text }) {
   const h = host(url);
   if (format === 'ical') return 'calendar';
   if (h.endsWith('youtube.com') || /xmlns:yt=/.test(text)) return 'youtube';
@@ -26,7 +26,7 @@ function guessType({ format, url, text, doc }) {
     || h === 'pypi.org' || /\/releases?(\.atom|\.xml|\/)/.test(new URL(url, 'https://x').pathname)) return 'software';
   if (/itunes\.apple\.com\/dtds\/podcast/i.test(text) || /<enclosure[^>]+type=["'](audio|video)\//i.test(text) || /podcast:/.test(text)) return 'podcast';
   if (/(^|\.)reddit\.com$/.test(h) || h === 'news.ycombinator.com' || h === 'hnrss.org' || /stackoverflow\.com$|stackexchange\.com$|superuser\.com$|serverfault\.com$/.test(h)
-    || /lemmy|kbin|forum|community|discuss/.test(h) || /<generator[^>]*>\s*Discourse/i.test(text) || /discourse/i.test(doc?.querySelector?.('generator')?.textContent || '')) return 'forum';
+    || /lemmy|kbin|forum|community|discuss/.test(h) || /xmlns:discourse=|<generator[^>]*>\s*Discourse/i.test(text)) return 'forum';
   return 'blog';
 }
 
@@ -66,7 +66,7 @@ export function detect(bytes, contentType, url) {
       .filter((l) => /rss|atom|feed\+json|json-feed|calendar/i.test(l.getAttribute('type') || ''))
       .map((l) => ({ title: l.getAttribute('title') || '', type: l.getAttribute('type'), url: new URL(l.getAttribute('href'), url).toString() }));
   }
-  if (out.format !== 'unknown' && out.format !== 'html') out.type = guessType({ format: out.format, url, text, doc: out.doc });
+  if (out.format !== 'unknown' && out.format !== 'html') out.type = guessType({ format: out.format, url, text });
   delete out.doc;
   return out;
 }

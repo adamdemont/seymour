@@ -7,15 +7,20 @@
 // Cloudflare's free plan allows 100,000 relay requests a day across everyone, so routine
 // checks go in batches: someone with 400 feeds checks them in 14 requests, not 400.
 //
-// A batch answer is a stream of frames, one per feed as each finishes, so the relay
-// never decodes or re-encodes a feed (which would use up its 10 ms of computing time):
+// A batch answer is a stream of small messages, so feeds pass straight through without
+// the relay copying or decoding them (which would use up its computing time). Several
+// feeds arrive at once, so every message says which feed it belongs to:
 //
-//   [4 bytes: length of the details] [details, JSON] [4 bytes: length of the body] [body]
+//   [1 byte: kind] [2 bytes: feed number] [4 bytes: length] [that many bytes]
 //
-// The details carry the status, final address, ETag, Last-Modified, type and timing;
-// the body is the feed exactly as the site sent it. A last frame { done: true } ends it.
+//   kind 1  start: details as JSON (status, final address, ETag, Last-Modified, type)
+//   kind 2  a piece of the feed, exactly as the site sent it
+//   kind 3  end: JSON with the size and time, or the problem if it failed
+//   kind 4  the whole batch is done
+//
+// The answer is labelled as text so Cloudflare compresses it on the way to the device.
 
-import { safeFetch, readLimited, FetchProblem, LIMITS } from './fetcher.js';
+import { safeFetch, FetchProblem, LIMITS } from './fetcher.js';
 import { RefusedAddress } from './address.js';
 
 // 30 feeds leaves room within the 50-request allowance for some of them to redirect.
@@ -61,15 +66,15 @@ export async function fetchOne(request) {
   }
 }
 
-function frame(details, body = new Uint8Array(0)) {
-  const meta = encoder.encode(JSON.stringify(details));
-  const out = new Uint8Array(8 + meta.length + body.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, meta.length, true);
-  out.set(meta, 4);
-  view.setUint32(4 + meta.length, body.length, true);
-  out.set(body, 8 + meta.length);
-  return out;
+const KIND = { start: 1, data: 2, end: 3, done: 4 };
+
+function head(kind, index, length) {
+  const h = new Uint8Array(7);
+  const view = new DataView(h.buffer);
+  h[0] = kind;
+  view.setUint16(1, index, true);
+  view.setUint32(3, length, true);
+  return h;
 }
 
 export async function fetchBatch(request, ctx) {
@@ -85,7 +90,15 @@ export async function fetchBatch(request, ctx) {
 
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
+  // Header and payload are queued together, with no await between, so messages from
+  // feeds arriving at the same time never interleave mid-message.
+  const send = (kind, index, payload) => {
+    writer.write(head(kind, index, payload.length));
+    return writer.write(payload);
+  };
+  const sendJson = (kind, index, obj) => send(kind, index, encoder.encode(JSON.stringify(obj)));
   const budget = { left: BATCH.subrequests };
+
   const work = (async () => {
     let next = 0;
     // Cloudflare allows 6 connections waiting at once per request.
@@ -94,31 +107,40 @@ export async function fetchBatch(request, ctx) {
         const i = next++;
         const item = items[i] || {};
         const t0 = Date.now();
-        const details = { i, url: item.url };
-        let body;
+        let bytes = 0;
         try {
           const { response, finalUrl, redirects } = await safeFetch(item.url, { etag: item.etag, modified: item.modified, cacheTtl: BATCH.cacheTtl, budget });
-          Object.assign(details, {
+          await sendJson(KIND.start, i, {
             status: response.status, finalUrl, redirects: redirects.length,
             contentType: response.headers.get('content-type') || '', etag: response.headers.get('etag') || '',
             modified: response.headers.get('last-modified') || '', cache: response.headers.get('cf-cache-status') || 'none',
           });
-          body = response.status === 304 ? undefined : await readLimited(response);
-          if (!response.ok && response.status !== 304) body = undefined; // error pages aren't feeds
+          if (response.ok && response.body) {
+            const declared = Number(response.headers.get('content-length'));
+            if (declared > LIMITS.maxBytes) throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, 'too_large');
+            const reader = response.body.getReader();
+            for (;;) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              bytes += value.length;
+              if (bytes > LIMITS.maxBytes) { reader.cancel(); throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, 'too_large'); }
+              await send(KIND.data, i, value); // passed along as it arrives, never copied
+            }
+          } else {
+            response.body?.cancel(); // 304s have no body, and error pages aren't feeds
+          }
+          await sendJson(KIND.end, i, { bytes, ms: Date.now() - t0 });
         } catch (e) {
-          Object.assign(details, problem(e));
+          await sendJson(KIND.end, i, { ...problem(e), bytes, ms: Date.now() - t0 });
         }
-        details.ms = Date.now() - t0;
-        details.bytes = body?.length ?? 0;
-        await writer.write(frame(details, body));
       }
     };
     await Promise.all(Array.from({ length: Math.min(BATCH.parallel, items.length) }, lane));
-    await writer.write(frame({ done: true }));
+    await send(KIND.done, 0, new Uint8Array(0));
     await writer.close();
   })().catch((e) => writer.abort(e));
   ctx?.waitUntil?.(work);
-  return new Response(readable, { headers: { 'content-type': 'application/vnd.seymour.frames', 'cache-control': 'no-store' } });
+  return new Response(readable, { headers: { 'content-type': 'text/plain; charset=x-user-defined', 'x-seymour-format': 'frames-2', 'cache-control': 'no-store' } });
 }
 
 export { LIMITS };
