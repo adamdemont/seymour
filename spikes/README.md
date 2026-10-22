@@ -105,11 +105,11 @@ Phase 1.
 
 - **Tests:** 16 tests cover the merge rules, recovery, encryption, and each provider
   adapter run against an imitation of its API.
-- **Randomized runs:** 300 runs of 2–5 devices, each with about 1,400 changes made through
-  a cloud folder that lists new files late and fails 6% of requests (some after saving).
-  Clocks were up to two hours out, and devices went away past cleanup. Every device
-  matched every other device, and matched the result of applying every change in time
-  order. That included 46 recoveries from snapshots.
+- **Randomized runs:** 300 runs of 2–5 devices made 411,569 changes through a cloud
+  folder that lists new files late and failed 21,831 requests, some after saving. Clocks
+  were up to two hours out, and devices went away past cleanup. Every device matched
+  every other device, and matched the result of applying every change in time order.
+  That included 81 recoveries from snapshots.
 - **A 50,000-post library:**
 
 | | Result |
