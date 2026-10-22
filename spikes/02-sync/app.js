@@ -31,6 +31,7 @@ const waiting = new Map();
 let nextId = 1;
 worker.onmessage = ({ data }) => {
   if (data.type === 'log' || data.type === 'progress') { logLine(data.text); return; }
+  if (data.type === 'busy') { banner('This page is open in another tab. Close that tab, and this one will carry on by itself.'); return; }
   const w = waiting.get(data.id);
   if (!w) return;
   waiting.delete(data.id);
@@ -284,6 +285,7 @@ document.addEventListener('click', async (e) => {
 (async () => {
   try {
     state = await call('init');
+    banner('');
     await drawStatus();
     if (state.library) sync('page opened');
   } catch (e) {

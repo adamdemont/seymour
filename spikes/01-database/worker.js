@@ -218,6 +218,31 @@ CREATE TRIGGER IF NOT EXISTS bodies_ad AFTER DELETE ON post_bodies BEGIN
 END;
 ` + TOTALS;
 
+// Only one tab at a time can hold the database's files. Waits for this tab's turn (telling
+// the page if another tab has it), then keeps the turn until this tab closes.
+function takeTurn(name, onWait) {
+  return new Promise((resolve) => {
+    let got = false;
+    const timer = setTimeout(() => { if (!got) onWait(); }, 300);
+    navigator.locks.request(name, () => {
+      got = true;
+      clearTimeout(timer);
+      resolve();
+      return new Promise(() => {}); // held for the life of this worker
+    });
+  });
+}
+
+// A tab that was just closed or reloaded can take a moment to let go of the files.
+async function retrying(fn) {
+  for (let attempt = 0; ; attempt += 1) {
+    try { return await fn(); } catch (e) {
+      if (attempt >= 10 || !/Access Handle/i.test(String(e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+}
+
 /* ----------------------------------------------------------------- steps */
 
 function timed(fn) {
@@ -252,7 +277,8 @@ async function open() {
   };
 
   const t1 = performance.now();
-  pool = await sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6 });
+  await takeTurn('seymour-spike1-database', () => post('busy'));
+  pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6 }));
   db = new pool.OpfsSAHPoolDb(DB_FILE);
   const openMs = performance.now() - t1;
 

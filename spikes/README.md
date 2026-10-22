@@ -70,6 +70,10 @@ Phase 1.
   exactly. Seymour adds up its own files for the storage
   meter and uses the browser only for the space allowed. Spike 4 checks the real file
   sizes on a phone.
+- **Only one tab can hold the database at a time.** A second tab fails with "Access
+  Handles cannot be created". The pages now wait their turn (Web Locks) and carry on when
+  the other tab closes. The real app needs a proper hand-over: one tab runs the database,
+  and another tab offers "Use Seymour here".
 - Even the Pixel 3a imports about 2,000 posts a second, but a new device should still
   download a database snapshot rather than replay every change.
 

@@ -119,6 +119,9 @@ worker.onmessage = async ({ data }) => {
       logLine(`Opened SQLite ${data.caps.sqlite_version} in ${fmtMs(data.openMs)}; ${data.existing} posts stored.`);
       break;
     }
+    case 'busy':
+      $('#verdict').textContent = 'This test is open in another tab. Close that tab, and this page will carry on by itself.';
+      break;
     case 'progress':
       $('#progress').hidden = false;
       $('#progress').value = data.done / data.total;
