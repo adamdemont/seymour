@@ -52,6 +52,13 @@ midnight UTC, and 10 ms of computing per request.
    - Feeds the app fetches directly keep updating.
    - The app mentions the Android app.
 
+## Measured (spike 3, October 22)
+
+- Every relay request stayed under 7 ms of computing; the typical one took about 2 ms.
+- Checking 25 feeds of all six types took 4 relay requests once the app knew them.
+- So the free plan covers about 260 people a day who each have 200 feeds checked hourly
+  for 12 hours, and more who use Seymour less.
+
 ## If the web app outgrows the free plan
 
 These options keep it free:
