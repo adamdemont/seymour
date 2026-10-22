@@ -14,6 +14,7 @@ export const SAMPLES = [
   { type: 'youtube', name: 'Linus Tech Tips', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCXuqSBlHAE6Xw-yeJA0Tunw' },
   { type: 'forum', name: 'r/selfhosted (Reddit)', url: 'https://www.reddit.com/r/selfhosted/.rss' },
   { type: 'forum', name: 'Hacker News', url: 'https://news.ycombinator.com/rss' },
+  { type: 'forum', name: 'Hacker News (hnrss.org)', url: 'https://hnrss.org/frontpage' },
   { type: 'forum', name: 'Discourse Meta', url: 'https://meta.discourse.org/latest.rss' },
   { type: 'forum', name: 'Stack Overflow: javascript', url: 'https://stackoverflow.com/feeds/tag?tagnames=javascript&sort=newest' },
   { type: 'forum', name: 'Lemmy: technology', url: 'https://lemmy.world/feeds/c/technology.xml?sort=New' },

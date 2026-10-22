@@ -36,6 +36,7 @@ async function checkBatch(round) {
   const rows = new Map(SAMPLES.map((s, i) => [i, s]));
   $('#samples').innerHTML = SAMPLES.map((s, i) => `<tr id="row-${i}"><td>${esc(s.name)}<br><span class="muted">${esc(typeLabel(s.type))}</span></td><td class="muted">Waiting…</td><td class="num"></td><td class="num"></td></tr>`).join('');
   const t0 = performance.now();
+  const entriesBefore = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/fetch-batch')).length;
   const res = await fetch('/api/fetch-batch', { method: 'POST', headers: { 'content-type': 'application/json', ...relayHeaders }, body: JSON.stringify({ items }) });
   if (!res.ok) throw new Error(`The relay answered ${res.status}: ${await res.text()}`);
   const firstByte = performance.now() - t0;
@@ -67,13 +68,22 @@ async function checkBatch(round) {
     results.push({ name: s.name, expected: s.type, status: details.status, code: details.code, error: details.error, ms: details.ms, bytes: details.bytes, cache: details.cache, redirects: details.redirects, detected: found?.type, format: found?.format, items: found?.items, conditional: Boolean(details.etag || details.modified) });
   }
   const total = performance.now() - t0;
+  // What actually crossed the network, after Cloudflare's compression. The browser adds
+  // the timing entry once the answer has fully arrived.
+  let timing;
+  for (let tries = 0; tries < 20 && !timing; tries += 1) {
+    const entries = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/fetch-batch'));
+    if (entries.length > entriesBefore) timing = entries.at(-1);
+    else await new Promise((r) => setTimeout(r, 50));
+  }
+  const network = timing?.encodedBodySize || timing?.transferSize || 0;
   const ok = results.filter((r) => r.status === 200 || r.status === 304);
   const unchanged = results.filter((r) => r.status === 304).length;
   const right = results.filter((r) => r.detected && r.detected === r.expected).length;
   const bytes = results.reduce((n, r) => n + (r.bytes || 0), 0);
-  const summary = { round, feeds: SAMPLES.length, fetched: ok.length, unchanged, typeRight: right, typeChecked: results.filter((r) => r.detected).length, bytes, firstByteMs: Math.round(firstByte), totalMs: Math.round(total), relayRequests: 1 };
+  const summary = { round, feeds: SAMPLES.length, fetched: ok.length, unchanged, typeRight: right, typeChecked: results.filter((r) => r.detected).length, bytes, networkBytes: network, firstByteMs: Math.round(firstByte), totalMs: Math.round(total), relayRequests: 1 };
   report[`batch${round}`] = { summary, results };
-  $('#samples-summary').textContent = `${ok.length} of ${SAMPLES.length} feeds fetched in ${sec(total)} with one relay request; ${kb(bytes)} transferred.`
+  $('#samples-summary').textContent = `${ok.length} of ${SAMPLES.length} feeds fetched in ${sec(total)} with one relay request: ${kb(bytes)} of feeds${network ? `, ${kb(network)} over the network` : ''}.`
     + (round > 1 ? ` ${unchanged} were unchanged and cost almost nothing.` : ` Type detected correctly for ${right} of ${summary.typeChecked}.`);
   logLine(`Batch ${round}: ${ok.length}/${SAMPLES.length} fetched, ${unchanged} unchanged, ${kb(bytes)}, ${sec(total)}.`);
 }
