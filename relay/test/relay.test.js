@@ -176,18 +176,19 @@ test('feeds arriving at the same time come back intact', async () => {
 });
 
 test('a batch carries only small feeds, and only so much in total', async () => {
-  // A feed that doesn't declare its size is caught while it streams.
-  const chunk = new Uint8Array(256 * 1024).fill(60);
+  // Pieces of a quarter of the per-feed limit, streamed without a declared size.
+  const chunk = new Uint8Array(BATCH.feedBytes / 4).fill(60);
   const stream = (pieces) => () => new Response(new ReadableStream({
     start(c) { for (let k = 0; k < pieces; k += 1) c.enqueue(chunk); c.close(); },
   }), { headers: { 'content-type': 'application/rss+xml' } });
-  sites.set('https://feeds.example.com/big-undeclared', stream(5)); // 1.25 MB
-  for (let k = 0; k < 8; k += 1) sites.set(`https://feeds.example.com/medium-${k}`, stream(3)); // 768 KB each
+  sites.set('https://feeds.example.com/big-undeclared', stream(5)); // over the per-feed limit
+  for (let k = 0; k < 8; k += 1) sites.set(`https://feeds.example.com/medium-${k}`, stream(3)); // 3/4 of it
   let out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/big-undeclared' }] }))).filter((f) => !f.details.done);
   assert.equal(out[0].details.code, 'large');
   assert.ok(out[0].details.bytes <= BATCH.feedBytes + chunk.length);
-  // Eight medium feeds add up to 6 MB. The six that start together are carried in full;
-  // the two that start once the batch is full are handed back unread.
+  // Eight medium feeds add up to three times the batch's limit. The six that start
+  // together are carried in full; the two that start once the batch is full are handed
+  // back unread.
   out = (await frames(await post('/api/fetch-batch', { items: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ url: `https://feeds.example.com/medium-${k}` })) }))).filter((f) => !f.details.done);
   const carried = out.filter((f) => !f.details.code);
   const handedBack = out.filter((f) => f.details.code === 'full');
@@ -197,6 +198,12 @@ test('a batch carries only small feeds, and only so much in total', async () => 
   const read = out.reduce((n, f) => n + (f.details.bytes || 0), 0);
   assert.ok(read <= BATCH.totalBytes + BATCH.parallel * BATCH.feedBytes, `read ${read} bytes`);
   for (const f of handedBack) assert.equal(f.details.bytes, 0);
+  // When the app says how large each feed is, the batch never reads past its limit.
+  const sized = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ url: `https://feeds.example.com/medium-${k}`, size: 3 * chunk.length }));
+  out = (await frames(await post('/api/fetch-batch', { items: sized }))).filter((f) => !f.details.done);
+  const readSized = out.reduce((n, f) => n + (f.details.bytes || 0), 0);
+  assert.ok(readSized <= BATCH.totalBytes, `read ${readSized} bytes with sizes given`);
+  assert.ok(out.filter((f) => !f.details.code).length >= 1);
 });
 
 // Cloudflare's readAtLeast, for Node: fills the buffer until at least min bytes or the end.

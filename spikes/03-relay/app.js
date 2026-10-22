@@ -8,7 +8,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const kb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1000 ? `${Math.round(b / 1000)} KB` : `${b} B`);
 const sec = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
-const report = { spike: 'relay', version: 3, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
+const report = { spike: 'relay', version: 4, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
 
 // Each device sends a random id so its per-minute limit is its own. It isn't stored by
 // the relay; it only keys a counter that lasts a minute.
@@ -39,6 +39,35 @@ function banner(text) { $('#banner').hidden = !text; $('#banner').textContent = 
 const ROUTE = { direct: 'Direct', batch: 'Relay, in a batch', alone: 'Relay, on its own' };
 const FREE_DAILY = 100_000;
 let plan = null; // url -> { route, etag, modified, hash }
+
+// What a batch costs, measured on Cloudflare (spike 3, October 22): about 1 ms, plus
+// up to 0.65 ms per feed, plus about 5 ms per megabyte the relay reads. Batches are packed
+// so each stays under 8 ms, leaving room within the free plan's 10 ms. The relay's own
+// limits (relay/src/feeds.js) back this up.
+const BATCH_COST = { base: 1, feed: 0.65, perMB: 5.2, budget: 8 };
+const BATCH_LIMITS = { maxItems: 12, feedBytes: 256 * 1024 };
+
+function packBatches(list) {
+  const batches = [];
+  let current = [];
+  let cost = BATCH_COST.base;
+  for (const s of list) {
+    const p = plan.get(s.url);
+    // Bytes the relay will probably read: none if the feed said "unchanged" last time or
+    // is too large (the relay hands those back unread), else its last size or a guess.
+    const reads = p.said304 || (p.size || 0) > BATCH_LIMITS.feedBytes ? 0 : (p.size || 100_000);
+    const c = BATCH_COST.feed + (BATCH_COST.perMB * reads) / 1_000_000;
+    if (current.length && (current.length >= BATCH_LIMITS.maxItems || cost + c > BATCH_COST.budget)) {
+      batches.push(current);
+      current = [];
+      cost = BATCH_COST.base;
+    }
+    current.push(s);
+    cost += c;
+  }
+  if (current.length) batches.push(current);
+  return batches;
+}
 
 async function pool(list, lanes, fn) {
   let next = 0;
@@ -131,6 +160,7 @@ async function checkRound(round) {
       }
     }
     if (r.status === 304) r.unchanged = true;
+    p.said304 = r.status === 304;
     // A 304 may leave out the validators, so only a full answer replaces them.
     if (r.status === 200) { p.etag = r.etag || undefined; p.modified = r.modified || undefined; p.size = r.bytes || undefined; }
     delete r.raw;
@@ -148,13 +178,13 @@ async function checkRound(round) {
 
   // 2. Small feeds in one batch; 3. large ones (and any the batch hands back) on their own.
   const viaRelay = SAMPLES.filter((s) => plan.get(s.url).route !== 'direct' && !results.has(s.url));
-  const batch = viaRelay.filter((s) => plan.get(s.url).route !== 'alone');
   const alone = viaRelay.filter((s) => plan.get(s.url).route === 'alone');
-  if (batch.length) {
-    for (const { s, details, body } of await relayBatch(batch, counter)) {
-      // Too large for batches from now on, or just this once (the batch was full).
+  const batches = packBatches(viaRelay.filter((s) => plan.get(s.url).route !== 'alone'));
+  await Promise.all(batches.map(async (list) => {
+    for (const { s, details, body } of await relayBatch(list, counter)) {
+      // Too large for batches, or just not this time (the batch was full): on its own.
       if (details.code === 'large' || details.code === 'full' || details.code === 'busy') {
-        plan.get(s.url).route = details.code === 'large' ? 'alone' : 'batch';
+        if (details.code === 'large' && !plan.get(s.url).size) plan.get(s.url).size = BATCH_LIMITS.feedBytes + 1;
         alone.push(s);
         continue;
       }
@@ -165,14 +195,22 @@ async function checkRound(round) {
         ...(details.status === 200 ? { raw: body } : {}),
       });
     }
-  }
+  }));
   await pool(alone, 6, async (s) => {
     const r = await relayAlone(s, counter);
+    const status = r.status || r.httpStatus;
+    // A large feed that says "unchanged" goes back in batches, where checking costs little;
+    // the relay hands it back unread whenever it has changed.
+    const p = plan.get(s.url);
+    if (status === 304) p.route = 'batch';
+    else if ((p.size || 0) > BATCH_LIMITS.feedBytes || (r.bytes?.length || 0) > BATCH_LIMITS.feedBytes) p.route = 'alone';
     await record(s, {
-      via: 'alone', status: r.status || r.httpStatus, error: r.error, code: r.code, ms: r.ms, bytes: r.bytes?.length || 0, raw: r.status === 200 ? r.bytes : undefined,
+      via: 'alone', status, error: r.error, code: r.code, ms: r.ms, bytes: r.bytes?.length || 0, raw: status === 200 ? r.bytes : undefined,
       contentType: r.contentType, finalUrl: r.finalUrl, etag: r.etag, modified: r.modified, cache: r.cache,
     });
   });
+  report.check.batchSizes = report.check.batchSizes || [];
+  report.check.batchSizes[round - 1] = batches.map((b) => b.length);
   const total = performance.now() - t0;
   const network = await relayNetworkBytes(counter.requests);
   const list = [...results.values()];
@@ -180,7 +218,7 @@ async function checkRound(round) {
   const count = (via) => list.filter((r) => r.via === via).length;
   const summary = {
     round, feeds: SAMPLES.length, fetched, unchanged: list.filter((r) => r.unchanged).length,
-    direct: count('direct'), batch: count('batch'), alone: count('alone'),
+    direct: count('direct'), batch: count('batch'), alone: count('alone'), batches: batches.length,
     relayRequests: counter.requests, relayNetworkBytes: network,
     feedBytes: list.reduce((n, r) => n + (r.bytes || 0), 0),
     typeRight: SAMPLES.filter((s) => results.get(s.url)?.detected === s.type).length,
@@ -201,27 +239,33 @@ async function freePlanCheck() {
   plan = new Map(SAMPLES.map((s) => [s.url, { route: null }]));
   report.check = { rounds: [], feeds: {} };
   try { performance.setResourceTimingBufferSize(1000); } catch { /* fine */ }
-  $('#samples').innerHTML = SAMPLES.map((s, i) => `<tr id="row-${i}"><td>${esc(s.name)}<br><span class="muted">${esc(typeLabel(s.type))}</span></td><td class="muted"></td><td class="muted">Waiting…</td><td class="muted">Waiting…</td></tr>`).join('');
+  $('#samples').innerHTML = SAMPLES.map((s, i) => `<tr id="row-${i}"><td>${esc(s.name)}<br><span class="muted">${esc(typeLabel(s.type))}</span></td><td class="muted"></td><td class="muted">Waiting…</td><td class="muted">Waiting…</td><td class="muted">Waiting…</td></tr>`).join('');
   $('#samples-summary').innerHTML = 'Checking…';
-  const first = await checkRound(1);
-  $('#samples-summary').innerHTML = describe(first);
-  $('#samples-summary').innerHTML += '<br>Checking again in 10 seconds, the way Seymour checks on a schedule…';
-  await new Promise((r) => setTimeout(r, 10_000));
-  const again = await checkRound(2);
+  // Three checks: the first fetches everything; the next two ask only for what changed,
+  // and the third shows the steady state, once the app has learned which feeds answer
+  // "unchanged" and how large each one is.
+  const rounds = [];
+  for (let round = 1; round <= 3; round += 1) {
+    if (round > 1) {
+      $('#samples-summary').innerHTML = `${rounds.map(describe).join('<br>')}<br>Checking again in 10 seconds, the way Seymour checks on a schedule…`;
+      await new Promise((r) => setTimeout(r, 10_000));
+    }
+    rounds.push(await checkRound(round));
+  }
   // A rough share of the free plan: someone with 200 feeds, checked every hour for 12
-  // hours a day, at this round's relay requests per feed.
-  const perFeed = again.relayRequests / SAMPLES.length;
+  // hours a day, at the third check's relay requests per feed.
+  const perFeed = rounds[2].relayRequests / SAMPLES.length;
   const perPerson = Math.max(1, Math.round(200 * 12 * perFeed));
   report.check.estimate = { relayRequestsPerFeedCheck: Number(perFeed.toFixed(3)), personWith200FeedsHourly12h: perPerson, peoplePerDay: Math.floor(FREE_DAILY / perPerson) };
-  $('#samples-summary').innerHTML = `${describe(first)}<br>${describe(again)}<br>`
+  $('#samples-summary').innerHTML = `${rounds.map(describe).join('<br>')}<br>`
     + `Someone with 200 feeds, checked hourly for 12 hours, would use about ${perPerson.toLocaleString()} relay requests a day, so the free plan's ${FREE_DAILY.toLocaleString()} would cover about <strong>${report.check.estimate.peoplePerDay.toLocaleString()} people</strong> like that.`;
 }
 
 function describe(r) {
-  const what = r.round === 1 ? 'First check' : 'Checked again';
+  const what = ['First check', 'Second check', 'Third check'][r.round - 1];
   return `<strong>${what}:</strong> ${r.fetched} of ${r.feeds} feeds in ${sec(r.ms)}. `
-    + `${r.direct} straight from the sites; the rest used ${r.relayRequests} relay request${r.relayRequests === 1 ? '' : 's'} `
-    + `(${kb(r.relayNetworkBytes)} over the network).`
+    + `${r.direct} straight from the sites; the rest used ${r.relayRequests} relay request${r.relayRequests === 1 ? '' : 's'}${r.batches ? ` (${r.batches} batch${r.batches === 1 ? '' : 'es'})` : ''} `
+    + `and ${kb(r.relayNetworkBytes)} over the network.`
     + (r.round > 1 ? ` ${r.unchanged} were unchanged.` : ` Type detected correctly for ${r.typeRight} of ${r.typeChecked}.`);
 }
 
