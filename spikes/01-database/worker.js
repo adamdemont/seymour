@@ -392,11 +392,35 @@ const SEARCHES = [
   ['Accent-insensitive', 'cafe'],
 ];
 
+// Marking many posts read (or unread) at once. Updating the running totals one post at a
+// time made this 3 to 4 times slower on the Pixel 3a, so bulk changes switch that trigger
+// off, adjust the totals once per feed and category, then switch it back on, all in one
+// transaction. Single changes still go through the trigger.
+function markMany(where, bind = [], value = 1) {
+  const change = value ? -1 : 1; // unread goes down when marking read
+  db.transaction(() => {
+    db.exec('DROP TRIGGER IF EXISTS totals_au_read');
+    db.exec({ sql: `CREATE TEMP TABLE marking AS SELECT id, feed_id, coalesce(category_id, 0) AS category_id FROM posts WHERE is_read = ${value ? 0 : 1} AND (${where})`, bind });
+    db.exec(`
+      UPDATE totals_category SET unread = unread + ${change} * c.n
+        FROM (SELECT category_id, count(*) AS n FROM temp.marking GROUP BY category_id) AS c
+        WHERE totals_category.category_id = c.category_id;
+      UPDATE totals_feed SET unread = unread + ${change} * f.n
+        FROM (SELECT feed_id, count(*) AS n FROM temp.marking GROUP BY feed_id) AS f
+        WHERE totals_feed.feed_id = f.feed_id;
+      UPDATE posts SET is_read = ${value} WHERE id IN (SELECT id FROM temp.marking);
+      DROP TABLE temp.marking;`);
+    db.exec(SCHEMA); // puts the trigger back
+  });
+}
+
 function measure() {
   const results = [];
   const runs = 5;
+  const step = (label) => post('step', { label });
 
   for (const [label, query] of SEARCHES) {
+    step(`Search: ${label}`);
     const times = [];
     let hits = 0;
     for (let r = 0; r < runs; r += 1) {
@@ -421,6 +445,7 @@ function measure() {
     ['Posts per month (dashboard)', 'SELECT month, posts FROM totals_month WHERE posts > 0 ORDER BY month'],
   ];
   for (const [label, sql] of lists) {
+    step(label);
     const times = [];
     let rows = 0;
     for (let r = 0; r < runs; r += 1) {
@@ -431,6 +456,7 @@ function measure() {
     results.push({ kind: 'list', label, ms: median(times), rows });
   }
 
+  step('Open a post');
   const openPost = [];
   for (let r = 0; r < runs; r += 1) {
     const id = 1 + Math.floor(Math.random() * count());
@@ -439,18 +465,25 @@ function measure() {
   }
   results.push({ kind: 'list', label: 'Open a post with its full text', ms: median(openPost), rows: 1 });
 
+  step('Mark one post read');
   const one = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE id = (SELECT id FROM posts WHERE is_read = 0 LIMIT 1)'));
   results.push({ kind: 'write-one', label: 'Mark one post read', ms: one.ms });
-  const five = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE id IN (SELECT id FROM posts WHERE is_read = 0 LIMIT 500)'));
+  step('Mark 500 posts read');
+  const five = timed(() => markMany('id IN (SELECT id FROM posts WHERE is_read = 0 LIMIT 500)'));
   results.push({ kind: 'write-bulk', label: 'Mark 500 posts read', ms: five.ms });
-  const all = timed(() => db.exec('UPDATE posts SET is_read = 1 WHERE category_id = 12 AND is_read = 0'));
+  step('Mark a whole category read');
+  const all = timed(() => markMany('category_id = 12'));
   results.push({ kind: 'write-bulk', label: 'Mark a whole category read', ms: all.ms });
-  db.exec('UPDATE posts SET is_read = 0 WHERE id % 5 < 2'); // put unread posts back for the next run
+  step('Mark 20,000 posts unread (putting the test data back)');
+  const reset = timed(() => markMany('id % 5 < 2', [], 0));
+  results.push({ kind: 'write-huge', label: `Mark ${Math.round(count() * 0.4).toLocaleString()} posts unread at once`, ms: reset.ms });
 
   // The totals must stay exact through every change above, including the reset.
+  step('Check the totals against a full recount');
   const recount = timed(totalsMismatches);
   results.push({ kind: 'exact', label: 'Running totals match a full recount', ms: recount.ms, ok: recount.value === 0, detail: recount.value === 0 ? 'All match' : `${recount.value} rows differ` });
 
+  step('');
   post('measured', { results, total: count(), bytes: dbBytes() });
 }
 

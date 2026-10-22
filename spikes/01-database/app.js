@@ -4,7 +4,7 @@
 const $ = (selector) => document.querySelector(selector);
 const report = {
   spike: 'database',
-  version: 2,
+  version: 3,
   started: new Date().toISOString(),
   userAgent: navigator.userAgent,
   standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
@@ -12,7 +12,10 @@ const report = {
 
 // From the requirements: search within 300 ms; lists and single changes feel instant;
 // bulk changes run in the background and the screen never freezes.
-const TARGETS = { search: 300, list: 100, 'write-one': 50, 'write-bulk': 1000, frame: 50, exact: 1000 };
+// Huge changes (a whole backlog at once) run in the background with progress shown, so
+// they get more room than everyday bulk changes.
+const TARGETS = { search: 300, list: 100, 'write-one': 50, 'write-bulk': 1000, 'write-huge': 5000, frame: 50, exact: 1000 };
+const LONG_FRAME = 50;
 // Checks with an "ok" answer pass on correctness; the rest pass on time.
 const passed = (r) => (r.ok !== undefined ? r.ok : r.ms <= TARGETS[r.kind]);
 const fmtMs = (ms) => (ms < 10 ? `${ms.toFixed(1)} ms` : `${Math.round(ms).toLocaleString()} ms`);
@@ -83,14 +86,23 @@ function showResults(data) {
   report.verdict = $('#verdict').textContent;
 }
 
+// Watches for screen freezes while the worker measures: any gap between frames longer
+// than 50 ms, with the step the worker was on. Gaps while the page was hidden (switching
+// apps, the screen turning off) don't count: the browser stops drawing then anyway.
 let watching = false;
-let longestFrame = 0;
+let currentStep = '';
+let longFrames = [];
+let hiddenSince = null;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenSince = performance.now(); });
 function watchFrames() {
   watching = true;
-  longestFrame = 0;
+  longFrames = [];
+  hiddenSince = document.hidden ? performance.now() : null;
   let last = performance.now();
   const tick = (now) => {
-    longestFrame = Math.max(longestFrame, now - last);
+    const gap = now - last;
+    if (gap > LONG_FRAME) longFrames.push({ ms: Math.round(gap), step: currentStep, hidden: hiddenSince !== null && hiddenSince >= last - 1 });
+    hiddenSince = null;
     last = now;
     if (watching) requestAnimationFrame(tick);
   };
@@ -136,14 +148,26 @@ worker.onmessage = async ({ data }) => {
       watchFrames();
       worker.postMessage({ action: 'measure' });
       break;
-    case 'measured':
+    case 'step':
+      currentStep = data.label;
+      if (data.label) $('#verdict').textContent = `Measuring: ${data.label}…`;
+      break;
+    case 'measured': {
       watching = false;
-      data.results.push({ kind: 'frame', label: 'Longest screen freeze while measuring', ms: longestFrame });
+      report.longFrames = longFrames;
+      const counted = longFrames.filter((f) => !f.hidden);
+      const worst = counted.reduce((a, b) => (b.ms > a.ms ? b : a), { ms: 0, step: '' });
+      const skipped = longFrames.length - counted.length;
+      data.results.push({
+        kind: 'frame', label: 'Longest screen freeze while measuring', ms: worst.ms,
+        detail: [worst.ms > LONG_FRAME ? `During: ${worst.step || 'between steps'}` : '', skipped ? `${skipped} pause${skipped > 1 ? 's' : ''} while the page was hidden not counted` : ''].filter(Boolean).join('; '),
+      });
       showResults(data);
       setBusy(false);
       logLine(`Measured ${data.results.length} checks.`);
       showDevice(report.device, report.device.loadMs, report.device.openMs);
       break;
+    }
     case 'wiped':
       $('#results').innerHTML = '<tr><td colspan="4" class="muted">Test data cleared.</td></tr>';
       $('#persisted').textContent = 'Test data cleared.';
