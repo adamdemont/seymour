@@ -4,6 +4,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { BATCH, readUpTo } from '../src/feeds.js';
+import { LIMITS } from '../src/fetcher.js';
 
 const O = 'https://seymour.adam-demont.workers.dev';
 const env = {
@@ -33,7 +34,7 @@ beforeEach(() => {
     assert.ok(!h.has('cookie'));
     const site = sites.get(url);
     if (!site) throw new TypeError('getaddrinfo ENOTFOUND');
-    return site(h);
+    return site(h, init);
   };
 });
 
@@ -246,4 +247,44 @@ test('a feed the app knows is too large is handed back unread', async () => {
   const out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/rss', size: BATCH.feedBytes + 1 }] }))).filter((f) => !f.details.done);
   assert.equal(out[0].details.code, 'large');
   assert.equal(out[0].details.bytes, 0);
+});
+
+test('the time limit covers waiting for a site to answer, not a long download', async () => {
+  const saved = LIMITS.timeoutMs;
+  LIMITS.timeoutMs = 60;
+  try {
+    // Answers at once, then takes 4 times the limit to send everything.
+    sites.set('https://media.example.com/long.mp3', () => new Response(new ReadableStream({
+      async start(c) {
+        for (let k = 0; k < 8; k += 1) { c.enqueue(new Uint8Array(1000)); await new Promise((r) => setTimeout(r, 30)); }
+        c.close();
+      },
+    }), { headers: { 'content-type': 'audio/mpeg' } }));
+    let res = await get(`/api/fetch?url=${q('https://media.example.com/long.mp3')}`);
+    assert.equal(res.status, 200);
+    assert.equal((await res.arrayBuffer()).byteLength, 8000);
+    // Never answers: stopped at the limit.
+    sites.set('https://media.example.com/silent', (h, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))));
+    res = await get(`/api/fetch?url=${q('https://media.example.com/silent')}`);
+    assert.equal((await res.json()).code, 'timeout');
+  } finally {
+    LIMITS.timeoutMs = saved;
+  }
+});
+
+test('a batch gives up on a feed that stalls partway', async () => {
+  const stalled = () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(100)); } }), { headers: { 'content-type': 'application/rss+xml' } });
+  const r = await readUpTo(stalled().body, 1024, 50);
+  assert.equal(r.timedOut, true);
+  assert.equal(r.data, null);
+  const saved = LIMITS.timeoutMs;
+  LIMITS.timeoutMs = 50;
+  try {
+    sites.set('https://feeds.example.com/stalls', stalled);
+    const out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/stalls' }, { url: 'https://feeds.example.com/rss' }] }))).filter((f) => !f.details.done);
+    assert.equal(out.find((f) => f.details.i === 0).details.code, 'timeout');
+    assert.match(out.find((f) => f.details.i === 1).body, /<rss>/);
+  } finally {
+    LIMITS.timeoutMs = saved;
+  }
 });

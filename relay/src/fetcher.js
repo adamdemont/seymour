@@ -5,8 +5,10 @@
 //   The site sees Cloudflare and a plain "Seymour" user agent.
 // - Conditional requests: the app sends the ETag and Last-Modified it last saw, so an
 //   unchanged feed costs a tiny "304 Not Modified" instead of the whole feed.
-// - Limits: 20 seconds to answer. Size limits belong to the routes (feeds.js): batches
-//   carry only small feeds, and the single route streams anything through untouched.
+// - Limits: 20 seconds for a site to start answering (its headers). The download itself
+//   has no time limit here, so a long podcast episode can stream through; batches give
+//   their reading a separate deadline (feeds.js). Size limits also belong to the routes:
+//   batches carry only small feeds, and the single route streams anything untouched.
 
 import { checkAddress, RefusedAddress } from './address.js';
 
@@ -23,10 +25,22 @@ export class FetchProblem extends Error {
 // budget: { left } shared by a batch, because Cloudflare's free plan allows 50 outside
 // requests per relay request, and every redirect is one.
 export async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT, cacheTtl = 0, signal, budget } = {}) {
-  let url = checkAddress(rawUrl);
+  const url = checkAddress(rawUrl);
+  // The time limit covers waiting for headers, across all redirects, and then stops:
+  // aborting later would cut a long download off partway.
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), LIMITS.timeoutMs);
+  const abort = signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal;
+  try {
+    return await follow(url, { etag, modified, range, accept, cacheTtl, budget, abort, timedOut: () => timeout.signal.aborted });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function follow(start, { etag, modified, range, accept, cacheTtl, budget, abort, timedOut }) {
+  let url = start;
   const redirects = [];
-  const timeout = AbortSignal.timeout(LIMITS.timeoutMs);
-  const abort = signal ? AbortSignal.any([signal, timeout]) : timeout;
   for (;;) {
     const headers = new Headers({ 'user-agent': USER_AGENT, accept });
     // Sent at every hop: the ETag and date came from the final address last time, and a
@@ -47,7 +61,7 @@ export async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT
         cf: cacheTtl && !etag && !modified && !range ? { cacheTtl, cacheEverything: true } : undefined,
       });
     } catch (e) {
-      if (timeout.aborted) throw new FetchProblem(`${url.hostname} took longer than ${LIMITS.timeoutMs / 1000} seconds to answer.`, 'timeout');
+      if (timedOut()) throw new FetchProblem(`${url.hostname} took longer than ${LIMITS.timeoutMs / 1000} seconds to answer.`, 'timeout');
       throw new FetchProblem(`Couldn't reach ${url.hostname}: ${e.message}`, 'unreachable');
     }
     if (response.status >= 300 && response.status < 400 && response.status !== 304) {

@@ -86,40 +86,49 @@ export async function fetchOne(request) {
   }
 }
 
-// Reads a whole feed, up to limit bytes: { data, size }, with no data if it's larger.
+// Reads a whole feed, up to limit bytes: { data, size }, with no data if it's larger, or
+// timedOut if the site takes longer than deadline to send it.
 //
 // Reading costs the relay computing time for every piece it handles, and spike 3 measured
 // about 40 ms per megabyte reading piece by piece. So where Cloudflare allows it, the feed
 // is read in one step (readAtLeast, Cloudflare's own addition to streams): up to limit + 1
 // bytes, which is either the whole feed or proof that it's too large. Elsewhere (Node, for
 // the tests) it's read piece by piece.
-export async function readUpTo(body, limit) {
+export async function readUpTo(body, limit, deadline = LIMITS.timeoutMs) {
   let byob = null;
   if (typeof ReadableStreamBYOBReader === 'function' && 'readAtLeast' in ReadableStreamBYOBReader.prototype) {
     try { byob = body.getReader({ mode: 'byob' }); } catch { byob = null; }
   }
-  if (byob) {
-    const { value } = await byob.readAtLeast(limit + 1, new Uint8Array(limit + 1));
-    const size = value?.byteLength || 0;
-    if (size > limit) { byob.cancel(); return { data: null, size }; }
-    byob.releaseLock(); // it stopped short, so the feed has ended
-    return { data: value || new Uint8Array(0), size };
+  const reader = byob || body.getReader();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; reader.cancel().catch(() => {}); }, deadline);
+  try {
+    if (byob) {
+      const { value } = await byob.readAtLeast(limit + 1, new Uint8Array(limit + 1));
+      const size = value?.byteLength || 0;
+      if (timedOut) return { data: null, size, timedOut };
+      if (size > limit) { byob.cancel(); return { data: null, size }; }
+      byob.releaseLock(); // it stopped short, so the feed has ended
+      return { data: value || new Uint8Array(0), size };
+    }
+    const parts = [];
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (timedOut) return { data: null, size, timedOut };
+      if (done) break;
+      size += value.length;
+      if (size > limit) { reader.cancel(); return { data: null, size }; }
+      parts.push(value);
+    }
+    if (parts.length === 1) return { data: parts[0], size };
+    const data = new Uint8Array(size);
+    let at = 0;
+    for (const part of parts) { data.set(part, at); at += part.length; }
+    return { data, size };
+  } finally {
+    clearTimeout(timer);
   }
-  const reader = body.getReader();
-  const parts = [];
-  let size = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) { reader.cancel(); return { data: null, size }; }
-    parts.push(value);
-  }
-  if (parts.length === 1) return { data: parts[0], size };
-  const data = new Uint8Array(size);
-  let at = 0;
-  for (const part of parts) { data.set(part, at); at += part.length; }
-  return { data, size };
 }
 
 const KIND = { start: 1, data: 2, end: 3, done: 4 };
@@ -192,9 +201,10 @@ export async function fetchBatch(request, ctx) {
               throw full();
             }
             carried += expected;
-            const { data, size } = await readUpTo(response.body, BATCH.feedBytes);
+            const { data, size, timedOut } = await readUpTo(response.body, BATCH.feedBytes);
             bytes = size;
             carried += size - expected;
+            if (timedOut) throw new FetchProblem(`${new URL(finalUrl).hostname} took longer than ${LIMITS.timeoutMs / 1000} seconds to send the feed.`, 'timeout');
             if (!data) throw large();
             if (size) await send(KIND.data, i, data);
           } else {
