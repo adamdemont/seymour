@@ -16,10 +16,11 @@
   },
   "observability": { "enabled": false },
   "vars": {
-    "DROPBOX_APP_KEY": "",
-    "MICROSOFT_CLIENT_ID": "",
-    "GOOGLE_CLIENT_ID": "",
-    "GOOGLE_API_KEY": "",
-    "GOOGLE_PROJECT_NUMBER": ""
+    "DROPBOX_APP_KEY": "3nc39jija7iqier",
+    "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",
+    "GOOGLE_CLIENT_ID": "881834065620-v4ar1emcs8e6ja7iv6522d8hcrjd2n44.apps.googleusercontent.com",
+    // Restricted to this site and the Google Picker API.
+    "GOOGLE_API_KEY": "AIzaSyA3dbu1tEEVrlLExXGsNjwPsDIu7t5qHBg",
+    "GOOGLE_PROJECT_NUMBER": "881834065620"
   }
 }
