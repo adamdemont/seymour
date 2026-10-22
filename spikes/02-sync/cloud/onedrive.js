@@ -58,11 +58,10 @@ export class OneDriveCloud {
     const at = (path) => `${APPROOT}:/${encodePath(`${name}/${path}`)}:`;
     return {
       async list() {
-        const out = [];
-        for (const folder of ['devices', 'logs', 'snapshots']) {
-          for (const f of await self.children(`${name}/${folder}`)) if (f.file) out.push({ path: `${folder}/${f.name}`, size: f.size });
-        }
-        return out;
+        // The three folders at once.
+        const folders = ['devices', 'logs', 'snapshots'];
+        const lists = await Promise.all(folders.map((folder) => self.children(`${name}/${folder}`)));
+        return lists.flatMap((items, i) => items.filter((f) => f.file).map((f) => ({ path: `${folders[i]}/${f.name}`, size: f.size })));
       },
       async exists(path) { return Boolean(await self.json(at(path), {}, { ok: [404] })); },
       async read(path) {

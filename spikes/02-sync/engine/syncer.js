@@ -35,6 +35,24 @@ const concat = (pieces, size) => {
   for (const p of pieces) { out.set(p, at); at += p.length; }
   return out;
 };
+// Downloads files in the order they'll be needed, keeping a few under way ahead of the
+// one being applied. Files not asked for are never downloaded beyond that window.
+function prefetcher(paths, read, ahead) {
+  const started = new Map();
+  const start = (i) => {
+    if (i >= 0 && i < paths.length && !started.has(paths[i])) {
+      const p = read(paths[i]);
+      p.catch(() => {}); // reported when that file is asked for
+      started.set(paths[i], p);
+    }
+  };
+  return (path) => {
+    const i = paths.indexOf(path);
+    for (let j = i; j < i + ahead; j += 1) start(j);
+    return started.get(path) ?? read(path);
+  };
+}
+
 const text = { encode: (o) => new TextEncoder().encode(JSON.stringify(o)), decode: (b) => JSON.parse(new TextDecoder().decode(b)) };
 
 export const LIMITS = {
@@ -43,6 +61,7 @@ export const LIMITS = {
   snapshotsKept: 2,
   pullsBeforeHealing: 3, // a gap that lasts this many pulls isn't just a slow listing
   pullsBetweenDeviceChecks: 10, // how often to reread other devices' device.json
+  downloadsAhead: 4,
   activeDays: 90, // devices unseen this long reload from a snapshot when they return
 };
 
@@ -111,13 +130,11 @@ export class Syncer {
   // The coverage of every complete snapshot. Snapshot files never change, so each
   // vector file is read once.
   async snapshotVectors(snapshots) {
-    const out = [];
-    for (const s of snapshots) {
-      if (!s.path || !s.vectorPath) continue;
-      if (!this.vectorCache.has(s.vectorPath)) this.vectorCache.set(s.vectorPath, text.decode(await this.cloud.read(s.vectorPath)).vector);
-      out.push({ ...s, vector: this.vectorCache.get(s.vectorPath) });
-    }
-    return out;
+    const complete = snapshots.filter((s) => s.path && s.vectorPath);
+    await Promise.all(complete.filter((s) => !this.vectorCache.has(s.vectorPath)).map(async (s) => {
+      this.vectorCache.set(s.vectorPath, text.decode(await this.cloud.read(s.vectorPath)).vector);
+    }));
+    return complete.map((s) => ({ ...s, vector: this.vectorCache.get(s.vectorPath) }));
   }
 
   /* ----------------------------------------------------------------- pull */
@@ -126,12 +143,15 @@ export class Syncer {
   async pull() {
     const listing = await this.listing();
     let arrived = 0;
+    // Files are applied one at a time, in order, but downloaded a few ahead.
+    const wanted = [...listing.logs].flatMap(([device, files]) => files.filter((f) => f.last > this.replica.applied(device)).map((f) => f.path));
+    const fetch = prefetcher(wanted, (path) => this.cloud.read(path), LIMITS.downloadsAhead);
     for (const [device, files] of listing.logs) {
       for (const file of files) {
         const applied = this.replica.applied(device);
         if (file.last <= applied) continue;
         if (file.first > applied + 1) break; // a gap: dealt with below
-        const bytes = await this.cloud.read(file.path);
+        const bytes = await fetch(file.path);
         const { header, body } = await decodeFile(bytes, this.key);
         if (header.kind !== 'log' || header.device !== device || header.first !== file.first || header.last !== file.last
           || header.library !== this.libraryId) {
@@ -310,9 +330,7 @@ export class Syncer {
 
   async readDevicesInfo(listing) {
     const { devices } = listing || await this.listing();
-    const out = [];
-    for (const d of devices) out.push((await decodeFile(await this.cloud.read(d.path), this.key)).body);
-    return out;
+    return Promise.all(devices.map(async (d) => (await decodeFile(await this.cloud.read(d.path), this.key)).body));
   }
 
   // If another device has said it's stuck, write a fresh snapshot for it.
