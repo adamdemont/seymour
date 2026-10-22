@@ -4,7 +4,6 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { BATCH } from '../src/feeds.js';
-import { LIMITS } from '../src/fetcher.js';
 
 const O = 'https://seymour.adam-demont.workers.dev';
 const env = {
@@ -22,7 +21,8 @@ beforeEach(() => {
     ['https://feeds.example.com/moved', () => new Response(null, { status: 301, headers: { location: '/rss' } })],
     ['https://feeds.example.com/sneaky', () => new Response(null, { status: 302, headers: { location: 'http://169.254.169.254/latest/meta-data/' } })],
     ['https://feeds.example.com/loop', () => new Response(null, { status: 302, headers: { location: '/loop' } })],
-    ['https://feeds.example.com/huge', () => new Response(new Uint8Array(LIMITS.maxBytes + 10), { headers: { 'content-length': String(LIMITS.maxBytes + 10) } })],
+    ['https://feeds.example.com/huge', () => new Response(new Uint8Array(BATCH.feedBytes + 10), { headers: { 'content-length': String(BATCH.feedBytes + 10) } })],
+    ['https://feeds.example.com/gzipped', () => new Response('<rss/>', { headers: { 'content-type': 'application/rss+xml', 'content-encoding': 'gzip' } })],
     ['https://feeds.example.com/missing', () => new Response('nope', { status: 404 })],
     ['https://media.example.com/episode.mp3', (h) => (h.get('range') ? new Response(new Uint8Array(100), { status: 206, headers: { 'content-range': 'bytes 0-99/5000', 'content-type': 'audio/mpeg' } }) : new Response(new Uint8Array(5000), { headers: { 'content-type': 'audio/mpeg' } }))],
   ]);
@@ -88,6 +88,11 @@ test('refuses private addresses, including through a redirect, and stops redirec
   assert.equal((await res.json()).code, 'too_many_redirects');
 });
 
+test('keeps the site\'s compression, so Cloudflare passes the body through untouched', async () => {
+  const res = await get(`/api/fetch?url=${q('https://feeds.example.com/gzipped')}`);
+  assert.equal(res.headers.get('content-encoding'), 'gzip');
+});
+
 test('passes Range requests through for media', async () => {
   const res = await worker.fetch(new Request(`${O}/api/fetch?url=${q('https://media.example.com/episode.mp3')}`, { headers: { 'sec-fetch-site': 'same-origin', range: 'bytes=0-99' } }), env, {});
   assert.equal(res.status, 206);
@@ -113,7 +118,9 @@ test('a batch checks many feeds in one request and reports each one', async () =
     { url: 'https://nowhere.example.com/feed' },
   ];
   const res = await post('/api/fetch-batch', { items });
-  assert.equal(res.headers.get('x-seymour-format'), 'frames-2');
+  assert.equal(res.headers.get('x-seymour-format'), 'frames-3');
+  // Not labelled as text, so Cloudflare doesn't spend computing time compressing it.
+  assert.equal(res.headers.get('content-type'), 'application/octet-stream');
   const out = await frames(res);
   assert.equal(out.at(-1).details.done, true);
   const byIndex = Object.fromEntries(out.filter((f) => !f.details.done).map((f) => [f.details.i, f]));
@@ -122,7 +129,7 @@ test('a batch checks many feeds in one request and reports each one', async () =
   assert.equal(byIndex[1].details.status, 304); assert.equal(byIndex[1].body, '');
   assert.equal(byIndex[2].details.finalUrl, 'https://feeds.example.com/rss');
   assert.equal(byIndex[3].details.code, 'refused');
-  assert.equal(byIndex[4].details.code, 'too_large');
+  assert.equal(byIndex[4].details.code, 'large');
   assert.equal(byIndex[5].details.status, 404); assert.equal(byIndex[5].body, '');
   assert.equal(byIndex[6].details.code, 'unreachable');
 });
@@ -166,4 +173,28 @@ test('feeds arriving at the same time come back intact, piece by piece', async (
     assert.equal(f.body, Array.from({ length: 50 }, (_, k) => `${l}${k};`).join(''));
     assert.equal(f.details.bytes, f.body.length);
   }
+});
+
+test('a batch carries only small feeds, and only so much in total', async () => {
+  // A feed that doesn't declare its size is caught while it streams.
+  const chunk = new Uint8Array(256 * 1024).fill(60);
+  const stream = (pieces) => () => new Response(new ReadableStream({
+    start(c) { for (let k = 0; k < pieces; k += 1) c.enqueue(chunk); c.close(); },
+  }), { headers: { 'content-type': 'application/rss+xml' } });
+  sites.set('https://feeds.example.com/big-undeclared', stream(5)); // 1.25 MB
+  for (let k = 0; k < 8; k += 1) sites.set(`https://feeds.example.com/medium-${k}`, stream(3)); // 768 KB each
+  let out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/big-undeclared' }] }))).filter((f) => !f.details.done);
+  assert.equal(out[0].details.code, 'large');
+  assert.ok(out[0].details.bytes <= BATCH.feedBytes + chunk.length);
+  // Eight medium feeds add up to 6 MB. The six that start together are carried in full;
+  // the two that start once the batch is full are handed back unread.
+  out = (await frames(await post('/api/fetch-batch', { items: [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ url: `https://feeds.example.com/medium-${k}` })) }))).filter((f) => !f.details.done);
+  const carried = out.filter((f) => !f.details.code);
+  const handedBack = out.filter((f) => f.details.code === 'full');
+  assert.equal(carried.length + handedBack.length, 8);
+  assert.ok(carried.length >= 2 && handedBack.length >= 2, `${carried.length} carried, ${handedBack.length} handed back`);
+  for (const f of carried) assert.equal(f.body.length, 3 * chunk.length);
+  const read = out.reduce((n, f) => n + (f.details.bytes || 0), 0);
+  assert.ok(read <= BATCH.totalBytes + BATCH.parallel * BATCH.feedBytes, `read ${read} bytes`);
+  for (const f of handedBack) assert.equal(f.details.bytes, 0);
 });

@@ -8,7 +8,7 @@ document and decision records.
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
-| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Safe and works for all six types; needs Cloudflare's $5-a-month plan at public launch |
+| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Safe and works for all six types; reworked to fit Cloudflare's free plan (being measured) |
 
 ## Running locally
 
@@ -228,21 +228,38 @@ Seymour's relay, a Cloudflare Worker, to fetch them. The relay keeps nothing.
 
 ### Limits that shape it (Cloudflare's free plan)
 
-- 100,000 relay requests a day for everyone, 10 ms of computing per request, and 50
-  outside requests per relay request.
-- **One feed per request wouldn't scale.** Someone with 400 feeds checked hourly would
-  use 9,600 requests a day: the free plan would cover about ten such people.
-- **So routine checks go in batches** of up to 30 feeds per request: 14 requests for
-  400 feeds.
-- **Each feed is passed back exactly as the site sent it**, in a simple framed format, so
-  the relay never spends its 10 ms decoding feeds. The app decodes and detects them.
+Seymour has no running costs ([decision 1](../docs/decisions/0001-no-running-costs.md)),
+so the relay must fit the free plan:
+
+- 100,000 relay requests a day for everyone, reset at midnight UTC
+- 10 ms of computing per request
+- 50 outside requests per relay request
+
+How the app and relay keep within it:
+
+- **Straight from the site when possible.** Feeds whose sites allow web pages to read
+  them don't use the relay at all.
+- **Batches for routine checks.** One feed per request wouldn't scale: someone with 400
+  feeds checked hourly would use 9,600 requests a day, so the free plan would cover
+  about ten such people. A batch carries up to 30 feeds, so 400 feeds take 14 requests.
+- **Batches carry only small feeds.** Reading a feed costs computing time, so each feed
+  in a batch can be up to 1 MB and the whole batch about 2 MB. Larger feeds come back
+  marked "large", and the app fetches them on their own from then on.
+- **Single fetches never read the feed.** The site's compression passes straight through
+  to the device, which Cloudflare does without decompressing it. A 10 MB podcast feed
+  costs the same computing time as a tiny one.
+- **Nothing is compressed by the relay.** Compressing costs far more computing time than
+  the free plan allows (see Findings), so batch answers aren't labelled as text.
 
 ### How it works
 
-- `GET /api/fetch?url=` fetches one address, streamed through. It's used for pages,
-  feeds and large files such as podcast episodes, and Range requests work.
-- `POST /api/fetch-batch` checks up to 30 feeds in one request, six at a time. Each
-  feed's result is sent as soon as it's ready.
+- `GET /api/fetch?url=` fetches one address and passes it through untouched, with the
+  site's compression. It's used for pages, large feeds and large files such as podcast
+  episodes, and Range requests work.
+- `POST /api/fetch-batch` checks up to 30 small feeds in one request, six at a time.
+  Each feed's result is sent as soon as it's ready. A feed over 1 MB comes back marked
+  "large". Once the batch has carried 2 MB, any further changed feed comes back marked
+  "full", unread, for the app to fetch on its own.
 - **Conditional requests:** the app sends back each feed's ETag and Last-Modified, so
   an unchanged feed is a tiny "304 Not Modified".
 - **Safety:** only http and https on ports 80, 443, 8080 and 8443 are fetched. Private,
@@ -287,19 +304,23 @@ Seymour's relay, a Cloudflare Worker, to fetch them. The relay keeps nothing.
 
 ### Findings
 
-- **Computing time is the constraint.** Passing feed text through the relay costs tens of
-  milliseconds per megabyte. A batch carrying 23 MB used up to about a second, against
-  the free plan's 10 ms. Cloudflare didn't stop it during testing, but it can.
-  Streaming without copying made no measurable difference, so the cost is in the
-  platform's handling (decompression), not in the relay's own code.
-- **The free plan can't serve the public anyway.** It allows 100,000 requests a day for
-  everyone. Workers Paid ($5 a month) includes 10 million requests and 30 million
-  computing-milliseconds a month. Estimates for someone with 400 feeds checked hourly:
-  - about 10,000 requests and 250,000 computing-ms a month
-  - the base plan covers roughly 100 such people
-  - beyond that, it's under a cent per person per month
-
-  Decision for the public launch: Workers Paid. Development stays on the free plan.
+- **Computing time is the constraint.** A batch carrying 23 MB of feeds, compressed on
+  the way to the device, used up to about a second of computing time, against the free
+  plan's 10 ms. Cloudflare allows occasional overruns but stops a Worker that runs over
+  consistently. Streaming without copying made no measurable difference, so the cost is
+  in decompressing and recompressing, not in the relay's own code.
+  - **Fix:** single fetches pass the site's compression straight through (Cloudflare
+    documents that this skips decompressing). Batches carry only small feeds and aren't
+    recompressed.
+  - The free-plan check on the spike page measures the result.
+- **Workers Paid isn't planned.** Seymour has no running costs
+  ([decision 1](../docs/decisions/0001-no-running-costs.md)). For the record:
+  - Workers Paid costs $5 a month and includes 10 million requests and 30 million
+    computing-milliseconds.
+  - Someone with 400 feeds checked hourly would use about 10,000 requests and 250,000
+    computing-ms a month, so the base plan would cover roughly 100 such people.
+  - The Android app needs no relay. Web users who outgrow the shared free allowance can
+    deploy their own relay, with their own free allowance.
 - **Some sites never say a feed is unchanged.** YouTube, Reddit, Lemmy, Discourse and
   Google Calendar send no ETag or Last-Modified. NPR, Daring Fireball and Lex Fridman
   send them but answer 200 anyway. The app checks these less often, adapting to how
@@ -309,7 +330,7 @@ Seymour's relay, a Cloudflare Worker, to fetch them. The relay keeps nothing.
   episode. The app checks them through the streamed single-fetch route (no batching).
   Feeds over 1 MB are therefore kept out of batches.
 - **Some sites refuse Cloudflare's network.** Hacker News answers 419. hnrss.org carries
-  the same posts. A future native app doesn't need the relay for feeds at all.
+  the same posts. The Android app doesn't need the relay for feeds at all.
 - **Outside APIs (YouTube, Podcast Index, ticket and event services)** use the same
   route with Seymour's keys added and per-device limits. The open questions there are
   quotas and approvals, not the relay, so they move to the Phase 1 API-access task.
