@@ -61,13 +61,10 @@ export class DropboxCloud {
     const self = this;
     return {
       async list() {
-        const out = [];
-        for (const folder of ['devices', 'logs', 'snapshots']) {
-          for (const e of await self.listFolder(full(folder))) {
-            if (e['.tag'] === 'file') out.push({ path: `${folder}/${e.name}`, size: e.size });
-          }
-        }
-        return out;
+        // The three folders at once.
+        const folders = ['devices', 'logs', 'snapshots'];
+        const lists = await Promise.all(folders.map((folder) => self.listFolder(full(folder))));
+        return lists.flatMap((entries, i) => entries.filter((e) => e['.tag'] === 'file').map((e) => ({ path: `${folders[i]}/${e.name}`, size: e.size })));
       },
       async exists(path) {
         const { status } = await self.rpc('files/get_metadata', { path: full(path) }, [409]);

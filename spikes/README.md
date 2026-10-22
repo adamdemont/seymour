@@ -154,8 +154,33 @@ without the search index, 43 MB with it). It would load faster, but it would tie
 cloud format to the app's database layout. The streamed snapshot is kept for now; the
 phone tests decide.
 
+### Real devices: OneDrive (October 22)
+
+A Windows desktop (Edge) and a Galaxy S21 (Chrome) shared one encrypted library through
+OneDrive on a work Microsoft account.
+
+| | Result |
+| --- | --- |
+| Create the library and set the passphrase (desktop) | 1.0 s |
+| Join it on the S21, including unlocking (1.1 s) | 6.3 s, 8 changes |
+| Send 5 new posts / 3 read marks / a rename | 1.4 s / 1.9 s / 1.6 s |
+| Routine check every 60 seconds, nothing new | 0.8–1.1 s, 3 requests |
+| Sync when the page opens | 2.1–3.8 s, 5–12 requests, one after another |
+| Changes made on one device seen on the other | Yes, both ways |
+
+Found and fixed along the way:
+- **Reading the account name needs User.Read.** The app-folder permission doesn't cover
+  it.
+- **Refreshes must ask only for granted scopes.** Microsoft only renews a sign-in for the
+  scopes it was given, so each device now sends its own scopes back with a refresh.
+- **Empty passphrase message.** Joining an encrypted library with the box empty showed
+  Argon2's "Password must be specified".
+- **A tab from before the take-turns fix held the database.** The page now explains this.
+- **Slow sync when the page opens.** It made its requests one after another. Listings,
+  device files and snapshot details are now fetched at once, and log files download a
+  few ahead of being applied.
+
 ### Still to prove on real devices
 
-Sign-in and staying signed in with each provider; listing, reading and writing in each
-provider's folder; two devices syncing; and the full-size test (building, uploading,
+Dropbox and Google Drive, the same way; and the full-size test (building, uploading,
 snapshotting and starting fresh) on the Pixel 3a.

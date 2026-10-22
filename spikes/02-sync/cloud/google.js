@@ -118,17 +118,17 @@ export class GoogleCloud {
     };
     return {
       async list() {
-        const out = [];
-        for (const folder of ['devices', 'logs', 'snapshots']) {
+        // The three folders at once.
+        const folders = ['devices', 'logs', 'snapshots'];
+        const lists = await Promise.all(folders.map(async (folder) => {
           const id = await self.folder(`${name}/${folder}`, false);
-          if (!id) continue;
-          for (const f of await self.find(`'${id}' in parents`, 'files(id,name,size)')) {
-            const path = `${folder}/${f.name}`;
-            files.set(path, f.id);
-            out.push({ path, size: Number(f.size || 0) });
-          }
-        }
-        return out;
+          return id ? self.find(`'${id}' in parents`, 'files(id,name,size)') : [];
+        }));
+        return lists.flatMap((items, i) => items.map((f) => {
+          const path = `${folders[i]}/${f.name}`;
+          files.set(path, f.id);
+          return { path, size: Number(f.size || 0) };
+        }));
       },
       async exists(path) { return Boolean(await locate(path)); },
       async read(path) {
