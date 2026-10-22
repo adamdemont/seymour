@@ -8,7 +8,7 @@ document and decision records.
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
-| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Built and tested locally; waiting on real-network results |
+| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Safe and works for all six types; needs Cloudflare's $5-a-month plan at public launch |
 
 ## Running locally
 
@@ -266,3 +266,50 @@ Seymour's relay, a Cloudflare Worker, to fetch them. The relay keeps nothing.
 - **Tests:** 26 pass, covering addresses in every form, redirects to private
   addresses, loops, size limits, Range requests, batches, the outside-request budget,
   app-only access and limits.
+
+### Real network (October 22, Windows desktop)
+
+| | First check | Checked again |
+| --- | --- | --- |
+| Feeds fetched (of 25, in one relay request) | 24 (Hacker News refuses Cloudflare: 419) | 24 |
+| Feed type detected correctly | 24 of 24 | — |
+| Unchanged ("304", almost free) | — | 12 |
+| Feed text | 22.6 MB | 5.2 MB |
+| Over the network, compressed | 3.6 MB | 0.8 MB |
+| Time | 3.9 s | 3.4 s |
+
+- **Safety:** 18 of 18 unsafe addresses were turned away. Two public names that point at
+  127.0.0.1 were blocked by Cloudflare itself (status 530).
+- **Limits:** of 130 rapid requests, 101 were answered and 29 turned away.
+- **Feed discovery:** theverge.com led to its feed, which was detected as a blog.
+- **Shared cache:** Cloudflare's cache works on workers.dev. Repeat fetches within five
+  minutes show REVALIDATED and EXPIRED, so a popular feed is fetched once for everyone.
+
+### Findings
+
+- **Computing time is the constraint.** Passing feed text through the relay costs tens of
+  milliseconds per megabyte. A batch carrying 23 MB used up to about a second, against
+  the free plan's 10 ms. Cloudflare didn't stop it during testing, but it can.
+  Streaming without copying made no measurable difference, so the cost is in the
+  platform's handling (decompression), not in the relay's own code.
+- **The free plan can't serve the public anyway.** It allows 100,000 requests a day for
+  everyone. Workers Paid ($5 a month) includes 10 million requests and 30 million
+  computing-milliseconds a month. Estimates for someone with 400 feeds checked hourly:
+  - about 10,000 requests and 250,000 computing-ms a month
+  - the base plan covers roughly 100 such people
+  - beyond that, it's under a cent per person per month
+
+  Decision for the public launch: Workers Paid. Development stays on the free plan.
+- **Some sites never say a feed is unchanged.** YouTube, Reddit, Lemmy, Discourse and
+  Google Calendar send no ETag or Last-Modified. NPR, Daring Fireball and Lex Fridman
+  send them but answer 200 anyway. The app checks these less often, adapting to how
+  often each one actually changes, and skips re-reading any feed whose content hash
+  hasn't changed.
+- **Large feeds go one at a time.** Podcast feeds run to 2–10 MB, since they list every
+  episode. The app checks them through the streamed single-fetch route (no batching).
+  Feeds over 1 MB are therefore kept out of batches.
+- **Some sites refuse Cloudflare's network.** Hacker News answers 419. hnrss.org carries
+  the same posts. A future native app doesn't need the relay for feeds at all.
+- **Outside APIs (YouTube, Podcast Index, ticket and event services)** use the same
+  route with Seymour's keys added and per-device limits. The open questions there are
+  quotas and approvals, not the relay, so they move to the Phase 1 API-access task.
