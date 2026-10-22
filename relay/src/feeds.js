@@ -2,7 +2,7 @@
 //
 //   GET  /api/fetch?url=...   one address, passed straight through: pages, large feeds, and
 //                             large files like podcast episodes (Range requests work)
-//   POST /api/fetch-batch     up to 30 small feeds in one request, for routine checks
+//   POST /api/fetch-batch     up to 12 small feeds in one request, for routine checks
 //
 // Seymour runs on Cloudflare's free plan, which allows 100,000 relay requests a day across
 // everyone and 10 ms of computing per request. Both routes are built around those limits.
@@ -11,12 +11,17 @@
 // brotli) goes to the device untouched, so Cloudflare doesn't decompress and recompress it,
 // and a 10 MB podcast feed costs the same computing time as a tiny one.
 //
-// Batches save requests: someone with 400 feeds checks them in 14 requests, not 400. A
-// batch has to read each feed to put it in its answer, and reading costs computing time,
-// so batches only carry small feeds, and only so much in total. On a routine check most
-// feeds are unchanged ("304 Not Modified"), which costs almost nothing. Anything too big
+// Batches save requests: someone with 400 feeds checks them in about 34 requests, not 400.
+// What a batch costs was measured on Cloudflare (spike 3, October 22):
+//
+//   about 1 ms, plus 0.3 to 0.65 ms per feed (more when each feed is on a different site,
+//   since each needs its own connection), plus about 5 ms per megabyte the relay reads
+//
+// So a batch holds at most 12 feeds and reads at most 512 KB, and the app packs each batch
+// by its expected cost (spikes/03-relay/app.js). On a routine check most feeds are
+// unchanged ("304 Not Modified"), which costs only the per-feed part. Anything too big
 // for a batch comes back marked "large" (or "full"), and the app fetches it through the
-// single route.
+// single route, which costs about 1 to 2 ms whatever the size.
 //
 // A batch answer is a stream of messages, so each feed is sent as soon as it's ready.
 // Every message says which feed it belongs to:
@@ -34,9 +39,10 @@
 import { safeFetch, FetchProblem, LIMITS } from './fetcher.js';
 import { RefusedAddress } from './address.js';
 
-// 30 feeds leaves room within the 50-request allowance for some of them to redirect.
-// feedBytes and totalBytes keep a batch's reading within the free plan's computing time.
-export const BATCH = { maxItems: 30, parallel: 6, cacheTtl: 300, subrequests: 48, feedBytes: 1024 * 1024, totalBytes: 2 * 1024 * 1024 };
+// maxItems, feedBytes and totalBytes keep a batch within the free plan's 10 ms (see above).
+// subrequests: Cloudflare's 50 outside requests per relay request, less a margin; every
+// redirect counts as one.
+export const BATCH = { maxItems: 12, parallel: 6, cacheTtl: 300, subrequests: 48, feedBytes: 256 * 1024, totalBytes: 512 * 1024 };
 
 const encoder = new TextEncoder();
 // content-encoding keeps the site's compression: with it, Cloudflare passes the body through
@@ -177,15 +183,18 @@ export async function fetchBatch(request, ctx) {
               response.body.cancel();
               throw large();
             }
-            // Once the batch is full, changed feeds are handed back unread. Feeds already
-            // arriving finish (each is at most 1 MB), so no reading is wasted.
-            if (carried >= BATCH.totalBytes) {
+            // Once the batch is full, changed feeds are handed back unread. A feed whose
+            // size the app knows is counted before it's read, so feeds arriving together
+            // can't overfill the batch; the first one is always read.
+            const expected = Math.max(0, Number(item.size) || 0);
+            if (carried >= BATCH.totalBytes || (carried > 0 && carried + expected > BATCH.totalBytes)) {
               response.body.cancel();
               throw full();
             }
+            carried += expected;
             const { data, size } = await readUpTo(response.body, BATCH.feedBytes);
             bytes = size;
-            carried += size;
+            carried += size - expected;
             if (!data) throw large();
             if (size) await send(KIND.data, i, data);
           } else {

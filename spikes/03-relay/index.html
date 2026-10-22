@@ -58,10 +58,10 @@
 
   <h2><span class="step">1</span> Free-plan check</h2>
   <div class="card">
-    <p>Checks 25 real feeds of all six types the way Seymour will on Cloudflare's free plan: straight from each site when the site allows it, small feeds through the relay in one batch, and large ones through the relay on their own. Ten seconds later it checks them all again, asking each site only for what changed. Takes about half a minute.</p>
+    <p>Checks 25 real feeds of all six types the way Seymour will on Cloudflare's free plan: straight from each site when the site allows it, small feeds through the relay in batches sized to stay within the plan's computing limit, and large ones through the relay on their own. It then checks them twice more, ten seconds apart, asking each site only for what changed. Takes about a minute.</p>
     <div class="row"><button class="primary" data-do="samples">Run the free-plan check</button></div>
     <p id="samples-summary"></p>
-    <table><thead><tr><th>Feed</th><th>How</th><th>First check</th><th>Checked again</th></tr></thead><tbody id="samples"><tr><td colspan="4" class="muted">Not checked yet.</td></tr></tbody></table>
+    <table><thead><tr><th>Feed</th><th>How</th><th>First check</th><th>Second</th><th>Third</th></tr></thead><tbody id="samples"><tr><td colspan="5" class="muted">Not checked yet.</td></tr></tbody></table>
   </div>
 
   <h2><span class="step">2</span> Measure batch costs</h2>
