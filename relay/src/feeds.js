@@ -1,33 +1,47 @@
 // The relay's feed and page routes.
 //
-//   GET  /api/fetch?url=...   one address, streamed straight through: pages, feeds, and
+//   GET  /api/fetch?url=...   one address, passed straight through: pages, large feeds, and
 //                             large files like podcast episodes (Range requests work)
-//   POST /api/fetch-batch     up to 30 feeds in one request, for routine checks
+//   POST /api/fetch-batch     up to 30 small feeds in one request, for routine checks
 //
-// Cloudflare's free plan allows 100,000 relay requests a day across everyone, so routine
-// checks go in batches: someone with 400 feeds checks them in 14 requests, not 400.
+// Seymour runs on Cloudflare's free plan, which allows 100,000 relay requests a day across
+// everyone and 10 ms of computing per request. Both routes are built around those limits.
 //
-// A batch answer is a stream of small messages, so feeds pass straight through without
-// the relay copying or decoding them (which would use up its computing time). Several
-// feeds arrive at once, so every message says which feed it belongs to:
+// The single route never reads what it passes along. The site's own compression (gzip or
+// brotli) goes to the device untouched, so Cloudflare doesn't decompress and recompress it,
+// and a 10 MB podcast feed costs the same computing time as a tiny one.
+//
+// Batches save requests: someone with 400 feeds checks them in 14 requests, not 400. A
+// batch has to read each feed to put it in its answer, and reading costs computing time,
+// so batches only carry small feeds, and only so much in total. On a routine check most
+// feeds are unchanged ("304 Not Modified"), which costs almost nothing. Anything too big
+// for a batch comes back marked "large" (or "full"), and the app fetches it through the
+// single route.
+//
+// A batch answer is a stream of small messages, so several feeds can arrive at once.
+// Every message says which feed it belongs to:
 //
 //   [1 byte: kind] [2 bytes: feed number] [4 bytes: length] [that many bytes]
 //
 //   kind 1  start: details as JSON (status, final address, ETag, Last-Modified, type)
-//   kind 2  a piece of the feed, exactly as the site sent it
+//   kind 2  a piece of the feed, exactly as the site sent it (decompressed)
 //   kind 3  end: JSON with the size and time, or the problem if it failed
 //   kind 4  the whole batch is done
 //
-// The answer is labelled as text so Cloudflare compresses it on the way to the device.
+// The answer isn't labelled as text, so Cloudflare doesn't compress it: compressing costs
+// far more computing time than the free plan allows (about a second for 23 MB in spike 3).
 
 import { safeFetch, FetchProblem, LIMITS } from './fetcher.js';
 import { RefusedAddress } from './address.js';
 
 // 30 feeds leaves room within the 50-request allowance for some of them to redirect.
-export const BATCH = { maxItems: 30, parallel: 6, cacheTtl: 300, subrequests: 48 };
+// feedBytes and totalBytes keep a batch's reading within the free plan's computing time.
+export const BATCH = { maxItems: 30, parallel: 6, cacheTtl: 300, subrequests: 48, feedBytes: 1024 * 1024, totalBytes: 2 * 1024 * 1024 };
 
 const encoder = new TextEncoder();
-const PASS_HEADERS = ['content-type', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified', 'cache-control'];
+// content-encoding keeps the site's compression: with it, Cloudflare passes the body through
+// without decompressing it (and without counting that as the relay's computing time).
+const PASS_HEADERS = ['content-type', 'content-encoding', 'content-length', 'content-range', 'accept-ranges', 'etag', 'last-modified', 'cache-control'];
 
 const problem = (e) => ({
   error: e.message,
@@ -56,7 +70,7 @@ export async function fetchOne(request) {
       'access-control-expose-headers': 'x-seymour-status, x-seymour-final-url, x-seymour-redirects, x-seymour-ms, x-seymour-cache, etag, last-modified, content-range',
     });
     for (const h of PASS_HEADERS) if (response.headers.has(h)) headers.set(h, response.headers.get(h));
-    // Streamed straight through: the relay never holds the whole file.
+    // Passed straight through, never read: the relay never holds or decodes the file.
     return new Response(response.status === 304 ? null : response.body, {
       status: response.status === 304 || response.status === 206 || response.ok ? response.status : 502,
       headers,
@@ -98,6 +112,10 @@ export async function fetchBatch(request, ctx) {
   };
   const sendJson = (kind, index, obj) => send(kind, index, encoder.encode(JSON.stringify(obj)));
   const budget = { left: BATCH.subrequests };
+  let carried = 0; // feed bytes in this batch so far
+  // "large": keep this feed out of batches. "full": just this once; fetch it on its own.
+  const large = () => new FetchProblem('This feed is too large for a batch. Fetch it on its own.', 'large');
+  const full = () => new FetchProblem('This batch is full. Fetch this feed on its own.', 'full');
 
   const work = (async () => {
     let next = 0;
@@ -116,14 +134,25 @@ export async function fetchBatch(request, ctx) {
             modified: response.headers.get('last-modified') || '', cache: response.headers.get('cf-cache-status') || 'none',
           });
           if (response.ok && response.body) {
-            const declared = Number(response.headers.get('content-length'));
-            if (declared > LIMITS.maxBytes) throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, 'too_large');
+            // The declared size is the compressed size, so anything over the limit here is
+            // certainly too large once decompressed.
+            if (Number(response.headers.get('content-length')) > BATCH.feedBytes) {
+              response.body.cancel();
+              throw large();
+            }
+            // Once the batch is full, changed feeds are handed back unread. Feeds already
+            // arriving finish (each is at most 1 MB), so no reading is wasted.
+            if (carried >= BATCH.totalBytes) {
+              response.body.cancel();
+              throw full();
+            }
             const reader = response.body.getReader();
             for (;;) {
               const { value, done } = await reader.read();
               if (done) break;
               bytes += value.length;
-              if (bytes > LIMITS.maxBytes) { reader.cancel(); throw new FetchProblem(`The file is larger than ${LIMITS.maxBytes / 1048576} MB.`, 'too_large'); }
+              carried += value.length;
+              if (bytes > BATCH.feedBytes) { reader.cancel(); throw large(); }
               await send(KIND.data, i, value); // passed along as it arrives, never copied
             }
           } else {
@@ -140,7 +169,7 @@ export async function fetchBatch(request, ctx) {
     await writer.close();
   })().catch((e) => writer.abort(e));
   ctx?.waitUntil?.(work);
-  return new Response(readable, { headers: { 'content-type': 'text/plain; charset=x-user-defined', 'x-seymour-format': 'frames-2', 'cache-control': 'no-store' } });
+  return new Response(readable, { headers: { 'content-type': 'application/octet-stream', 'x-seymour-format': 'frames-3', 'cache-control': 'no-store' } });
 }
 
 export { LIMITS };

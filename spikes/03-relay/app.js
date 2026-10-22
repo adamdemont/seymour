@@ -8,7 +8,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const kb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1000 ? `${Math.round(b / 1000)} KB` : `${b} B`);
 const sec = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
-const report = { spike: 'relay', version: 1, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
+const report = { spike: 'relay', version: 2, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
 
 // Each device sends a random id so its per-minute limit is its own. It isn't stored by
 // the relay; it only keys a counter that lasts a minute.
@@ -27,65 +27,201 @@ function logLine(text) {
 }
 function banner(text) { $('#banner').hidden = !text; $('#banner').textContent = text || ''; }
 
-/* --------------------------------------------------------------- batch */
+/* ------------------------------------------------------ free-plan check */
 
-let lastSeen = new Map(); // url -> { etag, modified }
+// Checks the sample feeds the way Seymour will on Cloudflare's free plan:
+//   1. Directly from the site, when the site allows it (no relay request at all).
+//   2. Small feeds through the relay in one batch.
+//   3. Large feeds, and any the batch hands back, through the relay one at a time, with
+//      the site's compression passed straight through.
+// Then it checks them all again, asking each site only for what changed.
 
-async function checkBatch(round) {
-  const items = SAMPLES.map((s) => ({ url: s.url, ...(round > 1 ? lastSeen.get(s.url) : {}) }));
-  const rows = new Map(SAMPLES.map((s, i) => [i, s]));
-  $('#samples').innerHTML = SAMPLES.map((s, i) => `<tr id="row-${i}"><td>${esc(s.name)}<br><span class="muted">${esc(typeLabel(s.type))}</span></td><td class="muted">Waiting…</td><td class="num"></td><td class="num"></td></tr>`).join('');
+const ROUTE = { direct: 'Direct', batch: 'Relay, in a batch', alone: 'Relay, on its own' };
+const FREE_DAILY = 100_000;
+let plan = null; // url -> { route, etag, modified, hash }
+
+async function pool(list, lanes, fn) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(lanes, list.length) }, async () => {
+    while (next < list.length) { const k = next++; await fn(list[k], k); }
+  }));
+}
+
+async function hashOf(bytes) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(h.subarray(0, 12), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Straight from the site. Works only when the site allows other websites to read its
+// feed; otherwise the browser blocks it and the feed needs the relay. "no-cache" makes
+// the browser ask the site whether its stored copy is still current.
+async function fetchDirect(url) {
+  if (!url.startsWith('https:')) return null; // a secure page can't fetch plain http
   const t0 = performance.now();
-  const entriesBefore = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/fetch-batch')).length;
+  try {
+    const res = await fetch(url, { mode: 'cors', credentials: 'omit', cache: 'no-cache', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) { res.body?.cancel(); return null; }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    return { status: 200, bytes, contentType: res.headers.get('content-type') || '', finalUrl: res.url || url, ms: performance.now() - t0 };
+  } catch {
+    return null;
+  }
+}
+
+async function relayBatch(list, counter) {
+  counter.requests += 1;
+  const items = list.map((s) => ({ url: s.url, etag: plan.get(s.url)?.etag, modified: plan.get(s.url)?.modified }));
   const res = await fetch('/api/fetch-batch', { method: 'POST', headers: { 'content-type': 'application/json', ...relayHeaders }, body: JSON.stringify({ items }) });
-  if (!res.ok) throw new Error(`The relay answered ${res.status}: ${await res.text()}`);
-  const firstByte = performance.now() - t0;
-  const results = [];
+  if (!res.ok) throw new Error(`The relay answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const out = [];
   for await (const { details, body } of readFrames(res)) {
     if (details.done) break;
-    const s = rows.get(details.i);
-    let found = null;
-    let cell;
-    if (details.error) {
-      cell = `<span class="badge bad">Failed</span> ${esc(details.error)}`;
-    } else if (details.status === 304) {
-      cell = '<span class="badge info">Unchanged</span> (304)';
-    } else if (details.status !== 200) {
-      cell = `<span class="badge bad">${details.status}</span>`;
-    } else {
-      found = detect(body, details.contentType, details.finalUrl || s.url);
-      const right = found.type === s.type;
-      cell = found.type
-        ? `<span class="badge ${right ? 'ok' : 'bad'}">${esc(typeLabel(found.type))}</span> ${found.items} items, ${esc(found.format)}`
-        : `<span class="badge bad">Not a feed</span> ${esc(found.format)}`;
-      lastSeen.set(s.url, { etag: details.etag || undefined, modified: details.modified || undefined });
+    out.push({ s: list[details.i], details, body });
+  }
+  return out;
+}
+
+async function relayAlone(s, counter) {
+  counter.requests += 1;
+  const seen = plan.get(s.url) || {};
+  const extra = `${seen.etag ? `&etag=${encodeURIComponent(seen.etag)}` : ''}${seen.modified ? `&modified=${encodeURIComponent(seen.modified)}` : ''}`;
+  return fetchOne(s.url, { extra });
+}
+
+// What crossed the network for the relay's answers in this round (after compression).
+async function relayNetworkBytes(expected) {
+  let entries = [];
+  for (let tries = 0; tries < 30; tries += 1) {
+    entries = performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/fetch'));
+    if (entries.length >= expected) break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return entries.reduce((n, e) => n + (e.encodedBodySize || 0), 0);
+}
+
+function show(s, round, r) {
+  const row = $(`#row-${SAMPLES.indexOf(s)}`);
+  if (!row) return;
+  let cell;
+  if (r.error) cell = `<span class="badge bad">Failed</span> ${esc(r.error)}`;
+  else if (r.unchanged) cell = `<span class="badge info">Unchanged</span>${r.bytes ? ` ${kb(r.bytes)}` : ''}`;
+  else if (r.status !== 200) cell = `<span class="badge bad">${esc(r.status)}</span>`;
+  else if (r.detected) cell = `<span class="badge ${r.detected === s.type ? 'ok' : 'bad'}">${esc(typeLabel(r.detected))}</span> ${kb(r.bytes)}`;
+  else cell = `<span class="badge bad">Not a feed</span> ${kb(r.bytes)}`;
+  row.children[1].textContent = ROUTE[r.via] || '';
+  row.children[round + 1].innerHTML = `${cell} <span class="muted">${sec(r.ms)}</span>`;
+}
+
+async function checkRound(round) {
+  const t0 = performance.now();
+  performance.clearResourceTimings();
+  const counter = { requests: 0 };
+  const results = new Map(); // url -> result
+
+  const record = async (s, r) => {
+    const p = plan.get(s.url);
+    if (r.status === 200 && r.raw) {
+      const hash = await hashOf(r.raw);
+      r.unchanged = round > 1 && p.hash === hash; // same content, even if the site resent it
+      p.hash = hash;
+      if (!r.unchanged) {
+        const found = detect(r.raw, r.contentType, r.finalUrl || s.url);
+        r.detected = found.type; r.items = found.items; r.format = found.format;
+      }
     }
-    if (details.cache && details.cache !== 'none') cell += ` <span class="muted">cache: ${esc(details.cache.toLowerCase())}</span>`;
-    const row = $(`#row-${details.i}`);
-    row.children[1].innerHTML = cell;
-    row.children[2].textContent = sec(details.ms);
-    row.children[3].textContent = details.bytes ? kb(details.bytes) : '—';
-    results.push({ name: s.name, expected: s.type, status: details.status, code: details.code, error: details.error, ms: details.ms, bytes: details.bytes, cache: details.cache, redirects: details.redirects, detected: found?.type, format: found?.format, items: found?.items, conditional: Boolean(details.etag || details.modified) });
+    if (r.status === 304) r.unchanged = true;
+    // A 304 may leave out the validators, so only a full answer replaces them.
+    if (r.status === 200) { p.etag = r.etag || undefined; p.modified = r.modified || undefined; }
+    delete r.raw;
+    results.set(s.url, r);
+    show(s, round, r);
+  };
+
+  // 1. Directly from the sites that allow it. The first time, every feed is tried.
+  const tryDirect = round === 1 ? SAMPLES : SAMPLES.filter((s) => plan.get(s.url).route === 'direct');
+  await pool(tryDirect, 6, async (s) => {
+    const d = await fetchDirect(s.url);
+    if (d) { plan.get(s.url).route = 'direct'; await record(s, { ...d, bytes: d.bytes.length, raw: d.bytes, via: 'direct' }); }
+    else if (round > 1) plan.get(s.url).route = null; // stopped working directly: back to the relay
+  });
+
+  // 2. Small feeds in one batch; 3. large ones (and any the batch hands back) on their own.
+  const viaRelay = SAMPLES.filter((s) => plan.get(s.url).route !== 'direct' && !results.has(s.url));
+  const batch = viaRelay.filter((s) => plan.get(s.url).route !== 'alone');
+  const alone = viaRelay.filter((s) => plan.get(s.url).route === 'alone');
+  if (batch.length) {
+    for (const { s, details, body } of await relayBatch(batch, counter)) {
+      // Too large for batches from now on, or just this once (the batch was full).
+      if (details.code === 'large' || details.code === 'full' || details.code === 'busy') {
+        plan.get(s.url).route = details.code === 'large' ? 'alone' : 'batch';
+        alone.push(s);
+        continue;
+      }
+      plan.get(s.url).route = 'batch';
+      await record(s, {
+        via: 'batch', status: details.status, error: details.error, code: details.code, ms: details.ms, bytes: body.length,
+        contentType: details.contentType, finalUrl: details.finalUrl, etag: details.etag, modified: details.modified, cache: details.cache,
+        ...(details.status === 200 ? { raw: body } : {}),
+      });
+    }
   }
+  await pool(alone, 6, async (s) => {
+    const r = await relayAlone(s, counter);
+    await record(s, {
+      via: 'alone', status: r.status || r.httpStatus, error: r.error, code: r.code, ms: r.ms, bytes: r.bytes?.length || 0, raw: r.status === 200 ? r.bytes : undefined,
+      contentType: r.contentType, finalUrl: r.finalUrl, etag: r.etag, modified: r.modified, cache: r.cache,
+    });
+  });
   const total = performance.now() - t0;
-  // What actually crossed the network, after Cloudflare's compression. The browser adds
-  // the timing entry once the answer has fully arrived.
-  let timing;
-  for (let tries = 0; tries < 20 && !timing; tries += 1) {
-    const entries = performance.getEntriesByType('resource').filter((e) => e.name.endsWith('/api/fetch-batch'));
-    if (entries.length > entriesBefore) timing = entries.at(-1);
-    else await new Promise((r) => setTimeout(r, 50));
+  const network = await relayNetworkBytes(counter.requests);
+  const list = [...results.values()];
+  const fetched = list.filter((r) => r.status === 200 || r.status === 304).length;
+  const count = (via) => list.filter((r) => r.via === via).length;
+  const summary = {
+    round, feeds: SAMPLES.length, fetched, unchanged: list.filter((r) => r.unchanged).length,
+    direct: count('direct'), batch: count('batch'), alone: count('alone'),
+    relayRequests: counter.requests, relayNetworkBytes: network,
+    feedBytes: list.reduce((n, r) => n + (r.bytes || 0), 0),
+    typeRight: SAMPLES.filter((s) => results.get(s.url)?.detected === s.type).length,
+    typeChecked: list.filter((r) => r.detected).length,
+    ms: Math.round(total),
+  };
+  report.check = report.check || { rounds: [], feeds: {} };
+  report.check.rounds[round - 1] = summary;
+  for (const s of SAMPLES) {
+    const r = results.get(s.url);
+    report.check.feeds[s.name] = { ...(report.check.feeds[s.name] || {}), type: s.type, [`round${round}`]: r && { via: r.via, status: r.status, code: r.code, error: r.error, unchanged: r.unchanged, bytes: r.bytes, ms: Math.round(r.ms || 0), detected: r.detected, cache: r.cache, validators: Boolean(plan.get(s.url).etag || plan.get(s.url).modified) } };
   }
-  const network = timing?.encodedBodySize || timing?.transferSize || 0;
-  const ok = results.filter((r) => r.status === 200 || r.status === 304);
-  const unchanged = results.filter((r) => r.status === 304).length;
-  const right = results.filter((r) => r.detected && r.detected === r.expected).length;
-  const bytes = results.reduce((n, r) => n + (r.bytes || 0), 0);
-  const summary = { round, feeds: SAMPLES.length, fetched: ok.length, unchanged, typeRight: right, typeChecked: results.filter((r) => r.detected).length, bytes, networkBytes: network, firstByteMs: Math.round(firstByte), totalMs: Math.round(total), relayRequests: 1 };
-  report[`batch${round}`] = { summary, results };
-  $('#samples-summary').textContent = `${ok.length} of ${SAMPLES.length} feeds fetched in ${sec(total)} with one relay request: ${kb(bytes)} of feeds${network ? `, ${kb(network)} over the network` : ''}.`
-    + (round > 1 ? ` ${unchanged} were unchanged and cost almost nothing.` : ` Type detected correctly for ${right} of ${summary.typeChecked}.`);
-  logLine(`Batch ${round}: ${ok.length}/${SAMPLES.length} fetched, ${unchanged} unchanged, ${kb(bytes)}, ${sec(total)}.`);
+  logLine(`Check ${round}: ${fetched}/${SAMPLES.length} fetched, ${summary.unchanged} unchanged, ${summary.direct} direct, ${counter.requests} relay requests, ${sec(total)}.`);
+  return summary;
+}
+
+async function freePlanCheck() {
+  plan = new Map(SAMPLES.map((s) => [s.url, { route: null }]));
+  report.check = { rounds: [], feeds: {} };
+  try { performance.setResourceTimingBufferSize(1000); } catch { /* fine */ }
+  $('#samples').innerHTML = SAMPLES.map((s, i) => `<tr id="row-${i}"><td>${esc(s.name)}<br><span class="muted">${esc(typeLabel(s.type))}</span></td><td class="muted"></td><td class="muted">Waiting…</td><td class="muted">Waiting…</td></tr>`).join('');
+  $('#samples-summary').innerHTML = 'Checking…';
+  const first = await checkRound(1);
+  $('#samples-summary').innerHTML = describe(first);
+  $('#samples-summary').innerHTML += '<br>Checking again in 10 seconds, the way Seymour checks on a schedule…';
+  await new Promise((r) => setTimeout(r, 10_000));
+  const again = await checkRound(2);
+  // A rough share of the free plan: someone with 200 feeds, checked every hour for 12
+  // hours a day, at this round's relay requests per feed.
+  const perFeed = again.relayRequests / SAMPLES.length;
+  const perPerson = Math.max(1, Math.round(200 * 12 * perFeed));
+  report.check.estimate = { relayRequestsPerFeedCheck: Number(perFeed.toFixed(3)), personWith200FeedsHourly12h: perPerson, peoplePerDay: Math.floor(FREE_DAILY / perPerson) };
+  $('#samples-summary').innerHTML = `${describe(first)}<br>${describe(again)}<br>`
+    + `Someone with 200 feeds, checked hourly for 12 hours, would use about ${perPerson.toLocaleString()} relay requests a day, so the free plan's ${FREE_DAILY.toLocaleString()} would cover about <strong>${report.check.estimate.peoplePerDay.toLocaleString()} people</strong> like that.`;
+}
+
+function describe(r) {
+  const what = r.round === 1 ? 'First check' : 'Checked again';
+  return `<strong>${what}:</strong> ${r.fetched} of ${r.feeds} feeds in ${sec(r.ms)}. `
+    + `${r.direct} straight from the sites; the rest used ${r.relayRequests} relay request${r.relayRequests === 1 ? '' : 's'} `
+    + `(${kb(r.relayNetworkBytes)} over the network).`
+    + (r.round > 1 ? ` ${r.unchanged} were unchanged.` : ` Type detected correctly for ${r.typeRight} of ${r.typeChecked}.`);
 }
 
 /* ----------------------------------------------------------------- one */
@@ -103,6 +239,7 @@ async function fetchOne(url, { extra = '' } = {}) {
     ok: res.ok, httpStatus: res.status, ms, bytes, contentType: type,
     status: Number(res.headers.get('x-seymour-status')), finalUrl: res.headers.get('x-seymour-final-url'),
     redirects: Number(res.headers.get('x-seymour-redirects')), cache: res.headers.get('x-seymour-cache'),
+    etag: res.headers.get('etag') || '', modified: res.headers.get('last-modified') || '',
   };
 }
 
@@ -176,13 +313,11 @@ document.addEventListener('click', async (e) => {
     all.forEach((x) => { x.dataset.was = x.disabled; x.disabled = true; });
     try { await fn(); } catch (err) { banner(err.message); logLine(`Error: ${err.message}`); } finally {
       all.forEach((x) => { x.disabled = x.dataset.was === 'true'; });
-      $('[data-do="again"]').disabled = lastSeen.size === 0;
     }
   };
   if (b.dataset.feed) { $('#url').value = b.dataset.feed; return run(tryAddress); }
   switch (b.dataset.do) {
-    case 'samples': lastSeen = new Map(); return run(() => checkBatch(1));
-    case 'again': return run(() => checkBatch(2));
+    case 'samples': return run(freePlanCheck);
     case 'one': return run(tryAddress);
     case 'safety': return run(safety);
     case 'limits': return run(limits);

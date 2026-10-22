@@ -5,13 +5,13 @@
 //   The site sees Cloudflare and a plain "Seymour" user agent.
 // - Conditional requests: the app sends the ETag and Last-Modified it last saw, so an
 //   unchanged feed costs a tiny "304 Not Modified" instead of the whole feed.
-// - Limits: 20 seconds to answer, and pages and feeds up to 10 MB (larger files, such as
-//   podcast episodes, stream through the single-fetch route without that limit).
+// - Limits: 20 seconds to answer. Size limits belong to the routes (feeds.js): batches
+//   carry only small feeds, and the single route streams anything through untouched.
 
 import { checkAddress, RefusedAddress } from './address.js';
 
 export const USER_AGENT = 'Seymour/0.1 (feed reader; +https://seymour.adam-demont.workers.dev)';
-export const LIMITS = { redirects: 5, timeoutMs: 20_000, maxBytes: 10 * 1024 * 1024 };
+export const LIMITS = { redirects: 5, timeoutMs: 20_000 };
 
 const ACCEPT = 'application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/xml;q=0.9, text/calendar;q=0.9, text/html;q=0.8, */*;q=0.5';
 
@@ -66,26 +66,4 @@ export async function safeFetch(rawUrl, { etag, modified, range, accept = ACCEPT
     }
     return { response, finalUrl: url.toString(), redirects };
   }
-}
-
-// Reads a body, stopping if it's larger than the limit.
-export async function readLimited(response, maxBytes = LIMITS.maxBytes) {
-  const declared = Number(response.headers.get('content-length'));
-  if (declared > maxBytes) { response.body?.cancel(); throw new FetchProblem(`The file is larger than ${maxBytes / 1048576} MB.`, 'too_large'); }
-  if (!response.body) return new Uint8Array(0);
-  const reader = response.body.getReader();
-  const parts = [];
-  let size = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > maxBytes) { reader.cancel(); throw new FetchProblem(`The file is larger than ${maxBytes / 1048576} MB.`, 'too_large'); }
-    parts.push(value);
-  }
-  if (parts.length === 1) return parts[0];
-  const out = new Uint8Array(size);
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
-  return out;
 }

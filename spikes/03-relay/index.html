@@ -53,15 +53,15 @@
 <body>
 <main>
   <h1>Seymour spike 3: the relay</h1>
-  <p class="muted">Tests Seymour's relay: the small service that fetches feeds and pages for the app, since browsers can't fetch most of them directly. It keeps nothing about you, and it refuses private addresses.</p>
+  <p class="muted">Tests Seymour's relay: the small service that fetches feeds and pages for the app when a site doesn't let the browser fetch them itself. It keeps nothing about you, and it refuses private addresses.</p>
   <p id="banner" class="error" hidden></p>
 
-  <h2><span class="step">1</span> Check sample feeds</h2>
+  <h2><span class="step">1</span> Free-plan check</h2>
   <div class="card">
-    <p>Fetches 25 real feeds of all six types in one request to the relay, then checks them all again the way Seymour does on a schedule: asking each site only for what changed.</p>
-    <div class="row"><button class="primary" data-do="samples">Check 25 feeds</button><button data-do="again" disabled>Check them again</button></div>
-    <p id="samples-summary" class="stat"></p>
-    <table><thead><tr><th>Feed</th><th>Detected</th><th class="num">Time</th><th class="num">Size</th></tr></thead><tbody id="samples"><tr><td colspan="4" class="muted">Not checked yet.</td></tr></tbody></table>
+    <p>Checks 25 real feeds of all six types the way Seymour will on Cloudflare's free plan: straight from each site when the site allows it, small feeds through the relay in one batch, and large ones through the relay on their own. Ten seconds later it checks them all again, asking each site only for what changed. Takes about half a minute.</p>
+    <div class="row"><button class="primary" data-do="samples">Run the free-plan check</button></div>
+    <p id="samples-summary"></p>
+    <table><thead><tr><th>Feed</th><th>How</th><th>First check</th><th>Checked again</th></tr></thead><tbody id="samples"><tr><td colspan="4" class="muted">Not checked yet.</td></tr></tbody></table>
   </div>
 
   <h2><span class="step">2</span> Try any address</h2>
