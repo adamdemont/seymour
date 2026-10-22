@@ -126,6 +126,7 @@ function save(provider, data, previous = {}) {
     // Dropbox and Google keep the same refresh token; Microsoft sends a new one each time.
     refresh_token: data.refresh_token || previous.refresh_token,
     expires_at: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+    scope: data.scope || previous.scope, // what this sign-in was allowed; refreshes ask for the same
     connected_at: previous.connected_at || Date.now(),
   };
   return kvSet(`tokens:${provider}`, tokens).then(() => tokens);
@@ -160,7 +161,7 @@ export function tokensFor(provider) {
       if (!refreshing.has(provider)) {
         refreshing.set(provider, (async () => {
           try {
-            const data = await tokenRequest(provider, { grant_type: 'refresh_token', refresh_token: t.refresh_token });
+            const data = await tokenRequest(provider, { grant_type: 'refresh_token', refresh_token: t.refresh_token, ...(t.scope && PROVIDERS[provider].relay ? { scope: t.scope } : {}) });
             return (await save(provider, data, t)).access_token;
           } catch (e) {
             if (e.code === 'invalid_grant') { await kvSet(`tokens:${provider}`, undefined); throw new SignedOut(PROVIDERS[provider].label); }

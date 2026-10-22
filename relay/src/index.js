@@ -21,8 +21,13 @@ const PROVIDERS = {
     tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
     clientId: (env) => env.MICROSOFT_CLIENT_ID,
     secret: (env) => env.MICROSOFT_CLIENT_SECRET,
-    // Microsoft wants the scopes repeated on every token request.
+    // Microsoft wants the scopes repeated on every token request, and a refresh may only
+    // ask for scopes the person agreed to. So the page sends back the ones it was given,
+    // checked against this list.
     scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read offline_access',
+    allowedScopes: ['https://graph.microsoft.com/Files.ReadWrite.AppFolder', 'https://graph.microsoft.com/User.Read', 'offline_access', 'openid', 'profile', 'email'],
+    // For refreshes that don't say: the one scope every Seymour sign-in has.
+    refreshScope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder offline_access',
   },
 };
 
@@ -102,7 +107,15 @@ async function token(request, env, url) {
   } else {
     return fail(400, 'unsupported_grant_type', 'Use authorization_code or refresh_token.');
   }
-  if (provider.scope) form.set('scope', provider.scope);
+  if (provider.scope) {
+    let scope = body.grant_type === 'refresh_token' ? provider.refreshScope : provider.scope;
+    if (body.grant_type === 'refresh_token' && typeof body.scope === 'string' && body.scope.trim()) {
+      const asked = body.scope.trim().split(/\s+/).map((x) => (x.startsWith('https://') || provider.allowedScopes.includes(x) ? x : `https://graph.microsoft.com/${x}`));
+      if (asked.some((x) => !provider.allowedScopes.includes(x))) return fail(400, 'invalid_scope', 'Scope not allowed.');
+      scope = [...new Set([...asked, 'offline_access'])].join(' ');
+    }
+    form.set('scope', scope);
+  }
 
   let answer;
   try {

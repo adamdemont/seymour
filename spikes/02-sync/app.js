@@ -145,6 +145,7 @@ async function sync(reason) {
   if (!state?.library) return;
   const r = await call('sync', { reason });
   if (!r) return;
+  if (r.reason !== reason) return; // joined a sync that was already running; it reports itself
   lastSync = r;
   report.lastSyncs = (report.lastSyncs || []).concat(r).slice(-30);
   if (r.error) {
