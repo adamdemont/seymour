@@ -175,7 +175,9 @@ worker.onmessage = async ({ data }) => {
       setBusy(false);
       break;
     case 'error':
-      $('#verdict').textContent = `Something failed during "${data.action}": ${data.message}`;
+      $('#verdict').textContent = /Access Handle/i.test(data.message)
+        ? 'This test is still open in another tab on this device. Close every other tab with this page, then reload this one.'
+        : `Something failed during "${data.action}": ${data.message}`;
       report.error = data;
       logLine(`Error: ${data.message}\n${data.stack}`);
       setBusy(false);

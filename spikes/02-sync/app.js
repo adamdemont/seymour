@@ -16,6 +16,8 @@ function logLine(text) {
 }
 
 function banner(text) {
+  // A tab opened before this page learned to take turns can still be holding the database.
+  if (/Access Handle/i.test(text || '')) text = 'Seymour is still open in another tab on this device. Close every other tab with this page, then reload this one.';
   $('#banner').hidden = !text;
   $('#banner').textContent = text || '';
 }
