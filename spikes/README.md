@@ -7,7 +7,7 @@ document and decision records.
 | Spike | Question it answers | Status |
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
-| [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Engine proven in tests; waiting on real-device tests with Dropbox, Google Drive and OneDrive |
+| [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Two-way sync proven on real devices with Dropbox, Google Drive and OneDrive; full-size test on the Pixel 3a to come |
 
 ## Running locally
 
@@ -154,6 +154,26 @@ without the search index, 43 MB with it). It would load faster, but it would tie
 cloud format to the app's database layout. The streamed snapshot is kept for now; the
 phone tests decide.
 
+### Real devices: all three providers (October 22)
+
+A Windows desktop (Edge) and a Galaxy S21 (Chrome) shared one encrypted library through
+each provider in turn, on the same work account. Changes made on either device reached
+the other every time.
+
+| | Dropbox | Google Drive | OneDrive |
+| --- | --- | --- | --- |
+| Create the library (desktop), including the passphrase | 4.3 s | 9.9 s | 3.4 s |
+| Join it (S21), including unlocking | 5.9 s | 6.9 s | 6.3 s |
+| Unlocking with the passphrase (S21) | 1.3 s | 1.7 s | 1.1 s |
+| Send a change (S21) | 2.2 s | 3.3 s | 1.6–1.9 s |
+| Routine check, nothing new (desktop) | 0.5–0.6 s | 0.2 s | 0.8–1.1 s |
+
+Google Drive's first setup is slowest because each folder is made and looked up
+separately. After that it is the quickest to check. The S21 found the Seymour folder the
+desktop had made without the person picking it, which confirms the limited Drive
+permission (files Seymour made itself) works across devices. The phone timings were
+taken before the parallel-fetch change.
+
 ### Real devices: OneDrive (October 22)
 
 A Windows desktop (Edge) and a Galaxy S21 (Chrome) shared one encrypted library through
@@ -182,5 +202,5 @@ Found and fixed along the way:
 
 ### Still to prove on real devices
 
-Dropbox and Google Drive, the same way; and the full-size test (building, uploading,
-snapshotting and starting fresh) on the Pixel 3a.
+The full-size test on the Pixel 3a: building 50,000 posts, uploading them, writing a
+snapshot, and starting a device fresh from it.
