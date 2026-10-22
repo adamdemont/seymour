@@ -1,0 +1,5 @@
+# For brand/source/build.py only. Then run: python3 -m playwright install chromium
+fonttools==4.66.1
+uharfbuzz==0.56.4
+pillow==12.3.0
+playwright
