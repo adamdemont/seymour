@@ -8,7 +8,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const kb = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b >= 1000 ? `${Math.round(b / 1000)} KB` : `${b} B`);
 const sec = (ms) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
-const report = { spike: 'relay', version: 2, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
+const report = { spike: 'relay', version: 3, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
 
 // Each device sends a random id so its per-minute limit is its own. It isn't stored by
 // the relay; it only keys a counter that lasts a minute.
@@ -70,7 +70,8 @@ async function fetchDirect(url) {
 
 async function relayBatch(list, counter) {
   counter.requests += 1;
-  const items = list.map((s) => ({ url: s.url, etag: plan.get(s.url)?.etag, modified: plan.get(s.url)?.modified }));
+  // size: how large the feed was last time, so the relay can hand back large ones unread.
+  const items = list.map((s) => ({ url: s.url, etag: plan.get(s.url)?.etag, modified: plan.get(s.url)?.modified, size: plan.get(s.url)?.size }));
   const res = await fetch('/api/fetch-batch', { method: 'POST', headers: { 'content-type': 'application/json', ...relayHeaders }, body: JSON.stringify({ items }) });
   if (!res.ok) throw new Error(`The relay answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const out = [];
@@ -131,7 +132,7 @@ async function checkRound(round) {
     }
     if (r.status === 304) r.unchanged = true;
     // A 304 may leave out the validators, so only a full answer replaces them.
-    if (r.status === 200) { p.etag = r.etag || undefined; p.modified = r.modified || undefined; }
+    if (r.status === 200) { p.etag = r.etag || undefined; p.modified = r.modified || undefined; p.size = r.bytes || undefined; }
     delete r.raw;
     results.set(s.url, r);
     show(s, round, r);

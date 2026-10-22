@@ -18,13 +18,13 @@
 // for a batch comes back marked "large" (or "full"), and the app fetches it through the
 // single route.
 //
-// A batch answer is a stream of small messages, so several feeds can arrive at once.
+// A batch answer is a stream of messages, so each feed is sent as soon as it's ready.
 // Every message says which feed it belongs to:
 //
 //   [1 byte: kind] [2 bytes: feed number] [4 bytes: length] [that many bytes]
 //
 //   kind 1  start: details as JSON (status, final address, ETag, Last-Modified, type)
-//   kind 2  a piece of the feed, exactly as the site sent it (decompressed)
+//   kind 2  the feed, exactly as the site sent it (decompressed), in one message
 //   kind 3  end: JSON with the size and time, or the problem if it failed
 //   kind 4  the whole batch is done
 //
@@ -80,6 +80,42 @@ export async function fetchOne(request) {
   }
 }
 
+// Reads a whole feed, up to limit bytes: { data, size }, with no data if it's larger.
+//
+// Reading costs the relay computing time for every piece it handles, and spike 3 measured
+// about 40 ms per megabyte reading piece by piece. So where Cloudflare allows it, the feed
+// is read in one step (readAtLeast, Cloudflare's own addition to streams): up to limit + 1
+// bytes, which is either the whole feed or proof that it's too large. Elsewhere (Node, for
+// the tests) it's read piece by piece.
+export async function readUpTo(body, limit) {
+  let byob = null;
+  if (typeof ReadableStreamBYOBReader === 'function' && 'readAtLeast' in ReadableStreamBYOBReader.prototype) {
+    try { byob = body.getReader({ mode: 'byob' }); } catch { byob = null; }
+  }
+  if (byob) {
+    const { value } = await byob.readAtLeast(limit + 1, new Uint8Array(limit + 1));
+    const size = value?.byteLength || 0;
+    if (size > limit) { byob.cancel(); return { data: null, size }; }
+    byob.releaseLock(); // it stopped short, so the feed has ended
+    return { data: value || new Uint8Array(0), size };
+  }
+  const reader = body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) { reader.cancel(); return { data: null, size }; }
+    parts.push(value);
+  }
+  if (parts.length === 1) return { data: parts[0], size };
+  const data = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) { data.set(part, at); at += part.length; }
+  return { data, size };
+}
+
 const KIND = { start: 1, data: 2, end: 3, done: 4 };
 
 function head(kind, index, length) {
@@ -97,7 +133,7 @@ export async function fetchBatch(request, ctx) {
     const body = await request.json();
     items = body.items;
   } catch {
-    return json({ error: 'Send JSON: { "items": [{ "url": "...", "etag": "...", "modified": "..." }] }' }, 400);
+    return json({ error: 'Send JSON: { "items": [{ "url": "...", "etag": "...", "modified": "...", "size": 12345 }] }' }, 400);
   }
   if (!Array.isArray(items) || !items.length) return json({ error: 'No feeds given.' }, 400);
   if (items.length > BATCH.maxItems) return json({ error: `At most ${BATCH.maxItems} feeds per batch.` }, 400);
@@ -105,7 +141,7 @@ export async function fetchBatch(request, ctx) {
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
   // Header and payload are queued together, with no await between, so messages from
-  // feeds arriving at the same time never interleave mid-message.
+  // feeds finishing at the same time never interleave mid-message.
   const send = (kind, index, payload) => {
     writer.write(head(kind, index, payload.length));
     return writer.write(payload);
@@ -135,8 +171,9 @@ export async function fetchBatch(request, ctx) {
           });
           if (response.ok && response.body) {
             // The declared size is the compressed size, so anything over the limit here is
-            // certainly too large once decompressed.
-            if (Number(response.headers.get('content-length')) > BATCH.feedBytes) {
+            // certainly too large once decompressed. The app also says how large the feed
+            // was last time, so a feed it already knows is too large is handed back unread.
+            if (Number(response.headers.get('content-length')) > BATCH.feedBytes || Number(item.size) > BATCH.feedBytes) {
               response.body.cancel();
               throw large();
             }
@@ -146,15 +183,11 @@ export async function fetchBatch(request, ctx) {
               response.body.cancel();
               throw full();
             }
-            const reader = response.body.getReader();
-            for (;;) {
-              const { value, done } = await reader.read();
-              if (done) break;
-              bytes += value.length;
-              carried += value.length;
-              if (bytes > BATCH.feedBytes) { reader.cancel(); throw large(); }
-              await send(KIND.data, i, value); // passed along as it arrives, never copied
-            }
+            const { data, size } = await readUpTo(response.body, BATCH.feedBytes);
+            bytes = size;
+            carried += size;
+            if (!data) throw large();
+            if (size) await send(KIND.data, i, data);
           } else {
             response.body?.cancel(); // 304s have no body, and error pages aren't feeds
           }

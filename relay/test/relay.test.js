@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { BATCH } from '../src/feeds.js';
+import { BATCH, readUpTo } from '../src/feeds.js';
 
 const O = 'https://seymour.adam-demont.workers.dev';
 const env = {
@@ -157,7 +157,7 @@ test('per-minute limits answer 429', async () => {
   assert.equal(third.headers.get('retry-after'), '60');
 });
 
-test('feeds arriving at the same time come back intact, piece by piece', async () => {
+test('feeds arriving at the same time come back intact', async () => {
   // Three feeds that each arrive in 50 small pieces, interleaved with each other.
   const make = (letter) => () => new Response(new ReadableStream({
     async start(c) {
@@ -197,4 +197,46 @@ test('a batch carries only small feeds, and only so much in total', async () => 
   const read = out.reduce((n, f) => n + (f.details.bytes || 0), 0);
   assert.ok(read <= BATCH.totalBytes + BATCH.parallel * BATCH.feedBytes, `read ${read} bytes`);
   for (const f of handedBack) assert.equal(f.details.bytes, 0);
+});
+
+// Cloudflare's readAtLeast, for Node: fills the buffer until at least min bytes or the end.
+// (Each read hands the buffer over, so its offset and length are kept up front.)
+async function readAtLeast(min, view) {
+  const { byteOffset, byteLength } = view;
+  let buffer = view.buffer;
+  let filled = 0;
+  while (filled < min) {
+    const { value, done } = await this.read(new Uint8Array(buffer, byteOffset + filled, byteLength - filled));
+    if (value) buffer = value.buffer;
+    if (done) break;
+    filled += value.byteLength;
+  }
+  return { value: new Uint8Array(buffer, byteOffset, filled), done: false };
+}
+
+test('where Cloudflare allows it, each feed is read in one step', async () => {
+  let steps = 0;
+  ReadableStreamBYOBReader.prototype.readAtLeast = function (...args) { steps += 1; return readAtLeast.apply(this, args); };
+  try {
+    const small = await readUpTo(new Response('<rss>small</rss>').body, 1024);
+    assert.equal(new TextDecoder().decode(small.data), '<rss>small</rss>');
+    const big = await readUpTo(new Response(new Uint8Array(5000)).body, 1024);
+    assert.equal(big.data, null);
+    assert.ok(big.size > 1024);
+    const empty = await readUpTo(new Response(new Uint8Array(0)).body, 1024);
+    assert.equal(empty.size, 0);
+    assert.equal(steps, 3);
+    // Through a whole batch, too.
+    const out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/rss' }, { url: 'https://feeds.example.com/huge' }] }))).filter((f) => !f.details.done);
+    assert.match(out.find((f) => f.details.i === 0).body, /<rss>/);
+    assert.equal(out.find((f) => f.details.i === 1).details.code, 'large');
+  } finally {
+    delete ReadableStreamBYOBReader.prototype.readAtLeast;
+  }
+});
+
+test('a feed the app knows is too large is handed back unread', async () => {
+  const out = (await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/rss', size: BATCH.feedBytes + 1 }] }))).filter((f) => !f.details.done);
+  assert.equal(out[0].details.code, 'large');
+  assert.equal(out[0].details.bytes, 0);
 });
