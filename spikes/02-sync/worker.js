@@ -36,9 +36,38 @@ const syncLog = [];
 const post = (type, data = {}) => self.postMessage({ type, ...data });
 const log = (text) => post('log', { text });
 
+// Only one tab at a time can hold the database's files. Waits for this tab's turn (telling
+// the page if another tab has it), then keeps the turn until this tab closes.
+function takeTurn(name, onWait) {
+  return new Promise((resolve) => {
+    let got = false;
+    const timer = setTimeout(() => { if (!got) onWait(); }, 300);
+    navigator.locks.request(name, () => {
+      got = true;
+      clearTimeout(timer);
+      resolve();
+      return new Promise(() => {}); // held for the life of this worker
+    });
+  });
+}
+
+// A tab that was just closed or reloaded can take a moment to let go of the files.
+async function retrying(fn) {
+  for (let attempt = 0; ; attempt += 1) {
+    try { return await fn(); } catch (e) {
+      if (attempt >= 10 || !/Access Handle/i.test(String(e?.message))) throw e;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+}
+
 async function openDb() {
   sqlite3 ??= await sqlite3InitModule();
-  pool ??= await sqlite3.installOpfsSAHPoolVfs({ name: `seymour-spike2${DEVICE ? `-${DEVICE}` : ''}`, initialCapacity: 6 });
+  if (!pool) {
+    const name = `seymour-spike2${DEVICE ? `-${DEVICE}` : ''}`;
+    await takeTurn(name, () => post('busy'));
+    pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name, initialCapacity: 6 }));
+  }
   const db = new pool.OpfsSAHPoolDb(DB_FILE);
   db.exec('PRAGMA locking_mode = EXCLUSIVE; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
   return db;
