@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Seymour spike 4: offline media</title>
+  <style>
+    :root {
+      --bg: #0f1412; --surface: #17201c; --rule: #2a3631; --ink: #e8eee9; --muted: #9db0a5;
+      --accent: #267937; --good: #4cc26a; --warn: #e1a33a; --bad: #e5585a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root { --bg: #f6f8f6; --surface: #ffffff; --rule: #d8e0db; --ink: #17201c; --muted: #4f6158; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+    h1 { font-size: 1.35rem; margin: 0 0 4px; }
+    h2 { font-size: 1.05rem; margin: 26px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+    h2 .step { color: var(--muted); font-weight: 600; }
+    p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; margin-top: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    button {
+      font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rule);
+      background: var(--surface); color: var(--ink); min-height: 44px; cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.danger { color: var(--bad); }
+    button:disabled { opacity: .5; cursor: default; }
+    label.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; min-height: 44px; }
+    label.check input { width: 20px; height: 20px; }
+    .episode { border-top: 1px solid var(--rule); padding: 10px 0; }
+    .episode:first-child { border-top: 0; }
+    .episode .title { font-weight: 600; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+    .ok { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+    .bad { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
+    .info { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); }
+    progress { width: 100%; height: 14px; margin-top: 8px; accent-color: var(--accent); }
+    audio { width: 100%; margin-top: 10px; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 8px 0 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; }
+    #log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; white-space: pre-wrap; color: var(--muted); max-height: 200px; overflow: auto; }
+    .stat { font-weight: 600; }
+    [hidden] { display: none !important; }
+    .error { border-left: 3px solid var(--bad); padding-left: 10px; color: var(--bad); }
+    .notice { border-left: 3px solid var(--warn); padding-left: 10px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Seymour spike 4: offline media</h1>
+  <p class="muted">Tests saving podcast episodes of 100 MB and more for offline listening: downloading, resuming, playing with no connection, and how much space they really take.</p>
+  <p id="offline-ready" class="muted">Getting ready for offline use…</p>
+  <p id="banner" class="error" hidden></p>
+
+  <h2><span class="step">1</span> Find episodes</h2>
+  <div class="card">
+    <p>Looks at five podcasts for a big episode (100 MB or more) and a small one, and checks whether each podcast's server lets Seymour download straight from it.</p>
+    <div class="row"><button class="primary" data-do="find">Find episodes</button></div>
+    <div id="episodes"></div>
+  </div>
+
+  <h2><span class="step">2</span> Save them</h2>
+  <div class="card">
+    <p><strong>Big episode, with progress.</strong> Straight from the podcast's server when it allows it, otherwise through Seymour's relay.</p>
+    <label class="check"><input type="checkbox" id="interrupt" checked> Interrupt it at 30% and resume, to test resuming</label>
+    <div class="row"><button class="primary" data-do="save-big" disabled>Save the big episode</button><button data-do="stop" disabled>Stop</button></div>
+    <progress id="big-progress" max="1" value="0" hidden></progress>
+    <p id="big-status" class="muted"></p>
+  </div>
+  <div class="card">
+    <p><strong>Small episode, without the relay.</strong> The browser saves it without being able to read it, so there's no progress bar.</p>
+    <div class="row"><button data-do="save-opaque" disabled>Save the small episode this way</button></div>
+    <p id="opaque-status" class="muted"></p>
+  </div>
+  <div class="card">
+    <p><strong>Small episode, with the app closed.</strong> The download carries on in the background, with its progress in a notification. Chrome and Edge only.</p>
+    <div class="row"><button data-do="save-background" disabled>Save it in the background</button></div>
+    <p id="background-status" class="muted"></p>
+  </div>
+
+  <h2><span class="step">3</span> Play</h2>
+  <div class="card">
+    <p>Plays each saved episode and skips around in it. To test offline listening, turn on airplane mode, reload this page, then play.</p>
+    <div id="saved"><p class="muted">Nothing saved yet.</p></div>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="row"><button data-do="skip-middle" disabled>Skip to the middle</button><button data-do="skip-end" disabled>Skip to 1 minute before the end</button></div>
+    <p id="play-status" class="muted"></p>
+  </div>
+
+  <h2><span class="step">4</span> Storage</h2>
+  <div class="card">
+    <dl id="storage"></dl>
+    <div class="row"><button data-do="persist">Keep Seymour's storage</button><button data-do="storage">Refresh</button><button class="danger" data-do="delete-all">Delete all saved episodes</button></div>
+  </div>
+
+  <h2>Log</h2>
+  <div class="card">
+    <p class="muted">Results are kept across reloads, so the offline test adds to them.</p>
+    <div class="row"><button data-do="copy">Copy results</button><button data-do="clear">Clear results</button></div>
+    <div id="log"></div>
+  </div>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
