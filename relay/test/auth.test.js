@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import worker from '../src/index.js';
 test('sign-in helper: origins, secrets, scopes and filtering', async () => {
 const env = { GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsecret', MICROSOFT_CLIENT_ID: 'mid', MICROSOFT_CLIENT_SECRET: 'msecret', DROPBOX_APP_KEY: 'dbx', ASSETS: { fetch: async () => new Response('asset 404', { status: 404 }) } };
-const O = 'https://seymour.adam-demont.workers.dev';
+const O = 'https://seymourfeeds.com';
 let sent = null;
 globalThis.fetch = async (url, init) => { sent = { url, body: Object.fromEntries(new URLSearchParams(init.body.toString())) }; return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 3599, id_token: 'drop-me' }), { status: 200 }); };
 const req = (path, { method = 'POST', origin = O, body, type = 'application/json' } = {}) => new Request(O + path, { method, headers: { ...(origin ? { origin } : {}), 'content-type': type }, body: body === undefined ? undefined : JSON.stringify(body) });

@@ -6,7 +6,7 @@ import worker from '../src/index.js';
 import { BATCH, readUpTo } from '../src/feeds.js';
 import { LIMITS } from '../src/fetcher.js';
 
-const O = 'https://seymour.adam-demont.workers.dev';
+const O = 'https://seymourfeeds.com';
 const env = {
   GOOGLE_CLIENT_ID: 'gid', GOOGLE_CLIENT_SECRET: 'gsecret', MICROSOFT_CLIENT_ID: 'mid', MICROSOFT_CLIENT_SECRET: 'msecret', DROPBOX_APP_KEY: 'dbx',
   ASSETS: { fetch: async () => new Response('asset 404', { status: 404 }) },
