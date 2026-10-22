@@ -22,7 +22,7 @@ const PROVIDERS = {
     clientId: (env) => env.MICROSOFT_CLIENT_ID,
     secret: (env) => env.MICROSOFT_CLIENT_SECRET,
     // Microsoft wants the scopes repeated on every token request.
-    scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder offline_access',
+    scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read offline_access',
   },
 };
 

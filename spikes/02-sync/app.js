@@ -82,7 +82,10 @@ async function drawStatus() {
   if (state.provider) {
     const a = state.account || {};
     if (a.signedOut) banner(`${state.provider.label} sign-in has ended. Disconnect, then connect again.`);
-    $('#account').innerHTML = a.error ? `<span class="badge bad">Problem</span> ${esc(a.error)}` : `Connected to <strong>${esc(state.provider.label)}</strong> as ${esc(a.name || '')} ${a.email ? `(${esc(a.email)})` : ''}`;
+    // Not being allowed to read the account's name (403) doesn't affect syncing.
+    $('#account').innerHTML = a.error && a.status !== 403 ? `<span class="badge bad">Problem</span> ${esc(a.error)}`
+      : a.error ? `Connected to <strong>${esc(state.provider.label)}</strong> <span class="muted">(reconnect to show which account)</span>`
+        : `Connected to <strong>${esc(state.provider.label)}</strong> as ${esc(a.name || '')} ${a.email ? `(${esc(a.email)})` : ''}`;
     $('#where').textContent = `Seymour's files go in ${state.provider.where}.`;
   }
 
