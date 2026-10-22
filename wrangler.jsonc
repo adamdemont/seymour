@@ -15,6 +15,9 @@
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": false },
+  // Keep anything added in the Cloudflare dashboard when a new version deploys, so a
+  // secret saved as a plain variable by mistake isn't removed.
+  "keep_vars": true,
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",
