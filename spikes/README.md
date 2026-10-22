@@ -8,6 +8,7 @@ document and decision records.
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
+| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Built and tested locally; waiting on real-network results |
 
 ## Running locally
 
@@ -219,3 +220,49 @@ Found: the 60-second sync ran at the same time as the test's own upload, so some
 were uploaded twice. That's harmless, because the file names and contents match, but
 it's wasteful. The real app runs one sync at a time through a queue in the database
 worker.
+
+## Spike 3: the relay
+
+Browsers can't fetch most feeds directly (sites don't allow it), so the app asks
+Seymour's relay, a Cloudflare Worker, to fetch them. The relay keeps nothing.
+
+### Limits that shape it (Cloudflare's free plan)
+
+- 100,000 relay requests a day for everyone, 10 ms of computing per request, and 50
+  outside requests per relay request.
+- **One feed per request wouldn't scale.** Someone with 400 feeds checked hourly would
+  use 9,600 requests a day: the free plan would cover about ten such people.
+- **So routine checks go in batches** of up to 30 feeds per request: 14 requests for
+  400 feeds.
+- **Each feed is passed back exactly as the site sent it**, in a simple framed format, so
+  the relay never spends its 10 ms decoding feeds. The app decodes and detects them.
+
+### How it works
+
+- `GET /api/fetch?url=` fetches one address, streamed through. It's used for pages,
+  feeds and large files such as podcast episodes, and Range requests work.
+- `POST /api/fetch-batch` checks up to 30 feeds in one request, six at a time. Each
+  feed's result is sent as soon as it's ready.
+- **Conditional requests:** the app sends back each feed's ETag and Last-Modified, so
+  an unchanged feed is a tiny "304 Not Modified".
+- **Safety:** only http and https on ports 80, 443, 8080 and 8443 are fetched. Private,
+  local and reserved addresses are refused, in every form (decimal, hex, IPv6, mapped),
+  and so are local names and addresses with passwords. Redirects are followed by hand,
+  at most 5, and each one is checked again. There's a 20-second limit and a 10 MB limit
+  for feeds and pages.
+- **Privacy:** sites see Cloudflare and a plain "Seymour" user agent: no cookies, no
+  IP address, no referrer.
+- **App-only:** the relay only answers Seymour's own pages, judged by Origin and
+  Sec-Fetch-Site. Each device has a limit of 120 requests a minute, and each network
+  address 600. The counters last a minute and keep nothing else.
+
+### Local results (wrangler dev; this machine can only reach GitHub and PyPI)
+
+- **4 software feeds:** fetched in one batch and all detected as Software, then
+  checked again with all 4 "unchanged", 0 bytes.
+- **Safety:** 18 of 18 unsafe addresses were turned away.
+- **Limits:** 130 rapid requests: 99 answered, 31 refused (the local limiter is
+  approximate, as Cloudflare's is).
+- **Tests:** 26 pass, covering addresses in every form, redirects to private
+  addresses, loops, size limits, Range requests, batches, the outside-request budget,
+  app-only access and limits.

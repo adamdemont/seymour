@@ -18,6 +18,11 @@
   // Keep anything added in the Cloudflare dashboard when a new version deploys, so a
   // secret saved as a plain variable by mistake isn't removed.
   "keep_vars": true,
+  // Per-minute limits for fetching feeds and pages. Counts last a minute; nothing else is kept.
+  "ratelimits": [
+    { "name": "LIMIT_DEVICE", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } },
+    { "name": "LIMIT_IP", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
+  ],
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",

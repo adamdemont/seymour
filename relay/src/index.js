@@ -1,8 +1,10 @@
+import { fetchOne, fetchBatch } from './feeds.js';
+
 // Seymour's relay (Cloudflare Worker).
 //
 // During Phase 1 this Worker serves the spikes as static files and answers /api/*.
 // It stores nothing about anyone: no accounts, no logs of requests, no tokens. Spike 2
-// adds the sign-in helper below; spike 3 adds feed fetching.
+// added the sign-in helper below; spike 3 adds fetching feeds and pages (feeds.js).
 //
 // Sign-in helper: Google and Microsoft only hand out long-lived sign-ins to apps that
 // can prove who they are with a secret, and a secret can't be kept inside a web page.
@@ -134,9 +136,40 @@ async function token(request, env, url) {
   return json(Object.fromEntries(keep.filter((k) => k in data).map((k) => [k, data[k]])), answer.status);
 }
 
+// Feed and page fetching is only for Seymour's own pages, and each device and each
+// network address has a limit per minute, so the relay can't be used as an open proxy.
+// The limits keep counts for a minute and nothing else.
+function fromApp(request, env, url) {
+  const site = request.headers.get('sec-fetch-site');
+  const origin = request.headers.get('origin');
+  if (origin) return allowedOrigins(env, url).has(origin);
+  return site === 'same-origin';
+}
+
+async function withinLimits(request, env) {
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const device = (request.headers.get('x-seymour-device') || '').slice(0, 64);
+  const checks = [];
+  if (env.LIMIT_IP) checks.push(env.LIMIT_IP.limit({ key: `ip:${ip}` }));
+  if (env.LIMIT_DEVICE && device) checks.push(env.LIMIT_DEVICE.limit({ key: `device:${device}` }));
+  const results = await Promise.all(checks);
+  return results.every((r) => r.success);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/fetch' || url.pathname === '/api/fetch-batch') {
+      if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only fetches for Seymour.');
+      if (!(await withinLimits(request, env))) {
+        return new Response(JSON.stringify({ error: 'slow_down', error_description: 'Too many requests from this device. Try again in a minute.' }), {
+          status: 429, headers: { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60', 'cache-control': 'no-store' },
+        });
+      }
+      if (url.pathname === '/api/fetch' && (request.method === 'GET' || request.method === 'HEAD')) return fetchOne(request);
+      if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx);
+      return fail(405, 'invalid_request', 'Wrong method.');
+    }
     if (url.pathname === '/api/health') {
       return json({ ok: true, service: 'seymour-relay', phase: 1 });
     }
