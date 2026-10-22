@@ -8,7 +8,7 @@ document and decision records.
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
-| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Safe and works for all six types; reworked to fit Cloudflare's free plan (being measured) |
+| [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 
 ## Running locally
 
@@ -232,105 +232,120 @@ Seymour has no running costs ([decision 1](../docs/decisions/0001-no-running-cos
 so the relay must fit the free plan:
 
 - 100,000 relay requests a day for everyone, reset at midnight UTC
-- 10 ms of computing per request
+- 10 ms of computing per request (occasional overruns are allowed; consistent ones
+  are stopped)
 - 50 outside requests per relay request
 
-How the app and relay keep within it:
+### What computing time costs (measured on Cloudflare, October 22)
+
+| Relay request | CPU time |
+| --- | --- |
+| One feed on its own, any size (2 MB here), passed through untouched | about 1–2 ms |
+| Batch of 10 unchanged feeds | about 7 ms |
+| Batch of 30 unchanged feeds | about 13 ms |
+| Batch of 10 changed feeds, 1.1 MB read | about 12.7 ms |
+
+So a batch costs about 1 ms, plus 0.3 to 0.65 ms per feed (more when each feed is on a
+different site, since each needs its own connection), plus about 5 ms per megabyte the
+relay reads. Reading feeds piece by piece cost about 40 ms per megabyte; Cloudflare's
+one-step read (`readAtLeast`) brought that down to about 5.
+
+### How the app and relay keep within it
 
 - **Straight from the site when possible.** Feeds whose sites allow web pages to read
-  them don't use the relay at all.
-- **Batches for routine checks.** One feed per request wouldn't scale: someone with 400
-  feeds checked hourly would use 9,600 requests a day, so the free plan would cover
-  about ten such people. A batch carries up to 30 feeds, so 400 feeds take 14 requests.
-- **Batches carry only small feeds.** Reading a feed costs computing time, so each feed
-  in a batch can be up to 1 MB and the whole batch about 2 MB. Larger feeds come back
-  marked "large", and the app fetches them on their own from then on.
-- **Single fetches never read the feed.** The site's compression passes straight through
-  to the device, which Cloudflare does without decompressing it. A 10 MB podcast feed
-  costs the same computing time as a tiny one.
+  them don't use the relay at all. The app remembers which ones they are.
+- **Batches for routine checks, sized to the limit.** A batch holds at most 12 feeds and
+  reads at most 512 KB (256 KB per feed). The app packs each batch by its expected cost,
+  under 8 ms, from each feed's last size and whether it last said "unchanged".
+- **Large feeds on their own.** The single route passes the site's compression straight
+  through without reading it, so a 10 MB podcast feed costs no more than a tiny one. A
+  large feed that answers "unchanged" goes back into batches; when it changes, the relay
+  hands it back unread and the app fetches it on its own.
 - **Nothing is compressed by the relay.** Compressing costs far more computing time than
-  the free plan allows (see Findings), so batch answers aren't labelled as text.
+  the free plan allows, so batch answers aren't labelled as text.
 
 ### How it works
 
 - `GET /api/fetch?url=` fetches one address and passes it through untouched, with the
   site's compression. It's used for pages, large feeds and large files such as podcast
   episodes, and Range requests work.
-- `POST /api/fetch-batch` checks up to 30 small feeds in one request, six at a time.
-  Each feed's result is sent as soon as it's ready. A feed over 1 MB comes back marked
-  "large". Once the batch has carried 2 MB, any further changed feed comes back marked
-  "full", unread, for the app to fetch on its own.
+- `POST /api/fetch-batch` checks up to 12 small feeds in one request, six at a time.
+  Each feed is read in one step and sent as soon as it's ready. A feed over 256 KB comes
+  back marked "large". Once the batch has read 512 KB, any further changed feed comes
+  back marked "full", unread. The app sends each feed's last size, so known-large feeds
+  are handed back without being read.
 - **Conditional requests:** the app sends back each feed's ETag and Last-Modified, so
   an unchanged feed is a tiny "304 Not Modified".
 - **Safety:** only http and https on ports 80, 443, 8080 and 8443 are fetched. Private,
   local and reserved addresses are refused, in every form (decimal, hex, IPv6, mapped),
   and so are local names and addresses with passwords. Redirects are followed by hand,
-  at most 5, and each one is checked again. There's a 20-second limit and a 10 MB limit
-  for feeds and pages.
+  at most 5, and each one is checked again. Sites have 20 seconds to answer.
 - **Privacy:** sites see Cloudflare and a plain "Seymour" user agent: no cookies, no
-  IP address, no referrer.
+  IP address, no referrer. Feeds fetched straight from a site do show it the person's
+  network address, as any installed reader does.
 - **App-only:** the relay only answers Seymour's own pages, judged by Origin and
   Sec-Fetch-Site. Each device has a limit of 120 requests a minute, and each network
   address 600. The counters last a minute and keep nothing else.
 
-### Local results (wrangler dev; this machine can only reach GitHub and PyPI)
+### Tests
 
-- **4 software feeds:** fetched in one batch and all detected as Software, then
-  checked again with all 4 "unchanged", 0 bytes.
-- **Safety:** 18 of 18 unsafe addresses were turned away.
-- **Limits:** 130 rapid requests: 99 answered, 31 refused (the local limiter is
-  approximate, as Cloudflare's is).
-- **Tests:** 26 pass, covering addresses in every form, redirects to private
-  addresses, loops, size limits, Range requests, batches, the outside-request budget,
-  app-only access and limits.
+31 pass, covering addresses in every form, redirects to private addresses, loops,
+Range requests, compression passed through, batches and their size limits, the one-step
+read, the outside-request budget, app-only access and limits.
 
 ### Real network (October 22, Windows desktop)
 
-| | First check | Checked again |
-| --- | --- | --- |
-| Feeds fetched (of 25, in one relay request) | 24 (Hacker News refuses Cloudflare: 419) | 24 |
-| Feed type detected correctly | 24 of 24 | — |
-| Unchanged ("304", almost free) | — | 12 |
-| Feed text | 22.6 MB | 5.2 MB |
-| Over the network, compressed | 3.6 MB | 0.8 MB |
-| Time | 3.9 s | 3.4 s |
+**Free-plan check:** 25 real feeds of all six types, checked three times, ten seconds
+apart.
 
+| | First check | Second | Third |
+| --- | --- | --- | --- |
+| Feeds fetched (of 25) | 24 | 24 | 24 |
+| Straight from the site | 4 | 4 | 4 |
+| Relay requests | 10 (5 batches) | 7 (3 batches) | 4 (3 batches) |
+| Unchanged | — | 18 | 18 |
+| Over the network from the relay | 3.5 MB | 1.2 MB | 1.2 MB |
+| Time | 3.9 s | 4.9 s | 2.6 s |
+
+- **Computing time:** every request under 7 ms; the typical one about 2 ms.
+- **Feed type detected correctly:** 24 of 24. Hacker News refuses Cloudflare (419).
+- **Capacity:** the third check used 0.16 relay requests per feed. Someone with 200
+  feeds checked hourly for 12 hours a day would use about 384 requests, so the free
+  plan covers about 260 such people a day. Most people have fewer feeds and use the app
+  less; checking rarely-updated feeds less often (Phase 3) stretches it further.
 - **Safety:** 18 of 18 unsafe addresses were turned away. Two public names that point at
   127.0.0.1 were blocked by Cloudflare itself (status 530).
 - **Limits:** of 130 rapid requests, 101 were answered and 29 turned away.
 - **Feed discovery:** theverge.com led to its feed, which was detected as a blog.
-- **Shared cache:** Cloudflare's cache works on workers.dev. Repeat fetches within five
-  minutes show REVALIDATED and EXPIRED, so a popular feed is fetched once for everyone.
 
 ### Findings
 
-- **Computing time is the constraint.** A batch carrying 23 MB of feeds, compressed on
-  the way to the device, used up to about a second of computing time, against the free
-  plan's 10 ms. Cloudflare allows occasional overruns but stops a Worker that runs over
-  consistently. Streaming without copying made no measurable difference, so the cost is
-  in decompressing and recompressing, not in the relay's own code.
-  - **Fix:** single fetches pass the site's compression straight through (Cloudflare
-    documents that this skips decompressing). Batches carry only small feeds and aren't
-    recompressed.
-  - The free-plan check on the spike page measures the result.
-- **Workers Paid isn't planned.** Seymour has no running costs
-  ([decision 1](../docs/decisions/0001-no-running-costs.md)). For the record:
-  - Workers Paid costs $5 a month and includes 10 million requests and 30 million
-    computing-milliseconds.
-  - Someone with 400 feeds checked hourly would use about 10,000 requests and 250,000
-    computing-ms a month, so the base plan would cover roughly 100 such people.
-  - The Android app needs no relay. Web users who outgrow the shared free allowance can
-    deploy their own relay, with their own free allowance.
+- **Computing time per request is the constraint, and it's now met.** The first design
+  (one batch of 25 feeds, compressed on the way out) peaked at about 1 second. Passing
+  single feeds through untouched, reading batches in one step, and sizing batches from
+  the measured cost brought every request under 7 ms.
+- **Fetching straight from the site works for some feeds.** 4 of 25 allowed it,
+  including the two largest podcast feeds (6.3 MB and 2.1 MB), so 8.4 MB never touched
+  the relay.
+- **Cloudflare's shared cache helps feeds that never say "unchanged".** On the third
+  check, YouTube, Reddit, Discourse and the calendars came from Cloudflare's cache: a
+  popular feed is fetched from its site once every five minutes, whoever asks.
 - **Some sites never say a feed is unchanged.** YouTube, Reddit, Lemmy, Discourse and
-  Google Calendar send no ETag or Last-Modified. NPR, Daring Fireball and Lex Fridman
-  send them but answer 200 anyway. The app checks these less often, adapting to how
-  often each one actually changes, and skips re-reading any feed whose content hash
-  hasn't changed.
-- **Large feeds go one at a time.** Podcast feeds run to 2–10 MB, since they list every
-  episode. The app checks them through the streamed single-fetch route (no batching).
-  Feeds over 1 MB are therefore kept out of batches.
+  Google Calendar send no usable ETag or Last-Modified; NPR and Daring Fireball send
+  them but answer 200 anyway. The app checks these less often, adapting to how often
+  each one actually changes.
+- **Comparing whole feeds can't tell if some changed.** YouTube includes live view
+  counts, and Reddit and Google Calendar include the time they were generated, so every
+  copy differs. The app compares post by post.
+- **The first check of many new feeds costs more relay requests** (10 for 25 feeds,
+  against 4 later), because the relay can't know sizes yet. When someone subscribes, the
+  app fetches each feed once on its own and learns its size, so this happens only when
+  importing many feeds at once.
 - **Some sites refuse Cloudflare's network.** Hacker News answers 419. hnrss.org carries
   the same posts. The Android app doesn't need the relay for feeds at all.
+- **Workers Paid isn't planned** ([decision 1](../docs/decisions/0001-no-running-costs.md)).
+  Web users who outgrow the shared free allowance can deploy their own relay, with their
+  own free allowance, or use the Android app.
 - **Outside APIs (YouTube, Podcast Index, ticket and event services)** use the same
   route with Seymour's keys added and per-device limits. The open questions there are
   quotas and approvals, not the relay, so they move to the Phase 1 API-access task.
