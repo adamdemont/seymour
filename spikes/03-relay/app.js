@@ -225,6 +225,64 @@ function describe(r) {
     + (r.round > 1 ? ` ${r.unchanged} were unchanged.` : ` Type detected correctly for ${r.typeRight} of ${r.typeChecked}.`);
 }
 
+/* ---------------------------------------------------- batch costs */
+
+// Cloudflare's chart shows CPU time per minute, so each request runs in its own minute.
+// Comparing them shows what one feed in a batch costs, unread and read, and sets the
+// largest batch that stays within the free plan's 10 ms.
+const UNCHANGED_FEED = 'https://github.com/microsoft/vscode/releases.atom'; // answers 304
+const MEDIUM_FEED = 'https://meta.discourse.org/latest.rss'; // about 100 KB, never 304
+const LARGE_FEED = 'https://feeds.npr.org/510289/podcast.xml'; // about 2 MB
+
+async function rawBatch(items) {
+  const res = await fetch('/api/fetch-batch', { method: 'POST', headers: { 'content-type': 'application/json', ...relayHeaders }, body: JSON.stringify({ items }) });
+  if (!res.ok) throw new Error(`The relay answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const out = [];
+  for await (const { details, body } of readFrames(res)) { if (details.done) break; out.push({ ...details, size: body.length }); }
+  return out;
+}
+
+const tally = (out) => {
+  const counts = {};
+  for (const r of out) { const k = r.code || String(r.status); counts[k] = (counts[k] || 0) + 1; }
+  const bytes = out.reduce((n, r) => n + r.size, 0);
+  return `${Object.entries(counts).map(([k, n]) => `${n} × ${k === '304' ? 'unchanged' : k}`).join(', ')}${bytes ? `, ${kb(bytes)} read` : ''}`;
+};
+
+async function untilNextMinute() {
+  const now = new Date();
+  const wait = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 5000; // 5 s into the next minute
+  $('#costs-summary').textContent = `Next request at ${new Date(Date.now() + wait).toLocaleTimeString()}…`;
+  await new Promise((r) => setTimeout(r, wait));
+}
+
+async function measureCosts() {
+  const first = await fetchOne(UNCHANGED_FEED);
+  if (!first.etag && !first.modified) throw new Error('GitHub sent no ETag for the test feed, so this test can\'t run.');
+  const unchanged = { url: UNCHANGED_FEED, etag: first.etag || undefined, modified: first.modified || undefined };
+  const steps = [
+    { what: 'Batch of 30 unchanged feeds', run: async () => tally(await rawBatch(Array(30).fill(unchanged))) },
+    { what: 'Batch of 10 unchanged feeds', run: async () => tally(await rawBatch(Array(10).fill(unchanged))) },
+    { what: 'Batch of 10 changed feeds, about 100 KB each', run: async () => tally(await rawBatch(Array(10).fill({ url: MEDIUM_FEED }))) },
+    { what: 'One 2 MB feed on its own', run: async () => { const r = await fetchOne(LARGE_FEED); return r.error ? r.error : `${r.status}, ${kb(r.bytes.length)}`; } },
+  ];
+  $('#costs').innerHTML = steps.map((s, i) => `<tr id="cost-${i}"><td class="muted">—</td><td>${esc(s.what)}</td><td class="muted">Waiting…</td></tr>`).join('');
+  report.costs = [];
+  for (const [i, step] of steps.entries()) {
+    await untilNextMinute();
+    const at = new Date();
+    const row = $(`#cost-${i}`);
+    row.children[0].textContent = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const t0 = performance.now();
+    let result;
+    try { result = await step.run(); } catch (e) { result = `Failed: ${e.message}`; }
+    row.children[2].textContent = `${result} (${sec(performance.now() - t0)})`;
+    report.costs.push({ at: at.toISOString(), what: step.what, result });
+    logLine(`${step.what}: ${result}.`);
+  }
+  $('#costs-summary').textContent = 'Done. Wait 5 minutes, then screenshot Cloudflare\'s CPU time chart for the past 30 minutes.';
+}
+
 /* ----------------------------------------------------------------- one */
 
 async function fetchOne(url, { extra = '' } = {}) {
@@ -319,6 +377,7 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.feed) { $('#url').value = b.dataset.feed; return run(tryAddress); }
   switch (b.dataset.do) {
     case 'samples': return run(freePlanCheck);
+    case 'costs': return run(measureCosts);
     case 'one': return run(tryAddress);
     case 'safety': return run(safety);
     case 'limits': return run(limits);

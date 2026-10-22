@@ -64,14 +64,22 @@
     <table><thead><tr><th>Feed</th><th>How</th><th>First check</th><th>Checked again</th></tr></thead><tbody id="samples"><tr><td colspan="4" class="muted">Not checked yet.</td></tr></tbody></table>
   </div>
 
-  <h2><span class="step">2</span> Try any address</h2>
+  <h2><span class="step">2</span> Measure batch costs</h2>
+  <div class="card">
+    <p>Runs four relay requests of known sizes, each in its own minute, so Cloudflare's CPU time chart shows what each one costs. Takes about five minutes; keep this page open until it says it's done.</p>
+    <div class="row"><button class="primary" data-do="costs">Measure batch costs</button></div>
+    <p id="costs-summary"></p>
+    <table><thead><tr><th>Time</th><th>Relay request</th><th>Result</th></tr></thead><tbody id="costs"><tr><td colspan="3" class="muted">Not run yet.</td></tr></tbody></table>
+  </div>
+
+  <h2><span class="step">3</span> Try any address</h2>
   <div class="card">
     <label for="url">A feed, or a website to look for feeds on</label>
     <div class="row"><input id="url" type="url" placeholder="https://example.com" autocomplete="off"><button class="primary" data-do="one">Fetch</button></div>
     <div id="one"></div>
   </div>
 
-  <h2><span class="step">3</span> Safety</h2>
+  <h2><span class="step">4</span> Safety</h2>
   <div class="card">
     <p>Asks the relay for 18 private or unsafe addresses. Every one must be refused.</p>
     <div class="row"><button data-do="safety">Run the safety check</button></div>
@@ -79,7 +87,7 @@
     <table><tbody id="safety"></tbody></table>
   </div>
 
-  <h2><span class="step">4</span> Limits</h2>
+  <h2><span class="step">5</span> Limits</h2>
   <div class="card">
     <p>Sends 130 requests as fast as possible. Each device may make 120 a minute, so some should be turned away. (Cloudflare counts per location, so the cut-off is approximate.)</p>
     <div class="row"><button data-do="limits">Run the limit check</button></div>
