@@ -1,0 +1,19 @@
+{
+  "name": "seymour",
+  "private": true,
+  "description": "Seymour: a local-first feed reader. Phase 1 spikes and relay.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"spikes/**/*.test.js\"",
+    "simulate": "node spikes/02-sync/test/simulate.js",
+    "measure": "node spikes/02-sync/test/measure.js",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "hash-wasm": "4.12.0",
+    "wrangler": "4.148.0"
+  }
+}
