@@ -7,7 +7,7 @@ document and decision records.
 | Spike | Question it answers | Status |
 | --- | --- | --- |
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
-| [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Two-way sync proven on real devices with Dropbox, Google Drive and OneDrive; full-size test on the Pixel 3a to come |
+| [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
 
 ## Running locally
 
@@ -200,7 +200,22 @@ Found and fixed along the way:
   device files and snapshot details are now fetched at once, and log files download a
   few ahead of being applied.
 
-### Still to prove on real devices
+### Real devices: a 50,000-post library on the Pixel 3a (Dropbox, encrypted)
 
-The full-size test on the Pixel 3a: building 50,000 posts, uploading them, writing a
-snapshot, and starting a device fresh from it.
+| | Result |
+| --- | --- |
+| Unlock with the passphrase (Argon2id, 64 MiB) | 0.8 s (PBKDF2 for comparison: 0.24 s) |
+| Record 50,000 new posts as sync changes | 24.1 s, about 2,100 a second |
+| Upload them | 27.4 s, 29.4 MB |
+| Write a snapshot | 16.1 s, 20.7 MB |
+| Start the phone fresh from the snapshot | 19.5 s, all 50,000 posts, nothing missing |
+| Routine check afterwards | 0.2 s |
+
+No errors and no running out of memory, with encryption on. A new phone joining a large
+library is ready in about 20 seconds, which needs a progress bar in the real app but no
+other change.
+
+Found: the 60-second sync ran at the same time as the test's own upload, so some files
+were uploaded twice. That's harmless, because the file names and contents match, but
+it's wasteful. The real app runs one sync at a time through a queue in the database
+worker.
