@@ -34,7 +34,8 @@ export const PROVIDERS = {
     authorizeUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     relay: true,
     params: (cfg) => ({
-      client_id: cfg.clientId, scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder offline_access',
+      // User.Read only shows which Microsoft account is connected.
+      client_id: cfg.clientId, scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read offline_access',
       response_mode: 'query', prompt: 'select_account',
     }),
     clientId: (cfg) => cfg.clientId,

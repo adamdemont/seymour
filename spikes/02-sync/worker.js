@@ -102,7 +102,7 @@ function makeSyncer() {
 async function status() {
   let account = null;
   if (provider) {
-    try { account = await provider.cloud.account(); } catch (e) { account = { error: e.message, signedOut: e.name === 'SignedOut' }; }
+    try { account = await provider.cloud.account(); } catch (e) { account = { error: e.message, signedOut: e.name === 'SignedOut', status: e.status }; }
   }
   return {
     provider: provider ? { id: provider.id, label: provider.cloud.label, where: provider.cloud.where } : null,
