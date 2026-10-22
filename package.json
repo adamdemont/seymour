@@ -6,7 +6,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node --test \"spikes/**/*.test.js\"",
+    "test": "node --test \"spikes/**/*.test.js\" \"relay/**/*.test.js\"",
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "dev": "wrangler dev"
