@@ -89,6 +89,16 @@ test('refuses private addresses, including through a redirect, and stops redirec
   assert.equal((await res.json()).code, 'too_many_redirects');
 });
 
+test('follows long chains of analytics redirects, up to 10', async () => {
+  for (let i = 0; i < 12; i += 1) sites.set(`https://feeds.example.com/hop${i}`, () => new Response(null, { status: 302, headers: { location: `/hop${i + 1}` } }));
+  sites.set('https://feeds.example.com/hop12', () => new Response('<rss/>'));
+  let res = await get(`/api/fetch?url=${q('https://feeds.example.com/hop4')}`); // 8 redirects
+  assert.equal(res.headers.get('x-seymour-status'), '200');
+  assert.equal(res.headers.get('x-seymour-redirects'), '8');
+  res = await get(`/api/fetch?url=${q('https://feeds.example.com/hop1')}`); // 11 redirects
+  assert.equal((await res.json()).code, 'too_many_redirects');
+});
+
 test('keeps the site\'s compression, so Cloudflare passes the body through untouched', async () => {
   const res = await get(`/api/fetch?url=${q('https://feeds.example.com/gzipped')}`);
   assert.equal(res.headers.get('content-encoding'), 'gzip');
