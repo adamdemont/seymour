@@ -12,7 +12,7 @@
 
 import { checkAddress, RefusedAddress } from './address.js';
 
-export const USER_AGENT = 'Seymour/0.1 (feed reader; +https://seymour.adam-demont.workers.dev)';
+export const USER_AGENT = 'Seymour/0.1 (feed reader; +https://seymourfeeds.com)';
 export const LIMITS = { redirects: 5, timeoutMs: 20_000 };
 
 const ACCEPT = 'application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/xml;q=0.9, text/calendar;q=0.9, text/html;q=0.8, */*;q=0.5';

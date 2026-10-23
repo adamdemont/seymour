@@ -7,8 +7,11 @@ Decided October 22, 2026.
 Seymour costs nothing to run and nothing to use: no subscriptions, paid hosting or paid
 services, for the maintainer or for anyone using it.
 
-App store fees are the only exception, decided one at a time:
+The domain and app store fees are the only exceptions, decided one at a time:
 
+- **Domain:** seymourfeeds.com, registered at Cloudflare on October 22, 2026, for about
+  $10.46 a year. Cloudflare charges the registry's own price, so renewals cost the same
+  unless the registry raises it. Accepted.
 - **Google Play:** $25, paid once. Accepted.
 - **Apple App Store:** $99 a year. Only if the Android app does well, and decided then.
 
@@ -29,7 +32,8 @@ App store fees are the only exception, decided one at a time:
   - each person's own cloud storage for sync
   - Google, Microsoft and Dropbox app approval
   - the free tiers of outside APIs (any service without a usable free tier is left out)
-  - the seymour.adam-demont.workers.dev address
+  - hosting the site and relay at seymourfeeds.com (the old
+    seymour.adam-demont.workers.dev address keeps working through Phase 1)
 
 ## How the web app fits the free plan
 
