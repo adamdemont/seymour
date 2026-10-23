@@ -22,10 +22,10 @@ const BIG = 100e6;
 
 // The results survive reloads, since the offline test means reloading with no connection.
 const REPORT_KEY = 'seymour-spike4-report';
-const freshReport = () => ({ spike: 'media', version: 1, userAgent: navigator.userAgent, started: new Date().toISOString(), pageLoads: 0, events: [], storage: [], saves: [], plays: [] });
+const freshReport = () => ({ spike: 'media', version: 2, userAgent: navigator.userAgent, started: new Date().toISOString(), pageLoads: 0, events: [], storage: [], saves: [], plays: [] });
 let report;
 try { report = JSON.parse(localStorage.getItem(REPORT_KEY)); } catch { report = null; }
-if (report?.spike !== 'media' || report.version !== 1) report = freshReport();
+if (report?.spike !== 'media' || report.version !== 2) report = freshReport();
 report.pageLoads += 1;
 report.userAgent = navigator.userAgent;
 function saveReport() {
@@ -65,7 +65,7 @@ async function startServiceWorker() {
     await navigator.serviceWorker.ready;
     el.textContent = navigator.onLine ? 'Ready for offline use: this page opens with no connection.' : 'Offline: opened from the saved copy.';
     navigator.serviceWorker.addEventListener('message', (e) => {
-      if (e.data?.type === 'background-done') { logLine('A background download finished.'); listSaved(); }
+      if (e.data?.type === 'background-done') reportBackgroundResults().then(listSaved);
     });
   } catch (e) {
     el.textContent = `Couldn't set up offline use: ${e.message}`;
@@ -141,7 +141,8 @@ async function probeDirect(url) {
   try {
     const r = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', headers: { range: 'bytes=0-1' } });
     r.body?.cancel();
-    return { ok: r.status === 206 || r.ok, status: r.status, ranges: r.status === 206, ms: Math.round(performance.now() - t0) };
+    // r.url is where the tracking redirects end: the podcast's own file host.
+    return { ok: r.status === 206 || r.ok, status: r.status, ranges: r.status === 206, finalUrl: r.url || url, ms: Math.round(performance.now() - t0) };
   } catch {
     return { ok: false, ms: Math.round(performance.now() - t0) };
   }
@@ -152,10 +153,12 @@ async function probeRelay(url) {
   const t0 = performance.now();
   try {
     const r = await fetch(`/api/fetch?url=${encodeURIComponent(url)}&fresh=1`, { headers: { ...relayHeaders, range: 'bytes=0-1' } });
-    r.body?.cancel();
+    const reached = Boolean(r.headers.get('x-seymour-status'));
+    // When the relay couldn't fetch it, its own answer says why.
+    const why = reached ? (r.body?.cancel(), undefined) : await r.json().then((b) => b.error_description || b.error, () => undefined);
     const status = Number(r.headers.get('x-seymour-status')) || r.status;
     const total = Number(/\/(\d+)\s*$/.exec(r.headers.get('content-range') || '')?.[1]) || 0;
-    return { ok: status === 206 || status === 200, status, total, redirects: Number(r.headers.get('x-seymour-redirects')) || 0, finalUrl: r.headers.get('x-seymour-final-url') || url, ms: Math.round(performance.now() - t0) };
+    return { ok: status === 206 || status === 200, status, total, error: why, redirects: Number(r.headers.get('x-seymour-redirects')) || 0, finalUrl: r.headers.get('x-seymour-final-url') || url, ms: Math.round(performance.now() - t0) };
   } catch (e) {
     return { ok: false, error: e.message, ms: Math.round(performance.now() - t0) };
   }
@@ -186,7 +189,8 @@ async function find() {
   found = { big, small, list };
   report.found = list.map((e) => (e.error ? e : {
     podcast: e.podcast, title: e.title, size: e.size, exactSize: e.exactSize, duration: e.duration, type: e.type,
-    direct: e.direct, relay: { ok: e.relay.ok, status: e.relay.status, redirects: e.relay.redirects, ms: e.relay.ms },
+    direct: { ...e.direct, finalUrl: undefined, redirected: Boolean(e.direct.finalUrl && e.direct.finalUrl !== e.url) },
+    relay: { ok: e.relay.ok, status: e.relay.status, error: e.relay.error, redirects: e.relay.redirects, ms: e.relay.ms },
   }));
   $('#episodes').innerHTML = list.map((e) => {
     if (e.error) return `<div class="episode"><div class="title">${esc(e.podcast)}</div><p class="error">${esc(e.error)}</p></div>`;
@@ -245,7 +249,8 @@ async function saveBig(resumeMeta) {
   bar.hidden = false;
   const t0 = performance.now();
   const result = { id: meta.id, podcast: meta.podcast, via, total, interruptTest: interrupt, runs: [] };
-  let job = { id: meta.id, url: meta.url, via, device: deviceId, total, finalUrl: meta.finalUrl, stopAt: interrupt ? Math.floor(total * 0.3) : 0 };
+  const check = () => ({ total: meta.serverTotal || 0, modified: meta.lastModified || '' });
+  let job = { id: meta.id, url: meta.url, via, device: deviceId, total, finalUrl: meta.finalUrl, stopAt: interrupt ? Math.floor(total * 0.3) : 0, check: check() };
   current = meta.id;
   for (;;) {
     const r = await downloadOnce(job, (p) => {
@@ -253,15 +258,18 @@ async function saveBig(resumeMeta) {
       bar.value = p.have;
       status.textContent = `${mb(p.have)} of ${mb(p.total || total)} · ${(p.bps * 8 / 1e6).toFixed(1)} Mbit/s · ${via === 'direct' ? 'straight from the podcast' : 'through the relay'}`;
     });
-    result.runs.push({ outcome: r.type, have: r.have, requests: r.requests, ms: Math.round(r.ms || 0), error: r.error });
+    result.runs.push({ outcome: r.type, have: r.have, requests: r.requests, changed: r.changed || 0, ms: Math.round(r.ms || 0), error: r.error });
     meta.finalUrl = r.finalUrl || meta.finalUrl;
+    if (r.check?.total) meta.serverTotal = r.check.total;
+    if (r.check?.modified) meta.lastModified = r.check.modified;
+    result.changedOnServer = (result.changedOnServer || 0) + (r.changed || 0);
     if (r.total) meta.total = r.total;
     if (r.type === 'stopped' && job.stopAt) {
       // The resume test: carry on after a pause, from where it stopped.
       status.textContent = `Interrupted at ${mb(r.have)} (${Math.round((r.have / meta.total) * 100)}%). Resuming in 2 seconds…`;
       logLine(`Interrupted at ${mb(r.have)}; resuming.`);
       await sleep(2000);
-      job = { ...job, stopAt: 0, finalUrl: meta.finalUrl, total: meta.total };
+      job = { ...job, stopAt: 0, finalUrl: meta.finalUrl, total: meta.total, check: check() };
       result.resumedFrom = r.have;
       continue;
     }
@@ -279,6 +287,11 @@ async function saveBig(resumeMeta) {
   }
   current = null;
   result.ms = Math.round(performance.now() - t0);
+  result.serverGivesDate = Boolean(meta.lastModified);
+  if (result.resumedFrom) {
+    logLine(`Resume check: ${result.serverGivesDate ? 'the server gives the file\'s date' : 'the server gives no file date, so only the size is compared'}; `
+      + `${result.changedOnServer ? 'the file had changed, so it started over' : 'size and date matched, so the parts were joined'}.`);
+  }
   result.mbitPerSecond = Number(((meta.total * 8) / 1e6 / (result.ms / 1000)).toFixed(1));
   await writeMeta(meta);
   report.saves.push({ method: 'progress', ...result });
@@ -346,9 +359,12 @@ async function saveBackground() {
   }
   result.supported = true;
   const id = `${ep.id}-b`;
-  // Straight from the podcast if it allows that, otherwise through the relay.
-  const via = ep.direct.ok ? 'direct' : 'relay';
-  const url = via === 'direct' ? ep.url : `/api/fetch?url=${encodeURIComponent(ep.url)}&fresh=1`;
+  // Straight from the podcast if it allows that and the relay wasn't chosen. Straight
+  // downloads go to where the tracking redirects end, since round 1's failed on the way.
+  const via = ep.direct.ok && !$('#background-relay').checked ? 'direct' : 'relay';
+  const target = ep.direct.finalUrl || ep.url;
+  const url = via === 'direct' ? target : `/api/fetch?url=${encodeURIComponent(ep.url)}&fresh=1`;
+  result.skippedRedirects = via === 'direct' && target !== ep.url;
   const meta = { id, title: ep.title, podcast: ep.podcast, url: ep.url, type: ep.type, duration: ep.duration, method: 'background', via, total: ep.size, state: 'downloading', startedAt: new Date().toISOString() };
   await writeMeta(meta);
   try {
@@ -373,6 +389,21 @@ async function saveBackground() {
   report.saves.push(result);
   logLine(`Background download: ${result.started ? `started (${via})` : `failed to start: ${result.error}`}.`);
   await listSaved();
+}
+
+// Says once how each background download ended, whether or not the page was open then.
+async function reportBackgroundResults() {
+  report.backgroundSeen ||= [];
+  for (const m of await readSaved()) {
+    if (m.method !== 'background' || !m.finishedAt) continue;
+    const key = `${m.id}@${m.finishedAt}`;
+    if (report.backgroundSeen.includes(key)) continue;
+    report.backgroundSeen.push(key);
+    report.saves.push({ method: 'background-result', podcast: m.podcast, via: m.via, state: m.state, failure: m.failure, downloaded: m.downloaded, store: m.store });
+    logLine(m.state === 'saved'
+      ? `Background download saved: ${m.podcast}, ${mb(m.downloaded || m.fileSize || 0)}, ${m.via === 'relay' ? 'through the relay' : 'straight from the podcast'}.`
+      : `Background download failed (${m.via === 'relay' ? 'through the relay' : 'straight from the podcast'}): ${m.failure || 'no reason given'}.`);
+  }
 }
 
 /* ------------------------------------------------------- saved episodes */
@@ -588,4 +619,7 @@ $('[data-do="save-big"]').addEventListener('click', () => { $('[data-do="stop"]'
 await startServiceWorker();
 await listSaved();
 await storageSnapshot('when the page opened');
-logLine(navigator.onLine ? 'Page opened online.' : 'Page opened offline.');
+const installed = matchMedia('(display-mode: standalone)').matches;
+report.installed = installed;
+logLine(`Page opened ${navigator.onLine ? 'online' : 'offline'}${installed ? ', as an installed app' : ', in the browser'}.`);
+await reportBackgroundResults();
