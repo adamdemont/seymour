@@ -3,12 +3,14 @@
 // handles, which write fast and work in every browser that has OPFS (Safari included).
 //
 // Messages in:
-//   { cmd: 'download', id, url, via: 'direct' | 'relay', device, total, finalUrl, stopAt }
+//   { cmd: 'download', id, url, via: 'direct' | 'relay', device, total, finalUrl, stopAt, check }
+//     check: { total, modified } from the first part, to make sure a resume continues
+//     the same file
 //   { cmd: 'stop' }
 //   { cmd: 'meta', id, meta }      write an episode's details next to its file
 // Messages out:
 //   { type: 'progress', id, have, total, bps }
-//   { type: 'done' | 'stopped' | 'failed', id, have, total, requests, error?, finalUrl }
+//   { type: 'done' | 'stopped' | 'failed', id, have, total, requests, error?, finalUrl, check, changed }
 
 const FLUSH_EVERY = 4 * 1024 * 1024;
 let controller = null;
@@ -31,13 +33,14 @@ async function writeMeta(id, meta) {
   }
 }
 
-async function download({ id, url, via, device, total = 0, finalUrl, stopAt = 0 }) {
+async function download({ id, url, via, device, total = 0, finalUrl, stopAt = 0, check = {} }) {
   const dir = await mediaDir();
   const file = await dir.getFileHandle(`${id}.audio`, { create: true });
   const handle = await file.createSyncAccessHandle();
   let have = handle.getSize();
   let target = finalUrl || url;
   let requests = 0;
+  let changed = 0; // times the file turned out different on the server, so it started over
   const t0 = performance.now();
   const startedAt = have;
   controller = new AbortController();
@@ -75,6 +78,24 @@ async function download({ id, url, via, device, total = 0, finalUrl, stopAt = 0 
       }
       const range = /\/(\d+)\s*$/.exec(res.headers.get('content-range') || '');
       const length = Number(res.headers.get('content-length')) || 0;
+      const modified = res.headers.get('last-modified') || '';
+      const serverTotal = range ? Number(range[1]) : (status === 200 ? length : 0);
+      // Before carrying on from the middle, make sure it's still the same file. Podcasts
+      // that insert ads per download can hand out a different file each time, and joining
+      // parts of two would garble the episode. Size and date are all a web page can see.
+      const differs = (check.total && serverTotal && serverTotal !== check.total)
+        || (check.modified && modified && modified !== check.modified);
+      if (status === 206 && have > 0 && differs) {
+        res.body?.cancel();
+        handle.truncate(0);
+        have = 0;
+        check = {};
+        changed += 1;
+        if (changed > 2) throw new Error('The file keeps changing on the podcast\'s server.');
+        continue;
+      }
+      if (serverTotal) check.total = serverTotal;
+      if (modified) check.modified = modified;
       if (range) total = Number(range[1]);
       else if (status === 200 && length) total = length;
       else if (status === 206 && length) total = have + length;
@@ -103,11 +124,11 @@ async function download({ id, url, via, device, total = 0, finalUrl, stopAt = 0 
       // If the connection ended early without an error, the loop asks for the rest.
     }
     handle.close();
-    postMessage({ type: 'done', id, have, total, requests, finalUrl: target, ms: performance.now() - t0 });
+    postMessage({ type: 'done', id, have, total, requests, finalUrl: target, check, changed, ms: performance.now() - t0 });
   } catch (e) {
     try { handle.flush(); handle.close(); } catch { /* already closed */ }
     const stopped = e.name === 'AbortError';
-    postMessage({ type: stopped ? 'stopped' : 'failed', id, have, total, requests, finalUrl: target, error: stopped ? undefined : e.message, ms: performance.now() - t0 });
+    postMessage({ type: stopped ? 'stopped' : 'failed', id, have, total, requests, finalUrl: target, check, changed, error: stopped ? undefined : e.message, ms: performance.now() - t0 });
   } finally {
     controller = null;
   }

@@ -336,7 +336,11 @@ def main():
         os.remove(I(n))
     for n in ('favicon.svg', 'favicon.ico', 'apple-touch-icon.png'):
         shutil.copyfile(I(n), os.path.join(SITE_DIR, n))
-    print(f'wrote {len(logo)} logo files, {len(icons)} icon SVGs, PNG icons and favicon.ico; copied favicons to {os.path.relpath(SITE_DIR, REPO)}/')
+    # the icons the site's manifest.webmanifest lists, so it can be installed as an app
+    os.makedirs(os.path.join(SITE_DIR, 'icons'), exist_ok=True)
+    for n in ('icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'):
+        shutil.copyfile(I(n), os.path.join(SITE_DIR, 'icons', n))
+    print(f'wrote {len(logo)} logo files, {len(icons)} icon SVGs, PNG icons and favicon.ico; copied the site icons to {os.path.relpath(SITE_DIR, REPO)}/')
 
 if __name__ == '__main__':
     main()
