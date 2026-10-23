@@ -9,7 +9,7 @@ document and decision records.
 | [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
-| [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Android round 1: saving, resuming and offline playback work; background saves failed. Round 2 waiting on phone tests |
+| [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 
 ## Running locally
 
@@ -280,7 +280,7 @@ one-step read (`readAtLeast`) brought that down to about 5.
 - **Safety:** only http and https on ports 80, 443, 8080 and 8443 are fetched. Private,
   local and reserved addresses are refused, in every form (decimal, hex, IPv6, mapped),
   and so are local names and addresses with passwords. Redirects are followed by hand,
-  at most 5, and each one is checked again. Sites have 20 seconds to answer.
+  at most 10, and each one is checked again. Sites have 20 seconds to answer.
 - **Privacy:** sites see Cloudflare and a plain "Seymour" user agent: no cookies, no
   IP address, no referrer. Feeds fetched straight from a site do show it the person's
   network address, as any installed reader does.
@@ -290,7 +290,8 @@ one-step read (`readAtLeast`) brought that down to about 5.
 
 ### Tests
 
-31 pass, covering addresses in every form, redirects to private addresses, loops,
+32 pass, covering addresses in every form, redirects to private addresses, loops,
+long chains of analytics redirects,
 Range requests, compression passed through, batches and their size limits, the one-step
 read, the outside-request budget, app-only access and limits.
 
@@ -350,3 +351,71 @@ apart.
 - **Outside APIs (YouTube, Podcast Index, ticket and event services)** use the same
   route with Seymour's keys added and per-device limits. The open questions there are
   quotas and approvals, not the relay, so they move to the Phase 1 API-access task.
+
+## Spike 4: offline media
+
+Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and
+play them with no connection? **Yes, on Android.** Tested on a Galaxy S21 (Chrome 155)
+in two rounds, October 22 and 23. The iPhone check comes at the end of Phase 1.
+
+### How it works
+
+- **Finding episodes:** a big episode (100 MB or more) and a small one from five real
+  podcasts. A 2-byte request checks whether each podcast's server lets web pages
+  download from it (CORS and Range), and whether the relay can reach it.
+- **Three ways to save:**
+  1. **With progress:** a worker downloads into the browser's private file storage
+     (OPFS), resuming with Range requests. Before resuming, it checks that the server
+     still has the same file (its size, and its date when the server gives one), and
+     starts over if not.
+  2. **Without the relay:** the browser downloads a file it isn't allowed to read into
+     its cache. There's no progress and no resuming.
+  3. **With the app closed:** Chrome's Background Fetch, with progress in a
+     notification; the service worker moves the finished file into OPFS.
+- **Playing:** from OPFS, or from the cache through the service worker, which also
+  keeps the page working with no connection.
+- **Keeping it:** the page asks the browser not to clear its storage when space runs
+  low.
+
+### Results (Galaxy S21, Chrome 155)
+
+| Check | Result |
+| --- | --- |
+| Podcast servers that allow direct downloads | 5 of 5 |
+| Big episode with progress, cut off at 30% and resumed | The Vergecast, 160.1 MB in 10.4 s (123 Mbit/s); resumed with one request; no gap or repeat at the join |
+| Small episode without the relay | Planet Money, 32.1 MB in 0.8 s, but storage grew by 45.7 MB |
+| Small episode with the app closed | Saved in about 2 s (round 2); failed in round 1, see below |
+| Playback start | 16–77 ms, online and offline |
+| Skipping to the middle and to 1 minute before the end | Every skip landed within 1 s of its target, in about 0.3 s, for all three ways of saving, online and offline |
+| Page opening with no connection | Works |
+| Keeping storage | Granted in round 2, once the site had a web app manifest; refused in round 1 |
+| Space allowed | About 10.7 GB |
+
+### Findings
+
+- **Download straight from the podcast's server.** All five allow it, so episodes never
+  need the relay or count against its free allowance. The relay stays as the fallback;
+  its redirect limit went from 5 to 10, because The Vergecast's episode passes through
+  more than 5 analytics services on the way to the file.
+- **Save with progress, into the app's own files.** It's fast, exact and resumable,
+  and shows progress. Saving without the relay costs extra space, because Chrome pads
+  files it can't read: 34.8 MB for 32.0, 40.4 for 32.3, and 45.7 for 32.1, so 9% to
+  42% more. It also can't resume or show progress, so it's a last resort only.
+- **Podcasts insert ads per download.** Planet Money's episode came back at four
+  different sizes across four downloads (31.97 to 32.29 MB), and The Vergecast's at
+  two (159.4 and 160.1 MB). Both ran 3 to 6 minutes longer than their feeds said. So:
+  - Sizes and lengths come from the saved file, not the feed. The Vergecast's feed said
+    101 MB for a 160 MB file.
+  - Resuming goes to the final address after the redirects, which is the actual file,
+    and checks it's the same file first. Megaphone (The Vergecast's host) gives no file
+    date, so only the size can be compared there.
+- **Downloads with the app closed need the final address.** Round 1's went through four
+  tracking redirects and failed with "fetch-error". Round 2's went straight to the final
+  address and saved in 2 seconds. The app finds the final address first, with a 2-byte
+  request, and gives that to Background Fetch.
+- **Ask to keep storage.** Chrome granted it once the site had a web app manifest.
+  Without it, Android may clear saved episodes when the phone runs low on space.
+- **The browser's storage figures can't be trusted for the Storage screen.** After files
+  were deleted, Chrome reported 4.3 GB of files that didn't exist, and later left out a
+  160 MB episode. The Storage screen adds up the app's own file sizes, which are exact,
+  and uses the browser's figure only for free space.
