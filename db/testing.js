@@ -9,8 +9,15 @@ export const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'ut
 
 let sqlite3 = null;
 
-export async function openLibrary() {
+// The one SQLite instance the tests share: databases can only be passed between
+// functions of the instance that opened them.
+export async function sqlite() {
   sqlite3 ??= await sqlite3InitModule();
+  return sqlite3;
+}
+
+export async function openLibrary() {
+  await sqlite();
   const db = new sqlite3.oo1.DB(':memory:');
   db.exec('PRAGMA foreign_keys = ON');
   registerPlainText(db);
