@@ -41,21 +41,73 @@ CREATE TABLE IF NOT EXISTS DeviceSettings (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--- The Logs tab. Kept on this device only.
+-- The Logs tab, in three parts, all on this device only (docs/logs.md):
+--   Problems  one row per thing that's wrong, however often it happens, until it's fixed
+--   Logs      the timeline: what Seymour did, and when each problem started, worsened or ended
+--   Requests  every network request, for diagnosis; kept for days, not forever
+-- Messages, tips and fix buttons come from the app's catalog by Code, so they can be
+-- translated and always name the feed or post as it's called now. FeedID and PostID are
+-- plain numbers rather than links, so the log outlives what it mentions.
+
+CREATE TABLE IF NOT EXISTS Problems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Code TEXT NOT NULL,              -- catalog entry, e.g. feed.not-found
+  Subject TEXT NOT NULL,           -- what it's about: feed:12, post:345, sync, storage, connection:youtube...
+  Source TEXT NOT NULL,            -- area
+  LogLevel TEXT NOT NULL,          -- Warning (worked around) or Error (needs you); can rise while open
+  FeedID INTEGER,
+  PostID INTEGER,
+  Params TEXT CHECK (Params IS NULL OR json_valid(Params)), -- values for the message, from the latest occurrence
+  Detail TEXT,                     -- technical detail from the latest occurrence, at most 4 KB
+  Trail TEXT CHECK (Trail IS NULL OR json_valid(Trail)), -- the last few requests about it, kept after request details expire
+  Count INTEGER NOT NULL DEFAULT 1,
+  FirstSeenAt INTEGER NOT NULL,
+  LastSeenAt INTEGER NOT NULL,
+  DismissedAt INTEGER,             -- you hid it; it comes back if it ends and happens again
+  ResolvedAt INTEGER,              -- empty while it's still happening
+  ResolvedBy TEXT                  -- Seymour (it cleared on its own) or You
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS ProblemsOpen ON Problems (Code, Subject) WHERE ResolvedAt IS NULL;
+CREATE INDEX IF NOT EXISTS ProblemsFeed ON Problems (FeedID) WHERE ResolvedAt IS NULL AND FeedID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ProblemsRecent ON Problems (LastSeenAt);
+
 CREATE TABLE IF NOT EXISTS Logs (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Timestamp INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  Source TEXT NOT NULL,            -- area: Feeds, Posts, Organize, Offline and storage, Sync, Downloads, Connections, Data, App
+  LastAt INTEGER,                  -- when the latest of its folded repeats happened
+  Count INTEGER NOT NULL DEFAULT 1, -- repeats folded into this entry ("Synced 14 times")
   LogLevel TEXT NOT NULL,          -- Normal, Debug, Warning, Error
-  Code TEXT,                       -- which problem, e.g. feed-unreachable; the app maps it to a tip and a fix button
-  Description TEXT NOT NULL,       -- the plain-language message
-  Detail TEXT,                     -- technical detail for diagnosis
+  Source TEXT NOT NULL,            -- area: Feeds, Posts, Organize, Offline and storage, Sync, Downloads, Connections, Data, App
+  Code TEXT NOT NULL,              -- catalog entry: message, tip and fix button
+  Params TEXT CHECK (Params IS NULL OR json_valid(Params)), -- values for the message: names, counts, statuses
+  Detail TEXT,                     -- technical detail, at most 4 KB
   DurationMs INTEGER,              -- how long the action took
-  FeedID INTEGER,                  -- the feed concerned (a plain number: the feed may since be gone)
-  PostID INTEGER                   -- the post concerned (likewise)
+  FeedID INTEGER,
+  PostID INTEGER,
+  ProblemID INTEGER                -- the problem this entry opened, raised or ended
 ) STRICT;
 CREATE INDEX IF NOT EXISTS LogsTime ON Logs (Timestamp);
-CREATE INDEX IF NOT EXISTS LogsProblems ON Logs (Timestamp) WHERE LogLevel IN ('Warning', 'Error');
+CREATE INDEX IF NOT EXISTS LogsFeed ON Logs (FeedID, Timestamp) WHERE FeedID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS LogsProblem ON Logs (ProblemID) WHERE ProblemID IS NOT NULL;
+
+-- Request details: the Debug level. Rows are added in time order, so ID order is time
+-- order and old ones are removed from the start without an index on time.
+CREATE TABLE IF NOT EXISTS Requests (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Timestamp INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  Purpose TEXT NOT NULL,           -- Feed, Older posts, Page, Full text, Media, Lookup, Sync
+  Via TEXT NOT NULL,               -- Relay, Direct
+  Host TEXT NOT NULL,
+  Path TEXT,                       -- no query string; parts that look like keys or tokens masked
+  Status INTEGER,                  -- HTTP status; empty if there was no answer
+  Failure TEXT,                    -- why there was no usable answer: Timeout, Network, Refused, Too big...
+  Ms INTEGER NOT NULL,
+  Bytes INTEGER,
+  FeedID INTEGER,
+  PostID INTEGER,
+  Note TEXT                        -- e.g. Not modified, Wayback Machine, page 3
+) STRICT;
+CREATE INDEX IF NOT EXISTS RequestsFeed ON Requests (FeedID, ID) WHERE FeedID IS NOT NULL;
 
 -------------------------------------------------------------------------------- Taxonomy
 
@@ -137,8 +189,7 @@ CREATE TABLE IF NOT EXISTS Feeds (
   KeepOffline INTEGER NOT NULL DEFAULT 0 CHECK (KeepOffline IN (0, 1)),
   LastFetchedAt INTEGER,
   LastSuccessAt INTEGER,
-  LastError TEXT,                  -- cleared on success
-  ErrorCount INTEGER NOT NULL DEFAULT 0, -- failures in a row
+  ErrorCount INTEGER NOT NULL DEFAULT 0, -- failures in a row, for checking failing feeds less often; what failed is in Problems
   NextFetchAt INTEGER,
   HttpETag TEXT,                   -- lets unchanged feeds be skipped
   HttpLastModified TEXT,

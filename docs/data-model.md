@@ -12,6 +12,7 @@ Written in Phase 1 (October 2026); Phase 3 builds the app on it.
 | [`db/plain-text.js`](../db/plain-text.js) | Turns post HTML into words for the search index |
 | [`db/schema.test.js`](../db/schema.test.js) | Checks the rules below (`npm test`) |
 | [`db/measure.js`](../db/measure.js) | Times it at 100,000 posts (`npm run measure:db`) |
+| [`docs/logs.md`](logs.md) | The design of the Logs tab and the three log tables |
 
 ## At a glance
 
@@ -58,10 +59,10 @@ own adaptation.
 
 | Template | In Seymour | Why |
 | --- | --- | --- |
-| Core: Logs | `Logs` | Seymour's levels (Normal, Debug, Warning, Error) and areas. A `Logs.Code` names the problem, so its tip and fix button come from the app and can be translated. No Action column: problems carry a fix instead. Kept on the device. |
+| Core: Logs | `Problems`, `Logs` and `Requests` | Split three ways so the log stays small and answers "what's wrong and how do I fix it" ([logs design](logs.md)): one row per problem however often it happens, a timeline of what happened, and request details kept for a week. Entries store a code and values instead of a sentence; the words, tip and fix button come from the app's catalog. Seymour's levels (Normal, Debug, Warning, Error) and areas. No Action column: problems carry a fix instead, and end on their own when fixed. Kept on the device. |
 | Core: Settings | `Settings` and `DeviceSettings` | Only settings you changed are stored. Labels, descriptions, types and defaults live in the app, so they can be translated, "reset to defaults" just removes your changes, and sync carries only what you changed. |
 | Core: Users, UserSettings | Not used | One person per library; the template lets single-user apps skip them. |
-| Core: Notifications | Not used | Seymour has no notification inbox. The new-posts notice is momentary, and problems go to `Logs`. |
+| Core: Notifications | Not used | Seymour has no notification inbox. The new-posts notice is momentary, and problems go to `Problems`. |
 | Taxonomy: Categories | `Categories` | Adds a sync key, a color and a sort position. IsEnabled is dropped: setup only creates the defaults you tick. |
 | Taxonomy: Tags | `Tags` | Adds a sync key, a color and a sort position. |
 | Taxonomy: UserCategories, UserTags | Not used | Multi-user only. |
@@ -155,11 +156,23 @@ milliseconds.
 `Settings`: the library's settings you've changed, as JSON values. Syncs.
 `DeviceSettings`: the same for this device only (see [Settings](#settings)).
 
-`Logs`: the Logs tab, on this device only. `Logs.Source` is the area (Feeds, Posts,
-Organize, Offline and storage, Sync, Downloads, Connections, Data, App), `Logs.LogLevel`
-is Normal, Debug, Warning or Error, and `Logs.Code` tells the app which tip and fix button
-to show. `Logs.FeedID` and `Logs.PostID` are plain numbers rather than links, so logs
-outlive what they mention.
+The Logs tab, on this device only, in three tables (the [logs design](logs.md) explains
+them):
+
+- `Problems`: one row per thing that's wrong, however often it happens, until it ends.
+  `Problems.Code` and `Problems.Subject` say what and about what (only one open problem
+  per pair); `Problems.Count`, `Problems.FirstSeenAt` and `Problems.LastSeenAt` how much
+  and since when; `Problems.Trail` the last five requests about it;
+  `Problems.ResolvedAt` when it ended.
+- `Logs`: the timeline. `Logs.Code` and `Logs.Params` are the message, put into words
+  from the app's catalog; `Logs.Source` is the area and `Logs.LogLevel` the level.
+  Repeats join one entry (`Logs.Count`, `Logs.LastAt`), and `Logs.ProblemID` links the
+  entries where a problem started, got worse or ended.
+- `Requests`: every network request, kept for a week: `Requests.Host`,
+  `Requests.Path` (cleaned of tokens), `Requests.Status`, `Requests.Ms` and more.
+
+`FeedID` and `PostID` in all three are plain numbers rather than links, so the log
+outlives what it mentions.
 
 ### Taxonomy
 
@@ -200,7 +213,7 @@ like categories but flat.
 | `Feeds.FullText` | changes | Follow setting, Always or Never |
 | `Feeds.OlderPostsFetchedAt` | changes | When fetching its older posts last finished, so other devices don't repeat it |
 | `Feeds.KeepOffline` | device | Save its new posts offline on this device |
-| `Feeds.LastFetchedAt`, `Feeds.LastSuccessAt`, `Feeds.LastError`, `Feeds.ErrorCount`, `Feeds.NextFetchAt` | device | Each device fetches for itself |
+| `Feeds.LastFetchedAt`, `Feeds.LastSuccessAt`, `Feeds.ErrorCount`, `Feeds.NextFetchAt` | device | Each device fetches for itself; what went wrong is in `Problems` |
 | `Feeds.HttpETag`, `Feeds.HttpLastModified` | device | Let unchanged feeds be skipped |
 | `Feeds.OlderPostsCursor` | device | Where an unfinished older-posts fetch carries on |
 
@@ -320,7 +333,7 @@ the same thing, Seymour keeps its key:
   unread count on the tab and app icon
 - Sync: which cloud storage and library this device uses, how often it checks, and what
   disconnecting does
-- Logs: what to record and how long to keep it
+- Logs: what to record, and how long to keep entries and request details
 - Read aloud voice (each device has its own voices) and downloading web fonts
 - Screen state: column widths, order and visibility per table, the reader pane's width,
   setup progress, and whether protected storage was requested
@@ -401,16 +414,6 @@ migration that runs in one transaction when the app starts. Changes should add r
 than alter (a new column with a default, a new table), because devices on the previous
 version keep syncing with the same library until they update.
 
-## Decision needed: how long debug log entries are kept
-
-The Requirements' log defaults are "Everything, including debug" and "Forever". Debug
-writes an entry for every request, about one per feed check plus one a minute for sync
-while Seymour is open. With 200 feeds that is a few thousand entries a day, a few hundred
-MB a year, growing without limit; with 1,000 feeds, over 1 GB a year.
-
-**Recommendation:** keep debug entries for 30 days, and everything else forever as
-planned. Problems stay in the log for good, and the log stops growing on its own.
-
 ## Appendix: where each v1 feature's data lives
 
 All 147 v1 features from the Feature list, by their names there. Each section's table
@@ -430,7 +433,7 @@ beyond settings, or nothing at all.
 | Forum platform fingerprinting | `Feeds.Platform` |
 | Refreshing feeds | `Feeds.LastFetchedAt`, `Feeds.NextFetchAt`, `Feeds.HttpETag`, `Feeds.HttpLastModified` |
 | Refresh while the app is closed | The same columns, plus a device setting |
-| Handling failing feeds | `Feeds.LastError`, `Feeds.ErrorCount`, `Feeds.LastSuccessAt` |
+| Handling failing feeds | `Problems.FeedID`, `Feeds.ErrorCount`, `Feeds.LastSuccessAt` |
 | Older posts beyond the feed file | `Feeds.OlderPostsFetchedAt`, `Feeds.OlderPostsCursor` |
 | YouTube history beyond 15 videos | `Feeds.PlatformID`, with the older-posts columns |
 | Full release history | `Feeds.Platform` (GitHub, npm, PyPI), `Feeds.PlatformID` |
@@ -564,7 +567,7 @@ Nothing stored: Export the current view.
 
 | Feature | Where its data lives |
 | --- | --- |
-| Summary and widgets | `TotalsCategory`, `TotalsFeed`, `TotalsType`, `TotalsMonth`, `Posts.ReadAt`, `Posts.FavoritedAt`, `Posts.AuthorName`, `Logs` |
+| Summary and widgets | `TotalsCategory`, `TotalsFeed`, `TotalsType`, `TotalsMonth`, `Posts.ReadAt`, `Posts.FavoritedAt`, `Posts.AuthorName`, `Problems.LastSeenAt` |
 | Dashboard filters | `Settings` (time range) |
 | Choose your widgets | `DashboardWidgets.Position`, `DashboardWidgets.IsVisible` |
 | Build your own charts | `DashboardWidgets.Definition` |
@@ -574,8 +577,8 @@ Nothing stored: Export the current view.
 
 | Feature | Where its data lives |
 | --- | --- |
-| Logs tab | `Logs` |
-| Troubleshooting tips | `Logs.Code` |
+| Logs tab | `Problems`, `Logs`, `Requests` |
+| Troubleshooting tips | `Problems.Code`, `Logs.Code`, with the words in the app's catalog |
 | Log settings | `DeviceSettings` |
 
 ### Settings and appearance
@@ -630,7 +633,7 @@ palette (it reads `Feeds` and `Categories`).
 | Full podcast player | `UpNext`, `PostBodies.ChaptersURL` |
 | Tracker stripping | `Posts.TrackersRemoved`, `TotalsFeed.TrackersRemoved` |
 | Undo | `UndoRows` |
-| Feed health center | `Feeds.LastError`, `Feeds.ErrorCount`, `Feeds.PreviousFeedURLs`, and each feed's newest post |
+| Feed health center | `Problems.FeedID`, `Feeds.ErrorCount`, `Feeds.PreviousFeedURLs`, and each feed's newest post |
 
 Settings only, or nothing stored: Typography and focus mode; Swipe gestures; Add to
 calendar (the calendar file is made from the event's columns); High contrast and reduced
