@@ -10,6 +10,7 @@ document and decision records.
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
+| [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | Passes in Chromium (automated: `npm test`); real devices next |
 
 ## Running locally
 
@@ -18,7 +19,8 @@ The browser's private file storage needs a secure context, which `localhost` is.
 ```sh
 npm install
 npx wrangler dev          # serves the spikes and the relay at http://localhost:8787
-npm test                  # unit, scenario and provider-adapter tests
+npm test                  # unit, scenario and provider-adapter tests, and spike 5 in Chromium
+npm run build:spike5      # after changing security/: copies it into spike 5, writes spikes/_headers
 npm run simulate -- 200   # randomized multi-device sync runs
 npm run measure           # sync sizes and speeds for a 50,000-post library
 ```

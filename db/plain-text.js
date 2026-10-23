@@ -2,8 +2,8 @@
 //
 // Registered as an SQL function on every connection, because the search triggers in
 // schema.sql call it. Runs in the database worker, where there is no DOM, so it works on
-// the text directly. Its input has already been through the sanitizer, so it only needs
-// to drop tags and decode the entities a serializer writes.
+// the text directly. It only reads text, so it can't be turned against anything: the
+// worst a hostile post can do here is put odd words in the search index.
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -33,5 +33,8 @@ export function registerPlainText(db) {
     xFunc: (_ctx, html) => plainText(html),
     arity: 1,
     deterministic: true,
+    // Safe for the schema's own triggers to call with trusted_schema off
+    // (db/file-check.js): it has no side effects.
+    innocuous: true,
   });
 }

@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkAddress, RefusedAddress } from '../src/address.js';
+import { checkAddress, looksPrivate, RefusedAddress } from '../src/address.js';
 
 const refused = [
   'http://localhost/', 'http://LOCALHOST./', 'http://foo.localhost/', 'http://printer.local/', 'http://nas.lan/', 'http://router.home/',
@@ -28,4 +28,20 @@ test('private, local and odd addresses are refused', () => {
 
 test('ordinary public addresses are allowed', () => {
   for (const u of allowed) assert.doesNotThrow(() => checkAddress(u), `should allow ${u}`);
+});
+
+test('addresses that may carry a secret are recognized, so the cache never keeps them', () => {
+  const secret = [
+    'https://calendar.google.com/calendar/ical/me%40example.com/private-0123456789abcdef0123456789abcdef/basic.ics',
+    'https://www.patreon.com/rss/creator?auth=Zx81ab', 'https://example.com/feed?token=abc', 'https://example.com/feed?access_token=abc',
+    'https://example.com/feed?apiKey=abc', 'https://example.com/feed?key=abc', 'https://example.com/feed?X-Amz-Signature=abc',
+    'https://example.com/feed?sig=abc', 'https://example.com/members/feed/4f9c2a7b1e8d3f60a5b2', 'https://example.com/feed?session_id=1',
+  ];
+  const ordinary = [
+    'https://www.youtube.com/feeds/videos.xml?channel_id=UCBJycsmduvYEL83R_U4JriQ', 'https://feeds.example.com/rss',
+    'https://example.com/feed/?author=jane', 'https://www.reddit.com/r/selfhosted/.rss', 'https://example.com/blog/2026/10/my-post/',
+    'https://example.com/search?q=keyword&page=2',
+  ];
+  for (const u of secret) assert.equal(looksPrivate(new URL(u)), true, u);
+  for (const u of ordinary) assert.equal(looksPrivate(new URL(u)), false, u);
 });

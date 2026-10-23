@@ -73,6 +73,23 @@ function privateV6(g) {
 
 const LOCAL_NAMES = /(^|\.)(localhost|local|localdomain|internal|intranet|lan|home|corp|home\.arpa|in-addr\.arpa|ip6\.arpa|onion)$/i;
 
+// Addresses that may carry a secret: a private calendar, a paid podcast's personal feed,
+// a feed with a key in it. The relay never lets Cloudflare's shared cache keep a copy of
+// these, even briefly. A path part that looks like a key is the same rule the device's
+// logs use to mask one (docs/logs.md, "Privacy"); query parameters are judged by name.
+const SECRET_WORD = /token|secret|signature|passw|apikey|api_key|private|credential/i;
+const SECRET_NAME = new Set(['auth', 'key', 'sig', 'sid', 'pass', 'session', 'jwt', 'otp', 'hash']);
+export function looksPrivate(url) {
+  for (const part of url.pathname.split('/')) {
+    if (/^private/i.test(part)) return true;
+    if (part.length >= 16 && /\d/.test(part) && /[a-z]/i.test(part)) return true;
+  }
+  for (const name of url.searchParams.keys()) {
+    if (SECRET_WORD.test(name) || name.toLowerCase().split(/[^a-z0-9]+/).some((w) => SECRET_NAME.has(w))) return true;
+  }
+  return false;
+}
+
 // Returns the parsed URL if the relay may fetch it; throws RefusedAddress otherwise.
 export function checkAddress(raw) {
   if (typeof raw !== 'string' || !raw) throw new RefusedAddress('No address given.');

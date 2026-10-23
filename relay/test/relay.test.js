@@ -118,6 +118,57 @@ test('only answers Seymour\'s own pages', async () => {
   assert.equal(res.status, 403);
 });
 
+test('relay answers can only be read as data, never opened as a page or run as code', async () => {
+  const feed = `/api/fetch?url=${q('https://feeds.example.com/rss')}`;
+  for (const dest of ['document', 'iframe', 'frame', 'script', 'style', 'worker', 'sharedworker', 'serviceworker', 'object', 'embed', 'font']) {
+    const res = await get(feed, { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': dest });
+    assert.equal(res.status, 403, dest);
+  }
+  for (const dest of ['empty', 'image', 'audio', 'video']) {
+    const res = await get(feed, { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': dest });
+    assert.equal(res.status, 200, dest);
+  }
+  // Every answer is sandboxed, typed and kept to Seymour's own pages, refusals included.
+  const answers = [
+    await get(feed), await get(feed, {}), await get('/api/health'), await get('/api/config'), await get('/api/nothing-here'),
+    await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/rss' }] }),
+    await get(feed, { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': 'document' }),
+  ];
+  for (const res of answers) {
+    assert.equal(res.headers.get('content-security-policy'), "default-src 'none'; sandbox");
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('cross-origin-resource-policy'), 'same-origin');
+    await res.arrayBuffer();
+  }
+});
+
+test('the address can go in the body, so it never appears in a URL', async () => {
+  let res = await post('/api/fetch', { url: 'https://feeds.example.com/moved' });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-seymour-final-url'), 'https://feeds.example.com/rss');
+  assert.match(await res.text(), /<rss>/);
+  res = await post('/api/fetch', { url: 'https://feeds.example.com/rss', etag: '"v1"' });
+  assert.equal(res.status, 304);
+  res = await post('/api/fetch', { url: 'http://169.254.169.254/' });
+  assert.equal(res.status, 400);
+  res = await worker.fetch(new Request(`${O}/api/fetch`, { method: 'POST', headers: { origin: O, 'content-type': 'application/json' }, body: '{nope' }), env, {});
+  assert.equal(res.status, 400);
+});
+
+test('addresses that may carry a secret never go into Cloudflare\'s shared cache', async () => {
+  sites.set('https://calendar.example.com/private-0a1b2c3d/basic.ics', () => new Response('BEGIN:VCALENDAR', { headers: { 'content-type': 'text/calendar' } }));
+  sites.set('https://feeds.example.com/rss?auth=abc', () => new Response('<rss/>', { headers: { 'content-type': 'application/rss+xml' } }));
+  sites.set('https://feeds.example.com/to-private', () => new Response(null, { status: 302, headers: { location: '/rss?auth=abc' } }));
+  await (await post('/api/fetch', { url: 'https://feeds.example.com/rss' })).text();
+  await (await post('/api/fetch', { url: 'https://calendar.example.com/private-0a1b2c3d/basic.ics' })).text();
+  await frames(await post('/api/fetch-batch', { items: [{ url: 'https://feeds.example.com/rss?auth=abc' }, { url: 'https://feeds.example.com/to-private' }] }));
+  const cached = (u) => seen.filter((s) => s.url === u).map((s) => Boolean(s.init.cf?.cacheTtl));
+  assert.deepEqual(cached('https://feeds.example.com/rss'), [true]);
+  assert.deepEqual(cached('https://calendar.example.com/private-0a1b2c3d/basic.ics'), [false]);
+  assert.deepEqual(cached('https://feeds.example.com/rss?auth=abc'), [false, false]);
+  assert.deepEqual(cached('https://feeds.example.com/to-private'), [true]);
+});
+
 test('a batch checks many feeds in one request and reports each one', async () => {
   const items = [
     { url: 'https://feeds.example.com/rss' },
@@ -166,6 +217,21 @@ test('per-minute limits answer 429', async () => {
   const third = await ask();
   assert.equal(third.status, 429);
   assert.equal(third.headers.get('retry-after'), '60');
+});
+
+test('the sign-in helper is limited per network address too', async () => {
+  const keys = [];
+  const limited = { ...env, LIMIT_DEVICE: { limit: async ({ key }) => { keys.push(key); return { success: keys.length <= 1 }; } } };
+  globalThis.fetch = async () => new Response(JSON.stringify({ access_token: 'a' }), { status: 200 });
+  const ask = () => worker.fetch(new Request(`${O}/api/auth/token`, {
+    method: 'POST', headers: { origin: O, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' },
+    body: JSON.stringify({ provider: 'google', grant_type: 'refresh_token', refresh_token: 'r' }),
+  }), limited, {});
+  assert.equal((await ask()).status, 200);
+  const second = await ask();
+  assert.equal(second.status, 429);
+  assert.equal(second.headers.get('content-security-policy'), "default-src 'none'; sandbox");
+  assert.deepEqual(keys, ['auth:203.0.113.9', 'auth:203.0.113.9']);
 });
 
 test('feeds arriving at the same time come back intact', async () => {

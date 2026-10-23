@@ -10,7 +10,7 @@
 //   their reading a separate deadline (feeds.js). Size limits also belong to the routes:
 //   batches carry only small feeds, and the single route streams anything untouched.
 
-import { checkAddress, RefusedAddress } from './address.js';
+import { checkAddress, looksPrivate, RefusedAddress } from './address.js';
 
 export const USER_AGENT = 'Seymour/0.1 (feed reader; +https://seymourfeeds.com)';
 // Podcast episodes often pass through several analytics services on the way to the file;
@@ -59,8 +59,9 @@ async function follow(start, { etag, modified, range, accept, cacheTtl, budget, 
       response = await fetch(url.toString(), {
         method: 'GET', headers, redirect: 'manual', signal: abort,
         // Cloudflare's own cache: one fetch of a popular feed serves everyone for a few
-        // minutes. Never used with conditional or partial requests.
-        cf: cacheTtl && !etag && !modified && !range ? { cacheTtl, cacheEverything: true } : undefined,
+        // minutes. Never used with conditional or partial requests, or for an address
+        // that may carry a secret (checked at every hop).
+        cf: cacheTtl && !etag && !modified && !range && !looksPrivate(url) ? { cacheTtl, cacheEverything: true } : undefined,
       });
     } catch (e) {
       if (timedOut()) throw new FetchProblem(`${url.hostname} took longer than ${LIMITS.timeoutMs / 1000} seconds to answer.`, 'timeout');

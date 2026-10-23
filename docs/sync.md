@@ -173,8 +173,8 @@ Measured at 1,000 feeds and 100,000 posts, with the sync stamps a real library c
 | --- | --- | --- |
 | Download, compressed | 69 MB | 60 MB |
 | Making it on the sending device | 13 s | 19 s |
-| New device: ready to read | **4.0 s** | **49 s** |
-| New device: search ready | 19 s (built in the background) | with the rows |
+| New device: ready to read | **4.3 s** | **50 s** |
+| New device: search ready | 21 s (built in the background) | with the rows |
 
 These are desktop figures; on the Pixel 3a, roughly 4 to 5 times slower, that's about 20
 seconds against nearly 4 minutes. The file is a little bigger, but the new device skips
@@ -187,8 +187,10 @@ tests decide"; with the real schema's indexes, the measurement decides.
 - **Writing:** `VACUUM INTO` a new file, empty the device's parts, compress, and encrypt in
   1 MiB pieces (spike 2), uploaded through each provider's resumable uploads.
 - **Loading:** download, check and decrypt each piece, decompress into a new database
-  file, open it, run any migrations for this version, rebuild the running totals (0.4 s),
-  then pull the newer logs. The search index builds in the background.
+  file, open it, check that it's exactly a Seymour library (0.2 s; see
+  [security.md](security.md#library-files-from-outside)), run any migrations for this
+  version, rebuild the running totals (0.4 s), then pull the newer logs. The search index
+  builds in the background.
 - **Phase 3 checks on the phones** that a snapshot can stream out of and into the
   browser's storage without holding the whole file in memory.
 
@@ -217,8 +219,8 @@ As proven in spike 2:
   one. Each device's own copy keeps working.
 - **What the provider can still see:** that it's a Seymour library, the file names (random
   device ids, change counts, times) and sizes. Never names, posts, feeds or settings.
-- **Each device keeps the unlocked key** in its own encrypted store, so it doesn't ask
-  every time (the security design covers that store).
+- **Each device keeps the unlocked key** in its own
+  [encrypted store](security.md#secrets-on-the-device), so it doesn't ask every time.
 
 ## When devices sync
 
