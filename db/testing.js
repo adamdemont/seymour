@@ -1,9 +1,11 @@
 // Opens an in-memory library database with Seymour's schema, the way the app will:
-// foreign keys on, plain_text() registered. Used by the schema tests and measurements.
+// hardened (db/file-check.js), foreign keys on, plain_text() registered. Used by the
+// schema tests and measurements.
 
 import { readFileSync } from 'node:fs';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { registerPlainText } from './plain-text.js';
+import { harden } from './file-check.js';
 
 export const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 
@@ -19,6 +21,7 @@ export async function sqlite() {
 export async function openLibrary() {
   await sqlite();
   const db = new sqlite3.oo1.DB(':memory:');
+  harden(sqlite3, db);
   db.exec('PRAGMA foreign_keys = ON');
   registerPlainText(db);
   db.exec(SCHEMA);

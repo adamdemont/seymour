@@ -1,0 +1,63 @@
+// Seymour's Content Security Policy and other security headers (docs/security.md,
+// "What the page may do"). The policy is the browser's own list of what the page may
+// load and run, so a mistake in the app's code or a sanitizer gap can't turn into
+// running someone else's code.
+
+const join = (policy) => Object.entries(policy).map(([k, v]) => (v.length ? `${k} ${v.join(' ')}` : k)).join('; ');
+
+const BASE = {
+  'default-src': ["'none'"],
+  // Seymour's own scripts only. WebAssembly (SQLite, the audio converter) may compile;
+  // nothing may be built from text (no eval, no inline scripts, no event attributes).
+  'script-src': ["'self'", "'wasm-unsafe-eval'"],
+  // Seymour's own style sheets. Themes set colors through the style object, which this
+  // allows; style attributes in markup are refused.
+  'style-src': ["'self'"],
+  // Post images: through the image proxy ('self') or, with it off, from their sites.
+  'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+  // Podcasts and videos stream from their hosts; saved ones play from the device.
+  'media-src': ["'self'", 'blob:', 'https:'],
+  // Chosen web fonts are downloaded through the relay and kept on the device.
+  'font-src': ["'self'"],
+  'worker-src': ["'self'"],
+  'manifest-src': ["'self'"],
+  // YouTube's player, in its privacy-enhanced form, is the only outside frame.
+  'frame-src': ['https://www.youtube-nocookie.com'],
+  'object-src': ["'none'"],
+  'base-uri': ["'none'"],
+  'form-action': ["'none'"],
+  'frame-ancestors': ["'none'"],
+  // Trusted Types (every major browser since early 2026): HTML can only be set through
+  // the sanitizer's policy, and script addresses only through Seymour's own.
+  'require-trusted-types-for': ["'script'"],
+  'trusted-types': ['seymour-post', 'seymour-url'],
+  'upgrade-insecure-requests': [],
+};
+
+// The app (Phase 3). connect-src can't be narrow: Seymour reads feeds straight from the
+// sites that allow it (docs/decisions/0001), and talks to the cloud providers directly.
+export const APP = { ...BASE, 'connect-src': ["'self'", 'https:'] };
+
+// Spike 5 runs the same policy, except that it fetches nothing from outside.
+export const SPIKE = { ...BASE, 'connect-src': ["'self'"] };
+
+const PLAYER = '"https://www.youtube-nocookie.com"';
+
+// Sent with every page and script of the app.
+export const headers = (policy = APP) => ({
+  'Content-Security-Policy': join(policy),
+  // Nothing tells a site you came from Seymour. YouTube's player is the exception (it
+  // refuses to play without knowing where it's embedded), set on its frame alone.
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  // Popups and other sites' pages can't reach back into Seymour's window.
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  // Seymour never uses these; the player may use what playing a video needs.
+  'Permissions-Policy': [
+    'camera=()', 'microphone=()', 'geolocation=()', 'payment=()', 'usb=()', 'browsing-topics=()',
+    `autoplay=(self ${PLAYER})`, `fullscreen=(self ${PLAYER})`, `picture-in-picture=(self ${PLAYER})`, `encrypted-media=(self ${PLAYER})`,
+  ].join(', '),
+});
+
+export const policyText = join;

@@ -1,7 +1,10 @@
 // The relay's feed and page routes.
 //
-//   GET  /api/fetch?url=...   one address, passed straight through: pages, large feeds, and
-//                             large files like podcast episodes (Range requests work)
+//   POST /api/fetch           one address, passed straight through: pages, large feeds, and
+//                             large files like podcast episodes (Range requests work). The
+//                             address goes in the body, { url, etag, modified, fresh }, so
+//                             it never appears in a URL anything could log.
+//   GET  /api/fetch?url=...   the same, for images and media players, which can only GET
 //   POST /api/fetch-batch     up to 12 small feeds in one request, for routine checks
 //
 // Seymour runs on Cloudflare's free plan, which allows 100,000 relay requests a day across
@@ -58,13 +61,31 @@ function json(body, status) {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
+// What the app asked for: from the body of a POST, or the query string of a GET.
+async function askedFor(request) {
+  if (request.method !== 'POST') {
+    const q = new URL(request.url).searchParams;
+    return { url: q.get('url'), etag: q.get('etag'), modified: q.get('modified'), fresh: q.get('fresh') };
+  }
+  const text = await request.text();
+  if (text.length > 8 * 1024) throw new FetchProblem('Request too large.', 'invalid');
+  try {
+    const { url, etag, modified, fresh } = JSON.parse(text);
+    return { url, etag, modified, fresh };
+  } catch {
+    throw new FetchProblem('Send JSON: { "url": "..." }', 'invalid');
+  }
+}
+
+const text = (v) => (typeof v === 'string' && v ? v : undefined);
+
 export async function fetchOne(request) {
-  const q = new URL(request.url).searchParams;
   const t0 = Date.now();
   try {
-    const { response, finalUrl, redirects } = await safeFetch(q.get('url'), {
-      etag: q.get('etag') || undefined, modified: q.get('modified') || undefined,
-      range: request.headers.get('range') || undefined, cacheTtl: q.get('fresh') ? 0 : BATCH.cacheTtl,
+    const asked = await askedFor(request);
+    const { response, finalUrl, redirects } = await safeFetch(asked.url, {
+      etag: text(asked.etag), modified: text(asked.modified),
+      range: request.headers.get('range') || undefined, cacheTtl: asked.fresh ? 0 : BATCH.cacheTtl,
     });
     const headers = new Headers({
       'cache-control': 'no-store',
@@ -82,7 +103,7 @@ export async function fetchOne(request) {
       headers,
     });
   } catch (e) {
-    return json(problem(e), e instanceof RefusedAddress ? 400 : 502);
+    return json(problem(e), e instanceof RefusedAddress || e.code === 'invalid' ? 400 : 502);
   }
 }
 

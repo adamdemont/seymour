@@ -1,0 +1,397 @@
+# Seymour security and privacy
+
+How Seymour keeps what feeds carry from doing harm, keeps your sign-ins and library
+private, and keeps sites from tracking what you read. Written in Phase 1 (October 2026),
+with [decision 5](decisions/0005-security.md); Phase 3 builds it into the app and Phase 6
+reviews it.
+
+| File | What it is |
+| --- | --- |
+| [`security/sanitize.js`](../security/sanitize.js) | The one place post HTML becomes part of the page |
+| [`security/trackers.js`](../security/trackers.js) | Tracking parameters and tracking pixels |
+| [`security/secrets.js`](../security/secrets.js) | The device's encrypted store for sign-ins and keys |
+| [`security/csp.js`](../security/csp.js) | The Content Security Policy and other security headers |
+| [`security/corpus.js`](../security/corpus.js), [`checks.js`](../security/checks.js) | 54 hostile posts, and how their results are judged |
+| [`db/file-check.js`](../db/file-check.js) | Checks a library file from outside before it's used |
+| [`relay/src/`](../relay/src/) | The relay, with the protections below |
+| [`spikes/05-security/`](../spikes/05-security/) | Spike 5: all of the above in a real browser, under the real policy |
+
+## At a glance
+
+- **Feed content is never trusted,** even once it's in the library. Every post is
+  cleaned each time it's shown, by DOMPurify with the browser's own parser. The browser
+  then enforces two more rules of its own: HTML can only be set through that cleaner
+  (Trusted Types), and nothing runs that isn't Seymour's own code (the Content Security
+  Policy). In spike 5 the cleaner alone stops all 54 hostile posts; the browser's rules
+  are there in case it ever misses one.
+- **No outside code runs inside Seymour.** Not even YouTube's: its player is a frame,
+  controlled with messages. Fonts and site icons come through the relay, so Google never
+  sees you.
+- **Sites can't follow you.** Images load through the relay, links lose their tracking
+  parameters and send no referrer, tracking pixels are removed, and audio and video load
+  nothing until you press play.
+- **Sign-ins and keys stay on the device,** encrypted under a key the browser won't let
+  anyone read out, never in the library, the cloud folder, a backup or a log.
+- **Cloud access is limited to Seymour's own folder,** with the narrowest permission
+  each provider offers.
+- **The relay keeps nothing,** refuses private networks, only works for Seymour's pages,
+  and its answers can never run as Seymour.
+- **No analytics.** Crash reports only if you agree, and you see what's sent.
+
+## What's protected, and from whom
+
+| What | Why it matters | Main protection |
+| --- | --- | --- |
+| Your library: what you read, saved and wrote | It's personal | Stays on your devices and in your own cloud folder, encrypted with a passphrase if you set one |
+| Cloud sign-ins | Access to your cloud storage | Only Seymour's folder; kept encrypted on the device |
+| Your own API keys | They're yours, and can cost you | Kept encrypted on the device, shown masked |
+| Your network address and reading habits | Sites and trackers would love them | The relay, the image proxy, tracker stripping, no referrers |
+| Your device and browser | Feeds carry anything | Four layers against hostile content (below) |
+| Seymour's relay | Its free allowance is shared by everyone | Limits per device and network address; only Seymour's pages |
+
+**Out of scope:** someone using your unlocked device or browser, a compromised browser or
+operating system, and browser extensions you've allowed to read pages; any of these can
+see what Seymour shows you, as they can for any website. A cloud provider can read a
+library you didn't encrypt.
+
+## Feed content
+
+Feeds, the pages behind them, imported backups and other devices' changes are all
+treated as hostile, because the library itself can be written by others: an unencrypted
+cloud folder can be changed by anything with access to it.
+
+### Four layers
+
+1. **On arrival** (in the database worker, Phase 3): scripts, styles and frames are
+   dropped, tracking parameters and pixels removed and counted for the feed's tracker
+   total, and relative addresses made absolute. This keeps the library small and clean;
+   it isn't the safety line, because the worker can't use the browser's own HTML parser.
+2. **When shown** ([`sanitize.js`](../security/sanitize.js)), on the main thread, every
+   time, whatever the post's source: DOMPurify with the browser's own parser, so what's
+   checked is exactly what the browser builds. Differences between two parsers are how
+   sanitizers get fooled.
+3. **Trusted Types** (every major browser since early 2026): the page can only set HTML
+   through the sanitizer's policy. A mistake elsewhere in Seymour's code that would write
+   a string into the page is refused by the browser.
+4. **The Content Security Policy** ([below](#what-the-page-may-do)): even if markup got
+   through, no inline script, event handler, `javascript:` address, outside script,
+   style or frame could run.
+
+The relay adds a fifth rule of its own: [its answers can never run as Seymour](#the-relay).
+
+### What a post keeps
+
+| | |
+| --- | --- |
+| **Kept** | Text, headings, lists, quotes, code, tables, figures and captions, images (with their sizes and descriptions), audio and video players, collapsible sections, footnotes |
+| **Removed** | Scripts, styles and style attributes, classes, forms, plugins, frames, inline SVG and MathML (with their contents; SVG images still show), event handlers, `javascript:` and other active addresses, anything pointing back into Seymour |
+| **Changed** | Addresses made absolute against the post's link. Links open in a new tab with no referrer, without tracking parameters. YouTube links play in Seymour's player. Images load through the image proxy, lazily, with no referrer. Audio and video load nothing until you press play. Embedded frames become a link (YouTube's play in Seymour). Element ids are prefixed, so a post can't take over names the app uses, and footnote links still work |
+
+Notes you write keep a little more: bold, italic, headings, lists, quotes, links, code,
+colors, fonts and alignment. Nothing else.
+
+### Measured
+
+Spike 5 renders 54 hostile posts: scripts, event handlers, `javascript:` links in every
+disguise, frames, plugins, forms, the tricks that bypassed DOMPurify in the past (mutation
+XSS), names that clobber the page, style sheets that track or fake a sign-in box, and
+tracking pixels. In Chromium (automated, `npm test`):
+
+- **Nothing got through, nothing ran, and nothing loaded from another site.** Every image
+  a reader should see went through the proxy; no pixel or style image was requested.
+- **The sanitizer is enough by itself:** with no security headers at all, the same 54
+  posts still do nothing.
+- **The browser never had to step in:** the policy refused nothing from the rendered
+  posts. (Chromium does report what it refuses while DOMPurify reads the raw post into
+  its inert copy, where nothing can load or run; those are counted apart.)
+- **Real formatting survives:** headings, lists, a table, an image with two sizes (one
+  with a comma in its address), footnotes, audio, and a YouTube link.
+- **Cleaning takes 20 to 30 ms for a 19 KB article** with many images and links on the
+  development machine. Phones are 4 to 5 times slower, so spike 5 measures them; if
+  that's too slow, the reader cleans the next post while you read this one.
+
+### Rules for Seymour's own code
+
+Checked by lint rules and tests in Phase 3:
+
+- HTML reaches the page only from `sanitize.js`. Everything else is text (React escapes
+  it): titles, feed names, authors, search snippets (built as text with highlight
+  elements), log messages, notifications.
+- Every address from data that goes into a link or image passes the same check as in
+  posts (http, https or mailto, not Seymour's own).
+- Messages from frames are accepted only from the exact origin expected (YouTube's
+  player).
+- Shared links and addresses in Seymour's own URLs (Share to Seymour, subscribe links)
+  are shown for you to confirm, never acted on directly.
+- The service worker serves saved media only with a media type, `nosniff` and a
+  sandboxing policy, so a "podcast episode" that's really a web page can't run as
+  Seymour.
+
+## What the page may do
+
+The Content Security Policy is the browser's own list of what Seymour's page may load and
+run ([`csp.js`](../security/csp.js)). Spike 5 runs under it now; the app is built under
+it from its first release, so it's enforced from the start rather than added later.
+
+| Directive | Allows | Why |
+| --- | --- | --- |
+| `default-src` | nothing | Anything not listed is refused |
+| `script-src` | Seymour's own files, WebAssembly | No inline scripts, event attributes, `eval` or outside scripts. WebAssembly is SQLite and the audio converter |
+| `style-src` | Seymour's own files | No style sheets or style attributes from anywhere else. Themes set colors from code, which is allowed |
+| `img-src` | Seymour, `data:`, `blob:`, any https site | Images come through the proxy; with it off, from their sites |
+| `media-src` | Seymour, `blob:`, any https site | Podcasts and videos stream from their hosts; saved ones play from the device |
+| `connect-src` | Seymour, any https site | Seymour reads feeds straight from sites that allow it ([decision 1](decisions/0001-no-running-costs.md)) and talks to the cloud providers |
+| `font-src`, `worker-src`, `manifest-src` | Seymour's own files | Chosen fonts are kept on the device |
+| `frame-src` | YouTube's privacy-enhanced player only | No other site's frame can appear |
+| `object-src`, `base-uri`, `form-action` | nothing | No plugins, no changing where links point, no forms sent anywhere |
+| `frame-ancestors` | nothing | No other site can put Seymour in a frame (clickjacking) |
+| `require-trusted-types-for`, `trusted-types` | two policies | HTML only through the sanitizer; worker addresses only Seymour's own |
+
+`connect-src` can't be narrow, so it isn't relied on to stop data leaving: the
+protection is that no outside code runs in the first place.
+
+Other headers, on every page and file of the app: `Referrer-Policy: no-referrer`,
+`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Cross-Origin-Opener-Policy: same-origin`, a `Permissions-Policy` that turns off camera,
+microphone, location, payments, USB and ad topics (and lets only YouTube's player use
+autoplay, full screen and picture-in-picture), and `Strict-Transport-Security` for a year.
+
+Cloudflare sets these from [`spikes/_headers`](../spikes/_headers), which
+`npm run build:spike5` writes from `csp.js`; a test fails if they drift apart. For now
+only spike 5 gets the full policy; the older spikes would need rewriting for it.
+
+**Phase 3 tightens it further:** scripts and workers only from `/assets/` (where the
+build puts them), so no other address on Seymour's own site could ever serve a script.
+Anything the browser refuses is recorded in the device's log, except what it reports
+while the sanitizer reads raw posts.
+
+## Outside services in the page
+
+### YouTube's player
+
+The only outside frame. Seymour embeds `youtube-nocookie.com` (privacy-enhanced mode, on
+by default) and controls it by sending it messages, instead of loading YouTube's own
+player script into the page, where it could read everything Seymour can. The frame sends
+YouTube Seymour's address as the referrer, because YouTube's player refuses to play
+without knowing where it's embedded ("Error 153"); the rest of Seymour sends none.
+
+Spike 5 checks the player answers and obeys on real devices. If YouTube ever stops
+answering messages, the player still plays with its own controls; only "mark read when
+played" and moving to the next video wait for a fix (loading YouTube's script, as the
+Requirements allow, is the fallback).
+
+### Google Drive's folder picker: dropped
+
+Choosing where the Seymour folder goes in Google Drive needed Google's picker script in
+the page. Instead, Seymour creates its folder in My Drive, and you move it anywhere in
+Drive yourself; spike 2's Drive adapter tags the folder so every device finds it wherever
+it's moved (Phase 3 checks this on a real Drive). This changes one line of the
+feature list ("folder you choose" becomes "move the folder anywhere in Drive") and
+removes the only other outside script.
+
+### Fonts and site icons
+
+Both come through the relay, so Google (or DuckDuckGo, or the site) sees only Cloudflare,
+not you. Chosen fonts are kept on the device and loaded from there; previews in the font
+list load just the letters they show. No Google address appears in the policy.
+
+### Images: the image proxy
+
+On by default. Post images, video posters and thumbnails load through the relay, so the
+sites that host them see Cloudflare, not you, and can't tell when you opened a post. It
+also fixes images on plain `http` addresses, which browsers inside an `https` app only
+try over `https`, and often fail to load. With it off, images load straight from their sites, with no referrer.
+
+Images may cost the shared relay more than feeds do, since a reader sees many more
+images than feeds change. Phase 3 sends them in batches through the service worker (up to 12 a request, as feeds
+are) and measures the cost per reader. When the relay's daily allowance runs out, posts
+show their images as placeholders with a button to load them from the sites. The
+Android app, which has no relay, loads images directly, with no referrer or cookies.
+
+### Audio and video
+
+Podcasts and videos stream straight from their hosts when you press play, so the host
+sees your network address, as with any podcast app; privacy-enhanced mode sends no
+referrer. Saving an episode for offline downloads it through the relay, and so does
+playing one from a plain `http` address, which browsers won't stream inside an `https`
+app.
+
+## Secrets on the device
+
+[`secrets.js`](../security/secrets.js) holds what must never be in the library: cloud
+sign-ins, your own API keys, and the unlocked key of each encrypted library.
+
+- **Its own database,** apart from every library, so replacing a library never touches
+  it. It works in the page and in workers.
+- **Encrypted with AES-256-GCM** under a key the browser makes for this device and marks
+  non-extractable: Seymour can use it, but no script can read it out. Each entry's name
+  is bound into its encryption, so entries can't be swapped.
+- **Library keys are stored as non-extractable keys themselves,** so even Seymour can't
+  read them back; changing a passphrase asks for the current one.
+- **Never anywhere else:** not in the library, the cloud folder, a backup, an export or a
+  log. Sign-ins go only to their own provider.
+- **Disconnect** revokes the sign-in at the provider where it allows (Google and
+  Dropbox), then deletes it. "Forget this device" clears the store, device key included.
+
+What it protects against: someone reading the browser's files, a copied browser
+profile, a tool or extension that dumps site storage. What it doesn't: code running as
+Seymour on the page, which could ask the key to decrypt. Keeping such code out is the
+job of the four layers above.
+
+Spike 5 checks that a saved sign-in reads back, is stored only encrypted, that the
+device key can't be read out, that an entry moved to another name is refused, and that
+only non-extractable library keys are accepted.
+
+## Signing in to cloud storage
+
+All three providers use OAuth with PKCE (S256) and a one-time `state` value, as spike 2
+built: the verifier stays in the tab's session storage, the return address is fixed and
+on Seymour's own site, and where to go afterwards is remembered, never read from the
+address. Google and Microsoft only give lasting sign-ins to apps that hold a secret, so
+their code is swapped through the relay, which adds Seymour's secret, forwards the
+request, passes back only the tokens, and keeps nothing. Dropbox's swap goes direct.
+
+| Provider | Permission | What Seymour can reach |
+| --- | --- | --- |
+| Google Drive | `drive.file` | Only files and folders Seymour created. Google classes it as non-sensitive, so it needs only basic verification, no security assessment |
+| Dropbox | App folder | Only `Apps/Seymour`, plus your account name to show who's connected |
+| OneDrive | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` | Only `Apps/Seymour`, plus your account name |
+
+## The relay
+
+| Protection | How | Since |
+| --- | --- | --- |
+| No private networks | Private, local, reserved and odd-format addresses refused, at every redirect; Cloudflare refuses them too | Spike 3 |
+| Only for Seymour | Requests must come from Seymour's own pages (origin and fetch metadata) | Spike 3 |
+| Never runs as Seymour | Answers are only for data, images and media: a browser asking for a page, frame, script, style or worker is refused, so a link or script tag pointing at the relay does nothing. Every answer is sandboxed, typed (`nosniff`) and can't be embedded by other sites | This design |
+| Fair use | Per-device and per-network-address limits each minute; the sign-in helper has its own | Spike 3; sign-in limit added here |
+| Fits the free plan | Batches of at most 12 feeds and 512 KB; at most 48 outside requests per relay request | Spike 3 |
+| Nothing about you passes on | No cookies, no referrer, no network address; Seymour's own user agent; only conditional and range headers forwarded | Spike 3 |
+| Nothing kept | No logs (Workers observability off), no storage; limits keep counts for a minute | Spike 3 |
+| Private addresses stay private | Addresses go in request bodies, not URLs (images excepted, which an `<img>` can only request by URL); an address that may carry a secret (a private calendar, a paid podcast feed, a key in it) never goes into Cloudflare's shared cache | This design: the relay accepts both now, and the app sends bodies from Phase 3 |
+
+**Abuse.** The relay can fetch any public address, so someone could script it as a free
+proxy. They can only `GET`, without cookies or their own headers, so it's no use for
+signing in anywhere or sending forms, and the limits slow them down. If it happens:
+Cloudflare's dashboard shows request volume (not who); the limits tighten; the free
+plan's firewall rules can block a network. Phase 3 adds a per-site limit, once
+Cloudflare's limit calls are measured against the free plan's per-request allowance, and
+the "use your own relay" option, which is a device setting, never synced.
+
+## Library files from outside
+
+A new device starts from a snapshot in the cloud folder, and an imported backup is a
+library file too ([`file-check.js`](../db/file-check.js)). A database can carry its own
+triggers and views, which run whenever their table is touched, so before Seymour uses
+one it checks the file is exactly a Seymour library:
+
+- the same library format (a newer one asks you to update; an older one is checked
+  against its own version's schema, then migrated)
+- every table, index, trigger and view word for word the same as Seymour's schema, and
+  nothing more
+- not damaged: SQLite's quick check for snapshots, and the full check plus every link
+  between rows for backups
+
+Until it passes, the file's triggers and views can't run. Every connection is also
+hardened: SQLite's defensive mode refuses the commands that corrupt a database on
+purpose, and the schema may only call functions marked safe (`plain_text` is). At
+100,000 posts the check takes 0.2 s (1.0 s for a backup's full check).
+
+**Changes from other devices** are checked too ([sync.md](sync.md)): tables a device
+doesn't know are refused, every value must fit its column, and options are checked by
+the app. Settings that send data somewhere (your own relay, your own keys) are never in
+the library, so a changed cloud folder can't point your devices elsewhere. Without a
+passphrase, anything that can write to the folder could still change synced settings or
+add posts (which are sanitized like any other); with one, nothing can.
+
+## What each party can see
+
+| Who | What they can see | What they can't |
+| --- | --- | --- |
+| Seymour (the project) | Nothing. Crash reports only if you send them | Your library, feeds, reading, account |
+| Cloudflare, which runs the relay | Your network address and the addresses fetched through it, as they pass | Your library; nothing is kept by Seymour |
+| Feed sites | Cloudflare's address and Seymour's user agent; your own address only for feeds Seymour reads directly (decision 1) | Who you are, or what you read |
+| Image hosts | Cloudflare, with the proxy on; your address with it off | When you opened a post (with the proxy on) |
+| Sites you open | You, as a normal visitor in a new tab, with no referrer | That you came from Seymour |
+| Podcast and video hosts | Your address when you stream, with no referrer | Anything else |
+| YouTube | Your address and the video, when you play one; that it's embedded in Seymour | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
+| Your cloud provider | That you use Seymour, and the names, sizes and times of its files | Their contents, if you set a passphrase |
+| Google Fonts, icon services | Cloudflare, and the font or site asked for | You |
+| Search and event services | Cloudflare, and what you searched for, with Seymour's keys; you, with your own keys where Seymour calls them directly | Anything else |
+
+This table is the basis for the privacy policy (Phase 5).
+
+## No analytics; crash reports only if you agree
+
+Seymour has no analytics, no tracking pixels of its own, and no outside code that could
+add them. Cloudflare features that insert scripts into pages (Web Analytics, Zaraz,
+Rocket Loader, email obfuscation) must stay off for seymourfeeds.com; the policy would
+refuse their scripts anyway, and spike 5 reports any it sees.
+
+Crash reports, the source of the Requirements' crash-free target, are off until you
+agree. After a crash, Seymour asks whether to send this report, always, or never, and
+shows exactly what would go: the error, where in Seymour's code it happened, the version,
+and the browser and system. Never post text, titles, addresses, feed names, settings or
+anything from the library; addresses in error messages are cleaned as in the logs. They go
+to Sentry's free plan, with storing network addresses turned off, sent by Seymour's own
+few lines of code rather than Sentry's script.
+
+## Files Seymour makes
+
+- **Backups** are plain files (sign-ins and keys are never in them); the export says
+  anyone with the file can read the library.
+- **Downloaded web pages** carry their own policy refusing all scripts, so opening one
+  later can't run anything.
+- **Spreadsheet exports** put an apostrophe before any value starting with `=`, `+`,
+  `-` or `@`, so a spreadsheet can't treat a post title as a formula.
+- **Calendar files** and **OPML** escape every value by their formats' rules, so a hostile
+  event title can't add an alarm or a hidden field.
+- **File names** come from titles with anything a file system would treat specially
+  removed.
+
+## Keeping Seymour itself safe
+
+- **Dependencies** are few and pinned exactly. Phase 3 adds automatic update pull
+  requests and an audit on every build. DOMPurify updates promptly; it's the safety
+  line. (Today's only audit warning is in `wrangler`'s local development tools, nothing
+  that's deployed.)
+- **Vendored files** (SQLite, Argon2, DOMPurify) are recorded with their versions and
+  licenses.
+- **The accounts are the keys to every user's Seymour.** Anyone who can push to `main` on
+  GitHub ships code to everyone within minutes, and the Cloudflare, Google Cloud, Dropbox
+  and Microsoft accounts control the site and the sign-ins. Each should use a passkey or
+  two-factor sign-in.
+- **Secrets** (`GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET`) live only in
+  Cloudflare as encrypted secrets, never in the repository or a chat.
+
+## Before launch
+
+- A way to report security problems: `SECURITY.md` and `/.well-known/security.txt`,
+  using GitHub's private vulnerability reporting once the repository is public.
+- Decide whether to add seymourfeeds.com to the browsers' HTTPS-only list (HSTS preload),
+  which is hard to undo.
+- The privacy policy, from the table above.
+- Phase 6's review of everything here, and the hostile-post list grown with anything new.
+
+## For Phase 3
+
+- The arrival step in the database worker: an HTML reader for the worker, ported from
+  the current build's tracker list and merged with `trackers.js`.
+- Lint rules for the code rules above; the post component as the only HTML sink.
+- Image batching in the service worker, and its cost measured.
+- Fonts and icons through the relay's batch route.
+- The crash reporter and its consent screen.
+- The policy's `/assets/` paths, and refusals in the device log.
+- Disconnect's revocation calls; "Forget this device".
+- Per-site relay limits, after measuring the limit calls' cost.
+- Remove the Google API key (only the picker used it).
+
+## How it was checked
+
+- `npm test` runs spike 5 in Chromium four ways (under the policy, with no headers at
+  all, the policy's own refusals, the encrypted store) plus exact checks of what the
+  sanitizer turns things into, the tracker rules, the relay's new protections, and the
+  library file check. Copies in spike 5 and the headers file must match their sources.
+- **Next, on real devices:** spike 5 on the Galaxy S21, the Pixel 3a and Edge on
+  Windows, then the iPhone with the other spikes. Browsers older than early 2026 lack
+  Trusted Types; the sanitizer and the policy still protect them.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Seymour spike 5: hostile posts</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+  <h1>Seymour spike 5: hostile posts</h1>
+  <p class="muted">Feeds can carry anything. This page gives Seymour's sanitizer posts built to break in, under the same security rules the real app will use, and checks that nothing gets through. It runs by itself; only the YouTube check at the end needs you.</p>
+
+  <div class="card"><p class="big" id="summary">Checking…</p><p class="muted" id="summary-detail"></p></div>
+
+  <h2><span class="step">1</span> Hostile posts</h2>
+  <p class="muted">Each one tries to run code, load something from another site, or fake part of Seymour.</p>
+  <div class="card">
+    <p id="hostile-line">Waiting…</p>
+    <table><thead><tr><th>Post</th><th>Result</th></tr></thead><tbody id="hostile"></tbody></table>
+  </div>
+
+  <h2><span class="step">2</span> Real formatting survives</h2>
+  <div class="card">
+    <p id="rich-line">Waiting…</p>
+    <details><summary>Show the post</summary><div id="rich" class="post"></div></details>
+  </div>
+
+  <h2><span class="step">3</span> The page's own rules</h2>
+  <p class="muted">What the browser itself refuses, whatever the app's code tries.</p>
+  <div class="card"><table><tbody id="policy"></tbody></table><div id="probe"></div></div>
+
+  <h2><span class="step">4</span> Secrets on this device</h2>
+  <p class="muted">Where Seymour keeps cloud sign-ins and keys. This test uses its own store and deletes it afterwards.</p>
+  <div class="card"><table><tbody id="secrets"></tbody></table></div>
+
+  <h2><span class="step">5</span> YouTube player</h2>
+  <p class="muted">The only outside frame Seymour allows. Seymour controls it with messages instead of loading YouTube's own script into the page. Tap Load, then Play, Skip and Pause.</p>
+  <div class="card">
+    <div class="row">
+      <button class="primary" id="yt-load">Load the test video</button>
+      <button id="yt-play" disabled>Play</button>
+      <button id="yt-seek" disabled>Skip 30 seconds</button>
+      <button id="yt-pause" disabled>Pause</button>
+    </div>
+    <div id="yt-frame"></div>
+    <p id="yt-status" class="muted">Not loaded. Loading it contacts YouTube.</p>
+  </div>
+
+  <h2>Report</h2>
+  <div class="card">
+    <div class="row"><button id="copy">Copy report</button><span class="muted" id="copied"></span></div>
+    <pre id="report"></pre>
+  </div>
+  <div id="stage" class="offscreen" aria-hidden="true"></div>
+</main>
+</body>
+</html>

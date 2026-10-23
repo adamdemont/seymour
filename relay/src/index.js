@@ -146,6 +146,37 @@ function fromApp(request, env, url) {
   return site === 'same-origin';
 }
 
+// The relay hands back whatever a site sent, from Seymour's own address. So its answers
+// must only ever be read as data, an image or media, never opened as a page or run as a
+// script, style, worker or frame: otherwise a link to /api/fetch?url=<a hostile page>
+// would run that page as Seymour, and a script tag pointing here would get past the
+// app's Content Security Policy. Browsers say what a request is for (Sec-Fetch-Dest);
+// anything else is refused. Old browsers that don't say are already refused above
+// unless the request carries Seymour's origin.
+const DESTINATIONS = new Set(['empty', 'image', 'audio', 'video']);
+function forData(request) {
+  const dest = request.headers.get('sec-fetch-dest');
+  return !dest || DESTINATIONS.has(dest);
+}
+
+// On every relay answer. If one is ever opened as a page anyway, the sandbox gives it no
+// origin and no scripts; other sites can't embed it; browsers don't guess its type.
+const SECURITY_HEADERS = {
+  'content-security-policy': "default-src 'none'; sandbox",
+  'x-content-type-options': 'nosniff',
+  'cross-origin-resource-policy': 'same-origin',
+  'referrer-policy': 'no-referrer',
+};
+
+function secured(response) {
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
+  return response;
+}
+
+const slowDown = () => new Response(JSON.stringify({ error: 'slow_down', error_description: 'Too many requests from this device. Try again in a minute.' }), {
+  status: 429, headers: { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60', 'cache-control': 'no-store' },
+});
+
 async function withinLimits(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'unknown';
   const device = (request.headers.get('x-seymour-device') || '').slice(0, 64);
@@ -156,31 +187,35 @@ async function withinLimits(request, env) {
   return results.every((r) => r.success);
 }
 
+async function api(request, env, ctx, url) {
+  if (url.pathname === '/api/fetch' || url.pathname === '/api/fetch-batch') {
+    if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only fetches for Seymour.');
+    if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");
+    if (!(await withinLimits(request, env))) return slowDown();
+    if (url.pathname === '/api/fetch' && ['GET', 'HEAD', 'POST'].includes(request.method)) return fetchOne(request);
+    if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx);
+    return fail(405, 'invalid_request', 'Wrong method.');
+  }
+  if (url.pathname === '/api/health') {
+    return json({ ok: true, service: 'seymour-relay', phase: 1 });
+  }
+  if (url.pathname === '/api/config' && request.method === 'GET') {
+    return json(publicConfig(env));
+  }
+  if (url.pathname === '/api/auth/token') {
+    if (request.method !== 'POST') return fail(405, 'invalid_request', 'Use POST.');
+    // Sign-ins are rare; a flood would only get Seymour's app blocked by the providers.
+    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    if (env.LIMIT_DEVICE && !(await env.LIMIT_DEVICE.limit({ key: `auth:${ip}` })).success) return slowDown();
+    return token(request, env, url);
+  }
+  return fail(404, 'not_found', 'No such relay address.');
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/fetch' || url.pathname === '/api/fetch-batch') {
-      if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only fetches for Seymour.');
-      if (!(await withinLimits(request, env))) {
-        return new Response(JSON.stringify({ error: 'slow_down', error_description: 'Too many requests from this device. Try again in a minute.' }), {
-          status: 429, headers: { 'content-type': 'application/json; charset=utf-8', 'retry-after': '60', 'cache-control': 'no-store' },
-        });
-      }
-      if (url.pathname === '/api/fetch' && (request.method === 'GET' || request.method === 'HEAD')) return fetchOne(request);
-      if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx);
-      return fail(405, 'invalid_request', 'Wrong method.');
-    }
-    if (url.pathname === '/api/health') {
-      return json({ ok: true, service: 'seymour-relay', phase: 1 });
-    }
-    if (url.pathname === '/api/config' && request.method === 'GET') {
-      return json(publicConfig(env));
-    }
-    if (url.pathname === '/api/auth/token') {
-      if (request.method !== 'POST') return fail(405, 'invalid_request', 'Use POST.');
-      return token(request, env, url);
-    }
-    if (url.pathname.startsWith('/api/')) return fail(404, 'not_found', 'No such relay address.');
+    if (url.pathname.startsWith('/api/')) return secured(await api(request, env, ctx, url));
     // Anything else that isn't a static file: let the static assets answer with their 404.
     return env.ASSETS.fetch(request);
   },

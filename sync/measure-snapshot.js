@@ -11,7 +11,8 @@
 // an empty library, which builds every index, the search index and totals as it goes.
 
 import { gzipSync, gunzipSync } from 'node:zlib';
-import { openLibrary, rebuildTotals, totalsMismatches, sqlite } from '../db/testing.js';
+import { openLibrary, rebuildTotals, totalsMismatches, sqlite, SCHEMA } from '../db/testing.js';
+import { checkLibraryFile } from '../db/file-check.js';
 import { registerPlainText } from '../db/plain-text.js';
 import { buildLibrary } from '../db/sample-library.js';
 
@@ -102,6 +103,12 @@ const loadFile = timed(() => {
   return db;
 });
 const db2 = loadFile.value;
+// The new device checks the file is exactly a Seymour library before using it
+// (db/file-check.js): the quick check a snapshot gets, and the full one a backup gets.
+const checked = timed(() => checkLibraryFile(sqlite3, db2, { schema: SCHEMA }));
+if (!checked.value.ok) throw new Error(`snapshot refused: ${checked.value.problems.join(', ')}`);
+const checkedDeep = timed(() => checkLibraryFile(sqlite3, db2, { schema: SCHEMA, deep: true }));
+if (!checkedDeep.value.ok) throw new Error(`snapshot refused by the full check: ${checkedDeep.value.problems.join(', ')}`);
 const search = timed(() => db2.exec(REBUILD_SEARCH));
 const totals = timed(() => rebuildTotals(db2));
 if (totalsMismatches(db2).length) throw new Error('totals wrong after loading the file');
@@ -182,8 +189,8 @@ console.log(`Sync stamps: ${stampRows.toLocaleString()} rows, ${mb(stampSize)} i
 console.log('Database file');
 console.log(`  Size: ${mb(clean.byteLength)}, compressed ${mb(zipFile.value.byteLength)}`);
 console.log(`  Making it on the sending device: ${s(make.ms)} to clean and compact, ${s(zipFile.ms)} to compress`);
-console.log(`  New device: ${s(loadFile.ms)} to unpack and open, ${s(search.ms)} to rebuild search, ${s(totals.ms)} to rebuild totals`);
-console.log(`  Ready to read: ${s(loadFile.ms + totals.ms)}; search ready: ${s(loadFile.ms + totals.ms + search.ms)}\n`);
+console.log(`  New device: ${s(loadFile.ms)} to unpack and open, ${s(checked.ms)} to check it (${s(checkedDeep.ms)} for a backup's full check), ${s(search.ms)} to rebuild search, ${s(totals.ms)} to rebuild totals`);
+console.log(`  Ready to read: ${s(loadFile.ms + checked.ms + totals.ms)}; search ready: ${s(loadFile.ms + checked.ms + totals.ms + search.ms)}\n`);
 console.log('Rows');
 console.log(`  Size: ${mb(writeRows.value.byteLength)}, compressed ${mb(zipRows.value.byteLength)}`);
 console.log(`  Making it: ${s(writeRows.ms)} to read the rows, ${s(zipRows.ms)} to compress`);

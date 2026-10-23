@@ -14,14 +14,15 @@ Written in Phase 1 (October 2026); Phase 3 builds the app on it.
 | [`db/measure.js`](../db/measure.js) | Times it at 100,000 posts (`npm run measure:db`) |
 | [`docs/logs.md`](logs.md) | The design of the Logs tab and the three log tables |
 | [`docs/sync.md`](sync.md) | How the library syncs between devices |
+| [`docs/security.md`](security.md) | Security and privacy, including the device's encrypted store |
 
 ## At a glance
 
 - **One library is one SQLite database file** on each device, in the browser's private
   file storage. Several libraries ("Personal", "Work") are several files. Which libraries
   a device has, which one is open, and anything secret (cloud sign-in tokens, your own API
-  keys) live outside the library, in the device's own encrypted store; the security design
-  covers that store.
+  keys) live outside the library, in the device's own
+  [encrypted store](security.md#secrets-on-the-device).
 - **Most of it syncs.** Feeds, posts, filing, settings and the rest are the same on every
   device. What only makes sense on one device stays there: offline files, logs, fetch
   status, running totals and sync bookkeeping.
@@ -609,7 +610,7 @@ Nothing stored: Empty states that teach.
 | --- | --- |
 | Connections panel | `Settings` |
 | oEmbed | Fills in `PostBodies.ImageURL` and missing titles |
-| Shared and personal keys | Your keys are kept outside the library, encrypted (security design) |
+| Shared and personal keys | Your keys are kept outside the library, encrypted ([security.md](security.md#secrets-on-the-device)) |
 
 Settings only: Podcast directories; Wayback Machine; Image proxy.
 
