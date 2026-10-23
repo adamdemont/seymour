@@ -276,7 +276,22 @@ requests and listed files late, with clocks up to two hours wrong. Every device 
   - nothing is left waiting
   - no deleted post or feed came back, and no post outlived its feed
 
-<!-- simulation results -->
+**Result** (`STEPS=1500 npm run simulate:sync`, October 23): 300 runs and 276,424
+changes; nothing failed. Along the way:
+
+- 767 devices joined from a copy of another's library
+- old stamps were pruned 21,838 times
+- 6,139 deliveries repeated changes already applied
+- 3,265 unsent playback positions were replaced
+
+The new rules came into play constantly:
+
+- 55,357 puts refused because the row had been deleted
+- 40,158 rows waited for their parent, and 8,779 links for their row
+- 459,730 rows went with a deleted parent (counted on every device)
+
+Every device matched every other and a fresh replay, and no deleted post or feed came
+back.
 
 ## For Phase 3
 
