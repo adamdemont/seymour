@@ -157,6 +157,7 @@ code there.
 | `feed.slow` | Warning | The Verge took 14 seconds to answer | Nothing to do unless it starts timing out. Seymour gives up after the time limit in Updates settings. | Change the time limit |
 | `feed.fallback` | Warning | The feed file for The Verge didn't work, so Seymour used the Wayback Machine instead | Nothing to do: new posts still arrive. | None needed |
 | `feed.quiet` | Warning | The Verge hasn't posted anything since March 3 | It may have stopped publishing or moved somewhere else. Unsubscribe if you no longer need it. | Find its new address, Unsubscribe |
+| `feed.duplicate` | Warning | You're subscribed to The Verge twice | Two devices added it at the same moment, or under different addresses. Merging keeps every post, with its filing and tags. | Merge them |
 | `feed.older-posts-stopped` | Warning | Fetching older posts for The Verge stopped after 1,800 posts: the archive timed out | The archive stopped answering. Seymour can carry on from where it stopped. | Continue |
 
 | Event | Level | Message, for example | Repeats |
@@ -189,6 +190,7 @@ code there.
 | Problem | Level | Message, for example | Tip | Buttons |
 | --- | --- | --- | --- | --- |
 | `rule.broken` | Error | Rule "Recipes" couldn't run: it files posts under Gadgets, which was deleted | It names a category, tag or feed that no longer exists, or its pattern isn't valid. | Edit the rule |
+| `organize.duplicate-name` | Warning | Two topics are called Home lab under Technology › Networking | They were made on two devices at once, or one was renamed to match the other. Merging moves everything into one. | Merge them, Rename one |
 | `organize.lost-parent` | Warning | Home lab lost its subcategory when that was deleted on another device | Its posts are kept. Choose where it belongs now. | Choose where it goes |
 
 | Event | Level | Message, for example | Repeats |

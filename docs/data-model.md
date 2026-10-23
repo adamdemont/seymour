@@ -13,6 +13,7 @@ Written in Phase 1 (October 2026); Phase 3 builds the app on it.
 | [`db/schema.test.js`](../db/schema.test.js) | Checks the rules below (`npm test`) |
 | [`db/measure.js`](../db/measure.js) | Times it at 100,000 posts (`npm run measure:db`) |
 | [`docs/logs.md`](logs.md) | The design of the Logs tab and the three log tables |
+| [`docs/sync.md`](sync.md) | How the library syncs between devices |
 
 ## At a glance
 
@@ -82,7 +83,7 @@ own adaptation.
 | DATETIME in UTC | UTC, as whole milliseconds (INTEGER) | Smaller and faster to compare, and the same form the sync clock and JavaScript use. |
 | Option lists as TEXT | Kept, checked by the app | Devices may run different versions for a while. A new value from a newer version must not stop an older one from syncing. |
 | A linked row can't be deleted | Links use ON DELETE SET NULL, or CASCADE for a row's own parts | A delete merged from another device must never fail. The app still asks before any delete that affects other items ("Changes ask before they spread"). |
-| Uniqueness rules | Only `Key` is unique in the database; names and addresses are checked by the app | Two devices can create the same thing at once. Keys derived from natural identity (a feed's address, a default category's name) make most of those merge on their own. |
+| Uniqueness rules | Only `Key` is unique in the database; names and addresses are checked by the app | Two devices can create the same thing at once. Keys derived from natural identity (a feed's address, a category's parent and name) make most of those merge on their own. |
 | Self-links can't loop | Categories nest exactly three levels, enforced by triggers | Topic under Subcategory under Category. |
 | No secrets | Kept | Sign-in tokens and your own API keys are stored outside the library, encrypted. |
 | BOOLEAN | INTEGER 0 or 1 | SQLite has no Boolean type; every table is STRICT, so a wrong type is refused. |
@@ -97,10 +98,11 @@ from it, so two devices that add the same thing get the same key and their copie
 
 | Rows | Key made from |
 | --- | --- |
-| Feeds | The address it was first added with. It stays the same if the address changes later. |
+| Feeds | The address it was first added with. It stays the same if the address changes later; a feed added again after being deleted gets a random key. |
 | Posts from a feed | The feed's key and the item's id in that feed (RSS guid, iCal UID, video id) |
 | Posts added by hand | Random |
-| Default categories, subcategories and tags | Their names, e.g. Technology › Networking |
+| Categories, subcategories and topics | The parent's key and the name, ignoring case and spaces, so two devices that make "Networking" under the same subcategory make one. Random if that key was deleted or a renamed row already has it. |
+| Tags | The name, the same way |
 | Built-in dashboard widgets | Their type |
 | Settings | `Settings.SettingKey` |
 | Post tags, feed tags, Up Next | The keys of the rows they connect |
@@ -115,36 +117,25 @@ with one of these labels.
   later fetch may refresh a feed's values, but never brings back something deleted and
   never overrides a change.
 - **changes**: set in Seymour, by you, a rule or the app, starting from the feed's value
-  where there is one. Syncs to every device, and the most recent change wins.
+  where there is one. Syncs to every device, and the most recent change wins. The [sync
+  design](sync.md#what-a-change-says) puts these columns in groups that always change
+  together, such as a post's category and who filed it.
 - **device**: kept on this device only.
 
-Three rules follow from this:
+Three rules follow from this, all settled in the [sync design](sync.md#merging):
 
-- **Deleted posts stay deleted.** A deleted post leaves a delete stamp under its key in
-  `SyncClock`. A post's key comes from its feed and item id, so when the feed is fetched
-  again the same item produces the same key, finds the stamp, and is skipped.
+- **Deletes are for good.** A deleted row leaves a delete stamp under its key in
+  `SyncClock`, and nothing can create it again. A post's key comes from its feed and item
+  id, so when the feed is fetched again the same item produces the same key, finds the
+  stamp, and is skipped. Deleting a feed deletes its posts on every device.
 - **A link to a row deleted on another device reads as empty.** A post filed under a
-  topic someone deleted elsewhere shows as unfiled, whichever change arrives first.
+  topic someone deleted elsewhere shows as unfiled, whichever change arrives first. A link
+  to a row that hasn't arrived yet fills in when it does.
 - **Links inside JSON use keys,** so a rule or saved search means the same thing on
   every device.
 
-### For the sync design
-
-The sync design, the next Phase 1 task, has to settle these:
-
-1. How a change names the rows it links to (by key), and how a link to a missing row
-   resolves the same way on every device.
-2. A feed deleted on one device while another adds new posts to it.
-3. Name clashes: two devices creating "Networking" under the same subcategory, or a feed
-   whose new address another device subscribed to separately.
-4. A fetch that refreshes a row's added values must never bring it back after a delete.
-5. `Posts.PlaybackPosition` changes every few seconds while playing; send only the
-   latest.
-6. Bulk changes ("mark everything read") as one compact change, not 30,000.
-7. Snapshots for new devices: send the database file itself, without device-only data.
-   Building the 100,000-post test library row by row took 66 seconds on a desktop, and
-   would take several minutes on a phone.
-8. Version skew: values and columns from a newer version must be kept, not rejected.
+The eight questions this design left for the sync design are answered in
+[docs/sync.md](sync.md#the-questions-the-data-model-left-open).
 
 ## Tables
 
@@ -304,8 +295,18 @@ All of these sync.
   posts without holding them in memory.
 - `TotalsFeed`, `TotalsCategory`, `TotalsType`, `TotalsTag`, `TotalsMonth` and
   `TotalsPaused`: running totals (below).
-- `SyncClock`, `SyncOutbox`, `SyncApplied`, `SyncState`: sync bookkeeping, as proven in
-  spike 2. The sync design settles their final form.
+
+### Sync bookkeeping
+
+How this device merges changes from every device ([sync design](sync.md)):
+
+- `SyncClock`: each row's stamps
+- `SyncHeld`: rows that can't show yet (waiting for their feed, or a tag switched off)
+- `SyncWaiting`: links to rows that haven't arrived
+- `SyncApplied`: how far each device's changes are applied
+
+These four travel in snapshots. `SyncOutbox` (changes not yet uploaded) and
+`SyncState` (this device's id and clock) stay on the device.
 
 ## Settings
 
@@ -555,7 +556,7 @@ Nothing stored: Export the current view.
 
 | Feature | Where its data lives |
 | --- | --- |
-| Cloud sync | `SyncClock`, `SyncOutbox`, `SyncApplied`, `SyncState` |
+| Cloud sync | `SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncOutbox`, `SyncApplied`, `SyncState` |
 | Encryption passphrase | The library's cloud folder; the passphrase itself is never stored |
 | Reconnect and disconnect | `SyncState` |
 | Media files in the cloud | `Settings` |

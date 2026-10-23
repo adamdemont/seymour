@@ -34,9 +34,12 @@ export const keyFor = {
   feed: (feedUrl) => derivedKey(`feed\n${feedUrl}`),
   // A post from a feed: its feed's key and the item's id in that feed.
   post: (feedKey, externalId) => derivedKey(`post\n${feedKey}\n${externalId}`),
-  // A default category, subcategory or tag from setup, by its names from the top.
-  defaultCategory: (...names) => derivedKey(`category\n${names.join('\n')}`),
-  defaultTag: (name) => derivedKey(`tag\n${name}`),
+  // A category, subcategory or topic: its parent's key (none for a category) and its
+  // name, ignoring case, so two devices that make "Networking" under the same
+  // subcategory get one. If that key was deleted, or a renamed row already has it, the
+  // app uses a random key instead (docs/sync.md, "Keys").
+  category: (parentKey, name) => derivedKey(`category\n${parentKey ?? ''}\n${name.trim().toLowerCase()}`),
+  tag: (name) => derivedKey(`tag\n${name.trim().toLowerCase()}`),
 };
 
 // The same story from several feeds: 53 bits of the SHA-256 of its cleaned-up link

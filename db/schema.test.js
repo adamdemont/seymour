@@ -115,18 +115,18 @@ test('the default taxonomy matches the Requirements: 9 categories, 70 subcategor
   const db = await openLibrary();
   const keys = new Set();
   for (const [i, c] of taxonomy.categories.entries()) {
-    const k = await keyFor.defaultCategory(c.name);
+    const k = await keyFor.category(null, c.name);
     keys.add(k);
     db.exec({ sql: `INSERT INTO Categories (Key, CategoryLevel, Name, Color, Position, IsDefault) VALUES (?, 'Category', ?, ?, ?, 1)`, bind: [k, c.name, c.color, String(i).padStart(2, '0')] });
     const parent = db.selectValue('SELECT ID FROM Categories WHERE Key = ?', [k]);
     for (const [j, name] of c.subcategories.entries()) {
-      const sk = await keyFor.defaultCategory(c.name, name);
+      const sk = await keyFor.category(k, name);
       keys.add(sk);
       db.exec({ sql: `INSERT INTO Categories (Key, ParentID, CategoryLevel, Name, Position, IsDefault) VALUES (?, ?, 'Subcategory', ?, ?, 1)`, bind: [sk, parent, name, String(j).padStart(2, '0')] });
     }
   }
   for (const [i, t] of taxonomy.tags.entries()) {
-    const k = await keyFor.defaultTag(t.name);
+    const k = await keyFor.tag(t.name);
     keys.add(k);
     db.exec({ sql: 'INSERT INTO Tags (Key, Name, Color, Position, IsDefault) VALUES (?, ?, ?, ?, 1)', bind: [k, t.name, t.color, String(i)] });
   }
@@ -136,7 +136,10 @@ test('the default taxonomy matches the Requirements: 9 categories, 70 subcategor
   assert.equal(db.selectValue('SELECT count(*) FROM Tags'), 5);
   assert.equal(keys.size, 84, 'every default has its own key');
   // Networking sits under both Career and Technology: same name, different keys.
-  assert.notEqual(await keyFor.defaultCategory('Career', 'Networking'), await keyFor.defaultCategory('Technology', 'Networking'));
+  const career = await keyFor.category(null, 'Career');
+  const tech = await keyFor.category(null, 'Technology');
+  assert.notEqual(await keyFor.category(career, 'Networking'), await keyFor.category(tech, 'Networking'));
+  assert.equal(await keyFor.category(tech, 'Networking'), await keyFor.category(tech, ' networking '), 'case and spaces don\'t matter');
   const colors = [...taxonomy.categories, ...taxonomy.tags].map((x) => x.color);
   assert.ok(colors.every((c) => /^#[0-9A-F]{6}$/.test(c)));
   db.close();

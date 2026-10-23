@@ -578,28 +578,58 @@ CREATE TRIGGER IF NOT EXISTS TotalsTagGone AFTER DELETE ON Tags BEGIN
   DELETE FROM TotalsTag WHERE TagID = old.ID;
 END;
 
--------------------------------------------------------------------------------- Sync bookkeeping (this device only)
+-------------------------------------------------------------------------------- Sync bookkeeping
 
--- As proven in spike 2. The sync design (next) settles the final form.
--- Stamps for each synced row's newest add and delete, and for each field you changed.
+-- How this device merges changes from every device (docs/sync.md). SyncClock, SyncHeld,
+-- SyncWaiting and SyncApplied travel in snapshots; SyncOutbox and SyncState stay on the
+-- device.
+
+-- Per synced row: the stamp of its newest put (Field ''), its delete ('~', kept for good
+-- so a deleted row can't be created again), and each group's newest set. Value holds a
+-- set's values only while the row itself hasn't arrived.
 CREATE TABLE IF NOT EXISTS SyncClock (
   TableName TEXT NOT NULL,
   Key TEXT NOT NULL,
-  Field TEXT NOT NULL,             -- '' = the row's newest add, '~' = its newest delete
+  Field TEXT NOT NULL,
   Stamp TEXT NOT NULL,             -- hybrid clock: time, counter, device
-  Value ANY,
+  Value TEXT,
   PRIMARY KEY (TableName, Key, Field)
 ) STRICT, WITHOUT ROWID;
--- This device's changes, numbered, until they're uploaded.
-CREATE TABLE IF NOT EXISTS SyncOutbox (
-  Seq INTEGER PRIMARY KEY AUTOINCREMENT,
-  Change TEXT NOT NULL
-) STRICT;
--- How far this device has applied each other device's changes.
+-- Rows that exist in the library but can't be shown yet: waiting for a parent that hasn't
+-- arrived (Reason 'parent'), or a tag or queue entry switched off ('off').
+CREATE TABLE IF NOT EXISTS SyncHeld (
+  TableName TEXT NOT NULL,
+  Key TEXT NOT NULL,
+  Data TEXT NOT NULL CHECK (json_valid(Data)), -- its values, links as keys
+  Reason TEXT NOT NULL,
+  PRIMARY KEY (TableName, Key)
+) STRICT, WITHOUT ROWID;
+-- Links to rows that haven't arrived yet: filled in when they do. Field '*' is a held
+-- row waiting for its parent.
+CREATE TABLE IF NOT EXISTS SyncWaiting (
+  TargetTable TEXT NOT NULL,
+  TargetKey TEXT NOT NULL,
+  TableName TEXT NOT NULL,
+  Key TEXT NOT NULL,
+  Field TEXT NOT NULL,
+  PRIMARY KEY (TargetTable, TargetKey, TableName, Key, Field)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS SyncWaitingFrom ON SyncWaiting (TableName, Key, Field);
+-- How far this library has applied each device's changes.
 CREATE TABLE IF NOT EXISTS SyncApplied (
   DeviceID TEXT PRIMARY KEY,
   Seq INTEGER NOT NULL
 ) STRICT, WITHOUT ROWID;
+-- This device's changes, numbered, until they're uploaded. A change to a group that
+-- changes often (a post's playback position) carries Coalesce ('Posts <key> playback'):
+-- a newer one replaces it in place while it's still waiting, so one position goes per
+-- sync.
+CREATE TABLE IF NOT EXISTS SyncOutbox (
+  Seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  Change TEXT NOT NULL CHECK (json_valid(Change)),
+  Coalesce TEXT
+) STRICT;
+CREATE INDEX IF NOT EXISTS SyncOutboxCoalesce ON SyncOutbox (Coalesce) WHERE Coalesce IS NOT NULL;
 -- This device's id, its clock, its connection status and other sync state.
 CREATE TABLE IF NOT EXISTS SyncState (
   Key TEXT PRIMARY KEY,

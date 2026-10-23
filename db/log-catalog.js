@@ -109,6 +109,13 @@ export const CATALOG = {
     fixes: [['find-address', 'Find its new address'], ['unsubscribe', 'Unsubscribe']],
     resolved: '{feed} is posting again',
   },
+  'feed.duplicate': {
+    area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-merged',
+    message: 'You\'re subscribed to {feed} twice',
+    tip: 'Two devices added it at the same moment, or under different addresses. Merging keeps every post, with its filing and tags.',
+    fixes: [['merge-feeds', 'Merge them']],
+    resolved: 'Merged the two copies of {feed}',
+  },
   'feed.older-posts-stopped': {
     area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-older-posts-done',
     message: 'Fetching older posts for {feed} stopped after {count:post}: {reason}',
@@ -148,6 +155,13 @@ export const CATALOG = {
     tip: 'It names a category, tag or feed that no longer exists, or its pattern isn\'t valid.',
     fixes: [['edit-rule', 'Edit the rule']],
     resolved: 'Rule "{rule}" runs again',
+  },
+  'organize.duplicate-name': {
+    area: 'Organize', level: 'Warning', subject: 'name', clears: 'names-merged',
+    message: 'Two {kind}s are called {name}[ under {parent}]',
+    tip: 'They were made on two devices at once, or one was renamed to match the other. Merging moves everything into one.',
+    fixes: [['merge-names', 'Merge them'], ['rename', 'Rename one']],
+    resolved: 'The two {kind}s called {name} were merged',
   },
   'organize.lost-parent': {
     area: 'Organize', level: 'Warning', subject: 'category', clears: 'category-refiled',
