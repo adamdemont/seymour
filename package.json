@@ -10,6 +10,7 @@
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "measure:db": "node db/measure.js",
+    "measure:logs": "node db/measure-logs.js",
     "dev": "wrangler dev"
   },
   "devDependencies": {
