@@ -1,0 +1,21 @@
+{
+  "about": "Seymour's default categories, subcategories and tags, offered with a checkbox each during setup (Requirements tab). Subcategories use their category's color in a lighter shade. No topics are created by default.",
+  "categories": [
+    { "name": "Career", "color": "#87502C", "subcategories": ["Freelancing", "Interviews", "Job Searches", "Networking", "Resumes", "Skills"] },
+    { "name": "Education", "color": "#FCFF42", "subcategories": ["Certifications", "Courses", "Languages", "Majors", "Research", "Schools", "Scholarships"] },
+    { "name": "Entertainment", "color": "#9F14C2", "subcategories": ["Books", "Characters", "Comics", "Entertainers", "Festivals", "Franchises", "Games", "Humor", "Magazines", "Movies", "Music", "Sports", "Television", "Theater"] },
+    { "name": "Finances", "color": "#2F9E44", "subcategories": ["Banking", "Budgets", "Expenses", "Giveaways", "Income", "Insurance", "Investments", "Shopping", "Taxes"] },
+    { "name": "Food & Drink", "color": "#C96999", "subcategories": ["Beverages", "Cuisines", "Diets", "Meals", "Snacks"] },
+    { "name": "Health", "color": "#3398E6", "subcategories": ["Dental", "Fitness", "Grooming", "Medical", "Mental", "Nutrition", "Sleep", "Veterinary", "Vision"] },
+    { "name": "Politics", "color": "#D11515", "subcategories": ["Activism", "Debates", "Elections", "Legislation", "Politicians", "Rights"] },
+    { "name": "Technology", "color": "#2448D6", "subcategories": ["Audiovisual", "Data", "Hardware", "Networking", "Programming", "Security", "Services", "Software"] },
+    { "name": "Travel", "color": "#E17F0E", "subcategories": ["Attractions", "Destinations", "Dining", "Lodging", "Transportation", "Weather"] }
+  ],
+  "tags": [
+    { "name": "To-Do", "color": "#D11515" },
+    { "name": "How-To", "color": "#87502C" },
+    { "name": "News", "color": "#2448D6" },
+    { "name": "Interview", "color": "#E17F0E" },
+    { "name": "Opinion", "color": "#9F14C2" }
+  ]
+}
