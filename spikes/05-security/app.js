@@ -21,15 +21,31 @@ window.__hit = (id) => results.ran.push(id);
 document.addEventListener('securitypolicyviolation', (e) => {
   results.violations.push({ directive: e.effectiveDirective || e.violatedDirective, blocked: e.blockedURI || '(inline)', sample: (e.sample || '').slice(0, 60), where: `${(e.sourceFile || '').split('/').pop()}:${e.lineNumber}` });
 });
+// Chromium lists requests the policy refused here too, so an entry means "tried", not
+// "loaded". Each keeps its time, so hostile posts are judged only on what they tried.
 const outsideSeen = new Set();
+const outsideAt = [];
 const watchOutside = (list) => {
   for (const entry of list.getEntries()) {
     let u;
     try { u = new URL(entry.name); } catch { continue; }
-    if (u.origin !== location.origin && !outsideSeen.has(entry.name)) { outsideSeen.add(entry.name); results.outside.push(entry.name.slice(0, 120)); }
+    if (u.pathname.startsWith('/cdn-cgi/rum')) results.beaconReported = true; // see below
+    if (u.origin !== location.origin && !outsideSeen.has(entry.name)) {
+      outsideSeen.add(entry.name);
+      results.outside.push(entry.name.slice(0, 120));
+      outsideAt.push({ url: entry.name.slice(0, 120), at: entry.startTime });
+    }
   }
 };
 new PerformanceObserver(watchOutside).observe({ type: 'resource', buffered: true });
+
+// Scripts in the page that Seymour didn't put there: something between Seymour and you
+// (a Cloudflare feature such as Web Analytics, or a browser extension) added them. The
+// policy should refuse them; if one ran anyway, Cloudflare's beacon reports to
+// /cdn-cgi/rum, which shows up above.
+results.added = [...document.querySelectorAll('script')]
+  .filter((s) => !(s.type === 'module' && new URL(s.src || location.href, location.href).pathname.endsWith('/05-security/app.js')))
+  .map((s) => (s.src ? s.src.slice(0, 120) : `(inline) ${s.textContent.slice(0, 40)}`));
 
 // Script addresses (workers) only through this policy, and only Seymour's own.
 const urls = window.trustedTypes?.createPolicy('seymour-url', {
@@ -60,6 +76,7 @@ async function hostile() {
   const body = $('#hostile');
   let problems = 0;
   const t0 = performance.now();
+  const start = t0;
   for (const v of HOSTILE) {
     const out = sanitizer.post(v.html, { image });
     const found = inspect(out.html, { proxied: '/api/fetch?url=', appOrigin: location.origin });
@@ -95,7 +112,7 @@ async function hostile() {
     problems: HOSTILE.filter((v) => v.result.problems.length).map((v) => ({ id: v.id, problems: v.result.problems })),
     refusedByBrowser: results.violations.filter((v) => !parsing(v)),
     refusedWhileParsing: results.violations.filter(parsing).length,
-    outside: results.outside.slice(),
+    outside: outsideAt.filter((o) => o.at >= start).map((o) => o.url),
   };
   $('#hostile-line').replaceChildren(
     el('span', { className: 'stat' }, `${HOSTILE.length} tried. `),
@@ -342,6 +359,9 @@ function youtube() {
 
 function failures() {
   const f = [];
+  if (results.added.length) {
+    f.push(`something added ${results.added.length} script${results.added.length > 1 ? 's' : ''} to the page (${[...new Set(results.added.map((a) => { try { return new URL(a).host; } catch { return 'inline'; } }))].join(', ')})${results.beaconReported ? ', and one ran' : '; the policy refused them'}`);
+  }
   if (results.hostile?.problems.length) f.push(`${results.hostile.problems.length} hostile posts got through`);
   if (results.hostile?.refusedByBrowser.length) f.push(`the browser had to refuse ${results.hostile.refusedByBrowser.length} things from hostile posts`);
   if (results.ran.length) f.push(`${results.ran.length} ran code`);
@@ -352,10 +372,6 @@ function failures() {
   if (p.trustedTypes === 'not enforced') f.push('Trusted Types not enforced');
   if (p.styles && (p.styles.sheet === 'applied' || p.styles.attribute === 'applied' || p.styles.fromCode === 'blocked')) f.push('style rules wrong');
   if (p.otherFrames === 'not blocked') f.push('other sites\' frames allowed');
-  // A script from another site that nobody in this page asked for: something (a browser
-  // extension, or a Cloudflare feature) added it.
-  const injected = results.violations.filter((v) => v.directive === 'script-src-elem' && /^https?:/.test(v.blocked) && !v.where.startsWith('purify.es.mjs'));
-  if (injected.length) f.push(`scripts added to the page from ${[...new Set(injected.map((v) => new URL(v.blocked).host))].join(', ')} were refused`);
   if (p.database && !p.database.ok) f.push('the database didn\'t start');
   const s = results.secrets || {};
   if (s.error || s.readsBack === false || s.storedEncrypted === false || s.keyReadable || s.swapRefused === false || (s.libraryKey && !(s.libraryKey.readableRefused && s.libraryKey.usable))) f.push('the encrypted store failed a check');
@@ -370,7 +386,8 @@ function report() {
     ...(results.hostile?.problems || []).map((p) => `  ${p.id}: ${p.problems.join('; ')}`),
     `Outside requests from hostile posts: ${results.hostile ? results.hostile.outside.length : '?'}${results.hostile?.outside.length ? ` (${results.hostile.outside.join(', ')})` : ''}`,
     `Refused by the browser from rendered posts: ${results.hostile ? (results.hostile.refusedByBrowser.map((v) => `${v.directive} ${v.blocked}`).join(', ') || 'nothing') : '?'}; while parsing: ${results.hostile?.refusedWhileParsing ?? '?'}`,
-    `All outside requests: ${results.outside.join(', ') || 'none'}`,
+    `Scripts added by something other than Seymour: ${results.added.length ? `${results.added.join(', ')} (${results.beaconReported ? 'one ran' : 'refused'})` : 'none'}`,
+    `All outside requests tried: ${results.outside.join(', ') || 'none'}`,
     `Formatting: ${results.rich ? (results.rich.length ? `lost ${results.rich.join(', ')}` : 'everything kept') : 'not run'}`,
     `Sanitizing: hostile posts ${results.sanitizeMs ?? '?'} ms; ${results.typicalArticle?.kb ?? '?'} KB article ${results.typicalArticle?.ms ?? '?'} ms; ${results.longArticle?.kb ?? '?'} KB article ${results.longArticle?.ms ?? '?'} ms`,
     `Policy: ${JSON.stringify(results.policy || {})}`,

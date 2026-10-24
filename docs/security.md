@@ -107,8 +107,14 @@ tracking pixels. In Chromium (automated, `npm test`):
 - **Real formatting survives:** headings, lists, a table, an image with two sizes (one
   with a comma in its address), footnotes, audio, and a YouTube link.
 - **Cleaning takes 20 to 30 ms for a 19 KB article** with many images and links on the
-  development machine. Phones are 4 to 5 times slower, so spike 5 measures them; if
-  that's too slow, the reader cleans the next post while you read this one.
+  development machine.
+
+On phones (Chrome on the Galaxy S21 and the Pixel 3a, October 23) the results were the
+same: nothing got through or ran, Trusted Types and every rule of the policy were
+enforced, and YouTube's player obeyed Seymour's messages. Cleaning a 19 KB article took
+23 ms on the S21 and 69 ms on the Pixel; a 56 KB one took 72 and 192 ms, so the reader
+cleans the next post while you read the current one
+([all results](../spikes/README.md#spike-5-hostile-posts)).
 
 ### Rules for Seymour's own code
 
@@ -150,7 +156,8 @@ it from its first release, so it's enforced from the start rather than added lat
 `connect-src` can't be narrow, so it isn't relied on to stop data leaving: the
 protection is that no outside code runs in the first place.
 
-Other headers, on every page and file of the app: `Referrer-Policy: no-referrer`,
+Other headers, on every page and file of the app: `Cache-Control: no-transform` on
+pages (so nothing is added to them on the way), `Referrer-Policy: no-referrer`,
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
 `Cross-Origin-Opener-Policy: same-origin`, a `Permissions-Policy` that turns off camera,
 microphone, location, payments, USB and ad topics (and lets only YouTube's player use
@@ -324,9 +331,15 @@ This table is the basis for the privacy policy (Phase 5).
 ## No analytics; crash reports only if you agree
 
 Seymour has no analytics, no tracking pixels of its own, and no outside code that could
-add them. Cloudflare features that insert scripts into pages (Web Analytics, Zaraz,
-Rocket Loader, email obfuscation) must stay off for seymourfeeds.com; the policy would
-refuse their scripts anyway, and spike 5 reports any it sees.
+add them.
+
+Spike 5 found Cloudflare's Web Analytics adding its script to every page of
+seymourfeeds.com, though nothing in the repository asked for it. The policy refused it on
+spike 5, but the older spikes have no policy, so it ran there. Every page is now sent
+with `Cache-Control: no-transform`, which tells Cloudflare not to change it, so none of
+its features (Web Analytics, Rocket Loader, email obfuscation) can add a script; Web
+Analytics is also to be turned off in Cloudflare's dashboard. Spike 5 reports any script
+added on the way.
 
 Crash reports, the source of the Requirements' crash-free target, are off until you
 agree. After a crash, Seymour asks whether to send this report, always, or never, and
