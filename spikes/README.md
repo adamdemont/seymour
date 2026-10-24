@@ -441,7 +441,7 @@ The design is in [docs/security.md](../docs/security.md).
 | Cleaning a 19 KB article | 23 ms | 69 ms | 16 ms |
 | Cleaning a 56 KB article | 72 ms | 192 ms | 48 ms |
 | YouTube player, controlled by messages | Answered; played, skipped, paused | Answered; played, skipped, paused | Answered; played, skipped, paused |
-| Scripts added on the way | Cloudflare's analytics (refused) | Cloudflare's analytics (refused) | None (version 2, with `no-transform`) |
+| Scripts added on the way | Cloudflare's analytics (refused); none on a second run with version 2 | Cloudflare's analytics (refused) | None (version 2, with `no-transform`) |
 
 Both phone reports said "1 outside request from hostile posts". It wasn't the posts: it was
 Cloudflare's Web Analytics, which was adding its script to every page of
