@@ -109,11 +109,12 @@ tracking pixels. In Chromium (automated, `npm test`):
 - **Cleaning takes 20 to 30 ms for a 19 KB article** with many images and links on the
   development machine.
 
-On phones (Chrome on the Galaxy S21 and the Pixel 3a, October 23) the results were the
-same: nothing got through or ran, Trusted Types and every rule of the policy were
-enforced, and YouTube's player obeyed Seymour's messages. Cleaning a 19 KB article took
-23 ms on the S21 and 69 ms on the Pixel; a 56 KB one took 72 and 192 ms, so the reader
-cleans the next post while you read the current one
+On real devices (Chrome on the Galaxy S21 and the Pixel 3a, Edge on a Windows desktop,
+October 23) the results were the same: nothing got through or ran, Trusted Types and
+every rule of the policy were enforced, and YouTube's player obeyed Seymour's messages.
+Cleaning a 19 KB article took 16 ms on the desktop, 23 ms on the S21 and 69 ms on the
+Pixel; a 56 KB one took up to 192 ms on the Pixel, so the reader cleans the next post
+while you read the current one
 ([all results](../spikes/README.md#spike-5-hostile-posts)).
 
 ### Rules for Seymour's own code
@@ -405,6 +406,6 @@ few lines of code rather than Sentry's script.
   all, the policy's own refusals, the encrypted store) plus exact checks of what the
   sanitizer turns things into, the tracker rules, the relay's new protections, and the
   library file check. Copies in spike 5 and the headers file must match their sources.
-- **Next, on real devices:** spike 5 on the Galaxy S21, the Pixel 3a and Edge on
-  Windows, then the iPhone with the other spikes. Browsers older than early 2026 lack
+- **On real devices:** spike 5 passed on the Galaxy S21, the Pixel 3a and Edge on
+  Windows; the iPhone follows with the other spikes. Browsers older than early 2026 lack
   Trusted Types; the sanitizer and the policy still protect them.
