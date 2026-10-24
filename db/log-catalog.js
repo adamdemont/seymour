@@ -67,6 +67,13 @@ export const CATALOG = {
     fixes: [['open-site', 'Open the site'], ['edit-address', 'Change the address']],
     resolved: '{feed} is working again',
   },
+  'feed.closed-to-readers': {
+    area: 'Feeds', level: 'Error', subject: 'feed', clears: 'feed-ok',
+    message: '{site} has closed its feeds to outside apps, so {feed} can\'t be followed any more',
+    tip: 'Only the site can change this. The posts you already have stay in your library; unsubscribe to stop checking.',
+    fixes: [['unsubscribe', 'Unsubscribe'], ['open-site', 'Open the site']],
+    resolved: '{feed} can be followed again',
+  },
   'feed.relay-refused': {
     area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-relay-ok',
     message: '{site} turned away Seymour\'s server, so {feed} is checked from this device instead',

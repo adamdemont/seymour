@@ -1,44 +1,47 @@
 # Seymour's API access
 
 The outside services Seymour uses with its own keys: what each is for, what it allows
-for free, and how to set it up. Checked October 23, 2026. The keys live only on the relay
+for free, and how to set it up. Checked October 24, 2026. The keys live only on the relay
 (Cloudflare secrets) and are shared by everyone who uses Seymour; nothing here costs
-money ([decision 1](decisions/0001-no-running-costs.md)).
+money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and why, is
+[decision 6](decisions/0006-outside-services.md).
 
 ## At a glance
 
 | Service | Used for | Free allowance | Status |
 | --- | --- | --- | --- |
-| YouTube Data API | A channel's full history, video lengths, finding a channel by its @handle | 10,000 units a day; listing 50 videos or looking up a handle costs 1 unit | Set up now; ask for more later (below) |
-| Podcast Index | Podcast search and history | Free; limits not published | Set up now |
-| Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Set up now |
-| SeatGeek | Event search | Free; limits not published | Try now; may need approval |
-| Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up now |
-| Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Ask now (email below) |
+| YouTube Data API | A channel's full history, video lengths, finding a channel by its @handle | 10,000 units a day; listing 50 videos or looking up a handle costs 1 unit | Set up; more requested in Phase 4 |
+| Podcast Index | Podcast search and history | Free; limits not published | Set up |
+| Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Set up |
+| SeatGeek | Event search | Free; limits not published | Set up |
+| Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
+| Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Requested by email; waiting for the key |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
-| Reddit | Was: forum search, threads and subreddit feeds | Closing to apps like Seymour | Drop from v1 (recommended) |
-| Songkick | Was: event search | Paid partners only | Drop from v1 (recommended) |
-| A general web search service | Was: finding blogs and channels by name | None free for a shared key | Your own key only |
 
 Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
 Wayback Machine, oEmbed, SponsorBlock, DeArrow) need nothing here.
 
 ## What changed since the Requirements
 
-- **Reddit is closing to outside apps.** Its changelog of October 8, 2026 says new
-  requests for public API access stop on October 31, RSS feeds stop on November 13 (with
-  "no replacement" outside communities you moderate), and the remaining public API access
-  ends in March 2027. Apps are to move to Reddit's own Developer Platform, which runs
-  inside Reddit and can't serve a reader like Seymour. An application now would end
-  before Seymour launches. Recommended: Reddit search, threads and subreddit feeds move
-  to Not planned, and Seymour says plainly when a Reddit address can't be followed.
-- **Songkick only licenses paid partners.** Its developer page says it isn't approving
-  requests for "student projects, educational purposes or hobbyist purposes"; others
-  must sign a partnership agreement and pay a license fee. Recommended: Not planned.
-- **No general web search service is free for a shared key any more.** Brave replaced its
-  free tier with $5 of monthly credit (about 1,000 searches, card required) in February
-  2026; Google's Custom Search JSON API is closed to new customers and ends on January 1,
-  2027; Microsoft retired the Bing Search API in August 2025. Recommended, at no cost:
+Decided October 24 ([decision 6](decisions/0006-outside-services.md)); the Requirements
+and Feature list now match.
+
+- **Reddit is out of v1.** Its changelog of October 8, 2026 says new requests for public
+  API access stop on October 31, RSS feeds stop on November 13 (with "no replacement"
+  outside communities you moderate), and the remaining public API access ends in March
+  2027. Apps are to move to Reddit's own Developer Platform, which runs inside Reddit and
+  can't serve a reader like Seymour. Reddit search, threads and subreddit feeds are Not
+  planned, and a Reddit feed already in a library says plainly that it can't be followed
+  any more (`feed.closed-to-readers` in the [log catalog](logs.md)).
+- **Songkick is out of v1.** Its developer page says it isn't approving requests for
+  "student projects, educational purposes or hobbyist purposes"; others must sign a
+  partnership agreement and pay a license fee. Event search uses Ticketmaster and
+  SeatGeek.
+- **Blogs and channels are found by name without a paid search service.** No general web
+  search service is free for a shared key any more: Brave replaced its free tier with $5
+  of monthly credit (about 1,000 searches, card required) in February 2026; Google's
+  Custom Search JSON API is closed to new customers and ends on January 1, 2027;
+  Microsoft retired the Bing Search API in August 2025. Instead, at no cost:
   - **Blogs by name:** Marginalia Search, whose free key covers non-commercial use and
     indexes the independent web that feed readers care about, plus the Kagi Small Web
     list (open, MIT license) of blogs with feeds.
@@ -47,9 +50,9 @@ Wayback Machine, oEmbed, SponsorBlock, DeArrow) need nothing here.
     own key, as already planned.
   - **Everything else:** paste the site's address, as now. Anyone who wants general web
     search can add their own key for a service such as Brave.
-- **The YouTube quota increase comes later.** Google grants more quota only after an
-  audit of the app's use of YouTube's data against its terms and policies, so the request
-  goes in once Seymour's YouTube features can be shown (Phase 4), months before launch.
+- **The YouTube quota increase is requested in Phase 4.** Google grants more quota only
+  after an audit of the app's use of YouTube's data against its terms and policies, so
+  the request goes in once Seymour's YouTube features can be shown, months before launch.
   Until then, 10,000 units a day covers listing about 500,000 videos.
 
 ## How the shared keys are shared
@@ -74,9 +77,8 @@ Wayback Machine, oEmbed, SponsorBlock, DeArrow) need nothing here.
 
 ## Before you start
 
-- **Use one email for every sign-up,** ideally a Seymour address rather than your own: a
-  shared mailbox such as `dev@seymourfeeds.com` once the Microsoft 365 setup is done.
-  Shared mailboxes need no license and show up in your Outlook.
+- **Use one email for every sign-up:** the shared mailbox `dev@seymourfeeds.com`, rather
+  than your own address. Shared mailboxes need no license and show up in your Outlook.
 - **Where each key goes:** Cloudflare dashboard → **Workers & Pages** → **seymour** →
   **Settings** → **Variables and Secrets** → **Add**. Type **Secret**, the name exactly
   as given below, the key as the value, then **Deploy**. Never paste a key into a chat.

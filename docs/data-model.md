@@ -418,7 +418,7 @@ version keep syncing with the same library until they update.
 
 ## Appendix: where each v1 feature's data lives
 
-All 147 v1 features from the Feature list, by their names there. Each section's table
+All 146 v1 features from the Feature list, by their names there. Each section's table
 lists the features that store data; the line under it names those that store nothing
 beyond settings, or nothing at all.
 
@@ -548,7 +548,6 @@ Nothing stored: Opens with no connection (the app's own files are cached by the 
 | Two destinations | Kept in Seymour: `OfflineItems.Kind` = Download. Saved to the device: nothing stored. |
 | Download a conversation | `OfflineItems.Kind` = Thread |
 | Fetch the whole thread first | `OfflineItems.Kind` = Thread |
-| Reddit threads | `OfflineItems.Kind` = Thread |
 | Audio format choice | `OfflineItems.Format` |
 
 Nothing stored: Export the current view.
