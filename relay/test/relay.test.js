@@ -219,6 +219,14 @@ test('per-minute limits answer 429', async () => {
   assert.equal(third.headers.get('retry-after'), '60');
 });
 
+test('health says which outside-service keys are set, never their values', async () => {
+  const withKeys = { ...env, YOUTUBE_API_KEY: 'yt-secret', PODCASTINDEX_KEY: 'pk', TICKETMASTER_API_KEY: 'tm-secret' };
+  const res = await worker.fetch(new Request(`${O}/api/health`), withKeys, {});
+  const text = await res.text();
+  assert.deepEqual(JSON.parse(text).keys, { youtube: true, podcastIndex: false, ticketmaster: true, seatgeek: false, stackExchange: false, marginalia: false });
+  assert.ok(!/secret|pk"/.test(text));
+});
+
 test('the sign-in helper is limited per network address too', async () => {
   const keys = [];
   const limited = { ...env, LIMIT_DEVICE: { limit: async ({ key }) => { keys.push(key); return { success: keys.length <= 1 }; } } };

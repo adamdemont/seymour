@@ -53,6 +53,18 @@ function allowedOrigins(env, url) {
   return new Set([url.origin, ...extra]);
 }
 
+// Which of Seymour's own keys for outside services are set (docs/api-access.md): only
+// whether each is there, never its value.
+const KEYS = {
+  youtube: ['YOUTUBE_API_KEY'],
+  podcastIndex: ['PODCASTINDEX_KEY', 'PODCASTINDEX_SECRET'],
+  ticketmaster: ['TICKETMASTER_API_KEY'],
+  seatgeek: ['SEATGEEK_CLIENT_ID'],
+  stackExchange: ['STACKEXCHANGE_KEY'],
+  marginalia: ['MARGINALIA_API_KEY'],
+};
+const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, vars]) => [name, vars.every((v) => Boolean(env[v]))]));
+
 function publicConfig(env) {
   return {
     google: env.GOOGLE_CLIENT_ID ? {
@@ -197,7 +209,7 @@ async function api(request, env, ctx, url) {
     return fail(405, 'invalid_request', 'Wrong method.');
   }
   if (url.pathname === '/api/health') {
-    return json({ ok: true, service: 'seymour-relay', phase: 1 });
+    return json({ ok: true, service: 'seymour-relay', phase: 1, keys: keysSet(env) });
   }
   if (url.pathname === '/api/config' && request.method === 'GET') {
     return json(publicConfig(env));

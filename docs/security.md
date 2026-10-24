@@ -327,7 +327,7 @@ add posts (which are sanitized like any other); with one, nothing can.
 | Google Fonts, icon services | Cloudflare, and the font or site asked for | You |
 | Search and event services | Cloudflare, and what you searched for, with Seymour's keys; you, with your own keys where Seymour calls them directly | Anything else |
 
-This table is the basis for the privacy policy (Phase 5).
+This table is the basis for the privacy policy (drafted in Phase 7).
 
 ## No analytics; crash reports only if you agree
 
