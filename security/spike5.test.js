@@ -2,7 +2,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { serve, launch, runSpike, chromiumPath } from './browser.js';
+import { serve, launch, runSpike, chromiumPath, BEACON } from './browser.js';
 
 const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 let server;
@@ -36,6 +36,7 @@ test('under the app\'s rules, nothing from a hostile post gets through, runs or 
   ]);
   assert.ok(server.proxied.every((p) => p.dest === 'image'));
   assert.deepEqual(results.rich, []);
+  assert.deepEqual(results.added, []);
   assert.deepEqual(results.failures, []);
 });
 
@@ -74,6 +75,16 @@ test('with no security headers at all, the sanitizer alone still stops every hos
   assert.deepEqual(outside.filter((u) => !u.startsWith('https://example.com/')), []);
   assert.deepEqual(results.rich, []);
   assert.equal(results.policy.inlineScript, 'ran');
+});
+
+test('a script added on the way, as Cloudflare\'s Web Analytics does, is refused and reported', { skip }, async () => {
+  const { results, outside } = await runSpike(browser, `${server.origin}/inject/05-security/`);
+  assert.deepEqual(results.added, [BEACON]);
+  assert.equal(results.beaconReported, undefined);
+  assert.deepEqual(outside, []); // refused before it was requested
+  assert.deepEqual(results.hostile.outside, []); // not blamed on the hostile posts
+  assert.equal(results.failures.length, 1);
+  assert.match(results.failures[0], /added 1 script to the page \(static\.cloudflareinsights\.com\); the policy refused them/);
 });
 
 test('what the sanitizer turns things into', { skip }, async () => {

@@ -10,7 +10,7 @@ document and decision records.
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
-| [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | Passes in Chromium (automated: `npm test`); real devices next |
+| [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | Passes on Android (Galaxy S21, Pixel 3a) and in automated Chromium tests; Edge next, iPhone at the end of Phase 1 |
 
 ## Running locally
 
@@ -421,3 +421,43 @@ in two rounds, October 22 and 23. The iPhone check comes at the end of Phase 1.
   were deleted, Chrome reported 4.3 GB of files that didn't exist, and later left out a
   160 MB episode. The Storage screen adds up the app's own file sizes, which are exact,
   and uses the browser's figure only for free space.
+
+## Spike 5: hostile posts
+
+Posts built to break in, rendered under the Content Security Policy the app will use.
+The design is in [docs/security.md](../docs/security.md).
+
+### Results on real devices (October 23)
+
+| | Chrome 155, Galaxy S21 | Chrome 155, Pixel 3a |
+| --- | --- | --- |
+| Hostile posts (54) | None got through, none ran | None got through, none ran |
+| Outside requests from the posts | None | None |
+| Formatting kept | Everything | Everything |
+| Policy: inline scripts, eval, outside styles and frames | All refused | All refused |
+| Trusted Types | Enforced | Enforced |
+| SQLite under the policy | Ready in 145 ms | Ready in 323 ms |
+| Encrypted store: all five checks | Pass (23 ms) | Pass (67 ms) |
+| Cleaning a 19 KB article | 23 ms | 69 ms |
+| Cleaning a 56 KB article | 72 ms | 192 ms |
+| YouTube player, controlled by messages | Answered; played, skipped, paused | Answered; played, skipped, paused |
+
+Both reports said "1 outside request from hostile posts". It wasn't the posts: it was
+Cloudflare's Web Analytics, which was adding its script to every page of
+seymourfeeds.com. The policy refused it on this page, but the older spikes have no
+policy, so it ran there. Version 2 of the spike reports scripts added on the way
+separately, and every page now tells Cloudflare not to change it
+(`Cache-Control: no-transform`), which stops the script being added at all.
+
+### Findings
+
+- **The sanitizer, Trusted Types and the policy work the same on Android** as in the
+  automated Chromium tests.
+- **Controlling YouTube's player with messages works,** so no YouTube script is needed
+  in the page.
+- **Cleaning is fast enough for opening a post,** at 69 ms for a typical article on the
+  Pixel 3a. A long one takes 192 ms there, so the reader cleans the next post while you
+  read the current one.
+- **A Cloudflare setting had turned on analytics** without anything in the repository
+  changing. The policy caught it; `no-transform` now stops it for every page; and spike
+  5 will show if anything like it happens again.

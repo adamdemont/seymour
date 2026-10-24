@@ -2,7 +2,7 @@
 // the spike always runs exactly the code and rules in security/. Run after changing
 // either: npm run build:spike5. The tests fail if the copies are out of date.
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { headers, SPIKE } from './csp.js';
 
 const root = new URL('../', import.meta.url);
@@ -23,6 +23,19 @@ const contents = (name) => {
   return name === 'purify.es.mjs' ? text.replace(/\n\/\/# sourceMappingURL=.*\s*$/, '\n') : text;
 };
 
+// Every page's address: index.html is served at its folder's address.
+function pages(dir = new URL('spikes/', root), at = '/') {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'lib' && entry.name !== 'test') {
+      out.push(...pages(new URL(`${entry.name}/`, dir), `${at}${entry.name}/`));
+    } else if (entry.name === 'index.html') out.push(at);
+    // Cloudflare serves other pages without .html (callback.html redirects to callback).
+    else if (entry.name.endsWith('.html')) out.push(`${at}${entry.name.slice(0, -5)}`);
+  }
+  return out.sort();
+}
+
 // Cloudflare applies these to the static files it serves (docs/security.md). Only spike
 // 5 gets the app's policy for now; the other spikes predate it.
 export function headersFile() {
@@ -33,6 +46,9 @@ export function headersFile() {
     '',
     block('/*', { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'X-Content-Type-Options': 'nosniff' }),
     '',
+    // no-transform: Cloudflare may not change Seymour's pages on the way, so none of its
+    // features (Web Analytics, Rocket Loader, email obfuscation) can add a script.
+    ...pages().flatMap((path) => [block(path, { 'Cache-Control': 'public, max-age=0, must-revalidate, no-transform' }), '']),
     // nosniff is already on every file (above); a header listed twice is sent twice.
     block('/05-security/*', Object.fromEntries(Object.entries(headers(SPIKE)).filter(([k]) => k !== 'X-Content-Type-Options'))),
     '',

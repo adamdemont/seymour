@@ -1,7 +1,8 @@
 // Runs spike 5 in a real browser for the tests: a small local server that serves spikes/
 // with the same headers Cloudflare applies (spikes/_headers), and Chromium driven by
 // Playwright. /nocsp/... serves the same files with no security headers, to show the
-// sanitizer is enough on its own. /api/fetch stands in for the relay's image proxy.
+// sanitizer is enough on its own. /inject/... adds a script to each page on the way, as
+// Cloudflare's Web Analytics does. /api/fetch stands in for the relay's image proxy.
 
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
@@ -14,6 +15,7 @@ const TYPES = {
   '.wasm': 'application/wasm', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.md': 'text/plain',
 };
+export const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js/v123';
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/6X8nLwAAAAASUVORK5CYII=', 'base64');
 
 // spikes/_headers: "path pattern" lines, each followed by indented "Name: value" lines.
@@ -44,7 +46,8 @@ export function serve({ https = false } = {}) {
       return;
     }
     const bare = url.pathname.startsWith('/nocsp/');
-    const path = bare ? url.pathname.slice('/nocsp'.length) : url.pathname;
+    const inject = url.pathname.startsWith('/inject/');
+    const path = bare ? url.pathname.slice('/nocsp'.length) : inject ? url.pathname.slice('/inject'.length) : url.pathname;
     let file = normalize(join(SPIKES, decodeURIComponent(path)));
     if (!file.startsWith(SPIKES)) { res.writeHead(403); res.end(); return; }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -62,7 +65,11 @@ export function serve({ https = false } = {}) {
       delete headers['Strict-Transport-Security'];
     }
     res.writeHead(200, headers);
-    res.end(readFileSync(file));
+    let body = readFileSync(file);
+    if (inject && file.endsWith('.html')) {
+      body = body.toString().replace('</body>', `<script defer src="${BEACON}" data-cf-beacon='{"token":"x"}'></script></body>`);
+    }
+    res.end(body);
   });
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
