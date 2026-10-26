@@ -1,7 +1,7 @@
 # Seymour's API access
 
 The outside services Seymour uses with its own keys: what each is for, what it allows
-for free, and how to set it up. Checked October 24, 2026. The keys live only on the relay
+for free, and how to set it up. Checked October 25, 2026. The keys live only on the relay
 (Cloudflare secrets) and are shared by everyone who uses Seymour; nothing here costs
 money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and why, is
 [decision 6](decisions/0006-outside-services.md).
@@ -16,10 +16,15 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | SeatGeek | Event search | Free; limits not published | Set up |
 | Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Requested by email; waiting for the key |
+| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Set up; asked by email whether a free public app qualifies |
+| IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
+| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Registered; used when Box sync is built |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
 
 Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
-Wayback Machine, oEmbed, SponsorBlock, DeArrow) need nothing here.
+Wayback Machine, oEmbed, SponsorBlock, DeArrow, MET Norway, the National Weather Service,
+OpenFreeMap) need nothing here, and neither does TheSportsDB, whose free key (`123`) is
+public.
 
 ## What changed since the Requirements
 
@@ -72,8 +77,15 @@ and Feature list now match.
     so they're credited ("Results from Marginalia Search").
   - YouTube's terms and developer policies apply to everything shown from it; the audit
     checks them.
-  - If Seymour ever had a paid tier, Ticketmaster's and Marginalia's terms would need
-    another look first.
+  - TMDB's free key is for non-commercial use, with TMDB's logo and its notice ("This
+    application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise
+    approved by TMDB"), JustWatch credited for where to watch, and nothing cached longer
+    than 6 months. Its key request asks you to certify the use is personal, so the free
+    key is used for development only until TMDB confirms a free public app qualifies.
+  - If Seymour ever had a paid tier, TMDB's terms count charging for an app that uses TMDB
+    as commercial, even if TMDB features stayed free, so its commercial plan comes first.
+    Ticketmaster's and Marginalia's terms would need another look too; all three have been
+    asked.
 
 ## Before you start
 
@@ -166,12 +178,50 @@ contact@marginalia-search.com:
 
 When the key arrives, add it to Cloudflare as **`MARGINALIA_API_KEY`**.
 
+### 7. TMDB
+
+1. Sign in at https://www.themoviedb.org with the Seymour address, or create an account
+   with it.
+2. Open **Settings → API → Create**. TMDB first asks whether the use is personal: "No"
+   leads to the $149-a-month commercial subscription, and "Yes" asks you to certify the
+   use is exclusively personal. Development, with you as the only user, is personal; a
+   public app needs TMDB's answer to the email sent on October 25.
+3. Copy the **API Read Access Token** (the long one) into Cloudflare as
+   **`TMDB_READ_TOKEN`**. The shorter API key isn't needed.
+
+### 8. IGDB, through Twitch
+
+1. Sign in at https://www.twitch.tv with an account on the Seymour address, and turn on
+   two-factor authentication (**Settings → Security and Privacy**); Twitch requires it
+   before you can register an app.
+2. Open https://dev.twitch.tv/console and choose **Register Your Application**:
+   - Name: `Seymour` (names must be unique; if saving does nothing, try `Seymour Feeds`)
+   - OAuth Redirect URLs: `http://localhost`
+   - Category: **Application Integration**; Client Type: **Confidential**
+3. Choose **Manage**, copy the **Client ID**, then choose **New Secret** and copy that too.
+4. Add them to Cloudflare as **`IGDB_CLIENT_ID`** and **`IGDB_CLIENT_SECRET`**.
+
+### 9. Box
+
+1. Sign in at https://www.box.com with the Seymour address (a free account works), then
+   open https://app.box.com/developers/console.
+2. Create a new app with **user authentication (OAuth 2.0)**, named `Seymour`.
+3. On its **Configuration** tab:
+   - OAuth 2.0 Redirect URI: `https://seymourfeeds.com/02-sync/callback.html` for now; the
+     app's own address is added when it's built
+   - Application Scopes: **Read and write all files and folders stored in Box**
+   - CORS Domains: `https://seymourfeeds.com`
+   - **Save Changes**
+4. Copy the **Client ID** and **Client Secret** into Cloudflare as **`BOX_CLIENT_ID`** and
+   **`BOX_CLIENT_SECRET`**.
+
 ## What comes after
 
 The relay routes that use these keys are built with the features themselves in Phase 3 and
 4, each with its per-device limit and short cache, and each tested against its service.
 Phase 4, which builds the YouTube player, sends the YouTube audit and quota request. The
-privacy policy, drafted in Phase 7, covers what Ticketmaster asks for.
+privacy policy, drafted in Phase 7, covers what Ticketmaster asks for, and the About
+screen carries TMDB's logo and notice.
 
 ## Sources
 
@@ -182,6 +232,8 @@ privacy policy, drafted in Phase 7, covers what Ticketmaster asks for.
 - [Ticketmaster: Getting started](https://developer.ticketmaster.com/products-and-docs/apis/getting-started/) (5,000 a day, 5 a second)
 - [Ticketmaster: Terms of Use](https://developer.ticketmaster.com/support/terms-of-use/)
 - [Marginalia Search: API](https://about.marginalia-search.com/article/api)
+- [TMDB: FAQ](https://developer.themoviedb.org/docs/faq) and API Terms of Use (last updated October 20, 2023; section 2, commercial use; section 3, attribution)
+- [Twitch: discussion of IGDB commercial use](https://discuss.dev.twitch.com/t/commercial-use-of-igdb-api/23567)
 - [Kagi Small Web](https://github.com/kagisearch/smallweb) (MIT license)
 - [Brave drops its free Search API tier](https://www.implicator.ai/brave-drops-free-search-api-tier-puts-all-developers-on-metered-billing/)
 - [The best free web search APIs in 2026](https://parallel.ai/articles/best-free-web-search-api) (Google Custom Search and Bing status)

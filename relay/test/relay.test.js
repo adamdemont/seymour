@@ -220,11 +220,17 @@ test('per-minute limits answer 429', async () => {
 });
 
 test('health says which outside-service keys are set, never their values', async () => {
-  const withKeys = { ...env, YOUTUBE_API_KEY: 'yt-secret', PODCASTINDEX_KEY: 'pk', TICKETMASTER_API_KEY: 'tm-secret' };
+  const withKeys = {
+    ...env, YOUTUBE_API_KEY: 'yt-secret', PODCASTINDEX_KEY: 'pk', TICKETMASTER_API_KEY: 'tm-secret',
+    TMDB_READ_TOKEN: 'tmdb-secret', IGDB_CLIENT_ID: 'igdb-id', IGDB_CLIENT_SECRET: 'igdb-secret', BOX_CLIENT_ID: 'box-id',
+  };
   const res = await worker.fetch(new Request(`${O}/api/health`), withKeys, {});
   const text = await res.text();
-  assert.deepEqual(JSON.parse(text).keys, { youtube: true, podcastIndex: false, ticketmaster: true, seatgeek: false, stackExchange: false, marginalia: false });
-  assert.ok(!/secret|pk"/.test(text));
+  assert.deepEqual(JSON.parse(text).keys, {
+    youtube: true, podcastIndex: false, ticketmaster: true, seatgeek: false, stackExchange: false, marginalia: false,
+    tmdb: true, igdb: true, box: false,
+  });
+  assert.ok(!/secret|pk"|-id"/.test(text));
 });
 
 test('the sign-in helper is limited per network address too', async () => {
