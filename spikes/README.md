@@ -11,6 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, including hand-overs under a stream of writes with nothing lost or doubled; device checks to do |
 
 ## Running locally
 
@@ -99,8 +100,8 @@ each pause and whether the page was hidden; its only pause (941 ms) was while hi
   sizes on a phone.
 - **Only one tab can hold the database at a time.** A second tab fails with "Access
   Handles cannot be created". The pages now wait their turn (Web Locks) and carry on when
-  the other tab closes. The real app needs a proper hand-over: one tab runs the database,
-  and another tab offers "Use Seymour here".
+  the other tab closes. Spike 6 proves the real app's answer: one tab runs the database
+  for every tab, and another takes over when it closes.
 - Even the Pixel 3a imports about 2,000 posts a second, but a new device should still
   download a database snapshot rather than replay every change.
 
@@ -463,3 +464,69 @@ on version 2, found no added scripts and passed every check.
 - **A Cloudflare setting had turned on analytics** without anything in the repository
   changing. The policy caught it; `no-transform` now stops it for every page; and spike
   5 will show if anything like it happens again.
+
+## Spike 6: tabs sharing one library
+
+Only one tab at a time can hold the database's files (spike 1). Can every open tab still
+use the library, and can another tab carry on when the one holding it closes, goes into
+the background or is frozen, without losing or doubling a change?
+
+### How it works
+
+- **One tab is in charge:** the one holding the Web Lock `seymour-spike6-library`. It
+  runs the database worker; every other tab sends it requests on a BroadcastChannel,
+  addressed by tab, and gets the answers back the same way. Every tab queues for the
+  lock, so when the tab in charge closes, the browser hands it to the next one, which
+  opens the database. No tab opens the files without the lock.
+- **Nothing is lost:** a tab keeps each request until it's answered. The tab in charge
+  acknowledges a request as soon as it arrives, so the sender knows it's alive even when
+  the database is busy. Requests go again to each new tab in charge, and again after 2
+  seconds without an acknowledgement.
+- **Nothing is doubled:** each write carries a request id, recorded in the same
+  transaction as the change, so a write sent twice (to the old tab in charge and again
+  to the new one) applies once.
+- **Every tab stays current:** after each write, the tab in charge tells every tab what
+  changed.
+- **Hand-over:** when a hidden tab is in charge and another tab is shown, the shown tab
+  asks for the library. The tab in charge finishes what it has, closes the database and
+  says so; the new tab takes the lock from it (`steal`) and opens the database. If the
+  tab in charge doesn't answer in 4 seconds, the new tab takes the lock anyway.
+- **Frozen tabs:** Chrome freezes background tabs (on Android after about five minutes),
+  and a frozen tab's worker would keep the files, so no other tab could open them. Just
+  before freezing, the browser tells the page (the `freeze` event); the tab in charge
+  then ends its worker, which lets go of the files, and gives up the lock.
+
+### Results in Chromium (automated tests, this machine)
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts and marking a post read, through another tab | 1–7 ms each; the database itself takes 1–5 ms of that |
+| A change made in one tab heard in another | 4–7 ms |
+| Four hand-overs in 15 seconds under about 240 writes a second | Every write applied exactly once (about 2,900 counted writes); unread counts match a recount; longest wait 200–300 ms |
+| The tab in charge closed during a stream of writes | Another took over in 170–490 ms; every write applied once |
+| The tab in charge frozen (the `freeze` event) | Another took over in 230–320 ms; every write applied once |
+| The tab in charge stuck, still holding the files (frozen with no warning) | Nothing could open the database ("Access Handles cannot be created") until it came back; writes waited up to 8.8 s, then every one applied once |
+
+Headless Chromium doesn't freeze pages, so the frozen and stuck cases are driven
+directly: the `freeze` event is sent to the page, and "stuck" stops the tab answering
+while its worker keeps the files.
+
+### Findings so far
+
+- **The design works:** no lost or doubled writes, and no moment with two tabs in
+  charge, across hand-overs, closing and freezing.
+- **Every timing is measured within one tab.** Each tab's clock starts when the tab
+  opens, so times from two tabs aren't compared.
+- **The lock can reach the next tab before the old tab's last message does,** so a tab
+  taking over learns why from that message when it arrives, not before.
+- **A frozen tab that gets no warning blocks the library until it comes back,** since
+  its worker keeps the files. Chrome warns before freezing, which the design uses. The
+  device checks show whether Android's Chrome and Samsung Internet always do.
+
+### To check on devices
+
+Edge on Windows; Chrome and Samsung Internet on the Galaxy S21; Chrome on the Pixel 3a;
+and the installed app alongside a browser tab. On each: the speed check in both tabs,
+the hand-over test, the closing test, and switching tabs with one left in the background
+for more than five minutes.
+
