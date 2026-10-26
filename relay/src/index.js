@@ -62,6 +62,11 @@ const KEYS = {
   seatgeek: ['SEATGEEK_CLIENT_ID'],
   stackExchange: ['STACKEXCHANGE_KEY'],
   marginalia: ['MARGINALIA_API_KEY'],
+  tmdb: ['TMDB_READ_TOKEN'],
+  igdb: ['IGDB_CLIENT_ID', 'IGDB_CLIENT_SECRET'],
+  // Box is a storage provider like Google Drive and OneDrive; its sign-in joins PROVIDERS
+  // when Box sync is built, and until then its keys are only listed here.
+  box: ['BOX_CLIENT_ID', 'BOX_CLIENT_SECRET'],
 };
 const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, vars]) => [name, vars.every((v) => Boolean(env[v]))]));
 
