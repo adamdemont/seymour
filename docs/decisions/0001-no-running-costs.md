@@ -1,6 +1,8 @@
 # 1. No running costs
 
-Decided October 22, 2026.
+Decided October 22, 2026. [Decision 7](0007-license-and-premium.md) adds that, if
+Seymour ever has a Premium tier, its revenue may pay for paid services under set rules;
+without Premium, this decision stands as written.
 
 ## Decision
 
