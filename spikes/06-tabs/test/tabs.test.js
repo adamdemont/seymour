@@ -147,3 +147,51 @@ test('a stuck tab in charge that keeps the files: the others wait, then carry on
   const { leaders } = await leaderOf();
   assert.equal(leaders.length, 1);
 });
+
+// Found on October 27: two tabs taking the lock one after the other (as when several
+// visible tabs give up on a stuck tab at once) left the first stuck "taking over" for
+// good, its requests never sent anywhere.
+test('a tab whose take-over is cut short by another goes back to working through it', { skip, timeout: 120_000 }, async () => {
+  while (open().length < 3) await openTab();
+  const roles = await Promise.all(open().map(role));
+  const [a, b] = open().filter((p, i) => roles[i].role !== 'leader').slice(-2);
+  await a.evaluate(() => window.__spike.lib.steal('test', performance.now()));
+  await a.waitForFunction(() => window.__spike.lib.role === 'taking-over');
+  await b.evaluate(() => window.__spike.lib.steal('test', performance.now()));
+  await b.waitForFunction(() => window.__spike.lib.role === 'leader');
+  await a.waitForFunction(() => window.__spike.lib.role === 'follower' && window.__spike.lib.leader, null, { timeout: 10_000 });
+  const answered = await a.evaluate(() => Promise.race([
+    window.__spike.lib.request('info').then(() => true),
+    new Promise((r) => setTimeout(() => r(false), 10_000)),
+  ]));
+  assert.equal(answered, true);
+  const { leaders } = await leaderOf();
+  assert.equal(leaders.length, 1);
+});
+
+// Found on Samsung Internet, October 27: after the phone was unlocked, a hidden tab woke
+// and took charge, and the tab being used carried on working through it.
+test('a hidden tab that takes charge on its own hands the library to the tab being used', { skip, timeout: 60_000 }, async () => {
+  const ctx = await browser.newContext();
+  try {
+    const tab = async () => {
+      const p = await ctx.newPage();
+      await p.goto(`${server.origin}/06-tabs/`);
+      await p.waitForFunction(() => window.__spike?.lib.role === 'leader' || (window.__spike?.lib.role === 'follower' && window.__spike.lib.leader));
+      return p;
+    };
+    const used = await tab();
+    const hidden = await tab();
+    await hidden.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await used.waitForFunction(() => window.__spike.lib.role === 'leader');
+    // The hidden tab takes the library as it would on waking.
+    await hidden.evaluate(() => window.__spike.lib.steal('woke', performance.now()));
+    await used.waitForFunction(() => window.__spike.lib.role === 'leader' && window.__results.takeovers.at(-1)?.reason === 'shown', null, { timeout: 15_000 });
+    assert.equal(await hidden.evaluate(() => window.__spike.lib.role), 'follower');
+  } finally {
+    await ctx.close();
+  }
+});

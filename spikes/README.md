@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, including hand-overs under a stream of writes with nothing lost or doubled; device checks to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Yes, on every device tested: Edge (Windows 11), Chrome, Samsung Internet and Edge (Galaxy S21), and Chrome (Pixel 3a). Nothing lost or doubled through hand-overs, closing, and up to 16 minutes with the phone locked and both tabs frozen |
 
 ## Running locally
 
@@ -538,17 +538,35 @@ Headless Chromium doesn't freeze pages, so the frozen and stuck cases are driven
 directly: the `freeze` event is sent to the page, and "stuck" stops the tab answering
 while its worker keeps the files.
 
-### Findings so far
+### Findings
 
-- **The design works:** no lost or doubled writes, and no moment with two tabs in
-  charge, across hand-overs, closing and freezing.
+- **The design works on every device tested:** Edge on Windows 11; Chrome, Samsung
+  Internet and Edge on the Galaxy S21; and Chrome on the Pixel 3a. All 21 checks passed
+  on each, with no lost or doubled change and no moment with two tabs in charge,
+  across hand-overs, closing, and up to 16 minutes with the phone locked.
+- **Phones freeze every background tab, and it's fine.** With the screen locked, all
+  three Android browsers froze both tabs, the one in charge letting go of the library
+  first each time. On unlocking, the library answered in 32 to 220 ms. Edge on Windows
+  froze nothing in ten minutes.
+- **Slowest device, still far inside the targets:** on the Pixel 3a, lists, search and
+  changes took 2.4 to 18.7 ms (targets 50 to 300 ms), and the library was unavailable
+  for 0.47 to 0.67 s each time it changed tabs (target 2 s).
 - **Every timing is measured within one tab.** Each tab's clock starts when the tab
   opens, so times from two tabs aren't compared.
 - **The lock can reach the next tab before the old tab's last message does,** so a tab
   taking over learns why from that message when it arrives, not before.
-- **A frozen tab that gets no warning blocks the library until it comes back,** since
-  its worker keeps the files. Chrome warns before freezing, which the design uses. The
-  device checks show whether Android's Chrome and Samsung Internet always do.
+- **A take-over cut short by another left a tab stuck (fixed October 27).** When two
+  tabs took the library one after the other, as when several visible tabs give up on a
+  stuck one at once, the first could stay "taking over" for good, its requests never
+  sent. It showed up as an occasional hang in the stuck-tab test. Such a tab now goes
+  back to working through the tab in charge and sends what it was holding; a test cuts
+  a take-over short on purpose.
+- **A frozen tab that gets no warning would block the library until it comes back,**
+  since its worker keeps the files. Every freeze on the devices came with the warning
+  (the `freeze` event), which the design uses; the stuck-tab test covers the case
+  without one.
+- **The tab being used now takes the library back** when a hidden tab takes charge on
+  its own, as one did on waking in Samsung Internet (changed October 27, with a test).
 
 ### The test page
 
@@ -561,16 +579,83 @@ every result, so one copy holds everything. Results are kept for the tab
 background, loses nothing. An automated test presses the six steps in order in
 Chromium.
 
-### Edge on Windows, first run (October 27, version 1 of the page)
+### Edge on Windows 11 (October 27): all 21 checks pass
 
-With the tab in charge: unread list 1.2 ms, search 4.3 ms, counts 0.3 ms, marking an item
-read 0.6 ms, and a change heard by the other tab in 0.6 ms. The library changed tabs 7
-times (switching tabs and the hand-over test), unavailable for 0.28 to 0.40 s each
-time; the tab letting go took 25 to 51 ms. The hand-over test's own results were in the
-other tab's copy, and the closing and background checks weren't run: version 1's
-instructions spread the steps and results across tabs, which version 2 fixes.
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.3–4.5 ms (search 4.5 ms) |
+| The same through the other tab | 0.7–5.1 ms; the cost of going through another tab is about 1 ms |
+| A change heard by the other tab | 0.8–1.1 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 18,229 of 18,229 arrived exactly once; counts match; library unavailable 231–288 ms each time; longest wait 303 ms |
+| Away from Seymour for 9 min 48 s, the tab in charge in the background | Edge froze neither tab. Back on the main tab, the library answered in 133 ms (the background tab answered); this tab then took charge, unavailable 508 ms. 6,428 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 292 ms; 23,588 of 23,588 arrived once; longest wait 1.0 s |
 
-### To check on devices
+The tab letting go of the library took 16–34 ms each time. The longest wait, 1.0 s,
+came from changes sent to the closing tab as it shut, sent again once the main tab
+took charge. Edge on a computer didn't freeze a background tab within ten minutes, so
+the freezing path is for the phones to show.
 
-Edge on Windows; Chrome and Samsung Internet on the Galaxy S21; Chrome on the Pixel 3a.
-On each, the six steps on the page.
+### Chrome on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.5–6.1 ms (search 6.1 ms) |
+| The same through the other tab | 1.1–9.6 ms |
+| A change heard by the other tab | 0.6–1.4 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 15,103 of 15,103 arrived exactly once; counts match; library unavailable 314–357 ms each time; longest wait 380 ms |
+| Phone locked for 10 min 31 s, the helper tab in charge | Chrome froze both tabs. On unlocking, the library answered in 38 ms, and 7,697 changes after all arrived once |
+| The tab in charge closed during a stream of changes | Library unavailable 334 ms; 29,007 of 29,007 arrived once; longest wait 352 ms |
+
+The first real freeze, and the design held. About 26 seconds after the screen locked,
+Chrome froze the helper tab in charge; it let go of the library first, as designed. The
+main tab got the library but was frozen itself while opening it, and let go too, so no
+frozen tab kept the files. On unlocking, the helper woke and took charge, then the main
+tab took over 0.7 s later; nothing waited, since the first answer came in 38 ms.
+
+The report mislabeled two things, fixed for the next runs: a tab taking charge on
+waking was called "first tab", with ten minutes "unavailable" that was really the
+phone asleep; and the main tab's take-over on being shown was called "asked to by a
+step".
+
+### Samsung Internet on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.9–8.2 ms (search 8.2 ms) |
+| The same through the other tab | 1.3–9.9 ms |
+| A change heard by the other tab | 0.9–2.4 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 16,787 of 16,787 arrived exactly once; counts match; library unavailable 276–350 ms each time; longest wait 349 ms |
+| Phone locked for 15 min 46 s, the helper tab in charge | Samsung Internet froze both tabs. On unlocking, the library answered in 220 ms, and 3,584 changes after all arrived once |
+| The tab in charge closed during a stream of changes | Library unavailable 299 ms; 29,992 of 29,992 arrived once; longest wait 320 ms |
+
+Samsung Internet (version 30, on Chromium 143) behaved like Chrome, with one
+difference: on unlocking, the hidden helper tab woke and took charge (opening the
+library took 763 ms), and the tab being used carried on working through it rather than
+taking over. Nothing was lost, but the design wants the tab in use in charge, since a
+hidden one can be frozen again at any moment. Fixed: when a hidden tab takes charge on
+its own, a visible tab now asks for the library at once; a test covers it.
+
+### Edge on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.4–7.4 ms (search 7.4 ms) |
+| The same through the other tab | 1.1–8.1 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 16,621 of 16,621 arrived exactly once; counts match; library unavailable 299–339 ms each time; longest wait 358 ms |
+| Phone locked for 7 min 30 s, the helper tab in charge | Edge froze both tabs. On unlocking, the library answered in 32 ms; the helper woke and took charge, and the tab being used took over 0.55 s later. 7,088 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 292 ms; 22,937 of 22,937 arrived once |
+
+Edge on Android behaved like Chrome on Android.
+
+### Chrome on the Pixel 3a (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 2.4–17.5 ms (search 17.5 ms) |
+| The same through the other tab | 4.2–18.7 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 2,638 of 2,638 arrived exactly once; counts match; library unavailable 470–670 ms each time; longest wait 734 ms |
+| Phone locked for 6 min 49 s, the helper tab in charge | Chrome froze both tabs. On unlocking, the library answered in 140 ms; the helper woke and took charge, and the tab being used took over 0.74 s later. 2,568 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 466 ms; 11,038 of 11,038 arrived once; longest wait 501 ms |
+
+The Pixel 3a sends about a sixth as many changes a second as the S21 under the same
+test, and its library takes 0.4 to 0.6 s to open where the S21's takes 0.3 s.

@@ -73,7 +73,7 @@ test('the six steps, pressed in order in one main tab, put every result in one c
   assert.match(await outcome(4), /^Done after 7 min 0\d s away: all \d+ checks passed/);
   const back = await main.evaluate(() => window.__results.checks.find((c) => c.label.startsWith('Back from the background')));
   assert.match(back.detail, /helper tab was frozen by the browser/);
-  assert.match(back.detail, /the tab in charge was frozen by the browser/);
+  assert.match(back.detail, /While you were away, the tab in charge changed: .*the tab in charge was frozen by the browser/);
   await helperPage.evaluate(() => document.dispatchEvent(new Event('resume')));
 
   // 5: the helper, in charge, closes during a stream of changes.

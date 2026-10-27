@@ -73,8 +73,9 @@ export class Library {
     this.queued = true;
     navigator.locks.request(LOCK, async () => {
       this.queued = false;
-      // Granted from the queue: the first tab, or the tab in charge closed or was frozen.
-      const why = this.leaderLeftAt ? this.leaderLeftWhy : this.leader && this.leader.tab !== this.tab ? 'released' : 'first';
+      // Granted from the queue: the first tab, the tab in charge closed or was frozen, or
+      // the browser woke this tab after freezing every tab (a locked phone).
+      const why = this.leaderLeftAt ? this.leaderLeftWhy : this.wokeAt && now() - this.wokeAt < 30_000 ? 'woke' : this.leader && this.leader.tab !== this.tab ? 'released' : 'first';
       return this.hold(await this.lead(why, this.leaderLeftAt));
     }).catch((e) => this.lost(e));
   }
@@ -112,6 +113,7 @@ export class Library {
 
   resumed() {
     this.stats.resumed += 1;
+    this.wokeAt = now();
     this.emit('log', { text: 'This tab was frozen by the browser and has resumed.' });
     this.send({ type: 'hello', visible: this.visible });
     this.emit('role');
@@ -141,7 +143,8 @@ export class Library {
     for (const [requestId, entry] of this.pending) {
       if (entry.acked) continue;
       if (t - entry.firstToLeader > ANSWER_WAIT) unanswered = true;
-      if (t - entry.lastSent > RESEND_AFTER) this.dispatch(requestId, entry);
+      // Never sent (it waited while this tab was between roles), or due to go again.
+      if (entry.lastSent == null || t - entry.lastSent > RESEND_AFTER) this.dispatch(requestId, entry);
     }
     if (unanswered && this.visible && !this.wanting) {
       this.emit('log', { text: `Tab ${this.leader.tab} hasn't answered in ${ANSWER_WAIT / 1000} s.` });
@@ -156,9 +159,12 @@ export class Library {
     this.worker?.terminate();
     this.worker = null;
     this.failWorkerCalls('This tab is no longer in charge.');
-    if (this.role === 'leader' || this.role === 'handing-over') this.role = 'follower';
+    // Taken while in charge, handing over, or still opening the database: a tab left
+    // "taking over" would never send its requests anywhere.
+    if (['leader', 'handing-over', 'taking-over'].includes(this.role)) this.role = 'follower';
     this.emit('role');
     this.queue();
+    if (this.leader && this.leader.tab !== this.tab) for (const [requestId, entry] of this.pending) this.dispatch(requestId, entry);
   }
 
   async lead(reason, since = null) {
@@ -174,7 +180,10 @@ export class Library {
       call(data);
     };
     const opened = await this.callWorker('open');
-    if (!this.worker) return false; // frozen or replaced while opening
+    if (!this.worker) { // frozen, or another tab took the lock, while opening
+      if (this.role === 'taking-over') { this.role = 'follower'; this.emit('role'); }
+      return false;
+    }
     if (!opened.ok) {
       this.emit('log', { text: `Couldn't open the database: ${opened.error}` });
       this.worker?.terminate();
@@ -189,6 +198,7 @@ export class Library {
     // message has arrived by now, it says why.
     if (reason === 'released' && this.leaderLeftAt) { reason = this.leaderLeftWhy; since = Math.min(this.leaderLeftAt, t0); }
     this.leaderLeftAt = null;
+    this.wokeAt = null;
     const ready = now();
     const record = { reason, from: previous || null, openMs: ready - t0, gapMs: since ? ready - since : null, attempts: opened.result.attempts, posts: opened.result.posts };
     this.stats.takeovers.push(record);
@@ -241,6 +251,7 @@ export class Library {
     if (this.role === 'leader' || this.role === 'taking-over') return;
     const since = now();
     this.wanting = { reason, since };
+    this.lastWant = this.wanting; // kept for the record if another tab's news clears wanting
     this.send({ type: 'want-charge', reason, visible: this.visible });
     clearTimeout(this.wantTimer);
     this.wantTimer = setTimeout(() => {
@@ -302,9 +313,16 @@ export class Library {
         const resend = this.leader?.tab !== m.from || m.reason !== 'hello';
         this.leader = { tab: m.from, visible: m.visible };
         if (this.wanting && m.from !== this.tab) { this.wanting = null; clearTimeout(this.wantTimer); }
-        this.emit('leader', { tab: m.from, reason: m.reason, gapMs: m.gapMs ?? gap, openMs: m.openMs });
+        // After every tab was frozen, the time since the last one let go is time asleep,
+        // not time anyone waited.
+        this.emit('leader', { tab: m.from, reason: m.reason, gapMs: m.reason === 'woke' ? null : m.gapMs ?? gap, openMs: m.openMs });
         this.emit('role');
         if (resend) for (const [requestId, entry] of this.pending) this.dispatch(requestId, entry);
+        // The tab being used should be in charge. A hidden tab that took charge on its own
+        // (on waking, or after the tab in charge closed or froze) hands it over to this
+        // one; a hidden tab that was asked to take charge keeps it.
+        if (this.visible && this.role === 'follower' && !m.visible && m.from !== this.tab
+          && !['asked', 'button', 'hello'].includes(String(m.reason).replace(' (no answer)', ''))) this.takeCharge('shown');
         break;
       }
       case 'want-charge':
@@ -319,8 +337,9 @@ export class Library {
       case 'released':
         if (m.to === this.tab && this.role === 'follower') {
           clearTimeout(this.wantTimer);
-          const since = this.wanting?.since ?? now();
-          const reason = this.wanting?.reason ?? 'asked';
+          const want = this.wanting ?? this.lastWant;
+          const since = want?.since ?? now();
+          const reason = want?.reason ?? 'asked';
           this.wanting = null;
           this.steal(reason, since);
         }
