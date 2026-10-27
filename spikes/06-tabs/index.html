@@ -16,25 +16,37 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     @media (prefers-color-scheme: light) {
-      :root { --bg: #f6f8f6; --surface: #ffffff; --rule: #d8e0db; --ink: #17201c; --muted: #4f6158; }
+      :root { --bg: #f6f8f6; --surface: #ffffff; --rule: #d8e0db; --ink: #17201c; --muted: #4f6158; --good: #1f7a36; --warn: #9a5b00; --bad: #b3261e; }
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
     main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
     h1 { font-size: 1.35rem; margin: 0 0 4px; }
-    h2 { font-size: 1.05rem; margin: 26px 0 8px; }
+    h2 { font-size: 1.05rem; margin: 0 0 4px; }
     p { margin: 6px 0; }
-    ol { margin: 6px 0; padding-left: 22px; }
-    li { margin: 4px 0; }
     .muted { color: var(--muted); }
     .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; margin-top: 12px; }
-    .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .notice { border-color: var(--warn); }
     button {
-      font: inherit; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--rule);
-      background: var(--surface); color: var(--ink); cursor: pointer; min-height: 44px;
+      font: inherit; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--rule);
+      background: var(--surface); color: var(--ink); cursor: pointer; min-height: 44px; margin-top: 8px;
     }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button:disabled { opacity: .5; cursor: default; }
+    button:disabled { opacity: .45; cursor: default; }
+    .steps { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: step; }
+    .step { position: relative; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 14px 14px 58px; margin-top: 10px; }
+    .step::before {
+      counter-increment: step; content: counter(step); position: absolute; left: 14px; top: 13px;
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 700; border: 2px solid var(--rule); color: var(--muted);
+    }
+    .step.current { border-color: var(--accent); }
+    .step.current::before { border-color: var(--accent); color: var(--ink); }
+    .step.done::before { content: "✓"; background: var(--accent); border-color: var(--accent); color: #fff; }
+    .outcome { font-weight: 600; }
+    .outcome.good { color: var(--good); }
+    .outcome.bad { color: var(--bad); }
+    .outcome.wait { color: var(--warn); }
     table { width: 100%; border-collapse: collapse; font-size: .92rem; }
     th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
     th { color: var(--muted); font-weight: 600; }
@@ -44,65 +56,92 @@
     .fail { background: color-mix(in srgb, var(--bad) 22%, transparent); color: var(--bad); }
     .info { background: color-mix(in srgb, var(--muted) 18%, transparent); color: var(--muted); }
     #results td:first-child { width: 62%; }
-    .role { font-weight: 600; font-size: 1.1rem; }
-    .role.leader { color: var(--good); }
-    .role.waiting { color: var(--warn); }
-    #log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; white-space: pre-wrap; color: var(--muted); max-height: 200px; overflow: auto; }
+    details { margin-top: 18px; }
+    summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+    h3 { font-size: .95rem; margin: 16px 0 6px; }
+    #log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; white-space: pre-wrap; color: var(--muted); max-height: 220px; overflow: auto; }
+    .big { font-size: 1.2rem; font-weight: 600; }
+    textarea { width: 100%; font: .8rem ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px; }
   </style>
 </head>
 <body>
 <main>
   <h1>Seymour spike 6: tabs sharing one library</h1>
-  <p class="muted">Only one tab at a time can hold Seymour's database. This tests one tab running it for every other tab, and another tab taking over when that one closes or goes into the background. Nothing leaves this device.</p>
 
-  <div class="card">
-    <p class="role" id="role">Starting…</p>
-    <p class="muted" id="status"></p>
-    <div class="buttons">
-      <button class="primary" data-action="open-tab">Open another tab</button>
-      <button data-action="take-charge">Put this tab in charge</button>
-      <button data-action="fill" disabled>Add 5,000 test posts</button>
+  <!-- The helper tab: opened by step 1 of the main tab, used by the steps, closed by step 5. -->
+  <div id="helper-view" hidden>
+    <div class="card">
+      <p class="big">This is the helper tab. Go back to the other Seymour tab.</p>
+      <p>Leave this tab open and don't use it: the steps in the other tab use it, and step 5 closes it.</p>
+      <p class="muted" id="helper-role">Starting…</p>
     </div>
   </div>
 
-  <h2>Checks</h2>
-  <div class="card">
-    <ol>
-      <li><strong>Speed:</strong> run it here, then again in a tab that isn't in charge, to compare.</li>
-      <li><strong>Hand-over:</strong> with two or more tabs open, this sends writes for 15 seconds while the tabs pass the library between them four times, then checks that every write arrived exactly once.</li>
-      <li><strong>Closing:</strong> in a tab that isn't in charge, start it, then close the tab in charge within 30 seconds. This tab reports how long the library was unavailable and whether every write arrived once.</li>
-      <li><strong>Background:</strong> nothing to press. Switch to another tab, then back; the tab you're looking at takes over from a hidden one, and the time shows under Take-overs.</li>
+  <div id="main-view">
+    <p class="muted">Seymour's database can be open in only one tab at a time, so one tab runs it for every other tab. These steps check that this works, and keeps working when a tab closes or sits in the background. It takes about 10 minutes, most of it waiting in step 4. Nothing leaves this device.</p>
+    <div class="card notice" id="warning" hidden></div>
+
+    <ol class="steps">
+      <li class="step" data-step="1">
+        <h2>Open the helper tab</h2>
+        <p>Adds 5,000 test items, then opens a second Seymour tab for the steps to use. It comes to the front: switch straight back to this tab.</p>
+        <button class="primary" data-step-button="1">Open the helper tab</button>
+        <p class="outcome" data-outcome="1"></p>
+      </li>
+      <li class="step" data-step="2">
+        <h2>Speed</h2>
+        <p>Times lists, search and changes, first with this tab in charge, then through the helper tab. Takes about 10 seconds. Stay on this tab.</p>
+        <button class="primary" data-step-button="2">Run the speed check</button>
+        <p class="outcome" data-outcome="2"></p>
+      </li>
+      <li class="step" data-step="3">
+        <h2>Passing the library between tabs</h2>
+        <p>Sends a stream of changes for 15 seconds while the two tabs pass the library back and forth four times, then checks that every change arrived exactly once. Stay on this tab.</p>
+        <button class="primary" data-step-button="3">Run the hand-over test</button>
+        <p class="outcome" data-outcome="3"></p>
+      </li>
+      <li class="step" data-step="4">
+        <h2>Leaving Seymour in the background</h2>
+        <p>Press Start, then leave Seymour for at least 6 minutes: switch to another app or another website (not the helper tab), or lock your phone. Then come back to this tab. It finishes by itself.</p>
+        <button class="primary" data-step-button="4">Start</button>
+        <p class="outcome" data-outcome="4"></p>
+      </li>
+      <li class="step" data-step="5">
+        <h2>Closing the tab in charge</h2>
+        <p>Puts the helper tab in charge, closes it while changes keep coming, and times how long this tab takes to carry on. Takes about 20 seconds; the helper tab closes by itself.</p>
+        <button class="primary" data-step-button="5">Run the closing test</button>
+        <p class="outcome" data-outcome="5"></p>
+      </li>
+      <li class="step" data-step="6">
+        <h2>Copy the results</h2>
+        <p>Copies everything from the steps above. Paste it into the chat.</p>
+        <button class="primary" data-step-button="6">Copy results</button>
+        <p class="outcome" data-outcome="6"></p>
+        <textarea id="copy-box" rows="8" readonly hidden></textarea>
+      </li>
     </ol>
-    <div class="buttons">
-      <button data-action="speed" disabled>Run the speed check</button>
-      <button data-action="handover" disabled>Run the hand-over test</button>
-      <button data-action="closing" disabled>Start the closing test</button>
-      <button data-action="copy">Copy results</button>
-    </div>
-    <p class="muted" id="progress"></p>
+
+    <p class="muted" id="status"></p>
+
+    <details>
+      <summary>Details: every result, which tab was in charge, this device, and the log</summary>
+      <h3>Results</h3>
+      <table>
+        <thead><tr><th>Check</th><th class="num">Result</th><th></th></tr></thead>
+        <tbody id="results"><tr class="empty"><td colspan="3" class="muted">Nothing run yet.</td></tr></tbody>
+      </table>
+      <h3>Changes of tab in charge</h3>
+      <table>
+        <thead><tr><th>Tab in charge</th><th>Why</th><th class="num">Library unavailable</th><th class="num">Opening</th></tr></thead>
+        <tbody id="takeovers"><tr class="empty"><td colspan="4" class="muted">None yet.</td></tr></tbody>
+      </table>
+      <h3>This device</h3>
+      <table><tbody id="device"></tbody></table>
+      <h3>Log</h3>
+      <div id="log"></div>
+      <button data-action="start-over">Start over</button>
+    </details>
   </div>
-
-  <h2>Results</h2>
-  <div class="card">
-    <table>
-      <thead><tr><th>Check</th><th class="num">Result</th><th></th></tr></thead>
-      <tbody id="results"><tr><td colspan="3" class="muted">Run a check to see results.</td></tr></tbody>
-    </table>
-  </div>
-
-  <h2>Take-overs seen by this tab</h2>
-  <div class="card">
-    <table>
-      <thead><tr><th>Tab in charge</th><th>Why</th><th class="num">Library unavailable</th><th class="num">Opening</th></tr></thead>
-      <tbody id="takeovers"><tr><td colspan="4" class="muted">None yet.</td></tr></tbody>
-    </table>
-  </div>
-
-  <h2>This device</h2>
-  <div class="card"><table><tbody id="device"></tbody></table></div>
-
-  <h2>Log</h2>
-  <div class="card"><div id="log"></div></div>
 </main>
 
 <script type="module" src="./app.js"></script>
