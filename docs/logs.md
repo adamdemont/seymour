@@ -23,7 +23,7 @@ you actually have: what's wrong, and what do I do about it?
   about, since when, how many times, why it happens, and a button that fixes it. Repeats
   only add to its count. It ends by itself when the thing works again.
 - **A timeline that tells the story.** What Seymour did, in summaries ("Checked 200
-  feeds and found 37 new posts"), and the moments each problem started, got worse and
+  feeds and found 37 new items"), and the moments each problem started, got worse and
   ended.
 - **Request details for diagnosis.** Every network request (where, how long, what came
   back), kept for a week. Each problem keeps the last five requests about it for good.
@@ -51,7 +51,7 @@ Sites sometimes move or rename their feed. Seymour can look for it on the site.
 [ Find its new address ]   Unsubscribe                          Details ⌄    Hide
 ```
 
-- **The message** says what's wrong, naming the feed, post or service. Selecting the
+- **The message** says what's wrong, naming the feed, item or service. Selecting the
   name opens it.
 - **Since and how many times**, so a one-off is clearly different from something that's
   been failing for a week.
@@ -110,7 +110,7 @@ The level is always shown by an icon and its name too, not by color alone; Debug
 yellow is used only as a dot with an outline, since it's unreadable as text on a light
 background.
 
-The areas are the Requirements' list: Feeds, Posts, Organize, Offline and storage, Sync,
+The areas are the Requirements' list: Feeds, Items, Organize, Offline and storage, Sync,
 Downloads, Connections, Data and App.
 
 ## How a problem lives
@@ -151,55 +151,61 @@ code there.
 | `feed.unreachable` | Warning; Error after 3 times over a day | The Verge couldn't be reached: no answer within 30 seconds | The site may be down or slow. Seymour tries again at each check; if it keeps failing for a day, the site may have moved or closed. | Check now, Find its new address |
 | `feed.gone` | Error | The address for The Verge doesn't work any more: the site says it's gone (404) | Sites sometimes move or rename their feed. Seymour can look for it on the site. | Find its new address, Unsubscribe |
 | `feed.refused` | Error | The Verge refused the request (403) | The site blocks feed readers or needs you to sign in. A private feed's address may have expired; get a new one from the site. | Open the site, Change the address |
-| `feed.closed-to-readers` | Error | reddit.com has closed its feeds to outside apps, so r/selfhosted can't be followed any more | Only the site can change this. The posts you already have stay in your library; unsubscribe to stop checking. | Unsubscribe, Open the site |
+| `feed.closed-to-readers` | Error | reddit.com has closed its feeds to outside apps, so r/selfhosted can't be followed any more | Only the site can change this. The items you already have stay in your library; unsubscribe to stop checking. | Unsubscribe, Open the site |
 | `feed.relay-refused` | Warning | theverge.com turned away Seymour's server, so The Verge is checked from this device instead | Nothing to do. Some sites block servers that fetch for many people; checking from your device works wherever the site allows it. | None needed |
 | `feed.not-a-feed` | Error | The address for The Verge now leads to a web page, not a feed | The site probably changed its design. Seymour can look for the feed on the new page. | Find its new address |
 | `feed.unreadable` | Warning; Error after 3 times over a day | Parts of The Verge couldn't be read: an item has no title or link | The feed has a formatting mistake. Seymour reads what it can; only the site can fix the rest. | Check now, Open the feed |
 | `feed.slow` | Warning | The Verge took 14 seconds to answer | Nothing to do unless it starts timing out. Seymour gives up after the time limit in Updates settings. | Change the time limit |
-| `feed.fallback` | Warning | The feed file for The Verge didn't work, so Seymour used the Wayback Machine instead | Nothing to do: new posts still arrive. | None needed |
+| `feed.fallback` | Warning | The feed file for The Verge didn't work, so Seymour used the Wayback Machine instead | Nothing to do: new items still arrive. | None needed |
 | `feed.quiet` | Warning | The Verge hasn't posted anything since March 3 | It may have stopped publishing or moved somewhere else. Unsubscribe if you no longer need it. | Find its new address, Unsubscribe |
-| `feed.duplicate` | Warning | You're subscribed to The Verge twice | Two devices added it at the same moment, or under different addresses. Merging keeps every post, with its filing and tags. | Merge them |
-| `feed.older-posts-stopped` | Warning | Fetching older posts for The Verge stopped after 1,800 posts: the archive timed out | The archive stopped answering. Seymour can carry on from where it stopped. | Continue |
+| `feed.duplicate` | Warning | You're subscribed to The Verge twice | Two devices added it at the same moment, or under different addresses. Merging keeps every item, with its filing and tags. | Merge them |
+| `feed.older-items-stopped` | Warning | Fetching older items for The Verge stopped after 1,800 items: the archive timed out | The archive stopped answering. Seymour can carry on from where it stopped. | Continue |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
-| `feeds.checked` | Normal | Checked 200 feeds and found 37 new posts; 2 couldn't be checked | Each its own entry |
-| `feed.added` | Normal | Subscribed to The Verge and found 48 posts | Each its own entry |
-| `feed.unsubscribed` | Normal | Unsubscribed from The Verge and deleted its 310 posts | Each its own entry |
-| `feed.deleted` | Normal | Deleted The Verge and its 310 posts | Each its own entry |
-| `feed.type-changed` | Normal | Changed The Verge from YouTube to Podcast and moved its 86 posts | Each its own entry |
+| `feeds.checked` | Normal | Checked 200 feeds and found 37 new items; 2 couldn't be checked | Each its own entry |
+| `feed.added` | Normal | Subscribed to The Verge and found 48 items | Each its own entry |
+| `feed.unsubscribed` | Normal | Unsubscribed from The Verge and moved its 310 items to the Trash | Each its own entry |
+| `feed.deleted` | Normal | Moved The Verge to the Trash with its 310 items | Each its own entry |
+| `feed.resubscribed` | Normal | Resubscribed to The Verge and restored 42 deleted items | Each its own entry |
+| `feed.started-fresh` | Normal | Resubscribed to The Verge as a new copy; the old one is in the Trash | Each its own entry |
+| `feed.type-changed` | Normal | Changed The Verge from Video to Podcasts and moved its 86 items | Each its own entry |
 | `feed.address-updated` | Normal | The Verge moved to a new address, so Seymour now checks feeds.theverge.com/rss | Each its own entry |
-| `feed.older-posts` | Normal | Fetched 1,800 older posts for The Verge from the Wayback Machine | Each its own entry |
-| `feed.type-detected` | Debug | Detected The Verge as Podcast: audio files in 20 of 20 items | Each its own entry |
+| `feed.older-items` | Normal | Fetched 1,800 older items for The Verge from the Wayback Machine | Each its own entry |
+| `feed.type-detected` | Debug | Detected The Verge as Podcasts: audio files in 20 of 20 items | Each its own entry |
 
-### Posts
+### Items
 
 | Problem | Level | Message, for example | Tip | Buttons |
 | --- | --- | --- | --- | --- |
-| `post.full-text-failed` | Warning | Whole articles from theverge.com couldn't be fetched, so its posts show the feed's summary | The site blocks this or needs you to sign in. Opening a post's original always works; if it keeps happening, turn off whole articles for that feed. | Open the original, Feed settings |
-| `post.link-dead` | Warning | The link for "Ten tips for tomatoes" no longer works (404) | The page was moved or removed. The Wayback Machine may have a saved copy. | Open a saved copy |
+| `item.full-text-failed` | Warning | Whole articles from theverge.com couldn't be fetched, so its items show the feed's summary | The site blocks this or needs you to sign in. Opening an item's original always works; if it keeps happening, turn off whole articles for that feed. | Open the original, Feed settings |
+| `item.link-dead` | Warning | The link for "Ten tips for tomatoes" no longer works (404) | The page was moved or removed. The Wayback Machine may have a saved copy. | Open a saved copy |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
-| `post.added-by-hand` | Normal | Saved "Ten tips for tomatoes" | Each its own entry |
-| `posts.marked` | Normal | Marked 120 posts as read | Join one entry within 10 minutes |
-| `posts.deleted` | Normal | Deleted 120 posts | Join one entry within 10 minutes |
-| `posts.cleaned-up` | Normal | Removed 1,200 posts older than 2 years, as set in Storage settings | Each its own entry |
+| `item.added-by-hand` | Normal | Saved "Ten tips for tomatoes" | Each its own entry |
+| `items.marked` | Normal | Marked 120 items as read | Join one entry within 10 minutes |
+| `items.deleted` | Normal | Moved 120 items to the Trash | Join one entry within 10 minutes |
+| `items.cleaned-up` | Normal | Deleted 1,200 items older than 2 years for good, as set in Storage settings | Each its own entry |
+| `items.type-changed` | Normal | Changed 12 items to Recipe | Join one entry within 10 minutes |
+| `trash.restored` | Normal | Restored 3 things from the Trash | Join one entry within 10 minutes |
+| `trash.deleted` | Normal | Deleted 3 things from the Trash for good | Join one entry within 10 minutes |
+| `trash.emptied` | Normal | Emptied the Trash: 412 things deleted for good, freeing 1.4 GB | Each its own entry |
 
 ### Organize
 
 | Problem | Level | Message, for example | Tip | Buttons |
 | --- | --- | --- | --- | --- |
-| `rule.broken` | Error | Rule "Recipes" couldn't run: it files posts under Gadgets, which was deleted | It names a category, tag or feed that no longer exists, or its pattern isn't valid. | Edit the rule |
+| `rule.broken` | Error | Rule "Recipes" couldn't run: it files items under Gadgets, which was deleted | It names a category, tag or feed that no longer exists, or its pattern isn't valid. | Edit the rule |
 | `organize.duplicate-name` | Warning | Two topics are called Home lab under Technology › Networking | They were made on two devices at once, or one was renamed to match the other. Merging moves everything into one. | Merge them, Rename one |
-| `organize.lost-parent` | Warning | Home lab lost its subcategory when that was deleted on another device | Its posts are kept. Choose where it belongs now. | Choose where it goes |
+| `organize.lost-parent` | Warning | Home lab lost its subcategory when that was deleted on another device | Its items are kept. Choose where it belongs now. | Choose where it goes |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
 | `organize.renamed` | Normal | Renamed subcategory Tech to Technology | Each its own entry |
 | `organize.moved` | Normal | Moved 86 items to Technology › Networking | Each its own entry |
-| `organize.deleted` | Normal | Deleted subcategory Gadgets | Each its own entry |
-| `rule.applied` | Normal | Rule "Recipes" changed 14 posts | Join one entry within 60 minutes |
+| `organize.deleted` | Normal | Moved subcategory Gadgets to the Trash with 40 items | Each its own entry |
+| `rule.applied` | Normal | Rule "Recipes" changed 14 items | Join one entry within 60 minutes |
 
 ### Offline and storage
 
@@ -207,11 +213,11 @@ code there.
 | --- | --- | --- | --- | --- |
 | `storage.low` | Warning; Error below the stop-downloads level | Seymour has 700 MB of space left on this device | New downloads stop below the level in Storage settings. Removing offline items you've finished with frees space fastest. | Open Storage |
 | `storage.not-protected` | Warning | This browser may clear Seymour's offline items when the device runs low on space | Installing Seymour as an app usually lets it keep them. On iPhone, add it to the Home Screen. | Install Seymour, Ask again |
-| `storage.items-cleared` | Error | The browser removed 14 offline items (1.2 GB) to free space | Your posts, filing and settings are safe; only the offline copies are gone. | Download them again |
+| `storage.items-cleared` | Error | The browser removed 14 offline items (1.2 GB) to free space | Your items, filing and settings are safe; only the offline copies are gone. | Download them again |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
-| `offline.kept` | Normal | Kept 12 posts offline (46 MB) | Join one entry within 10 minutes |
+| `offline.kept` | Normal | Kept 12 items offline (46 MB) | Join one entry within 10 minutes |
 | `offline.removed` | Normal | Removed 30 offline items, freeing 2.0 GB | Join one entry within 10 minutes |
 
 ### Sync
@@ -267,7 +273,7 @@ code there.
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
 | `data.imported` | Normal | Imported 240 items from subscriptions.opml | Each its own entry |
-| `data.exported` | Normal | Exported the current view to seymour-posts.csv | Each its own entry |
+| `data.exported` | Normal | Exported the current view to seymour-items.csv | Each its own entry |
 
 ### App
 
@@ -279,19 +285,19 @@ code there.
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
-| `settings.changed` | Normal | Changed Posts per page from 200 to 100 | Join one entry within 10 minutes |
+| `settings.changed` | Normal | Changed Items per page from 200 to 100 | Join one entry within 10 minutes |
 | `app.updated` | Normal | Updated Seymour to version 1.2.0 | Each its own entry |
 | `app.debug` | Debug | Type scores: Podcast 0.92, Blog 0.05 | Each its own entry |
 
 ## Keeping it small and fast
 
-1. **Codes and values instead of sentences.** "Checked 200 feeds and found 37 new posts"
+1. **Codes and values instead of sentences.** "Checked 200 feeds and found 37 new items"
    is stored as `feeds.checked` plus three numbers. That's about the size of the
    sentence; the gain is that it can be translated, and the wording can improve later
    without old entries going stale. The savings come from the rest of this list.
 2. **Problems count instead of repeating.** A feed failing hourly all year is one row
    with a count of 2,920, not 2,920 rows.
-3. **Routine events join up.** Syncs within an hour, posts marked within 10 minutes, and
+3. **Routine events join up.** Syncs within an hour, items marked within 10 minutes, and
    a setting changed several times become one entry with a count. Any code writing more
    than 30 entries in a minute (a runaway, say) folds the rest the same way.
 4. **Summaries, not lists.** One "Checked 200 feeds" entry per refresh, not one per feed;
@@ -328,7 +334,7 @@ skips writing below that level; problems are still tracked, so fixes still appea
   user names and passwords are dropped, and any part of a path that looks like a key or
   token (16 or more characters mixing letters and digits) is stored as •••. A private
   calendar's secret address can't leak through a shared log.
-- Posts are named by title only; their text is never logged.
+- Items are named by title only; their text is never logged.
 - Keys, sign-in tokens and passphrases are never logged.
 
 ## Measured: a year for a 200-feed library

@@ -5,16 +5,19 @@
 //   h   its stamp (hlc.js): which of two changes is newer
 //   o   put (create a row), set (change some of its groups) or del (delete it, for good)
 //   t   the table
-//   k   the row's key, or ks: several keys sharing one change (marking many posts read)
+//   k   the row's key, or ks: several keys sharing one change (marking many items read)
 //   v   column values; links to other rows as keys
 //
 // The rules:
 //   - A row exists once it has been put and never deleted. A put after a delete does
-//     nothing, so a deleted post can't be brought back by a device that fetches it again.
+//     nothing, so a deleted item can't be brought back by a device that fetches it again.
+//     A row's delete stamp is the oldest delete that reached it, so it ends up the same
+//     on every device. (Resubscribing can bring deleted items back under new keys:
+//     db/keys.js, itemKeyToFetch.)
 //   - Each group shows its newest set. Until there is one, it shows the newest put's
 //     value: a put's values are defaults that never undo a deliberate change.
 //   - Fixed columns come from the newest put.
-//   - A row with a parent link (a post's feed) exists only while its parent does. If it
+//   - A row with a parent link (an item's feed) exists only while its parent does. If it
 //     arrives first, it waits in SyncHeld; if the parent is deleted, it goes too.
 //   - A plain link to a row that was deleted reads as empty. A link to a row not yet
 //     received is recorded in SyncWaiting and filled in when it arrives.
@@ -146,7 +149,11 @@ export class Merger {
 
   // Is a row gone for good: deleted, or gone with a deleted parent?
   dead(t, k) {
-    return this.one('SELECT 1 AS x FROM SyncClock WHERE TableName = ? AND Key = ? AND Field = ?', [t, k, DEL]) != null;
+    return this.deleteStamp(t, k) != null;
+  }
+
+  deleteStamp(t, k) {
+    return this.one('SELECT Stamp FROM SyncClock WHERE TableName = ? AND Key = ? AND Field = ?', [t, k, DEL])?.Stamp ?? null;
   }
 
   /* ---------------------------------------------------------------- applying */
@@ -238,7 +245,13 @@ export class Merger {
 
   del(t, k, h) {
     this.stats.dels += 1;
-    if (this.dead(t, k)) return;
+    const deleted = this.deleteStamp(t, k);
+    if (deleted != null) {
+      // Deleted already. Two devices deleting the same row leave the older stamp, whichever
+      // arrives first, so every device agrees on it.
+      if (h < deleted) this.setClock(t, k, DEL, h);
+      return;
+    }
     this.setClock(t, k, DEL, h);
     this.run('DELETE FROM SyncClock WHERE TableName = ? AND Key = ? AND Field NOT IN (?, ?)', [t, k, PUT, DEL]);
     this.remove(t, k, h);
@@ -296,10 +309,8 @@ export class Merger {
   write(t, k, id, values) {
     const spec = SPEC[t];
     const main = {}; const parts = {};
-    const following = Object.entries(spec.follows ?? {})
-      .filter(([, link]) => this.one(`SELECT ${link} AS v FROM ${t} WHERE ID = ?`, [id])?.v != null).map(([col]) => col);
     for (const [col, value] of Object.entries(values)) {
-      if (col === 'present' || following.includes(col)) continue;
+      if (col === 'present') continue;
       if ((spec.linkKey ?? []).includes(col)) continue;
       const dot = col.indexOf('.');
       if (dot > 0) (parts[col.slice(0, dot)] ??= {})[col.slice(dot + 1)] = value;
@@ -392,7 +403,11 @@ export class Merger {
 
   // Gone for good because something it needs was deleted.
   bury(t, k, h) {
-    if (this.dead(t, k)) return;
+    const deleted = this.deleteStamp(t, k);
+    if (deleted != null) {
+      if ((h ?? '') < deleted) this.setClock(t, k, DEL, h ?? '');
+      return;
+    }
     this.stats.removedWithParent += 1;
     this.setClock(t, k, DEL, h ?? '');
     this.run('DELETE FROM SyncClock WHERE TableName = ? AND Key = ? AND Field NOT IN (?, ?)', [t, k, PUT, DEL]);

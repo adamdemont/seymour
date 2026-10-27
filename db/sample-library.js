@@ -1,6 +1,6 @@
 // A realistic library for measuring: 9 categories, 70 subcategories and 30 topics, 5
-// tags, feeds of every type (some far busier than others), and posts with about 2 KB of
-// text whose words follow a natural spread. The same seed always builds the same library.
+// tags, feeds of every type (some far busier than others), and items with about 2 KB of
+// text whose words follow a natural spread; 1% of the items are in the Trash. The same seed always builds the same library.
 
 export const NOW = Date.UTC(2026, 9, 23);
 const DAY = 86_400_000;
@@ -35,10 +35,12 @@ export function body(n) {
 }
 const title = () => words(4 + int(8)) + (rand() < 0.03 ? ' election' : '');
 
-const TYPES = [['Blog', 0.5], ['YouTube', 0.2], ['Podcast', 0.1], ['Forum', 0.1], ['Software', 0.07], ['Calendar', 0.03]];
-function feedType() { let r = rand(); for (const [t, w] of TYPES) { if ((r -= w) < 0) return t; } return 'Blog'; }
+const TYPES = [['Blogs', 0.4], ['Video', 0.18], ['Podcasts', 0.1], ['Forums', 0.08], ['Social', 0.08], ['Software', 0.05],
+  ['Calendars', 0.03], ['Papers', 0.02], ['Alerts', 0.01], ['Status', 0.01], ['Images', 0.01], ['Books', 0.01],
+  ['Collections', 0.01], ['Recipes', 0.01]];
+function feedType() { let r = rand(); for (const [t, w] of TYPES) { if ((r -= w) < 0) return t; } return 'Blogs'; }
 
-export function buildLibrary(db, { posts: POSTS = 100_000, feeds: FEEDS = 1_000, unread: UNREAD = 0.3, seed: start = 7 } = {}) {
+export function buildLibrary(db, { items: ITEMS = 100_000, feeds: FEEDS = 1_000, unread: UNREAD = 0.3, seed: start = 7 } = {}) {
   seed = start;
   const t0 = performance.now();
   const cats = [];
@@ -85,25 +87,26 @@ export function buildLibrary(db, { posts: POSTS = 100_000, feeds: FEEDS = 1_000,
     const total = busy.reduce((s, b) => s + b.w, 0);
     const feedFor = () => { let r = rand() * total; for (const b of busy) { if ((r -= b.w) < 0) return b.f; } return busy[0].f; };
 
-    const addPost = db.prepare(`INSERT INTO Posts (Key, FeedID, PostType, Name, AuthorName, PublishedAt, StartTime, DurationSeconds,
-      WordCount, StoryHash, TrackersRemoved, CategoryID, FiledBy, ReadAt, FavoritedAt, SavedAt, PlaybackPosition, Mark)
-      VALUES (?, ?, 'Article', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    const addBody = db.prepare(`INSERT INTO PostBodies (PostID, ExternalID, PostURL, Summary, Content, Notes) VALUES (?, ?, ?, ?, ?, ?)`);
-    const addDate = db.prepare('INSERT INTO EventDates (PostID, StartTime, EndTime) VALUES (?, ?, ?)');
-    const addTag = db.prepare('INSERT OR IGNORE INTO PostTags (PostID, TagID) VALUES (?, ?)');
+    // Each item's type comes from its feed (the schema's triggers).
+    const addItem = db.prepare(`INSERT INTO Items (Key, FeedID, Name, AuthorName, PublishedAt, StartTime, DurationSeconds,
+      WordCount, StoryHash, TrackersRemoved, CategoryID, FiledBy, ReadAt, FavoritedAt, SavedAt, PlaybackPosition, Mark, TrashedAt)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const addBody = db.prepare(`INSERT INTO ItemBodies (ItemID, ExternalID, ItemURL, Summary, Content, Notes) VALUES (?, ?, ?, ?, ?, ?)`);
+    const addDate = db.prepare('INSERT INTO EventDates (ItemID, StartTime, EndTime) VALUES (?, ?, ?)');
+    const addTag = db.prepare('INSERT OR IGNORE INTO ItemTags (ItemID, TagID) VALUES (?, ?)');
     const authors = Array.from({ length: 3000 }, (_, i) => `Author ${i}`);
-    for (let p = 0; p < POSTS; p += 1) {
+    for (let p = 0; p < ITEMS; p += 1) {
       const feed = feedFor();
       const published = NOW - Math.floor(rand() ** 1.5 * 3 * 365 * DAY);
-      const event = feed.type === 'Calendar';
+      const event = feed.type === 'Calendars';
       const start = event ? published + int(120) * DAY : null;
       const unread = rand() < UNREAD;
       const story = rand() < 0.05 ? 1_000_000 + int(2000) : p; // about 5% share a story
-      addPost.bind([`p${p}`, feed.id, title(), pick(authors), published, start,
-        feed.type === 'Podcast' || feed.type === 'YouTube' ? 300 + int(5000) : null,
+      addItem.bind([`p${p}`, feed.id, title(), pick(authors), published, start,
+        feed.type === 'Podcasts' || feed.type === 'Video' ? 300 + int(5000) : null,
         200 + int(3000), story, int(3), rand() < 0.3 ? filing() : feed.category, 'Feed',
         unread ? null : published + int(5) * DAY, rand() < 0.02 ? published : null, rand() < 0.03 ? published : null,
-        rand() < 0.002 ? 30 + int(1000) : null, rand() < 0.01 ? 'Muted' : null]).stepReset();
+        rand() < 0.002 ? 30 + int(1000) : null, rand() < 0.01 ? 'Muted' : null, rand() < 0.01 ? NOW - int(30) * DAY : null]).stepReset();
       const id = db.selectValue('SELECT last_insert_rowid()');
       addBody.bind([id, `guid-${p}`, `https://site.example/${p}`, words(30), `<p>${body(120)}</p><p>${body(120)}</p>`,
         rand() < 0.005 ? `<p>${words(20)}</p>` : null]).stepReset();
@@ -113,7 +116,7 @@ export function buildLibrary(db, { posts: POSTS = 100_000, feeds: FEEDS = 1_000,
       }
       if (rand() < 0.05) addTag.bind([id, 1 + int(5)]).stepReset();
     }
-    for (const s of [addPost, addBody, addDate, addTag]) s.finalize();
+    for (const s of [addItem, addBody, addDate, addTag]) s.finalize();
   });
   return { cats, ms: performance.now() - t0 };
 }

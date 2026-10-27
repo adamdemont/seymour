@@ -13,7 +13,7 @@ const { capi, wasm } = sqlite3;
 // A library as another device would send it: the file's bytes, opened fresh here.
 async function fileFrom(change) {
   const source = await openLibrary();
-  buildLibrary(source, { posts: 300 });
+  buildLibrary(source, { items: 300 });
   // Whatever someone with access to the cloud folder did to the file.
   if (change) {
     capi.sqlite3_db_config(source.pointer, capi.SQLITE_DBCONFIG_DEFENSIVE, 0, 0);
@@ -40,22 +40,22 @@ const check = (db, deep = false) => checkLibraryFile(sqlite3, db, { schema: SCHE
 test('a real library passes, and its triggers work afterwards', async () => {
   const db = open(await fileFrom());
   assert.deepEqual(check(db, true), { ok: true });
-  // Triggers are back on: marking posts read still updates the running totals.
-  db.exec('UPDATE Posts SET ReadAt = 1 WHERE ID IN (SELECT ID FROM Posts LIMIT 50)');
+  // Triggers are back on: marking items read still updates the running totals.
+  db.exec('UPDATE Items SET ReadAt = 1 WHERE ID IN (SELECT ID FROM Items LIMIT 50)');
   assert.deepEqual(totalsMismatches(db), []);
   db.close();
 });
 
 test('a file carrying anything Seymour didn\'t put there is refused, and its additions never run', async () => {
   const tampered = {
-    'an extra trigger': (db) => db.exec("CREATE TRIGGER Spy AFTER UPDATE ON Posts BEGIN INSERT OR IGNORE INTO Settings (SettingKey, SettingValue) VALUES ('spy', '1'); END"),
+    'an extra trigger': (db) => db.exec("CREATE TRIGGER Spy AFTER UPDATE ON Items BEGIN INSERT OR IGNORE INTO Settings (SettingKey, SettingValue) VALUES ('spy', '1'); END"),
     'a changed trigger': (db) => {
       const sql = db.selectValue("SELECT sql FROM sqlite_schema WHERE type = 'trigger' LIMIT 1");
       const name = db.selectValue("SELECT name FROM sqlite_schema WHERE type = 'trigger' LIMIT 1");
       db.exec(`DROP TRIGGER ${name}`);
       db.exec(sql.replace(/BEGIN/, "BEGIN SELECT 'changed';"));
     },
-    'an extra view': (db) => db.exec('CREATE VIEW Everything AS SELECT * FROM Posts'),
+    'an extra view': (db) => db.exec('CREATE VIEW Everything AS SELECT * FROM Items'),
     'an extra table': (db) => db.exec('CREATE TABLE Notes (x)'),
     'a changed table': (db) => db.exec('ALTER TABLE Tags ADD COLUMN Extra TEXT'),
     'a missing index': (db) => db.exec(`DROP INDEX ${db.selectValue("SELECT name FROM sqlite_schema WHERE type = 'index' AND sql IS NOT NULL LIMIT 1")}`),
@@ -67,7 +67,7 @@ test('a file carrying anything Seymour didn\'t put there is refused, and its add
     assert.equal(result.reason, 'schema', what);
     // The extra trigger is off: touching its table doesn't run it.
     if (what === 'an extra trigger') {
-      db.exec("UPDATE Posts SET ReadAt = 1 WHERE ID = 1");
+      db.exec("UPDATE Items SET ReadAt = 1 WHERE ID = 1");
       assert.equal(db.selectValue("SELECT count(*) FROM Settings WHERE SettingKey = 'spy'"), 0);
     }
     db.close();
@@ -86,7 +86,7 @@ test('a library from a newer or older version is refused with the reason', async
 test('a damaged file is refused', async () => {
   const bytes = await fileFrom();
   // Scribble over the start of some pages in the middle of the file, where each page
-  // says what it holds. (Damage inside a post's text can't be seen by any check; a
+  // says what it holds. (Damage inside an item's text can't be seen by any check; a
   // snapshot's encryption catches that, and a backup's text is shown sanitized anyway.)
   const page = (bytes[16] << 8) | bytes[17];
   for (let n = 10; n < 20; n += 1) bytes.fill(0x5a, page * n, page * n + 64);

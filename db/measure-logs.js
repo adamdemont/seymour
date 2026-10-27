@@ -27,7 +27,7 @@ const rand = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.im
 const int = (n) => Math.floor(rand() * n);
 
 const feedName = (f) => `Feed number ${f}`;
-const feedUrl = (f) => `https://site${f}.example.com/feeds/posts/default?alt=rss&key=abc${f}`;
+const feedUrl = (f) => `https://site${f}.example.com/feeds/items/default?alt=rss&key=abc${f}`;
 const CHRONIC = new Set([3, 17, 42, 99, 150]); // keep failing all year
 const FLAKY = new Set([5, 8, 60, 77, 120, 181]); // fail 5% of checks
 const SLOW = new Set([11, 12]); // usually over 10 seconds
@@ -38,13 +38,13 @@ async function plainDb() {
   const sqlite3 = await sqlite3InitModule();
   const db = new sqlite3.oo1.DB(':memory:');
   db.exec(`CREATE TABLE Logs (ID INTEGER PRIMARY KEY AUTOINCREMENT, Timestamp INTEGER NOT NULL, Source TEXT NOT NULL, LogLevel TEXT NOT NULL,
-      Description TEXT NOT NULL, Detail TEXT, DurationMs INTEGER, FeedID INTEGER, PostID INTEGER) STRICT;
+      Description TEXT NOT NULL, Detail TEXT, DurationMs INTEGER, FeedID INTEGER, ItemID INTEGER) STRICT;
     CREATE INDEX LogsTime ON Logs (Timestamp);
     CREATE INDEX LogsProblems ON Logs (Timestamp) WHERE LogLevel IN ('Warning', 'Error');`);
-  const stmt = db.prepare('INSERT INTO Logs (Timestamp, Source, LogLevel, Description, Detail, DurationMs, FeedID, PostID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+  const stmt = db.prepare('INSERT INTO Logs (Timestamp, Source, LogLevel, Description, Detail, DurationMs, FeedID, ItemID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
   return {
     db,
-    write: (t, source, level, text, detail, ms = null, feedId = null, postId = null) => stmt.bind([t, source, level, text, detail, ms, feedId, postId]).stepReset(),
+    write: (t, source, level, text, detail, ms = null, feedId = null, itemId = null) => stmt.bind([t, source, level, text, detail, ms, feedId, itemId]).stepReset(),
     close: () => { stmt.finalize(); db.close(); },
   };
 }
@@ -62,15 +62,15 @@ async function simulate() {
     log.request(r);
     const { host, path } = cleanAddress(r.url);
     const detail = `${r.purpose} ${r.via ?? 'Relay'} ${host}${path ?? ''} ${r.status ?? r.failure} ${Math.round(r.ms)} ms ${r.bytes ?? ''} bytes ${r.note ?? ''}`;
-    plain.write(t, 'Feeds', 'Debug', `Requested ${host}${path ?? ''}: ${r.status ?? r.failure} in ${Math.round(r.ms)} ms`, detail, Math.round(r.ms), r.feedId ?? null, r.postId ?? null);
+    plain.write(t, 'Feeds', 'Debug', `Requested ${host}${path ?? ''}: ${r.status ?? r.failure} in ${Math.round(r.ms)} ms`, detail, Math.round(r.ms), r.feedId ?? null, r.itemId ?? null);
   };
   const problem = (code, params, opts, source = 'Feeds', level = 'Warning') => {
     log.problem(code, params, opts);
-    plain.write(t, source, level, render(code, params), opts?.detail ?? null, null, opts?.feedId ?? null, opts?.postId ?? null);
+    plain.write(t, source, level, render(code, params), opts?.detail ?? null, null, opts?.feedId ?? null, opts?.itemId ?? null);
   };
   const event = (code, params, opts = {}, source = 'Feeds', level = 'Normal') => {
     log.event(code, params, opts);
-    plain.write(t, source, level, render(code, params), opts.detail ?? null, opts.durationMs ?? null, opts.feedId ?? null, opts.postId ?? null);
+    plain.write(t, source, level, render(code, params), opts.detail ?? null, opts.durationMs ?? null, opts.feedId ?? null, opts.itemId ?? null);
   };
   const clear = (signal, opts) => log.clear(signal, opts);
 
@@ -80,7 +80,7 @@ async function simulate() {
     for (let hour = 0; hour < 8; hour += 1) {
       // A refresh run: every feed, one transaction.
       t = dayStart + hour * HOUR;
-      let newPosts = 0; let failed = 0;
+      let newItems = 0; let failed = 0;
       for (let f = 0; f < FEEDS; f += 1) {
         t += 150;
         const fails = CHRONIC.has(f) || (FLAKY.has(f) && rand() < 0.05);
@@ -94,34 +94,34 @@ async function simulate() {
         } else {
           const changed = rand() < 0.15;
           request({ url: feedUrl(f), purpose: 'Feed', status: changed ? 200 : 304, ms, bytes: changed ? 20_000 + int(200_000) : null, feedId: f, note: changed ? null : 'Not modified' });
-          if (changed) newPosts += 1 + int(4);
+          if (changed) newItems += 1 + int(4);
           clear('feed-ok', { feedId: f });
           if (SLOW.has(f)) problem('feed.slow', { feed: feedName(f), seconds: Math.round(ms / 1000) }, { feedId: f });
         }
       }
-      event('feeds.checked', { checked: FEEDS, newPosts, failed }, { durationMs: 40_000 + int(20_000) });
+      event('feeds.checked', { checked: FEEDS, newItems, failed }, { durationMs: 40_000 + int(20_000) });
 
       // Everything else in the hour: sync every minute, reading, fetching.
       for (let m = 0; m < 60; m += 1) {
         t = dayStart + hour * HOUR + m * 60_000 + 30_000;
         request({ url: 'https://content.dropboxapi.com/2/files/list_folder', purpose: 'Sync', ms: 150 + int(300), status: 200, bytes: 400 });
         if (rand() < 0.12) event('sync.synced', { provider: 'Dropbox', sent: 1 + int(20), received: int(10) }, { durationMs: 300 + int(900) }, 'Sync');
-        if (rand() < 0.04) event('posts.marked', { count: 1 + int(40), state: 'read' }, {}, 'Posts');
+        if (rand() < 0.04) event('items.marked', { count: 1 + int(40), state: 'read' }, {}, 'Items');
         if (rand() < 0.1) {
-          const postId = 100_000 + int(900_000);
+          const itemId = 100_000 + int(900_000);
           const site = `news${int(50)}.example.org`;
           const ok = site !== 'news7.example.org' && rand() > 0.02; // one site blocks it; others fail now and then
-          request({ url: `https://${site}/2026/story-${postId}`, purpose: 'Full text', status: ok ? 200 : 403, ms: 400 + int(2000), bytes: ok ? 80_000 : 300, postId });
+          request({ url: `https://${site}/2026/story-${itemId}`, purpose: 'Full text', status: ok ? 200 : 403, ms: 400 + int(2000), bytes: ok ? 80_000 : 300, itemId });
           if (ok) clear('site-full-text-ok', { about: site });
-          else problem('post.full-text-failed', { site }, { about: site, postId, detail: 'HTTP 403 Forbidden' }, 'Posts');
+          else problem('item.full-text-failed', { site }, { about: site, itemId, detail: 'HTTP 403 Forbidden' }, 'Items');
         }
         if (rand() < 0.06) request({ url: 'https://www.googleapis.com/youtube/v3/videos?id=abc&part=contentDetails', purpose: 'Lookup', status: 200, ms: 120 + int(200), bytes: 2000 });
         if (rand() < 0.04) event('app.debug', { text: 'Detected a feed type: podcast, audio enclosures in 20 of 20 items' }, {}, 'Feeds', 'Debug');
       }
       if (rand() < 0.4) {
-        const postId = 200_000 + int(9000);
-        request({ url: `https://traffic.megaphone.fm/EPISODE${postId}.mp3`, purpose: 'Media', status: 206, ms: 9000, bytes: 80_000_000, postId });
-        event('download.done', { post: `Episode ${postId}`, size: 80_000_000 }, { postId }, 'Downloads');
+        const itemId = 200_000 + int(9000);
+        request({ url: `https://traffic.megaphone.fm/EPISODE${itemId}.mp3`, purpose: 'Media', status: 206, ms: 9000, bytes: 80_000_000, itemId });
+        event('download.done', { item: `Episode ${itemId}`, size: 80_000_000 }, { itemId }, 'Downloads');
       }
     }
     // Now and then.
@@ -129,7 +129,7 @@ async function simulate() {
     if (day % 90 === 45) { problem('storage.low', { free: 800e6 }, {}, 'Offline and storage'); t += DAY / 4; clear('storage-ok'); }
     if (day % 30 === 20) problem('app.error', { where: 'Organize', reason: 'a list didn\'t load' }, { about: 'organize-list', detail: 'TypeError: x is undefined\n    at render (organize.js:120:5)' }, 'App', 'Error');
     if (day % 7 === 3) event('settings.changed', { setting: 'Theme', from: 'Midnight', to: 'Paper' }, { about: 'theme' }, 'App');
-    if (day % 3 === 0) event('feed.added', { feed: `New feed ${day}`, posts: 20 + int(200) }, { feedId: 1000 + day });
+    if (day % 3 === 0) event('feed.added', { feed: `New feed ${day}`, items: 20 + int(200) }, { feedId: 1000 + day });
     log.purge({ keepDays: null, keepRequestDays: 7 });
     db.exec('COMMIT'); plain.db.exec('COMMIT');
   }
@@ -185,7 +185,7 @@ const refresh = time(() => {
       log.clear('feed-ok', { feedId: f });
     }
   }
-  log.event('feeds.checked', { checked: FEEDS, newPosts: 12, failed: CHRONIC.size });
+  log.event('feeds.checked', { checked: FEEDS, newItems: 12, failed: CHRONIC.size });
   db.exec('ROLLBACK');
 });
 console.log('Writing');

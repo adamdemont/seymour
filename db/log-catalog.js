@@ -2,15 +2,15 @@
 //
 // Entries store a code and the values for its message (docs/logs.md). The words live
 // here, in one place, so they read the same everywhere, can be translated later, and
-// always name a feed or post as it's called now. Codes are never removed or reused:
+// always name a feed or item as it's called now. Codes are never removed or reused:
 // old entries must still read correctly.
 //
 // Message syntax:
 //   {feed}                 a value
-//   {count:post}           a count with its noun: "1 post", "37 posts"
+//   {count:item}           a count with its noun: "1 item", "37 items"
 //   {count:entry|entries}  the same with an irregular plural
 //   {free:size}            a size in bytes, shown as "1.2 GB"
-//   [ and {deleted:post}]  shown only when every value inside is present and not 0
+//   [ and {deleted:item}]  shown only when every value inside is present and not 0
 //
 // Each entry has:
 //   area     where it shows in the Logs tab's area filter
@@ -30,19 +30,21 @@
 
 export const LEVELS = ['Normal', 'Debug', 'Warning', 'Error'];
 export const LEVEL_COLORS = { Normal: '#2F9E44', Debug: '#FCFF42', Warning: '#E17F0E', Error: '#D11515' };
-export const AREAS = ['Feeds', 'Posts', 'Organize', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
+export const AREAS = ['Feeds', 'Items', 'Organize', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
 
 const DAY = 24 * 60;
 
 export const CATALOG = {
   /* ------------------------------------------------------------ Feeds: events */
-  'feeds.checked': { area: 'Feeds', level: 'Normal', message: 'Checked {checked:feed} and found {newPosts:new post}[; {failed} couldn\'t be checked]' },
-  'feed.added': { area: 'Feeds', level: 'Normal', message: 'Subscribed to {feed}[ and found {posts:post}]' },
-  'feed.unsubscribed': { area: 'Feeds', level: 'Normal', message: 'Unsubscribed from {feed}[ and deleted its {deleted:post}]' },
-  'feed.deleted': { area: 'Feeds', level: 'Normal', message: 'Deleted {feed}[ and its {deleted:post}]' },
-  'feed.type-changed': { area: 'Feeds', level: 'Normal', message: 'Changed {feed} from {from} to {to}[ and moved its {moved:post}]' },
+  'feeds.checked': { area: 'Feeds', level: 'Normal', message: 'Checked {checked:feed} and found {newItems:new item}[; {failed} couldn\'t be checked]' },
+  'feed.added': { area: 'Feeds', level: 'Normal', message: 'Subscribed to {feed}[ and found {items:item}]' },
+  'feed.unsubscribed': { area: 'Feeds', level: 'Normal', message: 'Unsubscribed from {feed}[ and moved its {deleted:item} to the Trash]' },
+  'feed.deleted': { area: 'Feeds', level: 'Normal', message: 'Moved {feed} to the Trash[ with its {deleted:item}]' },
+  'feed.resubscribed': { area: 'Feeds', level: 'Normal', message: 'Resubscribed to {feed}[ and restored {restored:deleted item}]' },
+  'feed.started-fresh': { area: 'Feeds', level: 'Normal', message: 'Resubscribed to {feed} as a new copy; the old one is in the Trash' },
+  'feed.type-changed': { area: 'Feeds', level: 'Normal', message: 'Changed {feed} from {from} to {to}[ and moved its {moved:item}]' },
   'feed.address-updated': { area: 'Feeds', level: 'Normal', message: '{feed} moved to a new address, so Seymour now checks {address}' },
-  'feed.older-posts': { area: 'Feeds', level: 'Normal', message: 'Fetched {count:older post} for {feed} from {source}' },
+  'feed.older-items': { area: 'Feeds', level: 'Normal', message: 'Fetched {count:older item} for {feed} from {source}' },
   'feed.type-detected': { area: 'Feeds', level: 'Debug', message: 'Detected {feed} as {type}: {reason}' },
 
   /* ------------------------------------------------------------ Feeds: problems */
@@ -70,7 +72,7 @@ export const CATALOG = {
   'feed.closed-to-readers': {
     area: 'Feeds', level: 'Error', subject: 'feed', clears: 'feed-ok',
     message: '{site} has closed its feeds to outside apps, so {feed} can\'t be followed any more',
-    tip: 'Only the site can change this. The posts you already have stay in your library; unsubscribe to stop checking.',
+    tip: 'Only the site can change this. The items you already have stay in your library; unsubscribe to stop checking.',
     fixes: [['unsubscribe', 'Unsubscribe'], ['open-site', 'Open the site']],
     resolved: '{feed} can be followed again',
   },
@@ -105,12 +107,12 @@ export const CATALOG = {
   'feed.fallback': {
     area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-file-ok',
     message: 'The feed file for {feed} didn\'t work, so Seymour used {method} instead',
-    tip: 'Nothing to do: new posts still arrive.',
+    tip: 'Nothing to do: new items still arrive.',
     fixes: [],
     resolved: 'The feed file for {feed} works again',
   },
   'feed.quiet': {
-    area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-new-post',
+    area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-new-item',
     message: '{feed} hasn\'t posted anything since {date}',
     tip: 'It may have stopped publishing or moved somewhere else. Unsubscribe if you no longer need it.',
     fixes: [['find-address', 'Find its new address'], ['unsubscribe', 'Unsubscribe']],
@@ -119,43 +121,47 @@ export const CATALOG = {
   'feed.duplicate': {
     area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-merged',
     message: 'You\'re subscribed to {feed} twice',
-    tip: 'Two devices added it at the same moment, or under different addresses. Merging keeps every post, with its filing and tags.',
+    tip: 'Two devices added it at the same moment, or under different addresses. Merging keeps every item, with its filing and tags.',
     fixes: [['merge-feeds', 'Merge them']],
     resolved: 'Merged the two copies of {feed}',
   },
-  'feed.older-posts-stopped': {
-    area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-older-posts-done',
-    message: 'Fetching older posts for {feed} stopped after {count:post}: {reason}',
+  'feed.older-items-stopped': {
+    area: 'Feeds', level: 'Warning', subject: 'feed', clears: 'feed-older-items-done',
+    message: 'Fetching older items for {feed} stopped after {count:item}: {reason}',
     tip: 'The archive stopped answering. Seymour can carry on from where it stopped.',
-    fixes: [['continue-older-posts', 'Continue']],
-    resolved: 'Finished fetching older posts for {feed}',
+    fixes: [['continue-older-items', 'Continue']],
+    resolved: 'Finished fetching older items for {feed}',
   },
 
-  /* ------------------------------------------------------------ Posts */
-  'post.added-by-hand': { area: 'Posts', level: 'Normal', message: 'Saved "{post}"' },
-  'posts.marked': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Marked {count:post} as {state}' },
-  'posts.deleted': { area: 'Posts', level: 'Normal', fold: 10, adds: ['count'], message: 'Deleted {count:post}' },
-  'posts.cleaned-up': { area: 'Posts', level: 'Normal', message: 'Removed {count:post} older than {age}, as set in Storage settings' },
-  'post.full-text-failed': {
-    area: 'Posts', level: 'Warning', subject: 'site', clears: 'site-full-text-ok',
-    message: 'Whole articles from {site} couldn\'t be fetched, so its posts show the feed\'s summary',
-    tip: 'The site blocks this or needs you to sign in. Opening a post\'s original always works; if it keeps happening, turn off whole articles for that feed.',
+  /* ------------------------------------------------------------ Items */
+  'item.added-by-hand': { area: 'Items', level: 'Normal', message: 'Saved "{item}"' },
+  'items.marked': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Marked {count:item} as {state}' },
+  'items.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Moved {count:item} to the Trash' },
+  'items.cleaned-up': { area: 'Items', level: 'Normal', message: 'Deleted {count:item} older than {age} for good, as set in Storage settings' },
+  'items.type-changed': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Changed {count:item} to {to}' },
+  'trash.restored': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Restored {count:thing} from the Trash' },
+  'trash.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Deleted {count:thing} from the Trash for good' },
+  'trash.emptied': { area: 'Items', level: 'Normal', message: 'Emptied the Trash: {count:thing} deleted for good[, freeing {size:size}]' },
+  'item.full-text-failed': {
+    area: 'Items', level: 'Warning', subject: 'site', clears: 'site-full-text-ok',
+    message: 'Whole articles from {site} couldn\'t be fetched, so its items show the feed\'s summary',
+    tip: 'The site blocks this or needs you to sign in. Opening an item\'s original always works; if it keeps happening, turn off whole articles for that feed.',
     fixes: [['open-original', 'Open the original'], ['feed-settings', 'Feed settings']],
     resolved: 'Whole articles from {site} can be fetched again',
   },
-  'post.link-dead': {
-    area: 'Posts', level: 'Warning', subject: 'post', clears: 'post-link-ok',
-    message: 'The link for "{post}" no longer works ({status})',
+  'item.link-dead': {
+    area: 'Items', level: 'Warning', subject: 'item', clears: 'item-link-ok',
+    message: 'The link for "{item}" no longer works ({status})',
     tip: 'The page was moved or removed. The Wayback Machine may have a saved copy.',
     fixes: [['open-archived', 'Open a saved copy']],
-    resolved: 'The link for "{post}" works again',
+    resolved: 'The link for "{item}" works again',
   },
 
   /* ------------------------------------------------------------ Organize */
   'organize.renamed': { area: 'Organize', level: 'Normal', message: 'Renamed {kind} {from} to {to}' },
   'organize.moved': { area: 'Organize', level: 'Normal', message: 'Moved {count:item} to {to}' },
-  'organize.deleted': { area: 'Organize', level: 'Normal', message: 'Deleted {kind} {name}[ and {count:post}]' },
-  'rule.applied': { area: 'Organize', level: 'Normal', fold: 60, adds: ['count'], message: 'Rule "{rule}" changed {count:post}' },
+  'organize.deleted': { area: 'Organize', level: 'Normal', message: 'Moved {kind} {name} to the Trash[ with {count:item}]' },
+  'rule.applied': { area: 'Organize', level: 'Normal', fold: 60, adds: ['count'], message: 'Rule "{rule}" changed {count:item}' },
   'rule.broken': {
     area: 'Organize', level: 'Error', subject: 'rule', clears: 'rule-saved',
     message: 'Rule "{rule}" couldn\'t run: {reason}',
@@ -173,13 +179,13 @@ export const CATALOG = {
   'organize.lost-parent': {
     area: 'Organize', level: 'Warning', subject: 'category', clears: 'category-refiled',
     message: '{name} lost its {parentKind} when that was deleted on another device',
-    tip: 'Its posts are kept. Choose where it belongs now.',
+    tip: 'Its items are kept. Choose where it belongs now.',
     fixes: [['refile-category', 'Choose where it goes']],
     resolved: '{name} has a place again',
   },
 
   /* ------------------------------------------------------------ Offline and storage */
-  'offline.kept': { area: 'Offline and storage', level: 'Normal', fold: 10, adds: ['count', 'size'], message: 'Kept {count:post} offline ({size:size})' },
+  'offline.kept': { area: 'Offline and storage', level: 'Normal', fold: 10, adds: ['count', 'size'], message: 'Kept {count:item} offline ({size:size})' },
   'offline.removed': { area: 'Offline and storage', level: 'Normal', fold: 10, adds: ['count', 'size'], message: 'Removed {count:offline item}, freeing {size:size}' },
   'storage.low': {
     area: 'Offline and storage', level: 'Warning', subject: 'storage', clears: 'storage-ok',
@@ -198,40 +204,40 @@ export const CATALOG = {
   'storage.items-cleared': {
     area: 'Offline and storage', level: 'Error', subject: 'storage', clears: 'storage-redownloaded',
     message: 'The browser removed {count:offline item} ({size:size}) to free space',
-    tip: 'Your posts, filing and settings are safe; only the offline copies are gone.',
+    tip: 'Your items, filing and settings are safe; only the offline copies are gone.',
     fixes: [['redownload', 'Download them again']],
     resolved: 'Downloaded the removed offline items again',
   },
 
   /* ------------------------------------------------------------ Downloads */
-  'download.done': { area: 'Downloads', level: 'Normal', message: 'Downloaded "{post}" ({size:size}[, {format}])' },
+  'download.done': { area: 'Downloads', level: 'Normal', message: 'Downloaded "{item}" ({size:size}[, {format}])' },
   'download.failed': {
-    area: 'Downloads', level: 'Error', subject: 'post', clears: 'download-ok',
-    message: '"{post}" didn\'t finish downloading: {reason}',
+    area: 'Downloads', level: 'Error', subject: 'item', clears: 'download-ok',
+    message: '"{item}" didn\'t finish downloading: {reason}',
     tip: 'What arrived so far is kept, and trying again carries on from there.',
     fixes: [['retry-download', 'Try again']],
-    resolved: 'Finished downloading "{post}"',
+    resolved: 'Finished downloading "{item}"',
   },
   'download.no-space': {
-    area: 'Downloads', level: 'Error', subject: 'post', clears: 'download-ok',
-    message: '"{post}" wasn\'t downloaded: it needs {needed:size} and {free:size} is free',
+    area: 'Downloads', level: 'Error', subject: 'item', clears: 'download-ok',
+    message: '"{item}" wasn\'t downloaded: it needs {needed:size} and {free:size} is free',
     tip: 'Free some space, or save it to the device\'s Downloads folder instead.',
     fixes: [['open-storage', 'Free up space'], ['save-to-device', 'Save to device']],
-    resolved: 'Finished downloading "{post}"',
+    resolved: 'Finished downloading "{item}"',
   },
   'download.file-changed': {
-    area: 'Downloads', level: 'Warning', subject: 'post', clears: 'download-ok',
-    message: '"{post}" changed on the podcast\'s server during the download, so Seymour started it again',
+    area: 'Downloads', level: 'Warning', subject: 'item', clears: 'download-ok',
+    message: '"{item}" changed on the podcast\'s server during the download, so Seymour started it again',
     tip: 'Nothing to do. Podcasts often insert different ads in each download.',
     fixes: [],
-    resolved: 'Finished downloading "{post}"',
+    resolved: 'Finished downloading "{item}"',
   },
   'download.convert-failed': {
-    area: 'Downloads', level: 'Error', subject: 'post', clears: 'download-ok',
-    message: '"{post}" couldn\'t be converted to {format}',
+    area: 'Downloads', level: 'Error', subject: 'item', clears: 'download-ok',
+    message: '"{item}" couldn\'t be converted to {format}',
     tip: 'The episode as published is still available.',
     fixes: [['download-original', 'Download as published']],
-    resolved: 'Finished downloading "{post}"',
+    resolved: 'Finished downloading "{item}"',
   },
 
   /* ------------------------------------------------------------ Sync */

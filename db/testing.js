@@ -28,31 +28,33 @@ export async function openLibrary() {
   return db;
 }
 
-// Counts worked out from the posts themselves, to check the running totals against.
+// Counts worked out from the items themselves, to check the running totals against.
+// Items in the Trash aren't counted.
 export const RECOUNT = {
-  TotalsFeed: `SELECT coalesce(FeedID, 0) AS id, count(*) AS posts, sum(IsUnread) AS unread, sum(TrackersRemoved) AS trackers
-    FROM Posts GROUP BY 1`,
-  TotalsCategory: 'SELECT coalesce(CategoryID, 0) AS id, count(*) AS posts, sum(IsUnread) AS unread FROM Posts GROUP BY 1',
-  TotalsType: 'SELECT PostType AS id, count(*) AS posts, sum(IsUnread) AS unread FROM Posts GROUP BY 1',
-  TotalsTag: `SELECT t.TagID AS id, count(*) AS posts, sum(p.IsUnread) AS unread
-    FROM PostTags t JOIN Posts p ON p.ID = t.PostID GROUP BY 1`,
-  TotalsMonth: `SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime') AS id, count(*) AS posts
-    FROM Posts GROUP BY 1`,
+  TotalsFeed: `SELECT coalesce(FeedID, 0) AS id, count(*) AS items, sum(IsUnread) AS unread, sum(TrackersRemoved) AS trackers
+    FROM Items WHERE NOT InTrash GROUP BY 1`,
+  TotalsCategory: 'SELECT coalesce(CategoryID, 0) AS id, count(*) AS items, sum(IsUnread) AS unread FROM Items WHERE NOT InTrash GROUP BY 1',
+  TotalsType: 'SELECT ItemType AS id, count(*) AS items, sum(IsUnread) AS unread FROM Items WHERE NOT InTrash GROUP BY 1',
+  TotalsTag: `SELECT t.TagID AS id, count(*) AS items, sum(i.IsUnread) AS unread
+    FROM ItemTags t JOIN Items i ON i.ID = t.ItemID WHERE NOT i.InTrash GROUP BY 1`,
+  TotalsMonth: `SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime') AS id, count(*) AS items
+    FROM Items WHERE NOT InTrash GROUP BY 1`,
 };
 
 const STORED = {
-  TotalsFeed: 'SELECT FeedID AS id, Posts AS posts, Unread AS unread, TrackersRemoved AS trackers FROM TotalsFeed',
-  TotalsCategory: 'SELECT CategoryID AS id, Posts AS posts, Unread AS unread FROM TotalsCategory',
-  TotalsType: 'SELECT PostType AS id, Posts AS posts, Unread AS unread FROM TotalsType',
-  TotalsTag: 'SELECT TagID AS id, Posts AS posts, Unread AS unread FROM TotalsTag',
-  TotalsMonth: 'SELECT Month AS id, Posts AS posts FROM TotalsMonth',
+  TotalsFeed: 'SELECT FeedID AS id, Items AS items, Unread AS unread, TrackersRemoved AS trackers FROM TotalsFeed',
+  TotalsCategory: 'SELECT CategoryID AS id, Items AS items, Unread AS unread FROM TotalsCategory',
+  TotalsType: 'SELECT ItemType AS id, Items AS items, Unread AS unread FROM TotalsType',
+  TotalsTag: 'SELECT TagID AS id, Items AS items, Unread AS unread FROM TotalsTag',
+  TotalsMonth: 'SELECT Month AS id, Items AS items FROM TotalsMonth',
 };
 
 // Every running total that differs from a full recount (rows at zero count as absent).
 export function totalsMismatches(db) {
   const problems = [];
   for (const table of Object.keys(RECOUNT)) {
-    const stored = `SELECT * FROM (${STORED[table]}) WHERE ${table === 'TotalsMonth' ? 'posts <> 0' : 'posts <> 0 OR unread <> 0'}`;
+    const nonzero = { TotalsMonth: 'items <> 0', TotalsFeed: 'items <> 0 OR unread <> 0 OR trackers <> 0' }[table] ?? 'items <> 0 OR unread <> 0';
+    const stored = `SELECT * FROM (${STORED[table]}) WHERE ${nonzero}`;
     const counted = RECOUNT[table];
     const diff = db.selectObjects(`SELECT 'stored' AS side, * FROM (${stored} EXCEPT ${counted})
       UNION ALL SELECT 'counted', * FROM (${counted} EXCEPT ${stored})`);
@@ -61,13 +63,13 @@ export function totalsMismatches(db) {
   return problems;
 }
 
-// Rebuilds every running total from the posts: after a bulk import with totals paused.
+// Rebuilds every running total from the items: after a bulk import with totals paused.
 export function rebuildTotals(db) {
   db.exec(`
     DELETE FROM TotalsFeed; DELETE FROM TotalsCategory; DELETE FROM TotalsType; DELETE FROM TotalsTag; DELETE FROM TotalsMonth;
-    INSERT INTO TotalsFeed (FeedID, Posts, Unread, TrackersRemoved) ${RECOUNT.TotalsFeed};
-    INSERT INTO TotalsCategory (CategoryID, Posts, Unread) ${RECOUNT.TotalsCategory};
-    INSERT INTO TotalsType (PostType, Posts, Unread) ${RECOUNT.TotalsType};
-    INSERT INTO TotalsTag (TagID, Posts, Unread) ${RECOUNT.TotalsTag};
-    INSERT INTO TotalsMonth (Month, Posts) ${RECOUNT.TotalsMonth};`);
+    INSERT INTO TotalsFeed (FeedID, Items, Unread, TrackersRemoved) ${RECOUNT.TotalsFeed};
+    INSERT INTO TotalsCategory (CategoryID, Items, Unread) ${RECOUNT.TotalsCategory};
+    INSERT INTO TotalsType (ItemType, Items, Unread) ${RECOUNT.TotalsType};
+    INSERT INTO TotalsTag (TagID, Items, Unread) ${RECOUNT.TotalsTag};
+    INSERT INTO TotalsMonth (Month, Items) ${RECOUNT.TotalsMonth};`);
 }
