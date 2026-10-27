@@ -1,6 +1,6 @@
-// A folder on this computer that your own sync app carries to your other devices: iCloud
-// Drive (with iCloud for Windows, or on a Mac), Syncthing, Nextcloud's or Box's desktop
-// app, and others. Seymour reaches it through the browser's File System Access API, which
+// A folder on this computer that your own sync app carries to your other devices:
+// Syncthing, the desktop apps of Nextcloud, Box, Dropbox or OneDrive, and others. Seymour
+// reaches it through the browser's File System Access API, which
 // Chrome and Edge have on computers. Libraries go in a Seymour folder inside the one you
 // choose (or in the one you choose, if it's already called Seymour):
 // <your folder>/Seymour/<library>/...
@@ -28,19 +28,18 @@ export class NeedsPermission extends Error {
 const SHOWN = { 'com~apple~clouddocs': 'iCloud Drive', iclouddrive: 'iCloud Drive' };
 export const shownName = (handle) => SHOWN[handle.name.toLowerCase()] || handle.name;
 
-// On older Macs, iCloud Drive replaces a file it has moved off the disk with a stub named
-// ".<name>.icloud" until the file is opened in Finder. A browser can't bring it back, so
-// such files count as still on their way.
+// If someone picks a folder in iCloud Drive anyway, an older Mac replaces a file iCloud has
+// moved off the disk with a stub named ".<name>.icloud" until it's opened in Finder. A
+// browser can't bring it back, so such files count as still on their way.
 const STUB = /^\.(.+)\.icloud$/;
 const FOLDERS = ['devices', 'logs', 'snapshots'];
 
 export class FolderCloud {
-  // handle: a FileSystemDirectoryHandle the person chose. kind: 'icloud' or 'folder', only
-  // for how it's described.
-  constructor({ handle, kind = 'folder', stats }) {
+  // handle: a FileSystemDirectoryHandle the person chose.
+  constructor({ handle, stats }) {
     this.handle = handle;
     this.stats = stats;
-    this.label = kind === 'icloud' ? 'iCloud Drive' : 'A folder on this computer';
+    this.label = 'A folder on this computer';
     const top = shownName(handle);
     this.where = top.toLowerCase() === 'seymour' ? top : `${top}/Seymour`;
   }

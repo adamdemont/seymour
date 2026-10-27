@@ -225,13 +225,12 @@ were uploaded twice. That's harmless, because the file names and contents match,
 it's wasteful. The real app runs one sync at a time through a queue in the database
 worker.
 
-### iCloud Drive and other synced folders (added October 27)
+### A folder kept in sync by your own app (added October 27)
 
-iCloud Drive works on computers now, without the iPhone app or Apple's developer fee.
-The page's **iCloud Drive** and **A folder on this computer** buttons use the browser's
-File System Access API (Chrome and Edge on computers) to keep libraries in a folder that
-the person's own sync app carries to their other devices: iCloud for Windows, iCloud
-Drive on a Mac, Syncthing, Nextcloud's or Box's desktop app.
+The page's **A folder on this computer** button uses the browser's File System Access
+API (Chrome and Edge on computers) to keep libraries in a folder that the person's own
+sync app carries to their other computers: Syncthing, or the desktop apps of Nextcloud,
+Box, Dropbox or OneDrive. This is Features 13.5.
 
 - **Where:** a `Seymour` folder inside the chosen one (or the chosen one, if it's already
   called Seymour), with the same library layout as the cloud providers.
@@ -239,19 +238,19 @@ Drive on a Mac, Syncthing, Nextcloud's or Box's desktop app.
   sees two devices change one file, and never makes conflict copies. The browser writes
   to a temporary `.crswap` copy and swaps it in when complete, so half a file is never
   uploaded. It does create an empty file first, so empty files count as still arriving.
-- **Passed over:** hidden files and the browser's temporary copies. On older Macs, a file
-  iCloud has moved off the disk shows as `.<name>.icloud`; Seymour counts it as still on
-  its way and says to open the folder in Finder.
+- **Passed over:** hidden files and the browser's temporary copies, plus older Macs'
+  `.<name>.icloud` stubs if someone picks a folder in iCloud Drive.
 - **Permission:** the chosen folder is remembered in the browser. After a reload Chrome
   may ask again, which only a tap can allow, so the page shows **Reconnect folder**.
   Chrome 122 and later can be told to allow it on every visit.
 - **Tests:** the adapter passes against a stand-in for the browser's folder handles
   (two devices syncing an encrypted library, hidden and empty files, moved-off-disk
   files, permission) and against Chromium's own folder handles. In Chromium, two devices
-  also share an encrypted library through the page's iCloud Drive button, with the
-  folder picker stood in for, and a reload finds the folder again without asking.
-- **Not covered:** iPhone and iPad browsers can't open a folder this way. iCloud there
-  needs CloudKit, which needs Apple's Developer Program ($99 a year), or the iPhone app.
+  also share an encrypted library through the page, with the folder picker stood in
+  for, and a reload finds the folder again without asking.
+- **iCloud waits for the iPhone and iPad apps.** Apple offers no iCloud Drive access for
+  web apps. Its web option, CloudKit JS, works only with an existing CloudKit app made
+  in Xcode, and needs the Apple Developer Program ($99 a year).
 
 ## Spike 3: the relay
 

@@ -81,7 +81,7 @@ async function connectProvider() {
   if (id === 'folder') {
     const folder = await kvGet(K('folder'));
     if (!folder?.handle) { provider = null; return null; }
-    provider = { id, cloud: new FolderCloud({ handle: folder.handle, kind: folder.kind, stats: net }) };
+    provider = { id, cloud: new FolderCloud({ handle: folder.handle, stats: net }) };
     return provider;
   }
   provider = { id, cloud: new CLOUDS[id]({ tokens: tokensFor(id), stats: net }) };
@@ -366,7 +366,7 @@ const handlers = {
   async disconnect() { await leave(); await kvSet(K('provider'), undefined); await kvSet(K('folder'), undefined); provider = null; return status(); },
   async useLocal() { await kvSet(K('provider'), 'local'); await connectProvider(); return status(); },
   // The page passes the folder the person chose; its handle is kept for next time.
-  async useFolder({ handle, kind }) { await kvSet(K('folder'), { handle, kind }); await kvSet(K('provider'), 'folder'); await connectProvider(); return status(); },
+  async useFolder({ handle }) { await kvSet(K('folder'), { handle }); await kvSet(K('provider'), 'folder'); await connectProvider(); return status(); },
   // For the page to ask again for permission, which needs a tap there.
   async folderHandle() { return (await kvGet(K('folder')))?.handle ?? null; },
 };

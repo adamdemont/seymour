@@ -1,6 +1,6 @@
 // The folder adapter in Chromium, against the browser's real folder handles. A test can't
 // click through the folder picker, so it uses the browser's private folder (the same kind
-// of handle, minus the picker); the test page on real computers covers iCloud Drive itself.
+// of handle, minus the picker); the test page on real computers covers real sync apps.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +31,7 @@ test('folder adapter on Chromium\'s own folder handles', { skip, timeout: 60_000
       const root = await navigator.storage.getDirectory();
       for await (const [name] of root.entries()) await root.removeEntry(name, { recursive: true });
       const chosen = await root.getDirectoryHandle('iCloudDrive', { create: true });
-      const provider = new FolderCloud({ handle: chosen, kind: 'icloud' });
+      const provider = new FolderCloud({ handle: chosen });
       const out = { account: await provider.account(), before: await provider.listLibraries() };
       const lib = provider.library('Personal');
       const enc = new TextEncoder();
@@ -79,11 +79,11 @@ test('folder adapter on Chromium\'s own folder handles', { skip, timeout: 60_000
   }
 });
 
-test('the spike 2 page: two devices share an encrypted library through iCloud Drive', { skip, timeout: 120_000 }, async () => {
+test('the spike 2 page: two devices share an encrypted library through a synced folder', { skip, timeout: 120_000 }, async () => {
   const context = await browser.newContext();
   // The picker hands back a folder in the browser's private storage instead of asking.
   await context.addInitScript(() => {
-    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('iCloudDrive', { create: true });
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Sync', { create: true });
   });
   const errors = [];
   const open = async (device) => {
@@ -91,15 +91,15 @@ test('the spike 2 page: two devices share an encrypted library through iCloud Dr
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('dialog', (d) => d.accept());
     await page.goto(`${server.origin}/02-sync/?device=${device}`); // ?device: its own database, as a second device
-    await page.waitForSelector('[data-do="use-icloud"]:not([disabled])');
+    await page.waitForSelector('[data-do="use-folder"]:not([disabled])');
     return page;
   };
   try {
     const a = await open(1);
-    await a.click('[data-do="use-icloud"]');
+    await a.click('[data-do="use-folder"]');
     await a.waitForSelector('#connected:not([hidden])');
-    assert.equal(await a.textContent('#account'), 'Connected to iCloud Drive');
-    assert.equal(await a.textContent('#where'), "Seymour's files go in iCloud Drive/Seymour.");
+    assert.equal(await a.textContent('#account'), 'Using Sync, a folder on this computer');
+    assert.equal(await a.textContent('#where'), "Seymour's files go in Sync/Seymour.");
     await a.fill('#lib-pass', 'correct horse battery');
     await a.click('[data-do="create"]');
     await a.waitForSelector('#library-joined:not([hidden])', { timeout: 60_000 });
@@ -108,7 +108,7 @@ test('the spike 2 page: two devices share an encrypted library through iCloud Dr
     await a.waitForFunction(() => /Last synced/.test(document.querySelector('#sync-line').textContent));
 
     const b = await open(2);
-    await b.click('[data-do="use-icloud"]');
+    await b.click('[data-do="use-folder"]');
     await b.waitForSelector('[data-join="Personal"]', { timeout: 30_000 });
     await b.fill('[data-pass="Personal"]', 'correct horse battery');
     await b.click('[data-join="Personal"]');
@@ -122,7 +122,7 @@ test('the spike 2 page: two devices share an encrypted library through iCloud Dr
     // A reload keeps the folder: the page finds it again without asking.
     await a.reload();
     await a.waitForSelector('#library-joined:not([hidden])');
-    assert.equal(await a.textContent('#account'), 'Connected to iCloud Drive');
+    assert.equal(await a.textContent('#account'), 'Using Sync, a folder on this computer');
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
