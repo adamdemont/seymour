@@ -6,11 +6,11 @@ document and decision records.
 
 | Spike | Question it answers | Status |
 | --- | --- | --- |
-| [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked at the end of Phase 1 |
+| [01-database](01-database/) | Can SQLite with full-text search run fast enough, and keep its data, inside a phone's browser? | All 19 checks pass on Windows and Android (version 3); iPhone checked in Phase 6 |
 | [02-sync](02-sync/) | Can one library stay the same on several devices using only the person's own cloud storage? | Proven on real devices with Dropbox, Google Drive and OneDrive, including a 50,000-post library on the Pixel 3a |
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
-| [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
-| [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
+| [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked in Phase 6 |
+| [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone in Phase 6 |
 | [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Yes, on every device tested: Edge (Windows 11), Chrome, Samsung Internet and Edge (Galaxy S21), and Chrome (Pixel 3a). Nothing lost or doubled through hand-overs, closing, and up to 16 minutes with the phone locked and both tabs frozen |
 | [07-ui](07-ui/) | Which interface framework works under Seymour's security rules, at what size? | Preact, React and no framework work unchanged; Lit and Svelte each need an exception for their own HTML, and Lit's styling is still refused; Solid can't run. Preact chosen October 27 ([decision 9](../docs/decisions/0009-preact-and-javascript.md)) |
 
@@ -387,7 +387,7 @@ apart.
 
 Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and
 play them with no connection? **Yes, on Android.** Tested on a Galaxy S21 (Chrome 155)
-in two rounds, October 22 and 23. The iPhone check comes at the end of Phase 1.
+in two rounds, October 22 and 23. The iPhone check comes in Phase 6, with web first, then Android, then iOS.
 
 ### How it works
 
