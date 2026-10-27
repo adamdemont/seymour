@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11), and on Chrome, Samsung Internet and Edge (Galaxy S21): nothing lost or doubled through hand-overs, closing, and 7 to 16 minutes with the phone locked and both tabs frozen; the Pixel 3a to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Yes, on every device tested: Edge (Windows 11), Chrome, Samsung Internet and Edge (Galaxy S21), and Chrome (Pixel 3a). Nothing lost or doubled through hand-overs, closing, and up to 16 minutes with the phone locked and both tabs frozen |
 
 ## Running locally
 
@@ -538,10 +538,19 @@ Headless Chromium doesn't freeze pages, so the frozen and stuck cases are driven
 directly: the `freeze` event is sent to the page, and "stuck" stops the tab answering
 while its worker keeps the files.
 
-### Findings so far
+### Findings
 
-- **The design works:** no lost or doubled writes, and no moment with two tabs in
-  charge, across hand-overs, closing and freezing.
+- **The design works on every device tested:** Edge on Windows 11; Chrome, Samsung
+  Internet and Edge on the Galaxy S21; and Chrome on the Pixel 3a. All 21 checks passed
+  on each, with no lost or doubled change and no moment with two tabs in charge,
+  across hand-overs, closing, and up to 16 minutes with the phone locked.
+- **Phones freeze every background tab, and it's fine.** With the screen locked, all
+  three Android browsers froze both tabs, the one in charge letting go of the library
+  first each time. On unlocking, the library answered in 32 to 220 ms. Edge on Windows
+  froze nothing in ten minutes.
+- **Slowest device, still far inside the targets:** on the Pixel 3a, lists, search and
+  changes took 2.4 to 18.7 ms (targets 50 to 300 ms), and the library was unavailable
+  for 0.47 to 0.67 s each time it changed tabs (target 2 s).
 - **Every timing is measured within one tab.** Each tab's clock starts when the tab
   opens, so times from two tabs aren't compared.
 - **The lock can reach the next tab before the old tab's last message does,** so a tab
@@ -552,9 +561,12 @@ while its worker keeps the files.
   sent. It showed up as an occasional hang in the stuck-tab test. Such a tab now goes
   back to working through the tab in charge and sends what it was holding; a test cuts
   a take-over short on purpose.
-- **A frozen tab that gets no warning blocks the library until it comes back,** since
-  its worker keeps the files. Chrome warns before freezing, which the design uses. The
-  device checks show whether Android's Chrome and Samsung Internet always do.
+- **A frozen tab that gets no warning would block the library until it comes back,**
+  since its worker keeps the files. Every freeze on the devices came with the warning
+  (the `freeze` event), which the design uses; the stuck-tab test covers the case
+  without one.
+- **The tab being used now takes the library back** when a hidden tab takes charge on
+  its own, as one did on waking in Samsung Internet (changed October 27, with a test).
 
 ### The test page
 
@@ -635,7 +647,15 @@ its own, a visible tab now asks for the library at once; a test covers it.
 
 Edge on Android behaved like Chrome on Android.
 
-### To check on devices
+### Chrome on the Pixel 3a (October 27): all 21 checks pass
 
-Chrome on the Pixel 3a: the six steps on the page. Phones freeze and discard background tabs sooner than computers, so step 4
-matters most there.
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 2.4–17.5 ms (search 17.5 ms) |
+| The same through the other tab | 4.2–18.7 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 2,638 of 2,638 arrived exactly once; counts match; library unavailable 470–670 ms each time; longest wait 734 ms |
+| Phone locked for 6 min 49 s, the helper tab in charge | Chrome froze both tabs. On unlocking, the library answered in 140 ms; the helper woke and took charge, and the tab being used took over 0.74 s later. 2,568 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 466 ms; 11,038 of 11,038 arrived once; longest wait 501 ms |
+
+The Pixel 3a sends about a sixth as many changes a second as the S21 under the same
+test, and its library takes 0.4 to 0.6 s to open where the S21's takes 0.3 s.
