@@ -61,6 +61,7 @@ if (!IS_HELPER) {
   } catch { /* nothing saved, or storage unavailable */ }
 }
 Object.defineProperty(window, '__results', { get: () => report });
+const takeoversAtLoad = report.takeovers.length; // for a step 4 that finishes after a reload
 
 function save() {
   if (IS_HELPER) return;
@@ -421,19 +422,23 @@ async function cameBack({ reloaded = false } = {}) {
   showState();
   try {
     // From coming back (or this tab starting again) to the library answering.
+    const takeoversFrom = reloaded ? takeoversAtLoad : report.takeovers.length;
     const t0 = reloaded ? 0 : performance.now();
     await lib.request('info');
     const readyMs = performance.now() - t0;
-    const takeovers = report.takeovers.slice(s.takeoversFrom).map((t) => reasonText(t.reason));
     const frozenHere = lib.stats.frozen - (s.frozenBefore ?? 0);
+    Object.assign(s, { waiting: false, awayMs: away, readyMs, reloaded, discarded: Boolean(document.wasDiscarded) });
+    const storm = await writeStorm({ seconds: 5, label: 'Checking the library', progress: (t) => setOutcome(4, t, 'wait') });
+    // Read after the check, so a take-over still finishing when the first answer came is listed.
+    const describe = (list) => list.map((t) => `${reasonText(t.reason)}${t.gapMs != null ? `, unavailable ${fmtMs(t.gapMs)}` : ''}`).join('; ');
+    const whileAway = report.takeovers.slice(s.takeoversFrom, takeoversFrom).filter((t) => Date.parse(t.at) >= s.leftAt);
+    const afterReturn = report.takeovers.slice(takeoversFrom);
     addResult({
       label: 'Back from the background: the library answered after',
       ms: readyMs,
       target: TARGETS.ready,
-      detail: `Away ${fmtAway(away)}. The helper tab ${s.helperFrozen ? 'was frozen by the browser' : 'wasn\'t frozen'}; this tab ${reloaded ? (document.wasDiscarded ? 'was reloaded by the browser (it had been discarded)' : 'was reloaded') : frozenHere > 0 ? 'was frozen and resumed' : 'wasn\'t frozen'}. ${takeovers.length ? `Tab in charge changed: ${takeovers.join('; ')}` : 'No change of tab in charge'}`,
+      detail: `Away ${fmtAway(away)}. The helper tab ${s.helperFrozen ? 'was frozen by the browser' : 'wasn\'t frozen'}; this tab ${reloaded ? (document.wasDiscarded ? 'was reloaded by the browser (it had been discarded)' : 'was reloaded') : frozenHere > 0 ? 'was frozen and resumed' : 'wasn\'t frozen'}. ${whileAway.length ? `While you were away, the tab in charge changed: ${describe(whileAway)}. ` : ''}${afterReturn.length ? `After you came back: ${describe(afterReturn)}` : 'After you came back, the tab in charge didn\'t change'}`,
     });
-    Object.assign(s, { waiting: false, awayMs: away, readyMs, reloaded, discarded: Boolean(document.wasDiscarded) });
-    const storm = await writeStorm({ seconds: 5, label: 'Checking the library', progress: (t) => setOutcome(4, t, 'wait') });
     storyResults('After coming back', storm);
     const summary = summarize(s.from);
     setOutcome(4, `${summary.text.replace('Done:', `Done after ${fmtAway(away)} away:`)}`, summary.tone);

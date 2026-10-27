@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, including hand-overs under a stream of writes with nothing lost or doubled; device checks to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests and on Edge (Windows 11): nothing lost or doubled through hand-overs, closing and ten minutes in the background; phone checks to do |
 
 ## Running locally
 
@@ -561,16 +561,24 @@ every result, so one copy holds everything. Results are kept for the tab
 background, loses nothing. An automated test presses the six steps in order in
 Chromium.
 
-### Edge on Windows, first run (October 27, version 1 of the page)
+### Edge on Windows 11 (October 27): all 21 checks pass
 
-With the tab in charge: unread list 1.2 ms, search 4.3 ms, counts 0.3 ms, marking an item
-read 0.6 ms, and a change heard by the other tab in 0.6 ms. The library changed tabs 7
-times (switching tabs and the hand-over test), unavailable for 0.28 to 0.40 s each
-time; the tab letting go took 25 to 51 ms. The hand-over test's own results were in the
-other tab's copy, and the closing and background checks weren't run: version 1's
-instructions spread the steps and results across tabs, which version 2 fixes.
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.3–4.5 ms (search 4.5 ms) |
+| The same through the other tab | 0.7–5.1 ms; the cost of going through another tab is about 1 ms |
+| A change heard by the other tab | 0.8–1.1 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 18,229 of 18,229 arrived exactly once; counts match; library unavailable 231–288 ms each time; longest wait 303 ms |
+| Away from Seymour for 9 min 48 s, the tab in charge in the background | Edge froze neither tab. Back on the main tab, the library answered in 133 ms (the background tab answered); this tab then took charge, unavailable 508 ms. 6,428 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 292 ms; 23,588 of 23,588 arrived once; longest wait 1.0 s |
+
+The tab letting go of the library took 16–34 ms each time. The longest wait, 1.0 s,
+came from changes sent to the closing tab as it shut, sent again once the main tab
+took charge. Edge on a computer didn't freeze a background tab within ten minutes, so
+the freezing path is for the phones to show.
 
 ### To check on devices
 
-Edge on Windows; Chrome and Samsung Internet on the Galaxy S21; Chrome on the Pixel 3a.
-On each, the six steps on the page.
+Chrome and Samsung Internet on the Galaxy S21, and Chrome on the Pixel 3a: the six steps
+on the page. Phones freeze and discard background tabs sooner than computers, so step 4
+matters most there.
