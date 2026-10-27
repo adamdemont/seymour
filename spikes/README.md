@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11), and on Chrome and Samsung Internet (Galaxy S21): nothing lost or doubled through hand-overs, closing, and 10 to 16 minutes with the phone locked and both tabs frozen; the Pixel 3a to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11), and on Chrome, Samsung Internet and Edge (Galaxy S21): nothing lost or doubled through hand-overs, closing, and 7 to 16 minutes with the phone locked and both tabs frozen; the Pixel 3a to do |
 
 ## Running locally
 
@@ -622,6 +622,18 @@ library took 763 ms), and the tab being used carried on working through it rathe
 taking over. Nothing was lost, but the design wants the tab in use in charge, since a
 hidden one can be frozen again at any moment. Fixed: when a hidden tab takes charge on
 its own, a visible tab now asks for the library at once; a test covers it.
+
+### Edge on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.4–7.4 ms (search 7.4 ms) |
+| The same through the other tab | 1.1–8.1 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 16,621 of 16,621 arrived exactly once; counts match; library unavailable 299–339 ms each time; longest wait 358 ms |
+| Phone locked for 7 min 30 s, the helper tab in charge | Edge froze both tabs. On unlocking, the library answered in 32 ms; the helper woke and took charge, and the tab being used took over 0.55 s later. 7,088 changes after, all once |
+| The tab in charge closed during a stream of changes | Library unavailable 292 ms; 22,937 of 22,937 arrived once |
+
+Edge on Android behaved like Chrome on Android.
 
 ### To check on devices
 
