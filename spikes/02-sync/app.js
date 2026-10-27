@@ -79,8 +79,8 @@ async function drawStatus() {
   $('#not-ready').textContent = missing.length ? `Not set up yet: ${missing.map((p) => PROVIDERS[p].label).join(', ')}.` : '';
   for (const b of document.querySelectorAll('[data-folder]')) b.disabled = !folderSupported();
   $('#folder-note').textContent = folderSupported()
-    ? 'iCloud Drive: on Windows, install iCloud for Windows with iCloud Drive turned on, then choose iCloudDrive in your user folder; on a Mac, choose iCloud Drive in the sidebar. Seymour keeps its files in a Seymour folder there.'
-    : 'iCloud Drive and folders on this computer need Chrome or Edge on a computer.';
+    ? 'A folder on this computer: choose one your own sync app keeps up to date on your other computers. Seymour keeps its files in a Seymour folder there.'
+    : 'A folder on this computer needs Chrome or Edge on a computer.';
   if (LOCAL && !document.querySelector('[data-do="use-local"]')) {
     document.querySelector('#connect .row').insertAdjacentHTML('beforeend', '<button data-do="use-local">Local test storage</button>');
   }
@@ -96,7 +96,7 @@ async function drawStatus() {
     $('#account').innerHTML = a.needsPermission ? `<span class="badge bad">Needs permission</span> ${esc(a.error)}`
       : a.error && a.status !== 403 ? `<span class="badge bad">Problem</span> ${esc(a.error)}`
       : a.error ? `Connected to <strong>${esc(state.provider.label)}</strong> <span class="muted">(reconnect to show which account)</span>`
-        : state.provider.id === 'folder' ? `Connected to <strong>${esc(state.provider.label)}</strong>`
+        : state.provider.id === 'folder' ? `Using <strong>${esc(a.name)}</strong>, a folder on this computer`
           : `Connected to <strong>${esc(state.provider.label)}</strong> as ${esc(a.name || '')} ${a.email ? `(${esc(a.email)})` : ''}`;
     $('#where').textContent = `Seymour's files go in ${state.provider.where}.`;
   }
@@ -224,13 +224,12 @@ document.addEventListener('click', async (e) => {
   switch (b.dataset.do) {
     case 'save-name':
       return busy(b, async () => { await call('setName', { name: $('#device-name').value }); logLine('Device name saved.'); await drawStatus(); });
-    case 'use-icloud':
     case 'use-folder':
       // The picker must open straight from the tap, before anything else waits.
       return busy(b, async () => {
         const handle = await chooseFolder();
         if (!handle) return;
-        await call('useFolder', { handle, kind: b.dataset.do === 'use-icloud' ? 'icloud' : 'folder' });
+        await call('useFolder', { handle });
         logLine(`Using ${handle.name} for Seymour's files.`);
         await drawStatus();
       });

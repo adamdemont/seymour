@@ -1,4 +1,4 @@
-// The folder adapter (iCloud Drive and other synced folders), run against a stand-in for
+// The folder adapter (a folder your own sync app keeps up to date), run against a stand-in for
 // the browser's folder handles that behaves as the File System Access API is documented:
 // a new file exists, empty, from the moment it's created, and its contents arrive in one
 // step when the writer closes. folder.browser.test.js runs the same adapter against
@@ -71,9 +71,9 @@ class FakeDir {
 }
 
 test('folder adapter: libraries, two devices syncing, and what sync apps leave behind', async (t) => {
-  const icloud = new FakeDir('iCloudDrive');
-  const provider = new FolderCloud({ handle: icloud, kind: 'icloud' });
-  assert.equal(provider.label, 'iCloud Drive');
+  const icloud = new FakeDir('iCloudDrive'); // iCloud for Windows' folder, as one example
+  const provider = new FolderCloud({ handle: icloud });
+  assert.equal(provider.label, 'A folder on this computer');
   assert.equal(provider.where, 'iCloud Drive/Seymour');
   assert.deepEqual(await provider.account(), { name: 'iCloud Drive', email: '' });
   assert.deepEqual(await provider.listLibraries(), []);
@@ -123,7 +123,7 @@ test('folder adapter: libraries, two devices syncing, and what sync apps leave b
   await a.sync();
   assert.deepEqual(b.replica.dump(), a.replica.dump());
 
-  // A file iCloud has moved off an older Mac's disk shows as on its way, not missing.
+  // In iCloud Drive on an older Mac, a file moved off the disk shows as on its way, not missing.
   const devices = icloud.at('Seymour/Personal/devices');
   const moved = 'bbbbbbbbbbbb.json';
   devices.files.set(`.${moved}.icloud`, new Uint8Array([1]));
