@@ -1,0 +1,438 @@
+# Seymour architecture
+
+How Seymour is put together: the parts that run on each device, the two that Seymour runs
+itself, how a module plugs into the core and how it's switched off, the hooks a Premium
+tier would use, and the code, tools and checks Phase 3 starts from. Written at the end of
+Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
+
+| Document | What it covers |
+| --- | --- |
+| [docs/data-model.md](data-model.md) | Every table and column, the Trash, item types and resubscribing |
+| [docs/sync.md](sync.md) | How a library syncs through the person's own cloud storage |
+| [docs/security.md](security.md) | The sanitizer, the page's security rules, the encrypted store |
+| [docs/logs.md](logs.md) | The Logs tab and its catalog |
+| [docs/api-access.md](api-access.md) | Seymour's keys for outside services |
+| [spikes/README.md](../spikes/README.md) | What each spike proved, with results from real devices |
+| [docs/decisions/](decisions/) | Decision records 1 to 9 |
+
+## At a glance
+
+- **Everything that belongs to a person stays on their devices and in their own cloud
+  storage.** Seymour runs only two things: the app host, which serves the app's files,
+  and the relay, which fetches what a page isn't allowed to fetch itself and holds
+  Seymour's keys for outside services. Neither keeps anything about anyone
+  ([decision 1](decisions/0001-no-running-costs.md)).
+- **One core and built-in modules.** The core (0.1 to 0.15 on the Features tab) is always
+  on. Each module (the fourteen feed types, Entertainment's sections, the tools, the
+  storage connectors) plugs into the core through one interface, never into another
+  module, and can be switched off.
+- **In the browser, four parts:** the screens, built with Preact
+  ([decision 9](decisions/0009-preact-and-javascript.md)); the library worker, which runs
+  the SQLite database, the merge and sync; the fetch worker, which fetches and reads
+  feeds; and the service worker, which keeps the app working offline and does what can
+  be done with the app closed.
+- **One tab runs the library at a time,** and every other tab works through it (spike 6).
+- **Every change to the library is a sync change,** applied by the same merge rules
+  whether it was made here or arrived from another device (docs/sync.md).
+- **The Android app is the same app** wrapped with Capacitor; it fetches feeds itself and
+  needs the relay only for Seymour's keys.
+
+```mermaid
+flowchart LR
+  subgraph device[A device]
+    direction TB
+    subgraph tab[The tab in charge]
+      ui[Screens<br/>Preact]
+      lib[Library worker<br/>SQLite, merge, sync]
+      fetch[Fetch worker<br/>fetching and reading feeds]
+    end
+    other[Other tabs<br/>screens only]
+    sw[Service worker<br/>offline, background]
+    opfs[(Private file storage<br/>the library, offline files)]
+  end
+  host[App host<br/>Cloudflare]
+  relay[Relay<br/>Cloudflare Worker]
+  sites[Feeds and sites]
+  services[Outside services<br/>YouTube, Podcast Index...]
+  cloud[(The person's cloud<br/>Drive, Dropbox, OneDrive, Box, a folder)]
+  ui <--> lib
+  other <-- BroadcastChannel --> lib
+  fetch --> lib
+  lib <--> opfs
+  sw <--> opfs
+  fetch -- direct when the site allows --> sites
+  fetch -- otherwise --> relay
+  relay --> sites
+  relay -- Seymour's keys --> services
+  lib -- encrypted change files --> cloud
+  host -. the app's files .-> sw
+```
+
+## The parts on a device
+
+### The screens
+
+The page's main thread draws the screens and nothing else, so it never stalls while the
+library works.
+
+- **Preact 11 with Preact Signals**, chosen on October 27 after spike 7: 6 KB, and it works
+  under Seymour's security rules unchanged (see [The code](#the-code)).
+- **Data comes from named queries.** A screen asks the library worker for a query by
+  name with its values (`items.list` with a filter, `totals.sidebar`), never with SQL of
+  its own. The worker holds each query's SQL, prepared once. A query's result is a
+  signal: when the library worker says what changed, each tab re-runs the visible
+  queries that read those tables, so every open tab stays current.
+- **Lists draw only the rows on screen** (windowing), so 10,000 loaded items scroll at 60
+  frames a second, and a page of 200 comes from the list indexes in about a millisecond
+  (docs/data-model.md).
+- **Feed HTML reaches the page in one place:** an `ItemText` component that runs the
+  sanitizer each time it's shown and writes its output through the `seymour-item`
+  Trusted Types policy (docs/security.md). Preact has no other way to write raw HTML
+  under the page's rules, and a lint rule forbids `dangerouslySetInnerHTML` everywhere
+  else.
+- **Addresses are real paths** (`/items/unread`, `/feeds/<key>`, `/settings/storage`), so
+  a screen can be bookmarked, shared to, and reopened after the phone discards the tab.
+  The app host serves the app for any path that isn't a file.
+- **No words in components.** Every piece of text comes from a catalog by code, as the
+  log catalog already does ([`db/log-catalog.js`](../db/log-catalog.js)): counts with
+  their nouns, dates and numbers through the browser's `Intl`, US English first and
+  ready for translation (0.12). The spelling test checks the catalog.
+- **Themes are CSS custom properties,** set through the style object, which the security
+  rules allow. Style attributes in markup are refused, so components never write one.
+- **Accessible by construction:** components follow the WAI-ARIA Authoring Practices
+  patterns (menus, dialogs, comboboxes, tabs, trees), every control has an accessible
+  name and a tooltip, and axe-core runs in the browser tests (0.8.11, 0.8.12).
+- **Loaded in pieces:** the first download holds the shell, the item list and the
+  reader; each module's screens, and anything large (charts, the audio converter, Mozilla
+  Readability), load when first used.
+
+### The library worker
+
+A dedicated worker in the tab in charge, as spikes 1 and 6 proved.
+
+- **SQLite in WebAssembly**, its file in the browser's private file storage
+  (`opfs-sahpool` storage mode, which needs no special server headers). One library is one
+  file; the schema is [`db/schema.sql`](../db/schema.sql), and migrations run in one
+  transaction when it opens.
+- **One tab in charge:** the tab holding the library's Web Lock runs this worker. Other
+  tabs send it requests on a BroadcastChannel and get answers back the same way. When the
+  tab in charge closes or is frozen, the next tab in the lock's queue opens the library;
+  a request carries an id recorded with its change, so a request sent twice applies once,
+  and a tab keeps each request until it's answered (spike 6).
+- **Every change goes through the merge.** A change you make becomes a sync change (put,
+  set or delete, [`sync/spec.js`](../sync/spec.js)), applied by the same `Merger` that
+  applies other devices' changes, and added to the outbox in the same transaction. One
+  code path means a change made here and the same change arriving from another device
+  can't differ. Device-only tables (logs, offline files, totals) are written directly.
+- **Running totals and bulk changes:** triggers keep the totals exact; bulk actions pause
+  them and adjust each total once (docs/data-model.md).
+- **Undo:** each undoable action records what it changed in `UndoRows`. Deleting from the
+  Trash waits out the 10-second Undo period before it reaches the library.
+- **After each write, every tab hears what changed** (tables and keys), and re-runs what
+  it shows.
+- **Sync runs here too:** the merge needs the database, and the cloud requests are
+  ordinary `fetch` calls. Spike 2's transport, encryption and connectors move here in
+  Phase 3 (docs/sync.md).
+- **The logbook runs here,** writing `Problems`, `Logs` and `Requests` (docs/logs.md).
+
+### The fetch worker
+
+A second worker in the tab in charge does the network work, so a big feed being read never
+holds up the library.
+
+- **When:** each feed's next check comes from `Feeds.NextFetchAt`, its own interval or
+  the Updates setting, and quiet hours. Four feeds at once by default.
+- **How:** straight from the site when it allows web pages to read it (CORS), otherwise
+  through the relay's batch route, packed by expected cost (spike 3). Unchanged feeds are
+  skipped with `ETag` and `Last-Modified`.
+- **Reading:** RSS, Atom and RDF with fast-xml-parser, JSON Feed natively, iCalendar,
+  CAP alerts and OPDS by their modules' readers, and pages' h-feed, JSON-LD and h-event
+  markup. Workers have no HTML parser, so page markup is read with a small parser in the
+  worker; full articles (Readability) are extracted in the page, where `DOMParser` is,
+  only when asked for.
+- **On arrival:** tracking parameters and pixels are stripped
+  ([`security/trackers.js`](../security/trackers.js)), each item's type and story hash
+  are worked out, and its key comes from
+  [`itemKeyToFetch`](../db/keys.js), which asks the library worker for delete stamps.
+  Items go to the library worker a feed at a time, one transaction each.
+- **Platforms:** older items, full histories and lengths come from modules' platform
+  readers (YouTube, GitHub, Discourse, arXiv...), which run here.
+- **Downloads** of episodes and other large files run in a download worker that writes
+  straight to the private file storage, resuming only the same file (spike 4).
+
+### The service worker
+
+- **Offline:** it keeps the app's own files, so Seymour opens with no connection, and
+  plays saved media from the private file storage (0.3.1, spike 4).
+- **Updates:** a new version waits until every tab can take it, then asks to reload.
+- **Downloads with the app closed:** Background Fetch, given the file's final address,
+  and the finished file moved into the private file storage (spike 4).
+- **Refreshing with the app closed (0.4.11):** where the browser offers Periodic
+  Background Sync (the installed app in Chrome and Edge, mainly on Android), it fetches
+  the feeds that are due through the relay and keeps the answers. It can't open the
+  library: SQLite's storage mode needs a dedicated worker, which a service worker can't
+  start. So it records which items look new against each feed's last-seen ids, can show a
+  notice, and the library takes the kept answers in the next time Seymour opens. Phase 3
+  confirms this on the phones.
+- **No network shortcuts:** it never answers relay or cloud requests from its cache.
+
+### Files on the device
+
+- **The library:** one SQLite file per library in the private file storage.
+- **Offline files** (kept offline, the recent-reading cache, downloads, fonts): files in
+  the private file storage, listed in `OfflineItems` with their real sizes, which the
+  Storage screen adds up (spike 4).
+- **Secrets** (cloud sign-ins, your own API keys, a library's unlocked key, a Premium
+  license key): the device's encrypted store, outside the library
+  (docs/security.md).
+- **Small per-tab state** (a half-typed search, a tab's scroll position): sessionStorage,
+  never anything that matters.
+
+## What Seymour runs
+
+### The app host
+
+Cloudflare serves the app's built files with its security headers, from the same Worker
+as the relay, on the free plan. `main` deploys to seymourfeeds.com through Workers
+Builds; every other branch gets a preview (the `previews` block in `wrangler.jsonc`).
+When the app is built, its build output becomes the files the Worker serves, and the
+spikes stay in the repository as records.
+
+### The relay
+
+A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about anyone.
+
+| Route | What it does | Proven in |
+| --- | --- | --- |
+| `POST /api/fetch`, `GET /api/fetch` | One address passed straight through, Range requests included: pages, large feeds, media, and images through the image proxy | Spike 3, spike 4 |
+| `POST /api/fetch-batch` | Up to 12 small feeds in one request, streamed back as each is ready | Spike 3 |
+| `POST /api/auth/token` | Adds Seymour's secret to Google's and Microsoft's sign-ins, and stores nothing | Spike 2 |
+| `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids) | Spike 2 |
+| `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
+| `GET /api/services` | The remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as a Cloudflare variable, with no app update | Phase 3 |
+| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit and a short cache | Phase 3 and 4, with each module |
+
+- **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
+  `LIMIT_IP`), and nothing kept beyond the minute.
+- **Safety:** private and reserved network addresses are refused, redirects are
+  followed only to public ones, and sizes and times are capped (spike 3).
+- **Cost:** under 7 ms of the free plan's 10 ms per request, measured; the app fetches
+  directly whenever a site allows it, so the relay carries only what it must.
+
+### The Android app
+
+The same build, wrapped with Capacitor for Google Play.
+
+- **Feeds without the relay:** the app's native HTTP has no web-page restrictions, so it
+  fetches every feed and page directly. Outside services still go through the relay,
+  because Seymour's keys never ship inside an app.
+- **The same storage:** Android's WebView is Chromium, with the same private file storage,
+  Web Locks and workers the web app uses.
+- **Refreshing with the app closed:** a background task fetches due feeds and keeps the
+  answers for the library, the same way the service worker does. Phase 3 confirms it on
+  the phones.
+- **Its own origin** is added to the relay's allowed origins, so the relay still refuses
+  requests from anywhere else.
+
+## The module interface
+
+The core never changes to fit a module. A module adds to the core through a fixed set of
+extension points, described by a manifest, and talks to other modules only through the
+core.
+
+### What a module is
+
+A folder, `modules/<number>-<name>/` (`modules/3.5-podcasts/`), holding:
+
+- `module.js`: the manifest, small enough that every module's manifest loads with the
+  app;
+- its parts, each loaded only when first needed: screens, readers, platform readers, a
+  settings section, a setup step;
+- its catalog entries (words, log entries), its tests, and its spec and acceptance
+  checks from Phase 2 (`docs/modules/`).
+
+```js
+/** @type {import('../../core/modules.js').Module} */
+export default {
+  id: '3.5',
+  name: 'Podcasts',
+  reliesOn: [],                         // other modules it needs, by number
+  services: ['podcastIndex', 'applePodcasts'], // relay routes it calls (Services tab)
+  premium: false,                       // see "Premium hooks"
+  feedTypes: [{ type: 'Podcasts', itemType: 'Episode', detect: () => import('./detect.js') }],
+  itemTypes: [{ type: 'Episode', later: 'Listen later', reader: () => import('./Reader.jsx'), row: () => import('./Row.jsx') }],
+  platforms: [{ id: 'Podcast Index', older: () => import('./older.js') }],
+  search: [{ id: 'podcasts', label: 'catalog:search.podcasts', run: () => import('./search.js') }],
+  settings: () => import('./settings.js'), // the Playback section's podcast settings
+  setup: null,
+  widgets: [],
+  ruleFields: [],
+  queries: () => import('./queries.js'),
+  catalog: () => import('./catalog.js'),
+};
+```
+
+### What a module can add
+
+| Extension point | What it adds | Used by, for example |
+| --- | --- | --- |
+| Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color | Each of the fourteen feed types |
+| Item types | How its items look in lists and the reader, its layouts, and its wording (Listen later, Download episode) | Episodes, events, alerts, papers, recipes |
+| Readers | A feed format the fetch worker can read | iCalendar (Calendars), CAP (Alerts), OPDS (Books) |
+| Platforms | Older items, full history, lengths, whole threads from one platform | YouTube, GitHub, Discourse, arXiv |
+| Search | A "find by name" source in Add a feed or Find a title | Podcast Index, Marginalia, Ticketmaster, TMDB |
+| Sections | A sidebar tab or section of its own | Entertainment and its sections |
+| Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |
+| Setup | A step in the guided setup | Storage connectors |
+| Widgets | Dashboard widgets and chart measures | Podcasts' listening time |
+| Rules | Rule fields and actions | Software's version, Calendars' event date |
+| Queries | Named queries for its screens, run by the library worker | Every module with a screen |
+| Tables | Its own tables, created by the schema's migrations whether it's on or off | Entertainment's `Titles` |
+| Log entries | Catalog entries with their tips and fixes | Every module that can fail |
+| Relay routes | A route under `/api/svc/` holding Seymour's key for its service | YouTube, TMDB, Podcast Index |
+| Storage | A storage connector: list, read, write and remove the library's files | Google Drive, Dropbox, OneDrive, Box, a folder (13) |
+
+Everything a module adds is registered when the app starts, from the manifests, and
+looked up by the core; nothing a module adds can change what the core does for another
+module.
+
+### Rules every module follows
+
+- **Built in, never downloaded:** modules are part of Seymour's own code, so the page's
+  security rules (no outside code) hold.
+- **Through the core only:** a module never imports another module. One that relies on
+  another names it in `reliesOn` (Where it's discussed relies on Forums), and the module
+  manager says so before either is switched off.
+- **Its data in the library:** a module's items, titles and settings live in the tables
+  the data model describes, so sync, backup, the Trash and search cover them with no
+  work of its own.
+- **Loaded when used:** a module's manifest is a few hundred bytes; everything else loads
+  the first time it's needed, which keeps the first download under 250 KB however many
+  modules there are.
+- **Tested on its own:** each module's tests run with only the core and the modules it
+  relies on.
+
+### Switching a module off
+
+The module manager (0.13.1) keeps the modules you've switched off in the `modules_off`
+setting, which syncs, so a module is off on every device.
+
+- **Off means hidden and quiet:** its sidebar entries, screens, settings, setup step,
+  widgets and search sources disappear; feeds of its types aren't checked; its relay
+  routes aren't called; its items leave lists, counts and search, the way the Trash's
+  do.
+- **Its data stays** until you delete it. The module manager offers to move it to the
+  Trash, and switching the module back on brings everything back as it was.
+- **Modules that rely on it are named first,** and switching it off asks whether to
+  switch them off too.
+- **A remote switch is different:** it pauses an outside service everywhere (0.11.3)
+  without switching any module off, and says so where the service is used.
+
+## Premium hooks
+
+Premium isn't decided ([decision 7](decisions/0007-license-and-premium.md)). These hooks are
+designed now and built only if it is.
+
+- **A Premium module is flagged in its manifest** (`premium: true`). Only extras that run
+  on Seymour's servers can be Premium; reading, sync, privacy and accessibility never are.
+  Its switch in the module manager shows Premium and asks for a license key.
+- **The license key is a small signed record:** the email address, the plan, when it was
+  issued and when it ends, signed with Seymour's private Ed25519 key. The app checks the
+  signature with the public key built into it, using the browser's Web Crypto, with no
+  request to anyone. It's kept in the device's encrypted store, and travels to other
+  devices only inside an encrypted library.
+- **The relay enforces it, not the app:** a Premium route checks the key's signature,
+  plan and end date on every request, applies the plan's limits, and stops spending at
+  the monthly cap, falling back to the free source (decision 7's rules). A check in the
+  app alone could be removed by anyone building it, so the app's check only decides what
+  to show.
+- **Premium features that keep data** keep only what they need, encrypted where they can
+  be, and delete it when switched off (Requirements); each is listed in the privacy
+  policy.
+- **Remote service switches** can turn off any paid service without an app update.
+
+## The code
+
+### Choices
+
+| | Choice | Why |
+| --- | --- | --- |
+| Language | JavaScript modules, with types written as JSDoc comments and checked by TypeScript (`checkJs`, strict) | Chosen October 27: the Phase 1 code carries on as it is, the tests run without a build step, and types are still checked on every test run |
+| Screens | Preact 11 and Preact Signals | Chosen October 27 from spike 7 ([decision 9](decisions/0009-preact-and-javascript.md)) |
+| Accessible components | Built in Seymour, to the WAI-ARIA Authoring Practices patterns | Radix UI needs React; the patterns are small and well documented |
+| Build | Vite with Preact's preset; the service worker built with vite-plugin-pwa (Workbox, injecting Seymour's own service worker) | Fast builds, code splitting by module, and a service worker that keeps spike 4's Background Fetch and media handling |
+| Database | SQLite WebAssembly (`@sqlite.org/sqlite-wasm`) | Spike 1 |
+| Feed reading | fast-xml-parser; Mozilla Readability for full articles | Works in a worker; Readability is the standard |
+| Sanitizer | DOMPurify behind Trusted Types and a strict security policy | Spike 5 |
+| Encryption | hash-wasm (Argon2id) and Web Crypto | Spike 2 |
+| Charts | Chart.js, loaded with the dashboard | Planned on the Plan tab |
+| Tests | `node:test` for the data model, sync, security and relay, as now; Vitest for components; Playwright for the app in real browsers, offline too | The Phase 1 tests keep running unchanged |
+| Code quality | ESLint and Prettier, with Seymour's own rules: no raw HTML outside `ItemText`, no words outside the catalog, no module importing another | Turns the security and translation rules into checks |
+| Android | Capacitor | One code base |
+| Hosting | Cloudflare Workers on the free plan, deployed by Workers Builds | In use since October 22 |
+
+### Layout
+
+```
+app/          the page: shell, router, screens, components, the text catalog, styles
+core/         the core's logic: the library client, module registry, settings, setup
+workers/      library.js, fetch.js, download.js and the service worker
+modules/      one folder per module, by number: 1.1-blogs/, 3.0-entertainment/, 13.5-folder/
+db/           the schema, keys, logbook and catalog (Phase 1)
+sync/         the sync spec, merge and simulation (Phase 1)
+security/     the sanitizer, trackers, security policy and encrypted store (Phase 1)
+relay/        the Cloudflare Worker, with one file per outside service
+android/      the Capacitor project
+docs/         design documents, decisions and module specs
+spikes/       Phase 1's spikes, kept as records
+```
+
+### Checks on every change
+
+| Check | How | Target |
+| --- | --- | --- |
+| Tests | `npm test` on every pull request | All pass |
+| Types | `tsc --noEmit` over the JavaScript | No errors |
+| First download | The build report | 250 KB or less of compressed JavaScript |
+| Security rules | Playwright with the real headers | No refusals and no outside requests |
+| Accessibility | axe-core in Playwright | No violations |
+| Spelling | The spelling test over code, catalog and docs | US English |
+| Lists, search, changes | The measurement scripts at 100,000 items | Inside the Requirements' targets |
+
+Pull requests run these with GitHub Actions; each release adds Lighthouse and a manual
+accessibility pass, and Phase 6 the full device matrix.
+
+## How a refresh flows
+
+1. The fetch worker picks the feeds that are due and fetches them, directly or through
+   the relay.
+2. It reads each feed, strips trackers, works out each item's type, and asks the library
+   worker for each new item's key.
+3. The library worker applies the new items as sync changes in one transaction per feed:
+   the merge, the outbox, the totals and the search index all update together.
+4. Every tab hears which feeds and items changed and re-runs what it shows; a notice says
+   how many new items arrived (0.9.6).
+5. About 2 seconds later, the library worker sends the outbox to the cloud as this
+   device's next change file (docs/sync.md).
+
+## Decided here
+
+- **The screens are built with Preact, in JavaScript with checked types**
+  ([decision 9](decisions/0009-preact-and-javascript.md), your choice on October 27).
+- **Two workers in the tab in charge:** the library worker (database, merge, sync, logs)
+  and the fetch worker (network and reading), so neither waits for the other.
+- **Screens use named queries,** never SQL of their own.
+- **Every change to the library goes through the merge,** whatever made it.
+- **The service worker never opens the library;** what it fetches with the app closed is
+  taken in when Seymour next opens.
+- **Modules plug in through the manifest and the extension points above,** and are
+  switched off by the synced `modules_off` setting.
+- **Premium, if chosen, is enforced at the relay** with an offline-checkable signed key.
+
+## For Phase 3
+
+- Confirm on the phones that the service worker's and the Android app's closed-app
+  refresh hand their answers to the library as designed.
+- Measure the first download as modules are added, against the 250 KB budget.
+- Write the module specs (`docs/modules/`) in Phase 2 against the extension points above,
+  and add an extension point only by changing this document first.

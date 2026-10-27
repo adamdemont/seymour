@@ -11,4 +11,6 @@ Seymour: a local-first, offline-ready feed reader PWA. Follow RSS, YouTube, podc
 
 Logo, app icons and how to use them: [brand/](brand/README.md).
 
+How Seymour is put together: [docs/architecture.md](docs/architecture.md).
+
 How a library is stored, table by table: [docs/data-model.md](docs/data-model.md).

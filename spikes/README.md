@@ -12,6 +12,7 @@ document and decision records.
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
 | [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Yes, on every device tested: Edge (Windows 11), Chrome, Samsung Internet and Edge (Galaxy S21), and Chrome (Pixel 3a). Nothing lost or doubled through hand-overs, closing, and up to 16 minutes with the phone locked and both tabs frozen |
+| [07-ui](07-ui/) | Which interface framework works under Seymour's security rules, at what size? | Preact, React and no framework work unchanged; Lit and Svelte each need an exception for their own HTML, and Lit's styling is still refused; Solid can't run. Preact chosen October 27 ([decision 9](../docs/decisions/0009-preact-and-javascript.md)) |
 
 ## Running locally
 
@@ -659,3 +660,56 @@ Edge on Android behaved like Chrome on Android.
 
 The Pixel 3a sends about a sixth as many changes a second as the S21 under the same
 test, and its library takes 0.4 to 0.6 s to open where the S21's takes 0.3 s.
+
+## Spike 7: interface frameworks under Seymour's security rules
+
+Seymour's pages refuse any script, style or HTML that isn't Seymour's own (spike 5): HTML
+can only be written through the sanitizer's Trusted Types policy, and style attributes in
+markup are refused. Which interface framework works inside those rules, and what does
+each add to the 250 KB first download?
+
+### How it works
+
+The same small app is written once per framework (`src/`): 2,000 rows from a list, a
+filter box, a button that marks everything read, a toggle on each row, a color on each
+row, and an item's text written through the sanitizer's policy. `build.mjs` bundles each
+one, minified, and records its compressed size. `compare.mjs` serves each with the app's
+real security headers ([`security/csp.js`](../security/csp.js)), opens it in Chromium,
+uses it the way a person would, and records whether it worked, what the browser refused,
+and how long it took. `ALLOW=1` also lets Lit and Svelte create their own HTML policy, to
+see whether that's the only thing in their way. It isn't part of `npm test`; to run it:
+
+```sh
+cd spikes/07-ui && npm install && npm run compare
+```
+
+### Results (Chromium, this machine, October 27)
+
+| | Compressed size | Under Seymour's rules | With its own HTML policy allowed | Show 2,000 rows | Mark all read |
+| --- | --- | --- | --- | --- | --- |
+| No framework | 0.8 KB | Works | | 20–29 ms | 219–235 ms |
+| Preact 11.1 | 6.2 KB | Works | | 25–42 ms | 117–139 ms |
+| React 19.3 | 68.1 KB | Works | | 32–41 ms | 121–136 ms |
+| Lit 3.3 | 7.5 KB | Refused: creates its own HTML policy (`lit-html`) | Runs, but the browser refuses all 2,000 of its style attributes | | 105–139 ms |
+| Svelte 5.57 | 22.2 KB | Refused: creates its own HTML policy (`svelte-trusted-html`) | Works | 65–84 ms | 157–177 ms |
+| Solid 1.9 | 6.5 KB | Refused: writes HTML without Trusted Types, so it can't start | | | |
+
+Times vary from run to run; two runs are shown as a range.
+
+### Findings
+
+- **Preact works under the rules exactly as they are,** at 6 KB. Like React, it builds the
+  page element by element, so the only way to put raw HTML in is through Seymour's
+  sanitizer policy: the security design holds with no exceptions.
+- **React works too, at 68 KB,** more than a quarter of the first-download budget, for the
+  same model as Preact.
+- **Lit and Svelte write their templates as HTML,** through a Trusted Types policy of their
+  own. Allowing it would give every template, and their raw-HTML features, a way around
+  the sanitizer. Lit also writes style attributes, which the rules refuse.
+- **Solid can't run at all:** it writes HTML with no Trusted Types support.
+- **No framework is the smallest,** but every screen would have to update itself by hand;
+  redrawing the whole list took the longest here.
+- **Speed doesn't decide it:** Preact, React, Svelte and no framework all drew 2,000 rows
+  in under 100 ms, the target the earlier spikes set for a list, and Phase 3 draws only
+  the rows on screen anyway.
+
