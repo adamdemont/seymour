@@ -74,13 +74,16 @@
         <button data-connect="dropbox">Dropbox</button>
         <button data-connect="google">Google Drive</button>
         <button data-connect="microsoft">OneDrive</button>
+        <button data-do="use-icloud" data-folder>iCloud Drive</button>
+        <button data-do="use-folder" data-folder>A folder on this computer</button>
       </div>
       <p class="muted" id="not-ready"></p>
+      <p class="muted" id="folder-note"></p>
     </div>
     <div id="connected" hidden>
       <p id="account"></p>
       <p class="muted" id="where"></p>
-      <div class="row"><button class="danger" data-do="disconnect">Disconnect</button></div>
+      <div class="row"><button class="primary" data-do="reconnect-folder" id="reconnect" hidden>Reconnect folder</button><button class="danger" data-do="disconnect">Disconnect</button></div>
     </div>
   </div>
 
@@ -109,7 +112,7 @@
   <div class="card" id="try" hidden>
     <p>Make changes here, then watch them appear on your other device. Syncing runs every 60 seconds and right after each change.</p>
     <div class="row">
-      <button data-act="add">Fetch 5 posts</button>
+      <button data-act="add">Fetch 5 items</button>
       <button data-act="read">Mark 3 read</button>
       <button data-act="unread">Mark 3 unread</button>
       <button data-act="favorite">Favorite newest</button>
@@ -122,17 +125,17 @@
       <tbody>
         <tr><th>Category name</th><td id="v-category"></td></tr>
         <tr><th>Theme setting</th><td id="v-theme"></td></tr>
-        <tr><th>Posts</th><td id="v-posts"></td></tr>
+        <tr><th>Items</th><td id="v-posts"></td></tr>
       </tbody>
     </table>
-    <table><thead><tr><th>Newest posts</th><th></th></tr></thead><tbody id="v-newest"></tbody></table>
+    <table><thead><tr><th>Newest items</th><th></th></tr></thead><tbody id="v-newest"></tbody></table>
   </div>
 
   <h2><span class="step">5</span> A full-size library</h2>
   <div class="card" id="big" hidden>
-    <p>Times the heavy parts on this device: building 50,000 posts and uploading them, writing a snapshot for new devices, and starting a device from that snapshot. Uses about 50 MB of your cloud storage, and takes a few minutes on a phone. Keep the screen on.</p>
+    <p>Times the heavy parts on this device: building 50,000 items and uploading them, writing a snapshot for new devices, and starting a device from that snapshot. Uses about 50 MB of your cloud storage, and takes a few minutes on a phone. Keep the screen on.</p>
     <div class="row">
-      <button data-do="big">Build and upload 50,000 posts</button>
+      <button data-do="big">Build and upload 50,000 items</button>
       <button data-do="restart">Start this device fresh from the snapshot</button>
       <button data-do="kdf">Time the passphrase</button>
     </div>

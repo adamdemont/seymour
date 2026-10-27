@@ -13,10 +13,12 @@ import { DropboxCloud } from './cloud/dropbox.js';
 import { GoogleCloud } from './cloud/google.js';
 import { OneDriveCloud } from './cloud/onedrive.js';
 import { LocalCloud } from './cloud/local.js';
+import { FolderCloud } from './cloud/folder.js';
 
 useArgon2(globalThis.hashwasm.argon2id);
 
 const CLOUDS = { dropbox: DropboxCloud, google: GoogleCloud, microsoft: OneDriveCloud, local: LocalCloud };
+const NO_SIGN_IN = ['local', 'folder']; // nothing to sign in to: the folder's handle is kept instead
 const DB_FILE = '/seymour-spike2.db';
 // ?device=N (testing only) gives this tab its own database and settings, so two tabs can
 // act as two devices.
@@ -75,7 +77,13 @@ async function openDb() {
 
 async function connectProvider() {
   const id = await kvGet(K('provider'));
-  if (!id || (id !== 'local' && !(await kvGet(`tokens:${id}`)))) { provider = null; return null; }
+  if (!id || (!NO_SIGN_IN.includes(id) && !(await kvGet(`tokens:${id}`)))) { provider = null; return null; }
+  if (id === 'folder') {
+    const folder = await kvGet(K('folder'));
+    if (!folder?.handle) { provider = null; return null; }
+    provider = { id, cloud: new FolderCloud({ handle: folder.handle, kind: folder.kind, stats: net }) };
+    return provider;
+  }
   provider = { id, cloud: new CLOUDS[id]({ tokens: tokensFor(id), stats: net }) };
   return provider;
 }
@@ -102,7 +110,7 @@ function makeSyncer() {
 async function status() {
   let account = null;
   if (provider) {
-    try { account = await provider.cloud.account(); } catch (e) { account = { error: e.message, signedOut: e.name === 'SignedOut', status: e.status }; }
+    try { account = await provider.cloud.account(); } catch (e) { account = { error: e.message, signedOut: e.name === 'SignedOut', needsPermission: e.name === 'NeedsPermission', status: e.status }; }
   }
   return {
     provider: provider ? { id: provider.id, label: provider.cloud.label, where: provider.cloud.where } : null,
@@ -179,24 +187,24 @@ function act(what) {
       const now = Date.now();
       for (let i = 0; i < 5; i += 1) {
         const key = `test-feed-${now}-${i}`;
-        b.put('posts', key, { feed: 'test-feed', title: `Post ${i + 1} fetched on ${name} at ${clock()}`, author: name, link: `https://example.com/${key}`, published_at: now + i, content: '<p>Test post</p>', is_read: 0, is_favorite: 0 });
+        b.put('posts', key, { feed: 'test-feed', title: `Item ${i + 1} fetched on ${name} at ${clock()}`, author: name, link: `https://example.com/${key}`, published_at: now + i, content: '<p>Test item</p>', is_read: 0, is_favorite: 0 });
       }
-      return 'Added 5 posts.';
+      return 'Added 5 items.';
     }
     if (what === 'read') {
       const rows = replica.all('SELECT key FROM posts WHERE is_read = 0 ORDER BY published_at LIMIT 3');
       for (const r of rows) b.set('posts', r.key, { is_read: 1 });
-      return `Marked ${rows.length} posts read.`;
+      return `Marked ${rows.length} items read.`;
     }
     if (what === 'unread') {
       const rows = replica.all('SELECT key FROM posts WHERE is_read = 1 ORDER BY published_at DESC LIMIT 3');
       for (const r of rows) b.set('posts', r.key, { is_read: 0 });
-      return `Marked ${rows.length} posts unread.`;
+      return `Marked ${rows.length} items unread.`;
     }
     if (what === 'favorite') {
       const r = replica.all('SELECT key, is_favorite FROM posts ORDER BY published_at DESC LIMIT 1')[0];
       if (r) b.set('posts', r.key, { is_favorite: r.is_favorite ? 0 : 1 });
-      return r ? 'Changed the newest post\'s favorite.' : 'No posts yet.';
+      return r ? 'Changed the newest item\'s favorite.' : 'No items yet.';
     }
     if (what === 'rename') {
       b.set('categories', 'test-category', { name: `Renamed on ${name} at ${clock()}` });
@@ -210,7 +218,7 @@ function act(what) {
     if (what === 'delete') {
       const r = replica.all('SELECT key FROM posts ORDER BY published_at DESC LIMIT 1')[0];
       if (r) b.del('posts', r.key);
-      return r ? 'Deleted the newest post.' : 'No posts yet.';
+      return r ? 'Deleted the newest item.' : 'No items yet.';
     }
     return 'Nothing to do.';
   });
@@ -248,6 +256,7 @@ async function syncNow(reason) {
     } catch (e) {
       result.error = e.message;
       result.signedOut = e.name === 'SignedOut';
+      result.needsPermission = e.name === 'NeedsPermission';
     }
     result.ms = Math.round(performance.now() - t0);
     result.requests = net.requests - before.requests;
@@ -290,7 +299,7 @@ async function bigTest(total) {
           b.put('posts', `big-${stamp}-${i}`, { feed: 'test-feed', title: sentence(6 + Math.floor(Math.random() * 6)), author: `Author ${1 + Math.floor(Math.random() * 400)}`, link: `https://example.com/big/${i}`, published_at: stamp - (total - i) * 60_000, content: `<p>${sentence(80 + Math.floor(Math.random() * 140))}</p>`, is_read: 0, is_favorite: 0 });
         }
       });
-      post('progress', { text: `Recorded ${Math.min(total, start + 5000).toLocaleString()} of ${total.toLocaleString()} posts…` });
+      post('progress', { text: `Recorded ${Math.min(total, start + 5000).toLocaleString()} of ${total.toLocaleString()} items…` });
       await new Promise((r) => setTimeout(r, 0)); // let other messages through
     }
   });
@@ -354,8 +363,12 @@ const handlers = {
   async bigTest({ total }) { return bigTest(total); },
   restart,
   kdfTest,
-  async disconnect() { await leave(); await kvSet(K('provider'), undefined); provider = null; return status(); },
+  async disconnect() { await leave(); await kvSet(K('provider'), undefined); await kvSet(K('folder'), undefined); provider = null; return status(); },
   async useLocal() { await kvSet(K('provider'), 'local'); await connectProvider(); return status(); },
+  // The page passes the folder the person chose; its handle is kept for next time.
+  async useFolder({ handle, kind }) { await kvSet(K('folder'), { handle, kind }); await kvSet(K('provider'), 'folder'); await connectProvider(); return status(); },
+  // For the page to ask again for permission, which needs a tap there.
+  async folderHandle() { return (await kvGet(K('folder')))?.handle ?? null; },
 };
 
 self.onmessage = async ({ data }) => {

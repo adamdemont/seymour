@@ -2,11 +2,13 @@
 
 import { startSignIn, relayConfig, signOut, tokensFor, PROVIDERS } from './cloud/auth.js';
 import { pickFolder } from './cloud/google.js';
+import { folderSupported, chooseFolder, reconnect } from './cloud/folder.js';
 
 const $ = (s) => document.querySelector(s);
 const report = { spike: 'sync', version: 1, userAgent: navigator.userAgent, started: new Date().toISOString(), events: [] };
 let state = null;
 let googleParent = null;
+let folderHandle = null; // kept while Seymour waits for permission to use the folder again
 
 function logLine(text) {
   const el = $('#log');
@@ -75,6 +77,10 @@ async function drawStatus() {
   const missing = Object.keys(PROVIDERS).filter((p) => !cfg[p]?.ready);
   for (const b of document.querySelectorAll('[data-connect]')) b.disabled = !cfg[b.dataset.connect]?.ready;
   $('#not-ready').textContent = missing.length ? `Not set up yet: ${missing.map((p) => PROVIDERS[p].label).join(', ')}.` : '';
+  for (const b of document.querySelectorAll('[data-folder]')) b.disabled = !folderSupported();
+  $('#folder-note').textContent = folderSupported()
+    ? 'iCloud Drive: on Windows, install iCloud for Windows with iCloud Drive turned on, then choose iCloudDrive in your user folder; on a Mac, choose iCloud Drive in the sidebar. Seymour keeps its files in a Seymour folder there.'
+    : 'iCloud Drive and folders on this computer need Chrome or Edge on a computer.';
   if (LOCAL && !document.querySelector('[data-do="use-local"]')) {
     document.querySelector('#connect .row').insertAdjacentHTML('beforeend', '<button data-do="use-local">Local test storage</button>');
   }
@@ -84,10 +90,14 @@ async function drawStatus() {
   if (state.provider) {
     const a = state.account || {};
     if (a.signedOut) banner(`${state.provider.label} sign-in has ended. Disconnect, then connect again.`);
+    folderHandle = a.needsPermission ? await call('folderHandle') : null;
+    $('#reconnect').hidden = !a.needsPermission;
     // Not being allowed to read the account's name (403) doesn't affect syncing.
-    $('#account').innerHTML = a.error && a.status !== 403 ? `<span class="badge bad">Problem</span> ${esc(a.error)}`
+    $('#account').innerHTML = a.needsPermission ? `<span class="badge bad">Needs permission</span> ${esc(a.error)}`
+      : a.error && a.status !== 403 ? `<span class="badge bad">Problem</span> ${esc(a.error)}`
       : a.error ? `Connected to <strong>${esc(state.provider.label)}</strong> <span class="muted">(reconnect to show which account)</span>`
-        : `Connected to <strong>${esc(state.provider.label)}</strong> as ${esc(a.name || '')} ${a.email ? `(${esc(a.email)})` : ''}`;
+        : state.provider.id === 'folder' ? `Connected to <strong>${esc(state.provider.label)}</strong>`
+          : `Connected to <strong>${esc(state.provider.label)}</strong> as ${esc(a.name || '')} ${a.email ? `(${esc(a.email)})` : ''}`;
     $('#where').textContent = `Seymour's files go in ${state.provider.where}.`;
   }
 
@@ -132,10 +142,10 @@ function drawView(v) {
   $('#v-theme').textContent = v.theme;
   const p = v.posts || {};
   const count = (n, one, many) => `${(n || 0).toLocaleString()} ${n === 1 ? one : many}`;
-  $('#v-posts').textContent = `${count(p.n, 'post', 'posts')}, ${(p.unread || 0).toLocaleString()} unread, ${count(p.favorites, 'favorite', 'favorites')}${v.waiting ? `; ${count(v.waiting, 'change', 'changes')} waiting to upload` : ''}`;
+  $('#v-posts').textContent = `${count(p.n, 'item', 'items')}, ${(p.unread || 0).toLocaleString()} unread, ${count(p.favorites, 'favorite', 'favorites')}${v.waiting ? `; ${count(v.waiting, 'change', 'changes')} waiting to upload` : ''}`;
   $('#v-newest').innerHTML = v.newest.length
     ? v.newest.map((r) => `<tr><td class="${r.is_read ? 'read' : ''}">${esc(r.title)}</td><td>${r.is_favorite ? '★' : ''} ${r.is_read ? '<span class="badge info">Read</span>' : '<span class="badge ok">Unread</span>'}</td></tr>`).join('')
-    : '<tr><td class="muted" colspan="2">No posts yet.</td></tr>';
+    : '<tr><td class="muted" colspan="2">No items yet.</td></tr>';
 }
 
 /* ---------------------------------------------------------------- sync */
@@ -149,7 +159,8 @@ async function sync(reason) {
   lastSync = r;
   report.lastSyncs = (report.lastSyncs || []).concat(r).slice(-30);
   if (r.error) {
-    banner(r.signedOut ? 'Your cloud sign-in has ended. Disconnect, then connect again.' : `Sync failed: ${r.error}`);
+    banner(r.signedOut ? 'Your cloud sign-in has ended. Disconnect, then connect again.' : r.needsPermission ? r.error : `Sync failed: ${r.error}`);
+    if (r.needsPermission) await drawStatus();
     logLine(`Sync failed (${reason}): ${r.error}`);
   } else {
     banner('');
@@ -213,12 +224,29 @@ document.addEventListener('click', async (e) => {
   switch (b.dataset.do) {
     case 'save-name':
       return busy(b, async () => { await call('setName', { name: $('#device-name').value }); logLine('Device name saved.'); await drawStatus(); });
+    case 'use-icloud':
+    case 'use-folder':
+      // The picker must open straight from the tap, before anything else waits.
+      return busy(b, async () => {
+        const handle = await chooseFolder();
+        if (!handle) return;
+        await call('useFolder', { handle, kind: b.dataset.do === 'use-icloud' ? 'icloud' : 'folder' });
+        logLine(`Using ${handle.name} for Seymour's files.`);
+        await drawStatus();
+      });
+    case 'reconnect-folder':
+      return busy(b, async () => {
+        if (!folderHandle || !(await reconnect(folderHandle))) throw new Error('Seymour still needs permission to use the folder. Tap Reconnect folder, then choose Allow.');
+        logLine('Permission to use the folder granted.');
+        await drawStatus();
+        await sync('reconnected');
+      });
     case 'use-local':
       return busy(b, async () => { await call('useLocal'); await drawStatus(); });
     case 'disconnect':
       return busy(b, async () => {
         if (!confirm('Disconnect? This device leaves the library and its copy is removed. The library stays in your cloud storage.')) return;
-        if (state.provider.id !== 'local') await signOut(state.provider.id);
+        if (!['local', 'folder'].includes(state.provider.id)) await signOut(state.provider.id);
         await call('disconnect');
         await drawStatus();
       });
@@ -251,11 +279,11 @@ document.addEventListener('click', async (e) => {
       return busy(b, () => sync('button'));
     case 'big':
       return busy(b, async () => {
-        if (!confirm('Build 50,000 test posts and upload them? This takes a few minutes on a phone and uses about 50 MB of your cloud storage.')) return;
+        if (!confirm('Build 50,000 test items and upload them? This takes a few minutes on a phone and uses about 50 MB of your cloud storage.')) return;
         const t0 = performance.now();
         const r = await call('bigTest', { total: 50000 });
         report.bigTest = { ...r, totalMs: Math.round(performance.now() - t0) };
-        bigRow('Record 50,000 new posts', sec(r.times.record));
+        bigRow('Record 50,000 new items', sec(r.times.record));
         bigRow(`Upload them (${mb(r.uploadedBytes)})`, sec(r.times.upload));
         bigRow(`Write a snapshot (${mb(r.snapshotBytes)})`, sec(r.times.snapshot));
         drawView(await call('view'));
@@ -265,7 +293,7 @@ document.addEventListener('click', async (e) => {
         if (!confirm("Remove this device's copy and rebuild it from the newest snapshot?")) return;
         const r = await call('restart');
         report.restart = r;
-        bigRow(`Start fresh from the snapshot (${r.posts.toLocaleString()} posts)`, sec(r.ms));
+        bigRow(`Start fresh from the snapshot (${r.posts.toLocaleString()} items)`, sec(r.ms));
         await drawStatus();
       });
     case 'kdf':

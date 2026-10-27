@@ -13,7 +13,7 @@ const TEXT = /\.(md|js|mjs|html|css|json|jsonc|txt)$/;
 const IGNORE_FILES = new Set(['package-lock.json', 'docs/spelling.test.js', 'db/logs.test.js']);
 
 const ise = 'recogni|priori|customi|summari|optimi|minimi|maximi|apologi|reali|utili|finali|initiali|normali|seriali|authori|categori|synchroni|visuali|organi';
-const BRITISH = new RegExp(`\\b(licence|colours?|coloured|favourites?|behaviours?|centres?|catalogues?|cancell(ed|ing)|labell(ed|ing)|travell(ed|ing|er)|modell(ed|ing)|analys(e|ed|es|ing)|programmes?|defence|honour|grey|whilst|amongst|(${ise})s(e|ed|es|ing|ation|ations))\\b`, 'i');
+const BRITISH = new RegExp(`\\b(licence|colours?|coloured|favourites?|behaviours?|centres?|catalogues?|cancell(ed|ing)|labell(ed|ing)|travell(ed|ing|er)|modell(ed|ing)|analys(e|ed|ing)|programmes?|defence|honour|grey|whilst|amongst|(${ise})s(e|ed|es|ing|ation|ations))\\b`, 'i');
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
