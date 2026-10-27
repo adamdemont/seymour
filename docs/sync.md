@@ -2,8 +2,9 @@
 
 How one library stays the same on every device, using only the person's own cloud
 storage: the change-log format, merging, encryption, and how new devices start.
-Written in Phase 1 (October 2026), with [decision 4](decisions/0004-sync.md); Phase 3
-builds it.
+Written in Phase 1 (October 2026), with [decision 4](decisions/0004-sync.md), and updated
+for the Trash, item types and resubscribing with
+[decision 8](decisions/0008-trash-types-resubscribing.md); Phase 3 builds it.
 
 | File | What it is |
 | --- | --- |
@@ -23,10 +24,12 @@ builds it.
   other, and any provider's plain file storage is enough.
 - **Changes merge by fixed rules** that give the same library whatever order they arrive
   in, however often, with clocks that are wrong. The most recent change wins.
-- **Deletes are for good.** A post you deleted can't come back because another device
-  fetched it again, and deleting a feed takes its posts with it on every device.
-- **A new device downloads the database itself.** For 100,000 posts that's 69 MB,
-  readable 4 seconds after it arrives.
+- **Deleting goes through the Trash.** Moving something there, or back, is an ordinary
+  change. Deleting it from the Trash is for good: an item you deleted can't come back
+  because another device fetched it again (unless you resubscribe and ask for it), and
+  deleting a feed takes its items with it on every device.
+- **A new device downloads the database itself.** For 100,000 items that's {{SNAP_MB}},
+  readable {{SNAP_READY}} after it arrives.
 - **An optional passphrase encrypts everything,** so the cloud provider can't read the
   library.
 
@@ -42,7 +45,7 @@ Personal/
   logs/<device>-<first>-<last>.seylog            a device's changes, numbered, never edited
   snapshots/<stamp>-<device>.seysnap             the whole library, for starting a device
   snapshots/<stamp>-<device>.vector.json         which changes that snapshot includes
-  media/<post key>.<ext>                         only if "Sync media files" is on (off by default)
+  media/<item key>.<ext>                         only if "Sync media files" is on (off by default)
 ```
 
 - **Flat folders,** so any provider lists a whole library in a few requests.
@@ -57,51 +60,62 @@ Personal/
 A log file holds up to 5,000 changes. Each change is:
 
 ```js
-{ h: "0mvx3b9k400002gq4ri7hzvbmx", o: "set", t: "Posts", k: "1fV3...", v: { ReadAt: 1792750000000 } }
+{ h: "0mvx3b9k400002gq4ri7hzvbmx", o: "set", t: "Items", k: "1fV3...", v: { ReadAt: 1792750000000 } }
 ```
 
 | | |
 | --- | --- |
 | `h` | Its stamp: the time, a counter and the device. Comparing two stamps says which change is newer, and every device agrees (hybrid logical clock, [spike 2](../spikes/README.md#spike-2-sync-through-the-persons-own-cloud-storage)) |
 | `o` | `put` creates a row, `set` changes some of its columns, `del` deletes it |
-| `t`, `k` | The table and the row's key. `ks` instead of `k`: one change for many rows ("mark 30,000 posts read") |
+| `t`, `k` | The table and the row's key. `ks` instead of `k`: one change for many rows ("mark 30,000 items read") |
 | `v` | Column values. A link to another row is that row's key, not this device's ID |
 
 Every column of a synced table is one of these, set out in
 [`sync/spec.js`](../sync/spec.js):
 
-- **Fixed:** written when the row is created and never changed by sync (a post's text,
-  its feed, when it was published).
-- **In a group:** columns that change together, by `set`. A post's groups include
+- **Fixed:** written when the row is created (an item's text, its feed, when it was
+  published). When a feed changes an item it already sent (an event moved, an alert
+  updated, an incident resolved), the device that notices sends the item again as a put,
+  and the newest put's fixed columns win (rule 3).
+- **In a group:** columns that change together, by `set`. An item's groups include
   `filing` (category and who filed it), `read`, `favorite`, `saved`, `playback`, `mark`,
-  `notes` and `fullText` (the whole article and its word count). Grouping means a merge
-  can never take one change's category and another's filer.
-- **Device-only** columns (when a feed was last checked...) aren't listed, so they never
-  sync.
+  `type` (a type you gave it), `trash` (when it went to the Trash, and with what),
+  `notes`, `fullText` (the whole article and its word count) and `transcript`. Grouping
+  means a merge can never take one change's category and another's filer.
+- **Device-only** columns (when a feed was last checked...) and columns each device works
+  out for itself (an item's type, whether its feed is in the Trash) aren't listed, so they
+  never sync.
 
-A post's text (`PostBodies`) travels with the post as part of the same row.
+An item's text (`ItemBodies`) travels with the item as part of the same row.
 
 ## Merging
 
 The rules, for every row:
 
 1. **A row exists once it's been put, until it's deleted.** A put after a delete does
-   nothing: deletes are for good. Tags on a post and places in Up Next are switched on
-   and off instead of deleted, so they can come back; settings are never deleted
-   (resetting one sets it back to the default).
+   nothing: deletes are for good. Moving something to the Trash isn't a delete but a set
+   to its `trash` group, so restoring it is just another set; only deleting from the
+   Trash, or emptying it, sends a delete. Tags and places in Up Next are switched on and
+   off instead of deleted, so they can come back; settings are never deleted (resetting
+   one sets it back to the default).
 2. **Each group shows its newest set.** Until there is one, it shows the newest put's
    value. A put's values are defaults that never undo a deliberate change, so a second
-   device fetching a post you've read can't mark it unread.
+   device fetching an item you've read can't mark it unread.
 3. **Fixed columns come from the newest put.**
-4. **A post belongs to its feed.** It exists only while its feed does. Deleting a feed is
-   one change, and on every device it takes all the feed's posts, including posts another
-   device fetched at the same moment. A post that arrives before its feed waits until
-   the feed arrives. Tags on a post or in Up Next go the same way.
+4. **An item belongs to its feed.** It exists only while its feed does. Deleting a feed
+   for good is one change, and on every device it takes all the feed's items, including
+   items another device fetched at the same moment. An item that arrives before its feed
+   waits until the feed arrives. Tags on an item or its place in Up Next go the same way.
 5. **A link to a row that was deleted reads as empty.** A link to a row that hasn't
    arrived yet fills in when it does.
-6. **A post's type follows its feed** on every device, worked out by the database; only
-   posts added by hand keep their own.
-7. **The newest change wins,** and a change made after seeing another always counts as
+6. **Each device works out an item's type and whether its feed is in the Trash** from
+   columns that sync (the type you gave it, what it holds, its feed's type, the feed's
+   place in the Trash), so they never conflict and changing a feed's type or trashing a
+   feed is one change, not one per item.
+7. **A row's delete stamp is the oldest delete that reached it,** so when two devices
+   delete the same item, every device ends up with the same stamp. Resubscribing relies
+   on it (see [Keys](#keys)).
+8. **The newest change wins,** and a change made after seeing another always counts as
    newer, so a phone whose clock runs fast can't override what you did since.
 
 These rules give the same library whatever order changes arrive in, and applying a
@@ -113,11 +127,11 @@ server deciding the order.
 | Question | Answer |
 | --- | --- |
 | How a change names the rows it links to, and how a link to a missing row resolves the same way everywhere | By key (rule 5). A link to a deleted row is empty on every device; deletes are final, so nothing can come back to change that. A link to a row not yet received is noted in `SyncWaiting` and filled in when the row arrives, so the order changes arrive in doesn't matter. |
-| A feed deleted on one device while another adds posts to it | Rule 4: deleting a feed deletes its posts everywhere, whatever order the changes arrive in. One change, not one per post. |
+| A feed deleted on one device while another adds items to it | Rule 4: deleting a feed for good deletes its items everywhere, whatever order the changes arrive in. One change, not one per item. Moving a feed to the Trash takes its items with it the same way (rule 6). |
 | Two devices making "Networking" under the same subcategory, or the same feed under different addresses | Most of these merge on their own, because keys come from names and addresses (see [Keys](#keys)). The rest are found when they arrive and shown as a problem with a **Merge them** button (see [Duplicates](#duplicates)). |
 | A fetch refreshing a row must never bring it back after a delete | Rule 1: a put after a delete does nothing. |
 | The playback position changes every few seconds while playing | A newer position replaces the older one in the outbox while it hasn't been uploaded, so one position goes per sync. |
-| "Mark everything read" as one change, not 30,000 | One change lists every key (`ks`). For 30,000 posts it's 515 KB compressed against 635 KB as separate changes; the random keys are most of it either way. |
+| "Mark everything read" as one change, not 30,000 | One change lists every key (`ks`). For 30,000 items it's 515 KB compressed against 635 KB as separate changes; the random keys are most of it either way. |
 | What a new device downloads | The database file itself (see [New devices](#new-devices)). |
 | Devices on different versions | Changes for tables or columns a device doesn't know are refused whole, never half-applied (see [Versions](#versions)). |
 
@@ -129,15 +143,25 @@ same thing make one row, not two.
 
 | Rows | Key made from |
 | --- | --- |
-| Feeds | The address they were first added with. A feed added again after being deleted gets a random key. |
-| Posts from a feed | The feed's key and the item's id in that feed |
+| Feeds | The address they were first added with. A feed deleted for good and subscribed to again gets the next key after the old one (`feedKeyToAdd`), so two devices that resubscribe still make one feed. Starting fresh when resubscribing makes a new copy with a random key. |
+| Items from a feed | The feed's key and the item's id in that feed. An item brought back by resubscribing gets the next key after its old one (below). |
+| Titles | The source they were found in and their id there |
 | Categories, subcategories, topics | The parent's key and the name, ignoring case and spaces. If that key was deleted, or a renamed row already has it, a random key. |
 | Tags | The name, the same way |
 | Built-in dashboard widgets | Their type |
 | Settings | The setting's key |
-| A post's tag, a feed's tag | The two keys, separated by a space |
-| A place in Up Next | The post's key |
-| Posts added by hand, rules, saved searches, themes, your charts | Random |
+| An item's, feed's or title's tag | The two keys, separated by a space |
+| A place in Up Next | The item's key |
+| Items and titles added by hand, rules, saved searches, themes, your charts | Random |
+
+**Bringing deleted items back.** Resubscribing with "also restore deleted items" sets the
+feed's `ForgiveDeletesBefore` to that moment. When the feed is fetched, an item whose key
+was deleted before then comes back under the next key, a key derived from the old one
+(`itemKeyToFetch` in [`db/keys.js`](../db/keys.js)). The old key stays deleted, so none of
+the rules above change; every device works out the same next key from the same delete
+stamp (rule 7), so two devices fetching the item still make one row; and a delete after
+the resubscribe is newer than the feed's stamp, so it holds. A device that hasn't heard of
+the resubscribe yet just leaves the item deleted until it has.
 
 ## Duplicates
 
@@ -149,10 +173,10 @@ Some duplicates can't merge by key:
 When one arrives, the device opens a problem in the Logs tab ([`feed.duplicate` and
 `organize.duplicate-name`](logs.md#the-catalog)) with a **Merge them** button.
 
-- **Merging two categories or tags** moves every post, feed, child and tag from one to the
-  other, then deletes the empty one.
-- **Merging two feeds** keeps every post. Posts both feeds have get the newer read,
-  favorite, filing, tags and notes; posts only the second one has are re-created under
+- **Merging two categories or tags** moves every item, feed, title, child and tag from one
+  to the other, then deletes the empty one.
+- **Merging two feeds** keeps every item. Items both feeds have get the newer read,
+  favorite, filing, tags and notes; items only the second one has are re-created under
   the first. Then the second feed is deleted.
 
 Either way it's an ordinary set of changes, so every device ends up the same.
@@ -164,10 +188,11 @@ snapshot, then reads the logs written after it.
 
 **A snapshot is the library's database file,** minus everything that belongs to one
 device: logs, problems, offline items, Undo, running totals, event dates, device
-settings, the outbox, and the search index, which the new device rebuilds itself. It
+settings, the outbox, and the search indexes, which the new device rebuilds itself. It
 does keep the sync stamps, held rows and waiting links, so nothing in flight is lost.
 
-Measured at 1,000 feeds and 100,000 posts, with the sync stamps a real library carries:
+Measured at 1,000 feeds and 100,000 items, with the sync stamps a real library carries
+(re-measured on October 27 with the new columns):
 
 | | Database file | Rows, one by one (spike 2's way) |
 | --- | --- | --- |
@@ -178,7 +203,7 @@ Measured at 1,000 feeds and 100,000 posts, with the sync stamps a real library c
 
 These are desktop figures; on the Pixel 3a, roughly 4 to 5 times slower, that's about 20
 seconds against nearly 4 minutes. The file is a little bigger, but the new device skips
-rebuilding 100,000 posts' worth of indexes. Spike 2 kept the row stream "until the phone
+rebuilding 100,000 items' worth of indexes. Spike 2 kept the row stream "until the phone
 tests decide"; with the real schema's indexes, the measurement decides.
 
 - **Who writes snapshots:** any device on the newest version in the library. One is
@@ -202,7 +227,7 @@ tests decide"; with the real schema's indexes, the measurement decides.
 - **Stamps** for old changes go once every device has every change older than a horizon,
   which each device reports in its `devices/` file. A delete's stamp is kept for good, so a
   deleted row stays deleted, and an old set keeps an empty mark so a late put can't undo
-  it. For 100,000 posts the stamps take 9.2 MB, and 1.8 MB once pruned.
+  it. For 100,000 items the stamps take {{STAMPS}}.
 
 ## Encryption
 
@@ -218,7 +243,7 @@ As proven in spike 2:
 - **A forgotten passphrase means a lost cloud copy,** and the app says so before you set
   one. Each device's own copy keeps working.
 - **What the provider can still see:** that it's a Seymour library, the file names (random
-  device ids, change counts, times) and sizes. Never names, posts, feeds or settings.
+  device ids, change counts, times) and sizes. Never names, items, feeds or settings.
 - **Each device keeps the unlocked key** in its own
   [encrypted store](security.md#secrets-on-the-device), so it doesn't ask every time.
 
@@ -231,10 +256,10 @@ As proven in spike 2:
 - **On real devices** (spike 2), sending a change took 1.4 to 3.3 seconds, and a routine
   check with nothing new took 0.2 to 1.1 seconds, inside the Requirements' 60 seconds.
 - **Offline,** changes wait in `SyncOutbox`; the sync indicator shows how many.
-- **Undo and deletes:** since deletes are for good, a delete waits out the Undo period
-  (10 seconds) before it reaches the library and the outbox. Until then it's only hidden,
-  and Undo just cancels it. Other actions (marking read, filing) are undone with ordinary
-  new changes.
+- **Undo and deletes:** moving something to the Trash is undone like any other change.
+  Deleting from the Trash is for good, so it waits out the Undo period (10 seconds) before
+  it reaches the library and the outbox. Until then it's only hidden, and Undo just
+  cancels it. Other actions (marking read, filing) are undone with ordinary new changes.
 - **Problems** (access expired, the cloud full, no connection for a day) open problems in
   the Logs tab with their fixes ([`sync.*`](logs.md#sync)).
 
@@ -257,43 +282,48 @@ As proven in spike 2:
 
 **The transport** (files, providers, encryption, snapshots, recovery) was proven in
 [spike 2](../spikes/README.md#spike-2-sync-through-the-persons-own-cloud-storage). That
-covered all three providers on real devices and a 50,000-post library on the Pixel 3a. It
+covered all three providers on real devices and a 50,000-item library on the Pixel 3a. It
 also covered 300 randomized runs: 411,569 changes through a cloud folder that lost
 requests and listed files late, with clocks up to two hours wrong. Every device matched.
 
 **The merge rules on the real schema** are tested here:
 
 - [`sync/merge.test.js`](../sync/merge.test.js) checks each rule with two or three
-  devices exchanging changes in different orders. It covers posts fetched again, deleted
-  posts and feeds, groups, rows and links arriving early, tags, many rows in one change,
-  names, pruning, playback positions, and changes from a newer version.
+  devices exchanging changes in different orders. It covers items fetched again, deleted
+  items and feeds, groups, rows and links arriving early, tags, many rows in one change,
+  names, pruning, playback positions, changes from a newer version, the Trash, two
+  devices deleting the same item, resubscribing with deleted items restored, item types,
+  a feed changing an item it already sent, and titles.
 - [`sync/simulate.js`](../sync/simulate.js) mixes everything at random. Each run has 2 to
-  5 devices with clocks up to two hours wrong, making every kind of change the app makes.
-  They exchange changes in random pieces, late, sometimes twice. Devices join from a copy
-  of another's database, and old stamps are pruned. At the end it checks:
+  5 devices with clocks up to two hours wrong, making every kind of change the app makes,
+  including the Trash, emptying it, the three ways of resubscribing, items' own types,
+  feeds changing items, and titles. They exchange changes in random pieces, late,
+  sometimes twice. Devices join from a copy of another's database, and old stamps are
+  pruned. At the end it checks:
   - every device matches every other, and a fresh device that applies every change in a
     different order
-  - running totals match a recount, the search index matches the posts, and every link
-    points somewhere real
+  - running totals match a recount, the search indexes match the items and titles, every
+    item's type and Trash state match its feed, and every link points somewhere real
   - nothing is left waiting
-  - no deleted post or feed came back, and no post outlived its feed
+  - no deleted item or feed came back, an item came back under a new key only after its
+    old one was deleted, and no item outlived its feed
 
-**Result** (`STEPS=1500 npm run simulate:sync`, October 23): 300 runs and 276,424
-changes; nothing failed. Along the way:
+**Result** (`STEPS=1500 npm run simulate:sync`, October 27, with the Trash, item types,
+resubscribing and titles): 300 runs and 284,972 changes; nothing failed. Along the way:
 
 - 767 devices joined from a copy of another's library
-- old stamps were pruned 21,838 times
-- 6,139 deliveries repeated changes already applied
-- 3,265 unsent playback positions were replaced
+- old stamps were pruned 21,758 times
+- 6,150 deliveries repeated changes already applied
+- 2,733 unsent playback positions were replaced
 
-The new rules came into play constantly:
+The rules came into play constantly:
 
-- 55,357 puts refused because the row had been deleted
-- 40,158 rows waited for their parent, and 8,779 links for their row
-- 459,730 rows went with a deleted parent (counted on every device)
+- 52,174 puts refused because the row had been deleted
+- 28,552 rows waited for their parent, and 5,827 links for their row
+- 415,081 rows went with a deleted parent (counted on every device)
 
-Every device matched every other and a fresh replay, and no deleted post or feed came
-back.
+Every device matched every other and a fresh replay, every item's type and Trash state
+matched its feed, and no deleted item or feed came back.
 
 ## For Phase 3
 
@@ -306,5 +336,7 @@ back.
 - **The horizon:** each device reports in its `devices/` file how far it has every change;
   the minimum across active devices is the library's horizon.
 - **Duplicates:** detecting them on arrival, and the two merge actions.
+- **The fetcher:** working out keys with `feedKeyToAdd` and `itemKeyToFetch`, and
+  sending an item again when its feed changes it.
 - **On the phones:** streaming a snapshot in and out of browser storage, and how long a
-  new phone takes with a 100,000-post library.
+  new phone takes with a 100,000-item library.
