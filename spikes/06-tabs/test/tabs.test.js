@@ -168,3 +168,30 @@ test('a tab whose take-over is cut short by another goes back to working through
   const { leaders } = await leaderOf();
   assert.equal(leaders.length, 1);
 });
+
+// Found on Samsung Internet, October 27: after the phone was unlocked, a hidden tab woke
+// and took charge, and the tab being used carried on working through it.
+test('a hidden tab that takes charge on its own hands the library to the tab being used', { skip, timeout: 60_000 }, async () => {
+  const ctx = await browser.newContext();
+  try {
+    const tab = async () => {
+      const p = await ctx.newPage();
+      await p.goto(`${server.origin}/06-tabs/`);
+      await p.waitForFunction(() => window.__spike?.lib.role === 'leader' || (window.__spike?.lib.role === 'follower' && window.__spike.lib.leader));
+      return p;
+    };
+    const used = await tab();
+    const hidden = await tab();
+    await hidden.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await used.waitForFunction(() => window.__spike.lib.role === 'leader');
+    // The hidden tab takes the library as it would on waking.
+    await hidden.evaluate(() => window.__spike.lib.steal('woke', performance.now()));
+    await used.waitForFunction(() => window.__spike.lib.role === 'leader' && window.__results.takeovers.at(-1)?.reason === 'shown', null, { timeout: 15_000 });
+    assert.equal(await hidden.evaluate(() => window.__spike.lib.role), 'follower');
+  } finally {
+    await ctx.close();
+  }
+});

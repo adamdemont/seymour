@@ -318,6 +318,11 @@ export class Library {
         this.emit('leader', { tab: m.from, reason: m.reason, gapMs: m.reason === 'woke' ? null : m.gapMs ?? gap, openMs: m.openMs });
         this.emit('role');
         if (resend) for (const [requestId, entry] of this.pending) this.dispatch(requestId, entry);
+        // The tab being used should be in charge. A hidden tab that took charge on its own
+        // (on waking, or after the tab in charge closed or froze) hands it over to this
+        // one; a hidden tab that was asked to take charge keeps it.
+        if (this.visible && this.role === 'follower' && !m.visible && m.from !== this.tab
+          && !['asked', 'button', 'hello'].includes(String(m.reason).replace(' (no answer)', ''))) this.takeCharge('shown');
         break;
       }
       case 'want-charge':

@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11) and on Chrome (Galaxy S21): nothing lost or doubled through hand-overs, closing, and ten minutes with the phone locked and both tabs frozen; Samsung Internet and the Pixel 3a to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11), and on Chrome and Samsung Internet (Galaxy S21): nothing lost or doubled through hand-overs, closing, and 10 to 16 minutes with the phone locked and both tabs frozen; the Pixel 3a to do |
 
 ## Running locally
 
@@ -605,8 +605,25 @@ waking was called "first tab", with ten minutes "unavailable" that was really th
 phone asleep; and the main tab's take-over on being shown was called "asked to by a
 step".
 
+### Samsung Internet on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.9–8.2 ms (search 8.2 ms) |
+| The same through the other tab | 1.3–9.9 ms |
+| A change heard by the other tab | 0.9–2.4 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 16,787 of 16,787 arrived exactly once; counts match; library unavailable 276–350 ms each time; longest wait 349 ms |
+| Phone locked for 15 min 46 s, the helper tab in charge | Samsung Internet froze both tabs. On unlocking, the library answered in 220 ms, and 3,584 changes after all arrived once |
+| The tab in charge closed during a stream of changes | Library unavailable 299 ms; 29,992 of 29,992 arrived once; longest wait 320 ms |
+
+Samsung Internet (version 30, on Chromium 143) behaved like Chrome, with one
+difference: on unlocking, the hidden helper tab woke and took charge (opening the
+library took 763 ms), and the tab being used carried on working through it rather than
+taking over. Nothing was lost, but the design wants the tab in use in charge, since a
+hidden one can be frozen again at any moment. Fixed: when a hidden tab takes charge on
+its own, a visible tab now asks for the library at once; a test covers it.
+
 ### To check on devices
 
-Samsung Internet on the Galaxy S21, and Chrome on the Pixel 3a: the six steps on the
-page. Phones freeze and discard background tabs sooner than computers, so step 4
+Chrome on the Pixel 3a: the six steps on the page. Phones freeze and discard background tabs sooner than computers, so step 4
 matters most there.
