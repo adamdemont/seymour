@@ -36,7 +36,7 @@
 //   kind 3  end: JSON with the size and time, or the problem if it failed
 //   kind 4  the whole batch is done
 //
-// The answer isn't labelled as text, so Cloudflare doesn't compress it: compressing costs
+// The answer isn't labeled as text, so Cloudflare doesn't compress it: compressing costs
 // far more computing time than the free plan allows (about a second for 23 MB in spike 3).
 
 import { safeFetch, FetchProblem, LIMITS } from './fetcher.js';

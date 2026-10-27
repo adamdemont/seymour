@@ -1,0 +1,38 @@
+// Seymour is written in American English: in the app, the docs, the comments and the
+// tests. This keeps British spellings from creeping back in.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const SKIP = new Set(['node_modules', '.git', '.wrangler', 'vendor', 'lib']);
+const TEXT = /\.(md|js|mjs|html|css|json|jsonc|txt)$/;
+const IGNORE_FILES = new Set(['package-lock.json', 'docs/spelling.test.js', 'db/logs.test.js']);
+
+const ise = 'recogni|priori|customi|summari|optimi|minimi|maximi|apologi|reali|utili|finali|initiali|normali|seriali|authori|categori|synchroni|visuali|organi';
+const BRITISH = new RegExp(`\\b(licence|colours?|coloured|favourites?|behaviours?|centres?|catalogues?|cancell(ed|ing)|labell(ed|ing)|travell(ed|ing|er)|modell(ed|ing)|analys(e|ed|es|ing)|programmes?|defence|honour|grey|whilst|amongst|(${ise})s(e|ed|es|ing|ation|ations))\\b`, 'i');
+
+function* files(dir) {
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue;
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) yield* files(path);
+    else if (TEXT.test(name)) yield path;
+  }
+}
+
+test('the repository uses American spelling', () => {
+  const found = [];
+  for (const path of files(root)) {
+    const rel = relative(root, path);
+    if (IGNORE_FILES.has(rel)) continue;
+    readFileSync(path, 'utf8').split('\n').forEach((line, i) => {
+      const m = line.match(BRITISH);
+      if (m) found.push(`${rel}:${i + 1}: ${m[0]}`);
+    });
+  }
+  assert.deepEqual(found, []);
+});

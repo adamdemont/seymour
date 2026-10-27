@@ -266,7 +266,7 @@ one-step read (`readAtLeast`) brought that down to about 5.
   large feed that answers "unchanged" goes back into batches; when it changes, the relay
   hands it back unread and the app fetches it on its own.
 - **Nothing is compressed by the relay.** Compressing costs far more computing time than
-  the free plan allows, so batch answers aren't labelled as text.
+  the free plan allows, so batch answers aren't labeled as text.
 
 ### How it works
 
