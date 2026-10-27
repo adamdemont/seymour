@@ -16,9 +16,9 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | SeatGeek | Event search | Free; limits not published | Set up |
 | Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Requested by email; waiting for the key |
-| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Set up; asked by email whether a free public app qualifies |
+| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Key not set yet; asked by email on October 25 whether a free public app qualifies |
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
-| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Registered; used when Box sync is built |
+| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; used when Box sync is built |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
 
 Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
@@ -94,6 +94,9 @@ and Feature list now match.
 - **Where each key goes:** Cloudflare dashboard → **Workers & Pages** → **seymour** →
   **Settings** → **Variables and Secrets** → **Add**. Type **Secret**, the name exactly
   as given below, the key as the value, then **Deploy**. Never paste a key into a chat.
+- **Public ids aren't added there:** `DROPBOX_APP_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`,
+  `GOOGLE_PROJECT_NUMBER` and `MICROSOFT_CLIENT_ID` are public, so they live in
+  `wrangler.jsonc` and every deploy sets them.
 - **To check:** open https://seymourfeeds.com/api/health. Under `keys`, each service you've
   set up shows `true`. It shows only whether a key is there, never the key.
 
