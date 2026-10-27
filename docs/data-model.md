@@ -537,7 +537,7 @@ dashboard's items per month come from five small tables kept exact by triggers o
 and `ItemTags`. Each trigger takes an item's old share off the total it was in and adds
 its new share to the one it's in now, so any mix of changes in one update adds up; an
 item in the Trash counts as nothing. Category totals are kept for each item's own
-category, and the app adds up each branch (about 0.15 ms). Bulk changes put a row in
+category, and the app adds up each branch (about 0.1 ms). Bulk changes put a row in
 `TotalsPaused`, change the items, and adjust each affected total once, all in one
 transaction (spike 1: 25 ms instead of 395 ms on the Pixel 3a). The tests check the totals
 against a full recount after 3,000 random changes, in and out of the Trash.
@@ -562,9 +562,9 @@ Trash included, because links and the Trash's own lists need them; the lists tha
 them add `NOT InTrash`. A test checks that each list's query uses the index made for it.
 
 The three "...Unread" indexes earn their place in a library where most items have been
-read: without them, lists like "Videos, unread" took 9 ms instead of 1 ms (an estimated
-40 ms instead of 4 on a Pixel 3a). They make marking thousands of items read or unread
-about 50% slower, which happens in the background.
+read: without them, a category branch's unread list took 9 ms instead of 1 ms here (an
+estimated 40 ms instead of 5 on a Pixel 3a). They make marking thousands of items read or
+unread about 50% slower, which happens in the background.
 
 A category's whole branch (the category, its subcategories and their topics) opens as
 one index scan per level, merged in date order (`... UNION ALL ... ORDER BY PublishedAt
@@ -573,8 +573,8 @@ DESC LIMIT 200`), so it stops after 200 items however big the branch is.
 **Search.** `ItemSearch` supports words, "quoted phrases", excluded words, prefixes
 (`secu*`), titles only (`Name:`) and transcripts only (`Transcript:`), all ignoring
 accents. Results should sort like every other list, newest first: that takes
-{{SEARCH_NEWEST}} here for typical searches and {{SEARCH_WORST}} for a word in nearly
-every item. Sorting by best match ranks every match first and took up to {{SEARCH_BEST}}
+3–17 ms here for typical searches and 61 ms for a word in nearly
+every item. Sorting by best match ranks every match first and took up to 136 ms
 here, likely over the 300 ms target on a slow phone, so if Phase 3 offers it, it should
 show the newest-first results at once and re-sort when ranking finishes. `TitleSearch`
 does the same for the titles you track.
@@ -587,7 +587,30 @@ WebAssembly build and times what the app does. Figures are from the development 
 October 27, 2026. Spike 1 found the Pixel 3a, the slowest test phone, roughly 4 to 5 times
 slower than a desktop.
 
-{{MEASURE_TABLE}}
+| | 30% unread | 2% unread |
+| --- | --- | --- |
+| Any list of 200 items (22 kinds) | 0.2–2.0 ms | 0.1–3.0 ms |
+| Sidebar counts | 0.06–3.2 ms | 0.05–3.5 ms |
+| Search, newest first | 3–17 ms; 61 ms worst case | 3–17 ms; 56 ms worst case |
+| Mark one item read | 0.4 ms | 0.4 ms |
+| Mark 500 items read | 11 ms | 12 ms |
+| Mark everything read | 366 ms (30,000 items) | 64 ms (2,000 items) |
+| Mark 20,000 items unread | 274 ms | 289 ms |
+| Move 1,000 items to the Trash | 20 ms | 27 ms |
+| Move the busiest feed to the Trash, with its 450 items | 9 ms | 14 ms |
+| Empty the Trash (1,000 items) | 66 ms | 89 ms |
+| Delete 1,000 items for good | 44 ms | 59 ms |
+| Change the busiest feed's type, moving its 450 items | 6 ms | 6 ms |
+| Add 200 items from a refresh | 114 ms | 98 ms |
+| Slowest dashboard widget (frequent authors, all time) | 86 ms | 77 ms |
+| Database size | 352 MB | 351 MB |
+
+Of the 352 MB, the item text is 204 MB, the search index 119 MB, and the list rows with
+all their indexes 26 MB. Against the first measurements on October 23, the new columns,
+the Trash and worked-out types changed little: every list and search is within a few
+milliseconds of before, and bulk changes within about 10%. At 4 to 5 times slower, every list and search
+would still be well inside the Requirements' targets on the Pixel 3a; Phase 3's first
+builds will confirm it on the phones.
 
 ## Changing the schema later
 

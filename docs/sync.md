@@ -28,8 +28,8 @@ for the Trash, item types and resubscribing with
   change. Deleting it from the Trash is for good: an item you deleted can't come back
   because another device fetched it again (unless you resubscribe and ask for it), and
   deleting a feed takes its items with it on every device.
-- **A new device downloads the database itself.** For 100,000 items that's {{SNAP_MB}},
-  readable {{SNAP_READY}} after it arrives.
+- **A new device downloads the database itself.** For 100,000 items that's 69 MB,
+  readable 2 seconds after it arrives.
 - **An optional passphrase encrypts everything,** so the cloud provider can't read the
   library.
 
@@ -197,12 +197,12 @@ Measured at 1,000 feeds and 100,000 items, with the sync stamps a real library c
 | | Database file | Rows, one by one (spike 2's way) |
 | --- | --- | --- |
 | Download, compressed | 69 MB | 60 MB |
-| Making it on the sending device | 13 s | 19 s |
-| New device: ready to read | **4.3 s** | **50 s** |
-| New device: search ready | 21 s (built in the background) | with the rows |
+| Making it on the sending device | 15 s | 18 s |
+| New device: ready to read | **2.0 s** | **62 s** |
+| New device: search ready | 20 s (built in the background) | with the rows |
 
-These are desktop figures; on the Pixel 3a, roughly 4 to 5 times slower, that's about 20
-seconds against nearly 4 minutes. The file is a little bigger, but the new device skips
+These are desktop figures; on the Pixel 3a, roughly 4 to 5 times slower, that's about 10
+seconds against about 5 minutes. The file is a little bigger, but the new device skips
 rebuilding 100,000 items' worth of indexes. Spike 2 kept the row stream "until the phone
 tests decide"; with the real schema's indexes, the measurement decides.
 
@@ -214,7 +214,7 @@ tests decide"; with the real schema's indexes, the measurement decides.
 - **Loading:** download, check and decrypt each piece, decompress into a new database
   file, open it, check that it's exactly a Seymour library (0.2 s; see
   [security.md](security.md#library-files-from-outside)), run any migrations for this
-  version, rebuild the running totals (0.4 s), then pull the newer logs. The search index
+  version, rebuild the running totals (0.6 s), then pull the newer logs. The search index
   builds in the background.
 - **Phase 3 checks on the phones** that a snapshot can stream out of and into the
   browser's storage without holding the whole file in memory.
@@ -227,7 +227,7 @@ tests decide"; with the real schema's indexes, the measurement decides.
 - **Stamps** for old changes go once every device has every change older than a horizon,
   which each device reports in its `devices/` file. A delete's stamp is kept for good, so a
   deleted row stays deleted, and an old set keeps an empty mark so a late put can't undo
-  it. For 100,000 items the stamps take {{STAMPS}}.
+  it. For 100,000 items the stamps take 9.3 MB, and 1.8 MB once pruned.
 
 ## Encryption
 
