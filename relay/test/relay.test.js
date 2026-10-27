@@ -181,7 +181,7 @@ test('a batch checks many feeds in one request and reports each one', async () =
   ];
   const res = await post('/api/fetch-batch', { items });
   assert.equal(res.headers.get('x-seymour-format'), 'frames-3');
-  // Not labelled as text, so Cloudflare doesn't spend computing time compressing it.
+  // Not labeled as text, so Cloudflare doesn't spend computing time compressing it.
   assert.equal(res.headers.get('content-type'), 'application/octet-stream');
   const out = await frames(res);
   assert.equal(out.at(-1).details.done, true);
