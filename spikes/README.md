@@ -550,10 +550,27 @@ while its worker keeps the files.
   its worker keeps the files. Chrome warns before freezing, which the design uses. The
   device checks show whether Android's Chrome and Samsung Internet always do.
 
+### The test page
+
+The page walks through six steps from one main tab: open a helper tab, speed (with this
+tab in charge, then through the helper), hand-overs, leaving Seymour in the background
+for six minutes, closing the tab in charge, and copying the results. The main tab opens
+the helper and later closes it, puts it in charge when a step needs that, and collects
+every result, so one copy holds everything. Results are kept for the tab
+(sessionStorage), so a reload, or a phone reloading a tab it discarded in the
+background, loses nothing. An automated test presses the six steps in order in
+Chromium.
+
+### Edge on Windows, first run (October 27, version 1 of the page)
+
+With the tab in charge: unread list 1.2 ms, search 4.3 ms, counts 0.3 ms, marking an item
+read 0.6 ms, and a change heard by the other tab in 0.6 ms. The library changed tabs 7
+times (switching tabs and the hand-over test), unavailable for 0.28 to 0.40 s each
+time; the tab letting go took 25 to 51 ms. The hand-over test's own results were in the
+other tab's copy, and the closing and background checks weren't run: version 1's
+instructions spread the steps and results across tabs, which version 2 fixes.
+
 ### To check on devices
 
-Edge on Windows; Chrome and Samsung Internet on the Galaxy S21; Chrome on the Pixel 3a;
-and the installed app alongside a browser tab. On each: the speed check in both tabs,
-the hand-over test, the closing test, and switching tabs with one left in the background
-for more than five minutes.
-
+Edge on Windows; Chrome and Samsung Internet on the Galaxy S21; Chrome on the Pixel 3a.
+On each, the six steps on the page.
