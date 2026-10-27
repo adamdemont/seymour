@@ -106,7 +106,7 @@ function reasonText(reason = '') {
   const base = reason.replace(' (no answer)', '');
   const text = {
     first: 'first tab', closed: 'the tab in charge closed', frozen: 'the tab in charge was frozen by the browser', released: 'the tab in charge let go', unanswered: 'the tab in charge stopped answering', shown: 'this tab was shown while the one in charge was hidden',
-    asked: 'asked to by a step', button: 'chosen with the button', resumed: 'the hand-over didn\'t happen',
+    asked: 'asked to by a step', button: 'chosen with the button', resumed: 'the hand-over didn\'t happen', woke: 'the browser woke the tabs after freezing them all',
   }[base] || base;
   return reason.endsWith('(no answer)') ? `${text}; the tab in charge didn't answer` : text;
 }

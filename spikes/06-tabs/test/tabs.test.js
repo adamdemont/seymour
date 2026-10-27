@@ -147,3 +147,24 @@ test('a stuck tab in charge that keeps the files: the others wait, then carry on
   const { leaders } = await leaderOf();
   assert.equal(leaders.length, 1);
 });
+
+// Found on October 27: two tabs taking the lock one after the other (as when several
+// visible tabs give up on a stuck tab at once) left the first stuck "taking over" for
+// good, its requests never sent anywhere.
+test('a tab whose take-over is cut short by another goes back to working through it', { skip, timeout: 120_000 }, async () => {
+  while (open().length < 3) await openTab();
+  const roles = await Promise.all(open().map(role));
+  const [a, b] = open().filter((p, i) => roles[i].role !== 'leader').slice(-2);
+  await a.evaluate(() => window.__spike.lib.steal('test', performance.now()));
+  await a.waitForFunction(() => window.__spike.lib.role === 'taking-over');
+  await b.evaluate(() => window.__spike.lib.steal('test', performance.now()));
+  await b.waitForFunction(() => window.__spike.lib.role === 'leader');
+  await a.waitForFunction(() => window.__spike.lib.role === 'follower' && window.__spike.lib.leader, null, { timeout: 10_000 });
+  const answered = await a.evaluate(() => Promise.race([
+    window.__spike.lib.request('info').then(() => true),
+    new Promise((r) => setTimeout(() => r(false), 10_000)),
+  ]));
+  assert.equal(answered, true);
+  const { leaders } = await leaderOf();
+  assert.equal(leaders.length, 1);
+});

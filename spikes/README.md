@@ -11,7 +11,7 @@ document and decision records.
 | [03-relay](03-relay/) | Can a free relay fetch feeds and pages for everyone, safely, within Cloudflare's limits? | Works on Cloudflare's free plan: all six types, every request under 7 ms, about 260 heavy users a day; unsafe addresses refused |
 | [04-media](04-media/) | Can a phone save podcast episodes of 100 MB and more, resume interrupted downloads, and play them with no connection? | Works on Android (Galaxy S21): 160 MB saved in 10 s, resumed safely, saved with the app closed, played and skipped offline; iPhone checked at the end of Phase 1 |
 | [05-security](05-security/) | Does every browser stop hostile posts, under the Content Security Policy the app will use, and does the app still work inside it? | All checks pass on Android (Galaxy S21, Pixel 3a), in Edge on Windows, and in automated Chromium tests; iPhone at the end of Phase 1 |
-| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests and on Edge (Windows 11): nothing lost or doubled through hand-overs, closing and ten minutes in the background; phone checks to do |
+| [06-tabs](06-tabs/) | Can several tabs share one library, with one tab running the database and another taking over when it closes or is frozen? | Works in automated Chromium tests, on Edge (Windows 11) and on Chrome (Galaxy S21): nothing lost or doubled through hand-overs, closing, and ten minutes with the phone locked and both tabs frozen; Samsung Internet and the Pixel 3a to do |
 
 ## Running locally
 
@@ -546,6 +546,12 @@ while its worker keeps the files.
   opens, so times from two tabs aren't compared.
 - **The lock can reach the next tab before the old tab's last message does,** so a tab
   taking over learns why from that message when it arrives, not before.
+- **A take-over cut short by another left a tab stuck (fixed October 27).** When two
+  tabs took the library one after the other, as when several visible tabs give up on a
+  stuck one at once, the first could stay "taking over" for good, its requests never
+  sent. It showed up as an occasional hang in the stuck-tab test. Such a tab now goes
+  back to working through the tab in charge and sends what it was holding; a test cuts
+  a take-over short on purpose.
 - **A frozen tab that gets no warning blocks the library until it comes back,** since
   its worker keeps the files. Chrome warns before freezing, which the design uses. The
   device checks show whether Android's Chrome and Samsung Internet always do.
@@ -577,8 +583,30 @@ came from changes sent to the closing tab as it shut, sent again once the main t
 took charge. Edge on a computer didn't freeze a background tab within ten minutes, so
 the freezing path is for the phones to show.
 
+### Chrome on the Galaxy S21 (October 27): all 21 checks pass
+
+| | Result |
+| --- | --- |
+| Unread list, search, counts, marking an item read: this tab in charge | 0.5–6.1 ms (search 6.1 ms) |
+| The same through the other tab | 1.1–9.6 ms |
+| A change heard by the other tab | 0.6–1.4 ms |
+| Four hand-overs in 15 seconds under a stream of changes | 15,103 of 15,103 arrived exactly once; counts match; library unavailable 314–357 ms each time; longest wait 380 ms |
+| Phone locked for 10 min 31 s, the helper tab in charge | Chrome froze both tabs. On unlocking, the library answered in 38 ms, and 7,697 changes after all arrived once |
+| The tab in charge closed during a stream of changes | Library unavailable 334 ms; 29,007 of 29,007 arrived once; longest wait 352 ms |
+
+The first real freeze, and the design held. About 26 seconds after the screen locked,
+Chrome froze the helper tab in charge; it let go of the library first, as designed. The
+main tab got the library but was frozen itself while opening it, and let go too, so no
+frozen tab kept the files. On unlocking, the helper woke and took charge, then the main
+tab took over 0.7 s later; nothing waited, since the first answer came in 38 ms.
+
+The report mislabeled two things, fixed for the next runs: a tab taking charge on
+waking was called "first tab", with ten minutes "unavailable" that was really the
+phone asleep; and the main tab's take-over on being shown was called "asked to by a
+step".
+
 ### To check on devices
 
-Chrome and Samsung Internet on the Galaxy S21, and Chrome on the Pixel 3a: the six steps
-on the page. Phones freeze and discard background tabs sooner than computers, so step 4
+Samsung Internet on the Galaxy S21, and Chrome on the Pixel 3a: the six steps on the
+page. Phones freeze and discard background tabs sooner than computers, so step 4
 matters most there.
