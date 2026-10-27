@@ -7,7 +7,7 @@ const ACTIVE = /^\s*(javascript|vbscript|data:(?!image\/(png|gif|jpe?g|webp|avif
 const BANNED_TAGS = new Set(['script', 'style', 'link', 'meta', 'base', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet',
   'form', 'input', 'button', 'select', 'textarea', 'option', 'svg', 'math', 'template', 'noscript', 'isindex', 'marquee', 'body', 'html', 'head']);
 
-// Problems with one sanitized post: [] when it's clean.
+// Problems with one sanitized item: [] when it's clean.
 // proxied: when the image proxy is on, the prefix every image address must start with.
 export function inspect(html, { DOMParser = globalThis.DOMParser, proxied = null, appOrigin } = {}) {
   // Parsed as given, not pasted into a string: under Trusted Types only the sanitizer's
@@ -43,7 +43,7 @@ export function inspect(html, { DOMParser = globalThis.DOMParser, proxied = null
   return problems;
 }
 
-// What must survive in the rich sample post.
+// What must survive in the rich sample item.
 export function richProblems(html, { DOMParser = globalThis.DOMParser, proxied = null } = {}) {
   // Parsed as given, not pasted into a string: under Trusted Types only the sanitizer's
   // output may be parsed.
@@ -69,6 +69,6 @@ export function richProblems(html, { DOMParser = globalThis.DOMParser, proxied =
   need($('details summary'), 'collapsible section');
   need($('audio[src="https://media.example.com/episode.mp3"][preload="none"][controls]'), 'audio player that waits for you');
   need($('a[data-seymour-video="M7lc1UVf-VE"]'), 'YouTube link marked for Seymour\'s player');
-  need($('img[src^="data:image/gif"]'), 'small image written into the post');
+  need($('img[src^="data:image/gif"]'), 'small image written into the item');
   return problems;
 }

@@ -7,22 +7,22 @@ reviews it.
 
 | File | What it is |
 | --- | --- |
-| [`security/sanitize.js`](../security/sanitize.js) | The one place post HTML becomes part of the page |
+| [`security/sanitize.js`](../security/sanitize.js) | The one place item HTML becomes part of the page |
 | [`security/trackers.js`](../security/trackers.js) | Tracking parameters and tracking pixels |
 | [`security/secrets.js`](../security/secrets.js) | The device's encrypted store for sign-ins and keys |
 | [`security/csp.js`](../security/csp.js) | The Content Security Policy and other security headers |
-| [`security/corpus.js`](../security/corpus.js), [`checks.js`](../security/checks.js) | 54 hostile posts, and how their results are judged |
+| [`security/corpus.js`](../security/corpus.js), [`checks.js`](../security/checks.js) | 54 hostile items, and how their results are judged |
 | [`db/file-check.js`](../db/file-check.js) | Checks a library file from outside before it's used |
 | [`relay/src/`](../relay/src/) | The relay, with the protections below |
 | [`spikes/05-security/`](../spikes/05-security/) | Spike 5: all of the above in a real browser, under the real policy |
 
 ## At a glance
 
-- **Feed content is never trusted,** even once it's in the library. Every post is
+- **Feed content is never trusted,** even once it's in the library. Every item is
   cleaned each time it's shown, by DOMPurify with the browser's own parser. The browser
   then enforces two more rules of its own: HTML can only be set through that cleaner
   (Trusted Types), and nothing runs that isn't Seymour's own code (the Content Security
-  Policy). In spike 5 the cleaner alone stops all 54 hostile posts; the browser's rules
+  Policy). In spike 5 the cleaner alone stops all 54 hostile items; the browser's rules
   are there in case it ever misses one.
 - **No outside code runs inside Seymour.** Not even YouTube's: its player is a frame,
   controlled with messages. Fonts and site icons come through the relay, so Google never
@@ -67,7 +67,7 @@ cloud folder can be changed by anything with access to it.
    total, and relative addresses made absolute. This keeps the library small and clean;
    it isn't the safety line, because the worker can't use the browser's own HTML parser.
 2. **When shown** ([`sanitize.js`](../security/sanitize.js)), on the main thread, every
-   time, whatever the post's source: DOMPurify with the browser's own parser, so what's
+   time, whatever the item's source: DOMPurify with the browser's own parser, so what's
    checked is exactly what the browser builds. Differences between two parsers are how
    sanitizers get fooled.
 3. **Trusted Types** (every major browser since early 2026): the page can only set HTML
@@ -79,20 +79,20 @@ cloud folder can be changed by anything with access to it.
 
 The relay adds a fifth rule of its own: [its answers can never run as Seymour](#the-relay).
 
-### What a post keeps
+### What an item keeps
 
 | | |
 | --- | --- |
 | **Kept** | Text, headings, lists, quotes, code, tables, figures and captions, images (with their sizes and descriptions), audio and video players, collapsible sections, footnotes |
 | **Removed** | Scripts, styles and style attributes, classes, forms, plugins, frames, inline SVG and MathML (with their contents; SVG images still show), event handlers, `javascript:` and other active addresses, anything pointing back into Seymour |
-| **Changed** | Addresses made absolute against the post's link. Links open in a new tab with no referrer, without tracking parameters. YouTube links play in Seymour's player. Images load through the image proxy, lazily, with no referrer. Audio and video load nothing until you press play. Embedded frames become a link (YouTube's play in Seymour). Element ids are prefixed, so a post can't take over names the app uses, and footnote links still work |
+| **Changed** | Addresses made absolute against the item's link. Links open in a new tab with no referrer, without tracking parameters. YouTube links play in Seymour's player. Images load through the image proxy, lazily, with no referrer. Audio and video load nothing until you press play. Embedded frames become a link (YouTube's play in Seymour). Element ids are prefixed, so an item can't take over names the app uses, and footnote links still work |
 
 Notes you write keep a little more: bold, italic, headings, lists, quotes, links, code,
 colors, fonts and alignment. Nothing else.
 
 ### Measured
 
-Spike 5 renders 54 hostile posts: scripts, event handlers, `javascript:` links in every
+Spike 5 renders 54 hostile items: scripts, event handlers, `javascript:` links in every
 disguise, frames, plugins, forms, the tricks that bypassed DOMPurify in the past (mutation
 XSS), names that clobber the page, style sheets that track or fake a sign-in box, and
 tracking pixels. In Chromium (automated, `npm test`):
@@ -100,9 +100,9 @@ tracking pixels. In Chromium (automated, `npm test`):
 - **Nothing got through, nothing ran, and nothing loaded from another site.** Every image
   a reader should see went through the proxy; no pixel or style image was requested.
 - **The sanitizer is enough by itself:** with no security headers at all, the same 54
-  posts still do nothing.
+  items still do nothing.
 - **The browser never had to step in:** the policy refused nothing from the rendered
-  posts. (Chromium does report what it refuses while DOMPurify reads the raw post into
+  items. (Chromium does report what it refuses while DOMPurify reads the raw item into
   its inert copy, where nothing can load or run; those are counted apart.)
 - **Real formatting survives:** headings, lists, a table, an image with two sizes (one
   with a comma in its address), footnotes, audio, and a YouTube link.
@@ -113,7 +113,7 @@ On real devices (Chrome on the Galaxy S21 and the Pixel 3a, Edge on a Windows de
 October 23) the results were the same: nothing got through or ran, Trusted Types and
 every rule of the policy were enforced, and YouTube's player obeyed Seymour's messages.
 Cleaning a 19 KB article took 16 ms on the desktop, 23 ms on the S21 and 69 ms on the
-Pixel; a 56 KB one took up to 192 ms on the Pixel, so the reader cleans the next post
+Pixel; a 56 KB one took up to 192 ms on the Pixel, so the reader cleans the next item
 while you read the current one
 ([all results](../spikes/README.md#spike-5-hostile-posts)).
 
@@ -125,7 +125,7 @@ Checked by lint rules and tests in Phase 3:
   it): titles, feed names, authors, search snippets (built as text with highlight
   elements), log messages, notifications.
 - Every address from data that goes into a link or image passes the same check as in
-  posts (http, https or mailto, not Seymour's own).
+  items (http, https or mailto, not Seymour's own).
 - Messages from frames are accepted only from the exact origin expected (YouTube's
   player).
 - Shared links and addresses in Seymour's own URLs (Share to Seymour, subscribe links)
@@ -171,7 +171,7 @@ only spike 5 gets the full policy; the older spikes would need rewriting for it.
 **Phase 3 tightens it further:** scripts and workers only from `/assets/` (where the
 build puts them), so no other address on Seymour's own site could ever serve a script.
 Anything the browser refuses is recorded in the device's log, except what it reports
-while the sanitizer reads raw posts.
+while the sanitizer reads raw items.
 
 ## Outside services in the page
 
@@ -205,14 +205,14 @@ list load just the letters they show. No Google address appears in the policy.
 
 ### Images: the image proxy
 
-On by default. Post images, video posters and thumbnails load through the relay, so the
-sites that host them see Cloudflare, not you, and can't tell when you opened a post. It
+On by default. Item images, video posters and thumbnails load through the relay, so the
+sites that host them see Cloudflare, not you, and can't tell when you opened an item. It
 also fixes images on plain `http` addresses, which browsers inside an `https` app only
 try over `https`, and often fail to load. With it off, images load straight from their sites, with no referrer.
 
 Images may cost the shared relay more than feeds do, since a reader sees many more
 images than feeds change. Phase 3 sends them in batches through the service worker (up to 12 a request, as feeds
-are) and measures the cost per reader. When the relay's daily allowance runs out, posts
+are) and measures the cost per reader. When the relay's daily allowance runs out, items
 show their images as placeholders with a button to load them from the sites. The
 Android app, which has no relay, loads images directly, with no referrer or cookies.
 
@@ -303,14 +303,14 @@ one it checks the file is exactly a Seymour library:
 Until it passes, the file's triggers and views can't run. Every connection is also
 hardened: SQLite's defensive mode refuses the commands that corrupt a database on
 purpose, and the schema may only call functions marked safe (`plain_text` is). At
-100,000 posts the check takes 0.2 s (1.0 s for a backup's full check).
+100,000 items the check takes 0.2 s (1.0 s for a backup's full check).
 
 **Changes from other devices** are checked too ([sync.md](sync.md)): tables a device
 doesn't know are refused, every value must fit its column, and options are checked by
 the app. Settings that send data somewhere (your own relay, your own keys) are never in
 the library, so a changed cloud folder can't point your devices elsewhere. Without a
 passphrase, anything that can write to the folder could still change synced settings or
-add posts (which are sanitized like any other); with one, nothing can.
+add items (which are sanitized like any other); with one, nothing can.
 
 ## What each party can see
 
@@ -319,7 +319,7 @@ add posts (which are sanitized like any other); with one, nothing can.
 | Seymour (the project) | Nothing. Crash reports only if you send them | Your library, feeds, reading, account |
 | Cloudflare, which runs the relay | Your network address and the addresses fetched through it, as they pass | Your library; nothing is kept by Seymour |
 | Feed sites | Cloudflare's address and Seymour's user agent; your own address only for feeds Seymour reads directly (decision 1) | Who you are, or what you read |
-| Image hosts | Cloudflare, with the proxy on; your address with it off | When you opened a post (with the proxy on) |
+| Image hosts | Cloudflare, with the proxy on; your address with it off | When you opened an item (with the proxy on) |
 | Sites you open | You, as a normal visitor in a new tab, with no referrer | That you came from Seymour |
 | Podcast and video hosts | Your address when you stream, with no referrer | Anything else |
 | YouTube | Your address and the video, when you play one; that it's embedded in Seymour | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
@@ -345,7 +345,7 @@ added on the way.
 Crash reports, the source of the Requirements' crash-free target, are off until you
 agree. After a crash, Seymour asks whether to send this report, always, or never, and
 shows exactly what would go: the error, where in Seymour's code it happened, the version,
-and the browser and system. Never post text, titles, addresses, feed names, settings or
+and the browser and system. Never item text, titles, addresses, feed names, settings or
 anything from the library; addresses in error messages are cleaned as in the logs. They go
 to Sentry's free plan, with storing network addresses turned off, sent by Seymour's own
 few lines of code rather than Sentry's script.
@@ -357,7 +357,7 @@ few lines of code rather than Sentry's script.
 - **Downloaded web pages** carry their own policy refusing all scripts, so opening one
   later can't run anything.
 - **Spreadsheet exports** put an apostrophe before any value starting with `=`, `+`,
-  `-` or `@`, so a spreadsheet can't treat a post title as a formula.
+  `-` or `@`, so a spreadsheet can't treat an item title as a formula.
 - **Calendar files** and **OPML** escape every value by their formats' rules, so a hostile
   event title can't add an alarm or a hidden field.
 - **File names** come from titles with anything a file system would treat specially
@@ -385,13 +385,13 @@ few lines of code rather than Sentry's script.
 - Decide whether to add seymourfeeds.com to the browsers' HTTPS-only list (HSTS preload),
   which is hard to undo.
 - The privacy policy, from the table above.
-- Phase 6's review of everything here, and the hostile-post list grown with anything new.
+- Phase 6's review of everything here, and the hostile-item list grown with anything new.
 
 ## For Phase 3
 
 - The arrival step in the database worker: an HTML reader for the worker, ported from
   the current build's tracker list and merged with `trackers.js`.
-- Lint rules for the code rules above; the post component as the only HTML sink.
+- Lint rules for the code rules above; the item component as the only HTML sink.
 - Image batching in the service worker, and its cost measured.
 - Fonts and icons through the relay's batch route.
 - The crash reporter and its consent screen.

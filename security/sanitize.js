@@ -1,6 +1,6 @@
-// The one place post HTML becomes part of Seymour's page (docs/security.md, "Feed content").
+// The one place item HTML becomes part of Seymour's page (docs/security.md, "Feed content").
 //
-// Every post, extracted article and note goes through here each time it's shown,
+// Every item, extracted article and note goes through here each time it's shown,
 // wherever it came from: a feed, another device, a backup, the full-text extractor.
 // Nothing is trusted because it's already in the library.
 //
@@ -14,7 +14,7 @@
 //   style attributes or event handlers. Inline SVG and MathML go with their contents,
 //   since moving them into HTML is a known way to confuse sanitizers; SVG images in an
 //   <img> still show, because an image can't run code.
-// - Addresses are made absolute against the post's own link, and must be https, http
+// - Addresses are made absolute against the item's own link, and must be https, http
 //   or mailto. Anything pointing back into Seymour itself is removed.
 // - Links open in a new tab with no referrer and lose their tracking parameters.
 //   YouTube links are marked so the app can play them in its own player.
@@ -22,13 +22,13 @@
 //   without a referrer. Tracking pixels are removed. Audio and video load nothing until
 //   you press play.
 // - Embedded frames become a link: YouTube's play in Seymour's player, others open in a
-//   new tab. Nothing from another site runs inside the post.
-// - Element ids are prefixed so a post can't take over names the app uses, and links to
+//   new tab. Nothing from another site runs inside the item.
+// - Element ids are prefixed so an item can't take over names the app uses, and links to
 //   them (footnotes) are rewritten to match.
 
 import { cleanLink, isTrackingPixel, youtubeId } from './trackers.js';
 
-const POST_TAGS = [
+const ITEM_TAGS = [
   'a', 'abbr', 'address', 'article', 'aside', 'b', 'bdi', 'bdo', 'blockquote', 'br', 'caption', 'cite', 'code',
   'col', 'colgroup', 'data', 'dd', 'del', 'details', 'dfn', 'div', 'dl', 'dt', 'em', 'figcaption', 'figure',
   'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hr', 'i', 'img', 'ins', 'kbd', 'li', 'mark', 'ol', 'p',
@@ -41,7 +41,7 @@ const PLAIN_ATTRS = [
   'alt', 'title', 'width', 'height', 'colspan', 'rowspan', 'headers', 'scope', 'abbr', 'span', 'datetime', 'start',
   'reversed', 'type', 'value', 'open', 'lang', 'dir', 'controls', 'loop', 'muted', 'playsinline', 'sizes', 'id', 'name',
 ];
-const POST_ATTRS = [...PLAIN_ATTRS, 'href', 'src', 'srcset', 'poster'];
+const ITEM_ATTRS = [...PLAIN_ATTRS, 'href', 'src', 'srcset', 'poster'];
 
 // Notes are the person's own text, so they keep a few styles: colors and fonts.
 const NOTE_TAGS = ['p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'a', 'span', 'code', 'pre'];
@@ -110,7 +110,7 @@ function srcset(value, base, appOrigin, rewrite = (u) => u) {
 let made = null;
 
 // One sanitizer per page: DOMPurify (its factory), the window it runs in, and the
-// address of Seymour itself (posts may not point back into it).
+// address of Seymour itself (items may not point back into it).
 export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin = win.location.origin } = {}) {
   if (made) return made;
   const purify = DOMPurify(win);
@@ -122,7 +122,7 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
   // already cleaned it; DOMPurify also uses it to hand raw text to its inert parser.
   let policy = null;
   if (win.trustedTypes?.createPolicy) {
-    policy = win.trustedTypes.createPolicy('seymour-post', { createHTML: (s) => s });
+    policy = win.trustedTypes.createPolicy('seymour-item', { createHTML: (s) => s });
   }
 
   // The call in progress. Hooks run synchronously inside sanitize(), so this is safe.
@@ -135,7 +135,7 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
     if (tag === 'iframe' || tag === 'embed' || tag === 'object') {
       const src = node.getAttribute('src') || node.getAttribute('data') || '';
       const abs = absolute(src, job.base, appOrigin);
-      if (!abs || job.kind !== 'post') return; // removed by DOMPurify, nothing left behind
+      if (!abs || job.kind !== 'item') return; // removed by DOMPurify, nothing left behind
       const id = youtubeId(abs);
       const a = doc().createElement('a');
       a.setAttribute('target', '_blank');
@@ -164,7 +164,7 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
       node.before(a);
       return;
     }
-    if (tag === 'img' && job.kind === 'post') {
+    if (tag === 'img' && job.kind === 'item') {
       const src = absolute(node.getAttribute('src') || '', job.base, appOrigin) || '';
       if (isTrackingPixel({ src, width: node.getAttribute('width'), height: node.getAttribute('height') })) {
         node.remove();
@@ -177,7 +177,7 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
     if (!job) return;
     const name = data.attrName;
     if (name === 'style') {
-      // Only notes get here (posts don't allow style); keep the allowed properties.
+      // Only notes get here (items don't allow style); keep the allowed properties.
       const kept = [];
       for (const decl of data.attrValue.split(';')) {
         const at = decl.indexOf(':');
@@ -222,7 +222,7 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
   purify.addHook('afterSanitizeAttributes', (node) => {
     if (!job || node.nodeType !== 1) return;
     const tag = node.nodeName.toLowerCase();
-    if (job.kind !== 'post' && tag !== 'a') return;
+    if (job.kind !== 'item' && tag !== 'a') return;
     const proxied = (attr) => {
       const v = node.getAttribute(attr);
       if (!v || IMAGE_DATA.test(v)) return;
@@ -277,10 +277,10 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
   };
 
   made = {
-    // A post or extracted article. base: the post's own link, for relative addresses.
+    // An item or extracted article. base: the item's own link, for relative addresses.
     // image(url): the address to load an image from (the proxy), or null for none.
-    post(html, { base = null, image = (u) => u } = {}) {
-      return run(html, { ALLOWED_TAGS: POST_TAGS, ALLOWED_ATTR: POST_ATTRS }, { kind: 'post', base, image });
+    item(html, { base = null, image = (u) => u } = {}) {
+      return run(html, { ALLOWED_TAGS: ITEM_TAGS, ALLOWED_ATTR: ITEM_ATTRS }, { kind: 'item', base, image });
     },
     // A note the person wrote: formatting, links, colors and fonts.
     note(html) {

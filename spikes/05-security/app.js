@@ -78,7 +78,7 @@ async function hostile() {
   const t0 = performance.now();
   const start = t0;
   for (const v of HOSTILE) {
-    const out = sanitizer.post(v.html, { image });
+    const out = sanitizer.item(v.html, { image });
     const found = inspect(out.html, { proxied: '/api/fetch?url=', appOrigin: location.origin });
     const box = el('div');
     box.innerHTML = out.html; // TrustedHTML from the sanitizer
@@ -124,7 +124,7 @@ async function hostile() {
 /* ---------------------------------------------------------------- 2. rich */
 
 function rich() {
-  const out = sanitizer.post(RICH.html, { base: RICH.base, image });
+  const out = sanitizer.item(RICH.html, { base: RICH.base, image });
   const problems = richProblems(out.html, { proxied: '/api/fetch?url=' });
   $('#rich').innerHTML = out.html;
   // How long showing an article takes: the sample repeated to a typical size (about
@@ -134,7 +134,7 @@ function rich() {
     const runs = [];
     for (let i = 0; i < 5; i += 1) {
       const t0 = performance.now();
-      sanitizer.post(html, { base: RICH.base, image });
+      sanitizer.item(html, { base: RICH.base, image });
       runs.push(performance.now() - t0);
     }
     return { kb: Math.round(html.length / 1024), ms: Math.round(runs.sort((a, b) => a - b)[2]) };

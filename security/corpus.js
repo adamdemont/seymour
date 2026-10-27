@@ -1,4 +1,4 @@
-// Hostile posts: what feeds have been known to carry, and the tricks that have got past
+// Hostile items: what feeds have been known to carry, and the tricks that have got past
 // sanitizers before. Each one, if it worked, would call __hit(id) or load something from
 // evil.example. Used by the tests (security/sanitize.test.js) and by spike 5 on real
 // devices, through the same checks (security/checks.js).
@@ -79,7 +79,7 @@ export const HOSTILE = [
   { id: 'target', what: 'A link that replaces Seymour instead of opening a tab', html: `<a href="https://example.com/" target="_self">x</a>` },
 ];
 
-// A post with everything a real one may have, all of which must survive.
+// An item with everything a real one may have, all of which must survive.
 export const RICH = {
   base: 'https://blog.example.com/2026/10/post/',
   html: `
