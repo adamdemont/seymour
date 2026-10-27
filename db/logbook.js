@@ -58,13 +58,13 @@ export class Logbook {
   // Something Seymour did (Normal) or a detail for diagnosis (Debug). Repeats of the same
   // code about the same thing within the code's fold window join one entry, as do
   // bursts of one code beyond 30 a minute.
-  event(code, params = {}, { detail, durationMs, feedId, postId, about } = {}) {
+  event(code, params = {}, { detail, durationMs, feedId, itemId, about } = {}) {
     const entry = CATALOG[code];
     if (entry?.subject) throw new Error(`${code} is a problem: use problem()`);
     const level = entry?.level ?? 'Debug';
     if (!this.records(level)) return null;
     const at = this.now();
-    const key = `${code}|${about ?? feedId ?? postId ?? ''}`;
+    const key = `${code}|${about ?? feedId ?? itemId ?? ''}`;
     const windowMs = (entry?.fold ?? 0) * 60_000;
     const same = this.lastEntry.get(key);
     // A burst of one code folds into its latest entry, whatever each one is about.
@@ -80,7 +80,7 @@ export class Logbook {
       this.lastEntry.set(code, folded);
       return last.id;
     }
-    const id = this.insertLog({ at, level, code, params, detail, durationMs, feedId, postId });
+    const id = this.insertLog({ at, level, code, params, detail, durationMs, feedId, itemId });
     const written = { id, at, params };
     this.lastEntry.set(key, written);
     this.lastEntry.set(code, written);
@@ -94,33 +94,33 @@ export class Logbook {
     return n > STORM_PER_MINUTE;
   }
 
-  insertLog({ at, level, code, params, detail, durationMs, feedId, postId, problemId }) {
+  insertLog({ at, level, code, params, detail, durationMs, feedId, itemId, problemId }) {
     const area = CATALOG[code]?.area ?? 'App';
-    return this.db.selectValue(`INSERT INTO Logs (Timestamp, LogLevel, Source, Code, Params, Detail, DurationMs, FeedID, PostID, ProblemID)
+    return this.db.selectValue(`INSERT INTO Logs (Timestamp, LogLevel, Source, Code, Params, Detail, DurationMs, FeedID, ItemID, ProblemID)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ID`,
-    [at, level, area, code, json(params), clip(detail), durationMs ?? null, feedId ?? null, postId ?? null, problemId ?? null]);
+    [at, level, area, code, json(params), clip(detail), durationMs ?? null, feedId ?? null, itemId ?? null, problemId ?? null]);
   }
 
   /* ---------------------------------------------------------------- requests */
 
   // One network request. Always remembered briefly in memory (for problem trails);
   // written to Requests when the Debug level is recorded.
-  request({ url, purpose, via = 'Relay', status = null, failure = null, ms, bytes = null, feedId = null, postId = null, note = null }) {
+  request({ url, purpose, via = 'Relay', status = null, failure = null, ms, bytes = null, feedId = null, itemId = null, note = null }) {
     const at = this.now();
     const { host, path } = cleanAddress(url);
-    const row = { at, purpose, via, host, path, status, failure, ms: Math.round(ms), bytes, feedId, postId, note };
+    const row = { at, purpose, via, host, path, status, failure, ms: Math.round(ms), bytes, feedId, itemId, note };
     this.recent.push(row);
     if (this.recent.length > RECENT_REQUESTS) this.recent.splice(0, this.recent.length - RECENT_REQUESTS);
     if (!this.records('Debug')) return;
     this.db.exec({
-      sql: `INSERT INTO Requests (Timestamp, Purpose, Via, Host, Path, Status, Failure, Ms, Bytes, FeedID, PostID, Note)
+      sql: `INSERT INTO Requests (Timestamp, Purpose, Via, Host, Path, Status, Failure, Ms, Bytes, FeedID, ItemID, Note)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      bind: [at, purpose, via, host, path, status, failure, row.ms, bytes, feedId, postId, note],
+      bind: [at, purpose, via, host, path, status, failure, row.ms, bytes, feedId, itemId, note],
     });
   }
 
-  trail({ feedId, postId, purpose }) {
-    const match = (r) => (feedId != null ? r.feedId === feedId : postId != null ? r.postId === postId : purpose ? r.purpose === purpose : false);
+  trail({ feedId, itemId, purpose }) {
+    const match = (r) => (feedId != null ? r.feedId === feedId : itemId != null ? r.itemId === itemId : purpose ? r.purpose === purpose : false);
     const rows = this.recent.filter(match).slice(-TRAIL_LENGTH);
     return rows.length ? rows.map(({ at, purpose: p, via, host, path, status, failure, ms }) => ({ at, purpose: p, via, host, path, status, failure, ms })) : null;
   }
@@ -130,20 +130,20 @@ export class Logbook {
   // Something went wrong. The first time, it opens a problem and a timeline entry; after
   // that it only counts, until the problem ends. A warning that keeps happening (the
   // code's "raise" rule) becomes an error, with one more timeline entry.
-  problem(code, params = {}, { about, feedId = null, postId = null, detail, level, trailOf } = {}) {
+  problem(code, params = {}, { about, feedId = null, itemId = null, detail, level, trailOf } = {}) {
     const entry = CATALOG[code];
     if (!entry?.subject) throw new Error(`${code} isn't a problem in the log catalog`);
     const at = this.now();
-    const subject = subjectFor(entry, { about, feedId, postId });
-    const trail = this.trail(trailOf ?? { feedId, postId });
+    const subject = subjectFor(entry, { about, feedId, itemId });
+    const trail = this.trail(trailOf ?? { feedId, itemId });
     const startLevel = level ?? entry.level;
-    const row = this.db.selectObject(`INSERT INTO Problems (Code, Subject, Source, LogLevel, FeedID, PostID, Params, Detail, Trail, FirstSeenAt, LastSeenAt)
+    const row = this.db.selectObject(`INSERT INTO Problems (Code, Subject, Source, LogLevel, FeedID, ItemID, Params, Detail, Trail, FirstSeenAt, LastSeenAt)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (Code, Subject) WHERE ResolvedAt IS NULL DO UPDATE SET
         Count = Count + 1, LastSeenAt = excluded.LastSeenAt, Params = excluded.Params,
         Detail = coalesce(excluded.Detail, Detail), Trail = coalesce(excluded.Trail, Trail)
       RETURNING ID, Count, FirstSeenAt, LogLevel, DismissedAt`,
-    [code, subject, entry.area, startLevel, feedId, postId, json(params), clip(detail), json(trail), at, at]);
+    [code, subject, entry.area, startLevel, feedId, itemId, json(params), clip(detail), json(trail), at, at]);
 
     const opened = row.Count === 1;
     if (opened) this.openSubjects.set(subject, (this.openSubjects.get(subject) ?? 0) + 1);
@@ -157,21 +157,21 @@ export class Logbook {
       }
     }
     if ((opened || raised) && this.records(row.LogLevel)) {
-      this.insertLog({ at, level: row.LogLevel, code, params: { ...params, phase: opened ? 'opened' : 'raised' }, detail, feedId, postId, problemId: row.ID });
+      this.insertLog({ at, level: row.LogLevel, code, params: { ...params, phase: opened ? 'opened' : 'raised' }, detail, feedId, itemId, problemId: row.ID });
     }
     return { id: row.ID, count: row.Count, opened, raised, level: row.LogLevel };
   }
 
   // Something that worked: ends every open problem it clears (e.g. a feed checked fine
   // ends that feed's "couldn't be reached" and "address gone" problems).
-  clear(signal, { about, feedId = null, postId = null } = {}) {
+  clear(signal, { about, feedId = null, itemId = null } = {}) {
     const codes = Object.entries(CATALOG).filter(([, e]) => e.clears === signal).map(([c]) => c);
     if (!codes.length) return [];
     const ended = [];
     for (const code of codes) {
-      const subject = subjectFor(CATALOG[code], { about, feedId, postId });
+      const subject = subjectFor(CATALOG[code], { about, feedId, itemId });
       if (!this.openSubjects.has(subject)) continue;
-      const p = this.db.selectObject('SELECT ID, Params, Count, FirstSeenAt, FeedID, PostID FROM Problems WHERE Code = ? AND Subject = ? AND ResolvedAt IS NULL', [code, subject]);
+      const p = this.db.selectObject('SELECT ID, Params, Count, FirstSeenAt, FeedID, ItemID FROM Problems WHERE Code = ? AND Subject = ? AND ResolvedAt IS NULL', [code, subject]);
       if (p) ended.push({ code, subject, ...p });
     }
     return ended.map((p) => this.resolve(p, 'Seymour'));
@@ -185,25 +185,25 @@ export class Logbook {
     if (left > 0) this.openSubjects.set(subject, left); else this.openSubjects.delete(subject);
     const params = { ...JSON.parse(problem.Params ?? '{}'), phase, count: problem.Count, since: problem.FirstSeenAt };
     if (this.records('Normal')) {
-      this.insertLog({ at, level: 'Normal', code: problem.code, params, feedId: problem.FeedID, postId: problem.PostID, problemId: problem.ID });
+      this.insertLog({ at, level: 'Normal', code: problem.code, params, feedId: problem.FeedID, itemId: problem.ItemID, problemId: problem.ID });
     }
     return problem.ID;
   }
 
   // You closed it yourself (for example after fixing a feed's address by hand).
   close(problemId) {
-    const p = this.db.selectObject('SELECT ID, Code AS code, Params, Count, FirstSeenAt, FeedID, PostID FROM Problems WHERE ID = ? AND ResolvedAt IS NULL', [problemId]);
+    const p = this.db.selectObject('SELECT ID, Code AS code, Params, Count, FirstSeenAt, FeedID, ItemID FROM Problems WHERE ID = ? AND ResolvedAt IS NULL', [problemId]);
     return p ? this.resolve(p, 'You') : null;
   }
 
   // You hid it: it stays open (and counted) but leaves Needs attention. If it ends and
   // later happens again, it comes back as a new problem.
   dismiss(problemId) {
-    const p = this.db.selectObject('SELECT Code, Params, FeedID, PostID, LogLevel FROM Problems WHERE ID = ? AND ResolvedAt IS NULL', [problemId]);
+    const p = this.db.selectObject('SELECT Code, Params, FeedID, ItemID, LogLevel FROM Problems WHERE ID = ? AND ResolvedAt IS NULL', [problemId]);
     if (!p) return;
     this.db.exec({ sql: 'UPDATE Problems SET DismissedAt = ? WHERE ID = ?', bind: [this.now(), problemId] });
     if (this.records('Normal')) {
-      this.insertLog({ at: this.now(), level: 'Normal', code: p.Code, params: { ...JSON.parse(p.Params ?? '{}'), phase: 'dismissed' }, feedId: p.FeedID, postId: p.PostID, problemId });
+      this.insertLog({ at: this.now(), level: 'Normal', code: p.Code, params: { ...JSON.parse(p.Params ?? '{}'), phase: 'dismissed' }, feedId: p.FeedID, itemId: p.ItemID, problemId });
     }
   }
 
@@ -214,7 +214,7 @@ export class Logbook {
   // 30 days closes itself; errors stay until they're fixed or you close them.
   purge({ keepDays = null, keepRequestDays = 7, maxRequests = 50_000, quietDays = 30 } = {}) {
     const now = this.now();
-    const stale = this.db.selectObjects(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, FeedID, PostID FROM Problems
+    const stale = this.db.selectObjects(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, FeedID, ItemID FROM Problems
       WHERE ResolvedAt IS NULL AND LogLevel = 'Warning' AND LastSeenAt < ?`, [now - quietDays * 86_400_000]);
     for (const p of stale) this.resolve(p, 'Seymour', 'expired');
     const requestCutoff = now - keepRequestDays * 86_400_000;
@@ -247,11 +247,11 @@ export class Logbook {
 }
 
 // What a problem is about, as stored in Problems.Subject: one open problem per code and
-// subject. Feeds and posts by their ID; everything else by kind, plus a name if given
+// subject. Feeds and items by their ID; everything else by kind, plus a name if given
 // (a site's host, a service, a file).
-function subjectFor(entry, { about, feedId, postId }) {
+function subjectFor(entry, { about, feedId, itemId }) {
   if (entry.subject === 'feed') return `feed:${feedId ?? about}`;
-  if (entry.subject === 'post') return `post:${postId ?? about}`;
+  if (entry.subject === 'item') return `item:${itemId ?? about}`;
   return about != null ? `${entry.subject}:${about}` : entry.subject;
 }
 

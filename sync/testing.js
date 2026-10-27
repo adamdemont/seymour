@@ -49,10 +49,10 @@ export async function makeDevice(n, { now = () => Date.now(), db: given = null, 
 }
 
 // Typical rows, with links as keys.
-export const feed = (url, extra = {}) => ({ FeedType: 'Blog', Name: url, FeedURL: url, FeedFormat: 'RSS', Status: 'Active', ...extra });
-export const post = (feedKey, n, extra = {}) => ({
-  FeedID: feedKey, PostType: 'Article', Name: `Post ${n}`, PublishedAt: 1_000_000 + n, 'PostBodies.ExternalID': `item-${n}`,
-  'PostBodies.Content': `<p>Words for post ${n}</p>`, FiledBy: 'Feed', ...extra,
+export const feed = (url, extra = {}) => ({ FeedType: 'Blogs', Name: url, FeedURL: url, FeedFormat: 'RSS', Status: 'Active', ...extra });
+export const item = (feedKey, n, extra = {}) => ({
+  FeedID: feedKey, Name: `Item ${n}`, PublishedAt: 1_000_000 + n, 'ItemBodies.ExternalID': `item-${n}`,
+  'ItemBodies.Content': `<p>Words for item ${n}</p>`, FiledBy: 'Feed', ...extra,
 });
 export const category = (name, extra = {}) => ({ CategoryLevel: 'Category', Name: name, Position: 'a', ...extra });
 export const tag = (name) => ({ Name: name, Position: 'a' });

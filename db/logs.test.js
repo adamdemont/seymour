@@ -63,9 +63,9 @@ test('the catalog is in US English and plain about counts', () => {
   for (const word of ['colour', 'favourite', 'organis', 'cancelled', 'licence', 'behaviour', 'centre']) {
     assert.ok(!text.includes(word), word);
   }
-  assert.equal(render('feeds.checked', { checked: 1, newPosts: 1 }), 'Checked 1 feed and found 1 new post');
-  assert.equal(render('feeds.checked', { checked: 200, newPosts: 0, failed: 0 }), 'Checked 200 feeds and found 0 new posts');
-  assert.equal(render('feeds.checked', { checked: 1200, newPosts: 37, failed: 2 }), 'Checked 1,200 feeds and found 37 new posts; 2 couldn\'t be checked');
+  assert.equal(render('feeds.checked', { checked: 1, newItems: 1 }), 'Checked 1 feed and found 1 new item');
+  assert.equal(render('feeds.checked', { checked: 200, newItems: 0, failed: 0 }), 'Checked 200 feeds and found 0 new items');
+  assert.equal(render('feeds.checked', { checked: 1200, newItems: 37, failed: 2 }), 'Checked 1,200 feeds and found 37 new items; 2 couldn\'t be checked');
   assert.equal(render('storage.low', { free: 734_003_200 }), 'Seymour has 700 MB of space left on this device');
   assert.equal(formatSize(1536), '1.5 KB');
   assert.equal(render('feed.unreachable', { feed: 'Example', reason: 'no answer', phase: 'resolved', count: 14 }), 'Example is working again (it happened 14 times)');
@@ -144,7 +144,7 @@ test('dismissing hides a problem until it ends and comes back', async () => {
   const row = problems(db)[0];
   assert.ok(row.DismissedAt != null && row.ResolvedAt == null && row.Count === 2);
   assert.equal(render(entries(db).at(-1).Code, JSON.parse(entries(db).at(-1).Params)), 'Hid "Example hasn\'t posted anything since March 3"');
-  log.clear('feed-new-post', { feedId: 3 });
+  log.clear('feed-new-item', { feedId: 3 });
   now.add(DAY * 100);
   const back = log.problem('feed.quiet', { feed: 'Example', date: 'June 1' }, { feedId: 3 });
   assert.ok(back.opened);
@@ -184,16 +184,16 @@ test('repeats within a code\'s window fold into one entry, adding up what adds u
   log.event('sync.synced', { provider: 'Dropbox', sent: 1, received: 0 });
   assert.equal(entries(db).length, 2, 'a new entry after the hour');
 
-  log.event('settings.changed', { setting: 'Posts per page', from: 200, to: 100 }, { about: 'posts_per_page' });
-  log.event('settings.changed', { setting: 'Posts per page', from: 100, to: 50 }, { about: 'posts_per_page' });
+  log.event('settings.changed', { setting: 'Items per page', from: 200, to: 100 }, { about: 'items_per_page' });
+  log.event('settings.changed', { setting: 'Items per page', from: 100, to: 50 }, { about: 'items_per_page' });
   log.event('settings.changed', { setting: 'Theme', from: 'Midnight', to: 'Paper' }, { about: 'theme' });
   rows = entries(db);
-  assert.equal(render(rows[2].Code, JSON.parse(rows[2].Params)), 'Changed Posts per page from 200 to 50');
+  assert.equal(render(rows[2].Code, JSON.parse(rows[2].Params)), 'Changed Items per page from 200 to 50');
   assert.equal(rows.length, 4, 'a different setting is its own entry');
 
   // Codes without a window never fold.
-  log.event('feeds.checked', { checked: 10, newPosts: 1 });
-  log.event('feeds.checked', { checked: 10, newPosts: 2 });
+  log.event('feeds.checked', { checked: 10, newItems: 1 });
+  log.event('feeds.checked', { checked: 10, newItems: 2 });
   assert.equal(entries(db).length, 6);
   db.close();
 });
@@ -210,7 +210,7 @@ test('a burst of one code folds after 30 a minute, so a runaway can\'t flood the
 test('"What to record" decides what is written; problems keep their trail either way', async () => {
   const { db, log } = await setup({ record: 'Warnings and errors' });
   log.request({ url: 'https://example.com/feed', purpose: 'Feed', status: 404, ms: 80, feedId: 1 });
-  log.event('feeds.checked', { checked: 1, newPosts: 0 });
+  log.event('feeds.checked', { checked: 1, newItems: 0 });
   log.event('app.debug', { text: 'detail' });
   log.problem('feed.gone', { feed: 'Example', status: 404 }, { feedId: 1 });
   assert.equal(db.selectValue('SELECT count(*) FROM Requests'), 0);
@@ -230,7 +230,7 @@ test('request details and debug entries go after their days; open problems stay'
   for (let day = 0; day < 10; day += 1) {
     for (let i = 0; i < 20; i += 1) log.request({ url: 'https://example.com/feed', purpose: 'Feed', status: 200, ms: 50, feedId: 1 });
     log.event('app.debug', { text: `day ${day}` });
-    log.event('feeds.checked', { checked: 20, newPosts: day });
+    log.event('feeds.checked', { checked: 20, newItems: day });
     now.add(DAY);
   }
   log.problem('feed.gone', { feed: 'Old', status: 410 }, { feedId: 2 });
@@ -264,16 +264,16 @@ test('request details and debug entries go after their days; open problems stay'
 
 test('a warning that stops happening closes itself after 30 days; an error waits for you', async () => {
   const { db, now, log } = await setup();
-  log.problem('post.full-text-failed', { site: 'news.example.com' }, { about: 'news.example.com', postId: 5 });
-  log.problem('post.full-text-failed', { site: 'news.example.com' }, { about: 'news.example.com', postId: 6 });
-  assert.equal(problems(db).length, 1, 'one problem per site, however many posts');
+  log.problem('item.full-text-failed', { site: 'news.example.com' }, { about: 'news.example.com', itemId: 5 });
+  log.problem('item.full-text-failed', { site: 'news.example.com' }, { about: 'news.example.com', itemId: 6 });
+  assert.equal(problems(db).length, 1, 'one problem per site, however many items');
   log.problem('feed.gone', { feed: 'Example', status: 404 }, { feedId: 1 });
   now.add(31 * DAY);
   log.purge();
   const [warning, error] = problems(db);
   assert.deepEqual([warning.ResolvedBy, error.ResolvedAt], ['Seymour', null]);
   assert.equal(render(entries(db).at(-1).Code, JSON.parse(entries(db).at(-1).Params)),
-    'No longer happening: Whole articles from news.example.com couldn\'t be fetched, so its posts show the feed\'s summary');
+    'No longer happening: Whole articles from news.example.com couldn\'t be fetched, so its items show the feed\'s summary');
   db.close();
 });
 
@@ -281,7 +281,7 @@ test('search finds problems, entries and request details by any words they show'
   const { db, now, log } = await setup();
   log.problem('feed.gone', { feed: 'The Daily Planet', status: 404 }, { feedId: 1 });
   now.add(200 * DAY);
-  log.event('feed.added', { feed: 'Planet Money', posts: 12 }, { feedId: 2 });
+  log.event('feed.added', { feed: 'Planet Money', items: 12 }, { feedId: 2 });
   log.event('sync.synced', { provider: 'Dropbox', sent: 4, received: 0 });
   log.request({ url: 'https://feeds.npr.org/510289/podcast.xml', purpose: 'Feed', status: 200, ms: 95, feedId: 2 });
   log.request({ url: 'https://example.com/other', purpose: 'Feed', failure: 'Timeout', ms: 30_000, feedId: 3 });

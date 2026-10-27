@@ -1,9 +1,9 @@
-// plain_text(html): the words in a post's sanitized HTML, for the search index.
+// plain_text(html): the words in an item's sanitized HTML, for the search index.
 //
 // Registered as an SQL function on every connection, because the search triggers in
 // schema.sql call it. Runs in the database worker, where there is no DOM, so it works on
 // the text directly. It only reads text, so it can't be turned against anything: the
-// worst a hostile post can do here is put odd words in the search index.
+// worst a hostile item can do here is put odd words in the search index.
 
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
