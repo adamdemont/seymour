@@ -1,4 +1,4 @@
-// Spike 5 in Chromium: hostile posts, the app's security rules, and the encrypted store.
+// Spike 5 in Chromium: hostile items, the app's security rules, and the encrypted store.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ after(async () => {
   await server?.close();
 });
 
-test('under the app\'s rules, nothing from a hostile post gets through, runs or loads from outside', { skip }, async () => {
+test('under the app\'s rules, nothing from a hostile item gets through, runs or loads from outside', { skip }, async () => {
   const { results, outside, errors, report } = await runSpike(browser, `${server.origin}/05-security/`);
   if (results.failures.length) console.log(report);
   assert.deepEqual(errors, []);
@@ -66,7 +66,7 @@ test('the encrypted store keeps sign-ins only encrypted, under a key nothing can
   assert.deepEqual(s.libraryKey, { readableRefused: true, usable: true });
 });
 
-test('with no security headers at all, the sanitizer alone still stops every hostile post', { skip }, async () => {
+test('with no security headers at all, the sanitizer alone still stops every hostile item', { skip }, async () => {
   const { results, outside } = await runSpike(browser, `${server.origin}/nocsp/05-security/`);
   assert.deepEqual(results.hostile.problems, []);
   assert.deepEqual(results.ran, []);
@@ -82,7 +82,7 @@ test('a script added on the way, as Cloudflare\'s Web Analytics does, is refused
   assert.deepEqual(results.added, [BEACON]);
   assert.equal(results.beaconReported, undefined);
   assert.deepEqual(outside, []); // refused before it was requested
-  assert.deepEqual(results.hostile.outside, []); // not blamed on the hostile posts
+  assert.deepEqual(results.hostile.outside, []); // not blamed on the hostile items
   assert.equal(results.failures.length, 1);
   assert.match(results.failures[0], /added 1 script to the page \(static\.cloudflareinsights\.com\); the policy refused them/);
 });
@@ -94,18 +94,18 @@ test('what the sanitizer turns things into', { skip }, async () => {
     const { default: DOMPurify } = await import('/05-security/lib/purify.es.mjs');
     const { createSanitizer, proxyImage } = await import('/05-security/lib/sanitize.js');
     const s = createSanitizer(DOMPurify, window);
-    const post = (html, opts) => String(s.post(html, opts).html);
+    const item = (html, opts) => String(s.item(html, opts).html);
     return {
-      utm: s.post('<a href="https://example.com/story?id=3&utm_source=feed&fbclid=abc">x</a>'),
-      youtube: post('<iframe src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?rel=0"></iframe>', { image: proxyImage('') }),
-      vimeo: post('<p><iframe src="https://player.vimeo.com/video/1"></iframe></p>'),
-      relative: post('<a href="/about">a</a><img src="pic.png">', { base: 'https://blog.example.com/posts/1' }),
-      noBase: post('<a href="/about">a</a><img src="pic.png">'),
-      ownSite: post(`<a href="${location.origin}/api/fetch?url=x">a</a><img src="${location.origin}/x.png">`),
-      mailto: post('<a href="mailto:me@example.com">mail</a>'),
-      foreign: post('<p>a</p><svg><text>t</text></svg><math><mi>x</mi></math><script>gone()</script><p>b</p>'),
+      utm: s.item('<a href="https://example.com/story?id=3&utm_source=feed&fbclid=abc">x</a>'),
+      youtube: item('<iframe src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?rel=0"></iframe>', { image: proxyImage('') }),
+      vimeo: item('<p><iframe src="https://player.vimeo.com/video/1"></iframe></p>'),
+      relative: item('<a href="/about">a</a><img src="pic.png">', { base: 'https://blog.example.com/posts/1' }),
+      noBase: item('<a href="/about">a</a><img src="pic.png">'),
+      ownSite: item(`<a href="${location.origin}/api/fetch?url=x">a</a><img src="${location.origin}/x.png">`),
+      mailto: item('<a href="mailto:me@example.com">mail</a>'),
+      foreign: item('<p>a</p><svg><text>t</text></svg><math><mi>x</mi></math><script>gone()</script><p>b</p>'),
       note: String(s.note('<p style="color: #c00; position: fixed; background: url(x); font-family: \'Open Sans\', sans-serif">hi <a href="https://example.com/">link</a></p><img src="https://example.com/x.png">').html),
-      offProxy: post('<img src="https://example.com/x.png">', { image: () => null }),
+      offProxy: item('<img src="https://example.com/x.png">', { image: () => null }),
     };
   });
   await page.close();

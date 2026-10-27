@@ -1,8 +1,8 @@
 // Tracker stripping (docs/security.md, "Trackers"): tracking parameters removed from
-// links, and tracking pixels removed from posts.
+// links, and tracking pixels removed from items.
 //
-// Used twice: when a post arrives (in the database worker, which counts what it removed
-// for the feed's total) and again when a post is shown, as a backstop for posts that
+// Used twice: when an item arrives (in the database worker, which counts what it removed
+// for the feed's total) and again when an item is shown, as a backstop for items that
 // arrived before a rule was added. The lists stay conservative: a parameter is only
 // listed if removing it never changes the page a link opens.
 
@@ -43,7 +43,7 @@ export function cleanLink(raw) {
   return { url: u.toString().replace(/\?$/, ''), removed };
 }
 
-// Images that exist only to report that you opened a post.
+// Images that exist only to report that you opened an item.
 const PIXEL_HOSTS = /(^|\.)(pixel\.wp\.com|stats\.wordpress\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net|scorecardresearch\.com|quantserve\.com|pixel\.quantserve\.com|analytics\.twitter\.com|ct\.pinterest\.com|bat\.bing\.com|px\.ads\.linkedin\.com|feedsportal\.com|pixel\.mathtag\.com|tr\.snapchat\.com|chartbeat\.net|parsely\.com|pixel\.substack\.com)$/i;
 const PIXEL_PATHS = [
   [/(^|\.)feeds\.feedburner\.com$|(^|\.)feedproxy\.google\.com$/i, /^\/~(r|ff)\//],

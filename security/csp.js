@@ -13,7 +13,7 @@ const BASE = {
   // Seymour's own style sheets. Themes set colors through the style object, which this
   // allows; style attributes in markup are refused.
   'style-src': ["'self'"],
-  // Post images: through the image proxy ('self') or, with it off, from their sites.
+  // Item images: through the image proxy ('self') or, with it off, from their sites.
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
   // Podcasts and videos stream from their hosts; saved ones play from the device.
   'media-src': ["'self'", 'blob:', 'https:'],
@@ -30,7 +30,7 @@ const BASE = {
   // Trusted Types (every major browser since early 2026): HTML can only be set through
   // the sanitizer's policy, and script addresses only through Seymour's own.
   'require-trusted-types-for': ["'script'"],
-  'trusted-types': ['seymour-post', 'seymour-url'],
+  'trusted-types': ['seymour-item', 'seymour-url'],
   'upgrade-insecure-requests': [],
 };
 
