@@ -14,3 +14,8 @@ Logo, app icons and how to use them: [brand/](brand/README.md).
 How Seymour is put together: [docs/architecture.md](docs/architecture.md).
 
 How a library is stored, table by table: [docs/data-model.md](docs/data-model.md).
+
+Every screen, its address, and where each feature lives: [docs/screens.md](docs/screens.md).
+The core flows, step by step: [docs/flows.md](docs/flows.md).
+
+Colors, type, spacing and the contrast checks: [design/](design/README.md).
