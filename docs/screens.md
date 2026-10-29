@@ -1,0 +1,445 @@
+# Seymour's screens
+
+Every screen in v1: where it sits, its address, what it holds, and how it changes on a
+phone. The core flows through them are in [flows.md](flows.md); the parts they're built
+from are in the design system ([decision 10](decisions/0010-design-system.md)). The
+numbers in brackets are features on the Features tab, and every v1 feature has a home
+below ([Where each feature lives](#where-each-feature-lives)).
+
+## At a glance
+
+- **One frame for everything:** the nav rail, a sidebar for the current tab, the main
+  area, and on wide screens the reader beside the list.
+- **Six tabs:** Dashboard, Items, Feeds, Entertainment, Organize and Logs. Settings, the
+  Trash and Help are in the menu in the top corner.
+- **Every screen has an address,** so it can be bookmarked, shared to, and reopened after
+  a phone discards the tab ([architecture](architecture.md#the-screens)).
+- **Three things float over any screen:** the Add dialog, the command palette, and the
+  players. Notices rise from the bottom; banners sit across the top.
+- **Phones get the same screens,** rearranged: the rail becomes a bottom bar, the sidebar
+  a drawer, the reader and dialogs full screen.
+
+## The frame
+
+```
+┌───────┬────────────────┬──────────────────────────────┬──────────────────────────────┐
+│ Menu  │ Items          │ Search  Filters  Layout      │ Synced   Check now   + Add   │
+├───────┼────────────────┼──────────────────────────────┼──────────────────────────────┤
+│ Dash  │ Unread   1,204 │ ● Episode 214: Carnivorous…  │ Episode 214: Carnivorous     │
+│ Items │ All items      │ ● Repotting a highland Ne…   │ plants of Borneo             │
+│ Feeds │ Today          │ ● Release 0.20.0             │ The Plant Hour, 12 min ago   │
+│ Ent.  │ Favorites   38 │ ○ What I learned moving m…   │ ▶ ━━━━━━○──────── 31:04      │
+│ Org.  │ Saved       12 │ ○ Flood watch for the riv…   │ Category, tags, notes        │
+│ Logs  │ Categories     │                              │ Transcript                   │
+├───────┴────────────────┴──────────────────────────────┴──────────────────────────────┤
+│ Moved The Verge to the Trash with its 310 items                             Undo   ✕ │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Part | What it holds | On a phone |
+| --- | --- | --- |
+| **Menu button** (top corner) | Settings, Trash, Storage, Check for update, Help, About | The same, at the top left |
+| **Nav rail** | Dashboard, Items, Feeds, Entertainment, Organize, Logs, as icons with their names on hover (0.8.2). Logs shows how many problems need attention | A bottom bar with names under the icons |
+| **Sidebar** | The current tab's lists, with unread counts and category colors (0.8.3, 0.8.10) | A drawer from the left edge |
+| **Toolbar** | Search, Filters, the layout and sort, Mark all read, Select; on the right the sync status, Check now and **Add** | Search and Add stay; the rest move into a menu |
+| **Main area** | The tab's screen | Full width |
+| **Reader** | The open item, beside the list on wide screens; drag its edge to resize, double-click to reset (0.7.3) | Full screen, with Back |
+| **Players** | The podcast player docked at the bottom; YouTube's overlay player, which shrinks to a corner mini-player (3.5.3, 3.10.5) | A bar above the bottom bar; video goes full width |
+| **Notices** | What just happened, with Undo (0.1.3) | Above the bottom bar |
+| **Banners** | Offline, Reconnect, an update ready (0.2.3, 0.3.1, 0.3.6) | Under the top bar |
+
+**The sync status** shows Synced, Syncing, Offline with how many changes are waiting, or
+a problem; selecting it opens Sync and data (0.3.6).
+
+**Columns drop away** as the window narrows, in order of importance, so nothing scrolls
+sideways (0.7.22); below 600 pixels the list switches to the List layout (0.7.1, 0.8.4).
+
+## The map
+
+```mermaid
+flowchart TB
+  rail([Nav rail]) --> dash[Dashboard] & items[Items] & feeds[Feeds] & ent[Entertainment] & org[Organize] & logs[Logs]
+  items --> reader[The reader]
+  feeds --> feed[A feed] & health[Feed health]
+  ent --> title[A title]
+  org --> cats[Categories] & tags[Tags] & rules[Rules]
+  logs --> problem[A problem]
+  menu([Menu, top corner]) --> settings[Settings] & trash[Trash] & help[Help and About]
+  settings --> storage[Storage and offline]
+  addb([Add, over any screen]) --> afeed[A feed] & aitem[An item] & atitle[A title] & aimport[Import]
+  setup([Setup, the first time]) --> items
+```
+
+## Addresses
+
+| Address | Screen |
+| --- | --- |
+| `/` | Whatever Open Seymour to says (Unread items by default) |
+| `/setup`, `/setup/<step>` | Setup |
+| `/dashboard` | Dashboard |
+| `/items/unread`, `/items/all`, `/items/today`, `/items/favorites`, `/items/saved`, `/items/half-finished`, `/items/uncategorized`, `/items/offline` | Items: the quick views |
+| `/items/type/<type>` | Items of one type (`episodes`, `events`…) |
+| `/items/category/<key>`, `/items/tag/<key>`, `/items/search/<key>`, `/items/feed/<key>` | Items in a category, subcategory or topic; a tag; a saved search; one feed |
+| `/items/<view>/<item key>` | The same list with that item open in the reader |
+| `?q=…&filter=…` on any items address | A search and filters over that list |
+| `/feeds`, `/feeds/favorites`, `/feeds/unsubscribed`, `/feeds/type/<type>`, `/feeds/category/<key>`, `/feeds/tag/<key>` | Feeds |
+| `/feeds/health` | Feed health |
+| `/feeds/<key>`, `/feeds/<key>/settings` | A feed |
+| `/entertainment/<section>`, `/entertainment/<section>/<list>` | Entertainment: a section, a list (Want to Watch…) |
+| `/entertainment/<section>/title/<key>` | A title |
+| `/organize/categories`, `/organize/tags`, `/organize/rules`, `/organize/rules/<key>` | Organize |
+| `/logs`, `/logs/problem/<key>` | Logs; one problem |
+| `/settings/<section>` | Settings (`general`, `appearance`, `storage`…) |
+| `/trash` | Trash |
+| `/add`, `/add?url=…` | Add, over the screen it was opened from |
+| `/share?url=…&title=…` | Something shared to Seymour from another app |
+
+## Dashboard
+
+`/dashboard`, opened from the rail or set as the screen Seymour opens to.
+
+- **Sidebar:** Overview; Recent problems; time range (7, 30 or 90 days, a year, all
+  time); jumps to Unread, Half finished and Failing feeds (0.9.5).
+- **Main:** a one-sentence summary ("37 new items today, 1,204 unread; 2 feeds need
+  attention"), then the widgets: publishing and reading activity, items by category,
+  busiest subcategories, most active feeds, the weekday and hour heatmap, reading
+  progress, item types, frequent authors, feeds needing attention, recently favorited and
+  recent problems (0.9.1). Modules add theirs (Podcasts' listening time).
+- **Filters:** the time range and a category apply to every widget; selecting a chart
+  segment opens the matching items (0.9.2).
+- **Customize:** show, hide and reorder widgets (0.9.3); **New chart** picks a measure and
+  a grouping, drawn as bars, a line, a doughnut or a table (0.9.4).
+- **Empty:** "Your dashboard fills in as items arrive", with Add a feed.
+- **Phone:** one column of widgets; the sidebar's jumps become a row of buttons.
+
+## Items
+
+The heart of Seymour: every item from every feed, in one list.
+
+### The sidebar
+
+- **Quick views:** Unread, All items, Today, Favorites, Saved, Half finished, Uncategorized
+  and Offline, with counts (0.7.5, 0.3.5, 0.7.28). Saved holds everything put aside for
+  later; inside a type its name follows the type: Read later, Listen later, Watch later
+  (0.7.6).
+- **Types,** alphabetical, each with its icon and color: Alerts, Articles, Books…
+  (0.8.3). Podcasts' and Video's entries open to show their half-finished items.
+- **Categories,** as a tree of subcategories and topics with their color threads (0.5.8),
+  then **Tags** with counts (0.5.10), then **Saved searches** (0.5.15).
+- **Trash** at the bottom, with its count.
+
+### The list
+
+- **Layouts:** Table (the default), List, Cards and Magazine (0.7.1), chosen per type if
+  you like (0.7.2): cards for videos and images, a compact timeline for social posts
+  (2.1.1), lists for discussions. Events sort by start time and hide past ones (4.1.1).
+- **Table columns:** the category thread, unread dot, type, title, feed, date, length or
+  reading time, offline badge, star; every column sorts both ways, resizes, and can be
+  shown or hidden (0.7.18, 0.7.20, 0.7.21). Seven sort orders, newest first by default
+  (0.7.10).
+- **Search** over titles and content, with "quoted phrases", -excluded words and prefix
+  matching (0.6.1). **Filters:** category, subcategory, topic, feed, tag, type,
+  favorites, saved, has notes, date range, author and website (0.5.14); **Save search**
+  keeps them in the sidebar.
+- **View options:** show images, show summaries, reading-time estimates (0.7.11);
+  duplicates collapsed into one item with its sources (0.7.12); sensitive images blurred
+  (0.7.13); thumbnails and lengths for videos (3.10.1, 3.10.4), with DeArrow's titles and
+  thumbnails (3.10.8); a resume marker on part-played episodes and videos (0.7.27).
+- **Selecting:** a checkbox per row and Select all (0.7.19); then mark read or unread,
+  favorite, save, set category, topic or type, tag, keep offline, or move to the Trash
+  (0.7.8). Right-click or long-press opens the row's menu (0.7.14). **Mark all read**
+  asks first (0.7.7).
+- **Loading more:** automatically while scrolling, a Load more button, or numbered pages;
+  200 at a time (0.7.9).
+- **Export the current view** as CSV or JSON from the toolbar's menu (0.2.9).
+- **Empty:** a new library explains what a feed is and offers Add a feed, Add an item and
+  Import; Unread with nothing left says "Nothing unread." with Check now and Browse all
+  items; a filtered list names its filters and offers Clear filters (0.10.7).
+- **Phone:** the List layout, two lines per row; swipe left to mark read, right to save
+  (0.7.15).
+
+### The reader
+
+`/items/<view>/<item key>`. Above the text, what the item's type needs; then the text,
+sanitized (0.15.1); then the item's own details.
+
+- **Always there:** star, later, category, subcategory and topic (cascading, with "Add a…"
+  at the bottom of each, 0.5.1, 0.5.4), tags, notes with formatting (0.7.4), keep offline
+  (0.3.2), download (0.3.13), share (0.7.23), read aloud (0.7.24), copy link, open the
+  original, and the item's type, which can be changed here (0.4.18). Links follow
+  Seymour's link rules (0.7.25).
+- **Next and previous** with the keyboard or by swiping; opening an item marks it read
+  unless Reading settings say otherwise (0.7.7).
+- **Focus mode** hides everything but the text (0.8.8). **Reading aids:** the reading
+  guide and words highlighted as they're read aloud (0.8.16).
+- **A dead link** offers the Wayback Machine's saved copy, and any page can be archived
+  there (10.1.2).
+
+| Item type | Above the text | Its own parts |
+| --- | --- | --- |
+| Article | Author, date, reading time | Fetch the whole article (1.1.1, 1.1.2) |
+| Post | Author and handle, boosts and replies | The whole thread (2.1.1) |
+| Discussion | Thread title, comment count | Messages grouped into a conversation, indented, collapsing past a depth (2.2.1); Download conversation, fetching the whole thread first (2.2.6, 2.2.7) |
+| Image | The gallery | Full-screen viewer with captions and image descriptions (2.3.1) |
+| Episode | The player: play, 30-second skips, speed, chapters | Transcript beside the player, searchable (3.5.1); resume where you stopped (0.7.27) |
+| Video | The overlay player | SponsorBlock skips sponsor segments (3.10.7); Open on YouTube |
+| Event | Start, end, all-day, location and a Map link | Add to calendar, Google Calendar and Outlook links (4.1.1, 4.1.5) |
+| Alert | Severity, area, when it started and expires; faded once expired | (4.6.1) |
+| Incident | Open or resolved, the service affected | The incident's history (5.5.1) |
+| Release | The version number | Pre-release label (5.1.1) |
+| Paper | Authors, abstract, DOI, PDF link | Export the citation as BibTeX or RIS (6.1.1) |
+| Recipe | Times and servings | Ingredients that scale with servings; cook mode keeps the screen on (7.1.1) |
+| Book | Cover, author | The EPUB download, once Ebooks (3.1.2, Later) brings OPDS catalogs; LibriVox audiobooks (3.1.4) arrive as episodes and play in the podcast player |
+
+**Download** opens a small dialog: the formats the type allows, the audio format for
+episodes (converted on the device, 10.2.1), and where it goes: Keep in Seymour, the
+device's Downloads folder, or both (0.3.14). It checks space first (0.3.9).
+
+### The players
+
+- **Podcast player:** docked at the bottom of every screen once something plays: skips,
+  speed, sleep timer, Up Next, chapters, lock-screen controls (3.5.3, 3.5.4). Playback
+  settings come from Playback, or the podcast's own (3.5.5).
+- **YouTube overlay player:** next and previous through the list, sizes, a corner
+  mini-player, copy link and Open on YouTube; Ctrl, Cmd or Shift-click opens YouTube
+  instead (3.10.5).
+
+## Feeds
+
+### The Feeds table
+
+`/feeds`.
+
+- **Sidebar:** All, Favorites, Unsubscribed, feed types, categories and tags (0.8.3), and
+  **Feed health** with how many need attention.
+- **Columns:** name, type, category, status (a badge in the level's color when it's
+  failing, 0.4.12), unread, last new item, check interval, favorite. The table has its
+  own search, type, status, category and favorite filters, a result count and Clear
+  (0.7.18).
+- **Selecting:** check now, set category or type, favorite, unsubscribe, move to the Trash.
+- **Empty:** explains what a feed is, with Add a feed and Import.
+
+### A feed
+
+`/feeds/<key>`: the feed's items, with its details beside them.
+
+- **Details:** name, address, type with the reason it was detected (0.4.8), category,
+  notes, favorite (0.4.15), the trackers stripped so far (0.15.1).
+- **Actions:** Check now, Fetch older items (10.1.1; full history for forums, YouTube and
+  software, 2.2.5, 3.10.3, 5.1.3), Change type (0.4.18), Change category (0.5.7),
+  Unsubscribe (0.4.16), Move to Trash.
+- **Settings:** check interval, quiet hours and notices (0.4.14), whole articles
+  (1.1.2), keep new items offline (0.3.3), playback for a podcast (3.5.5).
+- **Activity:** the feed's problems, its timeline entries and the last week's requests
+  ([logs](logs.md#everywhere-else)).
+- **An unsubscribed feed** shows its kept items and **Resubscribe**, which asks how
+  (0.4.17).
+
+### Feed health
+
+`/feeds/health` (0.4.13): every broken and quiet feed, each with its fix (Find its new
+address, Check now, Unsubscribe), the same entries the Logs tab and the Dashboard show.
+
+## Add
+
+`/add`, from the toolbar's **Add** on every screen, opens over the current screen; a
+bottom sheet on phones. It keeps one box at the top that takes an address, a handle, an
+ID or a name.
+
+- **A feed** (0.4.1): paste a site or feed address, a YouTube channel, playlist, ID or
+  @handle (3.10.2), a Mastodon or Bluesky handle, a Substack, GitHub or podcast-app link
+  (0.4.3), or a calendar address (4.1.2). Seymour finds the feeds, shows each with its
+  type and the reason (0.4.6, 0.4.7, 0.4.8), and flags any you already follow. Feed
+  formats are RSS, Atom, JSON Feed and iCalendar (0.4.2); calendars on known platforms and
+  pages with event markup are read their best way (4.1.3, 4.1.4); forums are recognized by
+  site or platform (2.2.3, 2.2.4).
+- **Search by name** when the box holds words: Podcasts (Apple Podcasts and Podcast
+  Index, 3.5.2), Blogs and channels (Marginalia, Kagi Small Web, Wikidata, YouTube, 0.4.5),
+  Forums (2.2.2), Software (5.1.2), Audiobooks (LibriVox, 3.1.4) and Events (4.2.1). Each
+  source is a tab, shown only when its module and connection are on.
+- **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
+- **A title:** Find a title, when Entertainment is on (3.0.2).
+- **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
+  Pocket (8.1.1, 8.1.2).
+- **Shared to Seymour** (`/share`, 0.4.4): a link from another app opens here, asking
+  whether to subscribe to the site or save the page for later.
+
+The step by step is in [flows.md](flows.md#subscribing).
+
+## Entertainment
+
+`/entertainment/<section>` (3.0.1): what you read, watch, listen to and play, followed by
+title rather than by feed.
+
+- **Sidebar:** the sections, each with its lists: Books (3.1, 3.1.1), Games (3.2),
+  Movies (3.3), Music (3.4), Podcasts (3.5), Sports (3.7, 3.7.1), Stand-up (3.8), TV
+  (3.9) and Video (3.10). Lists are Want to, In progress, On hold, Done and Dropped,
+  worded for each section: Want to Watch, Watching, Watched (3.0.3).
+- **Main:** the section's titles as a table or covers, with rating, status and the next
+  release; Find a title at the top (3.0.2).
+- **A title** (`/entertainment/<section>/title/<key>`): its details from the source,
+  status, your rating in half stars and notes, with categories and tags (3.0.4); Follow,
+  which adds a calendar feed of its new episodes, releases, specials or matches (3.0.5);
+  and Where to watch for movies and shows (3.0.6).
+- **Podcasts and Video** list the shows and channels you follow; their episodes and videos
+  are items, in Items.
+- **Empty:** explains following a title, with Find a title.
+
+## Organize
+
+`/organize/...` (0.5.3).
+
+- **Categories:** the tree of categories, subcategories and topics (0.5.2), each with its
+  color, counts and Add, rename, recolor and drag to reorder, with arrow keys as the
+  alternative (0.5.3). **Split** moves chosen items and feeds into a new one, with quick
+  picks (0.5.5). Every change that spreads asks first, with counts (0.5.6).
+- **Tags:** colored and ordered (0.5.10).
+- **Rules:** the list, then the rule editor: match title, content, author, link, feed,
+  type, length, event date or version; set category, topic, tag, favorite, keep offline
+  or fetch the whole article; a live preview of matching items, and Apply to existing
+  items (0.5.11, 0.5.12). **Watch and mute lists** are rules made simple: words to
+  highlight or hide (0.5.13).
+- **Phone:** one column; the tree's rows open into their own screen.
+
+The step by step is in [flows.md](flows.md#organizing).
+
+## Logs
+
+`/logs` (0.14.1), as designed in [logs.md](logs.md#what-you-see).
+
+- **Sidebar:** Needs attention, Worked around, Timeline; then levels (Normal, Debug,
+  Warnings, Errors) and areas (Feeds, Items, Organize, Offline and storage, Sync,
+  Downloads, Connections, Data, App).
+- **Main:** Needs attention as ProblemCards with their fixes (0.14.2), Worked around
+  collapsed, then the timeline by day. Search, filters, Export and Clear above it.
+- **A problem** (`/logs/problem/<key>`): its details, last five requests and Copy details.
+- **Empty:** "Nothing needs attention."
+
+## Settings
+
+`/settings/<section>`, from the menu. A list of sections on the left (a list screen of
+its own on a phone), the section's settings on the right, each with a control and a line
+of help (0.10.1, 0.10.2). Search at the top finds any setting.
+
+| Section | What's in it |
+| --- | --- |
+| General | Language and formats (0.12.2), tooltips (0.8.11), Open Seymour to, Use recommended settings and Reset to defaults (0.10.3, 0.10.4), rerun setup |
+| Appearance | Theme and the day and night schedule (0.8.5), the custom theme editor (0.8.6), accent, fonts (0.8.7), the layout controls (0.8.9) and display options (0.8.10) |
+| Accessibility | Following the device (0.8.14), high contrast and reduced motion (0.8.13), the vision options (0.8.15), reading and listening aids (0.8.16), motor and attention aids (0.8.17) |
+| Reading | Layouts, marking read, what selecting does, swipe actions, where links open (0.7.26), duplicates, sensitive content |
+| Playback | Resume, speed, skips, the next episode, lock-screen controls |
+| Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
+| Storage and offline | The Storage screen first (below), then cleanup, the recent-reading cache (0.3.4), data saver (0.3.12), downloads and the Trash |
+| Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
+| Connections | Each outside service on or off, its options, a test, your own keys (0.11.1, 0.11.2), services paused by the relay (0.11.3), Connect your YouTube account (3.10.9), the image proxy (0.4.21) and oEmbed (0.4.20) |
+| Logs | What to record and how long to keep it (0.14.3) |
+| Dashboard | Widgets and the time range |
+| Shortcuts | Single-key shortcuts on or off, remapping, the full list (0.7.16, 0.8.17) |
+| Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
+| Privacy | Crash reports, off until you opt in; the rest of its defaults are set later in Phase 2 |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube) |
+| About | The version, licenses, the privacy policy, terms and help |
+
+**The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the
+command palette, which jumps to any feed, category, setting or action (0.7.17).
+
+### Storage
+
+The top of Storage and offline (0.3.7):
+
+- **The StorageMeter:** Seymour's use of this device and the space left, as Plenty,
+  Getting low or Under 1 GB free, with thresholds you set (0.3.8).
+- **Every offline item** with its size: sort by size, delete one or many, quick picks (over
+  100 MB, already read, by feed, older than a month); delete just the offline copy or the
+  item too, with the space each frees (0.3.10). What the Trash holds is listed too.
+- **Protect Seymour's storage** asks the browser to keep it, and on iPhone asks you to
+  install first (0.3.11).
+
+## Trash
+
+`/trash` (0.1.1), from the menu and the bottom of the Items sidebar.
+
+- **Tabs** for items, feeds, categories and tags, rules, titles and offline copies, each
+  with its count and when it went in.
+- **Restore** or **Delete for good**, one, several or all (Empty Trash); deleting for good
+  asks first, says it can't be undone, and waits out the Undo period (0.1.2).
+- Empty the Trash automatically is a setting in Storage and offline.
+
+## Setup
+
+`/setup` (0.10.5), the first time Seymour opens, and again from General settings. On a
+black background, one step a screen, each skippable, with Back and a step count:
+
+1. **Welcome**, with the logo.
+2. **Install**, with the steps for this device (one tap on Android; Share, then Add to
+   Home Screen on iPhone). Offered first because an installed app keeps offline items
+   safe (0.3.11).
+3. **Cloud storage:** Google Drive, Dropbox, OneDrive, Box, a folder on this computer, or
+   this device only (13.1 to 13.5).
+4. **Bring your library:** a Seymour backup, then OPML or another reader's file (8.1).
+5. **Recommended settings,** with live theme previews and Google Fonts (0.10.3).
+6. **Categories, tags and dashboard widgets,** with checkboxes: Select all, Select none
+   and Categories only (0.5.9, 0.9.3).
+7. **Accessibility,** pre-ticked to match the device.
+8. **Connections,** optional.
+9. **Done:** Items opens, empty, explaining what to add first (0.10.6, 0.10.7).
+
+Modules add their own steps (a storage connector's sign-in). The step by step is in
+[flows.md](flows.md#first-launch).
+
+## What every screen does
+
+- **Loads from the library in under a second,** online or offline; nothing waits on the
+  network to draw.
+- **Explains itself when empty** (0.10.7), and when filtered to nothing.
+- **Works offline:** anything that needs the network says so in place, and changes queue
+  (0.3.6).
+- **Follows the modules:** a module that's off takes its tab, sidebar entries, settings,
+  setup step and Add sources with it (0.13.1).
+- **Keyboard first:** every control reachable, named and with a tooltip (0.8.11, 0.8.12).
+- **Stays current in every tab** of the same library (0.1.4).
+- **Says the same words everywhere** (0.12.1): Move to Trash, Delete for good, Read later.
+
+## Where each feature lives
+
+Every v1 feature on the Features tab, by number, and the screen it's on.
+
+| Screen | Features |
+| --- | --- |
+| The frame | 0.1.3 Undo, 0.1.4 several tabs, 0.2.3 the Reconnect banner, 0.3.1 opens offline, 0.3.6 changes made offline, 0.4.9 new items unread, 0.4.10 Check now, 0.7.16 shortcuts, 0.7.17 command palette, 0.8.1 logo, 0.8.2 sidebar tabs, 0.8.3 sidebars, 0.8.4 responsive layout, 0.8.11 tooltips, 0.8.12 accessibility, 0.9.6 notices and counts, 0.10.7 empty states, 0.11.3 paused services, 0.12.1 American English |
+| Dashboard | 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5 |
+| Items: sidebar and list | 0.2.9, 0.3.5, 0.5.14, 0.5.15, 0.6.1, 0.7.1, 0.7.2, 0.7.5, 0.7.6, 0.7.7, 0.7.8, 0.7.9, 0.7.10, 0.7.11, 0.7.12, 0.7.13, 0.7.14, 0.7.15, 0.7.18, 0.7.19, 0.7.20, 0.7.21, 0.7.22, 0.7.28, 2.1.1, 3.10.1, 3.10.4, 3.10.8 |
+| The reader | 0.3.2, 0.3.13, 0.3.14, 0.4.18, 0.5.1, 0.5.4, 0.7.3, 0.7.4, 0.7.23, 0.7.24, 0.7.25, 0.7.27, 0.8.8, 0.8.16, 0.15.1, 1.1.1, 1.1.2, 2.2.1, 2.2.6, 2.2.7, 2.3.1, 3.5.1, 3.10.7, 4.1.1, 4.1.5, 4.6.1, 5.1.1, 5.5.1, 6.1.1, 7.1.1, 10.1.2, 10.2.1 |
+| The players | 3.1.4, 3.5.3, 3.5.4, 3.10.5 |
+| Feeds, a feed and Feed health | 0.1.2, 0.3.3, 0.4.12, 0.4.13, 0.4.14, 0.4.15, 0.4.16, 0.4.17, 0.5.7, 2.2.5, 3.5.5, 3.10.3, 5.1.3, 10.1.1 |
+| Add | 0.4.1, 0.4.2, 0.4.3, 0.4.4, 0.4.5, 0.4.6, 0.4.7, 0.4.8, 0.4.19, 2.2.2, 2.2.3, 2.2.4, 3.5.2, 3.10.2, 4.1.2, 4.1.3, 4.1.4, 4.2.1, 5.1.2 |
+| Entertainment | 3.0.1, 3.0.2, 3.0.3, 3.0.4, 3.0.5, 3.0.6, 3.1.1, 3.7.1, and the Books, Games, Movies, Music, Podcasts, Sports, Stand-up, TV and Video sections (3.1 to 3.10) |
+| Organize | 0.5.2, 0.5.3, 0.5.5, 0.5.6, 0.5.8, 0.5.10, 0.5.11, 0.5.12, 0.5.13 |
+| Logs | 0.14.1, 0.14.2 |
+| Settings | 0.2.1, 0.2.2, 0.2.4, 0.2.5, 0.2.6, 0.2.7, 0.2.8, 0.3.4, 0.3.12, 0.4.11, 0.4.20, 0.4.21, 0.7.26, 0.8.5, 0.8.6, 0.8.7, 0.8.9, 0.8.10, 0.8.13, 0.8.14, 0.8.15, 0.8.17, 0.10.1, 0.10.2, 0.10.3, 0.10.4, 0.11.1, 0.11.2, 0.12.2, 0.13.1, 0.14.3, 3.10.6, 3.10.9, 8.1.1, 8.1.2 |
+| Storage | 0.3.7, 0.3.8, 0.3.9, 0.3.10, 0.3.11 |
+| Trash | 0.1.1 |
+| Setup | 0.5.9, 0.10.5, 0.10.6, and the storage connectors 13.1 to 13.5 |
+
+## Decided here
+
+- **Six tabs on the rail,** Entertainment included; Settings, Trash, Storage, Help and
+  About in the menu.
+- **Add is one dialog for everything:** feeds, items, titles and imports, with one box
+  that takes an address, a handle or a name.
+- **Rules live in Organize,** with categories and tags, since that's what they do.
+- **Feed health is a Feeds sidebar entry,** and the same problems show in Logs and on the
+  Dashboard.
+- **The Storage screen opens Storage and offline settings,** so the space and the
+  settings that free it are together.
+- **The Trash is one screen for everything,** with a tab per kind.
+- **Addresses as listed above,** for the router in Phase 3.
+
+## For the mockups
+
+- Draw each screen at 360 and 1440 pixels wide, in Midnight and Daylight, from the design
+  system's components; add components the design system lacks (the reader's header for
+  each type, the players, dashboard widgets, the filter panel, the tree, the setup steps)
+  to it as they're drawn.
+- Check the gate's scope against [Where each feature lives](#where-each-feature-lives):
+  every row there should appear in a mockup.

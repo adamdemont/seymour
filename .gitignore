@@ -151,3 +151,4 @@ vite.config.ts.timestamp-*
 # Wrangler local development state and secrets
 .wrangler/
 .dev.vars*
+__pycache__/

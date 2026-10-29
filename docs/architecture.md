@@ -92,13 +92,17 @@ library works.
   else.
 - **Addresses are real paths** (`/items/unread`, `/feeds/<key>`, `/settings/storage`), so
   a screen can be bookmarked, shared to, and reopened after the phone discards the tab.
-  The app host serves the app for any path that isn't a file.
+  The app host serves the app for any path that isn't a file. Every screen and its
+  address is in [screens.md](screens.md#addresses); the core flows through them are in
+  [flows.md](flows.md).
 - **No words in components.** Every piece of text comes from a catalog by code, as the
   log catalog already does ([`db/log-catalog.js`](../db/log-catalog.js)): counts with
   their nouns, dates and numbers through the browser's `Intl`, US English first and
   ready for translation (0.12). The spelling test checks the catalog.
 - **Themes are CSS custom properties,** set through the style object, which the security
   rules allow. Style attributes in markup are refused, so components never write one.
+  Their values come from the design system's tokens in [`design/`](../design/)
+  ([decision 10](decisions/0010-design-system.md)).
 - **Accessible by construction:** components follow the WAI-ARIA Authoring Practices
   patterns (menus, dialogs, comboboxes, tabs, trees), every control has an accessible
   name and a tooltip, and axe-core runs in the browser tests (0.8.11, 0.8.12).
