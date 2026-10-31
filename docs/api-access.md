@@ -85,7 +85,8 @@ and Feature list now match.
   - If Seymour ever had a paid tier, TMDB's terms count charging for an app that uses TMDB
     as commercial, even if TMDB features stayed free, so its commercial plan comes first.
     Ticketmaster's and Marginalia's terms would need another look too; all three have been
-    asked.
+    asked. Marginalia's reply sent the free key without answering, so that question is asked
+    again if Premium goes ahead.
 
 ## Before you start
 
