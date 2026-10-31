@@ -15,7 +15,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Set up |
 | SeatGeek | Event search | Free; limits not published | Set up |
 | Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
-| Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Requested by email; waiting for the key |
+| Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Set up October 30 |
 | TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Key not set yet; asked by email on October 25 whether a free public app qualifies |
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
 | Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; used when Box sync is built |
@@ -179,7 +179,8 @@ contact@marginalia-search.com:
 > Thank you,
 > Adam de Mont
 
-When the key arrives, add it to Cloudflare as **`MARGINALIA_API_KEY`**.
+When the key arrives, add it to Cloudflare as **`MARGINALIA_API_KEY`**. Done October 30:
+Marginalia sent the key by email, and `/api/health` shows `marginalia: true`.
 
 ### 7. TMDB
 
