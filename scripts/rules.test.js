@@ -11,6 +11,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import en from '../app/catalog/en.js';
+import { MODULES } from '../modules/index.js';
+
+// The app's words and every module's, as the app merges them at startup (app/main.jsx).
+const catalogWords = Object.assign({}, en, ...MODULES.map((m) => m.catalog ?? {}));
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const CODE = ['app', 'core', 'workers', 'modules'];
@@ -63,7 +67,7 @@ test('every catalog key used exists, and every key in the catalog is used', () =
     for (const m of text.matchAll(/\bt\(\s*(['"`])([^'"`]+)\1/g)) if (!m[2].includes('${')) used.add(m[2]);
     for (const m of text.matchAll(/\bt\(\s*`([^`]*\$\{[^`]*)`/g)) dynamic.push([rel, m[1]]);
   }
-  const keys = new Set(Object.keys(en));
+  const keys = new Set(Object.keys(catalogWords));
   const missing = [...used].filter((k) => !keys.has(k));
   assert.deepEqual(missing, [], 'used but not in the catalog');
   // A key built at runtime (`rail.${key}`) counts as using every key with that prefix.

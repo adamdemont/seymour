@@ -126,6 +126,23 @@ export const QUERIES = {
     bind: () => [],
   },
   // The problems that need attention, newest first (docs/logs.md).
+  // The feeds a check should fetch (0.4.10): active, not in the Trash, due now or never
+  // fetched; all of them for Check now. The checker runs them in this order.
+  'feeds.due': {
+    sql: `SELECT ID AS id, Key AS key, Name AS name, FeedURL AS url, FeedType AS type, HttpETag AS etag, HttpLastModified AS modified,
+      ErrorCount AS errors, CheckEveryMinutes AS checkEvery, ForgiveDeletesBefore AS forgive, LastFetchedAt AS lastFetchedAt
+      FROM Feeds WHERE Status = 'Active' AND TrashedAt IS NULL AND (? OR NextFetchAt IS NULL OR NextFetchAt <= ?) ORDER BY coalesce(NextFetchAt, 0)`,
+    tables: ['Feeds'],
+    shape: 'rows',
+    bind: ({ all = false, now = Date.now() }) => [all ? 1 : 0, now],
+  },
+  // The ids a feed's items had in the feed, so a check processes only new ones (0.4.10).
+  'items.externalIds': {
+    sql: `SELECT b.ExternalID AS externalId FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ?`,
+    tables: ['Items', 'ItemBodies'],
+    shape: 'rows',
+    bind: ({ feedId }) => [feedId],
+  },
   'problems.open': {
     sql: `SELECT p.ID AS id, p.Code AS code, p.Subject AS subject, p.Source AS area, p.LogLevel AS level, p.FeedID AS feedId, f.Key AS feedKey, f.Name AS feedName,
       p.ItemID AS itemId, p.Params AS params, p.Detail AS detail, p.Count AS count, p.FirstSeenAt AS firstAt, p.LastSeenAt AS lastAt

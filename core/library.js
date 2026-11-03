@@ -173,6 +173,11 @@ export class Library {
     return true;
   }
 
+  /** @type {Map<string, (args: any) => Promise<unknown>>} */
+  handlers = new Map();
+  /** @type {Map<string, Promise<any>>} */
+  served = new Map();
+
   callWorker(/** @type {string} */ op, /** @type {any} */ args) {
     return new Promise((resolve) => {
       if (!this.worker) { resolve({ ok: false, error: 'No library in this tab.' }); return; }
@@ -306,7 +311,24 @@ export class Library {
     }
   }
 
+  /**
+   * An operation the tab in charge runs in the page rather than the worker (checking
+   * feeds, subscribing): it fetches, then writes through the library like anything else.
+   * Any tab can ask for it; a repeat of the same request runs once.
+   * @param {string} op
+   * @param {(args: any) => Promise<unknown>} fn
+   */
+  handle(op, fn) { this.handlers.set(op, fn); }
+
   async run(/** @type {string} */ op, /** @type {any} */ args) {
+    const handler = this.handlers.get(op);
+    if (handler) {
+      const requestId = args?.requestId;
+      if (requestId && this.served.has(requestId)) return this.served.get(requestId);
+      const p = handler(args).then((result) => ({ ok: true, result }), (e) => ({ ok: false, error: String(e?.message ?? e) }));
+      if (requestId) this.served.set(requestId, p);
+      return p;
+    }
     const r = await this.callWorker(op, args);
     if (r.ok && r.result?.applied) {
       const tables = r.result.tables ?? [];
