@@ -13,7 +13,7 @@ const PAGE = 200;
 /** What every Items list row carries (modules' queries use it too). */
 export const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
-  i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
+  i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy, i.VideoKind AS videoKind,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
   b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
 export const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
@@ -288,6 +288,8 @@ export const QUERIES = {
       f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
       f.FullText AS fullText, f.CheckEveryMinutes AS checkEvery, f.SendNotices AS sendNotices, f.PreviousFeedURLs AS previousUrls, f.LastFetchedAt AS lastFetchedAt, f.LastSuccessAt AS lastSuccessAt,
       f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.KeepOffline AS keepOffline, f.CreatedAt AS createdAt, f.PlaybackOptions AS playbackOptions,
+      f.ID AS id, f.TrashedAt AS trashedAt, f.ForgiveDeletesBefore AS forgive, f.Platform AS platform, f.PlatformID AS platformId,
+      f.OlderItemsCursor AS olderCursor, f.OlderItemsFetchedAt AS olderFetchedAt,
       c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread, coalesce(t.TrackersRemoved, 0) AS trackers
       FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID LEFT JOIN TotalsFeed t ON t.FeedID = f.ID WHERE f.Key = ?`,
     tables: ['Feeds', 'Categories', 'TotalsFeed'],
@@ -331,11 +333,18 @@ export const QUERIES = {
   'feeds.due': {
     sql: `SELECT f.ID AS id, f.Key AS key, f.Name AS name, f.FeedURL AS url, f.FeedType AS type, f.HttpETag AS etag, f.HttpLastModified AS modified,
       f.ErrorCount AS errors, f.CheckEveryMinutes AS checkEvery, f.ForgiveDeletesBefore AS forgive, f.LastFetchedAt AS lastFetchedAt, c.Key AS categoryKey,
-      f.KeepOffline AS keepOffline
+      f.KeepOffline AS keepOffline, f.Platform AS platform, f.PlatformID AS platformId
       FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID WHERE f.Status = 'Active' AND f.TrashedAt IS NULL AND (? OR f.NextFetchAt IS NULL OR f.NextFetchAt <= ?) ORDER BY coalesce(f.NextFetchAt, 0)`,
     tables: ['Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ all = false, now = Date.now() }) => [all ? 1 : 0, now],
+  },
+  // Feeds whose older items stopped partway on this device (10.1.1): they carry on when it opens.
+  'feeds.olderUnfinished': {
+    sql: `SELECT Key AS key FROM Feeds WHERE OlderItemsCursor IS NOT NULL AND Status = 'Active' AND TrashedAt IS NULL AND Platform IS NOT NULL`,
+    tables: ['Feeds'],
+    shape: 'rows',
+    bind: () => [],
   },
   // The ids a feed's items had in the feed, so a check processes only new ones (0.4.10).
   'items.externalIds': {

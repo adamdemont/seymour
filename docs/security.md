@@ -149,7 +149,7 @@ it from its first release, so it's enforced from the start rather than added lat
 | `media-src` | Seymour, `blob:`, any https site | Podcasts and videos stream from their hosts; plain-http ones through the relay; saved ones play from the device (decided below) |
 | `connect-src` | Seymour, any https site | Seymour reads feeds straight from sites that allow it ([decision 1](decisions/0001-no-running-costs.md)) and talks to the cloud providers |
 | `font-src`, `worker-src`, `manifest-src` | Seymour's own files | Chosen fonts are kept on the device |
-| `frame-src` | YouTube's privacy-enhanced player only | No other site's frame can appear |
+| `frame-src` | YouTube's two players: `www.youtube-nocookie.com` (privacy-enhanced mode, the default) and `www.youtube.com` (with it off) | No other site's frame can appear; spike 5 frames the privacy-enhanced one alone |
 | `object-src`, `base-uri`, `form-action` | nothing | No plugins, no changing where links point, no forms sent anywhere |
 | `frame-ancestors` | nothing | No other site can put Seymour in a frame (clickjacking) |
 | `require-trusted-types-for`, `trusted-types` | two policies | HTML only through the sanitizer; worker addresses only Seymour's own |
@@ -165,7 +165,7 @@ Other headers, on every page and file of the app: `Cache-Control: no-transform` 
 pages (so nothing is added to them on the way), `Referrer-Policy: no-referrer`,
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
 `Cross-Origin-Opener-Policy: same-origin`, a `Permissions-Policy` that turns off camera,
-microphone, location, payments, USB and ad topics (and lets only YouTube's player use
+microphone, location, payments, USB and ad topics (and lets only YouTube's players use
 autoplay, full screen and picture-in-picture), and `Strict-Transport-Security` for a year.
 
 Cloudflare sets these from [`spikes/_headers`](../spikes/_headers), which
@@ -182,10 +182,19 @@ while the sanitizer reads raw items.
 ### YouTube's player
 
 The only outside frame. Seymour embeds `youtube-nocookie.com` (privacy-enhanced mode, on
-by default) and controls it by sending it messages, instead of loading YouTube's own
-player script into the page, where it could read everything Seymour can. The frame sends
-YouTube Seymour's address as the referrer, because YouTube's player refuses to play
-without knowing where it's embedded ("Error 153"); the rest of Seymour sends none.
+by default), or `youtube.com` with it off, and controls it by sending it messages,
+instead of loading YouTube's own player script into the page, where it could read
+everything Seymour can. The frame sends YouTube Seymour's origin as the referrer
+(`strict-origin`, never a path), because YouTube's player refuses to play without knowing
+where it's embedded ("Error 153"); the rest of Seymour sends none.
+
+Built in v0.4 (the Video module, [docs/modules/3.10-video.md](modules/3.10-video.md)):
+the overlay ([`overlay.js`](../modules/3.10-video/overlay.js)) takes a message only
+from its own frame (`event.source`) and from the host it framed (`event.origin`), parses
+it as JSON and reads only the player's state, time and length from it; it sends only the
+player's own commands (`playVideo`, `pauseVideo`, `seekTo`) to that host. The policy
+allows the two hosts and nothing else (`csp.test.js`), and the app's Chromium test plays a
+stand-in for YouTube's player under the real headers with nothing refused.
 
 Spike 5 checks the player answers and obeys on real devices. If YouTube ever stops
 answering messages, the player still plays with its own controls; only "mark read when
@@ -393,7 +402,8 @@ add items (which are sanitized like any other); with one, nothing can.
 | Sites you open | You, as a normal visitor in a new tab, with no referrer | That you came from Seymour |
 | Podcast and video hosts | Your address when you stream, with no referrer; with privacy-enhanced mode off, the measurement services in front of them too | Anything else |
 | Apple Podcasts | Your address and the words, when you search podcasts by name (Cloudflare's instead, when Apple doesn't let the page read its answer) | Anything else |
-| YouTube | Your address and the video, when you play one; that it's embedded in Seymour | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
+| YouTube | Your address and the video, when you play one; that it's embedded in Seymour; with privacy-enhanced mode off, your YouTube cookies too. Cloudflare, and the channel or videos, when Seymour looks up a handle, a channel's history or lengths with its key | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
+| SponsorBlock and DeArrow | Cloudflare, and the first 4 characters of the SHA-256 of a video's id: shared by about one video in 65,000, so not which one. Both are asked through the relay, which keeps each prefix's answer for everyone; DeArrow's thumbnails come through the image proxy | You, and which video you watch or list |
 | Your cloud provider | That you use Seymour, and the names, sizes and times of its files | Their contents, if you set a passphrase |
 | Google Fonts, icon services | Cloudflare, and the font or site asked for | You |
 | Search and event services | Cloudflare, and what you searched for, with Seymour's keys; you, with your own keys where Seymour calls them directly | Anything else |

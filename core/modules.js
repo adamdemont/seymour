@@ -23,6 +23,11 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: any }>} [reader] its part of the reader, above the text (a component given { item })
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
+ * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
+ * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
+ * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture
+ * @property {(row: any) => string | null} [external] where a Ctrl, Cmd or Shift-click on its row goes instead of a new Seymour tab (a video's page on YouTube)
+ * @property {() => Promise<{ default: (rows: any[]) => unknown }>} [lists] told which of its items a list is showing (DeArrow's titles, core/shown.js), loaded when one first shows
  *
  * @typedef {object} PlayOptions
  * @property {number} speed percent: 100 is as recorded
@@ -52,6 +57,26 @@ import { addQueries } from './queries.js';
  * @property {string} [service] a keyed relay service it needs: shown only when /api/config says it's ready
  * @property {() => Promise<{ default: { search: (words: string) => Promise<SearchResult[]> } }>} run its search, loaded when first used
  *
+ * @typedef {object} FindResult what a finder found for what was typed in Add
+ * @property {string[]} [feeds] feed addresses, the likeliest first
+ * @property {'notFound' | 'unavailable'} [error] nothing there, or the service that would know didn't answer
+ *
+ * @typedef {object} FinderPlug something Add's box recognizes before searching by name (3.10.2: a YouTube handle, ID or address)
+ * @property {string} id
+ * @property {(text: string) => boolean} recognize cheap, and true only for what it can turn into feeds
+ * @property {() => Promise<{ default: { find: (text: string) => Promise<FindResult> } }>} find loaded the first time something is recognized
+ *
+ * @typedef {object} PlatformPart what a platform fetches beyond the feed file (docs/architecture.md, "Platforms")
+ * @property {(items: import('./feed-parse.js').ParsedItem[], platformId: string) => Promise<unknown>} [fill]
+ *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
+ * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
+ *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
+ *
+ * @typedef {object} PlatformPlug a platform a feed's address names (Feeds.Platform, Feeds.PlatformID)
+ * @property {string} id Feeds.Platform: 'YouTube'
+ * @property {(url: string) => string | null} recognize the platform's id for a feed address, or null if it isn't one of its feeds
+ * @property {() => Promise<{ default: PlatformPart }>} part loaded the first time one of its feeds needs it
+ *
  * @typedef {object} Module
  * @property {string} id the module's number on the Features tab: '1.1'
  * @property {string} name
@@ -63,6 +88,8 @@ import { addQueries } from './queries.js';
  * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
  * @property {string[]} [sections] Settings sections of its own, after the core's
  * @property {SearchPlug[]} [search]
+ * @property {FinderPlug[]} [finders]
+ * @property {PlatformPlug[]} [platforms]
  * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
  *   what it reads from a format the core already reads (an episode's transcript and chapters)
  * @property {Record<string, any>} [queries] its named queries (core/queries.js), run by the library worker
@@ -122,6 +149,23 @@ export const moduleSections = () => allModules().flatMap((m) => m.sections ?? []
 
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);
+
+/** The finder that recognizes what was typed in Add (3.10.2), or null. */
+export const finderFor = (/** @type {string} */ text) => allModules().flatMap((m) => m.finders ?? []).find((f) => { try { return f.recognize(text); } catch { return false; } }) ?? null;
+
+/** The platform a feed's address names, with its id there (Feeds.Platform, Feeds.PlatformID), or null. */
+export function platformOf(/** @type {string} */ url) {
+  for (const p of allModules().flatMap((m) => m.platforms ?? [])) {
+    try { const id = p.recognize(url); if (id) return { platform: p.id, platformId: id }; } catch { /* not its address */ }
+  }
+  return null;
+}
+
+/** The platform a module adds by its Feeds.Platform name, or null (its module is off, or there's none). */
+export const platformNamed = (/** @type {string | null | undefined} */ id) => allModules().flatMap((m) => m.platforms ?? []).find((p) => p.id === id) ?? null;
+
+/** A platform's part, by its Feeds.Platform name; null when no module has it. @returns {Promise<PlatformPart | null>} */
+export const platformPart = (/** @type {string | null | undefined} */ id) => loadPart(allModules().flatMap((m) => m.platforms ?? []).find((p) => p.id === id)?.part);
 
 /* ------------------------------------------------------------------ parts, loaded when first needed */
 

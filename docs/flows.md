@@ -91,6 +91,12 @@ flowchart LR
 1. **Paste or type** in the one box. An address, a handle (`@name@server`, `@channel`),
    a YouTube channel or playlist ID, or a podcast-app, Substack, GitHub or Bluesky link
    is looked up at once (0.4.1, 0.4.3, 3.10.2). Words search by name instead (step 2).
+   YouTube's, from v0.4: a channel ID (`UC…`), a playlist ID (`PL…`, `UU…`), an `@handle`,
+   and `youtube.com/channel/…`, `/@handle`, `/user/…`, `/playlist?list=…`, `/watch?v=…`
+   (with `&list=…`, the channel and the playlist both), `/shorts/…`, `/live/…` and
+   `youtu.be/…`; `/c/…` addresses are read as pages, which link their feed. A handle or a
+   video asks YouTube for its channel with Seymour's key; an unknown handle says "Nothing
+   was found for @name".
 2. **Search by name** shows a tab for each source that's on: Apple Podcasts and Podcast
    Index for podcasts (v0.4), then Blogs and channels, Forums, Software, Audiobooks,
    Events. Results show what each is ("The Plant Hour, Ada, 214 episodes"); choosing one
@@ -112,7 +118,8 @@ flowchart LR
    one, however they were found (0.4.9). The notice says "Subscribed to The Verge and
    found 48 items", with **Open** (`feed.added`). You stay where you were.
 7. **Older items** keep coming in the background, by each type's own methods (for a
-   blog: archive links, page addresses, sitemaps and the Wayback Machine), with no limit; the feed's page shows the progress,
+   blog: archive links, page addresses, sitemaps and the Wayback Machine; for a YouTube
+   channel, its whole upload list, from v0.4), with no limit; the feed's page shows the progress,
    and the timeline records "Fetched 1,800 older items for The Verge from the Wayback
    Machine" (`feed.older-items`).
 

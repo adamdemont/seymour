@@ -1,7 +1,9 @@
 // One item in the Table layout (the design system's ItemRow): the category's color
 // thread, the unread dot, the type's icon, title, feed and date, and the favorite star.
 // An episode shows its length, and a resume marker once it's part-played (0.7.27); an item
-// kept offline, the offline badge, or its download's progress (0.3.5).
+// kept offline, the offline badge, or its download's progress (0.3.5). A video shows its
+// thumbnail, and a label when it's a Short, a live stream or a premiere (3.10.1, 3.10.6);
+// a Ctrl, Cmd or Shift-click opens it where its type says (a video on YouTube, 3.10.5).
 
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
@@ -14,6 +16,25 @@ import { RowMenu } from './RowMenu.jsx';
 import { ResumeMarker } from './Player.jsx';
 import { length } from '@core/playback.js';
 import { OfflineBadge } from './Offline.jsx';
+import { itemType } from '@core/modules.js';
+import { nameOf, imageOf } from '@core/shown.js';
+import { proxyImage } from '@security/sanitize.js';
+
+/**
+ * A Ctrl, Cmd or Shift-click on an item opens it where its type says instead of in a new
+ * Seymour tab (a video's page on YouTube, 3.10.5). True when it did.
+ * @param {MouseEvent} e
+ * @param {any} row
+ */
+export function openElsewhere(e, row) {
+  if (!(e.ctrlKey || e.metaKey || e.shiftKey)) return false;
+  const to = itemType(row.type)?.external?.(row);
+  if (!to) return false;
+  e.preventDefault();
+  e.stopPropagation();
+  open(to, '_blank', 'noopener,noreferrer');
+  return true;
+}
 
 const SWIPE_PX = 72;
 const HOLD_MS = 500;
@@ -25,11 +46,14 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
   const thread = given ?? row.categoryColor;
   const color = thread ? { '--uc': thread } : undefined;
   const exactDates = setting('dates') === 'exact';
-  const open = (/** @type {MouseEvent} */ e) => {
+  const go = (/** @type {MouseEvent} */ e) => {
     if (e.target instanceof Element && e.target.closest('button, a')) return;
     if (swiped.current) { swiped.current = false; return; }
+    if (openElsewhere(e, row)) return;
     navigate(href);
   };
+  const plug = itemType(row.type);
+  const picture = plug?.thumbnails && setting('show_images') !== false ? imageOf(row) : null;
   // The row's menu (0.7.14) and swipes (0.7.15).
   const [menu, setMenu] = useState(/** @type {{ x: number, y: number } | null} */ (null));
   const [offset, setOffset] = useState(0);
@@ -65,7 +89,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
     setOffset(0);
   };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}${offset ? ' is-swiping' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}${offset ? ' is-swiping' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={go}
       onContextMenu={(e) => { if (e.target instanceof Element && e.target.closest('button, a, input')) return; e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       style={offset ? `transform:translateX(${offset}px)` : undefined} data-swipe={offset < 0 ? swipeLeft : offset > 0 ? swipeRight : undefined}>
@@ -84,7 +108,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
           <Icon name={`type-${type}`} label={t(`type.${row.type}`)} />
         </span>
       </td>
-      <td class="sy-row__title item-title"><a href={href} class="items__link">{row.name}</a>{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}
+      <td class="sy-row__title item-title">{picture && <img class="sy-row__thumb" src={setting('image_proxy') !== false ? proxyImage('')(picture) : picture} alt="" width="64" height="36" loading="lazy" referrerpolicy="no-referrer" />}<a href={href} class="items__link" onClick={(e) => openElsewhere(e, row)}>{nameOf(row)}</a>{row.videoKind && <span class="caption video-kind">{t(`items.videoKind.${row.videoKind}`)}</span>}{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}
         {row.duration && !columns.length ? <span class="caption muted sy-row__length sy-num">{length(row.duration)}</span> : null}
         <ResumeMarker position={row.position} duration={row.duration} /><OfflineBadge itemKey={row.key} /></td>
       {columns.feed !== false && <td class="sy-row__feed meta">{row.feedName ?? ''}</td>}

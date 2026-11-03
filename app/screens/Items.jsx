@@ -27,6 +27,8 @@ import { setSetting } from '@core/settings.js';
 import { load } from '@core/player.js';
 import { ResumeMarker } from '../components/Player.jsx';
 import { keepOffline } from '@core/offline.js';
+import { listShowing } from '@core/shown.js';
+import { itemType } from '@core/modules.js';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
 import { ask } from '@core/dialog.js';
@@ -223,7 +225,7 @@ export function ItemsScreen() {
   // The layout (0.7.1), per type when a type's page is showing (0.7.2).
   const typeShown = kind === 'type' ? key : null;
   const byType = /** @type {Record<string, string>} */ (setting('layout_by_type') ?? {});
-  const layout = (typeShown && byType[typeShown]) || String(setting('layout') ?? 'table');
+  const layout = (typeShown && byType[typeShown]) || (typeShown && itemType(typeShown)?.layout) || String(setting('layout') ?? 'table');
   const pickLayout = (/** @type {string} */ l) => (typeShown ? setSetting('layout_by_type', { ...byType, [typeShown]: l }) : setSetting('layout', l));
   // The list's shortcuts: j/k walk the list when nothing is open, o opens, r checks (core/shortcuts.js).
   const [cursor, setCursorState] = useState(/** @type {string | null} */ (null));
@@ -246,6 +248,10 @@ export function ItemsScreen() {
   const nextRow = at === -1 ? undefined : rows[at + 1];
   const neighbors = { prev: prevRow?.key ?? null, next: nextRow?.key ?? null };
   const unreadKeys = rows.filter((r) => r.unread).map((r) => r.key);
+  // The list on screen, for the players' next and previous and the types that show more
+  // in lists (DeArrow's titles for videos, core/shown.js).
+  const shownKeys = rows.map((r) => r.key).join(' ');
+  useEffect(() => { listShowing(listHref, rows); }, [listHref, shownKeys]);
   return (
     <>
       <Sidebar totals={all} view={view} categories={cats} tags={/** @type {any[]} */ (tags.result.value ?? [])} colors={colors} savedKey={which.savedKey ?? null} />

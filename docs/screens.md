@@ -191,7 +191,7 @@ sanitized (0.15.1); then the item's own details.
 | Discussion | Thread title, comment count | Messages grouped into a conversation, indented, collapsing past a depth (2.2.1); Download conversation, fetching the whole thread first (2.2.6, 2.2.7) |
 | Image | The gallery | Full-screen viewer with captions and image descriptions (2.3.1) |
 | Episode | The player: play and pause, skips, speed, the position with its time, the current chapter; Resume at its place or Start from the beginning, and its length (0.7.27) | Add to Up Next and Play next; the chapters, each playing from its start; the transcript beside the player, a part per line with its time (3.5.1, 3.5.4) |
-| Video | The overlay player | SponsorBlock skips sponsor segments (3.10.7); Open on YouTube |
+| Video | Its poster with its length and kind (Short, Live stream, Premiere): selecting it plays it in the overlay player, from where it stopped or the start | SponsorBlock skips sponsor segments (3.10.7); Open on YouTube; YouTube's own title when DeArrow's shows (3.10.8). Vimeo and PeerTube videos open on their own sites |
 | Event | Start, end, all-day, location and a Map link | Add to calendar, Google Calendar and Outlook links (4.1.1, 4.1.5) |
 | Alert | Severity, area, when it started and expires; faded once expired | (4.6.1) |
 | Incident | Open or resolved, the service affected | The incident's history (5.5.1) |
@@ -237,7 +237,13 @@ Save to the device instead, or Cancel.
   podcast's own (3.5.5).
 - **YouTube overlay player:** next and previous through the list, sizes, a corner
   mini-player, copy link and Open on YouTube; Ctrl, Cmd or Shift-click opens YouTube
-  instead (3.10.5).
+  instead (3.10.5). Built in v0.4: YouTube's own player in a frame, over the reader in a
+  dialog at the size chosen (Small, Medium, Large; the full width on a phone), with the
+  video's title, Previous video, Next video, Player size, Copy link, Open on YouTube, Mini
+  player and Close. Escape, or leaving the item, makes it the mini player in the corner
+  (above the docked bar), which keeps playing as screens change, with Play or Pause, Make
+  the player bigger and Close. A video that can't be embedded says so, with Open on
+  YouTube. Playing a video pauses the episode playing, and an episode pauses the video.
 
 ## Feeds
 
@@ -376,7 +382,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Shortcuts | Single-key shortcuts on or off, remapping, the full list (0.7.16, 0.8.17) |
 | Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
-| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow |
 | About | The version, licenses, the privacy policy, terms and help |
 
 **The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the

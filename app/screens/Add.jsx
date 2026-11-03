@@ -9,7 +9,7 @@ import { t } from '@core/catalog.js';
 import { navigate, route } from '@core/router.js';
 import { library } from '@core/library.js';
 import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
-import { feedTypes, searchSources, loadPart } from '@core/modules.js';
+import { feedTypes, searchSources, loadPart, finderFor } from '@core/modules.js';
 import { serviceReady } from '@core/relay-config.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
@@ -18,6 +18,9 @@ import { AddItemPanel } from './AddItem.jsx';
 import { ImportPanel } from './Import.jsx';
 
 const WHATS = ['feed', 'item', 'import'];
+
+/** The site an address is on, or what was typed when it isn't one. */
+const hostOf = (/** @type {string | undefined} */ address) => { try { return address ? new URL(address).hostname : ''; } catch { return address ?? ''; } };
 
 /** @typedef {import('@core/discover.js').Found} Found */
 
@@ -149,7 +152,9 @@ export function AddScreen() {
     e.preventDefault();
     const raw = text.trim();
     if (!raw) return;
-    if (!looksLikeAddress(raw)) { setWords(raw); setState('search'); return; }
+    // An address, or something a module recognizes (a YouTube @handle or ID, 3.10.2), is
+    // looked up at once; anything else searches by name.
+    if (!looksLikeAddress(raw) && !finderFor(raw)) { setWords(raw); setState('search'); return; }
     await look(raw);
   }
 
@@ -184,7 +189,8 @@ export function AddScreen() {
   const what = WHATS.includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
   const back = route.value.query.get('back');
   const tabHref = (/** @type {string} */ w) => `/add?what=${w}${back ? `&back=${encodeURIComponent(back)}` : ''}`;
-  const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid') : result?.error ? t('add.error.unreachable') : '';
+  const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid')
+    : result?.error === 'notFound' ? t('add.error.notFound', { text: result.address }) : result?.error === 'unavailable' ? t('add.error.lookup') : result?.error ? t('add.error.unreachable') : '';
   const anyPicked = Object.values(picked).some(Boolean);
   return (
     <main class="frame__main add" aria-labelledby="screen-title">
@@ -207,9 +213,9 @@ export function AddScreen() {
           <p class="caption muted add__help">{t('add.help')}</p>
         </form>}
         {what === 'feed' && state === 'search' && <NameSearch words={words} onPick={(url) => { setText(url); look(url); }} />}
-        {what === 'feed' && state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: result?.address ? new URL(result.address).hostname : text.replace(/^https?:\/\//, '').split('/')[0] })}</p>}
+        {what === 'feed' && state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: text.trim().replace(/^https?:\/\//, '').split('/')[0] })}</p>}
         {what === 'feed' && state === 'error' && <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{errorText}</span></div>}
-        {what === 'feed' && state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: result?.address ? new URL(result.address).hostname : '' })}</span></div>}
+        {what === 'feed' && state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: hostOf(result?.address) })}</span></div>}
         {what === 'feed' && (state === 'found' || state === 'subscribing') && result && (
           <section class="add__results" aria-labelledby="add-found">
             <h2 class="section-title" id="add-found">{t('add.found', { n: result.found.length })}</h2>

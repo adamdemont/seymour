@@ -13,7 +13,8 @@ import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { fileFeed } from '@core/taxonomy.js';
 import { setFeed, unsubscribe, resubscribe, changeFeedType } from '@core/feed-actions.js';
-import { feedTypes } from '@core/modules.js';
+import { feedTypes, platformNamed } from '@core/modules.js';
+import { cursorOf } from '@core/older-items.js';
 import { ask } from '@core/dialog.js';
 import { FeedSettings, FindAddress } from './FeedSettings.jsx';
 import { useState } from 'preact/hooks';
@@ -158,6 +159,14 @@ export function FeedScreen() {
     await library.change([{ o: 'set', t: 'Feeds', k: key, v: { Status: f.status === 'Paused' ? 'Active' : 'Paused' } }]);
   }
   const unsubscribed = f.status === 'Unsubscribed';
+  // Older items from the feed's platform (10.1.1, 3.10.3): how far a run has got, and the
+  // button that starts one again, or carries on one that stopped.
+  const older = cursorOf(f.olderCursor);
+  const canOlder = !unsubscribed && f.status === 'Active' && !!platformNamed(f.platform);
+  async function fetchOlderItems() {
+    await library.request('older', { key, fresh: !older }, { write: true });
+    notify(t('feeds.older.started', { name: f.name }), { kind: 'ok' });
+  }
   return (
     <main class="frame__main" aria-labelledby="screen-title" data-type={type}>
       <div class="toolbar">
@@ -166,6 +175,7 @@ export function FeedScreen() {
         <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={f.favorite ? 'true' : 'false'} aria-label={t('feeds.favorite')} title={t('feeds.favorite')} onClick={() => setFeed(key, { IsFavorite: f.favorite ? 0 : 1 })}><Icon name="star" /></button>
         <span class="toolbar__gap" />
         {!unsubscribed && <button class="sy-btn label" type="button" onClick={checkThis}><Icon name="refresh" />{t('feeds.checkNow')}</button>}
+        {canOlder && <button class="sy-btn label" type="button" onClick={fetchOlderItems}><Icon name="download" />{t('feeds.older.fetch')}</button>}
         {!unsubscribed && <button class="sy-btn label" type="button" aria-pressed={f.status === 'Paused' ? 'true' : 'false'} onClick={pause}>{f.status === 'Paused' ? t('feeds.resume') : t('feeds.pause')}</button>}
         {!unsubscribed && <button class="sy-btn label" type="button" onClick={async () => { const keep = await ask({ title: t('feeds.unsubscribe'), text: t('feeds.unsubscribeKeep', { n: f.items }), yes: t('feeds.unsubscribe.keep'), no: t('feeds.unsubscribe.trash') }); await unsubscribe(key, f.name, { keepItems: keep, itemKeys: keep ? [] : rows.map((r) => r.key) }); }}>{t('feeds.unsubscribe')}</button>}
         {unsubscribed && <button class="sy-btn sy-btn--primary label" type="button" onClick={async () => resubscribe(key, f.name, { restoreDeleted: await ask({ title: t('feeds.resubscribe'), text: t('feeds.resubscribeRestore'), yes: t('feeds.resubscribe.restore'), no: t('feeds.resubscribe.carryOn') }) })}><Icon name="plus" />{t('feeds.resubscribe')}</button>}
@@ -187,6 +197,7 @@ export function FeedScreen() {
             <div><dt>{t('feeds.address')}</dt><dd class="feed__url"><a href={f.url} target="_blank" rel="noopener noreferrer">{f.url}</a></dd></div>
             {f.site && <div><dt>{t('feeds.site')}</dt><dd><a href={f.site} target="_blank" rel="noopener noreferrer">{f.site}</a></dd></div>}
             <div><dt>{t('feeds.column.items')}</dt><dd class="sy-num">{t('feeds.counts', { items: f.items, unread: f.unread })}</dd></div>
+            {canOlder && (older || f.olderFetchedAt) && <div><dt>{t('feeds.older.fetch')}</dt><dd aria-live="polite">{older ? t('feeds.older.fetching', { n: older.count }) : t('feeds.older.done', { when: when(f.olderFetchedAt) })}</dd></div>}
             <div><dt>{t('feeds.column.checked')}</dt><dd>{f.lastFetchedAt ? exact(f.lastFetchedAt) : t('feeds.never')}{f.nextFetchAt ? ` · ${t('feeds.next', { when: when(f.nextFetchAt) })}` : ''}</dd></div>
             {f.trackers > 0 && <div><dt>{t('feeds.trackers')}</dt><dd class="sy-num">{num(f.trackers)}</dd></div>}
             {f.description && <div><dt>{t('feeds.about')}</dt><dd>{f.description}</dd></div>}

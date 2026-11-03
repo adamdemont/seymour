@@ -1,10 +1,11 @@
-// Finding the feeds at an address (0.4.1): the address itself if it's a feed; a page's
-// <link rel="alternate"> feeds; then the well-known paths. Each feed found is read, so
-// the list shows its name, how many items, how recent, and the type detected with its
+// Finding the feeds at an address (0.4.1): what a module's finder makes of it first (a
+// YouTube @handle, ID or address, 3.10.2); then the address itself if it's a feed; a
+// page's <link rel="alternate"> feeds; then the well-known paths. Each feed found is read,
+// so the list shows its name, how many items, how recent, and the type detected with its
 // reason (0.4.7, 0.4.8). Runs in the asking tab: it only reads.
 
 import { fetchFeed, normalizeFeedUrl } from './checker.js';
-import { detectType } from './modules.js';
+import { detectType, finderFor, loadPart } from './modules.js';
 import { library } from './library.js';
 import { completeAddress, feedLinks } from './addresses.js';
 export { completeAddress, looksLikeAddress, feedLinks } from './addresses.js';
@@ -34,6 +35,20 @@ async function tryFeed(url) {
  * @returns {Promise<{ address: string, found: Found[], page: boolean, error?: string }>}
  */
 export async function discoverFeeds(raw, { onProgress } = {}) {
+  const finder = finderFor(raw);
+  if (finder) {
+    const part = await loadPart(finder.find);
+    /** @type {import('./modules.js').FindResult | null} */
+    const r = part ? await part.find(raw).catch(() => ({ error: /** @type {const} */ ('unavailable') })) : null;
+    if (r?.feeds?.length) {
+      const results = await Promise.all(r.feeds.slice(0, 4).map((u) => tryFeed(u).catch(() => null)));
+      /** @type {Found[]} */ const found = [];
+      for (const f of results) if (f && !found.some((x) => x.url === f.url)) found.push(f);
+      return { address: r.feeds[0], found, page: false, ...(found.length ? {} : { error: 'unreachable' }) };
+    }
+    // Nothing a page could add: the finder knows its platform.
+    if (r?.error === 'notFound' || !completeAddress(raw) || /^@/.test(raw.trim())) return { address: raw, found: [], page: false, error: r?.error ?? 'notFound' };
+  }
   const address = completeAddress(raw);
   if (!address) return { address: raw, found: [], page: false, error: 'invalid' };
   const r = await fetchFeed({ url: address, fresh: true });

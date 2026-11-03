@@ -10,7 +10,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 
 | Service | Used for | Free allowance | Status |
 | --- | --- | --- | --- |
-| YouTube Data API | A channel's full history, video lengths, finding a channel by its @handle | 10,000 units a day; listing 50 videos or looking up a handle costs 1 unit | Set up; more requested in Phase 4 |
+| YouTube Data API | A channel's full history, video lengths, finding a channel by its @handle | 10,000 units a day; listing 50 videos or looking up a handle costs 1 unit | Set up; used from v0.4 (3.10); the quota request goes with the privacy policy (Phase 7) |
 | Podcast Index | Podcast search and history | Free; limits not published | Set up |
 | Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Set up |
 | SeatGeek | Event search | Free; limits not published | Set up |
@@ -293,10 +293,43 @@ Built so far:
 | Route | Service | Per device | Kept | Notes |
 | --- | --- | --- | --- | --- |
 | `GET /api/svc/podcastIndex/search?q=` | Podcast Index (v0.4, 3.5.2) | 30 a minute (`LIMIT_SERVICE`, apart from the feed limits) | An hour at Cloudflare, by the words asked | Each request signed with `PODCASTINDEX_KEY`, `PODCASTINDEX_SECRET` and the time; only name, address, author, artwork, episodes, language and last update go to the page. `/api/config` says `podcastIndex.ready`; without the key, Add searches Apple Podcasts alone |
+| `GET /api/svc/youtube/channel?handle=` (or `user=`, `video=`) | YouTube (v0.4, 3.10.2) | 30 a minute across the three YouTube routes | A day, by the handle (any case), username or video | 1 unit: `channels.list` with `forHandle` or `forUsername`, or `videos.list` for a video's channel. Only the channel's id, name and picture go to the page |
+| `GET /api/svc/youtube/list?playlist=&page=` | YouTube (v0.4, 3.10.3) | The same | 6 hours a page; the newest page 15 minutes | 2 units: a page of 50 from `playlistItems.list` (a channel's uploads are its `UU` playlist), with each video's length from `videos.list`. Private and deleted videos are left out |
+| `GET /api/svc/youtube/videos?ids=` | YouTube (v0.4, 3.10.4) | The same | An hour, by the ids in any order | 1 unit for up to 50: each video's length, and Live or Premiere from its stream details |
+| `GET /api/svc/sponsorblock/segments?prefix=` | SponsorBlock (v0.4, 3.10.7) | The relay's own limits only (no key) | 30 minutes, by the prefix | A 4-character hash prefix, never a video's id; sponsor segments to skip. 404 from SponsorBlock is an answer (none) |
+| `GET /api/svc/dearrow/branding?prefixes=` | DeArrow (v0.4, 3.10.8) | The same | An hour, each prefix on its own | Up to 12 prefixes a question; one that fails is left out, so the device asks again |
+
+All three add `YOUTUBE_API_KEY` at the relay and return none of YouTube's own words, so
+neither the key nor the address it went to can reach a page or a log. When YouTube says
+the day's units are used up (`quotaExceeded`), the relay answers `over_limit` with the
+next midnight in California, when they come back, and stops asking YouTube until then;
+the app logs `connection.shared-limit` with that time in yours. A rejected key reads as
+not set up. `/api/config` says `youtube.ready`.
+
+**What YouTube costs.** Subscribing to a channel costs 1 unit for its handle (if typed),
+1 for the lengths of the feed's 15 videos, and 2 per 50 videos of its history: a channel
+with 2,000 videos costs about 82 units once, and its new videos about 1 unit a check
+when there are any. Cloudflare's cache shares each answer between everyone following the
+same channel. 10,000 units a day covers the testers comfortably, not a public launch. The
+quota request below waits for Seymour's privacy policy and terms (Phase 7): YouTube's
+Developer Policies (III.A) ask every API client to link YouTube's Terms of Service, to have
+its own terms say using it means agreeing to them, and to have a privacy policy that links
+Google's and says access can be revoked in Google's security settings, and the audit
+checks them. The player can be shown now; those can't yet.
+
+SponsorBlock and DeArrow need no key. The device asks the relay
+(`/api/svc/sponsorblock/segments`, `/api/svc/dearrow/branding`) by the first 4 characters
+of the SHA-256 of the video's id, never the id, and the relay keeps each prefix's answer
+for everyone, as the permission email to their author said it would (docs/security.md).
 
 Apple Podcasts' search needs no key: the device asks `itunes.apple.com` itself, or the
 relay's `/api/fetch` when Apple doesn't let the page read the answer.
-Phase 4, which builds the YouTube player, sends the YouTube audit and quota request. The
+Once the privacy policy and terms are up (Phase 7, above), send the YouTube audit and
+quota request: the Audit and Quota Extension Form, linked from YouTube's
+Quota and Compliance Audits guide (Sources, below), with the project above,
+how Seymour uses each endpoint (the routes table), that it stores no YouTube data beyond
+what a feed reader keeps and caches answers for at most a day, and a screen recording of
+Add, the overlay player and Fetch older items. The
 privacy policy, drafted in Phase 7, covers what Ticketmaster asks for, and the About
 screen carries TMDB's logo and notice.
 
@@ -305,6 +338,7 @@ screen carries TMDB's logo and notice.
 - [Reddit Help: Changelog, October 8, 2026](https://support.reddithelp.com/hc/en-us/articles/54353370049684-Changelog-October-8-2026)
 - [Songkick: Developer](https://www.songkick.com/developer)
 - [YouTube Data API: Quota and Compliance Audits](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits)
+- [YouTube API Services: Developer Policies](https://developers.google.com/youtube/terms/developer-policies) (III.A, terms and privacy policy)
 - [YouTube Data API: Channels: list](https://developers.google.com/youtube/v3/docs/channels/list) (1 unit; `forHandle`)
 - [Ticketmaster: Getting started](https://developer.ticketmaster.com/products-and-docs/apis/getting-started/) (5,000 a day, 5 a second)
 - [Ticketmaster: Terms of Use](https://developer.ticketmaster.com/support/terms-of-use/)

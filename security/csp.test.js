@@ -22,7 +22,7 @@ test('the app\'s policy is exactly this', () => {
     'font-src': ["'self'"],
     'worker-src': ["'self'"],
     'manifest-src': ["'self'"],
-    'frame-src': ['https://www.youtube-nocookie.com'],
+    'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com'],
     'object-src': ["'none'"],
     'base-uri': ["'none'"],
     'form-action': ["'none'"],
@@ -33,6 +33,7 @@ test('the app\'s policy is exactly this', () => {
     'connect-src': ["'self'", 'https:'],
   });
   assert.deepEqual(SPIKE['connect-src'], ["'self'"]);
+  assert.deepEqual(SPIKE['frame-src'], ['https://www.youtube-nocookie.com'], 'spike 5 frames the privacy-enhanced player alone');
   const h = headers();
   assert.equal(h['Cross-Origin-Opener-Policy'], 'same-origin');
   assert.equal(h['Referrer-Policy'], 'no-referrer');
@@ -74,6 +75,19 @@ test('media plays from https hosts, Seymour and saved files only', () => {
 test('playing opens nothing else: plain-http addresses are upgraded, autoplay is Seymour\'s and YouTube\'s alone', () => {
   assert.deepEqual(APP['upgrade-insecure-requests'], []);
   const h = headers(APP);
-  assert.match(h['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com"\)/);
+  assert.match(h['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com" "https:\/\/www\.youtube\.com"\)/);
+  assert.match(h['Permissions-Policy'], /fullscreen=\(self "https:\/\/www\.youtube-nocookie\.com" "https:\/\/www\.youtube\.com"\)/);
   assert.match(h['Permissions-Policy'], /microphone=\(\)/);
+  assert.match(headers(SPIKE)['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com"\),/);
+});
+
+test('the only frames are YouTube\'s two players (3.10.5): no other YouTube or Google host, no wildcard', () => {
+  assert.deepEqual(APP['frame-src'], ['https://www.youtube-nocookie.com', 'https://www.youtube.com']);
+  for (const url of ['https://www.youtube-nocookie.com/embed/M7lc1UVf-VE', 'https://www.youtube.com/embed/M7lc1UVf-VE']) assert.ok(allows(APP['frame-src'], url), url);
+  for (const url of ['https://youtube.com/embed/x', 'https://m.youtube.com/watch?v=x', 'https://accounts.google.com/', 'https://sponsor.ajay.app/', 'https://example.com/']) {
+    assert.ok(!allows(APP['frame-src'], url), `no frame from ${url}`);
+  }
+  for (const loose of ['https:', '*', "'self'"]) assert.ok(!APP['frame-src'].includes(loose));
+  // YouTube's script never runs in the page; its player is controlled by messages.
+  assert.ok(!allows(APP['script-src'], 'https://www.youtube.com/iframe_api'));
 });

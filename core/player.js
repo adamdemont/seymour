@@ -61,6 +61,24 @@ export const problem = signal(/** @type {string | null} */ (null));
 export const said = signal('');
 /** The type's own controls for the docked player (Up Next, the sleep timer), or null. */
 export const extras = signal(/** @type {any} */ (null));
+/**
+ * A module's own player, floating over every screen (the Video module's overlay, 3.10.5):
+ * a component the frame draws beside the docked bar, so it outlives screen changes as the
+ * audio element does. Set once by the module the first time it plays something.
+ */
+export const floating = signal(/** @type {any} */ (null));
+
+/** The other players on the page, each with how to pause it: one thing plays at a time. */
+/** @type {Set<() => void>} */ const others = new Set();
+/**
+ * Another player joins (the overlay): it's paused whenever audio starts, and calls the
+ * function this returns as it starts itself, which pauses the audio.
+ * @param {() => void} pauseIt
+ */
+export function alongside(pauseIt) {
+  others.add(pauseIt);
+  return () => { if (audio && !audio.paused) pause(); };
+}
 
 /** @type {HTMLAudioElement | null} */ let audio = null;
 /** @type {import('./modules.js').PlayerPlug | null} */ let plug = null;
@@ -89,6 +107,7 @@ function element() {
   a.preload = 'none';
   a.addEventListener('playing', () => {
     playing.value = true; waiting.value = false; problem.value = null; lastTick = performance.now();
+    for (const other of others) { try { other(); } catch { /* that player is gone */ } }
     if (atEnd) { atEnd = false; listened = 0; hadPosition = false; }
     const item = current.value;
     if (item && !startedOnce) { startedOnce = true; Promise.resolve(plug?.started?.(item.row)).catch(() => {}); }

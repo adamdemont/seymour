@@ -113,7 +113,9 @@ library works.
   element belongs to no screen, so playback carries on as screens change; the docked bar
   and the reader's panel only draw its signals. An item type's player part answers what
   only it knows (a podcast's own speed, what plays next), so an episode in a blog plays
-  the same way with Podcasts off.
+  the same way with Podcasts off. A module's own player (the Video module's overlay, with
+  YouTube's player in a frame) is drawn in the core's floating slot beside the bar, so it
+  outlives screen changes too; one thing plays at a time (`alongside`).
 
 ### The library worker
 
@@ -168,7 +170,12 @@ holds up the library.
   [`itemKeyToFetch`](../db/keys.js), which asks the library worker for delete stamps.
   Items go to the library worker a feed at a time, one transaction each.
 - **Platforms:** older items, full histories and lengths come from modules' platform
-  readers (YouTube, GitHub, Discourse, arXiv...), which run here.
+  parts (YouTube, GitHub, Discourse, arXiv...). They run beside the checker in the tab in
+  charge, since what they read is a small answer from the relay or the platform's API
+  (YouTube's first, v0.4): `fill` adds what the feed leaves out of new items before
+  they're written, and `older` gives a page of history at a time to the core's
+  older-items runner ([`core/older-items.js`](../core/older-items.js)), which carries on
+  after a reload from `Feeds.OlderItemsCursor`.
 - **Downloads** of episodes and other large files run in a download worker that writes
   straight to the private file storage, resuming only the same file (spike 4). Built in
   v0.4 ([`workers/download.js`](../workers/download.js)): the tab in charge's offline
@@ -231,7 +238,7 @@ A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about any
 | `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), and which keyed services are ready | Spike 2 |
 | `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
 | `GET /api/services` | The remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as a Cloudflare variable, with no app update | Phase 3 |
-| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4) | Phase 3 and 4, with each module |
+| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4). SponsorBlock's `segments` and DeArrow's `branding` (v0.4) hold no key and share each answer through the cache, under the relay's own limits | Phase 3 and 4, with each module |
 
 - **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
   `LIMIT_IP`), and nothing kept beyond the minute.
@@ -296,17 +303,26 @@ found), settings with their defaults, its words and its queries' SQL. Everything
 screen or a network request is a part, loaded the first time it's needed (Podcasts: a
 reader part, a player part, a feed-settings part, two search sources and a refinement,
 none of them in the first download). `modules/index.js` registers the manifests for the
-page; `modules/queries.js` gives the library worker the queries alone. Platforms, setup
-steps, widgets and rule fields join the interface with the first module that uses them.
+page; `modules/queries.js` gives the library worker the queries alone. Setup steps,
+widgets and rule fields join the interface with the first module that uses them; the
+Video module (3.10, v0.4) brought finders, platforms and the floating player:
+
+```js
+  finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],             // what Add's box recognizes before searching by name
+  platforms: [{ id: 'YouTube', recognize: platformIdOf, part: () => import('./platform.js') }], // Feeds.Platform and its id, from the feed's address
+  itemTypes: [{ type: 'Video', reader, thumbnails: true, layout: 'cards', ownImage: true, external: (row) => row.url, lists: () => import('./lists.js') }],
+```
 
 ### What a module can add
 
 | Extension point | What it adds | Used by, for example |
 | --- | --- | --- |
 | Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color, and its part of a feed's settings | Each of the fourteen feed types; a podcast's own playback |
-| Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar | Episodes, events, alerts, papers, recipes |
+| Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
 | Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
-| Platforms | Older items, full history, lengths, whole threads from one platform | YouTube, GitHub, Discourse, arXiv |
+| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time | YouTube (v0.4), GitHub, Discourse, arXiv |
+| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles |
+| Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
 | Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |
 | Sections | A sidebar tab or section of its own | Entertainment and its sections |
 | Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |

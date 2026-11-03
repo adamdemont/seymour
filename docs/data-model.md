@@ -243,7 +243,7 @@ keep it until the Trash is emptied.
 | `Feeds.KeepOffline` | device | Save its new items offline on this device |
 | `Feeds.LastFetchedAt`, `Feeds.LastSuccessAt`, `Feeds.ErrorCount`, `Feeds.NextFetchAt` | device | Each device fetches for itself; what went wrong is in `Problems` |
 | `Feeds.HttpETag`, `Feeds.HttpLastModified` | device | Let unchanged feeds be skipped |
-| `Feeds.OlderItemsCursor` | device | Where an unfinished older-items fetch carries on |
+| `Feeds.OlderItemsCursor` | device | Where an unfinished older-items fetch carries on, as JSON: the platform's next page and how many items have come (`{"next":"CDIQAA","count":350}`); empty when none is running |
 
 ### Items
 
@@ -255,7 +255,7 @@ keep it until the Trash is emptied.
 | `Items.FeedID` | added | Empty for items added by hand |
 | `Items.ItemType` | worked out | Its own type, else what it holds, else its feed's (see [Item types](#item-types)) |
 | `Items.TypeOverride` | changes | A type you gave it yourself; empty for the usual one |
-| `Items.ContentType` | added | What it holds, when that differs from its feed's type: Episode (an audio file), Video, Event (a start time) |
+| `Items.ContentType` | added | What it holds, when that differs from its feed's type: Episode (an audio file), Video, Event (a start time), or Short (a YouTube Short while Shorts are listed separately, 3.10.6) |
 | `Items.Name` | added | The title; social posts get one made from their text. Changes for items added by hand. |
 | `Items.AuthorName`, `Items.PublishedAt` | added | |
 | `Items.StartTime`, `Items.EndTime`, `Items.IsAllDay` | added | Events: start and end, a repeating event's first date. Alerts and incidents: when it began, and when it expires or was resolved (empty while open). |
@@ -263,7 +263,7 @@ keep it until the Trash is emptied.
 | `Items.WordCount` | changes | Reading time, and the length rule; set again when the whole article is fetched |
 | `Items.IsPrerelease` | added | Releases |
 | `Items.Severity` | added | Alerts: Extreme, Severe, Moderate, Minor or Unknown |
-| `Items.VideoKind` | added | Videos: Short, Live or Premiere; empty for an ordinary video |
+| `Items.VideoKind` | added | Videos: Short, Live or Premiere; empty for an ordinary video. Known as the video arrives: a Short from the feed's `/shorts/` link (or, from YouTube's API, a minute or less), Live or Premiere from the API |
 | `Items.IsSensitive` | added | Marked sensitive by its author: blurred until tapped (0.7.13) |
 | `Items.ThreadExternalID` | added | Discussions and posts: the conversation's first message |
 | `Items.StoryHash` | added | Same story from several feeds: from its link, tracking removed |
@@ -892,14 +892,15 @@ Nothing stored: 2.2.2 Forum search.
 | 3.7.1 | Sports schedules | `Titles` (a team or league) following a Calendars feed of its games |
 | 3.10.1 | Videos | `ItemBodies.ImageURL`, `ItemBodies.MediaURL` |
 | 3.10.2 | YouTube from one box | `Feeds.Platform`, `Feeds.PlatformID` (channel or playlist) |
-| 3.10.3 | YouTube history beyond 15 videos | `Feeds.PlatformID`, with the older-items columns |
+| 3.10.3 | YouTube history beyond 15 videos | `Feeds.PlatformID`, with the older-items columns (`Feeds.OlderItemsCursor` on this device, `Feeds.OlderItemsFetchedAt` synced) |
 | 3.10.4 | Video lengths | `Items.DurationSeconds` |
 | 3.10.6 | YouTube options | `Items.VideoKind` labels Shorts, live streams and premieres; the rest are settings |
 | 3.10.9 | Connect your YouTube account | `Feeds` rows for your subscriptions, liked videos and playlists; the sign-in is kept outside the library, encrypted |
 
 Settings only, or nothing stored: 3.5.2 Podcast directories; 3.5.3 Podcast player;
-3.10.5 YouTube overlay player; 3.10.7 SponsorBlock; 3.10.8 DeArrow (segments and titles
-are fetched as videos play).
+3.10.5 YouTube overlay player; 3.10.7 SponsorBlock (segments are asked for as a video
+plays); 3.10.8 DeArrow (titles and thumbnails are asked for as videos are listed, and
+shown in place of the feed's without being kept).
 
 ### 4. Events and local
 

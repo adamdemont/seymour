@@ -166,7 +166,8 @@ const prefersDark = typeof matchMedia === 'function' ? matchMedia('(prefers-colo
 const dark = signal(prefersDark?.matches ?? true);
 prefersDark?.addEventListener?.('change', (e) => { dark.value = e.matches; });
 const minute = signal(Date.now());
-if (typeof setInterval === 'function') setInterval(() => { minute.value = Date.now(); }, 30_000);
+// The schedule's clock. In Node (the tests) it mustn't keep the process waiting.
+if (typeof setInterval === 'function') /** @type {any} */ (setInterval(() => { minute.value = Date.now(); }, 30_000))?.unref?.();
 
 /** "20:00" → minutes since midnight. */
 const minutesOf = (/** @type {string} */ hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
