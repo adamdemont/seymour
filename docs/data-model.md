@@ -559,8 +559,11 @@ against a full recount after 3,000 random changes, in and out of the Trash.
 | ItemsReadAt | Reading activity on the dashboard |
 | ItemsStory | Finding the same story from other feeds |
 | ItemsThread | Grouping posts and discussions into conversations |
+| ItemsName, ItemsAuthor, ItemsLength | The filter panel's title, author and length sorts (0.7.10) |
+| FeedsName (on `Feeds`) | Sorting by feed: the feeds in name order, each through ItemsFeed |
+| ItemBodiesFull (on `ItemBodies`) | Counting whole articles kept, for Storage |
 
-The list indexes leave out the Trash. `ItemsFeed` and `ItemsCategory` hold every item,
+The three sort indexes added on November 3 made the filter panel's sorts 6 to 15 times faster at 100,000 items and add 3.4% to the cost of items arriving. The list indexes leave out the Trash. `ItemsFeed` and `ItemsCategory` hold every item,
 Trash included, because links and the Trash's own lists need them; the lists that use
 them add `NOT InTrash`. A test checks that each list's query uses the index made for it.
 
@@ -583,6 +586,15 @@ show the newest-first results at once and re-sort when ranking finishes. `TitleS
 does the same for the titles you track.
 
 ## Measured at full size
+
+`npm run measure:queries` times every named query the app runs, exactly as the library
+worker runs it, on the same library, with its query plan; `LIBRARY=file` reuses a library
+saved with `SAVE=file`. On November 3, 2026 it found the app's queries well behind the
+designed ones below (lists 12 to 78 ms, the filter panel 130 to 217 ms, search up to
+1.1 s), from sorting full rows, a catch-all filter statement, ranking every search match
+and copying rows value by value out of WebAssembly. After the fixes, lists take 3 to 7 ms
+here, the filter panel 3 to 16 ms and search 10 to 62 ms, a word in nearly every item
+being the slowest.
 
 `npm run measure:db` builds a library of 1,000 feeds of every type and 100,000 items
 (realistic word spread, about 2 KB of text each, 1% of them in the Trash) in SQLite's

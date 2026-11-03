@@ -16,7 +16,64 @@ const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
   b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
-const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
+const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
+const ITEM_FROM = `FROM Items i ${ITEM_JOINS}`;
+
+// A list that has to sort (a tag, a category branch, search, the filter panel) sorts the
+// items' IDs and sort keys first and fetches the row's columns for the page it keeps.
+// Building every candidate's full row before sorting made a filtered list at 100,000
+// items take 130 ms here; this way it takes a few (npm run measure:queries).
+//   inner: SELECT i.ID AS id, <keys as k1, k2> ... ORDER BY ... LIMIT ? OFFSET ?
+//   order: the same order over page.k1, page.k2
+const paged = (/** @type {string} */ inner, /** @type {string} */ order, with_ = '') =>
+  `${with_ ? `${with_}, ` : 'WITH '}page AS (${inner}) SELECT ${ITEM_ROW} FROM page JOIN Items i ON i.ID = page.id ${ITEM_JOINS} ORDER BY ${order}`;
+
+// A category and everything under it (0.5.8), for the lists, the filter panel and the
+// Dashboard: the IDs of the category, its subcategories and their topics.
+const UNDER = `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c2.ID FROM Categories c2 JOIN under u ON c2.ParentID = u.ID)`;
+
+/**
+ * The seven sort orders (0.7.10), each served by an index (db/schema.sql).
+ * @type {Record<string, { by: string, keys: string, order: string, from?: string }>}
+ */
+export const SORTS = {
+  newest: { by: 'i.PublishedAt DESC', keys: 'i.PublishedAt AS k1', order: 'page.k1 DESC' },
+  oldest: { by: 'i.PublishedAt ASC', keys: 'i.PublishedAt AS k1', order: 'page.k1 ASC' },
+  title: { by: 'i.Name COLLATE NOCASE ASC, i.PublishedAt DESC', keys: 'i.Name AS k1, i.PublishedAt AS k2', order: 'page.k1 COLLATE NOCASE ASC, page.k2 DESC' },
+  author: { by: 'i.AuthorName COLLATE NOCASE ASC, i.PublishedAt DESC', keys: 'i.AuthorName AS k1, i.PublishedAt AS k2', order: 'page.k1 COLLATE NOCASE ASC, page.k2 DESC' },
+  longest: { by: 'i.WordCount DESC, i.PublishedAt DESC', keys: 'i.WordCount AS k1, i.PublishedAt AS k2', order: 'page.k1 DESC, page.k2 DESC' },
+  shortest: { by: 'i.WordCount ASC, i.PublishedAt DESC', keys: 'i.WordCount AS k1, i.PublishedAt AS k2', order: 'page.k1 ASC, page.k2 DESC' },
+  // By feed name: the feeds in name order, each feed's items newest first, so the scan
+  // never sorts (FeedsName, then ItemsFeed).
+  feed: { by: 'fs.Name COLLATE NOCASE ASC, i.PublishedAt DESC', keys: 'fs.Name AS k1, i.PublishedAt AS k2', order: 'page.k1 COLLATE NOCASE ASC, page.k2 DESC', from: 'Feeds fs CROSS JOIN Items i ON i.FeedID = fs.ID' }, // CROSS JOIN keeps feeds as the outer loop whatever the statistics say
+};
+
+/**
+ * The filter panel's query (0.5.14): only the filters that are set, so each can use its
+ * index, in the order and with the binds the SQL needs.
+ * @param {Record<string, any>} p
+ */
+function filtered(p) {
+  const sort = SORTS[p.sort] ?? SORTS.newest;
+  /** @type {string[]} */ const where = ['NOT i.InTrash'];
+  /** @type {unknown[]} */ const bind = [];
+  let with_ = '';
+  if (p.categoryKey) { with_ = UNDER; bind.push(p.categoryKey); where.push('i.CategoryID IN (SELECT ID FROM under)'); }
+  if (p.feedKey) { where.push('i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?)'); bind.push(p.feedKey); }
+  if (p.tagKey) { where.push('i.ID IN (SELECT ItemID FROM ItemTags WHERE TagID = (SELECT ID FROM Tags WHERE Key = ?))'); bind.push(p.tagKey); }
+  if (p.type) { where.push('i.ItemType = ?'); bind.push(p.type); }
+  if (p.unread) where.push('i.IsUnread');
+  if (p.favorites) where.push('i.FavoritedAt IS NOT NULL');
+  if (p.saved) where.push('i.SavedAt IS NOT NULL');
+  if (p.notes) where.push('i.ID IN (SELECT ItemID FROM ItemBodies WHERE Notes IS NOT NULL)');
+  if (p.from != null) { where.push('i.PublishedAt >= ?'); bind.push(p.from); }
+  if (p.until != null) { where.push('i.PublishedAt < ?'); bind.push(p.until); }
+  if (p.author) { where.push("i.AuthorName LIKE ? ESCAPE '\\'"); bind.push(`%${String(p.author).replace(/[\\%_]/g, (c) => `\\${c}`)}%`); }
+  const limit = p.limit ?? PAGE;
+  bind.push(limit, (p.page ?? 0) * limit);
+  const inner = `SELECT i.ID AS id, ${sort.keys} FROM ${sort.from ?? 'Items i'} WHERE ${where.join(' AND ')} ORDER BY ${sort.by} LIMIT ? OFFSET ?`;
+  return { sql: paged(inner, sort.order, with_), bind };
+}
 
 /** The quick views (0.7.5) as WHERE clauses over Items, each backed by an index. */
 export const VIEWS = {
@@ -34,7 +91,7 @@ export const VIEWS = {
 const DASH_WITH = `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c2.ID FROM Categories c2 JOIN under u ON c2.ParentID = u.ID)`;
 const DASH_WHERE = `NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))`;
 
-/** @type {Record<string, { sql: string, tables: string[], shape: 'rows' | 'row' | 'value', bind: (p: any) => any[] }>} */
+/** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], shape: 'rows' | 'row' | 'value', bind: (p: any) => any[] }>} */
 export const QUERIES = {
   // The sidebar's counts: unread and items for each quick view, feed, category, type and tag.
   'totals.sidebar': {
@@ -46,22 +103,24 @@ export const QUERIES = {
       UNION ALL SELECT 'favorites', '', 0, count(*) FROM Items i WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash
       UNION ALL SELECT 'saved', '', 0, count(*) FROM Items i WHERE i.SavedAt IS NOT NULL AND NOT i.InTrash
       UNION ALL SELECT 'halfFinished', '', 0, count(*) FROM Items i WHERE i.PlaybackPosition > 0 AND NOT i.InTrash
-      UNION ALL SELECT 'trash', '', 0, count(*) FROM Items i WHERE i.InTrash`,
+      UNION ALL SELECT 'trash', '', 0, count(*) FROM Items i WHERE i.TrashedAt IS NOT NULL`, // through ItemsTrash: InTrash has no index, so counting it read every item
     tables: ['Items', 'Feeds', 'Categories', 'Tags', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsTag'],
     shape: 'rows',
     bind: () => [],
   },
   // A page of a quick view, newest first.
   'items.view': {
-    // One branch per view, each using its own index; the view name picks the branch.
-    sql: `SELECT * FROM (${Object.entries(VIEWS).map(([view, where]) => `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE ? = '${view}' AND ${where} ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`).map((q) => `SELECT * FROM (${q})`).join(' UNION ALL ')}) ORDER BY publishedAt DESC`,
+    // The view's own statement, so its index delivers the rows in order and the scan stops
+    // at the page's end (one statement for all seven made every list build and sort its
+    // rows: 21 ms instead of 5 here at 100,000 items).
+    sql: ({ view = 'unread' }) => `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE ${VIEWS[/** @type {keyof typeof VIEWS} */ (view)] ?? VIEWS.unread} ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
-    bind: ({ view = 'unread', page = 0, limit = PAGE }) => Object.keys(VIEWS).flatMap(() => [view, limit, page * limit]),
+    bind: ({ page = 0, limit = PAGE }) => [limit, page * limit],
   },
   // A feed's items, newest first; unreadOnly narrows it.
   'items.feed': {
-    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE f.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ feedKey, unreadOnly = false, page = 0, limit = PAGE }) => [feedKey, unreadOnly ? 1 : 0, limit, page * limit],
@@ -69,8 +128,7 @@ export const QUERIES = {
   // A category's items, with everything filed under it (0.5.8): a subcategory's page
   // shows its topics' items too.
   'items.category': {
-    sql: `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c.ID FROM Categories c JOIN under u ON c.ParentID = u.ID)
-      SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.CategoryID IN (SELECT ID FROM under) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    sql: paged(`SELECT i.ID AS id, i.PublishedAt AS k1 FROM Items i WHERE i.CategoryID IN (SELECT ID FROM under) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`, 'page.k1 DESC', UNDER),
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ categoryKey, unreadOnly = false, page = 0, limit = PAGE }) => [categoryKey, unreadOnly ? 1 : 0, limit, page * limit],
@@ -84,7 +142,7 @@ export const QUERIES = {
   },
   // A tag's items.
   'items.tag': {
-    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemTags it ON it.ItemID = i.ID JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    sql: paged(`SELECT i.ID AS id, i.PublishedAt AS k1 FROM ItemTags it JOIN Items i ON i.ID = it.ItemID WHERE it.TagID = (SELECT ID FROM Tags WHERE Key = ?) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`, 'page.k1 DESC'),
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
     shape: 'rows',
     bind: ({ tagKey, unreadOnly = false, page = 0, limit = PAGE }) => [tagKey, unreadOnly ? 1 : 0, limit, page * limit],
@@ -182,29 +240,10 @@ export const QUERIES = {
   // The filter panel (0.5.14): every filter optional, combined with AND; a sort order
   // (0.7.10) that the indexes serve. Filters name feeds, categories and tags by key.
   'items.filtered': {
-    sql: `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c.ID FROM Categories c JOIN under u ON c.ParentID = u.ID)
-      SELECT ${ITEM_ROW} ${ITEM_FROM}
-      WHERE NOT i.InTrash
-        AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))
-        AND (? IS NULL OR f.Key = ?)
-        AND (? IS NULL OR i.ID IN (SELECT it.ItemID FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ?))
-        AND (? IS NULL OR i.ItemType = ?)
-        AND (? = 0 OR i.IsUnread)
-        AND (? = 0 OR i.FavoritedAt IS NOT NULL)
-        AND (? = 0 OR i.SavedAt IS NOT NULL)
-        AND (? = 0 OR b.Notes IS NOT NULL)
-        AND (? IS NULL OR i.PublishedAt >= ?)
-        AND (? IS NULL OR i.PublishedAt < ?)
-        AND (? IS NULL OR i.AuthorName LIKE ? ESCAPE '\\')
-      ORDER BY CASE ? WHEN 'oldest' THEN i.PublishedAt END ASC, CASE ? WHEN 'title' THEN i.Name END COLLATE NOCASE ASC, CASE ? WHEN 'feed' THEN f.Name END COLLATE NOCASE ASC,
-        CASE ? WHEN 'longest' THEN i.WordCount END DESC, CASE ? WHEN 'shortest' THEN i.WordCount END ASC, CASE ? WHEN 'author' THEN i.AuthorName END COLLATE NOCASE ASC, i.PublishedAt DESC
-      LIMIT ? OFFSET ?`,
+    sql: (p) => filtered(p).sql,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
     shape: 'rows',
-    bind: ({ categoryKey = null, feedKey = null, tagKey = null, type = null, unread = false, favorites = false, saved = false, notes = false, from = null, until = null, author = null, sort = 'newest', page = 0, limit = PAGE }) => {
-      const like = author ? `%${String(author).replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
-      return [categoryKey ?? '', categoryKey, feedKey, feedKey, tagKey, tagKey, type, type, unread ? 1 : 0, favorites ? 1 : 0, saved ? 1 : 0, notes ? 1 : 0, from, from, until, until, like, like, sort, sort, sort, sort, sort, sort, limit, page * limit];
-    },
+    bind: (p) => filtered(p).bind,
   },
   // Housekeeping (0.1, storage): what a cleanup would delete, by key.
   'housekeeping.oldItems': {
@@ -319,7 +358,13 @@ export const QUERIES = {
   },
   // Full-text search (0.6.1): the query is already in FTS5's syntax (core/search.js).
   'items.search': {
-    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemSearch s ON s.rowid = i.ID WHERE ItemSearch MATCH ? AND NOT i.InTrash ORDER BY bm25(ItemSearch), i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    // Newest first, like every other list (docs/data-model.md, "Search"): ranking by best
+    // match scores every match before the first row comes back (1.1 s for a common word
+    // here at 100,000 items, against 61 ms for newest first).
+    // The items are walked newest first and each checked against the matches, so the walk
+    // stops at the page's end: sorting every match instead took a word in nearly every
+    // item from 62 ms to 101 ms here, and was slower for every search but the rarest.
+    sql: paged(`SELECT i.ID AS id, i.PublishedAt AS k1 FROM Items i INDEXED BY ItemsPublished WHERE NOT i.InTrash AND +i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`, 'page.k1 DESC'),
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ match, page = 0, limit = PAGE }) => [match, limit, page * limit],

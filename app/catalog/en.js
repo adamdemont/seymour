@@ -181,7 +181,7 @@ export default {
 
   'search.title': 'Search: {q}',
   'search.placeholder': 'Search items',
-  'search.label': 'Search items: words, "a phrase", -not this, title:word',
+  'search.label': 'Search items: words, pre* for a prefix, "a phrase", -not this, title:word',
   'search.clear': 'Clear the search',
 
   'filters.title': 'Filters',

@@ -96,3 +96,28 @@ test('the logbook writes through the same database', async () => {
   assert.equal(open[0].feedKey, 'f1');
   ops.close(); db.close();
 });
+
+test('every named query gives the same rows packed as JSON as read value by value, with unique column names', async () => {
+  const { buildLibrary } = await import('../db/sample-library.js');
+  const { QUERIES } = await import('../core/queries.js');
+  const db = await openLibrary();
+  buildLibrary(db, { items: 600, feeds: 30 });
+  db.exec("UPDATE Items SET Mark = 'Watched' WHERE ID % 7 = 0; UPDATE ItemBodies SET Notes = '<p>a note with \"quotes\" and ünïcode</p>' WHERE ItemID % 11 = 0");
+  const ops = new LibraryOps(db);
+  const params = { view: 'all', feedKey: 'f1', categoryKey: 'c0', tagKey: 't0', type: 'Article', key: 'p5', url: 'https://site5.example/feed', match: '"podcast"', feedId: 1, since: 0, from: 0, before: Date.UTC(2030, 0, 1), now: Date.UTC(2030, 0, 1), all: true };
+  for (const [name, q] of Object.entries(QUERIES)) {
+    const sql = typeof q.sql === 'function' ? q.sql(params) : q.sql;
+    const plain = db.prepare(sql);
+    const names = plain.getColumnNames();
+    assert.equal(new Set(names).size, names.length, `${name}: column names repeat (${names.join(', ')})`);
+    const bind = q.bind(params);
+    if (bind.length) plain.bind(bind);
+    const expected = [];
+    while (plain.step()) { const o = {}; const v = plain.get([]); names.forEach((n, i) => { o[n] = v[i]; }); expected.push(o); }
+    plain.finalize();
+    const got = ops.query(name, params);
+    const want = q.shape === 'row' ? expected[0] ?? null : q.shape === 'value' ? (expected[0] ? Object.values(expected[0])[0] : null) : expected;
+    assert.deepEqual(got, want, name);
+  }
+  ops.close(); db.close();
+});
