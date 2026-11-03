@@ -775,3 +775,57 @@ test('the four layouts draw the same items; a layout per type is remembered; vie
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the same story from two feeds folds into one with its sources; headers sort; columns show and hide', { skip }, async () => {
+  const story = (/** @type {string} */ title, /** @type {string} */ feed) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${feed}</title><link>https://x.example/</link><item><title>${title}</title><link>https://story.example/same?utm_source=${feed}</link><guid>${feed}-1</guid><pubDate>${new Date().toUTCString()}</pubDate></item><item><title>Only in ${feed}</title><link>https://story.example/${feed}</link><guid>${feed}-2</guid><pubDate>${new Date(Date.now() - 3600000).toUTCString()}</pubDate></item></channel></rss>`;
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  site.feed = story('Shared story', 'FeedA'); site.etag = 'dup-a';
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  // The same story from a second feed (served at another address so it's a different feed).
+  site.feed = story('Shared story', 'FeedB'); site.etag = 'dup-b';
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed?second=1');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  assert.match(await page.locator('tr.sy-row:has-text("Shared story") .sy-row__sources').textContent(), /in 2 feeds/);
+  // Sorting by title, both ways.
+  await page.locator('th:has-text("Title") button').click();
+  await page.waitForFunction(() => document.querySelector('th[aria-sort="descending"]'));
+  await page.locator('th:has-text("Title") button').click();
+  await page.waitForFunction(() => document.querySelector('th[aria-sort="ascending"]'));
+  const titles = await page.locator('tr.sy-row .sy-row__title a').allTextContents();
+  assert.deepEqual(titles, [...titles].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
+  // Hide the Feed column; show Length.
+  await page.locator('.columns summary').click();
+  await page.locator('.columns__menu label:has-text("Feed") input').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('th:has(button):nth-child(3)')?.textContent?.includes('Feed'));
+  assert.equal(await page.locator('tr.sy-row .sy-row__feed').count(), 0);
+  await page.locator('.columns__menu label:has-text("Length") input').click({ force: true });
+  await page.waitForSelector('th:has-text("Length")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Split moves the items a quick pick chooses into a new subcategory, with Undo', { skip }, async () => {
+  site.feed = rssWith(['Budget talk', 'Weather', 'Budget again']);
+  site.etag = 'split-1';
+  const { page, context, errors } = await openWithLibrary('/organize/categories');
+  await page.locator('button:has-text("Add the starter categories and tags")').click();
+  await page.waitForFunction(() => document.querySelectorAll('.org__row').length > 70);
+  const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  // File the feed's items under Finances through the library, then split by title text.
+  const fin = await page.evaluate(async () => (await window.seymour.library.query('categories.all')).find((c) => c.name === 'Finances').key);
+  await page.evaluate(async ({ fin, key }) => { const rows = await window.seymour.library.query('items.feed', { feedKey: key }); await window.seymour.library.change([{ o: 'set', t: 'Items', ks: rows.map((r) => r.key), v: { CategoryID: fin, FiledBy: 'You' } }]); }, { fin, key: sub.key });
+  await page.locator('.org__row', { hasText: 'Finances' }).first().locator('button[aria-label="Split"]').click();
+  await page.waitForSelector('.split');
+  await page.fill('.split input[type="text"] >> nth=0', 'Budgets');
+  await page.fill('.split input[type="text"] >> nth=1', 'budget');
+  await page.waitForFunction(() => /2 items move/.test(document.querySelector('.split__count')?.textContent ?? ''));
+  await page.locator('.split button[type="submit"]').click();
+  await page.waitForSelector('.org__row:has-text("Budgets")');
+  const moved = await page.evaluate(async () => { const c = (await window.seymour.library.query('categories.all')).find((x) => x.name === 'Budgets'); return (await window.seymour.library.query('items.category', { categoryKey: c.key })).map((i) => i.name).sort(); });
+  assert.deepEqual(moved, ['Budget again', 'Budget talk']);
+  await page.locator('.notices .sy-notice button:has-text("Undo")').click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('.org__row')].some((r) => r.textContent?.includes('Budgets')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});

@@ -13,8 +13,9 @@ import { RowMenu } from './RowMenu.jsx';
 const SWIPE_PX = 72;
 const HOLD_MS = 500;
 
-/** @param {{ row: any, selected?: boolean, href: string, color?: string | null, picked?: boolean, onPick?: () => void, picking?: boolean }} props */
-export function ItemRow({ row, selected = false, href, color: given, picked = false, onPick, picking = false }) {
+/** @param {{ row: any, selected?: boolean, href: string, color?: string | null, picked?: boolean, onPick?: () => void, picking?: boolean, columns?: { feed?: boolean, date?: boolean, length?: boolean } }} props */
+export function ItemRow({ row, selected = false, href, color: given, picked = false, onPick, picking = false, columns = { feed: true, date: true, length: false } }) {
+  const speed = Number(setting('reading_speed')) || 230;
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
   const thread = given ?? row.categoryColor;
   const color = thread ? { '--uc': thread } : undefined;
@@ -78,9 +79,10 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
           <Icon name={`type-${type}`} label={t(`type.${row.type}`)} />
         </span>
       </td>
-      <td class="sy-row__title item-title"><a href={href} class="items__link">{row.name}</a></td>
-      <td class="sy-row__feed meta">{row.feedName ?? ''}</td>
-      <td class="sy-row__date meta sy-num" title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</td>
+      <td class="sy-row__title item-title"><a href={href} class="items__link">{row.name}</a>{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}</td>
+      {columns.feed !== false && <td class="sy-row__feed meta">{row.feedName ?? ''}</td>}
+      {columns.date !== false && <td class="sy-row__date meta sy-num" title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</td>}
+      {columns.length && <td class="sy-row__date meta sy-num">{row.words ? t('reader.minutes', { n: Math.max(1, Math.round(row.words / speed)) }) : ''}</td>}
       <td class="items__star">
         <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
         {menu && <RowMenu row={row} href={href} at={menu} onClose={() => setMenu(null)} />}
