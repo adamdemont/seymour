@@ -103,7 +103,7 @@ test('a screen address reloads to the same screen, and links navigate without a 
 test('at phone width the rail gives way to the tab bar', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('nav.sy-rail').isVisible(), false);
   assert.equal(await page.locator('nav.frame__tabs').isVisible(), true);
   const box = await page.locator('.frame').boundingBox();
