@@ -307,7 +307,7 @@ test('the reader opens an item and marks it read; star, delete and Undo work; th
   await page.waitForSelector('.feed__facts');
   assert.match(await page.locator('.feed__facts').textContent(), /3 items/);
   // Logs: the subscription is on the timeline.
-  await page.goto(served.origin + '/logs', { waitUntil: 'networkidle' });
+  await page.goto(served.origin + '/logs/timeline', { waitUntil: 'networkidle' });
   await page.waitForSelector('.logs__entry');
   assert.match(await page.locator('.logs__list').textContent(), /Subscribed to Field Notes and found 3 items/);
   assert.deepEqual(errors, []);
@@ -802,11 +802,11 @@ test('the same story from two feeds folds into one with its sources; headers sor
   const titles = await page.locator('tr.sy-row .sy-row__title a').allTextContents();
   assert.deepEqual(titles, [...titles].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())));
   // Hide the Feed column; show Length.
-  await page.locator('.columns summary').click();
-  await page.locator('.columns__menu label:has-text("Feed") input').click({ force: true });
+  await page.locator('.items__columns summary').click();
+  await page.locator('.items__columns .columns__menu label:has-text("Feed") input').click({ force: true });
   await page.waitForFunction(() => !document.querySelector('th:has(button):nth-child(3)')?.textContent?.includes('Feed'));
   assert.equal(await page.locator('tr.sy-row .sy-row__feed').count(), 0);
-  await page.locator('.columns__menu label:has-text("Length") input').click({ force: true });
+  await page.locator('.items__columns .columns__menu label:has-text("Length") input').click({ force: true });
   await page.waitForSelector('th:has-text("Length")');
   assert.deepEqual(errors, []);
   await context.close();
@@ -949,6 +949,40 @@ test('a fresh library opens Setup from "/": steps go forward and back, the start
   assert.deepEqual(counts, [79, 0]);
   await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
   await page.waitForURL('**/items/unread');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Logs has Needs attention, Worked around and a timeline filtered by level and area; the tab title carries the unread count; a view exports as CSV', { skip }, async () => {
+  site.feed = rssWith(['Log one', 'Log two']);
+  site.etag = 'logs-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.title === '(2) Seymour');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/missing.xml'); // fails: a warning
+  await page.evaluate(() => window.seymour.library.logProblem('feed.gone', { feed: 'Broken', status: 410 }, { about: 'broken' }));
+  await page.goto(served.origin + '/logs', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-problem');
+  assert.equal(await page.locator('.sy-problem').count(), 1); // the error
+  await page.locator('.frame__side a:has-text("Worked around")').click();
+  await page.waitForURL('**/logs/workedAround');
+  await page.waitForFunction(() => /Nothing has needed working around|Worked around/.test(document.querySelector('h2')?.textContent ?? ''));
+  await page.locator('.frame__side a:has-text("Timeline")').click();
+  await page.waitForSelector('.logs__entry');
+  const all = await page.locator('.logs__entry').count();
+  await page.locator('.frame__side a:has-text("Feeds")').first().click();
+  await page.waitForURL('**/logs/timeline?area=Feeds');
+  await page.waitForSelector('.logs__entry');
+  assert.ok((await page.locator('.logs__entry').count()) <= all);
+  assert.ok((await page.locator('.logs__area').allTextContents()).every((a) => a === 'Feeds'));
+  // Export the Unread view as CSV.
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  await page.locator('.toolbar__export summary').click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.toolbar__export button:has-text("As CSV")').click()]);
+  const text = await (await import('node:fs/promises')).readFile(await download.path(), 'utf8');
+  assert.match(text, /^Title,Feed,Date,Feed address\r\n/);
+  assert.equal(text.trim().split('\n').length, 3);
   assert.deepEqual(errors, []);
   await context.close();
 });

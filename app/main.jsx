@@ -17,6 +17,7 @@ import { navigate, route } from '@core/router.js';
 import { startUpdates } from '@core/updates.js';
 import { startShortcuts, handlers } from '@core/shortcuts.js';
 import { startHousekeeping, runHousekeeping } from '@core/housekeeping.js';
+import { startBadge } from '@core/badge.js';
 
 setCatalog('en-US', { ...en, ...moduleWords() });
 // The theme from last time until the library says otherwise, so the first paint is right.
@@ -37,4 +38,5 @@ startChecking();
 startUpdates();
 startShortcuts();
 startHousekeeping();
+startBadge();
 render(<App />, /** @type {HTMLElement} */ (document.getElementById('app')));

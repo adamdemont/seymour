@@ -15,7 +15,7 @@ const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
-  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash`;
+  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
 const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
 
 /** The quick views (0.7.5) as WHERE clauses over Items, each backed by an index. */
@@ -98,7 +98,7 @@ export const QUERIES = {
   },
   // One item with its body, for the reader.
   'items.one': {
-    sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.ItemURL AS url, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
+    sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText
       ${ITEM_FROM} WHERE i.Key = ?`,
@@ -373,7 +373,7 @@ export const QUERIES = {
   },
   // Recent items with their text, for a rule's preview and Apply to existing (0.5.11).
   'items.forRules': {
-    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.ItemURL AS url, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
+    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ limit = 2000 }) => [limit],
@@ -382,10 +382,10 @@ export const QUERIES = {
   'logs.recent': {
     sql: `SELECT l.ID AS id, l.Timestamp AS at, l.LastAt AS lastAt, l.Count AS count, l.LogLevel AS level, l.Source AS area, l.Code AS code, l.Params AS params,
       l.Detail AS detail, l.DurationMs AS ms, l.FeedID AS feedId, f.Key AS feedKey, l.ProblemID AS problemId
-      FROM Logs l LEFT JOIN Feeds f ON f.ID = l.FeedID WHERE (? OR l.LogLevel <> 'Debug') ORDER BY l.Timestamp DESC LIMIT ?`,
+      FROM Logs l LEFT JOIN Feeds f ON f.ID = l.FeedID WHERE (? OR l.LogLevel <> 'Debug') AND (? IS NULL OR l.LogLevel = ?) AND (? IS NULL OR l.Source = ?) ORDER BY l.Timestamp DESC LIMIT ?`,
     tables: ['Logs', 'Feeds'],
     shape: 'rows',
-    bind: ({ debug = false, limit = 200 }) => [debug ? 1 : 0, limit],
+    bind: ({ debug = false, level = null, area = null, limit = 200 }) => [debug ? 1 : 0, level, level, area, area, limit],
   },
   'problems.open': {
     sql: `SELECT p.ID AS id, p.Code AS code, p.Subject AS subject, p.Source AS area, p.LogLevel AS level, p.FeedID AS feedId, f.Key AS feedKey, f.Name AS feedName,
