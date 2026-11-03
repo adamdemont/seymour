@@ -1,13 +1,15 @@
 // The library worker (docs/architecture.md): SQLite in the browser's private file storage,
 // run by the tab in charge only (core/library.js). Opens the library, applies the schema
 // and its migrations, then answers messages { id, op, args } with { id, ok, result } or
-// { id, ok: false, error }. The work itself is in library-ops.js.
+// { id, ok: false, error }. The work itself is in library-ops.js; syncing reaches the
+// folder on this computer through the handle the page kept (sync/folder.js).
 
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import SCHEMA from '../db/schema.sql?raw';
 import { harden } from '../db/file-check.js';
 import { registerPlainText } from '../db/plain-text.js';
 import { LibraryOps } from './library-ops.js';
+import { LocalFolder, rememberedFolder } from '../sync/folder.js';
 
 const POOL = 'seymour';
 
@@ -15,6 +17,7 @@ const POOL = 'seymour';
 /** @type {any} */ let pool = null;
 /** @type {any} */ let db = null;
 /** @type {LibraryOps | null} */ let ops = null;
+let libraryName = 'default';
 
 // The pool's files can be held by a tab that is closing or frozen; a few tries, a little
 // apart, cover the hand-over (spike 6). Out of the box, sqlite-wasm answers every try after
@@ -35,6 +38,7 @@ async function retrying(fn, tries = 8) {
 /** @param {{ library?: string, record?: string }} args */
 async function open({ library = 'default', record = 'Normal' } = {}) {
   const t0 = performance.now();
+  libraryName = library;
   sqlite3 ??= await sqlite3InitModule();
   let attempts = 0;
   pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
@@ -47,7 +51,7 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   // The schema is all CREATE IF NOT EXISTS, so running it brings any older library up to
   // date; numbered migrations go here as they're needed (docs/data-model.md).
   db.transaction(() => { db.exec(SCHEMA); });
-  ops = new LibraryOps(db, { record });
+  ops = new LibraryOps(db, { record, version: __APP_VERSION__ });
   return { ms: Math.round(performance.now() - t0), attempts, ...ops.info(), sqlite: sqlite3.version.libVersion };
 }
 
@@ -60,6 +64,12 @@ function close() {
   db = null;
   pool?.pauseVfs?.();
   return { ms: Math.round(performance.now() - t0) };
+}
+
+/** The folder on this computer the page chose for this library, or null. */
+async function place() {
+  const handle = await rememberedFolder(libraryName).catch(() => null);
+  return handle ? new LocalFolder({ handle }) : null;
 }
 
 /** @type {Record<string, (args: any) => any>} */
@@ -78,6 +88,13 @@ const OPS = {
   logClose: ({ problemId }) => ops?.logClose(problemId),
   logPurge: ({ opts }) => ops?.logPurge(opts),
   dump: ({ tables }) => ops?.dump(tables),
+  // Sync (docs/sync.md): connect to the folder the page just kept, sync now, or stop.
+  syncConnect: async ({ provider, deviceName }) => {
+    const p = await place();
+    return p ? ops?.syncConnect(p, { provider, deviceName }) : { applied: false, tables: [], connected: false, error: { code: 'no-folder', detail: '' } };
+  },
+  sync: async () => ops?.sync(await place()),
+  syncDisconnect: () => ops?.syncDisconnect(),
 };
 
 self.onmessage = async ({ data }) => {

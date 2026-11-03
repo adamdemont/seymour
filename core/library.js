@@ -39,7 +39,7 @@ export class Library {
     this.seq = 0;
     /** @type {Worker | null} */ this.worker = null;
     this.queued = false;
-    /** @type {Set<(tables: string[]) => void>} */ this.listeners = new Set();
+    /** @type {Set<(tables: string[], op?: string) => void>} */ this.listeners = new Set();
     /** @type {import('@preact/signals').Signal<LibraryState>} */
     this.state = signal({ role: this.role, leader: null, tab: this.tab, open: false });
     this.channel = new BroadcastChannel(CHANNEL);
@@ -72,9 +72,12 @@ export class Library {
     return this;
   }
 
-  /** Called with the tables that changed, after any write in any tab. */
-  onChange(/** @type {(tables: string[]) => void} */ fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
-  changed(/** @type {string[]} */ tables) { for (const fn of this.listeners) fn(tables); }
+  /**
+   * Called with the tables that changed, after any write in any tab. In the tab in charge
+   * it also hears which operation wrote them (a change made here, a sync...).
+   */
+  onChange(/** @type {(tables: string[], op?: string) => void} */ fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  changed(/** @type {string[]} */ tables, /** @type {string | undefined} */ op = undefined) { for (const fn of this.listeners) fn(tables, op); }
 
   /* ------------------------------------------------------------------ being in charge */
 
@@ -333,7 +336,7 @@ export class Library {
     if (r.ok && r.result?.applied) {
       const tables = r.result.tables ?? [];
       this.send({ type: 'changed', tables });
-      this.changed(tables);
+      this.changed(tables, op);
     }
     return r;
   }

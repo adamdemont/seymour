@@ -18,6 +18,7 @@ import { startUpdates } from '@core/updates.js';
 import { startShortcuts, handlers } from '@core/shortcuts.js';
 import { startHousekeeping, runHousekeeping } from '@core/housekeeping.js';
 import { startBadge } from '@core/badge.js';
+import { startSyncing, syncNow } from '@core/sync.js';
 
 setCatalog('en-US', { ...en, ...moduleWords() });
 // The theme from last time until the library says otherwise, so the first paint is right.
@@ -33,8 +34,9 @@ const stopOpening = effect(() => {
   stopOpening();
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping };
+/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow };
 startChecking();
+startSyncing();
 startUpdates();
 startShortcuts();
 startHousekeeping();
