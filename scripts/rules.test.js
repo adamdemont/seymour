@@ -49,6 +49,7 @@ test('components show no words of their own', () => {
     // Text between tags, outside {expressions}: a letter run of two or more words.
     for (const m of text.matchAll(/>\s*([^<>{}]*?[A-Za-z]{2,}[^<>{}]*?)\s*</g)) {
       const words = m[1].trim();
+      if (/[\n'"`;]/.test(words)) continue; // code between a `>` and a `<`, not markup
       if (words && !/^[\s\W\d]*$/.test(words)) found.push(`${rel}: "${words}"`);
     }
   }

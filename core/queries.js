@@ -1,0 +1,143 @@
+// Named queries (docs/architecture.md, "Data comes from named queries"): a screen asks for
+// a query by name with its values, never with SQL of its own. The library worker holds
+// the SQL, prepared once; the page re-runs a query it shows whenever one of the tables it
+// reads changes. Modules add their own under their number (core/modules.js).
+//
+// Each query: sql, the tables it reads (for re-running), bind(params) → the bound values,
+// and shape: 'rows' (objects), 'row' (one object or null) or 'value'.
+// Keys travel to the page, never this device's IDs, so a page can name a row to another
+// device's library too (docs/data-model.md, Keys).
+
+const PAGE = 200;
+
+/** What every Items list row carries. */
+const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
+  i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
+  i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers,
+  f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor`;
+const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID';
+
+/** The quick views (0.7.5) as WHERE clauses over Items, each backed by an index. */
+export const VIEWS = {
+  unread: 'i.IsUnread',
+  all: 'NOT i.InTrash',
+  today: "NOT i.InTrash AND i.PublishedAt >= (CAST(unixepoch('now', 'start of day', 'localtime', 'utc') AS INTEGER) * 1000)",
+  favorites: 'i.FavoritedAt IS NOT NULL AND NOT i.InTrash',
+  saved: 'i.SavedAt IS NOT NULL AND NOT i.InTrash',
+  halfFinished: 'i.PlaybackPosition > 0 AND NOT i.InTrash',
+  uncategorized: 'i.CategoryID IS NULL AND NOT i.InTrash',
+};
+
+/** @type {Record<string, { sql: string, tables: string[], shape: 'rows' | 'row' | 'value', bind: (p: any) => any[] }>} */
+export const QUERIES = {
+  // The sidebar's counts: unread and items for each quick view, feed, category, type and tag.
+  'totals.sidebar': {
+    sql: `SELECT 'unread' AS kind, '' AS key, coalesce(sum(Unread), 0) AS unread, coalesce(sum(Items), 0) AS items FROM TotalsFeed
+      UNION ALL SELECT 'type', ItemType, Unread, Items FROM TotalsType
+      UNION ALL SELECT 'feed', f.Key, t.Unread, t.Items FROM TotalsFeed t JOIN Feeds f ON f.ID = t.FeedID
+      UNION ALL SELECT 'category', c.Key, t.Unread, t.Items FROM TotalsCategory t JOIN Categories c ON c.ID = t.CategoryID
+      UNION ALL SELECT 'tag', g.Key, t.Unread, t.Items FROM TotalsTag t JOIN Tags g ON g.ID = t.TagID
+      UNION ALL SELECT 'favorites', '', 0, count(*) FROM Items i WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash
+      UNION ALL SELECT 'saved', '', 0, count(*) FROM Items i WHERE i.SavedAt IS NOT NULL AND NOT i.InTrash
+      UNION ALL SELECT 'halfFinished', '', 0, count(*) FROM Items i WHERE i.PlaybackPosition > 0 AND NOT i.InTrash
+      UNION ALL SELECT 'trash', '', 0, count(*) FROM Items i WHERE i.InTrash`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsTag'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // A page of a quick view, newest first.
+  'items.view': {
+    // One branch per view, each using its own index; the view name picks the branch.
+    sql: `SELECT * FROM (${Object.entries(VIEWS).map(([view, where]) => `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE ? = '${view}' AND ${where} ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`).map((q) => `SELECT * FROM (${q})`).join(' UNION ALL ')}) ORDER BY publishedAt DESC`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ view = 'unread', page = 0, limit = PAGE }) => Object.keys(VIEWS).flatMap(() => [view, limit, page * limit]),
+  },
+  // A feed's items, newest first; unreadOnly narrows it.
+  'items.feed': {
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE f.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ feedKey, unreadOnly = false, page = 0, limit = PAGE }) => [feedKey, unreadOnly ? 1 : 0, limit, page * limit],
+  },
+  // One item with its body, for the reader.
+  'items.one': {
+    sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.ItemURL AS url, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
+      b.ImageURL AS imageUrl, b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
+      b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText
+      ${ITEM_FROM} LEFT JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.Key = ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'row',
+    bind: ({ key }) => [key],
+  },
+  // Every feed with its counts and health, for the Feeds screen and the sidebar.
+  'feeds.list': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason, f.FeedURL AS url,
+      f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.LastFetchedAt AS lastFetchedAt,
+      f.LastSuccessAt AS lastSuccessAt, f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.TrashedAt AS trashedAt,
+      c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
+      (SELECT max(PublishedAt) FROM Items i WHERE i.FeedID = f.ID AND NOT i.InTrash) AS newestAt
+      FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID LEFT JOIN TotalsFeed t ON t.FeedID = f.ID
+      WHERE f.TrashedAt IS NULL ORDER BY f.Name COLLATE NOCASE`,
+    tables: ['Feeds', 'Categories', 'TotalsFeed', 'Items'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'feeds.one': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason,
+      f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
+      f.FullText AS fullText, f.CheckEveryMinutes AS checkEvery, f.SendNotices AS sendNotices, f.LastFetchedAt AS lastFetchedAt, f.LastSuccessAt AS lastSuccessAt,
+      f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.KeepOffline AS keepOffline, f.CreatedAt AS createdAt,
+      c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread, coalesce(t.TrackersRemoved, 0) AS trackers
+      FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID LEFT JOIN TotalsFeed t ON t.FeedID = f.ID WHERE f.Key = ?`,
+    tables: ['Feeds', 'Categories', 'TotalsFeed'],
+    shape: 'row',
+    bind: ({ key }) => [key],
+  },
+  // Is this address already followed? By the feed's address, as given or previously.
+  'feeds.byUrl': {
+    sql: `SELECT Key AS key, Name AS name, Status AS status, TrashedAt AS trashedAt FROM Feeds WHERE FeedURL = ? OR (PreviousFeedURLs IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(PreviousFeedURLs) WHERE value = ?))`,
+    tables: ['Feeds'],
+    shape: 'row',
+    bind: ({ url }) => [url, url],
+  },
+  // The categories as a tree the page assembles, in your order.
+  'categories.all': {
+    sql: `SELECT c.Key AS key, c.Name AS name, c.CategoryLevel AS level, c.Color AS color, c.Position AS position, p.Key AS parentKey, c.IsDefault AS isDefault,
+      coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread
+      FROM Categories c LEFT JOIN Categories p ON p.ID = c.ParentID LEFT JOIN TotalsCategory t ON t.CategoryID = c.ID
+      WHERE c.TrashedAt IS NULL ORDER BY c.Position, c.Name COLLATE NOCASE`,
+    tables: ['Categories', 'TotalsCategory'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'tags.all': {
+    sql: `SELECT g.Key AS key, g.Name AS name, g.Color AS color, g.Position AS position, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread
+      FROM Tags g LEFT JOIN TotalsTag t ON t.TagID = g.ID WHERE g.TrashedAt IS NULL ORDER BY g.Position, g.Name COLLATE NOCASE`,
+    tables: ['Tags', 'TotalsTag'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // Every setting you've changed, library-wide and this device's.
+  'settings.all': {
+    sql: `SELECT SettingKey AS key, SettingValue AS value, 0 AS device FROM Settings UNION ALL SELECT SettingKey, SettingValue, 1 FROM DeviceSettings`,
+    tables: ['Settings', 'DeviceSettings'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // The problems that need attention, newest first (docs/logs.md).
+  'problems.open': {
+    sql: `SELECT p.ID AS id, p.Code AS code, p.Subject AS subject, p.Source AS area, p.LogLevel AS level, p.FeedID AS feedId, f.Key AS feedKey, f.Name AS feedName,
+      p.ItemID AS itemId, p.Params AS params, p.Detail AS detail, p.Count AS count, p.FirstSeenAt AS firstAt, p.LastSeenAt AS lastAt
+      FROM Problems p LEFT JOIN Feeds f ON f.ID = p.FeedID WHERE p.ResolvedAt IS NULL AND p.DismissedAt IS NULL ORDER BY p.LastSeenAt DESC`,
+    tables: ['Problems', 'Feeds'],
+    shape: 'rows',
+    bind: () => [],
+  },
+};
+
+/** Which queries read a table that changed. */
+export function queriesReading(/** @type {Iterable<string>} */ tables) {
+  const changed = new Set(tables);
+  return Object.keys(QUERIES).filter((name) => QUERIES[name].tables.some((t) => changed.has(t)));
+}

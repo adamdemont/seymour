@@ -552,6 +552,14 @@ CREATE TABLE IF NOT EXISTS UndoRows (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS UndoRowsAction ON UndoRows (ActionID);
 
+-- Each write request the library worker applied, by the id the page gave it: a request
+-- sent twice (to the old tab in charge and again to the new one) applies once (spike 6).
+-- Rows older than a day are removed when the library opens.
+CREATE TABLE IF NOT EXISTS AppliedRequests (
+  RequestID TEXT PRIMARY KEY,
+  At INTEGER NOT NULL
+) STRICT, WITHOUT ROWID;
+
 -------------------------------------------------------------------------------- Running totals (this device only)
 
 -- Counts for the sidebar and dashboard, kept exact by the triggers below so nothing has

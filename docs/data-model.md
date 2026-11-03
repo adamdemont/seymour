@@ -376,6 +376,9 @@ All of these sync.
   items without holding them in memory.
 - `TotalsFeed`, `TotalsCategory`, `TotalsType`, `TotalsTag`, `TotalsMonth` and
   `TotalsPaused`: running totals (below).
+- `AppliedRequests`: the id of each write request the library worker applied, so a
+  request a tab sends twice during a hand-over applies once (spike 6). Rows older than a
+  day go when the library opens.
 
 ### Sync bookkeeping
 
