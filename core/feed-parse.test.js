@@ -206,3 +206,19 @@ test('an item keeps its namespaced elements the reader doesn\'t use, small ones 
   assert.equal(it.duration, 600);
   assert.equal(it.transcriptUrl, null, 'the Podcasts module fills it in');
 });
+
+test('an item with a cover image listed before its audio keeps the audio as its file, and the image as its picture', () => {
+  const xml = `<?xml version="1.0"?><rss version="2.0"><channel><title>Show</title><link>https://show.example/</link>
+    <item><title>Ep</title><guid>e1</guid>
+      <enclosure url="https://show.example/cover.jpg" type="image/jpeg" length="2000"/>
+      <enclosure url="https://show.example/ep.mp3" type="audio/mpeg" length="3000000"/>
+    </item>
+    <item><title>Untyped</title><guid>e2</guid><enclosure url="https://show.example/ep2.mp3" length="10"/></item>
+    <item><title>Only a picture</title><guid>e3</guid><enclosure url="https://show.example/pic.png" type="image/png" length="10"/></item>
+  </channel></rss>`;
+  const { items } = parseFeed(xml, 'https://show.example/feed');
+  assert.equal(items[0].enclosure?.url, 'https://show.example/ep.mp3');
+  assert.equal(items[0].image, 'https://show.example/cover.jpg');
+  assert.equal(items[1].enclosure?.url, 'https://show.example/ep2.mp3');
+  assert.equal(items[2].enclosure, null);
+});

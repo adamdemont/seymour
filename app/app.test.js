@@ -850,6 +850,30 @@ test('right-click opens a row menu that acts on the item; a swipe on a phone mar
   await context.close();
 });
 
+// The image proxy (docs/security.md) covers every picture of an item: the cards' and the
+// reader's lead image too, not only the pictures in its text; off, they load directly.
+test('with the image proxy on, a card\'s picture and the reader\'s lead picture load through it; off, from their site', { skip }, async () => {
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  const pic = 'https://pictures.example/lead.jpg';
+  await page.evaluate((changes) => window.seymour.library.change(changes), [
+    { o: 'put', t: 'Feeds', k: 'pic-feed', v: { FeedType: 'Blogs', Name: 'Pictures', FeedURL: 'https://pictures.example/feed', FeedFormat: 'RSS', Status: 'Active', CreatedAt: 1 } },
+    { o: 'put', t: 'Items', k: 'pic-1', v: { FeedID: 'pic-feed', Name: 'A picture', PublishedAt: Date.now(), 'ItemBodies.ExternalID': 'p1', 'ItemBodies.Summary': 'Words', 'ItemBodies.ImageURL': pic, FiledBy: 'Feed', CreatedAt: 1 } },
+  ]);
+  await page.selectOption('.toolbar__layout select', 'cards');
+  await page.waitForSelector('.card__image', { state: 'attached' }); // no picture behind it here, so it may not show
+  assert.equal(await page.locator('.card__image').getAttribute('src'), `/api/fetch?url=${encodeURIComponent(pic)}`);
+  await page.goto(served.origin + '/items/all/pic-1', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.reader__image', { state: 'attached' });
+  assert.equal(await page.locator('.reader__image').getAttribute('src'), `/api/fetch?url=${encodeURIComponent(pic)}`);
+  await page.evaluate((changes) => window.seymour.library.change(changes), [
+    { o: 'put', t: 'Settings', k: 'image_proxy', v: { SettingValue: 'false', CreatedAt: 1 } },
+    { o: 'set', t: 'Settings', k: 'image_proxy', v: { SettingValue: 'false' } },
+  ]);
+  await page.waitForFunction((src) => document.querySelector('.reader__image')?.getAttribute('src') === src, pic);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the four layouts draw the same items; a layout per type is remembered; view options show and hide', { skip }, async () => {
   site.feed = rssWith(['Layout one', 'Layout two']);
   site.etag = 'lay-1';

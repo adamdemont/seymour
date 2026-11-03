@@ -11,6 +11,7 @@ import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
 import { exact, when } from '@core/time.js';
 import { setting } from '@core/settings.js';
+import { proxyImage } from '@security/sanitize.js';
 import { markRead, favorite, save, trashItems } from '@core/actions.js';
 import { Icon } from '../components/Icon.jsx';
 import { ItemText } from '../components/ItemText.jsx';
@@ -135,7 +136,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         </header>
         {playable(item) && <PlayerPanel item={item} />}
         <TypePart item={item} />
-        {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+        {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={proxy ? proxyImage('')(item.imageUrl) : item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
         <ItemText html={html} base={item.url} proxy={proxy} class="reader__text item-text" />
         {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}
         <section class="reader__notes">
