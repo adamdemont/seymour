@@ -31,7 +31,7 @@ const BASE = {
   // Trusted Types (every major browser since early 2026): HTML can only be set through
   // the sanitizer's policy, and script addresses only through Seymour's own.
   'require-trusted-types-for': ["'script'"],
-  'trusted-types': ['seymour-item', 'seymour-url'],
+  'trusted-types': ['seymour-item', 'seymour-url', 'seymour-inert'],
   'upgrade-insecure-requests': [],
 };
 

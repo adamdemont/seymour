@@ -19,6 +19,9 @@ import { allModules } from '@core/modules.js';
 import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
 import { library } from '@core/library.js';
+import { wantsFullText } from '@core/full-text-wants.js';
+// The extractor loads only when an article is wanted.
+const fullText = () => import('@core/full-text.js');
 
 
 /**
@@ -44,13 +47,22 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
     delete: async () => { if (item) { await trashItems([item.key]); navigate(listHref); } },
   }), [neighbors.next, neighbors.prev, listHref, item?.key, item?.read, item?.favorite, item?.saved, item?.url, sameTab]);
   const [notes, setNotes] = useState(/** @type {string | null} */ (null));
-  useEffect(() => { setNotes(null); }, [itemKey]);
+  useEffect(() => { setNotes(null); setArticle('auto'); }, [itemKey]);
+  // Whole articles (1.1.2): on their own when the feed or the setting says so, or on the button.
+  const [article, setArticle] = useState(/** @type {'auto' | 'fetching' | 'failed' | 'summary'} */ ('auto'));
+  const [fullTextSetting, minWords] = [setting('full_text'), setting('full_text_min_words')];
+  useEffect(() => {
+    if (!item || article !== 'auto' || !wantsFullText({ feedFullText: item.feedFullText, words: item.words, fullContent: item.fullContent, url: item.url })) return;
+    setArticle('fetching');
+    fullText().then((m) => m.fetchFullText({ key: item.key, url: item.url })).then((words) => setArticle(words ? 'auto' : 'failed'));
+  }, [item?.key, item?.fullContent, fullTextSetting, minWords]);
+  const getArticle = async () => { if (!item?.url) return; setArticle('fetching'); const words = await (await fullText()).fetchFullText({ key: item.key, url: item.url }); setArticle(words ? 'auto' : 'failed'); };
 
   if (q.error.value) return <aside class="frame__reader reader"><p class="body reader__pad">{q.error.value}</p></aside>;
   if (!item) return <aside class="frame__reader reader" aria-busy="true" />;
   const minutes = setting('reading_time') !== false && item.words ? Math.max(1, Math.round(item.words / (Number(setting('reading_speed')) || 230))) : 0;
   const exactDates = setting('dates') === 'exact';
-  const html = item.fullContent ?? item.content ?? item.summary;
+  const html = article === 'summary' ? (item.content ?? item.summary) : (item.fullContent ?? item.content ?? item.summary);
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
   const proxy = setting('image_proxy') !== false;
   return (
@@ -98,6 +110,10 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             onChange={() => { if (notes !== null) library.change([{ o: 'set', t: 'Items', k: item.key, v: { 'ItemBodies.Notes': notes.trim() ? String(sanitizer$().note(notes.trim().replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c).replace(/\n/g, '<br>')).html) : null } }]); }} />
         </section>
         <footer class="reader__foot">
+          {item.url && !item.fullContent && article !== 'fetching' && <button class="sy-btn label" type="button" onClick={getArticle}><Icon name="download" />{t('reader.fullArticle')}</button>}
+          {article === 'fetching' && <span class="meta muted" role="status">{t('reader.fetchingArticle')}</span>}
+          {article === 'failed' && <span class="meta muted" role="status">{t('reader.fullArticleFailed')}</span>}
+          {item.fullContent && <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={article === 'summary' ? 'true' : 'false'} onClick={() => setArticle(article === 'summary' ? 'auto' : 'summary')}>{article === 'summary' ? t('reader.fullArticle') : t('reader.showSummary')}</button>}
           {item.url && <a class="sy-btn label" href={item.url} target={sameTab ? undefined : '_blank'} rel="noopener noreferrer">{t('reader.openOriginal')}</a>}
           {item.commentsUrl && <a class="sy-btn sy-btn--quiet label" href={item.commentsUrl} target={sameTab ? undefined : '_blank'} rel="noopener noreferrer">{t('reader.comments')}</a>}
           {item.url && <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => navigator.clipboard?.writeText(item.url)}>{t('reader.copyLink')}</button>}

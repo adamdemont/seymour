@@ -45,6 +45,8 @@ export const SETTINGS = [
   { key: 'layout', section: 'reading', type: 'choice', fallback: 'table', options: ['table', 'list', 'cards', 'magazine'] },
   { key: 'layout_by_type', section: 'reading', type: 'json', fallback: {}, hidden: true },
   { key: 'collapse_duplicates', section: 'reading', type: 'switch', fallback: true },
+  { key: 'full_text', section: 'reading', type: 'switch', fallback: false },
+  { key: 'full_text_min_words', section: 'reading', type: 'number', fallback: 300, min: 50, max: 2000, step: 50 },
   { key: 'columns', section: 'reading', type: 'json', fallback: { feed: true, date: true, length: false }, hidden: true },
   { key: 'show_images', section: 'reading', type: 'switch', fallback: true },
   { key: 'show_summaries', section: 'reading', type: 'switch', fallback: true },
