@@ -200,6 +200,32 @@ export const QUERIES = {
       return [categoryKey ?? '', categoryKey, feedKey, feedKey, tagKey, tagKey, type, type, unread ? 1 : 0, favorites ? 1 : 0, saved ? 1 : 0, notes ? 1 : 0, from, from, until, until, like, like, sort, sort, sort, sort, sort, sort, limit, page * limit];
     },
   },
+  // Housekeeping (0.1, storage): what a cleanup would delete, by key.
+  'housekeeping.oldItems': {
+    sql: `SELECT Key AS key FROM Items WHERE NOT InTrash AND PublishedAt < ? AND FavoritedAt IS NULL AND SavedAt IS NULL AND ID NOT IN (SELECT ItemID FROM OfflineItems) LIMIT 5000`,
+    tables: ['Items', 'OfflineItems'],
+    shape: 'rows',
+    bind: ({ before }) => [before],
+  },
+  'housekeeping.trashDue': {
+    sql: `SELECT 'Items' AS t, Key AS key FROM Items WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Feeds', Key FROM Feeds WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Categories', Key FROM Categories WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Tags', Key FROM Tags WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Rules', Key FROM Rules WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Rules'],
+    shape: 'rows',
+    bind: ({ before }) => [before, before, before, before, before],
+  },
+  // The Storage screen (0.3.7): what the library holds, by count.
+  'storage.counts': {
+    sql: `SELECT (SELECT count(*) FROM Items) AS items, (SELECT count(*) FROM ItemBodies WHERE FullContent IS NOT NULL) AS fullArticles,
+      (SELECT count(*) FROM Items WHERE TrashedAt IS NOT NULL) AS trashed, (SELECT count(*) FROM Logs) AS logs, (SELECT count(*) FROM Requests) AS requests,
+      (SELECT count(*) FROM SyncOutbox) AS outbox, (SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()) AS bytes`,
+    tables: ['Items', 'ItemBodies', 'Logs', 'Requests', 'SyncOutbox'],
+    shape: 'row',
+    bind: () => [],
+  },
   // Saved searches (0.5.15): the filters, by key, in your order.
   'searches.all': {
     sql: `SELECT Key AS key, Name AS name, Filters AS filters, Position AS position FROM SavedSearches ORDER BY Position, Name COLLATE NOCASE`,

@@ -9,6 +9,7 @@ import { SETTINGS, setting, setSetting, isDevice } from '@core/settings.js';
 import { THEMES } from '@core/themes.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
+import { StoragePanel } from './Storage.jsx';
 
 const SECTIONS = /** @type {const} */ (['appearance', 'reading', 'updates', 'storage', 'logs']);
 /** Sections that are wholly this device's: the intro says so once. */
@@ -98,6 +99,7 @@ export function SettingsScreen() {
         </div>
         <div class="list settings">
           <p class="meta muted settings__intro">{t(`settings.section.${section}.intro`)}</p>
+          {section === 'storage' && <StoragePanel />}
           <div class="sy-panel settings__group">
             {defs.map((def) => (
               <div key={def.key} class="sy-setting">

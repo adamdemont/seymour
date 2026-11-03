@@ -674,3 +674,30 @@ test('filters narrow the list alone and combined, sort orders hold, and a saved 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('housekeeping deletes old items past the retention setting (keeping starred ones) and empties the Trash past its days', { skip }, async () => {
+  const old = new Date(Date.now() - 100 * 86400000).toUTCString();
+  site.feed = `<?xml version="1.0"?><rss version="2.0"><channel><title>Field Notes</title><link>https://fieldnotes.example/</link>
+    <item><title>Old one</title><link>https://fieldnotes.example/o1</link><guid>o1</guid><pubDate>${old}</pubDate></item>
+    <item><title>Old two</title><link>https://fieldnotes.example/o2</link><guid>o2</guid><pubDate>${old}</pubDate></item>
+    <item><title>Fresh</title><link>https://fieldnotes.example/f</link><guid>f</guid><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>`;
+  site.etag = 'hk-1';
+  const { page, context, errors } = await openWithLibrary('/settings/storage');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 3);
+  // Make two items old (published 100 days ago); star one of them; trash a third 40 days ago.
+  await page.evaluate(async () => {
+    const rows = await window.seymour.library.query('items.view', { view: 'all' });
+    const byName = Object.fromEntries(rows.map((r) => [r.name, r.key]));
+    await window.seymour.library.change([{ o: 'set', t: 'Items', k: byName['Old two'], v: { FavoritedAt: Date.now() } }]);
+    await window.seymour.library.change([{ o: 'set', t: 'Items', k: byName.Fresh, v: { TrashedAt: Date.now() - 40 * 86400000, TrashedWith: null } }]);
+  });
+  await page.selectOption('#setting-item_retention_days', '30');
+  const r = await page.evaluate(() => window.seymour.runHousekeeping());
+  assert.deepEqual(r, { cleaned: 1, emptied: 1 });
+  assert.equal(await page.evaluate(async () => (await window.seymour.library.query('trash.items')).length), 0);
+  assert.deepEqual(await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).map((x) => x.name)), ['Old two']);
+  assert.match(await page.locator('.storage__meter').textContent(), /The library is/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
