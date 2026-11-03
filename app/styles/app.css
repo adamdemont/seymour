@@ -148,3 +148,16 @@ button { font: inherit; }
 .settings__range input { accent-color: var(--accent); width: 160px; }
 .settings__time { width: 120px; }
 @media (max-width: 719px) { .settings__themes { grid-template-columns: repeat(2, 1fr); } .sy-setting { grid-template-columns: 1fr; } .sy-setting > :last-child { grid-row: auto; grid-column: 1; } }
+
+/* The sidebar as a drawer on phones (0.8.3). */
+.side__head { display: flex; align-items: center; justify-content: space-between; }
+.side__close, .toolbar__menu, .drawer__scrim { display: none; }
+.side__menu { border-top: 1px solid var(--rule); }
+.side__menuLink { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); color: var(--ink); text-decoration: none; }
+.sy-rail__gap { flex: 1; }
+@media (max-width: 719px) {
+  .toolbar__menu, .side__close { display: inline-flex; }
+  .drawer__scrim { display: block; position: fixed; inset: 0; background: var(--scrim); z-index: 30; }
+  .frame .frame__side.is-open { display: flex; position: fixed; top: 0; bottom: 0; left: 0; width: min(320px, 85vw); z-index: 31; border-right: 1px solid var(--rule); box-shadow: var(--shadow-float); }
+}
+@media (min-width: 720px) { .side__menu { display: none; } }

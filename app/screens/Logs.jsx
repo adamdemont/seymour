@@ -9,6 +9,7 @@ import { when, exact } from '@core/time.js';
 import { setting } from '@core/settings.js';
 import { render, help } from '../../db/log-catalog.js';
 import { Icon } from '../components/Icon.jsx';
+import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
@@ -50,8 +51,11 @@ export function LogsScreen() {
   const open = /** @type {any[]} */ (problems.result.value ?? []);
   const rows = /** @type {any[]} */ (logs.result.value ?? []);
   return (
+    <>
+    <Sidebar label={t('logs.title')} title={t('logs.title')}><div class="sy-side side__list" /></Sidebar>
     <main class="frame__main" aria-labelledby="screen-title">
       <div class="toolbar">
+        <MenuButton />
         <h1 class="screen-title toolbar__title" id="screen-title">{t('logs.title')}</h1>
         <span class="toolbar__gap" />
         <a class="sy-btn sy-btn--quiet label" href="/settings/logs"><Icon name="settings" />{t('logs.settings')}</a>
@@ -82,5 +86,6 @@ export function LogsScreen() {
         </section>
       </div>
     </main>
+    </>
   );
 }

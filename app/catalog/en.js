@@ -241,6 +241,11 @@ export default {
   'soon.title': '{name} comes in {release}',
   'soon.text': 'This part of Seymour isn’t built yet. Items, Feeds, Add, Settings and Logs work now.',
 
+  'drawer.close': 'Close the sidebar',
+
+  'update.ready': 'A new version of Seymour is ready.',
+  'update.reload': 'Reload',
+
   'notice.undo': 'Undo',
   'notice.open': 'Open',
   'notice.close': 'Dismiss',

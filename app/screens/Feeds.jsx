@@ -9,6 +9,7 @@ import { library } from '@core/library.js';
 import { trashFeed } from '@core/actions.js';
 import { notify } from '@core/notices.js';
 import { Icon } from '../components/Icon.jsx';
+import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 
@@ -25,8 +26,11 @@ export function FeedsScreen() {
   const q = useQuery('feeds.list');
   const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt);
   return (
+    <>
+    <Sidebar label={t('feeds.title')} title={t('feeds.title')}><div class="sy-side side__list" /></Sidebar>
     <main class="frame__main" aria-labelledby="screen-title">
       <div class="toolbar">
+        <MenuButton />
         <h1 class="screen-title toolbar__title" id="screen-title">{t('feeds.title')} <span class="meta toolbar__count sy-num">{feeds.length ? num(feeds.length) : ''}</span></h1>
         <span class="toolbar__gap" />
         <a class="sy-btn sy-btn--primary label" href="/add?back=/feeds"><Icon name="plus" />{t('items.add')}</a>
@@ -62,6 +66,7 @@ export function FeedsScreen() {
         )}
       </div>
     </main>
+    </>
   );
 }
 

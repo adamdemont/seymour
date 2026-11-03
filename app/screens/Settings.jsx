@@ -8,6 +8,7 @@ import { route } from '@core/router.js';
 import { SETTINGS, setting, setSetting, isDevice } from '@core/settings.js';
 import { THEMES } from '@core/themes.js';
 import { Icon } from '../components/Icon.jsx';
+import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 
 const SECTIONS = /** @type {const} */ (['appearance', 'reading', 'updates', 'storage', 'logs']);
 /** Sections that are wholly this device's: the intro says so once. */
@@ -81,8 +82,7 @@ export function SettingsScreen() {
   const defs = SETTINGS.filter((d) => d.section === section && visible(d));
   return (
     <>
-      <aside class="frame__side" aria-label={t('settings.title')}>
-        <div class="section-title side__title">{t('settings.title')}</div>
+      <Sidebar label={t('settings.title')} title={t('settings.title')}>
         <nav class="sy-side side__list" aria-label={t('settings.sections')}>
           {SECTIONS.map((s) => (
             <a key={s} href={`/settings/${s}`} class="body" aria-current={section === s ? 'page' : undefined}>
@@ -90,9 +90,10 @@ export function SettingsScreen() {
             </a>
           ))}
         </nav>
-      </aside>
+      </Sidebar>
       <main class="frame__main" aria-labelledby="screen-title">
         <div class="toolbar">
+          <MenuButton />
           <h1 class="screen-title toolbar__title" id="screen-title">{t(`settings.section.${section}`)}</h1>
         </div>
         <div class="list settings">

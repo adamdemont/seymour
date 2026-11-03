@@ -14,6 +14,7 @@ export function Notices() {
           {n.kind === 'ok' && <Icon name="check" />}
           <span class="sy-notice__text body">{n.text}</span>
           {n.undo && <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => undo(n.id)}><Icon name="undo" />{t('notice.undo')}</button>}
+          {n.action && <button class="sy-btn sy-btn--primary label" type="button" onClick={() => { n.action?.run(); dismiss(n.id); }}>{n.action.label}</button>}
           {n.href && <a class="sy-btn sy-btn--quiet label" href={n.href} onClick={() => dismiss(n.id)}>{n.hrefLabel ?? t('notice.open')}</a>}
           <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('notice.close')} onClick={() => dismiss(n.id)}><Icon name="close" /></button>
         </div>
