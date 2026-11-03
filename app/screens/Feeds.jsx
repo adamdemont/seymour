@@ -26,7 +26,21 @@ function health(f) {
 
 export function FeedsScreen() {
   const q = useQuery('feeds.list');
+  const cats = useQuery('categories.all');
   const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt);
+  async function exportOpml() {
+    const { writeOpml } = await import('@core/opml.js');
+    const rows = /** @type {any[]} */ (cats.result.value ?? []);
+    const byKey = new Map(rows.map((c) => [c.key, c]));
+    const folderOf = (/** @type {string | null} */ key) => { const out = []; for (let c = key ? byKey.get(key) : null; c; c = c.parentKey ? byKey.get(c.parentKey) : null) out.unshift(c.name); return out; };
+    const text = writeOpml(feeds.map((f) => ({ name: f.name, url: f.url, site: f.site, type: f.type, folder: folderOf(f.categoryKey ?? null) })));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/x-opml' }));
+    a.download = 'seymour-subscriptions.opml';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+    library.logEvent('data.exported', { what: t('feeds.title'), file: a.download }, {});
+  }
   return (
     <>
     <Sidebar label={t('feeds.title')} title={t('feeds.title')}><div class="sy-side side__list" /></Sidebar>
@@ -35,11 +49,13 @@ export function FeedsScreen() {
         <MenuButton />
         <h1 class="screen-title toolbar__title" id="screen-title">{t('feeds.title')} <span class="meta toolbar__count sy-num">{feeds.length ? num(feeds.length) : ''}</span></h1>
         <span class="toolbar__gap" />
+        {feeds.length > 0 && <button class="sy-btn sy-btn--quiet label" type="button" onClick={exportOpml}><Icon name="share" />{t('feeds.export')}</button>}
+        <a class="sy-btn sy-btn--quiet label" href="/add?what=import&back=/feeds"><Icon name="download" />{t('feeds.import')}</a>
         <a class="sy-btn sy-btn--primary label" href="/add?back=/feeds"><Icon name="plus" />{t('items.add')}</a>
       </div>
       <div class="list">
         {q.loading.value ? null : feeds.length === 0 ? (
-          <EmptyState icon="feeds" title={t('feeds.empty.title')} text={t('feeds.empty.text')} actions={<a class="sy-btn sy-btn--primary label" href="/add?back=/feeds">{t('items.empty.addFeed')}</a>} />
+          <EmptyState icon="feeds" title={t('feeds.empty.title')} text={t('feeds.empty.text')} actions={<><a class="sy-btn sy-btn--primary label" href="/add?back=/feeds">{t('items.empty.addFeed')}</a><a class="sy-btn label" href="/add?what=import&back=/feeds">{t('feeds.import')}</a></>} />
         ) : (
           <table class="sy-table" aria-label={t('feeds.title')}>
             <thead>

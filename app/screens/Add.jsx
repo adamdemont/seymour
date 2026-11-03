@@ -12,6 +12,10 @@ import { feedTypes } from '@core/modules.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
 import { Icon } from '../components/Icon.jsx';
+import { AddItemPanel } from './AddItem.jsx';
+import { ImportPanel } from './Import.jsx';
+
+const WHATS = ['feed', 'item', 'import'];
 
 /** @typedef {import('@core/discover.js').Found} Found */
 
@@ -93,6 +97,9 @@ export function AddScreen() {
     navigate(route.value.query.get('back') ?? '/items/unread');
   }
 
+  const what = WHATS.includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
+  const back = route.value.query.get('back');
+  const tabHref = (/** @type {string} */ w) => `/add?what=${w}${back ? `&back=${encodeURIComponent(back)}` : ''}`;
   const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid') : result?.error ? t('add.error.unreachable') : '';
   const anyPicked = Object.values(picked).some(Boolean);
   return (
@@ -102,18 +109,23 @@ export function AddScreen() {
         <h1 class="screen-title toolbar__title" id="screen-title">{t('add.title')}</h1>
       </div>
       <div class="add__body">
-        <form class="add__form" onSubmit={find}>
+        <div class="sy-seg add__tabs" role="tablist" aria-label={t('add.title')}>
+          {WHATS.map((w) => <a key={w} role="tab" href={tabHref(w)} aria-selected={what === w ? 'true' : 'false'} class="label sy-seg__link">{t(`add.what.${w}`)}</a>)}
+        </div>
+        {what === 'item' && <AddItemPanel />}
+        {what === 'import' && <ImportPanel />}
+        {what === 'feed' && <form class="add__form" onSubmit={find}>
           <label class="label" for="add-box">{t('add.label')}</label>
           <div class="add__row">
             <input id="add-box" ref={box} class="sy-input body add__input" type="text" inputMode="url" autoComplete="off" spellcheck={false} placeholder={t('add.placeholder')} value={text} onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             <button class="sy-btn sy-btn--primary label" type="submit" disabled={state === 'looking' || !text.trim()}><Icon name="search" />{t('add.find')}</button>
           </div>
           <p class="caption muted add__help">{t('add.help')}</p>
-        </form>
-        {state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: result?.address ? new URL(result.address).hostname : text.replace(/^https?:\/\//, '').split('/')[0] })}</p>}
-        {state === 'error' && <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{errorText}</span></div>}
-        {state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: result?.address ? new URL(result.address).hostname : '' })}</span></div>}
-        {(state === 'found' || state === 'subscribing') && result && (
+        </form>}
+        {what === 'feed' && state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: result?.address ? new URL(result.address).hostname : text.replace(/^https?:\/\//, '').split('/')[0] })}</p>}
+        {what === 'feed' && state === 'error' && <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{errorText}</span></div>}
+        {what === 'feed' && state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: result?.address ? new URL(result.address).hostname : '' })}</span></div>}
+        {what === 'feed' && (state === 'found' || state === 'subscribing') && result && (
           <section class="add__results" aria-labelledby="add-found">
             <h2 class="section-title" id="add-found">{t('add.found', { n: result.found.length })}</h2>
             <ul class="add__list">

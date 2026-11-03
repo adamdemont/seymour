@@ -173,6 +173,8 @@ export function ItemsScreen() {
               actions={
                 <>
                   <a class="sy-btn sy-btn--primary label" href="/add">{t('items.empty.addFeed')}</a>
+                  <a class="sy-btn label" href="/add?what=item">{t('items.empty.addItem')}</a>
+                  <a class="sy-btn label" href="/add?what=import">{t('items.empty.import')}</a>
                 </>
               }
             />

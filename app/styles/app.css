@@ -205,3 +205,25 @@ button { font: inherit; }
 .trash__actions { white-space: nowrap; text-align: right; }
 .trash__forGood { color: var(--danger); }
 @media (max-width: 719px) { .items__search { order: 9; flex-basis: 100%; } .sy-row .items__pick .sy-check { opacity: 1; } }
+
+/* Add's tabs, the item form, import. */
+.add__tabs { margin-bottom: var(--space-4); }
+.sy-seg__link { display: inline-flex; align-items: center; height: calc(var(--control-height) - 6px); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
+.sy-seg__link[aria-selected="true"] { background: var(--surface); border-color: var(--rule-strong); color: var(--ink); }
+.add__textarea { height: auto; padding: var(--space-1) var(--space-2); resize: vertical; width: 100%; }
+.add__item .add__input { width: 100%; }
+.import__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); }
+.import__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Under 600 px the Table becomes the List layout: two lines per row (0.7.1). */
+@media (max-width: 599px) {
+  .sy-table thead { display: none; }
+  .sy-table, .sy-table tbody { display: block; width: 100%; }
+  .sy-row { display: grid; grid-template-columns: auto auto 1fr auto auto; grid-template-areas: "pick lead title title star" "pick lead feed date star"; align-items: center; column-gap: var(--space-2); padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--rule); }
+  .sy-row td { display: block; height: auto; padding: 0; border: 0; white-space: normal; }
+  .sy-row .items__pick { grid-area: pick; } .sy-row .sy-row__lead { grid-area: lead; } .sy-row .sy-row__title { grid-area: title; max-width: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .sy-row .sy-row__feed { grid-area: feed; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sy-row .sy-row__date { grid-area: date; white-space: nowrap; } .sy-row .items__star { grid-area: star; }
+  .sy-row[aria-selected="true"], .sy-row.is-picked { background-color: var(--accent-soft); }
+  .sy-row:hover td { background-image: none; }
+  .feeds__num { text-align: left; }
+}

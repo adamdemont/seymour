@@ -159,10 +159,10 @@ export const QUERIES = {
   // The feeds a check should fetch (0.4.10): active, not in the Trash, due now or never
   // fetched; all of them for Check now. The checker runs them in this order.
   'feeds.due': {
-    sql: `SELECT ID AS id, Key AS key, Name AS name, FeedURL AS url, FeedType AS type, HttpETag AS etag, HttpLastModified AS modified,
-      ErrorCount AS errors, CheckEveryMinutes AS checkEvery, ForgiveDeletesBefore AS forgive, LastFetchedAt AS lastFetchedAt
-      FROM Feeds WHERE Status = 'Active' AND TrashedAt IS NULL AND (? OR NextFetchAt IS NULL OR NextFetchAt <= ?) ORDER BY coalesce(NextFetchAt, 0)`,
-    tables: ['Feeds'],
+    sql: `SELECT f.ID AS id, f.Key AS key, f.Name AS name, f.FeedURL AS url, f.FeedType AS type, f.HttpETag AS etag, f.HttpLastModified AS modified,
+      f.ErrorCount AS errors, f.CheckEveryMinutes AS checkEvery, f.ForgiveDeletesBefore AS forgive, f.LastFetchedAt AS lastFetchedAt, c.Key AS categoryKey
+      FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID WHERE f.Status = 'Active' AND f.TrashedAt IS NULL AND (? OR f.NextFetchAt IS NULL OR f.NextFetchAt <= ?) ORDER BY coalesce(f.NextFetchAt, 0)`,
+    tables: ['Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ all = false, now = Date.now() }) => [all ? 1 : 0, now],
   },

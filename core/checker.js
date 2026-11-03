@@ -69,7 +69,7 @@ export function contentTypeOf(it, feedItemType) {
 
 /**
  * The library changes for new items of a feed: Items rows with their bodies.
- * @param {{ key: string, itemType: string, forgive: string | null }} feed
+ * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null }} feed
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {number} now
  */
@@ -90,7 +90,7 @@ export async function itemChanges(feed, items, now) {
       v: {
         FeedID: feed.key, ContentType: contentTypeOf(it, feed.itemType), Name: it.name.slice(0, 500), AuthorName: it.author,
         PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0,
-        DurationSeconds: it.duration, WordCount: words || null, TrackersRemoved: removed, FiledBy: 'Feed', CreatedAt: now,
+        DurationSeconds: it.duration, WordCount: words || null, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,
@@ -119,7 +119,7 @@ function nextFetchAt(/** @type {number} */ now, /** @type {number} */ every, /**
 
 /* ------------------------------------------------------------------ checking */
 
-/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null }} DueFeed */
+/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null }} DueFeed */
 
 /**
  * One feed: fetch, read, write what's new, keep its status. Returns what to count.
@@ -145,7 +145,7 @@ async function checkOne(feed, run) {
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive }, fresh, now);
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey }, fresh, now);
     if (changes.length) await library.change(changes);
     newItems = changes.length;
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
@@ -217,7 +217,7 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null }, r.feed.items, now);
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey }, r.feed.items, now);
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);
