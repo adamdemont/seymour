@@ -10,6 +10,7 @@ import { favorite } from '@core/actions.js';
 import { Icon } from './Icon.jsx';
 import { ResumeMarker } from './Player.jsx';
 import { length } from '@core/playback.js';
+import { OfflineBadge } from './Offline.jsx';
 
 /** The words of a snippet, with its markup and entities gone. @param {string | null} html */
 function text(html) {
@@ -43,6 +44,7 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
           <time dateTime={new Date(row.publishedAt).toISOString()} title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</time>
           {row.duration > 0 ? <span class="sy-num">{length(row.duration)}</span> : minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
           <ResumeMarker position={row.position} duration={row.duration} />
+          <OfflineBadge itemKey={row.key} />
           <span class="toolbar__gap" />
           <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
         </div>

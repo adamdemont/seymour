@@ -13,10 +13,11 @@ import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { route, navigate } from '@core/router.js';
 import { syncNow, reconnect } from '@core/sync.js';
 import { LEVELS, AREAS } from '../../db/log-catalog.js';
+import { protect, retryCopies, downloadDialog } from '@core/offline.js';
 
 const VIEWS = ['attention', 'workedAround', 'timeline'];
 /** The fix buttons this version can carry out (db/log-catalog.js names them). */
-const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings'];
+const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings', 'open-storage', 'retry-download', 'redownload', 'request-protection', 'save-to-device'];
 import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
@@ -32,6 +33,14 @@ function Problem({ p }) {
     else if (action === 'sync-now') await syncNow();
     else if (action === 'reconnect') { if (!(await reconnect())) navigate('/settings/data'); }
     else if (action === 'sync-settings') navigate('/settings/data');
+    // Offline and downloads (0.3): an item's problem names it in its subject (item:<key>).
+    else if (action === 'open-storage') navigate('/settings/storage');
+    else if (action === 'request-protection') await protect();
+    else if (action === 'retry-download' || action === 'redownload') {
+      const key = String(p.subject ?? '').startsWith('item:') ? String(p.subject).slice(5) : null;
+      const rows = key ? await library.query('offline.forItem', { key }) : await library.query('offline.files');
+      await retryCopies(rows.filter((/** @type {any} */ r) => r.status === 'Failed' && (key || r.error === 'cleared') && !r.trashedAt).map((/** @type {any} */ r) => r.id));
+    } else if (action === 'save-to-device' && String(p.subject ?? '').startsWith('item:')) downloadDialog.value = { key: String(p.subject).slice(5), where: 'device' };
   }
   return (
     <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`}>

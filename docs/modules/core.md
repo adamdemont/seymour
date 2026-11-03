@@ -250,6 +250,18 @@ Requirements' targets, run by the measurement scripts.
   after 15 seconds (0 to 120), Mark as read when finished On, Audio speed 100% (50% to
   300%), Skip buttons jump 30 seconds (5 to 120), Lock-screen controls On, Play the next
   episode automatically On; and, on this device only, the episode in its player.
+- v0.4's second slice (offline and downloads) adds the words `offline.*`, `download.*`,
+  `space.*` and the Storage screen's `storage.*`, and uses the log catalog's existing
+  `offline.kept`, `offline.removed`, `storage.low` (an Error below the stop level),
+  `storage.not-protected`, `storage.items-cleared`, `download.done`, `download.failed`,
+  `download.no-space` and `download.file-changed`, whose fixes the Logs screen now carries
+  out (Open Storage, Try again, Download them again, Ask again, Save to device). Its
+  settings, in Storage and offline and on this device only: Recent-reading cache the
+  newest 200 unread (Off, 50, 100, 200, 500, 1,000); Data saver Off (On mobile data,
+  Always); Downloads go to the Downloads folder (Seymour, Both); Plenty of space from 5 GB
+  free (2, 5, 10, 20); Running out under 1 GB free (1, 2, 3, 5); Stop downloads with 500 MB
+  left (none, 250 MB, 500 MB, 1 GB, 2 GB); and, kept by the app, whether protected storage
+  was asked for. A feed's Keep new items offline is `Feeds.KeepOffline`, on its screen.
 
 ## Decided here
 
@@ -267,3 +279,71 @@ Requirements' targets, run by the measurement scripts.
   played (the setting), or straight away for an episode that already had one. It's kept
   every 15 seconds while playing and on pause, seek, end and hiding the page; the outbox
   sends the newest one per sync.
+
+### Offline and downloads (v0.4's second slice)
+
+- **Files live under `offline/` in the private file storage, named by their copy's number**
+  in `OfflineItems`: `57.media` for an episode, `58/` for an article's images with the
+  list the reader finds them by (`manifest.json`), `59.docx` for a document kept in
+  Seymour. An item has one copy per kind and format. Text has no file: it's the library's
+  own text, so its copy marks it kept (the badge, Offline, housekeeping leaves it) and
+  counts its size. Keep offline fetches the whole article first where the feed sends a
+  summary (1.1.2's extractor), unless the feed says Never.
+- **Only the tab in charge downloads** ([`core/offline-manager.js`](../../core/offline-manager.js),
+  loaded when it takes charge), so two tabs never write one file; any tab asks through the
+  library's requests. Two lanes: text and images in one, media in the other, so a long
+  episode never holds up an article. A tab that hands over stops its downloads where they
+  are, and the next carries on from the files.
+- **Downloads resume as spike 4 proved** ([`workers/download.js`](../../workers/download.js)):
+  a Range request from what's in the file, to the final address after the redirects, only
+  once the server's size (and date, when it gives one) shows it's the same file; a file
+  that changed starts over, logged as `download.file-changed`. Straight from the host where
+  it lets web pages read it, otherwise through the relay. A dropped connection pauses the
+  copy, tried again after 2 seconds, 10, a minute, 5 minutes, then every 10, and at once
+  when the connection returns.
+- **Progress travels to every tab** on a BroadcastChannel as the worker reports it, for the
+  row's badge and the reader; the library keeps a copy's size at each change of state and
+  every 15 seconds, without making a list run again.
+- **Sizes are added up from the files themselves** (spike 4: the browser's figures can't
+  be trusted for what's used). A sweep, when the tab takes charge, when the Storage screen
+  opens, after the Trash empties and in housekeeping, sets each copy's size from its files,
+  removes files no copy owns (an item deleted for good here or on another device, a copy
+  left out of a snapshot), and marks copies whose files the browser cleared, logged as
+  `storage.items-cleared` with Download them again. A snapshot carries the copies and their
+  numbering over, so a new copy never takes the number of a file still waiting for the sweep.
+- **Removing a copy puts it in the Trash** (0.1.1), with Undo and Free it now in the notice,
+  which says the space; its file goes when it's deleted for good. Removing the item too
+  moves the item to the Trash and its copies stay with it, counted as the Trash's. The
+  not-enough-space dialog (0.3.9) deletes for good what you tick, since its point is room
+  now; it says so.
+- **The recent-reading cache is the text the reader would show,** kept ahead: the newest
+  unread items' text, and the whole article where the feed or the Reading setting would
+  fetch it (so nothing is fetched with the defaults). It isn't what Offline or the badge
+  mean; the Storage screen shows it as one line. It moves a few seconds after items arrive
+  or are read.
+- **The stop level is for media and big files;** an article's images can take what's free.
+  Under 1 GB free the meter warns whatever the levels say. The Logs' `storage.low` is raised
+  only after Seymour saves something there (so a private window's small allowance isn't a
+  problem until it's used), and ends once there's 1 GB free again.
+- **Protected storage is asked for once,** on the first Keep offline, and by hand from the
+  Storage screen after; on iPhone, Keep offline first suggests installing.
+- **Data saver** lets text through and holds images and media downloads until the browser
+  says the connection isn't mobile data; images show at the smallest size their `srcset`
+  offers; nothing plays on its own (Start playing immediately, and the next episode unless
+  it's saved). Chrome and Edge report the connection (`navigator.connection`: its type on
+  Android, `saveData` everywhere); Safari and Firefox don't, so there On mobile data does
+  nothing and Always is the choice, as its help says.
+- **Every format is made on the device with no library:** Word is a small ZIP of
+  WordprocessingML ([`core/docx.js`](../../core/docx.js), [`core/zip.js`](../../core/zip.js)),
+  PDF is laid out in the built-in Helvetica and Courier ([`core/pdf.js`](../../core/pdf.js)),
+  real text where Windows-1252 can spell it and a picture of the text, drawn with the
+  device's fonts, where it can't. None is in the first download: the dialog with the text
+  formats is 7.4 KB compressed, Word 3.5 KB and PDF 4.6 KB more, loaded when first used; the
+  offline manager (3.8 KB) and the download worker (2.2 KB) load in the tab in charge. The
+  first download went from 117.0 KB to 127.5 KB of its 250 KB. The audio converter
+  (10.2.1) comes later; As published is the episode's own file.
+- **An episode as published to the Downloads folder** downloads into Seymour first (with
+  progress, resumable), then goes to the folder, and its copy is deleted after unless Keep
+  in Seymour was ticked too. If the tab closes first, it stays kept, on the Storage screen.
+- **Downloads with the app closed** (Background Fetch) wait for the Android app work; the
+  download worker covers Keep offline while Seymour is open.

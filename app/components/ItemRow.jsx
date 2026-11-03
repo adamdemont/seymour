@@ -1,6 +1,7 @@
 // One item in the Table layout (the design system's ItemRow): the category's color
 // thread, the unread dot, the type's icon, title, feed and date, and the favorite star.
-// An episode shows its length, and a resume marker once it's part-played (0.7.27).
+// An episode shows its length, and a resume marker once it's part-played (0.7.27); an item
+// kept offline, the offline badge, or its download's progress (0.3.5).
 
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
@@ -12,6 +13,7 @@ import { useRef, useState } from 'preact/hooks';
 import { RowMenu } from './RowMenu.jsx';
 import { ResumeMarker } from './Player.jsx';
 import { length } from '@core/playback.js';
+import { OfflineBadge } from './Offline.jsx';
 
 const SWIPE_PX = 72;
 const HOLD_MS = 500;
@@ -84,7 +86,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
       </td>
       <td class="sy-row__title item-title"><a href={href} class="items__link">{row.name}</a>{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}
         {row.duration && !columns.length ? <span class="caption muted sy-row__length sy-num">{length(row.duration)}</span> : null}
-        <ResumeMarker position={row.position} duration={row.duration} /></td>
+        <ResumeMarker position={row.position} duration={row.duration} /><OfflineBadge itemKey={row.key} /></td>
       {columns.feed !== false && <td class="sy-row__feed meta">{row.feedName ?? ''}</td>}
       {columns.date !== false && <td class="sy-row__date meta sy-num" title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</td>}
       {columns.length && <td class="sy-row__date meta sy-num">{row.duration > 0 ? length(row.duration) : row.words ? t('reader.minutes', { n: Math.max(1, Math.round(row.words / speed)) }) : ''}</td>}

@@ -121,3 +121,80 @@ test('every named query gives the same rows packed as JSON as read value by valu
   }
   ops.close(); db.close();
 });
+
+test('offline copies: one per item, kind and format, made or updated; set by number; deleted for good; progress re-runs nothing', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => 1_800_000_000_000 });
+  ops.change('r1', [feed('f1'), item('i1', 'f1', 1), item('i2', 'f1', 2)]);
+  let r = ops.offline('o1', [
+    { o: 'put', item: 'i1', kind: 'Text', v: { Reason: 'You', Status: 'Done', Bytes: 120 } },
+    { o: 'put', item: 'i1', kind: 'Media', v: { Status: 'Queued' } },
+    { o: 'put', item: 'nobody', kind: 'Text' },
+  ]);
+  assert.deepEqual(r.tables, ['OfflineItems']);
+  const [text, media, none] = r.ids;
+  assert.ok(text && media && text !== media);
+  assert.equal(none, null, 'an item that isn\'t there gets no copy');
+  // The same item and kind again is the same copy, updated; a column it doesn't take is ignored.
+  r = ops.offline('o2', [{ o: 'put', item: 'i1', kind: 'Media', v: { Status: 'Downloading', Path: `${media}.media`, TotalBytes: 900, Nonsense: 1 } }]);
+  assert.deepEqual(r.ids, [media]);
+  let rows = ops.query('offline.forItem', { key: 'i1' });
+  assert.deepEqual(rows.map((x) => [x.kind, x.reason, x.status]), [['Text', 'You', 'Done'], ['Media', 'You', 'Downloading']]);
+  assert.equal(rows[1].path, `${media}.media`);
+  // A document kept in Seymour is its own copy for each format.
+  ops.offline('o3', [{ o: 'put', item: 'i1', kind: 'Download', format: 'pdf', v: { Status: 'Done', Bytes: 5000 } }, { o: 'put', item: 'i1', kind: 'Download', format: 'md', v: { Status: 'Done', Bytes: 300 } }]);
+  assert.equal(ops.query('offline.forItem', { key: 'i1' }).length, 4);
+  // Progress only: no list needs to run again.
+  r = ops.offline('o4', [{ o: 'set', ids: [media], v: { Bytes: 450 }, quiet: true }]);
+  assert.deepEqual(r.tables, []);
+  ops.offline('o5', [{ o: 'set', ids: [media], v: { Status: 'Done', Bytes: 900, CompletedAt: 1 } }]);
+  assert.deepEqual(ops.query('offline.states'), [{ key: 'i1', copies: 4, done: 4, failed: 0, bytes: 6320, error: null }]);
+  assert.equal(ops.query('totals.sidebar').find((x) => x.kind === 'offline').items, 1);
+  assert.deepEqual(ops.query('items.offline', {}).map((x) => x.key), ['i1']);
+  const summary = ops.query('offline.summary');
+  assert.equal(summary.files, 6200, 'a Text copy is the library\'s own text, not a file');
+  assert.equal(summary.kept, 1);
+  // To the Trash: the item leaves the badge, the list and the count; its size is the Trash's.
+  ops.offline('o6', [{ o: 'set', ids: [text, media], v: { TrashedAt: 5 } }]);
+  assert.equal(ops.query('offline.trash')[0].bytes, 1020);
+  assert.equal(ops.query('trash.counts').offline, 1);
+  assert.equal(ops.query('offline.summary').trashedBytes, 1020);
+  // Deleted for good.
+  ops.offline('o7', [{ o: 'del', ids: [text, media] }]);
+  assert.deepEqual(ops.query('offline.copies', { ids: [text, media] }), []);
+  assert.equal(ops.query('offline.forItem', { key: 'i1' }).length, 2);
+  assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), 3, 'offline copies never sync');
+  // Copies of an item in the Trash are the Trash's too.
+  ops.change('r2', [{ o: 'set', t: 'Items', k: 'i1', v: { TrashedAt: 9, TrashedWith: null } }]);
+  assert.deepEqual(ops.query('offline.states'), []);
+  assert.equal(ops.query('offline.summary').trashed, 1);
+  ops.close(); db.close();
+});
+
+test('the recent-reading cache keeps the newest unread items\' text, as many as set, and leaves the rest alone', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => 1_800_000_000_000 });
+  ops.change('r1', [feed('f1'), ...[1, 2, 3, 4, 5].map((n) => item(`i${n}`, 'f1', n))]);
+  ops.offline('o1', [{ o: 'put', item: 'i5', kind: 'Text', v: { Reason: 'You', Status: 'Done', Bytes: 12 } }]);
+  const cached = () => db.selectValues("SELECT i.Key FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE o.Reason = 'Cache' ORDER BY i.PublishedAt DESC");
+  let r = ops.offlineCache('c1', { limit: 3 });
+  assert.deepEqual(cached(), ['i4', 'i3'], 'the newest three are i5 to i3; i5 is kept offline already');
+  assert.equal(r.added, 2);
+  assert.equal(db.selectValue("SELECT Reason FROM OfflineItems WHERE ItemID = (SELECT ID FROM Items WHERE Key = 'i5')"), 'You');
+  assert.equal(db.selectValue("SELECT Bytes FROM OfflineItems WHERE Reason = 'Cache' LIMIT 1"), 12, "the text's size: <p>Hello</p>");
+  // Reading one moves the newest along; a bigger number takes more; the same again changes nothing.
+  ops.change('r2', [{ o: 'set', t: 'Items', k: 'i4', v: { ReadAt: 1 } }]);
+  r = ops.offlineCache('c2', { limit: 3 });
+  assert.deepEqual(cached(), ['i3', 'i2']);
+  assert.deepEqual([r.added, r.removed], [1, 1]);
+  ops.offlineCache('c3', { limit: 50 });
+  assert.deepEqual(cached(), ['i3', 'i2', 'i1']);
+  r = ops.offlineCache('c4', { limit: 50 });
+  assert.deepEqual(r.tables, [], 'nothing moved');
+  // Off.
+  ops.offlineCache('c5', { limit: 0 });
+  assert.deepEqual(cached(), []);
+  assert.equal(ops.query('offline.summary').cached, 0);
+  assert.equal(ops.query('offline.forItem', { key: 'i5' }).length, 1, 'what you kept stays');
+  ops.close(); db.close();
+});

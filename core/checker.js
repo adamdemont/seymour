@@ -19,6 +19,7 @@ import { parseRules, matches, actionValues } from './rules.js';
 import { notify } from './notices.js';
 import { t } from './catalog.js';
 import { scriptURL } from './trusted.js';
+import { keepOffline } from './offline.js';
 import workerUrl from '../workers/fetch.js?worker&url';
 
 const AT_ONCE = 4;
@@ -162,7 +163,7 @@ async function deletedItems() {
 
 /* ------------------------------------------------------------------ checking */
 
-/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null }} DueFeed */
+/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null, keepOffline?: number }} DueFeed */
 
 /**
  * One feed: fetch, read, write what's new, keep its status. Returns what to count.
@@ -191,6 +192,9 @@ async function checkOne(feed, run) {
     const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems(), r.feed);
     if (changes.length) await library.change(changes);
     newItems = changes.length;
+    // A feed kept offline on this device saves each new item as it arrives (0.3.3).
+    const arrived = changes.filter((c) => c.t === 'Items' && c.o === 'put').map((c) => /** @type {string} */ (c.k));
+    if (feed.keepOffline && arrived.length) await keepOffline(arrived, { reason: 'Feed' }).catch((e) => console.error('keeping new items offline', e));
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
   }
   await library.deviceWrite([{ table: 'Feeds', key: feed.key, values: status }]);

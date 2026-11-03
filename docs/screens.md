@@ -151,8 +151,13 @@ The heart of Seymour: every item from every feed, in one list.
   episode's length (0.7.27, 3.5.1).
 - **Selecting:** a checkbox per row and Select all (0.7.19); then mark read or unread,
   favorite, save, set category, topic or type, tag, keep offline, or move to the Trash
-  (0.7.8). Right-click or long-press opens the row's menu (0.7.14). **Mark all read**
-  asks first (0.7.7).
+  (0.7.8). Right-click or long-press opens the row's menu (0.7.14), which also has Keep
+  offline or Remove the offline copy. **Mark all read** asks first (0.7.7).
+- **The offline badge** (0.3.5): after the title of every item kept offline, in every
+  layout; while it saves, its progress instead ("34%"), as the tab in charge downloads it;
+  a warning sign if it couldn't be saved. The recent-reading cache isn't shown, since it's
+  automatic. **Offline** in the sidebar lists the items kept, newest first, with their
+  count; empty, it explains Keep offline and links to Storage.
 - **Loading more:** automatically while scrolling, a Load more button, or numbered pages;
   200 at a time (0.7.9).
 - **Export the current view** as CSV or JSON from the toolbar's menu (0.2.9).
@@ -195,9 +200,24 @@ sanitized (0.15.1); then the item's own details.
 | Recipe | Times and servings | Ingredients that scale with servings; cook mode keeps the screen on (7.1.1) |
 | Book | Cover, author | The EPUB download, once Ebooks (3.1.2, Later) brings OPDS catalogs; LibriVox audiobooks (3.1.4) arrive as episodes and play in the podcast player |
 
-**Download** opens a small dialog: the formats the type allows, the audio format for
-episodes (converted on the device, 10.2.1), and where it goes: Keep in Seymour, the
-device's Downloads folder, or both (0.3.14). It checks space first (0.3.9).
+**Keep offline** (0.3.2) is a button in the reader's bar, pressed once kept (pressing it
+again removes just the copy). Under the byline a line says what's kept and its size, the
+progress while it saves ("Saving for offline: 55 MB of 160 MB (34%)" with a bar), Waiting
+for Wi-Fi under data saver, Paused when the connection dropped, Not enough space with Free
+up space, or what went wrong, with Try again. An episode that won't fit asks first (0.3.9).
+
+**Download** opens a small dialog: the formats the type allows (an episode: The episode as
+published, then the documents; an event: Calendar file first; anything with text: Word
+document, PDF, Web page, Markdown, Plain text), and where it goes: Keep in Seymour, the
+device's Downloads folder, or both (0.3.14), ticked as Storage settings say. What's
+already kept in Seymour is listed in it, each with Save to this device and Remove. Keeping
+it checks space first (0.3.9). The audio formats (converted on the device, 10.2.1) come
+later; As published is the only one for now.
+
+**Not enough space** (0.3.9) rises over the screen: what's needed, what's free and what
+downloads leave spare; the largest offline items, each with a checkbox, and a running total
+saying when it's enough; then Delete them and go on (deleted for good: the items stay),
+Save to the device instead, or Cancel.
 
 ### The players
 
@@ -348,7 +368,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Reading | Layouts, marking read, what selecting does, swipe actions, where links open (0.7.26), duplicates, sensitive content |
 | Playback | Remember where I stopped, Only resume after (seconds), Mark as read when finished, Audio speed, Skip buttons jump, Lock-screen controls, Play the next episode automatically |
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
-| Storage and offline | The Storage screen first (below), then cleanup, the recent-reading cache (0.3.4), data saver (0.3.12), downloads and the Trash |
+| Storage and offline | The Storage screen first (below), then cleanup and the Trash, the recent-reading cache (0.3.4), data saver (0.3.12), where downloads go (0.3.14), and the meter's levels and the stop-downloads level (0.3.8, 0.3.9) |
 | Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
 | Connections | Each outside service on or off, its options, a test, your own keys (0.11.1, 0.11.2), services paused by the relay (0.11.3), Connect your YouTube account (3.10.9), the image proxy (0.4.21) and oEmbed (0.4.20) |
 | Logs | What to record and how long to keep it (0.14.3) |
@@ -366,20 +386,30 @@ command palette, which jumps to any feed, category, setting or action (0.7.17).
 
 The top of Storage and offline (0.3.7):
 
-- **The StorageMeter:** Seymour's use of this device and the space left, as Plenty,
-  Getting low or Under 1 GB free, with thresholds you set (0.3.8).
-- **Every offline item** with its size: sort by size, delete one or many, quick picks (over
-  100 MB, already read, by feed, older than a month); delete just the offline copy or the
-  item too, with the space each frees (0.3.10). What the Trash holds is listed too.
-- **Protect Seymour's storage** asks the browser to keep it, and on iPhone asks you to
-  install first (0.3.11).
+- **The StorageMeter:** Seymour's use of this device, added up from its own files (the
+  library's file and each offline copy's, recounted as the screen opens), against the space
+  the browser says is left, as Plenty of space (green), Getting low (orange) or Under 1 GB
+  free (red), at the levels set below (0.3.8). Under 1 GB free a warning says new
+  downloads stop at the stop level and what frees space fastest.
+- **What it's made of:** the library (items, those in the Trash, log entries), what's kept
+  offline, the recent-reading cache, and the offline copies the Trash holds, with Free it
+  now. Then Clean up now, and protected storage.
+- **Every offline item** with what's kept (text, images, episode, a document's format), when
+  it was saved and its real size: sort by largest, smallest, newest, oldest, name or feed;
+  quick picks (over 100 MB, already read, older than a month, from a feed) and checkboxes;
+  then Remove the copies (to the Trash, keeping the item and its filing) or Remove the items
+  too (to the Trash with their copies); each notice says the space (0.3.10).
+- **Protect Seymour's storage** asks the browser to keep it (it's asked once on its own,
+  the first time something is kept offline); refused, it says installing usually helps,
+  with Ask again; on iPhone it asks you to install first (0.3.11).
 
 ## Trash
 
 `/trash` (0.1.1), from the menu and the bottom of the Items sidebar.
 
 - **Tabs** for items, feeds, categories and tags, rules, titles and offline copies, each
-  with its count and when it went in.
+  with its count and when it went in. Offline copies (v0.4) show each item's size; deleting
+  them for good says the space freed.
 - **Restore** or **Delete for good**, one, several or all (Empty Trash); deleting for good
   asks first, says it can't be undone, and waits out the Undo period (0.1.2).
 - Empty the Trash automatically is a setting in Storage and offline.

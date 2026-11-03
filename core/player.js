@@ -8,6 +8,11 @@
 // the audio, so podcast hosts need no CORS, only `media-src` (docs/security.md). It loads
 // nothing until you press play. A plain-http address plays through the relay instead.
 //
+// An episode kept offline plays from its saved file (a blob: address, which media-src
+// allows), so it plays with no connection (0.3.2); if that file won't play, the episode
+// streams instead. With data saver on and no Wi-Fi, nothing starts playing on its own:
+// not on opening, and the next episode only if it's saved here (0.3.12).
+//
 // Your place is kept through the library (Items.PlaybackPosition, 0.7.27): every 15
 // seconds while playing and whenever it pauses, seeks, ends or the page is hidden, once
 // you've listened for the Playback setting's seconds. The outbox keeps only the newest
@@ -21,6 +26,7 @@ import { t } from './catalog.js';
 import { baseOptions, clampSpeed, startAt, shouldSave, pastEnd, chapterAt } from './playback.js';
 import { proxyImage } from '../security/sanitize.js';
 import { isAudio } from './media.js';
+import { savedMedia, hasSavedMedia, dataSaving } from './offline.js';
 
 /** @typedef {import('./modules.js').PlayOptions} PlayOptions */
 /** @typedef {import('./modules.js').Chapter} Chapter */
@@ -71,6 +77,8 @@ let atEnd = false; // played to its end: nothing more to keep until it plays aga
 let wanted = false; // play was asked for, so a retry through the relay plays too
 let positionAt = 0;
 let loadSeq = 0;
+/** The saved file's address while one plays, to let go of when another loads. */
+let savedSrc = /** @type {string | null} */ (null);
 /** @type {Set<string>} */ const logged = new Set();
 
 /* ------------------------------------------------------------------ the element */
@@ -135,7 +143,8 @@ export async function load(key, { play = true, from = 'resume' } = {}) {
   }
   if (current.value) { tick(); await save(true); }
   plug = await playerPart(row.type);
-  if (seq !== loadSeq) return false;
+  const saved = await savedMedia(key).catch(() => null);
+  if (seq !== loadSeq) { if (saved) URL.revokeObjectURL(saved); return false; }
   const opts = { ...baseOptions(setting), ...(plug?.options?.(row, setting) ?? {}) };
   opts.speed = clampSpeed(opts.speed);
   options.value = opts;
@@ -150,7 +159,9 @@ export async function load(key, { play = true, from = 'resume' } = {}) {
   listened = 0; lastTick = 0; savedAt = 0; lastSaved = row.position ?? null; hadPosition = (row.position ?? 0) > 0;
   viaRelay = false; startedOnce = false; finishing = false; atEnd = false;
   const a = element();
-  a.src = plug?.address?.(row.mediaUrl, row) ?? row.mediaUrl;
+  letGoOfSaved();
+  savedSrc = saved;
+  a.src = saved ?? plug?.address?.(row.mediaUrl, row) ?? row.mediaUrl;
   a.defaultPlaybackRate = opts.speed / 100;
   a.playbackRate = opts.speed / 100;
   pendingStart = startAt(row, { from, resume: setting('resume_playback') !== false, skipStart: opts.skipStart });
@@ -177,7 +188,14 @@ export async function opened(row) {
   const part = await playerPart(row.type);
   const opts = { ...baseOptions(setting), ...(part?.options?.(row, setting) ?? {}) };
   if (!opts.autoplay || current.value?.key === row.key) return false;
+  if (dataSaving.value && !(await hasSavedMedia(row.key))) return false;
   return load(row.key, { play: true });
+}
+
+/** Lets go of a saved file's address once nothing plays from it. */
+function letGoOfSaved() {
+  if (savedSrc) URL.revokeObjectURL(savedSrc);
+  savedSrc = null;
 }
 
 /** Plays what's loaded. Resolves false if the browser wouldn't (no tap yet: autoplay rules). */
@@ -243,6 +261,7 @@ export async function close() {
   extras.value = null;
   problem.value = null;
   if (audio) { audio.removeAttribute('src'); audio.load(); }
+  letGoOfSaved();
   playing.value = false;
   setSetting('player_item', null).catch(() => {});
   clearSession();
@@ -287,7 +306,8 @@ async function finish() {
   lastSaved = null; hadPosition = false;
   await Promise.resolve(plug?.finished?.(item.row)).catch(() => {});
   said.value = t('player.finished');
-  const next = options.value.playNext ? await whatsNext(item).catch(() => null) : null;
+  let next = options.value.playNext ? await whatsNext(item).catch(() => null) : null;
+  if (next && dataSaving.value && !(await hasSavedMedia(next))) next = null;
   finishing = false;
   if (next && next !== item.key) {
     await load(next, { play: true });
@@ -306,11 +326,20 @@ async function whatsNext(/** @type {PlayerItem} */ item) {
   return library.query('player.next', { key: item.key });
 }
 
-/** The element couldn't play: a plain-http address tries the relay once; anything else says so. */
+/** The element couldn't play: a saved file gives way to the stream, a plain-http address tries the relay once; anything else says so. */
 function failed() {
   const item = current.value;
   if (!item || !audio) return;
   const asked = plug?.address?.(item.mediaUrl, item.row) ?? item.mediaUrl;
+  if (savedSrc && audio.src === savedSrc) {
+    const at = audio.currentTime || pendingStart;
+    letGoOfSaved();
+    audio.src = asked;
+    pendingStart = at;
+    audio.currentTime = at;
+    if (wanted) resume();
+    return;
+  }
   if (!viaRelay && /^http:/i.test(asked)) {
     viaRelay = true;
     const at = audio.currentTime || pendingStart;

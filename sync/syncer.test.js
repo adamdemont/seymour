@@ -521,6 +521,10 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
     b.put('Tags', 'T', { Name: 'Offline', Position: 'a' });
     b.ops.deviceWrite('b-1', [{ table: 'DeviceSettings', key: 'reader_width', values: { value: 640 } }, { table: 'Feeds', key: 'F', values: { HttpETag: '"v1"', LastFetchedAt: 5 } }]);
     b.ops.logProblem('feed.unreachable', { feed: 'X', reason: 'no answer' }, { feedId: b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'") });
+    // B keeps an episode offline (its file is named by the copy's number), and had a copy since deleted.
+    const [, keptCopy] = b.ops.offline('b-2', [{ o: 'put', item: 'P4', kind: 'Text', v: { Status: 'Done' } }, { o: 'put', item: 'P3', kind: 'Media', v: { Status: 'Done', Path: 'x.media', Bytes: 99 } }]).ids;
+    const [gone] = b.ops.offline('b-3', [{ o: 'put', item: 'P5', kind: 'Media', v: { Status: 'Done' } }]).ids;
+    b.ops.offline('b-4', [{ o: 'del', ids: [gone] }]);
     const bOutbox = b.outbox();
     clock.t += 100 * DAY;
     // Meanwhile A changes things, writes snapshots and cleans up: B, unseen for 100 days, doesn't hold that back.
@@ -571,6 +575,10 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
     // What belongs to B stayed B's, under the new numbering.
     assert.equal(b.db.selectValue("SELECT SettingValue FROM DeviceSettings WHERE SettingKey = 'reader_width'"), '640');
     assert.equal(b.db.selectValue("SELECT HttpETag FROM Feeds WHERE Key = 'F'"), '"v1"');
+    // Its offline copies kept their numbers, and the numbering carries on past the deleted one.
+    assert.deepEqual(b.db.selectObjects("SELECT o.ID AS id, i.Key AS key, o.Bytes AS bytes FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Media'").map((r) => ({ ...r })), [{ id: keptCopy, key: 'P3', bytes: 99 }]);
+    const [next] = b.ops.offline('b-5', [{ o: 'put', item: 'P6', kind: 'Media' }]).ids;
+    assert.ok(next > gone, 'a new copy never takes a number whose file may still be on the device');
     const [problem] = b.db.selectObjects("SELECT Subject, FeedID FROM Problems WHERE Code = 'feed.unreachable'");
     assert.equal(problem.FeedID, b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'"));
     assert.equal(problem.Subject, `feed:${problem.FeedID}`);

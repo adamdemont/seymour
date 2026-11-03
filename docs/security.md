@@ -213,6 +213,9 @@ On by default. Item images, video posters and thumbnails load through the relay,
 sites that host them see Cloudflare, not you, and can't tell when you opened an item. It
 also fixes images on plain `http` addresses, which browsers inside an `https` app only
 try over `https`, and often fail to load. With it off, images load straight from their sites, with no referrer.
+Images saved with Keep offline, and those put into a downloaded Word document, PDF or web
+page, come the same way (v0.4): through the relay with the proxy on, straight from their
+sites where they allow it with it off. A saved image then shows from the device.
 
 Images may cost the shared relay more than feeds do, since a reader sees many more
 images than feeds change. Phase 3 sends them in batches through the service worker (up to 12 a request, as feeds
@@ -224,8 +227,9 @@ Android app, which has no relay, loads images directly, with no referrer or cook
 
 Podcasts and videos stream straight from their hosts when you press play, so the host
 sees your network address, as with any podcast app. Saving an episode for offline
-downloads it through the relay, and so does playing one from a plain `http` address,
-which browsers won't stream inside an `https` app.
+downloads it straight from its host too, where the host lets web pages read it (spike 4:
+five of five did), and through the relay otherwise, as does playing one from a plain
+`http` address, which browsers won't stream inside an `https` app.
 
 **The policy for audio (decided in v0.4, with the shared player):** `media-src` stays
 `'self' blob: https:`, and nothing else changes.
@@ -237,7 +241,8 @@ which browsers won't stream inside an `https` app.
   (`/api/fetch?url=`, answered only as media). `upgrade-insecure-requests` tries https
   first; when the host has none, the element fails and the player tries the relay once.
 - `blob:` for episodes saved on the device, which spike 4 played from the private file
-  storage; the next v0.4 slice uses it.
+  storage, and which Keep offline now plays from (v0.4); `img-src` already allows `blob:`
+  for an article's saved images.
 - No `http:`, `data:` or wildcard, and `connect-src` plays no part: the player is a plain
   audio element, never in the page and without `crossorigin`, so it reads nothing from
   the audio and no host needs to allow CORS. A test pins the directive
@@ -420,14 +425,24 @@ few lines of code rather than Sentry's script.
 
 - **Backups** are plain files (sign-ins and keys are never in them); the export says
   anyone with the file can read the library.
-- **Downloaded web pages** carry their own policy refusing all scripts, so opening one
-  later can't run anything.
+- **Downloaded web pages** carry their own policy refusing all scripts, frames, forms and
+  outside styles (`default-src 'none'; img-src data: https:; style-src 'unsafe-inline'`),
+  and no referrer, so opening one later can't run anything; their images are inside them.
+  One kept in Seymour is only ever saved to the device, never opened in Seymour, since a
+  page made on the device would share Seymour's origin.
+- **Word documents and PDFs** are made from the item's text after the sanitizer has
+  cleaned it again, so they hold only what the reader shows: no scripts, no outside
+  frames, links as links.
 - **Spreadsheet exports** put an apostrophe before any value starting with `=`, `+`,
   `-` or `@`, so a spreadsheet can't treat an item title as a formula.
 - **Calendar files** and **OPML** escape every value by their formats' rules, so a hostile
   event title can't add an alarm or a hidden field.
 - **File names** come from titles with anything a file system would treat specially
-  removed.
+  removed (the nine characters Windows refuses, control and direction characters, leading
+  and trailing dots, the names Windows reserves), at most 100 characters.
+- **Offline copies** stay in the browser's private file storage, which only Seymour's
+  origin can read, and never sync. Removing one puts it in the Trash; deleting it for good
+  removes its file. A file no copy owns is removed at the next sweep.
 
 ## Keeping Seymour itself safe
 

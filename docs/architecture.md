@@ -170,15 +170,23 @@ holds up the library.
 - **Platforms:** older items, full histories and lengths come from modules' platform
   readers (YouTube, GitHub, Discourse, arXiv...), which run here.
 - **Downloads** of episodes and other large files run in a download worker that writes
-  straight to the private file storage, resuming only the same file (spike 4).
+  straight to the private file storage, resuming only the same file (spike 4). Built in
+  v0.4 ([`workers/download.js`](../workers/download.js)): the tab in charge's offline
+  manager ([`core/offline-manager.js`](../core/offline-manager.js)) queues what to save
+  and sends each download's progress to every tab; any tab can ask it to keep, remove or
+  retry a copy through the library's requests.
 
 ### The service worker
 
-- **Offline:** it keeps the app's own files, so Seymour opens with no connection, and
-  plays saved media from the private file storage (0.3.1, spike 4).
+- **Offline:** it keeps the app's own files, so Seymour opens with no connection (0.3.1).
+  Saved media plays, and saved images show, from the private file storage through the
+  page itself (blob: addresses, spike 4's first way), so the service worker plays no part
+  in that.
 - **Updates:** a new version waits until every tab can take it, then asks to reload.
 - **Downloads with the app closed:** Background Fetch, given the file's final address,
-  and the finished file moved into the private file storage (spike 4).
+  and the finished file moved into the private file storage (spike 4). Not built yet: it
+  comes with the Android app's work, and the download worker covers Keep offline while
+  Seymour is open.
 - **Refreshing with the app closed (0.4.11):** where the browser offers Periodic
   Background Sync (the installed app in Chrome and Edge, mainly on Android), it fetches
   the feeds that are due through the relay and keeps the answers. It can't open the
@@ -193,7 +201,8 @@ holds up the library.
 - **The library:** one SQLite file per library in the private file storage.
 - **Offline files** (kept offline, the recent-reading cache, downloads, fonts): files in
   the private file storage, listed in `OfflineItems` with their real sizes, which the
-  Storage screen adds up (spike 4).
+  Storage screen adds up (spike 4). They're under `offline/`, named by their copy's number
+  (docs/data-model.md, "This device only").
 - **Secrets** (cloud sign-ins, your own API keys, a library's unlocked key, a Premium
   license key): the device's encrypted store, outside the library
   (docs/security.md).

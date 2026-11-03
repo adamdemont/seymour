@@ -78,9 +78,20 @@ export const SETTINGS = [
   { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
   { key: 'feeds_at_once', section: 'updates', type: 'number', fallback: 4, min: 1, max: 8, step: 1, device: true },
   { key: 'back_off_failing', section: 'updates', type: 'switch', fallback: true },
-  // Storage
+  // Storage and offline (0.3): cleanup syncs; the rest depends on the device, so stays on it
+  // (docs/data-model.md, "Device-only settings"). Decided in v0.4 where the Requirements
+  // left it open: the levels match the Storage screen's v0.2 meter (Plenty from 5 GB free,
+  // red under 1 GB, the warning's own figure), downloads stop with 500 MB left, a download
+  // goes to the device's Downloads folder, and data saver is off until you choose.
   { key: 'item_retention_days', section: 'storage', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'] },
   { key: 'trash_empty_after_days', section: 'storage', type: 'choice', fallback: 30, options: ['7', '30', '90'] },
+  { key: 'recent_cache_items', section: 'storage', type: 'choice', fallback: 200, options: ['0', '50', '100', '200', '500', '1000'], device: true },
+  { key: 'data_saver', section: 'storage', type: 'choice', fallback: 'off', options: ['off', 'mobile', 'always'], device: true },
+  { key: 'download_destination', section: 'storage', type: 'choice', fallback: 'device', options: ['device', 'seymour', 'both'], device: true },
+  { key: 'storage_green_gb', section: 'storage', type: 'choice', fallback: 5, options: ['2', '5', '10', '20'], device: true },
+  { key: 'storage_red_gb', section: 'storage', type: 'choice', fallback: 1, options: ['1', '2', '3', '5'], device: true },
+  { key: 'storage_stop_mb', section: 'storage', type: 'choice', fallback: 500, options: ['0', '250', '500', '1000', '2000'], device: true },
+  { key: 'storage_protect_asked', section: 'storage', type: 'json', fallback: false, hidden: true, device: true }, // asked the browser to keep Seymour's storage (0.3.11), once
   // Sync and data (docs/sync.md, "When devices sync"): how often this device syncs while Seymour is open.
   { key: 'sync_interval_seconds', section: 'data', type: 'choice', fallback: 60, options: ['30', '60', '120', '300'], device: true },
   // Logs (device only)

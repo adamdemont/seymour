@@ -23,6 +23,7 @@ import { SetupScreen } from './screens/Setup.jsx';
 import { AboutScreen } from './screens/About.jsx';
 import { ConnectScreen } from './screens/Connect.jsx';
 import { PlayerBar } from './components/Player.jsx';
+import { OfflineDialogs } from './components/Offline.jsx';
 import { current, options } from '@core/player.js';
 
 function Screen() {
@@ -63,6 +64,7 @@ export function App() {
       <Notices />
       <ShortcutSheet />
       <CommandPalette />
+      <OfflineDialogs />
       <Dialog />
     </div>
   );

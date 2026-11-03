@@ -25,8 +25,36 @@ What works so far (the first slice, the player and Podcasts):
 - **Settings:** Playback (resume, speed, skips, lock-screen controls, the next episode)
   and Podcasts.
 
-Not yet: keeping episodes offline and downloads (the next slice, with spike 4's download
-worker), video and YouTube's player (3.10), statuses and ratings for podcasts (with
+What the second slice adds (offline and downloads):
+
+- **Keep offline.** In the reader's bar, a row's menu, or for ticked rows: an item's text
+  (the whole article where its feed sends a summary), its pictures and its episode are
+  saved on this device until you remove them, and it opens and plays with no connection.
+  An episode downloads with its progress in its row and the reader, and carries on where
+  it stopped if the connection drops. A feed can keep each new item offline as it arrives.
+- **The offline badge and Offline** in the sidebar, with its count.
+- **The recent-reading cache:** the text of the newest 200 unread items is kept by
+  itself; the number is in Storage settings, and Off is one of them.
+- **The Storage screen** adds up what Seymour keeps from its own files: the library, what's
+  kept offline, the cache, and what the Trash holds. A meter in green, orange or red at the
+  levels you set, with a warning under 1 GB free. Every offline item with what's kept and
+  its size, sorted as you like, with quick picks (over 100 MB, already read, older than a
+  month, from a feed); remove just the copies (to the Trash, the item stays) or the items
+  too, each saying the space it frees. Protect Seymour's storage, asked once by itself.
+- **Not enough space** says what's needed and what's free, and offers the largest offline
+  items to delete with a running total, or saving to the device instead.
+- **Download.** An article as a Word document, a PDF, a web page, Markdown or plain text;
+  an event as a calendar file; an episode as published. Each made on the device, kept in
+  Seymour (listed on the Storage screen), saved to the Downloads folder, or both.
+- **Data saver:** on mobile data (or always), pictures and episodes wait for Wi-Fi to be
+  saved, pictures show at their smallest size, and nothing starts playing by itself.
+
+Known gaps: on Safari and Firefox, which don't say what the connection is, data saver's On
+mobile data does nothing (choose Always there); downloading with the app closed waits for
+the Android app; a whole thread to keep offline comes with Social and Forums (2.1, 2.2);
+the audio converter (10.2.1) comes later; a rule can't keep things offline yet (0.5.12).
+
+Not yet: video and YouTube's player (3.10), statuses and ratings for podcasts (with
 Entertainment, 3.0), and listening time on the Dashboard.
 
 ## v0.2 — organizing and finding (November 2026, in device testing)

@@ -9,7 +9,7 @@ export default [
   { key: 'podcasts_start_immediately', section: 'podcasts', type: 'switch', fallback: true },
   { key: 'podcasts_player_size', section: 'podcasts', type: 'choice', fallback: 'large', options: ['large', 'small'] },
   { key: 'podcasts_mark_read_played', section: 'podcasts', type: 'switch', fallback: true },
-  // Other formats come with downloads (the next v0.4 slice) and the audio converter (10.2.1).
+  // As published is what the Download dialog offers an episode first; other formats come with the audio converter (10.2.1).
   { key: 'podcasts_download_format', section: 'podcasts', type: 'choice', fallback: 'published', options: ['published'] },
   { key: 'podcasts_sleep_timer', section: 'podcasts', type: 'choice', fallback: 'off', options: ['off', '15', '30', '45', '60', 'end'] },
   { key: 'podcasts_chapters', section: 'podcasts', type: 'choice', fallback: 'show', options: ['show', 'hide'] },

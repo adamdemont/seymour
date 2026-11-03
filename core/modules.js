@@ -22,6 +22,7 @@ import { addQueries } from './queries.js';
  * @property {string} later the catalog key of its "later" wording: Read later, Listen later...
  * @property {() => Promise<{ default: any }>} [reader] its part of the reader, above the text (a component given { item })
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
+ * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
  *
  * @typedef {object} PlayOptions
  * @property {number} speed percent: 100 is as recorded

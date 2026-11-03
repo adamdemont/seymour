@@ -1,5 +1,6 @@
-// A feed's own settings (0.4.15, 0.4.14, 1.1.2), with its type's own below them (a
-// podcast's playback, 3.5.5), and Find its new address (0.4.13).
+// A feed's own settings (0.4.15, 0.4.14, 1.1.2, 0.3.3), with its type's own below them (a
+// podcast's playback, 3.5.5), and Find its new address (0.4.13). Keeping its new items
+// offline is this device's choice (Feeds.KeepOffline), so it's written on this device only.
 
 import { useEffect, useState } from 'preact/hooks';
 import { feedType, loadPart } from '@core/modules.js';
@@ -7,6 +8,7 @@ import { t } from '@core/catalog.js';
 import { setFeed, updateAddress } from '@core/feed-actions.js';
 import { discoverFeeds } from '@core/discover.js';
 import { sanitizer$ } from '@core/clean.js';
+import { library } from '@core/library.js';
 import { Icon } from '../components/Icon.jsx';
 
 const INTERVALS = ['', '15', '30', '60', '180', '360', '720', '1440', '0'];
@@ -56,6 +58,11 @@ export function FeedSettings({ feed }) {
           <span class="sy-select"><select id={`${id}-full`} class="body" value={feed.fullText ?? 'Follow setting'} onChange={(e) => setFeed(feed.key, { FullText: /** @type {HTMLSelectElement} */ (e.currentTarget).value })}>
             {['Follow setting', 'Always', 'Never'].map((v) => <option key={v} value={v}>{t(`feeds.fullText.${v.replace(' ', '')}`)}</option>)}
           </select><Icon name="down" /></span>
+        </div>
+        <div class="sy-setting">
+          <label class="body" for={`${id}-offline`}>{t('feeds.keepOffline')}</label>
+          <span class="caption sy-setting__help">{t('feeds.keepOffline.help')}</span>
+          <label class="sy-switch" for={`${id}-offline`}><input id={`${id}-offline`} type="checkbox" role="switch" checked={feed.keepOffline === 1} onChange={(e) => library.deviceWrite([{ table: 'Feeds', key: feed.key, values: { KeepOffline: /** @type {HTMLInputElement} */ (e.currentTarget).checked ? 1 : 0 } }])} /><span /></label>
         </div>
         <div class="sy-setting sy-setting--tall">
           <label class="body" for={`${id}-notes`}>{t('feeds.notes')}</label>
