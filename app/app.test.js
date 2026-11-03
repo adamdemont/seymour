@@ -541,3 +541,51 @@ test('rules: a new rule previews its matches, applies to existing items and runs
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a feed\'s settings: rename, interval, unsubscribe keeps items, resubscribe, type change; feed health finds a moved address', { skip }, async () => {
+  site.feed = rssWith(['Settings one', 'Settings two']);
+  site.etag = 'fs-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  page.on('dialog', (d) => d.accept());
+  const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.goto(served.origin + `/feeds/${encodeURIComponent(sub.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.feed__settings');
+  // Rename and interval survive a reload.
+  await page.fill('input[id$="-name"]', 'Renamed Notes');
+  await page.press('input[id$="-name"]', 'Tab');
+  await page.selectOption('select[id$="-every"]', '180');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.feed__settings');
+  assert.equal(await page.locator('h1').first().textContent(), 'Renamed Notes');
+  assert.equal(await page.locator('select[id$="-every"]').inputValue(), '180');
+  // Change the type (the dialog accepts: move all); items follow (the only other type registered is none, so pick Blogs again is a no-op) — check the option list has Blogs.
+  assert.ok((await page.locator('.feed__type select option').allTextContents()).includes('Blog'));
+  // Unsubscribe keeping items: no checks, items readable; then resubscribe.
+  await page.locator('button:has-text("Unsubscribe")').click();
+  await page.waitForSelector('button:has-text("Resubscribe")');
+  const kept = await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length);
+  assert.equal(kept, 2);
+  site.feed = rssWith(['Settings one', 'Settings two', 'Settings three']);
+  site.etag = 'fs-2';
+  let r = await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  assert.equal(r.checked, 0, 'an unsubscribed feed is not checked');
+  await page.locator('button:has-text("Resubscribe")').click();
+  await page.waitForFunction(() => /Resubscribed to Renamed Notes and found 1 item/.test(document.querySelector('.notices')?.textContent ?? ''));
+  // Feed health: make the address break, check, then Find its new address from the site.
+  await page.evaluate((key) => window.seymour.library.change([{ o: 'set', t: 'Feeds', k: key, v: { FeedURL: location.origin + '/moved.xml', WebsiteURL: location.origin + '/__site' } }]), sub.key);
+  r = await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  assert.equal(r.failed, 1);
+  await page.goto(served.origin + '/feeds/health', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.health__row');
+  assert.match(await page.locator('.health__row').textContent(), /Failing: 1 check/);
+  await page.locator('.health__row button:has-text("Find its new address")').click();
+  await page.waitForSelector('.health__row button:has-text("Use Field Notes")');
+  await page.locator('.health__row button:has-text("Use Field Notes")').click();
+  await page.waitForFunction(() => /Updated the address of Renamed Notes/.test(document.querySelector('.notices')?.textContent ?? ''));
+  await page.waitForFunction(() => document.querySelector('.sy-empty') !== null);
+  const feed = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), sub.key);
+  assert.equal(feed.url, served.origin + '/__feed');
+  assert.match(feed.previousUrls, /moved\.xml/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

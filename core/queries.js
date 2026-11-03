@@ -116,7 +116,7 @@ export const QUERIES = {
   'feeds.one': {
     sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason,
       f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
-      f.FullText AS fullText, f.CheckEveryMinutes AS checkEvery, f.SendNotices AS sendNotices, f.LastFetchedAt AS lastFetchedAt, f.LastSuccessAt AS lastSuccessAt,
+      f.FullText AS fullText, f.CheckEveryMinutes AS checkEvery, f.SendNotices AS sendNotices, f.PreviousFeedURLs AS previousUrls, f.LastFetchedAt AS lastFetchedAt, f.LastSuccessAt AS lastSuccessAt,
       f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.KeepOffline AS keepOffline, f.CreatedAt AS createdAt,
       c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread, coalesce(t.TrackersRemoved, 0) AS trackers
       FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID LEFT JOIN TotalsFeed t ON t.FeedID = f.ID WHERE f.Key = ?`,
@@ -211,6 +211,14 @@ export const QUERIES = {
     tables: ['Items', 'Feeds', 'Categories', 'Tags'],
     shape: 'row',
     bind: () => [],
+  },
+  // Items deleted for good, by key with the delete's stamp: a fetched item with one of
+  // these keys stays deleted unless its feed forgives deletes before the stamp (db/keys.js).
+  'sync.deletedItems': {
+    sql: `SELECT Key AS key, Stamp AS stamp FROM SyncClock WHERE TableName = 'Items' AND Field = ?`,
+    tables: ['SyncClock'],
+    shape: 'rows',
+    bind: ({ field = '~' }) => [field],
   },
   // Rules, in order (0.5.11).
   'rules.all': {

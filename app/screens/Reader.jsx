@@ -14,6 +14,8 @@ import { Icon } from '../components/Icon.jsx';
 import { ItemText } from '../components/ItemText.jsx';
 import { CategoryPicker, TagPicker } from '../components/Filing.jsx';
 import { fileItem } from '@core/taxonomy.js';
+import { setItemType } from '@core/feed-actions.js';
+import { allModules } from '@core/modules.js';
 
 const WORDS_PER_MINUTE = 230;
 
@@ -74,6 +76,11 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
           <div class="reader__filing">
             <CategoryPicker id="reader-filing" value={item.categoryKey ?? null} onChange={(key) => fileItem(item.key, key)} compact />
             <TagPicker itemKey={item.key} />
+            <label class="caption muted reader__type">{t('reader.itemType')}
+              <span class="sy-select"><select class="body" value={item.type} onChange={(e) => { const v = /** @type {HTMLSelectElement} */ (e.currentTarget).value; setItemType(item.key, v === (item.feedType ? (allModules().flatMap((m) => m.feedTypes).find((f) => f.type === item.feedType)?.itemType ?? 'Article') : 'Article') ? null : v); }}>
+                {allModules().flatMap((m) => m.itemTypes).map((it) => <option key={it.type} value={it.type}>{t(`type.${it.type}`)}</option>)}
+              </select><Icon name="down" /></span>
+            </label>
           </div>
         </header>
         {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}

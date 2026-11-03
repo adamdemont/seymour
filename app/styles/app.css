@@ -243,3 +243,13 @@ button { font: inherit; }
 .rule__list { display: grid; gap: var(--space-1); }
 .sy-row.is-watched .sy-row__title { color: var(--warn); }
 .sy-row.is-watched .sy-row__title::before { content: "★ "; }
+
+/* A feed's settings and health. */
+.feed__settings { margin-top: var(--space-3); }
+.feed__settings > summary { cursor: pointer; padding: var(--space-1) 0; color: var(--ink-2); }
+.feed__settingsBody { margin-top: var(--space-2); }
+.feed__notes { width: min(420px, 100%); }
+.feed__type { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.feed__find { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.health__row { gap: var(--space-2); }
+.sy-banner .feed__find { margin-left: var(--space-2); }
