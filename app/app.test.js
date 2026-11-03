@@ -763,7 +763,8 @@ test('the four layouts draw the same items; a layout per type is remembered; vie
   await page.waitForSelector('.cards--magazine');
   await page.selectOption('.toolbar__layout select', 'list');
   await page.waitForSelector('.sy-table--list');
-  assert.equal(await page.locator('tr.sy-row').count(), 2);
+  // The table can draw a moment before its rows (it failed on a CI runner counting at once).
+  await page.waitForFunction(() => document.querySelectorAll('.sy-table--list tr.sy-row').length === 2);
   // A type's page keeps its own layout; the quick views keep theirs.
   await page.goto(served.origin + '/items/type/Article', { waitUntil: 'networkidle' });
   await page.waitForSelector('.sy-table--list');
