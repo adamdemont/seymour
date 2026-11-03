@@ -388,13 +388,21 @@ How this device merges changes from every device ([sync design](sync.md)):
 - `SyncHeld`: rows that can't show yet (waiting for their feed, or a tag switched off)
 - `SyncWaiting`: links to rows that haven't arrived
 - `SyncApplied`: how far each device's log is applied (this device's own: how far it has
-  sent)
+  sent, or less for a while after loading a snapshot, until its own log files bring the
+  rest back). In a snapshot, it says how far the snapshot includes each device's log.
+- `SyncClock`'s row `('*', '*', 'horizon')`: the horizon its stamps were pruned to.
 
 These four travel in snapshots. `SyncOutbox` (changes not yet uploaded, numbered by
 `Seq`, which numbers them in the device's log) and `SyncState` stay on the device.
 `SyncState` holds this device's id and clock, and its sync: the folder and library it
 syncs with (`syncFolder`, `syncLibrary`), how far it has sent (`sentSeq`), when it last
-synced (`syncedAt`) and what stopped the last try (`syncError`).
+synced (`syncedAt`) and what stopped the last try (`syncError`); the floors its device
+file reports (`floors`), whether that file is in the folder yet (`published`), the id of
+the locked library's key it holds and the key its own files are encrypted with (`keyId`,
+`encryptedFor`; the key itself is in the device's encrypted store, never here), a
+snapshot it was asked to write (`snapshotWanted`), how far the search indexes are
+rebuilt after loading a snapshot (`searchFrom`), and a place chosen whose library needs
+its passphrase before this device can connect (`connectLocked`).
 
 ## Item types
 

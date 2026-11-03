@@ -13,11 +13,12 @@ for the Trash, item types and resubscribing with
 | [`sync/merge.test.js`](../sync/merge.test.js) | Each rule on its own (`npm test`) |
 | [`sync/simulate.js`](../sync/simulate.js) | Randomized devices, all rules mixed (`npm run simulate:sync`) |
 | [`sync/measure-snapshot.js`](../sync/measure-snapshot.js) | How a new device should start (`npm run measure:snapshot`) |
-| [`sync/syncer.js`](../sync/syncer.js) | Spike 2's transport on the real library: pushing the outbox as log files, pulling other devices' logs in order |
-| [`sync/codec.js`](../sync/codec.js) | The sync files' framing and format header (format 2) |
+| [`sync/syncer.js`](../sync/syncer.js) | Spike 2's transport on the real library: pushing the outbox as log files, pulling other devices' logs in order, snapshots, cleaning up, the horizon |
+| [`sync/codec.js`](../sync/codec.js) | The sync files' framing and format header (format 2), snapshots in pieces, and the passphrase |
+| [`sync/snapshot.js`](../sync/snapshot.js) | What a snapshot leaves out, and how the device that loads one rebuilds it |
 | [`sync/folder.js`](../sync/folder.js) | Where a library's files live: the folder on this computer, and the interface every place gives |
 | [`sync/cloud/`](../sync/cloud/) | Google Drive, Dropbox, OneDrive and Box as places, their requests (retries, rate limits) and signing in to them |
-| [`sync/syncer.test.js`](../sync/syncer.test.js), [`sync/folder.test.js`](../sync/folder.test.js) | Devices syncing through a folder that loses requests and lists late (`npm test`) |
+| [`sync/syncer.test.js`](../sync/syncer.test.js), [`sync/folder.test.js`](../sync/folder.test.js), [`sync/passphrase.test.js`](../sync/passphrase.test.js) | Devices syncing through a folder that loses requests and lists late (`npm test`) |
 | [`sync/cloud/providers.test.js`](../sync/cloud/providers.test.js), [`signin.test.js`](../sync/cloud/signin.test.js) | Devices syncing through each provider's imitated API (`fakes.js`), and the sign-in (`npm test`) |
 | [`spikes/02-sync/engine`](../spikes/02-sync/engine/) | Spike 2's file transport, encryption and providers, proven on real devices |
 
@@ -85,8 +86,10 @@ Personal/
   under the same name with the same changes, or more if more were made meanwhile; a device
   that read the first copy applies the overlap again, which changes nothing.
 - **A device file** says the device's name ("Google Chrome on Windows"), its version, when
-  it was last seen, and how far it has applied each device's log (its own: how far it has
-  sent). It's rewritten when that changes, and at least hourly while the device syncs.
+  it was last seen, how far it has applied each device's log (its own: how far it has
+  sent), its horizon, the horizon it has pruned its stamps to, its sending floors, and
+  whether it's stuck behind a removed file (see [Cleaning up](#cleaning-up)). It's
+  rewritten when that changes, and at least hourly while the device syncs.
 - **Every file is framed the same way** (spike 2): `SEY1`, the header's length, the
   header (what the file is, its library and device, `"format": 2`, compression,
   encryption), then the body, gzip-compressed JSON.
@@ -242,32 +245,71 @@ seconds against about 5 minutes. The file is a little bigger, but the new device
 rebuilding 100,000 items' worth of indexes. Spike 2 kept the row stream "until the phone
 tests decide"; with the real schema's indexes, the measurement decides.
 
-- **Who writes snapshots:** any device on the newest version in the library. One is
-  written when the logs since the last snapshot pass 10 MB or 30 days, or when a device
-  says it's stuck. The two newest are kept.
-- **Writing:** `VACUUM INTO` a new file, empty the device's parts, compress, and encrypt in
-  1 MiB pieces (spike 2), uploaded through each provider's resumable uploads.
-- **Loading:** download, check and decrypt each piece, decompress into a new database
-  file, open it, check that it's exactly a Seymour library (0.2 s; see
-  [security.md](security.md#library-files-from-outside)), run any migrations for this
-  version, rebuild the running totals (0.6 s), then pull the newer logs. The search index
-  builds in the background.
-- **Phase 3 checks on the phones** that a snapshot can stream out of and into the
-  browser's storage without holding the whole file in memory.
+- **Who writes snapshots:** a device on the newest version in the library (no device file
+  names a newer version or library format), and not behind itself. One is written when
+  the logs since the newest snapshot pass 10 MB or 30 days (since the library was made,
+  before the first), or when a device says it's stuck. The device seen in the last day
+  whose id comes first is asked first; the others step in once a snapshot is twice
+  overdue, so two phones rarely both upload one. Only a device with nothing waiting to be
+  sent writes one, right after sending, so a snapshot holds exactly what the logs hold.
+  The two newest are kept.
+- **Writing** (in the library worker, beside the library in the browser's storage):
+  `VACUUM INTO` a new file, empty the device's parts and compact it
+  ([`sync/snapshot.js`](../sync/snapshot.js)), then read it out a megabyte at a time
+  (SQLite's `sqlite_dbpage`), compressed as it goes, cut into 1 MiB pieces (encrypted
+  each, in a locked library). Where the place has the optional
+  `writePieces(path, pieces, size)` (a provider's resumable upload), the pieces go as
+  they're made, after a first pass works out the size, so the file is never held whole;
+  elsewhere they're gathered and written at once. Its vector goes last, so a snapshot
+  without one isn't counted: how far it includes each device's log (its `SyncApplied`),
+  its horizon, version and size.
+- **Loading** a new device's, or one behind a removed log's: the newest snapshot that
+  leaves no gap (after it, every device's next change is still in a log). Its pieces are
+  checked and decrypted as they arrive (from a place's optional `readPieces(path)`, or the
+  file read whole) and written, decompressed, to a file beside the library (the storage
+  pool's chunked import). Then, in the library
+  worker, with nothing waiting in between: check it's exactly a Seymour library (0.2 s;
+  see [security.md](security.md#library-files-from-outside)), bringing one from an older
+  version up to date; count the running totals ([`db/totals.js`](../db/totals.js), 0.6 s);
+  put in it what belongs to this device (its changes not yet sent, applied again on top
+  with new stamps if the snapshot's horizon has passed them, its sync state, settings,
+  Logs, offline items and request ids, and its feeds' fetching state, moved to the
+  snapshot's numbering); and copy it over the library with SQLite's backup, one
+  transaction. Until that commits, the library is exactly as it was; its file is never
+  removed, and no other tab sees half of it. Then the newer logs, this device's own
+  included where the snapshot holds less of them than it sent. The search indexes build
+  in the background, 2,000 items at a time, and carry on if the library reopens first.
+- **A snapshot that fails its check** is passed over: a new device reads the logs instead.
+- **Phase 3 checks on the phones** how long a snapshot takes to stream out of and into the
+  browser's storage at 100,000 items.
 
 ## Cleaning up
 
-- **Log files** go once every active device has applied them and a snapshot includes them
-  (spike 2). A device not seen for 90 days doesn't hold this back: when it returns, it
-  reloads from a snapshot and keeps the changes it made meanwhile. Until snapshots exist a
-  new device joins by reading every log, so no log goes for good yet.
+- **Log files** go once every active device has applied them and both kept snapshots
+  include them (spike 2). Each device removes only its own, and none while any device's
+  file can't be read. A device not seen for 90 days doesn't hold this back: when it
+  returns, it finds itself behind a removed file, and once that gap has lasted three
+  syncs and an hour (a slow listing doesn't), it reloads from a snapshot that covers it
+  and keeps the changes it made meanwhile. If none does, its device file says it's stuck,
+  and the next device that can writes a fresh snapshot for it. Snapshots beyond the
+  newest two go, and so does one that never got its vector, once it's a day old.
 - **A device merges its own small log files** once it has 50: files that follow on from
   each other become one, up to 5,000 numbers. A file a late listing hides breaks the run,
   so a merged file never covers changes it doesn't hold.
-- **Stamps** for old changes go once every device has every change older than a horizon,
-  which each device reports in its `devices/` file. A delete's stamp is kept for good, so a
-  deleted row stays deleted, and an old set keeps an empty mark so a late put can't undo
-  it. For 100,000 items the stamps take 9.3 MB, and 1.8 MB once pruned.
+- **Stamps** for old changes go once every device has every change older than the
+  library's horizon. Each device vouches for its own log: every change it will still send
+  is stamped above its *sending floor* (the oldest stamp waiting in its outbox, or its
+  clock), and its device file keeps its last 32 floors, each with how much it had sent.
+  From how far it has applied another device's log, a device picks that device's floor,
+  and its *horizon* is the lowest of these and its own floor (a device away 90 days whose
+  whole log it has doesn't count); it reports that in its file. The library's horizon is
+  the lowest horizon of every device seen in 90 days, and never newer than a day ago,
+  which covers clocks a day wrong. A device that comes back after the horizon has passed
+  its unsent changes, or one that joins with changes made before it connected (older than
+  a day), gives them new stamps before sending them, so the others don't pass them over:
+  nobody has seen the old stamps. A delete's stamp is kept for good, so a deleted row
+  stays deleted, and an old set keeps an empty mark so a late put can't undo it. For
+  100,000 items the stamps take 9.3 MB, and 1.8 MB once pruned.
 
 ## Encryption
 
@@ -286,12 +328,24 @@ As proven in spike 2:
   device ids, change counts, times) and sizes. Never names, items, feeds or settings.
 - **Each device keeps the unlocked key** in its own
   [encrypted store](security.md#secrets-on-the-device), so it doesn't ask every time.
+  The key never goes in the library, the folder, a backup or an export, and goes from the
+  store when the device stops syncing.
+- **In a locked library a file that isn't encrypted is refused,** since anyone with access
+  to the folder could have put it there. `library.json` keeps the wrapped key, the Argon2id
+  settings and salt, and a key id, so a device can tell when the lock changed.
+- **Setting one when a library is made** locks it from its first file. **Setting one
+  later** writes the wrapped key into `library.json`; the device that locked it encrypts
+  its own files again in place and writes a fresh snapshot, removing its unencrypted ones.
+  Every other device finds an encrypted file it can't open, reads `library.json`, and asks
+  for the passphrase (`sync.locked` in the Logs); until then the others refuse its new
+  unencrypted files, and once it's unlocked, it encrypts its own files again too.
 
 ## When devices sync
 
 - **When Seymour opens,** about 2 seconds after any change, every 60 seconds while it's
-  open (Sync settings: 30 seconds to 5 minutes), when the connection returns, and in the
-  background where the device allows it (the installed app on Android).
+  open (Settings → Sync and data, "Sync every": 30 seconds to 5 minutes, kept on each
+  device), when the connection returns, and in the background where the device allows it
+  (the installed app on Android).
 - **One sync at a time,** queued in the database worker: send first, then receive.
 - **On real devices** (spike 2), sending a change took 1.4 to 3.3 seconds, and a routine
   check with nothing new took 0.2 to 1.1 seconds, inside the Requirements' 60 seconds.
@@ -459,6 +513,55 @@ matched its feed, and no deleted item or feed came back.
   Chromium through Settings, with the providers answered by the same imitations, under
   the real security policy.
 
+**Also done in slice 2 (November 2026): the rest of the transport.**
+
+- **Snapshots** as database files ([New devices](#new-devices)): written by a device on the
+  newest version when 10 MB or 30 days of logs have built up since the last, or when a
+  device says it's stuck; `VACUUM INTO` in the library worker, emptied of the device's
+  parts ([`sync/snapshot.js`](../sync/snapshot.js), as `npm run measure:snapshot`
+  measured), streamed out in 1 MiB pieces. The two newest are kept. A new device starts
+  from the newest that leaves no gap, keeping the changes it made before connecting; a
+  device behind a removed log reloads from one, keeping its unsent changes, Logs,
+  settings and offline items. The library worker checks a snapshot beside the library in
+  the storage pool and copies it over the open library in one transaction, so the library
+  is never half replaced and its file is never removed; the totals are counted and the
+  search indexes built in the background. A snapshot that fails its check is passed over.
+- **Snapshots go up through the place's `writePieces`** (above), by `writeInPieces`, after a
+  first pass works out the size, so the file is never held whole; a place without it
+  gets the file whole. Coming in, an optional `readPieces(path)` does the same where a
+  place has one (none does yet).
+- **Cleaning up** ([Cleaning up](#cleaning-up)): each device removes its own logs once
+  every device seen in 90 days has applied them and both kept snapshots include them;
+  snapshots beyond the newest two go.
+- **The horizon:** device files report sending floors, a horizon and what they've pruned
+  to; old stamps are pruned below the library's horizon; changes that would fall below it
+  get new stamps before they're sent.
+- **The passphrase** ([Encryption](#encryption)): optional, when a library is made or
+  later; Argon2id (hash-wasm, 64 MiB, 3 passes) unlocks a random key; every file
+  AES-256-GCM with its header bound in, snapshots in numbered pieces with the last marked;
+  changing the passphrase wraps the same key again; the unlocked key is kept in the
+  device's encrypted store. Joining a locked library asks for it, and Settings → Sync and
+  data warns that a forgotten passphrase means a lost cloud copy before one is set.
+- **When:** also when the connection returns, and every 30 seconds to 5 minutes as Settings
+  → Sync and data's "Sync every" says (a setting kept on each device, 60 seconds unless
+  changed).
+- **Tests:** [`sync/syncer.test.js`](../sync/syncer.test.js)'s three devices now also write
+  snapshots (some through the folder's pieces), remove logs, prune stamps, and a fourth
+  joins from a snapshot; the replay applies every log file ever written, removed ones
+  included. 8 runs of 260 steps: 579 syncs, 135 cut short by the folder, 19 snapshots kept
+  at the end, 14 of 24 devices' first logs cleaned up, every device pruned, and every late
+  device started from a snapshot; `SEEDS=40` passed too. Separate tests: a new device
+  from a snapshot then the logs after it; a device away 100 days behind removed logs that
+  reloads, keeping its offline changes, a change made while the snapshot downloaded, its
+  settings, a feed's fetching state and its Logs (renumbered); a stuck device that gets a
+  fresh snapshot; a snapshot with a trigger of its own refused, and one from before a table
+  was added brought up to date. [`sync/passphrase.test.js`](../sync/passphrase.test.js):
+  the Argon2id settings, a wrong passphrase or another library's refused, a piece altered,
+  reordered, dropped, added, cut short or moved from another snapshot refused, a library
+  locked from the start, changing the passphrase, and locking one later. app/app.test.js
+  starts a browser from a snapshot made in Node, keeping its own change, has it write one
+  in the storage pool for a stuck device, and starts a third device from that.
+
 **Left:**
 
 - **Each provider on real devices through the app** (spike 2 proved Google Drive,
@@ -466,26 +569,26 @@ matched its feed, and no deleted item or feed came back.
   finding the Seymour folder after it's moved, and Box's downloads from a browser.
 - **Box's revocation:** signing out deletes the sign-in here, but ending it at Box needs
   the secret, so a relay route; Microsoft has none for a single sign-in.
-- **Snapshots** as database files, written only by the newest version, uploaded with
-  `writePieces`; a new device starting from one instead of every log; removing logs every
-  device has applied, which waits for snapshots.
+- **`readPieces`** for the folder on this computer and each provider, so a snapshot
+  coming in is never held whole either.
 - **Moving a device to another library.** A device that has synced with one library
   can't connect to another yet: the changes it already sent would never reach the new
-  one. The same library moved to another folder is fine.
+  one. The same library moved to another folder is fine. (Snapshots make this possible:
+  start the new library from a snapshot of this device's.)
 - **Choosing among several libraries** in one folder, and the rest of the connecting flow
   ([flows.md](flows.md#connecting-cloud-storage)); today a device joins Personal, or the
   first library there, or makes Personal. Setup's cloud storage step, and the Reconnect
   banner.
 - **Open Dropbox** (or Drive, OneDrive, Box) as the `sync.full` problem's fix.
-- **The passphrase** and encrypted files.
-- **Syncing when the connection returns,** the Sync settings' interval, and background
-  sync on Android.
+- **Background sync on Android.**
 - **The outbox:** the Undo period for deletes. (Replacing unsent playback positions,
   `SyncOutbox.Coalesce`, is done.)
-- **The horizon:** each device's file reports how far it has applied each log; the
-  minimum across active devices becomes the library's horizon, and old stamps are pruned.
 - **Duplicates:** detecting them on arrival, and the two merge actions.
 - **The fetcher:** working out keys with `feedKeyToAdd` and `itemKeyToFetch`, and
   sending an item again when its feed changes it.
-- **On the phones:** streaming a snapshot in and out of browser storage, and how long a
-  new phone takes with a 100,000-item library.
+- **On the phones:** how long making and loading a snapshot of a 100,000-item library
+  take in the storage pool, and how much memory they use.
+- **Two devices locking a library at the same moment:** the second `library.json` wins.
+  The first device asks for the passphrase that won, but the files it wrote in between,
+  encrypted with a key nobody else has, stay refused by the others: encrypting a device's
+  files again under a new key is still to do. Removing a passphrase isn't offered.

@@ -81,6 +81,8 @@ export const SETTINGS = [
   // Storage
   { key: 'item_retention_days', section: 'storage', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'] },
   { key: 'trash_empty_after_days', section: 'storage', type: 'choice', fallback: 30, options: ['7', '30', '90'] },
+  // Sync and data (docs/sync.md, "When devices sync"): how often this device syncs while Seymour is open.
+  { key: 'sync_interval_seconds', section: 'data', type: 'choice', fallback: 60, options: ['30', '60', '120', '300'], device: true },
   // Logs (device only)
   { key: 'log_retention_days', section: 'logs', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'], device: true },
   { key: 'log_level', section: 'logs', type: 'choice', fallback: 'Normal', options: ['Normal', 'Debug'], device: true },

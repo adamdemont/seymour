@@ -264,6 +264,9 @@ sign-ins, your own API keys, and the unlocked key of each encrypted library.
   is bound into its encryption, so entries can't be swapped.
 - **Library keys are stored as non-extractable keys themselves,** so even Seymour can't
   read them back; changing a passphrase asks for the current one.
+- **The passphrase itself is never kept.** The Sync settings hand it to the library
+  worker (through the tab in charge, inside this browser), which unlocks the library's
+  key with it and keeps only the key, under `library:<library id>`.
 - **Never anywhere else:** not in the library, the cloud folder, a backup, an export or a
   log. Sign-ins go only to their own provider.
 - **Disconnect** revokes the sign-in at the provider where it allows (Google and
@@ -350,14 +353,19 @@ library file too ([`file-check.js`](../db/file-check.js)). A database can carry 
 triggers and views, which run whenever their table is touched, so before Seymour uses
 one it checks the file is exactly a Seymour library:
 
-- the same library format (a newer one asks you to update; an older one is checked
-  against its own version's schema, then migrated)
+- the same library format (a newer one asks you to update; an older one passes only if
+  everything in it is in Seymour's schema word for word, since new versions only add,
+  and then gets the parts it lacks: `checkAndUpgrade`)
 - every table, index, trigger and view word for word the same as Seymour's schema, and
   nothing more
 - not damaged: SQLite's quick check for snapshots, and the full check plus every link
   between rows for backups
 
-Until it passes, the file's triggers and views can't run. Every connection is also
+Until it passes, the file's triggers and views can't run. A snapshot that fails is passed
+over (the device reads the logs, or another snapshot), and the library it would have
+replaced is untouched: the library worker checks the snapshot beside the library in the
+browser's storage, and only then copies it over the library in one transaction
+([`library-ops.js`](../workers/library-ops.js), `replaceLibrary`). Every connection is also
 hardened: SQLite's defensive mode refuses the commands that corrupt a database on
 purpose, and the schema may only call functions marked safe (`plain_text` is). At
 100,000 items the check takes 0.2 s (1.0 s for a backup's full check).

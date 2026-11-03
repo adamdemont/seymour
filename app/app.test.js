@@ -1582,6 +1582,106 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await context.close();
 });
 
+// Snapshots inside the browser's storage pool (docs/sync.md, "New devices"): the library
+// worker loads one over the open library, and makes one with VACUUM INTO beside it. The
+// other device is the library worker's own operations, run here in Node, its files
+// carried to and from the browser's folder.
+test('Sync: a new device starts from another device\'s snapshot, keeping its own change; it writes one for a stuck device, which another device starts from', { skip }, async () => {
+  const { MemoryFolder, syncDevice, feed, item } = await import('../sync/testing.js');
+  const { readHeader } = await import('../sync/codec.js');
+  // The other computer: a feed, items, a snapshot, a change after it, and a device file
+  // saying it's stuck, so the browser writes a fresh snapshot for it.
+  const folder = new MemoryFolder();
+  const other = await syncDevice(9);
+  other.place = folder.view();
+  assert.equal((await other.ops.syncConnect(other.place, { provider: 'Test folder', deviceName: 'The other computer' })).connected, true);
+  other.put('Feeds', 'feed-other', feed('https://other.example/feed.xml', { Name: 'From the other computer' }));
+  for (let n = 1; n <= 30; n += 1) other.put('Items', `item-other-${n}`, item('feed-other', n, { Name: `Lighthouse keeping, part ${n}`, PublishedAt: Date.now() - n * 60_000 }));
+  await other.ops.sync(other.place);
+  assert.ok(await other.ops.syncer.writeSnapshot());
+  other.set('Items', 'item-other-1', { FavoritedAt: 9 });
+  await other.ops.sync(other.place);
+  other.ops.syncer.stuck = true;
+  await other.ops.syncer.writeDeviceInfo({ force: true });
+  const files = [...folder.files].map(([p, f]) => [p.slice('Personal/'.length), [...f.bytes]]);
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(() => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Sync', { create: true });
+    window.libraryFolder = async () => (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Sync', { create: true })).getDirectoryHandle('Seymour', { create: true })).getDirectoryHandle('Personal', { create: true }));
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const opened = () => page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
+  await opened();
+  await page.evaluate(async (list) => {
+    const root = await window.libraryFolder();
+    for (const [path, bytes] of list) {
+      const parts = path.split('/');
+      let dir = root;
+      for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+      const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+      await w.write(new Uint8Array(bytes));
+      await w.close();
+    }
+  }, files);
+  await page.evaluate((c) => window.seymour.library.change(c), [FEED, ITEM]); // made here before connecting
+
+  await page.locator('button:has-text("Choose a folder")').click();
+  await until(page, async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 31, null, { timeout: 20000 });
+  const all = await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).map((i) => i.name));
+  assert.ok(all.includes('The quiet comeback of feeds'), 'its own item is kept');
+  assert.ok(all.includes('Lighthouse keeping, part 1'));
+  await until(page, async () => (await window.seymour.library.query('sync.status')).outbox === 0, null, { timeout: 15000 });
+  // Search is built in the background after the snapshot loads.
+  await until(page, async () => (await window.seymour.library.query('items.search', { match: 'lighthouse' })).length === 30, null, { timeout: 15000 });
+
+  // It wrote a snapshot of its own for the stuck device: VACUUM INTO, in the pool.
+  const device = await page.evaluate(() => window.seymour.library.info.deviceId);
+  let back = [];
+  await until(page, async (id) => {
+    for await (const [name] of (await (await window.libraryFolder()).getDirectoryHandle('snapshots')).entries()) if (name.includes(id) && name.endsWith('.vector.json')) return true;
+    return false;
+  }, device, { timeout: 20000 });
+  back = await page.evaluate(async () => {
+    const out = [];
+    const walk = async (dir, at) => {
+      for await (const [name, entry] of dir.entries()) {
+        if (name.endsWith('.crswap')) continue;
+        if (entry.kind === 'directory') await walk(entry, `${at}${name}/`);
+        else out.push([`${at}${name}`, [...new Uint8Array(await (await entry.getFile()).arrayBuffer())]]);
+      }
+    };
+    await walk(await window.libraryFolder(), '');
+    return out;
+  });
+  const mine = back.find(([p]) => p.startsWith(`snapshots/`) && p.includes(device) && p.endsWith('.seysnap'));
+  assert.ok(mine, back.map(([p]) => p).join(', '));
+  assert.equal(readHeader(new Uint8Array(mine[1])).header.kind, 'snapshot');
+
+  // A third device starts from the browser's snapshot and matches it.
+  const third = new MemoryFolder();
+  for (const [p, bytes] of back) third.files.set(`Personal/${p}`, { bytes: new Uint8Array(bytes), visibleAt: 0 });
+  const joiner = await syncDevice(10);
+  joiner.place = third.view();
+  await joiner.ops.syncConnect(joiner.place, { provider: 'Test folder' });
+  const joined = await joiner.ops.sync(joiner.place);
+  assert.equal(joined.loaded, true);
+  assert.deepEqual(joiner.db.selectValues('SELECT Name FROM Items ORDER BY Name'), [...all].sort());
+  assert.equal(joiner.dump().Items.find((i) => i.key === 'item-other-1').FavoritedAt, 9);
+
+  // After a reload the library is the one it loaded, whole.
+  await page.reload({ waitUntil: 'networkidle' });
+  await opened();
+  assert.equal(await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length), 31);
+  assert.deepEqual(await page.evaluate(async () => (await window.seymour.library.query('problems.open')).filter((p) => p.area === 'Sync').map((p) => p.code)), []);
+  assert.deepEqual(errors, []);
+  for (const x of [other, joiner]) x.close();
+  await context.close();
+});
+
 // Accessibility (docs/screens.md): every screen passes axe-core's WCAG 2.2 A and AA checks
 // and its best practices in the default theme, and the busiest screens pass its contrast
 // check in every theme. The page is opened without the security policy here, only so axe

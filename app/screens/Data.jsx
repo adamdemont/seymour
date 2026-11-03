@@ -9,7 +9,7 @@ import { notify } from '@core/notices.js';
 import { ask } from '@core/dialog.js';
 import { useQuery } from '@core/use-query.js';
 import { when, exact } from '@core/time.js';
-import { folderSupported, chooseFolder, reconnect, stopSyncing, syncNow, cloudChoices, cloudSignIn, connectCloud } from '@core/sync.js';
+import { folderSupported, chooseFolder, connectFolder, reconnect, stopSyncing, syncNow, cloudChoices, cloudSignIn, connectCloud, lockLibrary, unlockLibrary, changePassphrase } from '@core/sync.js';
 import { BACKUP_TABLES, withNeeds } from '@core/backup-tables.js';
 import { Icon } from '../components/Icon.jsx';
 
@@ -46,14 +46,52 @@ function Choices({ busy, onCloud, onFolder }) {
         </li>
       ))}
       <li>
-        {folder && <button class="sy-btn label" type="button" disabled={busy} onClick={onFolder}><Icon name="plus" />{t('data.sync.choose')}</button>}
+        {folder && <button class="sy-btn label" type="button" disabled={busy} onClick={() => onFolder()}><Icon name="plus" />{t('data.sync.choose')}</button>}
         <span class="caption muted">{folder ? t('data.sync.sees.folder') : t('data.sync.unsupported')}</span>
       </li>
     </ul>
   );
 }
 
-/** Where this device syncs, who it's signed in as, when it last did, what's waiting, and what went wrong. */
+/**
+ * The library's passphrase (docs/sync.md, "Encryption"): an optional one to lock a new
+ * library in a folder on this computer with, the one that unlocks a locked library here, a
+ * new one for an unlocked library, or a change. Before one is set, it says a forgotten
+ * passphrase means a lost cloud copy, and asks for it twice. A new library's passphrase
+ * goes up to the panel as it's typed (null while the two don't match); the others have
+ * their own button.
+ * @param {{ mode: 'new' | 'unlock' | 'lock' | 'change', busy: boolean, onSubmit?: (passphrase: string, current: string) => any, onChange?: (passphrase: string | null) => void }} props
+ */
+function Passphrase({ mode, busy, onSubmit, onChange }) {
+  const [open, setOpen] = useState(mode === 'unlock');
+  const [value, setValue] = useState('');
+  const [again, setAgain] = useState('');
+  const [current, setCurrent] = useState('');
+  const setting = mode !== 'unlock';
+  const mismatch = setting && again !== value;
+  const ready = !!value && !mismatch && (mode !== 'change' || !!current);
+  if (!open) return <div class="add__actions"><button class="sy-btn sy-btn--quiet label" type="button" disabled={busy} onClick={() => setOpen(true)}>{t(`data.sync.passphrase.${mode}`)}</button></div>;
+  /** @param {string} v @param {string} a */
+  const typed = (v, a) => { setValue(v); setAgain(a); onChange?.(v === a ? v : null); };
+  const submit = (/** @type {Event} */ e) => { e.preventDefault(); if (!ready || !onSubmit) return; onSubmit(value, current); setValue(''); setAgain(''); setCurrent(''); };
+  /** @param {string} id @param {string} label @param {string} v @param {(s: string) => void} set */
+  const field = (id, label, v, set) => (
+    <label class="sy-field" for={id}><span class="label">{label}</span><input id={id} class="sy-input body" type="password" autocomplete={id === 'sync-current' || mode === 'unlock' ? 'current-password' : 'new-password'} value={v} onInput={(e) => set(/** @type {HTMLInputElement} */ (e.currentTarget).value)} /></label>
+  );
+  return (
+    <form class="data__passphrase" onSubmit={submit}>
+      <p class="meta">{setting ? <><Icon name="warn" />{t('data.sync.passphrase.warning')}</> : t('data.sync.passphrase.unlockText')}</p>
+      {mode === 'new' && <p class="caption muted">{t('data.sync.passphrase.newText')}</p>}
+      {mode === 'change' && field('sync-current', t('data.sync.passphrase.current'), current, setCurrent)}
+      {field('sync-passphrase', t(mode === 'change' ? 'data.sync.passphrase.newLabel' : 'data.sync.passphrase.label'), value, (v) => typed(v, again))}
+      {setting && field('sync-again', t('data.sync.passphrase.again'), again, (a) => typed(value, a))}
+      {mismatch && again && <p class="sy-field__error meta">{t('data.sync.passphrase.mismatch')}</p>}
+      {mode !== 'new' && <div class="add__actions"><button class="sy-btn sy-btn--primary label" type="submit" disabled={busy || !ready}>{t(`data.sync.passphrase.${mode}Do`)}</button></div>}
+    </form>
+  );
+}
+
+/** Where this device syncs, who it's signed in as, when it last did, what's waiting, what went wrong, and its passphrase. */
 function SyncPanel() {
   const status = useQuery('sync.status');
   const [busy, setBusy] = useState(false);
@@ -61,6 +99,10 @@ function SyncPanel() {
   const folder = parse(s.folder);
   const error = parse(s.error);
   const syncedAt = Number(s.syncedAt) || 0;
+  /** @type {[string | null, (p: string | null) => void]} */ const [passphrase, setPassphrase] = useState(/** @type {string | null} */ (''));
+  // The folder or cloud storage chosen holds a locked library: its passphrase, then it
+  // connects (the library worker remembers this until it does, or another is chosen).
+  const needs = !folder && !!s.needsPassphrase;
   // Which cloud storage and account, from this device's encrypted store; read again when
   // the connection or what stopped it changes.
   const [signedIn, setSignedIn] = useState(/** @type {Awaited<ReturnType<typeof cloudSignIn>>} */ (null));
@@ -74,11 +116,17 @@ function SyncPanel() {
   const account = signedIn?.account?.email || signedIn?.account?.name || '';
   /** @param {() => any} fn an action that returns a promise */
   const run = async (fn) => { setBusy(true); try { await fn(); } catch { notify(t('data.sync.failed'), { kind: 'warn' }); } finally { setBusy(false); } };
-  const choose = () => run(async () => {
-    const r = await chooseFolder();
+  /** @param {any} r what the library worker answered @param {(r: any) => string} [ok] what to say if it worked */
+  const said = (r, ok) => {
     if (!r) return;
-    if (r.connected) notify(t('data.sync.connected', { library: r.library }), { kind: 'ok' });
-    else notify(syncProblem(r.error?.code ?? 'unreachable', r.error?.detail ?? ''), { kind: 'warn' });
+    if (r.error) notify(syncProblem(r.error.code ?? 'unreachable', r.error.detail ?? '', provider), { kind: 'warn' });
+    else if (ok) notify(ok(r), { kind: 'ok' });
+  };
+  /** @param {string} [unlocking] the passphrase of the locked library already chosen */
+  const choose = (unlocking) => run(async () => {
+    const r = unlocking ? await connectFolder(unlocking) : await chooseFolder(passphrase ?? '');
+    if (r?.connected) setPassphrase('');
+    said(r, (x) => (x.connected ? t('data.sync.connected', { library: x.library }) : ''));
   });
   // The page goes to the provider's sign-in page, and comes back to /connect/done.
   const signIn = (/** @type {string} */ kind) => run(() => connectCloud(kind));
@@ -87,6 +135,9 @@ function SyncPanel() {
     const text = provider ? t('data.sync.signOutConfirm', { provider, where: folder.where }) : t('data.sync.stopConfirm', { where: folder.where });
     if (await ask({ title, text, yes: title })) await run(stopSyncing);
   };
+  const mode = !folder?.locked ? 'lock' : error?.code === 'locked' ? 'unlock' : 'change';
+  /** @param {string} value @param {string} current */
+  const passphraseDone = (value, current) => run(async () => said(await (mode === 'lock' ? lockLibrary(value) : mode === 'unlock' ? unlockLibrary(value) : changePassphrase(current, value)), () => t(`data.sync.passphrase.${mode}Done`)));
   return (
     <section class="data" aria-labelledby="sync-title">
       <h2 class="section-title" id="sync-title">{t('data.sync.title')}</h2>
@@ -100,18 +151,30 @@ function SyncPanel() {
               <span>{t('data.sync.waiting', { n: Number(s.outbox ?? 0) })}</span>
             </p>
             {error && <p class="sy-field__error meta"><Icon name="warn" />{syncProblem(error.code, error.detail ?? '', provider)}</p>}
-            {error?.code === 'no-folder' && <Choices busy={busy} onCloud={signIn} onFolder={choose} />}
+            {error?.code === 'no-folder' && <Choices busy={busy} onCloud={signIn} onFolder={() => choose()} />}
             <div class="add__actions">
               {error?.code === 'permission' ? <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={() => run(reconnect)}><Icon name="check" />{provider ? t('data.sync.reconnectCloud') : t('data.sync.reconnect')}</button>
                 : error?.code === 'no-folder' ? null
                 : <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={() => run(syncNow)}><Icon name="refresh" />{t('data.sync.now')}</button>}
               <button class="sy-btn sy-btn--quiet label" type="button" disabled={busy} onClick={stop}>{provider ? t('data.sync.signOut') : t('data.sync.stop')}</button>
             </div>
+            {folder.locked && <p class="meta">{t('data.sync.passphrase.locked')}</p>}
+            <Passphrase key={mode} mode={mode} busy={busy} onSubmit={passphraseDone} />
           </>
         ) : (
           <>
             <p class="body">{t('data.sync.text')}</p>
-            <Choices busy={busy} onCloud={signIn} onFolder={choose} />
+            {needs ? (
+              <>
+                <Passphrase key="unlock" mode="unlock" busy={busy} onSubmit={(value) => choose(value)} />
+                <div class="add__actions"><button class="sy-btn sy-btn--quiet label" type="button" disabled={busy} onClick={() => run(stopSyncing)}>{t('data.sync.passphrase.other')}</button></div>
+              </>
+            ) : (
+              <>
+                {folderSupported() && <Passphrase key="new" mode="new" busy={busy} onChange={setPassphrase} />}
+                <Choices busy={busy || passphrase === null} onCloud={signIn} onFolder={() => choose()} />
+              </>
+            )}
           </>
         )}
       </div>

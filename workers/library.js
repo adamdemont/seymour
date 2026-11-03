@@ -5,6 +5,13 @@
 // cloud storage this library is signed in to, with the sign-in kept in the device's
 // encrypted store (sync/cloud/), or the folder on this computer through the handle the
 // page kept (sync/folder.js).
+//
+// Snapshots (docs/sync.md, "New devices") are made and loaded in the same storage pool as
+// the library, beside it, so only this worker, which holds the files, ever touches them:
+// a snapshot is checked there, and only then copied over the open library in one
+// transaction (LibraryOps.replaceLibrary). The library's own file is never removed. A
+// locked library's key is kept in the device's encrypted store (security/secrets.js),
+// never in the library.
 
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import SCHEMA from '../db/schema.sql?raw';
@@ -13,8 +20,11 @@ import { registerPlainText } from '../db/plain-text.js';
 import { LibraryOps } from './library-ops.js';
 import { LocalFolder, rememberedFolder } from '../sync/folder.js';
 import '../modules/queries.js'; // the modules' named queries, beside the core's
+import { openSecrets } from '../security/secrets.js';
 
 const POOL = 'seymour';
+// The library, its write-ahead log, and a snapshot going out and one coming in, with room.
+const POOL_FILES = 12;
 
 /** @type {any} */ let sqlite3 = null;
 /** @type {any} */ let pool = null;
@@ -45,6 +55,7 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   sqlite3 ??= await sqlite3InitModule();
   let attempts = 0;
   pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
+  await pool.reserveMinimumCapacity(POOL_FILES);
   db = new pool.OpfsSAHPoolDb(`/${library}.db`);
   harden(sqlite3, db);
   db.exec('PRAGMA locking_mode = EXCLUSIVE');
@@ -54,9 +65,39 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   // The schema is all CREATE IF NOT EXISTS, so running it brings any older library up to
   // date; numbered migrations go here as they're needed (docs/data-model.md).
   db.transaction(() => { db.exec(SCHEMA); });
-  ops = new LibraryOps(db, { record, version: __APP_VERSION__ });
+  ops = new LibraryOps(db, { record, version: __APP_VERSION__, files: poolFiles(library), keys: KEYS });
   return { ms: Math.round(performance.now() - t0), attempts, ...ops.info(), sqlite: sqlite3.version.libVersion };
 }
+
+/**
+ * Snapshot files beside the library in its pool, named after it (LibraryFiles in
+ * library-ops.js). @param {string} library
+ */
+function poolFiles(library) {
+  const path = (/** @type {string} */ name) => `/${library}-${name}`;
+  return {
+    sqlite3, schema: SCHEMA, path,
+    open(/** @type {string} */ name) {
+      const file = new pool.OpfsSAHPoolDb(path(name));
+      harden(sqlite3, file);
+      registerPlainText(file);
+      return file;
+    },
+    write: (/** @type {string} */ name, /** @type {() => Promise<Uint8Array | undefined>} */ next) => pool.importDb(path(name), next),
+    remove(/** @type {string} */ name) { pool.unlink(path(name)); },
+  };
+}
+
+/** Unlocked library keys, in the device's encrypted store: never in the library. @type {import('./library-ops.js').KeyStore} */
+const KEYS = (() => {
+  /** @type {Promise<any> | null} */ let store = null;
+  const secrets = () => (store ??= openSecrets());
+  return {
+    get: async (id) => (await secrets()).getKey(`library:${id}`),
+    set: async (id, key) => (await secrets()).setKey(`library:${id}`, key),
+    remove: async (id) => (await secrets()).delete(`library:${id}`),
+  };
+})();
 
 // Lets go of the files so another tab can open them; the page ends this worker after.
 function close() {
@@ -97,14 +138,19 @@ const OPS = {
   logClose: ({ problemId }) => ops?.logClose(problemId),
   logPurge: ({ opts }) => ops?.logPurge(opts),
   dump: ({ tables }) => ops?.dump(tables),
-  // Sync (docs/sync.md): connect to the place the page just kept, sync now, or stop. A
-  // library that doesn't sync never looks for a place.
-  syncConnect: async ({ provider, deviceName }) => {
+  // Sync (docs/sync.md): connect to the place the page just kept (with a passphrase, for a
+  // library locked with one or one made locked), sync now, or stop; lock the library, unlock
+  // it on this device, or change its passphrase. A library that doesn't sync never looks
+  // for a place.
+  syncConnect: async ({ provider, deviceName, passphrase }) => {
     const p = await place();
-    return p ? ops?.syncConnect(p, { provider, deviceName }) : { applied: false, tables: [], connected: false, error: { code: 'no-folder', detail: '' } };
+    return p ? ops?.syncConnect(p, { provider, deviceName, passphrase }) : { applied: false, tables: [], connected: false, error: { code: 'no-folder', detail: '' } };
   },
   sync: async () => ops?.sync(ops?.syncConfig() ? await place() : null),
   syncDisconnect: () => ops?.syncDisconnect(),
+  syncLock: async ({ passphrase }) => ops?.syncLock(await place(), passphrase),
+  syncUnlock: async ({ passphrase }) => ops?.syncUnlock(await place(), passphrase),
+  syncChangePassphrase: async ({ current, next }) => ops?.syncChangePassphrase(await place(), current, next),
 };
 
 self.onmessage = async ({ data }) => {

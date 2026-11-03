@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { registerPlainText } from './plain-text.js';
 import { harden } from './file-check.js';
+import { RECOUNT, rebuildTotals } from './totals.js';
 
 export const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 
@@ -28,22 +29,10 @@ export async function openLibrary() {
   return db;
 }
 
-// Counts worked out from the items themselves, to check the running totals against.
+// Counts worked out from the items themselves, to check the running totals against
+// (db/totals.js, which the library worker uses to recount them after loading a snapshot).
 // Items in the Trash aren't counted.
-export const RECOUNT = {
-  TotalsFeed: `SELECT coalesce(FeedID, 0) AS id, count(*) AS items, sum(IsUnread) AS unread, sum(TrackersRemoved) AS trackers
-    FROM Items WHERE NOT InTrash GROUP BY 1`,
-  TotalsCategory: 'SELECT coalesce(CategoryID, 0) AS id, count(*) AS items, sum(IsUnread) AS unread FROM Items WHERE NOT InTrash GROUP BY 1',
-  TotalsType: 'SELECT ItemType AS id, count(*) AS items, sum(IsUnread) AS unread FROM Items WHERE NOT InTrash GROUP BY 1',
-  TotalsTag: `SELECT t.TagID AS id, count(*) AS items, sum(i.IsUnread) AS unread
-    FROM ItemTags t JOIN Items i ON i.ID = t.ItemID WHERE NOT i.InTrash GROUP BY 1`,
-  TotalsMonth: `SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime') AS id, count(*) AS items
-    FROM Items WHERE NOT InTrash GROUP BY 1`,
-  TotalsDay: `SELECT CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400 AS id, count(*) AS items, sum(IsUnread) AS unread,
-    sum(ReadAt IS NOT NULL) AS read, sum(FavoritedAt IS NOT NULL) AS favorites, sum(SavedAt IS NOT NULL) AS saved FROM Items WHERE NOT InTrash GROUP BY 1`,
-  TotalsHour: `SELECT (CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168 AS id, count(*) AS items FROM Items WHERE NOT InTrash GROUP BY 1`,
-  TotalsAuthor: `SELECT coalesce(AuthorName, '') COLLATE NOCASE AS id, count(*) AS items FROM Items WHERE NOT InTrash GROUP BY 1`,
-};
+export { RECOUNT, rebuildTotals };
 
 const STORED = {
   TotalsFeed: 'SELECT FeedID AS id, Items AS items, Unread AS unread, TrackersRemoved AS trackers FROM TotalsFeed',
@@ -69,19 +58,4 @@ export function totalsMismatches(db) {
     for (const row of diff) problems.push({ table, ...row });
   }
   return problems;
-}
-
-// Rebuilds every running total from the items: after a bulk import with totals paused.
-export function rebuildTotals(db) {
-  db.exec(`
-    DELETE FROM TotalsFeed; DELETE FROM TotalsCategory; DELETE FROM TotalsType; DELETE FROM TotalsTag; DELETE FROM TotalsMonth;
-    DELETE FROM TotalsDay; DELETE FROM TotalsHour; DELETE FROM TotalsAuthor;
-    INSERT INTO TotalsFeed (FeedID, Items, Unread, TrackersRemoved) ${RECOUNT.TotalsFeed};
-    INSERT INTO TotalsCategory (CategoryID, Items, Unread) ${RECOUNT.TotalsCategory};
-    INSERT INTO TotalsType (ItemType, Items, Unread) ${RECOUNT.TotalsType};
-    INSERT INTO TotalsTag (TagID, Items, Unread) ${RECOUNT.TotalsTag};
-    INSERT INTO TotalsMonth (Month, Items) ${RECOUNT.TotalsMonth};
-    INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved) ${RECOUNT.TotalsDay};
-    INSERT INTO TotalsHour (WeekHour, Items) ${RECOUNT.TotalsHour};
-    INSERT INTO TotalsAuthor (Author, Items) ${RECOUNT.TotalsAuthor};`);
 }
