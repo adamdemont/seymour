@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const SKIP = new Set(['node_modules', 'dist', 'vendor', '.git']);
+const SKIP = new Set(['node_modules', 'dist', 'vendor', '.git', '.claude']);
 
 function* sources(dir) {
   for (const name of readdirSync(dir)) {

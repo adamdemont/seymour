@@ -37,8 +37,15 @@ export function useQuery(name, params = {}) {
     run();
     const reads = new Set(QUERIES[name]?.tables ?? []);
     const stop = library.onChange((tables) => { if (tables.some((t) => reads.has(t))) run(); });
-    // A tab that just took charge, or lost it, re-runs what it shows.
-    const stopState = effect(() => { if (library.state.value.open) run(); });
+    // A tab that just took charge, or lost it, re-runs what it shows. The effect runs once
+    // as it's made, right after the first run above; that time it only starts listening
+    // (it used to run every query twice whenever a screen opened).
+    let first = true;
+    const stopState = effect(() => {
+      const open = library.state.value.open;
+      if (first) { first = false; return; }
+      if (open) run();
+    });
     return () => { alive = false; stop(); stopState(); };
   }, [name, key, q]);
   return q;

@@ -31,6 +31,10 @@ import { setting } from '@core/settings.js';
 import { tree, colorOf } from '@core/taxonomy.js';
 
 const PAGE = 200;
+// A list opens with this many, more than a screenful, then widens to a page (0.7.10: a
+// list opens in under 10 ms at 100,000 items; 50 rows take 0.3 to 3 ms here, 200 take 4
+// to 7, and a Pixel 3a is about five times slower).
+const FIRST = 50;
 const VIEWS = ['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized', 'offline'];
 
 /** @param {any[]} totals @param {string} kind */
@@ -129,13 +133,21 @@ export function ItemsScreen() {
   const totals = useQuery('totals.sidebar');
   const categories = useQuery('categories.all');
   const tags = useQuery('tags.all');
-  // Loading more (0.7.9): 200 at a time; Load more widens the same query.
+  // Loading more (0.7.9): a list opens with its first 50, widens to 200 as soon as they
+  // show, and Load more widens it by 200. While a wider query runs, the rows already
+  // showing stay, so nothing blinks.
   const [pages, setPages] = useState(1);
   useEffect(() => { setPages(1); }, [view, which.q]);
-  const items = useQuery(which.query, { ...which.params, limit: pages * PAGE });
+  const listKey = JSON.stringify([which.query, which.params]);
+  const [widened, setWidened] = useState('');
+  const items = useQuery(which.query, { ...which.params, limit: widened === listKey ? pages * PAGE : FIRST });
+  const got = /** @type {any[] | undefined} */ (items.result.value);
+  const showing = useRef({ key: '', rows: /** @type {any[]} */ ([]) });
+  if (got) showing.current = { key: listKey, rows: got };
+  useEffect(() => { if (got && got.length >= FIRST && widened !== listKey) setWidened(listKey); }, [got, listKey, widened]);
   const cats = /** @type {any[]} */ (categories.result.value ?? []);
   const colors = new Map(cats.map((c) => [c.key, colorOf(c.key, cats)]));
-  const loaded = /** @type {any[]} */ (items.result.value ?? []);
+  const loaded = got ?? (showing.current.key === listKey ? showing.current.rows : []);
   // Duplicates fold into one (0.7.12); a column sort reorders what's loaded (0.7.18).
   const [sortBy, setSortBy] = useState(/** @type {{ column: string, asc: boolean } | null} */ (null));
   const folded = setting('collapse_duplicates') !== false ? collapseDuplicates(loaded) : loaded;

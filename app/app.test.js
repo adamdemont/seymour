@@ -627,6 +627,18 @@ test('shortcuts walk the list and act on items; ? lists them; Ctrl-K jumps; note
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 200);
   await page.locator('.list__more button').click();
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 205);
+  // Another list opens with its first 50, then widens to 200 without emptying in between.
+  await page.evaluate(() => {
+    const lib = window.seymour.library;
+    const query = lib.query.bind(lib);
+    window.__asked = [];
+    lib.query = (name, params) => { if (name === 'items.view') window.__asked.push(params.limit); return query(name, params); };
+  });
+  await page.locator('a[href="/items/all"]').first().click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 200);
+  assert.deepEqual((await page.evaluate(() => window.__asked)).slice(0, 2), [50, 200]);
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 200);
   // j, j, s: the second row starred; o opens it.
   await page.keyboard.press('j');
   await page.keyboard.press('j');

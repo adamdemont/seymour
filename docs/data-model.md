@@ -602,6 +602,14 @@ and copying rows value by value out of WebAssembly. After the fixes, lists take 
 here, the filter panel 3 to 16 ms and search 10 to 62 ms, a word in nearly every item
 being the slowest.
 
+A list then opens with its first 50 rows and widens to 200 as soon as they show
+(app/screens/Items.jsx): 0.7 to 1.1 ms here for the quick views, an estimated 4 to 6 ms on
+the Pixel 3a, against 3 to 7 ms here for 200. Still over the 10 ms phone estimate on
+opening: a tag's list and the filter panel's tag, notes, author and combined filters (3 to
+7 ms here), which sort every matching item before the first 50, and the Feeds table
+(1,000 feeds, 9 to 14 ms). Every screen also used to run each of its queries twice as it
+opened (core/use-query.js); now once.
+
 The Dashboard was next: its widgets read every item in their range, up to 600 ms for all
 time. Now each reads `ItemsDashboard`, which holds every column a widget counts, so
 SQLite never reads the items themselves; local days, weekdays and hours come from

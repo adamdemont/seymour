@@ -8,7 +8,8 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const SKIP = new Set(['node_modules', '.git', '.wrangler', 'vendor', 'lib', 'dist']);
+// .claude holds other checkouts of this repository (an agent's worktree), not more of it.
+const SKIP = new Set(['node_modules', '.git', '.wrangler', 'vendor', 'lib', 'dist', '.claude']);
 const TEXT = /\.(md|js|mjs|html|css|json|jsonc|txt)$/;
 const IGNORE_FILES = new Set(['package-lock.json', 'docs/spelling.test.js', 'db/logs.test.js', 'app/public/fonts/LICENSE-Ubuntu.txt']);
 
