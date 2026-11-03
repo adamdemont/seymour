@@ -523,8 +523,6 @@ export const QUERIES = {
     shape: 'row',
     bind: () => [],
   },
-  // Items deleted for good, by key with the delete's stamp: a fetched item with one of
-  // these keys stays deleted unless its feed forgives deletes before the stamp (db/keys.js).
   // Settings → Sync and data (docs/sync.md): where this device syncs, when it last did,
   // what stopped the last try, and how many changes wait to be sent.
   'sync.status': {
@@ -534,6 +532,8 @@ export const QUERIES = {
     shape: 'row',
     bind: () => [],
   },
+  // Items deleted for good, by key with the delete's stamp: a fetched item with one of
+  // these keys stays deleted unless its feed forgives deletes before the stamp (db/keys.js).
   'sync.deletedItems': {
     sql: `SELECT Key AS key, Stamp AS stamp FROM SyncClock WHERE TableName = 'Items' AND Field = ?`,
     tables: ['SyncClock'],
