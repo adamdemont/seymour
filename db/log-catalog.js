@@ -253,6 +253,8 @@ export const CATALOG = {
   'sync.connected': { area: 'Sync', level: 'Normal', message: 'Connected to {provider}, library "{library}"' },
   'sync.disconnected': { area: 'Sync', level: 'Normal', message: 'Disconnected from {provider}[; this device\'s copy was {kept}]' },
   'sync.reloaded': { area: 'Sync', level: 'Normal', message: 'This device was away for {days:day}, so it reloaded the library and kept its {kept:change}' },
+  'sync.started': { area: 'Sync', level: 'Normal', message: 'Started from a copy of the library in {provider}[ and kept the {kept:change} made on this device]' },
+  'sync.passphrase-changed': { area: 'Sync', level: 'Normal', message: 'Changed the library\'s passphrase; other devices keep syncing without asking' },
   'sync.signed-out': {
     area: 'Sync', level: 'Error', subject: 'sync', clears: 'sync-ok',
     message: 'Seymour can\'t reach your {provider} any more: access has expired',
@@ -276,7 +278,7 @@ export const CATALOG = {
   },
   'sync.locked': {
     area: 'Sync', level: 'Error', subject: 'sync', clears: 'sync-unlocked',
-    message: 'This device can\'t unlock the library: the passphrase doesn\'t match',
+    message: 'This device needs the library\'s passphrase to keep syncing',
     tip: 'Enter the passphrase used on your other devices. Without it, nobody can read the library, Seymour included.',
     fixes: [['enter-passphrase', 'Enter passphrase']],
     resolved: 'Unlocked the library',

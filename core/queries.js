@@ -546,7 +546,8 @@ export const QUERIES = {
   // what stopped the last try, and how many changes wait to be sent.
   'sync.status': {
     sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,
-      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox`,
+      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox,
+      (SELECT Value FROM SyncState WHERE Key = 'connectLocked') AS needsPassphrase`,
     tables: ['SyncState', 'SyncOutbox'],
     shape: 'row',
     bind: () => [],

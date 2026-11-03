@@ -166,6 +166,28 @@ for (const kind of KINDS) {
     a.close(); b.close();
   }));
 
+  test(`${label}: a snapshot goes up through its upload in pieces, carrying on after failures, and a new device starts from it`, () => withFakes(async (f) => {
+    const cloud = f[kind];
+    const [a, , c] = await signedIn(f, kind, 3);
+    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    // Words that don't compress away, so the snapshot is several of the upload's chunks.
+    const words = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(4500))));
+    for (let i = 0; i < 300; i += 1) a.put('Items', `I${i}`, item('F', i, { 'ItemBodies.Content': `<p>${words()}</p>` }));
+    await a.ops.sync(a.place);
+    cloud.trouble(nth(PIECE[kind], 2), 'lost').trouble(nth(PIECE[kind], 3), 'busy');
+    const made = await a.ops.syncer.writeSnapshot();
+    assert.ok(made.size > MiB, `${made.size} bytes`);
+    assert.ok(cloud.troubles.every((t) => t.times === 0), 'both troubles happened');
+    a.set('Items', 'I1', { ReadAt: 3 });
+    await a.ops.sync(a.place);
+    const r = await c.ops.sync(c.place);
+    assert.equal(r.error, null);
+    assert.equal(r.loaded, true);
+    assert.equal(r.received, 1, 'only the change after the snapshot');
+    same(a, c);
+    for (const d of [a, c]) d.close();
+  }));
+
   test(`${label}: a refused token is refreshed once, a rate limit waits as asked, a busy provider is tried again; full storage and an ended sign-in are problems until fixed`, () => withFakes(async (f) => {
     const cloud = f[kind];
     const [a] = await signedIn(f, kind, 1);

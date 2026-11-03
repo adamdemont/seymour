@@ -309,7 +309,7 @@ async function joinFromCopy(source, n, now) {
 }
 
 // The first few rows that differ between two libraries, for finding a failure.
-function difference(a, b) {
+export function difference(a, b) {
   const out = [];
   for (const t of Object.keys(a)) {
     const ra = new Map(a[t].map((x) => [x.key, x]));

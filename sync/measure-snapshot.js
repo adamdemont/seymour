@@ -15,6 +15,7 @@ import { openLibrary, rebuildTotals, totalsMismatches, sqlite, SCHEMA } from '..
 import { checkLibraryFile } from '../db/file-check.js';
 import { registerPlainText } from '../db/plain-text.js';
 import { buildLibrary } from '../db/sample-library.js';
+import { cleanSnapshot, REBUILD_SEARCH } from './snapshot.js';
 
 const ITEMS = Number(process.env.ITEMS || 100_000);
 const sqlite3 = await sqlite();
@@ -35,15 +36,8 @@ function importDb(bytes) {
   return db;
 }
 
-// What a snapshot leaves out: everything that belongs to one device.
-const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineItems', 'UndoRows', 'TotalsFeed', 'TotalsCategory', 'TotalsType',
-  'TotalsTag', 'TotalsMonth', 'TotalsDay', 'TotalsHour', 'TotalsAuthor', 'EventDates', 'DeviceSettings', 'SyncOutbox', 'SyncState'];
-const FEED_DEVICE_COLUMNS = ['LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'OlderItemsCursor'];
-
-const REBUILD_SEARCH = `INSERT INTO ItemSearch (rowid, Name, Summary, Content, Transcript)
-  SELECT i.ID, i.Name, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
-  FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID;
-  INSERT INTO TitleSearch (rowid, Name, Creator, Description) SELECT ID, Name, Creator, Description FROM Titles`;
+// What a snapshot leaves out, and how the new device rebuilds it: the same code the library
+// worker runs (sync/snapshot.js).
 
 console.log(`Building a library of ${ITEMS.toLocaleString()} items...`);
 const source = await openLibrary();
@@ -87,11 +81,7 @@ console.log(`The library on the first device: ${mb(full.byteLength)}\n`);
 
 const make = timed(() => {
   const copy = importDb(full);
-  copy.exec('INSERT INTO TotalsPaused VALUES (1)'); // emptying device tables mustn't touch totals logic
-  for (const t of DEVICE_TABLES) copy.exec(`DELETE FROM ${t}`);
-  copy.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all'); INSERT INTO TitleSearch (TitleSearch) VALUES ('delete-all')");
-  copy.exec(`UPDATE Feeds SET KeepOffline = 0, ErrorCount = 0, ${FEED_DEVICE_COLUMNS.map((c) => `${c} = NULL`).join(', ')}`);
-  copy.exec('VACUUM');
+  cleanSnapshot(copy);
   const bytes = exportDb(copy);
   copy.close();
   return bytes;

@@ -228,7 +228,7 @@ code there.
 | `sync.signed-out` | Error | Seymour can't reach your Dropbox any more: access has expired | Reconnecting takes a moment. Changes made on this device meanwhile are kept and sync afterward. | Reconnect |
 | `sync.unreachable` | Warning; Error after 10 times over a day | Couldn't sync with Dropbox: no internet connection; 12 changes waiting on this device | Your changes are safe on this device and sync when the connection returns. | Sync now |
 | `sync.full` | Error | Your Dropbox is full, so changes can't be saved there | Free some space in it, or turn off syncing media files. | Open Dropbox, Sync settings |
-| `sync.locked` | Error | This device can't unlock the library: the passphrase doesn't match | Enter the passphrase used on your other devices. Without it, nobody can read the library, Seymour included. | Enter passphrase |
+| `sync.locked` | Error | This device needs the library's passphrase to keep syncing | Enter the passphrase used on your other devices. Without it, nobody can read the library, Seymour included. | Enter passphrase |
 | `sync.damaged-file` | Warning | A sync file from Galaxy S21 was damaged and skipped | Nothing to do: that device writes it again. | None needed |
 | `sync.newer-version` | Warning | Galaxy S21 uses a newer version of Seymour | Update this device so both handle the library the same way. | Update Seymour |
 
@@ -238,6 +238,8 @@ code there.
 | `sync.connected` | Normal | Connected to Dropbox, library "Personal" | Each its own entry |
 | `sync.disconnected` | Normal | Disconnected from Dropbox; this device's copy was kept | Each its own entry |
 | `sync.reloaded` | Normal | This device was away for 45 days, so it reloaded the library and kept its 23 changes | Each its own entry |
+| `sync.started` | Normal | Started from a copy of the library in Dropbox and kept the 12 changes made on this device | Each its own entry |
+| `sync.passphrase-changed` | Normal | Changed the library's passphrase; other devices keep syncing without asking | Each its own entry |
 
 ### Downloads
 

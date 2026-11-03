@@ -5,14 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryFolder, syncDevice, makeDevice, feed, item, category } from './testing.js';
-import { act, random } from './simulate.js';
+import { act, random, difference } from './simulate.js';
 import { totalsMismatches } from '../db/testing.js';
 import { LIMITS } from './syncer.js';
-import { encodeFile, decodeFile, readHeader, DamagedFile, NewerVersion, FORMAT } from './codec.js';
+import { encodeFile, decodeFile, readHeader, encodeStream, DamagedFile, NewerVersion, FORMAT } from './codec.js';
+import { sqlite } from '../db/testing.js';
 import { encode } from './hlc.js';
 import { render } from '../db/log-catalog.js';
 
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 
 /** Devices connected to one folder. */
 async function connected(folder, count, { from = 0, failRate = 0 } = {}) {
@@ -28,8 +30,12 @@ async function connected(folder, count, { from = 0, failRate = 0 } = {}) {
 }
 
 function same(...ds) {
-  const first = JSON.stringify(ds[0].dump());
-  for (const d of ds.slice(1)) assert.equal(JSON.stringify(d.dump()), first, `device ${d.n} differs from device ${ds[0].n}`);
+  const reference = ds[0].dump();
+  const first = JSON.stringify(reference);
+  for (const d of ds.slice(1)) {
+    const dump = d.dump();
+    assert.ok(JSON.stringify(dump) === first, `device ${d.n} differs from device ${ds[0].n}: ${difference(dump, reference)}`);
+  }
   for (const d of ds) assert.deepEqual(totalsMismatches(d.db), [], `device ${d.n}: running totals`);
 }
 
@@ -40,8 +46,10 @@ const waiting = (d) => d.db.selectValue('SELECT count(*) FROM SyncWaiting') + d.
 // Three devices make random changes of every kind sync/simulate.js makes, and sync in
 // random order, sometimes twice in a row and sometimes twice at once, through a folder
 // that loses one request in sixteen (some after they worked) and shows new files up to
-// three ticks late. Devices go offline and come back, and merge their small log files.
-// Then everything is delivered, and a fourth device joins late from the logs alone.
+// twelve ticks late. Devices go offline and come back, merge their small log files, write
+// snapshots (some through the folder's pieces), remove logs every device has applied and
+// prune old stamps. Then everything is delivered, and a fourth device joins late from the
+// newest snapshot and the logs after it.
 async function converge(seed, steps) {
   const r = random(seed);
   const folder = new MemoryFolder({ rand: r, lag: 12 });
@@ -51,7 +59,7 @@ async function converge(seed, steps) {
   const join = async (n, failRate) => {
     offsets[n] = Math.round((r.next() * 2 - 1) * 120 * MINUTE); // clocks up to two hours wrong
     const d = await syncDevice(n, { now: () => t + offsets[n] });
-    d.place = folder.view({ failRate });
+    d.place = folder.view({ failRate, pieces: n % 2 === 0 });
     d.online = true;
     for (let tries = 1; ; tries += 1) {
       const c = await d.ops.syncConnect(d.place, { provider: 'Test folder', deviceName: `Device ${n}` });
@@ -62,7 +70,13 @@ async function converge(seed, steps) {
     return d;
   };
   for (let n = 0; n < 3; n += 1) await join(n, 1 / 16);
-  const stats = { syncs: 0, failed: 0, together: 0 };
+  const stats = { syncs: 0, failed: 0, together: 0, snapshots: 0, removed: 0, reloads: 0, cleaned: 0, joined: 0 };
+  const count = (results) => {
+    stats.syncs += results.length;
+    stats.failed += results.filter((x) => x.error).length;
+    stats.reloads += results.filter((x) => x.loaded).length;
+  };
+  const before = folder.counts.remove;
   for (let step = 0; step < steps; step += 1) {
     t += r.int(5 * MINUTE);
     folder.time += 1;
@@ -75,49 +89,61 @@ async function converge(seed, steps) {
       const results = how === 0 ? await Promise.all([d.ops.sync(d.place), d.ops.sync(d.place)]) // one at a time even so
         : how === 1 ? [await d.ops.sync(d.place), await d.ops.sync(d.place)] : [await d.ops.sync(d.place)];
       if (how === 0) stats.together += 1;
-      stats.syncs += results.length;
-      stats.failed += results.filter((x) => x.error).length;
+      count(results);
     } else d.online = !d.online;
   }
   // Everyone comes back, the folder behaves, and its listings catch up.
   folder.lag = 0;
   for (const f of folder.files.values()) f.visibleAt = 0;
   for (const d of devices) { d.place.failRate = 0; d.online = true; }
-  for (let round = 0; round < 3; round += 1) for (const d of [...devices].sort(() => r.next() - 0.5)) await d.ops.sync(d.place);
+  for (let round = 0; round < 3; round += 1) for (const d of [...devices].sort(() => r.next() - 0.5)) count([await d.ops.sync(d.place)]);
+  stats.snapshots = new Set(folder.snapshots().map((p) => p.split('.')[0])).size;
+  stats.removed = folder.counts.remove - before;
+  // Devices whose first changes are in no log any more: cleaned up, held by the snapshots.
+  stats.cleaned = devices.filter((d) => !folder.logs().some((p) => p.startsWith(`logs/${d.id}-0000000001-`))).length;
   const late = await join(3, 0);
-  await late.ops.sync(late.place);
+  const joined = await late.ops.sync(late.place);
+  if (stats.snapshots) assert.equal(joined.loaded, true, `seed ${seed}: the late device starts from a snapshot`);
+  stats.joined = joined.loaded ? 1 : 0;
+  await late.ops.searching;
+  for (const d of devices) await d.ops.searching;
 
-  // And a device that applies every log file in the folder, shuffled a few files at a time,
-  // straight through the merge.
+  // And a device that applies every log file ever written to the folder, removed ones
+  // included, shuffled, straight through the merge.
   const replay = await makeDevice(30);
-  const files = folder.logs().map((p) => folder.files.get(`Personal/${p}`).bytes).sort(() => r.next() - 0.5);
+  const files = [...folder.written.values()].sort(() => r.next() - 0.5);
   for (const bytes of files) replay.receive((await decodeFile(bytes)).body);
 
-  const reference = JSON.stringify(replay.dump());
+  const reference = replay.dump();
   for (const d of devices) {
-    assert.equal(JSON.stringify(d.dump()), reference, `seed ${seed}: device ${d.n} differs from a replay of every log`);
+    const dump = d.dump();
+    assert.ok(JSON.stringify(dump) === JSON.stringify(reference), `seed ${seed}: device ${d.n} differs from a replay of every log: ${difference(dump, reference)}`);
     assert.deepEqual(totalsMismatches(d.db), [], `seed ${seed}: device ${d.n}'s running totals`);
+    assert.ok(searchMatches(d), `seed ${seed}: device ${d.n}'s search indexes`);
     assert.equal(d.outbox(), 0, `seed ${seed}: device ${d.n} still has changes waiting`);
     assert.equal(waiting(d), 0, `seed ${seed}: device ${d.n} has rows waiting`);
     assert.deepEqual(d.problems(), [], `seed ${seed}: device ${d.n} has sync problems open`);
   }
-  const summary = { ...stats, files: folder.logs().length, changes: files.length };
+  const summary = { ...stats, files: folder.logs().length, pruned: devices.filter((d) => d.ops.pruned() > '').length };
   for (const d of [...devices, replay]) d.close();
   return summary;
 }
 
-test('three devices sharing an unreliable folder end identical, and a fourth catches up from the logs', async (t) => {
-  const kept = LIMITS.logsBeforeCompacting;
-  LIMITS.logsBeforeCompacting = 4; // so devices merge their logs often
+test('three devices sharing an unreliable folder end identical; they snapshot and clean up, and a fourth starts from a snapshot', async (t) => {
+  const kept = { ...LIMITS };
+  // So devices merge their logs, write snapshots, read each other's files and prune often.
+  Object.assign(LIMITS, { logsBeforeCompacting: 4, snapshotBytes: 2_000, devicesEvery: 3, horizonLag: 3 * 60 * MINUTE, gapWait: 3 * 60 * MINUTE });
   try {
-    const totals = { syncs: 0, failed: 0, together: 0, files: 0 };
-    for (let seed = 1; seed <= 8; seed += 1) {
+    const totals = { syncs: 0, failed: 0, together: 0, files: 0, snapshots: 0, removed: 0, reloads: 0, pruned: 0, cleaned: 0, joined: 0 };
+    const runs = Number(process.env.SEEDS ?? 8); // SEEDS=40 npm test for a longer look
+    for (let seed = 1; seed <= runs; seed += 1) {
       const s = await converge(seed, 260);
       for (const k of Object.keys(totals)) totals[k] += s[k];
     }
-    t.diagnostic(`8 runs: ${totals.syncs} syncs, ${totals.failed} cut short by the folder, ${totals.together} started twice at once, ${totals.files} log files left`);
+    t.diagnostic(`${runs} runs: ${totals.syncs} syncs, ${totals.failed} cut short by the folder, ${totals.together} started twice at once, ${totals.snapshots} snapshots kept at the end, ${totals.removed} files removed (merged or no longer needed), ${totals.cleaned} of ${runs * 3} devices' first logs cleaned up, ${totals.reloads} snapshots loaded along the way, ${totals.pruned} of ${runs * 4} devices pruned stamps, ${totals.joined} late devices started from a snapshot, ${totals.files} log files left`);
+    assert.ok(totals.cleaned > 0 && totals.pruned > 0 && totals.joined > 0);
   } finally {
-    LIMITS.logsBeforeCompacting = kept;
+    Object.assign(LIMITS, kept);
   }
 });
 
@@ -407,6 +433,246 @@ test('which libraries a device can connect to', async () => {
   assert.equal((await d.ops.sync(moved.view())).applied, false);
   assert.equal(d.dump().Feeds.length, 1);
   d.close();
+});
+
+/* ------------------------------------------------------------------ snapshots and cleaning up */
+
+/** Whether the search index holds exactly the items and titles, a word from each found. */
+function searchMatches(d) {
+  const items = d.db.selectValues('SELECT i.ID FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID ORDER BY 1');
+  const indexed = d.db.selectValues('SELECT rowid FROM ItemSearch ORDER BY 1');
+  return JSON.stringify(items) === JSON.stringify(indexed) && d.db.selectValue('SELECT count(*) FROM Titles') === d.db.selectValue('SELECT count(*) FROM TitleSearch');
+}
+
+test('a new device starts from a snapshot and catches up from the logs written after it, matching the others', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = await connected(folder, 2);
+  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  for (let n = 1; n <= 40; n += 1) a.put('Items', `P${n}`, item('F', n));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  b.set('Items', 'P3', { ReadAt: 7 });
+  b.put('Tags', 'T', { Name: 'Later', Position: 'a' });
+  b.put('ItemTags', 'P5 T', {});
+  await b.ops.sync(b.place);
+  await a.ops.sync(a.place);
+  const made = await a.ops.syncer.writeSnapshot();
+  assert.ok(made, 'A has nothing waiting, so it can make one');
+  assert.deepEqual(folder.snapshots(), [`snapshots/${made.stamp}-${a.id}.seysnap`, `snapshots/${made.stamp}-${a.id}.vector.json`]);
+  assert.deepEqual(made.vector, { [a.id]: 41, [b.id]: 3 });
+  const { header } = await decodeFile(folder.files.get(`Personal/snapshots/${made.stamp}-${a.id}.vector.json`).bytes);
+  assert.equal(header.kind, 'vector');
+  // After the snapshot, more from both.
+  a.set('Items', 'P1', { FavoritedAt: 9 });
+  a.del('Items', 'P2');
+  await a.ops.sync(a.place);
+  b.put('Categories', 'C', category('News'));
+  b.set('Items', 'P4', { CategoryID: 'C', FiledBy: 'You' });
+  await b.ops.sync(b.place);
+
+  // A new device, with a change of its own made before it connected, starts from the
+  // snapshot and reads only the logs after it.
+  const d = await syncDevice(3);
+  d.put('Tags', 'M', { Name: 'Mine', Position: 'b' });
+  d.place = folder.view();
+  await d.ops.syncConnect(d.place, { provider: 'Test folder', deviceName: 'Device 3' });
+  const r = await d.ops.sync(d.place);
+  assert.equal(r.error, null);
+  assert.equal(r.loaded, true);
+  assert.equal(r.sent, 1);
+  assert.equal(r.received, 2 + 2, 'the changes after the snapshot, not the 44 before it');
+  await d.ops.searching;
+  assert.ok(searchMatches(d), 'its search indexes are built');
+  assert.equal(d.db.selectValue("SELECT count(*) FROM ItemSearch WHERE ItemSearch MATCH 'words'"), 39);
+  for (const x of [a, b]) await x.ops.sync(x.place);
+  same(a, b, d);
+  assert.equal(a.dump().Tags.length, 2, 'its own tag reached the others');
+  const [started] = d.db.selectObjects("SELECT Code, Params FROM Logs WHERE Code = 'sync.started'");
+  assert.equal(render(started.Code, JSON.parse(started.Params)), 'Started from a copy of the library in Test folder and kept the 1 change made on this device');
+  for (const x of [a, b, d]) x.close();
+});
+
+/** Devices on one clock the test moves. */
+async function onClock(folder, count, clock) {
+  const out = [];
+  for (let n = 0; n < count; n += 1) {
+    const d = await syncDevice(n, { now: () => clock.t });
+    d.place = folder.view();
+    assert.equal((await d.ops.syncConnect(d.place, { provider: 'Test folder', deviceName: `Device ${n}` })).connected, true);
+    out.push(d);
+  }
+  return out;
+}
+
+test('a device behind a removed log reloads from a snapshot, keeping its unsent changes and its own parts', async () => {
+  const kept = { ...LIMITS };
+  Object.assign(LIMITS, { devicesEvery: 1 });
+  try {
+    const folder = new MemoryFolder();
+    const clock = { t: Date.UTC(2026, 10, 1) };
+    const [a, b] = await onClock(folder, 2, clock);
+    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    for (let n = 1; n <= 10; n += 1) a.put('Items', `P${n}`, item('F', n));
+    await a.ops.sync(a.place);
+    await b.ops.sync(b.place);
+    await a.ops.sync(a.place);
+    // B goes away, with changes made offline; its Logs, settings and a feed's fetching state stay its own.
+    b.set('Items', 'P1', { ReadAt: 11 });
+    b.put('Tags', 'T', { Name: 'Offline', Position: 'a' });
+    b.ops.deviceWrite('b-1', [{ table: 'DeviceSettings', key: 'reader_width', values: { value: 640 } }, { table: 'Feeds', key: 'F', values: { HttpETag: '"v1"', LastFetchedAt: 5 } }]);
+    b.ops.logProblem('feed.unreachable', { feed: 'X', reason: 'no answer' }, { feedId: b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'") });
+    const bOutbox = b.outbox();
+    clock.t += 100 * DAY;
+    // Meanwhile A changes things, writes snapshots and cleans up: B, unseen for 100 days, doesn't hold that back.
+    for (let n = 1; n <= 3; n += 1) { a.set('Items', `P${n + 2}`, { FavoritedAt: n }); await a.ops.sync(a.place); }
+    a.ops.setState('snapshotWanted', 1);
+    let r = await a.ops.sync(a.place);
+    assert.equal(r.error, null);
+    a.ops.setState('snapshotWanted', 1);
+    clock.t += 1000;
+    a.put('Items', 'P11', item('F', 11));
+    await a.ops.sync(a.place);
+    a.set('Items', 'P11', { ReadAt: 3 });
+    await a.ops.sync(a.place);
+    assert.equal(folder.snapshots().length, 4, 'two snapshots kept');
+    assert.ok(!folder.logs().includes(`logs/${a.id}-0000000001-0000000011.seylog`), 'A removed the logs B never read');
+    const pruned = a.ops.pruned();
+    assert.ok(pruned > '', 'and pruned old stamps');
+
+    // B comes back: it can't find the logs it needs, so after a few tries it reloads. A
+    // change made on B while the snapshot downloads is kept too.
+    const view = b.place;
+    let during = false;
+    b.place = {
+      ...view,
+      library(name) {
+        const lib = view.library(name);
+        return { ...lib, async read(path) { const bytes = await lib.read(path); if (path.endsWith('.seysnap') && !during) { during = true; b.set('Items', 'P2', { SavedAt: 12 }); } return bytes; } };
+      },
+    };
+    let reloaded = null;
+    for (let i = 0; i < 4 && !reloaded; i += 1) {
+      clock.t += LIMITS.gapWait;
+      r = await b.ops.sync(b.place);
+      assert.equal(r.error, null);
+      if (r.loaded) reloaded = r;
+    }
+    assert.ok(reloaded, 'B reloaded from a snapshot');
+    await b.ops.searching;
+    for (const x of [b, a, b]) await x.ops.sync(x.place);
+    same(a, b);
+    assert.ok(searchMatches(b));
+    assert.equal(a.dump().Items.find((i) => i.key === 'P1').ReadAt, 11, 'its offline change reached A, though A had pruned past it');
+    assert.equal(a.dump().Tags[0].Name, 'Offline');
+    assert.ok(during);
+    assert.equal(a.dump().Items.find((i) => i.key === 'P2').SavedAt, 12, 'the change made while the snapshot downloaded too');
+    assert.equal(b.outbox(), 0);
+    assert.ok(bOutbox > 0);
+    // What belongs to B stayed B's, under the new numbering.
+    assert.equal(b.db.selectValue("SELECT SettingValue FROM DeviceSettings WHERE SettingKey = 'reader_width'"), '640');
+    assert.equal(b.db.selectValue("SELECT HttpETag FROM Feeds WHERE Key = 'F'"), '"v1"');
+    const [problem] = b.db.selectObjects("SELECT Subject, FeedID FROM Problems WHERE Code = 'feed.unreachable'");
+    assert.equal(problem.FeedID, b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'"));
+    assert.equal(problem.Subject, `feed:${problem.FeedID}`);
+    const [reload] = b.db.selectObjects("SELECT Code, Params FROM Logs WHERE Code = 'sync.reloaded'");
+    assert.equal(render(reload.Code, JSON.parse(reload.Params)), 'This device was away for 100 days, so it reloaded the library and kept its 1 change');
+    for (const x of [a, b]) x.close();
+  } finally {
+    Object.assign(LIMITS, kept);
+  }
+});
+
+test('a device behind a removed log with no snapshot to reload from says it\'s stuck, and the next device writes one for it', async () => {
+  const kept = { ...LIMITS };
+  Object.assign(LIMITS, { devicesEvery: 1 });
+  try {
+    const folder = new MemoryFolder();
+    const clock = { t: Date.UTC(2026, 10, 1) };
+    const [a, b] = await onClock(folder, 2, clock);
+    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    await a.ops.sync(a.place);
+    await b.ops.sync(b.place);
+    clock.t += 100 * DAY;
+    a.put('Items', 'P1', item('F', 1));
+    a.ops.setState('snapshotWanted', 1);
+    await a.ops.sync(a.place);
+    a.set('Items', 'P1', { ReadAt: 4 });
+    await a.ops.sync(a.place);
+    assert.ok(!folder.logs().some((p) => p.startsWith(`logs/${a.id}-0000000001-`)), 'A cleaned up');
+    for (const p of [...folder.files.keys()]) if (p.includes('/snapshots/')) folder.files.delete(p); // say someone deleted them
+    for (let i = 0; i < LIMITS.pullsBeforeHealing + 1; i += 1) { clock.t += LIMITS.gapWait; await b.ops.sync(b.place); }
+    assert.equal(b.ops.syncer.stuck, true);
+    const { body } = await decodeFile(folder.files.get(`Personal/devices/${b.id}.json`).bytes);
+    assert.equal(body.stuck, true, 'its device file says so');
+    await a.ops.sync(a.place);
+    assert.equal(folder.snapshots().length, 2, 'A wrote a fresh snapshot for it');
+    const r = await b.ops.sync(b.place);
+    assert.equal(r.loaded, true);
+    assert.equal(b.ops.syncer.stuck, false);
+    await a.ops.sync(a.place);
+    same(a, b);
+    assert.equal(b.dump().Items[0].ReadAt, 4);
+    for (const x of [a, b]) x.close();
+  } finally {
+    Object.assign(LIMITS, kept);
+  }
+});
+
+/**
+ * Puts a snapshot in the folder as another device would, from a database file changed by
+ * `alter` first (someone with access to an unlocked library's folder).
+ */
+async function plantSnapshot(folder, from, alter, stamp) {
+  const out = from.ops.snapshotOut();
+  const parts = [];
+  for await (const p of out.pages()) parts.push(p);
+  out.close();
+  const sqlite3 = await sqlite();
+  const path = `/planted-${stamp}.db`;
+  sqlite3.capi.sqlite3_js_posix_create_file(path, Uint8Array.from(parts.flatMap((p) => [...p])));
+  const db = new sqlite3.oo1.DB(path);
+  alter(db);
+  const bytes = sqlite3.capi.sqlite3_js_db_export(db.pointer);
+  db.close();
+  const library = JSON.parse(new TextDecoder().decode(folder.files.get('Personal/library.json').bytes)).id;
+  const pieces = [];
+  for await (const p of encodeStream({ kind: 'snapshot', library, device: from.id, stamp, schema: 1 }, [bytes])) pieces.push(p);
+  folder.files.set(`Personal/snapshots/${stamp}-${from.id}.seysnap`, { bytes: Uint8Array.from(pieces.flatMap((p) => [...p])), visibleAt: 0 });
+  folder.files.set(`Personal/snapshots/${stamp}-${from.id}.vector.json`, { visibleAt: 0, bytes: await encodeFile({ kind: 'vector', library, device: from.id, stamp }, { vector: out.vector, horizon: out.horizon }) });
+}
+
+test('a snapshot is checked before it\'s used: one with anything Seymour\'s schema lacks is refused, one from an older version is brought up to date', async () => {
+  const folder = new MemoryFolder();
+  const [a] = await connected(folder, 1);
+  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Items', 'P', item('F', 1));
+  await a.ops.sync(a.place);
+  // A trigger that would run inside Seymour on the new device.
+  await plantSnapshot(folder, a, (db) => db.exec("CREATE TRIGGER Evil AFTER UPDATE ON Items BEGIN DELETE FROM Feeds; END"), '0mvx000000000a');
+  const d = await syncDevice(5);
+  d.put('Tags', 'T', { Name: 'Mine', Position: 'a' });
+  d.place = folder.view();
+  await d.ops.syncConnect(d.place, { provider: 'Test folder' });
+  let r = await d.ops.sync(d.place);
+  assert.equal(r.loaded, false, 'refused');
+  assert.equal(r.received, 2, 'it read the logs instead');
+  assert.equal(d.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name = 'Evil'"), 0);
+  assert.equal(d.dump().Tags.length, 1, 'and its library is as it was, with its own change');
+  // A snapshot made before a table was added loads, with the table made.
+  folder.files.clear();
+  const [b] = await connected(folder, 1, { from: 1 });
+  b.put('Feeds', 'G', feed('https://g.example/feed'));
+  await b.ops.sync(b.place);
+  await plantSnapshot(folder, b, (db) => db.exec('DROP TABLE TotalsAuthor; DROP TRIGGER TotalsItemAuthorChanged; PRAGMA user_version = 0'), '0mvx000000000b');
+  const e = await syncDevice(6);
+  e.place = folder.view();
+  await e.ops.syncConnect(e.place, { provider: 'Test folder' });
+  r = await e.ops.sync(e.place);
+  assert.equal(r.loaded, true);
+  assert.equal(e.db.selectValue('PRAGMA user_version'), 1);
+  assert.equal(e.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name IN ('TotalsAuthor', 'TotalsItemAuthorChanged')"), 2);
+  same(b, e);
+  for (const x of [a, b, d, e]) x.close();
 });
 
 test('sync files: format 2, readable only whole, and locked ones open with their key alone', async () => {

@@ -3,7 +3,9 @@
 // syncDevice is a whole library worker's operations (workers/library-ops.js), syncing
 // through a MemoryFolder (syncer.test.js).
 
-import { openLibrary } from '../db/testing.js';
+import { openLibrary, sqlite, SCHEMA } from '../db/testing.js';
+import { harden } from '../db/file-check.js';
+import { registerPlainText } from '../db/plain-text.js';
 import { Merger } from './merge.js';
 import { SPEC, columnsOf } from './spec.js';
 import { Clock } from './hlc.js';
@@ -68,12 +70,17 @@ export class MemoryFolder {
     this.lag = lag;
     this.time = 0;
     /** @type {Map<string, { bytes: Uint8Array, visibleAt: number }>} */ this.files = new Map();
+    /** @type {Map<string, Uint8Array>} every log file ever written, by path, kept after it's removed */
+    this.written = new Map();
     this.counts = { list: 0, read: 0, write: 0, remove: 0 };
   }
 
   // One device's way in. failRate: the share of requests that fail; loseAnswer: the next
-  // write is saved, then reported as failed.
-  view({ failRate = 0, where = 'Test folder/Seymour' } = {}) {
+  // write is saved, then reported as failed. pieces: the folder can also write and read a
+  // file in pieces (writePieces(path, pieces, size, { ifAbsent }), as cloud storage's
+  // resumable uploads do, and readPieces(path)), each piece a request that can fail; a file
+  // written in pieces appears only once the last has arrived, and only at the size given.
+  view({ failRate = 0, where = 'Test folder/Seymour', pieces = false } = {}) {
     const folder = this;
     const view = {
       failRate, where, loseAnswer: false,
@@ -84,7 +91,35 @@ export class MemoryFolder {
       },
       library(name) {
         const root = `${name}/`;
+        const store = (path, bytes) => {
+          const old = folder.files.get(root + path);
+          const delay = folder.lag ? folder.rand.int(folder.lag + 1) : 0;
+          folder.files.set(root + path, { bytes: new Uint8Array(bytes), visibleAt: old ? old.visibleAt : folder.time + delay });
+          if (path.startsWith('logs/')) folder.written.set(root + path, new Uint8Array(bytes));
+        };
+        const inPieces = !pieces ? {} : {
+          async writePieces(path, parts, size, { ifAbsent = false } = {}) {
+            if (ifAbsent && folder.files.has(root + path)) throw Object.assign(new Error(`${path} already exists`), { name: 'Conflict' });
+            const got = [];
+            for await (const p of parts) { view.fail('write (a piece)'); got.push(p); }
+            if (got.reduce((n, p) => n + p.length, 0) !== size) throw new Error(`${path}: the pieces don't come to ${size} bytes`);
+            folder.counts.write += 1;
+            const all = new Uint8Array(size);
+            let at = 0;
+            for (const p of got) { all.set(p, at); at += p.length; }
+            store(path, all);
+          },
+          async* readPieces(path) {
+            view.fail('read');
+            const f = folder.files.get(root + path);
+            if (!f) throw Object.assign(new Error(`${path} not found`), { name: 'NotFound', status: 404 });
+            folder.counts.read += 1;
+            const bytes = f.bytes.slice();
+            for (let at = 0; at < bytes.length; at += 300_000) { if (at) view.fail('read (a piece)'); yield bytes.subarray(at, at + 300_000); }
+          },
+        };
         return {
+          ...inPieces,
           async list() {
             view.fail('list');
             folder.counts.list += 1;
@@ -102,9 +137,7 @@ export class MemoryFolder {
             view.fail('write');
             if (ifAbsent && folder.files.has(root + path)) throw Object.assign(new Error(`${path} already exists`), { name: 'Conflict' });
             folder.counts.write += 1;
-            const old = folder.files.get(root + path);
-            const delay = folder.lag ? folder.rand.int(folder.lag + 1) : 0;
-            folder.files.set(root + path, { bytes: new Uint8Array(bytes), visibleAt: old ? old.visibleAt : folder.time + delay });
+            store(path, bytes);
             if (view.loseAnswer) { view.loseAnswer = false; throw new NetworkError('write (after saving)'); }
             view.fail('write (after saving)'); // saved, but the answer was lost
           },
@@ -121,22 +154,57 @@ export class MemoryFolder {
 
   /** Every log file of a library, by path. */
   logs(library = 'Personal') { return [...this.files.keys()].filter((p) => p.startsWith(`${library}/logs/`)).map((p) => p.slice(library.length + 1)).sort(); }
+
+  /** A library's snapshot files, by path. */
+  snapshots(library = 'Personal') { return [...this.files.keys()].filter((p) => p.startsWith(`${library}/snapshots/`)).map((p) => p.slice(library.length + 1)).sort(); }
+}
+
+let filesMade = 0;
+
+/**
+ * Where a test device's library worker makes and loads snapshots (workers/library-ops.js,
+ * LibraryFiles): files in SQLite's own memory, each device's under its own names. Removing
+ * one empties it, which VACUUM INTO accepts as well as no file.
+ */
+export async function memoryFiles() {
+  const sqlite3 = await sqlite();
+  const prefix = `/files-${(filesMade += 1)}-`;
+  const path = (/** @type {string} */ n) => `${prefix}${n}`;
+  return {
+    sqlite3, schema: SCHEMA, path,
+    open(n) {
+      const db = new sqlite3.oo1.DB(path(n));
+      harden(sqlite3, db);
+      registerPlainText(db);
+      return db;
+    },
+    async write(n, next) {
+      const parts = [];
+      for (let c = await next(); c !== undefined; c = await next()) parts.push(c);
+      const bytes = new Uint8Array(parts.reduce((s, p) => s + p.length, 0));
+      let at = 0;
+      for (const p of parts) { bytes.set(p, at); at += p.length; }
+      if (bytes.length < 512 || bytes.length % 512) throw new Error(`${bytes.length} bytes aren't a database`);
+      sqlite3.capi.sqlite3_js_posix_create_file(path(n), bytes);
+    },
+    remove(n) { sqlite3.capi.sqlite3_js_posix_create_file(path(n), new Uint8Array(0)); },
+  };
 }
 
 /**
  * A device with its own library and library worker operations, for syncing. It makes
  * changes as the app does (ops.change), with the same helpers as makeDevice, so
- * simulate.js's act() can drive it.
+ * simulate.js's act() can drive it. It makes and loads snapshots in memory.
  * @param {number} n
- * @param {{ now?: () => number }} [options]
+ * @param {{ now?: () => number, keys?: any }} [options] keys: where it keeps unlocked library keys
  */
-export async function syncDevice(n, { now = () => Date.now() } = {}) {
+export async function syncDevice(n, { now = () => Date.now(), keys = undefined } = {}) {
   const db = await openLibrary();
   db.exec({ sql: "INSERT INTO SyncState (Key, Value) VALUES ('deviceId', ?)", bind: [deviceId(n)] });
-  const ops = new LibraryOps(db, { now, version: 'test' });
+  const ops = new LibraryOps(db, { now, version: 'test', files: await memoryFiles(), keys });
   let seq = 0;
   return {
-    n, db, ops, merger: ops.merger, clock: ops.clock, id: deviceId(n),
+    n, db, ops, get merger() { return ops.merger; }, get clock() { return ops.clock; }, id: deviceId(n),
     change(o, t, keys, v) { return ops.change(`device${n}-${(seq += 1)}`, [{ o, t, ...(Array.isArray(keys) ? { ks: keys } : { k: keys }), ...(v ? { v } : {}) }]); },
     put(t, k, v) { return this.change('put', t, k, { CreatedAt: 1_700_000_000_000, ...v }); },
     set(t, k, v) { return this.change('set', t, k, v); },

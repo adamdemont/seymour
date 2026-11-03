@@ -13,13 +13,21 @@ import { SPEC as SPEC_, columnsOf, linksTo } from '../sync/spec.js';
 
 /** @type {Record<string, any>} */
 const SPEC = SPEC_;
-import { Clock, newDeviceId } from '../sync/hlc.js';
+import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
 import { QUERIES } from '../core/queries.js';
-import { DamagedFile, NewerVersion } from '../sync/codec.js';
-import { Syncer, newProgress, openLibraryFolder, LibraryRefused } from '../sync/syncer.js';
+import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase } from '../sync/codec.js';
+import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
+import { cleanSnapshot, REBUILD_SEARCH } from '../sync/snapshot.js';
+import { rebuildTotals } from '../db/totals.js';
+import { checkAndUpgrade } from '../db/file-check.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+// The search indexes are built again in pieces of this many items after a snapshot loads,
+// so the library answers in between (docs/sync.md, "New devices").
+const SEARCH_BATCH = 2000;
+// How many of its sending floors a device keeps and reports (see checkpoint()).
+const FLOORS_KEPT = 32;
 // The library a folder holds when this device makes one (docs/flows.md, "Connecting cloud
 // storage"); choosing among several comes with that flow.
 const FIRST_LIBRARY = 'Personal';
@@ -44,30 +52,69 @@ class Closed extends Error { constructor() { super('The library closed.'); this.
 
 /** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, unknown> }} LocalChange */
 
+/**
+ * Where the library worker keeps database files besides the library itself: a snapshot
+ * being made or loaded. workers/library.js keeps them in the same storage pool as the
+ * library; the tests keep them in memory (sync/testing.js).
+ * @typedef {object} LibraryFiles
+ * @property {any} sqlite3 SQLite's module: the backup API and the file check
+ * @property {string} schema db/schema.sql, which a snapshot must match
+ * @property {(name: string) => string} path what VACUUM INTO writes to
+ * @property {(name: string) => any} open opens one as a database, hardened, with plain_text()
+ * @property {(name: string, next: () => Promise<Uint8Array | undefined>) => Promise<unknown>} write writes one from its bytes, a piece at a time
+ * @property {(name: string) => void} remove deletes one; one already gone is fine
+ */
+/**
+ * The unlocked keys of locked libraries, kept outside the library (security/secrets.js in
+ * the worker, memory in the tests).
+ * @typedef {object} KeyStore
+ * @property {(libraryId: string) => Promise<CryptoKey | null>} get
+ * @property {(libraryId: string, key: CryptoKey) => Promise<void>} set
+ * @property {(libraryId: string) => Promise<void>} remove
+ */
+
+/** @returns {KeyStore} keys kept only while this runs */
+const memoryKeys = () => {
+  const keys = new Map();
+  return { get: async (id) => keys.get(id) ?? null, set: async (id, key) => { keys.set(id, key); }, remove: async (id) => { keys.delete(id); } };
+};
+
 export class LibraryOps {
   /**
    * @param {any} db an open sqlite3 oo1 database with the schema applied
-   * @param {{ now?: () => number, record?: string, version?: string }} [options] version: Seymour's, for this device's file in the sync folder
+   * @param {{ now?: () => number, record?: string, version?: string, files?: LibraryFiles | null, keys?: KeyStore }} [options]
+   *   version: Seymour's, for this device's file in the sync folder; files: where snapshots are made and loaded (none: no snapshots)
    */
-  constructor(db, { now = () => Date.now(), record = 'Normal', version = '' } = {}) {
+  constructor(db, { now = () => Date.now(), record = 'Normal', version = '', files = null, keys = memoryKeys() } = {}) {
     this.db = db;
     this.now = now;
     this.version = version;
+    this.record = record;
+    this.files = files;
+    this.keys = keys;
     this.closed = false;
     /** @type {Syncer | null} */ this.syncer = null;
     /** @type {Promise<any> | null} */ this.syncing = null;
     /** @type {Promise<any> | null} */ this.syncQueued = null;
+    /** @type {Set<any>} snapshot files open while they upload, closed with the library */
+    this.copies = new Set();
+    this.prepared = new Map();
     this.merger = new Merger(db);
     // This device's id and clock live in SyncState, so stamps stay in order across restarts.
     let deviceId = this.state('deviceId');
     if (!deviceId) { deviceId = newDeviceId(); this.setState('deviceId', deviceId); }
     this.deviceId = deviceId;
-    const clockState = this.state('clock');
-    this.clock = new Clock(deviceId, { now, state: clockState ? JSON.parse(clockState) : null });
+    this.clock = this.loadClock();
     /** @type {any} */ this.log = new Logbook(db, { now, record }); // db/logbook.js isn't typed yet
-    this.prepared = new Map();
     db.exec({ sql: 'DELETE FROM AppliedRequests WHERE At < ?', bind: [now() - DAY] });
     this.localTotals();
+    /** @type {Promise<void> | null} */ this.searching = null;
+    this.buildSearchSoon();
+  }
+
+  loadClock() {
+    const clockState = this.state('clock');
+    return new Clock(this.deviceId, { now: this.now, state: clockState ? JSON.parse(clockState) : null });
   }
 
   state(/** @type {string} */ key) { return this.db.selectValue('SELECT Value FROM SyncState WHERE Key = ?', [key]) ?? null; }
@@ -279,7 +326,9 @@ export class LibraryOps {
 
   // What the syncer needs from the library (sync/syncer.js, Replica). This device's
   // changes are numbered by their outbox Seq. SyncState keeps how far it has sent them
-  // (sentSeq); SyncApplied how far it has applied each device's log, its own included.
+  // (sentSeq); SyncApplied how far it has applied each device's log, its own included:
+  // after loading a snapshot that holds less of this device's log than it has sent, its own
+  // log files bring the rest.
 
   /** Stops a sync in flight once the library has closed. */
   ensureOpen() { if (this.closed) throw new Closed(); }
@@ -304,14 +353,20 @@ export class LibraryOps {
     return { first: sent + 1, last: rows[rows.length - 1].Seq, changes: rows.map((r) => known(JSON.parse(r.Change))) };
   }
 
-  /** Changes up to `last` are in the folder: their outbox rows go. @param {number} last */
+  /**
+   * Changes up to `last` are in the folder: their outbox rows go. This device's own log
+   * counts as applied that far too, unless it's still reading part of it back after loading
+   * a snapshot (spike 2).
+   * @param {number} last
+   */
   markSent(last) {
     this.ensureOpen();
     this.tx(() => {
-      const sent = Math.max(last, this.sentSeq());
+      const before = this.sentSeq();
+      const sent = Math.max(last, before);
       this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Seq <= ?', bind: [sent] });
       this.setState('sentSeq', sent);
-      this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [this.deviceId, sent] });
+      if (this.applied(this.deviceId) >= before) this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [this.deviceId, sent] });
     });
   }
 
@@ -322,6 +377,9 @@ export class LibraryOps {
     this.ensureOpen();
     return Object.fromEntries(this.db.selectObjects('SELECT DeviceID, Seq FROM SyncApplied').map((/** @type {any} */ r) => [r.DeviceID, r.Seq]));
   }
+
+  /** Whether this library has applied anything from another device: a new device starts from a snapshot. */
+  hasApplied() { this.ensureOpen(); return Number(this.db.selectValue('SELECT count(*) FROM SyncApplied WHERE DeviceID <> ? AND Seq > 0', [this.deviceId])) > 0; }
 
   /**
    * One log file from another device, numbered up to `last`, whole or not at all. Every
@@ -350,9 +408,379 @@ export class LibraryOps {
     });
   }
 
+  /** A new stamp from this device's clock, kept: a snapshot's name. */
+  newStamp() {
+    this.ensureOpen();
+    const h = this.clock.tick();
+    this.setState('clock', JSON.stringify(this.clock.state()));
+    return h;
+  }
+
+  /* ------------------------------------------------------------------ the horizon */
+
+  // Old stamps go once every device has every change older than the library's horizon
+  // (docs/sync.md, "Cleaning up"; sync/merge.js, prune). Each device can vouch for its own
+  // log: every change it will still send has a stamp above its sending floor, the lowest
+  // stamp waiting in its outbox, or its clock if none is. Its device file reports the floor
+  // each time it's written, with how much it had sent then (checkpoint()), so any device
+  // can work out, from how far it has applied another's log, a stamp below which it has
+  // every change that device made (sync/syncer.js, horizon).
+
+  /** The stamp below which this device will never send another change. */
+  sendFloor() {
+    this.ensureOpen();
+    const clock = encode(this.clock.ms, this.clock.counter, '');
+    const waiting = this.db.selectValue("SELECT min(json_extract(Change, '$.h')) FROM SyncOutbox");
+    return waiting && waiting < clock ? String(waiting) : clock;
+  }
+
+  /**
+   * This device's sending floors, newest last, as [sent, floor]: once it had sent `sent`
+   * changes, every later one has a stamp above `floor`. A new one is added each time the
+   * device file is written.
+   * @returns {[number, string][]}
+   */
+  checkpoint() {
+    const floors = /** @type {[number, string][]} */ (parse(this.state('floors')) ?? []);
+    const next = /** @type {[number, string]} */ ([this.sentSeq(), this.sendFloor()]);
+    const last = floors.at(-1);
+    if (!last || last[0] !== next[0] || last[1] !== next[1]) {
+      floors.push(next);
+      while (floors.length > FLOORS_KEPT) floors.shift();
+      this.setState('floors', JSON.stringify(floors));
+    }
+    return floors;
+  }
+
+  /** The horizon this library's stamps were last pruned to. */
+  pruned() { this.ensureOpen(); return this.merger.horizon ?? ''; }
+
+  /** Drops stamps older than the library's horizon (sync/merge.js). Returns whether it did. @param {string} horizon */
+  prune(horizon) {
+    this.ensureOpen();
+    if (!horizon || horizon <= this.merger.horizon) return false;
+    this.tx(() => this.merger.prune(horizon));
+    return true;
+  }
+
+  /**
+   * Gives waiting changes older than `before` new stamps, in order, so devices that have
+   * pruned past them still take them: a device that joins with changes made before it
+   * connected, or that was away while the library's horizon passed its changes. Nobody has
+   * seen the old stamps, so this is the same as having made them now. Returns how many.
+   * @param {string} before
+   */
+  restamp(before) {
+    this.ensureOpen();
+    if (!before) return 0;
+    const rows = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects("SELECT Seq, Change FROM SyncOutbox WHERE json_extract(Change, '$.h') < ? ORDER BY Seq", [before]));
+    if (!rows.length) return 0;
+    this.tx(() => this.restampIn(this.db, this.merger, rows));
+    return rows.length;
+  }
+
+  /**
+   * @param {any} db the library the outbox rows are in
+   * @param {Merger} merger its merge
+   * @param {{ Seq: number, Change: string }[]} rows
+   */
+  restampIn(db, merger, rows) {
+    for (const r of rows) {
+      const old = JSON.parse(r.Change);
+      const change = { ...old, h: this.clock.tick() };
+      // A delete keeps the oldest stamp that reached its row (rule 7): this one, now newer.
+      if (change.o === 'del') for (const k of change.ks ?? [change.k]) db.exec({ sql: "UPDATE SyncClock SET Stamp = ? WHERE TableName = ? AND Key = ? AND Field = '~' AND Stamp = ?", bind: [change.h, change.t, k, old.h] });
+      merger.apply(change);
+      db.exec({ sql: 'UPDATE SyncOutbox SET Change = ? WHERE Seq = ?', bind: [JSON.stringify(change), r.Seq] });
+    }
+    db.exec({ sql: "INSERT OR REPLACE INTO SyncState (Key, Value) VALUES ('clock', ?)", bind: [JSON.stringify(this.clock.state())] });
+  }
+
+  /* ------------------------------------------------------------------ snapshots (docs/sync.md, "New devices") */
+
+  schema() { return Number(this.db.selectValue('PRAGMA user_version')); }
+
+  /**
+   * Makes a snapshot of this library: VACUUM INTO a new file, emptied of everything that
+   * belongs to this device (sync/snapshot.js) and compacted. Returns how far it includes
+   * each device's log, its horizon, and its bytes, read a megabyte at a time as they're
+   * sent; close() lets the file go. Null when snapshots can't be made here, or while this
+   * device has changes waiting: a snapshot holds only what the folder's logs hold.
+   */
+  snapshotOut() {
+    this.ensureOpen();
+    if (!this.files) return null;
+    if (Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'))) return null;
+    const files = this.files;
+    const name = 'snapshot-out.db';
+    files.remove(name);
+    this.db.exec(`VACUUM INTO '${files.path(name)}'`);
+    const copy = files.open(name);
+    this.copies.add(copy);
+    let open = true;
+    const close = () => {
+      if (!open) return;
+      open = false;
+      this.copies.delete(copy);
+      copy.close();
+      files.remove(name);
+    };
+    try {
+      copy.exec('PRAGMA journal_mode = MEMORY'); // a copy: it needs no journal of its own
+      cleanSnapshot(copy);
+    } catch (e) { close(); throw e; }
+    const vector = Object.fromEntries(copy.selectObjects('SELECT DeviceID, Seq FROM SyncApplied').map((/** @type {any} */ r) => [r.DeviceID, r.Seq]));
+    const horizon = String(copy.selectValue("SELECT Stamp FROM SyncClock WHERE TableName = '*' AND Key = '*' AND Field = 'horizon'") ?? '');
+    const pageSize = Number(copy.selectValue('PRAGMA page_size'));
+    const pageCount = Number(copy.selectValue('PRAGMA page_count'));
+    const per = Math.max(1, Math.floor((1 << 20) / pageSize));
+    const self = this;
+    return {
+      vector, horizon, schema: Number(copy.selectValue('PRAGMA user_version')), bytes: pageSize * pageCount,
+      /** The file's bytes, read from it a megabyte at a time (sqlite_dbpage). */
+      async* pages() {
+        for (let first = 1; first <= pageCount; first += per) {
+          if (!open || self.closed) throw new Closed();
+          /** @type {Uint8Array[]} */ const rows = copy.selectValues('SELECT data FROM sqlite_dbpage WHERE pgno >= ? AND pgno < ? ORDER BY pgno', [first, first + per]);
+          const out = new Uint8Array(rows.reduce((n, r) => n + r.length, 0));
+          let at = 0;
+          for (const r of rows) { out.set(r, at); at += r.length; }
+          yield out;
+        }
+      },
+      close,
+    };
+  }
+
+  /**
+   * Writes a snapshot's bytes, as they arrive, into a file beside the library. Nothing in
+   * the library changes yet. @param {AsyncIterable<Uint8Array>} bytes
+   */
+  async snapshotIn(bytes) {
+    this.ensureOpen();
+    if (!this.files) throw new Error('Snapshots can\'t be loaded here.');
+    const name = 'snapshot-in.db';
+    this.files.remove(name);
+    const it = bytes[Symbol.asyncIterator]();
+    try {
+      await this.files.write(name, async () => { const { value, done } = await it.next(); return done ? undefined : value; });
+    } catch (e) {
+      this.files.remove(name);
+      throw /** @type {any} */ (e)?.name === 'DamagedFile' || /** @type {any} */ (e)?.name === 'WrongPassphrase' ? e : new DamagedFile(`the snapshot isn't a database: ${/** @type {any} */ (e)?.message ?? e}`);
+    }
+    return name;
+  }
+
+  /**
+   * Replaces this library with the snapshot snapshotIn() wrote, keeping what belongs to this
+   * device: its changes not yet sent (applied again on top, in order, with new stamps if the
+   * snapshot's horizon has passed them), its sync state, settings, Logs, offline items and
+   * request ids, and its feeds' fetching state, all moved to the snapshot's numbering.
+   *
+   * The snapshot is checked first: exactly a Seymour library (db/file-check.js), brought up
+   * to date if it's from an older version. Its running totals are counted, and everything
+   * of this device's is put in it. Only then does it replace the library, in one step
+   * (SQLite's backup, a single transaction), with no wait in between, so nothing this device
+   * does meanwhile is lost and no tab ever sees half of it. The library's own file is
+   * never removed: until that step commits, it is exactly as it was. The search indexes are
+   * built afterward, a piece at a time (buildSearch()).
+   * @param {string} name what snapshotIn() returned
+   * @param {{ before?: string }} [about] before: give waiting changes older than this new stamps too (the library's horizon as other devices have pruned it)
+   * @returns {{ kept: number, restamped: number }}
+   */
+  replaceLibrary(name, { before = '' } = {}) {
+    this.ensureOpen();
+    const files = /** @type {LibraryFiles} */ (this.files);
+    const next = files.open(name);
+    try {
+      const check = checkAndUpgrade(files.sqlite3, next, { schema: files.schema });
+      if (!check.ok) {
+        if (check.reason === 'newer') throw new NewerVersion(check.problems.join('; '));
+        throw new DamagedFile(`the snapshot isn't exactly a Seymour library: ${check.problems.slice(0, 3).join('; ')}`);
+      }
+      next.exec('PRAGMA journal_mode = MEMORY'); // a file on its way in: it needs no journal of its own
+      const size = Number(this.db.selectValue('PRAGMA page_size'));
+      if (Number(next.selectValue('PRAGMA page_size')) !== size) next.exec(`PRAGMA page_size = ${size}; VACUUM`);
+      next.exec('PRAGMA foreign_keys = ON');
+      next.exec('BEGIN');
+      try {
+        rebuildTotals(next);
+        next.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all'); INSERT INTO TitleSearch (TitleSearch) VALUES ('delete-all')");
+        next.exec('COMMIT');
+      } catch (e) { next.exec('ROLLBACK'); throw e; }
+      // From here to the swap, nothing waits: no change made here can fall between them.
+      const kept = this.carryOver(next, before);
+      this.swap(next);
+      return kept;
+    } finally {
+      next.close();
+      files.remove(name);
+    }
+  }
+
+  /**
+   * Puts what belongs to this device into the snapshot that will replace its library.
+   * @param {any} next the snapshot, opened
+   * @param {string} before
+   */
+  carryOver(next, before) {
+    const old = this.db;
+    const stmt = (/** @type {any} */ db, /** @type {string} */ sql) => db.prepare(sql);
+    const keyOf = { Feeds: stmt(old, 'SELECT Key FROM Feeds WHERE ID = ?'), Items: stmt(old, 'SELECT Key FROM Items WHERE ID = ?') };
+    const idOf = { Feeds: stmt(next, 'SELECT ID FROM Feeds WHERE Key = ?'), Items: stmt(next, 'SELECT ID FROM Items WHERE Key = ?') };
+    const one = (/** @type {any} */ s, /** @type {unknown} */ v) => { try { s.bind([v]); return s.step() ? s.get(0) : null; } finally { s.reset(true); } };
+    /** This device's number for a feed or item, in the snapshot's numbering; null if it isn't there. */
+    const moved = (/** @type {'Feeds' | 'Items'} */ t, /** @type {unknown} */ id) => {
+      if (id == null) return null;
+      const key = one(keyOf[t], id);
+      return key == null ? null : one(idOf[t], key);
+    };
+    /** @param {string} table @param {(row: any) => any} [fix] a row to insert, or null to leave it out */
+    const copy = (table, fix = (r) => r) => {
+      const rows = old.selectObjects(`SELECT * FROM ${table}`);
+      if (!rows.length) return;
+      const cols = Object.keys(rows[0]);
+      const insert = next.prepare(`INSERT OR REPLACE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`);
+      try {
+        for (const r of rows) { const row = fix(r); if (row) insert.bind(cols.map((c) => row[c] ?? null)).stepReset(); }
+      } finally { insert.finalize(); }
+    };
+    const at = this.now();
+    /** Feed and item numbers in a log row, moved; a problem about something not in the snapshot ends. */
+    const logRow = (/** @type {any} */ r) => {
+      const out = { ...r, FeedID: moved('Feeds', r.FeedID), ItemID: moved('Items', r.ItemID) };
+      if (typeof r.Subject === 'string') {
+        const m = /^(feed|item):(\d+)$/.exec(r.Subject);
+        if (m) {
+          const id = moved(m[1] === 'feed' ? 'Feeds' : 'Items', Number(m[2]));
+          out.Subject = id == null ? `${m[1]}:gone-${m[2]}` : `${m[1]}:${id}`;
+          if (id == null && r.ResolvedAt == null) Object.assign(out, { ResolvedAt: at, ResolvedBy: 'Seymour' });
+        }
+      }
+      return out;
+    };
+    const waiting = /** @type {{ Seq: number, Change: string, Coalesce: string | null }[]} */ (old.selectObjects('SELECT Seq, Change, Coalesce FROM SyncOutbox ORDER BY Seq'));
+    const sequence = Number(old.selectValue("SELECT seq FROM sqlite_sequence WHERE name = 'SyncOutbox'") ?? 0);
+    let restamped = 0;
+    next.exec('BEGIN');
+    try {
+      copy('SyncState');
+      copy('DeviceSettings');
+      copy('AppliedRequests');
+      copy('Problems', logRow);
+      copy('Logs', logRow);
+      copy('Requests', logRow);
+      copy('OfflineItems', (r) => { const ItemID = moved('Items', r.ItemID); return ItemID == null ? null : { ...r, ItemID }; });
+      // Each feed's fetching state, by key.
+      const feedState = next.prepare(`UPDATE Feeds SET KeepOffline = ?, ErrorCount = ?, LastFetchedAt = ?, LastSuccessAt = ?, NextFetchAt = ?, HttpETag = ?,
+        HttpLastModified = ?, OlderItemsCursor = ? WHERE Key = ?`);
+      try {
+        for (const f of old.selectArrays('SELECT KeepOffline, ErrorCount, LastFetchedAt, LastSuccessAt, NextFetchAt, HttpETag, HttpLastModified, OlderItemsCursor, Key FROM Feeds')) feedState.bind(f).stepReset();
+      } finally { feedState.finalize(); }
+      // The waiting changes, under the same numbers, and the numbering carries on from this device's own.
+      const outbox = next.prepare('INSERT INTO SyncOutbox (Seq, Change, Coalesce) VALUES (?, ?, ?)');
+      try { for (const w of waiting) outbox.bind([w.Seq, w.Change, w.Coalesce]).stepReset(); } finally { outbox.finalize(); }
+      next.exec({ sql: "DELETE FROM sqlite_sequence WHERE name = 'SyncOutbox'" });
+      next.exec({ sql: "INSERT INTO sqlite_sequence (name, seq) VALUES ('SyncOutbox', ?)", bind: [Math.max(sequence, Number(this.state('sentSeq') ?? 0), ...waiting.map((w) => w.Seq))] });
+      // The clock goes past everything in the snapshot; changes the snapshot's horizon has
+      // passed get new stamps; then every waiting change applies on top, in order.
+      const newest = next.selectValue("SELECT max(Stamp) FROM SyncClock WHERE TableName <> '*' AND Stamp <> ''");
+      if (newest) this.clock.observe(String(newest));
+      const merger = new Merger(next);
+      try {
+        const horizon = merger.horizon > before ? merger.horizon : before;
+        const stale = waiting.filter((w) => JSON.parse(w.Change).h < horizon);
+        restamped = stale.length;
+        this.restampIn(next, merger, stale);
+        for (const w of waiting) if (!stale.includes(w)) merger.apply(JSON.parse(w.Change));
+      } finally { merger.close(); }
+      const set = (/** @type {string} */ key, /** @type {unknown} */ value) => next.exec({ sql: 'INSERT OR REPLACE INTO SyncState (Key, Value) VALUES (?, ?)', bind: [key, value] });
+      set('clock', JSON.stringify(this.clock.state()));
+      set('localTotals', `${LOCAL_TOTALS} ${Intl.DateTimeFormat().resolvedOptions().timeZone}`); // counted just now
+      set('searchFrom', 0);
+      next.exec('COMMIT');
+    } catch (e) {
+      next.exec('ROLLBACK');
+      throw e;
+    } finally {
+      for (const s of [...Object.values(keyOf), ...Object.values(idOf)]) s.finalize();
+    }
+    return { kept: waiting.length, restamped };
+  }
+
+  /**
+   * Copies the snapshot over the library in one transaction (SQLite's backup API). If it
+   * fails, the library is as it was. Either way the library's statements, merge, clock and
+   * logbook start again on what's there.
+   * @param {any} next
+   */
+  swap(next) {
+    for (const e of this.prepared.values()) e.stmt.finalize();
+    this.prepared.clear();
+    this.merger.close();
+    const { capi } = /** @type {LibraryFiles} */ (this.files).sqlite3;
+    let rc = -1;
+    let finished = -1;
+    try {
+      const backup = capi.sqlite3_backup_init(this.db.pointer, 'main', next.pointer, 'main');
+      if (!backup) throw new Error(`Couldn't start replacing the library: ${capi.sqlite3_errmsg(this.db.pointer)}`);
+      rc = capi.sqlite3_backup_step(backup, -1);
+      finished = capi.sqlite3_backup_finish(backup);
+      if (rc !== capi.SQLITE_DONE || finished !== 0) throw new Error(`Couldn't replace the library (${capi.sqlite3_js_rc_str?.(rc) ?? rc})`);
+      try { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* a library in memory has no log to fold in */ }
+    } finally {
+      this.merger = new Merger(this.db);
+      this.clock = this.loadClock();
+      this.log = new Logbook(this.db, { now: this.now, record: this.record });
+    }
+  }
+
+  /**
+   * Builds the search indexes again after a snapshot loads, a piece at a time, until
+   * they're whole: the worker calls it between other requests until it says it's done.
+   * Changes meanwhile keep their own items' entries current (the schema's triggers), and
+   * building an item again is harmless.
+   * @returns {boolean} whether there's more to build
+   */
+  buildSearch() {
+    if (this.closed) return false;
+    const from = this.state('searchFrom');
+    if (from == null) return false;
+    const start = Number(from);
+    const to = Number(this.db.selectValue('SELECT ID FROM Items WHERE ID > ? ORDER BY ID LIMIT 1 OFFSET ?', [start, SEARCH_BATCH - 1]) ?? Number.MAX_SAFE_INTEGER);
+    this.tx(() => {
+      this.db.exec({ sql: 'DELETE FROM ItemSearch WHERE rowid > ? AND rowid <= ?', bind: [start, to] });
+      this.db.exec({ sql: `INSERT INTO ItemSearch (rowid, Name, Summary, Content, Transcript)
+        SELECT i.ID, i.Name, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+        FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
+      if (to === Number.MAX_SAFE_INTEGER) {
+        this.db.exec("INSERT INTO TitleSearch (TitleSearch) VALUES ('delete-all'); INSERT INTO TitleSearch (rowid, Name, Creator, Description) SELECT ID, Name, Creator, Description FROM Titles");
+        this.db.exec("DELETE FROM SyncState WHERE Key = 'searchFrom'");
+      } else {
+        this.setState('searchFrom', to);
+      }
+    });
+    return to !== Number.MAX_SAFE_INTEGER;
+  }
+
+  /**
+   * Builds the search indexes in the background, a piece at a time with other requests in
+   * between, when a snapshot has loaded (or the library reopens before they were done).
+   * @returns {Promise<void> | null} when they're whole
+   */
+  buildSearchSoon() {
+    if (this.searching || this.closed || this.state('searchFrom') == null) return this.searching;
+    this.searching = (async () => {
+      try { while (this.buildSearch()) await new Promise((r) => setTimeout(r, 0)); } finally { this.searching = null; }
+    })();
+    return this.searching;
+  }
+
+  /* ------------------------------------------------------------------ connecting */
+
   /**
    * Where this device syncs, or null: the library's folder, its id, and how to name it.
-   * @returns {{ library: string, libraryId: string, provider: string, where: string, deviceName: string, connectedAt: number } | null}
+   * @returns {{ library: string, libraryId: string, provider: string, where: string, deviceName: string, connectedAt: number, locked?: boolean } | null}
    */
   syncConfig() { return parse(this.state('syncFolder')); }
 
@@ -362,48 +790,180 @@ export class LibraryOps {
   }
 
   /**
-   * Connects to the library in a place (a folder on this computer), making one if there's
-   * none: Personal if it's there, otherwise the first. A device that has synced with one
-   * library can't switch to another yet: its changes already sent there would never reach
-   * the new one (that needs snapshots, docs/sync.md "For Phase 3").
-   * @param {import('../sync/folder.js').Place} place
-   * @param {{ provider: string, deviceName?: string }} how provider: how the Logs name it ("Dropbox folder")
+   * The key that opens this library's files, or null for one that isn't locked. A locked
+   * library this device holds no key for (or an older key for) is refused as locked: the
+   * Sync settings ask for the passphrase. A key kept for a library whose library.json no
+   * longer says it's locked is still used, so a file changed by someone with access to the
+   * folder can't make this device accept files anyone could have written.
+   * @param {any} info library.json
    */
-  async syncConnect(place, { provider, deviceName = 'This device' }) {
+  async libraryKey(info) {
+    const key = await this.keys.get(info.id);
+    if (!info.encryption) return key && this.state('keyId') ? key : null;
+    if (!key || this.state('keyId') !== info.encryption.keyId) throw new LibraryRefused('locked', 'the library is locked with a passphrase');
+    return key;
+  }
+
+  /**
+   * Connects to the library in a place (a folder on this computer), making one if there's
+   * none: Personal if it's there, otherwise the first. A new library is locked if a
+   * passphrase is given; a locked one needs its passphrase, which unlocks its key here. A
+   * device that has synced with one library can't switch to another yet: its changes
+   * already sent there would never reach the new one (docs/sync.md "For Phase 3").
+   * @param {import('../sync/folder.js').Place} place
+   * @param {{ provider: string, deviceName?: string, passphrase?: string }} how provider: how the Logs name it ("Dropbox folder")
+   */
+  async syncConnect(place, { provider, deviceName = 'This device', passphrase = '' }) {
     try {
       const libraries = await place.listLibraries();
       const name = libraries.some((l) => l.name === FIRST_LIBRARY) ? FIRST_LIBRARY : libraries[0]?.name ?? FIRST_LIBRARY;
-      const info = await openLibraryFolder(place.library(name), { name, now: this.now });
+      const folder = place.library(name);
+      /** @type {{ key: CryptoKey, keyId: string } | null} */ let made = null;
+      const info = await openLibraryFolder(folder, {
+        name, now: this.now,
+        lock: passphrase ? async (/** @type {string} */ id) => { const l = await lockLibrary(passphrase, id); made = { key: l.key, keyId: l.encryption.keyId }; return l.encryption; } : null,
+      });
       this.ensureOpen();
       const before = this.state('syncLibrary');
       if (before && before !== info.id && this.hasSynced()) throw new LibraryRefused('other-library', 'this device already syncs another library');
-      const config = { library: name, libraryId: info.id, provider, where: `${place.where}/${name}`, deviceName, connectedAt: this.now() };
+      /** @type {{ key: CryptoKey, keyId: string } | null} */ let unlocked = made;
+      if (info.encryption && (!unlocked || /** @type {any} */ (unlocked).keyId !== info.encryption.keyId)) {
+        const held = await this.keys.get(info.id);
+        if (held && this.state('keyId') === info.encryption.keyId) unlocked = { key: held, keyId: info.encryption.keyId };
+        else if (!passphrase) throw new LibraryRefused('locked', 'the library is locked with a passphrase');
+        else unlocked = { key: await unlockLibrary(passphrase, info.id, info.encryption), keyId: info.encryption.keyId };
+      }
+      if (unlocked) await this.keys.set(info.id, unlocked.key);
+      this.ensureOpen();
+      const config = { library: name, libraryId: info.id, provider, where: `${place.where}/${name}`, deviceName, connectedAt: this.now(), locked: !!info.encryption };
       this.tx(() => {
         this.setState('syncLibrary', info.id);
         this.setState('syncFolder', JSON.stringify(config));
-        this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
+        if (unlocked) this.setState('keyId', unlocked.keyId);
+        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked')");
         this.log.event('sync.connected', { provider, library: name });
       });
       this.syncer = null;
-      return { applied: true, tables: ['SyncState', 'Logs'], connected: true, library: name };
+      return { applied: true, tables: ['SyncState', 'Logs'], connected: true, library: name, locked: !!info.encryption };
     } catch (e) {
       if (this.closed) return { applied: false, tables: [], connected: false };
-      return { applied: false, tables: [], connected: false, error: syncError(e) };
+      const error = syncError(e);
+      // The place chosen holds a locked library: the Sync settings ask for its passphrase,
+      // then connect again (connectLocked, until it connects or the person chooses another).
+      if (error.code === 'locked' || (error.code === 'wrong-passphrase' && this.state('connectLocked'))) {
+        this.setState('connectLocked', JSON.stringify({ provider, at: this.now() }));
+        return { applied: true, tables: ['SyncState'], connected: false, error };
+      }
+      return { applied: false, tables: [], connected: false, error };
     }
   }
 
-  /** Stops syncing; this device keeps its library, the folder keeps its files. */
+  /** Stops syncing; this device keeps its library, the folder keeps its files. The library's key goes. */
   syncDisconnect() {
     const config = this.syncConfig();
-    if (!config) return { applied: false, tables: [] };
+    if (!config) {
+      if (!this.state('connectLocked')) return { applied: false, tables: [] };
+      this.db.exec("DELETE FROM SyncState WHERE Key = 'connectLocked'"); // choosing another place instead
+      return { applied: true, tables: ['SyncState'] };
+    }
+    this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.event('sync.disconnected', { provider: config.provider, kept: 'kept' });
     });
     this.syncer = null;
     return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
   }
+
+  /* ------------------------------------------------------------------ the passphrase (docs/sync.md, "Encryption") */
+
+  /**
+   * One of the passphrase's actions, with the library's folder and library.json: one at a
+   * time with syncing, so a sync never runs with half of it done.
+   * @template T
+   * @param {import('../sync/folder.js').Place | null} place
+   * @param {(folder: import('../sync/folder.js').LibraryFolder, info: any, config: any) => Promise<T>} fn
+   */
+  async withLibrary(place, fn) {
+    const config = this.syncConfig();
+    if (!config || !place) return { applied: false, tables: [], error: { code: place ? 'not-connected' : 'no-folder', detail: '' } };
+    while (this.syncing) await this.syncing.catch(() => {});
+    const run = (async () => {
+      const folder = place.library(config.library);
+      const info = checkLibrary(await readLibraryFile(folder), { locked: true });
+      if (info?.id !== config.libraryId) throw new LibraryRefused('other-library', 'the folder holds another library now');
+      return fn(folder, info, config);
+    })();
+    this.syncing = run.catch(() => {}).then(() => { this.syncing = null; });
+    try {
+      return await run;
+    } catch (e) {
+      if (this.closed) return { applied: false, tables: [] };
+      return { applied: false, tables: [], error: syncError(e) };
+    }
+  }
+
+  /** @param {any} config @param {boolean} locked @param {string} keyId */
+  connectedLocked(config, locked, keyId) {
+    this.tx(() => {
+      this.setState('syncFolder', JSON.stringify({ ...config, locked }));
+      this.setState('keyId', keyId);
+      this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
+      this.log.clear('sync-unlocked');
+    });
+    this.syncer = null;
+    return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
+  }
+
+  /**
+   * Locks the library this device syncs with a passphrase: a new random key, wrapped with
+   * it in library.json. From the next sync every file this device writes is encrypted, its
+   * earlier files are encrypted again in place, and a fresh snapshot replaces the old
+   * ones; other devices ask for the passphrase when they next sync.
+   * @param {import('../sync/folder.js').Place | null} place @param {string} passphrase
+   */
+  syncLock(place, passphrase) {
+    return this.withLibrary(place, async (folder, info, config) => {
+      if (info.encryption) throw new LibraryRefused('already-locked', 'the library already has a passphrase');
+      const { encryption, key } = await lockLibrary(passphrase, info.id);
+      await writeLibraryFile(folder, { ...info, encryption });
+      await this.keys.set(info.id, key);
+      this.ensureOpen();
+      this.setState('snapshotWanted', 1);
+      return { ...this.connectedLocked(config, true, encryption.keyId), locked: true };
+    });
+  }
+
+  /** Unlocks a locked library on this device, keeping its key in the device's encrypted store. @param {import('../sync/folder.js').Place | null} place @param {string} passphrase */
+  syncUnlock(place, passphrase) {
+    return this.withLibrary(place, async (_folder, info, config) => {
+      if (!info.encryption) return { ...this.connectedLocked(config, false, this.state('keyId') ?? ''), locked: false };
+      const key = await unlockLibrary(passphrase, info.id, info.encryption);
+      await this.keys.set(info.id, key);
+      this.ensureOpen();
+      return { ...this.connectedLocked(config, true, info.encryption.keyId), locked: true };
+    });
+  }
+
+  /**
+   * Changes the passphrase: the same key, wrapped again, so every file stays readable and
+   * other devices keep their unlocked key. Asks for the current passphrase, since even
+   * Seymour can't read the unlocked key back out (security/secrets.js).
+   * @param {import('../sync/folder.js').Place | null} place @param {string} current @param {string} next
+   */
+  syncChangePassphrase(place, current, next) {
+    return this.withLibrary(place, async (folder, info) => {
+      if (!info.encryption) throw new LibraryRefused('not-locked', 'the library has no passphrase');
+      const encryption = await changePassphrase(current, next, info.id, info.encryption);
+      await writeLibraryFile(folder, { ...info, encryption });
+      this.ensureOpen();
+      this.log.event('sync.passphrase-changed', {});
+      return { applied: true, tables: ['Logs'], locked: true };
+    });
+  }
+
+  /* ------------------------------------------------------------------ syncing */
 
   /**
    * Syncs with the library's folder: send first, then receive (sync/syncer.js). One sync
@@ -437,9 +997,10 @@ export class LibraryOps {
     if (this.syncer?.libraryId !== config.libraryId) this.syncer = new Syncer({ replica: this, folder, libraryId: config.libraryId, now: this.now });
     const syncer = this.syncer;
     syncer.folder = folder;
-    syncer.device = { name: config.deviceName, version: this.version, schema: Number(this.db.selectValue('PRAGMA user_version')) };
+    syncer.device = { name: config.deviceName, version: this.version, schema: this.schema() };
     const started = this.now();
     const progress = newProgress();
+    const syncedBefore = Number(this.state('syncedAt') ?? 0);
     /** @type {unknown} */ let failure = null;
     try { await syncer.sync(progress); } catch (e) { failure = e; }
     if (this.closed) return { applied: false, tables: [] };
@@ -455,6 +1016,7 @@ export class LibraryOps {
       for (const s of progress.stopped) {
         const device = names.get(s.device) ?? s.device;
         if (s.error instanceof NewerVersion) this.log.problem('sync.newer-version', { device }, { about: s.device, detail: s.error.message });
+        else if (s.error instanceof WrongPassphrase) continue; // the library was locked: library.json says so next
         else this.log.problem('sync.damaged-file', { device, provider }, { about: s.device, detail: `${s.path}: ${s.error.message}` });
         wrote = true;
       }
@@ -462,15 +1024,25 @@ export class LibraryOps {
         if (this.log.clear('sync-ok', { about: device }).length) wrote = true;
         if (this.log.clear('app-updated', { about: device }).length) wrote = true;
       }
+      if (progress.loaded) {
+        const since = progress.loaded.synced || syncedBefore;
+        const days = since ? Math.max(0, Math.floor((this.now() - since) / DAY)) : 0;
+        if (progress.loaded.reload) this.log.event('sync.reloaded', { days, kept: progress.loaded.kept }, { detail: progress.loaded.path });
+        else this.log.event('sync.started', { provider, kept: progress.loaded.kept }, { detail: progress.loaded.path });
+        wrote = true;
+      }
       if (error) {
         const waiting = Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'));
         if (error.code === 'permission') this.log.problem('sync.signed-out', { provider }, { detail: error.detail });
         else if (error.code === 'full') this.log.problem('sync.full', { provider }, { detail: error.detail });
+        else if (error.code === 'locked') this.log.problem('sync.locked', {}, { detail: error.detail });
         else this.log.problem('sync.unreachable', { provider, reason: error.detail, waiting }, { detail: error.detail });
         this.setState('syncError', JSON.stringify({ ...error, at: this.now() }));
+        if (error.code === 'locked' && config.locked !== true) this.setState('syncFolder', JSON.stringify({ ...config, locked: true }));
         wrote = true;
       } else {
         if (this.log.clear('sync-ok').length) wrote = true;
+        if (this.log.clear('sync-unlocked').length) wrote = true;
         this.setState('syncedAt', this.now());
         this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
       }
@@ -481,7 +1053,12 @@ export class LibraryOps {
       return wrote;
     });
     if (logged) tables.add('Logs').add('Problems');
-    return { applied: true, tables: [...tables], sent: progress.sent, received: progress.received, stopped: progress.stopped.length, error };
+    // A snapshot replaced the library: everything may have changed. Search follows.
+    if (progress.loaded) {
+      for (const t of this.db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'")) tables.add(String(t));
+      this.buildSearchSoon();
+    }
+    return { applied: true, tables: [...tables], sent: progress.sent, received: progress.received, stopped: progress.stopped.length, error, loaded: !!progress.loaded };
   }
 
   /* ------------------------------------------------------------------ about this library */
@@ -498,6 +1075,8 @@ export class LibraryOps {
 
   close() {
     this.closed = true;
+    for (const copy of this.copies) { try { copy.close(); } catch { /* already gone */ } }
+    this.copies.clear();
     for (const e of this.prepared.values()) e.stmt.finalize();
     this.prepared.clear();
     this.merger.close();
@@ -529,8 +1108,8 @@ export function checkChange(c) {
 
 /**
  * What stopped a sync, for the Logs and the Sync settings: permission (the browser asks
- * again, or the cloud sign-in has ended), full, the library refused (its code), or
- * unreachable.
+ * again, or the cloud sign-in has ended), full, the library refused (its code: locked when
+ * it needs the passphrase), a passphrase that doesn't unlock it, or unreachable.
  * @param {unknown} e
  * @returns {{ code: string, detail: string }}
  */
@@ -539,7 +1118,7 @@ function syncError(e) {
   const detail = String(err?.message ?? err).slice(0, 300);
   if (err?.name === 'NeedsPermission' || err?.name === 'SignedOut') return { code: 'permission', detail };
   if (err?.name === 'LibraryRefused') return { code: err.code, detail };
-  if (err?.name === 'WrongPassphrase') return { code: 'locked', detail };
+  if (err?.name === 'WrongPassphrase') return { code: 'wrong-passphrase', detail };
   if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };
   return { code: 'unreachable', detail };
 }

@@ -90,3 +90,28 @@ export function checkLibraryFile(sqlite3, db, { schema, deep = false }) {
   allow(sqlite3, db, true);
   return { ok: true };
 }
+
+// A library file from an older version of Seymour (a snapshot made before this device
+// updated), brought up to date. New versions only add tables, indexes, triggers and views
+// (docs/sync.md, "Versions"), so an older file passes if everything in it is in Seymour's
+// schema word for word, and nothing is unexpected or different; its missing parts are
+// then made by running the schema, with its triggers still off, and it's checked again.
+// Anything else is refused as checkLibraryFile refuses it.
+export function checkAndUpgrade(sqlite3, db, { schema, deep = false }) {
+  const first = checkLibraryFile(sqlite3, db, { schema, deep });
+  if (first.ok || !['older', 'schema'].includes(first.reason)) return first;
+  if (first.reason === 'schema' && first.problems.some((p) => !p.startsWith('missing '))) return first;
+  const want = expected(sqlite3, schema);
+  let have;
+  try { have = db.selectObjects(OBJECTS); } catch (e) { return { ok: false, reason: 'unreadable', problems: [String(e.message || e)] }; }
+  const wanted = new Map(want.objects.map((o) => [`${o.type} ${o.name}`, o]));
+  const problems = [];
+  for (const o of have) {
+    const w = wanted.get(`${o.type} ${o.name}`);
+    if (!w) problems.push(`unexpected ${o.type} ${o.name}`);
+    else if (w.sql !== o.sql || w.tbl_name !== o.tbl_name) problems.push(`${o.type} ${o.name} is different`);
+  }
+  if (problems.length) return { ok: false, reason: 'schema', problems };
+  try { db.exec(schema); } catch (e) { return { ok: false, reason: 'damaged', problems: [String(e.message || e)] }; }
+  return { ...checkLibraryFile(sqlite3, db, { schema, deep }), upgraded: true };
+}
