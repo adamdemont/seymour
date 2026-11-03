@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // The device's encrypted store (docs/security.md, "Secrets on the device").
 //
 // Holds what must never be in the library, the cloud folder, a backup or a log: cloud

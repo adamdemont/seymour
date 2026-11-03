@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Tracker stripping (docs/security.md, "Trackers"): tracking parameters removed from
 // links, and tracking pixels removed from items.
 //

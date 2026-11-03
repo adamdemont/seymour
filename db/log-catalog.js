@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // What every log entry and problem says, why it happens, and what fixes it.
 //
 // Entries store a code and the values for its message (docs/logs.md). The words live

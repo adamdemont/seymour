@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "checkJs": true,
+    "allowJs": true,
+    "strict": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "lib": [
+      "es2022",
+      "dom",
+      "dom.iterable",
+      "webworker"
+    ],
+    "types": [],
+    "paths": {
+      "@core/*": [
+        "./core/*"
+      ],
+      "@workers/*": [
+        "./workers/*"
+      ],
+      "@modules/*": [
+        "./modules/*"
+      ],
+      "@db/*": [
+        "./db/*"
+      ],
+      "@security/*": [
+        "./security/*"
+      ],
+      "@sync/*": [
+        "./sync/*"
+      ]
+    },
+    "skipLibCheck": true
+  },
+  "include": [
+    "app/**/*",
+    "core/**/*",
+    "workers/**/*",
+    "modules/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.js"
+  ]
+}

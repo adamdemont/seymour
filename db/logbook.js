@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Writes Seymour's log: events, problems and request details (docs/logs.md).
 //
 // Works on an @sqlite.org/sqlite-wasm database with schema.sql loaded. It doesn't open

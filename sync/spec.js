@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // What syncs, table by table (docs/sync.md, "What a change says").
 //
 // Every synced row has a key that is the same on every device. A row is created by a

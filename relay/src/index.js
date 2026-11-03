@@ -1,4 +1,5 @@
 import { fetchOne, fetchBatch } from './feeds.js';
+import { headers as appHeaders } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -229,11 +230,33 @@ async function api(request, env, ctx, url) {
   return fail(404, 'not_found', 'No such relay address.');
 }
 
+// The Phase 1 spikes stay at their original addresses as records; everything else is the
+// app. Its screens are real paths (/items/unread, /settings/storage, docs/screens.md),
+// so a path that isn't a file is answered with the app's page, and every app page and
+// script carries the security headers from security/csp.js. The spikes keep the
+// headers in dist/_headers, since the older ones predate the policy.
+const SPIKES = /^\/(0\d-[a-z-]+|spikes)(\/|$)/;
+
+async function app(request, env, url) {
+  const asset = await env.ASSETS.fetch(request);
+  if (asset.status !== 404 || /\.[a-z0-9]+$/i.test(url.pathname)) return asset;
+  // A screen's address: serve the app's page at that address (it routes itself).
+  const page = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+  return new Response(page.body, { status: 200, headers: page.headers });
+}
+
+function withAppHeaders(response) {
+  const h = new Headers(response.headers);
+  for (const [k, v] of Object.entries(appHeaders())) h.set(k, v);
+  h.set('Cache-Control', h.get('Cache-Control') || 'public, max-age=0, must-revalidate, no-transform');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return secured(await api(request, env, ctx, url));
-    // Anything else that isn't a static file: let the static assets answer with their 404.
-    return env.ASSETS.fetch(request);
+    if (SPIKES.test(url.pathname)) return env.ASSETS.fetch(request);
+    return withAppHeaders(await app(request, env, url));
   },
 };

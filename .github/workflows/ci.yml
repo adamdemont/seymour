@@ -1,0 +1,26 @@
+# Every pull request and every push to main: the tests (including the browser ones in
+# Chromium), the types, the code rules, and the build with its 250 KB budget
+# (docs/architecture.md, "Checks on every change").
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Chromium for the browser tests
+        run: |
+          npx playwright-core install chromium
+          echo "SEYMOUR_CHROMIUM=$(find ~/.cache/ms-playwright -type f -name chrome -path '*chrome-linux*' | head -1)" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: npm run types
+      - run: npm run build

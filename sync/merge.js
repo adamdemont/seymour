@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Applies changes to a library, so that every device that applies the same changes, in
 // any order, any number of times, ends up with the same library (docs/sync.md, "Merging").
 //
