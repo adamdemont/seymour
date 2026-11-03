@@ -1062,3 +1062,52 @@ test('a backup of a library restores into an empty one with the same counts, and
   assert.deepEqual(errors, []);
   await fresh.context.close();
 });
+
+// Accessibility (docs/screens.md): every screen passes axe-core's WCAG 2.2 A and AA checks
+// and its best practices in the default theme, and the busiest screens pass its contrast
+// check in every theme. The page is opened without the security policy here, only so axe
+// can run in it; the other tests hold the policy.
+const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
+const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
+  '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment'];
+const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
+
+test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const go = async (path) => {
+    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.waitForTimeout(300); // widgets and lists settle
+  };
+  await go('/items/unread');
+  const feed = { ...FEED, k: 'a11y-feed' };
+  const items = Array.from({ length: 6 }, (_, i) => ({ o: 'put', t: 'Items', k: `a11y-${i}`, v: { FeedID: 'a11y-feed', Name: `Item ${i} about feeds`, AuthorName: 'Ada',
+    PublishedAt: Date.now() - (i + 1) * 3600_000, 'ItemBodies.ExternalID': `a${i}`, 'ItemBodies.Content': '<p>Hello, <a href="https://example.com">a link</a>.</p>', FiledBy: 'Feed', CreatedAt: 1_700_000_000_000,
+    ...(i === 1 ? { FavoritedAt: Date.now() } : {}), ...(i === 2 ? { ReadAt: Date.now() } : {}) } }));
+  await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items]);
+  const check = (rules) => page.evaluate(async ({ src, rules }) => {
+    if (!window.axe) (0, eval)(src);
+    const options = rules ? { runOnly: { type: 'rule', values: rules } } : { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } };
+    const r = await window.axe.run(document, { ...options, resultTypes: ['violations'] });
+    return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`);
+  }, { src: AXE, rules });
+  const found = [];
+  for (const path of SCREENS) {
+    await go(path);
+    for (const v of await check(null)) found.push(`${path}: ${v}`);
+  }
+  for (const theme of THEMES.slice(1)) {
+    for (const path of BUSIEST) {
+      await go(path);
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      for (const v of await check(['color-contrast', 'link-in-text-block'])) found.push(`${theme} ${path}: ${v}`);
+    }
+  }
+  assert.deepEqual(found, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

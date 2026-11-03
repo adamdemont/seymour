@@ -92,9 +92,9 @@ export function DashboardScreen() {
 
   /** @type {Record<string, () => import('preact').JSX.Element>} */ const draw = {
     activity: () => <Widget id="activity" title={t('dashboard.w.activity')} empty={!act.length}>
-      <div class="activity" role="img" aria-label={t('dashboard.w.activity')}>
-        {act.slice(-60).map((d) => { const max = Math.max(1, ...act.map((x) => x.published)); return (
-          <a key={d.day} class="activity__day" href={itemsHref({ from: d.day, until: d.day })} title={`${d.day}: ${t('dashboard.published', { n: d.published })}, ${t('dashboard.read', { n: d.read })}`}>
+      <div class="activity" role="group" aria-label={t('dashboard.w.activity')}>
+        {act.slice(-60).map((d) => { const max = Math.max(1, ...act.map((x) => x.published)); const said = `${d.day}: ${t('dashboard.published', { n: d.published })}, ${t('dashboard.read', { n: d.read })}`; return (
+          <a key={d.day} class="activity__day" href={itemsHref({ from: d.day, until: d.day })} title={said} aria-label={said}>
             <span class="activity__bar" style={`height:${Math.round((d.published / max) * 100)}%`}><span class="activity__read" style={`height:${d.published ? Math.round((d.read / d.published) * 100) : 0}%`} /></span>
           </a>
         ); })}

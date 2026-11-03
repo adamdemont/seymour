@@ -77,7 +77,9 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const laterKey = modules().flatMap((m) => m.itemTypes).find((it) => it.type === item.type)?.later ?? 'items.readLater';
   const proxy = setting('image_proxy') !== false;
   return (
-    <article class={`frame__reader reader${focus ? ' reader--focus' : ''}`} aria-labelledby="reader-title" data-type={type} style={width ? `width:${width}px` : undefined}>
+    // An aside named by the item's title, as while it loads: the reader sits beside the list's
+    // main landmark, and content outside every landmark is skipped by landmark navigation.
+    <aside class={`frame__reader reader${focus ? ' reader--focus' : ''}`} aria-labelledby="reader-title" data-type={type} style={width ? `width:${width}px` : undefined}>
       <div class="reader__edge" role="separator" aria-orientation="vertical" aria-label={t('reader.resize')} title={t('reader.resize')} onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} onDblClick={() => setSetting('reader_width', 0)} />
       <div class="toolbar reader__bar">
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.back')} onClick={() => (onClose ? onClose() : navigate(listHref))}><Icon name="back" /></button>
@@ -133,6 +135,6 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
           {item.words > 0 && <span class="meta muted">{t('reader.words', { n: num(item.words) })}</span>}
         </footer>
       </div>
-    </article>
+    </aside>
   );
 }
