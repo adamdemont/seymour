@@ -701,3 +701,34 @@ test('housekeeping deletes old items past the retention setting (keeping starred
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('right-click opens a row menu that acts on the item; a swipe on a phone marks it read', { skip }, async () => {
+  site.feed = rssWith(['Menu one', 'Menu two']);
+  site.etag = 'menu-1';
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  await page.locator('tr.sy-row .sy-row__title').first().click({ button: 'right' });
+  await page.waitForSelector('.rowmenu');
+  await page.locator('.rowmenu button:has-text("Star")').click();
+  await page.waitForFunction(() => document.querySelector('tr.sy-row .sy-star')?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await page.locator('.rowmenu').count(), 0);
+  // A swipe left on a touch screen marks read (the default).
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p2 = await phone.newPage();
+  await p2.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await p2.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await p2.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await p2.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  const box = await p2.locator('tr.sy-row').first().boundingBox();
+  if (!box) throw new Error('no row');
+  const cdp = await phone.newCDPSession(p2);
+  const y = box.y + box.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + 300, y }] });
+  for (let x = 300; x >= 180; x -= 20) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: box.x + x, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await p2.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1, null, { timeout: 10000 });
+  await phone.close();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
