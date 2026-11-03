@@ -43,3 +43,11 @@ button { font: inherit; }
 
 /* The Logs tab's badge on the rail. */
 .rail__badge { position: absolute; top: 1px; right: 0; background: var(--danger); color: var(--on-danger); }
+
+/* The Items list. */
+.side__trash { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); border-top: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.items__link { color: inherit; text-decoration: none; }
+.items__link:hover { text-decoration: underline; }
+.items__date { text-align: right; }
+.items__star { width: 1%; }
+.sy-row { cursor: default; }
