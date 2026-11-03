@@ -371,25 +371,31 @@ designed now and built only if it is.
 | Encryption | hash-wasm (Argon2id) and Web Crypto | Spike 2 |
 | Charts | Chart.js, loaded with the dashboard | Planned on the Plan tab |
 | Tests | `node:test` for the data model, sync, security and relay, as now; Vitest for components; Playwright for the app in real browsers, offline too | The Phase 1 tests keep running unchanged |
-| Code quality | ESLint and Prettier, with Seymour's own rules: no raw HTML outside `ItemText`, no words outside the catalog, no module importing another | Turns the security and translation rules into checks |
+| Code quality | Seymour's own rules as tests (`scripts/rules.test.js`): no raw HTML outside `ItemText`, no words outside the catalog, no module importing another, every catalog key used and every used key present | Turns the security and translation rules into checks that need no linter setup |
 | Android | Capacitor | One code base |
 | Hosting | Cloudflare Workers on the free plan, deployed by Workers Builds | In use since October 22 |
 
 ### Layout
 
 ```
-app/          the page: shell, router, screens, components, the text catalog, styles
-core/         the core's logic: the library client, module registry, settings, setup
+app/          the page (index.html, main.jsx), screens, components, the catalog, styles
+core/         the core's logic: catalog, router, the library client, module registry, settings
 workers/      library.js, fetch.js, download.js and the service worker
 modules/      one folder per module, by number: 1.1-blogs/, 3.0-entertainment/, 13.5-folder/
-db/           the schema, keys, logbook and catalog (Phase 1)
+db/           the schema, keys, logbook and log catalog (Phase 1)
 sync/         the sync spec, merge and simulation (Phase 1)
 security/     the sanitizer, trackers, security policy and encrypted store (Phase 1)
+design/       the design system's tokens and component CSS, which the app imports as they are
 relay/        the Cloudflare Worker, with one file per outside service
-android/      the Capacitor project
+scripts/      the build, the token generator and the code-rule tests
+android/      the Capacitor project (Phase 4)
 docs/         design documents, decisions and module specs
-spikes/       Phase 1's spikes, kept as records
+spikes/       Phase 1's spikes, kept as records and served at their original addresses
+dist/         the build Cloudflare serves (not committed)
 ```
+
+Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
+`vite.config.js` and `jsconfig.json`.
 
 ### Checks on every change
 
@@ -403,8 +409,11 @@ spikes/       Phase 1's spikes, kept as records
 | Spelling | The spelling test over code, catalog and docs | US English |
 | Lists, search, changes | The measurement scripts at 100,000 items | Inside the Requirements' targets |
 
-Pull requests run these with GitHub Actions; each release adds Lighthouse and a manual
-accessibility pass, and Phase 6 the full device matrix.
+Pull requests run these with GitHub Actions (`.github/workflows/ci.yml`, since Phase 3
+slice 0); each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
+full device matrix. The code rules are `scripts/rules.test.js`; the budget is checked by
+`scripts/build.mjs`; the app's smoke test runs the build in Chromium under the real
+headers (`app/app.test.js`).
 
 ## How a refresh flows
 

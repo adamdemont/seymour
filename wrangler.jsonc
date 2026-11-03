@@ -1,5 +1,7 @@
-// Cloudflare deployment. During Phase 1 this serves the spikes as static files and
-// runs the relay (relay/src) for /api/*. Phase 3 replaces the spikes with the real app.
+// Cloudflare deployment: the app's build (dist/, made by `npm run build` before each
+// deploy) with the Phase 1 spikes inside it at their original addresses, and the relay
+// (relay/src) for /api/*. The Worker runs first for every request (relay/src/index.js):
+// it adds the app's security headers and answers a screen's address with the app's page.
 //
 // Public settings live under "vars". Secrets are set in the Cloudflare dashboard
 // (Workers & Pages > seymour > Settings > Variables and Secrets), never in this file:
@@ -14,10 +16,12 @@
   "name": "seymour",
   "main": "relay/src/index.js",
   "compatibility_date": "2026-10-01",
+  "build": { "command": "npm run build" },
   "assets": {
-    "directory": "./spikes",
+    "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": true
   },
   "observability": { "enabled": false },
   // Keep anything added in the Cloudflare dashboard when a new version deploys, so a

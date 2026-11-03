@@ -1,28 +1,39 @@
 {
   "name": "seymour",
   "private": true,
-  "description": "Seymour: a local-first feed reader. Phase 1 spikes, relay and data model.",
+  "description": "Seymour: a local-first feed reader.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"sync/**/*.test.js\" \"spikes/**/*.test.js\" \"relay/**/*.test.js\" \"security/**/*.test.js\"",
+    "test": "node --test \"scripts/**/*.test.js\" \"app/**/*.test.js\" \"core/**/*.test.js\" \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"sync/**/*.test.js\" \"spikes/**/*.test.js\" \"relay/**/*.test.js\" \"security/**/*.test.js\"",
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "measure:db": "node db/measure.js",
     "measure:logs": "node db/measure-logs.js",
     "measure:snapshot": "node sync/measure-snapshot.js",
     "simulate:sync": "node sync/simulate.js",
-    "dev": "wrangler dev",
-    "build:spike5": "node security/build-spike.js"
+    "dev": "vite",
+    "build:spike5": "node security/build-spike.js",
+    "dev:relay": "wrangler dev",
+    "build": "node scripts/build.mjs",
+    "preview": "vite preview",
+    "types": "tsc -p jsconfig.json",
+    "check": "npm test && npm run types && npm run build",
+    "tokens": "node scripts/tokens.mjs"
   },
   "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@preact/signals": "2.11.4",
     "@sqlite.org/sqlite-wasm": "3.54.1-build1",
     "dompurify": "3.4.17",
     "hash-wasm": "4.12.0",
     "playwright-core": "1.56.0",
+    "preact": "11.1.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.5",
     "wrangler": "4.148.0"
   }
 }

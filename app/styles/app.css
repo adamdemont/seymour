@@ -1,0 +1,45 @@
+/* The app's own layout rules: the frame around the design system's components
+   (design/components.css). Every value is a token. */
+
+html, body, #app { height: 100%; }
+body { overscroll-behavior: none; }
+* { box-sizing: border-box; }
+a { color: var(--accent-text); }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* The frame: rail, sidebar, main, reader (docs/screens.md, The frame). */
+.frame { display: flex; height: 100%; background: var(--canvas); }
+.frame__rail { flex: none; height: 100%; }
+.frame__side { flex: none; width: var(--sidebar-width); display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); overflow: hidden; }
+.frame__main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); overflow: hidden; }
+.frame__reader { flex: none; width: 520px; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--rule); overflow: hidden; }
+.side__title { padding: var(--space-3) var(--space-4) var(--space-1); }
+.side__list { flex: 1; overflow: auto; padding: 0 var(--space-2) var(--space-2); }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); }
+.toolbar__title { margin: 0 var(--space-2) 0 var(--space-1); }
+.toolbar__count { color: var(--muted); font-weight: 400; }
+.toolbar__gap { flex: 1; }
+.list { flex: 1; overflow: auto; }
+.muted { color: var(--muted); }
+
+/* A phone: the rail becomes a bottom bar, the sidebar a drawer, the reader the screen. */
+.frame__tabs { display: none; }
+@media (max-width: 719px) {
+  .frame { flex-direction: column; }
+  .frame__rail, .frame__side, .frame__reader { display: none; }
+  .frame__tabs { display: flex; border-top: 1px solid var(--rule); background: var(--surface); }
+  .frame__tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; flex: 1; height: 56px; color: var(--muted); text-decoration: none; }
+  .frame__tabs a[aria-current="page"] { color: var(--accent-text); }
+  .frame__main { border: 0; }
+}
+
+/* Notices float at the bottom of the frame. */
+.notices { position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: flex; flex-direction: column; gap: var(--space-2); z-index: 20; }
+@media (max-width: 719px) { .notices { bottom: 68px; width: calc(100% - var(--space-6)); } .notices .sy-notice { width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* The Logs tab's badge on the rail. */
+.rail__badge { position: absolute; top: 1px; right: 0; background: var(--danger); color: var(--on-danger); }
