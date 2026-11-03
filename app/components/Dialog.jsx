@@ -7,10 +7,16 @@ import { dialog } from '@core/dialog.js';
 
 export function Dialog() {
   const d = dialog.value;
-  const [value, setValue] = useState('');
-  const box = useRef(/** @type {HTMLInputElement | HTMLButtonElement | null} */ (null));
-  useEffect(() => { setValue(d?.value ?? ''); setTimeout(() => box.current?.focus(), 0); }, [d]);
   if (!d) return null;
+  // Keyed by the dialog's id, so each one starts with its own value and nothing resets it.
+  return <DialogBody key={d.id} d={d} />;
+}
+
+/** @param {{ d: import('@core/dialog.js').Dialog }} props */
+function DialogBody({ d }) {
+  const [value, setValue] = useState(d.value ?? '');
+  const box = useRef(/** @type {HTMLInputElement | HTMLButtonElement | null} */ (null));
+  useEffect(() => { box.current?.focus(); }, []);
   const yes = () => d.resolve(d.kind === 'text' ? value : true);
   const no = () => d.resolve(d.kind === 'text' ? null : false);
   return (
