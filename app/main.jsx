@@ -12,6 +12,7 @@ import { moduleWords } from '@core/modules.js';
 import '@modules/index.js';
 import { startChecking, checkFeeds, subscribe } from '@core/checker.js';
 import { applyAppearance, rememberedTheme } from '@core/settings.js';
+import { startUpdates } from '@core/updates.js';
 
 setCatalog('en-US', { ...en, ...moduleWords() });
 // The theme from last time until the library says otherwise, so the first paint is right.
@@ -21,4 +22,5 @@ applyAppearance();
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library, checkFeeds, subscribe };
 startChecking();
+startUpdates();
 render(<App />, /** @type {HTMLElement} */ (document.getElementById('app')));

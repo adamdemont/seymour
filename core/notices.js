@@ -6,7 +6,7 @@ import { signal } from '@preact/signals';
 
 export const UNDO_MS = 8_000;
 
-/** @typedef {{ id: number, text: string, kind: 'ok' | 'warn' | 'danger' | 'plain', undo?: () => Promise<unknown> | unknown, href?: string, hrefLabel?: string, until: number }} Notice */
+/** @typedef {{ id: number, text: string, kind: 'ok' | 'warn' | 'danger' | 'plain', undo?: () => Promise<unknown> | unknown, href?: string, hrefLabel?: string, action?: { label: string, run: () => unknown }, until: number }} Notice */
 
 /** @type {import('@preact/signals').Signal<Notice[]>} */
 export const notices = signal([]);
@@ -14,13 +14,13 @@ let seq = 0;
 
 /**
  * @param {string} text
- * @param {{ kind?: Notice['kind'], undo?: Notice['undo'], href?: string, hrefLabel?: string, ms?: number }} [opts]
+ * @param {{ kind?: Notice['kind'], undo?: Notice['undo'], href?: string, hrefLabel?: string, action?: Notice['action'], ms?: number }} [opts] ms: 0 keeps it until dismissed
  */
-export function notify(text, { kind = 'plain', undo, href, hrefLabel, ms = UNDO_MS } = {}) {
+export function notify(text, { kind = 'plain', undo, href, hrefLabel, action, ms = UNDO_MS } = {}) {
   const id = (seq += 1);
-  const n = { id, text, kind, undo, href, hrefLabel, until: Date.now() + ms };
+  const n = { id, text, kind, undo, href, hrefLabel, action, until: Date.now() + ms };
   notices.value = [...notices.value.slice(-2), n];
-  setTimeout(() => dismiss(id), ms);
+  if (ms > 0) setTimeout(() => dismiss(id), ms);
   return id;
 }
 

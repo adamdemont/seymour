@@ -35,6 +35,8 @@ export function Rail({ problems = 0, dark = true, onMenu }) {
           </a>
         );
       })}
+      <span class="sy-rail__gap" />
+      <a href="/settings" aria-label={t('rail.settings')} title={t('rail.settings')} aria-current={route.value.screen === 'settings' ? 'page' : undefined}><Icon name="settings" large /></a>
     </nav>
   );
 }

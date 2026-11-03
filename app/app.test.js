@@ -322,3 +322,41 @@ test('Appearance: a theme applies at once, every tab sees it, and it is there af
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('installed: the service worker caches the app, so it opens offline with the library intact', { skip }, async () => {
+  site.feed = rssWith(['Offline one']);
+  site.etag = 'off-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForSelector('tr.sy-row');
+  await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
+  await context.setOffline(true);
+  await page.goto(served.origin + '/items/all', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row .sy-row__title').textContent(), 'Offline one');
+  // (Playwright's offline mode doesn't reach the fetch worker, so what a check does
+  // offline is on the device checklist.)
+  await context.setOffline(false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('on a phone the sidebar is a drawer with Settings in it', { skip }, async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.frame__side').isVisible(), false);
+  await page.locator('.toolbar__menu').click();
+  await page.waitForSelector('.frame__side.is-open');
+  assert.equal(await page.locator('.frame__side a[href="/settings"]').isVisible(), true);
+  await page.locator('.frame__side a[href="/items/favorites"]').click();
+  await page.waitForURL('**/items/favorites');
+  assert.equal(await page.locator('.frame__side').isVisible(), false); // going somewhere closes it
+  await page.locator('.toolbar__menu').click();
+  await page.locator('.frame__side a[href="/settings"]').click();
+  await page.waitForURL('**/settings');
+  assert.equal(await page.locator('h1').first().textContent(), 'Appearance');
+  await context.close();
+});

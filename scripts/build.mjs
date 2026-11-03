@@ -8,6 +8,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFi
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -29,6 +30,15 @@ for (const entry of readdirSync(spikes, { withFileTypes: true })) {
   if (['manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png'].includes(entry.name)) continue; // the app's own
   cpSync(join(spikes, entry.name), join(dist, entry.name), { recursive: true, filter: (p) => !skip.has(p.split('/').at(-1)) });
 }
+
+// The service worker: the app's own files, so it opens offline (app/sw.js). Spikes,
+// fonts not yet loaded and on-demand pieces are left to the network and cached as used.
+const files = ['/index.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+for (const name of readdirSync(join(dist, 'assets'))) if (!name.endsWith('.map')) files.push(`/assets/${name}`);
+for (const name of readdirSync(join(dist, 'fonts'))) if (name.endsWith('.woff2')) files.push(`/fonts/${name}`);
+const version = createHash('sha256').update(files.map((f) => readFileSync(join(dist, f))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 12);
+writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)));
+console.log(`Service worker: ${files.length} files, version ${version}`);
 
 // The first download: the page, its stylesheet and the scripts it loads at once (not the
 // pieces loaded on demand, which Vite names by their source module).

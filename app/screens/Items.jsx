@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 import { Reader } from './Reader.jsx';
+import { Sidebar as Side, MenuButton } from '../components/Drawer.jsx';
 import { checkNow, markRead } from '@core/actions.js';
 import { setting } from '@core/settings.js';
 
@@ -26,8 +27,13 @@ function count(totals, kind, key = '') {
 function Sidebar({ totals, view }) {
   const types = totals.filter((/** @type {any} */ r) => r.kind === 'type' && r.items > 0).sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.key).localeCompare(String(b.key)));
   return (
-    <aside class="frame__side" aria-label={t('items.title')}>
-      <div class="section-title side__title">{t('items.title')}</div>
+    <Side label={t('items.title')} title={t('items.title')} foot={
+      <a href="/trash" class="body side__trash">
+        <Icon name="trash" />
+        <span class="sy-side__name">{t('rail.trash')}</span>
+        <span class="sy-count caption sy-num">{count(totals, 'trash')}</span>
+      </a>
+    }>
       <div class="sy-side side__list">
         {VIEWS.map((v) => (
           <a key={v} href={`/items/${v}`} class="body" aria-current={view === v ? 'page' : undefined}>
@@ -43,12 +49,7 @@ function Sidebar({ totals, view }) {
           </a>
         ))}
       </div>
-      <a href="/trash" class="body side__trash">
-        <Icon name="trash" />
-        <span class="sy-side__name">{t('rail.trash')}</span>
-        <span class="sy-count caption sy-num">{count(totals, 'trash')}</span>
-      </a>
-    </aside>
+    </Side>
   );
 }
 
@@ -78,6 +79,7 @@ export function ItemsScreen() {
       <Sidebar totals={all} view={view} />
       <main class={`frame__main${itemKey ? ' frame__main--reading' : ''}`} aria-labelledby="screen-title">
         <div class="toolbar">
+          <MenuButton />
           <h1 class="screen-title toolbar__title" id="screen-title">{title} <span class="meta toolbar__count sy-num">{shown}</span></h1>
           <span class="toolbar__gap" />
           {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={() => { if (confirm(t('items.markAllConfirm', { n: unreadKeys.length }))) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
