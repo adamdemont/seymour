@@ -16,6 +16,7 @@ import { SettingsScreen } from './screens/Settings.jsx';
 import { LogsScreen } from './screens/Logs.jsx';
 import { SoonScreen } from './screens/Soon.jsx';
 import { OrganizeScreen } from './screens/Organize.jsx';
+import { TrashScreen } from './screens/Trash.jsx';
 
 function Screen() {
   switch (route.value.screen) {
@@ -28,7 +29,7 @@ function Screen() {
     case 'dashboard': return <SoonScreen icon="dashboard" name={t('rail.dashboard')} release="v0.3" />;
     case 'entertainment': case 'title': return <SoonScreen icon="entertainment" name={t('rail.entertainment')} release="v0.4" />;
     case 'organize': return <OrganizeScreen />;
-    case 'trash': return <SoonScreen icon="trash" name={t('rail.trash')} release="v0.2" />;
+    case 'trash': return <TrashScreen />;
     default: return <SoonScreen icon="inbox" name={t('app.notFound')} release="v0.2" />;
   }
 }

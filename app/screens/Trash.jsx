@@ -1,0 +1,96 @@
+// The Trash (docs/screens.md, "Trash"): items, feeds, categories and tags, each with
+// Restore and Delete for good, one or several, and Empty Trash. Deleting for good asks
+// first and says it can't be undone (0.1.1, 0.1.2).
+
+import { useState } from 'preact/hooks';
+import { t, num } from '@core/catalog.js';
+import { route } from '@core/router.js';
+import { useQuery } from '@core/use-query.js';
+import { when } from '@core/time.js';
+import { restore, deleteForGood, emptyTrash } from '@core/actions.js';
+import { library } from '@core/library.js';
+import { Icon } from '../components/Icon.jsx';
+import { EmptyState } from '../components/EmptyState.jsx';
+import { Sidebar, MenuButton } from '../components/Drawer.jsx';
+
+const KINDS = /** @type {const} */ ([['items', 'Items', 'trash.items'], ['feeds', 'Feeds', 'trash.feeds'], ['categories', 'Categories', 'trash.categories'], ['tags', 'Tags', 'trash.tags']]);
+
+export function TrashScreen() {
+  const kind = KINDS.find((k) => k[0] === route.value.params.kind) ?? KINDS[0];
+  const [, table, query] = kind;
+  const counts = useQuery('trash.counts');
+  const q = useQuery(query);
+  const rows = /** @type {any[]} */ (q.result.value ?? []);
+  const c = /** @type {any} */ (counts.result.value ?? {});
+  const [picked, setPicked] = useState(/** @type {Set<string>} */ (new Set()));
+  const chosen = rows.filter((r) => picked.has(r.key));
+  const keysOf = (/** @type {any[]} */ list) => list.map((r) => r.key);
+  const forGood = async (/** @type {any[]} */ list) => {
+    if (!list.length) return;
+    if (!confirm(t('trash.deleteConfirm', { n: list.length }))) return;
+    await deleteForGood(table, keysOf(list));
+    setPicked(new Set());
+  };
+  const empty = async () => {
+    const total = (c.items ?? 0) + (c.feeds ?? 0) + (c.categories ?? 0) + (c.tags ?? 0);
+    if (!total || !confirm(t('trash.emptyConfirm', { n: total }))) return;
+    const [items, feeds, categories, tags] = await Promise.all(['trash.items', 'trash.feeds', 'trash.categories', 'trash.tags'].map((name) => /** @type {Promise<any[]>} */ (library.query(name, { limit: 100000 }))));
+    await emptyTrash({ Items: keysOf(items), Feeds: keysOf(feeds), Categories: keysOf(categories), Tags: keysOf(tags) });
+  };
+  const toggle = (/** @type {string} */ key) => { const n = new Set(picked); if (n.has(key)) n.delete(key); else n.add(key); setPicked(n); };
+  return (
+    <>
+      <Sidebar label={t('rail.trash')} title={t('rail.trash')}>
+        <nav class="sy-side side__list" aria-label={t('rail.trash')}>
+          {KINDS.map(([k]) => (
+            <a key={k} href={`/trash/${k}`} class="body" aria-current={kind[0] === k ? 'page' : undefined}>
+              <span class="sy-side__name">{t(`trash.kind.${k}`)}</span>
+              <span class="sy-count caption sy-num">{c[k] ? num(c[k]) : ''}</span>
+            </a>
+          ))}
+        </nav>
+      </Sidebar>
+      <main class="frame__main" aria-labelledby="screen-title">
+        <div class="toolbar">
+          <MenuButton />
+          <h1 class="screen-title toolbar__title" id="screen-title">{t('rail.trash')} <span class="meta toolbar__count">{t(`trash.kind.${kind[0]}`)}</span></h1>
+          <span class="toolbar__gap" />
+          {chosen.length > 0 && <button class="sy-btn label" type="button" onClick={async () => { await restore(table, keysOf(chosen), rows); setPicked(new Set()); }}><Icon name="undo" />{t('trash.restore', { n: chosen.length })}</button>}
+          {chosen.length > 0 && <button class="sy-btn sy-btn--danger label" type="button" onClick={() => forGood(chosen)}><Icon name="trash" />{t('trash.deleteForGood', { n: chosen.length })}</button>}
+          <button class="sy-btn sy-btn--quiet label" type="button" onClick={empty}>{t('trash.empty')}</button>
+        </div>
+        <div class="list">
+          {q.loading.value ? null : rows.length === 0 ? (
+            <EmptyState icon="trash" title={t('trash.empty.title')} text={t('trash.empty.text', { days: 30 })} />
+          ) : (
+            <table class="sy-table" aria-label={t(`trash.kind.${kind[0]}`)}>
+              <thead>
+                <tr>
+                  <th class="trash__pick"><label class="sy-check"><input type="checkbox" aria-label={t('bulk.selectAll')} checked={chosen.length === rows.length} onChange={(e) => setPicked(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? new Set(keysOf(rows)) : new Set())} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></th>
+                  <th class="label">{t('feeds.column.name')}</th>
+                  <th class="label">{t('trash.column.from')}</th>
+                  <th class="label">{t('trash.column.when')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.key} class="sy-row" aria-selected={picked.has(r.key) ? 'true' : 'false'}>
+                    <td class="trash__pick"><label class="sy-check"><input type="checkbox" aria-label={r.name} checked={picked.has(r.key)} onChange={() => toggle(r.key)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></td>
+                    <td class="item-title">{r.name}</td>
+                    <td class="meta">{r.feedName ?? (r.level ? t(`organize.level.${r.level}`) : r.type ? t(`feedType.${r.type}`) : '')}{r.items ? ` · ${t('items.count', { n: r.items })}` : ''}{r.trashedWith ? ` · ${t('trash.withParent')}` : ''}</td>
+                    <td class="meta">{when(r.trashedAt)}</td>
+                    <td class="trash__actions">
+                      <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => restore(table, [r.key], rows)}>{t('trash.restoreOne')}</button>
+                      <button class="sy-btn sy-btn--quiet label trash__forGood" type="button" onClick={() => forGood([r])}>{t('trash.deleteOne')}</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}

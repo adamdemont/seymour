@@ -8,8 +8,8 @@ import { navigate } from '@core/router.js';
 import { setting } from '@core/settings.js';
 import { favorite } from '@core/actions.js';
 
-/** @param {{ row: any, selected?: boolean, href: string, color?: string | null }} props */
-export function ItemRow({ row, selected = false, href, color: given }) {
+/** @param {{ row: any, selected?: boolean, href: string, color?: string | null, picked?: boolean, onPick?: () => void, picking?: boolean }} props */
+export function ItemRow({ row, selected = false, href, color: given, picked = false, onPick, picking = false }) {
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
   const thread = given ?? row.categoryColor;
   const color = thread ? { '--uc': thread } : undefined;
@@ -19,7 +19,15 @@ export function ItemRow({ row, selected = false, href, color: given }) {
     navigate(href);
   };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
+      {onPick && (
+        <td class={`items__pick${picking ? ' is-picking' : ''}`}>
+          <label class="sy-check" onClick={(e) => e.stopPropagation()}>
+            <input type="checkbox" aria-label={t('bulk.pick', { name: row.name })} checked={picked} onChange={onPick} />
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+          </label>
+        </td>
+      )}
       <td class="sy-row__lead">
         <span>
           <span class="sy-thread" style={color} />

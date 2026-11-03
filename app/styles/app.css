@@ -194,3 +194,14 @@ button { font: inherit; }
 .org__color .sy-dot { width: 12px; height: 12px; background: var(--uc); }
 .org__delete { color: var(--danger); }
 @media (max-width: 719px) { .org__row { flex-wrap: wrap; } }
+
+/* Search, bulk selection and the Trash. */
+.items__search { width: min(320px, 100%); }
+.bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-3); background: var(--accent-soft); border-bottom: 1px solid var(--rule); }
+.items__pick, .trash__pick { width: 1%; padding-right: 0 !important; }
+.sy-row .items__pick .sy-check { opacity: 0; }
+.sy-row:hover .items__pick .sy-check, .sy-row:focus-within .items__pick .sy-check, .items__pick.is-picking .sy-check, .sy-row.is-picked .sy-check { opacity: 1; }
+.sy-row.is-picked { background: var(--accent-soft); }
+.trash__actions { white-space: nowrap; text-align: right; }
+.trash__forGood { color: var(--danger); }
+@media (max-width: 719px) { .items__search { order: 9; flex-basis: 100%; } .sy-row .items__pick .sy-check { opacity: 1; } }
