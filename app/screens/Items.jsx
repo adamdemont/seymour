@@ -26,6 +26,7 @@ import { exact } from '@core/time.js';
 import { setSetting } from '@core/settings.js';
 import { load } from '@core/player.js';
 import { ResumeMarker } from '../components/Player.jsx';
+import { keepOffline } from '@core/offline.js';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
 import { ask } from '@core/dialog.js';
@@ -162,6 +163,7 @@ function whichView(/** @type {Record<string, string>} */ p, /** @type {URLSearch
   if (p.tkey) return { view: `tag:${p.tkey}`, query: 'items.tag', params: { tagKey: p.tkey }, href: `/items/tag/${encodeURIComponent(p.tkey)}`, q: '' };
   if (p.type) return { view: `type:${p.type}`, query: 'items.type', params: { type: p.type }, href: `/items/type/${encodeURIComponent(p.type)}`, q: '' };
   const view = VIEWS.includes(p.view ?? '') ? p.view : 'unread';
+  if (view === 'offline') return { view, query: 'items.offline', params: {}, href: '/items/offline', q: '' };
   return { view, query: 'items.view', params: { view }, href: `/items/${view}`, q: '' };
 }
 
@@ -281,12 +283,15 @@ export function ItemsScreen() {
             <span class="toolbar__gap" />
             <button class="sy-btn label" type="button" onClick={() => { markRead(chosen.map((r) => r.key), true, { quiet: false }); setPicked(new Set()); }}><Icon name="check" />{t('reader.markRead')}</button>
             <button class="sy-btn label" type="button" onClick={() => { markRead(chosen.map((r) => r.key), false, { quiet: false }); setPicked(new Set()); }}>{t('reader.markUnread')}</button>
+            <button class="sy-btn label" type="button" onClick={() => { keepOffline(chosen.map((r) => r.key)); setPicked(new Set()); }}><Icon name="offline" />{t('offline.keep')}</button>
             <CategoryPicker id="bulk-filing" value={null} compact onChange={(k) => { const name = k ? (cats.find((c) => c.key === k)?.name ?? '') : t('filing.none.Category'); fileItems(chosen.map((r) => r.key), k, name, chosen.map((r) => ({ key: r.key, categoryKey: r.categoryKey ?? null }))); setPicked(new Set()); }} />
             <button class="sy-btn sy-btn--danger label" type="button" onClick={() => { trashItems(chosen.map((r) => r.key)); setPicked(new Set()); }}><Icon name="trash" />{t('reader.delete')}</button>
           </div>
         )}
         <div class="list">
-          {items.loading.value ? null : rows.length === 0 ? (
+          {items.loading.value ? null : rows.length === 0 ? (view === 'offline' ? (
+            <EmptyState icon="offline" title={t('offline.empty.title')} text={t('offline.empty.text')} actions={<a class="sy-btn label" href="/settings/storage">{t('offline.empty.storage')}</a>} />
+          ) : (
             <EmptyState
               icon="inbox"
               title={t('items.empty.title')}
@@ -300,7 +305,7 @@ export function ItemsScreen() {
                 </>
               }
             />
-          ) : layout === 'cards' || layout === 'magazine' ? (
+          )) : layout === 'cards' || layout === 'magazine' ? (
             <div class={`cards${layout === 'magazine' ? ' cards--magazine' : ''}`} aria-label={title}>
               {rows.map((row) => <ItemCard key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} magazine={layout === 'magazine'} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
             </div>

@@ -26,6 +26,8 @@ import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
 import { library } from '@core/library.js';
 import { wantsFullText } from '@core/full-text-wants.js';
+import { downloadDialog, dataSaving } from '@core/offline.js';
+import { KeepButton, OfflineStatus, useSavedImages } from '../components/Offline.jsx';
 // The extractor loads only when an article is wanted.
 const fullText = () => import('@core/full-text.js');
 
@@ -49,6 +51,10 @@ function TypePart({ item }) {
 export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null }, onClose }) {
   const q = useQuery('items.one', { key: itemKey });
   const item = /** @type {any} */ (q.result.value);
+  // What's kept of it on this device (0.3.2): its saved images show from the device.
+  const copies = useQuery('offline.forItem', { key: itemKey });
+  const offlineRows = /** @type {any[]} */ (copies.result.value ?? []);
+  const saved = useSavedImages(offlineRows);
   const markOnOpen = setting('mark_read_on_open') !== false;
   useEffect(() => {
     if (item && item.unread && markOnOpen) markRead([item.key], true);
@@ -108,6 +114,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} title={t('items.column.favorite')} onClick={() => favorite(item.key, !item.favorite)}><Icon name="star" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.saved ? 'true' : 'false'} aria-label={t(laterKey)} title={t(laterKey)} onClick={() => save(item.key, !item.saved)}><Icon name="bookmark" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={item.read ? t('reader.markUnread') : t('reader.markRead')} title={item.read ? t('reader.markUnread') : t('reader.markRead')} onClick={() => markRead([item.key], !item.read)}><Icon name={item.read ? 'inbox' : 'check'} /></button>
+        <KeepButton item={item} />
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-haspopup="dialog" aria-label={t('reader.download')} title={t('reader.download')} onClick={() => { downloadDialog.value = { key: item.key }; }}><Icon name="download" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.delete')} title={t('reader.delete')} onClick={async () => { await trashItems([item.key]); navigate(listHref); }}><Icon name="trash" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={focus ? 'true' : 'false'} aria-label={t('reader.focus')} title={t('reader.focus')} onClick={() => setSetting('focus_mode', !focus)}><Icon name="filter" /></button>
       </div>
@@ -124,6 +132,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             {minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
             {item.trackers > 0 && <span class="muted">{t('reader.trackers', { n: item.trackers })}</span>}
           </p>
+          <OfflineStatus rows={offlineRows} itemKey={item.key} />
           <div class="reader__filing">
             <CategoryPicker id="reader-filing" value={item.categoryKey ?? null} onChange={(key) => fileItem(item.key, key)} compact />
             <TagPicker itemKey={item.key} />
@@ -136,8 +145,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         </header>
         {playable(item) && <PlayerPanel item={item} />}
         <TypePart item={item} />
-        {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={proxy ? proxyImage('')(item.imageUrl) : item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
-        <ItemText html={html} base={item.url} proxy={proxy} class="reader__text item-text" />
+        {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={saved.get(item.imageUrl) ?? (proxy ? proxyImage('')(item.imageUrl) : item.imageUrl)} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+        <ItemText html={html} base={item.url} proxy={proxy} saved={saved} smaller={dataSaving.value} class="reader__text item-text" />
         {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}
         <section class="reader__notes">
           <label class="label" for="reader-notes">{t('reader.notes')}</label>

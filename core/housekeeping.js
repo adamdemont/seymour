@@ -1,11 +1,14 @@
 // Housekeeping, once a day in the tab in charge: items older than the Storage setting
 // go for good (favorites, saved and offline ones stay), the Trash empties what has sat
-// there past its days, and the logbook purges by the Logs settings. Each deletion is a
-// change every device honors.
+// there past its days (offline copies included, with their files), the files are matched
+// to their copies again (core/offline-manager.js), and the logbook purges by the Logs
+// settings. Each deletion of an item, feed or the like is a change every device honors;
+// offline copies are this device's own.
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { setting, loaded } from './settings.js';
+import { deleteCopies, sweepSoon } from './offline.js';
 
 const DAY = 24 * 3600_000;
 const LAST = 'seymour.housekeeping';
@@ -30,6 +33,12 @@ export async function runHousekeeping(now = Date.now()) {
     await library.logEvent('trash.emptied', { count: due.length }, {});
     done.emptied = due.length;
   }
+  const copies = await library.query('offline.trashDue', { before: now - trashDays * DAY }).catch(() => []);
+  if (copies.length) {
+    await deleteCopies(copies.map((/** @type {any} */ r) => r.id), { quiet: true }).catch(() => {});
+    done.emptied += copies.length;
+  }
+  await sweepSoon();
   const logDays = Number(setting('log_retention_days')) || 0;
   await library.request('logPurge', { opts: { keepDays: logDays > 0 ? logDays : null } }, { write: true }).catch(() => {});
   try { localStorage.setItem(LAST, String(now)); } catch { /* private window */ }

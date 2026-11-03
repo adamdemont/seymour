@@ -5,6 +5,7 @@
 import { library } from './library.js';
 import { notify } from './notices.js';
 import { t } from './catalog.js';
+import { sweepSoon } from './offline.js';
 
 /** @param {string[]} keys @param {Record<string, unknown>} v */
 const setAll = (keys, v) => library.change([{ o: 'set', t: 'Items', ks: keys, v }]);
@@ -61,6 +62,7 @@ export async function deleteForGood(/** @type {TrashTable} */ table, /** @type {
   await library.change([{ o: 'del', t: table, ks: keys }]);
   await library.logEvent('trash.deleted', { count: keys.length }, {});
   notify(t('notice.deletedForGood', { n: keys.length }));
+  if (table === 'Items' || table === 'Feeds') sweepSoon(); // their offline copies' files go too
 }
 
 /** Empties the Trash: everything in it, deleted for good. */
@@ -72,4 +74,5 @@ export async function emptyTrash(/** @type {Record<TrashTable, string[]>} */ eve
   await library.change(changes);
   await library.logEvent('trash.emptied', { count }, {});
   notify(t('notice.emptied', { n: count }));
+  sweepSoon();
 }

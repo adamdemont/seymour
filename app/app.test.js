@@ -10,6 +10,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { crc32, deflateSync, inflateRawSync, inflateSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
+import { entriesOf } from '../core/zip.js';
 import { launch, chromiumPath } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
 import { fakeClouds } from '../sync/cloud/fakes.js';
@@ -66,11 +69,40 @@ ${Array.from({ length: n }, (_, i) => `<item><title>Episode ${i + 1}: ${['Pitche
 <podcast:transcript url="${origin}/__transcript.vtt" type="text/vtt"/><podcast:chapters url="${origin}/__chapters.json" type="application/json+chapters"/></item>`).join('\n')}
 </channel></rss>`;
 
+// A small picture for the articles kept offline: 24 by 16 pixels of green, as a PNG.
+const IMAGE = (() => {
+  const w = 24, h = 16;
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) raw.set([46, 158, 68, 255], y * (w * 4 + 1) + 1 + x * 4);
+  const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body)); return Buffer.concat([len, body, crc]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+})();
+// An episode whose first download drops partway (spike 4's resume test): its first 96 KB
+// arrive slowly, then the connection is cut; later requests are answered as asked.
+const cut = { armed: true, ranges: /** @type {string[]} */ ([]) };
+function sendCut(req, res) {
+  cut.ranges.push(req.headers.range ?? '');
+  if (!cut.armed || req.headers.range) { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
+  cut.armed = false;
+  res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': EPISODE.length, 'accept-ranges': 'bytes', 'last-modified': 'Mon, 02 Nov 2026 09:00:00 GMT', 'cache-control': 'no-store' });
+  let sent = 0;
+  const step = () => {
+    if (sent >= 96 * 1024) { res.destroy(); return; }
+    res.write(EPISODE.subarray(sent, sent + 8 * 1024));
+    sent += 8 * 1024;
+    setTimeout(step, 120);
+  };
+  step();
+}
+
 function serveDist() {
   const app = headers(APP);
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/__podcast') { res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' }); res.end(site.podcast); return; }
+    if (url.pathname === '/__image.png') { site.imageHits = (site.imageHits ?? 0) + 1; res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); res.end(IMAGE); return; }
+    if (url.pathname === '/__cut.wav') { sendCut(req, res); return; }
     if (url.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
     if (url.pathname === '/__transcript.vtt') { res.writeHead(200, { 'content-type': 'text/vtt', 'cache-control': 'no-store' }); res.end(TRANSCRIPT); return; }
     if (url.pathname === '/__chapters.json') { res.writeHead(200, { 'content-type': 'application/json+chapters', 'cache-control': 'no-store' }); res.end(CHAPTERS); return; }
@@ -79,6 +111,8 @@ function serveDist() {
       const target = new URL(url.searchParams.get('url') ?? '', 'http://x');
       site.relayed.push(target.href);
       if (target.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
+      // As the relay answers a page's own fetch: the site's status and final address in headers.
+      if (target.pathname === '/__image.png') { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'x-seymour-final-url': target.href, 'cache-control': 'no-store' }); res.end(IMAGE); return; }
       res.writeHead(404); res.end(); return;
     }
     if (url.pathname === '/api/svc/podcastIndex/search') {
@@ -1710,11 +1744,324 @@ test('Sync: a new device starts from another device\'s snapshot, keeping its own
 // and its best practices in the default theme, and the busiest screens pass its contrast
 // check in every theme. The page is opened without the security policy here, only so axe
 // can run in it; the other tests hold the policy.
+/* ------------------------------------------------------------------ offline and storage (0.3) */
+
+// Another origin on the same server, for what the sanitizer won't let point back at the
+// app: an article's picture. The page's policy refuses plain http, so the picture comes
+// through the relay, and once saved shows from the device.
+const elsewhere = () => served.origin.replace('127.0.0.1', 'localhost');
+const offlineFeed = () => `<?xml version="1.0"?><rss version="2.0"><channel><title>Pitcher Notes</title><link>https://pitchers.example/</link>
+<item><title>Pitchers of Borneo</title><guid>pn-1</guid><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate>
+<description><![CDATA[<p>The biggest pitchers grow on Mount Kinabalu.</p><p><img src="${elsewhere()}/__image.png" alt="A green pitcher"></p>]]></description></item>
+<item><title>Listening: the pitcher hour</title><guid>pn-2</guid><pubDate>${new Date(Date.now() - 7200_000).toUTCString()}</pubDate>
+<description>An episode.</description><enclosure url="${served.origin}/__cut.wav" type="audio/wav" length="${EPISODE.length}"/></item>
+<item><title>A summary only</title><link>${served.origin}/__article</link><guid>pn-3</guid><pubDate>${new Date(Date.now() - 10800_000).toUTCString()}</pubDate>
+<description>Just a line.</description></item>
+</channel></rss>`;
+const sha = (/** @type {Buffer | Uint8Array} */ b) => createHash('sha256').update(b).digest('hex');
+/** A saved file's bytes, by its path under offline/, as hex of its SHA-256. */
+const savedHash = (page, path) => page.evaluate(async (p) => {
+  let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('offline');
+  const parts = p.split('/');
+  const name = parts.pop();
+  for (const x of parts) dir = await dir.getDirectoryHandle(x);
+  const bytes = await (await (await dir.getFileHandle(name)).getFile()).arrayBuffer();
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+}, path);
+const copiesOf = (page, key) => page.evaluate((k) => window.seymour.library.query('offline.forItem', { key: k }), key);
+
+test('Keep offline saves an article\'s text and images and an episode\'s file, resuming after the connection drops; the badge, Offline and Storage show them; with no connection they read and play from the device', { skip, timeout: 120_000 }, async () => {
+  cut.armed = true;
+  cut.ranges = [];
+  site.feed = offlineFeed();
+  site.etag = 'off-keep-1';
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  // The test browser allows about 500 MB, which the default stop level (500 MB left) would all keep spare.
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'storage_stop_mb', values: { value: 0 } }]));
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  const keys = Object.fromEntries((await page.evaluate(() => window.seymour.library.query('items.view', { view: 'all' }))).map((r) => [r.name, r.key]));
+  const article = keys['Pitchers of Borneo'], episode = keys['Listening: the pitcher hour'], summary = keys['A summary only'];
+  // The reader's Keep offline: the text, and the picture, which comes through the relay.
+  await page.locator('tr.sy-row', { hasText: 'Pitchers of Borneo' }).locator('a.items__link').click();
+  await page.locator('.reader__bar button[aria-label="Keep offline"]').click();
+  await until(page, async (k) => { const rows = await window.seymour.library.query('offline.forItem', { key: k }); return rows.length === 2 && rows.every((r) => r.status === 'Done'); }, article, { timeout: 20000 });
+  const [text, images] = await copiesOf(page, article);
+  assert.deepEqual([text.kind, text.reason, images.kind, images.path], ['Text', 'You', 'Images', `${images.id}/`]);
+  assert.equal(await savedHash(page, `${images.id}/0`), sha(IMAGE));
+  assert.ok(site.relayed.some((u) => u.endsWith('/__image.png')), 'the picture came through the relay, as the policy refuses plain http');
+  await page.waitForSelector('.reader__bar button[aria-label="Remove the offline copy"][aria-pressed="true"]');
+  await page.waitForFunction(() => document.querySelector('.reader__text img')?.getAttribute('src')?.startsWith('blob:'));
+  assert.equal(await page.locator('.reader__text img').evaluate((img) => img.complete && img.naturalWidth), 24, 'the saved picture shows from the device');
+  assert.match(await page.locator('.offline__status').textContent(), /Kept offline on this device/);
+  // The row's menu: Keep offline for the episode. Its first download drops partway, after
+  // showing its progress in the row; it carries on from there and checks it's the same file.
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.locator('tr.sy-row', { hasText: 'Listening' }).click({ button: 'right' });
+  await page.locator('.rowmenu [role="menuitem"]', { hasText: 'Keep offline' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.offline__badge--saving')].some((e) => /^\d+%$/.test(e.textContent ?? '')), null, { timeout: 15000 });
+  await until(page, async (k) => (await window.seymour.library.query('offline.forItem', { key: k })).find((r) => r.kind === 'Media')?.status === 'Done', episode, { timeout: 40000 });
+  const media = (await copiesOf(page, episode)).find((r) => r.kind === 'Media');
+  assert.equal(media.bytes, EPISODE.length, 'its size is the file\'s');
+  assert.equal(media.checkModified, 'Mon, 02 Nov 2026 09:00:00 GMT');
+  assert.equal(await savedHash(page, media.path), sha(EPISODE), 'every byte, with no gap or repeat at the join');
+  assert.equal(cut.ranges.length, 2, `two requests: ${cut.ranges.join(', ')}`);
+  const from = Number(/^bytes=(\d+)-$/.exec(cut.ranges[1])?.[1]);
+  assert.ok(from > 0 && from < EPISODE.length, `the second carried on from ${cut.ranges[1]}`);
+  // Keep offline for a summary: the whole article comes with it (1.1.2's extractor).
+  await page.evaluate((k) => window.seymour.offline.keepOffline([k]), summary);
+  await until(page, async (k) => !!(await window.seymour.library.query('items.one', { key: k }))?.fullContent, summary, { timeout: 20000 });
+  // The badge on each, Offline in the sidebar with its count, and the Storage screen's list with real sizes.
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row .offline__badge--kept').length === 3, null, { timeout: 15000 });
+  assert.equal((await page.locator('.frame__side a[href="/items/offline"] .sy-count').textContent())?.trim(), '3');
+  await page.locator('.frame__side a[href="/items/offline"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  await page.goto(served.origin + '/settings/storage', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('.storage__table tbody tr').length === 3);
+  assert.match(await page.locator('.storage__table tbody tr', { hasText: 'Listening' }).textContent(), /Episode.*31\d(\.\d)? KB/);
+  assert.match(await page.locator('.storage__parts').textContent(), /Kept offline: 3 items/);
+  // No connection: the article opens with its picture, and the episode plays from the device.
+  await context.setOffline(true);
+  await page.goto(`${served.origin}/items/offline/${encodeURIComponent(article)}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForFunction(() => { const img = document.querySelector('.reader__text img'); return img?.getAttribute('src')?.startsWith('blob:') && img.complete && img.naturalWidth === 24; }, null, { timeout: 10000 });
+  const requests = cut.ranges.length;
+  await page.goto(`${served.origin}/items/offline/${encodeURIComponent(episode)}`, { waitUntil: 'load' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.locator('.reader .player-panel button', { hasText: 'Play' }).click();
+  await page.waitForFunction(() => window.seymour.player.playing.value && window.seymour.player.time.value > 0.5, null, { timeout: 15000 });
+  assert.equal(cut.ranges.length, requests, 'nothing was fetched to play it');
+  await page.evaluate(() => window.seymour.player.close());
+  await context.setOffline(false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a feed kept offline saves each new item as it arrives; the recent-reading cache keeps the newest unread items\' text, as many as set, and off is honored', { skip, timeout: 90_000 }, async () => {
+  site.feed = rssWith(['Cache one', 'Cache two', 'Cache three']);
+  site.etag = 'cache-1';
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  const reasons = () => page.evaluate(async () => {
+    const out = {};
+    for (const r of await window.seymour.library.query('items.view', { view: 'all' })) out[r.name] = (await window.seymour.library.query('offline.forItem', { key: r.key })).map((c) => `${c.kind}:${c.reason}`).join(' ');
+    return out;
+  });
+  // The feed's Keep new items offline (this device's own setting), then a new item arrives.
+  await page.goto(`${served.origin}/feeds/${encodeURIComponent(sub.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.feed__settings label', { hasText: 'Keep new items offline' }).click();
+  await until(page, async (k) => (await window.seymour.library.query('feeds.one', { key: k })).keepOffline === 1, sub.key);
+  site.feed = rssWith(['Cache one', 'Cache two', 'Cache three', 'Cache four']);
+  site.etag = 'cache-2';
+  await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  await until(page, async () => {
+    const rows = await window.seymour.library.query('items.view', { view: 'all' });
+    const four = rows.find((r) => r.name === 'Cache four');
+    return four && (await window.seymour.library.query('offline.forItem', { key: four.key })).some((c) => c.reason === 'Feed' && c.status === 'Done');
+  }, null, { timeout: 15000 });
+  // The cache: the newest unread, up to the setting; the one the feed kept keeps its reason.
+  await until(page, async () => (await window.seymour.library.query('offline.summary')).cached === 3, null, { timeout: 15000 });
+  let r = await reasons();
+  assert.equal(r['Cache four'], 'Text:Feed');
+  assert.deepEqual([r['Cache one'], r['Cache two'], r['Cache three']], ['Text:Cache', 'Text:Cache', 'Text:Cache']);
+  assert.equal((await page.evaluate(() => window.seymour.library.query('totals.sidebar'))).find((x) => x.kind === 'offline').items, 1, 'the cache isn\'t what Offline lists');
+  // The number is adjustable: two newest unread now, and reading one moves it along.
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'recent_cache_items', values: { value: 2 } }]));
+  await until(page, async () => (await window.seymour.library.query('offline.summary')).cached === 1, null, { timeout: 15000 });
+  r = await reasons();
+  assert.equal(r['Cache three'], 'Text:Cache', 'the newest two unread are four (the feed\'s) and three');
+  await page.evaluate(async () => { const rows = await window.seymour.library.query('items.view', { view: 'all' }); await window.seymour.library.change([{ o: 'set', t: 'Items', k: rows.find((x) => x.name === 'Cache three').key, v: { ReadAt: Date.now() } }]); });
+  await until(page, async () => { const rows = await window.seymour.library.query('items.view', { view: 'all' }); const two = rows.find((x) => x.name === 'Cache two'); return (await window.seymour.library.query('offline.forItem', { key: two.key })).some((c) => c.reason === 'Cache'); }, null, { timeout: 20000 });
+  // Off, from Storage settings.
+  await page.goto(served.origin + '/settings/storage', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-recent_cache_items', '0');
+  await until(page, async () => (await window.seymour.library.query('offline.summary')).cached === 0, null, { timeout: 15000 });
+  assert.match(await page.locator('.storage__parts').textContent(), /Recent-reading cache: off/);
+  assert.equal((await reasons())['Cache four'], 'Text:Feed', 'what the feed kept stays');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the Storage screen\'s meter follows the levels you set and warns under 1 GB; removing just the copy keeps the item, removing the item too moves it to the Trash, and each says the space it frees', { skip, timeout: 90_000 }, async () => {
+  site.feed = rssWith(['Space one', 'Space two', 'Space three']);
+  site.etag = 'space-1';
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  // What the browser says is free, set by the test.
+  await context.addInitScript(() => {
+    const free = Number(localStorage.getItem('test.free') ?? 10 * 2 ** 30);
+    navigator.storage.estimate = async () => ({ quota: free + 50e6, usage: 50e6 });
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const at = async (free) => {
+    await page.evaluate((f) => localStorage.setItem('test.free', String(f)), free);
+    await page.goto(served.origin + '/settings/storage', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.waitForSelector('.storage__meter .sy-meter__level');
+    return page.locator('.storage__meter').evaluate((el) => ({ level: ['ok', 'warn', 'danger'].find((l) => el.classList.contains(`sy-meter--${l}`)), text: el.textContent }));
+  };
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  let m = await at(10 * 2 ** 30);
+  assert.equal(m.level, 'ok');
+  assert.match(m.text, /Plenty of space/);
+  m = await at(2 * 2 ** 30);
+  assert.equal(m.level, 'warn');
+  assert.match(m.text, /Getting low/);
+  await page.selectOption('#setting-storage_red_gb', '3');
+  await page.waitForFunction(() => document.querySelector('.storage__meter')?.classList.contains('sy-meter--danger'));
+  assert.match(await page.locator('.storage__meter').textContent(), /Under 3 GB free/);
+  assert.equal(await page.locator('.storage__warning').count(), 0, 'the warning is for under 1 GB');
+  m = await at(0.5 * 2 ** 30);
+  assert.match(m.text, /Under 1 GB free: 512 MB left/);
+  // Two items kept offline, one of them read; the quick pick and the space each frees.
+  await at(10 * 2 ** 30);
+  const keys = await page.evaluate(async () => Object.fromEntries((await window.seymour.library.query('items.view', { view: 'all' })).map((r) => [r.name, r.key])));
+  await page.evaluate(async (k) => {
+    await window.seymour.offline.keepOffline([k['Space one'], k['Space two']]);
+    await window.seymour.library.change([{ o: 'set', t: 'Items', k: k['Space one'], v: { ReadAt: Date.now(), CategoryID: null } }]);
+  }, keys);
+  await page.waitForFunction(() => document.querySelectorAll('.storage__table tbody tr').length === 2, null, { timeout: 15000 });
+  await page.locator('.storage__picks button', { hasText: 'Already read' }).click();
+  assert.match(await page.locator('.storage__bulk').textContent(), /1 selected, \d+ bytes/);
+  await page.locator('.storage__bulk button', { hasText: 'Remove the copies' }).click();
+  await page.waitForSelector('.sy-notice', { hasText: 'Moved the offline copy to the Trash' });
+  assert.match(await page.locator('.sy-notice').last().textContent(), /Moved the offline copy to the Trash: \d+ bytes, freed when it’s emptied/);
+  await page.waitForFunction(() => document.querySelectorAll('.storage__table tbody tr').length === 1);
+  const one = await page.evaluate((k) => window.seymour.library.query('items.one', { key: k }), keys['Space one']);
+  assert.ok(one && !one.trashedAt, 'the item stays');
+  assert.equal((await copiesOf(page, keys['Space one']))[0].trashedAt > 0, true, 'its copy is in the Trash');
+  await page.goto(served.origin + '/trash/offline', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-table tbody tr');
+  assert.match(await page.locator('.sy-table tbody tr').textContent(), /Space one.*\d+ bytes/);
+  await page.locator('.sy-table tbody tr .trash__forGood').click();
+  await answerDialog(page);
+  await page.waitForSelector('.sy-notice', { hasText: 'Deleted for good, freeing' });
+  assert.deepEqual(await copiesOf(page, keys['Space one']), []);
+  // The item too: to the Trash with its copy, saying the space.
+  await page.goto(served.origin + '/settings/storage', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.storage__table tbody tr');
+  await page.locator('.storage__table tbody tr input[type="checkbox"]').check();
+  await page.locator('.storage__bulk button', { hasText: 'Remove the items too' }).click();
+  await page.waitForSelector('.sy-notice', { hasText: 'Moved 1 item to the Trash with its offline copy' });
+  assert.ok((await page.evaluate((k) => window.seymour.library.query('trash.items'), keys['Space two'])).some((r) => r.key === keys['Space two']));
+  await page.waitForFunction(() => /In the Trash: the offline copies of 1 item/.test(document.querySelector('.storage__parts')?.textContent ?? ''));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/** A downloaded file's bytes. */
+const downloaded = async (download) => readFileSync(await download.path());
+
+test('Download makes an article a Word document, a PDF, a web page, Markdown and text, an event a calendar file and an episode its file as published, kept in Seymour or saved to the device', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'storage_stop_mb', values: { value: 0 } }]));
+  const content = `<h2>Where they grow</h2><p>Mostly in <strong>Borneo</strong>, some <em>elsewhere</em>; see <a href="https://maps.example/x">the map</a>.</p>
+    <ul><li>First</li><li>Second</li></ul><blockquote><p>A quote</p></blockquote><pre>const x = 1;</pre><p><img src="${elsewhere()}/__image.png" alt="A green pitcher"></p>
+    <p>Ελληνικά and 日本語 too.</p>`;
+  const feedChange = { ...FEED, k: 'dl-feed' };
+  await page.evaluate((changes) => window.seymour.library.change(changes), [feedChange,
+    { o: 'put', t: 'Items', k: 'dl-article', v: { FeedID: 'dl-feed', Name: 'Pitchers: a field guide', AuthorName: 'Ada', PublishedAt: Date.now() - 3600_000, 'ItemBodies.ExternalID': 'dl-1', 'ItemBodies.ItemURL': 'https://plants.example/guide', 'ItemBodies.Content': content, FiledBy: 'Feed', CreatedAt: 1_700_000_000_000 } },
+    { o: 'put', t: 'Items', k: 'dl-event', v: { FeedID: 'dl-feed', Name: 'Plant fair; BEGIN:VALARM', PublishedAt: Date.now() - 7200_000, StartTime: Date.UTC(2026, 10, 21, 15), EndTime: Date.UTC(2026, 10, 21, 18), 'ItemBodies.ExternalID': 'dl-2', 'ItemBodies.LocationText': 'The Hall, Room 2', 'ItemBodies.Content': '<p>Bring a cutting.</p>', FiledBy: 'Feed', CreatedAt: 1_700_000_000_000 } },
+    { o: 'put', t: 'Items', k: 'dl-episode', v: { FeedID: 'dl-feed', Name: 'The pitcher hour', PublishedAt: Date.now() - 9000_000, DurationSeconds: 20, 'ItemBodies.ExternalID': 'dl-3', 'ItemBodies.MediaURL': served.origin + '/__episode.wav', 'ItemBodies.MediaType': 'audio/wav', 'ItemBodies.Summary': '<p>Show notes.</p>', FiledBy: 'Feed', CreatedAt: 1_700_000_000_000 } },
+  ]);
+  const open = async (key) => {
+    await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.locator('.reader__bar button[aria-label="Download"]').click();
+    await page.waitForSelector('form.download');
+  };
+  /** Downloads in a format, to the device only, and gives back the file's name and bytes. */
+  const get = async (format) => {
+    await page.locator(`form.download input[value="${format}"]`).check();
+    if (await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').isChecked()) await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').uncheck();
+    await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+    return { name: download.suggestedFilename(), bytes: await downloaded(download) };
+  };
+  await open('dl-article');
+  assert.deepEqual(await page.locator('form.download input[name="download-format"]').evaluateAll((els) => els.map((e) => e.value)), ['docx', 'pdf', 'html', 'md', 'txt']);
+  // Word: a ZIP with the document, its styles, its link and the picture.
+  const word = await get('docx');
+  assert.equal(word.name, 'Pitchers a field guide.docx');
+  const parts = Object.fromEntries(entriesOf(word.bytes).map((e) => [e.name, e.method === 8 ? inflateRawSync(e.data) : Buffer.from(e.data)]));
+  assert.ok(parts['[Content_Types].xml'] && parts['word/styles.xml'] && parts['docProps/core.xml']);
+  const docXml = parts['word/document.xml'].toString();
+  assert.match(docXml, /<w:pStyle w:val="Title"\/><\/w:pPr><w:r><w:t xml:space="preserve">Pitchers: a field guide<\/w:t>/);
+  assert.match(docXml, /<w:pStyle w:val="Heading2"\/>/);
+  assert.match(docXml, /<w:b\/><\/w:rPr><w:t xml:space="preserve">Borneo<\/w:t>/);
+  assert.match(docXml, /<w:hyperlink r:id="rIdLink\d+">/);
+  assert.match(parts['word/_rels/document.xml.rels'].toString(), /Target="https:\/\/maps\.example\/x" TargetMode="External"/);
+  assert.ok(parts['word/media/image1.jpeg']?.length > 100, 'the picture is in it');
+  // PDF: pages of real text in the built-in fonts, the picture, and the Greek and Japanese drawn as pictures.
+  const pdf = await get('pdf');
+  const pdfText = pdf.bytes.toString('latin1');
+  assert.ok(pdfText.startsWith('%PDF-1.4') && pdfText.trimEnd().endsWith('%%EOF'));
+  const xref = Number(/startxref\n(\d+)/.exec(pdfText)?.[1]);
+  assert.equal(pdfText.slice(xref, xref + 4), 'xref', 'the cross-reference table is where it says');
+  const streams = [...pdfText.matchAll(/\/Filter \/FlateDecode \/Length (\d+) >>\nstream\n/g)].map((s) => inflateSync(pdf.bytes.subarray(s.index + s[0].length, s.index + s[0].length + Number(s[1]))).toString('latin1'));
+  const hex = (s) => Buffer.from(s, 'latin1').toString('hex');
+  assert.ok(streams.some((s) => s.includes(hex('Borneo'))), 'its words are text');
+  assert.ok((pdfText.match(/\/Subtype \/Image/g) ?? []).length >= 2, 'the picture, and the text the built-in fonts can\'t write');
+  assert.match(pdfText, /\/URI <[0-9a-f]+>/);
+  // A web page: its own policy, no scripts, the picture inside it.
+  const html = (await get('html')).bytes.toString();
+  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'/);
+  assert.doesNotMatch(html, /<script/i);
+  assert.match(html, /<h1>Pitchers: a field guide<\/h1>/);
+  assert.match(html, /src="data:image\/png;base64,/);
+  // Markdown and text.
+  const md = (await get('md')).bytes.toString();
+  assert.match(md, /^# Pitchers: a field guide\n/);
+  assert.match(md, /Mostly in \*\*Borneo\*\*, some \*elsewhere\*; see \[the map\]\(https:\/\/maps\.example\/x\)\./);
+  assert.match(md, /^- First\n- Second$/m);
+  const txt = (await get('txt')).bytes.toString();
+  assert.match(txt, /^Pitchers: a field guide\n=+\n/);
+  assert.match(txt, /see the map \(https:\/\/maps\.example\/x\)\./);
+  // Kept in Seymour: a copy of the kind Download, listed on the Storage screen; then saved from there.
+  await page.locator('form.download input[value="md"]').check();
+  await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').check();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').uncheck();
+  await page.locator('form.download button[type="submit"]').click();
+  await page.waitForSelector('form.download .download__keptRow');
+  const kept = (await copiesOf(page, 'dl-article')).find((r) => r.kind === 'Download');
+  assert.deepEqual([kept.format, kept.status, kept.reason], ['md', 'Done', 'You']);
+  assert.equal(kept.bytes, Buffer.byteLength(md));
+  const [again] = await Promise.all([page.waitForEvent('download'), page.locator('form.download .download__keptRow button', { hasText: 'Save to this device' }).click()]);
+  assert.equal((await downloaded(again)).toString(), md);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('form.download').count(), 0);
+  // An event: a calendar file, its title unable to add anything.
+  await open('dl-event');
+  assert.equal(await page.locator('form.download input[name="download-format"]').first().getAttribute('value'), 'ics');
+  const ics = (await get('ics')).bytes.toString();
+  assert.match(ics, /\r\nSUMMARY:Plant fair\\; BEGIN:VALARM\r\n/);
+  assert.doesNotMatch(ics, /\r\nBEGIN:VALARM/);
+  assert.match(ics, /\r\nDTSTART:20261121T150000Z\r\nDTEND:20261121T180000Z\r\n/);
+  assert.match(ics, /\r\nLOCATION:The Hall\\, Room 2\r\n/);
+  await page.keyboard.press('Escape');
+  // An episode, as published: it downloads into Seymour first, then goes to the device; kept, as asked.
+  await open('dl-episode');
+  assert.equal(await page.locator('form.download input[name="download-format"]').first().getAttribute('value'), 'published');
+  await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').check();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+  const [episodeFile] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+  assert.equal(episodeFile.suggestedFilename(), 'The pitcher hour.wav');
+  assert.equal(sha(await downloaded(episodeFile)), sha(EPISODE));
+  const episodeCopy = (await copiesOf(page, 'dl-episode')).find((r) => r.kind === 'Media');
+  assert.equal(episodeCopy?.status, 'Done', 'kept in Seymour too');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
 const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
   '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment',
-  '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod'];
+  '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod', '/items/offline', '/items/offline/a11y-0', '/trash/offline'];
 const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
@@ -1742,6 +2089,13 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items, podcast, episode]);
   await page.evaluate((changes) => window.seymour.library.change(changes), queued);
   await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'player_item', values: { value: 'a11y-ep' } }]));
+  // Kept offline (0.3.5), one of them with a copy in the Trash: the Offline view, the Storage
+  // screen's list and the Trash's tab each have something to show.
+  await page.evaluate(async () => {
+    await window.seymour.offline.keepOffline(['a11y-0', 'a11y-1']);
+    const [copy] = await window.seymour.library.query('offline.forItem', { key: 'a11y-1' });
+    await window.seymour.library.request('offline', { writes: [{ o: 'set', ids: [copy.id], v: { TrashedAt: Date.now() } }] }, { write: true });
+  });
   const check = (rules) => page.evaluate(async ({ src, rules }) => {
     if (!window.axe) (0, eval)(src);
     const options = rules ? { runOnly: { type: 'rule', values: rules } } : { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } };
@@ -1754,6 +2108,18 @@ test('every screen passes the accessibility checks, and the busiest pass the con
     await page.waitForSelector('section.player', { timeout: 10000 }).catch(() => found.push(`${path}: the player isn't showing`));
     for (const v of await check(null)) found.push(`${path}: ${v}`);
   }
+  // The Download dialog (0.3.13) and the not-enough-space dialog (0.3.9), each over the reader.
+  await go('/items/all/a11y-0');
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  for (const v of await check(null)) found.push(`Download: ${v}`);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('form.download').count(), 0);
+  page.evaluate(() => window.seymour.offline.askSpace({ needed: 300 * 2 ** 20, free: 120 * 2 ** 20, title: 'Item 0 about feeds', canSave: true }));
+  await page.waitForSelector('form.nospace');
+  await page.locator('form.nospace input[type="checkbox"]').first().check();
+  for (const v of await check(null)) found.push(`Not enough space: ${v}`);
+  await page.keyboard.press('Escape');
   // Up Next open over the screen, by keyboard.
   await go('/items/all');
   await page.locator('section.player .upnext > button').focus();

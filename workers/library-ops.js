@@ -285,6 +285,99 @@ export class LibraryOps {
     });
   }
 
+  /* ------------------------------------------------------------------ offline copies (0.3) */
+
+  /**
+   * Writes this device's offline copies (OfflineItems), which never sync, so never go
+   * through the merge. put: an item's copy of one kind and format, made or updated (one
+   * per item, kind and format, OfflineItemsItem); set: columns of copies by id; del: copies
+   * removed for good (core/offline-manager.js removes their files). A write marked quiet
+   * (a download's progress) re-runs no list. Returns the ids of the copies put, null for an
+   * item that isn't in the library.
+   * @param {string} requestId
+   * @param {({ o: 'put', item: string, kind: string, format?: string | null, v?: Record<string, unknown>, quiet?: boolean }
+   *   | { o: 'set', ids: number[], v: Record<string, unknown>, quiet?: boolean } | { o: 'del', ids: number[] })[]} writes
+   */
+  offline(requestId, writes) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [], ids: [] };
+      /** @type {(number | null)[]} */ const ids = [];
+      let loud = false;
+      const values = (/** @type {Record<string, unknown> | undefined} */ v) => Object.entries(v ?? {}).filter(([c]) => OFFLINE_COLUMNS.has(c));
+      const list = (/** @type {number[]} */ xs) => xs.map(Number).filter(Number.isInteger);
+      for (const w of writes) {
+        if (!('quiet' in w && w.quiet)) loud = true;
+        if (w.o === 'put') {
+          const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+          if (itemId == null) { ids.push(null); continue; }
+          const cols = values(w.v);
+          const at = this.now();
+          const existing = this.db.selectValue("SELECT ID FROM OfflineItems WHERE ItemID = ? AND Kind = ? AND coalesce(Format, '') = ?", [itemId, w.kind, w.format ?? '']);
+          if (existing == null) {
+            const names = ['ItemID', 'Kind', 'Format', 'CreatedAt', 'UpdatedAt', ...cols.map(([c]) => c)];
+            if (!cols.some(([c]) => c === 'Reason')) { names.push('Reason'); cols.push(['Reason', 'You']); }
+            this.db.exec({ sql: `INSERT INTO OfflineItems (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`, bind: [itemId, w.kind, w.format ?? null, at, at, ...cols.map(([, v]) => v)] });
+            ids.push(Number(this.db.selectValue('SELECT last_insert_rowid()')));
+          } else {
+            if (cols.length) this.db.exec({ sql: `UPDATE OfflineItems SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID = ?`, bind: [...cols.map(([, v]) => v), at, existing] });
+            ids.push(Number(existing));
+          }
+        } else if (w.o === 'set') {
+          const cols = values(w.v);
+          const which = list(w.ids);
+          if (!cols.length || !which.length) continue;
+          this.db.exec({ sql: `UPDATE OfflineItems SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: [...cols.map(([, v]) => v), this.now(), ...which] });
+        } else if (w.o === 'del') {
+          const which = list(w.ids);
+          if (which.length) this.db.exec({ sql: `DELETE FROM OfflineItems WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: which });
+        } else {
+          throw new Error(`An offline write of kind ${/** @type {any} */ (w).o}`);
+        }
+      }
+      return { applied: true, tables: loud ? ['OfflineItems'] : [], ids };
+    });
+  }
+
+  /**
+   * The recent-reading cache (0.3.4): the text of the newest unread items, up to the
+   * Storage setting's number (0 is off), as copies of the kind Text with the reason Cache.
+   * Items that fall out of the newest, are read, or are deleted leave it; an item already
+   * kept another way keeps its own copy. The text itself is the library's: a copy here
+   * says it's kept, counts its size, and keeps housekeeping away from it. Answers with the
+   * cached items that have only their feed's text, so the page can get the whole article
+   * for those that want one (core/full-text-wants.js).
+   * @param {string} requestId
+   * @param {{ limit?: number }} opts
+   */
+  offlineCache(requestId, { limit = 200 } = {}) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [], added: 0, removed: 0, articles: [] };
+      const n = Math.max(0, Math.floor(Number(limit) || 0));
+      const newest = 'SELECT ID FROM Items INDEXED BY ItemsUnread WHERE IsUnread ORDER BY PublishedAt DESC LIMIT ?';
+      const size = "length(CAST(coalesce(b.FullContent, b.Content, b.Summary, '') AS BLOB))";
+      this.db.exec({ sql: `DELETE FROM OfflineItems WHERE Reason = 'Cache' AND ItemID NOT IN (${newest})`, bind: [n] });
+      const removed = this.db.changes();
+      const at = this.now();
+      this.db.exec({
+        sql: `INSERT INTO OfflineItems (ItemID, Kind, Reason, Status, Bytes, CreatedAt, UpdatedAt, CompletedAt)
+          SELECT i.ID, 'Text', 'Cache', 'Done', ${size}, ?, ?, ? FROM (${newest}) w JOIN Items i ON i.ID = w.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+          WHERE NOT EXISTS (SELECT 1 FROM OfflineItems o WHERE o.ItemID = i.ID AND o.Kind = 'Text')`,
+        bind: [at, at, at, n],
+      });
+      const added = this.db.changes();
+      // A whole article fetched since makes the copy bigger.
+      this.db.exec(`UPDATE OfflineItems SET Bytes = (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineItems.ItemID)
+        WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineItems.ItemID)`);
+      const resized = this.db.changes();
+      const articles = this.db.selectObjects(`SELECT i.Key AS key, b.ItemURL AS url, i.WordCount AS words, f.FullText AS feedFullText
+        FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Feeds f ON f.ID = i.FeedID
+        WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND b.ItemURL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
+      return { applied: true, tables: added || removed || resized ? ['OfflineItems'] : [], added, removed, articles };
+    });
+  }
+
   /* ------------------------------------------------------------------ the logbook */
 
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { this.log.event(code, params, extra); return { applied: true, tables: ['Logs'] }; }
@@ -671,6 +764,11 @@ export class LibraryOps {
       copy('Logs', logRow);
       copy('Requests', logRow);
       copy('OfflineItems', (r) => { const ItemID = moved('Items', r.ItemID); return ItemID == null ? null : { ...r, ItemID }; });
+      // Offline files are named by their copy's number, so the numbering carries on from
+      // this device's own: a new copy never takes the number of one left out above, whose
+      // file waits for the next sweep (core/offline-manager.js).
+      next.exec({ sql: "DELETE FROM sqlite_sequence WHERE name = 'OfflineItems'" });
+      next.exec({ sql: "INSERT INTO sqlite_sequence (name, seq) VALUES ('OfflineItems', ?)", bind: [Number(old.selectValue("SELECT coalesce(max(seq), 0) FROM sqlite_sequence WHERE name = 'OfflineItems'") ?? 0)] });
       // Each feed's fetching state, by key.
       const feedState = next.prepare(`UPDATE Feeds SET KeepOffline = ?, ErrorCount = ?, LastFetchedAt = ?, LastSuccessAt = ?, NextFetchAt = ?, HttpETag = ?,
         HttpLastModified = ?, OlderItemsCursor = ? WHERE Key = ?`);
@@ -1137,3 +1235,5 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
 const LOCAL_TOTALS = 2;
 /** Tables with device-only columns the page may write, and the column that names a row. */
 const DEVICE_KEYS = { Feeds: 'Key', Items: 'Key', DeviceSettings: 'SettingKey' };
+/** The columns of an offline copy the page may write (LibraryOps.offline). */
+const OFFLINE_COLUMNS = new Set(['Reason', 'Status', 'Path', 'SourceURL', 'ContentType', 'Bytes', 'TotalBytes', 'CheckModified', 'Error', 'TrashedAt', 'CompletedAt']);

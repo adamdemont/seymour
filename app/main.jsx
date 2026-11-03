@@ -20,6 +20,7 @@ import { startHousekeeping, runHousekeeping } from '@core/housekeeping.js';
 import { startBadge } from '@core/badge.js';
 import { startSyncing, syncNow, takeSignInReturn } from '@core/sync.js';
 import * as player from '@core/player.js';
+import * as offline from '@core/offline.js';
 
 // Back from a cloud provider's sign-in page (/connect/done): its one-time code leaves the
 // address bar before anything else runs.
@@ -38,12 +39,13 @@ const stopOpening = effect(() => {
   stopOpening();
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player };
+/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline };
 startChecking();
 startSyncing();
 startUpdates();
 startShortcuts();
 startHousekeeping();
+offline.startOffline();
 startBadge();
 player.startPlayer();
 render(<App />, /** @type {HTMLElement} */ (document.getElementById('app')));

@@ -277,11 +277,49 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .side__search .side__searchDelete { opacity: 0; width: 24px; height: 24px; }
 .side__search:hover .side__searchDelete, .side__search:focus-within .side__searchDelete { opacity: 1; }
 
-/* Storage. */
+/* Storage (0.3.7 to 0.3.11): the meter in the level's color, the parts, the list. */
 .storage { max-width: 760px; margin-bottom: var(--space-4); }
-.storage__meter { padding: var(--space-3); display: grid; gap: var(--space-2); }
+.storage__meter { box-sizing: border-box; width: auto; padding: var(--space-3); display: grid; gap: var(--space-2); }
+.storage__meter p { margin: 0; }
 .storage__bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
 .storage__bar span { display: block; height: 100%; background: var(--accent); }
+.sy-meter--warn .storage__bar span { background: var(--warn); }
+.sy-meter--danger .storage__bar span { background: var(--danger); }
+.storage__warning { display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); background: var(--danger-soft); color: var(--ink); }
+.storage__warning .sy-icon { color: var(--danger); flex: none; margin-top: 2px; }
+.storage__parts { display: grid; gap: var(--space-0-5); margin: 0; padding: 0; list-style: none; }
+.storage__protect { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.storage__offline { margin-top: var(--space-4); }
+.storage__head { padding: 0; min-height: 0; border: 0; background: transparent; }
+.storage__head h3 { margin: 0; }
+.storage__sort { display: inline-flex; align-items: center; gap: var(--space-2); }
+.storage__picks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: var(--space-2) 0; }
+.storage__bulk { margin-bottom: var(--space-2); border-radius: var(--radius-md); }
+.storage__table { width: 100%; }
+.storage__size, .storage__when { white-space: nowrap; text-align: right; }
+.storage__state--failed { color: var(--danger); }
+@media (max-width: 599px) { .storage__kinds, .storage__when, .storage__feed { display: none; } }
+
+/* Offline (0.3.2, 0.3.5): the badge after a title, the reader's line, the Download dialog. */
+.offline__badge { display: inline-flex; vertical-align: middle; margin-left: var(--space-2); color: var(--accent-text); }
+.offline__badge--failed { color: var(--danger); }
+.offline__badge--saving { color: var(--muted); }
+.offline__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--ink-2); }
+.offline__status .sy-icon { color: var(--accent-text); }
+.offline__progress { width: 140px; height: 6px; accent-color: var(--accent); }
+.download-dialog { max-height: calc(100vh - 2 * var(--space-6)); overflow-y: auto; }
+.download__item { font-weight: 500; }
+.download .sy-check { display: flex; align-items: center; gap: var(--space-2); }
+.download__kept { margin: 0 0 var(--space-3); }
+.download__kept .label { margin: 0 0 var(--space-1); }
+.download__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.download__keptRow { display: flex; align-items: center; gap: var(--space-2); }
+.download__keptRow > span { flex: 1; }
+.download__state { min-height: 1.4em; margin: 0 !important; }
+.download__state--failed { color: var(--danger) !important; }
+.nospace__row { justify-content: space-between; }
+.nospace__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 719px) { .download-dialog { width: 100%; } }
 
 /* The row menu and swipes. */
 .rowmenu { position: fixed; z-index: 35; }

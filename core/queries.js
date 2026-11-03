@@ -75,6 +75,9 @@ function filtered(p) {
   return { sql: paged(inner, sort.order, with_), bind };
 }
 
+/** An offline copy that counts as kept: not the recent-reading cache's, not in the Trash. */
+const OFFLINE_KEPT = "o.Reason <> 'Cache' AND o.TrashedAt IS NULL";
+
 /** The quick views (0.7.5) as WHERE clauses over Items, each backed by an index. */
 export const VIEWS = {
   unread: 'i.IsUnread',
@@ -185,8 +188,9 @@ export const QUERIES = {
       UNION ALL SELECT 'favorites', '', 0, count(*) FROM Items i WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash
       UNION ALL SELECT 'saved', '', 0, count(*) FROM Items i WHERE i.SavedAt IS NOT NULL AND NOT i.InTrash
       UNION ALL SELECT 'halfFinished', '', 0, count(*) FROM Items i WHERE i.PlaybackPosition > 0 AND NOT i.InTrash
-      UNION ALL SELECT 'trash', '', 0, count(*) FROM Items i WHERE i.TrashedAt IS NOT NULL`, // through ItemsTrash: InTrash has no index, so counting it read every item
-    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsTag'],
+      UNION ALL SELECT 'trash', '', 0, count(*) FROM Items i WHERE i.TrashedAt IS NOT NULL
+      UNION ALL SELECT 'offline', '', 0, count(DISTINCT o.ItemID) FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE ${OFFLINE_KEPT} AND NOT i.InTrash`, // trash: through ItemsTrash, as InTrash has no index, so counting it read every item
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsTag', 'OfflineItems'],
     shape: 'rows',
     bind: () => [],
   },
@@ -259,7 +263,8 @@ export const QUERIES = {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
-      b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions
+      b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions,
+      i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',
@@ -325,7 +330,8 @@ export const QUERIES = {
   // fetched; all of them for Check now. The checker runs them in this order.
   'feeds.due': {
     sql: `SELECT f.ID AS id, f.Key AS key, f.Name AS name, f.FeedURL AS url, f.FeedType AS type, f.HttpETag AS etag, f.HttpLastModified AS modified,
-      f.ErrorCount AS errors, f.CheckEveryMinutes AS checkEvery, f.ForgiveDeletesBefore AS forgive, f.LastFetchedAt AS lastFetchedAt, c.Key AS categoryKey
+      f.ErrorCount AS errors, f.CheckEveryMinutes AS checkEvery, f.ForgiveDeletesBefore AS forgive, f.LastFetchedAt AS lastFetchedAt, c.Key AS categoryKey,
+      f.KeepOffline AS keepOffline
       FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID WHERE f.Status = 'Active' AND f.TrashedAt IS NULL AND (? OR f.NextFetchAt IS NULL OR f.NextFetchAt <= ?) ORDER BY coalesce(f.NextFetchAt, 0)`,
     tables: ['Feeds', 'Categories'],
     shape: 'rows',
@@ -371,6 +377,99 @@ export const QUERIES = {
     tables: ['Items', 'ItemBodies', 'Logs', 'Requests', 'SyncOutbox'],
     shape: 'row',
     bind: () => [],
+  },
+  // Offline (0.3): what this device keeps, by item key. A copy in the Trash, or of an item
+  // in the Trash, is the Trash's; Cache is the recent-reading cache (0.3.4), which isn't
+  // what "kept offline" means to the badge, the Offline view or the Storage screen's list.
+  'offline.states': {
+    sql: `SELECT i.Key AS key, count(*) AS copies, sum(o.Status = 'Done') AS done, sum(o.Status = 'Failed') AS failed, sum(o.Bytes) AS bytes,
+      max(o.Error) AS error FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE ${OFFLINE_KEPT} AND NOT i.InTrash GROUP BY o.ItemID`,
+    tables: ['OfflineItems', 'Items'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // An item's copies, the cache's and the Trash's included: the reader, the player, the downloads.
+  'offline.forItem': {
+    sql: `SELECT o.ID AS id, o.Kind AS kind, o.Format AS format, o.Reason AS reason, o.Status AS status, o.Path AS path, o.SourceURL AS sourceUrl,
+      o.ContentType AS contentType, o.Bytes AS bytes, o.TotalBytes AS totalBytes, o.CheckModified AS checkModified, o.Error AS error,
+      o.TrashedAt AS trashedAt, o.CreatedAt AS createdAt, o.CompletedAt AS completedAt
+      FROM OfflineItems o WHERE o.ItemID = (SELECT ID FROM Items WHERE Key = ?) ORDER BY o.ID`,
+    tables: ['OfflineItems', 'Items'],
+    shape: 'rows',
+    bind: ({ key }) => [key],
+  },
+  // What's still to save, oldest first, through OfflineItemsWaiting.
+  'offline.waiting': {
+    sql: `SELECT o.ID AS id, i.Key AS key, i.Name AS name, o.Kind AS kind, o.Format AS format, o.Reason AS reason, o.Status AS status, o.Path AS path,
+      o.SourceURL AS sourceUrl, o.ContentType AS contentType, o.Bytes AS bytes, o.TotalBytes AS totalBytes, o.CheckModified AS checkModified, o.Error AS error
+      FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE o.Status <> 'Done' AND o.TrashedAt IS NULL AND NOT i.InTrash ORDER BY o.CreatedAt LIMIT 200`,
+    tables: ['OfflineItems', 'Items'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // The Storage screen's list (0.3.7): every item kept offline, with its real size and what's kept.
+  'offline.list': {
+    sql: `SELECT i.Key AS key, i.Name AS name, i.ItemType AS type, i.IsRead AS read, i.PublishedAt AS publishedAt, f.Key AS feedKey, f.Name AS feedName,
+      group_concat(o.Kind || coalesce(':' || o.Format, ''), ' ') AS kinds, sum(o.Bytes) AS bytes, min(o.CreatedAt) AS savedAt,
+      sum(o.Status <> 'Done') AS waiting, sum(o.Status = 'Failed') AS failed, group_concat(o.ID) AS ids
+      FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID LEFT JOIN Feeds f ON f.ID = i.FeedID
+      WHERE ${OFFLINE_KEPT} AND NOT i.InTrash GROUP BY o.ItemID ORDER BY bytes DESC, savedAt DESC`,
+    tables: ['OfflineItems', 'Items', 'Feeds'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // The Storage screen's sums: the library's file, the offline files (a Text copy is the
+  // library's own text, so it isn't a file), what's kept, the cache, and the Trash's share.
+  'offline.summary': {
+    sql: `SELECT (SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()) AS library,
+      coalesce(sum(CASE WHEN o.Kind <> 'Text' THEN o.Bytes END), 0) AS files,
+      count(DISTINCT CASE WHEN ${OFFLINE_KEPT} AND NOT i.InTrash THEN o.ItemID END) AS kept,
+      coalesce(sum(CASE WHEN ${OFFLINE_KEPT} AND NOT i.InTrash THEN o.Bytes END), 0) AS keptBytes,
+      count(CASE WHEN o.Reason = 'Cache' THEN 1 END) AS cached, coalesce(sum(CASE WHEN o.Reason = 'Cache' THEN o.Bytes END), 0) AS cachedBytes,
+      count(DISTINCT CASE WHEN o.TrashedAt IS NOT NULL OR i.InTrash THEN o.ItemID END) AS trashed,
+      coalesce(sum(CASE WHEN o.TrashedAt IS NOT NULL OR i.InTrash THEN o.Bytes END), 0) AS trashedBytes
+      FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID`,
+    tables: ['OfflineItems', 'Items'],
+    shape: 'row',
+    bind: () => [],
+  },
+  // The Trash's Offline copies tab (0.1.1, 0.3.10): copies removed, by item, newest first.
+  'offline.trash': {
+    sql: `SELECT i.Key AS key, i.Name AS name, f.Name AS feedName, sum(o.Bytes) AS bytes, max(o.TrashedAt) AS trashedAt, group_concat(o.ID) AS ids
+      FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID LEFT JOIN Feeds f ON f.ID = i.FeedID WHERE o.TrashedAt IS NOT NULL GROUP BY o.ItemID ORDER BY trashedAt DESC`,
+    tables: ['OfflineItems', 'Items', 'Feeds'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // Copies the Trash has held past its days, for housekeeping.
+  'offline.trashDue': {
+    sql: `SELECT ID AS id FROM OfflineItems INDEXED BY OfflineItemsTrash WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
+    tables: ['OfflineItems'],
+    shape: 'rows',
+    bind: ({ before }) => [before],
+  },
+  // Copies by number: what deleting them for good removes and frees.
+  'offline.copies': {
+    sql: `SELECT ID AS id, Kind AS kind, Path AS path, Bytes AS bytes FROM OfflineItems WHERE ID IN (SELECT value FROM json_each(?))`,
+    tables: ['OfflineItems'],
+    shape: 'rows',
+    bind: ({ ids = [] }) => [JSON.stringify(ids)],
+  },
+  // Every copy with a file, for the sweep that matches files to copies.
+  'offline.files': {
+    sql: `SELECT o.ID AS id, o.Kind AS kind, o.Path AS path, o.Status AS status, o.Error AS error, o.Bytes AS bytes, o.TrashedAt AS trashedAt, i.Key AS key, i.Name AS name
+      FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE o.Path IS NOT NULL`,
+    tables: ['OfflineItems', 'Items'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // The Offline quick view (0.3.5): items kept offline, newest first.
+  'items.offline': {
+    sql: paged(`SELECT i.ID AS id, i.PublishedAt AS k1 FROM OfflineItems o CROSS JOIN Items i ON i.ID = o.ItemID WHERE ${OFFLINE_KEPT} AND NOT i.InTrash
+      GROUP BY i.ID ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`, 'page.k1 DESC'),
+    tables: ['OfflineItems', 'Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ page = 0, limit = PAGE }) => [limit, page * limit],
   },
   // The Dashboard (0.9): every widget shares the time range and the category (0.9.2).
   // All time without a category reads the running totals; the rest group by local day,
@@ -537,8 +636,9 @@ export const QUERIES = {
   },
   'trash.counts': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE TrashedAt IS NOT NULL) AS items, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NOT NULL) AS feeds,
-      (SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL) AS categories, (SELECT count(*) FROM Tags WHERE TrashedAt IS NOT NULL) AS tags`,
-    tables: ['Items', 'Feeds', 'Categories', 'Tags'],
+      (SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL) AS categories, (SELECT count(*) FROM Tags WHERE TrashedAt IS NOT NULL) AS tags,
+      (SELECT count(DISTINCT ItemID) FROM OfflineItems WHERE TrashedAt IS NOT NULL) AS offline`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'OfflineItems'],
     shape: 'row',
     bind: () => [],
   },

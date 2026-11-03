@@ -97,6 +97,20 @@ function candidates(value) {
   return out;
 }
 
+// The smallest of a srcset's sizes (data saver, 0.3.12): the narrowest width, or the
+// lowest density, as an absolute address; null if it names none.
+function smallestOf(value, base, appOrigin) {
+  let best = null;
+  for (const [url, d] of candidates(value)) {
+    const abs = absolute(url, base, appOrigin);
+    const m = /^(\d+(?:\.\d+)?)([wx])$/.exec(d || '1x');
+    if (!abs || !m) continue;
+    const size = m[2] === 'w' ? Number(m[1]) : Number(m[1]) * 1e6; // any width is smaller than a density
+    if (!best || size < best.size) best = { url: abs, size };
+  }
+  return best?.url ?? null;
+}
+
 function srcset(value, base, appOrigin, rewrite = (u) => u) {
   const out = [];
   for (const [url, d] of candidates(value)) {
@@ -240,10 +254,13 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
         if (id) node.setAttribute('data-seymour-video', id);
       }
     } else if (tag === 'img' || (tag === 'source' && node.parentNode?.nodeName === 'PICTURE')) {
-      proxied('src');
       const set = node.getAttribute('srcset');
-      if (set) {
-        const to = srcset(set, null, appOrigin, job.image);
+      // Data saver: the smallest size offered takes the image's place, and nothing else loads.
+      const small = job.smallest && set ? smallestOf(set, null, appOrigin) : null;
+      if (small && tag === 'img') { node.setAttribute('src', small); node.removeAttribute('srcset'); }
+      proxied('src');
+      if (set && !(small && tag === 'img')) {
+        const to = small ? (job.srcset ?? job.image)(small) : srcset(set, null, appOrigin, job.srcset ?? job.image);
         if (to) node.setAttribute('srcset', to); else node.removeAttribute('srcset');
       }
       if (tag === 'img') {
@@ -280,8 +297,10 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
   made = {
     // An item or extracted article. base: the item's own link, for relative addresses.
     // image(url): the address to load an image from (the proxy), or null for none.
-    item(html, { base = null, image = (u) => u } = {}) {
-      return run(html, { ALLOWED_TAGS: ITEM_TAGS, ALLOWED_ATTR: ITEM_ATTRS }, { kind: 'item', base, image });
+    // srcset(url): the same for an image's other sizes, when they differ (an item's saved
+    // images, 0.3.2); smallest: each image at its smallest size only (data saver, 0.3.12).
+    item(html, { base = null, image = (u) => u, srcset: sizes = null, smallest = false } = {}) {
+      return run(html, { ALLOWED_TAGS: ITEM_TAGS, ALLOWED_ATTR: ITEM_ATTRS }, { kind: 'item', base, image, srcset: sizes, smallest });
     },
     // A note the person wrote: formatting, links, colors and fonts.
     note(html) {
