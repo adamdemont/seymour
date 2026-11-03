@@ -19,7 +19,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
     navigate(href);
   };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
       {onPick && (
         <td class={`items__pick${picking ? ' is-picking' : ''}`}>
           <label class="sy-check" onClick={(e) => e.stopPropagation()}>

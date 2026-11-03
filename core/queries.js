@@ -13,7 +13,7 @@ const PAGE = 200;
 /** What every Items list row carries. */
 const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
-  i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers,
+  i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor`;
 const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID';
 
@@ -211,6 +211,20 @@ export const QUERIES = {
     tables: ['Items', 'Feeds', 'Categories', 'Tags'],
     shape: 'row',
     bind: () => [],
+  },
+  // Rules, in order (0.5.11).
+  'rules.all': {
+    sql: `SELECT Key AS key, Name AS name, Position AS position, IsEnabled AS enabled, MatchAll AS matchAll, Conditions AS conditions, Actions AS actions FROM Rules WHERE TrashedAt IS NULL ORDER BY Position, Name COLLATE NOCASE`,
+    tables: ['Rules'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // Recent items with their text, for a rule's preview and Apply to existing (0.5.11).
+  'items.forRules': {
+    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.ItemURL AS url, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} LEFT JOIN ItemBodies b ON b.ItemID = i.ID WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ limit = 2000 }) => [limit],
   },
   // The timeline, newest first (docs/logs.md).
   'logs.recent': {
