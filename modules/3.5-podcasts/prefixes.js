@@ -8,6 +8,7 @@
 /** Each service's prefix; the rest of the address is the file's, without its scheme. */
 const PREFIXES = [
   /^(?:dts\.|www\.)?podtrac\.com\/(?:pts\/)?redirect\.[a-z0-9]{2,4}\/(.+)$/i,
+  /^play\.podtrac\.com\/[^/]+\/(.+)$/i,
   /^(?:chtbl\.com|chrt\.fm)\/track\/[^/]+\/(.+)$/i,
   /^pdst\.fm\/e\/(.+)$/i,
   /^pdcn\.co\/e\/(.+)$/i,

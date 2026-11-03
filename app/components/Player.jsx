@@ -9,6 +9,7 @@ import { proxyImage } from '@security/sanitize.js';
 import { setting } from '@core/settings.js';
 import { current, playing, waiting, time, duration, options, chapters, problem, said, extras, load, toggle, skip, seek, setSpeed, chapterStep, close } from '@core/player.js';
 import { clock, spoken, length, startAt, chapterAt } from '@core/playback.js';
+import { useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
 
 const SPEEDS = [50, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300];
@@ -30,10 +31,16 @@ function Speed({ id }) {
   );
 }
 
-/** Play and pause, the skips, the position with its times, and the speed. @param {{ id: string }} props */
+/**
+ * Play and pause, the skips, the position with its times, and the speed. While the
+ * position slider has focus it holds still, moving only as you move it, so a screen
+ * reader says the position when asked rather than every second (docs/flows.md).
+ * @param {{ id: string }} props
+ */
 function Controls({ id }) {
   const n = Number(setting('skip_seconds')) || 30;
-  const at = time.value;
+  const [held, setHeld] = useState(/** @type {number | null} */ (null));
+  const at = held ?? time.value;
   const total = duration.value || current.value?.duration || 0;
   return (
     <div class="player__controls">
@@ -43,7 +50,8 @@ function Controls({ id }) {
       <span class="meta sy-num player__time" aria-hidden="true">{clock(at)}</span>
       <input id={`${id}-seek`} class="player__seek" type="range" min="0" max={String(Math.max(1, Math.floor(total)))} step="1" value={String(Math.floor(at))}
         aria-label={t('player.seek')} title={t('player.seek')} aria-valuetext={total ? t('player.position', { at: spoken(at), of: spoken(total) }) : spoken(at)}
-        onInput={(e) => seek(Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
+        onFocus={() => setHeld(Math.floor(time.value))} onBlur={() => setHeld(null)}
+        onInput={(e) => { const v = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value); seek(v); setHeld(v); }} />
       <span class="meta sy-num player__time" aria-hidden="true">{total ? clock(total) : ''}</span>
       <Speed id={`${id}-speed`} />
     </div>

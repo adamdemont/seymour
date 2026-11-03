@@ -44,7 +44,7 @@ below ([Where each feature lives](#where-each-feature-lives)).
 | **Toolbar** | Search, Filters, the layout and sort, Mark all read, Select; on the right the sync status, Check now and **Add** | Search and Add stay; the rest move into a menu |
 | **Main area** | The tab's screen | Full width |
 | **Reader** | The open item, beside the list on wide screens; drag its edge to resize, double-click to reset (0.7.3) | Full screen, with Back |
-| **Players** | The podcast player docked at the bottom; YouTube's overlay player, which shrinks to a corner mini-player (3.5.3, 3.10.5) | A bar above the bottom bar; video goes full width |
+| **Players** | The audio player docked at the bottom once something plays (0.7.27, 3.5.3); YouTube's overlay player, which shrinks to a corner mini-player (3.10.5) | A bar above the bottom bar, giving way while the reader shows the same episode; video goes full width |
 | **Notices** | What just happened, with Undo (0.1.3) | Above the bottom bar |
 | **Banners** | Offline, Reconnect, an update ready (0.2.3, 0.3.1, 0.3.6) | Under the top bar |
 
@@ -124,7 +124,9 @@ The heart of Seymour: every item from every feed, in one list.
   later; inside a type its name follows the type: Read later, Listen later, Watch later
   (0.7.6).
 - **Types,** alphabetical, each with its icon and color: Alerts, Articles, Books…
-  (0.8.3). Podcasts' and Video's entries open to show their half-finished items.
+  (0.8.3). Episodes' and Videos' entries open to show their five newest half-finished
+  items, each with its resume marker; selecting one opens it and plays from where it
+  stopped (0.7.28). The entry's button closes and opens the list.
 - **Categories,** as a tree of subcategories and topics with their color threads (0.5.8),
   then **Tags** with counts (0.5.10), then **Saved searches** (0.5.15).
 - **Trash** at the bottom, with its count.
@@ -145,7 +147,8 @@ The heart of Seymour: every item from every feed, in one list.
 - **View options:** show images, show summaries, reading-time estimates (0.7.11);
   duplicates collapsed into one item with its sources (0.7.12); sensitive images blurred
   (0.7.13); thumbnails and lengths for videos (3.10.1, 3.10.4), with DeArrow's titles and
-  thumbnails (3.10.8); a resume marker on part-played episodes and videos (0.7.27).
+  thumbnails (3.10.8); a resume marker on part-played episodes and videos, and an
+  episode's length (0.7.27, 3.5.1).
 - **Selecting:** a checkbox per row and Select all (0.7.19); then mark read or unread,
   favorite, save, set category, topic or type, tag, keep offline, or move to the Trash
   (0.7.8). Right-click or long-press opens the row's menu (0.7.14). **Mark all read**
@@ -182,7 +185,7 @@ sanitized (0.15.1); then the item's own details.
 | Post | Author and handle, boosts and replies | The whole thread (2.1.1) |
 | Discussion | Thread title, comment count | Messages grouped into a conversation, indented, collapsing past a depth (2.2.1); Download conversation, fetching the whole thread first (2.2.6, 2.2.7) |
 | Image | The gallery | Full-screen viewer with captions and image descriptions (2.3.1) |
-| Episode | The player: play, 30-second skips, speed, chapters | Transcript beside the player, searchable (3.5.1); resume where you stopped (0.7.27) |
+| Episode | The player: play and pause, skips, speed, the position with its time, the current chapter; Resume at its place or Start from the beginning, and its length (0.7.27) | Add to Up Next and Play next; the chapters, each playing from its start; the transcript beside the player, a part per line with its time (3.5.1, 3.5.4) |
 | Video | The overlay player | SponsorBlock skips sponsor segments (3.10.7); Open on YouTube |
 | Event | Start, end, all-day, location and a Map link | Add to calendar, Google Calendar and Outlook links (4.1.1, 4.1.5) |
 | Alert | Severity, area, when it started and expires; faded once expired | (4.6.1) |
@@ -198,9 +201,20 @@ device's Downloads folder, or both (0.3.14). It checks space first (0.3.9).
 
 ### The players
 
-- **Podcast player:** docked at the bottom of every screen once something plays: skips,
-  speed, sleep timer, Up Next, chapters, lock-screen controls (3.5.3, 3.5.4). Playback
-  settings come from Playback, or the podcast's own (3.5.5).
+- **The audio player** (the core's, 0.7.27): docked at the bottom of every screen once
+  something plays, and back after a reload, paused at its place. Artwork, the title (which
+  opens the episode) and the podcast; the current chapter with the steps to the one
+  before and after; play and pause, back and forward by the Skip setting, the position
+  (a slider read as "12 minutes 41 seconds of 58 minutes"), the speed from 50% to 300%;
+  Close. The Podcasts module adds the sleep timer and Up Next, a panel above the bar with
+  Play, Move up, Move down and Remove for each episode (3.5.4). Lock-screen controls and
+  media keys play, pause, skip, seek and go to the next chapter or episode. Small (a
+  setting) is one row without artwork or chapters. Playback carries on across every screen
+  change. "Finished" and "Playing the next episode" are announced; the position only when
+  asked.
+- **What plays next** when one ends, if Play the next episode is on: Up Next first, then
+  the podcast's next episode after it. Playback settings come from Playback, or the
+  podcast's own (3.5.5).
 - **YouTube overlay player:** next and previous through the list, sizes, a corner
   mini-player, copy link and Open on YouTube; Ctrl, Cmd or Shift-click opens YouTube
   instead (3.10.5).
@@ -230,7 +244,9 @@ device's Downloads folder, or both (0.3.14). It checks space first (0.3.9).
   software, 2.2.5, 3.10.3, 5.1.3), Change type (0.4.18), Change category (0.5.7),
   Unsubscribe (0.4.16), Move to Trash.
 - **Settings:** check interval, quiet hours and notices (0.4.14), whole articles
-  (1.1.2), keep new items offline (0.3.3), playback for a podcast (3.5.5).
+  (1.1.2), keep new items offline (0.3.3), and its type's own: for a podcast, its speed,
+  seconds skipped at the start and end, and whether the next episode plays, each "As in
+  Playback settings" until set (3.5.5).
 - **Activity:** the feed's problems, its timeline entries and the last week's requests
   ([logs](logs.md#everywhere-else)).
 - **An unsubscribed feed** shows its kept items and **Resubscribe**, which asks how
@@ -257,7 +273,9 @@ ID or a name.
 - **Search by name** when the box holds words: Podcasts (Apple Podcasts and Podcast
   Index, 3.5.2), Blogs and channels (Marginalia, Kagi Small Web, Wikidata, YouTube, 0.4.5),
   Forums (2.2.2), Software (5.1.2), Audiobooks (LibriVox, 3.1.4) and Events (4.2.1). Each
-  source is a tab, shown only when its module and connection are on.
+  source is a tab (arrow keys move between them) with its count, shown only when its
+  module and connection are on; each result shows its artwork, maker and episodes, and
+  **Find its feed** finds it as an address would. v0.4 has the two podcast sources.
 - **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
 - **A title:** Find a title, when Entertainment is on (3.0.2).
 - **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
@@ -328,7 +346,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Appearance | Theme and the day and night schedule (0.8.5), the custom theme editor (0.8.6), accent, fonts (0.8.7), the layout controls (0.8.9) and display options (0.8.10) |
 | Accessibility | Following the device (0.8.14), high contrast and reduced motion (0.8.13), the vision options (0.8.15), reading and listening aids (0.8.16), motor and attention aids (0.8.17) |
 | Reading | Layouts, marking read, what selecting does, swipe actions, where links open (0.7.26), duplicates, sensitive content |
-| Playback | Resume, speed, skips, the next episode, lock-screen controls |
+| Playback | Remember where I stopped, Only resume after (seconds), Mark as read when finished, Audio speed, Skip buttons jump, Lock-screen controls, Play the next episode automatically |
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
 | Storage and offline | The Storage screen first (below), then cleanup, the recent-reading cache (0.3.4), data saver (0.3.12), downloads and the Trash |
 | Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
@@ -338,7 +356,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Shortcuts | Single-key shortcuts on or off, remapping, the full list (0.7.16, 0.8.17) |
 | Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
-| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube) |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters |
 | About | The version, licenses, the privacy policy, terms and help |
 
 **The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the

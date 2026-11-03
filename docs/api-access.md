@@ -287,6 +287,15 @@ the client ids are already in `wrangler.jsonc`, and the secrets already in Cloud
 
 The relay routes that use these keys are built with the features themselves in Phase 3 and
 4, each with its per-device limit and short cache, and each tested against its service.
+
+Built so far:
+
+| Route | Service | Per device | Kept | Notes |
+| --- | --- | --- | --- | --- |
+| `GET /api/svc/podcastIndex/search?q=` | Podcast Index (v0.4, 3.5.2) | 30 a minute (`LIMIT_SERVICE`, apart from the feed limits) | An hour at Cloudflare, by the words asked | Each request signed with `PODCASTINDEX_KEY`, `PODCASTINDEX_SECRET` and the time; only name, address, author, artwork, episodes, language and last update go to the page. `/api/config` says `podcastIndex.ready`; without the key, Add searches Apple Podcasts alone |
+
+Apple Podcasts' search needs no key: the device asks `itunes.apple.com` itself, or the
+relay's `/api/fetch` when Apple doesn't let the page read the answer.
 Phase 4, which builds the YouTube player, sends the YouTube audit and quota request. The
 privacy policy, drafted in Phase 7, covers what Ticketmaster asks for, and the About
 screen carries TMDB's logo and notice.

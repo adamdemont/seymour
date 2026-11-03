@@ -109,6 +109,11 @@ library works.
 - **Loaded in pieces:** the first download holds the shell, the item list and the
   reader; each module's screens, and anything large (charts, the audio converter, Mozilla
   Readability), load when first used.
+- **One player for the page's life** ([`core/player.js`](../core/player.js)): its audio
+  element belongs to no screen, so playback carries on as screens change; the docked bar
+  and the reader's panel only draw its signals. An item type's player part answers what
+  only it knows (a podcast's own speed, what plays next), so an episode in a blog plays
+  the same way with Podcasts off.
 
 ### The library worker
 
@@ -214,10 +219,10 @@ A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about any
 | `POST /api/fetch`, `GET /api/fetch` | One address passed straight through, Range requests included: pages, large feeds, media, and images through the image proxy | Spike 3, spike 4 |
 | `POST /api/fetch-batch` | Up to 12 small feeds in one request, streamed back as each is ready | Spike 3 |
 | `POST /api/auth/token` | Adds Seymour's secret to Google's and Microsoft's sign-ins, and stores nothing | Spike 2 |
-| `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids) | Spike 2 |
+| `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), and which keyed services are ready | Spike 2 |
 | `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
 | `GET /api/services` | The remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as a Cloudflare variable, with no app update | Phase 3 |
-| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit and a short cache | Phase 3 and 4, with each module |
+| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4) | Phase 3 and 4, with each module |
 
 - **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
   `LIMIT_IP`), and nothing kept beyond the minute.
@@ -264,30 +269,36 @@ export default {
   id: '3.5',
   name: 'Podcasts',
   reliesOn: [],                         // other modules it needs, by number
-  services: ['podcastIndex', 'applePodcasts'], // relay routes it calls (Services tab)
+  services: ['applePodcasts', 'podcastIndex'], // relay routes it calls (Services tab)
   premium: false,                       // see "Premium hooks"
-  feedTypes: [{ type: 'Podcasts', itemType: 'Episode', detect: () => import('./detect.js') }],
-  itemTypes: [{ type: 'Episode', later: 'Listen later', reader: () => import('./Reader.jsx'), row: () => import('./Row.jsx') }],
-  platforms: [{ id: 'Podcast Index', older: () => import('./older.js') }],
-  search: [{ id: 'podcasts', label: 'catalog:search.podcasts', run: () => import('./search.js') }],
-  settings: () => import('./settings.js'), // the Playback section's podcast settings
-  setup: null,
-  widgets: [],
-  ruleFields: [],
-  queries: () => import('./queries.js'),
-  catalog: () => import('./catalog.js'),
+  feedTypes: [{ type: 'Podcasts', itemType: 'Episode', priority: 50, detect, feedSettings: () => import('./FeedPlayback.jsx') }],
+  itemTypes: [{ type: 'Episode', later: 'items.listenLater', reader: () => import('./Reader.jsx'), player: () => import('./player.js') }],
+  settings,                             // its settings with their defaults, in its sections or the core's
+  sections: ['podcasts'],               // Settings sections of its own
+  search: [{ id: 'podcastIndex', label: () => t('podcasts.search.podcastIndex'), service: 'podcastIndex', run: () => import('./podcast-index.js') }],
+  refine: () => import('./refine.js'),  // what it reads from formats the core reads
+  queries,                              // named queries, also given to the library worker
+  catalog,
 };
 ```
+
+The manifest holds what the core must know at once: detection (it runs as feeds are
+found), settings with their defaults, its words and its queries' SQL. Everything with a
+screen or a network request is a part, loaded the first time it's needed (Podcasts: a
+reader part, a player part, a feed-settings part, two search sources and a refinement,
+none of them in the first download). `modules/index.js` registers the manifests for the
+page; `modules/queries.js` gives the library worker the queries alone. Platforms, setup
+steps, widgets and rule fields join the interface with the first module that uses them.
 
 ### What a module can add
 
 | Extension point | What it adds | Used by, for example |
 | --- | --- | --- |
-| Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color | Each of the fourteen feed types |
-| Item types | How its items look in lists and the reader, its layouts, and its wording (Listen later, Download episode) | Episodes, events, alerts, papers, recipes |
-| Readers | A feed format the fetch worker can read | iCalendar (Calendars), CAP (Alerts), OPDS (Books) |
+| Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color, and its part of a feed's settings | Each of the fourteen feed types; a podcast's own playback |
+| Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar | Episodes, events, alerts, papers, recipes |
+| Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
 | Platforms | Older items, full history, lengths, whole threads from one platform | YouTube, GitHub, Discourse, arXiv |
-| Search | A "find by name" source in Add a feed or Find a title | Podcast Index, Marginalia, Ticketmaster, TMDB |
+| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |
 | Sections | A sidebar tab or section of its own | Entertainment and its sections |
 | Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |
 | Setup | A step in the guided setup | Storage connectors |

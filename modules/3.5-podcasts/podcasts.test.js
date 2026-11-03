@@ -104,7 +104,7 @@ test('3.5.3: privacy-enhanced mode goes straight to the host past measurement se
     ['https://op3.dev/e/https://cdn.example.com/ep.mp3', 'https://cdn.example.com/ep.mp3'],
     ['https://op3.dev/e,pg=abc/cdn.example.com/ep.mp3', 'https://cdn.example.com/ep.mp3'],
     ['https://pdst.fm/e/chrt.fm/track/X1/mgln.ai/e/42/claritaspod.com/measure/media.example.org/a/b.m4a', 'https://media.example.org/a/b.m4a'],
-    ['https://prfx.byspotify.com/e/play.podtrac.com/npr-510289/edge1.pod.npr.org/a.mp3', 'https://play.podtrac.com/npr-510289/edge1.pod.npr.org/a.mp3'],
+    ['https://prfx.byspotify.com/e/play.podtrac.com/npr-510289/edge1.pod.npr.org/a.mp3', 'https://edge1.pod.npr.org/a.mp3'],
     ['https://media.blubrry.com/plants/content.blubrry.com/plants/ep1.mp3', 'https://content.blubrry.com/plants/ep1.mp3'],
     // Not a prefix, or nothing that looks like a host after it: unchanged.
     ['https://media.blubrry.com/plants/ep1.mp3', 'https://media.blubrry.com/plants/ep1.mp3'],
