@@ -464,3 +464,41 @@ test('search finds words, phrases and exclusions; bulk actions and the Trash res
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('an item added by hand, filled from its page; OPML import with folders and export', { skip }, async () => {
+  site.feed = rssWith(['Imported one']);
+  site.etag = 'imp-1';
+  const { page, context, errors } = await openWithLibrary('/add?what=item');
+  await page.fill('#item-url', served.origin + '/__site');
+  await page.locator('button:has-text("Fill from the page")').click();
+  await page.waitForFunction(() => /** @type {HTMLInputElement} */ (document.querySelector('#item-title'))?.value === 'Field Notes');
+  await page.fill('#item-summary', 'My own <b>note</b>');
+  await page.locator('button:has-text("Save the item")').click();
+  await page.waitForURL('**/items/saved');
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row .sy-row__title').textContent(), 'Field Notes');
+  assert.equal(await page.locator('tr.sy-row .sy-row__feed').textContent(), '');
+  // Import an OPML file with a folder; the feed lands under a new category.
+  await page.goto(served.origin + '/add?what=import', { waitUntil: 'networkidle' });
+  const opml = `<?xml version="1.0"?><opml version="2.0"><head><title>t</title></head><body><outline text="Reading"><outline type="rss" text="Field Notes (OPML)" xmlUrl="${served.origin}/__feed"/></outline><outline type="rss" text="Dead" xmlUrl="${served.origin}/missing.xml"/></body></opml>`;
+  await page.setInputFiles('#import-file', { name: 'subs.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await page.waitForSelector('.import__row');
+  assert.equal(await page.locator('.import__row').count(), 2);
+  await page.locator('button:has-text("Import 2 feeds")').click();
+  await page.waitForURL('**/feeds');
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row').count(), 1);
+  assert.match(await page.locator('.notices .sy-notice').textContent(), /Imported 1 feed; 1 couldn’t be added/);
+  const feed = await page.evaluate(async () => (await window.seymour.library.query('feeds.list'))[0]);
+  assert.equal(feed.name, 'Field Notes (OPML)');
+  assert.equal(feed.categoryName, 'Reading');
+  // Its items inherit the category.
+  const rows = await page.evaluate((key) => window.seymour.library.query('items.feed', { feedKey: key }), feed.key);
+  assert.equal(rows[0].categoryName, 'Reading');
+  // Export: the OPML names the feed under its folder.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('button:has-text("Export OPML")').click()]);
+  const text = await (await import('node:fs/promises')).readFile(await download.path(), 'utf8');
+  assert.match(text, /<outline text="Reading"[\s\S]*xmlUrl="[^"]*\/__feed"/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
