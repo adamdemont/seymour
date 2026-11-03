@@ -261,7 +261,8 @@ export class LibraryOps {
 
   /**
    * Writes columns that stay on this device (Feeds.LastFetchedAt, DeviceSettings...),
-   * never through the merge. Keys name the rows; table decides the key column.
+   * never through the merge. Keys name the rows; table decides the key column. A synced
+   * column is refused, so nothing skips the merge and goes unsynced.
    * @param {string} requestId
    * @param {{ table: string, key: string, values: Record<string, unknown> }[]} writes
    */
@@ -274,6 +275,8 @@ export class LibraryOps {
         const keyColumn = /** @type {Record<string, string>} */ (DEVICE_KEYS)[w.table];
         if (!keyColumn) throw new Error(`${w.table} can't be written directly`);
         const cols = Object.keys(w.values);
+        const bad = w.table === 'DeviceSettings' ? null : cols.find((c) => !DEVICE_COLUMNS[w.table]?.has(c));
+        if (bad) throw new Error(`${w.table}.${bad} isn't this device's own; it changes through the merge`);
         if (w.table === 'DeviceSettings') {
           this.db.exec({ sql: 'INSERT INTO DeviceSettings (SettingKey, SettingValue) VALUES (?, ?) ON CONFLICT (SettingKey) DO UPDATE SET SettingValue = excluded.SettingValue, UpdatedAt = ?', bind: [w.key, JSON.stringify(w.values.value), this.now()] });
         } else if (cols.length) {
@@ -1234,6 +1237,10 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
 // Raised when a totals table is added that libraries with items must count once.
 const LOCAL_TOTALS = 2;
 /** Tables with device-only columns the page may write, and the column that names a row. */
-const DEVICE_KEYS = { Feeds: 'Key', Items: 'Key', DeviceSettings: 'SettingKey' };
+const DEVICE_KEYS = { Feeds: 'Key', DeviceSettings: 'SettingKey' };
+/** The device-only columns the page may write (db/schema.sql, "This device only"); synced ones go through the merge. */
+const DEVICE_COLUMNS = /** @type {Record<string, Set<string>>} */ ({
+  Feeds: new Set(['KeepOffline', 'LastFetchedAt', 'LastSuccessAt', 'ErrorCount', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'OlderItemsCursor']),
+});
 /** The columns of an offline copy the page may write (LibraryOps.offline). */
 const OFFLINE_COLUMNS = new Set(['Reason', 'Status', 'Path', 'SourceURL', 'ContentType', 'Bytes', 'TotalBytes', 'CheckModified', 'Error', 'TrashedAt', 'CompletedAt']);

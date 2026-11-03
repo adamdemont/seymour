@@ -191,9 +191,10 @@ async function checkOne(feed, run) {
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
     const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems(), r.feed);
     if (changes.length) await library.change(changes);
-    newItems = changes.length;
     // A feed kept offline on this device saves each new item as it arrives (0.3.3).
     const arrived = changes.filter((c) => c.t === 'Items' && c.o === 'put').map((c) => /** @type {string} */ (c.k));
+    // Only the items count as new; the tags a rule adds come in the same changes.
+    newItems = arrived.length;
     if (feed.keepOffline && arrived.length) await keepOffline(arrived, { reason: 'Feed' }).catch((e) => console.error('keeping new items offline', e));
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
   }

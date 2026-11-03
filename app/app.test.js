@@ -844,8 +844,12 @@ test('housekeeping deletes old items past the retention setting (keeping starred
     await window.seymour.library.change([{ o: 'set', t: 'Items', k: byName.Fresh, v: { TrashedAt: Date.now() - 40 * 86400000, TrashedWith: null } }]);
   });
   await page.selectOption('#setting-item_retention_days', '30');
+  // The Trash empties itself only once that's turned on; it never does by default.
+  assert.deepEqual(await page.evaluate(() => window.seymour.runHousekeeping()), { cleaned: 1, emptied: 0 });
+  assert.equal(await page.evaluate(async () => (await window.seymour.library.query('trash.items')).length), 1);
+  await page.selectOption('#setting-trash_empty_after_days', '30');
   const r = await page.evaluate(() => window.seymour.runHousekeeping());
-  assert.deepEqual(r, { cleaned: 1, emptied: 1 });
+  assert.deepEqual(r, { cleaned: 0, emptied: 1 });
   assert.equal(await page.evaluate(async () => (await window.seymour.library.query('trash.items')).length), 0);
   assert.deepEqual(await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).map((x) => x.name)), ['Old two']);
   assert.match(await page.locator('.storage__meter').textContent(), /The library is/);
@@ -2120,6 +2124,13 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   await page.locator('form.nospace input[type="checkbox"]').first().check();
   for (const v of await check(null)) found.push(`Not enough space: ${v}`);
   await page.keyboard.press('Escape');
+  // Seymour's own question dialog (core/dialog.js), here Empty the Trash's.
+  await go('/trash');
+  await page.locator('main.frame__main button', { hasText: 'Empty the Trash' }).first().click();
+  await page.waitForSelector('[role="alertdialog"] form');
+  for (const v of await check(null)) found.push(`A question: ${v}`);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('[role="alertdialog"]').count(), 0);
   // Up Next open over the screen, by keyboard.
   await go('/items/all');
   await page.locator('section.player .upnext > button').focus();
