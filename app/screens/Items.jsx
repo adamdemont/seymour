@@ -18,6 +18,7 @@ import { navigate } from '@core/router.js';
 import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
+import { FilterPanel, SavedSearches, filtersFrom, hrefFor } from '../components/Filters.jsx';
 import { setting } from '@core/settings.js';
 import { tree, colorOf } from '@core/taxonomy.js';
 
@@ -47,8 +48,8 @@ function CategoryLink({ node, depth, view, colors, threads }) {
   );
 }
 
-/** @param {{ totals: any[], view: string, categories: any[], tags: any[], colors: Map<string, string | null> }} props */
-function Sidebar({ totals, view, categories, tags, colors }) {
+/** @param {{ totals: any[], view: string, categories: any[], tags: any[], colors: Map<string, string | null>, savedKey?: string | null }} props */
+function Sidebar({ totals, view, categories, tags, colors, savedKey = null }) {
   const types = totals.filter((/** @type {any} */ r) => r.kind === 'type' && r.items > 0).sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.key).localeCompare(String(b.key)));
   const threads = setting('color_threads') !== false;
   const roots = tree(categories);
@@ -76,6 +77,7 @@ function Sidebar({ totals, view, categories, tags, colors }) {
         ))}
         <div class="sy-side__group caption side__groupRow"><span>{t('items.categories')}</span><a href="/organize/categories" class="caption side__organize">{t('items.organize')}</a></div>
         {roots.map((node) => <CategoryLink key={node.key} node={node} depth={0} view={view} colors={colors} threads={threads} />)}
+        <SavedSearches current={view === 'filter' ? savedKey : null} />
         {tags.length > 0 && <div class="sy-side__group caption">{t('items.tags')}</div>}
         {tags.map((g) => (
           <a key={g.key} href={`/items/tag/${encodeURIComponent(g.key)}`} class="body" aria-current={view === `tag:${g.key}` ? 'page' : undefined}>
@@ -89,8 +91,15 @@ function Sidebar({ totals, view, categories, tags, colors }) {
   );
 }
 
-/** Which list the address names: a quick view, a category, a tag, a type or a search. */
-function whichView(/** @type {Record<string, string>} */ p, /** @type {URLSearchParams} */ query) {
+/** Which list the address names: a quick view, a category, a tag, a type, a search or a filter set. */
+function whichView(/** @type {Record<string, string>} */ p, /** @type {URLSearchParams} */ query, /** @type {any[]} */ searches = []) {
+  if (p.view === 'filter') {
+    const savedKey = query.get('saved');
+    const saved = savedKey ? searches.find((r) => r.key === savedKey) : null;
+    let filters = filtersFrom(query);
+    if (saved) { try { const f = JSON.parse(saved.filters); filters = filtersFrom(new URLSearchParams(Object.entries(f).filter(([, v]) => v != null && v !== '' && v !== false).map(([k, v]) => [k, v === true ? '1' : String(v)]))); } catch { /* keep the address's */ } }
+    return { view: 'filter', query: 'items.filtered', params: filters, href: savedKey ? `/items/filter?saved=${encodeURIComponent(savedKey)}` : hrefFor(filters), q: '', savedKey, savedName: saved?.name ?? null };
+  }
   const q = query.get('q')?.trim();
   if (p.view === 'search' && q) {
     const match = toMatch(q, { titlesOnly: query.get('in') === 'titles' });
@@ -104,7 +113,9 @@ function whichView(/** @type {Record<string, string>} */ p, /** @type {URLSearch
 }
 
 export function ItemsScreen() {
-  const which = whichView(route.value.params, route.value.query);
+  const searches = useQuery('searches.all');
+  const which = whichView(route.value.params, route.value.query, /** @type {any[]} */ (searches.result.value ?? []));
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const view = which.view;
   const itemKey = route.value.params.key ?? null;
   const totals = useQuery('totals.sidebar');
@@ -125,8 +136,8 @@ export function ItemsScreen() {
   const rows = !itemKey || inList || !openRow ? fresh : [...fresh, openRow].sort((a, b) => b.publishedAt - a.publishedAt);
   const all = /** @type {any[]} */ (totals.result.value ?? []);
   const [kind, key] = view.includes(':') ? view.split(':') : ['view', view];
-  const title = kind === 'category' ? (cats.find((c) => c.key === key)?.name ?? '') : kind === 'tag' ? (/** @type {any[]} */ (tags.result.value ?? []).find((g) => g.key === key)?.name ?? '') : kind === 'type' ? t(`type.${key}`) : view === 'search' ? t('search.title', { q: which.q }) : t(`items.${view}`);
-  const shown = setting('unread_counts') === false ? '' : view === 'search' ? num(rows.length) : kind === 'view' ? count(all, view === 'unread' ? 'unread' : view) : count(all, kind, key);
+  const title = kind === 'category' ? (cats.find((c) => c.key === key)?.name ?? '') : kind === 'tag' ? (/** @type {any[]} */ (tags.result.value ?? []).find((g) => g.key === key)?.name ?? '') : kind === 'type' ? t(`type.${key}`) : view === 'search' ? t('search.title', { q: which.q }) : view === 'filter' ? (which.savedName ?? t('filters.title')) : t(`items.${view}`);
+  const shown = setting('unread_counts') === false ? '' : view === 'search' || view === 'filter' ? num(rows.length) : kind === 'view' ? count(all, view === 'unread' ? 'unread' : view) : count(all, kind, key);
   // Selecting rows for bulk actions (0.7.9): the checkbox column appears once one is ticked.
   const [picked, setPicked] = useState(/** @type {Set<string>} */ (new Set()));
   useEffect(() => { setPicked(new Set()); }, [view]);
@@ -158,7 +169,7 @@ export function ItemsScreen() {
   const unreadKeys = rows.filter((r) => r.unread).map((r) => r.key);
   return (
     <>
-      <Sidebar totals={all} view={view} categories={cats} tags={/** @type {any[]} */ (tags.result.value ?? [])} colors={colors} />
+      <Sidebar totals={all} view={view} categories={cats} tags={/** @type {any[]} */ (tags.result.value ?? [])} colors={colors} savedKey={which.savedKey ?? null} />
       <main class={`frame__main${itemKey ? ' frame__main--reading' : ''}`} aria-labelledby="screen-title">
         <div class="toolbar">
           <MenuButton />
@@ -169,10 +180,12 @@ export function ItemsScreen() {
             <input type="search" class="body" value={searchText} placeholder={t('search.placeholder')} aria-label={t('search.label')} onInput={(e) => setSearchText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
           </form>
+          <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={filtersOpen || view === 'filter' ? 'true' : 'false'} aria-expanded={filtersOpen ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{t('filters.title')}</button>
           {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={() => { if (confirm(t('items.markAllConfirm', { n: unreadKeys.length }))) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
           <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>
           <a class="sy-btn sy-btn--primary label" href={`/add?back=${encodeURIComponent(listHref)}`}><Icon name="plus" />{t('items.add')}</a>
         </div>
+        {filtersOpen && <FilterPanel current={view === 'filter' ? which.params : {}} raw={route.value.query} onClose={() => setFiltersOpen(false)} />}
         {chosen.length > 0 && (
           <div class="bulk" role="toolbar" aria-label={t('bulk.label')}>
             <span class="label">{t('bulk.selected', { n: chosen.length })}</span>
@@ -212,7 +225,7 @@ export function ItemsScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} href={view === 'search' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
+                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
               </tbody>
             </table>
           )}

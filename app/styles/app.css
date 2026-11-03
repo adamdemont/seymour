@@ -267,3 +267,12 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .palette { width: min(560px, 100%); padding: var(--space-2); }
 .palette__box { width: 100%; }
 .palette__list { width: auto; margin-top: var(--space-1); padding: 0; border: 0; box-shadow: none; list-style: none; max-height: 50vh; overflow: auto; }
+
+/* The filter panel and saved searches. */
+.filters { display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--rule); background: var(--surface-2); }
+.filters__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.filters__field { display: inline-flex; align-items: center; gap: var(--space-1); }
+.filters__field .sy-input { height: 30px; width: 150px; }
+.filters .sy-select select { height: 30px; }
+.side__search .side__searchDelete { opacity: 0; width: 24px; height: 24px; }
+.side__search:hover .side__searchDelete, .side__search:focus-within .side__searchDelete { opacity: 1; }
