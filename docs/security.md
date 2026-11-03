@@ -155,7 +155,11 @@ it from its first release, so it's enforced from the start rather than added lat
 | `require-trusted-types-for`, `trusted-types` | two policies | HTML only through the sanitizer; worker addresses only Seymour's own |
 
 `connect-src` can't be narrow, so it isn't relied on to stop data leaving: the
-protection is that no outside code runs in the first place.
+protection is that no outside code runs in the first place. Cloud storage needs nothing
+more: its requests are ones `connect-src` already allows, and its sign-in pages are where
+the page goes, which the policy doesn't govern. No provider's script, style, frame or
+window is allowed, and [`csp.test.js`](../security/csp.test.js) holds the policy to
+exactly the table above.
 
 Other headers, on every page and file of the app: `Cache-Control: no-transform` on
 pages (so nothing is added to them on the way), `Referrer-Policy: no-referrer`,
@@ -193,9 +197,9 @@ Requirements allow, is the fallback).
 Choosing where the Seymour folder goes in Google Drive needed Google's picker script in
 the page. Instead, Seymour creates its folder in My Drive, and you move it anywhere in
 Drive yourself; spike 2's Drive adapter tags the folder so every device finds it wherever
-it's moved (Phase 3 checks this on a real Drive). This changes one line of the
-feature list ("folder you choose" becomes "move the folder anywhere in Drive") and
-removes the only other outside script.
+it's moved (Phase 3 checks this on a real Drive). The feature list says so (13.1: "a
+Seymour folder in My Drive, which you can move anywhere in your Drive"), and the only
+other outside script is gone.
 
 ### Fonts and site icons
 
@@ -252,18 +256,47 @@ only non-extractable library keys are accepted.
 
 ## Signing in to cloud storage
 
-All three providers use OAuth with PKCE (S256) and a one-time `state` value, as spike 2
-built: the verifier stays in the tab's session storage, the return address is fixed and
-on Seymour's own site, and where to go afterwards is remembered, never read from the
-address. Google and Microsoft only give lasting sign-ins to apps that hold a secret, so
-their code is swapped through the relay, which adds Seymour's secret, forwards the
-request, passes back only the tokens, and keeps nothing. Dropbox's swap goes direct.
+All four providers use OAuth with a one-time `state` value, and PKCE (S256) wherever the
+provider takes it, as spike 2 built ([`sync/cloud/signin.js`](../sync/cloud/signin.js)):
+
+- **The page goes to the provider's own sign-in page,** and the provider sends it back to
+  Seymour's return address, `https://seymourfeeds.com/connect/done`, which each
+  provider's console lists ([api-access.md](api-access.md#return-addresses-for-cloud-storage)).
+  It's a top-level navigation, not a popup or a frame, so the security policy needs
+  nothing for it and none of the provider's code runs in Seymour.
+- **The return is checked first.** Its state must be one this tab started (kept, with the
+  PKCE verifier, in the tab's session storage) less than 15 minutes ago, and it's used up
+  whatever happens. A return from another tab, a second time or too late is refused and
+  changes nothing.
+- **The code leaves the address bar** as Seymour starts, before anything else runs or
+  draws, so it isn't left in the browser's history or on screen.
+- **Where to go afterwards** is always Settings → Sync and data, never read from the
+  address.
+- **The swap.** Google, Microsoft and Box only give lasting sign-ins to apps that hold a
+  secret, so their code is swapped through the relay, which adds Seymour's secret,
+  forwards the request, passes back only the tokens, and keeps nothing. Dropbox's swap
+  goes direct from the page.
+- **Box takes no PKCE:** its API reference names no code challenge or verifier, so the
+  relay sends Box only the code. Its return rests on the state, the secret only the relay
+  holds, and a code that lasts 30 seconds and is swapped at once.
+- **Tokens** are kept in the device's [encrypted store](#secrets-on-the-device), one
+  sign-in per library on the device, never in the library, the cloud folder, a backup, an
+  export or a log. The library worker reads them there, and refreshes one two minutes
+  before it runs out, under a lock every tab and the worker share, since Microsoft and Box
+  refuse a refresh token once it's been used.
+- **A refused refresh ends the sign-in:** its tokens are deleted (which provider and
+  account stay, for Reconnect), changes wait on the device, and the Logs show
+  `sync.signed-out` with **Reconnect**, which signs in again.
+- **Sign out** ends the sign-in at Google and Dropbox (their revoke requests), then
+  deletes it here. Ending it at Box needs the secret, so it waits for a relay route;
+  Microsoft has no way to end a single sign-in.
 
 | Provider | Permission | What Seymour can reach |
 | --- | --- | --- |
 | Google Drive | `drive.file` | Only files and folders Seymour created. Google classes it as non-sensitive, so it needs only basic verification, no security assessment |
 | Dropbox | App folder | Only `Apps/Seymour`, plus your account name to show who's connected |
 | OneDrive | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` | Only `Apps/Seymour`, plus your account name |
+| Box | Read and write all files and folders | Box offers no narrower permission for apps that sign people in. Seymour looks only in its `Seymour` folder, and Settings says so before you sign in |
 
 ## The relay
 
@@ -372,11 +405,11 @@ few lines of code rather than Sentry's script.
 - **Vendored files** (SQLite, Argon2, DOMPurify) are recorded with their versions and
   licenses.
 - **The accounts are the keys to every user's Seymour.** Anyone who can push to `main` on
-  GitHub ships code to everyone within minutes, and the Cloudflare, Google Cloud, Dropbox
-  and Microsoft accounts control the site and the sign-ins. Each should use a passkey or
+  GitHub ships code to everyone within minutes, and the Cloudflare, Google Cloud, Dropbox,
+  Microsoft and Box accounts control the site and the sign-ins. Each should use a passkey or
   two-factor sign-in.
-- **Secrets** (`GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET`) live only in
-  Cloudflare as encrypted secrets, never in the repository or a chat.
+- **Secrets** (`GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET`, `BOX_CLIENT_SECRET`)
+  live only in Cloudflare as encrypted secrets, never in the repository or a chat.
 
 ## Before launch
 
@@ -396,7 +429,8 @@ few lines of code rather than Sentry's script.
 - Fonts and icons through the relay's batch route.
 - The crash reporter and its consent screen.
 - The policy's `/assets/` paths, and refusals in the device log.
-- Disconnect's revocation calls; "Forget this device".
+- Box's revocation, through the relay (Google's and Dropbox's are done); "Forget this
+  device".
 - Per-site relay limits, after measuring the limit calls' cost.
 - Remove the Google API key (only the picker used it).
 

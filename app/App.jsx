@@ -22,6 +22,7 @@ import { TrashScreen } from './screens/Trash.jsx';
 import { DashboardScreen } from './screens/Dashboard.jsx';
 import { SetupScreen } from './screens/Setup.jsx';
 import { AboutScreen } from './screens/About.jsx';
+import { ConnectScreen } from './screens/Connect.jsx';
 
 function Screen() {
   switch (route.value.screen) {
@@ -38,6 +39,7 @@ function Screen() {
     case 'trash': return <TrashScreen />;
     case 'setup': return <SetupScreen />;
     case 'about': case 'help': return <AboutScreen />;
+    case 'connectDone': return <ConnectScreen />;
     default: return <SoonScreen icon="inbox" name={t('app.notFound')} release="v0.2" />;
   }
 }

@@ -42,6 +42,8 @@ const PATTERNS = [
   ['/setup/:step', 'setup'],
   ['/help', 'help'],
   ['/about', 'about'],
+  // Where a cloud provider's sign-in page sends the person back (sync/cloud/signin.js).
+  ['/connect/done', 'connectDone'],
 ];
 
 /** @param {string} path */

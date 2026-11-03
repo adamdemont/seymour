@@ -529,14 +529,15 @@ export function checkChange(c) {
 
 /**
  * What stopped a sync, for the Logs and the Sync settings: permission (the browser asks
- * again), full, the library refused (its code), or unreachable.
+ * again, or the cloud sign-in has ended), full, the library refused (its code), or
+ * unreachable.
  * @param {unknown} e
  * @returns {{ code: string, detail: string }}
  */
 function syncError(e) {
   const err = /** @type {any} */ (e);
   const detail = String(err?.message ?? err).slice(0, 300);
-  if (err?.name === 'NeedsPermission') return { code: 'permission', detail };
+  if (err?.name === 'NeedsPermission' || err?.name === 'SignedOut') return { code: 'permission', detail };
   if (err?.name === 'LibraryRefused') return { code: err.code, detail };
   if (err?.name === 'WrongPassphrase') return { code: 'locked', detail };
   if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };

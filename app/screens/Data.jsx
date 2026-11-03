@@ -1,22 +1,59 @@
-// Settings → Sync and data (0.2.1, 0.2.5, 0.2.7): syncing through a folder on this
-// computer (docs/sync.md), a backup with a checkbox per table, restoring one, and settings
-// files. Cloud storage sign-ins come later.
+// Settings → Sync and data (0.2.1, 0.2.5, 0.2.7, 13.1 to 13.5): where this device syncs
+// (docs/sync.md) — Google Drive, Dropbox, OneDrive, Box, or a folder on this computer —
+// a backup with a checkbox per table, restoring one, and settings files.
 
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { setSetting } from '@core/settings.js';
 import { notify } from '@core/notices.js';
 import { ask } from '@core/dialog.js';
 import { useQuery } from '@core/use-query.js';
 import { when, exact } from '@core/time.js';
-import { folderSupported, chooseFolder, reconnectFolder, stopSyncing, syncNow } from '@core/sync.js';
+import { folderSupported, chooseFolder, reconnect, stopSyncing, syncNow, cloudChoices, cloudSignIn, connectCloud } from '@core/sync.js';
 import { BACKUP_TABLES, withNeeds } from '@core/backup-tables.js';
 import { Icon } from '../components/Icon.jsx';
 
 const backup = () => import('@core/backup.js');
 const parse = (/** @type {unknown} */ s) => { try { return s ? JSON.parse(String(s)) : null; } catch { return null; } };
 
-/** Where this device syncs, when it last did, what's waiting, and what went wrong. */
+/** Problems that read differently for cloud storage than for a folder. */
+const CLOUD_WORDS = new Set(['permission', 'unreachable', 'full', 'other-library']);
+/**
+ * What stopped a sync, in words (also for /connect/done).
+ * @param {string} code @param {string} detail @param {string | null} provider the cloud storage's name, or null for a folder
+ */
+export function syncProblem(code, detail, provider = null) {
+  return provider && CLOUD_WORDS.has(code) ? t(`data.sync.cloudError.${code}`, { provider, detail }) : t(`data.sync.error.${code}`, { detail });
+}
+
+/**
+ * Where this device can sync: each cloud storage Seymour's relay has ready, then a folder
+ * on this computer where the browser has one, each with what Seymour can see there.
+ * @param {{ busy: boolean, onCloud: (kind: string) => void, onFolder: () => void }} props
+ */
+function Choices({ busy, onCloud, onFolder }) {
+  const [clouds, setClouds] = useState(/** @type {string[] | null} */ (null));
+  useEffect(() => { cloudChoices().then(setClouds, () => setClouds([])); }, []);
+  if (clouds === null) return null;
+  const folder = folderSupported();
+  if (!clouds.length && !folder) return <p class="meta">{t('data.sync.none')}</p>;
+  return (
+    <ul class="data__places" aria-label={t('data.sync.choices')}>
+      {clouds.map((kind) => (
+        <li key={kind}>
+          <button class="sy-btn label" type="button" disabled={busy} onClick={() => onCloud(kind)}><Icon name="plus" />{t(`data.sync.cloud.${kind}`)}</button>
+          <span class="caption muted">{t(`data.sync.sees.${kind}`)}</span>
+        </li>
+      ))}
+      <li>
+        {folder && <button class="sy-btn label" type="button" disabled={busy} onClick={onFolder}><Icon name="plus" />{t('data.sync.choose')}</button>}
+        <span class="caption muted">{folder ? t('data.sync.sees.folder') : t('data.sync.unsupported')}</span>
+      </li>
+    </ul>
+  );
+}
+
+/** Where this device syncs, who it's signed in as, when it last did, what's waiting, and what went wrong. */
 function SyncPanel() {
   const status = useQuery('sync.status');
   const [busy, setBusy] = useState(false);
@@ -24,16 +61,31 @@ function SyncPanel() {
   const folder = parse(s.folder);
   const error = parse(s.error);
   const syncedAt = Number(s.syncedAt) || 0;
+  // Which cloud storage and account, from this device's encrypted store; read again when
+  // the connection or what stopped it changes.
+  const [signedIn, setSignedIn] = useState(/** @type {Awaited<ReturnType<typeof cloudSignIn>>} */ (null));
+  useEffect(() => {
+    let live = true;
+    if (folder) cloudSignIn().then((x) => { if (live) setSignedIn(x); });
+    else setSignedIn(null);
+    return () => { live = false; };
+  }, [folder?.connectedAt ?? 0, error?.code ?? '']);
+  const provider = folder && signedIn ? t(`data.sync.cloud.${signedIn.kind}`) : null;
+  const account = signedIn?.account?.email || signedIn?.account?.name || '';
   /** @param {() => any} fn an action that returns a promise */
   const run = async (fn) => { setBusy(true); try { await fn(); } catch { notify(t('data.sync.failed'), { kind: 'warn' }); } finally { setBusy(false); } };
   const choose = () => run(async () => {
     const r = await chooseFolder();
     if (!r) return;
     if (r.connected) notify(t('data.sync.connected', { library: r.library }), { kind: 'ok' });
-    else notify(t(`data.sync.error.${r.error?.code ?? 'unreachable'}`, { detail: r.error?.detail ?? '' }), { kind: 'warn' });
+    else notify(syncProblem(r.error?.code ?? 'unreachable', r.error?.detail ?? ''), { kind: 'warn' });
   });
+  // The page goes to the provider's sign-in page, and comes back to /connect/done.
+  const signIn = (/** @type {string} */ kind) => run(() => connectCloud(kind));
   const stop = async () => {
-    if (await ask({ title: t('data.sync.stop'), text: t('data.sync.stopConfirm', { where: folder.where }), yes: t('data.sync.stop') })) await run(stopSyncing);
+    const title = provider ? t('data.sync.signOut') : t('data.sync.stop');
+    const text = provider ? t('data.sync.signOutConfirm', { provider, where: folder.where }) : t('data.sync.stopConfirm', { where: folder.where });
+    if (await ask({ title, text, yes: title })) await run(stopSyncing);
   };
   return (
     <section class="data" aria-labelledby="sync-title">
@@ -42,22 +94,24 @@ function SyncPanel() {
         {folder ? (
           <>
             <p class="body">{t('data.sync.where', { library: folder.library, where: folder.where })}</p>
+            {provider && <p class="meta data__account">{account ? t('data.sync.account', { provider, account }) : t('data.sync.signedIn', { provider })}</p>}
             <p class="meta data__sync" aria-live="polite">
               <span title={syncedAt ? exact(syncedAt) : undefined}>{syncedAt ? t('data.sync.last', { when: when(syncedAt) }) : t('data.sync.never')}</span>
               <span>{t('data.sync.waiting', { n: Number(s.outbox ?? 0) })}</span>
             </p>
-            {error && <p class="sy-field__error meta"><Icon name="warn" />{t(`data.sync.error.${error.code}`, { detail: error.detail ?? '' })}</p>}
+            {error && <p class="sy-field__error meta"><Icon name="warn" />{syncProblem(error.code, error.detail ?? '', provider)}</p>}
+            {error?.code === 'no-folder' && <Choices busy={busy} onCloud={signIn} onFolder={choose} />}
             <div class="add__actions">
-              {error?.code === 'permission' ? <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={() => run(reconnectFolder)}><Icon name="check" />{t('data.sync.reconnect')}</button>
-                : error?.code === 'no-folder' ? <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={choose}><Icon name="plus" />{t('data.sync.choose')}</button>
+              {error?.code === 'permission' ? <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={() => run(reconnect)}><Icon name="check" />{provider ? t('data.sync.reconnectCloud') : t('data.sync.reconnect')}</button>
+                : error?.code === 'no-folder' ? null
                 : <button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={() => run(syncNow)}><Icon name="refresh" />{t('data.sync.now')}</button>}
-              <button class="sy-btn sy-btn--quiet label" type="button" disabled={busy} onClick={stop}>{t('data.sync.stop')}</button>
+              <button class="sy-btn sy-btn--quiet label" type="button" disabled={busy} onClick={stop}>{provider ? t('data.sync.signOut') : t('data.sync.stop')}</button>
             </div>
           </>
         ) : (
           <>
-            <p class="body">{folderSupported() ? t('data.sync.text') : t('data.sync.unsupported')}</p>
-            {folderSupported() && <div class="add__actions"><button class="sy-btn sy-btn--primary label" type="button" disabled={busy} onClick={choose}><Icon name="plus" />{t('data.sync.choose')}</button></div>}
+            <p class="body">{t('data.sync.text')}</p>
+            <Choices busy={busy} onCloud={signIn} onFolder={choose} />
           </>
         )}
       </div>

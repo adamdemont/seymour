@@ -18,7 +18,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Set up October 30 |
 | TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Key not set yet; asked by email on October 25 whether a free public app qualifies |
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
-| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; used when Box sync is built |
+| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; sign-in built November 3 (its return address is to add, below) |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
 
 Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
@@ -99,7 +99,10 @@ and Feature list now match.
   `GOOGLE_PROJECT_NUMBER` and `MICROSOFT_CLIENT_ID` are public, so they live in
   `wrangler.jsonc` and every deploy sets them.
 - **To check:** open https://seymourfeeds.com/api/health. Under `keys`, each service you've
-  set up shows `true`. It shows only whether a key is there, never the key.
+  set up shows `true`. It shows only whether a key is there, never the key. For the cloud
+  storage sign-ins, https://seymourfeeds.com/api/config shows `"ready": true` under
+  `google`, `microsoft`, `dropbox` and `box` for each one Seymour can sign in to; Settings
+  offers only those.
 
 ## Setting up each service
 
@@ -212,13 +215,73 @@ Marginalia sent the key by email, and `/api/health` shows `marginalia: true`.
    open https://app.box.com/developers/console.
 2. Create a new app with **user authentication (OAuth 2.0)**, named `Seymour`.
 3. On its **Configuration** tab:
-   - OAuth 2.0 Redirect URI: `https://seymourfeeds.com/02-sync/callback.html` for now; the
-     app's own address is added when it's built
-   - Application Scopes: **Read and write all files and folders stored in Box**
+   - OAuth 2.0 Redirect URIs: `https://seymourfeeds.com/connect/done` (the app's own,
+     [below](#return-addresses-for-cloud-storage)), and
+     `https://seymourfeeds.com/02-sync/callback.html` if it's there already
+   - Application Scopes: **Read and write all files and folders stored in Box** (Box has
+     nothing narrower; Seymour uses only its `Seymour` folder)
    - CORS Domains: `https://seymourfeeds.com`
    - **Save Changes**
 4. Copy the **Client ID** and **Client Secret** into Cloudflare as **`BOX_CLIENT_ID`** and
    **`BOX_CLIENT_SECRET`**.
+
+## Return addresses for cloud storage
+
+Signing in to Google Drive, OneDrive, Dropbox and Box sends you to the provider's own page,
+which sends you back to Seymour at its return address. A provider only sends you back to
+an address its console lists, so each lists the app's own,
+**`https://seymourfeeds.com/connect/done`**, beside spike 2's,
+`https://seymourfeeds.com/02-sync/callback.html`, which stays so the spike keeps working.
+Paste the address exactly: `https`, no `www`, no slash at the end. Nothing else changes:
+the client ids are already in `wrangler.jsonc`, and the secrets already in Cloudflare.
+
+### Google Drive
+
+1. Open https://console.cloud.google.com and choose Seymour's project (project number
+   881834065620).
+2. Go to **APIs & Services → Credentials** (or **Google Auth Platform → Clients**). Under
+   **OAuth 2.0 Client IDs**, open the web client whose id begins
+   `881834065620-v4ar1emcs8e6ja7iv6522d8hcrjd2n44`.
+3. Under **Authorized redirect URIs**, select **Add URI** and paste
+   `https://seymourfeeds.com/connect/done`. Keep the spike's address there.
+4. **Save.** Google says a change can take from five minutes to a few hours to apply.
+5. Nothing is needed under **Authorized JavaScript origins**: no Google script runs in
+   Seymour.
+
+### OneDrive (Microsoft)
+
+1. Open https://entra.microsoft.com, signed in with the account that owns Seymour's app
+   registration (or https://portal.azure.com → **Microsoft Entra ID**).
+2. Go to **App registrations → All applications** and open Seymour (Application (client)
+   ID `150f56bf-734d-4efa-a46b-7edc9cbd0f6e`).
+3. Under **Manage**, select **Authentication**. The spike's address is listed under the
+   **Web** platform; add the new one there too: **Add URI** in the Web platform's
+   **Redirect URIs** (or, on the **Redirect URI configuration** tab, **Add Redirect URI →
+   Web**), paste `https://seymourfeeds.com/connect/done`, then **Configure** or **Save**.
+4. It must be **Web**, not **Single-page application**: the relay swaps the code with
+   Seymour's secret, and Microsoft only accepts that for a Web address. Microsoft says a
+   change takes three to five minutes.
+
+### Dropbox
+
+1. Open https://www.dropbox.com/developers/apps and choose Seymour (app key
+   `3nc39jija7iqier`).
+2. On the **Settings** tab, under **OAuth 2 → Redirect URIs**, paste
+   `https://seymourfeeds.com/connect/done` and select **Add**. Keep the spike's address.
+3. On the same tab, **Allow public clients (Implicit Grant & PKCE)** stays **Allow**:
+   Seymour swaps Dropbox's code from the page, with PKCE and no secret.
+
+### Box
+
+1. Open https://app.box.com/developers/console and choose Seymour.
+2. On the **Configuration** tab, under **OAuth 2.0 Redirect URIs**, add
+   `https://seymourfeeds.com/connect/done` (keep the spike's address if it's there), and
+   check **CORS Domains** has `https://seymourfeeds.com`.
+3. **Save Changes.**
+4. Check that `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` are in Cloudflare
+   ([Before you start](#before-you-start)): https://seymourfeeds.com/api/config shows
+   `"box": { ..., "ready": true }` once both are there. Until then Settings doesn't offer
+   Box.
 
 ## What comes after
 

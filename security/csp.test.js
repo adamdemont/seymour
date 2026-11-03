@@ -1,0 +1,62 @@
+// The app's Content Security Policy (security/csp.js), directive by directive, so nothing
+// widens it by accident; and the cloud connectors (sync/cloud/) need nothing beyond it:
+// their APIs are requests connect-src already allows, and their sign-in pages are
+// top-level navigations, which the policy doesn't govern. No provider's script, style or
+// frame runs in Seymour, and no other site can be put in a frame.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { APP, SPIKE, headers } from './csp.js';
+import { CLOUDS } from '../sync/cloud/signin.js';
+
+test('the app\'s policy is exactly this', () => {
+  assert.deepEqual(APP, {
+    'default-src': ["'none'"],
+    'script-src': ["'self'", "'wasm-unsafe-eval'"],
+    'style-src': ["'self'"],
+    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+    'media-src': ["'self'", 'blob:', 'https:'],
+    'font-src': ["'self'"],
+    'worker-src': ["'self'"],
+    'manifest-src': ["'self'"],
+    'frame-src': ['https://www.youtube-nocookie.com'],
+    'object-src': ["'none'"],
+    'base-uri': ["'none'"],
+    'form-action': ["'none'"],
+    'frame-ancestors': ["'none'"],
+    'require-trusted-types-for': ["'script'"],
+    'trusted-types': ['seymour-item', 'seymour-url', 'seymour-inert'],
+    'upgrade-insecure-requests': [],
+    'connect-src': ["'self'", 'https:'],
+  });
+  assert.deepEqual(SPIKE['connect-src'], ["'self'"]);
+  const h = headers();
+  assert.equal(h['Cross-Origin-Opener-Policy'], 'same-origin');
+  assert.equal(h['Referrer-Policy'], 'no-referrer');
+});
+
+/** Whether a source list allows a URL (the parts of CSP's matching the policy uses). @param {string[]} sources @param {string} url */
+function allows(sources, url) {
+  const u = new URL(url);
+  return sources.some((s) => (s === 'https:' ? u.protocol === 'https:' : s.startsWith('https://') ? u.origin === s : false));
+}
+
+test('cloud storage needs nothing more: its APIs are allowed requests, and no provider can run code or appear in a frame', () => {
+  const apis = [
+    'https://www.googleapis.com/drive/v3/files', 'https://www.googleapis.com/upload/drive/v3/files', 'https://oauth2.googleapis.com/revoke',
+    'https://api.dropboxapi.com/2/files/list_folder', 'https://content.dropboxapi.com/2/files/upload', 'https://api.dropboxapi.com/oauth2/token',
+    'https://graph.microsoft.com/v1.0/me/drive/special/approot', 'https://my.microsoftpersonalcontent.com/upload',
+    'https://api.box.com/2.0/folders/0/items', 'https://upload.box.com/api/2.0/files/content', 'https://dl.boxcloud.com/d/1/abc/download',
+  ];
+  for (const url of apis) assert.ok(allows(APP['connect-src'], url), url);
+  // The sign-in pages are where the page goes, not something it loads.
+  for (const cloud of Object.values(CLOUDS)) {
+    for (const directive of ['script-src', 'style-src', 'frame-src', 'worker-src', 'form-action']) {
+      assert.ok(!allows(APP[directive], cloud.authorize), `${directive} must not allow ${cloud.authorize}`);
+    }
+  }
+  // Every frame Seymour may show is YouTube's player; no provider's picker or sign-in window.
+  for (const host of ['https://apis.google.com', 'https://docs.google.com', 'https://www.dropbox.com', 'https://login.microsoftonline.com', 'https://account.box.com']) {
+    assert.ok(!allows(APP['frame-src'], host) && !allows(APP['script-src'], host), host);
+  }
+});
