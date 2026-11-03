@@ -515,3 +515,44 @@ html[data-setup="true"] body, .setup { background: #000; }
 .add__found > .sy-btn { align-self: center; }
 .data__passphrase { display: grid; gap: var(--space-2); margin-top: var(--space-2); max-width: 60ch; }
 .data__passphrase .sy-field { width: min(280px, 100%); }
+
+/* Videos (3.10): a thumbnail at the start of a row, a label for Shorts, live streams and
+   premieres, and the reader's poster that plays it. */
+.sy-row__thumb { display: inline-block; vertical-align: middle; width: 64px; height: 36px; margin-right: var(--space-2); border-radius: var(--radius-sm); object-fit: cover; background: var(--surface-2); }
+.video-kind { display: inline-block; vertical-align: middle; margin-left: var(--space-2); padding: 0 var(--space-1); border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--ink); white-space: nowrap; }
+.video-part { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
+.video-part__poster { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-2); cursor: pointer; color: var(--ink); }
+.video-part__image { width: 100%; height: 100%; object-fit: cover; display: block; }
+.video-part__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-float); }
+.video-part__play .sy-icon { width: 28px; height: 28px; }
+.video-part__length { position: absolute; right: var(--space-2); bottom: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--ink); color: var(--surface); }
+.video-part__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.video-part__original { margin: 0; }
+
+/* The overlay player (3.10.5): a dialog over the screen while full, at the size chosen;
+   the corner mini player otherwise, above the docked audio bar. On a phone the full one
+   takes the width, at the top. */
+.video { padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); overflow: hidden; }
+.video::backdrop { background: var(--scrim); }
+.video__box { display: flex; flex-direction: column; }
+.video__bar { display: flex; align-items: center; gap: var(--space-1); min-width: 0; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--rule); }
+.video__title { flex: 1; min-width: 0; margin: 0 var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.video__title:focus { outline: none; }
+.video__title:focus-visible { outline: 2px solid var(--focus); }
+.video__tools { display: flex; align-items: center; gap: var(--space-0-5); flex: none; }
+.video__size select { height: var(--control-height); }
+.video__frame { position: relative; aspect-ratio: 16 / 9; background: var(--ink); }
+.video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video__problem { margin: 0; padding: var(--space-2) var(--space-3); color: var(--danger); }
+.video--full { width: min(880px, calc(100vw - 64px)); max-width: none; max-height: none; margin: auto; }
+.video--full.video--small { width: min(560px, calc(100vw - 64px)); }
+.video--full.video--large { width: min(calc(100vw - 64px), calc((100vh - 120px) * 16 / 9)); }
+.video--mini { position: fixed; inset: auto var(--space-4) var(--space-4) auto; z-index: 18; width: min(360px, calc(100vw - 32px)); margin: 0; }
+.frame--player .video--mini { bottom: calc(var(--player-height) + var(--space-4)); }
+.video--mini .video__bar { padding: var(--space-0-5) var(--space-1); }
+@media (max-width: 719px) {
+  .video--full, .video--full.video--small, .video--full.video--large { width: 100vw; margin: 0 0 auto; border-radius: 0; border-width: 0 0 1px; }
+  .video--mini { right: var(--space-2); bottom: 72px; width: min(280px, calc(100vw - 16px)); }
+  .frame--player .video--mini { bottom: 72px; }
+  .video__size { display: none; }
+}

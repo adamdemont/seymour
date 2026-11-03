@@ -49,13 +49,41 @@ What the second slice adds (offline and downloads):
 - **Data saver:** on mobile data (or always), pictures and episodes wait for Wi-Fi to be
   saved, pictures show at their smallest size, and nothing starts playing by itself.
 
+What the third slice adds (video and YouTube):
+
+- **YouTube channels and playlists.** Paste a channel's or playlist's address, a video's
+  (its channel, and its playlist too when it's in one), an `@handle`, or a channel or
+  playlist ID, and Add finds the feed: Video, "A YouTube channel's feed". Vimeo and
+  PeerTube channels are Video too, and their videos open on their own sites.
+- **Videos in lists:** a thumbnail and the length in every layout, Cards when Videos opens,
+  and a label on Shorts, live streams and premieres. A Ctrl, Cmd or Shift-click opens the
+  video on YouTube.
+- **A channel's whole history.** After subscribing, every older video comes in the
+  background, 50 at a time, with its length; the feed's screen says how far it's got, and
+  Fetch older items runs it again.
+- **The overlay player.** Selecting a video plays it in YouTube's own player over the
+  reader, from where you stopped; next and previous through the list; Small, Medium and
+  Large; Copy link and Open on YouTube. Escape makes it a mini player in the corner that
+  keeps playing as you move around. A video and an episode never play at once.
+- **YouTube settings:** privacy-enhanced mode (on), start playing immediately, player size,
+  captions, mute, mark read when played, and Shorts: hidden (the default), shown, or listed
+  separately as their own type.
+- **SponsorBlock** skips sponsor segments, and **DeArrow** shows people's better titles and
+  thumbnails in lists; neither learns which video you watch.
+
 Known gaps: on Safari and Firefox, which don't say what the connection is, data saver's On
 mobile data does nothing (choose Always there); downloading with the app closed waits for
 the Android app; a whole thread to keep offline comes with Social and Forums (2.1, 2.2);
 the audio converter (10.2.1) comes later; a rule can't keep things offline yet (0.5.12).
 
-Not yet: video and YouTube's player (3.10), statuses and ratings for podcasts (with
-Entertainment, 3.0), and listening time on the Dashboard.
+Video's known gaps: signing in to YouTube to bring in your subscriptions (3.10.9) waits
+for Google's verification of the permission it needs; your own YouTube key, which lifts
+the shared allowance, comes with the Connections panel (0.11.2); a premiere first seen
+after it aired reads as a live stream; YouTube links inside articles still open on
+YouTube (0.7.25).
+
+Not yet: statuses and ratings for podcasts and videos (with Entertainment, 3.0), and
+listening time on the Dashboard.
 
 ## v0.2 — organizing and finding (November 2026, in device testing)
 

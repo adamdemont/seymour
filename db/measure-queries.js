@@ -34,7 +34,7 @@ function targetOf(/** @type {string} */ name, variant = '') {
   if (/widened|Load more/.test(variant)) return 50;
   if (name.startsWith('dashboard.')) return 50;
   if (name.startsWith('logs.') || name === 'problems.open') return 3;
-  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'items.externalIds') return 100; // background work, not a screen
+  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'feeds.olderUnfinished' || name === 'items.externalIds') return 100; // background work, not a screen
   return 10;
 }
 
@@ -89,6 +89,8 @@ const CASES = [
   ['tags.all', '', {}],
   ['settings.all', '', {}],
   ['feeds.due', 'Check now (all)', { all: true, now: NOW }],
+  ['feeds.olderUnfinished', 'on opening', {}],
+  ['items.type', 'videos (Video), opening (50)', { type: 'Video', limit: 50 }],
   ['items.externalIds', 'busiest feed', { feedId: busiest.id }],
   ['items.filtered', 'no filter, newest', {}],
   ...['oldest', 'title', 'feed', 'author', 'longest', 'shortest'].map((sort) => /** @type {[string, string, any]} */ (['items.filtered', `no filter, sort ${sort}`, { sort }])),

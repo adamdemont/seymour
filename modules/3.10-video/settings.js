@@ -1,0 +1,17 @@
+// The YouTube section of Settings (3.10.6, 3.10.7, 3.10.8), with the defaults this slice
+// decided (docs/modules/3.10-video.md). Resuming, marking finished videos read and playing
+// the next one follow the core's Playback section, as episodes do.
+
+/** @type {import('../../core/settings.js').SettingDef[]} */
+export default [
+  // On, as docs/security.md has always said: youtube-nocookie.com stores nothing until you play.
+  { key: 'youtube_privacy', section: 'youtube', type: 'switch', fallback: true },
+  { key: 'youtube_start_immediately', section: 'youtube', type: 'switch', fallback: true },
+  { key: 'youtube_player_size', section: 'youtube', type: 'choice', fallback: 'medium', options: ['small', 'medium', 'large'] },
+  { key: 'youtube_captions', section: 'youtube', type: 'switch', fallback: false },
+  { key: 'youtube_mute', section: 'youtube', type: 'switch', fallback: false },
+  { key: 'youtube_mark_read_played', section: 'youtube', type: 'switch', fallback: true },
+  { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'] },
+  { key: 'youtube_sponsorblock', section: 'youtube', type: 'switch', fallback: true },
+  { key: 'youtube_dearrow', section: 'youtube', type: 'switch', fallback: true },
+];

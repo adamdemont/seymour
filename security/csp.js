@@ -28,7 +28,8 @@ const BASE = {
   'font-src': ["'self'"],
   'worker-src': ["'self'"],
   'manifest-src': ["'self'"],
-  // YouTube's player, in its privacy-enhanced form, is the only outside frame.
+  // YouTube's player, in its privacy-enhanced form, is the only outside frame (the app
+  // adds YouTube's ordinary player below, for privacy-enhanced mode off).
   'frame-src': ['https://www.youtube-nocookie.com'],
   'object-src': ["'none'"],
   'base-uri': ["'none'"],
@@ -47,28 +48,35 @@ const BASE = {
 // here: their sign-in pages are where the page goes (a top-level navigation, which the
 // policy doesn't govern), not something it loads, and no provider's script, style, frame
 // or window runs in Seymour. security/csp.test.js holds the policy to exactly this.
-export const APP = { ...BASE, 'connect-src': ["'self'", 'https:'] };
+//
+// The Video module's overlay (3.10.5) frames YouTube's player: youtube-nocookie.com with
+// privacy-enhanced mode on (the default), youtube.com with it off. No other host, and
+// only as a frame: YouTube's script never runs in the page (docs/security.md).
+export const APP = { ...BASE, 'connect-src': ["'self'", 'https:'], 'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com'] };
 
 // Spike 5 runs the same policy, except that it fetches nothing from outside.
 export const SPIKE = { ...BASE, 'connect-src': ["'self'"] };
 
-const PLAYER = '"https://www.youtube-nocookie.com"';
-
-// Sent with every page and script of the app.
-export const headers = (policy = APP) => ({
-  'Content-Security-Policy': join(policy),
-  // Nothing tells a site you came from Seymour. YouTube's player is the exception (it
-  // refuses to play without knowing where it's embedded), set on its frame alone.
-  'Referrer-Policy': 'no-referrer',
-  'X-Content-Type-Options': 'nosniff',
-  'X-Frame-Options': 'DENY',
-  // Popups and other sites' pages can't reach back into Seymour's window.
-  'Cross-Origin-Opener-Policy': 'same-origin',
-  // Seymour never uses these; the player may use what playing a video needs.
-  'Permissions-Policy': [
-    'camera=()', 'microphone=()', 'geolocation=()', 'payment=()', 'usb=()', 'browsing-topics=()',
-    `autoplay=(self ${PLAYER})`, `fullscreen=(self ${PLAYER})`, `picture-in-picture=(self ${PLAYER})`, `encrypted-media=(self ${PLAYER})`,
-  ].join(', '),
-});
+// Sent with every page and script of the app. The frames the policy allows (YouTube's
+// players) may also autoplay, go full screen, shrink to picture-in-picture and play
+// protected video; nothing else may.
+export const headers = (policy = APP) => {
+  const players = policy['frame-src'].map((s) => `"${s}"`).join(' ');
+  return {
+    'Content-Security-Policy': join(policy),
+    // Nothing tells a site you came from Seymour. YouTube's player is the exception (it
+    // refuses to play without knowing where it's embedded), set on its frame alone.
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    // Popups and other sites' pages can't reach back into Seymour's window.
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    // Seymour never uses these; the player may use what playing a video needs.
+    'Permissions-Policy': [
+      'camera=()', 'microphone=()', 'geolocation=()', 'payment=()', 'usb=()', 'browsing-topics=()',
+      `autoplay=(self ${players})`, `fullscreen=(self ${players})`, `picture-in-picture=(self ${players})`, `encrypted-media=(self ${players})`,
+    ].join(', '),
+  };
+};
 
 export const policyText = join;

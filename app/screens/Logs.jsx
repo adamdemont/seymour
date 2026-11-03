@@ -17,7 +17,7 @@ import { protect, retryCopies, downloadDialog } from '@core/offline.js';
 
 const VIEWS = ['attention', 'workedAround', 'timeline'];
 /** The fix buttons this version can carry out (db/log-catalog.js names them). */
-const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings', 'open-storage', 'retry-download', 'redownload', 'request-protection', 'save-to-device'];
+const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings', 'open-storage', 'retry-download', 'redownload', 'request-protection', 'save-to-device', 'open-original', 'continue-older-items'];
 import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
@@ -41,6 +41,11 @@ function Problem({ p }) {
       const rows = key ? await library.query('offline.forItem', { key }) : await library.query('offline.files');
       await retryCopies(rows.filter((/** @type {any} */ r) => r.status === 'Failed' && (key || r.error === 'cleared') && !r.trashedAt).map((/** @type {any} */ r) => r.id));
     } else if (action === 'save-to-device' && String(p.subject ?? '').startsWith('item:')) downloadDialog.value = { key: String(p.subject).slice(5), where: 'device' };
+    // An item's own page, in a new tab (a video that can't play inside Seymour opens on YouTube).
+    else if (action === 'open-original' && String(p.subject ?? '').startsWith('item:')) {
+      const row = await library.query('items.one', { key: String(p.subject).slice(5) });
+      if (row?.url) open(row.url, '_blank', 'noopener,noreferrer');
+    } else if (action === 'continue-older-items' && p.feedKey) await library.request('older', { key: p.feedKey }, { write: true });
   }
   return (
     <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`}>

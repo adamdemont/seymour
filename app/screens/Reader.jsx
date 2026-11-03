@@ -24,6 +24,7 @@ import { playable, opened } from '@core/player.js';
 import { PlayerPanel } from '../components/Player.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
+import { nameOf } from '@core/shown.js';
 import { library } from '@core/library.js';
 import { wantsFullText } from '@core/full-text-wants.js';
 import { downloadDialog, dataSaving } from '@core/offline.js';
@@ -125,7 +126,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             <Icon name={`type-${type}`} label={t(`type.${item.type}`)} />
             {item.feedKey ? <a href={`/feeds/${encodeURIComponent(item.feedKey)}`}>{item.feedName}</a> : <span>{t('reader.noFeed')}</span>}
           </div>
-          <h1 class="screen-title reader__title" id="reader-title">{item.name}</h1>
+          <h1 class="screen-title reader__title" id="reader-title">{nameOf(item)}</h1>
           <p class="meta reader__byline">
             {item.author && <span>{item.author}</span>}
             <time dateTime={new Date(item.publishedAt).toISOString()} title={exact(item.publishedAt)}>{exactDates ? exact(item.publishedAt) : when(item.publishedAt)}</time>
@@ -145,7 +146,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         </header>
         {playable(item) && <PlayerPanel item={item} />}
         <TypePart item={item} />
-        {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={saved.get(item.imageUrl) ?? (proxy ? proxyImage('')(item.imageUrl) : item.imageUrl)} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+        {item.imageUrl && !itemType(item.type)?.ownImage && !/<img/i.test(html ?? '') && <img class="reader__image" src={saved.get(item.imageUrl) ?? (proxy ? proxyImage('')(item.imageUrl) : item.imageUrl)} alt="" loading="lazy" referrerpolicy="no-referrer" />}
         <ItemText html={html} base={item.url} proxy={proxy} saved={saved} smaller={dataSaving.value} class="reader__text item-text" />
         {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}
         <section class="reader__notes">

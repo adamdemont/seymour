@@ -1,5 +1,6 @@
 // The frame and the screen the route names (docs/screens.md), with the docked player
-// under it once something plays. Entertainment says which release brings it.
+// under it once something plays, and a module's floating player over it (the Video
+// overlay, 3.10.5). Entertainment says which release brings it.
 
 import { t } from '@core/catalog.js';
 import { route } from '@core/router.js';
@@ -24,7 +25,7 @@ import { AboutScreen } from './screens/About.jsx';
 import { ConnectScreen } from './screens/Connect.jsx';
 import { PlayerBar } from './components/Player.jsx';
 import { OfflineDialogs } from './components/Offline.jsx';
-import { current, options } from '@core/player.js';
+import { current, options, floating } from '@core/player.js';
 
 function Screen() {
   switch (route.value.screen) {
@@ -54,12 +55,14 @@ export function App() {
   // The player docks under every screen once something plays (above the tab bar on a
   // phone, where it gives way while the reader shows the same episode).
   const loaded = current.value;
+  const Floating = floating.value;
   const frame = !loaded ? 'frame' : `frame frame--player${options.value.size === 'small' ? ' frame--player-small' : ''}${route.value.params.key === loaded.key ? ' frame--player-here' : ''}`;
   return (
     <div class={frame}>
       <Rail dark={dark} problems={open} />
       <Screen />
       <PlayerBar />
+      {Floating && <Floating />}
       <Tabs problems={open} />
       <Notices />
       <ShortcutSheet />

@@ -29,6 +29,9 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} commentsUrl
  * @property {string | null} transcriptUrl episodes: the transcript the feed offers, filled in by a module's refinement
  * @property {string | null} chaptersUrl episodes: the chapters file, the same way
+ * @property {string | null} [videoKind] videos: Short, Live or Premiere (Items.VideoKind), filled in by a module
+ * @property {string | null} [ownType] the type it takes from what it holds, when a module says so (a Short listed apart, Items.ContentType)
+ * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
  *   (podcast:transcript, itunes:episodeType...), as parsed, for modules to refine (core/modules.js)
  */

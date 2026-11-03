@@ -24,6 +24,9 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 
 // A feed the tests publish on the same origin, so the fetch worker reads it directly.
 const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]) };
+// The relay's YouTube routes (relay/src/youtube.js), as the video tests set them up: off
+// unless a test turns them on, so no other test asks for lengths.
+const yt = { ready: false, asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}) };
 // The relay's /api/config (which providers it has ready) and its sign-in helper, answered
 // by the cloud fakes (sync/cloud/fakes.js), which the cloud tests also route the
 // providers' own addresses to.
@@ -113,7 +116,18 @@ function serveDist() {
       if (target.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
       // As the relay answers a page's own fetch: the site's status and final address in headers.
       if (target.pathname === '/__image.png') { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'x-seymour-final-url': target.href, 'cache-control': 'no-store' }); res.end(IMAGE); return; }
+      // Video thumbnails, YouTube's and DeArrow's, through the image proxy.
+      if (['i.ytimg.com', 'i2.ytimg.com', 'dearrow-thumb.ajay.app'].includes(target.hostname)) { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(IMAGE); return; }
       res.writeHead(404); res.end(); return;
+    }
+    if (url.pathname.startsWith('/api/svc/youtube/')) {
+      yt.asked.push(url.pathname.slice('/api/svc/youtube/'.length) + url.search);
+      const send = (body, status = 200) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+      const q = url.searchParams;
+      if (url.pathname.endsWith('/channel')) return (q.get('handle') === '@veritasium' || q.get('video')) ? send({ channelId: YT_CHANNEL, title: 'Veritasium', image: null }) : send({ error: 'not_found' }, 404);
+      if (url.pathname.endsWith('/videos')) return send({ videos: (q.get('ids') ?? '').split(',').map((id) => ({ id, duration: yt.durations[id] ?? null, kind: yt.kinds[id] ?? null })) });
+      if (url.pathname.endsWith('/list')) { const p = yt.pages[q.get('page') ?? ''] ?? { videos: [], next: null, total: 0 }; return send(p.body ?? p, p.status ?? 200); }
+      return send({ error: 'not_found' }, 404);
     }
     if (url.pathname === '/api/svc/podcastIndex/search') {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -122,7 +136,7 @@ function serveDist() {
     }
     if (url.pathname === '/api/config') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ ...relay.config, podcastIndex: { ready: site.piReady } }));
+      res.end(JSON.stringify({ ...relay.config, podcastIndex: { ready: site.piReady }, youtube: { ready: yt.ready } }));
       return;
     }
     if (url.pathname === '/api/auth/token' && req.method === 'POST') {
@@ -1644,6 +1658,338 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await context.close();
 });
 
+/* ------------------------------------------------------------------ video and YouTube (3.10) */
+
+const YT_CHANNEL = 'UCHnyfMqiRRG1u-2MsSQLbXA';
+const YT_FEED = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL}`;
+const VIDS = { bridge: 'vidAAAAAAA1', gyro: 'vidBBBBBBB2', short: 'vidCCCCCCC3', old1: 'vidDDDDDDD4', old2: 'vidEEEEEEE5', noEmbed: 'NOEMBED0000' };
+const ytEntry = (id, title, ago, { short = false } = {}) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><yt:channelId>${YT_CHANNEL}</yt:channelId><title>${title}</title>
+<link rel="alternate" href="https://www.youtube.com/${short ? 'shorts/' : 'watch?v='}${id}"/><author><name>Veritasium</name></author>
+<published>${new Date(Date.now() - ago).toISOString()}</published><updated>${new Date(Date.now() - ago).toISOString()}</updated><media:group><media:title>${title}</media:title>
+<media:content url="https://www.youtube.com/v/${id}?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+<media:thumbnail url="https://i2.ytimg.com/vi/${id}/hqdefault.jpg" width="480" height="360"/><media:description>About ${title}.</media:description></media:group></entry>`;
+const ytFeed = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+<id>yt:channel:${YT_CHANNEL.slice(2)}</id><title>Veritasium</title><link rel="alternate" href="https://www.youtube.com/channel/${YT_CHANNEL}"/>${entries.join('')}</feed>`;
+const listed = (id, title, duration, kind = null) => ({ id, title, description: `About ${title}.`, publishedAt: Date.now() - 400 * 86_400_000, image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, channel: 'Veritasium', duration, kind });
+const prefixOf = (/** @type {string} */ id) => createHash('sha256').update(id).digest('hex').slice(0, 4);
+// YouTube's player, as a page that speaks its messages (spike 5): it answers "listening",
+// plays when told (or at once with autoplay), seeks, pauses, says where it is four times a
+// second, a second of video each time, and ends; one id stands for a video whose owner
+// won't let it be embedded. It keeps every command it was sent, for the tests to read.
+const FAKE_PLAYER = `<!doctype html><html><head><meta charset="utf-8"><title>Player</title></head><body><script>
+const q = new URL(location.href).searchParams;
+const id = location.pathname.split('/').pop();
+const parentOrigin = q.get('origin');
+const DUR = ${JSON.stringify({ [VIDS.bridge]: 40, [VIDS.gyro]: 30 })}[id] || 30;
+let t = Number(q.get('start') || 0), state = -1, timer = null, heard = false;
+window.__commands = [];
+const send = (o) => parent.postMessage(JSON.stringify(Object.assign({}, o, { id: 1, channel: 'widget' })), parentOrigin);
+const info = () => send({ event: 'infoDelivery', info: { currentTime: t, playerState: state, duration: DUR } });
+const setState = (s) => { state = s; send({ event: 'onStateChange', info: s }); info(); };
+window.play = () => { if (state === 1) return; setState(1); clearInterval(timer); timer = setInterval(() => { t = Math.min(DUR, t + 1); if (t >= DUR) { clearInterval(timer); setState(0); } else info(); }, 250); };
+window.pause = () => { clearInterval(timer); setState(2); };
+window.jump = (to) => { t = to; info(); };
+window.at = () => t;
+addEventListener('message', (e) => {
+  if (e.origin !== parentOrigin) return;
+  const m = JSON.parse(e.data);
+  if (m.event === 'listening') {
+    if (heard) return;
+    heard = true;
+    if (id === '${VIDS.noEmbed}') { send({ event: 'onError', info: 150 }); return; }
+    send({ event: 'onReady' });
+    send({ event: 'initialDelivery', info: { currentTime: t, playerState: state, duration: DUR } });
+    if (q.get('autoplay') === '1') window.play();
+    return;
+  }
+  if (m.event !== 'command') return;
+  window.__commands.push([m.func].concat(m.args || []));
+  if (m.func === 'playVideo') window.play(); else if (m.func === 'pauseVideo') window.pause(); else if (m.func === 'seekTo') { t = Number(m.args[0]); info(); }
+});
+</script></body></html>`;
+/** SponsorBlock's and DeArrow's answers, by the hash prefix asked for. */
+const sb = { skipSegments: /** @type {Record<string, any>} */ ({}), branding: /** @type {Record<string, any>} */ ({}) };
+
+/**
+ * A page whose YouTube, SponsorBlock and DeArrow are the fakes above; anything else
+ * outside is refused and recorded, and so is anything the policy refuses.
+ * @param {string} path
+ */
+async function openWithYouTube(path, viewport = { width: 1280, height: 800 }) {
+  const context = await browser.newContext({ viewport });
+  const outside = /** @type {string[]} */ ([]);
+  const sent = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    sent.push(u.href);
+    if (u.href.startsWith('https://www.youtube.com/feeds/videos.xml')) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: yt.feed });
+    if ((u.hostname === 'www.youtube-nocookie.com' || u.hostname === 'www.youtube.com') && u.pathname.startsWith('/embed/')) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FAKE_PLAYER });
+    if (u.hostname === 'sponsor.ajay.app') {
+      const m = /^\/api\/(skipSegments|branding)\/([0-9a-f]{4})$/.exec(u.pathname);
+      const body = m ? sb[/** @type {'skipSegments' | 'branding'} */ (m[1])][m[2]] : null;
+      return route.fulfill(body ? { status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) } : { status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'Not Found' });
+    }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => { /** @type {any} */ (window).__refused = []; document.addEventListener('securitypolicyviolation', (e) => /** @type {any} */ (window).__refused.push(`${e.effectiveDirective} ${e.blockedURI}`)); });
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  // Older items come a page every 2.5 seconds; here, at once.
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  return { page, context, outside, sent, errors };
+}
+
+/** The frame YouTube's player is in. */
+const playerFrame = (page) => page.frames().find((f) => /\/embed\//.test(f.url()));
+/** What the player's frame was told, once it's there. */
+const commands = async (page) => (await playerFrame(page)?.evaluate(() => /** @type {any} */ (window).__commands).catch(() => [])) ?? [];
+/** Waits until the player's frame was told something. */
+async function told(page, fn, what) {
+  for (let i = 0; i < 80; i += 1) { if ((await commands(page)).some(fn)) return; await page.waitForTimeout(100); }
+  throw new Error(`The player was never told ${what}: ${JSON.stringify(await commands(page))}`);
+}
+
+test('YouTube from one box: a handle, an ID or a video\'s address finds the channel; it arrives as Video with lengths and the Short left out, then its whole upload list; Shorts can be listed apart', { skip, timeout: 120_000 }, async () => {
+  yt.ready = true;
+  yt.asked = [];
+  yt.feed = ytFeed([ytEntry(VIDS.bridge, 'The bridge', 3600_000), ytEntry(VIDS.short, 'A quick one', 7200_000, { short: true }), ytEntry(VIDS.gyro, 'Gyroscopes', 10_800_000)]);
+  yt.durations = { [VIDS.bridge]: 245, [VIDS.gyro]: 3723, [VIDS.short]: 41 };
+  yt.kinds = { [VIDS.gyro]: 'Premiere' };
+  yt.pages = {
+    '': { videos: [listed(VIDS.gyro, 'Gyroscopes', 3723, 'Premiere'), listed(VIDS.old1, 'An older one', 754)], next: 'P2', total: 3 },
+    P2: { videos: [listed(VIDS.old2, 'An old short', 40)], next: null, total: 3 },
+  };
+  const { page, context, outside, errors } = await openWithYouTube('/add');
+  // A handle nobody has says so.
+  await page.fill('#add-box', '@nobody-here');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.sy-banner--danger');
+  assert.match(await page.locator('.sy-banner--danger').textContent(), /Nothing was found for @nobody-here/);
+  // A video's address in a playlist offers its channel and the playlist.
+  await page.fill('#add-box', `https://www.youtube.com/watch?v=${VIDS.bridge}&list=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf`);
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__url').allTextContents(), [YT_FEED, 'https://www.youtube.com/feeds/videos.xml?playlist_id=PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf']);
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['A YouTube channel’s feed', 'A YouTube playlist’s feed']);
+  // A channel ID needs no lookup; an @handle asks the relay once.
+  yt.asked = [];
+  await page.fill('#add-box', YT_CHANNEL);
+  await page.click('button[type="submit"]');
+  await page.waitForFunction(() => document.querySelectorAll('.add__found').length === 1);
+  assert.deepEqual(yt.asked, []);
+  await page.fill('#add-box', '@veritasium');
+  await page.click('button[type="submit"]');
+  await until(page, () => document.querySelectorAll('.add__found').length === 1 && !document.querySelector('.add__status'));
+  assert.deepEqual(yt.asked, ['channel?handle=%40veritasium']);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Video');
+  assert.match(await page.locator('.add__meta').textContent(), /3 items/);
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  // Its videos, with their lengths and a premiere's label; the Short is left out (Hide).
+  const feedKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), YT_FEED);
+  const feed = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), feedKey);
+  assert.deepEqual([feed.type, feed.platform, feed.platformId], ['Video', 'YouTube', YT_CHANNEL]);
+  const lengths = yt.asked.find((a) => a.startsWith('videos?ids='));
+  assert.ok(lengths && !lengths.includes(VIDS.short), `lengths asked for the new videos, not the Short left out: ${yt.asked.join(', ')}`);
+  // Then the channel's whole upload list, in the background: a page at a time, skipping the
+  // one already there and the old Short (a minute or less), until the last page.
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), feedKey, { timeout: 30000 });
+  const videos = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Video' }));
+  assert.deepEqual(videos.map((r) => [r.name, r.duration, r.videoKind, r.unread]), [['The bridge', 245, null, 1], ['Gyroscopes', 3723, 'Premiere', 1], ['An older one', 754, null, 1]]);
+  assert.ok(yt.asked.includes(`list?playlist=UU${YT_CHANNEL.slice(2)}`) && yt.asked.includes(`list?playlist=UU${YT_CHANNEL.slice(2)}&page=P2`), yt.asked.join(', '));
+  const timeline = await page.evaluate(() => window.seymour.library.query('logs.recent', {}));
+  assert.ok(timeline.some((l) => l.code === 'feed.older-items' && JSON.parse(l.params).count === 1 && JSON.parse(l.params).source === 'YouTube'));
+  // A run cut short carries on from where it got to when Seymour opens again; a used-up
+  // day stops it, saying so and when the allowance comes back, and Continue carries on.
+  yt.asked = [];
+  yt.pages.P2 = { status: 503, body: { error: 'over_limit', resetsAt: Date.now() + 3 * 3600_000 } };
+  await page.evaluate((key) => window.seymour.library.deviceWrite([{ table: 'Feeds', key, values: { OlderItemsCursor: JSON.stringify({ next: 'P2', count: 1 }) } }]), feedKey);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  await until(page, () => window.seymour.library.query('problems.open').then((rows) => ['feed.older-items-stopped', 'connection.shared-limit'].every((code) => rows.some((p) => p.code === code))));
+  assert.deepEqual(yt.asked.filter((a) => a.startsWith('list?')), [`list?playlist=UU${YT_CHANNEL.slice(2)}&page=P2`], 'from where it stopped, not the start');
+  const stopped = (await page.evaluate(() => window.seymour.library.query('problems.open'))).find((p) => p.code === 'feed.older-items-stopped');
+  assert.match(JSON.parse(stopped.params).reason, /shared YouTube allowance is used up until/);
+  assert.equal((await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), feedKey)).olderCursor, JSON.stringify({ next: 'P2', count: 1 }), 'the place is kept');
+  yt.pages.P2 = { videos: [listed(VIDS.old2, 'An old short', 40)], next: null, total: 3 };
+  // (Moving within the app, not reloading: a reload would carry on by itself.)
+  await page.evaluate(() => { history.pushState(null, '', '/logs/workedAround'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.sy-problem', { hasText: 'Fetching older items for Veritasium stopped' }).locator('button', { hasText: 'Continue' }).click();
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !f.olderCursor), feedKey);
+  await until(page, () => window.seymour.library.query('problems.open').then((rows) => !rows.some((p) => p.code === 'feed.older-items-stopped' || p.code === 'connection.shared-limit')));
+  // Shorts listed apart: the next check brings the Short in as its own type, with its own entry.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('youtube_shorts', 'separate'));
+  await until(page, () => window.seymour.library.query('settings.all').then((rows) => rows.some((r) => r.key === 'youtube_shorts')));
+  await page.waitForTimeout(200);
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  const shorts = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Short' }));
+  assert.deepEqual(shorts.map((r) => [r.name, r.type, r.videoKind]), [['A quick one', 'Short', 'Short']]);
+  // Videos open in cards: each thumbnail through the image proxy, its length and label.
+  await page.goto(served.origin + '/items/type/Video', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.card');
+  assert.equal(await page.locator('.card').count(), 3);
+  assert.match(await page.locator('.card img').first().getAttribute('src'), /^\/api\/fetch\?url=https%3A%2F%2Fi2\.ytimg\.com/);
+  assert.match(await page.locator('.card', { hasText: 'Gyroscopes' }).textContent(), /1 h 2 min.*Premiere/);
+  assert.match(await page.locator('.side__list').first().textContent(), /Shorts/);
+  // In the Table layout too, a thumbnail at the start of the row.
+  await page.locator('.toolbar__layout select').selectOption('table');
+  await page.waitForSelector('tr.sy-row img.sy-row__thumb');
+  assert.match(await page.locator('tr.sy-row', { hasText: 'The bridge' }).textContent(), /4 min/);
+  // The feed's screen can fetch its older items again.
+  await page.goto(served.origin + `/feeds/${encodeURIComponent(feedKey)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('button:has-text("Fetch older items")');
+  assert.match(await page.locator('.feed__facts').textContent(), /Older items fetched/);
+  // The YouTube section holds its settings with their defaults.
+  await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.sy-setting').count(), 9);
+  assert.equal(await page.locator('#setting-youtube_privacy').isChecked(), true);
+  assert.match(await page.locator('.settings__intro').textContent(), /overlay player/);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
+  assert.deepEqual(errors, []);
+  yt.ready = false;
+  await context.close();
+});
+
+test('the overlay: a video opens over the reader and plays, marked read; SponsorBlock skips its segment; it and an episode take turns; its place is kept; sizes, next and previous, the mini player; Ctrl-click opens YouTube; a video that can\'t be embedded says so', { skip, timeout: 180_000 }, async () => {
+  yt.ready = true;
+  yt.feed = ytFeed([ytEntry(VIDS.bridge, 'The bridge', 3600_000), ytEntry(VIDS.gyro, 'Gyroscopes', 10_800_000)]);
+  yt.durations = { [VIDS.bridge]: 40 }; // the second's length isn't known until it plays
+  yt.kinds = {};
+  yt.pages = { '': { videos: [], next: null, total: 2 } };
+  sb.skipSegments = { [prefixOf(VIDS.bridge)]: [{ videoID: 'someOtherOne', segments: [{ segment: [1, 3], category: 'sponsor', actionType: 'skip' }] }, { videoID: VIDS.bridge, segments: [{ segment: [3, 8], category: 'sponsor', actionType: 'skip' }] }] };
+  sb.branding = { [prefixOf(VIDS.gyro)]: { [VIDS.gyro]: { titles: [{ title: 'How gyroscopes really work', original: false, votes: 4 }], thumbnails: [{ timestamp: 12, original: false, votes: 1 }] } } };
+  site.podcast = podcastWith(served.origin, { n: 1 });
+  const { page, context, outside, sent, errors } = await openWithYouTube('/items/unread');
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('resume_after_seconds', 5));
+  const sub = await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), YT_FEED);
+  assert.equal(sub.type, 'Video');
+  const [bridge, gyro] = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Video' }));
+  await page.goto(served.origin + '/items/type/Video', { waitUntil: 'networkidle' });
+  // DeArrow's title and thumbnail replace the original on screen, asked by hash prefix.
+  await page.waitForSelector('.card:has-text("How gyroscopes really work")');
+  assert.match(await page.locator('.card', { hasText: 'How gyroscopes' }).locator('img').getAttribute('src'), /dearrow-thumb\.ajay\.app/);
+  assert.ok(sent.includes(`https://sponsor.ajay.app/api/branding/${prefixOf(VIDS.gyro)}`), sent.join(', '));
+  assert.ok(!sent.some((u) => u.startsWith('https://sponsor.ajay.app') && (u.includes(VIDS.gyro) || u.includes(VIDS.bridge))), 'no video\'s id goes to SponsorBlock or DeArrow');
+  assert.equal((await page.evaluate((key) => window.seymour.library.query('items.one', { key }), gyro.key)).name, 'Gyroscopes', 'the library keeps the original');
+  // A Ctrl-click opens the video on YouTube instead, in a new tab.
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('.card', { hasText: 'The bridge' }).locator('a.items__link').click({ modifiers: ['Control'] })]);
+  await popup.waitForLoadState().catch(() => {});
+  await popup.close();
+  assert.ok(outside.includes(`https://www.youtube.com/watch?v=${VIDS.bridge}`), outside.join(', '));
+  assert.ok(page.url().endsWith('/items/type/Video'), 'Seymour stays where it was');
+  outside.length = 0;
+  // Selecting it opens the reader with the overlay over it, playing from youtube-nocookie.com.
+  await page.locator('.card', { hasText: 'The bridge' }).locator('a.items__link').click();
+  await page.waitForSelector('dialog.video.video--full[open] iframe');
+  assert.equal(await page.evaluate(() => document.querySelector('dialog.video')?.matches(':modal')), true);
+  assert.match(await page.locator('.reader h1').textContent(), /The bridge/);
+  const src = new URL(await page.locator('dialog.video iframe').getAttribute('src'));
+  assert.equal(src.origin + src.pathname, `https://www.youtube-nocookie.com/embed/${VIDS.bridge}`);
+  assert.deepEqual([src.searchParams.get('enablejsapi'), src.searchParams.get('autoplay'), src.searchParams.get('origin')], ['1', '1', served.origin]);
+  assert.equal(await page.locator('dialog.video iframe').getAttribute('referrerpolicy'), 'strict-origin');
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.read === 1), bridge.key);
+  // SponsorBlock: its segment is skipped once, and said so.
+  await told(page, (c) => c[0] === 'seekTo' && c[1] === 8 && c[2] === true, 'to skip the sponsor segment');
+  await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Skipped a sponsor segment');
+  assert.ok(sent.includes(`https://sponsor.ajay.app/api/skipSegments/${prefixOf(VIDS.bridge)}?categories=%5B%22sponsor%22%5D&actionTypes=%5B%22skip%22%5D`), sent.join(', '));
+  // An episode starting pauses the video, and the video starting pauses the episode.
+  const podcast = await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
+  const [ep] = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }));
+  assert.ok(podcast.ok && ep);
+  await page.evaluate((key) => window.seymour.player.load(key, { play: true }), ep.key);
+  await until(page, () => window.seymour.player.playing.value === true);
+  await told(page, (c) => c[0] === 'pauseVideo', 'to pause');
+  await playerFrame(page).evaluate(() => /** @type {any} */ (window).play());
+  await until(page, () => window.seymour.player.playing.value === false);
+  await page.evaluate(() => window.seymour.player.close());
+  // Its place is kept once it's played the setting's seconds; pausing keeps it at once.
+  for (let i = 0; i < 100 && (await playerFrame(page).evaluate(() => /** @type {any} */ (window).at())) < 14; i += 1) await page.waitForTimeout(100);
+  await playerFrame(page).evaluate(() => /** @type {any} */ (window).pause());
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.position >= 14), bridge.key);
+  // Sizes: the choice shows at once and becomes the setting.
+  await page.locator('dialog.video select[aria-label="Player size"]').selectOption('large');
+  await page.waitForSelector('dialog.video.video--large');
+  await until(page, () => window.seymour.library.query('settings.all').then((rows) => rows.some((r) => r.key === 'youtube_player_size' && r.value === '"large"')));
+  // Next steps to the next video in the list, the reader with it.
+  assert.equal(await page.locator('dialog.video button[aria-label="Previous video"]').isDisabled(), true);
+  await page.locator('dialog.video button[aria-label="Next video"]').click();
+  await page.waitForFunction((id) => document.querySelector('dialog.video iframe')?.getAttribute('src')?.includes(`/embed/${id}?`), VIDS.gyro);
+  await page.waitForURL(`**/items/type/Video/${encodeURIComponent(gyro.key)}`);
+  assert.equal(await page.locator('#video-title').textContent(), 'How gyroscopes really work');
+  assert.match(await page.locator('.video-part__original').textContent(), /YouTube’s title: Gyroscopes/);
+  // The player says how long it is, which the feed and the API hadn't.
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.duration === 30), gyro.key);
+  // Copy link says so.
+  await page.locator('dialog.video button[aria-label="Copy link"]').click();
+  await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Link copied');
+  // Played to the end: finished, read, its place forgotten; nothing comes after it.
+  await until(page, () => !!document.querySelector('dialog.video iframe'));
+  for (let i = 0; i < 40 && !playerFrame(page)?.url().includes(VIDS.gyro); i += 1) await page.waitForTimeout(100);
+  await page.waitForTimeout(500);
+  await playerFrame(page).evaluate(() => /** @type {any} */ (window).jump(29));
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.read === 1 && r.position === null), gyro.key, { timeout: 20000 });
+  await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Finished');
+  // Previous goes back to where the first one stopped.
+  await page.locator('dialog.video button[aria-label="Previous video"]').click();
+  await page.waitForFunction((id) => document.querySelector('dialog.video iframe')?.getAttribute('src')?.includes(`/embed/${id}?`), VIDS.bridge);
+  assert.ok(Number(new URL(await page.locator('dialog.video iframe').getAttribute('src')).searchParams.get('start')) >= 14);
+  // Escape shrinks it to the corner, where it keeps playing as the screens change.
+  await page.locator('#video-title').focus();
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.video.video--mini[open]');
+  assert.equal(await page.evaluate(() => document.querySelector('dialog.video')?.matches(':modal')), false);
+  assert.match(page.url(), /\/items\/type\/Video\//, 'the reader stayed where it was');
+  const frameBefore = playerFrame(page);
+  await page.locator('nav.sy-rail a[aria-label="Feeds"]').click();
+  await page.waitForURL('**/feeds');
+  assert.equal(await page.locator('dialog.video.video--mini[open] iframe').count(), 1);
+  assert.equal(playerFrame(page), frameBefore, 'the same frame: nothing restarted');
+  await page.locator('dialog.video button[aria-label="Make the player bigger"]').click();
+  await page.waitForSelector('dialog.video.video--full[open]');
+  await page.locator('dialog.video button[aria-label="Close the video"]').click();
+  await page.waitForFunction(() => !document.querySelector('dialog.video[open]') && !document.querySelector('dialog.video iframe'));
+  // DeArrow off: the originals come straight back.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('youtube_dearrow', false));
+  await page.goto(served.origin + '/items/type/Video', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.card:has-text("Gyroscopes")');
+  assert.equal(await page.locator('.card:has-text("How gyroscopes")').count(), 0);
+  // Start playing immediately off: selecting a video opens the reader with its poster, not the overlay.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('youtube_start_immediately', false));
+  await page.locator('.card', { hasText: 'Gyroscopes' }).locator('a.items__link').click();
+  await page.waitForSelector('.reader .video-part__poster');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('dialog.video[open]').count(), 0);
+  // Privacy-enhanced mode off, captions and mute: from youtube.com, with those options.
+  await page.evaluate((changes) => window.seymour.library.change(changes), [...settingChanges('youtube_privacy', false), ...settingChanges('youtube_captions', true), ...settingChanges('youtube_mute', true)]);
+  await page.goto(served.origin + `/items/type/Video/${encodeURIComponent(bridge.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.video-part__poster').click();
+  await page.waitForSelector('dialog.video.video--full[open] iframe');
+  const plain = new URL(await page.locator('dialog.video iframe').getAttribute('src'));
+  assert.equal(plain.origin, 'https://www.youtube.com');
+  assert.deepEqual([plain.searchParams.get('cc_load_policy'), plain.searchParams.get('mute')], ['1', '1']);
+  await page.locator('dialog.video button[aria-label="Close the video"]').click();
+  // A video whose owner won't let it play outside YouTube says so, with Open on YouTube, and in Logs.
+  const blocked = { o: 'put', t: 'Items', k: 'blocked-video', v: { FeedID: sub.key, Name: 'Not for embedding', PublishedAt: Date.now() - 60_000, 'ItemBodies.ExternalID': `yt:video:${VIDS.noEmbed}`, 'ItemBodies.ItemURL': `https://www.youtube.com/watch?v=${VIDS.noEmbed}`, CreatedAt: Date.now() } };
+  await page.evaluate((changes) => window.seymour.library.change(changes), [blocked]);
+  await page.goto(served.origin + '/items/type/Video/blocked-video', { waitUntil: 'networkidle' });
+  await page.locator('.video-part__poster').click();
+  await page.waitForSelector('dialog.video .video__problem');
+  assert.match(await page.locator('dialog.video .video__problem').textContent(), /doesn’t let it play outside YouTube.*Open on YouTube/);
+  await until(page, () => window.seymour.library.query('problems.open').then((rows) => rows.some((p) => p.code === 'video.unplayable')));
+  assert.deepEqual(outside, []);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
+  assert.deepEqual(errors, []);
+  yt.ready = false;
+  await context.close();
+});
+
 // Snapshots inside the browser's storage pool (docs/sync.md, "New devices"): the library
 // worker loads one over the open library, and makes one with VACUUM INTO beside it. The
 // other device is the library worker's own operations, run here in Node, its files
@@ -2065,11 +2411,16 @@ const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8')
 const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
 const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
   '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment',
-  '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod', '/items/offline', '/items/offline/a11y-0', '/trash/offline'];
+  '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod', '/items/offline', '/items/offline/a11y-0', '/trash/offline',
+  '/settings/youtube', '/items/type/Video', '/items/type/Video/a11y-vid', '/feeds/a11y-yt'];
 const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+  // YouTube's player is the fake one; SponsorBlock and DeArrow have nothing to say.
+  await context.route(/^https:\/\/(www\.youtube-nocookie\.com|www\.youtube\.com|sponsor\.ajay\.app)\//, (route) => (new URL(route.request().url()).pathname.startsWith('/embed/')
+    ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FAKE_PLAYER })
+    : route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'Not Found' })));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -2090,7 +2441,11 @@ test('every screen passes the accessibility checks, and the busiest pass the con
     'ItemBodies.ExternalID': 'pod-1', 'ItemBodies.MediaURL': served.origin + '/__episode.wav', 'ItemBodies.MediaType': 'audio/wav', 'ItemBodies.ChaptersURL': served.origin + '/__chapters.json',
     'ItemBodies.TranscriptURL': served.origin + '/__transcript.vtt', 'ItemBodies.Transcript': '[0:00] Ada: Welcome to the plant hour.\n[0:12] Ben: Thanks, Ada.', 'ItemBodies.Summary': '<p>Show notes.</p>', CreatedAt: 1_700_000_000_000 } };
   const queued = [{ o: 'put', t: 'UpNext', k: 'a11y-0', v: { CreatedAt: 1, Position: 'm' } }, { o: 'set', t: 'UpNext', k: 'a11y-0', v: { present: true } }];
-  await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items, podcast, episode]);
+  // A YouTube channel and one of its videos, part-watched: the Video type's list, reader and overlay.
+  const channelFeed = { o: 'put', t: 'Feeds', k: 'a11y-yt', v: { FeedType: 'Video', Name: 'Veritasium', FeedURL: YT_FEED, FeedFormat: 'Atom', Platform: 'YouTube', PlatformID: YT_CHANNEL, Status: 'Active', CreatedAt: 1_700_000_000_000 } };
+  const vid = { o: 'put', t: 'Items', k: 'a11y-vid', v: { FeedID: 'a11y-yt', Name: 'The bridge that shouldn’t stand', AuthorName: 'Veritasium', PublishedAt: Date.now() - 900_000, DurationSeconds: 245, PlaybackPosition: 30, VideoKind: 'Premiere',
+    'ItemBodies.ExternalID': `yt:video:${VIDS.bridge}`, 'ItemBodies.ItemURL': `https://www.youtube.com/watch?v=${VIDS.bridge}`, 'ItemBodies.ImageURL': `https://i2.ytimg.com/vi/${VIDS.bridge}/hqdefault.jpg`, 'ItemBodies.Summary': '<p>About the bridge.</p>', CreatedAt: 1_700_000_000_000 } };
+  await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items, podcast, episode, channelFeed, vid]);
   await page.evaluate((changes) => window.seymour.library.change(changes), queued);
   await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'player_item', values: { value: 'a11y-ep' } }]));
   // Kept offline (0.3.5), one of them with a copy in the Trash: the Offline view, the Storage
@@ -2131,6 +2486,16 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   for (const v of await check(null)) found.push(`A question: ${v}`);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('[role="alertdialog"]').count(), 0);
+  // The video overlay, full over the reader and then as the corner mini player (3.10.5).
+  await go('/items/type/Video/a11y-vid');
+  await page.locator('.video-part__poster').click();
+  await page.waitForSelector('dialog.video.video--full[open] iframe');
+  await page.waitForTimeout(300);
+  for (const v of await check(null)) found.push(`Video overlay: ${v}`);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.video.video--mini[open]');
+  for (const v of await check(null)) found.push(`Mini player: ${v}`);
+  await page.locator('dialog.video button[aria-label="Close the video"]').click();
   // Up Next open over the screen, by keyboard.
   await go('/items/all');
   await page.locator('section.player .upnext > button').focus();

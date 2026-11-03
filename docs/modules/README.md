@@ -12,6 +12,7 @@ names features by number and says how to tell they work.
 | [core.md](core.md) | The core, 0.1 to 0.15: 132 features, with a check for each area and the slice that builds it |
 | [1.1-blogs.md](1.1-blogs.md) | Blogs and the Article type, v0.1 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
+| [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
 | `<number>-<name>.md` | One module, written as its build starts (`3.5-podcasts.md`, `13.1-google-drive.md`) |
 | [../features.json](../features.json) | The Features tab as data: id, name, description, release. `npm test` checks every v1 feature has a home in screens.md and, for the core, a check here |
 

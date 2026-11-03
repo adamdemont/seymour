@@ -157,6 +157,13 @@ export const CATALOG = {
     fixes: [['open-original', 'Open the original']],
     resolved: '"{item}" plays again',
   },
+  'video.unplayable': {
+    area: 'Items', level: 'Warning', subject: 'item', clears: 'video-played',
+    message: '"{item}" can\'t play inside Seymour: {reason}',
+    tip: 'Some videos only play on YouTube itself: their owners turn off playing elsewhere, or they\'re removed, private or limited by age or country. It may still play there.',
+    fixes: [['open-original', 'Open on YouTube']],
+    resolved: '"{item}" plays again',
+  },
   'item.link-dead': {
     area: 'Items', level: 'Warning', subject: 'item', clears: 'item-link-ok',
     message: 'The link for "{item}" no longer works ({status})',

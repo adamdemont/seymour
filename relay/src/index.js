@@ -1,5 +1,6 @@
 import { fetchOne, fetchBatch } from './feeds.js';
 import { podcastIndexSearch, podcastIndexReady } from './podcast-index.js';
+import { youtube, youtubeReady, youtubeRoute } from './youtube.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
@@ -97,6 +98,7 @@ function publicConfig(env) {
     box: env.BOX_CLIENT_ID ? { clientId: env.BOX_CLIENT_ID, ready: Boolean(env.BOX_CLIENT_SECRET) } : null,
     // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
     podcastIndex: { ready: podcastIndexReady(env) },
+    youtube: { ready: youtubeReady(env) },
   };
 }
 
@@ -238,6 +240,12 @@ async function api(request, env, ctx, url) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'podcastIndex'))) return slowDown();
       return podcastIndexSearch(request, env, ctx, url);
+    }
+    const yt = youtubeRoute(url.pathname);
+    if (yt) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'youtube'))) return slowDown();
+      return youtube(request, env, ctx, url, yt);
     }
     return fail(404, 'not_found', 'No such service.');
   }

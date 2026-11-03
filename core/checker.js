@@ -10,7 +10,8 @@
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
-import { detectType, feedType, refineItems } from './modules.js';
+import { detectType, feedType, refineItems, platformOf, platformPart } from './modules.js';
+import { fetchOlder, startOlder } from './older-items.js';
 import { isAudio } from './media.js';
 import { cleanForLibrary, wordCount } from './clean.js';
 import { keyFor, itemKeyToFetch, storyHash } from '../db/keys.js';
@@ -82,9 +83,25 @@ export function contentTypeOf(it, feedItemType) {
 }
 
 /**
+ * What a feed's platform knows that its feed file doesn't (a video's length, 3.10.4),
+ * filled into its new items before they're written. A platform that fails changes nothing.
+ * @param {string} platform Feeds.Platform
+ * @param {string} platformId
+ * @param {import('./feed-parse.js').ParsedItem[]} items
+ */
+async function fillFromPlatform(platform, platformId, items) {
+  if (!items.length) return;
+  const part = await platformPart(platform);
+  if (!part?.fill) return;
+  try { await part.fill(items, platformId); } catch (e) { console.error(`filling in from ${platform}`, e); }
+}
+
+/**
  * The library changes for new items of a feed: Items rows with their bodies. The modules
- * refine each item first (an episode's transcript and chapters, core/modules.js).
- * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null, name?: string }} feed
+ * refine each item first (an episode's transcript and chapters, core/modules.js), and the
+ * feed's platform fills in what the file leaves out; an item a module leaves out (a Short
+ * while Shorts are hidden) isn't written.
+ * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null, name?: string, platform?: string | null, platformId?: string | null }} feed
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {number} now
  * @param {import('./rules.js').Rule[]} [rules] run on each item as it arrives (0.5.11)
@@ -94,8 +111,11 @@ export function contentTypeOf(it, feedItemType) {
 export async function itemChanges(feed, items, now, rules = [], deleteStampOf = () => null, parsed = null) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
   if (parsed) await refineItems(items, parsed);
+  if (feed.platform && feed.platformId) await fillFromPlatform(feed.platform, feed.platformId, items.filter((it) => !it.leaveOut));
   let trackers = 0;
   for (const it of items) {
+    if (it.leaveOut) continue;
+    const contentType = it.ownType ?? contentTypeOf(it, feed.itemType);
     const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, deleteStampOf);
     if (!key) continue;
     const link = it.url ? cleanLink(it.url) : { url: null, removed: 0 };
@@ -108,14 +128,14 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
     /** @type {Record<string, unknown>} */ let ruled = {};
     /** @type {string[]} */ const tagged = [];
     for (const rule of rules) {
-      if (!matches(rule, { name: it.name, content: content.text || summary.text, author: it.author, url: link.url, feedName: feed.name ?? '', type: contentTypeOf(it, feed.itemType) ?? feed.itemType, words, startTime: it.startTime })) continue;
+      if (!matches(rule, { name: it.name, content: content.text || summary.text, author: it.author, url: link.url, feedName: feed.name ?? '', type: contentType ?? feed.itemType, words, startTime: it.startTime })) continue;
       ruled = { ...ruled, ...actionValues(rule.actions, {}, now) };
       if (rule.actions.tag) tagged.push(rule.actions.tag);
     }
     changes.push({
       o: 'put', t: 'Items', k: key,
       v: {
-        FeedID: feed.key, ContentType: contentTypeOf(it, feed.itemType), Name: it.name.slice(0, 500), AuthorName: it.author,
+        FeedID: feed.key, ContentType: contentType, VideoKind: it.videoKind ?? null, Name: it.name.slice(0, 500), AuthorName: it.author,
         PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0,
         DurationSeconds: it.duration, WordCount: words || null, StoryHash: story, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
@@ -148,12 +168,12 @@ function nextFetchAt(/** @type {number} */ now, /** @type {number} */ every, /**
 }
 
 /** The rules to run on arriving items. */
-async function activeRules() {
+export async function activeRules() {
   try { return parseRules(await library.query('rules.all')); } catch { return []; }
 }
 
 /** Items deleted for good, so a feed can't bring them back (0.1.2) unless forgiven (0.4.17). */
-async function deletedItems() {
+export async function deletedItems() {
   try {
     const rows = await library.query('sync.deletedItems');
     const map = new Map(rows.map((/** @type {any} */ r) => [r.key, r.stamp]));
@@ -163,7 +183,7 @@ async function deletedItems() {
 
 /* ------------------------------------------------------------------ checking */
 
-/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null, keepOffline?: number }} DueFeed */
+/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null, keepOffline?: number, platform?: string | null, platformId?: string | null }} DueFeed */
 
 /**
  * One feed: fetch, read, write what's new, keep its status. Returns what to count.
@@ -171,6 +191,12 @@ async function deletedItems() {
  * @param {{ every: number, now: number, fresh: boolean }} run
  */
 async function checkOne(feed, run) {
+  // A feed followed before its platform was known (a YouTube channel added as a blog)
+  // learns it now, so its lengths and history come too.
+  if (!feed.platform) {
+    const p = platformOf(feed.url);
+    if (p) { await library.change([{ o: 'set', t: 'Feeds', k: feed.key, v: { Platform: p.platform, PlatformID: p.platformId } }]).catch(() => {}); Object.assign(feed, p); }
+  }
   const r = await fetchFeed({ url: feed.url, etag: feed.etag, modified: feed.modified, fresh: run.fresh });
   const now = Date.now();
   const every = feed.checkEvery ?? run.every;
@@ -189,7 +215,7 @@ async function checkOne(feed, run) {
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems(), r.feed);
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name, platform: feed.platform, platformId: feed.platformId }, fresh, now, await activeRules(), await deletedItems(), r.feed);
     if (changes.length) await library.change(changes);
     // A feed kept offline on this device saves each new item as it arrives (0.3.3).
     const arrived = changes.filter((c) => c.t === 'Items' && c.o === 'put').map((c) => /** @type {string} */ (c.k));
@@ -256,21 +282,24 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
   const chosen = type ?? detected.type;
   const key = await keyFor.feed(address);
   const feedName = (name ?? r.feed.title ?? '').trim() || new URL(address).hostname;
+  const platform = platformOf(address);
   /** @type {import('./library.js').LocalChange[]} */ const changes = [{
     o: 'put', t: 'Feeds', k: key,
     v: {
       FeedType: chosen, TypeSource: type ? 'You' : 'Detected', TypeReason: type ? null : detected.reason, Name: feedName.slice(0, 200),
       Description: r.feed.description, WebsiteURL: r.feed.link, FeedURL: address, FeedFormat: r.feed.format, ImageURL: r.feed.image,
-      CategoryID: categoryKey, Status: 'Active', CreatedAt: now,
+      CategoryID: categoryKey, Status: 'Active', CreatedAt: now, Platform: platform?.platform ?? null, PlatformID: platform?.platformId ?? null,
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules(), await deletedItems(), r.feed);
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName, platform: platform?.platform, platformId: platform?.platformId }, r.feed.items, now, await activeRules(), await deletedItems(), r.feed);
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);
   await library.logEvent('feed.added', { feed: feedName, items: items.changes.length || undefined }, { feedId: row?.id ?? null });
   await library.logEvent('feed.type-detected', { feed: feedName, type: detected.type, reason: detected.reason }, { feedId: row?.id ?? null });
+  // A platform's history comes in the background (10.1.1, 3.10.3: a channel's uploads).
+  if (platform) fetchOlder(key).catch((e) => console.error('older items', e));
   return { ok: true, key, name: feedName, type: chosen, reason: detected.reason, items: items.changes.length };
 }
 
@@ -284,6 +313,7 @@ export function startChecking() {
   started = true;
   library.handle('check', (args) => checkFeeds(args));
   library.handle('subscribe', (args) => subscribe(args));
+  startOlder();
   /** @type {ReturnType<typeof setInterval> | null} */ let timer = null;
   /** @type {ReturnType<typeof setTimeout> | null} */ let opening = null;
   effect(() => {
