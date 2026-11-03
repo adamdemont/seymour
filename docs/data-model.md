@@ -372,6 +372,22 @@ All of these sync.
   the browser's private file storage at `OfflineItems.Path`. An offline copy you delete
   goes to the Trash (`OfflineItems.TrashedAt`) and keeps its file until the Trash is
   emptied.
+  - **As built (v0.4):** one copy per item, kind and format (`OfflineItemsItem`). Paths are
+    under `offline/`, named by the copy's `ID`: `<ID>.media`, `<ID>/` (an article's images
+    and their `manifest.json`), `<ID>.<format>` (a document). A Text copy has no file: the
+    text is the item's own, in `ItemBodies`; its `Bytes` is that text's size, and the
+    Storage screen's total leaves it out, since the library's file holds it.
+  - `OfflineItems.Status` goes Queued, Downloading, Done; or Paused (tried again later) or
+    Failed. `OfflineItems.Error` says why it waits or failed: `wifi` (data saver),
+    `no-space`, `cleared` (the browser removed the file), `network`, `busy`, or the
+    server's answer. `OfflineItems.SourceURL` is the final address after the redirects,
+    which a resumed download goes straight to.
+  - `OfflineItems.Format` is a download's format by its code: `docx`, `pdf`, `html`, `md`,
+    `txt` or `ics`. An episode kept in Seymour as published is its Media copy, the same
+    file Keep offline saves, so it's never stored twice.
+  - A snapshot carries this device's copies over with their numbers, and the numbering
+    with them (`sqlite_sequence`), so a new copy never takes the number of a file still on
+    the device.
 - `UndoRows`: what the last undoable actions changed, so Undo can restore thousands of
   items without holding them in memory.
 - `TotalsFeed`, `TotalsCategory`, `TotalsType`, `TotalsTag`, `TotalsMonth`, `TotalsDay`,
@@ -528,8 +544,10 @@ delete it.
 
 **Device-only settings** (`DeviceSettings`), because they depend on the device:
 
-- Storage: recent-reading cache size, the green, red and stop-downloads levels, the
-  default download destination, and data saver
+- Storage: recent-reading cache size (`recent_cache_items`), the green, red and
+  stop-downloads levels (`storage_green_gb`, `storage_red_gb`, `storage_stop_mb`), the
+  default download destination (`download_destination`), data saver (`data_saver`), and
+  whether protected storage was asked for (`storage_protect_asked`)
 - Updates: check in the background, feeds to check at once, notifications, and the
   unread count on the tab and app icon
 - Sync: which cloud storage and library this device uses, how often it checks, and what
@@ -698,19 +716,19 @@ settings, or nothing at all.
 | 0.2.6 | Automatic backups | `Settings`, or `DeviceSettings` when they're saved to this device |
 | 0.2.7 | Export and import settings | `Settings` and `DeviceSettings` |
 | 0.2.8 | Settings that follow you | The `own_sections` device setting (see [Settings](#settings)) |
-| 0.3.2 | Keep offline | `OfflineItems.Kind`, `OfflineItems.Reason` = You |
+| 0.3.2 | Keep offline | `OfflineItems.Kind` (Text, Images, Media), `OfflineItems.Reason` = You, `OfflineItems.Status`, `OfflineItems.SourceURL` |
 | 0.3.3 | Keep a feed offline automatically | `Feeds.KeepOffline` |
-| 0.3.4 | Recent-reading cache | `OfflineItems.Reason` = Cache |
-| 0.3.5 | Offline badge and list | `OfflineItems` |
+| 0.3.4 | Recent-reading cache | `OfflineItems.Reason` = Cache (Kind Text); `recent_cache_items` in `DeviceSettings` |
+| 0.3.5 | Offline badge and list | `OfflineItems` not in the Trash, the cache's left out |
 | 0.3.6 | Changes made offline | `SyncOutbox` |
 | 0.3.7 | Storage screen | `OfflineItems.Bytes`, and what the Trash holds |
-| 0.3.8 | Storage levels | `DeviceSettings` |
-| 0.3.9 | Not enough space | `OfflineItems.Bytes`, `OfflineItems.TotalBytes` |
+| 0.3.8 | Storage levels | `storage_green_gb`, `storage_red_gb` in `DeviceSettings` |
+| 0.3.9 | Not enough space | `OfflineItems.Bytes`, `OfflineItems.TotalBytes`; `storage_stop_mb` in `DeviceSettings` |
 | 0.3.10 | Deleting offline items | `OfflineItems.TrashedAt` (just the copy), or `Items.TrashedAt` (the item too) |
-| 0.3.11 | Protected storage | `DeviceSettings` |
-| 0.3.12 | Data saver | `DeviceSettings` |
-| 0.3.13 | Download by type | `OfflineItems.Format` |
-| 0.3.14 | Two destinations | Kept in Seymour: `OfflineItems.Kind` = Download. Saved to the device: nothing stored. |
+| 0.3.11 | Protected storage | `storage_protect_asked` in `DeviceSettings` |
+| 0.3.12 | Data saver | `data_saver` in `DeviceSettings`; `OfflineItems.Error` = wifi while it holds a copy |
+| 0.3.13 | Download by type | `OfflineItems.Format` (docx, pdf, html, md, txt, ics) |
+| 0.3.14 | Two destinations | Kept in Seymour: `OfflineItems.Kind` = Download, or the Media copy for an episode as published. Saved to the device: nothing stored. `download_destination` in `DeviceSettings` |
 
 Nothing stored: 0.1.4 Several tabs at once (the tabs share one database, as spike 6
 proved); 0.2.9 Export the current view; 0.3.1 Opens with no connection (the app's own
