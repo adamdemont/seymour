@@ -829,3 +829,34 @@ test('Split moves the items a quick pick chooses into a new subcategory, with Un
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the Dashboard sums up the library, its widgets follow the range and category, a bar opens the items, and Customize hides a widget', { skip }, async () => {
+  site.feed = rssWith(['Dash one', 'Dash two', 'Dash three']);
+  site.etag = 'dash-1';
+  const { page, context, errors } = await openWithLibrary('/dashboard');
+  await page.waitForSelector('.sy-empty');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForSelector('.widgets');
+  await page.waitForFunction(() => /3 new items today, 3 unread/.test(document.querySelector('.dashboard__summary')?.textContent ?? ''));
+  assert.equal(await page.locator('[data-widget="byFeed"] .bars__row').count(), 1);
+  assert.match(await page.locator('[data-widget="byFeed"] .bars__value').textContent(), /3/);
+  assert.equal(await page.locator('[data-widget="byType"] .bars__label').textContent(), 'Articles');
+  // A 7-day range still holds them (published this month); the feed bar opens the filtered items.
+  await page.locator('.frame__side a:has-text("Last 7 days")').click();
+  await page.waitForURL('**/dashboard?range=7');
+  await page.waitForSelector('[data-widget="byFeed"] .bars__row');
+  await page.locator('[data-widget="byFeed"] .bars__label').click();
+  await page.waitForURL('**/items/filter?*');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  // Customize: hide the heatmap.
+  await page.goto(served.origin + '/dashboard', { waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-widget="heatmap"]');
+  await page.locator('button:has-text("Customize")').click();
+  await page.locator('.dashboard__customRow:has-text("When items arrive") input').click({ force: true });
+  await page.waitForFunction(() => !document.querySelector('[data-widget="heatmap"]'));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.widgets');
+  assert.equal(await page.locator('[data-widget="heatmap"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

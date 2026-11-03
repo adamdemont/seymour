@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { openLibrary } from '../db/testing.js';
 import { QUERIES, VIEWS, queriesReading } from './queries.js';
 
-const SAMPLE = { match: '"x"*',  view: 'unread', page: 0, limit: 10, feedKey: 'f1', unreadOnly: true, key: 'k1', url: 'https://example.com/feed' };
+const SAMPLE = { match: '"x"*', since: 0, from: 0,  view: 'unread', page: 0, limit: 10, feedKey: 'f1', unreadOnly: true, key: 'k1', url: 'https://example.com/feed' };
 
 test('every query runs on an empty library', async () => {
   const db = await openLibrary();

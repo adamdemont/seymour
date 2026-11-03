@@ -326,3 +326,29 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .sy-row__sources { white-space: nowrap; }
 .split { padding: var(--space-3); margin-bottom: var(--space-3); display: grid; gap: var(--space-2); max-width: 820px; }
 .split h3 { margin: 0; } .split__count { margin: 0; }
+
+/* The Dashboard. */
+.dashboard { padding: var(--space-3) var(--space-4) var(--space-8); }
+.dashboard__summary { margin: 0 0 var(--space-3); }
+.dashboard__customize { padding: var(--space-2) var(--space-3); margin-bottom: var(--space-3); max-width: 520px; }
+.dashboard__customRow { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; } .dashboard__customRow .body { flex: 1; }
+.widgets { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-3); }
+.widget { padding: var(--space-3); display: grid; gap: var(--space-2); align-content: start; }
+.widget__title { margin: 0; color: var(--muted); }
+.widget__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.widget__list a { color: var(--ink); text-decoration: none; } .widget__list a:hover { text-decoration: underline; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.bars__row { display: grid; grid-template-columns: minmax(80px, 36%) 1fr auto; align-items: center; gap: var(--space-2); }
+.bars__label { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bars__label:hover { text-decoration: underline; }
+.bars__track { height: 10px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; }
+.bars__fill { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-full); }
+.bars__value { white-space: nowrap; }
+.activity { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+.activity__day { flex: 1; height: 100%; display: flex; align-items: flex-end; min-width: 3px; }
+.activity__bar { display: flex; flex-direction: column-reverse; width: 100%; min-height: 2px; background: var(--accent-soft); border-radius: 2px 2px 0 0; overflow: hidden; }
+.activity__read { display: block; width: 100%; background: var(--accent); }
+.heat { display: grid; gap: 2px; }
+.heat__row { display: grid; grid-template-columns: 32px repeat(24, 1fr); gap: 2px; align-items: center; }
+.heat__cell { display: block; aspect-ratio: 1; background: var(--accent); border-radius: 2px; }
+.progress { display: grid; gap: var(--space-1); } .progress p { margin: 0; }
+@media (max-width: 719px) { .widgets { grid-template-columns: 1fr; } }

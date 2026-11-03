@@ -19,6 +19,7 @@ import { LogsScreen } from './screens/Logs.jsx';
 import { SoonScreen } from './screens/Soon.jsx';
 import { OrganizeScreen } from './screens/Organize.jsx';
 import { TrashScreen } from './screens/Trash.jsx';
+import { DashboardScreen } from './screens/Dashboard.jsx';
 
 function Screen() {
   switch (route.value.screen) {
@@ -29,7 +30,7 @@ function Screen() {
     case 'add': case 'share': return <AddScreen />;
     case 'settings': return <SettingsScreen />;
     case 'logs': return <LogsScreen />;
-    case 'dashboard': return <SoonScreen icon="dashboard" name={t('rail.dashboard')} release="v0.3" />;
+    case 'dashboard': return <DashboardScreen />;
     case 'entertainment': case 'title': return <SoonScreen icon="entertainment" name={t('rail.entertainment')} release="v0.4" />;
     case 'organize': return <OrganizeScreen />;
     case 'trash': return <TrashScreen />;
