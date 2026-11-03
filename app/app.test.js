@@ -589,3 +589,51 @@ test('a feed\'s settings: rename, interval, unsubscribe keeps items, resubscribe
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('shortcuts walk the list and act on items; ? lists them; Ctrl-K jumps; notes are kept; Load more pages', { skip }, async () => {
+  site.feed = rssWith(Array.from({ length: 205 }, (_, i) => `Item ${String(i).padStart(3, '0')}`));
+  site.etag = 'keys-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 200);
+  await page.locator('.list__more button').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 205);
+  // j, j, s: the second row starred; o opens it.
+  await page.keyboard.press('j');
+  await page.keyboard.press('j');
+  await page.keyboard.press('s');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row')[1]?.querySelector('.sy-star')?.getAttribute('aria-pressed') === 'true');
+  await page.keyboard.press('o');
+  await page.waitForSelector('#reader-title');
+  const title = await page.locator('#reader-title').textContent();
+  assert.equal(title, await page.evaluate(() => document.querySelectorAll('tr.sy-row')[1]?.querySelector('.sy-row__title')?.textContent));
+  // Notes survive a reload.
+  await page.fill('#reader-notes', 'Remember this one');
+  await page.press('#reader-notes', 'Tab');
+  await page.waitForFunction(async () => /Remember this one/.test((await window.seymour.library.query('items.one', { key: location.pathname.split('/').pop() })).notes ?? ''));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('#reader-notes');
+  assert.equal(await page.locator('#reader-notes').inputValue(), 'Remember this one');
+  // ? opens the sheet; Escape closes it.
+  await page.keyboard.press('Shift+?');
+  await page.waitForSelector('.sheet');
+  assert.match(await page.locator('.sheet').textContent(), /Next item/);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.sheet'));
+  // Ctrl-K jumps to Settings → Reading.
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('.palette input');
+  await page.keyboard.type('reading');
+  await page.waitForFunction(() => document.querySelector('.palette [role="option"][aria-selected="true"]')?.textContent?.includes('Reading'));
+  await page.keyboard.press('Enter');
+  await page.waitForURL('**/settings/reading');
+  // Single-key shortcuts off: j does nothing.
+  await page.locator('#setting-single_key_shortcuts').click({ force: true });
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  await page.keyboard.press('j');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('tr.sy-row[aria-selected="true"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
