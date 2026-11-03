@@ -143,7 +143,11 @@ function extrasOf(item) {
 
 /** @param {any} item */
 function enclosureOf(item, /** @type {string | null} */ base) {
-  const e = item.enclosure?.[0] ?? item['media:content']?.find((/** @type {any} */ m) => /^(audio|video)\//.test(m['@type'] ?? '')) ?? null;
+  // The audio or video one when an item has several (a cover image is often listed first),
+  // else the first that isn't an image (an episode with no type given), else none.
+  const media = (/** @type {any} */ x) => /^(audio|video)\//.test(x['@type'] ?? '');
+  const notImage = (/** @type {any} */ x) => !/^image\//.test(x['@type'] ?? '');
+  const e = item.enclosure?.find(media) ?? item['media:content']?.find(media) ?? item.enclosure?.find(notImage) ?? null;
   if (!e) return null;
   const url = abs(e['@url'], base);
   if (!url) return null;

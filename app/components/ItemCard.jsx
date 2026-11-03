@@ -5,6 +5,7 @@ import { t } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { when, exact } from '@core/time.js';
 import { setting } from '@core/settings.js';
+import { proxyImage } from '@security/sanitize.js';
 import { favorite } from '@core/actions.js';
 import { Icon } from './Icon.jsx';
 import { ResumeMarker } from './Player.jsx';
@@ -28,7 +29,7 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
   const snippet = summaries ? text(row.snippet).slice(0, magazine ? 260 : 140) : '';
   return (
     <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; navigate(href); }}>
-      {images && row.imageUrl && <img class="card__image" src={row.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+      {images && row.imageUrl && <img class="card__image" src={setting('image_proxy') !== false ? proxyImage('')(row.imageUrl) : row.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
       <div class="card__body">
         <div class="card__meta meta">
           {color && <span class="sy-thread" style={`--uc:${color}`} />}
