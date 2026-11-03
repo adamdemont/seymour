@@ -18,6 +18,7 @@ import { navigate } from '@core/router.js';
 import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
+import { ask } from '@core/dialog.js';
 import { FilterPanel, SavedSearches, filtersFrom, hrefFor } from '../components/Filters.jsx';
 import { setting } from '@core/settings.js';
 import { tree, colorOf } from '@core/taxonomy.js';
@@ -181,7 +182,7 @@ export function ItemsScreen() {
             {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
           </form>
           <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={filtersOpen || view === 'filter' ? 'true' : 'false'} aria-expanded={filtersOpen ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{t('filters.title')}</button>
-          {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={() => { if (confirm(t('items.markAllConfirm', { n: unreadKeys.length }))) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
+          {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={async () => { if (await ask({ title: t('items.markAll'), text: t('items.markAllConfirm', { n: unreadKeys.length }), yes: t('items.markAll') })) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
           <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>
           <a class="sy-btn sy-btn--primary label" href={`/add?back=${encodeURIComponent(listHref)}`}><Icon name="plus" />{t('items.add')}</a>
         </div>

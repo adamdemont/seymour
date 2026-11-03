@@ -8,6 +8,7 @@ import { route } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
 import { tree, colorOf, addCategory, renameCategory, recolorCategory, moveCategory, trashCategory, addTag, renameTag, recolorTag, moveTag, trashTag, installDefaults } from '@core/taxonomy.js';
 import { notify } from '@core/notices.js';
+import { ask, askText } from '@core/dialog.js';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
@@ -54,8 +55,8 @@ function Categories() {
   const LEVEL_BELOW = /** @type {Record<string, string>} */ ({ Category: 'Subcategory', Subcategory: 'Topic' });
 
   async function add(/** @type {string | null} */ parentKey, /** @type {string} */ level) {
-    const name = prompt(t(`filing.add.${level}`));
-    if (!name?.trim()) return;
+    const name = await askText({ title: t(`filing.add.${level}`), label: t('organize.nameLabel'), yes: t('organize.add') });
+    if (!name) return;
     await addCategory({ name, parentKey }, rows);
   }
   function move(/** @type {any} */ node, /** @type {number} */ dir) {
@@ -66,9 +67,9 @@ function Categories() {
     if (dir > 0 && i === siblings.length - 1) return;
     moveCategory(node.key, target?.key ?? null, rows);
   }
-  function del(/** @type {any} */ node) {
+  async function del(/** @type {any} */ node) {
     const under = rows.filter((r) => r.parentKey === node.key).length;
-    if (!confirm(t('organize.deleteConfirm', { name: node.name, n: node.items, under }))) return;
+    if (!(await ask({ title: t('organize.delete'), text: t('organize.deleteConfirm', { name: node.name, n: node.items, under }), yes: t('organize.delete'), danger: true }))) return;
     trashCategory(node.key, rows);
   }
   /** @param {any} node @param {number} depth */
@@ -109,14 +110,14 @@ function Tags() {
   return (
     <>
       <div class="org__actions">
-        <button class="sy-btn sy-btn--primary label" type="button" onClick={async () => { const name = prompt(t('filing.add.Tag')); if (name?.trim()) await addTag(name, rows); }}><Icon name="plus" />{t('filing.add.Tag')}</button>
+        <button class="sy-btn sy-btn--primary label" type="button" onClick={async () => { const name = await askText({ title: t('filing.add.Tag'), label: t('organize.nameLabel'), yes: t('organize.add') }); if (name) await addTag(name, rows); }}><Icon name="plus" />{t('filing.add.Tag')}</button>
       </div>
       {sorted.length === 0 ? <EmptyState icon="organize" title={t('organize.tags.empty.title')} text={t('organize.tags.empty.text')} /> : (
         <ul class="org__list" aria-label={t('items.tags')}>
           {sorted.map((g) => (
             <Row key={g.key} name={g.name} color={g.color} shown={g.color} count={g.items} href={`/items/tag/${encodeURIComponent(g.key)}`}
               onRename={(n) => renameTag(g.key, n)} onColor={(c) => recolorTag(g.key, c)} onUp={() => move(g, -1)} onDown={() => move(g, 1)}
-              onDelete={() => { if (confirm(t('organize.deleteTagConfirm', { name: g.name, n: g.items }))) trashTag(g.key, g.name); }} />
+              onDelete={async () => { if (await ask({ title: t('organize.delete'), text: t('organize.deleteTagConfirm', { name: g.name, n: g.items }), yes: t('organize.delete'), danger: true })) trashTag(g.key, g.name); }} />
           ))}
         </ul>
       )}

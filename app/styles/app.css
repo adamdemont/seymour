@@ -291,3 +291,4 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .sy-row.is-swiping::after { content: attr(data-swipe); position: absolute; top: 50%; transform: translateY(-50%); color: var(--accent-text); font-size: 12px; }
 .sy-row.is-swiping[data-swipe]:not([style*="translateX(-"])::after { right: 100%; margin-right: var(--space-2); }
 .sy-row.is-swiping[style*="translateX(-"]::after { left: 100%; margin-left: var(--space-2); }
+.dialog__field { width: 100%; margin-bottom: var(--space-2); } .dialog__field .sy-input { width: 100%; }

@@ -9,7 +9,8 @@ import { DARK_THEMES } from '@core/themes.js';
 import { useQuery } from '@core/use-query.js';
 import { Rail, Tabs } from './components/Rail.jsx';
 import { Notices } from './components/Notices.jsx';
-import { ShortcutSheet, CommandPalette } from '../app/components/Shortcuts.jsx';
+import { ShortcutSheet, CommandPalette } from './components/Shortcuts.jsx';
+import { Dialog } from './components/Dialog.jsx';
 import { ItemsScreen } from './screens/Items.jsx';
 import { FeedsScreen, FeedScreen, FeedHealthScreen } from './screens/Feeds.jsx';
 import { AddScreen } from './screens/Add.jsx';
@@ -48,6 +49,7 @@ export function App() {
       <Notices />
       <ShortcutSheet />
       <CommandPalette />
+      <Dialog />
     </div>
   );
 }

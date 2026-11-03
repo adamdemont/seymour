@@ -214,6 +214,14 @@ test('a feed that fails is logged as a problem and checked less often', { skip }
   await context.close();
 });
 
+/** Answers Seymour's own dialog: types a name when it asks for one, then presses its main button. */
+async function answerDialog(page, text = null) {
+  await page.waitForSelector('.sy-dialog');
+  if (text !== null) await page.fill('#dialog-text', text);
+  await page.locator('.sy-dialog button[type="submit"]').click();
+  await page.waitForFunction(() => !document.querySelector('.sy-dialog'));
+}
+
 async function openWithLibrary(path, viewport = { width: 1280, height: 800 }) {
   const context = await browser.newContext({ viewport });
   const errors = [];
@@ -365,13 +373,13 @@ test('categories and tags: the starter set, filing from the reader, the sidebar 
   site.feed = rssWith(['Filed one', 'Filed two']);
   site.etag = 'org-1';
   const { page, context, errors } = await openWithLibrary('/organize/categories');
-  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Kubernetes' : undefined));
   await page.locator('button:has-text("Add the starter categories and tags")').click();
   await page.waitForFunction(() => document.querySelectorAll('.org__row').length > 70);
   assert.match(await page.locator('.notices .sy-notice').textContent(), /Added \d+ categories and tags/);
   // A topic under Technology's first subcategory, through "Add a topic…" (the prompt answers Kubernetes).
   const tech = page.locator('.org__row', { hasText: 'Technology' }).first();
   await tech.locator('button[aria-label="Add a subcategory…"]').click();
+  await answerDialog(page, 'Kubernetes');
   await page.waitForSelector('.org__row:has-text("Kubernetes")');
   // Subscribe and file an item from the reader.
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
@@ -410,6 +418,7 @@ test('categories and tags: the starter set, filing from the reader, the sidebar 
   await page.waitForSelector('.org__row');
   const before = await page.locator('.org__row').count();
   await page.locator('.org__row', { hasText: 'Travel' }).first().locator('.org__delete').click();
+  await answerDialog(page);
   await page.waitForFunction((n) => document.querySelectorAll('.org__row').length < n, before);
   await page.locator('.notices .sy-notice button:has-text("Undo")').click();
   await page.waitForFunction((n) => document.querySelectorAll('.org__row').length === n, before);
@@ -421,7 +430,6 @@ test('search finds words, phrases and exclusions; bulk actions and the Trash res
   site.feed = rssWith(['Quiet comeback', 'Loud comeback', 'Something else']);
   site.etag = 'search-1';
   const { page, context, errors } = await openWithLibrary('/items/unread');
-  page.on('dialog', (d) => d.accept());
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
   // Search.
@@ -454,6 +462,7 @@ test('search finds words, phrases and exclusions; bulk actions and the Trash res
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
   const gone = await page.locator('tr.sy-row .item-title').textContent();
   await page.locator('tr.sy-row').first().locator('button:has-text("Delete for good")').click();
+  await answerDialog(page);
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 0);
   await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
   await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
@@ -546,7 +555,6 @@ test('a feed\'s settings: rename, interval, unsubscribe keeps items, resubscribe
   site.feed = rssWith(['Settings one', 'Settings two']);
   site.etag = 'fs-1';
   const { page, context, errors } = await openWithLibrary('/items/unread');
-  page.on('dialog', (d) => d.accept());
   const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
   await page.goto(served.origin + `/feeds/${encodeURIComponent(sub.key)}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.feed__settings');
@@ -562,6 +570,7 @@ test('a feed\'s settings: rename, interval, unsubscribe keeps items, resubscribe
   assert.ok((await page.locator('.feed__type select option').allTextContents()).includes('Blog'));
   // Unsubscribe keeping items: no checks, items readable; then resubscribe.
   await page.locator('button:has-text("Unsubscribe")').click();
+  await answerDialog(page); // keep the items
   await page.waitForSelector('button:has-text("Resubscribe")');
   const kept = await page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length);
   assert.equal(kept, 2);
@@ -570,6 +579,7 @@ test('a feed\'s settings: rename, interval, unsubscribe keeps items, resubscribe
   let r = await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
   assert.equal(r.checked, 0, 'an unsubscribed feed is not checked');
   await page.locator('button:has-text("Resubscribe")').click();
+  await answerDialog(page); // bring deleted items back
   await page.waitForFunction(() => /Resubscribed to Renamed Notes and found 1 item/.test(document.querySelector('.notices')?.textContent ?? ''));
   // Feed health: make the address break, check, then Find its new address from the site.
   await page.evaluate((key) => window.seymour.library.change([{ o: 'set', t: 'Feeds', k: key, v: { FeedURL: location.origin + '/moved.xml', WebsiteURL: location.origin + '/__site' } }]), sub.key);
@@ -642,7 +652,6 @@ test('filters narrow the list alone and combined, sort orders hold, and a saved 
   site.feed = rssWith(['Alpha post', 'Beta post', 'Gamma post']);
   site.etag = 'filt-1';
   const { page, context, errors } = await openWithLibrary('/items/all');
-  page.on('dialog', (d) => d.accept('Starred Field Notes'));
   const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
   await page.locator('tr.sy-row .sy-star').nth(1).click();
@@ -664,6 +673,7 @@ test('filters narrow the list alone and combined, sort orders hold, and a saved 
   assert.deepEqual(await page.locator('tr.sy-row .sy-row__title').allTextContents(), ['Alpha post', 'Beta post', 'Gamma post']);
   // Save it; it appears in the sidebar and reopens the same filters.
   await page.locator('.filters button:has-text("Save search")').click();
+  await answerDialog(page, 'Starred Field Notes');
   await page.waitForSelector('.side__search');
   assert.equal(await page.locator('.side__search .sy-side__name').textContent(), 'Starred Field Notes');
   await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
