@@ -1,0 +1,1802 @@
+[
+ {
+  "id": "0.1",
+  "name": "Library",
+  "description": "The database on each device, the data model, the Trash, undo and several tabs",
+  "release": "Core"
+ },
+ {
+  "id": "0.1.1",
+  "name": "Trash",
+  "description": "Deleting an item, feed, category, tag, rule or offline item moves it to the Trash, to restore or delete for good, singly or all at once. Nothing leaves until you empty it, unless you set it to empty itself; the storage screen shows what it holds",
+  "release": "v1"
+ },
+ {
+  "id": "0.1.2",
+  "name": "Deleted items stay deleted",
+  "description": "A deleted item doesn't return when its feed refreshes, even after the Trash is emptied, unless you bring deleted items back when resubscribing",
+  "release": "v1"
+ },
+ {
+  "id": "0.1.3",
+  "name": "Undo",
+  "description": "On every delete and bulk action",
+  "release": "v1"
+ },
+ {
+  "id": "0.1.4",
+  "name": "Several tabs at once",
+  "description": "Any number of tabs or windows share one library, and each updates as soon as another changes something",
+  "release": "v1"
+ },
+ {
+  "id": "0.2",
+  "name": "Sync and backup",
+  "description": "Change files, merging, encryption and backups; the storage connectors (13) plug in here",
+  "release": "Core"
+ },
+ {
+  "id": "0.2.1",
+  "name": "Cloud sync",
+  "description": "Named libraries in your cloud folder; each device's changes merge, most recent first",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.2",
+  "name": "Encryption passphrase",
+  "description": "Your cloud provider can't read your data; a lost passphrase means lost data, and the app says so",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.3",
+  "name": "Reconnect and disconnect",
+  "description": "A Reconnect banner when access expires; disconnecting asks whether to keep this device's copy",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.4",
+  "name": "Media files in the cloud",
+  "description": "Optional and off by default, since they count against your storage",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.5",
+  "name": "Seymour backup file",
+  "description": "Export and import with a checkbox per table; tables others depend on are ticked and labeled, never grayed out, and unticking one unticks what needs it",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.6",
+  "name": "Automatic backups",
+  "description": "A backup file daily, weekly or monthly, to your cloud folder or this device; off until you turn it on",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.7",
+  "name": "Export and import settings",
+  "description": "Your settings as their own file, separate from the library",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.8",
+  "name": "Settings that follow you",
+  "description": "Choose which settings sections sync across devices; display settings stay per device unless you say otherwise",
+  "release": "v1"
+ },
+ {
+  "id": "0.2.9",
+  "name": "Export the current view",
+  "description": "Items on screen as CSV or JSON",
+  "release": "v1"
+ },
+ {
+  "id": "0.3",
+  "name": "Offline and storage",
+  "description": "Keep offline, the recent-reading cache, downloads and the storage screen",
+  "release": "Core"
+ },
+ {
+  "id": "0.3.1",
+  "name": "Opens with no connection",
+  "description": "The app is stored on the device, so it opens in airplane mode; an update prompt keeps it current",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.2",
+  "name": "Keep offline",
+  "description": "An item's full text, images, media file or whole thread saved on the device until you delete it",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.3",
+  "name": "Keep a feed offline automatically",
+  "description": "New items from chosen feeds are saved offline as they arrive",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.4",
+  "name": "Recent-reading cache",
+  "description": "The text of the newest 200 unread items, kept automatically; on by default, adjustable or off",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.5",
+  "name": "Offline badge and list",
+  "description": "A badge on every saved item and an Offline entry in the sidebar",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.6",
+  "name": "Changes made offline",
+  "description": "Reads, favorites, filing and deletes queue on the device and sync when the connection returns, with a status indicator; the most recent change wins",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.7",
+  "name": "Storage screen",
+  "description": "Seymour's use of this device, the browser's estimate of space left, and every offline item with its size; sort by size, delete one or many, quick picks (over 100 MB, already read, by feed, older than a month)",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.8",
+  "name": "Storage levels",
+  "description": "High, Medium and Low thresholds you set, in green, orange and red, with a warning under 1 GB",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.9",
+  "name": "Not enough space",
+  "description": "Says what's needed and what's free, lists your largest offline items to clear with a running total, or offers saving to the device instead",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.10",
+  "name": "Deleting offline items",
+  "description": "Remove just the offline copy, keeping the item and its filing, or the item too; bulk deletes state the space freed",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.11",
+  "name": "Protected storage",
+  "description": "Asks the browser to keep Seymour's data permanently, and prompts iPhone users to install before saving offline",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.12",
+  "name": "Data saver",
+  "description": "Images and media on Wi-Fi only, smaller images, and no autoplay on mobile data",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.13",
+  "name": "Download by type",
+  "description": "Article: Word, PDF, web page, Markdown or text. Event: a calendar file. Message or release: documents. Episode: the audio as published",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.14",
+  "name": "Two destinations",
+  "description": "Keep in Seymour (offline, listed and sized), save to the device's Downloads folder, or both",
+  "release": "v1"
+ },
+ {
+  "id": "0.3.15",
+  "name": "Exact device free space",
+  "description": "The phone's real free and total space, in the native apps",
+  "release": "Later"
+ },
+ {
+  "id": "0.4",
+  "name": "Fetching and the relay",
+  "description": "Subscribing, type detection, fetching through the relay, the image proxy and the refresh schedule",
+  "release": "Core"
+ },
+ {
+  "id": "0.4.1",
+  "name": "Add a feed from any address",
+  "description": "Paste a site or feed address: Seymour finds its feeds, lets you tick one or more, catches duplicate subscriptions, and follows sites with no feed file through their h-feed markup",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.2",
+  "name": "Feed formats",
+  "description": "RSS, Atom, JSON Feed and iCalendar (.ics)",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.3",
+  "name": "Paste-anything subscribe",
+  "description": "Recognizes Bluesky, Mastodon (including @name@server handles), Substack, GitHub and podcast-app links (Apple Podcasts, Pocket Casts, Overcast, Castro) and finds their feeds",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.4",
+  "name": "Share to Seymour",
+  "description": "Seymour in the phone's share sheet: subscribe to a site or save a page to Read later",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.5",
+  "name": "Search by name",
+  "description": "Podcasts through Apple Podcasts and Podcast Index, with Load more (Apple returns at most 200); outlets, organizations and people through Wikidata; blogs through Marginalia Search and the Kagi Small Web list, with each result's feeds; YouTube channels by @handle, from the Kagi list, or through YouTube's own search with your own key",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.6",
+  "name": "Feed types",
+  "description": "Fourteen feed types, each its own module (groups 1 to 7). A feed's type sets its items' type, and an item can take its own from what it holds (an audio file, a video, a start time); detection, fetching, icons and colors are in Requirements",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.7",
+  "name": "Feed type filled in automatically",
+  "description": "The detected type fills the Feed Type dropdown as soon as you paste an address or pick a result, with the reason; a type you pick yourself stops re-detection",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.8",
+  "name": "Type detection with a reason",
+  "description": "Each type recognized from its own signals (audio enclosures, calendar data, forum hosts, version-numbered titles, YouTube channel IDs), with the reason in plain words",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.9",
+  "name": "New items are always unread",
+  "description": "Nothing is marked read on subscribing, however the items were found",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.10",
+  "name": "Refreshing feeds",
+  "description": "On opening the app, every 60 minutes while open, or by hand; only new items are processed, and unchanged feeds are skipped",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.11",
+  "name": "Refresh while the app is closed",
+  "description": "Background refresh where the device allows (the installed app in Chrome and Edge, mainly on Android), and in the native apps",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.12",
+  "name": "Handling failing feeds",
+  "description": "Give up after 30 seconds, check 4 feeds at once, optionally check failing feeds less often, and show errors on the feed",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.13",
+  "name": "Feed health center",
+  "description": "Broken and quiet feeds in one place, with a one-tap fix that finds a feed's new address",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.14",
+  "name": "Checks and notices per feed",
+  "description": "A check interval per feed (15 minutes to daily, or paused), quiet hours with no notices or background checks, and which feeds send notices",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.15",
+  "name": "Favorite feeds and feed settings",
+  "description": "Favorites, notes, name, category, full-text choice and checks on or off, per feed",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.16",
+  "name": "Unsubscribe or delete a feed",
+  "description": "Asks whether to keep or delete its items; kept items stay readable, and resubscribing brings the feed back",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.17",
+  "name": "Resubscribing",
+  "description": "Picks up where the feed left off; or also restores its deleted items; or starts fresh with every available item, as if newly subscribed",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.18",
+  "name": "Changing a feed's type",
+  "description": "Its existing items all move to the new type, only new items use it, or you pick from a checklist. A single item's type changes from the reader or bulk actions; written items keep their own type",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.19",
+  "name": "Add an item by hand",
+  "description": "Save something that isn't from any feed, with Fill from the page for the title, summary and author",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.20",
+  "name": "oEmbed",
+  "description": "Fills in missing titles and thumbnails for video and audio links",
+  "release": "v1"
+ },
+ {
+  "id": "0.4.21",
+  "name": "Image proxy",
+  "description": "Loads item images through a privacy proxy so sites can't track you",
+  "release": "v1"
+ },
+ {
+  "id": "0.5",
+  "name": "Organizing",
+  "description": "Categories, subcategories, topics, tags, rules, filters and saved searches",
+  "release": "Core"
+ },
+ {
+  "id": "0.5.1",
+  "name": "Category > Subcategory > Topic dropdowns",
+  "description": "Cascading dropdowns on feeds, items, filters and rules; picking a lower level fills in the ones above, and mismatched combinations can't be saved",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.2",
+  "name": "Topics",
+  "description": "Each belongs to one subcategory, and the same name can sit under several (Career > Networking and Technology > Networking); none are created by default",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.3",
+  "name": "Organize tab",
+  "description": "Add, rename, recolor and drag to reorder categories, subcategories, topics and tags, with arrow keys as an alternative to dragging",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.4",
+  "name": "Add new from any dropdown",
+  "description": "Every category, subcategory and topic dropdown ends with \"Add a…\", which creates it and applies it to that row",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.5",
+  "name": "Split",
+  "description": "Moves chosen items and feeds from a category, subcategory or topic into a new one, with quick picks by feed, date range or title text",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.6",
+  "name": "Prompts before changes",
+  "description": "Recoloring, moving or deleting asks what happens underneath (update shades, bring topics and items along, delete items, move them up a level, or leave them unfiled), shows how many items are affected, defaults to the least destructive choice, and remembers your answer for the session",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.7",
+  "name": "Changing a feed's category",
+  "description": "Apply to all existing items, only new items, or items picked from a checklist",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.8",
+  "name": "Colors",
+  "description": "Each category's color in lighter shades for its subcategories, with color threads down the sidebar and rows",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.9",
+  "name": "Default taxonomy",
+  "description": "9 categories, 70 subcategories and 5 tags with your colors, offered with checkboxes during setup (listed in Requirements)",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.10",
+  "name": "Tags",
+  "description": "Colored, ordered, and shown in the sidebar with counts",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.11",
+  "name": "Rules",
+  "description": "Match title, content, author, link or feed (contains, doesn't contain, is, starts with, ends with, or a pattern), optionally for one feed; set category, subcategory, topic or tag, or favorite; preview matches live and apply to existing items",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.12",
+  "name": "Rules on more fields",
+  "description": "Match item type, length, event date or version; keep offline or fetch the full article as actions",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.13",
+  "name": "Watch and mute lists",
+  "description": "Highlight or hide items mentioning chosen words, built on rules",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.14",
+  "name": "Filters",
+  "description": "Category, subcategory, topic, feed, tag, type, favorites, saved, has notes, date range, author and website",
+  "release": "v1"
+ },
+ {
+  "id": "0.5.15",
+  "name": "Saved searches",
+  "description": "Keep any set of filters as a named sidebar entry",
+  "release": "v1"
+ },
+ {
+  "id": "0.6",
+  "name": "Search",
+  "description": "Full-text search across every module's items and titles",
+  "release": "Core"
+ },
+ {
+  "id": "0.6.1",
+  "name": "Full-text search",
+  "description": "Titles and content, ignoring accents, with \"quoted phrases\", -excluded words and prefix matching; can be limited to titles",
+  "release": "v1"
+ },
+ {
+  "id": "0.7",
+  "name": "Reader and players",
+  "description": "The reader pane, lists and tables, and the shared audio and video players",
+  "release": "Core"
+ },
+ {
+  "id": "0.7.1",
+  "name": "Four layouts",
+  "description": "Table, list, cards and magazine; small screens switch to the list automatically",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.2",
+  "name": "Layout per type",
+  "description": "A layout for each type, such as cards for videos and lists for discussions",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.3",
+  "name": "Reader pane",
+  "description": "Drag to any width (remembered; double-click resets), full screen on small screens, with star, later, category, tags, topic, plain notes, copy link and open original",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.4",
+  "name": "Formatting in notes",
+  "description": "Bold, italic, headings, lists, quotes, links, colors and fonts, cleaned of anything unsafe",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.5",
+  "name": "Quick views",
+  "description": "Unread, All, Today, Favorites, Saved, Half finished, Uncategorized and Offline",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.6",
+  "name": "Read, Listen and Watch later",
+  "description": "The \"later\" wording and sidebar entries follow each item's type",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.7",
+  "name": "Marking as read",
+  "description": "When opened in the reader, when opening the original, or when an episode or video is finished or played; asks before marking everything read",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.8",
+  "name": "Bulk actions",
+  "description": "Select all, then mark read or unread, favorite, save, set category, topic or type, tag or delete; mark everything in the view read",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.9",
+  "name": "Loading more items",
+  "description": "Numbered pages, a Load more button, or automatically while scrolling; 200 per page by default",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.10",
+  "name": "Sorting",
+  "description": "Seven sort orders, each reversible",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.11",
+  "name": "List display options",
+  "description": "Show images, show summaries, and reading-time estimates at your reading speed",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.12",
+  "name": "Duplicate stories",
+  "description": "The same story from several feeds collapsed into one item, with its sources listed",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.13",
+  "name": "Sensitive content",
+  "description": "Images marked sensitive are blurred until tapped; or show them, or hide those items",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.14",
+  "name": "Row menus",
+  "description": "Right-click or long-press a row for its actions, or for bulk actions when several are selected",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.15",
+  "name": "Swipe gestures",
+  "description": "Read, favorite and save by swiping on phones",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.16",
+  "name": "Keyboard shortcuts",
+  "description": "Next and previous, open, mark read, favorite, save, play, select, search, layouts and go-to keys, with a ? help sheet",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.17",
+  "name": "Command palette",
+  "description": "Ctrl or Cmd-K to jump to any feed, category or action",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.18",
+  "name": "Sortable columns",
+  "description": "Every column in every table sorts both ways; the Feeds table also has its own search, type, status, category and favorite filters, a result count and Clear",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.19",
+  "name": "Select all",
+  "description": "On every table with row checkboxes",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.20",
+  "name": "Resizable columns",
+  "description": "Drag column dividers; widening one narrows its neighbors so nothing scrolls sideways; double-click fits the content; saved per table",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.21",
+  "name": "Show and hide columns",
+  "description": "Right-click a column header or use the Columns button; title and checkbox always shown; columns hidden for lack of room say so",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.22",
+  "name": "No sideways scrolling",
+  "description": "Columns drop away in order of importance as the window narrows",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.23",
+  "name": "Share an item",
+  "description": "Send an item to any app on the device with its Share button: note apps, messages, email",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.24",
+  "name": "Read aloud",
+  "description": "Reads any item with the device's own voices, with speed and voice choice; nothing leaves the device",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.25",
+  "name": "Link handling",
+  "description": "External links open in new tabs, except YouTube links, embedded videos, and links to audio or video files and episodes, which play in Seymour's players; players on other sites (SoundCloud, Bandcamp, Spotify) open in a new tab",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.26",
+  "name": "Where links open",
+  "description": "Outside links in a new tab (the default) or the same tab",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.27",
+  "name": "Resume where you stopped",
+  "description": "Episodes and videos resume after 15 seconds of listening, with a Start from the beginning link and a resume marker in lists",
+  "release": "v1"
+ },
+ {
+  "id": "0.7.28",
+  "name": "Half-finished lists",
+  "description": "Podcasts and Videos in the sidebar open to show part-played items; selecting one resumes it",
+  "release": "v1"
+ },
+ {
+  "id": "0.8",
+  "name": "Appearance and accessibility",
+  "description": "The app's frame, themes, fonts, tooltips and every accessibility option",
+  "release": "Core"
+ },
+ {
+  "id": "0.8.1",
+  "name": "Logo and slogan",
+  "description": "Your Seymour artwork as the logo, favicon and app icons, with \"Feed Me, See More\"",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.2",
+  "name": "Sidebar tabs",
+  "description": "Dashboard, Items, Feeds, Organize and Logs as icons, with names on hover (always shown on touch); Settings from the menu button in the top corner",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.3",
+  "name": "Sidebar for each tab",
+  "description": "Items: Unread, All, Favorites, Saved, types (alphabetical), categories and tags. Feeds: All, Favorites, Unsubscribed, feed types, categories and tags. Organize, Logs and Settings each get their own",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.4",
+  "name": "Responsive layout",
+  "description": "From a 360-pixel phone to a wide desktop: the sidebar becomes a drawer, the reader fills small screens, and dialogs rise from the bottom on phones",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.5",
+  "name": "Themes",
+  "description": "Eight themes, following the device or a day and night schedule",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.6",
+  "name": "Custom theme editor",
+  "description": "Color pickers over any theme with a live contrast check; save, name, export and import your own",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.7",
+  "name": "Fonts",
+  "description": "Any Google Font for the interface and the reading text separately, with live previews, plus built-in system fonts; chosen fonts are kept for offline use",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.8",
+  "name": "Typography and focus mode",
+  "description": "A dyslexia-friendly font and a distraction-free focus mode",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.9",
+  "name": "Layout controls",
+  "description": "Text size, spacing, line spacing, row style, corners, reading width, title weight, thumbnail size and sidebar width",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.10",
+  "name": "Display options",
+  "description": "Category color threads, unread counts, site icon source, relative or exact dates, and which view Seymour opens to",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.11",
+  "name": "Tooltips",
+  "description": "Every icon, control and setting explains itself on hover, keyboard focus or long-press, read out by screen readers too; a setting delays them or turns them off",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.12",
+  "name": "Accessibility",
+  "description": "Fully usable by keyboard (dropdowns, menus, dialogs), labeled for screen readers, and meeting WCAG 2.2 AA",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.13",
+  "name": "High contrast and reduced motion",
+  "description": "Accessibility options in Appearance",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.14",
+  "name": "Follows your device's settings",
+  "description": "Reduced motion, high contrast, dark mode and larger text picked up from the device automatically",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.15",
+  "name": "Vision options",
+  "description": "Larger click and touch targets, a stronger focus outline, underlined links, color-blind-friendly colors with shapes and labels, reduced transparency, wider letter, word and paragraph spacing, image descriptions under images, and the Atkinson Hyperlegible font",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.16",
+  "name": "Reading and listening aids",
+  "description": "Captions always on, words highlighted as they're read aloud, a reading guide that keeps your place, and no autoplay anywhere",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.17",
+  "name": "Motor and attention aids",
+  "description": "Notices and Undo that stay longer or until dismissed, single-key shortcuts that can be turned off, remappable shortcuts, and screen-reader announcements with less or more detail",
+  "release": "v1"
+ },
+ {
+  "id": "0.8.18",
+  "name": "More audio and layout aids",
+  "description": "Mono audio and volume leveling in the podcast player, and a simplified layout without counts, thumbnails and side panels",
+  "release": "Later"
+ },
+ {
+  "id": "0.9",
+  "name": "Dashboard and notices",
+  "description": "The dashboard frame (modules add widgets), notices and unread counts",
+  "release": "Core"
+ },
+ {
+  "id": "0.9.1",
+  "name": "Summary and widgets",
+  "description": "A one-sentence summary, then publishing and reading activity, items by category, busiest subcategories, most active feeds, a weekday and hour heatmap, reading progress, item types, frequent authors, feeds needing attention, recently favorited and recent problems",
+  "release": "v1"
+ },
+ {
+  "id": "0.9.2",
+  "name": "Dashboard filters",
+  "description": "Time range (7, 30 or 90 days, a year, all time) and category; selecting a chart segment opens the matching items",
+  "release": "v1"
+ },
+ {
+  "id": "0.9.3",
+  "name": "Choose your widgets",
+  "description": "Show, hide and reorder widgets, first chosen with checkboxes during setup",
+  "release": "v1"
+ },
+ {
+  "id": "0.9.4",
+  "name": "Build your own charts",
+  "description": "Pick a measure and a grouping, shown as bars, a line, a doughnut or a table",
+  "release": "v1"
+ },
+ {
+  "id": "0.9.5",
+  "name": "Dashboard sidebar",
+  "description": "Overview, recent problems, time range, and jumps to unread, half-finished and failing feeds",
+  "release": "v1"
+ },
+ {
+  "id": "0.9.6",
+  "name": "Notifications and counts",
+  "description": "A notice when new items arrive while Seymour is open, and unread counts in the browser tab and on the app icon",
+  "release": "v1"
+ },
+ {
+  "id": "0.10",
+  "name": "Settings and setup",
+  "description": "The settings framework and the guided setup; modules add their sections and steps",
+  "release": "Core"
+ },
+ {
+  "id": "0.10.1",
+  "name": "Settings sections",
+  "description": "General, Appearance, Reading, Playback, Updates, Storage, Connections, Logs, Data and Shortcuts, plus Entertainment and one per feed type",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.2",
+  "name": "Every setting visible",
+  "description": "Each setting has a control in its section, checked by an automated test",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.3",
+  "name": "Your defaults",
+  "description": "The default list from the Seymour chat (Midnight, accent #267937, text size 15, compact, tight, Ubuntu fonts, table layout, 200 per page, checks every 60 minutes and the rest) as the app's real defaults, listed in Requirements",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.4",
+  "name": "Use recommended settings",
+  "description": "Applies the recommended settings to an existing library after confirming, plus reset to defaults",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.5",
+  "name": "Guided setup",
+  "description": "On a black background: install the app, connect cloud storage or skip, import a Seymour backup then OPML, review recommended settings (live theme previews, Google Fonts), pick default categories, tags and dashboard widgets, tick accessibility features (pre-ticked to match the device), and optionally turn on connections; every step skippable and rerunnable from Settings",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.6",
+  "name": "No preloaded data",
+  "description": "A new library starts empty apart from what you choose in setup",
+  "release": "v1"
+ },
+ {
+  "id": "0.10.7",
+  "name": "Empty states that teach",
+  "description": "Empty screens explain what a feed is, what categories do, and the difference between Add a feed and Add an item",
+  "release": "v1"
+ },
+ {
+  "id": "0.11",
+  "name": "Connections",
+  "description": "Keys, turning services on and off, and per-device limits",
+  "release": "Core"
+ },
+ {
+  "id": "0.11.1",
+  "name": "Connections panel",
+  "description": "Turn each outside service on or off, set its options, and test it",
+  "release": "v1"
+ },
+ {
+  "id": "0.11.2",
+  "name": "Shared and personal keys",
+  "description": "Seymour's relay holds its own keys (listed in Services), limited per device; your own keys lift the limits, stored encrypted on the device and shown masked",
+  "release": "v1"
+ },
+ {
+  "id": "0.11.3",
+  "name": "Remote service switches",
+  "description": "The relay publishes which outside services are down, closed or over their limit, so every copy of Seymour pauses that service with a plain notice instead of failing, with no app update needed; it carries no user data",
+  "release": "v1"
+ },
+ {
+  "id": "0.12",
+  "name": "Language",
+  "description": "Interface text, and date, time and number formats",
+  "release": "Core"
+ },
+ {
+  "id": "0.12.1",
+  "name": "American English",
+  "description": "Consistent spelling throughout, checked by an automated test",
+  "release": "v1"
+ },
+ {
+  "id": "0.12.2",
+  "name": "Language and formats",
+  "description": "A Language setting (English at launch, more as they're translated), and date, time and number formats that follow the device or your choice",
+  "release": "v1"
+ },
+ {
+  "id": "0.13",
+  "name": "Module manager",
+  "description": "Switches modules on or off and shows what each one needs and relies on",
+  "release": "Core"
+ },
+ {
+  "id": "0.13.1",
+  "name": "Module switches",
+  "description": "Turn any module off to hide it and stop its checks; its data stays until you delete it, and modules that rely on it are named first",
+  "release": "v1"
+ },
+ {
+  "id": "0.14",
+  "name": "Logs",
+  "description": "The logbook and its catalog; modules add their entries",
+  "release": "Core"
+ },
+ {
+  "id": "0.14.1",
+  "name": "Logs tab",
+  "description": "Levels Normal, Debug, Warnings and Errors; areas for feeds, items, sync, storage, data, connections and the app; each problem shown once with how often and since when, ending by itself when fixed; filter, search, export and clear; kept on the device",
+  "release": "v1"
+ },
+ {
+  "id": "0.14.2",
+  "name": "Troubleshooting tips",
+  "description": "Each logged problem says what to do and links to the setting or action that fixes it",
+  "release": "v1"
+ },
+ {
+  "id": "0.14.3",
+  "name": "Log settings",
+  "description": "What to record, and how long to keep entries and request details",
+  "release": "v1"
+ },
+ {
+  "id": "0.15",
+  "name": "Security",
+  "description": "The sanitizer, the page's security policy and the encrypted store",
+  "release": "Core"
+ },
+ {
+  "id": "0.15.1",
+  "name": "Tracker stripping",
+  "description": "Removes tracking parameters from links and tracking pixels from items, with a count per feed",
+  "release": "v1"
+ },
+ {
+  "id": "1.1",
+  "name": "Blogs",
+  "description": "The Blogs feed type, and finding blogs by name",
+  "release": "v1"
+ },
+ {
+  "id": "1.1.1",
+  "name": "Articles",
+  "description": "Full text, images and reading time in the reader",
+  "release": "v1"
+ },
+ {
+  "id": "1.1.2",
+  "name": "Full-text articles",
+  "description": "The whole article for feeds that publish only summaries: per feed (follow my setting, always, never), with a minimum length and a button in the reader",
+  "release": "v1"
+ },
+ {
+  "id": "1.2",
+  "name": "Newsletters",
+  "description": "Email-only newsletters followed as feeds",
+  "release": "Later"
+ },
+ {
+  "id": "1.2.1",
+  "name": "Email newsletters as feeds",
+  "description": "Through Kill the Newsletter, chosen per newsletter, with no mail server of Seymour's",
+  "release": "Later"
+ },
+ {
+  "id": "1.3",
+  "name": "Topic feeds",
+  "description": "A keyword followed across world news",
+  "release": "Later"
+ },
+ {
+  "id": "1.3.1",
+  "name": "Topic feeds",
+  "description": "A keyword becomes a feed of news articles in 65 languages, from GDELT",
+  "release": "Later"
+ },
+ {
+  "id": "2.1",
+  "name": "Social",
+  "description": "The Social feed type: Bluesky, Mastodon and Micro.blog",
+  "release": "v1"
+ },
+ {
+  "id": "2.1.1",
+  "name": "Social posts",
+  "description": "Short posts in a compact timeline, with boosts, replies, images and whole threads",
+  "release": "v1"
+ },
+ {
+  "id": "2.1.2",
+  "name": "Bluesky search and threads",
+  "description": "Find Bluesky accounts by name, and see a post's whole conversation as a thread",
+  "release": "Later"
+ },
+ {
+  "id": "2.1.3",
+  "name": "Mastodon threads and hashtags",
+  "description": "A post's whole conversation as a thread, and any hashtag on a Mastodon server followed as a feed",
+  "release": "Later"
+ },
+ {
+  "id": "2.2",
+  "name": "Forums",
+  "description": "The Forums feed type: whole threads from the sites and forum software Seymour recognizes",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.1",
+  "name": "Messages",
+  "description": "Grouped into conversations with indented replies, optionally collapsed past a set depth, oldest or newest first",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.2",
+  "name": "Forum search",
+  "description": "Lemmy, Hacker News and Stack Exchange",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.3",
+  "name": "Forum detection by known sites",
+  "description": "Hacker News, Lobsters, Lemmy, PieFed, Mbin, Discourse and Stack Exchange recognized as Forums",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.4",
+  "name": "Forum platform fingerprinting",
+  "description": "Unknown forums recognized by platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros), plus a site rule for Microsoft Tech Community, each with its best fetch method",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.5",
+  "name": "Full forum history",
+  "description": "Hacker News through Algolia, plus Discourse, Lemmy, PieFed, Mbin and Lobsters through their own APIs",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.6",
+  "name": "Fetch the whole thread first",
+  "description": "The complete thread from Discourse, Hacker News, Lemmy, PieFed, Mbin and Lobsters before downloading",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.7",
+  "name": "Download a conversation",
+  "description": "A whole thread as one document, replies indented, with author and time on each",
+  "release": "v1"
+ },
+ {
+  "id": "2.2.8",
+  "name": "GitHub Discussions",
+  "description": "A repository's discussions followed as a forum, through your optional GitHub token",
+  "release": "Later"
+ },
+ {
+  "id": "2.3",
+  "name": "Images",
+  "description": "The Images feed type: Pixelfed, Flickr, photo blogs, webcomics and art",
+  "release": "v1"
+ },
+ {
+  "id": "2.3.1",
+  "name": "Image galleries",
+  "description": "A gallery grid with a full-screen viewer, captions and image descriptions",
+  "release": "v1"
+ },
+ {
+  "id": "3.0",
+  "name": "Entertainment tab",
+  "description": "Shared by every section below",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.1",
+  "name": "Entertainment tab",
+  "description": "Its own sidebar tab, with a section for each module below",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.2",
+  "name": "Find a title",
+  "description": "By name, or from a pasted IMDb, TMDB, MusicBrainz or Apple Podcasts link",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.3",
+  "name": "Lists and statuses",
+  "description": "Want to, In progress, On hold, Done and Dropped, worded for each section (Want to Watch, Watching, Watched)",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.4",
+  "name": "Ratings and notes",
+  "description": "Rate and annotate titles, with categories, tags, filters, tables and dashboards as for items",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.5",
+  "name": "Follow for new releases",
+  "description": "Following a series, artist, comedian, game or team adds a calendar feed of new episodes, releases, specials and matches",
+  "release": "v1"
+ },
+ {
+  "id": "3.0.6",
+  "name": "Where to watch",
+  "description": "The streaming services carrying a movie or show, from TMDB's JustWatch data",
+  "release": "v1"
+ },
+ {
+  "id": "3.1",
+  "name": "Books",
+  "description": "Books, ebooks, audiobooks and your library",
+  "release": "v1"
+ },
+ {
+  "id": "3.1.1",
+  "name": "Books",
+  "description": "Search and track books by title, author or ISBN, with covers, from Open Library",
+  "release": "v1"
+ },
+ {
+  "id": "3.1.2",
+  "name": "Ebooks",
+  "description": "New free ebooks followed from OPDS catalogs (Project Gutenberg, Standard Ebooks, your own Calibre server), with EPUB downloads",
+  "release": "Later"
+ },
+ {
+  "id": "3.1.3",
+  "name": "Your library",
+  "description": "Your public library's new arrivals and saved searches, followed as feeds from catalogs that publish them (Koha, Evergreen and others)",
+  "release": "Later"
+ },
+ {
+  "id": "3.1.4",
+  "name": "Audiobooks",
+  "description": "Free public-domain audiobooks from LibriVox, each its own feed, played in the podcast player",
+  "release": "v1"
+ },
+ {
+  "id": "3.1.5",
+  "name": "Find on Libby",
+  "description": "A link from any book to Libby, with availability at nearby libraries; needs OverDrive's approval",
+  "release": "Later"
+ },
+ {
+  "id": "3.2",
+  "name": "Games",
+  "description": "Search, track and follow games",
+  "release": "v1"
+ },
+ {
+  "id": "3.2.1",
+  "name": "Game news",
+  "description": "A game's news and patch notes, from its Steam news feed",
+  "release": "Later"
+ },
+ {
+  "id": "3.3",
+  "name": "Movies",
+  "description": "Search, track and follow movies",
+  "release": "v1"
+ },
+ {
+  "id": "3.4",
+  "name": "Music",
+  "description": "Artists, albums and songs, with cover art; following an artist brings new releases",
+  "release": "v1"
+ },
+ {
+  "id": "3.4.1",
+  "name": "Listen anywhere",
+  "description": "\"Listen on\" links to every streaming service for a song: direct links from MusicBrainz where it has them, otherwise a search on that service",
+  "release": "Later"
+ },
+ {
+  "id": "3.5",
+  "name": "Podcasts",
+  "description": "The Podcasts feed type, its players, and statuses and ratings",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.1",
+  "name": "Podcasts",
+  "description": "An audio player in the reader, with duration and a resume marker in lists; transcripts from Podcasting 2.0 feeds beside the player and searchable",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.2",
+  "name": "Podcast directories",
+  "description": "Apple Podcasts (no key) and Podcast Index (Seymour's key) for search by name",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.3",
+  "name": "Podcast player",
+  "description": "30-second skip buttons, speed, privacy mode (no tracking referrer), start immediately, player size, and mark read when played",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.4",
+  "name": "Full podcast player",
+  "description": "Sleep timer, Up Next queue, chapters and lock-screen controls",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.5",
+  "name": "Playback per podcast",
+  "description": "Speed and skipping the first or last seconds, per podcast, and playing the next episode automatically",
+  "release": "v1"
+ },
+ {
+  "id": "3.5.6",
+  "name": "More from Podcast Index",
+  "description": "Trending and newly added podcasts in search, and episodes with or about a person across all podcasts",
+  "release": "Later"
+ },
+ {
+  "id": "3.6",
+  "name": "Radio",
+  "description": "Internet radio stations",
+  "release": "Later"
+ },
+ {
+  "id": "3.6.1",
+  "name": "Radio stations",
+  "description": "Stations found by name, genre or country from Radio Browser, played in Seymour's player",
+  "release": "Later"
+ },
+ {
+  "id": "3.7",
+  "name": "Sports",
+  "description": "Teams and leagues; their games appear as events in Calendars (4.1)",
+  "release": "v1"
+ },
+ {
+  "id": "3.7.1",
+  "name": "Sports schedules",
+  "description": "Each team's next and last games and league seasons",
+  "release": "v1"
+ },
+ {
+  "id": "3.8",
+  "name": "Stand-up",
+  "description": "Search, track and follow specials and comedians",
+  "release": "v1"
+ },
+ {
+  "id": "3.9",
+  "name": "TV",
+  "description": "Search, track and follow shows; new episodes arrive as events",
+  "release": "v1"
+ },
+ {
+  "id": "3.10",
+  "name": "Video",
+  "description": "The Video feed type: YouTube, with the overlay player and your YouTube account, and PeerTube and Vimeo channels, which open on their own sites",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.1",
+  "name": "Videos",
+  "description": "A thumbnail in lists and the overlay player on selection",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.2",
+  "name": "YouTube from one box",
+  "description": "Channel ID, playlist ID, @handle, or any channel, playlist or video address",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.3",
+  "name": "YouTube history beyond 15 videos",
+  "description": "A channel's full upload list for every user, through Seymour's key; your own key lifts the limits",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.4",
+  "name": "Video lengths",
+  "description": "Shown like podcast lengths, through Seymour's key",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.5",
+  "name": "YouTube overlay player",
+  "description": "Next and previous through the list, a corner mini-player, size options, copy link and Open on YouTube; Ctrl, Cmd or Shift-click opens YouTube instead",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.6",
+  "name": "YouTube options",
+  "description": "Privacy-enhanced mode, start immediately, player size, captions, mute, mark read when played, and Shorts (hidden by default; shown or listed separately), with live streams and premieres labeled",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.7",
+  "name": "SponsorBlock",
+  "description": "Skips sponsor segments in videos",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.8",
+  "name": "DeArrow",
+  "description": "Replaces clickbait titles and thumbnails with community-written ones",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.9",
+  "name": "Connect your YouTube account",
+  "description": "Sign in with Google once to bring in your subscriptions as feeds and follow your liked videos and playlists; Watch Later and history aren't available to apps",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.10",
+  "name": "YouTube history from Google Takeout",
+  "description": "Import your Takeout file: watched videos marked as watched, and your playlists brought in",
+  "release": "Later"
+ },
+ {
+  "id": "4.1",
+  "name": "Calendars",
+  "description": "The Calendars feed type: calendar files and event pages",
+  "release": "v1"
+ },
+ {
+  "id": "4.1.1",
+  "name": "Events",
+  "description": "Start, end, all-day and location above the item, with a Map link (OpenStreetMap or the phone's maps app); repeating events listed on each date; past events hidden unless you ask; sorted by start time",
+  "release": "v1"
+ },
+ {
+  "id": "4.1.2",
+  "name": "Calendars by address only",
+  "description": "Calendars have no directory, so they're added by pasting the address",
+  "release": "v1"
+ },
+ {
+  "id": "4.1.3",
+  "name": "Calendar platform recognition",
+  "description": "Event sites run on The Events Calendar, Mobilizon or Gancio recognized by their software, each read its best way",
+  "release": "v1"
+ },
+ {
+  "id": "4.1.4",
+  "name": "Events from web pages",
+  "description": "schema.org Event data (JSON-LD) and h-event markup read from pages, and feeds full of future dates treated as Calendars; Eventbrite organizers and Meetup groups are followed this way or by their calendar files",
+  "release": "v1"
+ },
+ {
+  "id": "4.1.5",
+  "name": "Add to calendar",
+  "description": "One tap hands the calendar file to your calendar app, plus Add to Google Calendar and Add to Outlook links",
+  "release": "v1"
+ },
+ {
+  "id": "4.2",
+  "name": "Event search",
+  "description": "Find events by venue, performer or city",
+  "release": "v1"
+ },
+ {
+  "id": "4.2.1",
+  "name": "Event search",
+  "description": "Ticketmaster, SeatGeek and Mobilizon, with city suggestions as you type from a built-in city list, and \"use my location\" matched to a city on the device",
+  "release": "v1"
+ },
+ {
+  "id": "4.3",
+  "name": "Events map",
+  "description": "Upcoming events on a map",
+  "release": "Later"
+ },
+ {
+  "id": "4.3.1",
+  "name": "Events map",
+  "description": "Your upcoming events on a map; the map tiles come from OpenFreeMap, which sees which areas you view",
+  "release": "Later"
+ },
+ {
+  "id": "4.4",
+  "name": "Holidays",
+  "description": "Public holiday calendars",
+  "release": "Later"
+ },
+ {
+  "id": "4.4.1",
+  "name": "Holiday calendars",
+  "description": "Public holidays for 206 countries as a calendar, worked out on the device by the date-holidays library",
+  "release": "Later"
+ },
+ {
+  "id": "4.5",
+  "name": "Weather",
+  "description": "Forecasts on events",
+  "release": "Later"
+ },
+ {
+  "id": "4.5.1",
+  "name": "Weather on events",
+  "description": "The forecast on upcoming events, from MET Norway worldwide and the National Weather Service in the US",
+  "release": "Later"
+ },
+ {
+  "id": "4.6",
+  "name": "Alerts",
+  "description": "The Alerts feed type: agencies' weather and emergency alert feeds",
+  "release": "v1"
+ },
+ {
+  "id": "4.6.1",
+  "name": "Alerts",
+  "description": "Weather and emergency alerts with severity, area and expiry; expired alerts fade",
+  "release": "v1"
+ },
+ {
+  "id": "5.1",
+  "name": "Releases",
+  "description": "The Software feed type",
+  "release": "v1"
+ },
+ {
+  "id": "5.1.1",
+  "name": "Releases",
+  "description": "The version number above the notes, with pre-releases optional",
+  "release": "v1"
+ },
+ {
+  "id": "5.1.2",
+  "name": "Software search",
+  "description": "GitHub, GitLab, Codeberg and npm by name, plus 75 package registries through ecosyste.ms, including PyPI by name",
+  "release": "v1"
+ },
+ {
+  "id": "5.1.3",
+  "name": "Full release history",
+  "description": "Every version from GitHub, GitLab, Codeberg and other Forgejo or Gitea sites, npm, PyPI and the registries ecosyste.ms covers, with an optional GitHub token for higher limits",
+  "release": "v1"
+ },
+ {
+  "id": "5.2",
+  "name": "App updates",
+  "description": "Phone and Mac apps' updates",
+  "release": "Later"
+ },
+ {
+  "id": "5.2.1",
+  "name": "App updates",
+  "description": "An iPhone or Mac app's updates and release notes, through Apple's App Store lookup",
+  "release": "Later"
+ },
+ {
+  "id": "5.3",
+  "name": "Supported-until dates",
+  "description": "End-of-support dates on releases",
+  "release": "Later"
+ },
+ {
+  "id": "5.3.1",
+  "name": "Supported-until dates",
+  "description": "When each release stops getting updates, from endoflife.date",
+  "release": "Later"
+ },
+ {
+  "id": "5.4",
+  "name": "Security advisories",
+  "description": "Known security problems in software you follow",
+  "release": "Later"
+ },
+ {
+  "id": "5.4.1",
+  "name": "Security advisories",
+  "description": "Flagged on the releases you follow, from OSV.dev",
+  "release": "Later"
+ },
+ {
+  "id": "5.5",
+  "name": "Status pages",
+  "description": "The Status feed type",
+  "release": "v1"
+ },
+ {
+  "id": "5.5.1",
+  "name": "Incidents",
+  "description": "Outages from service status pages, shown as open or resolved",
+  "release": "v1"
+ },
+ {
+  "id": "6.1",
+  "name": "Papers",
+  "description": "The Papers feed type",
+  "release": "v1"
+ },
+ {
+  "id": "6.1.1",
+  "name": "Papers",
+  "description": "Authors, abstract, DOI and PDF link up front, from arXiv and journals' feeds; citations exported as BibTeX or RIS",
+  "release": "v1"
+ },
+ {
+  "id": "6.1.2",
+  "name": "Research papers",
+  "description": "New papers by subject from arXiv's feeds, and by author through OpenAlex (Seymour's free key, within its free daily allowance)",
+  "release": "Later"
+ },
+ {
+  "id": "6.2",
+  "name": "Collections",
+  "description": "The Collections feed type: libraries', archives' and museums' digitized collections",
+  "release": "Later"
+ },
+ {
+  "id": "6.2.1",
+  "name": "Collections",
+  "description": "Search and follow collections from the Library of Congress, DPLA, Europeana, museums and the Internet Archive; each item shows its creator, date, image and reuse rights",
+  "release": "Later"
+ },
+ {
+  "id": "7.1",
+  "name": "Recipes",
+  "description": "The Recipes feed type",
+  "release": "v1"
+ },
+ {
+  "id": "7.1.1",
+  "name": "Recipes",
+  "description": "Ingredients, times and servings read from the page's recipe markup; scale servings; a cook mode that keeps the screen on",
+  "release": "v1"
+ },
+ {
+  "id": "7.2",
+  "name": "Shopping",
+  "description": "Shopping lists and price watches",
+  "release": "Later"
+ },
+ {
+  "id": "7.2.1",
+  "name": "Shopping watches",
+  "description": "Watch an eBay or Etsy search, or an item's price, as a feed, once each approves Seymour",
+  "release": "Later"
+ },
+ {
+  "id": "7.2.2",
+  "name": "Shopping lists",
+  "description": "Your own lists of items with a link, store, target price and status, kept in your library; a recipe's ingredients can be added to one",
+  "release": "Later"
+ },
+ {
+  "id": "8.1",
+  "name": "Imports and switching",
+  "description": "Bring a library in from elsewhere",
+  "release": "v1"
+ },
+ {
+  "id": "8.1.1",
+  "name": "OPML",
+  "description": "Import and export subscriptions; categories become folders",
+  "release": "v1"
+ },
+ {
+  "id": "8.1.2",
+  "name": "Switcher imports",
+  "description": "One-step import from Feedly, Inoreader and NetNewsWire (OPML) and from Pocket's export file",
+  "release": "v1"
+ },
+ {
+  "id": "8.2",
+  "name": "Discovery",
+  "description": "Finding new feeds",
+  "release": "Later"
+ },
+ {
+  "id": "8.2.1",
+  "name": "Starter packs",
+  "description": "Curated feed bundles by interest, offered from the empty Feeds screen rather than in setup; export a category as a pack to share",
+  "release": "Later"
+ },
+ {
+  "id": "8.2.2",
+  "name": "Recommended feeds",
+  "description": "Suggested from the blogrolls of blogs and the podrolls of podcasts you follow",
+  "release": "Later"
+ },
+ {
+  "id": "8.3",
+  "name": "Pages without feeds",
+  "description": "Following sites that publish no feed",
+  "release": "Later"
+ },
+ {
+  "id": "8.3.1",
+  "name": "Pages without feeds",
+  "description": "Watch a page for changes, or turn part of a page into a feed",
+  "release": "Later"
+ },
+ {
+  "id": "9.1",
+  "name": "Look up",
+  "description": "Facts and definitions for selected words",
+  "release": "Later"
+ },
+ {
+  "id": "9.1.1",
+  "name": "Look up",
+  "description": "Select a word or name for its Wikipedia summary, its definition (Open English WordNet, then Wiktionary) or synonyms and antonyms (Open English WordNet, on the device)",
+  "release": "Later"
+ },
+ {
+  "id": "9.2",
+  "name": "Translation and summaries",
+  "description": "On the device, or with your own key",
+  "release": "Later"
+ },
+ {
+  "id": "9.2.1",
+  "name": "Summaries and translation",
+  "description": "The browser's built-in AI where available, or your own API key; never through Seymour's servers",
+  "release": "Later"
+ },
+ {
+  "id": "9.3",
+  "name": "Where it's discussed",
+  "description": "Discussion of the item you're reading; uses Forums (2.2)",
+  "release": "Later"
+ },
+ {
+  "id": "9.3.1",
+  "name": "Where it's discussed",
+  "description": "\"Discussed on\" links to Hacker News, Lobsters and Lemmy, with comment counts",
+  "release": "Later"
+ },
+ {
+  "id": "9.4",
+  "name": "Listen to articles",
+  "description": "Articles as audio",
+  "release": "Later"
+ },
+ {
+  "id": "9.4.1",
+  "name": "Listen to articles",
+  "description": "Your Read later list read aloud as a playlist, with lock-screen controls",
+  "release": "Later"
+ },
+ {
+  "id": "9.5",
+  "name": "Resume reading",
+  "description": "Your place in long articles",
+  "release": "Later"
+ },
+ {
+  "id": "9.5.1",
+  "name": "Resume reading",
+  "description": "Long articles reopen where you stopped, on any of your devices",
+  "release": "Later"
+ },
+ {
+  "id": "9.6",
+  "name": "Catch-up and digest",
+  "description": "Coming back after time away",
+  "release": "Later"
+ },
+ {
+  "id": "9.6.1",
+  "name": "Catch-up mode",
+  "description": "The backlog grouped by category, with \"mark older than X as read\"",
+  "release": "Later"
+ },
+ {
+  "id": "9.6.2",
+  "name": "Morning digest",
+  "description": "A page of what's new since you last looked",
+  "release": "Later"
+ },
+ {
+  "id": "10.1",
+  "name": "Archives",
+  "description": "Older items and copies of dead links",
+  "release": "v1"
+ },
+ {
+  "id": "10.1.1",
+  "name": "Older items beyond the feed file",
+  "description": "Archive links, page addresses, sitemaps and the Wayback Machine, run when you subscribe and from a Fetch older items action, with no maximum",
+  "release": "v1"
+ },
+ {
+  "id": "10.1.2",
+  "name": "Wayback Machine",
+  "description": "Finds a saved copy when a item's link is dead, and can archive an item's page",
+  "release": "v1"
+ },
+ {
+  "id": "10.1.3",
+  "name": "Other web archives",
+  "description": "When the Wayback Machine has no copy or is down, Memento Time Travel checks other archives",
+  "release": "Later"
+ },
+ {
+  "id": "10.2",
+  "name": "Audio conversion",
+  "description": "Runs on the device",
+  "release": "v1"
+ },
+ {
+  "id": "10.2.1",
+  "name": "Audio format choice",
+  "description": "Episodes converted to MP3, M4A, AAC, Ogg, Opus, FLAC or WAV, loading the converter only when you pick a format other than the original",
+  "release": "v1"
+ },
+ {
+  "id": "10.3",
+  "name": "Highlights and notes",
+  "description": "Your own markup on items",
+  "release": "Later"
+ },
+ {
+  "id": "10.3.1",
+  "name": "Highlights",
+  "description": "Highlight passages, attach notes, and export them to Markdown for Obsidian or Notion",
+  "release": "Later"
+ },
+ {
+  "id": "10.4",
+  "name": "Category suggestions",
+  "description": "Learned on the device",
+  "release": "Later"
+ },
+ {
+  "id": "10.4.1",
+  "name": "Learned category suggestions",
+  "description": "Category, subcategory and topic suggested from how you filed similar items",
+  "release": "Later"
+ },
+ {
+  "id": "10.5",
+  "name": "AI-assisted type detection",
+  "description": "With your own key",
+  "release": "Later"
+ },
+ {
+  "id": "10.5.1",
+  "name": "AI-assisted type detection",
+  "description": "Asks an AI model only when Seymour can't tell a feed's type with confidence",
+  "release": "Later"
+ },
+ {
+  "id": "11.1",
+  "name": "Send to",
+  "description": "Your note-taking and read-later apps",
+  "release": "Later"
+ },
+ {
+  "id": "11.1.1",
+  "name": "Send to notes and read-later apps",
+  "description": "An item, or your highlights and notes, sent to Notion, OneNote or Obsidian, or to Wallabag, Linkding, Raindrop.io or Readwise, through your own account's connection",
+  "release": "Later"
+ },
+ {
+  "id": "11.2",
+  "name": "Publish a feed or blogroll",
+  "description": "Through your own cloud storage",
+  "release": "Later"
+ },
+ {
+  "id": "11.2.1",
+  "name": "Publish a feed or blogroll",
+  "description": "A category or tag published as a public feed or blogroll, through a link from your cloud storage",
+  "release": "Later"
+ },
+ {
+  "id": "11.3",
+  "name": "Shared libraries",
+  "description": "Through a shared cloud folder",
+  "release": "Later"
+ },
+ {
+  "id": "11.3.1",
+  "name": "Shared libraries",
+  "description": "One library shared with family or a team; each person's changes merge the way a device's do",
+  "release": "Later"
+ },
+ {
+  "id": "12.1",
+  "name": "Privacy options",
+  "description": "Uses the device's fingerprint, face or PIN",
+  "release": "Later"
+ },
+ {
+  "id": "12.1.1",
+  "name": "Privacy options",
+  "description": "App lock; private categories blurred in lists and kept off the dashboard and notices; pausing reading history",
+  "release": "Later"
+ },
+ {
+  "id": "13.1",
+  "name": "Google Drive",
+  "description": "A Seymour folder you choose",
+  "release": "v1"
+ },
+ {
+  "id": "13.2",
+  "name": "Dropbox",
+  "description": "The Apps/Seymour folder",
+  "release": "v1"
+ },
+ {
+  "id": "13.3",
+  "name": "OneDrive",
+  "description": "The Apps/Seymour folder",
+  "release": "v1"
+ },
+ {
+  "id": "13.4",
+  "name": "Box",
+  "description": "A Seymour folder",
+  "release": "v1"
+ },
+ {
+  "id": "13.5",
+  "name": "A folder on your computer",
+  "description": "Any folder, carried to your other devices by your own sync app (Syncthing, Nextcloud's, iCloud for Windows, Box Drive and others); Chrome and Edge on computers",
+  "release": "v1"
+ },
+ {
+  "id": "13.6",
+  "name": "Nextcloud and WebDAV",
+  "description": "Nextcloud, ownCloud, Synology, Koofr and other WebDAV servers, with an app password; in the web app the server must allow Seymour's address",
+  "release": "Later"
+ },
+ {
+  "id": "13.7",
+  "name": "S3-compatible storage",
+  "description": "Your own Backblaze B2, Cloudflare R2, Wasabi or MinIO bucket",
+  "release": "Later"
+ },
+ {
+  "id": "13.8",
+  "name": "iCloud",
+  "description": "iCloud through Apple's CloudKit, made with the iPhone and iPad apps; once they exist, the same library opens in any browser too",
+  "release": "Later"
+ }
+]
