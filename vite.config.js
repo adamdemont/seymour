@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { readFileSync } from 'node:fs';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 // The app lives in app/ (its page, screens and styles) and imports core/, workers/ and
 // modules/ by the aliases below. The build goes to dist/, which scripts/build.mjs fills
@@ -8,6 +11,7 @@ export default defineConfig({
   root: 'app',
   publicDir: 'public',
   plugins: [preact()],
+  define: { __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0') },
   resolve: {
     alias: {
       '@core': new URL('./core', import.meta.url).pathname,

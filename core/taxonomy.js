@@ -160,19 +160,27 @@ export function tagItem(/** @type {string} */ itemKey, /** @type {string} */ tag
 
 /* ------------------------------------------------------------------ the starter set */
 
-/** Adds Seymour's starter categories and tags (0.5.9), skipping any already there. */
-export async function installDefaults(/** @type {CategoryRow[]} */ categories, /** @type {TagRow[]} */ tags, { categoriesOnly = false } = {}) {
+/** The starter set as setup lists it (0.5.9): categories with their subcategories, and tags. */
+export const starterSet = () => ({ categories: defaults.categories.map((c) => ({ name: c.name, color: c.color, subcategories: [...c.subcategories] })), tags: defaults.tags.map((g) => ({ name: g.name, color: g.color })) });
+
+/**
+ * Adds Seymour's starter categories and tags (0.5.9), skipping any already there.
+ * `only` limits it to the names ticked: category names, "Category/Subcategory" pairs and tag names.
+ */
+export async function installDefaults(/** @type {CategoryRow[]} */ categories, /** @type {TagRow[]} */ tags, { categoriesOnly = false, only = /** @type {Set<string> | null} */ (null) } = {}) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
   const now = Date.now();
   const have = new Set(categories.map((c) => `${c.parentKey ?? ''}\n${c.name.toLowerCase()}`));
   let position = lastPosition(categories, null);
   for (const c of defaults.categories) {
+    if (only && !only.has(c.name)) continue;
     if (have.has(`\n${c.name.toLowerCase()}`)) continue;
     const key = await keyFor.category(null, c.name);
     changes.push({ o: 'put', t: 'Categories', k: key, v: { ParentID: null, CategoryLevel: 'Category', Name: c.name, Color: c.color, Position: position, IsDefault: 1, CreatedAt: now } });
     position = between(position, '');
     let sub = between('', '');
     for (const name of c.subcategories) {
+      if (only && !only.has(`${c.name}/${name}`)) continue;
       changes.push({ o: 'put', t: 'Categories', k: await keyFor.category(key, name), v: { ParentID: key, CategoryLevel: 'Subcategory', Name: name, Color: null, Position: sub, IsDefault: 1, CreatedAt: now } });
       sub = between(sub, '');
     }
@@ -181,6 +189,7 @@ export async function installDefaults(/** @type {CategoryRow[]} */ categories, /
     const haveTags = new Set(tags.map((g) => g.name.toLowerCase()));
     let tp = lastPosition(tags, null);
     for (const g of defaults.tags) {
+      if (only && !only.has(g.name)) continue;
       if (haveTags.has(g.name.toLowerCase())) continue;
       changes.push({ o: 'put', t: 'Tags', k: await keyFor.tag(g.name), v: { Name: g.name, Color: g.color, Position: tp, IsDefault: 1, CreatedAt: now } });
       tp = between(tp, '');

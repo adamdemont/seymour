@@ -103,7 +103,7 @@ test('a screen address reloads to the same screen, and links navigate without a 
 test('at phone width the rail gives way to the tab bar', { skip }, async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('nav.sy-rail').isVisible(), false);
   assert.equal(await page.locator('nav.frame__tabs').isVisible(), true);
   const box = await page.locator('.frame').boundingBox();
@@ -921,6 +921,34 @@ test('Whole article: the reader fetches the page, extracts the article and keeps
   await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
   await page.locator('tr.sy-row:has-text("Second summary") .items__link').click();
   await page.waitForFunction(() => /The long-form article body/.test(document.querySelector('.reader__text')?.textContent ?? ''), null, { timeout: 15000 });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a fresh library opens Setup from "/": steps go forward and back, the starter set is ticked, Done opens Items and Setup never returns', { skip }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.waitForURL('**/setup', { timeout: 15000 });
+  await page.waitForSelector('.setup__card');
+  assert.match(await page.locator('.setup__count').textContent(), /Step 1 of 6/);
+  await page.locator('button:has-text("Next")').click();
+  assert.match(await page.locator('#setup-title').textContent(), /Install Seymour/);
+  await page.locator('button:has-text("Back")').click();
+  assert.match(await page.locator('#setup-title').textContent(), /Welcome/);
+  for (let i = 0; i < 4; i++) await page.locator('button:has-text("Skip")').click();
+  assert.match(await page.locator('#setup-title').textContent(), /Categories and tags/);
+  await page.locator('button:has-text("Categories only")').click();
+  await page.locator('button:has-text("Add 79")').click();
+  await page.waitForFunction(() => /All set/.test(document.querySelector('#setup-title')?.textContent ?? ''));
+  await page.locator('button:has-text("Open Seymour")').click();
+  await page.waitForURL('**/items/unread');
+  const counts = await page.evaluate(async () => [(await window.seymour.library.query('categories.all')).length, (await window.seymour.library.query('tags.all')).length]);
+  assert.deepEqual(counts, [79, 0]);
+  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.waitForURL('**/items/unread');
   assert.deepEqual(errors, []);
   await context.close();
 });

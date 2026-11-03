@@ -41,6 +41,7 @@ export const SETTINGS = [
   { key: 'dates', section: 'appearance', type: 'choice', fallback: 'relative', options: ['relative', 'exact'] },
   { key: 'opening_view', section: 'appearance', type: 'choice', fallback: 'unread', options: ['unread', 'all', 'today', 'dashboard'] },
   { key: 'dashboard_widgets', section: 'appearance', type: 'json', fallback: null, hidden: true },
+  { key: 'setup_done', section: 'appearance', type: 'json', fallback: false, hidden: true, device: true },
   // Reading (0.7.7, 0.7.26), layouts (0.7.1, 0.7.2) and view options (0.7.11)
   { key: 'layout', section: 'reading', type: 'choice', fallback: 'table', options: ['table', 'list', 'cards', 'magazine'] },
   { key: 'layout_by_type', section: 'reading', type: 'json', fallback: {}, hidden: true },

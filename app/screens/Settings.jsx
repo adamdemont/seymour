@@ -90,6 +90,8 @@ export function SettingsScreen() {
               <span class="sy-side__name">{t(`settings.section.${s}`)}</span>
             </a>
           ))}
+          <a href="/setup" class="body"><span class="sy-side__name">{t('settings.runSetup')}</span></a>
+          <a href="/about" class="body"><span class="sy-side__name">{t('settings.about')}</span></a>
         </nav>
       </Sidebar>
       <main class="frame__main" aria-labelledby="screen-title">
