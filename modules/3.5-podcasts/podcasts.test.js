@@ -140,10 +140,11 @@ test('3.5.2: directory answers become results with their feeds, each once; Podca
   assert.deepEqual(sources.map((s) => [s.id, s.service ?? null, s.label()]), [['applePodcasts', null, 'Apple Podcasts'], ['podcastIndex', 'podcastIndex', 'Podcast Index']]);
 });
 
+// Privacy-enhanced mode is Off until the owner decides (docs/modules/3.5-podcasts.md).
 test('its settings have the Requirements\' defaults, in its own section', () => {
   assert.deepEqual(moduleSections(), ['podcasts']);
   assert.deepEqual(Object.fromEntries(settings.map((d) => [d.key, d.fallback])), {
-    podcasts_privacy: true, podcasts_start_immediately: true, podcasts_player_size: 'large', podcasts_mark_read_played: true,
+    podcasts_privacy: false, podcasts_start_immediately: true, podcasts_player_size: 'large', podcasts_mark_read_played: true,
     podcasts_download_format: 'published', podcasts_sleep_timer: 'off', podcasts_chapters: 'show',
   });
   assert.ok(moduleSettings().every((d) => d.section === 'podcasts'));

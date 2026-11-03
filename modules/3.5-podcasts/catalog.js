@@ -52,7 +52,7 @@ export default {
   'settings.section.podcasts': 'Podcasts',
   'settings.section.podcasts.intro': 'How episodes play. Resume, speed and skips are under Playback; a podcast can have its own on its feed’s screen.',
   'settings.podcasts_privacy': 'Privacy-enhanced mode',
-  'settings.podcasts_privacy.help': 'Plays straight from the podcast’s host, past the measurement services some podcasts put in front of it. No referrer is ever sent.',
+  'settings.podcasts_privacy.help': 'Plays straight from the podcast’s host, so the measurement services some podcasts put in front of it (Podtrac, Chartable and others) don’t see you. Those services count downloads for the podcast, so its numbers go down. Seymour never sends a referrer either way.',
   'settings.podcasts_start_immediately': 'Start playing immediately',
   'settings.podcasts_start_immediately.help': 'Opening an episode plays it. Off: press Play.',
   'settings.podcasts_player_size': 'Player size',

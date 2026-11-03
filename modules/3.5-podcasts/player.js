@@ -37,7 +37,7 @@ async function leaveQueue(/** @type {string} */ key) {
 /** @type {import('../../core/modules.js').PlayerPlug} */
 export default {
   options: (row, get) => playOptions(row, get),
-  address: (url) => (setting('podcasts_privacy') !== false ? skipMeasurement(url) : url),
+  address: (url) => (setting('podcasts_privacy') === true ? skipMeasurement(url) : url),
   async next(row) {
     if (sleep.value.mode === 'end') { setSleep('off'); return false; }
     const rows = await queue();

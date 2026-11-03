@@ -4,7 +4,8 @@
 
 /** @type {import('../../core/settings.js').SettingDef[]} */
 export default [
-  { key: 'podcasts_privacy', section: 'podcasts', type: 'switch', fallback: true },
+  // Off until the owner decides: it lowers the podcasts' download counts (docs/modules/3.5-podcasts.md).
+  { key: 'podcasts_privacy', section: 'podcasts', type: 'switch', fallback: false },
   { key: 'podcasts_start_immediately', section: 'podcasts', type: 'switch', fallback: true },
   { key: 'podcasts_player_size', section: 'podcasts', type: 'choice', fallback: 'large', options: ['large', 'small'] },
   { key: 'podcasts_mark_read_played', section: 'podcasts', type: 'switch', fallback: true },

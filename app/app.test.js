@@ -1498,7 +1498,7 @@ test('a podcast: detected with its reason; an episode plays docked under every s
   assert.equal(await page.locator('#setting-skip_seconds').inputValue(), '30');
   await page.goto(served.origin + '/settings/podcasts', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.sy-setting').count(), 7);
-  assert.equal(await page.locator('#setting-podcasts_privacy').isChecked(), true);
+  assert.equal(await page.locator('#setting-podcasts_privacy').isChecked(), false);
   assert.deepEqual(errors, []);
   await context.close();
 });
