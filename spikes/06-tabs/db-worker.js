@@ -127,7 +127,7 @@ async function open() {
   const loadMs = performance.now() - t0;
   const t1 = performance.now();
   let attempts = 0;
-  pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6 }); });
+  pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6, preserveOnInitFailure: true, forceReinitIfPreviouslyFailed: true }); });
   db = new pool.OpfsSAHPoolDb(DB_FILE);
   db.exec('PRAGMA locking_mode = EXCLUSIVE;');
   db.selectValue('PRAGMA journal_mode = WAL');

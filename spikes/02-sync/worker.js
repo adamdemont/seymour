@@ -68,7 +68,7 @@ async function openDb() {
   if (!pool) {
     const name = `seymour-spike2${DEVICE ? `-${DEVICE}` : ''}`;
     await takeTurn(name, () => post('busy'));
-    pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name, initialCapacity: 6 }));
+    pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name, initialCapacity: 6, preserveOnInitFailure: true, forceReinitIfPreviouslyFailed: true }));
   }
   const db = new pool.OpfsSAHPoolDb(DB_FILE);
   db.exec('PRAGMA locking_mode = EXCLUSIVE; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');

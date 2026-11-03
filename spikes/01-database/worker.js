@@ -278,7 +278,7 @@ async function open() {
 
   const t1 = performance.now();
   await takeTurn('seymour-spike1-database', () => post('busy'));
-  pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6 }));
+  pool = await retrying(() => sqlite3.installOpfsSAHPoolVfs({ name: POOL_NAME, initialCapacity: 6, preserveOnInitFailure: true, forceReinitIfPreviouslyFailed: true }));
   db = new pool.OpfsSAHPoolDb(DB_FILE);
   const openMs = performance.now() - t1;
 

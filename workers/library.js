@@ -17,7 +17,12 @@ const POOL = 'seymour';
 /** @type {LibraryOps | null} */ let ops = null;
 
 // The pool's files can be held by a tab that is closing or frozen; a few tries, a little
-// apart, cover the hand-over (spike 6).
+// apart, cover the hand-over (spike 6). Out of the box, sqlite-wasm answers every try after
+// a failed one with that first failure, so the tries never tried again; and a pool that
+// fails to open deletes its own files (removeVfs()), which a tab letting go of them at
+// that moment would allow. These two options make a failed try let go and change nothing,
+// and the next one try afresh (checked by workers/pool.test.js).
+const SAFE_RETRIES = { preserveOnInitFailure: true, forceReinitIfPreviouslyFailed: true };
 /** @template T @param {() => Promise<T>} fn */
 async function retrying(fn, tries = 8) {
   let error;
@@ -32,7 +37,7 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   const t0 = performance.now();
   sqlite3 ??= await sqlite3InitModule();
   let attempts = 0;
-  pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8 }); });
+  pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
   db = new pool.OpfsSAHPoolDb(`/${library}.db`);
   harden(sqlite3, db);
   db.exec('PRAGMA locking_mode = EXCLUSIVE');
