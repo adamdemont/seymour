@@ -2,6 +2,7 @@
 // Table layout (docs/screens.md, Items). Counts come from the running totals; rows from
 // items.view, newest first, 200 at a time.
 
+import { useState, useEffect } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { route } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
@@ -10,7 +11,11 @@ import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 import { Reader } from './Reader.jsx';
 import { Sidebar as Side, MenuButton } from '../components/Drawer.jsx';
-import { checkNow, markRead } from '@core/actions.js';
+import { checkNow, markRead, trashItems } from '@core/actions.js';
+import { toMatch } from '@core/search.js';
+import { navigate } from '@core/router.js';
+import { fileItems } from '@core/taxonomy.js';
+import { CategoryPicker } from '../components/Filing.jsx';
 import { setting } from '@core/settings.js';
 import { tree, colorOf } from '@core/taxonomy.js';
 
@@ -81,17 +86,22 @@ function Sidebar({ totals, view, categories, tags, colors }) {
   );
 }
 
-/** Which list the address names: a quick view, a category, a tag or a type. */
-function whichView(/** @type {Record<string, string>} */ p) {
-  if (p.ckey) return { view: `category:${p.ckey}`, query: 'items.category', params: { categoryKey: p.ckey }, href: `/items/category/${encodeURIComponent(p.ckey)}` };
-  if (p.tkey) return { view: `tag:${p.tkey}`, query: 'items.tag', params: { tagKey: p.tkey }, href: `/items/tag/${encodeURIComponent(p.tkey)}` };
-  if (p.type) return { view: `type:${p.type}`, query: 'items.type', params: { type: p.type }, href: `/items/type/${encodeURIComponent(p.type)}` };
+/** Which list the address names: a quick view, a category, a tag, a type or a search. */
+function whichView(/** @type {Record<string, string>} */ p, /** @type {URLSearchParams} */ query) {
+  const q = query.get('q')?.trim();
+  if (p.view === 'search' && q) {
+    const match = toMatch(q, { titlesOnly: query.get('in') === 'titles' });
+    return { view: 'search', query: 'items.search', params: { match: match ?? '"\u2060"' }, href: `/items/search?q=${encodeURIComponent(q)}`, q };
+  }
+  if (p.ckey) return { view: `category:${p.ckey}`, query: 'items.category', params: { categoryKey: p.ckey }, href: `/items/category/${encodeURIComponent(p.ckey)}`, q: '' };
+  if (p.tkey) return { view: `tag:${p.tkey}`, query: 'items.tag', params: { tagKey: p.tkey }, href: `/items/tag/${encodeURIComponent(p.tkey)}`, q: '' };
+  if (p.type) return { view: `type:${p.type}`, query: 'items.type', params: { type: p.type }, href: `/items/type/${encodeURIComponent(p.type)}`, q: '' };
   const view = VIEWS.includes(p.view ?? '') ? p.view : 'unread';
-  return { view, query: 'items.view', params: { view }, href: `/items/${view}` };
+  return { view, query: 'items.view', params: { view }, href: `/items/${view}`, q: '' };
 }
 
 export function ItemsScreen() {
-  const which = whichView(route.value.params);
+  const which = whichView(route.value.params, route.value.query);
   const view = which.view;
   const itemKey = route.value.params.key ?? null;
   const totals = useQuery('totals.sidebar');
@@ -109,8 +119,15 @@ export function ItemsScreen() {
   const rows = !itemKey || inList || !openRow ? fresh : [...fresh, openRow].sort((a, b) => b.publishedAt - a.publishedAt);
   const all = /** @type {any[]} */ (totals.result.value ?? []);
   const [kind, key] = view.includes(':') ? view.split(':') : ['view', view];
-  const title = kind === 'category' ? (cats.find((c) => c.key === key)?.name ?? '') : kind === 'tag' ? (/** @type {any[]} */ (tags.result.value ?? []).find((g) => g.key === key)?.name ?? '') : kind === 'type' ? t(`type.${key}`) : t(`items.${view}`);
-  const shown = setting('unread_counts') === false ? '' : kind === 'view' ? count(all, view === 'unread' ? 'unread' : view) : count(all, kind, key);
+  const title = kind === 'category' ? (cats.find((c) => c.key === key)?.name ?? '') : kind === 'tag' ? (/** @type {any[]} */ (tags.result.value ?? []).find((g) => g.key === key)?.name ?? '') : kind === 'type' ? t(`type.${key}`) : view === 'search' ? t('search.title', { q: which.q }) : t(`items.${view}`);
+  const shown = setting('unread_counts') === false ? '' : view === 'search' ? num(rows.length) : kind === 'view' ? count(all, view === 'unread' ? 'unread' : view) : count(all, kind, key);
+  // Selecting rows for bulk actions (0.7.9): the checkbox column appears once one is ticked.
+  const [picked, setPicked] = useState(/** @type {Set<string>} */ (new Set()));
+  useEffect(() => { setPicked(new Set()); }, [view]);
+  const chosen = rows.filter((r) => picked.has(r.key));
+  const toggle = (/** @type {string} */ k) => { const n = new Set(picked); if (n.has(k)) n.delete(k); else n.add(k); setPicked(n); };
+  const [searchText, setSearchText] = useState(which.q);
+  useEffect(() => { setSearchText(which.q); }, [which.q]);
   const listHref = which.href;
   const at = itemKey ? rows.findIndex((r) => r.key === itemKey) : -1;
   const prevRow = rows[at - 1];
@@ -125,10 +142,27 @@ export function ItemsScreen() {
           <MenuButton />
           <h1 class="screen-title toolbar__title" id="screen-title">{title} <span class="meta toolbar__count sy-num">{shown}</span></h1>
           <span class="toolbar__gap" />
+          <form class="sy-search items__search" role="search" onSubmit={(e) => { e.preventDefault(); const q = searchText.trim(); if (q) navigate(`/items/search?q=${encodeURIComponent(q)}`); }}>
+            <Icon name="search" />
+            <input type="search" class="body" value={searchText} placeholder={t('search.placeholder')} aria-label={t('search.label')} onInput={(e) => setSearchText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+            {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
+          </form>
           {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={() => { if (confirm(t('items.markAllConfirm', { n: unreadKeys.length }))) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
           <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>
           <a class="sy-btn sy-btn--primary label" href={`/add?back=${encodeURIComponent(listHref)}`}><Icon name="plus" />{t('items.add')}</a>
         </div>
+        {chosen.length > 0 && (
+          <div class="bulk" role="toolbar" aria-label={t('bulk.label')}>
+            <span class="label">{t('bulk.selected', { n: chosen.length })}</span>
+            <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(new Set(rows.map((r) => r.key)))}>{t('bulk.selectAll')}</button>
+            <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(new Set())}>{t('bulk.clear')}</button>
+            <span class="toolbar__gap" />
+            <button class="sy-btn label" type="button" onClick={() => { markRead(chosen.map((r) => r.key), true, { quiet: false }); setPicked(new Set()); }}><Icon name="check" />{t('reader.markRead')}</button>
+            <button class="sy-btn label" type="button" onClick={() => { markRead(chosen.map((r) => r.key), false, { quiet: false }); setPicked(new Set()); }}>{t('reader.markUnread')}</button>
+            <CategoryPicker id="bulk-filing" value={null} compact onChange={(k) => { const name = k ? (cats.find((c) => c.key === k)?.name ?? '') : t('filing.none.Category'); fileItems(chosen.map((r) => r.key), k, name, chosen.map((r) => ({ key: r.key, categoryKey: r.categoryKey ?? null }))); setPicked(new Set()); }} />
+            <button class="sy-btn sy-btn--danger label" type="button" onClick={() => { trashItems(chosen.map((r) => r.key)); setPicked(new Set()); }}><Icon name="trash" />{t('reader.delete')}</button>
+          </div>
+        )}
         <div class="list">
           {items.loading.value ? null : rows.length === 0 ? (
             <EmptyState
@@ -146,6 +180,7 @@ export function ItemsScreen() {
             <table class="sy-table" aria-label={title}>
               <thead>
                 <tr>
+                  <th class="items__pick"><label class="sy-check"><input type="checkbox" aria-label={t('bulk.selectAll')} checked={picked.size > 0 && chosen.length === rows.length} onChange={(e) => setPicked(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? new Set(rows.map((r) => r.key)) : new Set())} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></th>
                   <th colSpan={2} class="label">{t('items.column.title')}</th>
                   <th class="label">{t('items.column.feed')}</th>
                   <th class="label items__date">{t('items.column.date')}</th>
@@ -153,7 +188,7 @@ export function ItemsScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey} href={`${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
+                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey} href={view === 'search' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
               </tbody>
             </table>
           )}

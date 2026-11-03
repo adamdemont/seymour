@@ -416,3 +416,51 @@ test('categories and tags: the starter set, filing from the reader, the sidebar 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('search finds words, phrases and exclusions; bulk actions and the Trash restore and delete for good', { skip }, async () => {
+  site.feed = rssWith(['Quiet comeback', 'Loud comeback', 'Something else']);
+  site.etag = 'search-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  page.on('dialog', (d) => d.accept());
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  // Search.
+  await page.fill('.items__search input', 'comeback -loud');
+  await page.press('.items__search input', 'Enter');
+  await page.waitForURL('**/items/search?q=*');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  assert.equal(await page.locator('tr.sy-row .sy-row__title').textContent(), 'Quiet comeback');
+  await page.fill('.items__search input', '"about something"');
+  await page.press('.items__search input', 'Enter');
+  await page.waitForFunction(() => document.querySelector('tr.sy-row .sy-row__title')?.textContent === 'Something else');
+  await page.fill('.items__search input', 'title:about');
+  await page.press('.items__search input', 'Enter');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 0 && document.querySelector('.sy-empty'));
+  // Bulk: select two, delete; both land in the Trash.
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  await page.locator('tr.sy-row .items__pick input').nth(0).check({ force: true });
+  await page.locator('tr.sy-row .items__pick input').nth(1).check({ force: true });
+  await page.waitForSelector('.bulk');
+  assert.match(await page.locator('.bulk .label').first().textContent(), /2 selected/);
+  await page.locator('.bulk button:has-text("Move to the Trash")').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  await page.waitForFunction(() => !document.querySelector('.notices .sy-notice'), null, { timeout: 15000 });
+  // The Trash: restore one, delete the other for good; the deleted one doesn't come back on a check.
+  await page.goto(served.origin + '/trash/items', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  const names = await page.locator('tr.sy-row .item-title').allTextContents();
+  await page.locator('tr.sy-row').first().locator('button:has-text("Restore")').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  const gone = await page.locator('tr.sy-row .item-title').textContent();
+  await page.locator('tr.sy-row').first().locator('button:has-text("Delete for good")').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 0);
+  await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  const left = await page.locator('tr.sy-row .sy-row__title').allTextContents();
+  assert.ok(!left.includes(gone), `${gone} stays deleted`);
+  assert.ok(names.every((n) => n === gone || left.includes(n)));
+  assert.deepEqual(errors, []);
+  await context.close();
+});

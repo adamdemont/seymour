@@ -40,3 +40,36 @@ export async function checkNow() {
   notify(t('notice.checked', { n: r.checked, items: r.newItems }), { kind: r.failed ? 'warn' : 'plain' });
   return r;
 }
+
+/* ------------------------------------------------------------------ the Trash (0.1.1, 0.1.2) */
+
+/** @typedef {'Items' | 'Feeds' | 'Categories' | 'Tags'} TrashTable */
+
+/** Puts rows back where they were. A feed's items come back with it (their flag is a trigger's); a category's children come back with it. */
+export async function restore(/** @type {TrashTable} */ table, /** @type {string[]} */ keys, /** @type {{ key: string, trashedWith: string | null }[]} */ all = []) {
+  const withThem = all.filter((r) => r.trashedWith && keys.includes(r.trashedWith)).map((r) => r.key);
+  const ks = [...new Set([...keys, ...withThem])];
+  const v = table === 'Tags' ? { TrashedAt: null } : { TrashedAt: null, TrashedWith: null };
+  await library.change([{ o: 'set', t: table, ks, v }]);
+  await library.logEvent('trash.restored', { count: ks.length }, {});
+  notify(t('notice.restored', { n: ks.length }), { kind: 'ok' });
+}
+
+/** Deletes for good: a delete that every device honors, and that a feed's refresh never undoes. Asks first (the screen). */
+export async function deleteForGood(/** @type {TrashTable} */ table, /** @type {string[]} */ keys) {
+  if (!keys.length) return;
+  await library.change([{ o: 'del', t: table, ks: keys }]);
+  await library.logEvent('trash.deleted', { count: keys.length }, {});
+  notify(t('notice.deletedForGood', { n: keys.length }));
+}
+
+/** Empties the Trash: everything in it, deleted for good. */
+export async function emptyTrash(/** @type {Record<TrashTable, string[]>} */ everything) {
+  /** @type {import('./library.js').LocalChange[]} */ const changes = [];
+  let count = 0;
+  for (const [table, keys] of Object.entries(everything)) if (keys.length) { changes.push({ o: 'del', t: table, ks: keys }); count += keys.length; }
+  if (!changes.length) return;
+  await library.change(changes);
+  await library.logEvent('trash.emptied', { count }, {});
+  notify(t('notice.emptied', { n: count }));
+}

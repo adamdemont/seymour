@@ -173,6 +173,45 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ feedId }) => [feedId],
   },
+  // Full-text search (0.6.1): the query is already in FTS5's syntax (core/search.js).
+  'items.search': {
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemSearch s ON s.rowid = i.ID WHERE ItemSearch MATCH ? AND NOT i.InTrash ORDER BY bm25(ItemSearch), i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ match, page = 0, limit = PAGE }) => [match, limit, page * limit],
+  },
+  // The Trash (0.1.1): what's in it, by kind, newest first.
+  'trash.items': {
+    sql: `SELECT ${ITEM_ROW}, i.TrashedAt AS trashedAt, i.TrashedWith AS trashedWith, i.FeedTrashed AS feedTrashed ${ITEM_FROM} WHERE i.TrashedAt IS NOT NULL ORDER BY i.TrashedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ page = 0, limit = PAGE }) => [limit, page * limit],
+  },
+  'trash.feeds': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.FeedType AS type, f.TrashedAt AS trashedAt, f.TrashedWith AS trashedWith, coalesce(t.Items, 0) AS items FROM Feeds f LEFT JOIN TotalsFeed t ON t.FeedID = f.ID WHERE f.TrashedAt IS NOT NULL ORDER BY f.TrashedAt DESC`,
+    tables: ['Feeds', 'TotalsFeed'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'trash.categories': {
+    sql: `SELECT c.Key AS key, c.Name AS name, c.CategoryLevel AS level, c.TrashedAt AS trashedAt, c.TrashedWith AS trashedWith, coalesce(t.Items, 0) AS items FROM Categories c LEFT JOIN TotalsCategory t ON t.CategoryID = c.ID WHERE c.TrashedAt IS NOT NULL ORDER BY c.TrashedAt DESC`,
+    tables: ['Categories', 'TotalsCategory'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'trash.tags': {
+    sql: `SELECT g.Key AS key, g.Name AS name, g.TrashedAt AS trashedAt, coalesce(t.Items, 0) AS items FROM Tags g LEFT JOIN TotalsTag t ON t.TagID = g.ID WHERE g.TrashedAt IS NOT NULL ORDER BY g.TrashedAt DESC`,
+    tables: ['Tags', 'TotalsTag'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'trash.counts': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE TrashedAt IS NOT NULL) AS items, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NOT NULL) AS feeds,
+      (SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL) AS categories, (SELECT count(*) FROM Tags WHERE TrashedAt IS NOT NULL) AS tags`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags'],
+    shape: 'row',
+    bind: () => [],
+  },
   // The timeline, newest first (docs/logs.md).
   'logs.recent': {
     sql: `SELECT l.ID AS id, l.Timestamp AS at, l.LastAt AS lastAt, l.Count AS count, l.LogLevel AS level, l.Source AS area, l.Code AS code, l.Params AS params,
