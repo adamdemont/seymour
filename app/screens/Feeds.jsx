@@ -10,6 +10,8 @@ import { trashFeed } from '@core/actions.js';
 import { notify } from '@core/notices.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
+import { CategoryPicker } from '../components/Filing.jsx';
+import { fileFeed } from '@core/taxonomy.js';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 
@@ -108,6 +110,10 @@ export function FeedScreen() {
             <div><dt>{t('feeds.column.checked')}</dt><dd>{f.lastFetchedAt ? exact(f.lastFetchedAt) : t('feeds.never')}{f.nextFetchAt ? ` · ${t('feeds.next', { when: when(f.nextFetchAt) })}` : ''}</dd></div>
             {f.trackers > 0 && <div><dt>{t('feeds.trackers')}</dt><dd class="sy-num">{num(f.trackers)}</dd></div>}
             {f.description && <div><dt>{t('feeds.about')}</dt><dd>{f.description}</dd></div>}
+            <div><dt>{t('feeds.category')}</dt><dd><CategoryPicker id="feed-filing" value={f.categoryKey ?? null} compact onChange={async (key) => {
+              const move = rows.length > 0 && confirm(t('feeds.fileExisting', { n: rows.length }));
+              await fileFeed(f.key, key, { itemKeys: move ? rows.map((r) => r.key) : [] });
+            }} /></dd></div>
           </dl>
           {open.map((p) => (
             <div key={p.id} class={`sy-banner body ${p.level === 'Error' ? 'sy-banner--danger' : ''}`} role="status">

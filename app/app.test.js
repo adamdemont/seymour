@@ -360,3 +360,59 @@ test('on a phone the sidebar is a drawer with Settings in it', { skip }, async (
   assert.equal(await page.locator('h1').first().textContent(), 'Appearance');
   await context.close();
 });
+
+test('categories and tags: the starter set, filing from the reader, the sidebar tree with counts and colors', { skip }, async () => {
+  site.feed = rssWith(['Filed one', 'Filed two']);
+  site.etag = 'org-1';
+  const { page, context, errors } = await openWithLibrary('/organize/categories');
+  page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? 'Kubernetes' : undefined));
+  await page.locator('button:has-text("Add the starter categories and tags")').click();
+  await page.waitForFunction(() => document.querySelectorAll('.org__row').length > 70);
+  assert.match(await page.locator('.notices .sy-notice').textContent(), /Added \d+ categories and tags/);
+  // A topic under Technology's first subcategory, through "Add a topic…" (the prompt answers Kubernetes).
+  const tech = page.locator('.org__row', { hasText: 'Technology' }).first();
+  await tech.locator('button[aria-label="Add a subcategory…"]').click();
+  await page.waitForSelector('.org__row:has-text("Kubernetes")');
+  // Subscribe and file an item from the reader.
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('#reader-filing-Category');
+  await page.selectOption('#reader-filing-Category', { label: 'Technology' });
+  await page.waitForSelector('#reader-filing-Subcategory');
+  await page.selectOption('#reader-filing-Subcategory', { label: 'Kubernetes' });
+  // The sidebar's tree shows Technology with one unread... the item was marked read on opening, so counts show items elsewhere; check the category page.
+  await page.waitForSelector('.side__cat:has-text("Kubernetes")');
+  await page.locator('.side__cat:has-text("Kubernetes")').click();
+  await page.waitForURL('**/items/category/**');
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row').count(), 1);
+  assert.equal(await page.locator('h1').first().textContent().then((s) => s?.trim().split(/\s/)[0]), 'Kubernetes');
+  // Technology's page includes what's under it; its thread color is inherited by the subcategory.
+  await page.locator('.side__cat:has-text("Technology")').first().click();
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row').count(), 1);
+  const thread = await page.locator('tr.sy-row .sy-thread').evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.notEqual(thread, 'rgba(0, 0, 0, 0)');
+  // Tags: toggle To-Do on the open item; the tag page lists it.
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('.tags .sy-tag');
+  await page.locator('.tags .sy-tag:has-text("To-Do")').click();
+  await page.waitForFunction(() => document.querySelector('.tags .sy-tag.is-on')?.textContent?.includes('To-Do'));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.frame__side a[href^="/items/tag/"]');
+  await page.locator('.frame__side a[href^="/items/tag/"]:has-text("To-Do")').click();
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row').count(), 1);
+  // Delete a category with Undo.
+  await page.goto(served.origin + '/organize/categories', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.org__row');
+  const before = await page.locator('.org__row').count();
+  await page.locator('.org__row', { hasText: 'Travel' }).first().locator('.org__delete').click();
+  await page.waitForFunction((n) => document.querySelectorAll('.org__row').length < n, before);
+  await page.locator('.notices .sy-notice button:has-text("Undo")').click();
+  await page.waitForFunction((n) => document.querySelectorAll('.org__row').length === n, before);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
