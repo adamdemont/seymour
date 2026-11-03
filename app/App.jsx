@@ -1,22 +1,47 @@
-// The frame and the screen the route names (docs/screens.md). Slice 1: the frame, the
-// Items sidebar with live counts and the Items list in the Table layout, from the
-// library; feeds, the reader and Add follow in slices 2 and 3.
+// The frame and the screen the route names (docs/screens.md). v0.1: Items with the
+// reader, Feeds, Add, Settings and Logs; Dashboard, Entertainment, Organize and the Trash
+// say which release brings them.
 
 import { t } from '@core/catalog.js';
 import { route } from '@core/router.js';
+import { activeTheme } from '@core/settings.js';
+import { DARK_THEMES } from '@core/themes.js';
+import { useQuery } from '@core/use-query.js';
 import { Rail, Tabs } from './components/Rail.jsx';
+import { Notices } from './components/Notices.jsx';
 import { ItemsScreen } from './screens/Items.jsx';
+import { FeedsScreen, FeedScreen } from './screens/Feeds.jsx';
+import { AddScreen } from './screens/Add.jsx';
+import { SettingsScreen } from './screens/Settings.jsx';
+import { LogsScreen } from './screens/Logs.jsx';
+import { SoonScreen } from './screens/Soon.jsx';
+
+function Screen() {
+  switch (route.value.screen) {
+    case 'items': case 'item': return <ItemsScreen />;
+    case 'feeds': case 'feedHealth': return <FeedsScreen />;
+    case 'feed': return <FeedScreen />;
+    case 'add': case 'share': return <AddScreen />;
+    case 'settings': return <SettingsScreen />;
+    case 'logs': return <LogsScreen />;
+    case 'dashboard': return <SoonScreen icon="dashboard" name={t('rail.dashboard')} release="v0.3" />;
+    case 'entertainment': case 'title': return <SoonScreen icon="entertainment" name={t('rail.entertainment')} release="v0.4" />;
+    case 'organize': return <SoonScreen icon="organize" name={t('rail.organize')} release="v0.2" />;
+    case 'trash': return <SoonScreen icon="trash" name={t('rail.trash')} release="v0.2" />;
+    default: return <SoonScreen icon="inbox" name={t('app.notFound')} release="v0.2" />;
+  }
+}
 
 export function App() {
-  const screen = route.value.screen;
-  const dark = document.documentElement.dataset.theme !== 'daylight';
+  const problems = useQuery('problems.open');
+  const open = /** @type {any[]} */ (problems.result.value ?? []).length;
+  const dark = DARK_THEMES.has(activeTheme.value);
   return (
     <div class="frame">
-      <Rail dark={dark} />
-      {screen === 'items' || screen === 'item' ? <ItemsScreen /> : <ItemsScreen />}
-      <Tabs />
+      <Rail dark={dark} problems={open} />
+      <Screen />
+      <Tabs problems={open} />
+      <Notices />
     </div>
   );
 }
-
-

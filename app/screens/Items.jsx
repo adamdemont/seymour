@@ -8,6 +8,9 @@ import { useQuery } from '@core/use-query.js';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
+import { Reader } from './Reader.jsx';
+import { checkNow, markRead } from '@core/actions.js';
+import { setting } from '@core/settings.js';
 
 const VIEWS = ['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized', 'offline'];
 
@@ -50,22 +53,36 @@ function Sidebar({ totals, view }) {
 }
 
 export function ItemsScreen() {
-  const view = route.value.params.view ?? 'unread';
+  const view = VIEWS.includes(route.value.params.view ?? '') ? /** @type {string} */ (route.value.params.view) : 'unread';
+  const itemKey = route.value.params.key ?? null;
   const totals = useQuery('totals.sidebar');
-  const items = useQuery('items.view', { view: VIEWS.includes(view) ? view : 'unread' });
-  const rows = /** @type {any[]} */ (items.result.value ?? []);
+  const items = useQuery('items.view', { view });
+  const fresh = /** @type {any[]} */ (items.result.value ?? []);
+  // The open item stays in the list while it's open, even once it no longer fits the view
+  // (opening marks it read, and this is Unread), so next and previous still work.
+  const opened = useQuery('items.one', { key: itemKey ?? '' });
+  const openRow = /** @type {any} */ (itemKey ? opened.result.value : null);
+  const inList = fresh.some((r) => r.key === itemKey);
+  const rows = !itemKey || inList || !openRow ? fresh : [...fresh, openRow].sort((a, b) => b.publishedAt - a.publishedAt);
   const all = /** @type {any[]} */ (totals.result.value ?? []);
-  const title = VIEWS.includes(view) ? t(`items.${view}`) : t('items.unread');
-  const shown = count(all, view === 'unread' ? 'unread' : view);
+  const title = t(`items.${view}`);
+  const shown = setting('unread_counts') === false ? '' : count(all, view === 'unread' ? 'unread' : view);
+  const listHref = `/items/${view}`;
+  const at = itemKey ? rows.findIndex((r) => r.key === itemKey) : -1;
+  const prevRow = rows[at - 1];
+  const nextRow = at === -1 ? undefined : rows[at + 1];
+  const neighbors = { prev: prevRow?.key ?? null, next: nextRow?.key ?? null };
+  const unreadKeys = rows.filter((r) => r.unread).map((r) => r.key);
   return (
     <>
       <Sidebar totals={all} view={view} />
-      <main class="frame__main" aria-labelledby="screen-title">
+      <main class={`frame__main${itemKey ? ' frame__main--reading' : ''}`} aria-labelledby="screen-title">
         <div class="toolbar">
           <h1 class="screen-title toolbar__title" id="screen-title">{title} <span class="meta toolbar__count sy-num">{shown}</span></h1>
           <span class="toolbar__gap" />
-          <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')}><Icon name="refresh" /></button>
-          <a class="sy-btn sy-btn--primary label" href="/add"><Icon name="plus" />{t('items.add')}</a>
+          {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={() => { if (confirm(t('items.markAllConfirm', { n: unreadKeys.length }))) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
+          <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>
+          <a class="sy-btn sy-btn--primary label" href={`/add?back=${encodeURIComponent(listHref)}`}><Icon name="plus" />{t('items.add')}</a>
         </div>
         <div class="list">
           {items.loading.value ? null : rows.length === 0 ? (
@@ -77,8 +94,6 @@ export function ItemsScreen() {
               actions={
                 <>
                   <a class="sy-btn sy-btn--primary label" href="/add">{t('items.empty.addFeed')}</a>
-                  <a class="sy-btn label" href="/add?what=item">{t('items.empty.addItem')}</a>
-                  <a class="sy-btn label" href="/add?what=import">{t('items.empty.import')}</a>
                 </>
               }
             />
@@ -93,12 +108,13 @@ export function ItemsScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => <ItemRow key={row.key} row={row} />)}
+                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey} href={`${listHref}/${encodeURIComponent(row.key)}`} />)}
               </tbody>
             </table>
           )}
         </div>
       </main>
+      {itemKey && <Reader itemKey={itemKey} listHref={listHref} neighbors={neighbors} />}
     </>
   );
 }

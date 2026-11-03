@@ -24,6 +24,11 @@ function serveDist() {
   const app = headers(APP);
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/__site') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" title="Field Notes feed" href="/__feed"><link rel="alternate" type="application/atom+xml" href="/__missing.atom"></head><body><p>Hello</p></body></html>`);
+      return;
+    }
     if (url.pathname === '/__feed') {
       if (req.headers['if-none-match'] === site.etag) { res.writeHead(304); res.end(); return; }
       res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', etag: site.etag, 'cache-control': 'no-store' });
@@ -206,5 +211,114 @@ test('a feed that fails is logged as a problem and checked less often', { skip }
   const bad = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/missing.xml');
   assert.equal(bad.ok, false);
   assert.equal(bad.code, 'feed.gone');
+  await context.close();
+});
+
+async function openWithLibrary(path, viewport = { width: 1280, height: 800 }) {
+  const context = await browser.newContext({ viewport });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  return { page, context, errors };
+}
+
+test('Add finds a site\'s feeds from its page, shows the type with its reason, and subscribes', { skip }, async () => {
+  site.feed = rssWith(['Alpha', 'Beta', 'Gamma']);
+  site.etag = 'site-1';
+  const { page, context, errors } = await openWithLibrary('/add');
+  await page.fill('#add-box', served.origin + '/__site');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found');
+  assert.equal(await page.locator('.add__found').count(), 1); // the dead Atom link is left out
+  assert.equal(await page.locator('.add__found .item-title').textContent(), 'Field Notes');
+  assert.match(await page.locator('.add__found .add__meta').textContent(), /RSS.*3 items/);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Blogs');
+  assert.match(await page.locator('.add__reason').textContent(), /Articles with a title/);
+  await page.click('.add__actions button');
+  await page.waitForURL('**/items/unread');
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('tr.sy-row').count(), 3);
+  assert.match(await page.locator('.notices .sy-notice').textContent(), /Subscribed to Field Notes and found 3 items/);
+  // Adding the same site again says you follow it.
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.fill('#add-box', served.origin + '/__feed');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found');
+  assert.match(await page.locator('.add__followed').textContent(), /You follow this/);
+  assert.equal(await page.locator('.add__actions button').isDisabled(), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the reader opens an item and marks it read; star, delete and Undo work; the Feeds and Logs screens show it', { skip }, async () => {
+  site.feed = rssWith(['Alpha', 'Beta', 'Gamma']);
+  site.etag = 'reader-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  const before = 3;
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('.reader #reader-title');
+  assert.equal(await page.locator('#reader-title').textContent(), 'Gamma');
+  assert.match(await page.locator('.reader__text').textContent(), /About Gamma/);
+  assert.match(new URL(page.url()).pathname, /^\/items\/unread\//);
+  // Opening marked it read; it stays in the list while open.
+  await page.waitForFunction(() => document.querySelector('tr.sy-row[aria-selected="true"]')?.classList.contains('is-unread') === false);
+  assert.equal((await page.locator('h1 .toolbar__count').textContent())?.trim(), '2');
+  // The star.
+  await page.locator('.reader .sy-star').click();
+  await page.waitForFunction(() => document.querySelector('.reader .sy-star')?.getAttribute('aria-pressed') === 'true');
+  // j moves to the next item; Gamma, now read, leaves the Unread list.
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => document.querySelector('#reader-title')?.textContent === 'Beta');
+  await page.waitForFunction((n) => document.querySelectorAll('tr.sy-row').length === n - 1, before);
+  // Delete with Undo.
+  await page.locator('.reader button[aria-label="Move to the Trash"]').click();
+  await page.waitForSelector('.notices .sy-notice');
+  assert.match(await page.locator('.notices .sy-notice').textContent(), /Moved 1 item to the Trash/);
+  await page.waitForFunction((n) => document.querySelectorAll('tr.sy-row').length === n - 2, before); // Beta deleted, Gamma read
+  const inAll = () => page.evaluate(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length);
+  assert.equal(await inAll(), 2);
+  await page.locator('.notices .sy-notice button:has-text("Undo")').click();
+  await page.waitForFunction(() => !document.querySelector('.notices .sy-notice'));
+  assert.equal(await inAll(), 3);
+  // Feeds.
+  await page.goto(served.origin + '/feeds', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  assert.match(await page.locator('tr.sy-row').first().textContent(), /Field Notes.*Blog.*Fine/s);
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('.feed__facts');
+  assert.match(await page.locator('.feed__facts').textContent(), /3 items/);
+  // Logs: the subscription is on the timeline.
+  await page.goto(served.origin + '/logs', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.logs__entry');
+  assert.match(await page.locator('.logs__list').textContent(), /Subscribed to Field Notes and found 3 items/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Appearance: a theme applies at once, every tab sees it, and it is there after a reload', { skip }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  assert.equal(await page.locator('.settings__theme').count(), 8);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  await page.locator('.settings__theme:has(.settings__swatch[data-theme="paper"])').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
+  const other = await context.newPage();
+  await other.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await other.waitForFunction(() => document.documentElement.dataset.theme === 'paper', null, { timeout: 15000 });
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'paper');
+  // Follow the device: the test browser prefers light, so the day theme shows.
+  await page.locator('.sy-seg button:has-text("Follow the device")').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
+  await page.locator('.settings__theme:has(.settings__swatch[data-theme="forest"])').first().click(); // the day theme
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
+  // Reading settings follow you (they sync): written to Settings, read back.
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  await page.locator('#setting-mark_read_on_open').click({ force: true });
+  await page.waitForFunction(async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'mark_read_on_open' && r.value === 'false' && r.device === 0));
+  assert.deepEqual(errors, []);
   await context.close();
 });

@@ -3,14 +3,22 @@
 
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
-import { when } from '@core/time.js';
+import { when, exact } from '@core/time.js';
+import { navigate } from '@core/router.js';
+import { setting } from '@core/settings.js';
+import { favorite } from '@core/actions.js';
 
-/** @param {{ row: any, selected?: boolean, onOpen?: (key: string) => void }} props */
-export function ItemRow({ row, selected = false, onOpen }) {
+/** @param {{ row: any, selected?: boolean, href: string }} props */
+export function ItemRow({ row, selected = false, href }) {
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
   const color = row.categoryColor ? { '--uc': row.categoryColor } : undefined;
+  const exactDates = setting('dates') === 'exact';
+  const open = (/** @type {MouseEvent} */ e) => {
+    if (e.target instanceof Element && e.target.closest('button, a')) return;
+    navigate(href);
+  };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={() => onOpen?.(row.key)}>
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
       <td class="sy-row__lead">
         <span>
           <span class="sy-thread" style={color} />
@@ -18,11 +26,11 @@ export function ItemRow({ row, selected = false, onOpen }) {
           <Icon name={`type-${type}`} label={t(`type.${row.type}`)} />
         </span>
       </td>
-      <td class="sy-row__title item-title"><a href={`/item/${encodeURIComponent(row.key)}`} class="items__link">{row.name}</a></td>
+      <td class="sy-row__title item-title"><a href={href} class="items__link">{row.name}</a></td>
       <td class="sy-row__feed meta">{row.feedName ?? ''}</td>
-      <td class="sy-row__date meta sy-num">{when(row.publishedAt)}</td>
+      <td class="sy-row__date meta sy-num" title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</td>
       <td class="items__star">
-        <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')}><Icon name="star" /></button>
+        <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
       </td>
     </tr>
   );
