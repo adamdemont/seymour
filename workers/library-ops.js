@@ -138,6 +138,8 @@ export class LibraryOps {
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { const id = this.log.problem(code, params, extra); return { applied: true, tables: ['Logs', 'Problems'], id }; }
   logClear(/** @type {string} */ signal, /** @type {any} */ extra) { this.log.clear(signal, extra); return { applied: true, tables: ['Logs', 'Problems'] }; }
   logRequest(/** @type {any} */ details) { this.log.request(details); return { applied: true, tables: ['Requests'] }; }
+  logDismiss(/** @type {number} */ problemId) { this.log.dismiss(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
+  logClose(/** @type {number} */ problemId) { this.log.close(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
 
   /* ------------------------------------------------------------------ about this library */
 

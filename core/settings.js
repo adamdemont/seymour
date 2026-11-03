@@ -1,0 +1,157 @@
+// Settings (docs/data-model.md, "Settings"): the one list of every setting with its
+// section, type, allowed values and default, read by the Settings screen and by the code
+// that honors each one. A setting with no row uses its default. Display settings stay on
+// this device (DeviceSettings); the rest follow you (Settings, synced).
+//
+//   setting('theme')                   → 'midnight'      (a signal read: screens re-render)
+//   setSetting('theme', 'paper')        → writes it, every tab sees it
+//
+// Keys are lowercase with underscores. Values are JSON in the library.
+
+import { signal, computed, effect } from '@preact/signals';
+import { library } from './library.js';
+import { THEMES } from './themes.js';
+
+/**
+ * @typedef {object} SettingDef
+ * @property {string} key
+ * @property {'appearance' | 'reading' | 'updates' | 'storage' | 'logs' | 'privacy'} section
+ * @property {'choice' | 'switch' | 'number' | 'time'} type
+ * @property {unknown} fallback the default
+ * @property {readonly string[]} [options] for a choice; each is a catalog key suffix: settings.<key>.<option>
+ * @property {number} [min]
+ * @property {number} [max]
+ * @property {number} [step]
+ * @property {boolean} [device] kept on this device whatever the section
+ */
+
+/** @type {readonly SettingDef[]} */
+export const SETTINGS = [
+  // Appearance (0.8.5, 0.8.10): the whole section stays on this device by default.
+  { key: 'theme_mode', section: 'appearance', type: 'choice', fallback: 'one', options: ['one', 'device', 'schedule'] },
+  { key: 'theme', section: 'appearance', type: 'choice', fallback: 'midnight', options: THEMES },
+  { key: 'theme_day', section: 'appearance', type: 'choice', fallback: 'daylight', options: THEMES },
+  { key: 'theme_night', section: 'appearance', type: 'choice', fallback: 'midnight', options: THEMES },
+  { key: 'night_from', section: 'appearance', type: 'time', fallback: '20:00' },
+  { key: 'night_until', section: 'appearance', type: 'time', fallback: '07:00' },
+  { key: 'text_size', section: 'appearance', type: 'number', fallback: 100, min: 80, max: 140, step: 10 },
+  { key: 'color_threads', section: 'appearance', type: 'switch', fallback: true },
+  { key: 'unread_counts', section: 'appearance', type: 'switch', fallback: true },
+  { key: 'dates', section: 'appearance', type: 'choice', fallback: 'relative', options: ['relative', 'exact'] },
+  { key: 'opening_view', section: 'appearance', type: 'choice', fallback: 'unread', options: ['unread', 'all', 'today', 'dashboard'] },
+  // Reading (0.7.7, 0.7.26)
+  { key: 'mark_read_on_open', section: 'reading', type: 'switch', fallback: true },
+  { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
+  { key: 'image_proxy', section: 'reading', type: 'switch', fallback: true },
+  // Updates (0.4.10, 0.4.12)
+  { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
+  { key: 'feeds_at_once', section: 'updates', type: 'number', fallback: 4, min: 1, max: 8, step: 1, device: true },
+  { key: 'back_off_failing', section: 'updates', type: 'switch', fallback: true },
+  // Storage
+  { key: 'item_retention_days', section: 'storage', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'] },
+  { key: 'trash_empty_after_days', section: 'storage', type: 'choice', fallback: 30, options: ['7', '30', '90'] },
+  // Logs (device only)
+  { key: 'log_retention_days', section: 'logs', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'], device: true },
+  { key: 'log_level', section: 'logs', type: 'choice', fallback: 'Normal', options: ['Normal', 'Debug'], device: true },
+];
+
+const DEFS = new Map(SETTINGS.map((d) => [d.key, d]));
+/** Sections this device keeps to itself (docs/data-model.md, "Settings that follow you"). */
+const OWN_SECTIONS = ['appearance'];
+
+/** @type {import('@preact/signals').Signal<Record<string, unknown>>} */
+export const values = signal({});
+export const loaded = signal(false);
+
+/** Reads the settings from the library, and again whenever they change in any tab. */
+function load() {
+  if (!library) return;
+  const run = async () => {
+    try {
+      const rows = await library.query('settings.all');
+      /** @type {Record<string, unknown>} */ const v = {};
+      // Device values win over synced ones for the sections this device keeps.
+      for (const r of rows.sort((/** @type {any} */ a, /** @type {any} */ b) => a.device - b.device)) {
+        try { v[r.key] = JSON.parse(r.value); } catch { /* a value that isn't JSON is ignored */ }
+      }
+      values.value = v;
+      loaded.value = true;
+    } catch { /* the library isn't open yet; the next change re-runs this */ }
+  };
+  run();
+  library.onChange((tables) => { if (tables.includes('Settings') || tables.includes('DeviceSettings')) run(); });
+  effect(() => { if (library.state.value.open) run(); });
+}
+load();
+
+/** The current value of a setting, or its default. Reading it in a component subscribes. */
+export function setting(/** @type {string} */ key) {
+  const def = DEFS.get(key);
+  const v = values.value[key];
+  if (v === undefined || v === null) return def?.fallback;
+  if (def?.type === 'number' && typeof v !== 'number') return Number(v) || def.fallback;
+  return v;
+}
+
+export const isDevice = (/** @type {SettingDef} */ def) => def.device || OWN_SECTIONS.includes(def.section);
+
+/** Writes a setting where it belongs. Resolves when the library has it. */
+export async function setSetting(/** @type {string} */ key, /** @type {unknown} */ value) {
+  const def = DEFS.get(key);
+  if (!def) throw new Error(`no setting ${key}`);
+  // Shown at once; the library's answer confirms it.
+  values.value = { ...values.value, [key]: value };
+  if (isDevice(def)) {
+    await library.deviceWrite([{ table: 'DeviceSettings', key, values: { value } }]);
+  } else {
+    const json = JSON.stringify(value);
+    await library.change([
+      { o: 'put', t: 'Settings', k: key, v: { SettingValue: json, CreatedAt: Date.now() } },
+      { o: 'set', t: 'Settings', k: key, v: { SettingValue: json } },
+    ]);
+  }
+}
+
+export const definition = (/** @type {string} */ key) => DEFS.get(key) ?? null;
+
+/* ------------------------------------------------------------------ the theme */
+
+const prefersDark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+const dark = signal(prefersDark?.matches ?? true);
+prefersDark?.addEventListener?.('change', (e) => { dark.value = e.matches; });
+const minute = signal(Date.now());
+if (typeof setInterval === 'function') setInterval(() => { minute.value = Date.now(); }, 30_000);
+
+/** "20:00" → minutes since midnight. */
+const minutesOf = (/** @type {string} */ hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+
+/** Whether a schedule says it's night: from and until can wrap past midnight. */
+export function isNight(/** @type {string} */ from, /** @type {string} */ until, at = new Date()) {
+  const now = at.getHours() * 60 + at.getMinutes();
+  const f = minutesOf(from), u = minutesOf(until);
+  return f <= u ? now >= f && now < u : now >= f || now < u;
+}
+
+/** The theme to show right now (0.8.5): one theme, the device's light or dark, or the schedule. */
+export const activeTheme = computed(() => {
+  const mode = setting('theme_mode');
+  if (mode === 'device') return dark.value ? /** @type {string} */ (setting('theme_night')) : /** @type {string} */ (setting('theme_day'));
+  if (mode === 'schedule') { void minute.value; return isNight(/** @type {string} */ (setting('night_from')), /** @type {string} */ (setting('night_until'))) ? /** @type {string} */ (setting('theme_night')) : /** @type {string} */ (setting('theme_day')); }
+  return /** @type {string} */ (setting('theme'));
+});
+
+/** Applies the theme and text size to the page, and remembers the theme for the next start. */
+export function applyAppearance(/** @type {Document} */ doc = document) {
+  effect(() => {
+    const theme = activeTheme.value;
+    doc.documentElement.dataset.theme = theme;
+    doc.documentElement.style.setProperty('--text-scale', String(Number(setting('text_size')) / 100));
+    doc.documentElement.classList.toggle('no-threads', setting('color_threads') === false);
+    try { localStorage.setItem('seymour.theme', theme); } catch { /* private window */ }
+  });
+}
+
+/** The theme remembered from last time, so the first paint isn't the default's. */
+export function rememberedTheme() {
+  try { const t = localStorage.getItem('seymour.theme'); return t && THEMES.includes(/** @type {any} */ (t)) ? t : null; } catch { return null; }
+}

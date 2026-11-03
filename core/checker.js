@@ -37,7 +37,7 @@ function fetcher() {
 }
 
 /** @param {{ url: string, etag?: string | null, modified?: string | null, fresh?: boolean }} job */
-function fetchFeed(job) {
+export function fetchFeed(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
     calls.set(id, resolve);

@@ -11,8 +11,13 @@ import { library } from '@core/library.js';
 import { moduleWords } from '@core/modules.js';
 import '@modules/index.js';
 import { startChecking, checkFeeds, subscribe } from '@core/checker.js';
+import { applyAppearance, rememberedTheme } from '@core/settings.js';
 
 setCatalog('en-US', { ...en, ...moduleWords() });
+// The theme from last time until the library says otherwise, so the first paint is right.
+const remembered = rememberedTheme();
+if (remembered) document.documentElement.dataset.theme = remembered;
+applyAppearance();
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library, checkFeeds, subscribe };
 startChecking();

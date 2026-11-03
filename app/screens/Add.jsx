@@ -1,0 +1,134 @@
+// Add (docs/screens.md, "Add"; flows.md, "Subscribing"): one box that takes an address.
+// Seymour finds the feeds there, shows each with its type and the reason, flags the ones
+// you already follow, and subscribes to the ones you check. Words search by name in
+// v0.2, so for now the box says what it takes.
+
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { navigate, route } from '@core/router.js';
+import { library } from '@core/library.js';
+import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
+import { feedTypes } from '@core/modules.js';
+import { notify } from '@core/notices.js';
+import { when } from '@core/time.js';
+import { Icon } from '../components/Icon.jsx';
+
+/** @typedef {import('@core/discover.js').Found} Found */
+
+/** @param {{ f: Found, picked: boolean, type: string, onPick: (on: boolean) => void, onType: (type: string) => void }} props */
+function FoundFeed({ f, picked, type, onPick, onType }) {
+  const types = feedTypes();
+  const id = `found-${f.url.replace(/\W/g, '')}`;
+  return (
+    <li class="add__found sy-panel" data-followed={f.followed && !f.followed.trashed ? 'true' : undefined}>
+      <label class="sy-check add__pick">
+        <input type="checkbox" checked={picked} disabled={!!f.followed && !f.followed.trashed} onChange={(e) => onPick(/** @type {HTMLInputElement} */ (e.currentTarget).checked)} aria-labelledby={id} />
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+      </label>
+      <div class="add__about">
+        <div class="item-title" id={id}>{f.title}</div>
+        <div class="meta add__meta">
+          <span>{f.format}</span>
+          <span>{t('add.items', { n: f.items })}</span>
+          {f.newestAt && <span>{t('add.newest', { when: when(f.newestAt) })}</span>}
+        </div>
+        <div class="caption muted add__url">{f.url}</div>
+        {f.followed && !f.followed.trashed ? (
+          <div class="add__followed label"><Icon name="check" />{t('add.following')} <a href={`/feeds/${encodeURIComponent(f.followed.key)}`}>{t('add.open')}</a></div>
+        ) : (
+          <div class="add__type">
+            <label class="label" for={`${id}-type`}>{t('add.type')}</label>
+            <span class="sy-select">
+              <select id={`${id}-type`} class="body" value={type} onChange={(e) => onType(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+                {types.map((ft) => <option key={ft.type} value={ft.type}>{t(`feedType.${ft.type}`)}</option>)}
+              </select>
+              <Icon name="down" />
+            </span>
+            <span class="caption muted add__reason">{type === f.type ? f.reason : t('add.youChose')}</span>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function AddScreen() {
+  const [text, setText] = useState(route.value.query.get('url') ?? '');
+  const [state, setState] = useState(/** @type {'idle' | 'looking' | 'found' | 'none' | 'error' | 'subscribing'} */ ('idle'));
+  const [result, setResult] = useState(/** @type {Awaited<ReturnType<typeof discoverFeeds>> | null} */ (null));
+  const [picked, setPicked] = useState(/** @type {Record<string, boolean>} */ ({}));
+  const [types, setTypes] = useState(/** @type {Record<string, string>} */ ({}));
+  const box = useRef(/** @type {HTMLInputElement | null} */ (null));
+  useEffect(() => { box.current?.focus(); }, []);
+
+  async function find(/** @type {Event} */ e) {
+    e.preventDefault();
+    const raw = text.trim();
+    if (!raw) return;
+    if (!looksLikeAddress(raw)) { setState('error'); setResult({ address: raw, found: [], page: false, error: 'words' }); return; }
+    setState('looking');
+    const r = await discoverFeeds(raw);
+    setResult(r);
+    const p = /** @type {Record<string, boolean>} */ ({});
+    const ty = /** @type {Record<string, string>} */ ({});
+    for (const f of r.found) { p[f.url] = !f.followed || f.followed.trashed; ty[f.url] = f.type; }
+    setPicked(p);
+    setTypes(ty);
+    setState(r.error ? 'error' : r.found.length ? 'found' : 'none');
+  }
+
+  async function subscribeAll() {
+    if (!result) return;
+    const chosen = result.found.filter((f) => picked[f.url]);
+    if (!chosen.length) return;
+    setState('subscribing');
+    let added = 0, items = 0, lastKey = '';
+    for (const f of chosen) {
+      const r = await library.request('subscribe', { url: f.url, type: types[f.url] !== f.type ? types[f.url] : null }, { write: true });
+      if (r.ok || r.already) { added += 1; items += r.items ?? 0; lastKey = r.key; }
+      else notify(t('add.failed', { name: f.title }), { kind: 'warn' });
+    }
+    if (added === 1) notify(t('add.subscribedOne', { name: chosen[0].title, n: items }), { kind: 'ok', href: `/feeds/${encodeURIComponent(lastKey)}` });
+    else if (added > 1) notify(t('add.subscribedMany', { n: added, items }), { kind: 'ok', href: '/feeds' });
+    navigate(route.value.query.get('back') ?? '/items/unread');
+  }
+
+  const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid') : result?.error ? t('add.error.unreachable') : '';
+  const anyPicked = Object.values(picked).some(Boolean);
+  return (
+    <main class="frame__main add" aria-labelledby="screen-title">
+      <div class="toolbar">
+        <a class="sy-btn sy-btn--quiet sy-btn--icon" href={route.value.query.get('back') ?? '/items/unread'} aria-label={t('reader.back')}><Icon name="back" /></a>
+        <h1 class="screen-title toolbar__title" id="screen-title">{t('add.title')}</h1>
+      </div>
+      <div class="add__body">
+        <form class="add__form" onSubmit={find}>
+          <label class="label" for="add-box">{t('add.label')}</label>
+          <div class="add__row">
+            <input id="add-box" ref={box} class="sy-input body add__input" type="text" inputMode="url" autoComplete="off" spellcheck={false} placeholder={t('add.placeholder')} value={text} onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+            <button class="sy-btn sy-btn--primary label" type="submit" disabled={state === 'looking' || !text.trim()}><Icon name="search" />{t('add.find')}</button>
+          </div>
+          <p class="caption muted add__help">{t('add.help')}</p>
+        </form>
+        {state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: result?.address ? new URL(result.address).hostname : text.replace(/^https?:\/\//, '').split('/')[0] })}</p>}
+        {state === 'error' && <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{errorText}</span></div>}
+        {state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: result?.address ? new URL(result.address).hostname : '' })}</span></div>}
+        {(state === 'found' || state === 'subscribing') && result && (
+          <section class="add__results" aria-labelledby="add-found">
+            <h2 class="section-title" id="add-found">{t('add.found', { n: result.found.length })}</h2>
+            <ul class="add__list">
+              {result.found.map((f) => <FoundFeed key={f.url} f={f} picked={!!picked[f.url]} type={types[f.url] ?? f.type} onPick={(on) => setPicked({ ...picked, [f.url]: on })} onType={(ty) => setTypes({ ...types, [f.url]: ty })} />)}
+            </ul>
+            <div class="add__actions">
+              <button class="sy-btn sy-btn--primary label" type="button" disabled={!anyPicked || state === 'subscribing'} onClick={subscribeAll}>
+                <Icon name="plus" />{state === 'subscribing' ? t('add.subscribing') : t('add.subscribe', { n: Math.max(1, Object.values(picked).filter(Boolean).length) })}
+              </button>
+              <span class="caption muted">{t('add.unreadNote')}</span>
+            </div>
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
+

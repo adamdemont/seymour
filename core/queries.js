@@ -143,6 +143,15 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ feedId }) => [feedId],
   },
+  // The timeline, newest first (docs/logs.md).
+  'logs.recent': {
+    sql: `SELECT l.ID AS id, l.Timestamp AS at, l.LastAt AS lastAt, l.Count AS count, l.LogLevel AS level, l.Source AS area, l.Code AS code, l.Params AS params,
+      l.Detail AS detail, l.DurationMs AS ms, l.FeedID AS feedId, f.Key AS feedKey, l.ProblemID AS problemId
+      FROM Logs l LEFT JOIN Feeds f ON f.ID = l.FeedID WHERE (? OR l.LogLevel <> 'Debug') ORDER BY l.Timestamp DESC LIMIT ?`,
+    tables: ['Logs', 'Feeds'],
+    shape: 'rows',
+    bind: ({ debug = false, limit = 200 }) => [debug ? 1 : 0, limit],
+  },
   'problems.open': {
     sql: `SELECT p.ID AS id, p.Code AS code, p.Subject AS subject, p.Source AS area, p.LogLevel AS level, p.FeedID AS feedId, f.Key AS feedKey, f.Name AS feedName,
       p.ItemID AS itemId, p.Params AS params, p.Detail AS detail, p.Count AS count, p.FirstSeenAt AS firstAt, p.LastSeenAt AS lastAt
