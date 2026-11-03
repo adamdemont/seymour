@@ -173,6 +173,40 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ feedId }) => [feedId],
   },
+  // The filter panel (0.5.14): every filter optional, combined with AND; a sort order
+  // (0.7.10) that the indexes serve. Filters name feeds, categories and tags by key.
+  'items.filtered': {
+    sql: `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c.ID FROM Categories c JOIN under u ON c.ParentID = u.ID)
+      SELECT ${ITEM_ROW} ${ITEM_FROM}
+      WHERE NOT i.InTrash
+        AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))
+        AND (? IS NULL OR f.Key = ?)
+        AND (? IS NULL OR i.ID IN (SELECT it.ItemID FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ?))
+        AND (? IS NULL OR i.ItemType = ?)
+        AND (? = 0 OR i.IsUnread)
+        AND (? = 0 OR i.FavoritedAt IS NOT NULL)
+        AND (? = 0 OR i.SavedAt IS NOT NULL)
+        AND (? = 0 OR EXISTS (SELECT 1 FROM ItemBodies b WHERE b.ItemID = i.ID AND b.Notes IS NOT NULL))
+        AND (? IS NULL OR i.PublishedAt >= ?)
+        AND (? IS NULL OR i.PublishedAt < ?)
+        AND (? IS NULL OR i.AuthorName LIKE ? ESCAPE '\\')
+      ORDER BY CASE ? WHEN 'oldest' THEN i.PublishedAt END ASC, CASE ? WHEN 'title' THEN i.Name END COLLATE NOCASE ASC, CASE ? WHEN 'feed' THEN f.Name END COLLATE NOCASE ASC,
+        CASE ? WHEN 'longest' THEN i.WordCount END DESC, CASE ? WHEN 'shortest' THEN i.WordCount END ASC, CASE ? WHEN 'author' THEN i.AuthorName END COLLATE NOCASE ASC, i.PublishedAt DESC
+      LIMIT ? OFFSET ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
+    shape: 'rows',
+    bind: ({ categoryKey = null, feedKey = null, tagKey = null, type = null, unread = false, favorites = false, saved = false, notes = false, from = null, until = null, author = null, sort = 'newest', page = 0, limit = PAGE }) => {
+      const like = author ? `%${String(author).replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+      return [categoryKey ?? '', categoryKey, feedKey, feedKey, tagKey, tagKey, type, type, unread ? 1 : 0, favorites ? 1 : 0, saved ? 1 : 0, notes ? 1 : 0, from, from, until, until, like, like, sort, sort, sort, sort, sort, sort, limit, page * limit];
+    },
+  },
+  // Saved searches (0.5.15): the filters, by key, in your order.
+  'searches.all': {
+    sql: `SELECT Key AS key, Name AS name, Filters AS filters, Position AS position FROM SavedSearches ORDER BY Position, Name COLLATE NOCASE`,
+    tables: ['SavedSearches'],
+    shape: 'rows',
+    bind: () => [],
+  },
   // Full-text search (0.6.1): the query is already in FTS5's syntax (core/search.js).
   'items.search': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemSearch s ON s.rowid = i.ID WHERE ItemSearch MATCH ? AND NOT i.InTrash ORDER BY bm25(ItemSearch), i.PublishedAt DESC LIMIT ? OFFSET ?`,

@@ -637,3 +637,40 @@ test('shortcuts walk the list and act on items; ? lists them; Ctrl-K jumps; note
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('filters narrow the list alone and combined, sort orders hold, and a saved search reopens them from the sidebar', { skip }, async () => {
+  site.feed = rssWith(['Alpha post', 'Beta post', 'Gamma post']);
+  site.etag = 'filt-1';
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  page.on('dialog', (d) => d.accept('Starred Field Notes'));
+  const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  await page.locator('tr.sy-row .sy-star').nth(1).click();
+  await page.waitForFunction(() => document.querySelector('tr.sy-row .sy-star[aria-pressed="true"]'));
+  // Feed + starred, sorted by title.
+  await page.locator('.toolbar button:has-text("Filters")').click();
+  await page.waitForSelector('.filters');
+  await page.selectOption('.filters select >> nth=1', sub.key);
+  await page.locator('.filters .sy-check:has-text("Starred") input').check({ force: true });
+  await page.locator('.filters button:has-text("Apply")').click();
+  await page.waitForURL('**/items/filter?*');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  assert.equal(await page.locator('tr.sy-row .sy-row__title').textContent(), 'Beta post');
+  // Sort by title across the feed only.
+  await page.locator('.filters .sy-check:has-text("Starred") input').uncheck({ force: true });
+  await page.selectOption('.filters select >> nth=-1', 'title');
+  await page.locator('.filters button:has-text("Apply")').click();
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  assert.deepEqual(await page.locator('tr.sy-row .sy-row__title').allTextContents(), ['Alpha post', 'Beta post', 'Gamma post']);
+  // Save it; it appears in the sidebar and reopens the same filters.
+  await page.locator('.filters button:has-text("Save search")').click();
+  await page.waitForSelector('.side__search');
+  assert.equal(await page.locator('.side__search .sy-side__name').textContent(), 'Starred Field Notes');
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.locator('.side__search').click();
+  await page.waitForURL('**/items/filter?saved=*');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  assert.equal(await page.locator('h1').first().textContent().then((s) => s?.trim().startsWith('Starred Field Notes')), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
