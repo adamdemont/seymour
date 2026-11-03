@@ -42,6 +42,9 @@ export const SETTINGS = [
   { key: 'opening_view', section: 'appearance', type: 'choice', fallback: 'unread', options: ['unread', 'all', 'today', 'dashboard'] },
   { key: 'dashboard_widgets', section: 'appearance', type: 'json', fallback: null, hidden: true },
   { key: 'setup_done', section: 'appearance', type: 'json', fallback: false, hidden: true, device: true },
+  { key: 'reader_width', section: 'appearance', type: 'json', fallback: 0, hidden: true, device: true },
+  { key: 'focus_mode', section: 'reading', type: 'switch', fallback: false },
+  { key: 'dyslexia_font', section: 'appearance', type: 'switch', fallback: false },
   // Reading (0.7.7, 0.7.26), layouts (0.7.1, 0.7.2) and view options (0.7.11)
   { key: 'layout', section: 'reading', type: 'choice', fallback: 'table', options: ['table', 'list', 'cards', 'magazine'] },
   { key: 'layout_by_type', section: 'reading', type: 'json', fallback: {}, hidden: true },
@@ -163,6 +166,7 @@ export function applyAppearance(/** @type {Document} */ doc = document) {
     doc.documentElement.dataset.theme = theme;
     doc.documentElement.style.setProperty('--text-scale', String(Number(setting('text_size')) / 100));
     doc.documentElement.classList.toggle('no-threads', setting('color_threads') === false);
+    doc.documentElement.classList.toggle('dyslexia', setting('dyslexia_font') === true);
     try { localStorage.setItem('seymour.theme', theme); } catch { /* private window */ }
   });
 }
