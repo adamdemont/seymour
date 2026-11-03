@@ -2,7 +2,7 @@
 // Table layout (docs/screens.md, Items). Counts come from the running totals; rows from
 // items.view, newest first, 200 at a time.
 
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { route } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
@@ -11,14 +11,17 @@ import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 import { Reader } from './Reader.jsx';
 import { Sidebar as Side, MenuButton } from '../components/Drawer.jsx';
-import { checkNow, markRead, trashItems } from '@core/actions.js';
+import { checkNow, markRead, trashItems, favorite } from '@core/actions.js';
+const favoriteRow = (/** @type {any} */ r) => favorite(r.key, !r.favorite);
 import { toMatch } from '@core/search.js';
 import { navigate } from '@core/router.js';
 import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
+import { setHandlers } from '@core/shortcuts.js';
 import { setting } from '@core/settings.js';
 import { tree, colorOf } from '@core/taxonomy.js';
 
+const PAGE = 200;
 const VIEWS = ['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized', 'offline'];
 
 /** @param {any[]} totals @param {string} kind */
@@ -107,7 +110,10 @@ export function ItemsScreen() {
   const totals = useQuery('totals.sidebar');
   const categories = useQuery('categories.all');
   const tags = useQuery('tags.all');
-  const items = useQuery(which.query, which.params);
+  // Loading more (0.7.9): 200 at a time; Load more widens the same query.
+  const [pages, setPages] = useState(1);
+  useEffect(() => { setPages(1); }, [view, which.q]);
+  const items = useQuery(which.query, { ...which.params, limit: pages * PAGE });
   const cats = /** @type {any[]} */ (categories.result.value ?? []);
   const colors = new Map(cats.map((c) => [c.key, colorOf(c.key, cats)]));
   const fresh = /** @type {any[]} */ (items.result.value ?? []);
@@ -129,6 +135,22 @@ export function ItemsScreen() {
   const [searchText, setSearchText] = useState(which.q);
   useEffect(() => { setSearchText(which.q); }, [which.q]);
   const listHref = which.href;
+  // The list's shortcuts: j/k walk the list when nothing is open, o opens, r checks (core/shortcuts.js).
+  const [cursor, setCursorState] = useState(/** @type {string | null} */ (null));
+  // Keys can come faster than a render, so the handlers read everything from refs and
+  // are registered once, with no gap between renders.
+  const live = useRef({ rows, listHref, itemKey, cursor: /** @type {string | null} */ (null) });
+  live.current.rows = rows; live.current.listHref = listHref; live.current.itemKey = itemKey;
+  const setCursor = (/** @type {string | null} */ k) => { live.current.cursor = k; setCursorState(k); };
+  useEffect(() => setHandlers({
+    next: () => { const { rows: rs, cursor: c, itemKey: open } = live.current; if (open) return; const i = rs.findIndex((r) => r.key === c); setCursor(rs[Math.min(i + 1, rs.length - 1)]?.key ?? null); },
+    previous: () => { const { rows: rs, cursor: c, itemKey: open } = live.current; if (open) return; const i = rs.findIndex((r) => r.key === c); setCursor(rs[Math.max(i - 1, 0)]?.key ?? null); },
+    open: () => { const { cursor: c, listHref: href, itemKey: open } = live.current; if (!open && c) navigate(`${href}/${encodeURIComponent(c)}`); },
+    star: () => { const { rows: rs, cursor: c, itemKey: open } = live.current; const r = !open && rs.find((x) => x.key === c); if (r) favoriteRow(r); },
+    toggleRead: () => { const { rows: rs, cursor: c, itemKey: open } = live.current; const r = !open && rs.find((x) => x.key === c); if (r) markRead([r.key], !!r.unread); },
+    delete: () => { const { cursor: c, itemKey: open } = live.current; if (!open && c) trashItems([c]); },
+    checkNow: () => { checkNow(); },
+  }), []);
   const at = itemKey ? rows.findIndex((r) => r.key === itemKey) : -1;
   const prevRow = rows[at - 1];
   const nextRow = at === -1 ? undefined : rows[at + 1];
@@ -190,10 +212,11 @@ export function ItemsScreen() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey} href={view === 'search' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
+                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} href={view === 'search' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
               </tbody>
             </table>
           )}
+          {pages * PAGE <= rows.length && <div class="list__more"><button class="sy-btn label" type="button" onClick={() => setPages(pages + 1)}>{t('items.loadMore')}</button></div>}
         </div>
       </main>
       {itemKey && <Reader itemKey={itemKey} listHref={listHref} neighbors={neighbors} />}

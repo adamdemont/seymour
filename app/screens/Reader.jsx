@@ -3,7 +3,7 @@
 // link. Star, Read later, mark unread, delete, next and previous. Opening marks it read
 // unless Reading settings say otherwise (0.7.7).
 
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
@@ -16,6 +16,9 @@ import { CategoryPicker, TagPicker } from '../components/Filing.jsx';
 import { fileItem } from '@core/taxonomy.js';
 import { setItemType } from '@core/feed-actions.js';
 import { allModules } from '@core/modules.js';
+import { setHandlers } from '@core/shortcuts.js';
+import { sanitizer$ } from '@core/clean.js';
+import { library } from '@core/library.js';
 
 const WORDS_PER_MINUTE = 230;
 
@@ -29,23 +32,26 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   useEffect(() => {
     if (item && item.unread && markOnOpen) markRead([item.key], true);
   }, [item?.key, item?.unread, markOnOpen]);
-  useEffect(() => {
-    const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-      if (e.key === 'j' && neighbors.next) navigate(`${listHref}/${encodeURIComponent(neighbors.next)}`);
-      else if (e.key === 'k' && neighbors.prev) navigate(`${listHref}/${encodeURIComponent(neighbors.prev)}`);
-      else if (e.key === 'Escape') navigate(listHref);
-    };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [neighbors.next, neighbors.prev, listHref]);
+  const sameTab = setting('links_same_tab') === true;
+  // The shortcuts while an item is open (core/shortcuts.js).
+  useEffect(() => setHandlers({
+    next: () => { if (neighbors.next) navigate(`${listHref}/${encodeURIComponent(neighbors.next)}`); },
+    previous: () => { if (neighbors.prev) navigate(`${listHref}/${encodeURIComponent(neighbors.prev)}`); },
+    close: () => navigate(listHref),
+    toggleRead: () => { if (item) markRead([item.key], !item.read); },
+    star: () => { if (item) favorite(item.key, !item.favorite); },
+    later: () => { if (item) save(item.key, !item.saved); },
+    original: () => { if (item?.url) { if (sameTab) location.assign(item.url); else open(item.url, '_blank', 'noopener'); } },
+    delete: async () => { if (item) { await trashItems([item.key]); navigate(listHref); } },
+  }), [neighbors.next, neighbors.prev, listHref, item?.key, item?.read, item?.favorite, item?.saved, item?.url, sameTab]);
+  const [notes, setNotes] = useState(/** @type {string | null} */ (null));
+  useEffect(() => { setNotes(null); }, [itemKey]);
 
   if (q.error.value) return <aside class="frame__reader reader"><p class="body reader__pad">{q.error.value}</p></aside>;
   if (!item) return <aside class="frame__reader reader" aria-busy="true" />;
   const minutes = item.words ? Math.max(1, Math.round(item.words / WORDS_PER_MINUTE)) : 0;
   const exactDates = setting('dates') === 'exact';
   const html = item.fullContent ?? item.content ?? item.summary;
-  const sameTab = setting('links_same_tab') === true;
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
   const proxy = setting('image_proxy') !== false;
   return (
@@ -86,6 +92,12 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
         <ItemText html={html} base={item.url} proxy={proxy} class="reader__text item-text" />
         {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}
+        <section class="reader__notes">
+          <label class="label" for="reader-notes">{t('reader.notes')}</label>
+          <textarea id="reader-notes" class="sy-input body add__textarea" rows={3} value={notes ?? (item.notes ? String(item.notes).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '')} placeholder={t('reader.notes.placeholder')}
+            onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)}
+            onChange={() => { if (notes !== null) library.change([{ o: 'set', t: 'Items', k: item.key, v: { 'ItemBodies.Notes': notes.trim() ? String(sanitizer$().note(notes.trim().replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c).replace(/\n/g, '<br>')).html) : null } }]); }} />
+        </section>
         <footer class="reader__foot">
           {item.url && <a class="sy-btn label" href={item.url} target={sameTab ? undefined : '_blank'} rel="noopener noreferrer">{t('reader.openOriginal')}</a>}
           {item.commentsUrl && <a class="sy-btn sy-btn--quiet label" href={item.commentsUrl} target={sameTab ? undefined : '_blank'} rel="noopener noreferrer">{t('reader.comments')}</a>}
