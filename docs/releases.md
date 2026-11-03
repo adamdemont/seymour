@@ -4,6 +4,37 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.2 — organizing and finding (November 2026, in device testing)
+
+What works:
+
+- **Categories, subcategories, topics and tags.** Organize adds, renames, recolors,
+  reorders and deletes them (to the Trash, with Undo); the starter set of nine categories
+  and five tags is one tap; the sidebar shows the tree with color threads and counts.
+  File an item from the reader, a feed's new items from its screen.
+- **Search and filters.** Words, "phrases", -exclusions and title:; the filter panel
+  (category, feed, tag, type, unread, starred, saved, notes, dates, author), seven sort
+  orders, saved searches in the sidebar.
+- **Bulk actions** on ticked rows, and **the Trash** with Restore, Delete for good and
+  Empty, which no feed refresh undoes.
+- **Rules** on title, text, author, link, feed, type, length, version or event date that
+  file, tag, star, save, mark read, highlight (watch) or hide (mute); a live preview and
+  Apply to existing items; watch and mute lists.
+- **Add an item by hand** with Fill from the page; **OPML import and export** with
+  folders as categories.
+- **A feed's settings:** name, interval, notices, notes, type (moving all or only new
+  items), unsubscribe keeping its items, resubscribe with deleted items restored; **Feed
+  health** with Find its new address.
+- **Keyboard shortcuts** (? lists them), **Ctrl-K** to jump anywhere, notes on items,
+  Load more.
+- **Housekeeping:** old items past the retention setting, the Trash past its days, logs
+  past theirs, once a day; the Storage panel shows space used and left.
+- On phones, the two-line List layout.
+
+Not yet: swipe actions and row menus, the Cards and Magazine layouts, column choices,
+duplicates folded into one, Split, and the designed dialogs (the browser's plain ones
+stand in).
+
 ## v0.1 — a reader for blogs (November 2026, in device testing)
 
 What works:
