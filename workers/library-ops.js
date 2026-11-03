@@ -140,6 +140,33 @@ export class LibraryOps {
   logRequest(/** @type {any} */ details) { this.log.request(details); return { applied: true, tables: ['Requests'] }; }
   logDismiss(/** @type {number} */ problemId) { this.log.dismiss(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
   logPurge(/** @type {any} */ opts) { this.log.purge(opts ?? {}); return { applied: true, tables: ['Logs', 'Problems', 'Requests'] }; }
+
+  /* ------------------------------------------------------------------ backups (0.2.5, 0.2.7) */
+
+  /**
+   * Every synced row of the tables asked for, with links as keys and parts folded in, so
+   * the rows can be put into another library through the merge.
+   * @param {string[]} tables
+   */
+  dump(tables) {
+    /** @type {Record<string, Record<string, unknown>[]>} */ const out = {};
+    for (const t of tables) {
+      const spec = SPEC[t];
+      if (!spec) continue;
+      const cols = [...columnsOf(t).keys()].filter((c) => c !== 'present');
+      const own = cols.filter((c) => !c.includes('.'));
+      const parts = cols.filter((c) => c.includes('.'));
+      const refs = spec.refs ?? {};
+      const select = own.map((c) => (refs[c] ? `(SELECT Key FROM ${refs[c]} r WHERE r.ID = t.${c}) AS "${c}"` : `t.${c} AS "${c}"`));
+      let from = `${t} t`;
+      for (const [part, col] of Object.entries(spec.parts ?? {})) { from += ` LEFT JOIN ${part} p ON p.${col} = t.ID`; for (const c of parts.filter((x) => x.startsWith(`${part}.`))) select.push(`p.${c.split('.')[1]} AS "${c}"`); }
+      // A link row's key is its two parents' keys (sync/spec.js, linkKey).
+      const keyExpr = spec.linkKey ? spec.linkKey.map((/** @type {string} */ c) => `(SELECT Key FROM ${refs[c]} r WHERE r.ID = t.${c})`).join(" || ' ' || ") : `t.${spec.key}`;
+      const rows = this.db.selectObjects(`SELECT ${keyExpr} AS Key, ${select.join(', ')} FROM ${from}`);
+      out[t] = rows.map((/** @type {any} */ r) => { const v = { ...r }; delete v.Key; for (const k of Object.keys(v)) if (v[k] === null) delete v[k]; return { k: r.Key, v }; });
+    }
+    return out;
+  }
   logClose(/** @type {number} */ problemId) { this.log.close(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
 
   /* ------------------------------------------------------------------ about this library */

@@ -15,7 +15,7 @@ import { THEMES } from './themes.js';
 /**
  * @typedef {object} SettingDef
  * @property {string} key
- * @property {'appearance' | 'reading' | 'updates' | 'storage' | 'logs' | 'privacy'} section
+ * @property {'appearance' | 'reading' | 'updates' | 'storage' | 'data' | 'logs' | 'privacy'} section
  * @property {'choice' | 'switch' | 'number' | 'time' | 'json'} type
  * @property {boolean} [hidden] kept by the app, not shown on the Settings screen
  * @property {unknown} fallback the default
