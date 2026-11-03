@@ -51,21 +51,72 @@ export class LibraryOps {
 
   /* ------------------------------------------------------------------ queries */
 
-  /** Runs a named query (core/queries.js). */
+  /**
+   * Runs a named query (core/queries.js). A query's SQL can depend on its values (one
+   * statement per quick view, the filter panel's chosen filters), so statements are
+   * kept by their text, the most recently used 64 of them.
+   *
+   * The rows cross from WebAssembly to JavaScript as one JSON text that SQLite builds
+   * in C, parsed once here: copying them value by value cost about 0.35 ms per column
+   * for 200 rows, so a 25-column list spent most of its time crossing (8 ms instead of
+   * 3.9 here at 100,000 items). A statement that can't be packed that way (a binary
+   * column) is read value by value instead.
+   * @returns {any}
+   */
   query(/** @type {string} */ name, /** @type {any} */ params = {}) {
     const q = QUERIES[name];
     if (!q) throw new Error(`No query named ${name}`);
-    let stmt = this.prepared.get(name);
-    if (!stmt) { stmt = this.db.prepare(q.sql); this.prepared.set(name, stmt); }
+    const sql = typeof q.sql === 'function' ? q.sql(params) : q.sql;
+    const entry = this.statement(sql);
     const bind = q.bind(params);
-    const rows = [];
+    const { stmt, names, packed } = entry;
+    /** @type {Record<string, unknown>[]} */ let rows = [];
+    let fallBack = false;
     try {
       if (bind.length) stmt.bind(bind);
-      while (stmt.step()) rows.push(stmt.get({}));
+      if (packed) {
+        stmt.step();
+        const list = JSON.parse(/** @type {string} */ (stmt.get(0)));
+        rows = list.map((/** @type {unknown[]} */ values) => named(names, values));
+      } else {
+        /** @type {unknown[]} */ const values = [];
+        while (stmt.step()) rows.push(named(names, stmt.get(values)));
+      }
+    } catch (e) {
+      if (!packed) throw e;
+      fallBack = true; // a value JSON can't hold (a binary column)
     } finally { stmt.reset(true); }
+    if (fallBack) {
+      stmt.finalize();
+      this.prepared.set(sql, { stmt: this.db.prepare(sql), names, packed: false });
+      return this.query(name, params);
+    }
     if (q.shape === 'row') return rows[0] ?? null;
     if (q.shape === 'value') return rows[0] ? Object.values(rows[0])[0] : null;
     return rows;
+  }
+
+  /** The prepared statement for a query's text, packed into JSON when it can be. */
+  statement(/** @type {string} */ sql) {
+    let entry = this.prepared.get(sql);
+    if (entry) { this.prepared.delete(sql); this.prepared.set(sql, entry); return entry; } // most recently used last
+    const plain = this.db.prepare(sql);
+    const names = plain.getColumnNames();
+    try {
+      const cols = names.map((/** @type {string} */ n) => `"${n.replace(/"/g, '""')}"`).join(', ');
+      const stmt = this.db.prepare(`SELECT json_group_array(json_array(${cols})) FROM (${sql})`);
+      plain.finalize();
+      entry = { stmt, names, packed: true };
+    } catch {
+      entry = { stmt: plain, names, packed: false };
+    }
+    if (this.prepared.size >= 64) {
+      const [oldest, old] = /** @type {[string, any]} */ (this.prepared.entries().next().value);
+      old.stmt.finalize();
+      this.prepared.delete(oldest);
+    }
+    this.prepared.set(sql, entry);
+    return entry;
   }
 
   /* ------------------------------------------------------------------ changes */
@@ -182,11 +233,18 @@ export class LibraryOps {
   }
 
   close() {
-    for (const s of this.prepared.values()) s.finalize();
+    for (const e of this.prepared.values()) e.stmt.finalize();
     this.prepared.clear();
     this.merger.close();
   }
 }
 
 /** Tables with device-only columns the page may write, and the column that names a row. */
+/** A row's values under its column names. */
+function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
+  /** @type {Record<string, unknown>} */ const row = {};
+  for (let c = 0; c < names.length; c += 1) row[names[c]] = values[c];
+  return row;
+}
+
 const DEVICE_KEYS = { Feeds: 'Key', Items: 'Key', DeviceSettings: 'SettingKey' };

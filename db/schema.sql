@@ -210,6 +210,7 @@ CREATE TABLE IF NOT EXISTS Feeds (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS FeedsURL ON Feeds (FeedURL);
 CREATE INDEX IF NOT EXISTS FeedsCategory ON Feeds (CategoryID);
+CREATE INDEX IF NOT EXISTS FeedsName ON Feeds (Name COLLATE NOCASE);
 
 -------------------------------------------------------------------------------- Items
 
@@ -273,6 +274,12 @@ CREATE INDEX IF NOT EXISTS ItemsReadAt ON Items (ReadAt) WHERE ReadAt IS NOT NUL
 CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsThread ON Items (FeedID, ThreadExternalID) WHERE ThreadExternalID IS NOT NULL;
+-- The filter panel's other sort orders (0.7.10): title, author and length each read in
+-- order from an index, so sorting 100,000 items costs what sorting 200 does (40 ms
+-- instead of 7 here). Feeds in name order serve sorting by feed.
+CREATE INDEX IF NOT EXISTS ItemsName ON Items (Name COLLATE NOCASE, PublishedAt DESC) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorName COLLATE NOCASE, PublishedAt DESC) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsLength ON Items (WordCount, PublishedAt) WHERE NOT InTrash;
 
 -- An item's type and whether its feed is in the Trash are worked out on every device, so
 -- they never need to sync: set when the item arrives, and moved along when the feed's
@@ -336,6 +343,8 @@ CREATE TABLE IF NOT EXISTS ItemBodies (
   Notes TEXT                       -- yours: sanitized HTML
 ) STRICT;
 CREATE INDEX IF NOT EXISTS ItemBodiesNotes ON ItemBodies (ItemID) WHERE Notes IS NOT NULL;
+-- Counting whole articles kept (Storage) without reading every item's body.
+CREATE INDEX IF NOT EXISTS ItemBodiesFull ON ItemBodies (ItemID) WHERE FullContent IS NOT NULL;
 
 -- Full-text search over titles, summaries, text and transcripts. Accents are ignored. The
 -- index holds only the words; the text itself stays in Items and ItemBodies.
