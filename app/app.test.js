@@ -20,19 +20,75 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 
 // A feed the tests publish on the same origin, so the fetch worker reads it directly.
-const site = { feed: '', etag: '1' };
+const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]) };
 // The relay's /api/config (which providers it has ready) and its sign-in helper, answered
 // by the cloud fakes (sync/cloud/fakes.js), which the cloud tests also route the
 // providers' own addresses to.
 const relay = { config: { google: { clientId: 'google-id', ready: true }, microsoft: { clientId: 'microsoft-id', ready: true }, dropbox: { appKey: 'dropbox-key', ready: true }, box: { clientId: 'box-id', ready: true } } };
 /** @type {ReturnType<typeof fakeClouds>} */ let clouds;
+
+// Twenty seconds of silence as 16-bit WAV, for the player's tests.
+const EPISODE = (() => {
+  const rate = 8000, seconds = 20, n = rate * seconds * 2;
+  const b = Buffer.alloc(44 + n, 0);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+})();
+// Served as podcast hosts serve episodes: whole, or the range asked for.
+function sendMedia(req, res, body, type) {
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range ?? '');
+  if (!m) { res.writeHead(200, { 'content-type': type, 'content-length': body.length, 'accept-ranges': 'bytes', 'cache-control': 'no-store' }); res.end(body); return; }
+  const start = m[1] ? Number(m[1]) : 0;
+  const end = m[2] ? Math.min(Number(m[2]), body.length - 1) : body.length - 1;
+  res.writeHead(206, { 'content-type': type, 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1, 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+  res.end(body.subarray(start, end + 1));
+}
+const TRANSCRIPT = `WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+<v Ada>Welcome to the plant hour.
+
+00:00:04.000 --> 00:00:09.000
+<v Ada>Today, carnivorous pitchers of Borneo.
+
+00:00:12.000 --> 00:00:16.000
+<v Ben>Thanks, Ada.
+`;
+const CHAPTERS = JSON.stringify({ version: '1.2.0', chapters: [{ startTime: 0, title: 'Welcome' }, { startTime: 10, title: 'Pitchers' }, { startTime: 5, title: 'An ad', toc: false }] });
+/** A podcast feed, its episodes on this origin (or another, for the policy test). */
+const podcastWith = (/** @type {string} */ origin, { mediaOrigin = origin, n = 3 } = {}) => `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel><title>The Plant Hour</title><link>https://plants.example/</link><description>Plants, weekly.</description>
+${Array.from({ length: n }, (_, i) => `<item><title>Episode ${i + 1}: ${['Pitchers', 'Sundews', 'Bladderworts'][i] ?? 'More'}</title><guid>pod-${i + 1}</guid>
+<pubDate>${new Date(Date.now() - (n - i) * 86_400_000).toUTCString()}</pubDate><description>Show notes for episode ${i + 1}.</description>
+<enclosure url="${mediaOrigin}/__episode.wav?n=${i + 1}" type="audio/wav" length="${EPISODE.length}"/><itunes:duration>0:20</itunes:duration>
+<podcast:transcript url="${origin}/__transcript.vtt" type="text/vtt"/><podcast:chapters url="${origin}/__chapters.json" type="application/json+chapters"/></item>`).join('\n')}
+</channel></rss>`;
+
 function serveDist() {
   const app = headers(APP);
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/__podcast') { res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' }); res.end(site.podcast); return; }
+    if (url.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
+    if (url.pathname === '/__transcript.vtt') { res.writeHead(200, { 'content-type': 'text/vtt', 'cache-control': 'no-store' }); res.end(TRANSCRIPT); return; }
+    if (url.pathname === '/__chapters.json') { res.writeHead(200, { 'content-type': 'application/json+chapters', 'cache-control': 'no-store' }); res.end(CHAPTERS); return; }
+    // The relay's single route, as an audio element asks it: GET, the address in the query.
+    if (url.pathname === '/api/fetch' && req.method === 'GET') {
+      const target = new URL(url.searchParams.get('url') ?? '', 'http://x');
+      site.relayed.push(target.href);
+      if (target.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
+      res.writeHead(404); res.end(); return;
+    }
+    if (url.pathname === '/api/svc/podcastIndex/search') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ feeds: [{ id: 1, title: 'Pitcher Plant Weekly', url: 'https://pitchers.example/rss', author: 'Cy', image: null, episodeCount: 12 }] }));
+      return;
+    }
     if (url.pathname === '/api/config') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify(relay.config));
+      res.end(JSON.stringify({ ...relay.config, podcastIndex: { ready: site.piReady } }));
       return;
     }
     if (url.pathname === '/api/auth/token' && req.method === 'POST') {
@@ -1346,6 +1402,186 @@ test('Cloud sync: Dropbox (its code swapped by the page itself), OneDrive and Bo
   }
 });
 
+/** Changes a synced setting the way the Settings screen does. */
+const settingChanges = (/** @type {string} */ key, /** @type {unknown} */ value) => [
+  { o: 'put', t: 'Settings', k: key, v: { SettingValue: JSON.stringify(value), CreatedAt: 1 } },
+  { o: 'set', t: 'Settings', k: key, v: { SettingValue: JSON.stringify(value) } },
+];
+
+test('a podcast: detected with its reason; an episode plays docked under every screen, keeps its place, resumes, shows its transcript and chapters, and Up Next plays next', { skip, timeout: 180_000 }, async () => {
+  site.podcast = podcastWith(served.origin);
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  const sub = await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
+  assert.equal(sub.type, 'Podcasts');
+  assert.equal(sub.reason, 'Podcast tags (iTunes or Podcasting 2.0), with audio files in 3 of 3 items');
+  const rows = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }));
+  assert.equal(rows.length, 3);
+  const [ep3, ep2, ep1] = rows; // newest first
+  const one = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), ep2.key);
+  assert.equal(one.transcriptUrl, served.origin + '/__transcript.vtt');
+  assert.equal(one.chaptersUrl, served.origin + '/__chapters.json');
+  assert.equal(one.duration, 20);
+  // Faster, and resuming after 5 seconds, so the test doesn't wait for 15.
+  await page.evaluate((changes) => window.seymour.library.change(changes), [...settingChanges('playback_speed', 200), ...settingChanges('resume_after_seconds', 5)]);
+  await page.goto(served.origin + '/items/type/Episode', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  assert.match(await page.locator('tr.sy-row').first().textContent(), /1 min/, 'an episode shows its length');
+  // Selecting an episode opens it and, with Start playing immediately on, plays it.
+  await page.locator('tr.sy-row', { hasText: 'Episode 2' }).locator('a.items__link').click();
+  await page.waitForSelector('section.player');
+  await until(page, () => window.seymour.player.playing.value === true);
+  assert.match(await page.locator('.player__title').textContent(), /Episode 2: Sundews/);
+  assert.equal(await page.evaluate(() => navigator.mediaSession.metadata?.title), 'Episode 2: Sundews', 'lock-screen controls');
+  assert.equal(await page.evaluate(() => window.seymour.player.options.value.speed), 200);
+  // The reader's Episode slot: the player, the chapters (not the ad), the transcript fetched and kept.
+  await page.waitForSelector('.reader .player-panel button[aria-label="Pause"]');
+  await page.waitForSelector('.episode__chapters li');
+  assert.equal(await page.locator('.episode__chapters li').count(), 2);
+  await page.waitForSelector('.episode__part');
+  assert.deepEqual(await page.locator('.episode__part .episode__at').allTextContents(), ['0:00', '0:12']);
+  // Playback carries on while the screens change.
+  const before = await page.evaluate(() => window.seymour.player.time.value);
+  await page.locator('nav.sy-rail a[aria-label="Feeds"]').click();
+  await page.waitForURL('**/feeds');
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => window.seymour.player.playing.value), true);
+  assert.ok((await page.evaluate(() => window.seymour.player.time.value)) > before);
+  assert.equal(await page.locator('section.player').count(), 1);
+  // Its place is kept once listened to for the setting's seconds; pausing keeps it at once.
+  await until(page, () => window.seymour.player.time.value >= 7, null, { timeout: 30000 });
+  await page.locator('section.player button[aria-label="Pause"]').click();
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.position >= 6 && r.read === 1), ep2.key);
+  // Reloaded: the player is back, paused at its place; the row has a resume marker, and
+  // Episodes in the sidebar opens to show it.
+  await page.goto(served.origin + '/items/type/Episode', { waitUntil: 'networkidle' });
+  await page.waitForSelector('section.player');
+  assert.equal(await page.evaluate(() => window.seymour.player.playing.value), false);
+  assert.ok((await page.evaluate(() => window.seymour.player.time.value)) >= 6);
+  await page.waitForSelector('tr.sy-row .resume');
+  assert.match(await page.locator('tr.sy-row .resume').getAttribute('aria-label'), /^Played /);
+  assert.match(await page.locator('.side__sub').textContent(), /Episode 2/);
+  // Search reads the transcript, and Transcript: limits it there.
+  const found = await page.evaluate(() => window.seymour.library.query('items.search', { match: 'Transcript:borneo' }));
+  assert.deepEqual(found.map((r) => r.key), [ep2.key]);
+  // Opened again it offers Start from the beginning, which plays it from the start.
+  await page.locator('tr.sy-row', { hasText: 'Episode 2' }).locator('a.items__link').click();
+  await page.locator('.reader .player-panel button', { hasText: 'Start from the beginning' }).click();
+  await until(page, () => window.seymour.player.time.value < 3);
+  // Up Next: with Start playing immediately off, Episode 1 opens without playing and goes in the queue.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('podcasts_start_immediately', false));
+  await page.locator('tr.sy-row', { hasText: 'Episode 1' }).locator('a.items__link').click();
+  await page.waitForSelector('.reader .player-panel button:has-text("Play")');
+  assert.match(await page.locator('.player__title').textContent(), /Episode 2/, 'opening another episode left the player alone');
+  await page.locator('.episode__actions button', { hasText: 'Add to Up Next' }).click();
+  await page.waitForSelector('.player .upnext button:has-text("Up Next (1)")');
+  // Episode 3 played to its end is finished and read, and Episode 1 plays next from Up Next.
+  await page.locator('tr.sy-row', { hasText: 'Episode 3' }).locator('a.items__link').click();
+  await page.locator('.reader .player-panel button', { hasText: 'Play' }).click();
+  await until(page, (key) => window.seymour.player.current.value?.key === key && window.seymour.player.playing.value, ep3.key);
+  await page.evaluate(() => window.seymour.player.seek(18));
+  await until(page, (key) => window.seymour.player.current.value?.key === key && window.seymour.player.playing.value, ep1.key, { timeout: 30000 });
+  assert.equal(await page.locator('section.player [role="status"]').last().textContent(), 'Playing the next episode');
+  const done = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), ep3.key);
+  assert.equal(done.position, null);
+  assert.equal(done.read, 1);
+  await until(page, () => window.seymour.library.query('podcasts.upNext').then((q) => q.length === 0));
+  // A podcast's own speed, from its feed's settings (3.5.5), and back to following Playback.
+  await page.goto(served.origin + `/feeds/${encodeURIComponent(sub.key)}`, { waitUntil: 'networkidle' });
+  const speed = page.locator('select[id$="-play-speed"]');
+  await speed.selectOption('150');
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => f.playbackOptions === '{"speed":150}'), sub.key);
+  await speed.selectOption('');
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => f.playbackOptions === null), sub.key);
+  // The Playback and Podcasts sections hold their settings with the Requirements' defaults.
+  await page.goto(served.origin + '/settings/playback', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.sy-setting').count(), 7);
+  assert.equal(await page.locator('#setting-skip_seconds').inputValue(), '30');
+  await page.goto(served.origin + '/settings/podcasts', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.sy-setting').count(), 7);
+  assert.equal(await page.locator('#setting-podcasts_privacy').isChecked(), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('under the policy, audio from a plain-http host is refused, and the episode plays through the relay instead', { skip, timeout: 60_000 }, async () => {
+  const other = served.origin.replace('127.0.0.1', 'localhost');
+  site.podcast = podcastWith(served.origin, { mediaOrigin: other, n: 1 });
+  site.relayed = [];
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = [];
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1' || u.hostname === 'localhost') return route.continue();
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript(() => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => window.__refused.push(`${e.effectiveDirective} ${e.blockedURI}`)); });
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
+  await page.goto(served.origin + '/items/type/Episode', { waitUntil: 'networkidle' });
+  await page.locator('tr.sy-row a.items__link').first().click();
+  await until(page, () => window.seymour.player.playing.value === true, null, { timeout: 20000 });
+  const refused = await page.evaluate(() => window.__refused);
+  assert.ok(refused.some((r) => r.startsWith('media-src') && r.includes('localhost')), `refused: ${refused.join(', ')}`);
+  assert.deepEqual(site.relayed, [`${other}/__episode.wav?n=1`]);
+  assert.equal(await page.evaluate(() => window.seymour.player.problem.value), null);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result finds its feed; without the key only Apple shows', { skip, timeout: 60_000 }, async () => {
+  site.podcast = podcastWith(served.origin);
+  site.piReady = true;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const asked = [];
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.hostname === 'itunes.apple.com') {
+      asked.push(u.searchParams.get('term'));
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)']);
+  assert.deepEqual(asked, ['plant hour']);
+  assert.match(await page.locator('[role="tabpanel"]').textContent(), /The Plant Hour.*Ada.*3 episodes/);
+  // The tabs pattern: arrow keys move between sources.
+  await page.locator('.add__sources [role="tab"][aria-selected="true"]').focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('.add__sources [role="tab"][aria-selected="true"]').textContent(), 'Podcast Index (1)');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Podcast Index (1)');
+  assert.match(await page.locator('[role="tabpanel"]').textContent(), /Pitcher Plant Weekly/);
+  await page.keyboard.press('ArrowLeft');
+  // Choosing a result finds its feed, with its type and reason.
+  await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).click();
+  await page.waitForSelector('.add__found select');
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Podcasts');
+  assert.match(await page.locator('.add__reason').textContent(), /Podcast tags/);
+  // Without Seymour's key, Podcast Index isn't offered.
+  site.piReady = false;
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 // Accessibility (docs/screens.md): every screen passes axe-core's WCAG 2.2 A and AA checks
 // and its best practices in the default theme, and the busiest screens pass its contrast
 // check in every theme. The page is opened without the security policy here, only so axe
@@ -1353,7 +1589,8 @@ test('Cloud sync: Dropbox (its code swapped by the page itself), OneDrive and Bo
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
 const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
-  '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment'];
+  '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment',
+  '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod'];
 const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
@@ -1371,7 +1608,16 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   const items = Array.from({ length: 6 }, (_, i) => ({ o: 'put', t: 'Items', k: `a11y-${i}`, v: { FeedID: 'a11y-feed', Name: `Item ${i} about feeds`, AuthorName: 'Ada',
     PublishedAt: Date.now() - (i + 1) * 3600_000, 'ItemBodies.ExternalID': `a${i}`, 'ItemBodies.Content': '<p>Hello, <a href="https://example.com">a link</a>.</p>', FiledBy: 'Feed', CreatedAt: 1_700_000_000_000,
     ...(i === 1 ? { FavoritedAt: Date.now() } : {}), ...(i === 2 ? { ReadAt: Date.now() } : {}) } }));
-  await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items]);
+  // An episode, part-played, with its transcript, in this device's player: every screen
+  // below shows the docked player (0.7.27, 3.5.4), and the reader its Episode slot.
+  const podcast = { o: 'put', t: 'Feeds', k: 'a11y-pod', v: { FeedType: 'Podcasts', Name: 'The Plant Hour', FeedURL: 'https://plants.example/feed.xml', FeedFormat: 'RSS', Status: 'Active', CreatedAt: 1_700_000_000_000 } };
+  const episode = { o: 'put', t: 'Items', k: 'a11y-ep', v: { FeedID: 'a11y-pod', Name: 'Episode 1: Pitchers', PublishedAt: Date.now() - 1800_000, DurationSeconds: 20, PlaybackPosition: 6,
+    'ItemBodies.ExternalID': 'pod-1', 'ItemBodies.MediaURL': served.origin + '/__episode.wav', 'ItemBodies.MediaType': 'audio/wav', 'ItemBodies.ChaptersURL': served.origin + '/__chapters.json',
+    'ItemBodies.TranscriptURL': served.origin + '/__transcript.vtt', 'ItemBodies.Transcript': '[0:00] Ada: Welcome to the plant hour.\n[0:12] Ben: Thanks, Ada.', 'ItemBodies.Summary': '<p>Show notes.</p>', CreatedAt: 1_700_000_000_000 } };
+  const queued = [{ o: 'put', t: 'UpNext', k: 'a11y-0', v: { CreatedAt: 1, Position: 'm' } }, { o: 'set', t: 'UpNext', k: 'a11y-0', v: { present: true } }];
+  await page.evaluate((changes) => window.seymour.library.change(changes), [feed, ...items, podcast, episode]);
+  await page.evaluate((changes) => window.seymour.library.change(changes), queued);
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'player_item', values: { value: 'a11y-ep' } }]));
   const check = (rules) => page.evaluate(async ({ src, rules }) => {
     if (!window.axe) (0, eval)(src);
     const options = rules ? { runOnly: { type: 'rule', values: rules } } : { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } };
@@ -1381,8 +1627,18 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   const found = [];
   for (const path of SCREENS) {
     await go(path);
+    await page.waitForSelector('section.player', { timeout: 10000 }).catch(() => found.push(`${path}: the player isn't showing`));
     for (const v of await check(null)) found.push(`${path}: ${v}`);
   }
+  // Up Next open over the screen, by keyboard.
+  await go('/items/all');
+  await page.locator('section.player .upnext > button').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#upnext-panel');
+  for (const v of await check(null)) found.push(`Up Next: ${v}`);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#upnext-panel').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('.upnext') !== null), true, 'focus goes back to Up Next');
   for (const theme of THEMES.slice(1)) {
     for (const path of BUSIEST) {
       await go(path);

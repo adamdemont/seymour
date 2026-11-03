@@ -2,6 +2,7 @@
 // Table layout (docs/screens.md, Items). Counts come from the running totals; rows from
 // items.view, newest first, 200 at a time.
 
+import { Fragment } from 'preact';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { route } from '@core/router.js';
@@ -23,6 +24,8 @@ import { collapseDuplicates, sortRows } from '@core/duplicates.js';
 import { toCsv, toJson, download } from '@core/export-view.js';
 import { exact } from '@core/time.js';
 import { setSetting } from '@core/settings.js';
+import { load } from '@core/player.js';
+import { ResumeMarker } from '../components/Player.jsx';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
 import { ask } from '@core/dialog.js';
@@ -43,6 +46,41 @@ function count(totals, kind, key = '') {
   if (!row) return '';
   const n = kind === 'unread' || kind === 'type' || kind === 'feed' || kind === 'category' || kind === 'tag' ? row.unread : row.items;
   return n ? num(n) : '';
+}
+
+/** Types whose part-played items the sidebar lists under them (0.7.28). */
+const PLAYED_TYPES = new Set(['Episode', 'Video']);
+
+/**
+ * A type's half-finished items, under its sidebar entry (0.7.28): open at first, closed
+ * by its button; selecting one opens it and plays from where it stopped.
+ * @param {{ type: string }} props
+ */
+function HalfFinished({ type }) {
+  const q = useQuery('items.halfFinished', { type, limit: 5 });
+  const rows = /** @type {any[]} */ (q.result.value ?? []);
+  const [open, setOpen] = useState(true);
+  if (!rows.length) return null;
+  const id = `half-${type}`;
+  return (
+    <>
+      <button class="caption side__toggle" type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={id} onClick={() => setOpen(!open)}>
+        <Icon name={open ? 'down' : 'next'} />{t('items.halfFinishedOf', { n: rows.length })}
+      </button>
+      {open && (
+        <ul class="side__sub" id={id} aria-label={t('items.halfFinishedIn', { type: t(`type.${type}`) })}>
+          {rows.map((r) => (
+            <li key={r.key}>
+              <a class="caption side__subItem" href={`/items/type/${encodeURIComponent(type)}/${encodeURIComponent(r.key)}`} onClick={() => { load(r.key, { play: true, from: 'resume' }); }}>
+                <span class="side__subName">{r.name}</span>
+                <ResumeMarker position={r.position} duration={r.duration} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
 }
 
 /** @param {{ node: any, depth: number, view: string, colors: Map<string, string | null>, threads: boolean }} props */
@@ -82,10 +120,13 @@ function Sidebar({ totals, view, categories, tags, colors, savedKey = null }) {
         ))}
         {types.length > 0 && <div class="sy-side__group caption">{t('items.types')}</div>}
         {types.map((r) => (
-          <a key={r.key} href={`/items/type/${encodeURIComponent(r.key)}`} class="body" aria-current={view === `type:${r.key}` ? 'page' : undefined}>
-            <span class="sy-side__name">{t(`type.${r.key}`)}</span>
-            <span class="sy-count caption sy-num">{r.unread ? num(r.unread) : ''}</span>
-          </a>
+          <Fragment key={r.key}>
+            <a href={`/items/type/${encodeURIComponent(r.key)}`} class="body" aria-current={view === `type:${r.key}` ? 'page' : undefined}>
+              <span class="sy-side__name">{t(`type.${r.key}`)}</span>
+              <span class="sy-count caption sy-num">{r.unread ? num(r.unread) : ''}</span>
+            </a>
+            {PLAYED_TYPES.has(r.key) && <HalfFinished type={r.key} />}
+          </Fragment>
         ))}
         <div class="sy-side__group caption side__groupRow"><span>{t('items.categories')}</span><a href="/organize/categories" class="caption side__organize">{t('items.organize')}</a></div>
         {roots.map((node) => <CategoryLink key={node.key} node={node} depth={0} view={view} colors={colors} threads={threads} />)}

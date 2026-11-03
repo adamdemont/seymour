@@ -1,7 +1,9 @@
 // The module registry (docs/architecture.md, "What a module is"). Every module's manifest
 // loads with the app; its parts load when first needed. The core asks the registry
-// questions ("which type is this feed?", "how does an Episode row look?") and never
+// questions ("which type is this feed?", "how does an Episode play?") and never
 // imports a module itself; modules never import each other (scripts/rules.test.js).
+
+import { addQueries } from './queries.js';
 
 /**
  * @typedef {object} FeedTypePlug
@@ -9,6 +11,7 @@
  * @property {string} itemType the type its items take: Article, Episode...
  * @property {number} [priority] higher runs first when detecting; the fallback is 0
  * @property {(about: DetectAbout) => string | null} detect the reason it's this type, in plain words, or null
+ * @property {() => Promise<{ default: any }>} [feedSettings] its part of a feed's settings (a component given { feed })
  *
  * @typedef {object} DetectAbout
  * @property {string} url the feed's address
@@ -17,6 +20,36 @@
  * @typedef {object} ItemTypePlug
  * @property {string} type
  * @property {string} later the catalog key of its "later" wording: Read later, Listen later...
+ * @property {() => Promise<{ default: any }>} [reader] its part of the reader, above the text (a component given { item })
+ * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
+ *
+ * @typedef {object} PlayOptions
+ * @property {number} speed percent: 100 is as recorded
+ * @property {number} skipStart seconds left out at the start
+ * @property {number} skipEnd seconds left out at the end
+ * @property {boolean} playNext play what comes next when this ends
+ * @property {boolean} autoplay start as soon as the reader opens it
+ * @property {'large' | 'small'} size the docked player's size
+ *
+ * @typedef {{ start: number, title: string, url?: string | null, image?: string | null }} Chapter
+ *
+ * @typedef {object} PlayerPlug what a type's player part answers (all optional)
+ * @property {(item: any, settings: (key: string) => unknown) => Partial<PlayOptions>} [options]
+ * @property {(url: string, item: any) => string} [address] the address to play from
+ * @property {(item: any) => Promise<string | null | false>} [next] the next item's key; null lets the core choose; false stops
+ * @property {(item: any) => unknown} [started] it began playing (not on resuming after a pause)
+ * @property {(item: any) => unknown} [finished] it played to its end
+ * @property {(item: any) => Promise<Chapter[]>} [chapters]
+ * @property {(item: any, percent: number) => Promise<boolean>} [setSpeed] keeps a new speed as the podcast's own, if it has one; false lets the core keep it in Playback
+ * @property {any} [Extras] its controls in the docked player (a component given { item })
+ *
+ * @typedef {{ name: string, by: string | null, feedUrl: string, image: string | null, count: number | null }} SearchResult
+ *
+ * @typedef {object} SearchPlug a "find by name" source in Add (0.4.5)
+ * @property {string} id
+ * @property {() => string} label its tab's name, from its catalog
+ * @property {string} [service] a keyed relay service it needs: shown only when /api/config says it's ready
+ * @property {() => Promise<{ default: { search: (words: string) => Promise<SearchResult[]> } }>} run its search, loaded when first used
  *
  * @typedef {object} Module
  * @property {string} id the module's number on the Features tab: '1.1'
@@ -26,6 +59,12 @@
  * @property {boolean} premium
  * @property {FeedTypePlug[]} feedTypes
  * @property {ItemTypePlug[]} itemTypes
+ * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
+ * @property {string[]} [sections] Settings sections of its own, after the core's
+ * @property {SearchPlug[]} [search]
+ * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
+ *   what it reads from a format the core already reads (an episode's transcript and chapters)
+ * @property {Record<string, any>} [queries] its named queries (core/queries.js), run by the library worker
  * @property {Record<string, import('./catalog.js').Entry>} [catalog] its words
  */
 
@@ -36,6 +75,7 @@ const modules = new Map();
 export function registerModule(m) {
   if (modules.has(m.id)) throw new Error(`module ${m.id} registered twice`);
   for (const dep of m.reliesOn) if (!modules.has(dep)) throw new Error(`module ${m.id} relies on ${dep}, which isn't registered`);
+  if (m.queries) addQueries(m.queries);
   modules.set(m.id, m);
   return m;
 }
@@ -48,6 +88,9 @@ export function feedTypes() {
 }
 
 export const feedType = (/** @type {string} */ type) => feedTypes().find((f) => f.type === type) ?? null;
+
+/** The item type a module adds by that name, or null. */
+export const itemType = (/** @type {string} */ type) => allModules().flatMap((m) => m.itemTypes).find((it) => it.type === type) ?? null;
 
 /**
  * Which type a feed looks like (0.4.7, 0.4.8): the first module that recognizes it, with
@@ -68,6 +111,57 @@ export function detectType(about) {
 /** The words every registered module adds, for the catalog. */
 export function moduleWords() {
   return Object.assign({}, ...allModules().map((m) => m.catalog ?? {}));
+}
+
+/** Every setting the modules add. */
+export const moduleSettings = () => allModules().flatMap((m) => m.settings ?? []);
+
+/** Settings sections of the modules' own, in the order they registered. */
+export const moduleSections = () => allModules().flatMap((m) => m.sections ?? []);
+
+/** Every "find by name" source, in the order the modules registered. */
+export const searchSources = () => allModules().flatMap((m) => m.search ?? []);
+
+/* ------------------------------------------------------------------ parts, loaded when first needed */
+
+/** @type {Map<Function, Promise<any>>} */
+const loading = new Map();
+
+/**
+ * A module's part, loaded once however often it's asked for. Resolves to the part's
+ * default export, or null when there's no such part or it fails to load.
+ * @template T
+ * @param {(() => Promise<{ default: T }>) | undefined} loader
+ * @returns {Promise<T | null>}
+ */
+export function loadPart(loader) {
+  if (!loader) return Promise.resolve(null);
+  let p = loading.get(loader);
+  if (!p) {
+    p = loader().then((m) => m.default ?? null, (e) => { console.error('A module part failed to load', e); loading.delete(loader); return null; });
+    loading.set(loader, p);
+  }
+  return p;
+}
+
+/** The player part of an item's type (core/player.js), or null. @returns {Promise<PlayerPlug | null>} */
+export const playerPart = (/** @type {string} */ type) => loadPart(itemType(type)?.player);
+
+/**
+ * Each module's refinements of freshly read items (an episode's transcript and chapters
+ * addresses), applied in place. A module that fails to load or refine changes nothing.
+ * @param {import('./feed-parse.js').ParsedItem[]} items
+ * @param {import('./feed-parse.js').ParsedFeed} feed
+ */
+export async function refineItems(items, feed) {
+  const refiners = (await Promise.all(allModules().map((m) => loadPart(m.refine)))).filter(Boolean);
+  if (!refiners.length) return items;
+  for (const it of items) {
+    for (const refine of refiners) {
+      try { Object.assign(it, /** @type {any} */ (refine)(it, feed) ?? {}); } catch (e) { console.error('refining an item', e); }
+    }
+  }
+  return items;
 }
 
 /** For tests: forget every module. */

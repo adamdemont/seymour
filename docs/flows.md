@@ -91,9 +91,10 @@ flowchart LR
 1. **Paste or type** in the one box. An address, a handle (`@name@server`, `@channel`),
    a YouTube channel or playlist ID, or a podcast-app, Substack, GitHub or Bluesky link
    is looked up at once (0.4.1, 0.4.3, 3.10.2). Words search by name instead (step 2).
-2. **Search by name** shows a tab for each source that's on: Podcasts, Blogs and channels,
-   Forums, Software, Audiobooks, Events. Results show what each is ("The Plant Hour,
-   podcast, 214 episodes"); choosing one finds its feeds as in step 3. A source paused by
+2. **Search by name** shows a tab for each source that's on: Apple Podcasts and Podcast
+   Index for podcasts (v0.4), then Blogs and channels, Forums, Software, Audiobooks,
+   Events. Results show what each is ("The Plant Hour, Ada, 214 episodes"); choosing one
+   finds its feeds as in step 3. A source paused by
    Seymour's server says so on its tab ("Blog search is paused: Marginalia isn't
    answering") instead of failing (0.11.3).
 3. **Finding the feeds** takes a moment ("Looking for feeds on theverge.com…", with

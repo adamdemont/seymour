@@ -4,6 +4,31 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.4 — listening, and keeping things offline (in progress)
+
+What works so far (the first slice, the player and Podcasts):
+
+- **Podcasts.** A feed with audio files is a podcast, with the reason ("Audio files in 20
+  of 20 items"); its items are episodes, with their length in lists and Listen later.
+  Type a podcast's name in Add to search Apple Podcasts and Podcast Index, a tab each.
+- **The player.** Episodes play in a bar docked under every screen, and in the reader:
+  play and pause, skips, speed from 50% to 300%, the position and its time, chapters,
+  and the lock screen's and media keys' controls. It keeps playing while you move around,
+  and comes back after a reload, paused where you were.
+- **Where you stopped** is kept once you've listened 15 seconds, on every device that
+  syncs, with Start from the beginning, a marker in lists, and Episodes in the sidebar
+  opening to the half-finished ones.
+- **Up Next and the sleep timer** in the player; the next episode plays by itself;
+  transcripts beside the player, a part per line with its time, and found by search;
+  privacy-enhanced mode, which skips the measurement services in front of a podcast's
+  host; and a podcast's own speed, skipped intro and credits, and next-episode choice.
+- **Settings:** Playback (resume, speed, skips, lock-screen controls, the next episode)
+  and Podcasts.
+
+Not yet: keeping episodes offline and downloads (the next slice, with spike 4's download
+worker), video and YouTube's player (3.10), statuses and ratings for podcasts (with
+Entertainment, 3.0), and listening time on the Dashboard.
+
 ## v0.2 — organizing and finding (November 2026, in device testing)
 
 What works:

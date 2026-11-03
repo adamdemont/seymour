@@ -15,7 +15,7 @@ any of them.
 | v0.1, Phase 3 | The library (0.1), opens offline (0.3.1), subscribing and fetching for one type (0.4), the reader and the Table layout (0.7), the frame and Appearance (0.8), settings basics (0.10), logs underneath (0.14) | Everything later flows through the library worker, the catalog and the merge; a blog you can read proves them end to end |
 | v0.2 | Organizing and search (0.5, 0.6), the Trash and Undo in full (0.1.1 to 0.1.3), the other layouts and bulk actions (0.7) | Reading is only useful once you can file and find |
 | v0.3 | Cloud sync and data (0.2), guided setup (0.10.5), the Reconnect banner, changes made offline (0.3.6) | Needs the library and the organizing data to sync; starts the Google and Microsoft approvals |
-| v0.4 | Offline and storage (0.3), the players (0.7.27, 0.7.28), download by type (0.3.13, 0.3.14) | Needs sync's file handling and spike 4's download worker |
+| v0.4 | The players (0.7.27, 0.7.28) first, with Podcasts (3.5); then offline and storage (0.3) and download by type (0.3.13, 0.3.14) | The player needs only the library; downloads need sync's file handling and spike 4's download worker |
 | v0.5 | The Dashboard (0.9), the Logs screen (0.14), Connections (0.11), notices (0.9.6), the rest of Accessibility (0.8.13 to 0.8.17), Modules (0.13), language (0.12) | Reads everything the earlier releases wrote |
 
 ## What it provides to modules
@@ -243,9 +243,13 @@ Requirements' targets, run by the measurement scripts.
 ## Words, log entries and settings it adds
 
 - Catalog: the app's own words, started in Phase 3 slice 1; the log catalog already in
-  [`db/log-catalog.js`](../../db/log-catalog.js).
+  [`db/log-catalog.js`](../../db/log-catalog.js). v0.4 adds `player.*`, the Playback
+  section's words and `episode.unplayable`.
 - Settings: every section's defaults on the Requirements tab, including the eight added
-  on November 2.
+  on November 2. v0.4 adds the Playback section: Remember where I stopped On, Only resume
+  after 15 seconds (0 to 120), Mark as read when finished On, Audio speed 100% (50% to
+  300%), Skip buttons jump 30 seconds (5 to 120), Lock-screen controls On, Play the next
+  episode automatically On; and, on this device only, the episode in its player.
 
 ## Decided here
 
@@ -255,3 +259,11 @@ Requirements' targets, run by the measurement scripts.
   100,000 items, not new targets.
 - **The device checklist is the same three devices as Phase 1's spikes** until Phase 6
   widens it.
+- **The players are the core's** (v0.4): one audio player for every type that has audio,
+  docked under every screen and in the reader, with Playback settings every player shares.
+  A type's module answers only what the core can't know (docs/modules/3.5-podcasts.md),
+  so 0.7.27 and 0.7.28 hold with every module off.
+- **A place is kept after listening,** not after reaching a point: 15 seconds actually
+  played (the setting), or straight away for an episode that already had one. It's kept
+  every 15 seconds while playing and on pause, seek, end and hiding the page; the outbox
+  sends the newest one per sync.

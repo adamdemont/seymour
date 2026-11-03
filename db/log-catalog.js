@@ -150,6 +150,13 @@ export const CATALOG = {
     fixes: [['open-original', 'Open the original'], ['feed-settings', 'Feed settings']],
     resolved: 'Whole articles from {site} can be fetched again',
   },
+  'episode.unplayable': {
+    area: 'Items', level: 'Warning', subject: 'item', clears: 'episode-played',
+    message: '"{item}" couldn\'t play: {reason}',
+    tip: 'The podcast\'s server didn\'t send the audio, or this browser can\'t play its format. Plain-http episodes already go through Seymour\'s server; the episode\'s own page may have another way to listen.',
+    fixes: [['open-original', 'Open the original']],
+    resolved: '"{item}" plays again',
+  },
   'item.link-dead': {
     area: 'Items', level: 'Warning', subject: 'item', clears: 'item-link-ok',
     message: 'The link for "{item}" no longer works ({status})',

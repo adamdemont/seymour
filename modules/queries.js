@@ -1,0 +1,8 @@
+// Every module's named queries, for the library worker that runs them (workers/library.js).
+// The page gets the same ones from each manifest as it registers (core/modules.js); the
+// worker loads only these, not the modules' screens or words.
+
+import { addQueries } from '../core/queries.js';
+import podcasts from './3.5-podcasts/queries.js';
+
+addQueries(podcasts);

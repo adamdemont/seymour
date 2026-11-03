@@ -1,6 +1,8 @@
-// A feed's own settings (0.4.15, 0.4.14, 1.1.2) and Find its new address (0.4.13).
+// A feed's own settings (0.4.15, 0.4.14, 1.1.2), with its type's own below them (a
+// podcast's playback, 3.5.5), and Find its new address (0.4.13).
 
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { feedType, loadPart } from '@core/modules.js';
 import { t } from '@core/catalog.js';
 import { setFeed, updateAddress } from '@core/feed-actions.js';
 import { discoverFeeds } from '@core/discover.js';
@@ -8,6 +10,19 @@ import { sanitizer$ } from '@core/clean.js';
 import { Icon } from '../components/Icon.jsx';
 
 const INTERVALS = ['', '15', '30', '60', '180', '360', '720', '1440', '0'];
+
+/** The feed type's own settings, loaded the first time a feed of that type shows them. @param {{ feed: any }} props */
+function TypeSettings({ feed }) {
+  const loader = feedType(feed.type)?.feedSettings;
+  const [Part, setPart] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    let alive = true;
+    setPart(null);
+    loadPart(loader).then((p) => { if (alive) setPart(() => p); });
+    return () => { alive = false; };
+  }, [loader]);
+  return Part ? <Part feed={feed} /> : null;
+}
 
 /** @param {{ feed: any }} props */
 export function FeedSettings({ feed }) {
@@ -47,6 +62,7 @@ export function FeedSettings({ feed }) {
           <span class="caption sy-setting__help">{t('feeds.notes.help')}</span>
           <textarea id={`${id}-notes`} class="sy-input body add__textarea feed__notes" rows={3} value={notes} onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} onChange={() => setFeed(feed.key, { Notes: notes.trim() ? String(sanitizer$().note(notes.trim().replace(/\n/g, '<br>')).html) : null })} />
         </div>
+        <TypeSettings feed={feed} />
       </div>
     </details>
   );

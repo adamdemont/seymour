@@ -236,7 +236,7 @@ keep it until the Trash is emptied.
 | `Feeds.FullText` | changes | Follow setting, Always or Never |
 | `Feeds.CheckEveryMinutes` | changes | How often it's checked (0.4.14); empty for the Updates setting |
 | `Feeds.SendNotices` | changes | Whether its new items bring a notice; empty for the setting |
-| `Feeds.PlaybackOptions` | changes | Podcasts (3.5.5): speed, seconds skipped at the start and end, and playing the next episode, as JSON; empty for the Playback settings |
+| `Feeds.PlaybackOptions` | changes | Podcasts (3.5.5): speed, seconds skipped at the start and end, and playing the next episode, as JSON (`{"speed":150,"skipStart":30,"skipEnd":20,"playNext":false}`, only what's set); empty for the Playback settings |
 | `Feeds.OlderItemsFetchedAt` | changes | When fetching its older items last finished, so other devices don't repeat it |
 | `Feeds.ForgiveDeletesBefore` | changes | Set when you resubscribe with deleted items restored: items deleted before it may come back |
 | `Feeds.TrashedAt`, `Feeds.TrashedWith` | changes | In the Trash since, with all its items; the key of the category it went in with |
@@ -296,7 +296,7 @@ downloaded. It belongs to its item: same key, synced with it.
 | `ItemBodies.MediaURL`, `ItemBodies.MediaType`, `ItemBodies.MediaBytes` | added | The enclosure as the feed states it: an episode's audio, a book's EPUB |
 | `ItemBodies.ChaptersURL` | added | Podcast chapters |
 | `ItemBodies.TranscriptURL` | added | The transcript a podcast feed offers (Podcasting 2.0) |
-| `ItemBodies.Transcript` | changes | Its text, once fetched: shown beside the player and searchable |
+| `ItemBodies.Transcript` | changes | Its text, once fetched (when the episode first opens): plain text, a part per line with its time ("[12:41] Ada: words"), shown beside the player and searchable |
 | `ItemBodies.Version` | added | Releases |
 | `ItemBodies.LocationText`, `ItemBodies.EventTimeZone`, `ItemBodies.Recurrence` | added | Events; Recurrence holds the iCalendar repeat rules |
 | `ItemBodies.AreaText` | added | Alerts: the area affected. Incidents: the service affected. |
@@ -529,7 +529,8 @@ delete it.
 - Logs: what to record, and how long to keep entries and request details
 - Read aloud voice (each device has its own voices) and downloading web fonts
 - Screen state: column widths, order and visibility per table, the reader pane's width,
-  setup progress, and whether protected storage was requested
+  setup progress, whether protected storage was requested, and the episode in this
+  device's player (`player_item`), so it's there after a reload
 
 **Settings that follow you** (0.2.8): every other setting syncs, except the sections this
 device keeps to itself, listed in its `own_sections` device setting (the display settings

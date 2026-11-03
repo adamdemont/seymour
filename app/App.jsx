@@ -1,6 +1,5 @@
-// The frame and the screen the route names (docs/screens.md). v0.1: Items with the
-// reader, Feeds, Add, Settings and Logs; Dashboard, Entertainment, Organize and the Trash
-// say which release brings them.
+// The frame and the screen the route names (docs/screens.md), with the docked player
+// under it once something plays. Entertainment says which release brings it.
 
 import { t } from '@core/catalog.js';
 import { route } from '@core/router.js';
@@ -23,6 +22,8 @@ import { DashboardScreen } from './screens/Dashboard.jsx';
 import { SetupScreen } from './screens/Setup.jsx';
 import { AboutScreen } from './screens/About.jsx';
 import { ConnectScreen } from './screens/Connect.jsx';
+import { PlayerBar } from './components/Player.jsx';
+import { current, options } from '@core/player.js';
 
 function Screen() {
   switch (route.value.screen) {
@@ -49,10 +50,15 @@ export function App() {
   const open = /** @type {any[]} */ (problems.result.value ?? []).length;
   const dark = DARK_THEMES.has(activeTheme.value);
   if (route.value.screen === 'setup') return <><SetupScreen /><Notices /><Dialog /></>;
+  // The player docks under every screen once something plays (above the tab bar on a
+  // phone, where it gives way while the reader shows the same episode).
+  const loaded = current.value;
+  const frame = !loaded ? 'frame' : `frame frame--player${options.value.size === 'small' ? ' frame--player-small' : ''}${route.value.params.key === loaded.key ? ' frame--player-here' : ''}`;
   return (
-    <div class="frame">
+    <div class={frame}>
       <Rail dark={dark} problems={open} />
       <Screen />
+      <PlayerBar />
       <Tabs problems={open} />
       <Notices />
       <ShortcutSheet />

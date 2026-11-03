@@ -146,7 +146,7 @@ it from its first release, so it's enforced from the start rather than added lat
 | `script-src` | Seymour's own files, WebAssembly | No inline scripts, event attributes, `eval` or outside scripts. WebAssembly is SQLite and the audio converter |
 | `style-src` | Seymour's own files | No style sheets or style attributes from anywhere else. Themes set colors from code, which is allowed |
 | `img-src` | Seymour, `data:`, `blob:`, any https site | Images come through the proxy; with it off, from their sites |
-| `media-src` | Seymour, `blob:`, any https site | Podcasts and videos stream from their hosts; saved ones play from the device |
+| `media-src` | Seymour, `blob:`, any https site | Podcasts and videos stream from their hosts; plain-http ones through the relay; saved ones play from the device (decided below) |
 | `connect-src` | Seymour, any https site | Seymour reads feeds straight from sites that allow it ([decision 1](decisions/0001-no-running-costs.md)) and talks to the cloud providers |
 | `font-src`, `worker-src`, `manifest-src` | Seymour's own files | Chosen fonts are kept on the device |
 | `frame-src` | YouTube's privacy-enhanced player only | No other site's frame can appear |
@@ -223,10 +223,34 @@ Android app, which has no relay, loads images directly, with no referrer or cook
 ### Audio and video
 
 Podcasts and videos stream straight from their hosts when you press play, so the host
-sees your network address, as with any podcast app; privacy-enhanced mode sends no
-referrer. Saving an episode for offline downloads it through the relay, and so does
-playing one from a plain `http` address, which browsers won't stream inside an `https`
-app.
+sees your network address, as with any podcast app. Saving an episode for offline
+downloads it through the relay, and so does playing one from a plain `http` address,
+which browsers won't stream inside an `https` app.
+
+**The policy for audio (decided in v0.4, with the shared player):** `media-src` stays
+`'self' blob: https:`, and nothing else changes.
+
+- `https:`, because an episode can be on any of thousands of hosts, behind any number of
+  measurement redirects, so no list of hosts could work. Media can't run anything, and
+  the page sends no referrer.
+- `'self'` for plain-http episodes, which the player plays through the relay
+  (`/api/fetch?url=`, answered only as media). `upgrade-insecure-requests` tries https
+  first; when the host has none, the element fails and the player tries the relay once.
+- `blob:` for episodes saved on the device, which spike 4 played from the private file
+  storage; the next v0.4 slice uses it.
+- No `http:`, `data:` or wildcard, and `connect-src` plays no part: the player is a plain
+  audio element, never in the page and without `crossorigin`, so it reads nothing from
+  the audio and no host needs to allow CORS. A test pins the directive
+  ([`security/csp.test.js`](../security/csp.test.js)), and the app's Chromium test shows a
+  plain-http host refused by the policy and the episode playing through the relay.
+
+**Privacy-enhanced mode** (Podcasts settings, on by default) can't change the referrer,
+because none is ever sent. What it removes is the measurement service many podcasts put
+in front of their audio (Podtrac, Chartable, Podsights, Claritas, OP3, Magellan and
+others): an address like `dts.podtrac.com/redirect.mp3/traffic.megaphone.fm/ABC.mp3`
+sends you to Podtrac first, which sees your address before passing you on. These services
+only redirect, so the player goes straight to the address after the prefix. Off, the
+address plays exactly as the feed gives it.
 
 ## Secrets on the device
 
@@ -354,7 +378,8 @@ add items (which are sanitized like any other); with one, nothing can.
 | Feed sites | Cloudflare's address and Seymour's user agent; your own address only for feeds Seymour reads directly (decision 1) | Who you are, or what you read |
 | Image hosts | Cloudflare, with the proxy on; your address with it off | When you opened an item (with the proxy on) |
 | Sites you open | You, as a normal visitor in a new tab, with no referrer | That you came from Seymour |
-| Podcast and video hosts | Your address when you stream, with no referrer | Anything else |
+| Podcast and video hosts | Your address when you stream, with no referrer; with privacy-enhanced mode off, the measurement services in front of them too | Anything else |
+| Apple Podcasts | Your address and the words, when you search podcasts by name (Cloudflare's instead, when Apple doesn't let the page read its answer) | Anything else |
 | YouTube | Your address and the video, when you play one; that it's embedded in Seymour | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
 | Your cloud provider | That you use Seymour, and the names, sizes and times of its files | Their contents, if you set a passphrase |
 | Google Fonts, icon services | Cloudflare, and the font or site asked for | You |

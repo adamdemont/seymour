@@ -7,6 +7,8 @@ import { when, exact } from '@core/time.js';
 import { setting } from '@core/settings.js';
 import { favorite } from '@core/actions.js';
 import { Icon } from './Icon.jsx';
+import { ResumeMarker } from './Player.jsx';
+import { length } from '@core/playback.js';
 
 /** The words of a snippet, with its markup and entities gone. @param {string | null} html */
 function text(html) {
@@ -38,7 +40,8 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
         {snippet && <p class="body card__snippet">{snippet}</p>}
         <div class="card__foot meta">
           <time dateTime={new Date(row.publishedAt).toISOString()} title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</time>
-          {minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
+          {row.duration > 0 ? <span class="sy-num">{length(row.duration)}</span> : minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
+          <ResumeMarker position={row.position} duration={row.duration} />
           <span class="toolbar__gap" />
           <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
         </div>

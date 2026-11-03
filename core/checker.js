@@ -10,7 +10,8 @@
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
-import { detectType, feedType } from './modules.js';
+import { detectType, feedType, refineItems } from './modules.js';
+import { isAudio } from './media.js';
 import { cleanForLibrary, wordCount } from './clean.js';
 import { keyFor, itemKeyToFetch, storyHash } from '../db/keys.js';
 import { cleanLink } from '../security/trackers.js';
@@ -73,22 +74,25 @@ export function normalizeFeedUrl(/** @type {string} */ raw) {
  */
 export function contentTypeOf(it, feedItemType) {
   const mime = it.enclosure?.type ?? '';
-  if (/^audio\//.test(mime) && feedItemType !== 'Episode') return 'Episode';
+  if (isAudio(it.enclosure) && feedItemType !== 'Episode') return 'Episode';
   if (/^video\//.test(mime) && feedItemType !== 'Video') return 'Video';
   if (it.startTime && feedItemType !== 'Event') return 'Event';
   return null;
 }
 
 /**
- * The library changes for new items of a feed: Items rows with their bodies.
+ * The library changes for new items of a feed: Items rows with their bodies. The modules
+ * refine each item first (an episode's transcript and chapters, core/modules.js).
  * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null, name?: string }} feed
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {number} now
  * @param {import('./rules.js').Rule[]} [rules] run on each item as it arrives (0.5.11)
  * @param {(key: string) => string | null} [deleteStampOf] an item key's delete stamp, if it was deleted for good
+ * @param {import('./feed-parse.js').ParsedFeed | null} [parsed] the feed the items came in, for the modules' refinements
  */
-export async function itemChanges(feed, items, now, rules = [], deleteStampOf = () => null) {
+export async function itemChanges(feed, items, now, rules = [], deleteStampOf = () => null, parsed = null) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
+  if (parsed) await refineItems(items, parsed);
   let trackers = 0;
   for (const it of items) {
     const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, deleteStampOf);
@@ -116,6 +120,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,
+        'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null,
         ...ruled,
       },
     });
@@ -183,7 +188,7 @@ async function checkOne(feed, run) {
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems());
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems(), r.feed);
     if (changes.length) await library.change(changes);
     newItems = changes.length;
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
@@ -255,7 +260,7 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules(), await deletedItems());
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules(), await deletedItems(), r.feed);
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);

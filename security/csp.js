@@ -16,7 +16,13 @@ const BASE = {
   'style-src': ["'self'"],
   // Item images: through the image proxy ('self') or, with it off, from their sites.
   'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-  // Podcasts and videos stream from their hosts; saved ones play from the device.
+  // Audio and video (decided with the shared player, v0.4): episodes stream straight from
+  // their hosts, which can be any of thousands, behind any number of measurement
+  // redirects, so any https address; a plain-http episode plays through the relay
+  // ('self'), and a saved one from the device's own files (blob:, spike 4). Nothing else:
+  // no http:, data: or wildcard. Media can't run anything, the page sends no referrer,
+  // and the player is a plain audio element that reads nothing from the audio, so no
+  // host needs to allow CORS and connect-src plays no part in it.
   'media-src': ["'self'", 'blob:', 'https:'],
   // Chosen web fonts are downloaded through the relay and kept on the device.
   'font-src': ["'self'"],

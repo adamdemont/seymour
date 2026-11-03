@@ -180,6 +180,7 @@ code there.
 | --- | --- | --- | --- | --- |
 | `item.full-text-failed` | Warning | Whole articles from theverge.com couldn't be fetched, so its items show the feed's summary | The site blocks this or needs you to sign in. Opening an item's original always works; if it keeps happening, turn off whole articles for that feed. | Open the original, Feed settings |
 | `item.link-dead` | Warning | The link for "Ten tips for tomatoes" no longer works (404) | The page was moved or removed. The Wayback Machine may have a saved copy. | Open a saved copy |
+| `episode.unplayable` | Warning | "Episode 214: Carnivorous plants of Borneo" couldn't play: the podcast's server didn't send it | The podcast's server didn't send the audio, or this browser can't play its format. Plain-http episodes already go through Seymour's server; the episode's own page may have another way to listen. | Open the original |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |

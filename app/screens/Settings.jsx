@@ -5,14 +5,17 @@
 
 import { t } from '@core/catalog.js';
 import { route } from '@core/router.js';
-import { SETTINGS, setting, setSetting, isDevice } from '@core/settings.js';
+import { allSettings, setting, setSetting, isDevice } from '@core/settings.js';
+import { moduleSections } from '@core/modules.js';
 import { THEMES } from '@core/themes.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { StoragePanel } from './Storage.jsx';
 import { DataPanel } from './Data.jsx';
 
-const SECTIONS = /** @type {const} */ (['appearance', 'reading', 'updates', 'storage', 'data', 'logs']);
+const CORE_SECTIONS = ['appearance', 'reading', 'playback', 'updates', 'storage', 'data', 'logs'];
+/** The core's sections, then one per module that has its own (Podcasts...). */
+const sections = () => [...CORE_SECTIONS, ...moduleSections()];
 /** Sections that are wholly this device's: the intro says so once. */
 const SECTION_IS_DEVICE = new Set(['appearance', 'logs', 'data']);
 
@@ -35,7 +38,7 @@ function Control({ def }) {
     return (
       <span class="settings__range">
         <input id={id} type="range" min={def.min} max={def.max} step={def.step} value={Number(value)} onInput={(e) => setSetting(def.key, Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
-        <span class="meta sy-num settings__value">{String(value)}{def.key === 'text_size' ? '%' : ''}</span>
+        <span class="meta sy-num settings__value">{def.unit ? t(`settings.unit.${def.unit}`, { n: Number(value) }) : `${String(value)}${def.key === 'text_size' ? '%' : ''}`}</span>
       </span>
     );
   }
@@ -80,8 +83,9 @@ function visible(/** @type {import('@core/settings.js').SettingDef} */ def) {
 }
 
 export function SettingsScreen() {
-  const section = /** @type {typeof SECTIONS[number]} */ (SECTIONS.includes(/** @type {any} */ (route.value.params.section)) ? route.value.params.section : 'appearance');
-  const defs = SETTINGS.filter((d) => d.section === section && !d.hidden && visible(d));
+  const SECTIONS = sections();
+  const section = SECTIONS.includes(route.value.params.section) ? route.value.params.section : 'appearance';
+  const defs = allSettings().filter((d) => d.section === section && !d.hidden && visible(d));
   return (
     <>
       <Sidebar label={t('settings.title')} title={t('settings.title')}>

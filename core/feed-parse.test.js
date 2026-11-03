@@ -81,7 +81,7 @@ const JSONF = JSON.stringify({
 
 const ICAL = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Town Hall\r\nBEGIN:VEVENT\r\nUID:ev-1@town.example\r\nDTSTAMP:20261001T120000Z\r\nDTSTART:20261110T180000Z\r\nDTEND:20261110T200000Z\r\nSUMMARY:Council meeting\\, open to all\r\nDESCRIPTION:Agenda:\\n- budget\r\n - and more\r\nLOCATION:Town Hall\r\nURL:https://town.example/meetings/1\r\nCATEGORIES:Civic,Meetings\r\nRRULE:FREQ=MONTHLY;BYDAY=2TU\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:ev-2@town.example\r\nDTSTART;VALUE=DATE:20261225\r\nSUMMARY:Holiday\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
 
-const FIELDS = ['externalId', 'url', 'name', 'author', 'publishedAt', 'updatedAt', 'summary', 'content', 'image', 'enclosure', 'categories', 'startTime', 'endTime', 'allDay', 'location', 'duration', 'commentsUrl'];
+const FIELDS = ['externalId', 'url', 'name', 'author', 'publishedAt', 'updatedAt', 'summary', 'content', 'image', 'enclosure', 'categories', 'startTime', 'endTime', 'allDay', 'location', 'duration', 'commentsUrl', 'transcriptUrl', 'chaptersUrl', 'extra'];
 
 test('every format gives items with the same fields', () => {
   for (const [src, ct] of [[RSS, 'application/rss+xml'], [ATOM, 'application/atom+xml'], [RDF, 'text/xml'], [JSONF, 'application/feed+json'], [ICAL, 'text/calendar']]) {
@@ -192,4 +192,17 @@ test('dates in the shapes feeds use', () => {
   assert.equal(toMs('Mon, 02 Nov 2026 09:30:00 UT'), Date.UTC(2026, 10, 2, 9, 30));
   assert.equal(toMs('not a date'), null);
   assert.equal(toMs(''), null);
+});
+
+test('an item keeps its namespaced elements the reader doesn\'t use, small ones only, for modules to refine', () => {
+  const f = parseFeed(`<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel><title>P</title><item><title>E</title><guid>e1</guid>
+    <itunes:duration>10:00</itunes:duration><itunes:episodeType>bonus</itunes:episodeType><content:encoded>Words</content:encoded>
+    <podcast:transcript url="https://p.example/e1.vtt" type="text/vtt"/><podcast:huge>${'x'.repeat(3000)}</podcast:huge>
+    </item></channel></rss>`);
+  const [it] = f.items;
+  assert.deepEqual(Object.keys(it.extra).sort(), ['itunes:episodeType', 'podcast:transcript']);
+  assert.deepEqual(it.extra['podcast:transcript'], { '@url': 'https://p.example/e1.vtt', '@type': 'text/vtt' });
+  assert.equal(it.duration, 600);
+  assert.equal(it.transcriptUrl, null, 'the Podcasts module fills it in');
 });

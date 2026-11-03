@@ -1,14 +1,16 @@
-// Add (docs/screens.md, "Add"; flows.md, "Subscribing"): one box that takes an address.
-// Seymour finds the feeds there, shows each with its type and the reason, flags the ones
-// you already follow, and subscribes to the ones you check. Words search by name in
-// v0.2, so for now the box says what it takes.
+// Add (docs/screens.md, "Add"; flows.md, "Subscribing"): one box that takes an address
+// or words. For an address, Seymour finds the feeds there, shows each with its type and
+// the reason, flags the ones you already follow, and subscribes to the ones you check.
+// Words search by name (0.4.5): a tab for each source a module adds whose connection is
+// ready (Apple Podcasts, Podcast Index); choosing a result finds its feeds the same way.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { navigate, route } from '@core/router.js';
 import { library } from '@core/library.js';
 import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
-import { feedTypes } from '@core/modules.js';
+import { feedTypes, searchSources, loadPart } from '@core/modules.js';
+import { serviceReady } from '@core/relay-config.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
 import { Icon } from '../components/Icon.jsx';
@@ -56,9 +58,87 @@ function FoundFeed({ f, picked, type, onPick, onType }) {
   );
 }
 
+/** @typedef {import('@core/modules.js').SearchPlug} SearchPlug */
+/** @typedef {{ state: 'looking' | 'done' | 'failed', rows: import('@core/modules.js').SearchResult[] }} SourceResult */
+
+/**
+ * Search by name (0.4.5, 3.5.2): every ready source asked at once, one tab each (the
+ * tabs pattern: arrow keys move between them).
+ * @param {{ words: string, onPick: (feedUrl: string) => void }} props
+ */
+function NameSearch({ words, onPick }) {
+  const [sources, setSources] = useState(/** @type {SearchPlug[] | null} */ (null));
+  const [results, setResults] = useState(/** @type {Record<string, SourceResult>} */ ({}));
+  const [tab, setTab] = useState('');
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const all = searchSources();
+      const ready = (await Promise.all(all.map(async (s) => (!s.service || (await serviceReady(s.service)) ? s : null)))).filter((s) => s !== null);
+      if (!alive) return;
+      setSources(ready);
+      setTab((cur) => (ready.some((s) => s.id === cur) ? cur : ready[0]?.id ?? ''));
+      setResults(Object.fromEntries(ready.map((s) => [s.id, { state: 'looking', rows: [] }])));
+      for (const s of ready) {
+        loadPart(s.run).then((part) => (part ? part.search(words) : Promise.reject(new Error('no source'))))
+          .then((rows) => { if (alive) setResults((r) => ({ ...r, [s.id]: { state: 'done', rows } })); })
+          .catch(() => { if (alive) setResults((r) => ({ ...r, [s.id]: { state: 'failed', rows: [] } })); });
+      }
+    })();
+    return () => { alive = false; };
+  }, [words]);
+  if (!sources) return <p class="body add__status" role="status">{t('add.searching', { words })}</p>;
+  if (!sources.length) return <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{t('add.error.words')}</span></div>;
+  const move = (/** @type {KeyboardEvent} */ e) => {
+    const i = sources.findIndex((s) => s.id === tab);
+    const to = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? sources.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    const next = sources[(to + sources.length) % sources.length];
+    setTab(next.id);
+    /** @type {HTMLElement | null} */ (document.getElementById(`add-tab-${next.id}`))?.focus();
+  };
+  const shown = results[tab];
+  return (
+    <section class="add__results" aria-labelledby="add-search-title">
+      <h2 class="section-title" id="add-search-title">{t('add.searchTitle', { words })}</h2>
+      <div class="sy-seg add__sources" role="tablist" aria-label={t('add.sources')} onKeyDown={move}>
+        {sources.map((s) => (
+          <button key={s.id} id={`add-tab-${s.id}`} type="button" role="tab" class="label" aria-selected={tab === s.id ? 'true' : 'false'} aria-controls="add-search-panel" tabIndex={tab === s.id ? 0 : -1} onClick={() => setTab(s.id)}>
+            {s.label()}{results[s.id]?.state === 'done' ? ` (${results[s.id].rows.length})` : ''}
+          </button>
+        ))}
+      </div>
+      <div id="add-search-panel" role="tabpanel" aria-labelledby={`add-tab-${tab}`}>
+        {shown?.state === 'looking' && <p class="body add__status" role="status">{t('add.searching', { words })}</p>}
+        {shown?.state === 'failed' && <p class="body add__status" role="status">{t('add.searchFailed', { source: sources.find((s) => s.id === tab)?.label() ?? '' })}</p>}
+        {shown?.state === 'done' && !shown.rows.length && <p class="body add__status" role="status">{t('add.searchNone', { words })}</p>}
+        {shown?.state === 'done' && shown.rows.length > 0 && (
+          <ul class="add__list">
+            {shown.rows.map((r) => (
+              <li key={r.feedUrl} class="add__found sy-panel">
+                {r.image ? <img class="add__art" src={r.image} alt="" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" /> : <span class="add__art" />}
+                <div class="add__about">
+                  <div class="item-title">{r.name}</div>
+                  <div class="meta add__meta">
+                    {r.by && <span>{r.by}</span>}
+                    {r.count != null && <span>{t('add.episodes', { n: r.count })}</span>}
+                  </div>
+                </div>
+                <button class="sy-btn label" type="button" aria-label={t('add.findFeedOf', { name: r.name })} onClick={() => onPick(r.feedUrl)}><Icon name="search" />{t('add.findFeed')}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function AddScreen() {
   const [text, setText] = useState(route.value.query.get('url') ?? '');
-  const [state, setState] = useState(/** @type {'idle' | 'looking' | 'found' | 'none' | 'error' | 'subscribing'} */ ('idle'));
+  const [state, setState] = useState(/** @type {'idle' | 'looking' | 'found' | 'none' | 'error' | 'subscribing' | 'search'} */ ('idle'));
+  const [words, setWords] = useState('');
   const [result, setResult] = useState(/** @type {Awaited<ReturnType<typeof discoverFeeds>> | null} */ (null));
   const [picked, setPicked] = useState(/** @type {Record<string, boolean>} */ ({}));
   const [types, setTypes] = useState(/** @type {Record<string, string>} */ ({}));
@@ -69,7 +149,11 @@ export function AddScreen() {
     e.preventDefault();
     const raw = text.trim();
     if (!raw) return;
-    if (!looksLikeAddress(raw)) { setState('error'); setResult({ address: raw, found: [], page: false, error: 'words' }); return; }
+    if (!looksLikeAddress(raw)) { setWords(raw); setState('search'); return; }
+    await look(raw);
+  }
+
+  async function look(/** @type {string} */ raw) {
     setState('looking');
     const r = await discoverFeeds(raw);
     setResult(r);
@@ -122,6 +206,7 @@ export function AddScreen() {
           </div>
           <p class="caption muted add__help">{t('add.help')}</p>
         </form>}
+        {what === 'feed' && state === 'search' && <NameSearch words={words} onPick={(url) => { setText(url); look(url); }} />}
         {what === 'feed' && state === 'looking' && <p class="body add__status" role="status">{t('add.looking', { host: result?.address ? new URL(result.address).hostname : text.replace(/^https?:\/\//, '').split('/')[0] })}</p>}
         {what === 'feed' && state === 'error' && <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{errorText}</span></div>}
         {what === 'feed' && state === 'none' && <div class="sy-banner body" role="status"><Icon name="info" /><span class="sy-banner__text">{t('add.none', { host: result?.address ? new URL(result.address).hostname : '' })}</span></div>}

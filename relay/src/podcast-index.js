@@ -1,0 +1,72 @@
+// Podcast search by name with Seymour's Podcast Index key (3.5.2; docs/api-access.md).
+//
+//   GET /api/svc/podcastIndex/search?q=words  →  { feeds: [{ id, title, url, author, image, episodeCount, language, lastUpdateTime }] }
+//
+// The key and secret (PODCASTINDEX_KEY, PODCASTINDEX_SECRET, Cloudflare secrets) never
+// leave the relay: each request to Podcast Index is signed with them and the time, as its
+// API asks (sha1 of key, secret and the Unix time). A device may search 30 times a minute
+// (LIMIT_SERVICE); the same words within an hour are answered from Cloudflare's cache,
+// so popular searches cost Podcast Index one request. Only what the app shows is passed on.
+
+import { USER_AGENT } from './fetcher.js';
+
+export const PODCAST_INDEX = { api: 'https://api.podcastindex.org/api/1.0/search/byterm', max: 25, cacheSeconds: 3600, perDeviceMinute: 30, timeoutMs: 10_000 };
+
+const answer = (body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
+  status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache },
+});
+
+async function sha1(text) {
+  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const str = (v, max = 500) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+
+/** Podcast Index's answer, cut to what Add shows. */
+export function trimmed(data) {
+  const feeds = Array.isArray(data?.feeds) ? data.feeds : [];
+  return {
+    feeds: feeds.slice(0, PODCAST_INDEX.max).map((f) => ({
+      id: num(f.id), title: str(f.title), url: str(f.url, 2000), author: str(f.author) ?? str(f.ownerName),
+      image: str(f.artwork, 2000) ?? str(f.image, 2000), episodeCount: num(f.episodeCount), language: str(f.language, 20), lastUpdateTime: num(f.lastUpdateTime),
+    })).filter((f) => f.title && f.url),
+  };
+}
+
+/** Whether Seymour's key is set on this relay (/api/config says so to the app). */
+export const podcastIndexReady = (env) => Boolean(env.PODCASTINDEX_KEY && env.PODCASTINDEX_SECRET);
+
+export async function podcastIndexSearch(request, env, ctx, url) {
+  if (!podcastIndexReady(env)) return answer({ error: 'not_configured', error_description: "Podcast Index isn't set up on this relay." }, 503);
+  const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!q) return answer({ error: 'invalid_request', error_description: 'Send the words to search for as q.' }, 400);
+  // The same words, whatever their case, share one cached answer.
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/podcastIndex/search?v=1&q=${encodeURIComponent(q.toLowerCase())}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  const now = String(Math.floor(Date.now() / 1000));
+  let r;
+  try {
+    r = await fetch(`${PODCAST_INDEX.api}?q=${encodeURIComponent(q)}&max=${PODCAST_INDEX.max}`, {
+      headers: {
+        'user-agent': USER_AGENT, accept: 'application/json',
+        'x-auth-key': env.PODCASTINDEX_KEY, 'x-auth-date': now, authorization: await sha1(env.PODCASTINDEX_KEY + env.PODCASTINDEX_SECRET + now),
+      },
+      signal: AbortSignal.timeout(PODCAST_INDEX.timeoutMs),
+    });
+  } catch {
+    return answer({ error: 'unavailable', error_description: "Podcast Index didn't answer." }, 502);
+  }
+  if (!r.ok) {
+    r.body?.cancel();
+    return answer({ error: 'unavailable', error_description: `Podcast Index answered ${r.status}.` }, r.status === 401 ? 503 : 502);
+  }
+  let data;
+  try { data = await r.json(); } catch { return answer({ error: 'unavailable', error_description: 'Podcast Index sent an unreadable answer.' }, 502); }
+  const body = trimmed(data);
+  if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${PODCAST_INDEX.cacheSeconds}`)));
+  return answer(body);
+}
