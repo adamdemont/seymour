@@ -29,6 +29,13 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" title="Field Notes feed" href="/__feed"><link rel="alternate" type="application/atom+xml" href="/__missing.atom"></head><body><p>Hello</p></body></html>`);
       return;
     }
+    if (url.pathname === '/__article') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>An article</title><script>window.evil = 1</script></head><body><nav><a href="/">Home</a> <a href="/about">About</a></nav>
+        <article><h1>An article</h1><p class="byline">By Ada</p>${Array.from({ length: 12 }, (_, i) => `<p>The long-form article body, paragraph ${i + 1}, goes on at some length about feeds, readers and the quiet pleasures of a well-kept library, with enough words to count as an article.</p>`).join('')}</article>
+        <footer>Footer links and legal text that the extractor should drop.</footer></body></html>`);
+      return;
+    }
     if (url.pathname === '/__feed') {
       if (req.headers['if-none-match'] === site.etag) { res.writeHead(304); res.end(); return; }
       res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', etag: site.etag, 'cache-control': 'no-store' });
@@ -885,6 +892,35 @@ test('a new chart draws a measure by a grouping, survives a reload and can be re
   await page.selectOption('#setting-opening_view', 'dashboard');
   await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
   await page.waitForURL('**/dashboard');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Whole article: the reader fetches the page, extracts the article and keeps it; a feed set to Always does it on its own', { skip }, async () => {
+  site.feed = `<?xml version="1.0"?><rss version="2.0"><channel><title>Field Notes</title><link>https://fieldnotes.example/</link>
+    <item><title>Only a summary</title><link>${'__ORIGIN__'}/__article</link><guid>art-1</guid><pubDate>${new Date().toUTCString()}</pubDate><description>Just a teaser.</description></item></channel></rss>`;
+  site.etag = 'ft-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  site.feed = site.feed.replaceAll('__ORIGIN__', served.origin);
+  const sub = await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('#reader-title');
+  assert.match(await page.locator('.reader__text').textContent(), /Just a teaser/);
+  await page.locator('button:has-text("Whole article")').click();
+  await page.waitForFunction(() => /The long-form article body/.test(document.querySelector('.reader__text')?.textContent ?? ''));
+  assert.equal(await page.locator('.reader__text script').count(), 0);
+  await page.locator('button:has-text("Feed’s text")').click();
+  await page.waitForFunction(() => /Just a teaser/.test(document.querySelector('.reader__text')?.textContent ?? ''));
+  // Set the feed to Always: a second item gets the article as it's opened.
+  await page.evaluate((key) => window.seymour.library.change([{ o: 'set', t: 'Feeds', k: key, v: { FullText: 'Always' } }]), sub.key);
+  site.feed = site.feed.replace('</channel>', `<item><title>Second summary</title><link>${served.origin}/__article?2</link><guid>art-2</guid><pubDate>${new Date().toUTCString()}</pubDate><description>Teaser two.</description></item></channel>`);
+  site.etag = 'ft-2';
+  await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  await page.locator('tr.sy-row:has-text("Second summary") .items__link').click();
+  await page.waitForFunction(() => /The long-form article body/.test(document.querySelector('.reader__text')?.textContent ?? ''), null, { timeout: 15000 });
   assert.deepEqual(errors, []);
   await context.close();
 });

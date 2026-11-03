@@ -46,6 +46,15 @@ export function fetchFeed(job) {
   });
 }
 
+/** A whole web page, for the article extractor (1.1.2). @param {{ url: string }} job */
+export function fetchPage(job) {
+  return new Promise((resolve) => {
+    const id = (seq += 1);
+    calls.set(id, resolve);
+    fetcher().postMessage({ ...job, id, op: 'page', relay: '', device: library.info?.deviceId ?? '' });
+  });
+}
+
 /* ------------------------------------------------------------------ items */
 
 /** The address a feed is filed under: lowercase scheme and host, no fragment. */

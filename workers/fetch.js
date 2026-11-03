@@ -108,9 +108,31 @@ export async function fetchFeed(job) {
   }
 }
 
+/** A web page's HTML, whole, for the article extractor (1.1.2); same route rules as a feed. */
+export async function fetchPage(/** @type {{ id: number, url: string, relay?: string, device?: string }} */ job) {
+  const t0 = Date.now();
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  let via = 'Direct';
+  try {
+    /** @type {{ response: Response, finalUrl: string, via: string, status?: number }} */ let got;
+    try { got = await direct({ ...job, fresh: false }, timeout.signal); } catch (e) { if (timeout.signal.aborted) throw e; via = 'Relay'; got = await relayed({ ...job, fresh: false }, timeout.signal); }
+    via = got.via;
+    const status = got.status ?? got.response.status;
+    if (status < 200 || status >= 300) return { id: job.id, ok: false, ...problemFor(status), status, via, ms: Date.now() - t0 };
+    const bytes = new Uint8Array(await got.response.arrayBuffer());
+    const contentType = got.response.headers.get('content-type') ?? '';
+    if (!/html/i.test(contentType) && !/<html/i.test(new TextDecoder('latin1').decode(bytes.subarray(0, 2000)))) return { id: job.id, ok: false, code: 'feed.not-a-feed', reason: 'not a web page', status, via, ms: Date.now() - t0 };
+    return { id: job.id, ok: true, status, html: decodeText(bytes, contentType).slice(0, 3_000_000), finalUrl: got.finalUrl, via, ms: Date.now() - t0, bytes: bytes.length };
+  } catch (e) {
+    return { id: job.id, ok: false, code: 'feed.unreachable', reason: timeout.signal.aborted ? `no answer within ${TIMEOUT_MS / 1000} seconds` : String(/** @type {any} */ (e)?.message ?? e), status: null, via, ms: Date.now() - t0 };
+  } finally { clearTimeout(timer); }
+}
+
 if (typeof self !== 'undefined' && typeof document === 'undefined' && typeof /** @type {any} */ (self).postMessage === 'function') {
   self.onmessage = async (/** @type {MessageEvent} */ ev) => {
     const job = ev.data;
+    if (job?.op === 'page') { self.postMessage(await fetchPage(job)); return; }
     if (job?.op !== 'feed') { self.postMessage({ id: job?.id, ok: false, code: 'app.error', reason: `unknown op ${job?.op}` }); return; }
     self.postMessage(await fetchFeed(job));
   };
