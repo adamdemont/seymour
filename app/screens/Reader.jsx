@@ -12,6 +12,8 @@ import { setting } from '@core/settings.js';
 import { markRead, favorite, save, trashItems } from '@core/actions.js';
 import { Icon } from '../components/Icon.jsx';
 import { ItemText } from '../components/ItemText.jsx';
+import { CategoryPicker, TagPicker } from '../components/Filing.jsx';
+import { fileItem } from '@core/taxonomy.js';
 
 const WORDS_PER_MINUTE = 230;
 
@@ -69,6 +71,10 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             {minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
             {item.trackers > 0 && <span class="muted">{t('reader.trackers', { n: item.trackers })}</span>}
           </p>
+          <div class="reader__filing">
+            <CategoryPicker id="reader-filing" value={item.categoryKey ?? null} onChange={(key) => fileItem(item.key, key)} compact />
+            <TagPicker itemKey={item.key} />
+          </div>
         </header>
         {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
         <ItemText html={html} base={item.url} proxy={proxy} class="reader__text item-text" />

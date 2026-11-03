@@ -60,6 +60,36 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ feedKey, unreadOnly = false, page = 0, limit = PAGE }) => [feedKey, unreadOnly ? 1 : 0, limit, page * limit],
   },
+  // A category's items, with everything filed under it (0.5.8): a subcategory's page
+  // shows its topics' items too.
+  'items.category': {
+    sql: `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c.ID FROM Categories c JOIN under u ON c.ParentID = u.ID)
+      SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.CategoryID IN (SELECT ID FROM under) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ categoryKey, unreadOnly = false, page = 0, limit = PAGE }) => [categoryKey, unreadOnly ? 1 : 0, limit, page * limit],
+  },
+  // A type's items (the sidebar's Types).
+  'items.type': {
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.ItemType = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ type, unreadOnly = false, page = 0, limit = PAGE }) => [type, unreadOnly ? 1 : 0, limit, page * limit],
+  },
+  // A tag's items.
+  'items.tag': {
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemTags it ON it.ItemID = i.ID JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
+    tables: ['Items', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
+    shape: 'rows',
+    bind: ({ tagKey, unreadOnly = false, page = 0, limit = PAGE }) => [tagKey, unreadOnly ? 1 : 0, limit, page * limit],
+  },
+  // The tags on one item, by key.
+  'item.tags': {
+    sql: `SELECT g.Key AS key FROM ItemTags it JOIN Items i ON i.ID = it.ItemID JOIN Tags g ON g.ID = it.TagID WHERE i.Key = ? AND g.TrashedAt IS NULL`,
+    tables: ['ItemTags', 'Items', 'Tags'],
+    shape: 'rows',
+    bind: ({ key }) => [key],
+  },
   // One item with its body, for the reader.
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.ItemURL AS url, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,

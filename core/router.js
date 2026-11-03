@@ -11,6 +11,12 @@ import { signal } from '@preact/signals';
 const PATTERNS = [
   ['/', 'items'],
   ['/items', 'items'],
+  ['/items/category/:ckey', 'items'],
+  ['/items/category/:ckey/:key', 'items'],
+  ['/items/tag/:tkey', 'items'],
+  ['/items/tag/:tkey/:key', 'items'],
+  ['/items/type/:type', 'items'],
+  ['/items/type/:type/:key', 'items'],
   ['/items/:view', 'items'],
   ['/items/:view/:key', 'items'],
   ['/item/:key', 'item'],

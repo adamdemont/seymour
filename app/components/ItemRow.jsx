@@ -8,10 +8,11 @@ import { navigate } from '@core/router.js';
 import { setting } from '@core/settings.js';
 import { favorite } from '@core/actions.js';
 
-/** @param {{ row: any, selected?: boolean, href: string }} props */
-export function ItemRow({ row, selected = false, href }) {
+/** @param {{ row: any, selected?: boolean, href: string, color?: string | null }} props */
+export function ItemRow({ row, selected = false, href, color: given }) {
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
-  const color = row.categoryColor ? { '--uc': row.categoryColor } : undefined;
+  const thread = given ?? row.categoryColor;
+  const color = thread ? { '--uc': thread } : undefined;
   const exactDates = setting('dates') === 'exact';
   const open = (/** @type {MouseEvent} */ e) => {
     if (e.target instanceof Element && e.target.closest('button, a')) return;
