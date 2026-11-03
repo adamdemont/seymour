@@ -336,7 +336,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Dashboard | Widgets and the time range |
 | Shortcuts | Single-key shortcuts on or off, remapping, the full list (0.7.16, 0.8.17) |
 | Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
-| Privacy | Crash reports, off until you opt in; the rest of its defaults are set later in Phase 2 |
+| Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
 | Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube) |
 | About | The version, licenses, the privacy policy, terms and help |
 

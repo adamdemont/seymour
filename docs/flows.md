@@ -374,6 +374,54 @@ steps; merging a device's own items makes no duplicates of feeds, items, categor
 tags; Seymour never reads or writes outside its folder; a locked library never sends the
 passphrase anywhere.
 
+## Accessibility through each flow
+
+The pass over the six flows, November 2: where keyboard focus goes at each step, what the
+control is called, and what a screen reader hears. The components themselves (menus,
+dialogs, comboboxes, tabs, trees) follow the WAI-ARIA Authoring Practices patterns and are
+checked by axe on every build (0.8.12); this table is about the steps between them. Every
+line is a check on the release that builds the flow.
+
+| Flow and step | Focus goes to | Named | Announced (live region) |
+| --- | --- | --- | --- |
+| First launch: each step | The step's heading, then its first control; Skip and Back are the last two in the tab order | "Step 3 of 8, Where should your library live?" as one heading | Nothing: the heading is read by the focus move |
+| First launch: a provider's sign-in | Returns to the provider's card when the window closes | "Google Drive, connected" | "Connected to Google Drive" (polite); "Not connected. You can connect any time in Settings." (assertive) on failure |
+| First launch: the import step | The file button; while reading, the progress line | "Choose a backup or OPML file" | "Found 212 feeds in 9 folders" (polite), then "Imported" |
+| Subscribing: the one box | The box, with its help as its description | "An address, a handle or words to search for" | Nothing |
+| Subscribing: finding feeds | Stays in the box; Cancel is next in the tab order | "Looking for feeds on theverge.com" is the status | The status line (polite), then "Found 5 feeds" |
+| Subscribing: the feeds found | The first result's checkbox; type and reason are in the checkbox's description | "The Verge, blog: dated articles with authors, 60 a week, subscribe" | A changed type: "Type set to Podcasts; Seymour won't change it" (polite) |
+| Subscribing: Subscribe | The notice's Open button, then back to where you were when it closes | "Subscribed to The Verge and found 48 items, Open" | The notice (polite) |
+| Reading: the list | The selected row; arrow keys move, Enter opens, Space ticks | Each row: title, feed, age, unread, type ("Episode 214…, The Plant Hour, 12 minutes ago, unread, episode") | New items arriving: "37 new items" (polite); never a reflow under focus |
+| Reading: the reader opens | Its heading on a phone; on a wide screen focus stays in the list and the reader is a labeled region | "Reader" region; the item's title as its heading | "Marked read" only when the setting marks on open (polite) |
+| Reading: the actions | Toolbar pattern: one tab stop, arrows between buttons | Each button its verb and state: "Favorite, pressed" | The result: "Added to Favorites", "Filed in Technology" (polite) |
+| Reading: next and previous | Stays in the reader; the heading is re-read | "Next item" and "Previous item", with their shortcuts in the tooltip | The new item's title (polite) |
+| Reading: the player | A region that keeps its own tab stops wherever you are; media keys work | "Playing Episode 214, 12 minutes 41 of 58 minutes" | Position only on request; "Finished" and "Playing the next episode" (polite) |
+| Reading: bulk actions | The bulk toolbar when the first row is ticked; Escape clears the selection | "3 selected" is the toolbar's label | "Moved 3 items to the Trash. Undo" (polite, assertive if Undo time is short); Undo stays focusable for the whole period |
+| Organizing: the tree | Tree pattern: arrows move and expand, Home and End, type-ahead | Each node: name, level, counts, "has 2 subcategories" | Reorder by keyboard: "Programming moved under Technology, position 1" (polite) |
+| Organizing: a prompt before a change | The dialog's heading, then the first (least destructive) choice, which is pre-selected | "Delete Technology? It holds 77 feeds and 2 subcategories" | Nothing beyond the dialog |
+| Organizing: a rule | The name field; the live preview is a region updated as you type, not focused | "Matches 214 items so far" | The count, debounced (polite) |
+| Offline: the banner | Nowhere; the banner is a region first in the tab order | "Offline. 4 changes waiting" | "Seymour can't reach its server…" once (polite); "Back online, synced" when it returns |
+| Offline: something that needs the network | Stays on the control; its help text changes | "Check now, unavailable offline" | The help text (polite) |
+| Offline: a download that won't fit | The dialog's heading, then the list of items to clear | "Not enough space: needs 160 MB, 90 MB free" | The running total as items are ticked (polite) |
+| Connecting cloud storage: provider list | Radio group pattern: arrows pick, one tab stop | "Cloud storage, Google Drive, 1 of 6" | Nothing |
+| Connecting cloud storage: the libraries found | The first library's Open button | "Personal, 212 feeds, last synced today, Open" | "Found 2 libraries" (polite) |
+| Connecting cloud storage: a passphrase | The passphrase field, with the warning as its description | "Passphrase. A lost passphrase means lost data." | "Wrong passphrase" (assertive) |
+| Connecting cloud storage: syncing | Nowhere; the status line is a region | "Syncing, 2 of 3 files" | "Synced" once (polite); problems through the Logs notice |
+
+**Decided here:**
+
+- **Notices are polite** unless they need an answer or carry Undo with a short period;
+  nothing is assertive twice in a row.
+- **The list never moves under the keyboard.** New items and read items change the rows'
+  text and dimming, not their positions, until you leave the view.
+- **Undo is always reachable:** the notice is in the tab order for the whole Undo period,
+  and the Z shortcut undoes the last action anywhere.
+- **Every status line is a named region,** so a screen reader can find it without it
+  interrupting.
+- **The six flows work with the keyboard alone, with a screen reader alone, and at 200%
+  text size at 360 pixels,** checked on the device list before each release that builds
+  them.
+
 ## Decided here
 
 - **Read items stay in the Unread view** until you leave or refresh it, dimmed, so the

@@ -438,5 +438,6 @@ accessibility pass, and Phase 6 the full device matrix.
 - Confirm on the phones that the service worker's and the Android app's closed-app
   refresh hand their answers to the library as designed.
 - Measure the first download as modules are added, against the 250 KB budget.
-- Write the module specs (`docs/modules/`) in Phase 2 against the extension points above,
-  and add an extension point only by changing this document first.
+- The core's spec and the spec template are in [`docs/modules/`](modules/); each
+  module's spec is written as its build starts, against the extension points above, and
+  an extension point is added only by changing this document first.
