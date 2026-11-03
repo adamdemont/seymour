@@ -15,6 +15,12 @@ import { CategoryPicker } from '../components/Filing.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { Chart, MEASURES, GROUPINGS, STYLES } from '../components/Chart.jsx';
+import { library } from '@core/library.js';
+import { randomKey } from '@db/keys.js';
+import { between } from '@core/position.js';
+import { askText } from '@core/dialog.js';
+import { notify } from '@core/notices.js';
 
 const DAY = 24 * 3600_000;
 const RANGES = /** @type {const} */ ([['7', 7], ['30', 30], ['90', 90], ['365', 365], ['all', 0]]);
@@ -67,6 +73,8 @@ export function DashboardScreen() {
   const feeds = useQuery('feeds.list');
   const problems = useQuery('problems.open');
   const cats = useQuery('categories.all');
+  const charts = useQuery('dashboard.charts');
+  const [newChart, setNewChart] = useState(/** @type {{ measure: string, grouping: string, style: string } | null} */ (null));
   const catRows = /** @type {any[]} */ (cats.result.value ?? []);
   const sm = /** @type {any} */ (summary.result.value ?? {});
   const [customizing, setCustomizing] = useState(false);
@@ -149,6 +157,7 @@ export function DashboardScreen() {
           <h1 class="screen-title toolbar__title" id="screen-title">{t('rail.dashboard')}</h1>
           <span class="toolbar__gap" />
           <label class="label filters__field"><span>{t('filters.category')}</span><CategoryPicker id="dash-category" value={categoryKey} compact onChange={(k) => go({ category: k })} /></label>
+          <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setNewChart(newChart ? null : { measure: 'items', grouping: 'category', style: 'bars' })}><Icon name="plus" />{t('dashboard.newChart')}</button>
           <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={customizing ? 'true' : 'false'} onClick={() => setCustomizing(!customizing)}><Icon name="settings" />{t('dashboard.customize')}</button>
         </div>
         <div class="list dashboard">
@@ -165,8 +174,38 @@ export function DashboardScreen() {
               ))}
             </div>
           )}
+          {newChart && (
+            <form class="sy-panel dashboard__newChart" onSubmit={async (e) => {
+              e.preventDefault();
+              const name = await askText({ title: t('dashboard.newChart'), label: t('dashboard.chartName'), yes: t('dashboard.addChart') });
+              if (!name) return;
+              const rows = /** @type {any[]} */ (charts.result.value ?? []);
+              await library.change([{ o: 'put', t: 'DashboardWidgets', k: randomKey(), v: { WidgetType: 'chart', Name: name, Definition: JSON.stringify(newChart), Position: between(rows.map((r) => r.position).sort().at(-1) ?? '', ''), IsVisible: 1, CreatedAt: Date.now() } }]);
+              notify(t('dashboard.chartAdded', { name }), { kind: 'ok' });
+              setNewChart(null);
+            }}>
+              <span class="label">{t('dashboard.newChart')}</span>
+              {/** @type {const} */ ([['measure', MEASURES], ['grouping', GROUPINGS], ['style', STYLES]]).map(([k, opts]) => (
+                <label key={k} class="label filters__field"><span>{t(`dashboard.chart.${k}`)}</span><span class="sy-select"><select class="body" value={/** @type {any} */ (newChart)[k]} onChange={(e) => setNewChart({ ...newChart, [k]: /** @type {HTMLSelectElement} */ (e.currentTarget).value })}>{opts.map((o) => <option key={o} value={o}>{t(`dashboard.chart.${k}.${o}`)}</option>)}</select><Icon name="down" /></span></label>
+              ))}
+              <div class="dashboard__chartPreview"><Chart definition={newChart} from={from} categoryKey={categoryKey} /></div>
+              <div class="add__actions"><button class="sy-btn sy-btn--primary label" type="submit"><Icon name="plus" />{t('dashboard.addChart')}</button><button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setNewChart(null)}>{t('rules.cancel')}</button></div>
+            </form>
+          )}
           {empty ? <EmptyState icon="dashboard" title={t('dashboard.empty.title')} text={t('dashboard.empty.text')} actions={<a class="sy-btn sy-btn--primary label" href="/add">{t('items.empty.addFeed')}</a>} /> : (
-            <div class="widgets">{order.filter((w) => draw[w]).map((w) => <div key={w}>{draw[w]()}</div>)}</div>
+            <div class="widgets">
+              {order.filter((w) => draw[w]).map((w) => <div key={w}>{draw[w]()}</div>)}
+              {/** @type {any[]} */ (charts.result.value ?? []).filter((c) => c.visible).map((c) => {
+                /** @type {{ measure: string, grouping: string, style: string }} */ let def;
+                try { def = JSON.parse(c.definition); } catch { return null; }
+                return (
+                  <div key={c.key}><section class="widget sy-panel" aria-labelledby={`w-${c.key}`} data-widget={`chart:${c.key}`}>
+                    <h2 class="label widget__title" id={`w-${c.key}`}>{c.name} <button class="sy-btn sy-btn--quiet sy-btn--icon widget__remove" type="button" aria-label={t('organize.delete')} onClick={() => library.change([{ o: 'del', t: 'DashboardWidgets', k: c.key }])}><Icon name="close" /></button></h2>
+                    <Chart definition={def} from={from} categoryKey={categoryKey} />
+                  </section></div>
+                );
+              })}
+            </div>
           )}
         </div>
       </main>

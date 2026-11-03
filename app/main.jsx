@@ -11,7 +11,9 @@ import { library } from '@core/library.js';
 import { moduleWords } from '@core/modules.js';
 import '@modules/index.js';
 import { startChecking, checkFeeds, subscribe } from '@core/checker.js';
-import { applyAppearance, rememberedTheme } from '@core/settings.js';
+import { applyAppearance, rememberedTheme, setting, loaded } from '@core/settings.js';
+import { effect } from '@preact/signals';
+import { navigate, route } from '@core/router.js';
 import { startUpdates } from '@core/updates.js';
 import { startShortcuts, handlers } from '@core/shortcuts.js';
 import { startHousekeeping, runHousekeeping } from '@core/housekeeping.js';
@@ -21,6 +23,12 @@ setCatalog('en-US', { ...en, ...moduleWords() });
 const remembered = rememberedTheme();
 if (remembered) document.documentElement.dataset.theme = remembered;
 applyAppearance();
+// The opening view (0.8.10): "/" goes where the Appearance setting says, once it's known.
+const stopOpening = effect(() => {
+  if (!loaded.value) return;
+  if (route.value.path === '/') { const v = String(setting('opening_view') ?? 'unread'); navigate(v === 'dashboard' ? '/dashboard' : `/items/${v}`, { replace: true }); }
+  stopOpening();
+});
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping };
 startChecking();

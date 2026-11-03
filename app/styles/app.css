@@ -352,3 +352,12 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .heat__cell { display: block; aspect-ratio: 1; background: var(--accent); border-radius: 2px; }
 .progress { display: grid; gap: var(--space-1); } .progress p { margin: 0; }
 @media (max-width: 719px) { .widgets { grid-template-columns: 1fr; } }
+.dashboard__newChart { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); margin-bottom: var(--space-3); }
+.dashboard__chartPreview { flex-basis: 100%; }
+.widget__remove { float: right; width: 22px; height: 22px; }
+.chart__table td { height: 32px; } .chart__num { text-align: right; }
+.chart__line svg { width: 100%; height: auto; } .chart__line { margin: 0; } .chart__axis { display: flex; justify-content: space-between; }
+.chart__doughnut { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.chart__ring { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.chart__hole { width: 70px; height: 70px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+.chart__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .chart__legend li { display: flex; align-items: center; gap: var(--space-1); }

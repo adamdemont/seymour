@@ -860,3 +860,31 @@ test('the Dashboard sums up the library, its widgets follow the range and catego
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a new chart draws a measure by a grouping, survives a reload and can be removed; the opening view setting is honored', { skip }, async () => {
+  site.feed = rssWith(['Chart one', 'Chart two']);
+  site.etag = 'chart-1';
+  const { page, context, errors } = await openWithLibrary('/dashboard');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForSelector('.widgets');
+  await page.locator('button:has-text("New chart")').click();
+  await page.waitForSelector('.dashboard__newChart');
+  await page.selectOption('.dashboard__newChart select >> nth=1', 'feed');
+  await page.selectOption('.dashboard__newChart select >> nth=2', 'doughnut');
+  await page.waitForSelector('.dashboard__chartPreview .chart__ring');
+  await page.locator('.dashboard__newChart button[type="submit"]').click();
+  await answerDialog(page, 'Items per feed');
+  await page.waitForSelector('[data-widget^="chart:"] .chart__ring');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('[data-widget^="chart:"] .chart__ring');
+  assert.match(await page.locator('[data-widget^="chart:"] .chart__legend').textContent(), /Field Notes/);
+  await page.locator('[data-widget^="chart:"] .widget__remove').click();
+  await page.waitForFunction(() => !document.querySelector('[data-widget^="chart:"]'));
+  // The opening view: "/" lands on the dashboard once the setting says so.
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-opening_view', 'dashboard');
+  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.waitForURL('**/dashboard');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
