@@ -20,7 +20,6 @@ import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
 import { library } from '@core/library.js';
 
-const WORDS_PER_MINUTE = 230;
 
 /**
  * @param {{ itemKey: string, listHref: string, neighbors?: { prev: string | null, next: string | null }, onClose?: () => void }} props
@@ -49,7 +48,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
 
   if (q.error.value) return <aside class="frame__reader reader"><p class="body reader__pad">{q.error.value}</p></aside>;
   if (!item) return <aside class="frame__reader reader" aria-busy="true" />;
-  const minutes = item.words ? Math.max(1, Math.round(item.words / WORDS_PER_MINUTE)) : 0;
+  const minutes = setting('reading_time') !== false && item.words ? Math.max(1, Math.round(item.words / (Number(setting('reading_speed')) || 230))) : 0;
   const exactDates = setting('dates') === 'exact';
   const html = item.fullContent ?? item.content ?? item.summary;
   const type = String(item.feedType ?? 'Blogs').toLowerCase();

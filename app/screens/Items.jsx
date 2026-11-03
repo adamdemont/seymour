@@ -18,6 +18,10 @@ import { navigate } from '@core/router.js';
 import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
+import { ItemCard } from '../components/ItemCard.jsx';
+import { setSetting } from '@core/settings.js';
+
+const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
 import { ask } from '@core/dialog.js';
 import { FilterPanel, SavedSearches, filtersFrom, hrefFor } from '../components/Filters.jsx';
 import { setting } from '@core/settings.js';
@@ -147,6 +151,11 @@ export function ItemsScreen() {
   const [searchText, setSearchText] = useState(which.q);
   useEffect(() => { setSearchText(which.q); }, [which.q]);
   const listHref = which.href;
+  // The layout (0.7.1), per type when a type's page is showing (0.7.2).
+  const typeShown = kind === 'type' ? key : null;
+  const byType = /** @type {Record<string, string>} */ (setting('layout_by_type') ?? {});
+  const layout = (typeShown && byType[typeShown]) || String(setting('layout') ?? 'table');
+  const pickLayout = (/** @type {string} */ l) => (typeShown ? setSetting('layout_by_type', { ...byType, [typeShown]: l }) : setSetting('layout', l));
   // The list's shortcuts: j/k walk the list when nothing is open, o opens, r checks (core/shortcuts.js).
   const [cursor, setCursorState] = useState(/** @type {string | null} */ (null));
   // Keys can come faster than a render, so the handlers read everything from refs and
@@ -181,6 +190,7 @@ export function ItemsScreen() {
             <input type="search" class="body" value={searchText} placeholder={t('search.placeholder')} aria-label={t('search.label')} onInput={(e) => setSearchText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
           </form>
+          <span class="sy-select toolbar__layout"><select class="body" aria-label={t('layout.label')} title={typeShown ? t('layout.forType', { type: t(`type.${typeShown}`) }) : t('layout.label')} value={layout} onChange={(e) => pickLayout(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{LAYOUTS.map((l) => <option key={l} value={l}>{t(`layout.${l}`)}</option>)}</select><Icon name="down" /></span>
           <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={filtersOpen || view === 'filter' ? 'true' : 'false'} aria-expanded={filtersOpen ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{t('filters.title')}</button>
           {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={async () => { if (await ask({ title: t('items.markAll'), text: t('items.markAllConfirm', { n: unreadKeys.length }), yes: t('items.markAll') })) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
           <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>
@@ -214,8 +224,12 @@ export function ItemsScreen() {
                 </>
               }
             />
+          ) : layout === 'cards' || layout === 'magazine' ? (
+            <div class={`cards${layout === 'magazine' ? ' cards--magazine' : ''}`} aria-label={title}>
+              {rows.map((row) => <ItemCard key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} magazine={layout === 'magazine'} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
+            </div>
           ) : (
-            <table class="sy-table" aria-label={title}>
+            <table class={`sy-table${layout === 'list' ? ' sy-table--list' : ''}`} aria-label={title}>
               <thead>
                 <tr>
                   <th class="items__pick"><label class="sy-check"><input type="checkbox" aria-label={t('bulk.selectAll')} checked={picked.size > 0 && chosen.length === rows.length} onChange={(e) => setPicked(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? new Set(rows.map((r) => r.key)) : new Set())} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></th>

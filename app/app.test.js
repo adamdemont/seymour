@@ -742,3 +742,36 @@ test('right-click opens a row menu that acts on the item; a swipe on a phone mar
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the four layouts draw the same items; a layout per type is remembered; view options show and hide', { skip }, async () => {
+  site.feed = rssWith(['Layout one', 'Layout two']);
+  site.etag = 'lay-1';
+  const { page, context, errors } = await openWithLibrary('/items/all');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  await page.selectOption('.toolbar__layout select', 'cards');
+  await page.waitForFunction(() => document.querySelectorAll('.card').length === 2);
+  assert.match(await page.locator('.card__snippet').first().textContent(), /About Layout/);
+  await page.selectOption('.toolbar__layout select', 'magazine');
+  await page.waitForSelector('.cards--magazine');
+  await page.selectOption('.toolbar__layout select', 'list');
+  await page.waitForSelector('.sy-table--list');
+  assert.equal(await page.locator('tr.sy-row').count(), 2);
+  // A type's page keeps its own layout; the quick views keep theirs.
+  await page.goto(served.origin + '/items/type/Article', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-table--list');
+  await page.selectOption('.toolbar__layout select', 'cards');
+  await page.waitForFunction(() => document.querySelectorAll('.card').length === 2);
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-table--list');
+  await page.goto(served.origin + '/items/type/Article', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('.card').length === 2);
+  // Summaries off hides the snippet.
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  await page.locator('#setting-show_summaries').click({ force: true });
+  await page.goto(served.origin + '/items/type/Article', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('.card').length === 2);
+  assert.equal(await page.locator('.card__snippet').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
