@@ -391,3 +391,4 @@ html[data-setup="true"] body, .setup { background: #000; }
 @media (max-width: 719px) { .reader__edge { display: none; } .frame .frame__reader.reader { width: 100% !important; } }
 .data { max-width: 760px; display: grid; gap: var(--space-2); margin-bottom: var(--space-4); } .data h2 { margin: 0; }
 .data__tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-1) var(--space-3); }
+.data__sync { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }

@@ -387,10 +387,14 @@ How this device merges changes from every device ([sync design](sync.md)):
 - `SyncClock`: each row's stamps
 - `SyncHeld`: rows that can't show yet (waiting for their feed, or a tag switched off)
 - `SyncWaiting`: links to rows that haven't arrived
-- `SyncApplied`: how far each device's changes are applied
+- `SyncApplied`: how far each device's log is applied (this device's own: how far it has
+  sent)
 
-These four travel in snapshots. `SyncOutbox` (changes not yet uploaded) and
-`SyncState` (this device's id and clock) stay on the device.
+These four travel in snapshots. `SyncOutbox` (changes not yet uploaded, numbered by
+`Seq`, which numbers them in the device's log) and `SyncState` stay on the device.
+`SyncState` holds this device's id and clock, and its sync: the folder and library it
+syncs with (`syncFolder`, `syncLibrary`), how far it has sent (`sentSeq`), when it last
+synced (`syncedAt`) and what stopped the last try (`syncError`).
 
 ## Item types
 

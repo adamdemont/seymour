@@ -1,33 +1,62 @@
 // What the library worker can do, given an open database: named queries, changes that
-// go through the merge and into the outbox, device-only writes, and the logbook. Pure
-// (no worker or file plumbing), so the tests run it on an in-memory library; the worker
-// (library.js) wraps it with the files and the messages.
+// go through the merge and into the outbox, device-only writes, the logbook, and syncing
+// with a folder (sync/syncer.js). Pure (no worker or file plumbing), so the tests run it on
+// an in-memory library and folder; the worker (library.js) wraps it with the files, the
+// folder on this computer and the messages.
 //
 // Every write takes a request id and applies once however many times it's sent
 // (AppliedRequests, spike 6). Every write answers with the tables it changed, so the
 // page can re-run the queries that read them.
 
 import { Merger } from '../sync/merge.js';
-import { SPEC as SPEC_, columnsOf } from '../sync/spec.js';
+import { SPEC as SPEC_, columnsOf, linksTo } from '../sync/spec.js';
 
 /** @type {Record<string, any>} */
 const SPEC = SPEC_;
 import { Clock, newDeviceId } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
 import { QUERIES } from '../core/queries.js';
+import { DamagedFile, NewerVersion } from '../sync/codec.js';
+import { Syncer, newProgress, openLibraryFolder, LibraryRefused } from '../sync/syncer.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+// The library a folder holds when this device makes one (docs/flows.md, "Connecting cloud
+// storage"); choosing among several comes with that flow.
+const FIRST_LIBRARY = 'Personal';
+// A change's stamp (sync/hlc.js): 9 characters of time, 5 of counter, the device's 12.
+const STAMP = /^[0-9a-z]{14}[a-z2-7]{12}$/;
+const TOTALS = ['TotalsFeed', 'TotalsCategory', 'TotalsType', 'TotalsTag', 'TotalsMonth', 'TotalsDay', 'TotalsHour', 'TotalsAuthor'];
+
+/**
+ * The tables a change to this table can touch on arrival: its own and its parts, rows
+ * that link to it (a feed's items, which go with it), and the totals over items.
+ * @type {Map<string, string[]>}
+ */
+const TOUCHES = new Map(Object.keys(SPEC).map((t) => {
+  const out = new Set([t, ...Object.keys(SPEC[t].parts ?? {})]);
+  for (const l of linksTo(t)) { out.add(l.table); for (const p of Object.keys(SPEC[l.table].parts ?? {})) out.add(p); }
+  if (out.has('Items') || out.has('ItemTags')) for (const x of TOTALS) out.add(x);
+  return [t, [...out]];
+}));
+
+/** Raised when the library closes during a sync: the sync stops and says nothing. */
+class Closed extends Error { constructor() { super('The library closed.'); this.name = 'Closed'; } }
 
 /** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, unknown> }} LocalChange */
 
 export class LibraryOps {
   /**
    * @param {any} db an open sqlite3 oo1 database with the schema applied
-   * @param {{ now?: () => number, record?: string }} [options]
+   * @param {{ now?: () => number, record?: string, version?: string }} [options] version: Seymour's, for this device's file in the sync folder
    */
-  constructor(db, { now = () => Date.now(), record = 'Normal' } = {}) {
+  constructor(db, { now = () => Date.now(), record = 'Normal', version = '' } = {}) {
     this.db = db;
     this.now = now;
+    this.version = version;
+    this.closed = false;
+    /** @type {Syncer | null} */ this.syncer = null;
+    /** @type {Promise<any> | null} */ this.syncing = null;
+    /** @type {Promise<any> | null} */ this.syncQueued = null;
     this.merger = new Merger(db);
     // This device's id and clock live in SyncState, so stamps stay in order across restarts.
     let deviceId = this.state('deviceId');
@@ -35,7 +64,7 @@ export class LibraryOps {
     this.deviceId = deviceId;
     const clockState = this.state('clock');
     this.clock = new Clock(deviceId, { now, state: clockState ? JSON.parse(clockState) : null });
-    this.log = new Logbook(db, { now, record });
+    /** @type {any} */ this.log = new Logbook(db, { now, record }); // db/logbook.js isn't typed yet
     this.prepared = new Map();
     db.exec({ sql: 'DELETE FROM AppliedRequests WHERE At < ?', bind: [now() - DAY] });
     this.localTotals();
@@ -155,10 +184,13 @@ export class LibraryOps {
     return this.tx(() => {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [] };
-      const tables = new Set();
+      const tables = new Set(['SyncOutbox']);
       for (const c of changes) {
         if (!SPEC[c.t]) throw new Error(`${c.t} doesn't sync`);
         const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(c.v ? { v: c.v } : {}) };
+        // The same check other devices make (applyLog), so this version never sends a
+        // change it would refuse itself.
+        checkChange(change);
         this.merger.apply(change);
         this.outbox(change);
         tables.add(c.t);
@@ -243,6 +275,215 @@ export class LibraryOps {
   }
   logClose(/** @type {number} */ problemId) { this.log.close(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
 
+  /* ------------------------------------------------------------------ sync (docs/sync.md) */
+
+  // What the syncer needs from the library (sync/syncer.js, Replica). This device's
+  // changes are numbered by their outbox Seq. SyncState keeps how far it has sent them
+  // (sentSeq); SyncApplied how far it has applied each device's log, its own included.
+
+  /** Stops a sync in flight once the library has closed. */
+  ensureOpen() { if (this.closed) throw new Closed(); }
+
+  sentSeq() { this.ensureOpen(); return Number(this.state('sentSeq') ?? 0); }
+
+  /**
+   * The next waiting changes, numbered from just after the last one sent. A put queued
+   * before changes were checked here could carry a column the merge passed over; it goes
+   * without it, so no device refuses what this one applied.
+   * @param {number} limit
+   */
+  outboxBatch(limit) {
+    const sent = this.sentSeq();
+    const rows = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects('SELECT Seq, Change FROM SyncOutbox WHERE Seq > ? ORDER BY Seq LIMIT ?', [sent, limit]));
+    if (!rows.length) return null;
+    const known = (/** @type {any} */ c) => {
+      if (c.o !== 'put' || !c.v || !SPEC[c.t]) return c;
+      const columns = columnsOf(c.t);
+      return Object.keys(c.v).every((k) => columns.has(k)) ? c : { ...c, v: Object.fromEntries(Object.entries(c.v).filter(([k]) => columns.has(k))) };
+    };
+    return { first: sent + 1, last: rows[rows.length - 1].Seq, changes: rows.map((r) => known(JSON.parse(r.Change))) };
+  }
+
+  /** Changes up to `last` are in the folder: their outbox rows go. @param {number} last */
+  markSent(last) {
+    this.ensureOpen();
+    this.tx(() => {
+      const sent = Math.max(last, this.sentSeq());
+      this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Seq <= ?', bind: [sent] });
+      this.setState('sentSeq', sent);
+      this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [this.deviceId, sent] });
+    });
+  }
+
+  /** @param {string} device */
+  applied(device) { this.ensureOpen(); return Number(this.db.selectValue('SELECT Seq FROM SyncApplied WHERE DeviceID = ?', [device]) ?? 0); }
+
+  appliedAll() {
+    this.ensureOpen();
+    return Object.fromEntries(this.db.selectObjects('SELECT DeviceID, Seq FROM SyncApplied').map((/** @type {any} */ r) => [r.DeviceID, r.Seq]));
+  }
+
+  /**
+   * One log file from another device, numbered up to `last`, whole or not at all. Every
+   * change is checked before any applies, so a change from a newer version refuses the
+   * file (NewerVersion); one that won't apply undoes the file (DamagedFile).
+   * @param {string} device
+   * @param {number} last
+   * @param {unknown[]} changes
+   */
+  applyLog(device, last, changes) {
+    this.ensureOpen();
+    return this.tx(() => {
+      if (this.applied(device) >= last) return { applied: false, tables: /** @type {string[]} */ ([]) };
+      for (const c of changes) checkChange(c);
+      const tables = new Set(['SyncClock']);
+      for (const c of /** @type {any[]} */ (changes)) {
+        this.clock.observe(c.h);
+        try { this.merger.apply(c); } catch (e) {
+          throw new DamagedFile(`a change to ${c.t} ${c.k ?? ''} couldn't be applied: ${/** @type {any} */ (e)?.message ?? e}`);
+        }
+        for (const t of /** @type {string[]} */ (TOUCHES.get(c.t))) tables.add(t);
+      }
+      this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [device, last] });
+      this.setState('clock', JSON.stringify(this.clock.state()));
+      return { applied: true, tables: [...tables] };
+    });
+  }
+
+  /**
+   * Where this device syncs, or null: the library's folder, its id, and how to name it.
+   * @returns {{ library: string, libraryId: string, provider: string, where: string, deviceName: string, connectedAt: number } | null}
+   */
+  syncConfig() { return parse(this.state('syncFolder')); }
+
+  /** Whether this device has sent or applied anything in the library it syncs. */
+  hasSynced() {
+    return this.sentSeq() > 0 || Number(this.db.selectValue('SELECT count(*) FROM SyncApplied WHERE DeviceID <> ?', [this.deviceId])) > 0;
+  }
+
+  /**
+   * Connects to the library in a place (a folder on this computer), making one if there's
+   * none: Personal if it's there, otherwise the first. A device that has synced with one
+   * library can't switch to another yet: its changes already sent there would never reach
+   * the new one (that needs snapshots, docs/sync.md "For Phase 3").
+   * @param {import('../sync/folder.js').Place} place
+   * @param {{ provider: string, deviceName?: string }} how provider: how the Logs name it ("Dropbox folder")
+   */
+  async syncConnect(place, { provider, deviceName = 'This device' }) {
+    try {
+      const libraries = await place.listLibraries();
+      const name = libraries.some((l) => l.name === FIRST_LIBRARY) ? FIRST_LIBRARY : libraries[0]?.name ?? FIRST_LIBRARY;
+      const info = await openLibraryFolder(place.library(name), { name, now: this.now });
+      this.ensureOpen();
+      const before = this.state('syncLibrary');
+      if (before && before !== info.id && this.hasSynced()) throw new LibraryRefused('other-library', 'this device already syncs another library');
+      const config = { library: name, libraryId: info.id, provider, where: `${place.where}/${name}`, deviceName, connectedAt: this.now() };
+      this.tx(() => {
+        this.setState('syncLibrary', info.id);
+        this.setState('syncFolder', JSON.stringify(config));
+        this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
+        this.log.event('sync.connected', { provider, library: name });
+      });
+      this.syncer = null;
+      return { applied: true, tables: ['SyncState', 'Logs'], connected: true, library: name };
+    } catch (e) {
+      if (this.closed) return { applied: false, tables: [], connected: false };
+      return { applied: false, tables: [], connected: false, error: syncError(e) };
+    }
+  }
+
+  /** Stops syncing; this device keeps its library, the folder keeps its files. */
+  syncDisconnect() {
+    const config = this.syncConfig();
+    if (!config) return { applied: false, tables: [] };
+    this.tx(() => {
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError')");
+      for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
+      this.log.event('sync.disconnected', { provider: config.provider, kept: 'kept' });
+    });
+    this.syncer = null;
+    return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
+  }
+
+  /**
+   * Syncs with the library's folder: send first, then receive (sync/syncer.js). One sync
+   * at a time: a call while one runs waits for it, then runs once more for every caller
+   * that waited, so a change made during a sync goes out right after it.
+   * @param {import('../sync/folder.js').Place | null} place
+   * @returns {Promise<any>}
+   */
+  sync(place) {
+    if (this.syncing) {
+      this.syncQueued ??= this.syncing.then(() => { this.syncQueued = null; return /** @type {Promise<any>} */ (this.sync(place)); });
+      return this.syncQueued;
+    }
+    this.syncing = this.syncOnce(place).finally(() => { this.syncing = null; });
+    return this.syncing;
+  }
+
+  /** @param {import('../sync/folder.js').Place | null} place */
+  async syncOnce(place) {
+    const config = this.closed ? null : this.syncConfig();
+    if (!config) return { applied: false, tables: [], connected: false };
+    if (!place) {
+      // Connected, but this browser no longer has the folder (its site data was cleared):
+      // the Sync settings ask for it again.
+      const error = { code: 'no-folder', detail: '' };
+      if (parse(this.state('syncError'))?.code === error.code) return { applied: false, tables: [], connected: true, error };
+      this.setState('syncError', JSON.stringify({ ...error, at: this.now() }));
+      return { applied: true, tables: ['SyncState'], connected: true, error };
+    }
+    const folder = place.library(config.library);
+    if (this.syncer?.libraryId !== config.libraryId) this.syncer = new Syncer({ replica: this, folder, libraryId: config.libraryId, now: this.now });
+    const syncer = this.syncer;
+    syncer.folder = folder;
+    syncer.device = { name: config.deviceName, version: this.version, schema: Number(this.db.selectValue('PRAGMA user_version')) };
+    const started = this.now();
+    const progress = newProgress();
+    /** @type {unknown} */ let failure = null;
+    try { await syncer.sync(progress); } catch (e) { failure = e; }
+    if (this.closed) return { applied: false, tables: [] };
+    /** @type {Map<string, string>} */ const names = new Map();
+    for (const s of progress.stopped) if (!names.has(s.device)) names.set(s.device, await syncer.deviceName(s.device));
+    if (this.closed) return { applied: false, tables: [] };
+    const tables = new Set([...progress.tables, 'SyncState']);
+    if (progress.sent) tables.add('SyncOutbox');
+    const error = failure ? syncError(failure) : null;
+    const { provider } = config;
+    const logged = this.tx(() => {
+      let wrote = false;
+      for (const s of progress.stopped) {
+        const device = names.get(s.device) ?? s.device;
+        if (s.error instanceof NewerVersion) this.log.problem('sync.newer-version', { device }, { about: s.device, detail: s.error.message });
+        else this.log.problem('sync.damaged-file', { device, provider }, { about: s.device, detail: `${s.path}: ${s.error.message}` });
+        wrote = true;
+      }
+      for (const device of progress.clean) {
+        if (this.log.clear('sync-ok', { about: device }).length) wrote = true;
+        if (this.log.clear('app-updated', { about: device }).length) wrote = true;
+      }
+      if (error) {
+        const waiting = Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'));
+        if (error.code === 'permission') this.log.problem('sync.signed-out', { provider }, { detail: error.detail });
+        else if (error.code === 'full') this.log.problem('sync.full', { provider }, { detail: error.detail });
+        else this.log.problem('sync.unreachable', { provider, reason: error.detail, waiting }, { detail: error.detail });
+        this.setState('syncError', JSON.stringify({ ...error, at: this.now() }));
+        wrote = true;
+      } else {
+        if (this.log.clear('sync-ok').length) wrote = true;
+        this.setState('syncedAt', this.now());
+        this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
+      }
+      if (progress.sent || progress.received) {
+        this.log.event('sync.synced', { provider, sent: progress.sent, received: progress.received }, { durationMs: this.now() - started });
+        wrote = true;
+      }
+      return wrote;
+    });
+    if (logged) tables.add('Logs').add('Problems');
+    return { applied: true, tables: [...tables], sent: progress.sent, received: progress.received, stopped: progress.stopped.length, error };
+  }
+
   /* ------------------------------------------------------------------ about this library */
 
   info() {
@@ -256,13 +497,55 @@ export class LibraryOps {
   }
 
   close() {
+    this.closed = true;
     for (const e of this.prepared.values()) e.stmt.finalize();
     this.prepared.clear();
     this.merger.close();
   }
 }
 
-/** Tables with device-only columns the page may write, and the column that names a row. */
+/**
+ * Throws unless this version can apply the change whole: a table, kind or column it
+ * doesn't know is from a newer version (docs/sync.md, "Versions"); anything else wrong is
+ * damage. Checked for changes made here as well as arriving ones, so a device never sends
+ * what it would refuse.
+ * @param {any} c
+ */
+export function checkChange(c) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) throw new DamagedFile('a change that isn\'t one');
+  if (typeof c.h !== 'string' || !STAMP.test(c.h)) throw new DamagedFile('a change with a broken stamp');
+  if (typeof c.t !== 'string' || !SPEC[c.t]) throw new NewerVersion(`the table ${String(c.t)}`);
+  if (!['put', 'set', 'del'].includes(c.o)) throw new NewerVersion(`a change of kind ${String(c.o)}`);
+  const keys = c.ks ?? [c.k];
+  if (!Array.isArray(keys) || keys.some((k) => typeof k !== 'string' || !k)) throw new DamagedFile(`a change to ${c.t} without a key`);
+  if (c.v == null) return;
+  if (typeof c.v !== 'object' || Array.isArray(c.v)) throw new DamagedFile(`a change to ${c.t} with broken values`);
+  const columns = columnsOf(c.t);
+  for (const col of Object.keys(c.v)) {
+    if (!columns.has(col)) throw new NewerVersion(`the column ${c.t}.${col}`);
+    if (c.o === 'set' && columns.get(col) == null) throw new DamagedFile(`a change to ${c.t}.${col}, which only a put can write`);
+  }
+}
+
+/**
+ * What stopped a sync, for the Logs and the Sync settings: permission (the browser asks
+ * again), full, the library refused (its code), or unreachable.
+ * @param {unknown} e
+ * @returns {{ code: string, detail: string }}
+ */
+function syncError(e) {
+  const err = /** @type {any} */ (e);
+  const detail = String(err?.message ?? err).slice(0, 300);
+  if (err?.name === 'NeedsPermission') return { code: 'permission', detail };
+  if (err?.name === 'LibraryRefused') return { code: err.code, detail };
+  if (err?.name === 'WrongPassphrase') return { code: 'locked', detail };
+  if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };
+  return { code: 'unreachable', detail };
+}
+
+/** JSON kept in SyncState, or null. @param {unknown} raw */
+function parse(raw) { try { return raw ? JSON.parse(String(raw)) : null; } catch { return null; } }
+
 /** A row's values under its column names. */
 function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
   /** @type {Record<string, unknown>} */ const row = {};
@@ -272,4 +555,5 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
 
 // Raised when a totals table is added that libraries with items must count once.
 const LOCAL_TOTALS = 2;
+/** Tables with device-only columns the page may write, and the column that names a row. */
 const DEVICE_KEYS = { Feeds: 'Key', Items: 'Key', DeviceSettings: 'SettingKey' };

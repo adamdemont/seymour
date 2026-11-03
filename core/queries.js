@@ -525,6 +525,15 @@ export const QUERIES = {
   },
   // Items deleted for good, by key with the delete's stamp: a fetched item with one of
   // these keys stays deleted unless its feed forgives deletes before the stamp (db/keys.js).
+  // Settings → Sync and data (docs/sync.md): where this device syncs, when it last did,
+  // what stopped the last try, and how many changes wait to be sent.
+  'sync.status': {
+    sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,
+      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox`,
+    tables: ['SyncState', 'SyncOutbox'],
+    shape: 'row',
+    bind: () => [],
+  },
   'sync.deletedItems': {
     sql: `SELECT Key AS key, Stamp AS stamp FROM SyncClock WHERE TableName = 'Items' AND Field = ?`,
     tables: ['SyncClock'],

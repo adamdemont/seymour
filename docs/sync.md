@@ -13,6 +13,10 @@ for the Trash, item types and resubscribing with
 | [`sync/merge.test.js`](../sync/merge.test.js) | Each rule on its own (`npm test`) |
 | [`sync/simulate.js`](../sync/simulate.js) | Randomized devices, all rules mixed (`npm run simulate:sync`) |
 | [`sync/measure-snapshot.js`](../sync/measure-snapshot.js) | How a new device should start (`npm run measure:snapshot`) |
+| [`sync/syncer.js`](../sync/syncer.js) | Spike 2's transport on the real library: pushing the outbox as log files, pulling other devices' logs in order |
+| [`sync/codec.js`](../sync/codec.js) | The sync files' framing and format header (format 2) |
+| [`sync/folder.js`](../sync/folder.js) | Where a library's files live: the folder on this computer, and the interface every place gives |
+| [`sync/syncer.test.js`](../sync/syncer.test.js), [`sync/folder.test.js`](../sync/folder.test.js) | Devices syncing through a folder that loses requests and lists late (`npm test`) |
 | [`spikes/02-sync/engine`](../spikes/02-sync/engine/) | Spike 2's file transport, encryption and providers, proven on real devices |
 
 ## At a glance
@@ -48,12 +52,29 @@ Personal/
   media/<item key>.<ext>                         only if "Sync media files" is on (off by default)
 ```
 
+- **A folder on this computer** (Chrome and Edge on computers) is a folder your own sync
+  app carries to your other computers: Syncthing, or the desktop apps of Dropbox,
+  OneDrive, Nextcloud or Box. Libraries go in a Seymour folder inside the one you choose:
+  `<your folder>/Seymour/Personal/`. The folder's handle stays in the browser (IndexedDB),
+  never in the library, and the browser can ask again for permission to use it.
 - **Flat folders,** so any provider lists a whole library in a few requests.
 - **Each device writes only its own `devices/` file and log files.** Log files are never
   edited, only merged into larger ones by their device and removed when no longer needed.
 - **Device ids are random,** 12 letters, made when a device joins.
 - **`library.json` says `"format": 2`.** The test libraries from Phase 1's spike are
   format 1; the app recognizes them and doesn't open them.
+- **A device's changes are numbered by their place in its outbox** (`SyncOutbox.Seq`). A
+  log file covers `<first>` to `<last>`, and the device's next one starts at `<last>` + 1.
+  A playback position replaced before it was sent leaves its number unused, never a
+  different change under the same number. A push that failed, or seemed to, is sent again
+  under the same name with the same changes, or more if more were made meanwhile; a device
+  that read the first copy applies the overlap again, which changes nothing.
+- **A device file** says the device's name ("Google Chrome on Windows"), its version, when
+  it was last seen, and how far it has applied each device's log (its own: how far it has
+  sent). It's rewritten when that changes, and at least hourly while the device syncs.
+- **Every file is framed the same way** (spike 2): `SEY1`, the header's length, the
+  header (what the file is, its library and device, `"format": 2`, compression,
+  encryption), then the body, gzip-compressed JSON.
 
 ## What a change says
 
@@ -223,7 +244,11 @@ tests decide"; with the real schema's indexes, the measurement decides.
 
 - **Log files** go once every active device has applied them and a snapshot includes them
   (spike 2). A device not seen for 90 days doesn't hold this back: when it returns, it
-  reloads from a snapshot and keeps the changes it made meanwhile.
+  reloads from a snapshot and keeps the changes it made meanwhile. Until snapshots exist a
+  new device joins by reading every log, so no log goes for good yet.
+- **A device merges its own small log files** once it has 50: files that follow on from
+  each other become one, up to 5,000 numbers. A file a late listing hides breaks the run,
+  so a merged file never covers changes it doesn't hold.
 - **Stamps** for old changes go once every device has every change older than a horizon,
   which each device reports in its `devices/` file. A delete's stamp is kept for good, so a
   deleted row stays deleted, and an old set keeps an empty mark so a late put can't undo
@@ -327,14 +352,67 @@ matched its feed, and no deleted item or feed came back.
 
 ## For Phase 3
 
-- **Port spike 2's transport** onto `sync/merge.js`:
-  - changes in the form above, in format 2
-  - snapshots as database files, written only by the newest version
-  - resumable uploads for large snapshots
-- **The outbox:** replacing unsent playback positions (`SyncOutbox.Coalesce`), and the
-  Undo period for deletes.
-- **The horizon:** each device reports in its `devices/` file how far it has every change;
-  the minimum across active devices is the library's horizon.
+**Done in slice 1 (November 2026): the engine over a folder on this computer.**
+
+- **Spike 2's transport on the real library.** The library worker's operations
+  ([`workers/library-ops.js`](../workers/library-ops.js)) give
+  [`sync/syncer.js`](../sync/syncer.js) the outbox, `SyncApplied` and the merge. Pushing
+  turns the outbox into log files of up to 5,000 changes, then lets those rows go;
+  pulling lists the folder and applies each other device's log files in order, one file
+  per transaction, observing each change's stamp. `SyncState.sentSeq` keeps how far this
+  device has sent, `SyncApplied` how far it has applied each log.
+- **The folder in format 2:** `library.json`, `devices/<device>.json`,
+  `logs/<device>-<first>-<last>.seylog`, framed by [`sync/codec.js`](../sync/codec.js)
+  with its format header. Files are unencrypted for now; the codec keeps spike 2's
+  AES-256-GCM files ready for the passphrase.
+- **The folder on this computer** ([`sync/folder.js`](../sync/folder.js)), with the
+  interface every place will give (list, read, write and remove, in flat folders).
+- **Versions:** a file is applied whole or not at all. One holding a change from a newer
+  version (a table, kind or column this one doesn't know) stops that device's log at that
+  file, with `sync.newer-version` in the Logs; this device's own changes still go out and
+  other devices' logs still apply. A damaged file stops its device's log the same way
+  (`sync.damaged-file`) until a readable copy arrives. Changes made here pass the same
+  check, so a device never sends what it would refuse.
+- **When:** on opening, about 2 seconds after a change, and every 60 seconds, in the tab
+  in charge ([`core/sync.js`](../core/sync.js)); one sync at a time in the library worker,
+  send first, then receive.
+- **Settings → Sync and data** chooses the folder, syncs now, shows the last sync, the
+  changes waiting and what stopped the last try, and stops syncing. Problems go to the
+  Logs: `sync.unreachable`, `sync.signed-out` (the browser wants permission again),
+  `sync.full`, `sync.damaged-file` and `sync.newer-version`; a sync that works ends them.
+- **Tidying:** a device merges its own small log files (see [Cleaning up](#cleaning-up)).
+- **Tests:** [`sync/syncer.test.js`](../sync/syncer.test.js) runs three devices, each its
+  own library and library worker operations, through a folder that loses one request in
+  sixteen (some after they worked) and shows new files up to 12 ticks late. They make
+  every kind of change [`sync/simulate.js`](../sync/simulate.js) makes, sync in random
+  order, sometimes twice in a row or twice at once, go offline and merge their logs. At
+  the end every device matches a replay of every log file in a random order, running
+  totals match a recount, outboxes are empty, nothing waits, no sync problem is open, and
+  a fourth device that joins late matches too. 8 runs of 260 steps: 627 syncs, 130 cut
+  short by the folder. Separate tests cover a device offline, a repeated delivery, a
+  newer version's change, a damaged file, a late joiner, merging logs around a hidden
+  file, and which libraries a device can connect to; app/app.test.js syncs the app in
+  Chromium through a real folder handle.
+
+**Left:**
+
+- **Google Drive, Dropbox and OneDrive,** each with its sign-in.
+- **Snapshots** as database files, written only by the newest version, with resumable
+  uploads for large ones; a new device starting from one instead of every log; removing
+  logs every device has applied, which waits for snapshots.
+- **Moving a device to another library.** A device that has synced with one library
+  can't connect to another yet: the changes it already sent would never reach the new
+  one. The same library moved to another folder is fine.
+- **Choosing among several libraries** in one folder, and the rest of the connecting flow
+  ([flows.md](flows.md#connecting-cloud-storage)); today a device joins Personal, or the
+  first library there, or makes Personal.
+- **The passphrase** and encrypted files.
+- **Syncing when the connection returns,** the Sync settings' interval, and background
+  sync on Android.
+- **The outbox:** the Undo period for deletes. (Replacing unsent playback positions,
+  `SyncOutbox.Coalesce`, is done.)
+- **The horizon:** each device's file reports how far it has applied each log; the
+  minimum across active devices becomes the library's horizon, and old stamps are pruned.
 - **Duplicates:** detecting them on arrival, and the two merge actions.
 - **The fetcher:** working out keys with `feedKeyToAdd` and `itemKeyToFetch`, and
   sending an item again when its feed changes it.

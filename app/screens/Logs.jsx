@@ -10,10 +10,13 @@ import { setting } from '@core/settings.js';
 import { render, help } from '../../db/log-catalog.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
-import { route } from '@core/router.js';
+import { route, navigate } from '@core/router.js';
+import { syncNow, reconnectFolder } from '@core/sync.js';
 import { LEVELS, AREAS } from '../../db/log-catalog.js';
 
 const VIEWS = ['attention', 'workedAround', 'timeline'];
+/** The fix buttons this version can carry out (db/log-catalog.js names them). */
+const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings'];
 import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
@@ -26,6 +29,9 @@ function Problem({ p }) {
   async function fix(/** @type {string} */ action) {
     if (action === 'check-now') await library.request('check', p.feedKey ? { keys: [p.feedKey] } : { all: true }, { write: true });
     else if (action === 'open-feed' && p.feedKey) location.assign(`/feeds/${encodeURIComponent(p.feedKey)}`);
+    else if (action === 'sync-now') await syncNow();
+    else if (action === 'reconnect') { if (!(await reconnectFolder())) navigate('/settings/data'); }
+    else if (action === 'sync-settings') navigate('/settings/data');
   }
   return (
     <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`}>
@@ -39,7 +45,7 @@ function Problem({ p }) {
       {h?.tip && <p class="sy-problem__tip meta">{h.tip}</p>}
       {p.detail && <p class="caption muted logs__detail">{p.detail}</p>}
       <div class="sy-problem__actions">
-        {(h?.fixes ?? []).filter((/** @type {any} */ f) => ['check-now', 'open-feed'].includes(f.action)).map((/** @type {any} */ f) => <button key={f.action} class="sy-btn label" type="button" onClick={() => fix(f.action)}>{f.label}</button>)}
+        {(h?.fixes ?? []).filter((/** @type {any} */ f) => FIXES.includes(f.action)).map((/** @type {any} */ f) => <button key={f.action} class="sy-btn label" type="button" onClick={() => fix(f.action)}>{f.label}</button>)}
         <span class="sy-gap" />
         <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => library.request('logDismiss', { problemId: p.id }, { write: true })}>{t('logs.dismiss')}</button>
         <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => library.request('logClose', { problemId: p.id }, { write: true })}>{t('logs.close')}</button>

@@ -222,6 +222,18 @@ test('a feed that fails is logged as a problem and checked less often', { skip }
 });
 
 /** Answers Seymour's own dialog: types a name when it asks for one, then presses its main button. */
+// Waits until a check in the page is true. Playwright's waitForFunction doesn't wait for a
+// promise (an async check counts as true at once), so checks that ask the library, which
+// answer with a promise, poll here instead.
+async function until(page, fn, arg, { timeout = 15000 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(fn, arg)) return;
+    if (Date.now() > end) throw new Error(`Timed out after ${timeout} ms waiting for ${String(fn)}`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
 async function answerDialog(page, text = null) {
   await page.waitForSelector('.sy-dialog');
   if (text !== null) await page.fill('#dialog-text', text);
@@ -333,7 +345,7 @@ test('Appearance: a theme applies at once, every tab sees it, and it is there af
   // Reading settings follow you (they sync): written to Settings, read back.
   await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
   await page.locator('#setting-mark_read_on_open').click({ force: true });
-  await page.waitForFunction(async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'mark_read_on_open' && r.value === 'false' && r.device === 0));
+  await until(page, async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'mark_read_on_open' && r.value === 'false' && r.device === 0));
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -345,7 +357,7 @@ test('installed: the service worker caches the app, so it opens offline with the
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
   await page.waitForSelector('tr.sy-row');
-  await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
+  await until(page, async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
   await context.setOffline(true);
   await page.goto(served.origin + '/items/all', { waitUntil: 'load' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
@@ -627,7 +639,7 @@ test('shortcuts walk the list and act on items; ? lists them; Ctrl-K jumps; note
   // Notes survive a reload.
   await page.fill('#reader-notes', 'Remember this one');
   await page.press('#reader-notes', 'Tab');
-  await page.waitForFunction(async () => /Remember this one/.test((await window.seymour.library.query('items.one', { key: location.pathname.split('/').pop() })).notes ?? ''));
+  await until(page, async () => /Remember this one/.test((await window.seymour.library.query('items.one', { key: location.pathname.split('/').pop() })).notes ?? ''));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('#reader-notes');
   assert.equal(await page.locator('#reader-notes').inputValue(), 'Remember this one');
@@ -701,7 +713,7 @@ test('housekeeping deletes old items past the retention setting (keeping starred
   site.etag = 'hk-1';
   const { page, context, errors } = await openWithLibrary('/settings/storage');
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
-  await page.waitForFunction(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 3);
+  await until(page, async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 3);
   // Make two items old (published 100 days ago); star one of them; trash a third 40 days ago.
   await page.evaluate(async () => {
     const rows = await window.seymour.library.query('items.view', { view: 'all' });
@@ -1033,7 +1045,7 @@ test('a backup of a library restores into an empty one with the same counts, and
   await page.locator('button:has-text("Add the starter categories and tags")').click();
   await page.waitForFunction(() => document.querySelectorAll('.org__row').length > 70);
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
-  await page.waitForFunction(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 2);
+  await until(page, async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 2);
   const tagged = await page.evaluate(async () => { const rows = await window.seymour.library.query('items.view', { view: 'all' }); const tag = (await window.seymour.library.query('tags.all'))[0]; await window.seymour.library.change([{ o: 'put', t: 'ItemTags', k: `${rows[0].key} ${tag.key}`, v: { CreatedAt: Date.now() } }]); return tag.key; });
   await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('button:has-text("Make a backup")').click()]);
@@ -1061,6 +1073,69 @@ test('a backup of a library restores into an empty one with the same counts, and
   assert.equal(settingsFile.seymour, 'settings');
   assert.deepEqual(errors, []);
   await fresh.context.close();
+});
+
+// Sync through a folder on this computer (docs/sync.md). A test can't click through the
+// folder picker, so the picker hands back a folder in the browser's private storage: the
+// same kind of handle, as spike 2's test did.
+test('Sync: a chosen folder gets the library, this device\'s log and its device file; another device\'s log arrives; after a reload a change goes out on its own', { skip }, async () => {
+  const { encodeFile } = await import('../sync/codec.js');
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await context.addInitScript(() => {
+    window.showDirectoryPicker = async () => (await navigator.storage.getDirectory()).getDirectoryHandle('Sync', { create: true });
+    // For the test to look in the library's folder.
+    window.libraryFolder = async () => (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Sync')).getDirectoryHandle('Seymour')).getDirectoryHandle('Personal'));
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const opened = () => page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
+  await opened();
+  await page.evaluate((c) => window.seymour.library.change(c), [FEED]);
+  await page.locator('button:has-text("Choose a folder")').click();
+  await page.waitForFunction(() => /Last synced/.test(document.querySelector('.data__sync')?.textContent ?? ''), null, { timeout: 15000 });
+  assert.match(await page.locator('.data').first().textContent(), /Library Personal, in Sync\/Seymour\/Personal/);
+  assert.match(await page.locator('.data__sync').textContent(), /0 changes waiting to be sent/);
+  const files = await page.evaluate(async () => {
+    const out = [];
+    for await (const [name, entry] of (await window.libraryFolder()).entries()) {
+      if (entry.kind === 'file') out.push(name);
+      else for await (const [inner] of entry.entries()) out.push(`${name}/${inner}`);
+    }
+    return out.sort();
+  });
+  const device = await page.evaluate(() => window.seymour.library.info.deviceId);
+  assert.deepEqual(files.filter((f) => !f.endsWith('.crswap')), [`devices/${device}.json`, 'library.json', `logs/${device}-0000000001-0000000001.seylog`]);
+
+  // Another device's log, made here with the same file format, arrives with Sync now.
+  const libraryId = JSON.parse(await page.evaluate(async () => (await (await (await window.libraryFolder()).getFileHandle('library.json')).getFile()).text())).id;
+  const other = 'bbbbbbbbbbbb';
+  const stamp = (n) => (Date.now() + n).toString(36).padStart(9, '0') + '00000' + other;
+  const log = await encodeFile({ kind: 'log', library: libraryId, device: other, first: 1, last: 2 }, [
+    { h: stamp(1), o: 'put', t: 'Feeds', k: 'feed-other', v: { ...FEED.v, Name: 'From the other computer', FeedURL: 'https://other.example/feed.xml' } },
+    { h: stamp(2), o: 'put', t: 'Items', k: 'item-other', v: { ...ITEM.v, FeedID: 'feed-other', Name: 'Written on the other computer' } },
+  ]);
+  await page.evaluate(async ({ name, bytes }) => {
+    const w = await (await (await (await window.libraryFolder()).getDirectoryHandle('logs')).getFileHandle(name, { create: true })).createWritable();
+    await w.write(new Uint8Array(bytes));
+    await w.close();
+  }, { name: `${other}-0000000001-0000000002.seylog`, bytes: [...log] });
+  await page.locator('button:has-text("Sync now")').click();
+  await until(page, async () => (await window.seymour.library.query('items.view', { view: 'all' })).some((i) => i.name === 'Written on the other computer'), null, { timeout: 15000 });
+
+  // After a reload the folder is found again, and a change goes out about 2 seconds later
+  // with nothing asked.
+  await page.reload({ waitUntil: 'networkidle' });
+  await opened();
+  await page.evaluate(() => window.seymour.library.change([{ o: 'set', t: 'Feeds', k: 'feed-test', v: { Name: 'Renamed here' } }]));
+  await until(page, async () => (await window.seymour.library.query('sync.status')).outbox === 0, null, { timeout: 15000 });
+
+  const logs = await page.evaluate(async () => { const out = []; for await (const [name] of (await (await window.libraryFolder()).getDirectoryHandle('logs')).entries()) out.push(name); return out.sort(); });
+  assert.ok(logs.includes(`${device}-0000000002-0000000002.seylog`), logs.join(', '));
+  assert.deepEqual(await page.evaluate(async () => (await window.seymour.library.query('problems.open')).filter((p) => p.area === 'Sync').map((p) => p.code)), []);
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 // Accessibility (docs/screens.md): every screen passes axe-core's WCAG 2.2 A and AA checks

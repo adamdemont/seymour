@@ -32,7 +32,7 @@ const ITEM_TYPES = ['Article', 'Post', 'Discussion', 'Episode', 'Video', 'Event'
 const TITLE_IDS = ['tv/95480', 'movie/603', 'book/OL45804W', 'game/1942'];
 const MINUTE = 60_000;
 
-function random(seed) {
+export function random(seed) {
   let s = seed >>> 0;
   const next = () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; };
   const int = (n) => Math.floor(next() * n);
@@ -65,8 +65,9 @@ const fetched = (f, n, filing, version = 0) => ({
 });
 const trash = (on, withKey = null) => ({ TrashedAt: on ? 4_000 : null, TrashedWith: on ? withKey : null });
 
-// One random change on device d, of the kinds the app makes, on rows d can see.
-function act(d, r, stats) {
+// One random change on device d, of the kinds the app makes, on rows d can see. Also
+// drives syncer.test.js's devices, which sync through a folder instead.
+export function act(d, r, stats) {
   const feeds = keys(d, 'SELECT Key FROM Feeds');
   const items = keys(d, 'SELECT Key FROM Items');
   const cats = keys(d, "SELECT Key FROM Categories WHERE CategoryLevel = 'Category'");
