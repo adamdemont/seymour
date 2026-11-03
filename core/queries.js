@@ -292,6 +292,24 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Your own charts (0.9.4): a measure by a grouping, drawn as the definition says.
+  'dashboard.charts': {
+    sql: `SELECT Key AS key, Name AS name, Definition AS definition, Position AS position, IsVisible AS visible FROM DashboardWidgets WHERE WidgetType = 'chart' ORDER BY Position, Name COLLATE NOCASE`,
+    tables: ['DashboardWidgets'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  'dashboard.chart': {
+    // measure: items | unread | read | favorites; grouping: category | feed | type | author | month | weekday
+    sql: `${DASH_WITH} SELECT
+        CASE ? WHEN 'category' THEN coalesce(c.Name, '') WHEN 'feed' THEN coalesce(f.Name, '') WHEN 'type' THEN i.ItemType WHEN 'author' THEN coalesce(i.AuthorName, '')
+          WHEN 'month' THEN strftime('%Y-%m', i.PublishedAt / 1000, 'unixepoch', 'localtime') ELSE strftime('%w', i.PublishedAt / 1000, 'unixepoch', 'localtime') END AS label,
+        CASE ? WHEN 'unread' THEN sum(i.IsUnread) WHEN 'read' THEN sum(i.ReadAt IS NOT NULL) WHEN 'favorites' THEN sum(i.FavoritedAt IS NOT NULL) ELSE count(*) END AS value
+      FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE ${DASH_WHERE} GROUP BY label ORDER BY CASE WHEN ? IN ('month', 'weekday') THEN label END, value DESC LIMIT 24`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ grouping = 'category', measure = 'items', from = 0, categoryKey = null }) => [categoryKey ?? '', grouping, measure, from, categoryKey, grouping],
+  },
   // Saved searches (0.5.15): the filters, by key, in your order.
   'searches.all': {
     sql: `SELECT Key AS key, Name AS name, Filters AS filters, Position AS position FROM SavedSearches ORDER BY Position, Name COLLATE NOCASE`,
