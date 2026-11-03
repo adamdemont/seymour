@@ -68,3 +68,12 @@ test('each sort order and the busy lists read from an index instead of sorting e
   assert.match(plan('totals.sidebar', {}), /ItemsTrash/);
   db.close();
 });
+
+test('the player\'s lists read their indexes: half-finished items through ItemsHalfFinished, the next episode through its feed', async () => {
+  const db = await openLibrary();
+  const plan = (name, p) => db.selectObjects(`EXPLAIN QUERY PLAN ${sqlOf(QUERIES[name], p)}`, QUERIES[name].bind(p)).map((r) => r.detail).join('; ');
+  assert.match(plan('items.halfFinished', { type: 'Episode' }), /INDEX ItemsHalfFinished\b/);
+  assert.doesNotMatch(plan('items.halfFinished', { type: 'Episode' }), /TEMP B-TREE/);
+  assert.match(plan('player.next', { key: 'k' }), /INDEX ItemsFeed\b/);
+  db.close();
+});

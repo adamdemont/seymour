@@ -1,4 +1,5 @@
 import { fetchOne, fetchBatch } from './feeds.js';
+import { podcastIndexSearch, podcastIndexReady } from './podcast-index.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
@@ -94,6 +95,8 @@ function publicConfig(env) {
     dropbox: env.DROPBOX_APP_KEY ? { appKey: env.DROPBOX_APP_KEY, ready: true } : null,
     // Ready only with both: the id goes into the sign-in address, the secret only to Box.
     box: env.BOX_CLIENT_ID ? { clientId: env.BOX_CLIENT_ID, ready: Boolean(env.BOX_CLIENT_SECRET) } : null,
+    // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
+    podcastIndex: { ready: podcastIndexReady(env) },
   };
 }
 
@@ -218,7 +221,26 @@ async function withinLimits(request, env) {
   return results.every((r) => r.success);
 }
 
+// Outside services with Seymour's keys (/api/svc/<service>/..., docs/api-access.md): each
+// device gets its own allowance per service a minute (LIMIT_SERVICE), on top of the
+// limits every relay request has.
+async function serviceAllowed(request, env, service) {
+  if (!env.LIMIT_SERVICE) return true;
+  const device = (request.headers.get('x-seymour-device') || '').slice(0, 64) || `ip:${request.headers.get('cf-connecting-ip') || 'unknown'}`;
+  return (await env.LIMIT_SERVICE.limit({ key: `${service}:${device}` })).success;
+}
+
 async function api(request, env, ctx, url) {
+  if (url.pathname.startsWith('/api/svc/')) {
+    if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only answers Seymour.');
+    if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");
+    if (url.pathname === '/api/svc/podcastIndex/search') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'podcastIndex'))) return slowDown();
+      return podcastIndexSearch(request, env, ctx, url);
+    }
+    return fail(404, 'not_found', 'No such service.');
+  }
   if (url.pathname === '/api/fetch' || url.pathname === '/api/fetch-batch') {
     if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only fetches for Seymour.');
     if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");

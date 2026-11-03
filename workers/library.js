@@ -12,6 +12,7 @@ import { harden } from '../db/file-check.js';
 import { registerPlainText } from '../db/plain-text.js';
 import { LibraryOps } from './library-ops.js';
 import { LocalFolder, rememberedFolder } from '../sync/folder.js';
+import '../modules/queries.js'; // the modules' named queries, beside the core's
 
 const POOL = 'seymour';
 

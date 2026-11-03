@@ -2,7 +2,10 @@
 // widens it by accident; and the cloud connectors (sync/cloud/) need nothing beyond it:
 // their APIs are requests connect-src already allows, and their sign-in pages are
 // top-level navigations, which the policy doesn't govern. No provider's script, style or
-// frame runs in Seymour, and no other site can be put in a frame.
+// frame runs in Seymour, and no other site can be put in a frame. The shared player needs
+// media-src alone: audio from any https host, from Seymour (the relay, for plain-http
+// episodes) and from saved files; the app's Chromium test plays one under the real
+// headers (app/app.test.js).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,4 +62,18 @@ test('cloud storage needs nothing more: its APIs are allowed requests, and no pr
   for (const host of ['https://apis.google.com', 'https://docs.google.com', 'https://www.dropbox.com', 'https://login.microsoftonline.com', 'https://account.box.com']) {
     assert.ok(!allows(APP['frame-src'], host) && !allows(APP['script-src'], host), host);
   }
+});
+
+test('media plays from https hosts, Seymour and saved files only', () => {
+  assert.deepEqual(APP['media-src'], ["'self'", 'blob:', 'https:']);
+  for (const loose of ['http:', 'data:', '*', "'unsafe-inline'", "'unsafe-eval'"]) assert.ok(!APP['media-src'].includes(loose), `media-src has no ${loose}`);
+  assert.match(headers(APP)['Content-Security-Policy'], /(^|; )media-src 'self' blob: https:(;|$)/);
+  assert.deepEqual(SPIKE['media-src'], APP['media-src']);
+});
+
+test('playing opens nothing else: plain-http addresses are upgraded, autoplay is Seymour\'s and YouTube\'s alone', () => {
+  assert.deepEqual(APP['upgrade-insecure-requests'], []);
+  const h = headers(APP);
+  assert.match(h['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com"\)/);
+  assert.match(h['Permissions-Policy'], /microphone=\(\)/);
 });

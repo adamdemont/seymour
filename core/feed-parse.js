@@ -27,6 +27,10 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} location events
  * @property {number | null} duration seconds (podcasts)
  * @property {string | null} commentsUrl
+ * @property {string | null} transcriptUrl episodes: the transcript the feed offers, filled in by a module's refinement
+ * @property {string | null} chaptersUrl episodes: the chapters file, the same way
+ * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
+ *   (podcast:transcript, itunes:episodeType...), as parsed, for modules to refine (core/modules.js)
  */
 
 /**
@@ -122,6 +126,21 @@ function namespaces(/** @type {any} */ root) {
   return out;
 }
 
+// The namespaced elements read above, so `extra` carries only what modules might want.
+const READ_HERE = new Set(['content:encoded', 'dc:creator', 'dc:date', 'dc:language', 'atom:updated', 'atom:link', 'itunes:author', 'itunes:summary', 'itunes:duration', 'itunes:image']);
+// An element bigger than this (a long summary under another name) isn't worth carrying.
+const EXTRA_MAX = 2000;
+
+/** An item's namespaced elements this reader leaves alone, small ones only. @param {any} item */
+function extrasOf(item) {
+  /** @type {Record<string, unknown>} */ const out = {};
+  for (const [k, v] of Object.entries(item ?? {})) {
+    if (!k.includes(':') || k.startsWith('@') || READ_HERE.has(k) || k.startsWith('media:')) continue;
+    if (JSON.stringify(v).length <= EXTRA_MAX) out[k] = v;
+  }
+  return out;
+}
+
 /** @param {any} item */
 function enclosureOf(item, /** @type {string | null} */ base) {
   const e = item.enclosure?.[0] ?? item['media:content']?.find((/** @type {any} */ m) => /^(audio|video)\//.test(m['@type'] ?? '')) ?? null;
@@ -152,7 +171,7 @@ function categoriesOf(item) {
 
 /** @returns {ParsedItem} */
 function blank() {
-  return { externalId: '', url: null, name: '', author: null, publishedAt: 0, updatedAt: null, summary: null, content: null, image: null, enclosure: null, categories: [], startTime: null, endTime: null, allDay: false, location: null, duration: null, commentsUrl: null };
+  return { externalId: '', url: null, name: '', author: null, publishedAt: 0, updatedAt: null, summary: null, content: null, image: null, enclosure: null, categories: [], startTime: null, endTime: null, allDay: false, location: null, duration: null, commentsUrl: null, transcriptUrl: null, chaptersUrl: null, extra: {} };
 }
 
 /** Fills in the id and title an item is missing; says what was missing. */
@@ -194,6 +213,7 @@ function rss(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.categories = categoriesOf(i);
     it.duration = seconds(nonEmpty(text(i['itunes:duration'])));
     it.commentsUrl = abs(nonEmpty(text(i.comments)), link);
+    it.extra = extrasOf(i);
     return finish(it, problems);
   });
   return /** @type {ParsedFeed} */ ({
@@ -263,6 +283,7 @@ function atom(/** @type {any} */ root, /** @type {string | null} */ base) {
     }
     it.categories = categoriesOf(e);
     it.commentsUrl = atomLink(e.link, entryBase, 'replies');
+    it.extra = extrasOf(e);
     return finish(it, problems);
   });
   return /** @type {ParsedFeed} */ ({

@@ -1,7 +1,9 @@
-// The reader (docs/screens.md, "The reader"): an Article in v0.1. Above the text, the
-// title, feed, author, date and reading time; the text, sanitized; then the original's
-// link. Star, Read later, mark unread, delete, next and previous. Opening marks it read
-// unless Reading settings say otherwise (0.7.7).
+// The reader (docs/screens.md, "The reader"). Above the text, the title, feed, author,
+// date and reading time, then what the item's type needs: an episode's player (the core's,
+// 0.7.27) and its type's own part beside it (a transcript, from the module); the text,
+// sanitized; then the original's link. Star, Read later (Listen later...), mark unread,
+// delete, next and previous. Opening marks it read unless Reading settings say otherwise
+// (0.7.7); opening an episode plays it when its type says so (Start playing immediately).
 
 import { useEffect, useState, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
@@ -16,8 +18,9 @@ import { CategoryPicker, TagPicker } from '../components/Filing.jsx';
 import { fileItem } from '@core/taxonomy.js';
 import { setItemType } from '@core/feed-actions.js';
 import { setSetting } from '@core/settings.js';
-import { allModules as modules } from '@core/modules.js';
-import { allModules } from '@core/modules.js';
+import { allModules, itemType, loadPart } from '@core/modules.js';
+import { playable, opened } from '@core/player.js';
+import { PlayerPanel } from '../components/Player.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
 import { library } from '@core/library.js';
@@ -25,6 +28,19 @@ import { wantsFullText } from '@core/full-text-wants.js';
 // The extractor loads only when an article is wanted.
 const fullText = () => import('@core/full-text.js');
 
+
+/** The item type's own part of the reader, loaded the first time one is shown. @param {{ item: any }} props */
+function TypePart({ item }) {
+  const loader = itemType(item.type)?.reader;
+  const [Part, setPart] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    let alive = true;
+    setPart(null);
+    loadPart(loader).then((p) => { if (alive) setPart(() => p); });
+    return () => { alive = false; };
+  }, [loader]);
+  return Part ? <Part item={item} /> : null;
+}
 
 /**
  * @param {{ itemKey: string, listHref: string, neighbors?: { prev: string | null, next: string | null }, onClose?: () => void }} props
@@ -36,6 +52,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   useEffect(() => {
     if (item && item.unread && markOnOpen) markRead([item.key], true);
   }, [item?.key, item?.unread, markOnOpen]);
+  // An episode opened by a tap or a key plays at once if its type says so (3.5.3).
+  useEffect(() => { if (item && playable(item)) opened(item); }, [item?.key]);
   const sameTab = setting('links_same_tab') === true;
   // The shortcuts while an item is open (core/shortcuts.js).
   useEffect(() => setHandlers({
@@ -74,7 +92,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const exactDates = setting('dates') === 'exact';
   const html = article === 'summary' ? (item.content ?? item.summary) : (item.fullContent ?? item.content ?? item.summary);
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
-  const laterKey = modules().flatMap((m) => m.itemTypes).find((it) => it.type === item.type)?.later ?? 'items.readLater';
+  const laterKey = itemType(item.type)?.later ?? 'items.readLater';
   const proxy = setting('image_proxy') !== false;
   return (
     // An aside named by the item's title, as while it loads: the reader sits beside the list's
@@ -115,6 +133,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             </label>
           </div>
         </header>
+        {playable(item) && <PlayerPanel item={item} />}
+        <TypePart item={item} />
         {item.imageUrl && !/<img/i.test(html ?? '') && <img class="reader__image" src={item.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
         <ItemText html={html} base={item.url} proxy={proxy} class="reader__text item-text" />
         {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}

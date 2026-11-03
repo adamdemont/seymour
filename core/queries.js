@@ -10,13 +10,13 @@
 
 const PAGE = 200;
 
-/** What every Items list row carries. */
-const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
+/** What every Items list row carries (modules' queries use it too). */
+export const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
   b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
-const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
+export const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
 const ITEM_FROM = `FROM Items i ${ITEM_JOINS}`;
 
 // A list that has to sort (a tag, a category branch, search, the filter panel) sorts the
@@ -200,6 +200,24 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ page = 0, limit = PAGE }) => [limit, page * limit],
   },
+  // Half-finished items of one type, newest first (0.7.28): the sidebar's Episodes entry
+  // opens to show them. Through ItemsHalfFinished, which holds only part-played items.
+  'items.halfFinished': {
+    // ItemsType would walk every episode newest first looking for part-played ones.
+    sql: `SELECT ${ITEM_ROW} FROM Items i INDEXED BY ItemsHalfFinished ${ITEM_JOINS} WHERE i.PlaybackPosition > 0 AND NOT i.InTrash AND +i.ItemType = ? ORDER BY i.PublishedAt DESC LIMIT ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ type = 'Episode', limit = 5 }) => [type, limit],
+  },
+  // What the player plays next when nothing else says (0.7, Play the next episode): the
+  // same feed's next item of the same type, by date, through ItemsFeed.
+  'player.next': {
+    sql: `SELECT n.Key AS key FROM Items c JOIN Items n ON n.FeedID = c.FeedID AND n.PublishedAt > c.PublishedAt
+      WHERE c.Key = ? AND c.FeedID IS NOT NULL AND NOT n.InTrash AND n.ItemType = c.ItemType ORDER BY n.PublishedAt ASC LIMIT 1`,
+    tables: ['Items'],
+    shape: 'value',
+    bind: ({ key }) => [key],
+  },
   // A feed's items, newest first; unreadOnly narrows it.
   'items.feed': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.FeedID = (SELECT ID FROM Feeds WHERE Key = ?) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
@@ -240,7 +258,8 @@ export const QUERIES = {
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
-      b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText
+      b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
+      b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',
@@ -263,7 +282,7 @@ export const QUERIES = {
     sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason,
       f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
       f.FullText AS fullText, f.CheckEveryMinutes AS checkEvery, f.SendNotices AS sendNotices, f.PreviousFeedURLs AS previousUrls, f.LastFetchedAt AS lastFetchedAt, f.LastSuccessAt AS lastSuccessAt,
-      f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.KeepOffline AS keepOffline, f.CreatedAt AS createdAt,
+      f.ErrorCount AS errors, f.NextFetchAt AS nextFetchAt, f.KeepOffline AS keepOffline, f.CreatedAt AS createdAt, f.PlaybackOptions AS playbackOptions,
       c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread, coalesce(t.TrackersRemoved, 0) AS trackers
       FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID LEFT JOIN TotalsFeed t ON t.FeedID = f.ID WHERE f.Key = ?`,
     tables: ['Feeds', 'Categories', 'TotalsFeed'],
@@ -572,6 +591,20 @@ export const QUERIES = {
     bind: () => [],
   },
 };
+
+/**
+ * Adds a module's named queries, named under the module ('podcasts.upNext'), so the
+ * library worker can run them and the page knows what they read (core/modules.js,
+ * modules/queries.js). Adding the same query twice changes nothing; another query under a
+ * name already taken is refused.
+ * @param {Record<string, any>} more
+ */
+export function addQueries(more) {
+  for (const [name, q] of Object.entries(more)) {
+    if (QUERIES[name] && QUERIES[name] !== q) throw new Error(`a query named ${name} already exists`);
+    QUERIES[name] = q;
+  }
+}
 
 /** Which queries read a table that changed. */
 export function queriesReading(/** @type {Iterable<string>} */ tables) {

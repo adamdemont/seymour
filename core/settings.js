@@ -11,11 +11,12 @@
 import { signal, computed, effect } from '@preact/signals';
 import { library } from './library.js';
 import { THEMES } from './themes.js';
+import { moduleSettings } from './modules.js';
 
 /**
  * @typedef {object} SettingDef
  * @property {string} key
- * @property {'appearance' | 'reading' | 'updates' | 'storage' | 'data' | 'logs' | 'privacy'} section
+ * @property {string} section the core's (appearance, reading, playback, updates, storage, data, logs) or a module's own
  * @property {'choice' | 'switch' | 'number' | 'time' | 'json'} type
  * @property {boolean} [hidden] kept by the app, not shown on the Settings screen
  * @property {unknown} fallback the default
@@ -24,6 +25,7 @@ import { THEMES } from './themes.js';
  * @property {number} [max]
  * @property {number} [step]
  * @property {boolean} [device] kept on this device whatever the section
+ * @property {'percent' | 'seconds'} [unit] how a number reads beside its slider
  */
 
 /** @type {readonly SettingDef[]} */
@@ -62,6 +64,16 @@ export const SETTINGS = [
   { key: 'single_key_shortcuts', section: 'reading', type: 'switch', fallback: true },
   { key: 'swipe_left', section: 'reading', type: 'choice', fallback: 'read', options: ['read', 'star', 'save', 'none'] },
   { key: 'swipe_right', section: 'reading', type: 'choice', fallback: 'save', options: ['read', 'star', 'save', 'none'] },
+  // Playback (0.7.27, 3.5.3): every player shares these; a podcast can have its own speed,
+  // skips and next-episode choice (Feeds.PlaybackOptions, 3.5.5).
+  { key: 'resume_playback', section: 'playback', type: 'switch', fallback: true },
+  { key: 'resume_after_seconds', section: 'playback', type: 'number', fallback: 15, min: 0, max: 120, step: 5, unit: 'seconds' },
+  { key: 'mark_read_when_finished', section: 'playback', type: 'switch', fallback: true },
+  { key: 'playback_speed', section: 'playback', type: 'number', fallback: 100, min: 50, max: 300, step: 5, unit: 'percent' },
+  { key: 'skip_seconds', section: 'playback', type: 'number', fallback: 30, min: 5, max: 120, step: 5, unit: 'seconds' },
+  { key: 'lock_screen_controls', section: 'playback', type: 'switch', fallback: true },
+  { key: 'play_next', section: 'playback', type: 'switch', fallback: true },
+  { key: 'player_item', section: 'playback', type: 'json', fallback: null, hidden: true, device: true }, // what this device's player holds, so it's there after a reload
   // Updates (0.4.10, 0.4.12)
   { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
   { key: 'feeds_at_once', section: 'updates', type: 'number', fallback: 4, min: 1, max: 8, step: 1, device: true },
@@ -75,6 +87,8 @@ export const SETTINGS = [
 ];
 
 const DEFS = new Map(SETTINGS.map((d) => [d.key, d]));
+/** Every setting: the core's, then each module's (core/modules.js). */
+export const allSettings = () => [...SETTINGS, ...moduleSettings()];
 /** Sections this device keeps to itself (docs/data-model.md, "Settings that follow you"). */
 const OWN_SECTIONS = ['appearance'];
 
@@ -105,7 +119,7 @@ load();
 
 /** The current value of a setting, or its default. Reading it in a component subscribes. */
 export function setting(/** @type {string} */ key) {
-  const def = DEFS.get(key);
+  const def = definition(key);
   const v = values.value[key];
   if (v === undefined || v === null) return def?.fallback;
   if (def?.type === 'number' && typeof v !== 'number') return Number(v) || def.fallback;
@@ -116,7 +130,7 @@ export const isDevice = (/** @type {SettingDef} */ def) => def.device || OWN_SEC
 
 /** Writes a setting where it belongs. Resolves when the library has it. */
 export async function setSetting(/** @type {string} */ key, /** @type {unknown} */ value) {
-  const def = DEFS.get(key);
+  const def = definition(key);
   if (!def) throw new Error(`no setting ${key}`);
   // Shown at once; the library's answer confirms it.
   values.value = { ...values.value, [key]: value };
@@ -131,7 +145,7 @@ export async function setSetting(/** @type {string} */ key, /** @type {unknown} 
   }
 }
 
-export const definition = (/** @type {string} */ key) => DEFS.get(key) ?? null;
+export const definition = (/** @type {string} */ key) => DEFS.get(key) ?? moduleSettings().find((d) => d.key === key) ?? null;
 
 /* ------------------------------------------------------------------ the theme */
 
