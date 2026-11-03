@@ -282,3 +282,12 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .storage__meter { padding: var(--space-3); display: grid; gap: var(--space-2); }
 .storage__bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
 .storage__bar span { display: block; height: 100%; background: var(--accent); }
+
+/* The row menu and swipes. */
+.rowmenu { position: fixed; z-index: 35; }
+.rowmenu .sy-menu__item { width: 100%; border: 0; background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
+.sy-row { touch-action: pan-y; }
+.sy-row.is-swiping { transition: none; position: relative; }
+.sy-row.is-swiping::after { content: attr(data-swipe); position: absolute; top: 50%; transform: translateY(-50%); color: var(--accent-text); font-size: 12px; }
+.sy-row.is-swiping[data-swipe]:not([style*="translateX(-"])::after { right: 100%; margin-right: var(--space-2); }
+.sy-row.is-swiping[style*="translateX(-"]::after { left: 100%; margin-left: var(--space-2); }

@@ -6,7 +6,12 @@ import { Icon } from './Icon.jsx';
 import { when, exact } from '@core/time.js';
 import { navigate } from '@core/router.js';
 import { setting } from '@core/settings.js';
-import { favorite } from '@core/actions.js';
+import { favorite, markRead, save } from '@core/actions.js';
+import { useRef, useState } from 'preact/hooks';
+import { RowMenu } from './RowMenu.jsx';
+
+const SWIPE_PX = 72;
+const HOLD_MS = 500;
 
 /** @param {{ row: any, selected?: boolean, href: string, color?: string | null, picked?: boolean, onPick?: () => void, picking?: boolean }} props */
 export function ItemRow({ row, selected = false, href, color: given, picked = false, onPick, picking = false }) {
@@ -16,10 +21,48 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
   const exactDates = setting('dates') === 'exact';
   const open = (/** @type {MouseEvent} */ e) => {
     if (e.target instanceof Element && e.target.closest('button, a')) return;
+    if (swiped.current) { swiped.current = false; return; }
     navigate(href);
   };
+  // The row's menu (0.7.14) and swipes (0.7.15).
+  const [menu, setMenu] = useState(/** @type {{ x: number, y: number } | null} */ (null));
+  const [offset, setOffset] = useState(0);
+  const touch = useRef(/** @type {{ x: number, y: number, t: number, timer: ReturnType<typeof setTimeout> | null } | null} */ (null));
+  const swiped = useRef(false);
+  const swipeLeft = String(setting('swipe_left') ?? 'read');
+  const swipeRight = String(setting('swipe_right') ?? 'save');
+  const act = (/** @type {string} */ what) => {
+    if (what === 'read') markRead([row.key], !!row.unread);
+    else if (what === 'star') favorite(row.key, !row.favorite);
+    else if (what === 'save') save(row.key, !row.saved);
+  };
+  const onPointerDown = (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType === 'mouse' || (e.target instanceof Element && e.target.closest('button, a, input'))) return;
+    const timer = setTimeout(() => { touch.current = null; setMenu({ x: e.clientX, y: e.clientY }); }, HOLD_MS);
+    touch.current = { x: e.clientX, y: e.clientY, t: Date.now(), timer };
+  };
+  const onPointerMove = (/** @type {PointerEvent} */ e) => {
+    const s = touch.current;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) { if (s.timer) { clearTimeout(s.timer); s.timer = null; } }
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) setOffset(Math.max(-120, Math.min(120, dx)));
+  };
+  const onPointerEnd = (/** @type {PointerEvent} */ e) => {
+    const s = touch.current;
+    if (!s) return;
+    if (s.timer) clearTimeout(s.timer);
+    touch.current = null;
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) >= SWIPE_PX) { swiped.current = true; act(dx < 0 ? swipeLeft : swipeRight); }
+    else if (Math.abs(dx) > 8) swiped.current = true;
+    setOffset(0);
+  };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}>
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}${offset ? ' is-swiping' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={open}
+      onContextMenu={(e) => { if (e.target instanceof Element && e.target.closest('button, a, input')) return; e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
+      style={offset ? `transform:translateX(${offset}px)` : undefined} data-swipe={offset < 0 ? swipeLeft : offset > 0 ? swipeRight : undefined}>
       {onPick && (
         <td class={`items__pick${picking ? ' is-picking' : ''}`}>
           <label class="sy-check" onClick={(e) => e.stopPropagation()}>
@@ -40,6 +83,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
       <td class="sy-row__date meta sy-num" title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</td>
       <td class="items__star">
         <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
+        {menu && <RowMenu row={row} href={href} at={menu} onClose={() => setMenu(null)} />}
       </td>
     </tr>
   );

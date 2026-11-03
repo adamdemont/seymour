@@ -44,6 +44,8 @@ export const SETTINGS = [
   { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
   { key: 'image_proxy', section: 'reading', type: 'switch', fallback: true },
   { key: 'single_key_shortcuts', section: 'reading', type: 'switch', fallback: true },
+  { key: 'swipe_left', section: 'reading', type: 'choice', fallback: 'read', options: ['read', 'star', 'save', 'none'] },
+  { key: 'swipe_right', section: 'reading', type: 'choice', fallback: 'save', options: ['read', 'star', 'save', 'none'] },
   // Updates (0.4.10, 0.4.12)
   { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
   { key: 'feeds_at_once', section: 'updates', type: 'number', fallback: 4, min: 1, max: 8, step: 1, device: true },
