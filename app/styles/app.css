@@ -378,3 +378,5 @@ html[data-setup="true"] body, .setup { background: #000; }
 .about { padding: var(--space-3) var(--space-4) var(--space-8); display: grid; gap: var(--space-3); max-width: 760px; }
 .about__head { display: flex; align-items: center; gap: var(--space-3); } .about__head p { margin: 0; }
 .about__panel { padding: var(--space-3); display: grid; gap: var(--space-2); } .about__panel h2, .about__panel p { margin: 0; }
+.toolbar__export { position: relative; } .toolbar__export .columns__menu { right: 0; }
+.columns__menu .sy-menu__item { width: 100%; border: 0; background: transparent; color: var(--ink); cursor: pointer; text-align: left; }

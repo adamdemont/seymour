@@ -10,6 +10,10 @@ import { setting } from '@core/settings.js';
 import { render, help } from '../../db/log-catalog.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
+import { route } from '@core/router.js';
+import { LEVELS, AREAS } from '../../db/log-catalog.js';
+
+const VIEWS = ['attention', 'workedAround', 'timeline'];
 import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
@@ -46,13 +50,26 @@ function Problem({ p }) {
 
 export function LogsScreen() {
   const debug = setting('log_level') === 'Debug';
+  const view = VIEWS.includes(route.value.params.key ?? '') ? /** @type {string} */ (route.value.params.key) : 'attention';
+  const level = LEVELS.includes(/** @type {any} */ (route.value.query.get('level'))) ? route.value.query.get('level') : null;
+  const area = AREAS.includes(/** @type {any} */ (route.value.query.get('area'))) ? route.value.query.get('area') : null;
   const problems = useQuery('problems.open');
-  const logs = useQuery('logs.recent', { debug });
-  const open = /** @type {any[]} */ (problems.result.value ?? []);
+  const logs = useQuery('logs.recent', { debug: debug || level === 'Debug', level, area });
+  const allOpen = /** @type {any[]} */ (problems.result.value ?? []);
+  const open = allOpen.filter((p) => (view === 'workedAround' ? p.level === 'Warning' : p.level === 'Error') && (!area || p.area === area));
   const rows = /** @type {any[]} */ (logs.result.value ?? []);
+  const link = (/** @type {string} */ v, /** @type {Record<string, string | null>} */ q = {}) => { const qs = new URLSearchParams(); const merged = { level, area, ...q }; for (const [k, val] of Object.entries(merged)) if (val) qs.set(k, val); const str = qs.toString(); return `/logs/${v}${str ? `?${str}` : ''}`; };
   return (
     <>
-    <Sidebar label={t('logs.title')} title={t('logs.title')}><div class="sy-side side__list" /></Sidebar>
+    <Sidebar label={t('logs.title')} title={t('logs.title')}>
+      <nav class="sy-side side__list" aria-label={t('logs.title')}>
+        {VIEWS.map((v) => <a key={v} href={link(v)} class="body" aria-current={view === v ? 'page' : undefined}><span class="sy-side__name">{t(`logs.view.${v}`)}</span><span class="sy-count caption sy-num">{v === 'attention' ? (allOpen.filter((p) => p.level === 'Error').length || '') : v === 'workedAround' ? (allOpen.filter((p) => p.level === 'Warning').length || '') : ''}</span></a>)}
+        <div class="sy-side__group caption">{t('logs.levels')}</div>
+        {LEVELS.map((l) => <a key={l} href={link('timeline', { level: level === l ? null : l })} class="body" aria-current={level === l ? 'page' : undefined}><span class="sy-side__name">{t(`logs.level.${l}`)}</span></a>)}
+        <div class="sy-side__group caption">{t('logs.areas')}</div>
+        {AREAS.map((a) => <a key={a} href={link(view, { area: area === a ? null : a })} class="body" aria-current={area === a ? 'page' : undefined}><span class="sy-side__name">{a}</span></a>)}
+      </nav>
+    </Sidebar>
     <main class="frame__main" aria-labelledby="screen-title">
       <div class="toolbar">
         <MenuButton />
@@ -61,14 +78,14 @@ export function LogsScreen() {
         <a class="sy-btn sy-btn--quiet label" href="/settings/logs"><Icon name="settings" />{t('logs.settings')}</a>
       </div>
       <div class="list logs">
-        {open.length > 0 && (
+        {view !== 'timeline' && (
           <section class="logs__section" aria-labelledby="logs-attention">
-            <h2 class="section-title" id="logs-attention">{t('logs.attention', { n: open.length })}</h2>
-            <div class="logs__problems">{open.map((p) => <Problem key={p.id} p={p} />)}</div>
+            <h2 class="section-title" id="logs-attention">{view === 'workedAround' ? t('logs.workedAround', { n: open.length }) : t('logs.attention', { n: open.length })}</h2>
+            {open.length === 0 ? <p class="body muted">{t(`logs.${view === 'workedAround' ? 'nothingWorkedAround' : 'nothingAttention'}`)}</p> : <div class="logs__problems">{open.map((p) => <Problem key={p.id} p={p} />)}</div>}
           </section>
         )}
-        <section class="logs__section" aria-labelledby="logs-timeline">
-          <h2 class="section-title" id="logs-timeline">{t('logs.timeline')}</h2>
+        {view === 'timeline' && <section class="logs__section" aria-labelledby="logs-timeline">
+          <h2 class="section-title" id="logs-timeline">{t('logs.timeline')}{level ? ` · ${t(`logs.level.${level}`)}` : ''}{area ? ` · ${area}` : ''}</h2>
           {logs.loading.value ? null : rows.length === 0 ? (
             <EmptyState icon="logs" title={t('logs.empty.title')} text={t('logs.empty.text')} />
           ) : (
@@ -83,7 +100,7 @@ export function LogsScreen() {
               ))}
             </ol>
           )}
-        </section>
+        </section>}
       </div>
     </main>
     </>

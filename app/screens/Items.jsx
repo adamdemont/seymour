@@ -20,6 +20,8 @@ import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { ItemCard } from '../components/ItemCard.jsx';
 import { collapseDuplicates, sortRows } from '@core/duplicates.js';
+import { toCsv, toJson, download } from '@core/export-view.js';
+import { exact } from '@core/time.js';
 import { setSetting } from '@core/settings.js';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
@@ -203,6 +205,15 @@ export function ItemsScreen() {
             {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
           </form>
           <span class="sy-select toolbar__layout"><select class="body" aria-label={t('layout.label')} title={typeShown ? t('layout.forType', { type: t(`type.${typeShown}`) }) : t('layout.label')} value={layout} onChange={(e) => pickLayout(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{LAYOUTS.map((l) => <option key={l} value={l}>{t(`layout.${l}`)}</option>)}</select><Icon name="down" /></span>
+          {rows.length > 0 && <details class="columns toolbar__export"><summary class="sy-btn sy-btn--quiet sy-btn--icon" aria-label={t('items.export')} title={t('items.export')}><Icon name="share" /></summary>
+            <div class="sy-menu columns__menu">
+              {/** @type {const} */ (['csv', 'json']).map((fmt) => <button key={fmt} class="sy-menu__item body" type="button" onClick={() => {
+                const cols = [{ key: 'name', label: t('items.column.title') }, ...(showCol('feed') ? [{ key: 'feedName', label: t('items.column.feed') }] : []), ...(showCol('date') ? [{ key: 'published', label: t('items.column.date') }] : []), ...(showCol('length') ? [{ key: 'words', label: t('items.column.length') }] : []), { key: 'url', label: t('feeds.address') }];
+                const data = rows.map((r) => ({ ...r, published: exact(r.publishedAt), url: r.url ?? '' }));
+                download(`seymour-${view.replace(/\W+/g, '-')}.${fmt}`, fmt === 'csv' ? toCsv(cols, data) : toJson(cols, data), fmt === 'csv' ? 'text/csv' : 'application/json');
+              }}><span class="sy-menu__label">{t(`items.export.${fmt}`)}</span></button>)}
+            </div>
+          </details>}
           <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={filtersOpen || view === 'filter' ? 'true' : 'false'} aria-expanded={filtersOpen ? 'true' : 'false'} onClick={() => setFiltersOpen(!filtersOpen)}><Icon name="filter" />{t('filters.title')}</button>
           {unreadKeys.length > 0 && <button class="sy-btn sy-btn--quiet label items__markAll" type="button" onClick={async () => { if (await ask({ title: t('items.markAll'), text: t('items.markAllConfirm', { n: unreadKeys.length }), yes: t('items.markAll') })) markRead(unreadKeys, true, { quiet: false }); }}><Icon name="check" />{t('items.markAll')}</button>}
           <button class="sy-btn sy-btn--icon" type="button" aria-label={t('items.checkNow')} title={t('items.checkNow')} onClick={() => checkNow()}><Icon name="refresh" /></button>

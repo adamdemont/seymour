@@ -15,6 +15,8 @@ import { cleanForLibrary, wordCount } from './clean.js';
 import { keyFor, itemKeyToFetch, storyHash } from '../db/keys.js';
 import { cleanLink } from '../security/trackers.js';
 import { parseRules, matches, actionValues } from './rules.js';
+import { notify } from './notices.js';
+import { t } from './catalog.js';
 import { scriptURL } from './trusted.js';
 import workerUrl from '../workers/fetch.js?worker&url';
 
@@ -277,9 +279,10 @@ export function startChecking() {
   effect(() => {
     const s = library.state.value;
     const inCharge = s.role === 'leader' && s.open;
+    const scheduled = () => checkFeeds().then((r) => { if (r.newItems > 0) notify(t('notice.newItems', { n: r.newItems }), { kind: 'ok', href: '/items/unread' }); }).catch(() => {});
     if (inCharge && !timer) {
-      opening = setTimeout(() => { checkFeeds().catch(() => {}); }, 1500);
-      timer = setInterval(() => { checkFeeds().catch(() => {}); }, 5 * MINUTE); // feeds.due decides what's actually due
+      opening = setTimeout(scheduled, 1500);
+      timer = setInterval(scheduled, 5 * MINUTE); // feeds.due decides what's actually due
     } else if (!inCharge && timer) {
       clearInterval(timer); timer = null;
       if (opening) { clearTimeout(opening); opening = null; }
