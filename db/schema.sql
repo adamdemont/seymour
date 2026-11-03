@@ -615,9 +615,29 @@ CREATE TABLE IF NOT EXISTS TotalsTag (
   Unread INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 -- Months in the device's time zone; counted again when the library opens in another
--- zone (LibraryOps.monthsInZone).
+-- zone (LibraryOps.localTotals).
 CREATE TABLE IF NOT EXISTS TotalsMonth (
   Month TEXT PRIMARY KEY,          -- YYYY-MM
+  Items INTEGER NOT NULL DEFAULT 0
+) STRICT, WITHOUT ROWID;
+-- Days and hours of the week in the device's time zone, for the Dashboard over all time
+-- (0.9.1): activity, progress, the heatmap and charts by weekday or month. Counted again
+-- with the months.
+CREATE TABLE IF NOT EXISTS TotalsDay (
+  Day INTEGER PRIMARY KEY,         -- local days since 1 January 1970
+  Items INTEGER NOT NULL DEFAULT 0,
+  Unread INTEGER NOT NULL DEFAULT 0,
+  Read INTEGER NOT NULL DEFAULT 0,
+  Favorites INTEGER NOT NULL DEFAULT 0,
+  Saved INTEGER NOT NULL DEFAULT 0
+) STRICT;
+CREATE TABLE IF NOT EXISTS TotalsHour (
+  WeekHour INTEGER PRIMARY KEY,    -- 0 to 167: Sunday midnight to Saturday 11 PM
+  Items INTEGER NOT NULL DEFAULT 0
+) STRICT;
+-- Items by author, for the Dashboard's authors over all time; '' holds items without one.
+CREATE TABLE IF NOT EXISTS TotalsAuthor (
+  Author TEXT PRIMARY KEY COLLATE NOCASE,
   Items INTEGER NOT NULL DEFAULT 0
 ) STRICT, WITHOUT ROWID;
 
@@ -635,6 +655,14 @@ BEGIN
   INSERT INTO TotalsMonth (Month, Items)
     VALUES (strftime('%Y-%m', new.PublishedAt / 1000, 'unixepoch', 'localtime'), (1 - new.InTrash))
     ON CONFLICT (Month) DO UPDATE SET Items = Items + excluded.Items;
+  INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved)
+    VALUES (CAST(strftime('%s', new.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400, (1 - new.InTrash), new.IsUnread, (new.ReadAt IS NOT NULL) * (1 - new.InTrash), (new.FavoritedAt IS NOT NULL) * (1 - new.InTrash), (new.SavedAt IS NOT NULL) * (1 - new.InTrash))
+    ON CONFLICT (Day) DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Read = Read + excluded.Read,
+      Favorites = Favorites + excluded.Favorites, Saved = Saved + excluded.Saved;
+  INSERT INTO TotalsHour (WeekHour, Items) VALUES ((CAST(strftime('%s', new.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168, (1 - new.InTrash))
+    ON CONFLICT (WeekHour) DO UPDATE SET Items = Items + excluded.Items;
+  INSERT INTO TotalsAuthor (Author, Items) VALUES (coalesce(new.AuthorName, ''), (1 - new.InTrash))
+    ON CONFLICT (Author) DO UPDATE SET Items = Items + excluded.Items;
 END;
 
 -- Tag totals are taken off here, while the item's tags still exist; the tag rows deleted
@@ -655,6 +683,10 @@ BEGIN
   UPDATE TotalsType SET Items = Items - (1 - old.InTrash), Unread = Unread - old.IsUnread WHERE ItemType = old.ItemType;
   UPDATE TotalsMonth SET Items = Items - (1 - old.InTrash)
     WHERE Month = strftime('%Y-%m', old.PublishedAt / 1000, 'unixepoch', 'localtime');
+  UPDATE TotalsDay SET Items = Items - (1 - old.InTrash), Unread = Unread - old.IsUnread, Read = Read - (old.ReadAt IS NOT NULL) * (1 - old.InTrash),
+    Favorites = Favorites - (old.FavoritedAt IS NOT NULL) * (1 - old.InTrash), Saved = Saved - (old.SavedAt IS NOT NULL) * (1 - old.InTrash) WHERE Day = CAST(strftime('%s', old.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400;
+  UPDATE TotalsHour SET Items = Items - (1 - old.InTrash) WHERE WeekHour = (CAST(strftime('%s', old.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168;
+  UPDATE TotalsAuthor SET Items = Items - (1 - old.InTrash) WHERE Author = coalesce(old.AuthorName, '');
 END;
 
 -- Feed totals: the share changed in place (read, muted, trashed...), or the item moved.
@@ -733,6 +765,46 @@ BEGIN
   INSERT INTO TotalsMonth (Month, Items)
     VALUES (strftime('%Y-%m', new.PublishedAt / 1000, 'unixepoch', 'localtime'), (1 - new.InTrash))
     ON CONFLICT (Month) DO UPDATE SET Items = Items + excluded.Items;
+END;
+
+-- Day totals: what an item counts towards changed on its day (read, starred, trashed...),
+-- worked out once; or its date was corrected, so it moves. Hours: the date, or the Trash.
+CREATE TRIGGER IF NOT EXISTS TotalsItemDayChanged AFTER UPDATE OF ReadAt, Mark, TrashedAt, FeedTrashed, FavoritedAt, SavedAt ON Items
+WHEN old.PublishedAt IS new.PublishedAt AND NOT EXISTS (SELECT 1 FROM TotalsPaused)
+  AND (old.InTrash <> new.InTrash OR old.IsUnread <> new.IsUnread OR (old.ReadAt IS NULL) <> (new.ReadAt IS NULL)
+    OR (old.FavoritedAt IS NULL) <> (new.FavoritedAt IS NULL) OR (old.SavedAt IS NULL) <> (new.SavedAt IS NULL))
+BEGIN
+  INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved)
+    VALUES (CAST(strftime('%s', new.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400, (1 - new.InTrash) - (1 - old.InTrash), new.IsUnread - old.IsUnread,
+      (new.ReadAt IS NOT NULL) * (1 - new.InTrash) - (old.ReadAt IS NOT NULL) * (1 - old.InTrash), (new.FavoritedAt IS NOT NULL) * (1 - new.InTrash) - (old.FavoritedAt IS NOT NULL) * (1 - old.InTrash), (new.SavedAt IS NOT NULL) * (1 - new.InTrash) - (old.SavedAt IS NOT NULL) * (1 - old.InTrash))
+    ON CONFLICT (Day) DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Read = Read + excluded.Read,
+      Favorites = Favorites + excluded.Favorites, Saved = Saved + excluded.Saved;
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsItemDayMoved AFTER UPDATE OF PublishedAt ON Items
+WHEN old.PublishedAt IS NOT new.PublishedAt AND NOT EXISTS (SELECT 1 FROM TotalsPaused)
+BEGIN
+  UPDATE TotalsDay SET Items = Items - (1 - old.InTrash), Unread = Unread - old.IsUnread, Read = Read - (old.ReadAt IS NOT NULL) * (1 - old.InTrash),
+    Favorites = Favorites - (old.FavoritedAt IS NOT NULL) * (1 - old.InTrash), Saved = Saved - (old.SavedAt IS NOT NULL) * (1 - old.InTrash) WHERE Day = CAST(strftime('%s', old.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400;
+  INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved)
+    VALUES (CAST(strftime('%s', new.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400, (1 - new.InTrash), new.IsUnread, (new.ReadAt IS NOT NULL) * (1 - new.InTrash), (new.FavoritedAt IS NOT NULL) * (1 - new.InTrash), (new.SavedAt IS NOT NULL) * (1 - new.InTrash))
+    ON CONFLICT (Day) DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Read = Read + excluded.Read,
+      Favorites = Favorites + excluded.Favorites, Saved = Saved + excluded.Saved;
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsItemHourChanged AFTER UPDATE OF PublishedAt, TrashedAt, FeedTrashed ON Items
+WHEN (old.PublishedAt IS NOT new.PublishedAt OR old.InTrash <> new.InTrash) AND NOT EXISTS (SELECT 1 FROM TotalsPaused)
+BEGIN
+  UPDATE TotalsHour SET Items = Items - (1 - old.InTrash) WHERE WeekHour = (CAST(strftime('%s', old.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168;
+  INSERT INTO TotalsHour (WeekHour, Items) VALUES ((CAST(strftime('%s', new.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168, (1 - new.InTrash))
+    ON CONFLICT (WeekHour) DO UPDATE SET Items = Items + excluded.Items;
+END;
+
+-- Author totals: a changed author (not just its letter case), or in and out of the Trash.
+CREATE TRIGGER IF NOT EXISTS TotalsItemAuthorChanged AFTER UPDATE OF AuthorName, TrashedAt, FeedTrashed ON Items
+WHEN (coalesce(old.AuthorName, '') <> coalesce(new.AuthorName, '') COLLATE NOCASE OR old.InTrash <> new.InTrash) AND NOT EXISTS (SELECT 1 FROM TotalsPaused)
+BEGIN
+  UPDATE TotalsAuthor SET Items = Items - (1 - old.InTrash) WHERE Author = coalesce(old.AuthorName, '');
+  INSERT INTO TotalsAuthor (Author, Items) VALUES (coalesce(new.AuthorName, ''), (1 - new.InTrash))
+    ON CONFLICT (Author) DO UPDATE SET Items = Items + excluded.Items;
 END;
 
 CREATE TRIGGER IF NOT EXISTS TotalsTagAdded AFTER INSERT ON ItemTags

@@ -38,24 +38,30 @@ export class LibraryOps {
     this.log = new Logbook(db, { now, record });
     this.prepared = new Map();
     db.exec({ sql: 'DELETE FROM AppliedRequests WHERE At < ?', bind: [now() - DAY] });
-    this.monthsInZone();
+    this.localTotals();
   }
 
   state(/** @type {string} */ key) { return this.db.selectValue('SELECT Value FROM SyncState WHERE Key = ?', [key]) ?? null; }
   setState(/** @type {string} */ key, /** @type {unknown} */ value) { this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncState (Key, Value) VALUES (?, ?)', bind: [key, value] }); }
 
   /**
-   * TotalsMonth counts months in the device's time zone (its triggers use 'localtime'), so
-   * when the library opens in another zone, the months are counted again, once: about
-   * 150 ms at 100,000 items. Returns whether it counted them.
+   * TotalsMonth, TotalsDay and TotalsHour count in the device's time zone (their triggers
+   * use 'localtime'), and TotalsAuthor came after libraries already had items. So when the
+   * library opens in another zone, or for the first time with these, they are counted
+   * again, once: about 0.4 s at 100,000 items. Returns whether it counted them.
    */
-  monthsInZone() {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (this.state('monthsZone') === zone) return false;
+  localTotals() {
+    const stamp = `${LOCAL_TOTALS} ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
+    if (this.state('localTotals') === stamp) return false;
+    const local = "CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER)";
     this.tx(() => {
-      this.db.exec(`DELETE FROM TotalsMonth;
-        INSERT INTO TotalsMonth (Month, Items) SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime'), count(*) FROM Items WHERE NOT InTrash GROUP BY 1`);
-      this.setState('monthsZone', zone);
+      this.db.exec(`DELETE FROM TotalsMonth; DELETE FROM TotalsDay; DELETE FROM TotalsHour; DELETE FROM TotalsAuthor;
+        INSERT INTO TotalsMonth (Month, Items) SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime'), count(*) FROM Items WHERE NOT InTrash GROUP BY 1;
+        INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved) SELECT ${local} / 86400, count(*), sum(IsUnread), sum(ReadAt IS NOT NULL),
+          sum(FavoritedAt IS NOT NULL), sum(SavedAt IS NOT NULL) FROM Items WHERE NOT InTrash GROUP BY 1;
+        INSERT INTO TotalsHour (WeekHour, Items) SELECT (${local} / 3600 + 96) % 168, count(*) FROM Items WHERE NOT InTrash GROUP BY 1;
+        INSERT INTO TotalsAuthor (Author, Items) SELECT coalesce(AuthorName, '') COLLATE NOCASE, count(*) FROM Items WHERE NOT InTrash GROUP BY 1`);
+      this.setState('localTotals', stamp);
     });
     return true;
   }
@@ -158,7 +164,7 @@ export class LibraryOps {
         tables.add(c.t);
         // A change to a row's parts (ItemBodies.*) touches that table too.
         for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
-        if (c.t === 'Items') tables.add('TotalsFeed').add('TotalsCategory').add('TotalsType').add('TotalsTag').add('TotalsMonth');
+        if (c.t === 'Items') tables.add('TotalsFeed').add('TotalsCategory').add('TotalsType').add('TotalsTag').add('TotalsMonth').add('TotalsDay').add('TotalsHour').add('TotalsAuthor');
       }
       this.setState('clock', JSON.stringify(this.clock.state()));
       return { applied: true, tables: [...tables] };
@@ -264,4 +270,6 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
   return row;
 }
 
+// Raised when a totals table is added that libraries with items must count once.
+const LOCAL_TOTALS = 2;
 const DEVICE_KEYS = { Feeds: 'Key', Items: 'Key', DeviceSettings: 'SettingKey' };

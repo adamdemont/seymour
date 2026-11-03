@@ -374,8 +374,8 @@ All of these sync.
   emptied.
 - `UndoRows`: what the last undoable actions changed, so Undo can restore thousands of
   items without holding them in memory.
-- `TotalsFeed`, `TotalsCategory`, `TotalsType`, `TotalsTag`, `TotalsMonth` and
-  `TotalsPaused`: running totals (below).
+- `TotalsFeed`, `TotalsCategory`, `TotalsType`, `TotalsTag`, `TotalsMonth`, `TotalsDay`,
+  `TotalsHour`, `TotalsAuthor` and `TotalsPaused`: running totals (below).
 - `AppliedRequests`: the id of each write request the library worker applied, so a
   request a tab sends twice during a hand-over applies once (spike 6). Rows older than a
   day go when the library opens.
@@ -610,10 +610,12 @@ which no index holds. The three new indexes add about 3.5% to the cost of items 
 and about a third to marking thousands read (20,000 items, three runs). A test holds every widget to the plain way of asking (SQLite's
 local time functions, every item read) in four time zones, across clock changes. Over 30
 days or one category, every widget now takes 2 to 11 ms here. All time without a category
-still reads all 100,000 items for activity, the heatmap, progress and the weekday chart:
-23 to 90 ms here, an estimated 120 to 450 ms on the Pixel 3a, over the 50 ms target
-(0.9.1). Getting those under it needs totals by local day and by hour of the week, kept
-by triggers like `TotalsMonth`.
+read all 100,000 items for activity, the heatmap, progress and the weekday chart: 23 to
+90 ms here, an estimated 120 to 450 ms on the Pixel 3a, over the 50 ms target (0.9.1).
+So `TotalsDay` (each local day's items, unread, read, starred and saved) and `TotalsHour`
+(items by hour of the week) are kept by triggers like `TotalsMonth`, and counted again
+with it when the library opens in another time zone; those widgets now read about 1,100
+and 168 rows. `TotalsAuthor` does the same for the frequent authors.
 
 `npm run measure:db` builds a library of 1,000 feeds of every type and 100,000 items
 (realistic word spread, about 2 KB of text each, 1% of them in the Trash) in SQLite's

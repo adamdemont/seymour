@@ -37,7 +37,7 @@ function importDb(bytes) {
 
 // What a snapshot leaves out: everything that belongs to one device.
 const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineItems', 'UndoRows', 'TotalsFeed', 'TotalsCategory', 'TotalsType',
-  'TotalsTag', 'TotalsMonth', 'EventDates', 'DeviceSettings', 'SyncOutbox', 'SyncState'];
+  'TotalsTag', 'TotalsMonth', 'TotalsDay', 'TotalsHour', 'TotalsAuthor', 'EventDates', 'DeviceSettings', 'SyncOutbox', 'SyncState'];
 const FEED_DEVICE_COLUMNS = ['LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'OlderItemsCursor'];
 
 const REBUILD_SEARCH = `INSERT INTO ItemSearch (rowid, Name, Summary, Content, Transcript)
