@@ -9,6 +9,7 @@ import { useQuery } from '@core/use-query.js';
 import { when } from '@core/time.js';
 import { restore, deleteForGood, emptyTrash } from '@core/actions.js';
 import { library } from '@core/library.js';
+import { ask } from '@core/dialog.js';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
@@ -27,13 +28,13 @@ export function TrashScreen() {
   const keysOf = (/** @type {any[]} */ list) => list.map((r) => r.key);
   const forGood = async (/** @type {any[]} */ list) => {
     if (!list.length) return;
-    if (!confirm(t('trash.deleteConfirm', { n: list.length }))) return;
+    if (!(await ask({ title: t('trash.deleteForGood', { n: list.length }), text: t('trash.deleteConfirm', { n: list.length }), yes: t('trash.deleteOne'), danger: true }))) return;
     await deleteForGood(table, keysOf(list));
     setPicked(new Set());
   };
   const empty = async () => {
     const total = (c.items ?? 0) + (c.feeds ?? 0) + (c.categories ?? 0) + (c.tags ?? 0);
-    if (!total || !confirm(t('trash.emptyConfirm', { n: total }))) return;
+    if (!total || !(await ask({ title: t('trash.empty'), text: t('trash.emptyConfirm', { n: total }), yes: t('trash.empty'), danger: true }))) return;
     const [items, feeds, categories, tags] = await Promise.all(['trash.items', 'trash.feeds', 'trash.categories', 'trash.tags'].map((name) => /** @type {Promise<any[]>} */ (library.query(name, { limit: 100000 }))));
     await emptyTrash({ Items: keysOf(items), Feeds: keysOf(feeds), Categories: keysOf(categories), Tags: keysOf(tags) });
   };

@@ -12,6 +12,7 @@ import { notify } from '@core/notices.js';
 import { allModules } from '@core/modules.js';
 import { Icon } from './Icon.jsx';
 import { CategoryPicker } from './Filing.jsx';
+import { askText } from '@core/dialog.js';
 
 export const FILTER_KEYS = ['categoryKey', 'feedKey', 'tagKey', 'type', 'unread', 'favorites', 'saved', 'notes', 'from', 'until', 'author', 'sort'];
 export const SORTS = ['newest', 'oldest', 'title', 'feed', 'author', 'longest', 'shortest'];
@@ -52,8 +53,8 @@ export function FilterPanel({ current, raw, onClose }) {
   const set = (/** @type {string} */ k, /** @type {any} */ v) => setDraft({ ...draft, [k]: v });
   const apply = () => navigate(hrefFor(draft));
   async function saveSearch() {
-    const name = prompt(t('filters.saveName'));
-    if (!name?.trim()) return;
+    const name = await askText({ title: t('filters.save'), label: t('filters.saveName'), yes: t('filters.save') });
+    if (!name) return;
     const rows = /** @type {any[]} */ (searches.result.value ?? []);
     const last = rows.map((r) => r.position).sort().at(-1) ?? '';
     const key = randomKey();

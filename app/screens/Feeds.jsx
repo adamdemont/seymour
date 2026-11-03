@@ -14,6 +14,7 @@ import { CategoryPicker } from '../components/Filing.jsx';
 import { fileFeed } from '@core/taxonomy.js';
 import { setFeed, unsubscribe, resubscribe, changeFeedType } from '@core/feed-actions.js';
 import { feedTypes } from '@core/modules.js';
+import { ask } from '@core/dialog.js';
 import { FeedSettings, FindAddress } from './FeedSettings.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
@@ -158,8 +159,8 @@ export function FeedScreen() {
         <span class="toolbar__gap" />
         {!unsubscribed && <button class="sy-btn label" type="button" onClick={checkThis}><Icon name="refresh" />{t('feeds.checkNow')}</button>}
         {!unsubscribed && <button class="sy-btn label" type="button" aria-pressed={f.status === 'Paused' ? 'true' : 'false'} onClick={pause}>{f.status === 'Paused' ? t('feeds.resume') : t('feeds.pause')}</button>}
-        {!unsubscribed && <button class="sy-btn label" type="button" onClick={async () => { const keep = confirm(t('feeds.unsubscribeKeep', { n: f.items })); await unsubscribe(key, f.name, { keepItems: keep, itemKeys: keep ? [] : rows.map((r) => r.key) }); }}>{t('feeds.unsubscribe')}</button>}
-        {unsubscribed && <button class="sy-btn sy-btn--primary label" type="button" onClick={() => resubscribe(key, f.name, { restoreDeleted: confirm(t('feeds.resubscribeRestore')) })}><Icon name="plus" />{t('feeds.resubscribe')}</button>}
+        {!unsubscribed && <button class="sy-btn label" type="button" onClick={async () => { const keep = await ask({ title: t('feeds.unsubscribe'), text: t('feeds.unsubscribeKeep', { n: f.items }), yes: t('feeds.unsubscribe.keep'), no: t('feeds.unsubscribe.trash') }); await unsubscribe(key, f.name, { keepItems: keep, itemKeys: keep ? [] : rows.map((r) => r.key) }); }}>{t('feeds.unsubscribe')}</button>}
+        {unsubscribed && <button class="sy-btn sy-btn--primary label" type="button" onClick={async () => resubscribe(key, f.name, { restoreDeleted: await ask({ title: t('feeds.resubscribe'), text: t('feeds.resubscribeRestore'), yes: t('feeds.resubscribe.restore'), no: t('feeds.resubscribe.carryOn') }) })}><Icon name="plus" />{t('feeds.resubscribe')}</button>}
         <button class="sy-btn sy-btn--danger label" type="button" onClick={async () => { await trashFeed(key, f.name, f.items); navigate('/feeds'); }}><Icon name="trash" />{t('feeds.delete')}</button>
       </div>
       <div class="list">
@@ -170,7 +171,7 @@ export function FeedScreen() {
               <span class="sy-select"><select class="body" aria-label={t('feeds.column.type')} value={f.type} onChange={async (e) => {
                 const to = /** @type {HTMLSelectElement} */ (e.currentTarget).value;
                 if (to === f.type) return;
-                const move = rows.length && !confirm(t('feeds.typeMoveAll', { n: rows.length })) ? 'new' : 'all';
+                const move = rows.length && !(await ask({ title: t('feeds.column.type'), text: t('feeds.typeMoveAll', { n: rows.length }), yes: t('feeds.typeMove.all'), no: t('feeds.typeMove.new') })) ? 'new' : 'all';
                 await changeFeedType({ key, name: f.name, from: f.type, to, move, itemKeys: rows.map((r) => r.key) });
               }}>{feedTypes().map((ft) => <option key={ft.type} value={ft.type}>{t(`feedType.${ft.type}`)}</option>)}</select><Icon name="down" /></span>
               {f.typeReason && <span class="caption muted feed__reason">{f.typeSource === 'You' ? t('add.youChose') : f.typeReason}</span>}
@@ -182,7 +183,7 @@ export function FeedScreen() {
             {f.trackers > 0 && <div><dt>{t('feeds.trackers')}</dt><dd class="sy-num">{num(f.trackers)}</dd></div>}
             {f.description && <div><dt>{t('feeds.about')}</dt><dd>{f.description}</dd></div>}
             <div><dt>{t('feeds.category')}</dt><dd><CategoryPicker id="feed-filing" value={f.categoryKey ?? null} compact onChange={async (key) => {
-              const move = rows.length > 0 && confirm(t('feeds.fileExisting', { n: rows.length }));
+              const move = rows.length > 0 && await ask({ title: t('feeds.category'), text: t('feeds.fileExisting', { n: rows.length }), yes: t('feeds.typeMove.all'), no: t('feeds.typeMove.new') });
               await fileFeed(f.key, key, { itemKeys: move ? rows.map((r) => r.key) : [] });
             }} /></dd></div>
           </dl>

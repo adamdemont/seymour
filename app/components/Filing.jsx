@@ -7,6 +7,7 @@ import { t } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
 import { addCategory, addTag, tagItem } from '@core/taxonomy.js';
 import { Icon } from './Icon.jsx';
+import { askText } from '@core/dialog.js';
 
 const ADD = '__add__';
 
@@ -26,8 +27,8 @@ export function CategoryPicker({ value, onChange, id, compact = false }) {
 
   async function pick(/** @type {'Category' | 'Subcategory' | 'Topic'} */ level, /** @type {string} */ picked, /** @type {string | null} */ parent) {
     if (picked === ADD) {
-      const name = prompt(t(`filing.add.${level}`));
-      if (!name?.trim()) return;
+      const name = await askText({ title: t(`filing.add.${level}`), label: t('organize.nameLabel'), yes: t('organize.add') });
+      if (!name) return;
       const key = await addCategory({ name, parentKey: parent }, rows);
       onChange(key);
       return;
@@ -67,8 +68,8 @@ export function TagPicker({ itemKey }) {
   const on = new Set(/** @type {any[]} */ (mine.result.value ?? []).map((r) => r.key));
   const [busy, setBusy] = useState(false);
   async function add() {
-    const name = prompt(t('filing.add.Tag'));
-    if (!name?.trim()) return;
+    const name = await askText({ title: t('filing.add.Tag'), label: t('organize.nameLabel'), yes: t('organize.add') });
+    if (!name) return;
     setBusy(true);
     try { const key = await addTag(name, tags); await tagItem(itemKey, key, true); } finally { setBusy(false); }
   }
