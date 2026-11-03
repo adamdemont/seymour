@@ -83,8 +83,8 @@ test('every widget agrees with the plain way of asking, in four time zones, acro
     const resolved = Intl.DateTimeFormat().resolvedOptions().timeZone; // Kolkata is Calcutta to some
     assert.notEqual(resolved, previous, `now in ${zone}`);
     previous = resolved;
-    if (zone !== ZONES[0]) assert.equal(ops.monthsInZone(), true, `months counted again in ${zone}`);
-    assert.equal(ops.monthsInZone(), false);
+    if (zone !== ZONES[0]) assert.equal(ops.localTotals(), true, `months counted again in ${zone}`);
+    assert.equal(ops.localTotals(), false);
     if (zone === 'America/New_York') assert.ok(offsetSegments(Date.UTC(2023, 0, 1), NOW).length >= 7, 'the clocks change in New York');
     const first = zone === ZONES[0];
     const ranges = first ? [0, NOW - 30 * DAY, Date.UTC(2026, 2, 1), Date.UTC(2025, 9, 15)] : [0, Date.UTC(2025, 9, 1)];
@@ -117,16 +117,43 @@ test('the summary counts what arrived today, leaving out the Trash', async () =>
   db.close();
 });
 
-test('every widget reads its index, not the items, when no category is set', async () => {
+test('every widget reads its index, not the items, and all time reads the totals', async () => {
   const db = await openLibrary();
   const plan = (name, p) => db.selectObjects(`EXPLAIN QUERY PLAN ${QUERIES[name].sql(p)}`, QUERIES[name].bind(p)).map((r) => r.detail).join('; ');
   for (const name of ['dashboard.activity', 'dashboard.heatmap', 'dashboard.byCategory', 'dashboard.byFeed', 'dashboard.byType']) {
     assert.match(plan(name, { from: 1 }), /COVERING INDEX ItemsDashboard/, name);
   }
-  assert.match(db.selectObjects(`EXPLAIN QUERY PLAN ${QUERIES['dashboard.progress'].sql}`, QUERIES['dashboard.progress'].bind({ from: 1 })).map((r) => r.detail).join(), /COVERING INDEX ItemsDashboard/);
+  assert.match(plan('dashboard.progress', { from: 1 }), /COVERING INDEX ItemsDashboard/);
   for (const grouping of ['category', 'feed', 'type', 'month', 'weekday']) assert.match(plan('dashboard.chart', { from: 1, grouping, measure: 'unread' }), /COVERING INDEX ItemsDashboard/, grouping);
-  for (const name of ['dashboard.byCategory', 'dashboard.byFeed', 'dashboard.byType']) assert.doesNotMatch(plan(name, { from: 0 }), /Items/, `${name} for all time reads the totals`);
-  assert.match(plan('dashboard.authors', { from: 0 }), /ItemsAuthor/);
+  for (const name of ['dashboard.activity', 'dashboard.heatmap', 'dashboard.progress', 'dashboard.byCategory', 'dashboard.byFeed', 'dashboard.byType', 'dashboard.authors']) {
+    assert.doesNotMatch(plan(name, { from: 0 }), /SCAN i|SEARCH i/, `${name} for all time reads the totals`);
+  }
+  for (const grouping of ['month', 'weekday']) assert.doesNotMatch(plan('dashboard.chart', { from: 0, grouping, measure: 'read' }), /SCAN i|SEARCH i/, `${grouping} chart`);
+  assert.match(plan('dashboard.authors', { from: 1 }), /ItemsAuthor/);
   assert.match(db.selectObjects(`EXPLAIN QUERY PLAN ${QUERIES['dashboard.favorites'].sql}`).map((r) => r.detail).join(), /ItemsFavorited/);
+  db.close();
+});
+
+test('the day, hour and author totals follow corrected dates, renamed authors, letter case, the Trash and deletes', async () => {
+  const { totalsMismatches } = await import('../db/testing.js');
+  const db = await openLibrary();
+  buildLibrary(db, { items: 400, feeds: 8 });
+  const steps = [
+    'UPDATE Items SET PublishedAt = PublishedAt + 5 * 3600000 WHERE ID % 7 = 0',
+    "UPDATE Items SET AuthorName = 'Somebody New' WHERE ID % 5 = 0",
+    "UPDATE Items SET AuthorName = upper(AuthorName) WHERE ID % 3 = 0",
+    'UPDATE Items SET AuthorName = NULL WHERE ID % 11 = 0',
+    `UPDATE Items SET TrashedAt = ${NOW} WHERE ID % 4 = 0`,
+    'UPDATE Items SET TrashedAt = NULL WHERE ID % 8 = 0',
+    `UPDATE Items SET FavoritedAt = ${NOW}, SavedAt = ${NOW} WHERE ID % 6 = 0`,
+    "UPDATE Items SET Mark = 'Muted' WHERE ID % 9 = 0",
+    `UPDATE Feeds SET TrashedAt = ${NOW} WHERE ID = 2`,
+    'UPDATE Feeds SET TrashedAt = NULL WHERE ID = 2',
+    'DELETE FROM Items WHERE ID % 10 = 0',
+  ];
+  for (const sql of steps) {
+    db.exec(sql);
+    assert.deepEqual(totalsMismatches(db), [], sql);
+  }
   db.close();
 });

@@ -60,15 +60,16 @@ function random(seed) {
 function markManyRead(db, where, readAt) {
   db.transaction(() => {
     db.exec('INSERT INTO TotalsPaused VALUES (1)');
-    db.exec(`CREATE TEMP TABLE marking AS SELECT ID, coalesce(FeedID, 0) AS f, coalesce(CategoryID, 0) AS c, ItemType AS t, IsUnread AS u
-      FROM Items WHERE ReadAt IS NULL AND (${where})`);
+    db.exec(`CREATE TEMP TABLE marking AS SELECT ID, coalesce(FeedID, 0) AS f, coalesce(CategoryID, 0) AS c, ItemType AS t, IsUnread AS u,
+      CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400 AS d, 1 - InTrash AS r FROM Items WHERE ReadAt IS NULL AND (${where})`);
     db.exec(`
       UPDATE TotalsFeed SET Unread = Unread - m.n FROM (SELECT f, sum(u) AS n FROM temp.marking GROUP BY f) AS m WHERE FeedID = m.f;
       UPDATE TotalsCategory SET Unread = Unread - m.n FROM (SELECT c, sum(u) AS n FROM temp.marking GROUP BY c) AS m WHERE CategoryID = m.c;
       UPDATE TotalsType SET Unread = Unread - m.n FROM (SELECT t, sum(u) AS n FROM temp.marking GROUP BY t) AS m WHERE ItemType = m.t;
       UPDATE TotalsTag SET Unread = Unread - m.n
         FROM (SELECT it.TagID AS tag, sum(mk.u) AS n FROM temp.marking mk JOIN ItemTags it ON it.ItemID = mk.ID GROUP BY it.TagID) AS m
-        WHERE TagID = m.tag;`);
+        WHERE TagID = m.tag;
+      UPDATE TotalsDay SET Unread = Unread - m.n, Read = Read + m.r FROM (SELECT d, sum(u) AS n, sum(r) AS r FROM temp.marking GROUP BY d) AS m WHERE Day = m.d;`);
     db.exec({ sql: 'UPDATE Items SET ReadAt = ? WHERE ID IN (SELECT ID FROM temp.marking)', bind: [readAt] });
     db.exec('DROP TABLE temp.marking; DELETE FROM TotalsPaused;');
   });
@@ -79,14 +80,15 @@ function markManyUnread(db, where) {
   db.transaction(() => {
     db.exec('INSERT INTO TotalsPaused VALUES (1)');
     db.exec(`CREATE TEMP TABLE marking AS SELECT ID, coalesce(FeedID, 0) AS f, coalesce(CategoryID, 0) AS c, ItemType AS t,
-      (Mark IS NOT 'Muted' AND NOT InTrash) AS u FROM Items WHERE ReadAt IS NOT NULL AND (${where})`);
+      (Mark IS NOT 'Muted' AND NOT InTrash) AS u, CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400 AS d, 1 - InTrash AS r FROM Items WHERE ReadAt IS NOT NULL AND (${where})`);
     db.exec(`
       UPDATE TotalsFeed SET Unread = Unread + m.n FROM (SELECT f, sum(u) AS n FROM temp.marking GROUP BY f) AS m WHERE FeedID = m.f;
       UPDATE TotalsCategory SET Unread = Unread + m.n FROM (SELECT c, sum(u) AS n FROM temp.marking GROUP BY c) AS m WHERE CategoryID = m.c;
       UPDATE TotalsType SET Unread = Unread + m.n FROM (SELECT t, sum(u) AS n FROM temp.marking GROUP BY t) AS m WHERE ItemType = m.t;
       UPDATE TotalsTag SET Unread = Unread + m.n
         FROM (SELECT it.TagID AS tag, sum(mk.u) AS n FROM temp.marking mk JOIN ItemTags it ON it.ItemID = mk.ID GROUP BY it.TagID) AS m
-        WHERE TagID = m.tag;`);
+        WHERE TagID = m.tag;
+      UPDATE TotalsDay SET Unread = Unread + m.n, Read = Read - m.r FROM (SELECT d, sum(u) AS n, sum(r) AS r FROM temp.marking GROUP BY d) AS m WHERE Day = m.d;`);
     db.exec('UPDATE Items SET ReadAt = NULL WHERE ID IN (SELECT ID FROM temp.marking)');
     db.exec('DROP TABLE temp.marking; DELETE FROM TotalsPaused;');
   });

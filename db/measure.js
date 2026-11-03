@@ -145,7 +145,7 @@ function main() {
     const bulk = (where, read) => {
       db.exec('INSERT INTO TotalsPaused VALUES (1)');
       db.exec(`CREATE TEMP TABLE marking AS SELECT ID, coalesce(FeedID, 0) AS f, coalesce(CategoryID, 0) AS c, ItemType AS t,
-        ${read ? '-IsUnread' : "(Mark IS NOT 'Muted' AND NOT InTrash)"} AS d
+        ${read ? '-IsUnread' : "(Mark IS NOT 'Muted' AND NOT InTrash)"} AS d, CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400 AS day, ${read ? 1 : -1} * (1 - InTrash) AS r
         FROM Items WHERE ${read ? 'ReadAt IS NULL' : 'ReadAt IS NOT NULL'} AND (${where})`);
       db.exec(`
         UPDATE TotalsFeed SET Unread = Unread + m.n FROM (SELECT f, sum(d) AS n FROM temp.marking GROUP BY f) AS m WHERE FeedID = m.f;
@@ -153,7 +153,8 @@ function main() {
         UPDATE TotalsType SET Unread = Unread + m.n FROM (SELECT t, sum(d) AS n FROM temp.marking GROUP BY t) AS m WHERE ItemType = m.t;
         UPDATE TotalsTag SET Unread = Unread + m.n
           FROM (SELECT pt.TagID AS tag, sum(mk.d) AS n FROM temp.marking mk JOIN ItemTags pt ON pt.ItemID = mk.ID GROUP BY pt.TagID) AS m
-          WHERE TagID = m.tag;`);
+          WHERE TagID = m.tag;
+        UPDATE TotalsDay SET Unread = Unread + m.n, Read = Read + m.r FROM (SELECT day, sum(d) AS n, sum(r) AS r FROM temp.marking GROUP BY day) AS m WHERE Day = m.day;`);
       db.exec(`UPDATE Items SET ReadAt = ${read ? NOW : 'NULL'} WHERE ID IN (SELECT ID FROM temp.marking)`);
       db.exec('DROP TABLE temp.marking; DELETE FROM TotalsPaused;');
     };

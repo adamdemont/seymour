@@ -39,6 +39,10 @@ export const RECOUNT = {
     FROM ItemTags t JOIN Items i ON i.ID = t.ItemID WHERE NOT i.InTrash GROUP BY 1`,
   TotalsMonth: `SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime') AS id, count(*) AS items
     FROM Items WHERE NOT InTrash GROUP BY 1`,
+  TotalsDay: `SELECT CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 86400 AS id, count(*) AS items, sum(IsUnread) AS unread,
+    sum(ReadAt IS NOT NULL) AS read, sum(FavoritedAt IS NOT NULL) AS favorites, sum(SavedAt IS NOT NULL) AS saved FROM Items WHERE NOT InTrash GROUP BY 1`,
+  TotalsHour: `SELECT (CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) / 3600 + 96) % 168 AS id, count(*) AS items FROM Items WHERE NOT InTrash GROUP BY 1`,
+  TotalsAuthor: `SELECT coalesce(AuthorName, '') COLLATE NOCASE AS id, count(*) AS items FROM Items WHERE NOT InTrash GROUP BY 1`,
 };
 
 const STORED = {
@@ -47,13 +51,17 @@ const STORED = {
   TotalsType: 'SELECT ItemType AS id, Items AS items, Unread AS unread FROM TotalsType',
   TotalsTag: 'SELECT TagID AS id, Items AS items, Unread AS unread FROM TotalsTag',
   TotalsMonth: 'SELECT Month AS id, Items AS items FROM TotalsMonth',
+  TotalsDay: 'SELECT Day AS id, Items AS items, Unread AS unread, Read AS read, Favorites AS favorites, Saved AS saved FROM TotalsDay',
+  TotalsHour: 'SELECT WeekHour AS id, Items AS items FROM TotalsHour',
+  TotalsAuthor: 'SELECT Author AS id, Items AS items FROM TotalsAuthor',
 };
 
 // Every running total that differs from a full recount (rows at zero count as absent).
 export function totalsMismatches(db) {
   const problems = [];
   for (const table of Object.keys(RECOUNT)) {
-    const nonzero = { TotalsMonth: 'items <> 0', TotalsFeed: 'items <> 0 OR unread <> 0 OR trackers <> 0' }[table] ?? 'items <> 0 OR unread <> 0';
+    const nonzero = { TotalsMonth: 'items <> 0', TotalsHour: 'items <> 0', TotalsAuthor: 'items <> 0', TotalsFeed: 'items <> 0 OR unread <> 0 OR trackers <> 0',
+      TotalsDay: 'items <> 0 OR unread <> 0 OR read <> 0 OR favorites <> 0 OR saved <> 0' }[table] ?? 'items <> 0 OR unread <> 0';
     const stored = `SELECT * FROM (${STORED[table]}) WHERE ${nonzero}`;
     const counted = RECOUNT[table];
     const diff = db.selectObjects(`SELECT 'stored' AS side, * FROM (${stored} EXCEPT ${counted})
@@ -67,9 +75,13 @@ export function totalsMismatches(db) {
 export function rebuildTotals(db) {
   db.exec(`
     DELETE FROM TotalsFeed; DELETE FROM TotalsCategory; DELETE FROM TotalsType; DELETE FROM TotalsTag; DELETE FROM TotalsMonth;
+    DELETE FROM TotalsDay; DELETE FROM TotalsHour; DELETE FROM TotalsAuthor;
     INSERT INTO TotalsFeed (FeedID, Items, Unread, TrackersRemoved) ${RECOUNT.TotalsFeed};
     INSERT INTO TotalsCategory (CategoryID, Items, Unread) ${RECOUNT.TotalsCategory};
     INSERT INTO TotalsType (ItemType, Items, Unread) ${RECOUNT.TotalsType};
     INSERT INTO TotalsTag (TagID, Items, Unread) ${RECOUNT.TotalsTag};
-    INSERT INTO TotalsMonth (Month, Items) ${RECOUNT.TotalsMonth};`);
+    INSERT INTO TotalsMonth (Month, Items) ${RECOUNT.TotalsMonth};
+    INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved) ${RECOUNT.TotalsDay};
+    INSERT INTO TotalsHour (WeekHour, Items) ${RECOUNT.TotalsHour};
+    INSERT INTO TotalsAuthor (Author, Items) ${RECOUNT.TotalsAuthor};`);
 }

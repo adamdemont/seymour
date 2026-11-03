@@ -150,9 +150,17 @@ const DASH_FROM = 'Items i INDEXED BY ItemsDashboard';
 
 /**
  * A chart over all time without a category that the running totals answer: items or
- * unread by category, feed or type, and items by month. Null for the rest.
+ * unread by category, feed or type; any measure by weekday or month; items by author. Null
+ * for the rest (read or starred by category, feed, type or author).
  */
 function chartTotals(/** @type {string} */ grouping, /** @type {string} */ measure) {
+  const daily = { items: 'Items', unread: 'Unread', read: 'Read', favorites: 'Favorites' }[measure];
+  if (daily && grouping === 'weekday') return `SELECT (Day + 4) % 7 AS label, sum(${daily}) AS value FROM TotalsDay WHERE Items > 0 GROUP BY label ORDER BY label`;
+  if (daily && grouping === 'month' && measure !== 'items') {
+    return `SELECT label, value FROM (SELECT strftime('%Y-%m', Day * 86400, 'unixepoch') AS label, sum(${daily}) AS value FROM TotalsDay WHERE Items > 0
+      GROUP BY label ORDER BY label DESC LIMIT 24) ORDER BY label`;
+  }
+  if (grouping === 'author' && measure === 'items') return 'SELECT Author AS label, Items AS value FROM TotalsAuthor WHERE Items > 0 ORDER BY Items DESC LIMIT 24';
   const col = { items: 'Items', unread: 'Unread' }[measure];
   if (!col) return null;
   if (grouping === 'type') return `SELECT ItemType AS label, ${col} AS value FROM TotalsType WHERE ${col} > 0 ORDER BY value DESC LIMIT 24`;
@@ -346,8 +354,8 @@ export const QUERIES = {
     bind: () => [],
   },
   // The Dashboard (0.9): every widget shares the time range and the category (0.9.2).
-  // All time without a category reads the running totals where they hold the answer;
-  // the rest group by local day, weekday and hour with dash.local() (see below).
+  // All time without a category reads the running totals; the rest group by local day,
+  // weekday and hour with dash.local() (see below).
   'dashboard.summary': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE CreatedAt >= ? AND TrashedAt IS NULL AND FeedTrashed = 0) AS newToday, (SELECT coalesce(sum(Unread), 0) FROM TotalsFeed) AS unread,
       (SELECT count(*) FROM Problems WHERE ResolvedAt IS NULL AND DismissedAt IS NULL) AS problems, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NULL AND Status = 'Active' AND ErrorCount > 0) AS failing`,
@@ -356,11 +364,11 @@ export const QUERIES = {
     bind: ({ since }) => [since],
   },
   'dashboard.activity': {
-    sql: (p) => `${DASH_WITH} SELECT date(d * 86400, 'unixepoch') AS day, published, read FROM (
-      SELECT ${dash.local(p)} / ${DAY_MS} AS d, count(*) AS published, sum(i.ReadAt IS NOT NULL) AS read FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY d) ORDER BY d`,
-    tables: ['Items', 'Categories'],
+    sql: (p) => (dash.totals(p) ? 'SELECT date(Day * 86400, \'unixepoch\') AS day, Items AS published, Read AS read FROM TotalsDay WHERE Items > 0 ORDER BY Day' : `${DASH_WITH} SELECT date(d * 86400, 'unixepoch') AS day, published, read FROM (
+      SELECT ${dash.local(p)} / ${DAY_MS} AS d, count(*) AS published, sum(i.ReadAt IS NOT NULL) AS read FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY d) ORDER BY d`),
+    tables: ['Items', 'Categories', 'TotalsDay'],
     shape: 'rows',
-    bind: dash.bind,
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.byCategory': {
     // By each item's own category, as the totals keep them; 0 holds items without one.
@@ -392,27 +400,29 @@ export const QUERIES = {
   },
   'dashboard.heatmap': {
     // The hour of the week, Sunday midnight first (1 January 1970 was a Thursday).
-    sql: (p) => `${DASH_WITH} SELECT hw / 24 AS weekday, hw % 24 AS hour, count(*) AS items FROM (
-      SELECT (${dash.local(p)} / 3600000 + 96) % 168 AS hw FROM ${DASH_FROM} WHERE ${DASH_WHERE}) GROUP BY hw`,
-    tables: ['Items', 'Categories'],
+    sql: (p) => (dash.totals(p) ? 'SELECT WeekHour / 24 AS weekday, WeekHour % 24 AS hour, Items AS items FROM TotalsHour WHERE Items > 0' : `${DASH_WITH} SELECT hw / 24 AS weekday, hw % 24 AS hour, count(*) AS items FROM (
+      SELECT (${dash.local(p)} / 3600000 + 96) % 168 AS hw FROM ${DASH_FROM} WHERE ${DASH_WHERE}) GROUP BY hw`),
+    tables: ['Items', 'Categories', 'TotalsHour'],
     shape: 'rows',
-    bind: dash.bind,
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.authors': {
     // Without a category, through ItemsAuthor: each author's items are together and the
     // date is in the index. With one, the category's items are few enough to read.
-    sql: (p) => `${DASH_WITH} SELECT i.AuthorName AS author, count(*) AS items FROM Items i${p.categoryKey ? '' : ' INDEXED BY ItemsAuthor'}
+    sql: (p) => (dash.totals(p) ? "SELECT Author AS author, Items AS items FROM TotalsAuthor WHERE Author <> '' AND Items > 0 ORDER BY Items DESC LIMIT 10" : `${DASH_WITH} SELECT i.AuthorName AS author, count(*) AS items FROM Items i${p.categoryKey ? '' : ' INDEXED BY ItemsAuthor'}
       WHERE ${p.categoryKey ? DASH_WHERE : 'NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))'} AND i.AuthorName <> ''
-      GROUP BY i.AuthorName COLLATE NOCASE ORDER BY items DESC LIMIT 10`,
-    tables: ['Items', 'Categories'],
+      GROUP BY i.AuthorName COLLATE NOCASE ORDER BY items DESC LIMIT 10`),
+    tables: ['Items', 'Categories', 'TotalsAuthor'],
     shape: 'rows',
-    bind: dash.bind,
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.progress': {
-    sql: `${DASH_WITH} SELECT count(*) AS items, sum(i.ReadAt IS NOT NULL) AS read, sum(i.FavoritedAt IS NOT NULL) AS favorites, sum(i.SavedAt IS NOT NULL) AS saved FROM ${DASH_FROM} WHERE ${DASH_WHERE}`,
-    tables: ['Items', 'Categories'],
+    sql: (p) => (dash.totals(p)
+      ? 'SELECT coalesce(sum(Items), 0) AS items, CASE WHEN sum(Items) > 0 THEN sum(Read) END AS read, CASE WHEN sum(Items) > 0 THEN sum(Favorites) END AS favorites, CASE WHEN sum(Items) > 0 THEN sum(Saved) END AS saved FROM TotalsDay'
+      : `${DASH_WITH} SELECT count(*) AS items, sum(i.ReadAt IS NOT NULL) AS read, sum(i.FavoritedAt IS NOT NULL) AS favorites, sum(i.SavedAt IS NOT NULL) AS saved FROM ${DASH_FROM} WHERE ${DASH_WHERE}`),
+    tables: ['Items', 'Categories', 'TotalsDay'],
     shape: 'row',
-    bind: dash.bind,
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.favorites': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash ORDER BY i.FavoritedAt DESC LIMIT 8`,
@@ -457,7 +467,7 @@ export const QUERIES = {
       return `${DASH_WITH}, g AS (SELECT ${id} AS gid, ${value} AS value FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY ${id})
         ${join} ORDER BY value DESC LIMIT 24`;
     },
-    tables: ['Items', 'Feeds', 'Categories', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsMonth'],
+    tables: ['Items', 'Feeds', 'Categories', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsMonth', 'TotalsDay', 'TotalsAuthor'],
     shape: 'rows',
     bind: (p) => (dash.totals(p) && chartTotals(p.grouping ?? 'category', p.measure ?? 'items') ? [] : dash.bind(p)),
   },
