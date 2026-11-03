@@ -11,8 +11,9 @@ import { notify } from '@core/notices.js';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
+import { RulesPanel } from './Rules.jsx';
 
-const KINDS = ['categories', 'tags'];
+const KINDS = ['categories', 'tags', 'rules'];
 const byPosition = (/** @type {any} */ a, /** @type {any} */ b) => String(a.position).localeCompare(String(b.position));
 
 /** @param {{ name: string, color: string | null, shown: string | null, count: number, onRename: (n: string) => void, onColor: (c: string | null) => void, onUp: () => void, onDown: () => void, onDelete: () => void, onAdd?: () => void, addLabel?: string, href: string, depth?: number }} props */
@@ -130,7 +131,6 @@ export function OrganizeScreen() {
       <Sidebar label={t('rail.organize')} title={t('rail.organize')}>
         <nav class="sy-side side__list" aria-label={t('rail.organize')}>
           {KINDS.map((k) => <a key={k} href={`/organize/${k}`} class="body" aria-current={kind === k ? 'page' : undefined}><span class="sy-side__name">{t(`organize.kind.${k}`)}</span></a>)}
-          <span class="body side__soon"><span class="sy-side__name muted">{t('organize.kind.rules')}</span></span>
         </nav>
       </Sidebar>
       <main class="frame__main" aria-labelledby="screen-title">
@@ -139,7 +139,7 @@ export function OrganizeScreen() {
           <h1 class="screen-title toolbar__title" id="screen-title">{t(`organize.kind.${kind}`)}</h1>
         </div>
         <div class="list org">
-          {kind === 'tags' ? <Tags /> : <Categories />}
+          {kind === 'tags' ? <Tags /> : kind === 'rules' ? <RulesPanel /> : <Categories />}
         </div>
       </main>
     </>

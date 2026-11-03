@@ -14,6 +14,7 @@ import { detectType, feedType } from './modules.js';
 import { cleanForLibrary, wordCount } from './clean.js';
 import { keyFor, itemKeyToFetch } from '../db/keys.js';
 import { cleanLink } from '../security/trackers.js';
+import { parseRules, matches, actionValues } from './rules.js';
 import { scriptURL } from './trusted.js';
 import workerUrl from '../workers/fetch.js?worker&url';
 
@@ -69,11 +70,12 @@ export function contentTypeOf(it, feedItemType) {
 
 /**
  * The library changes for new items of a feed: Items rows with their bodies.
- * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null }} feed
+ * @param {{ key: string, itemType: string, forgive: string | null, categoryKey?: string | null, name?: string }} feed
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {number} now
+ * @param {import('./rules.js').Rule[]} [rules] run on each item as it arrives (0.5.11)
  */
-export async function itemChanges(feed, items, now) {
+export async function itemChanges(feed, items, now, rules = []) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
   let trackers = 0;
   for (const it of items) {
@@ -85,6 +87,13 @@ export async function itemChanges(feed, items, now) {
     const removed = link.removed + content.trackers + summary.trackers;
     trackers += removed;
     const words = wordCount(content.text || summary.text);
+    /** @type {Record<string, unknown>} */ let ruled = {};
+    /** @type {string[]} */ const tagged = [];
+    for (const rule of rules) {
+      if (!matches(rule, { name: it.name, content: content.text || summary.text, author: it.author, url: link.url, feedName: feed.name ?? '', type: contentTypeOf(it, feed.itemType) ?? feed.itemType, words, startTime: it.startTime })) continue;
+      ruled = { ...ruled, ...actionValues(rule.actions, {}, now) };
+      if (rule.actions.tag) tagged.push(rule.actions.tag);
+    }
     changes.push({
       o: 'put', t: 'Items', k: key,
       v: {
@@ -94,8 +103,10 @@ export async function itemChanges(feed, items, now) {
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,
+        ...ruled,
       },
     });
+    for (const tag of tagged) changes.push({ o: 'put', t: 'ItemTags', k: `${key} ${tag}`, v: { CreatedAt: now } }, { o: 'set', t: 'ItemTags', k: `${key} ${tag}`, v: { present: true } });
   }
   return { changes, trackers };
 }
@@ -115,6 +126,11 @@ async function checkEveryMinutes() {
 function nextFetchAt(/** @type {number} */ now, /** @type {number} */ every, /** @type {number} */ errors) {
   const minutes = Math.min(MAX_EVERY_MINUTES, every * 2 ** Math.min(errors, 8));
   return now + minutes * MINUTE;
+}
+
+/** The rules to run on arriving items. */
+async function activeRules() {
+  try { return parseRules(await library.query('rules.all')); } catch { return []; }
 }
 
 /* ------------------------------------------------------------------ checking */
@@ -145,7 +161,7 @@ async function checkOne(feed, run) {
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey }, fresh, now);
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules());
     if (changes.length) await library.change(changes);
     newItems = changes.length;
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
@@ -217,7 +233,7 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null, categoryKey }, r.feed.items, now);
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules());
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);

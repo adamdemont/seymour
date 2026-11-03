@@ -502,3 +502,42 @@ test('an item added by hand, filled from its page; OPML import with folders and 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('rules: a new rule previews its matches, applies to existing items and runs on arrivals; a mute list hides from Unread', { skip }, async () => {
+  site.feed = rssWith(['Budget talk', 'Spoiler ahead', 'Plain news']);
+  site.etag = 'rules-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 3);
+  await page.goto(served.origin + '/organize/rules', { waitUntil: 'networkidle' });
+  await page.locator('button:has-text("New rule")').click();
+  await page.fill('#rule-name', 'Star budget posts');
+  await page.fill('.rule__value', 'budget');
+  await page.waitForFunction(() => /Matches 1 item/.test(document.querySelector('.rule__preview')?.textContent ?? ''));
+  await page.locator('.sy-check:has-text("Star it") input').check({ force: true });
+  await page.locator('button:has-text("Save the rule")').click();
+  await page.waitForSelector('.org__row:has-text("Star budget posts")');
+  // Apply to existing from the editor.
+  await page.locator('.org__row a:has-text("Star budget posts")').click();
+  await page.waitForSelector('#rule-name');
+  await page.locator('button:has-text("Apply to existing items")').click();
+  await page.waitForFunction(() => /changed 1 item/.test(document.querySelector('.notices')?.textContent ?? ''));
+  // A mute list.
+  await page.goto(served.origin + '/organize/rules', { waitUntil: 'networkidle' });
+  await page.fill('#list-Muted', 'spoiler');
+  await page.locator('button:has-text("Mute")').click();
+  await page.waitForSelector('.org__row:has-text("Mute: spoiler")');
+  // New arrivals: a starred budget item, a muted spoiler item that leaves Unread.
+  site.feed = rssWith(['Budget talk', 'Spoiler ahead', 'Plain news', 'Budget again', 'Spoiler two']);
+  site.etag = 'rules-2';
+  await page.evaluate(() => window.seymour.checkFeeds({ all: true }));
+  await page.goto(served.origin + '/items/favorites', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 2);
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  const unread = await page.locator('tr.sy-row .sy-row__title').allTextContents();
+  assert.ok(!unread.includes('Spoiler two'), 'the muted arrival is out of Unread');
+  assert.ok(unread.includes('Budget again'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
