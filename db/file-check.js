@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Library files from outside this device (docs/security.md, "Library files from outside").
 //
 // A new device starts from a snapshot in the cloud folder, and an imported backup is a

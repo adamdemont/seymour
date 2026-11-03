@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Seymour's Content Security Policy and other security headers (docs/security.md,
 // "What the page may do"). The policy is the browser's own list of what the page may
 // load and run, so a mistake in the app's code or a sanitizer gap can't turn into

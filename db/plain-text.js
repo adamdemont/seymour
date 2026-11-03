@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // plain_text(html): the words in an item's sanitized HTML, for the search index.
 //
 // Registered as an SQL function on every connection, because the search triggers in

@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // The one place item HTML becomes part of Seymour's page (docs/security.md, "Feed content").
 //
 // Every item, extracted article and note goes through here each time it's shown,

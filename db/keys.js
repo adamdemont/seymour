@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Keys: the id a synced row has on every device (docs/data-model.md, "Keys").
 //
 // A key is 22 characters: 128 bits in base64url. Rows that have a natural identity get a

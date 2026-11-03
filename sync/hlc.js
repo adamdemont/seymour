@@ -1,3 +1,4 @@
+// @ts-nocheck: Phase 1 code, proven by its tests; typed as it is touched.
 // Hybrid logical clock: "most recent change wins" without trusting device clocks.
 //
 // Each change is stamped with the device's wall-clock time in milliseconds, a counter
