@@ -74,12 +74,13 @@ export function contentTypeOf(it, feedItemType) {
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {number} now
  * @param {import('./rules.js').Rule[]} [rules] run on each item as it arrives (0.5.11)
+ * @param {(key: string) => string | null} [deleteStampOf] an item key's delete stamp, if it was deleted for good
  */
-export async function itemChanges(feed, items, now, rules = []) {
+export async function itemChanges(feed, items, now, rules = [], deleteStampOf = () => null) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
   let trackers = 0;
   for (const it of items) {
-    const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, () => null);
+    const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, deleteStampOf);
     if (!key) continue;
     const link = it.url ? cleanLink(it.url) : { url: null, removed: 0 };
     const content = cleanForLibrary(it.content, link.url);
@@ -133,6 +134,15 @@ async function activeRules() {
   try { return parseRules(await library.query('rules.all')); } catch { return []; }
 }
 
+/** Items deleted for good, so a feed can't bring them back (0.1.2) unless forgiven (0.4.17). */
+async function deletedItems() {
+  try {
+    const rows = await library.query('sync.deletedItems');
+    const map = new Map(rows.map((/** @type {any} */ r) => [r.key, r.stamp]));
+    return (/** @type {string} */ k) => map.get(k) ?? null;
+  } catch { return () => null; }
+}
+
 /* ------------------------------------------------------------------ checking */
 
 /** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null, categoryKey: string | null }} DueFeed */
@@ -161,7 +171,7 @@ async function checkOne(feed, run) {
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules());
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name }, fresh, now, await activeRules(), await deletedItems());
     if (changes.length) await library.change(changes);
     newItems = changes.length;
     if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
@@ -233,7 +243,7 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules());
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName }, r.feed.items, now, await activeRules(), await deletedItems());
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);

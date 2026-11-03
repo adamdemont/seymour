@@ -10,7 +10,7 @@ import { useQuery } from '@core/use-query.js';
 import { Rail, Tabs } from './components/Rail.jsx';
 import { Notices } from './components/Notices.jsx';
 import { ItemsScreen } from './screens/Items.jsx';
-import { FeedsScreen, FeedScreen } from './screens/Feeds.jsx';
+import { FeedsScreen, FeedScreen, FeedHealthScreen } from './screens/Feeds.jsx';
 import { AddScreen } from './screens/Add.jsx';
 import { SettingsScreen } from './screens/Settings.jsx';
 import { LogsScreen } from './screens/Logs.jsx';
@@ -21,7 +21,8 @@ import { TrashScreen } from './screens/Trash.jsx';
 function Screen() {
   switch (route.value.screen) {
     case 'items': case 'item': return <ItemsScreen />;
-    case 'feeds': case 'feedHealth': return <FeedsScreen />;
+    case 'feeds': return <FeedsScreen />;
+    case 'feedHealth': return <FeedHealthScreen />;
     case 'feed': return <FeedScreen />;
     case 'add': case 'share': return <AddScreen />;
     case 'settings': return <SettingsScreen />;

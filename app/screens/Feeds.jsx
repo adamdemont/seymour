@@ -12,6 +12,9 @@ import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { fileFeed } from '@core/taxonomy.js';
+import { setFeed, unsubscribe, resubscribe, changeFeedType } from '@core/feed-actions.js';
+import { feedTypes } from '@core/modules.js';
+import { FeedSettings, FindAddress } from './FeedSettings.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 
@@ -43,7 +46,7 @@ export function FeedsScreen() {
   }
   return (
     <>
-    <Sidebar label={t('feeds.title')} title={t('feeds.title')}><div class="sy-side side__list" /></Sidebar>
+    <Sidebar label={t('feeds.title')} title={t('feeds.title')}><nav class="sy-side side__list"><a href="/feeds" class="body" aria-current="page"><span class="sy-side__name">{t('feeds.title')}</span></a><a href="/feeds/health" class="body"><span class="sy-side__name">{t('feeds.health')}</span></a></nav></Sidebar>
     <main class="frame__main" aria-labelledby="screen-title">
       <div class="toolbar">
         <MenuButton />
@@ -88,6 +91,45 @@ export function FeedsScreen() {
   );
 }
 
+const QUIET_DAYS = 90;
+
+/** Feed health (0.4.13): broken and quiet feeds with their fixes. */
+export function FeedHealthScreen() {
+  const q = useQuery('feeds.list');
+  const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt && f.status === 'Active');
+  const cutoff = Date.now() - QUIET_DAYS * 24 * 3600_000;
+  const isSick = (/** @type {any} */ f) => Boolean(f.errors) || !f.lastSuccessAt || cutoff > Number(f.newestAt ?? 0);
+  const sick = feeds.filter(isSick);
+  return (
+    <>
+    <Sidebar label={t('feeds.title')} title={t('feeds.title')}><nav class="sy-side side__list"><a href="/feeds" class="body"><span class="sy-side__name">{t('feeds.title')}</span></a><a href="/feeds/health" class="body" aria-current="page"><span class="sy-side__name">{t('feeds.health')}</span></a></nav></Sidebar>
+    <main class="frame__main" aria-labelledby="screen-title">
+      <div class="toolbar">
+        <MenuButton />
+        <h1 class="screen-title toolbar__title" id="screen-title">{t('feeds.health')} <span class="meta toolbar__count sy-num">{sick.length ? num(sick.length) : ''}</span></h1>
+      </div>
+      <div class="list org">
+        <p class="meta muted settings__intro">{t('feeds.health.intro')}</p>
+        {q.loading.value ? null : sick.length === 0 ? <EmptyState icon="feeds" title={t('feeds.health.none.title')} text={t('feeds.health.none.text')} /> : (
+          <ul class="org__list" aria-label={t('feeds.health')}>
+            {sick.map((f) => (
+              <li key={f.key} class="org__row health__row" data-type={String(f.type).toLowerCase()}>
+                <Icon name={`type-${String(f.type).toLowerCase()}`} />
+                <a class="body org__name" href={`/feeds/${encodeURIComponent(f.key)}`}>{f.name}</a>
+                <span class={`caption feeds__health feeds__health--${health(f)}`}>{f.errors > 0 ? t('feeds.health.failingRun', { n: f.errors }) : !f.lastSuccessAt ? t('feeds.health.neverFetched') : t('feeds.health.quietSince', { when: f.newestAt ? when(f.newestAt) : t('feeds.never') })}</span>
+                <button class="sy-btn sy-btn--quiet label" type="button" onClick={async () => { const r = await library.request('check', { keys: [f.key] }, { write: true }); notify(t('feeds.checkedOne', { name: f.name, n: r.newItems }), { kind: r.failed ? 'warn' : 'ok' }); }}><Icon name="refresh" />{t('feeds.checkNow')}</button>
+                {f.errors > 0 && <FindAddress feed={f} />}
+                <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => unsubscribe(f.key, f.name, { keepItems: true })}>{t('feeds.unsubscribe')}</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </main>
+    </>
+  );
+}
+
 export function FeedScreen() {
   const key = route.value.params.key;
   const q = useQuery('feeds.one', { key });
@@ -106,20 +148,33 @@ export function FeedScreen() {
   async function pause() {
     await library.change([{ o: 'set', t: 'Feeds', k: key, v: { Status: f.status === 'Paused' ? 'Active' : 'Paused' } }]);
   }
+  const unsubscribed = f.status === 'Unsubscribed';
   return (
     <main class="frame__main" aria-labelledby="screen-title" data-type={type}>
       <div class="toolbar">
         <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/feeds" aria-label={t('reader.back')}><Icon name="back" /></a>
         <h1 class="screen-title toolbar__title" id="screen-title">{f.name}</h1>
+        <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={f.favorite ? 'true' : 'false'} aria-label={t('feeds.favorite')} title={t('feeds.favorite')} onClick={() => setFeed(key, { IsFavorite: f.favorite ? 0 : 1 })}><Icon name="star" /></button>
         <span class="toolbar__gap" />
-        <button class="sy-btn label" type="button" onClick={checkThis}><Icon name="refresh" />{t('feeds.checkNow')}</button>
-        <button class="sy-btn label" type="button" aria-pressed={f.status === 'Paused' ? 'true' : 'false'} onClick={pause}>{f.status === 'Paused' ? t('feeds.resume') : t('feeds.pause')}</button>
+        {!unsubscribed && <button class="sy-btn label" type="button" onClick={checkThis}><Icon name="refresh" />{t('feeds.checkNow')}</button>}
+        {!unsubscribed && <button class="sy-btn label" type="button" aria-pressed={f.status === 'Paused' ? 'true' : 'false'} onClick={pause}>{f.status === 'Paused' ? t('feeds.resume') : t('feeds.pause')}</button>}
+        {!unsubscribed && <button class="sy-btn label" type="button" onClick={async () => { const keep = confirm(t('feeds.unsubscribeKeep', { n: f.items })); await unsubscribe(key, f.name, { keepItems: keep, itemKeys: keep ? [] : rows.map((r) => r.key) }); }}>{t('feeds.unsubscribe')}</button>}
+        {unsubscribed && <button class="sy-btn sy-btn--primary label" type="button" onClick={() => resubscribe(key, f.name, { restoreDeleted: confirm(t('feeds.resubscribeRestore')) })}><Icon name="plus" />{t('feeds.resubscribe')}</button>}
         <button class="sy-btn sy-btn--danger label" type="button" onClick={async () => { await trashFeed(key, f.name, f.items); navigate('/feeds'); }}><Icon name="trash" />{t('feeds.delete')}</button>
       </div>
       <div class="list">
         <section class="feed__about">
           <dl class="feed__facts meta">
-            <div><dt>{t('feeds.column.type')}</dt><dd><span class="sy-type sy-type--bare"><Icon name={`type-${type}`} />{t(`feedType.${f.type}`)}</span>{f.typeReason && <span class="caption muted feed__reason"> · {f.typeSource === 'You' ? t('add.youChose') : f.typeReason}</span>}</dd></div>
+            {unsubscribed && <div><dt>{t('feeds.status')}</dt><dd>{t('feeds.unsubscribedNote')}</dd></div>}
+            <div><dt>{t('feeds.column.type')}</dt><dd class="feed__type">
+              <span class="sy-select"><select class="body" aria-label={t('feeds.column.type')} value={f.type} onChange={async (e) => {
+                const to = /** @type {HTMLSelectElement} */ (e.currentTarget).value;
+                if (to === f.type) return;
+                const move = rows.length && !confirm(t('feeds.typeMoveAll', { n: rows.length })) ? 'new' : 'all';
+                await changeFeedType({ key, name: f.name, from: f.type, to, move, itemKeys: rows.map((r) => r.key) });
+              }}>{feedTypes().map((ft) => <option key={ft.type} value={ft.type}>{t(`feedType.${ft.type}`)}</option>)}</select><Icon name="down" /></span>
+              {f.typeReason && <span class="caption muted feed__reason">{f.typeSource === 'You' ? t('add.youChose') : f.typeReason}</span>}
+            </dd></div>
             <div><dt>{t('feeds.address')}</dt><dd class="feed__url"><a href={f.url} target="_blank" rel="noopener noreferrer">{f.url}</a></dd></div>
             {f.site && <div><dt>{t('feeds.site')}</dt><dd><a href={f.site} target="_blank" rel="noopener noreferrer">{f.site}</a></dd></div>}
             <div><dt>{t('feeds.column.items')}</dt><dd class="sy-num">{t('feeds.counts', { items: f.items, unread: f.unread })}</dd></div>
@@ -135,8 +190,10 @@ export function FeedScreen() {
             <div key={p.id} class={`sy-banner body ${p.level === 'Error' ? 'sy-banner--danger' : ''}`} role="status">
               <Icon name="warn" />
               <span class="sy-banner__text">{t('feeds.problem', { code: p.code, detail: p.detail ?? '' })}</span>
+              {/^feed\.(gone|unreachable|not-a-feed)$/.test(p.code) && <FindAddress feed={f} />}
             </div>
           ))}
+          <FeedSettings feed={f} />
         </section>
         {rows.length === 0 ? <p class="body muted feed__none">{t('feeds.noItems')}</p> : (
           <table class="sy-table" aria-label={t('items.title')}>
