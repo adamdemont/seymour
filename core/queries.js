@@ -89,7 +89,81 @@ export const VIEWS = {
 // The Dashboard's shared range and category: items published since `from`, in the
 // category and everything under it when one is given.
 const DASH_WITH = `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c2.ID FROM Categories c2 JOIN under u ON c2.ParentID = u.ID)`;
-const DASH_WHERE = `NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))`;
+// The Dashboard reads ItemsDashboard alone, without the items themselves, so it names
+// the stored columns: SQLite counts a generated column (InTrash, IsUnread) as using every
+// column, which no index covers. These two say what NOT InTrash and IsUnread say.
+const DASH_WHERE = `i.TrashedAt IS NULL AND i.FeedTrashed = 0 AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))`;
+const DASH_UNREAD = `sum(i.ReadAt IS NULL AND i.Mark IS NOT 'Muted')`;
+
+const DAY_MS = 86_400_000;
+/** @type {Map<string, [number, number][]>} */
+const segmentsSeen = new Map();
+
+/**
+ * The device's offset from UTC over a range, as [from, offset ms] pairs, one more for
+ * each change of clocks. Worked out where the query runs, since the library worker
+ * shares the device's time zone: two weeks at a time, each change narrowed to the
+ * second. Kept by zone and day, so the Dashboard's few ranges are worked out once a day.
+ * @returns {[number, number][]}
+ */
+export function offsetSegments(/** @type {number} */ from, /** @type {number} */ to) {
+  const key = `${Intl.DateTimeFormat().resolvedOptions().timeZone} ${Math.floor(from / DAY_MS)} ${Math.floor(to / DAY_MS)}`;
+  const seen = segmentsSeen.get(key);
+  if (seen) return seen;
+  const off = (/** @type {number} */ t) => -new Date(t).getTimezoneOffset() * 60_000;
+  /** @type {[number, number][]} */ const out = [[from, off(from)]];
+  const STEP = 14 * DAY_MS;
+  for (let t = from; t < to; t += STEP) {
+    const end = Math.min(t + STEP, to);
+    const a = off(t);
+    if (a === off(end)) continue;
+    let lo = t; let hi = end;
+    while (hi - lo > 1000) { const mid = Math.floor((lo + hi) / 2); if (off(mid) === a) lo = mid; else hi = mid; }
+    out.push([hi, off(hi)]);
+  }
+  if (segmentsSeen.size > 32) segmentsSeen.clear();
+  segmentsSeen.set(key, out);
+  return out;
+}
+
+/** The Dashboard's shared parts, worked out from its range and category. */
+const dash = {
+  // "All time" works out offsets from here; anything older takes this year's first offset.
+  EARLIEST: Date.UTC(2000, 0, 1),
+  /** All time without a category: the running totals hold the answer. */
+  totals: (/** @type {any} */ p) => !p.from && !p.categoryKey,
+  /**
+   * An item's local time in ms, read as if it were UTC, with the offset in force when it
+   * was published: plain arithmetic, so days, weekdays and hours come from division.
+   * SQLite's date functions on every item took the 30-day heatmap from 7.5 ms to 39.
+   */
+  local: (/** @type {any} */ p) => {
+    const segs = offsetSegments(Math.max(p.from || 0, dash.EARLIEST), Date.now() + DAY_MS);
+    if (segs.length === 1) return `(i.PublishedAt + ${segs[0][1]})`;
+    const newestFirst = segs.slice(1).reverse().map(([start, offset]) => `WHEN i.PublishedAt >= ${start} THEN ${offset}`).join(' ');
+    return `(i.PublishedAt + CASE ${newestFirst} ELSE ${segs[0][1]} END)`;
+  },
+  bind: (/** @type {any} */ { from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+};
+// Every widget but the authors reads this index straight through its range.
+const DASH_FROM = 'Items i INDEXED BY ItemsDashboard';
+
+/**
+ * A chart over all time without a category that the running totals answer: items or
+ * unread by category, feed or type, and items by month. Null for the rest.
+ */
+function chartTotals(/** @type {string} */ grouping, /** @type {string} */ measure) {
+  const col = { items: 'Items', unread: 'Unread' }[measure];
+  if (!col) return null;
+  if (grouping === 'type') return `SELECT ItemType AS label, ${col} AS value FROM TotalsType WHERE ${col} > 0 ORDER BY value DESC LIMIT 24`;
+  if (grouping === 'feed') return `SELECT f.Name AS label, t.${col} AS value FROM TotalsFeed t JOIN Feeds f ON f.ID = t.FeedID WHERE t.${col} > 0 ORDER BY value DESC LIMIT 24`;
+  if (grouping === 'category') {
+    return `SELECT coalesce(c.Name, '') AS label, sum(t.${col}) AS value FROM TotalsCategory t LEFT JOIN Categories c ON c.ID = t.CategoryID
+      GROUP BY coalesce(c.ID, 0) HAVING value > 0 ORDER BY value DESC LIMIT 24`;
+  }
+  if (grouping === 'month' && col === 'Items') return 'SELECT Month AS label, Items AS value FROM (SELECT Month, Items FROM TotalsMonth WHERE Items > 0 ORDER BY Month DESC LIMIT 24) ORDER BY label';
+  return null;
+}
 
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], shape: 'rows' | 'row' | 'value', bind: (p: any) => any[] }>} */
 export const QUERIES = {
@@ -272,58 +346,73 @@ export const QUERIES = {
     bind: () => [],
   },
   // The Dashboard (0.9): every widget shares the time range and the category (0.9.2).
+  // All time without a category reads the running totals where they hold the answer;
+  // the rest group by local day, weekday and hour with dash.local() (see below).
   'dashboard.summary': {
-    sql: `SELECT (SELECT count(*) FROM Items WHERE NOT InTrash AND CreatedAt >= ?) AS newToday, (SELECT coalesce(sum(Unread), 0) FROM TotalsFeed) AS unread,
+    sql: `SELECT (SELECT count(*) FROM Items WHERE CreatedAt >= ? AND TrashedAt IS NULL AND FeedTrashed = 0) AS newToday, (SELECT coalesce(sum(Unread), 0) FROM TotalsFeed) AS unread,
       (SELECT count(*) FROM Problems WHERE ResolvedAt IS NULL AND DismissedAt IS NULL) AS problems, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NULL AND Status = 'Active' AND ErrorCount > 0) AS failing`,
     tables: ['Items', 'TotalsFeed', 'Problems', 'Feeds'],
     shape: 'row',
     bind: ({ since }) => [since],
   },
   'dashboard.activity': {
-    sql: `${DASH_WITH} SELECT date(i.PublishedAt / 1000, 'unixepoch', 'localtime') AS day, count(*) AS published, sum(i.ReadAt IS NOT NULL) AS read
-      FROM Items i WHERE ${DASH_WHERE} GROUP BY day ORDER BY day`,
+    sql: (p) => `${DASH_WITH} SELECT date(d * 86400, 'unixepoch') AS day, published, read FROM (
+      SELECT ${dash.local(p)} / ${DAY_MS} AS d, count(*) AS published, sum(i.ReadAt IS NOT NULL) AS read FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY d) ORDER BY d`,
     tables: ['Items', 'Categories'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: dash.bind,
   },
   'dashboard.byCategory': {
-    sql: `${DASH_WITH} SELECT coalesce(c.Key, '') AS key, coalesce(c.Name, '') AS name, c.Color AS color, count(*) AS items, sum(i.IsUnread) AS unread
-      FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE ${DASH_WHERE} GROUP BY c.ID ORDER BY items DESC LIMIT 12`,
-    tables: ['Items', 'Categories'],
+    // By each item's own category, as the totals keep them; 0 holds items without one.
+    sql: (p) => `${dash.totals(p) ? 'WITH' : `${DASH_WITH},`} g AS (${dash.totals(p)
+      ? 'SELECT CategoryID AS gid, Items AS items, Unread AS unread FROM TotalsCategory WHERE Items > 0'
+      : `SELECT coalesce(i.CategoryID, 0) AS gid, count(*) AS items, ${DASH_UNREAD} AS unread FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY coalesce(i.CategoryID, 0)`})
+      SELECT coalesce(c.Key, '') AS key, coalesce(c.Name, '') AS name, c.Color AS color, sum(g.items) AS items, sum(g.unread) AS unread
+      FROM g LEFT JOIN Categories c ON c.ID = g.gid GROUP BY coalesce(c.ID, 0) ORDER BY items DESC LIMIT 12`,
+    tables: ['Items', 'Categories', 'TotalsCategory'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.byFeed': {
-    sql: `${DASH_WITH} SELECT f.Key AS key, f.Name AS name, f.FeedType AS type, count(*) AS items, sum(i.IsUnread) AS unread
-      FROM Items i JOIN Feeds f ON f.ID = i.FeedID WHERE ${DASH_WHERE} GROUP BY f.ID ORDER BY items DESC LIMIT 10`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    sql: (p) => `${dash.totals(p) ? 'WITH' : `${DASH_WITH},`} g AS (${dash.totals(p)
+      ? 'SELECT FeedID AS gid, Items AS items, Unread AS unread FROM TotalsFeed WHERE Items > 0 AND FeedID > 0 ORDER BY Items DESC LIMIT 10'
+      : `SELECT i.FeedID AS gid, count(*) AS items, ${DASH_UNREAD} AS unread FROM ${DASH_FROM} WHERE ${DASH_WHERE} AND i.FeedID IS NOT NULL GROUP BY i.FeedID ORDER BY items DESC LIMIT 10`})
+      SELECT f.Key AS key, f.Name AS name, f.FeedType AS type, g.items, g.unread FROM g JOIN Feeds f ON f.ID = g.gid ORDER BY g.items DESC`,
+    tables: ['Items', 'Feeds', 'Categories', 'TotalsFeed'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.byType': {
-    sql: `${DASH_WITH} SELECT i.ItemType AS type, count(*) AS items, sum(i.IsUnread) AS unread FROM Items i WHERE ${DASH_WHERE} GROUP BY i.ItemType ORDER BY items DESC`,
-    tables: ['Items', 'Categories'],
+    sql: (p) => (dash.totals(p)
+      ? 'SELECT ItemType AS type, Items AS items, Unread AS unread FROM TotalsType WHERE Items > 0 ORDER BY Items DESC'
+      : `${DASH_WITH} SELECT i.ItemType AS type, count(*) AS items, ${DASH_UNREAD} AS unread FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY i.ItemType ORDER BY items DESC`),
+    tables: ['Items', 'Categories', 'TotalsType'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: (p) => (dash.totals(p) ? [] : dash.bind(p)),
   },
   'dashboard.heatmap': {
-    sql: `${DASH_WITH} SELECT CAST(strftime('%w', i.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) AS weekday, CAST(strftime('%H', i.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) AS hour, count(*) AS items
-      FROM Items i WHERE ${DASH_WHERE} GROUP BY weekday, hour`,
+    // The hour of the week, Sunday midnight first (1 January 1970 was a Thursday).
+    sql: (p) => `${DASH_WITH} SELECT hw / 24 AS weekday, hw % 24 AS hour, count(*) AS items FROM (
+      SELECT (${dash.local(p)} / 3600000 + 96) % 168 AS hw FROM ${DASH_FROM} WHERE ${DASH_WHERE}) GROUP BY hw`,
     tables: ['Items', 'Categories'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: dash.bind,
   },
   'dashboard.authors': {
-    sql: `${DASH_WITH} SELECT i.AuthorName AS author, count(*) AS items FROM Items i WHERE ${DASH_WHERE} AND i.AuthorName IS NOT NULL AND i.AuthorName <> '' GROUP BY i.AuthorName ORDER BY items DESC LIMIT 10`,
+    // Without a category, through ItemsAuthor: each author's items are together and the
+    // date is in the index. With one, the category's items are few enough to read.
+    sql: (p) => `${DASH_WITH} SELECT i.AuthorName AS author, count(*) AS items FROM Items i${p.categoryKey ? '' : ' INDEXED BY ItemsAuthor'}
+      WHERE ${p.categoryKey ? DASH_WHERE : 'NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))'} AND i.AuthorName <> ''
+      GROUP BY i.AuthorName COLLATE NOCASE ORDER BY items DESC LIMIT 10`,
     tables: ['Items', 'Categories'],
     shape: 'rows',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: dash.bind,
   },
   'dashboard.progress': {
-    sql: `${DASH_WITH} SELECT count(*) AS items, sum(i.ReadAt IS NOT NULL) AS read, sum(i.FavoritedAt IS NOT NULL) AS favorites, sum(i.SavedAt IS NOT NULL) AS saved FROM Items i WHERE ${DASH_WHERE}`,
+    sql: `${DASH_WITH} SELECT count(*) AS items, sum(i.ReadAt IS NOT NULL) AS read, sum(i.FavoritedAt IS NOT NULL) AS favorites, sum(i.SavedAt IS NOT NULL) AS saved FROM ${DASH_FROM} WHERE ${DASH_WHERE}`,
     tables: ['Items', 'Categories'],
     shape: 'row',
-    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+    bind: dash.bind,
   },
   'dashboard.favorites': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash ORDER BY i.FavoritedAt DESC LIMIT 8`,
@@ -339,15 +428,38 @@ export const QUERIES = {
     bind: () => [],
   },
   'dashboard.chart': {
-    // measure: items | unread | read | favorites; grouping: category | feed | type | author | month | weekday
-    sql: `${DASH_WITH} SELECT
-        CASE ? WHEN 'category' THEN coalesce(c.Name, '') WHEN 'feed' THEN coalesce(f.Name, '') WHEN 'type' THEN i.ItemType WHEN 'author' THEN coalesce(i.AuthorName, '')
-          WHEN 'month' THEN strftime('%Y-%m', i.PublishedAt / 1000, 'unixepoch', 'localtime') ELSE strftime('%w', i.PublishedAt / 1000, 'unixepoch', 'localtime') END AS label,
-        CASE ? WHEN 'unread' THEN sum(i.IsUnread) WHEN 'read' THEN sum(i.ReadAt IS NOT NULL) WHEN 'favorites' THEN sum(i.FavoritedAt IS NOT NULL) ELSE count(*) END AS value
-      FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE ${DASH_WHERE} GROUP BY label ORDER BY CASE WHEN ? IN ('month', 'weekday') THEN label END, value DESC LIMIT 24`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    // measure: items | unread | read | favorites; grouping: category | feed | type | author | month | weekday.
+    // Months come oldest first (the latest 24), weekdays Sunday first; the rest largest first,
+    // leaving out what has none.
+    sql: (p) => {
+      const { grouping = 'category', measure = 'items' } = p;
+      const value = { unread: DASH_UNREAD, read: 'sum(i.ReadAt IS NOT NULL)', favorites: 'sum(i.FavoritedAt IS NOT NULL)' }[/** @type {string} */ (measure)] ?? 'count(*)';
+      if (dash.totals(p) && chartTotals(grouping, measure)) return /** @type {string} */ (chartTotals(grouping, measure));
+      if (grouping === 'month' || grouping === 'weekday') {
+        const label = grouping === 'month' ? `strftime('%Y-%m', d * 86400, 'unixepoch')` : '(d + 4) % 7';
+        const days = `SELECT ${dash.local(p)} / ${DAY_MS} AS d, ${value} AS v FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY d`;
+        return grouping === 'month'
+          ? `${DASH_WITH} SELECT label, value FROM (SELECT ${label} AS label, sum(v) AS value FROM (${days}) GROUP BY label ORDER BY label DESC LIMIT 24) ORDER BY label`
+          : `${DASH_WITH} SELECT ${label} AS label, sum(v) AS value FROM (${days}) GROUP BY label ORDER BY label`;
+      }
+      if (grouping === 'author') {
+        // As the authors widget: through ItemsAuthor when every category counts.
+        return p.categoryKey
+          ? `${DASH_WITH} SELECT coalesce(i.AuthorName, '') AS label, ${value} AS value FROM Items i WHERE ${DASH_WHERE} GROUP BY label HAVING value > 0 ORDER BY value DESC LIMIT 24`
+          : `${DASH_WITH} SELECT coalesce(i.AuthorName, '') AS label, ${value} AS value FROM Items i INDEXED BY ItemsAuthor
+            WHERE NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under)) GROUP BY i.AuthorName COLLATE NOCASE HAVING value > 0 ORDER BY value DESC LIMIT 24`;
+      }
+      const [id, join] = {
+        category: ['coalesce(i.CategoryID, 0)', `SELECT coalesce(c.Name, '') AS label, sum(g.value) AS value FROM g LEFT JOIN Categories c ON c.ID = g.gid GROUP BY coalesce(c.ID, 0) HAVING value > 0`],
+        feed: ['coalesce(i.FeedID, 0)', `SELECT coalesce(f.Name, '') AS label, sum(g.value) AS value FROM g LEFT JOIN Feeds f ON f.ID = g.gid GROUP BY coalesce(f.ID, 0) HAVING value > 0`],
+        type: ['i.ItemType', 'SELECT g.gid AS label, g.value FROM g WHERE g.value > 0'],
+      }[/** @type {string} */ (grouping)] ?? ['i.ItemType', 'SELECT g.gid AS label, g.value FROM g WHERE g.value > 0'];
+      return `${DASH_WITH}, g AS (SELECT ${id} AS gid, ${value} AS value FROM ${DASH_FROM} WHERE ${DASH_WHERE} GROUP BY ${id})
+        ${join} ORDER BY value DESC LIMIT 24`;
+    },
+    tables: ['Items', 'Feeds', 'Categories', 'TotalsFeed', 'TotalsType', 'TotalsCategory', 'TotalsMonth'],
     shape: 'rows',
-    bind: ({ grouping = 'category', measure = 'items', from = 0, categoryKey = null }) => [categoryKey ?? '', grouping, measure, from, categoryKey, grouping],
+    bind: (p) => (dash.totals(p) && chartTotals(p.grouping ?? 'category', p.measure ?? 'items') ? [] : dash.bind(p)),
   },
   // Saved searches (0.5.15): the filters, by key, in your order.
   'searches.all': {
