@@ -1,17 +1,36 @@
 // SponsorBlock (3.10.7): the sponsor segments people have marked in a video, skipped as it
 // plays. Asked by the first 4 characters of the SHA-256 of the video's id, never the id:
 // the answer covers every marked video sharing them (about one in 65,000), and Seymour
-// picks this one out on the device. Straight from the device, so the relay's shared
-// allowance isn't spent on it (docs/modules/3.10-video.md, "Decided here"); through the
-// relay only when the browser can't read SponsorBlock's answer (core/fetch-text.js).
+// picks this one out on the device. Asked through the relay, which keeps each prefix's
+// answer and shares it, so SponsorBlock sees Cloudflare rather than you and its servers
+// are asked less (relay/src/ajay.js; docs/modules/3.10-video.md, "Decided here").
 // SponsorBlock's data is CC BY-NC-SA 4.0, credited in Settings.
 
-import { fetchText, FetchFailed } from '../../core/fetch-text.js';
+import { library } from '../../core/library.js';
 
-export const SPONSORBLOCK = 'https://sponsor.ajay.app';
 const PREFIX = 4;
 
 /** The first characters of the SHA-256 of a video's id, in hex: what's sent instead of the id. */
+const TIMEOUT_MS = 15_000;
+
+/**
+ * One question for the relay's SponsorBlock or DeArrow route: its answer, or null when it
+ * didn't give one (the caller asks again another time).
+ * @param {'sponsorblock/segments' | 'dearrow/branding'} route
+ * @param {Record<string, string>} params
+ */
+export async function askRelay(route, params) {
+  const device = library?.info?.deviceId ?? '';
+  try {
+    const r = await fetch(`/api/svc/${route}?${new URLSearchParams(params)}`, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', headers: device ? { 'x-seymour-device': device } : {}, signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function hashPrefix(/** @type {string} */ id, length = PREFIX) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, length);
@@ -65,16 +84,9 @@ export function sponsorSegments(/** @type {string} */ id) {
   let p = asked.get(id);
   if (!p) {
     p = (async () => {
-      const prefix = await hashPrefix(id);
-      const q = new URLSearchParams({ categories: '["sponsor"]', actionTypes: '["skip"]' });
-      try {
-        const r = await fetchText(`${SPONSORBLOCK}/api/skipSegments/${prefix}?${q}`, { accept: 'application/json' });
-        return segmentsFor(JSON.parse(r.text), id);
-      } catch (e) {
-        if (e instanceof FetchFailed && e.status === 404) return []; // no video with that prefix has segments
-        asked.delete(id);
-        return [];
-      }
+      const answer = await askRelay('sponsorblock/segments', { prefix: await hashPrefix(id) });
+      if (answer == null) { asked.delete(id); return []; }
+      return segmentsFor(answer, id);
     })();
     asked.set(id, p);
   }

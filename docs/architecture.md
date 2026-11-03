@@ -238,7 +238,7 @@ A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about any
 | `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), and which keyed services are ready | Spike 2 |
 | `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
 | `GET /api/services` | The remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as a Cloudflare variable, with no app update | Phase 3 |
-| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4) | Phase 3 and 4, with each module |
+| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4). SponsorBlock's `segments` and DeArrow's `branding` (v0.4) hold no key and share each answer through the cache, under the relay's own limits | Phase 3 and 4, with each module |
 
 - **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
   `LIMIT_IP`), and nothing kept beyond the minute.

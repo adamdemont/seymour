@@ -1,6 +1,7 @@
 import { fetchOne, fetchBatch } from './feeds.js';
 import { podcastIndexSearch, podcastIndexReady } from './podcast-index.js';
 import { youtube, youtubeReady, youtubeRoute } from './youtube.js';
+import { ajay, ajayRoute } from './ajay.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
@@ -246,6 +247,13 @@ async function api(request, env, ctx, url) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'youtube'))) return slowDown();
       return youtube(request, env, ctx, url, yt);
+    }
+    // SponsorBlock and DeArrow need no key, so only the relay's own limits apply.
+    const sb = ajayRoute(url.pathname);
+    if (sb) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      if (!(await withinLimits(request, env))) return slowDown();
+      return ajay(request, env, ctx, url, sb);
     }
     return fail(404, 'not_found', 'No such service.');
   }

@@ -27,6 +27,8 @@ const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @t
 // The relay's YouTube routes (relay/src/youtube.js), as the video tests set them up: off
 // unless a test turns them on, so no other test asks for lengths.
 const yt = { ready: false, asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}) };
+/** SponsorBlock's and DeArrow's answers, by the hash prefix asked for, as the relay's routes give them; and what was asked. */
+const sb = { skipSegments: /** @type {Record<string, any>} */ ({}), branding: /** @type {Record<string, any>} */ ({}), asked: /** @type {string[]} */ ([]) };
 // The relay's /api/config (which providers it has ready) and its sign-in helper, answered
 // by the cloud fakes (sync/cloud/fakes.js), which the cloud tests also route the
 // providers' own addresses to.
@@ -128,6 +130,16 @@ function serveDist() {
       if (url.pathname.endsWith('/videos')) return send({ videos: (q.get('ids') ?? '').split(',').map((id) => ({ id, duration: yt.durations[id] ?? null, kind: yt.kinds[id] ?? null })) });
       if (url.pathname.endsWith('/list')) { const p = yt.pages[q.get('page') ?? ''] ?? { videos: [], next: null, total: 0 }; return send(p.body ?? p, p.status ?? 200); }
       return send({ error: 'not_found' }, 404);
+    }
+    // The relay's SponsorBlock and DeArrow routes (relay/src/ajay.js): by prefix only.
+    if (url.pathname === '/api/svc/sponsorblock/segments' || url.pathname === '/api/svc/dearrow/branding') {
+      sb.asked.push(url.pathname.slice('/api/svc/'.length) + url.search);
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      const q = url.searchParams;
+      res.end(JSON.stringify(url.pathname.endsWith('/segments')
+        ? sb.skipSegments[q.get('prefix') ?? ''] ?? []
+        : Object.fromEntries((q.get('prefixes') ?? '').split(',').map((p) => [p, sb.branding[p] ?? {}]))));
+      return;
     }
     if (url.pathname === '/api/svc/podcastIndex/search') {
       res.writeHead(200, { 'content-type': 'application/json' });
@@ -1707,12 +1719,11 @@ addEventListener('message', (e) => {
   if (m.func === 'playVideo') window.play(); else if (m.func === 'pauseVideo') window.pause(); else if (m.func === 'seekTo') { t = Number(m.args[0]); info(); }
 });
 </script></body></html>`;
-/** SponsorBlock's and DeArrow's answers, by the hash prefix asked for. */
-const sb = { skipSegments: /** @type {Record<string, any>} */ ({}), branding: /** @type {Record<string, any>} */ ({}) };
 
 /**
- * A page whose YouTube, SponsorBlock and DeArrow are the fakes above; anything else
- * outside is refused and recorded, and so is anything the policy refuses.
+ * A page whose YouTube is the fake above (SponsorBlock and DeArrow are the relay's, in
+ * serveDist); anything else outside is refused and recorded, and so is anything the
+ * policy refuses.
  * @param {string} path
  */
 async function openWithYouTube(path, viewport = { width: 1280, height: 800 }) {
@@ -1725,11 +1736,6 @@ async function openWithYouTube(path, viewport = { width: 1280, height: 800 }) {
     sent.push(u.href);
     if (u.href.startsWith('https://www.youtube.com/feeds/videos.xml')) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: yt.feed });
     if ((u.hostname === 'www.youtube-nocookie.com' || u.hostname === 'www.youtube.com') && u.pathname.startsWith('/embed/')) return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FAKE_PLAYER });
-    if (u.hostname === 'sponsor.ajay.app') {
-      const m = /^\/api\/(skipSegments|branding)\/([0-9a-f]{4})$/.exec(u.pathname);
-      const body = m ? sb[/** @type {'skipSegments' | 'branding'} */ (m[1])][m[2]] : null;
-      return route.fulfill(body ? { status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) } : { status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'Not Found' });
-    }
     outside.push(u.href);
     return route.abort();
   });
@@ -1865,6 +1871,7 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   yt.pages = { '': { videos: [], next: null, total: 2 } };
   sb.skipSegments = { [prefixOf(VIDS.bridge)]: [{ videoID: 'someOtherOne', segments: [{ segment: [1, 3], category: 'sponsor', actionType: 'skip' }] }, { videoID: VIDS.bridge, segments: [{ segment: [3, 8], category: 'sponsor', actionType: 'skip' }] }] };
   sb.branding = { [prefixOf(VIDS.gyro)]: { [VIDS.gyro]: { titles: [{ title: 'How gyroscopes really work', original: false, votes: 4 }], thumbnails: [{ timestamp: 12, original: false, votes: 1 }] } } };
+  sb.asked = [];
   site.podcast = podcastWith(served.origin, { n: 1 });
   const { page, context, outside, sent, errors } = await openWithYouTube('/items/unread');
   await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('resume_after_seconds', 5));
@@ -1875,8 +1882,10 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   // DeArrow's title and thumbnail replace the original on screen, asked by hash prefix.
   await page.waitForSelector('.card:has-text("How gyroscopes really work")');
   assert.match(await page.locator('.card', { hasText: 'How gyroscopes' }).locator('img').getAttribute('src'), /dearrow-thumb\.ajay\.app/);
-  assert.ok(sent.includes(`https://sponsor.ajay.app/api/branding/${prefixOf(VIDS.gyro)}`), sent.join(', '));
-  assert.ok(!sent.some((u) => u.startsWith('https://sponsor.ajay.app') && (u.includes(VIDS.gyro) || u.includes(VIDS.bridge))), 'no video\'s id goes to SponsorBlock or DeArrow');
+  const brandings = sb.asked.filter((a) => a.startsWith('dearrow/branding?')).map((a) => new URLSearchParams(a.split('?')[1]).get('prefixes')?.split(',').sort().join(','));
+  assert.ok(brandings.includes([prefixOf(VIDS.bridge), prefixOf(VIDS.gyro)].sort().join(',')), `the videos showing in one question: ${sb.asked.join(', ')}`);
+  assert.ok(!sb.asked.some((a) => a.includes(VIDS.gyro) || a.includes(VIDS.bridge)), 'no video\'s id goes to the relay for SponsorBlock or DeArrow');
+  assert.ok(!sent.some((u) => new URL(u).hostname === 'sponsor.ajay.app'), 'nothing goes straight to SponsorBlock or DeArrow');
   assert.equal((await page.evaluate((key) => window.seymour.library.query('items.one', { key }), gyro.key)).name, 'Gyroscopes', 'the library keeps the original');
   // A Ctrl-click opens the video on YouTube instead, in a new tab.
   const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('.card', { hasText: 'The bridge' }).locator('a.items__link').click({ modifiers: ['Control'] })]);
@@ -1898,7 +1907,7 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   // SponsorBlock: its segment is skipped once, and said so.
   await told(page, (c) => c[0] === 'seekTo' && c[1] === 8 && c[2] === true, 'to skip the sponsor segment');
   await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Skipped a sponsor segment');
-  assert.ok(sent.includes(`https://sponsor.ajay.app/api/skipSegments/${prefixOf(VIDS.bridge)}?categories=%5B%22sponsor%22%5D&actionTypes=%5B%22skip%22%5D`), sent.join(', '));
+  assert.ok(sb.asked.includes(`sponsorblock/segments?prefix=${prefixOf(VIDS.bridge)}`), sb.asked.join(', '));
   // An episode starting pauses the video, and the video starting pauses the episode.
   const podcast = await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
   const [ep] = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }));
@@ -2417,8 +2426,8 @@ const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/setting
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
-  // YouTube's player is the fake one; SponsorBlock and DeArrow have nothing to say.
-  await context.route(/^https:\/\/(www\.youtube-nocookie\.com|www\.youtube\.com|sponsor\.ajay\.app)\//, (route) => (new URL(route.request().url()).pathname.startsWith('/embed/')
+  // YouTube's player is the fake one; SponsorBlock and DeArrow (the relay's) have nothing to say.
+  await context.route(/^https:\/\/(www\.youtube-nocookie\.com|www\.youtube\.com)\//, (route) => (new URL(route.request().url()).pathname.startsWith('/embed/')
     ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: FAKE_PLAYER })
     : route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' }, body: 'Not Found' })));
   const page = await context.newPage();

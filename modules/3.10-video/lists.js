@@ -5,12 +5,13 @@
 import { effect } from '@preact/signals';
 import { setting } from '../../core/settings.js';
 import { showAs, showOriginals } from '../../core/shown.js';
-import { branding } from './dearrow.js';
+import { branding, PER_QUESTION } from './dearrow.js';
 import { videoIdOf } from './ids.js';
 
 /** How many of a list's videos are asked about: more than a screenful, fewer than a page. */
 const AT_MOST = 60;
-const AT_ONCE = 4;
+/** One question to the relay's worth at a time (dearrow.js gathers them). */
+const AT_ONCE = PER_QUESTION;
 const FLUSH_MS = 150;
 
 /** @type {Set<string>} item keys already asked about this page */ const asked = new Set();

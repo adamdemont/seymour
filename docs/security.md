@@ -403,7 +403,7 @@ add items (which are sanitized like any other); with one, nothing can.
 | Podcast and video hosts | Your address when you stream, with no referrer; with privacy-enhanced mode off, the measurement services in front of them too | Anything else |
 | Apple Podcasts | Your address and the words, when you search podcasts by name (Cloudflare's instead, when Apple doesn't let the page read its answer) | Anything else |
 | YouTube | Your address and the video, when you play one; that it's embedded in Seymour; with privacy-enhanced mode off, your YouTube cookies too. Cloudflare, and the channel or videos, when Seymour looks up a handle, a channel's history or lengths with its key | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
-| SponsorBlock and DeArrow | Your address, and the first 4 characters of the SHA-256 of a video's id: shared by about one video in 65,000, so not which one. DeArrow's thumbnails come through the image proxy, so its thumbnail server sees Cloudflare | Which video you watch or list |
+| SponsorBlock and DeArrow | Cloudflare, and the first 4 characters of the SHA-256 of a video's id: shared by about one video in 65,000, so not which one. Both are asked through the relay, which keeps each prefix's answer for everyone; DeArrow's thumbnails come through the image proxy | You, and which video you watch or list |
 | Your cloud provider | That you use Seymour, and the names, sizes and times of its files | Their contents, if you set a passphrase |
 | Google Fonts, icon services | Cloudflare, and the font or site asked for | You |
 | Search and event services | Cloudflare, and what you searched for, with Seymour's keys; you, with your own keys where Seymour calls them directly | Anything else |

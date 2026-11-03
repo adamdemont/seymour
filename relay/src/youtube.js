@@ -77,7 +77,10 @@ let quotaUntil = 0;
 /** For the tests: forget a used-up day. */
 export function forgetQuota() { quotaUntil = 0; }
 
-const QUOTA = new Set(['quotaExceeded', 'dailyLimitExceeded', 'rateLimitExceeded', 'userRateLimitExceeded']);
+// The day's units used up, which lasts until midnight in California; and asking too fast,
+// which passes in seconds, so the device is told to slow down rather than stop for the day.
+const QUOTA = new Set(['quotaExceeded', 'dailyLimitExceeded']);
+const TOO_FAST = new Set(['rateLimitExceeded', 'userRateLimitExceeded']);
 const KEY = new Set(['keyInvalid', 'keyExpired', 'accessNotConfigured', 'ipRefererBlocked', 'API_KEY_INVALID', 'API_KEY_SERVICE_BLOCKED']);
 const MISSING = new Set(['playlistNotFound', 'playlistItemsNotAccessible', 'channelNotFound', 'videoNotFound']);
 
@@ -102,6 +105,7 @@ async function call(env, path, params) {
     quotaUntil = nextPacificMidnight();
     throw new Refused('over_limit', 503, { resetsAt: quotaUntil });
   }
+  if (TOO_FAST.has(reason)) throw new Refused('slow_down', 429);
   if (KEY.has(reason)) throw new Refused('not_configured', 503);
   if (r.status === 404 || MISSING.has(reason)) throw new Refused('not_found', 404);
   throw new Refused('unavailable', 502);
@@ -205,6 +209,7 @@ export async function youtube(request, env, ctx, url, name) {
     if (!(e instanceof Refused)) return answer({ error: 'unavailable', error_description: "YouTube didn't answer." }, 502);
     const words = {
       over_limit: "Seymour's shared YouTube allowance is used up for today.",
+      slow_down: 'YouTube is being asked too fast. Try again in a minute.',
       not_configured: "YouTube isn't set up on this relay.",
       not_found: 'YouTube has nothing at that address.',
       invalid_request: 'That isn\'t a YouTube handle, video or playlist.',

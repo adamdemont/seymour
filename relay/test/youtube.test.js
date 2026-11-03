@@ -163,6 +163,17 @@ test('a used-up day answers over_limit with midnight in California, and YouTube 
   assert.equal(new Date(nextPacificMidnight(Date.UTC(2026, 6, 3, 15, 30))).toISOString(), '2026-07-04T07:00:00.000Z');
 });
 
+test('YouTube saying too fast is a slow-down, not the end of the day', async () => {
+  override = () => new Response(JSON.stringify({ error: { code: 403, errors: [{ reason: 'rateLimitExceeded' }] } }), { status: 403 });
+  const res = await ask('videos?ids=aaaaaaaaaaa');
+  assert.equal(res.status, 429);
+  assert.equal((await res.json()).error, 'slow_down');
+  override = () => undefined;
+  const calls = seen.length;
+  assert.equal((await ask('videos?ids=bbbbbbbbbbb')).status, 200, 'the next question still goes to YouTube');
+  assert.ok(seen.length > calls);
+});
+
 test('a rejected key says not set up; YouTube failing says unavailable; without the key nothing is asked', async () => {
   override = () => new Response(JSON.stringify({ error: { errors: [{ reason: 'keyInvalid' }] } }), { status: 400 });
   const bad = await ask('videos?ids=aaaaaaaaaaa');

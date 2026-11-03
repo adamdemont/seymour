@@ -65,7 +65,7 @@ export default {
   'settings.youtube_shorts.show': 'Show them with the videos',
   'settings.youtube_shorts.separate': 'List them separately',
   'settings.youtube_sponsorblock': 'Skip sponsor segments (SponsorBlock)',
-  'settings.youtube_sponsorblock.help': 'Jumps past the parts people have marked as sponsored. SponsorBlock never learns which video you watch. Data from sponsor.ajay.app, under CC BY-NC-SA 4.0.',
+  'settings.youtube_sponsorblock.help': 'Jumps past the parts people have marked as sponsored. SponsorBlock never learns who you are or which video you watch. Data from sponsor.ajay.app, under CC BY-NC-SA 4.0.',
   'settings.youtube_dearrow': 'Better titles and thumbnails (DeArrow)',
   'settings.youtube_dearrow.help': 'Shows the titles and thumbnails people have written in place of clickbait. The reader still shows YouTube’s own. Data from dearrow.ajay.app, under CC BY-NC-SA 4.0.',
 };

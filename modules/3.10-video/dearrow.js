@@ -1,14 +1,12 @@
 // DeArrow (3.10.8): titles and thumbnails people have written in place of clickbait ones.
-// Asked by hash prefix like SponsorBlock (sponsorblock.js), straight from the device; a
-// thumbnail is a picture from DeArrow's thumbnail server, which names the video, so it
-// loads through the image proxy like every picture. Shown on screen only, never kept in
+// Asked by hash prefix like SponsorBlock (sponsorblock.js), through the relay, up to 12
+// prefixes in one question; a thumbnail is a picture from DeArrow's thumbnail server,
+// which names the video, so it loads through the image proxy like every picture. Shown on screen only, never kept in
 // the library: the feed's own title stays, and comes back when DeArrow is off.
 // DeArrow's data is CC BY-NC-SA 4.0, credited in Settings.
 
-import { fetchText, FetchFailed } from '../../core/fetch-text.js';
-import { hashPrefix } from './sponsorblock.js';
+import { askRelay, hashPrefix } from './sponsorblock.js';
 
-export const DEARROW = 'https://sponsor.ajay.app';
 export const DEARROW_THUMBNAILS = 'https://dearrow-thumb.ajay.app';
 
 /** @typedef {{ title: string | null, thumbnail: string | null }} Branding */
@@ -39,21 +37,44 @@ export function brandingFor(answer, id) {
   };
 }
 
+/** How many prefixes one question to the relay carries (relay/src/ajay.js). */
+export const PER_QUESTION = 12;
+const GATHER_MS = 30;
+
 /** @type {Map<string, Promise<Branding>>} */ const asked = new Map();
+/** @type {Map<string, { id: string, done: (b: Branding) => void }[]>} by prefix */ let gathering = new Map();
+/** @type {ReturnType<typeof setTimeout> | null} */ let sending = null;
+
+const NONE = /** @type {Branding} */ ({ title: null, thumbnail: null });
+
+/** Asks the relay about the prefixes gathered so far, PER_QUESTION at a time. */
+function send() {
+  sending = null;
+  const all = [...gathering.entries()];
+  gathering = new Map();
+  for (let i = 0; i < all.length; i += PER_QUESTION) {
+    const batch = all.slice(i, i + PER_QUESTION);
+    askRelay('dearrow/branding', { prefixes: batch.map(([prefix]) => prefix).join(',') }).then((answer) => {
+      for (const [prefix, waiting] of batch) {
+        const got = answer && typeof answer === 'object' ? /** @type {any} */ (answer)[prefix] : undefined;
+        for (const w of waiting) w.done(got === undefined ? NONE : brandingFor(got, w.id));
+        // Not answered: asked again the next time the video shows.
+        if (got === undefined) for (const w of waiting) asked.delete(w.id);
+      }
+    });
+  }
+}
 
 /** A video's DeArrow title and thumbnail, asked once per page; none when it has none or doesn't answer. */
 export function branding(/** @type {string} */ id) {
   let p = asked.get(id);
   if (!p) {
-    p = (async () => {
-      try {
-        const r = await fetchText(`${DEARROW}/api/branding/${await hashPrefix(id)}`, { accept: 'application/json' });
-        return brandingFor(JSON.parse(r.text), id);
-      } catch (e) {
-        if (!(e instanceof FetchFailed && e.status === 404)) asked.delete(id);
-        return { title: null, thumbnail: null };
-      }
-    })();
+    p = hashPrefix(id).then((prefix) => new Promise((done) => {
+      const list = gathering.get(prefix) ?? [];
+      list.push({ id, done: /** @type {(b: Branding) => void} */ (done) });
+      gathering.set(prefix, list);
+      if (gathering.size >= PER_QUESTION) { if (sending) clearTimeout(sending); send(); } else if (!sending) sending = setTimeout(send, GATHER_MS);
+    }));
     asked.set(id, p);
   }
   return p;

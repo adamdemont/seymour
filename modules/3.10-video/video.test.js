@@ -63,7 +63,7 @@ const channel = (entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:
   <link rel="alternate" href="https://www.youtube.com/channel/${UC}"/><author><name>Veritasium</name></author><published>2010-07-21T07:18:02+00:00</published>${entries.join('')}</feed>`;
 const FEED = channel([entry('aaaaaaaaaaa', 'The bridge'), entry('bbbbbbbbbbb', 'A quick one', { short: true }), entry('ccccccccccc', 'Gyroscopes')]);
 
-/** Answers the relay's routes, SponsorBlock and DeArrow; everything asked is kept. */
+/** Answers the relay's routes, its SponsorBlock and DeArrow ones too; everything asked is kept. */
 let asked = /** @type {string[]} */ ([]);
 let answers = /** @type {Record<string, (u: URL) => Response>} */ ({});
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -237,14 +237,20 @@ test('3.10.7: sponsor segments are asked by a 4-character hash prefix, this vide
   assert.equal(skipFrom(segments, 61, done), 90);
   assert.equal(skipFrom(segments, 62, done), null, 'once: seeking back into it plays it');
   assert.equal(skipFrom(segments, 410, done), 430);
-  answers[`/api/skipSegments/${prefix}`] = () => new Response(JSON.stringify(answer), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+  answers['/api/svc/sponsorblock/segments'] = (u) => json(u.searchParams.get('prefix') === prefix ? answer : []);
   assert.deepEqual(await sponsorSegments(id), segments);
-  const call = new URL(asked.find((a) => a.includes('skipSegments')) ?? '');
-  assert.equal(call.origin, 'https://sponsor.ajay.app');
-  assert.equal(call.pathname, `/api/skipSegments/${prefix}`);
+  const call = new URL(asked.find((a) => a.includes('sponsorblock')) ?? '');
+  assert.equal(call.origin, 'https://seymourfeeds.com', 'through the relay, never straight to SponsorBlock');
+  assert.equal(call.pathname, '/api/svc/sponsorblock/segments');
+  assert.equal(call.searchParams.get('prefix'), prefix);
   assert.ok(!asked.some((a) => a.includes(id)), 'the video\'s id never leaves the device');
-  assert.deepEqual(JSON.parse(call.searchParams.get('categories') ?? ''), ['sponsor']);
-  assert.deepEqual(await sponsorSegments('nothingHere'), [], 'none marked: SponsorBlock answers 404');
+  assert.deepEqual(await sponsorSegments('nothingHere'), [], 'none marked');
+  answers['/api/svc/sponsorblock/segments'] = () => json({ error: 'unavailable' }, 502);
+  assert.deepEqual(await sponsorSegments('notAnswered'), [], 'the relay failing plays the video without skipping');
+  answers['/api/svc/sponsorblock/segments'] = () => json(answer);
+  const before = asked.length;
+  await sponsorSegments('notAnswered');
+  assert.equal(asked.length, before + 1, 'and it asks again next time');
 });
 
 test('3.10.8: DeArrow\'s title and thumbnail when votes allow, asked by hash prefix; "keep the original" and voted-down ones are passed over', async () => {
@@ -259,10 +265,17 @@ test('3.10.8: DeArrow\'s title and thumbnail when votes allow, asked by hash pre
   assert.deepEqual(brandingFor(answer, 'ccccccccccc'), { title: 'Locked in', thumbnail: null });
   assert.deepEqual(brandingFor(answer, 'nothing'), { title: null, thumbnail: null });
   const prefix = await hashPrefix(id);
-  answers[`/api/branding/${prefix}`] = () => json(answer);
-  assert.equal((await branding(id)).title, 'How NASA tests a bridge');
-  assert.ok(asked.some((a) => a === `https://sponsor.ajay.app/api/branding/${prefix}`));
-  assert.ok(!asked.some((a) => a.includes(id)));
+  const other = await hashPrefix('ccccccccccc');
+  answers['/api/svc/dearrow/branding'] = (u) => json(Object.fromEntries((u.searchParams.get('prefixes') ?? '').split(',').map((p) => [p, p === prefix || p === other ? answer : {}])));
+  // Two videos showing at once go in one question to the relay.
+  const [a, c] = await Promise.all([branding(id), branding('ccccccccccc')]);
+  assert.equal(a.title, 'How NASA tests a bridge');
+  assert.equal(c.title, 'Locked in');
+  const calls = asked.filter((x) => x.includes('/api/svc/dearrow/branding'));
+  assert.equal(calls.length, 1, calls.join(', '));
+  assert.deepEqual(new URL(calls[0]).searchParams.get('prefixes')?.split(',').sort(), [prefix, other].sort());
+  assert.ok(!asked.some((x) => x.includes('ajay.app')), 'never straight to DeArrow');
+  assert.ok(!asked.some((x) => x.includes(id) || x.includes('ccccccccccc')));
 });
 
 test('3.10.6: the YouTube section holds its settings with this slice\'s defaults', () => {
