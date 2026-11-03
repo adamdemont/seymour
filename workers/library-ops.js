@@ -38,10 +38,27 @@ export class LibraryOps {
     this.log = new Logbook(db, { now, record });
     this.prepared = new Map();
     db.exec({ sql: 'DELETE FROM AppliedRequests WHERE At < ?', bind: [now() - DAY] });
+    this.monthsInZone();
   }
 
   state(/** @type {string} */ key) { return this.db.selectValue('SELECT Value FROM SyncState WHERE Key = ?', [key]) ?? null; }
   setState(/** @type {string} */ key, /** @type {unknown} */ value) { this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncState (Key, Value) VALUES (?, ?)', bind: [key, value] }); }
+
+  /**
+   * TotalsMonth counts months in the device's time zone (its triggers use 'localtime'), so
+   * when the library opens in another zone, the months are counted again, once: about
+   * 150 ms at 100,000 items. Returns whether it counted them.
+   */
+  monthsInZone() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (this.state('monthsZone') === zone) return false;
+    this.tx(() => {
+      this.db.exec(`DELETE FROM TotalsMonth;
+        INSERT INTO TotalsMonth (Month, Items) SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime'), count(*) FROM Items WHERE NOT InTrash GROUP BY 1`);
+      this.setState('monthsZone', zone);
+    });
+    return true;
+  }
 
   /** @template T @param {() => T} fn */
   tx(fn) {

@@ -100,7 +100,7 @@ const CASES = [
   ['housekeeping.oldItems', '', { before: NOW - 365 * DAY }],
   ['housekeeping.trashDue', '', { before: NOW - 7 * DAY }],
   ['storage.counts', '', {}],
-  ['dashboard.summary', '', { since: month }],
+  ['dashboard.summary', 'the day everything arrived', { since: NOW - 30 * DAY }],
   ...['activity', 'byCategory', 'byFeed', 'byType', 'heatmap', 'authors', 'progress'].flatMap((w) => /** @type {[string, string, any][]} */ ([
     [`dashboard.${w}`, '30 days', { from: month }],
     [`dashboard.${w}`, 'all time', { from: 0 }],

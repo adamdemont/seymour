@@ -550,7 +550,7 @@ against a full recount after 3,000 random changes, in and out of the Trash.
 | Index | Serves |
 | --- | --- |
 | ItemsUnread | Unread, newest first (the default view) |
-| ItemsPublished | All items, Today, dashboard date ranges |
+| ItemsPublished | All items, Today, search newest first |
 | ItemsFeed, ItemsFeedUnread | One feed; newest item per feed for the feed health center |
 | ItemsCategory, ItemsCategoryUnread | Categories, subcategories, topics, Uncategorized |
 | ItemsType, ItemsTypeUnread | Articles, Episodes, Videos, Events... |
@@ -562,6 +562,8 @@ against a full recount after 3,000 random changes, in and out of the Trash.
 | ItemsName, ItemsAuthor, ItemsLength | The filter panel's title, author and length sorts (0.7.10) |
 | FeedsName (on `Feeds`) | Sorting by feed: the feeds in name order, each through ItemsFeed |
 | ItemBodiesFull (on `ItemBodies`) | Counting whole articles kept, for Storage |
+| ItemsDashboard | Every Dashboard widget but the authors, read without the items (0.9) |
+| ItemsCreated, ItemsFavorited | The Dashboard's "new today" and latest favorites |
 
 The three sort indexes added on November 3 made the filter panel's sorts 6 to 15 times faster at 100,000 items and add 3.4% to the cost of items arriving. The list indexes leave out the Trash. `ItemsFeed` and `ItemsCategory` hold every item,
 Trash included, because links and the Trash's own lists need them; the lists that use
@@ -595,6 +597,23 @@ designed ones below (lists 12 to 78 ms, the filter panel 130 to 217 ms, search u
 and copying rows value by value out of WebAssembly. After the fixes, lists take 3 to 7 ms
 here, the filter panel 3 to 16 ms and search 10 to 62 ms, a word in nearly every item
 being the slowest.
+
+The Dashboard was next: its widgets read every item in their range, up to 600 ms for all
+time. Now each reads `ItemsDashboard`, which holds every column a widget counts, so
+SQLite never reads the items themselves; local days, weekdays and hours come from
+arithmetic with the device's offsets from UTC, worked out for the range in JavaScript,
+instead of SQLite's date functions on every item; and all time without a category reads
+the running totals where they hold the answer (by category, feed and type, items by
+month). The widgets name stored columns (`TrashedAt IS NULL AND FeedTrashed = 0` rather
+than `NOT InTrash`), because SQLite counts a generated column as needing the whole row,
+which no index holds. The three new indexes add about 3.5% to the cost of items arriving
+and about a third to marking thousands read (20,000 items, three runs). A test holds every widget to the plain way of asking (SQLite's
+local time functions, every item read) in four time zones, across clock changes. Over 30
+days or one category, every widget now takes 2 to 11 ms here. All time without a category
+still reads all 100,000 items for activity, the heatmap, progress and the weekday chart:
+23 to 90 ms here, an estimated 120 to 450 ms on the Pixel 3a, over the 50 ms target
+(0.9.1). Getting those under it needs totals by local day and by hour of the week, kept
+by triggers like `TotalsMonth`.
 
 `npm run measure:db` builds a library of 1,000 feeds of every type and 100,000 items
 (realistic word spread, about 2 KB of text each, 1% of them in the Trash) in SQLite's

@@ -280,6 +280,14 @@ CREATE INDEX IF NOT EXISTS ItemsThread ON Items (FeedID, ThreadExternalID) WHERE
 CREATE INDEX IF NOT EXISTS ItemsName ON Items (Name COLLATE NOCASE, PublishedAt DESC) WHERE NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorName COLLATE NOCASE, PublishedAt DESC) WHERE NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsLength ON Items (WordCount, PublishedAt) WHERE NOT InTrash;
+-- The Dashboard (0.9): every widget but the authors reads only this index over its range,
+-- never the items themselves. It names stored columns, as the Dashboard's queries do:
+-- SQLite counts a generated column as needing the whole row.
+CREATE INDEX IF NOT EXISTS ItemsDashboard ON Items (PublishedAt, CategoryID, FeedID, ItemType, ReadAt, Mark, FavoritedAt, SavedAt, TrashedAt, FeedTrashed)
+  WHERE TrashedAt IS NULL AND FeedTrashed = 0;
+-- What arrived today, and the latest favorites, for the Dashboard.
+CREATE INDEX IF NOT EXISTS ItemsCreated ON Items (CreatedAt) WHERE TrashedAt IS NULL AND FeedTrashed = 0;
+CREATE INDEX IF NOT EXISTS ItemsFavorited ON Items (FavoritedAt) WHERE FavoritedAt IS NOT NULL AND NOT InTrash;
 
 -- An item's type and whether its feed is in the Trash are worked out on every device, so
 -- they never need to sync: set when the item arrives, and moved along when the feed's
@@ -606,7 +614,8 @@ CREATE TABLE IF NOT EXISTS TotalsTag (
   Items INTEGER NOT NULL DEFAULT 0,
   Unread INTEGER NOT NULL DEFAULT 0
 ) STRICT;
--- Months in the device's time zone; rebuilt once if the time zone changes.
+-- Months in the device's time zone; counted again when the library opens in another
+-- zone (LibraryOps.monthsInZone).
 CREATE TABLE IF NOT EXISTS TotalsMonth (
   Month TEXT PRIMARY KEY,          -- YYYY-MM
   Items INTEGER NOT NULL DEFAULT 0
