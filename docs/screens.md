@@ -93,6 +93,7 @@ flowchart TB
 | `/trash` | Trash |
 | `/add`, `/add?url=…` | Add, over the screen it was opened from |
 | `/share?url=…&title=…` | Something shared to Seymour from another app |
+| `/connect/done` | Where a cloud provider's sign-in page sends you back; it finishes signing in and opens Settings → Sync and data |
 
 ## Dashboard
 

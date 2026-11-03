@@ -135,9 +135,11 @@ A dedicated worker in the tab in charge, as spikes 1 and 6 proved.
 - **After each write, every tab hears what changed** (tables and keys), and re-runs what
   it shows.
 - **Sync runs here too:** the merge needs the database, and the cloud requests are
-  ordinary `fetch` calls. Spike 2's transport runs here now, through a folder on this
-  computer ([`sync/syncer.js`](../sync/syncer.js)); encryption and the cloud connectors
-  follow in Phase 3 (docs/sync.md).
+  ordinary `fetch` calls. Spike 2's transport runs here now
+  ([`sync/syncer.js`](../sync/syncer.js)), through a folder on this computer or through
+  Google Drive, Dropbox, OneDrive or Box ([`sync/cloud/`](../sync/cloud/)), whose sign-in
+  the worker reads from the device's encrypted store; encryption follows in Phase 3
+  (docs/sync.md).
 - **The logbook runs here,** writing `Problems`, `Logs` and `Requests` (docs/logs.md).
 
 ### The fetch worker

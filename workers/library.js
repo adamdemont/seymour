@@ -1,8 +1,10 @@
 // The library worker (docs/architecture.md): SQLite in the browser's private file storage,
 // run by the tab in charge only (core/library.js). Opens the library, applies the schema
 // and its migrations, then answers messages { id, op, args } with { id, ok, result } or
-// { id, ok: false, error }. The work itself is in library-ops.js; syncing reaches the
-// folder on this computer through the handle the page kept (sync/folder.js).
+// { id, ok: false, error }. The work itself is in library-ops.js. Syncing reaches the
+// cloud storage this library is signed in to, with the sign-in kept in the device's
+// encrypted store (sync/cloud/), or the folder on this computer through the handle the
+// page kept (sync/folder.js).
 
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import SCHEMA from '../db/schema.sql?raw';
@@ -66,8 +68,14 @@ function close() {
   return { ms: Math.round(performance.now() - t0) };
 }
 
-/** The folder on this computer the page chose for this library, or null. */
+/**
+ * Where this library syncs, or null: the cloud storage it's signed in to (its code loads
+ * the first time it's needed), or the folder on this computer the page chose.
+ * @returns {Promise<import('../sync/folder.js').Place | null>}
+ */
 async function place() {
+  const cloud = await import('../sync/cloud/places.js').then((m) => m.placeFor(libraryName)).catch(() => null);
+  if (cloud) return cloud;
   const handle = await rememberedFolder(libraryName).catch(() => null);
   return handle ? new LocalFolder({ handle }) : null;
 }
@@ -88,12 +96,13 @@ const OPS = {
   logClose: ({ problemId }) => ops?.logClose(problemId),
   logPurge: ({ opts }) => ops?.logPurge(opts),
   dump: ({ tables }) => ops?.dump(tables),
-  // Sync (docs/sync.md): connect to the folder the page just kept, sync now, or stop.
+  // Sync (docs/sync.md): connect to the place the page just kept, sync now, or stop. A
+  // library that doesn't sync never looks for a place.
   syncConnect: async ({ provider, deviceName }) => {
     const p = await place();
     return p ? ops?.syncConnect(p, { provider, deviceName }) : { applied: false, tables: [], connected: false, error: { code: 'no-folder', detail: '' } };
   },
-  sync: async () => ops?.sync(await place()),
+  sync: async () => ops?.sync(ops?.syncConfig() ? await place() : null),
   syncDisconnect: () => ops?.syncDisconnect(),
 };
 

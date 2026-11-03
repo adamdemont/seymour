@@ -16,14 +16,16 @@ for the Trash, item types and resubscribing with
 | [`sync/syncer.js`](../sync/syncer.js) | Spike 2's transport on the real library: pushing the outbox as log files, pulling other devices' logs in order |
 | [`sync/codec.js`](../sync/codec.js) | The sync files' framing and format header (format 2) |
 | [`sync/folder.js`](../sync/folder.js) | Where a library's files live: the folder on this computer, and the interface every place gives |
+| [`sync/cloud/`](../sync/cloud/) | Google Drive, Dropbox, OneDrive and Box as places, their requests (retries, rate limits) and signing in to them |
 | [`sync/syncer.test.js`](../sync/syncer.test.js), [`sync/folder.test.js`](../sync/folder.test.js) | Devices syncing through a folder that loses requests and lists late (`npm test`) |
+| [`sync/cloud/providers.test.js`](../sync/cloud/providers.test.js), [`signin.test.js`](../sync/cloud/signin.test.js) | Devices syncing through each provider's imitated API (`fakes.js`), and the sign-in (`npm test`) |
 | [`spikes/02-sync/engine`](../spikes/02-sync/engine/) | Spike 2's file transport, encryption and providers, proven on real devices |
 
 ## At a glance
 
 - **No server holds anything.** Each device keeps the whole library. The cloud folder
   holds each device's log of its own changes and a recent snapshot. Seymour's relay only
-  helps two providers sign in, and never sees a file.
+  helps three providers sign in (Google, Microsoft and Box), and never sees a file.
 - **Each device writes only its own files,** so two devices can never overwrite each
   other, and any provider's plain file storage is enough.
 - **Changes merge by fixed rules** that give the same library whatever order they arrive
@@ -39,8 +41,16 @@ for the Trash, item types and resubscribing with
 
 ## The cloud folder
 
-Each library is a folder inside Seymour's own app folder (Google Drive: a folder you
-choose; Dropbox and OneDrive: `Apps/Seymour`). Several libraries can sit side by side.
+Each library is a folder inside Seymour's own folder. Several libraries can sit side by
+side.
+
+| Where | Seymour's folder | What Seymour can see |
+| --- | --- | --- |
+| Google Drive | `My Drive/Seymour` to start; move it anywhere in your Drive and every device still finds it, by the tag Seymour gave it | Only what it made (`drive.file`) |
+| Dropbox | `Apps/Seymour` | Only that folder (app folder) |
+| OneDrive | `Apps/Seymour` | Only that folder (`Files.ReadWrite.AppFolder`) |
+| Box | `Seymour`, at the top of your Box | Box has no narrower permission than all your files; Seymour looks only in its folder |
+| A folder on this computer | `<your folder>/Seymour` | Only the folder you chose |
 
 ```
 Personal/
@@ -57,6 +67,11 @@ Personal/
   OneDrive, Nextcloud or Box. Libraries go in a Seymour folder inside the one you choose:
   `<your folder>/Seymour/Personal/`. The folder's handle stays in the browser (IndexedDB),
   never in the library, and the browser can ask again for permission to use it.
+- **Cloud storage** is reached straight from the device: the library worker sends its
+  requests to the provider, with a sign-in kept in the device's
+  [encrypted store](security.md#secrets-on-the-device), never in the library or the
+  folder. Each provider lists a library in three requests (one per folder, at once); Google
+  Drive and Box find things by id, so the ids they've found are kept between syncs.
 - **Flat folders,** so any provider lists a whole library in a few requests.
 - **Each device writes only its own `devices/` file and log files.** Log files are never
   edited, only merged into larger ones by their device and removed when no longer needed.
@@ -394,18 +409,74 @@ matched its feed, and no deleted item or feed came back.
   file, and which libraries a device can connect to; app/app.test.js syncs the app in
   Chromium through a real folder handle.
 
+**Done in slice 2 (November 2026): the cloud connectors** (13.1 to 13.4), in
+[`sync/cloud/`](../sync/cloud/), ported from spike 2's providers.
+
+- **Google Drive, Dropbox, OneDrive and Box** each give the same place and library folder
+  as the folder on this computer ([`sync/folder.js`](../sync/folder.js)), laid out as
+  [above](#the-cloud-folder), and fail the same way: a file that isn't there is a 404, full
+  storage is the `sync.full` problem, anything else is worth trying again later
+  (`sync.unreachable`), and an ended sign-in is `sync.signed-out` with **Reconnect**.
+- **Requests** ([`http.js`](../sync/cloud/http.js)) carry the access token, are tried four
+  more times with backoff (0.5, 1, 2 and 4 seconds, with a little jitter) when the
+  provider is busy (5xx) or the connection drops, wait as long as a rate limit's
+  `Retry-After` asks (Google's rate-limit 403 included), up to a minute (longer ends this
+  sync, and the next tries again), and refresh a refused token once.
+- **Files still on their way** (empty) are passed over in listings, and an empty
+  download is "still on its way", as with the folder on this computer; Box's "uploaded a
+  moment ago, try in a second" (202) is waited out. **Late listings** wait as before: a
+  device's file that doesn't follow on from what was applied waits for the ones before it.
+  Drive allows two files of one name, so where two devices make the Seymour folder or
+  `library.json` at the same moment, both settle on the older one.
+- **Large files** go up through each provider's resumable or chunked upload, a chunk at a
+  time from pieces that can arrive one by one, never whole in memory: Drive in 8 MiB
+  chunks, Dropbox's upload session in 8 MiB, OneDrive's in 10 MiB, Box's chunked upload in
+  the part size Box asks for (from 20 MB; smaller files go in one request), each part with
+  its SHA-1 and the whole file's checked at the end. After a failure the upload asks the
+  provider how far it got and carries on from there; a lost answer to a piece that did
+  arrive is noticed the same way. **The interface gains an optional fifth request** for
+  this, `writePieces(path, pieces, size, { ifAbsent })`, which the folder on this computer
+  has too, and `writeInPieces` works with any place; snapshots use it.
+- **Signing in** ([`signin.js`](../sync/cloud/signin.js)): see
+  [security.md](security.md#signing-in-to-cloud-storage). The return address is the app's
+  own `/connect/done`; tokens are refreshed two minutes before they run out, under a lock
+  every tab and the worker share, since Microsoft and Box refuse a refresh token once it's
+  been used.
+- **Settings → Sync and data** offers what Seymour's relay says is ready
+  (`/api/config`), then a folder on this computer where the browser has one, each with
+  what Seymour can see there; once connected it shows the provider and the account, with
+  **Sync now**, **Reconnect** when the sign-in has ended, and **Sign out**.
+- **Tests:** [`providers.test.js`](../sync/cloud/providers.test.js) runs each provider
+  against an imitation of its API ([`fakes.js`](../sync/cloud/fakes.js)) with two devices
+  syncing through the library worker's own operations, until they match: listings with
+  paging, a file listed late and one still on its way, 3 MiB written in 1 MiB pieces with
+  one piece's answer lost after it arrived and another refused as busy, replaced and
+  refused with ifAbsent; a token refused (refreshed once), 429 with Retry-After, 5xx and
+  dropped connections retried, full storage, and an ended sign-in, each a problem until
+  fixed. [`signin.test.js`](../sync/cloud/signin.test.js) covers each provider's sign-in
+  address, the return (refused from another tab, twice, or too late), the code swap and
+  PKCE, the refresh lock, and signing out. app/app.test.js signs in to all four in
+  Chromium through Settings, with the providers answered by the same imitations, under
+  the real security policy.
+
 **Left:**
 
-- **Google Drive, Dropbox and OneDrive,** each with its sign-in.
-- **Snapshots** as database files, written only by the newest version, with resumable
-  uploads for large ones; a new device starting from one instead of every log; removing
-  logs every device has applied, which waits for snapshots.
+- **Each provider on real devices through the app** (spike 2 proved Google Drive,
+  Dropbox and OneDrive; Box hasn't been tried on a real account yet), including Drive
+  finding the Seymour folder after it's moved, and Box's downloads from a browser.
+- **Box's revocation:** signing out deletes the sign-in here, but ending it at Box needs
+  the secret, so a relay route; Microsoft has none for a single sign-in.
+- **Snapshots** as database files, written only by the newest version, uploaded with
+  `writePieces`; a new device starting from one instead of every log; removing logs every
+  device has applied, which waits for snapshots.
 - **Moving a device to another library.** A device that has synced with one library
   can't connect to another yet: the changes it already sent would never reach the new
   one. The same library moved to another folder is fine.
 - **Choosing among several libraries** in one folder, and the rest of the connecting flow
   ([flows.md](flows.md#connecting-cloud-storage)); today a device joins Personal, or the
-  first library there, or makes Personal.
+  first library there, or makes Personal. Setup's cloud storage step, and the Reconnect
+  banner.
+- **Open Dropbox** (or Drive, OneDrive, Box) as the `sync.full` problem's fix.
 - **The passphrase** and encrypted files.
 - **Syncing when the connection returns,** the Sync settings' interval, and background
   sync on Android.

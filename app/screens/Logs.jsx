@@ -11,7 +11,7 @@ import { render, help } from '../../db/log-catalog.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { route, navigate } from '@core/router.js';
-import { syncNow, reconnectFolder } from '@core/sync.js';
+import { syncNow, reconnect } from '@core/sync.js';
 import { LEVELS, AREAS } from '../../db/log-catalog.js';
 
 const VIEWS = ['attention', 'workedAround', 'timeline'];
@@ -30,7 +30,7 @@ function Problem({ p }) {
     if (action === 'check-now') await library.request('check', p.feedKey ? { keys: [p.feedKey] } : { all: true }, { write: true });
     else if (action === 'open-feed' && p.feedKey) location.assign(`/feeds/${encodeURIComponent(p.feedKey)}`);
     else if (action === 'sync-now') await syncNow();
-    else if (action === 'reconnect') { if (!(await reconnectFolder())) navigate('/settings/data'); }
+    else if (action === 'reconnect') { if (!(await reconnect())) navigate('/settings/data'); }
     else if (action === 'sync-settings') navigate('/settings/data');
   }
   return (

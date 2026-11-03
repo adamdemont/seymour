@@ -7,12 +7,24 @@
 //     read(path)                        its bytes; a FolderError with status 404 if it isn't there
 //     write(path, bytes, { ifAbsent })  the whole file at once; ifAbsent refuses one that exists
 //     remove(path)                      deletes it; one already gone is fine
+//   and, where the place can, a fifth for large files (snapshots):
+//     writePieces(path, pieces, size, { ifAbsent })
+//                                       the file from pieces (1 MiB each, say) that may come
+//                                       one at a time (an async iterable), never whole in
+//                                       memory: the folder on this computer writes them as
+//                                       they come, and cloud storage uses its resumable or
+//                                       chunked upload. writeInPieces (below) works with
+//                                       any place.
 //
 // A library's folder holds library.json and flat folders (devices/, logs/, and snapshots/
 // later), so a whole library lists in a few requests. Each device writes only its own
 // files. A listing can be late and any request can fail, or fail after it worked;
 // sync/syncer.js is built for both. The tests' folder, which does both on purpose, is in
 // sync/testing.js.
+//
+// Cloud storage gives the same interface (sync/cloud/: Google Drive, Dropbox, OneDrive and
+// Box), and fails the same way: FolderError with 404, 503 or 507, NeedsPermission's cloud
+// counterpart SignedOut when a sign-in has ended, and Conflict for ifAbsent.
 //
 // This file has the folder on this computer, ported from spike 2's folder adapter
 // (spikes/02-sync/cloud/folder.js): a folder your own sync app carries to your other
@@ -60,13 +72,30 @@ const STUB = /^\.(.+)\.icloud$/;
 const FOLDERS = ['devices', 'logs', 'snapshots'];
 
 /** @typedef {{ path: string, size: number, offline?: boolean }} Listed */
+/** @typedef {Iterable<Uint8Array> | AsyncIterable<Uint8Array>} Pieces */
 /**
  * @typedef {object} LibraryFolder
  * @property {() => Promise<Listed[]>} list
  * @property {(path: string) => Promise<Uint8Array>} read
  * @property {(path: string, bytes: Uint8Array, options?: { ifAbsent?: boolean }) => Promise<void>} write
  * @property {(path: string) => Promise<void>} remove
+ * @property {(path: string, pieces: Pieces, size: number, options?: { ifAbsent?: boolean }) => Promise<void>} [writePieces]
+ *   a large file from its pieces, `size` bytes in all, holding at most a chunk at a time
  */
+
+/**
+ * Writes a large file piece by piece where the place can (writePieces), or whole where it
+ * can't (the tests' MemoryFolder).
+ * @param {LibraryFolder} folder @param {string} path @param {Pieces} pieces @param {number} size @param {{ ifAbsent?: boolean }} [options]
+ */
+export async function writeInPieces(folder, path, pieces, size, options = {}) {
+  if (folder.writePieces) return folder.writePieces(path, pieces, size, options);
+  const out = new Uint8Array(size);
+  let at = 0;
+  for await (const p of pieces) { out.set(p, at); at += p.length; }
+  return folder.write(path, at === size ? out : out.subarray(0, at), options);
+}
+
 /**
  * @typedef {object} Place where libraries live
  * @property {string} where how to name it: "Dropbox/Seymour"
@@ -155,7 +184,8 @@ export class LocalFolder {
         throw self.problem(e, path);
       }
     }
-    return {
+    /** @type {LibraryFolder} */
+    const libraryFolder = {
       async list() {
         /** @type {Listed[]} */ const out = [];
         for (const folder of FOLDERS) {
@@ -191,11 +221,16 @@ export class LocalFolder {
         return bytes;
       },
       async write(path, bytes, { ifAbsent = false } = {}) {
+        return libraryFolder.writePieces?.(path, [bytes], bytes.length, { ifAbsent });
+      },
+      // The browser keeps what's written in a temporary copy until it's closed, so a large
+      // file goes to disk piece by piece and only appears whole.
+      async writePieces(path, pieces, _size, { ifAbsent = false } = {}) {
         if (ifAbsent && (await exists(path))) throw Object.assign(new Error(`${path} already exists`), { name: 'Conflict' });
         try {
           const w = await (await fileHandle(path, true)).createWritable();
           try {
-            await w.write(bytes);
+            for await (const p of pieces) await w.write(p);
             await w.close();
           } catch (e) {
             await w.abort().catch(() => {});
@@ -213,6 +248,7 @@ export class LocalFolder {
         }
       },
     };
+    return libraryFolder;
   }
 }
 

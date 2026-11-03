@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { launch, chromiumPath } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
+import { fakeClouds } from '../sync/cloud/fakes.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -20,10 +21,28 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 
 // A feed the tests publish on the same origin, so the fetch worker reads it directly.
 const site = { feed: '', etag: '1' };
+// The relay's /api/config (which providers it has ready) and its sign-in helper, answered
+// by the cloud fakes (sync/cloud/fakes.js), which the cloud tests also route the
+// providers' own addresses to.
+const relay = { config: { google: { clientId: 'google-id', ready: true }, microsoft: { clientId: 'microsoft-id', ready: true }, dropbox: { appKey: 'dropbox-key', ready: true }, box: { clientId: 'box-id', ready: true } } };
+/** @type {ReturnType<typeof fakeClouds>} */ let clouds;
 function serveDist() {
   const app = headers(APP);
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/api/config') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(relay.config));
+      return;
+    }
+    if (url.pathname === '/api/auth/token' && req.method === 'POST') {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const answer = await clouds.fetch(`${clouds.server.origin}/api/auth/token`, { method: 'POST', body: Buffer.concat(chunks) });
+      res.writeHead(answer.status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(Buffer.from(await answer.arrayBuffer()));
+      return;
+    }
     if (url.pathname === '/__site') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" title="Field Notes feed" href="/__feed"><link rel="alternate" type="application/atom+xml" href="/__missing.atom"></head><body><p>Hello</p></body></html>`);
@@ -60,6 +79,7 @@ before(async () => {
   if (skip) return;
   if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
   [browser, served] = await Promise.all([launch(), serveDist()]);
+  clouds = fakeClouds(served.origin);
 });
 after(async () => { await browser?.close(); await served?.close(); });
 
@@ -1148,6 +1168,182 @@ test('Sync: a chosen folder gets the library, this device\'s log and its device 
   assert.deepEqual(await page.evaluate(async () => (await window.seymour.library.query('problems.open')).filter((p) => p.area === 'Sync').map((p) => p.code)), []);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+// Cloud storage (docs/sync.md, "The cloud folder"): the providers' sign-in pages and APIs
+// are answered by the fakes, so the app runs its real sign-in, its encrypted store, its
+// library worker and the providers' code in Chromium, under the real policy.
+const SIGN_IN_PAGES = {
+  'accounts.google.com': 'google', 'www.dropbox.com': 'dropbox', 'login.microsoftonline.com': 'microsoft', 'account.box.com': 'box',
+};
+async function cloudContext() {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = new Set();
+  const seen = { tokenSwapAt: [] };
+  await context.route('**/*', async (route) => {
+    const request = route.request();
+    const u = new URL(request.url());
+    if (u.hostname === '127.0.0.1') {
+      // When a code is swapped, the address bar must no longer show it.
+      if (u.pathname === '/api/auth/token' && request.postDataJSON()?.grant_type === 'authorization_code') seen.tokenSwapAt.push(request.frame().page().url());
+      return route.continue();
+    }
+    outside.add(u.hostname);
+    const cors = { 'access-control-allow-origin': served.origin, 'access-control-expose-headers': 'location, range, retry-after' };
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE', 'access-control-allow-headers': (await request.allHeaders())['access-control-request-headers'] || '' } });
+    }
+    const kind = SIGN_IN_PAGES[u.hostname];
+    if (kind) {
+      // The provider's own sign-in page: the person allows Seymour, and it sends them back.
+      const back = new URL(u.searchParams.get('redirect_uri'));
+      back.searchParams.set('code', clouds.server.issue(kind, u.searchParams.get('code_challenge')));
+      back.searchParams.set('state', u.searchParams.get('state'));
+      return route.fulfill({ status: 302, headers: { location: back.href } });
+    }
+    try {
+      const answer = await clouds.fetch(u.href, { method: request.method(), headers: await request.allHeaders(), body: request.postDataBuffer() ?? undefined });
+      return route.fulfill({ status: answer.status, headers: { ...Object.fromEntries(answer.headers), ...cors }, body: Buffer.from(await answer.arrayBuffer()) });
+    } catch {
+      return route.abort('failed');
+    }
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const opened = () => page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  return { context, page, errors, outside, seen, opened };
+}
+
+/**
+ * Clicks something that goes to a provider's sign-in page, and waits until Seymour is back
+ * from it at /connect/done and on to Settings → Sync and data. (The page is on Settings
+ * already when it leaves, so waiting for that address alone would end too soon.)
+ */
+async function throughSignIn(page, click) {
+  const back = page.waitForEvent('framenavigated', { predicate: (f) => f === page.mainFrame() && new URL(f.url()).pathname === '/connect/done', timeout: 15000 });
+  await click();
+  await back;
+  await page.waitForURL(/\/settings\/data$/, { timeout: 15000 });
+}
+
+/** The device's encrypted store, as it is on disk: what a copied browser profile would show. */
+const rawSecret = (page, id) => page.evaluate((key) => new Promise((resolve, reject) => {
+  const r = indexedDB.open('seymour-secrets');
+  r.onsuccess = () => {
+    const get = r.result.transaction('items').objectStore('items').get(key);
+    get.onsuccess = () => { const v = get.result; resolve(v ? { iv: [...new Uint8Array(v.iv)], data: [...new Uint8Array(v.data)], keys: Object.keys(v) } : null); r.result.close(); };
+    get.onerror = () => reject(get.error);
+  };
+  r.onerror = () => reject(r.error);
+}), id);
+
+test('Cloud sync: Settings offers the providers the relay has ready; signing in to Google Drive goes to its page and back to /connect/done, keeps the tokens encrypted and syncs; an ended sign-in shows Reconnect; Sign out ends it', { skip }, async () => {
+  const { encodeFile } = await import('../sync/codec.js');
+  relay.config.box.ready = false;
+  const { context, page, errors, outside, seen, opened } = await cloudContext();
+  try {
+    await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
+    await opened();
+    await page.evaluate((c) => window.seymour.library.change(c), [FEED]);
+    // Only what's ready: Box's secret isn't set on this relay.
+    await page.waitForSelector('.data__places');
+    assert.deepEqual(await page.locator('.data__places button').allTextContents(), ['Google Drive', 'Dropbox', 'OneDrive', 'Choose a folder']);
+
+    // Sign in: the provider's page, back to /connect/done, then Settings → Sync and data.
+    await throughSignIn(page, () => page.locator('.data__places button:has-text("Google Drive")').click());
+    await page.waitForFunction(() => /Last synced/.test(document.querySelector('.data__sync')?.textContent ?? ''), null, { timeout: 15000 });
+    assert.match(await page.locator('.data').first().textContent(), /Library Personal, in Google Drive\/Seymour\/Personal/);
+    assert.equal(await page.locator('.data__account').textContent(), 'Signed in to Google Drive as test@example.com');
+    assert.match(await page.locator('.sy-notice').first().textContent(), /Signed in to Google Drive\. Syncing library Personal\./);
+    // The code left the address bar before it was swapped, and nothing of the sign-in was left behind in the tab.
+    assert.deepEqual(seen.tokenSwapAt, [`${served.origin}/connect/done`]);
+    assert.equal(new URL(page.url()).search, '');
+    assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage).filter((k) => k.startsWith('seymour-signin'))), []);
+    // The tokens are kept encrypted, and nowhere in the library.
+    const raw = await rawSecret(page, 'sync:default');
+    assert.deepEqual(raw.keys.sort(), ['data', 'iv']);
+    assert.ok(!/access-google|refresh-google|test@example/.test(Buffer.from(raw.data).toString('latin1')), 'only ciphertext is stored');
+    const status = await page.evaluate(() => window.seymour.library.query('sync.status'));
+    assert.ok(!/access-|refresh-/.test(JSON.stringify(status)), 'no token in the library');
+
+    // In Drive: the Seymour folder, the library, this device's file and its log.
+    const device = await page.evaluate(() => window.seymour.library.info.deviceId);
+    const library = JSON.parse(new TextDecoder().decode(clouds.google.file('Personal/library.json').bytes));
+    assert.equal(library.format, 2);
+    assert.ok(clouds.google.file(`Personal/devices/${device}.json`));
+    assert.ok(clouds.google.file(`Personal/logs/${device}-0000000001-0000000001.seylog`));
+
+    // Another device's log arrives with Sync now.
+    const other = 'bbbbbbbbbbbb';
+    const stamp = (n) => (Date.now() + n).toString(36).padStart(9, '0') + '00000' + other;
+    clouds.google.putFile(`Personal/logs/${other}-0000000001-0000000002.seylog`, await encodeFile({ kind: 'log', library: library.id, device: other, first: 1, last: 2 }, [
+      { h: stamp(1), o: 'put', t: 'Feeds', k: 'feed-other', v: { ...FEED.v, Name: 'From the other computer', FeedURL: 'https://other.example/feed.xml' } },
+      { h: stamp(2), o: 'put', t: 'Items', k: 'item-other', v: { ...ITEM.v, FeedID: 'feed-other', Name: 'Written on the other computer' } },
+    ]));
+    await page.locator('button:has-text("Sync now")').click();
+    await until(page, async () => (await window.seymour.library.query('items.view', { view: 'all' })).some((i) => i.name === 'Written on the other computer'));
+
+    // The sign-in ends at Google: the change waits, the Logs say so, and Reconnect signs in again.
+    clouds.server.revokeAll('google');
+    await page.evaluate(() => window.seymour.library.change([{ o: 'set', t: 'Feeds', k: 'feed-test', v: { Name: 'Renamed here' } }]));
+    await until(page, async () => (await window.seymour.library.query('problems.open')).some((p) => p.code === 'sync.signed-out'));
+    await page.waitForSelector('button:has-text("Reconnect")');
+    assert.match(await page.locator('.data .sy-field__error').textContent(), /Seymour’s access to Google Drive has ended/);
+    assert.equal(await page.evaluate(() => window.seymour.library.query('sync.status').then((s) => s.outbox)), 1);
+    await throughSignIn(page, () => page.locator('button:has-text("Reconnect")').click());
+    await opened();
+    await until(page, async () => (await window.seymour.library.query('sync.status')).outbox === 0);
+    await until(page, async () => !(await window.seymour.library.query('problems.open')).some((p) => p.area === 'Sync'));
+
+    // A return this tab didn't start is refused, and changes nothing.
+    await page.goto(served.origin + '/connect/done?code=stolen&state=not-mine', { waitUntil: 'networkidle' });
+    await page.waitForURL(/\/settings\/data$/, { timeout: 15000 });
+    assert.match(await page.locator('.sy-notice').first().textContent(), /started in another tab/);
+    assert.deepEqual(seen.tokenSwapAt, [`${served.origin}/connect/done`, `${served.origin}/connect/done`], 'signing in and reconnecting swapped a code each; the refused return swapped nothing');
+    await opened();
+
+    // Sign out: syncing stops, the sign-in ends at Google and leaves this device.
+    await page.waitForSelector('button:has-text("Sign out")');
+    await page.locator('button:has-text("Sign out")').click();
+    await answerDialog(page);
+    await page.waitForSelector('.data__places');
+    assert.equal(await rawSecret(page, 'sync:default'), null);
+    assert.equal(clouds.server.googleRevoked, true);
+
+    // Outside Seymour, nothing but Google's own addresses was reached (and the test's two
+    // feeds, which the checker reads from their sites).
+    assert.deepEqual([...outside].filter((h) => !h.endsWith('.example')).sort(), ['accounts.google.com', 'oauth2.googleapis.com', 'www.googleapis.com']);
+    assert.deepEqual(errors, []);
+  } finally {
+    relay.config.box.ready = true;
+    await context.close();
+  }
+});
+
+test('Cloud sync: Dropbox (its code swapped by the page itself), OneDrive and Box each sign in, sync from the library worker and sign out', { skip }, async () => {
+  for (const [kind, label, where] of [['dropbox', 'Dropbox', 'Dropbox/Apps/Seymour'], ['microsoft', 'OneDrive', 'OneDrive/Apps/Seymour'], ['box', 'Box', 'Box/Seymour']]) {
+    const { context, page, errors, opened } = await cloudContext();
+    try {
+      await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
+      await opened();
+      await page.evaluate((c) => window.seymour.library.change(c), [FEED]);
+      await throughSignIn(page, () => page.locator('.data__places').getByRole('button', { name: label, exact: true }).click());
+      await page.waitForFunction(() => /Last synced/.test(document.querySelector('.data__sync')?.textContent ?? ''), null, { timeout: 15000 });
+      assert.match(await page.locator('.data').first().textContent(), new RegExp(`Library Personal, in ${where}/Personal`));
+      assert.equal(await page.locator('.data__account').textContent(), `Signed in to ${label} as test@example.com`);
+      const device = await page.evaluate(() => window.seymour.library.info.deviceId);
+      assert.ok(clouds[kind].file(`Personal/logs/${device}-0000000001-0000000001.seylog`), `${label} has this device's log`);
+      await page.locator('button:has-text("Sign out")').click();
+      await answerDialog(page);
+      await page.waitForSelector('.data__places');
+      assert.equal(await rawSecret(page, 'sync:default'), null);
+      assert.deepEqual(errors, [], label);
+    } finally {
+      await context.close();
+    }
+  }
 });
 
 // Accessibility (docs/screens.md): every screen passes axe-core's WCAG 2.2 A and AA checks
