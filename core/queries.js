@@ -29,6 +29,11 @@ export const VIEWS = {
   uncategorized: 'i.CategoryID IS NULL AND NOT i.InTrash',
 };
 
+// The Dashboard's shared range and category: items published since `from`, in the
+// category and everything under it when one is given.
+const DASH_WITH = `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c2.ID FROM Categories c2 JOIN under u ON c2.ParentID = u.ID)`;
+const DASH_WHERE = `NOT i.InTrash AND i.PublishedAt >= ? AND (? IS NULL OR i.CategoryID IN (SELECT ID FROM under))`;
+
 /** @type {Record<string, { sql: string, tables: string[], shape: 'rows' | 'row' | 'value', bind: (p: any) => any[] }>} */
 export const QUERIES = {
   // The sidebar's counts: unread and items for each quick view, feed, category, type and tag.
@@ -225,6 +230,66 @@ export const QUERIES = {
       (SELECT count(*) FROM SyncOutbox) AS outbox, (SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()) AS bytes`,
     tables: ['Items', 'ItemBodies', 'Logs', 'Requests', 'SyncOutbox'],
     shape: 'row',
+    bind: () => [],
+  },
+  // The Dashboard (0.9): every widget shares the time range and the category (0.9.2).
+  'dashboard.summary': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE NOT InTrash AND CreatedAt >= ?) AS newToday, (SELECT coalesce(sum(Unread), 0) FROM TotalsFeed) AS unread,
+      (SELECT count(*) FROM Problems WHERE ResolvedAt IS NULL AND DismissedAt IS NULL) AS problems, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NULL AND Status = 'Active' AND ErrorCount > 0) AS failing`,
+    tables: ['Items', 'TotalsFeed', 'Problems', 'Feeds'],
+    shape: 'row',
+    bind: ({ since }) => [since],
+  },
+  'dashboard.activity': {
+    sql: `${DASH_WITH} SELECT date(i.PublishedAt / 1000, 'unixepoch', 'localtime') AS day, count(*) AS published, sum(i.ReadAt IS NOT NULL) AS read
+      FROM Items i WHERE ${DASH_WHERE} GROUP BY day ORDER BY day`,
+    tables: ['Items', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.byCategory': {
+    sql: `${DASH_WITH} SELECT coalesce(c.Key, '') AS key, coalesce(c.Name, '') AS name, c.Color AS color, count(*) AS items, sum(i.IsUnread) AS unread
+      FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE ${DASH_WHERE} GROUP BY c.ID ORDER BY items DESC LIMIT 12`,
+    tables: ['Items', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.byFeed': {
+    sql: `${DASH_WITH} SELECT f.Key AS key, f.Name AS name, f.FeedType AS type, count(*) AS items, sum(i.IsUnread) AS unread
+      FROM Items i JOIN Feeds f ON f.ID = i.FeedID WHERE ${DASH_WHERE} GROUP BY f.ID ORDER BY items DESC LIMIT 10`,
+    tables: ['Items', 'Feeds', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.byType': {
+    sql: `${DASH_WITH} SELECT i.ItemType AS type, count(*) AS items, sum(i.IsUnread) AS unread FROM Items i WHERE ${DASH_WHERE} GROUP BY i.ItemType ORDER BY items DESC`,
+    tables: ['Items', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.heatmap': {
+    sql: `${DASH_WITH} SELECT CAST(strftime('%w', i.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) AS weekday, CAST(strftime('%H', i.PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER) AS hour, count(*) AS items
+      FROM Items i WHERE ${DASH_WHERE} GROUP BY weekday, hour`,
+    tables: ['Items', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.authors': {
+    sql: `${DASH_WITH} SELECT i.AuthorName AS author, count(*) AS items FROM Items i WHERE ${DASH_WHERE} AND i.AuthorName IS NOT NULL AND i.AuthorName <> '' GROUP BY i.AuthorName ORDER BY items DESC LIMIT 10`,
+    tables: ['Items', 'Categories'],
+    shape: 'rows',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.progress': {
+    sql: `${DASH_WITH} SELECT count(*) AS items, sum(i.ReadAt IS NOT NULL) AS read, sum(i.FavoritedAt IS NOT NULL) AS favorites, sum(i.SavedAt IS NOT NULL) AS saved FROM Items i WHERE ${DASH_WHERE}`,
+    tables: ['Items', 'Categories'],
+    shape: 'row',
+    bind: ({ from = 0, categoryKey = null }) => [categoryKey ?? '', from, categoryKey],
+  },
+  'dashboard.favorites': {
+    sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.FavoritedAt IS NOT NULL AND NOT i.InTrash ORDER BY i.FavoritedAt DESC LIMIT 8`,
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
+    shape: 'rows',
     bind: () => [],
   },
   // Saved searches (0.5.15): the filters, by key, in your order.
