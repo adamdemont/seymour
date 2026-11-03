@@ -43,6 +43,8 @@ export const SETTINGS = [
   // Reading (0.7.7, 0.7.26), layouts (0.7.1, 0.7.2) and view options (0.7.11)
   { key: 'layout', section: 'reading', type: 'choice', fallback: 'table', options: ['table', 'list', 'cards', 'magazine'] },
   { key: 'layout_by_type', section: 'reading', type: 'json', fallback: {}, hidden: true },
+  { key: 'collapse_duplicates', section: 'reading', type: 'switch', fallback: true },
+  { key: 'columns', section: 'reading', type: 'json', fallback: { feed: true, date: true, length: false }, hidden: true },
   { key: 'show_images', section: 'reading', type: 'switch', fallback: true },
   { key: 'show_summaries', section: 'reading', type: 'switch', fallback: true },
   { key: 'reading_time', section: 'reading', type: 'switch', fallback: true },

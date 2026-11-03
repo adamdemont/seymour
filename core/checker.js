@@ -12,7 +12,7 @@ import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { detectType, feedType } from './modules.js';
 import { cleanForLibrary, wordCount } from './clean.js';
-import { keyFor, itemKeyToFetch } from '../db/keys.js';
+import { keyFor, itemKeyToFetch, storyHash } from '../db/keys.js';
 import { cleanLink } from '../security/trackers.js';
 import { parseRules, matches, actionValues } from './rules.js';
 import { scriptURL } from './trusted.js';
@@ -88,6 +88,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
     const removed = link.removed + content.trackers + summary.trackers;
     trackers += removed;
     const words = wordCount(content.text || summary.text);
+    const story = link.url ? await storyHash(link.url) : null;
     /** @type {Record<string, unknown>} */ let ruled = {};
     /** @type {string[]} */ const tagged = [];
     for (const rule of rules) {
@@ -100,7 +101,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
       v: {
         FeedID: feed.key, ContentType: contentTypeOf(it, feed.itemType), Name: it.name.slice(0, 500), AuthorName: it.author,
         PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0,
-        DurationSeconds: it.duration, WordCount: words || null, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
+        DurationSeconds: it.duration, WordCount: words || null, StoryHash: story, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,

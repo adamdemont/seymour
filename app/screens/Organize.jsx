@@ -13,12 +13,13 @@ import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { RulesPanel } from './Rules.jsx';
+import { SplitPanel } from '../components/Split.jsx';
 
 const KINDS = ['categories', 'tags', 'rules'];
 const byPosition = (/** @type {any} */ a, /** @type {any} */ b) => String(a.position).localeCompare(String(b.position));
 
-/** @param {{ name: string, color: string | null, shown: string | null, count: number, onRename: (n: string) => void, onColor: (c: string | null) => void, onUp: () => void, onDown: () => void, onDelete: () => void, onAdd?: () => void, addLabel?: string, href: string, depth?: number }} props */
-function Row({ name, color, shown, count, onRename, onColor, onUp, onDown, onDelete, onAdd, addLabel, href, depth = 0 }) {
+/** @param {{ name: string, color: string | null, shown: string | null, count: number, onRename: (n: string) => void, onColor: (c: string | null) => void, onUp: () => void, onDown: () => void, onDelete: () => void, onAdd?: () => void, addLabel?: string, href: string, depth?: number, onSplit?: () => void }} props */
+function Row({ name, color, shown, count, onRename, onColor, onUp, onDown, onDelete, onAdd, addLabel, href, depth = 0, onSplit }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(name);
   const id = `org-${href.replace(/\W/g, '')}`;
@@ -42,12 +43,14 @@ function Row({ name, color, shown, count, onRename, onColor, onUp, onDown, onDel
       <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('organize.up')} title={t('organize.up')} onClick={onUp}><Icon name="up" /></button>
       <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('organize.down')} title={t('organize.down')} onClick={onDown}><Icon name="down" /></button>
       {onAdd && <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={addLabel} title={addLabel} onClick={onAdd}><Icon name="plus" /></button>}
+      {onSplit && <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('split.button')} title={t('split.button')} onClick={onSplit}><Icon name="organize" /></button>}
       <button class="sy-btn sy-btn--quiet sy-btn--icon org__delete" type="button" aria-label={t('organize.delete')} title={t('organize.delete')} onClick={onDelete} id={id}><Icon name="trash" /></button>
     </li>
   );
 }
 
 function Categories() {
+  const [splitting, setSplitting] = useState(/** @type {any | null} */ (null));
   const q = useQuery('categories.all');
   const tagsQ = useQuery('tags.all');
   const rows = /** @type {any[]} */ (q.result.value ?? []);
@@ -76,7 +79,7 @@ function Categories() {
   const render = (node, depth) => (
     <>
       <Row key={node.key} name={node.name} color={node.color} shown={colorOf(node.key, rows)} count={node.items} depth={depth} href={`/items/category/${encodeURIComponent(node.key)}`}
-        onRename={(n) => renameCategory(node.key, n)} onColor={(c) => recolorCategory(node.key, c)} onUp={() => move(node, -1)} onDown={() => move(node, 1)} onDelete={() => del(node)}
+        onRename={(n) => renameCategory(node.key, n)} onColor={async (c) => { const under = rows.filter((r) => r.parentKey === node.key && !r.color).length; if (!under || await ask({ title: t('organize.color'), text: t('organize.recolorConfirm', { name: node.name, n: under }), yes: t('organize.recolor') })) recolorCategory(node.key, c); }} onUp={() => move(node, -1)} onDown={() => move(node, 1)} onDelete={() => del(node)} onSplit={node.level !== 'Topic' ? () => setSplitting(node) : undefined}
         onAdd={LEVEL_BELOW[node.level] ? () => add(node.key, LEVEL_BELOW[node.level]) : undefined} addLabel={LEVEL_BELOW[node.level] ? t(`filing.add.${LEVEL_BELOW[node.level]}`) : undefined} />
       {node.children.map((/** @type {any} */ c) => render(c, depth + 1))}
     </>
@@ -88,6 +91,7 @@ function Categories() {
         <button class="sy-btn sy-btn--primary label" type="button" onClick={() => add(null, 'Category')}><Icon name="plus" />{t('filing.add.Category')}</button>
         <button class="sy-btn label" type="button" onClick={async () => { const n = await installDefaults(rows, /** @type {any[]} */ (tagsQ.result.value ?? [])); notify(t('organize.installed', { n }), { kind: 'ok' }); }}>{t('organize.installDefaults')}</button>
       </div>
+      {splitting && <SplitPanel category={splitting} rows={rows} onDone={() => setSplitting(null)} />}
       {roots.length === 0 ? (
         <EmptyState icon="organize" title={t('organize.empty.title')} text={t('organize.empty.text')} />
       ) : (

@@ -19,6 +19,7 @@ import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { ItemCard } from '../components/ItemCard.jsx';
+import { collapseDuplicates, sortRows } from '@core/duplicates.js';
 import { setSetting } from '@core/settings.js';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
@@ -132,7 +133,18 @@ export function ItemsScreen() {
   const items = useQuery(which.query, { ...which.params, limit: pages * PAGE });
   const cats = /** @type {any[]} */ (categories.result.value ?? []);
   const colors = new Map(cats.map((c) => [c.key, colorOf(c.key, cats)]));
-  const fresh = /** @type {any[]} */ (items.result.value ?? []);
+  const loaded = /** @type {any[]} */ (items.result.value ?? []);
+  // Duplicates fold into one (0.7.12); a column sort reorders what's loaded (0.7.18).
+  const [sortBy, setSortBy] = useState(/** @type {{ column: string, asc: boolean } | null} */ (null));
+  const folded = setting('collapse_duplicates') !== false ? collapseDuplicates(loaded) : loaded;
+  const fresh = sortBy ? sortRows(folded, sortBy.column, sortBy.asc) : folded;
+  const columns = /** @type {{ feed?: boolean, date?: boolean, length?: boolean }} */ (setting('columns') ?? {});
+  const showCol = (/** @type {'feed' | 'date' | 'length'} */ c) => columns[c] !== false && (c !== 'length' || columns.length === true);
+  const sortHeader = (/** @type {string} */ column, /** @type {string} */ label, cls = '', span = 1) => (
+    <th colSpan={span} class={`label items__sortable ${cls}`} aria-sort={sortBy?.column === column ? (sortBy.asc ? 'ascending' : 'descending') : 'none'}>
+      <button type="button" class="items__sortBtn" onClick={() => setSortBy(sortBy?.column === column ? (sortBy.asc ? null : { column, asc: true }) : { column, asc: false })}>{label}{sortBy?.column === column && <Icon name={sortBy.asc ? 'up' : 'down'} />}</button>
+    </th>
+  );
   // The open item stays in the list while it's open, even once it no longer fits the view
   // (opening marks it read, and this is Unread), so next and previous still work.
   const opened = useQuery('items.one', { key: itemKey ?? '' });
@@ -233,14 +245,22 @@ export function ItemsScreen() {
               <thead>
                 <tr>
                   <th class="items__pick"><label class="sy-check"><input type="checkbox" aria-label={t('bulk.selectAll')} checked={picked.size > 0 && chosen.length === rows.length} onChange={(e) => setPicked(/** @type {HTMLInputElement} */ (e.currentTarget).checked ? new Set(rows.map((r) => r.key)) : new Set())} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></th>
-                  <th colSpan={2} class="label">{t('items.column.title')}</th>
-                  <th class="label">{t('items.column.feed')}</th>
-                  <th class="label items__date">{t('items.column.date')}</th>
-                  <th><span class="sy-visually-hidden">{t('items.column.favorite')}</span></th>
+                  {sortHeader('title', t('items.column.title'), '', 2)}
+                  {showCol('feed') && sortHeader('feed', t('items.column.feed'))}
+                  {showCol('date') && sortHeader('date', t('items.column.date'), 'items__date')}
+                  {showCol('length') && sortHeader('length', t('items.column.length'), 'items__date')}
+                  <th class="items__columns">
+                    <details class="columns">
+                      <summary class="sy-btn sy-btn--quiet sy-btn--icon" aria-label={t('items.columns')} title={t('items.columns')}><Icon name="more" /></summary>
+                      <div class="sy-menu columns__menu">
+                        {/** @type {const} */ (['feed', 'date', 'length']).map((c) => <label key={c} class="sy-check body sy-menu__item"><input type="checkbox" checked={showCol(c)} onChange={(e) => setSetting('columns', { ...columns, [c]: /** @type {HTMLInputElement} */ (e.currentTarget).checked })} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>{t(`items.column.${c}`)}</label>)}
+                      </div>
+                    </details>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} />)}
+                {rows.map((row) => <ItemRow key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} picked={picked.has(row.key)} onPick={() => toggle(row.key)} picking={picked.size > 0} columns={{ feed: showCol('feed'), date: showCol('date'), length: showCol('length') }} />)}
               </tbody>
             </table>
           )}

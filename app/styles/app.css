@@ -316,3 +316,13 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .card__snippet { margin: 0; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .card__foot { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); margin-top: auto; }
 @media (max-width: 599px) { .cards { grid-template-columns: 1fr; } .card--magazine { flex-direction: column; } .card--magazine .card__image { width: 100%; } }
+
+/* Column sorting and choices. */
+.items__sortBtn { border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
+.items__columns { width: 1%; }
+.columns { position: relative; } .columns > summary { list-style: none; } .columns > summary::-webkit-details-marker { display: none; }
+.columns__menu { position: absolute; right: 0; top: 100%; z-index: 20; }
+.columns__menu .sy-menu__item { gap: var(--space-2); }
+.sy-row__sources { white-space: nowrap; }
+.split { padding: var(--space-3); margin-bottom: var(--space-3); display: grid; gap: var(--space-2); max-width: 820px; }
+.split h3 { margin: 0; } .split__count { margin: 0; }
