@@ -26,6 +26,8 @@ applyAppearance();
 // The opening view (0.8.10): "/" goes where the Appearance setting says, once it's known.
 const stopOpening = effect(() => {
   if (!loaded.value) return;
+  // The first time (0.10.5): an empty library that hasn't been set up opens Setup.
+  if (route.value.path === '/' && setting('setup_done') !== true && library.info && library.info.feeds === 0 && library.info.items === 0) { navigate('/setup', { replace: true }); stopOpening(); return; }
   if (route.value.path === '/') { const v = String(setting('opening_view') ?? 'unread'); navigate(v === 'dashboard' ? '/dashboard' : `/items/${v}`, { replace: true }); }
   stopOpening();
 });

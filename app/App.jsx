@@ -20,6 +20,8 @@ import { SoonScreen } from './screens/Soon.jsx';
 import { OrganizeScreen } from './screens/Organize.jsx';
 import { TrashScreen } from './screens/Trash.jsx';
 import { DashboardScreen } from './screens/Dashboard.jsx';
+import { SetupScreen } from './screens/Setup.jsx';
+import { AboutScreen } from './screens/About.jsx';
 
 function Screen() {
   switch (route.value.screen) {
@@ -34,6 +36,8 @@ function Screen() {
     case 'entertainment': case 'title': return <SoonScreen icon="entertainment" name={t('rail.entertainment')} release="v0.4" />;
     case 'organize': return <OrganizeScreen />;
     case 'trash': return <TrashScreen />;
+    case 'setup': return <SetupScreen />;
+    case 'about': case 'help': return <AboutScreen />;
     default: return <SoonScreen icon="inbox" name={t('app.notFound')} release="v0.2" />;
   }
 }
@@ -42,6 +46,7 @@ export function App() {
   const problems = useQuery('problems.open');
   const open = /** @type {any[]} */ (problems.result.value ?? []).length;
   const dark = DARK_THEMES.has(activeTheme.value);
+  if (route.value.screen === 'setup') return <><SetupScreen /><Notices /><Dialog /></>;
   return (
     <div class="frame">
       <Rail dark={dark} problems={open} />

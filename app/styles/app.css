@@ -361,3 +361,20 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .chart__ring { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .chart__hole { width: 70px; height: 70px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
 .chart__legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .chart__legend li { display: flex; align-items: center; gap: var(--space-1); }
+
+/* Setup: one step a screen, on a black background. */
+html[data-setup="true"] body, .setup { background: #000; }
+.setup { min-height: 100%; display: grid; place-items: start center; padding: var(--space-6) var(--space-3); color: var(--ink); }
+.setup__card { width: min(680px, 100%); padding: var(--space-5); display: grid; gap: var(--space-3); }
+.setup__count { margin: 0; }
+.setup__logo { width: 64px; height: 64px; }
+.setup__card h1, .setup__card p { margin: 0; }
+.setup__switch { gap: var(--space-2); }
+.setup__picks { display: grid; gap: var(--space-1); max-height: 50vh; overflow: auto; padding-right: var(--space-1); }
+.setup__cat summary { list-style: none; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; padding: var(--space-1) 0; } .setup__cat summary::-webkit-details-marker { display: none; }
+.setup__subs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: 0 0 var(--space-2) var(--space-5); }
+.setup__tags { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+.setup__foot { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.about { padding: var(--space-3) var(--space-4) var(--space-8); display: grid; gap: var(--space-3); max-width: 760px; }
+.about__head { display: flex; align-items: center; gap: var(--space-3); } .about__head p { margin: 0; }
+.about__panel { padding: var(--space-3); display: grid; gap: var(--space-2); } .about__panel h2, .about__panel p { margin: 0; }

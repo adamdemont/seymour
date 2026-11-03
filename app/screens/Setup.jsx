@@ -1,0 +1,138 @@
+// Setup (docs/screens.md, "Setup"; 0.10.5): the first time Seymour opens, and again from
+// Settings. One step a screen, each skippable, with Back and a step count. The cloud
+// storage and connection steps arrive with their modules; a second device skips the
+// library steps once sync exists.
+
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { navigate } from '@core/router.js';
+import { useQuery } from '@core/use-query.js';
+import { setting, setSetting } from '@core/settings.js';
+import { THEMES } from '@core/themes.js';
+import { starterSet, installDefaults } from '@core/taxonomy.js';
+import { notify } from '@core/notices.js';
+import { Icon } from '../components/Icon.jsx';
+import { ImportPanel } from './Import.jsx';
+import markLight from '../../brand/logo/mark-small.svg';
+
+const STEPS = ['welcome', 'install', 'library', 'settings', 'categories', 'done'];
+
+/** The browser's install prompt, kept until the Install step asks for it. */
+/** @type {any} */ let installEvent = null;
+if (typeof addEventListener !== 'undefined') addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+
+function platform() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'desktop';
+}
+
+export function SetupScreen() {
+  const [step, setStep] = useState(0);
+  const cats = useQuery('categories.all');
+  const tags = useQuery('tags.all');
+  const set = starterSet();
+  const allKeys = () => new Set([...set.categories.flatMap((c) => [c.name, ...c.subcategories.map((s) => `${c.name}/${s}`)]), ...set.tags.map((g) => g.name)]);
+  const [picked, setPicked] = useState(allKeys());
+  const [installed, setInstalled] = useState(matchMedia('(display-mode: standalone)').matches);
+  useEffect(() => { document.documentElement.dataset.setup = 'true'; return () => { delete document.documentElement.dataset.setup; }; }, []);
+  const name = STEPS[step];
+  const next = () => setStep(Math.min(step + 1, STEPS.length - 1));
+  const back = () => setStep(Math.max(step - 1, 0));
+  async function finish() {
+    await setSetting('setup_done', true);
+    navigate('/items/unread', { replace: true });
+  }
+  async function applyCategories() {
+    const n = await installDefaults(/** @type {any[]} */ (cats.result.value ?? []), /** @type {any[]} */ (tags.result.value ?? []), { only: picked });
+    if (n) notify(t('organize.installed', { n }), { kind: 'ok' });
+    next();
+  }
+  const toggle = (/** @type {string} */ k) => { const n = new Set(picked); if (n.has(k)) n.delete(k); else n.add(k); setPicked(n); };
+  const os = platform();
+  return (
+    <main class="setup" aria-labelledby="setup-title">
+      <div class="setup__card sy-panel">
+        <p class="caption muted setup__count">{t('setup.step', { n: step + 1, of: STEPS.length })}</p>
+        {name === 'welcome' && (
+          <>
+            <img class="setup__logo" src={markLight} alt="" width="64" height="64" />
+            <h1 class="screen-title" id="setup-title">{t('setup.welcome.title')}</h1>
+            <p class="body">{t('setup.welcome.text')}</p>
+          </>
+        )}
+        {name === 'install' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.install.title')}</h1>
+            <p class="body">{t('setup.install.why')}</p>
+            {installed ? <p class="body"><Icon name="check" /> {t('setup.install.done')}</p> : (
+              <>
+                <p class="body">{t(`setup.install.${os}`)}</p>
+                {installEvent && <button class="sy-btn sy-btn--primary label" type="button" onClick={async () => { installEvent.prompt(); const r = await installEvent.userChoice; if (r?.outcome === 'accepted') setInstalled(true); installEvent = null; }}><Icon name="download" />{t('setup.install.button')}</button>}
+              </>
+            )}
+          </>
+        )}
+        {name === 'library' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.library.title')}</h1>
+            <p class="body">{t('setup.library.text')}</p>
+            <ImportPanel />
+          </>
+        )}
+        {name === 'settings' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.settings.title')}</h1>
+            <p class="body">{t('setup.settings.text')}</p>
+            <div class="settings__themes" role="radiogroup" aria-label={t('settings.theme')}>
+              {THEMES.map((th) => (
+                <button key={th} type="button" role="radio" aria-checked={setting('theme') === th ? 'true' : 'false'} class="settings__theme" onClick={() => setSetting('theme', th)}>
+                  <span class="settings__swatch" data-theme={th}><span class="settings__swatch-ink" /><span class="settings__swatch-accent" /></span>
+                  <span class="caption">{t(`theme.${th}`)}</span>
+                </button>
+              ))}
+            </div>
+            <label class="sy-switch body setup__switch"><input type="checkbox" role="switch" checked={setting('theme_mode') === 'device'} onChange={(e) => setSetting('theme_mode', /** @type {HTMLInputElement} */ (e.currentTarget).checked ? 'device' : 'one')} /><span /> {t('settings.theme_mode.device')}</label>
+            <label class="sy-switch body setup__switch"><input type="checkbox" role="switch" checked={setting('mark_read_on_open') !== false} onChange={(e) => setSetting('mark_read_on_open', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} /><span /> {t('settings.mark_read_on_open')}</label>
+          </>
+        )}
+        {name === 'categories' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.categories.title')}</h1>
+            <p class="body">{t('setup.categories.text')}</p>
+            <div class="add__actions">
+              <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(allKeys())}>{t('setup.selectAll')}</button>
+              <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(new Set())}>{t('setup.selectNone')}</button>
+              <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(new Set(set.categories.flatMap((c) => [c.name, ...c.subcategories.map((s) => `${c.name}/${s}`)])))}>{t('setup.categoriesOnly')}</button>
+            </div>
+            <div class="setup__picks">
+              {set.categories.map((c) => (
+                <details key={c.name} class="setup__cat">
+                  <summary class="body"><label class="sy-check" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={picked.has(c.name)} onChange={() => toggle(c.name)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span><span class="sy-dot" style={`background:${c.color}`} /> {c.name}</label> <span class="caption muted">{t('setup.subcount', { n: c.subcategories.filter((s) => picked.has(`${c.name}/${s}`)).length, of: c.subcategories.length })}</span></summary>
+                  <div class="setup__subs">{c.subcategories.map((s) => <label key={s} class="sy-check caption"><input type="checkbox" checked={picked.has(`${c.name}/${s}`)} disabled={!picked.has(c.name)} onChange={() => toggle(`${c.name}/${s}`)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>{s}</label>)}</div>
+                </details>
+              ))}
+              <div class="setup__tags">{set.tags.map((g) => <label key={g.name} class="sy-check body"><input type="checkbox" checked={picked.has(g.name)} onChange={() => toggle(g.name)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span><span class="sy-dot" style={`background:${g.color}`} /> {g.name}</label>)}</div>
+            </div>
+          </>
+        )}
+        {name === 'done' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.done.title')}</h1>
+            <p class="body">{t('setup.done.text')}</p>
+          </>
+        )}
+        <div class="setup__foot">
+          {step > 0 && <button class="sy-btn sy-btn--quiet label" type="button" onClick={back}><Icon name="back" />{t('setup.back')}</button>}
+          <span class="toolbar__gap" />
+          {name !== 'done' && name !== 'categories' && <button class="sy-btn sy-btn--quiet label" type="button" onClick={next}>{t('setup.skip')}</button>}
+          {name === 'categories' && <button class="sy-btn sy-btn--quiet label" type="button" onClick={next}>{t('setup.skip')}</button>}
+          {name === 'categories' ? <button class="sy-btn sy-btn--primary label" type="button" disabled={!picked.size} onClick={applyCategories}>{t('setup.addPicked', { n: picked.size })}</button>
+            : name === 'done' ? <button class="sy-btn sy-btn--primary label" type="button" onClick={finish}>{t('setup.finish')}</button>
+            : <button class="sy-btn sy-btn--primary label" type="button" onClick={next}>{t('setup.next')}</button>}
+        </div>
+      </div>
+    </main>
+  );
+}

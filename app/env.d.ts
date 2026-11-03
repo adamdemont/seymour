@@ -5,3 +5,5 @@ declare module '*.png' { const url: string; export default url; }
 declare module '*.woff2' { const url: string; export default url; }
 declare module '*?raw' { const text: string; export default text; }
 declare module '*?worker&url' { const url: string; export default url; }
+
+declare const __APP_VERSION__: string;
