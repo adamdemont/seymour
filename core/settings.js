@@ -84,7 +84,7 @@ export const SETTINGS = [
   // red under 1 GB, the warning's own figure), downloads stop with 500 MB left, a download
   // goes to the device's Downloads folder, and data saver is off until you choose.
   { key: 'item_retention_days', section: 'storage', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'] },
-  { key: 'trash_empty_after_days', section: 'storage', type: 'choice', fallback: 30, options: ['7', '30', '90'] },
+  { key: 'trash_empty_after_days', section: 'storage', type: 'choice', fallback: 0, options: ['0', '7', '30', '90'] },
   { key: 'recent_cache_items', section: 'storage', type: 'choice', fallback: 200, options: ['0', '50', '100', '200', '500', '1000'], device: true },
   { key: 'data_saver', section: 'storage', type: 'choice', fallback: 'off', options: ['off', 'mobile', 'always'], device: true },
   { key: 'download_destination', section: 'storage', type: 'choice', fallback: 'device', options: ['device', 'seymour', 'both'], device: true },

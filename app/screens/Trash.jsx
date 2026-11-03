@@ -11,6 +11,7 @@ import { when } from '@core/time.js';
 import { restore, deleteForGood, emptyTrash } from '@core/actions.js';
 import { library } from '@core/library.js';
 import { ask } from '@core/dialog.js';
+import { setting } from '@core/settings.js';
 import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
@@ -23,6 +24,7 @@ const idsOf = (/** @type {any[]} */ list) => list.flatMap((r) => String(r.ids ??
 export function TrashScreen() {
   const kind = KINDS.find((k) => k[0] === route.value.params.kind) ?? KINDS[0];
   const [, table, query] = kind;
+  const trashDays = Number(setting('trash_empty_after_days')) || 0;
   const counts = useQuery('trash.counts');
   const q = useQuery(query);
   const rows = /** @type {any[]} */ (q.result.value ?? []);
@@ -69,7 +71,7 @@ export function TrashScreen() {
         </div>
         <div class="list">
           {q.loading.value ? null : rows.length === 0 ? (
-            <EmptyState icon="trash" title={t('trash.empty.title')} text={t('trash.empty.text', { days: 30 })} />
+            <EmptyState icon="trash" title={t('trash.empty.title')} text={trashDays > 0 ? t('trash.empty.textDays', { days: trashDays }) : t('trash.empty.text')} />
           ) : (
             <table class="sy-table" aria-label={t(`trash.kind.${kind[0]}`)}>
               <thead>

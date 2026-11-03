@@ -1,6 +1,6 @@
 // Housekeeping, once a day in the tab in charge: items older than the Storage setting
 // go for good (favorites, saved and offline ones stay), the Trash empties what has sat
-// there past its days (offline copies included, with their files), the files are matched
+// there past its days if that's turned on (offline copies included, with their files), the files are matched
 // to their copies again (core/offline-manager.js), and the logbook purges by the Logs
 // settings. Each deletion of an item, feed or the like is a change every device honors;
 // offline copies are this device's own.
@@ -24,8 +24,9 @@ export async function runHousekeeping(now = Date.now()) {
       done.cleaned = old.length;
     }
   }
-  const trashDays = Number(setting('trash_empty_after_days')) || 30;
-  const due = await library.query('housekeeping.trashDue', { before: now - trashDays * DAY });
+  // Nothing leaves the Trash on its own unless that's been turned on (never by default).
+  const trashDays = Number(setting('trash_empty_after_days')) || 0;
+  const due = trashDays > 0 ? await library.query('housekeeping.trashDue', { before: now - trashDays * DAY }) : [];
   if (due.length) {
     /** @type {Record<string, string[]>} */ const byTable = {};
     for (const r of due) (byTable[r.t] ??= []).push(r.key);
@@ -33,7 +34,7 @@ export async function runHousekeeping(now = Date.now()) {
     await library.logEvent('trash.emptied', { count: due.length }, {});
     done.emptied = due.length;
   }
-  const copies = await library.query('offline.trashDue', { before: now - trashDays * DAY }).catch(() => []);
+  const copies = trashDays > 0 ? await library.query('offline.trashDue', { before: now - trashDays * DAY }).catch(() => []) : [];
   if (copies.length) {
     await deleteCopies(copies.map((/** @type {any} */ r) => r.id), { quiet: true }).catch(() => {});
     done.emptied += copies.length;

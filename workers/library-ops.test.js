@@ -67,6 +67,9 @@ test('device-only writes change the row and nothing in the outbox', async () => 
   assert.deepEqual(ops.query('settings.all'), [{ key: 'theme', value: '"daylight"', device: 1 }]);
   assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), 1);
   assert.throws(() => ops.deviceWrite('r3', [{ table: 'Categories', key: 'c', values: { Name: 'x' } }]));
+  // A synced column of a table with device-only ones goes through the merge, never here.
+  assert.throws(() => ops.deviceWrite('r4', [{ table: 'Feeds', key: 'f1', values: { Name: 'Renamed' } }]), /through the merge/);
+  assert.throws(() => ops.deviceWrite('r5', [{ table: 'Items', key: 'i1', values: { ReadAt: 1 } }]));
   ops.close(); db.close();
 });
 
