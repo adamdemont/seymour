@@ -1,0 +1,252 @@
+// Checking feeds and subscribing (0.4), in the tab in charge. The fetch worker does the
+// network and the reading (workers/fetch.js); this side works out each new item's key and
+// type, cleans its HTML, writes it through the library, keeps the feed's fetch status,
+// and logs what happened (docs/logs.md). Any tab can ask: library.request('check') and
+// library.request('subscribe') run here through library.handle().
+//
+// When: on opening, every "Check every" minutes while open (the Updates setting, 60 by
+// default), and on Check now. Four feeds at once. A feed that fails checks less often
+// the more it fails, up to a day. Unchanged feeds (304) cost one request and no reading.
+
+import { effect } from '@preact/signals';
+import { library } from './library.js';
+import { detectType, feedType } from './modules.js';
+import { cleanForLibrary, wordCount } from './clean.js';
+import { keyFor, itemKeyToFetch } from '../db/keys.js';
+import { cleanLink } from '../security/trackers.js';
+import { scriptURL } from './trusted.js';
+import workerUrl from '../workers/fetch.js?worker&url';
+
+const AT_ONCE = 4;
+const DEFAULT_EVERY_MINUTES = 60;
+const MAX_EVERY_MINUTES = 24 * 60;
+const MINUTE = 60_000;
+
+/* ------------------------------------------------------------------ the worker */
+
+/** @type {Worker | null} */ let worker = null;
+let seq = 0;
+/** @type {Map<number, (r: any) => void>} */ const calls = new Map();
+
+function fetcher() {
+  if (worker) return worker;
+  worker = new Worker(scriptURL(workerUrl), { type: 'module', name: 'fetch' });
+  worker.onmessage = ({ data }) => { const call = calls.get(data.id); if (call) { calls.delete(data.id); call(data); } };
+  worker.onerror = (e) => { console.error('fetch worker', e.message); };
+  return worker;
+}
+
+/** @param {{ url: string, etag?: string | null, modified?: string | null, fresh?: boolean }} job */
+function fetchFeed(job) {
+  return new Promise((resolve) => {
+    const id = (seq += 1);
+    calls.set(id, resolve);
+    fetcher().postMessage({ ...job, id, op: 'feed', relay: '', device: library.info?.deviceId ?? '' });
+  });
+}
+
+/* ------------------------------------------------------------------ items */
+
+/** The address a feed is filed under: lowercase scheme and host, no fragment. */
+export function normalizeFeedUrl(/** @type {string} */ raw) {
+  const u = new URL(raw);
+  u.hash = '';
+  return u.href;
+}
+
+/**
+ * The type an item takes from what it holds, when that differs from its feed's (0.4.6).
+ * @param {import('./feed-parse.js').ParsedItem} it
+ * @param {string} feedItemType
+ */
+export function contentTypeOf(it, feedItemType) {
+  const mime = it.enclosure?.type ?? '';
+  if (/^audio\//.test(mime) && feedItemType !== 'Episode') return 'Episode';
+  if (/^video\//.test(mime) && feedItemType !== 'Video') return 'Video';
+  if (it.startTime && feedItemType !== 'Event') return 'Event';
+  return null;
+}
+
+/**
+ * The library changes for new items of a feed: Items rows with their bodies.
+ * @param {{ key: string, itemType: string, forgive: string | null }} feed
+ * @param {import('./feed-parse.js').ParsedItem[]} items
+ * @param {number} now
+ */
+export async function itemChanges(feed, items, now) {
+  /** @type {import('./library.js').LocalChange[]} */ const changes = [];
+  let trackers = 0;
+  for (const it of items) {
+    const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, () => null);
+    if (!key) continue;
+    const link = it.url ? cleanLink(it.url) : { url: null, removed: 0 };
+    const content = cleanForLibrary(it.content, link.url);
+    const summary = cleanForLibrary(it.summary, link.url);
+    const removed = link.removed + content.trackers + summary.trackers;
+    trackers += removed;
+    const words = wordCount(content.text || summary.text);
+    changes.push({
+      o: 'put', t: 'Items', k: key,
+      v: {
+        FeedID: feed.key, ContentType: contentTypeOf(it, feed.itemType), Name: it.name.slice(0, 500), AuthorName: it.author,
+        PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0,
+        DurationSeconds: it.duration, WordCount: words || null, TrackersRemoved: removed, FiledBy: 'Feed', CreatedAt: now,
+        'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
+        'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
+        'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,
+      },
+    });
+  }
+  return { changes, trackers };
+}
+
+/* ------------------------------------------------------------------ settings */
+
+async function checkEveryMinutes() {
+  try {
+    const rows = await library.query('settings.all');
+    const row = rows.find((/** @type {any} */ r) => r.key === 'feed_fetch_interval_minutes');
+    const n = row ? Number(JSON.parse(row.value)) : NaN;
+    return Number.isFinite(n) && n >= 15 ? n : DEFAULT_EVERY_MINUTES;
+  } catch { return DEFAULT_EVERY_MINUTES; }
+}
+
+/** When to check a feed next: its own interval or the setting, doubled per failure up to a day. */
+function nextFetchAt(/** @type {number} */ now, /** @type {number} */ every, /** @type {number} */ errors) {
+  const minutes = Math.min(MAX_EVERY_MINUTES, every * 2 ** Math.min(errors, 8));
+  return now + minutes * MINUTE;
+}
+
+/* ------------------------------------------------------------------ checking */
+
+/** @typedef {{ id: number, key: string, name: string, url: string, type: string, etag: string | null, modified: string | null, errors: number, checkEvery: number | null, forgive: string | null }} DueFeed */
+
+/**
+ * One feed: fetch, read, write what's new, keep its status. Returns what to count.
+ * @param {DueFeed} feed
+ * @param {{ every: number, now: number, fresh: boolean }} run
+ */
+async function checkOne(feed, run) {
+  const r = await fetchFeed({ url: feed.url, etag: feed.etag, modified: feed.modified, fresh: run.fresh });
+  const now = Date.now();
+  const every = feed.checkEvery ?? run.every;
+  await library.request('logRequest', { details: { url: feed.url, purpose: 'feed', via: r.via, status: r.status, failure: r.ok ? null : r.code, ms: r.ms, bytes: r.bytes ?? null, feedId: feed.id } }, { write: true }).catch(() => {});
+  if (!r.ok) {
+    const errors = feed.errors + 1;
+    await library.logProblem(r.code, { feed: feed.name, reason: r.reason }, { feedId: feed.id, detail: r.reason });
+    await library.deviceWrite([{ table: 'Feeds', key: feed.key, values: { LastFetchedAt: now, ErrorCount: errors, NextFetchAt: nextFetchAt(now, every, errors) } }]);
+    return { newItems: 0, failed: true };
+  }
+  /** @type {Record<string, unknown>} */ const status = { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, every, 0) };
+  let newItems = 0;
+  if (r.status !== 304) {
+    status.HttpETag = r.etag ?? null;
+    status.HttpLastModified = r.modified ?? null;
+    const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
+    const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
+    const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive }, fresh, now);
+    if (changes.length) await library.change(changes);
+    newItems = changes.length;
+    if (r.feed.problems.length) await library.logProblem('feed.unreadable', { feed: feed.name, reason: r.feed.problems[0] }, { feedId: feed.id, detail: r.feed.problems.join('\n') });
+  }
+  await library.deviceWrite([{ table: 'Feeds', key: feed.key, values: status }]);
+  if (feed.errors > 0) await library.logClear('feed-ok', { feedId: feed.id });
+  return { newItems, failed: false };
+}
+
+let checking = /** @type {Promise<any> | null} */ (null);
+
+/**
+ * Checks the feeds that are due, or all of them (Check now). One check at a time; a
+ * second call while one runs joins it.
+ * @param {{ all?: boolean, keys?: string[] }} [opts]
+ */
+export function checkFeeds({ all = false, keys } = {}) {
+  if (checking) return checking;
+  checking = (async () => {
+    const now = Date.now();
+    const every = await checkEveryMinutes();
+    /** @type {DueFeed[]} */ let due = await library.query('feeds.due', { all: all || !!keys, now });
+    if (keys) due = due.filter((f) => keys.includes(f.key));
+    let checked = 0, newItems = 0, failed = 0;
+    const queue = [...due];
+    const workers = Array.from({ length: Math.min(AT_ONCE, queue.length) }, async () => {
+      for (let f = queue.shift(); f; f = queue.shift()) {
+        try {
+          const r = await checkOne(f, { every, now, fresh: all });
+          checked += 1; newItems += r.newItems; if (r.failed) failed += 1;
+        } catch (e) {
+          failed += 1;
+          console.error(`checking ${f.name}`, e);
+        }
+      }
+    });
+    await Promise.all(workers);
+    if (checked || failed) await library.logEvent('feeds.checked', { checked, newItems, failed: failed || undefined }, {}).catch(() => {});
+    return { checked, newItems, failed };
+  })().finally(() => { checking = null; });
+  return checking;
+}
+
+/* ------------------------------------------------------------------ subscribing */
+
+/**
+ * Subscribes to a feed address (0.4.1, 0.4.7, 0.4.9): fetches it, detects its type
+ * unless one is given, writes the feed and every item it holds, unread.
+ * @param {{ url: string, type?: string | null, name?: string | null, categoryKey?: string | null }} args
+ */
+export async function subscribe({ url, type = null, name = null, categoryKey = null }) {
+  const address = normalizeFeedUrl(url);
+  const existing = await library.query('feeds.byUrl', { url: address });
+  if (existing && !existing.trashedAt) return { already: true, key: existing.key, name: existing.name };
+  const r = await fetchFeed({ url: address, fresh: true });
+  await library.request('logRequest', { details: { url: address, purpose: 'subscribe', via: r.via, status: r.status, failure: r.ok ? null : r.code, ms: r.ms, bytes: r.bytes ?? null } }, { write: true }).catch(() => {});
+  if (!r.ok) return { ok: false, code: r.code, reason: r.reason, html: r.html ?? null, finalUrl: r.finalUrl ?? address };
+  const now = Date.now();
+  const detected = detectType({ url: address, feed: r.feed });
+  const chosen = type ?? detected.type;
+  const key = await keyFor.feed(address);
+  const feedName = (name ?? r.feed.title ?? '').trim() || new URL(address).hostname;
+  /** @type {import('./library.js').LocalChange[]} */ const changes = [{
+    o: 'put', t: 'Feeds', k: key,
+    v: {
+      FeedType: chosen, TypeSource: type ? 'You' : 'Detected', TypeReason: type ? null : detected.reason, Name: feedName.slice(0, 200),
+      Description: r.feed.description, WebsiteURL: r.feed.link, FeedURL: address, FeedFormat: r.feed.format, ImageURL: r.feed.image,
+      CategoryID: categoryKey, Status: 'Active', CreatedAt: now,
+    },
+  }];
+  const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
+  const items = await itemChanges({ key, itemType, forgive: null }, r.feed.items, now);
+  await library.change([...changes, ...items.changes]);
+  const row = await library.query('feeds.one', { key });
+  await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);
+  await library.logEvent('feed.added', { feed: feedName, items: items.changes.length || undefined }, { feedId: row?.id ?? null });
+  await library.logEvent('feed.type-detected', { feed: feedName, type: detected.type, reason: detected.reason }, { feedId: row?.id ?? null });
+  return { ok: true, key, name: feedName, type: chosen, reason: detected.reason, items: items.changes.length };
+}
+
+/* ------------------------------------------------------------------ the schedule */
+
+let started = false;
+
+/** Wires the handlers and the schedule into this tab. Only the tab in charge checks. */
+export function startChecking() {
+  if (started || !library) return;
+  started = true;
+  library.handle('check', (args) => checkFeeds(args));
+  library.handle('subscribe', (args) => subscribe(args));
+  /** @type {ReturnType<typeof setInterval> | null} */ let timer = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */ let opening = null;
+  effect(() => {
+    const s = library.state.value;
+    const inCharge = s.role === 'leader' && s.open;
+    if (inCharge && !timer) {
+      opening = setTimeout(() => { checkFeeds().catch(() => {}); }, 1500);
+      timer = setInterval(() => { checkFeeds().catch(() => {}); }, 5 * MINUTE); // feeds.due decides what's actually due
+    } else if (!inCharge && timer) {
+      clearInterval(timer); timer = null;
+      if (opening) { clearTimeout(opening); opening = null; }
+    }
+  });
+}
