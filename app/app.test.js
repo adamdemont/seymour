@@ -1024,3 +1024,40 @@ test('the reader resizes by its edge and remembers it; focus mode hides everythi
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('a backup of a library restores into an empty one with the same counts, and a settings file comes back', { skip }, async () => {
+  site.feed = rssWith(['Backup one', 'Backup two']);
+  site.etag = 'bk-1';
+  const { page, context, errors } = await openWithLibrary('/organize/categories');
+  await page.locator('button:has-text("Add the starter categories and tags")').click();
+  await page.waitForFunction(() => document.querySelectorAll('.org__row').length > 70);
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForFunction(async () => (await window.seymour.library.query('items.view', { view: 'all' })).length === 2);
+  const tagged = await page.evaluate(async () => { const rows = await window.seymour.library.query('items.view', { view: 'all' }); const tag = (await window.seymour.library.query('tags.all'))[0]; await window.seymour.library.change([{ o: 'put', t: 'ItemTags', k: `${rows[0].key} ${tag.key}`, v: { CreatedAt: Date.now() } }]); return tag.key; });
+  await page.goto(served.origin + '/settings/data', { waitUntil: 'networkidle' });
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('button:has-text("Make a backup")').click()]);
+  const text = await (await import('node:fs/promises')).readFile(await download.path(), 'utf8');
+  const file = JSON.parse(text);
+  assert.equal(file.tables.Items.length, 2);
+  assert.equal(file.tables.Categories.length, 79);
+  assert.equal(file.tables.ItemTags.length, 1);
+  assert.equal(file.tables.Items[0].v.FeedID, file.tables.Feeds[0].k, 'links are keys');
+  await context.close();
+  // A fresh library takes it in.
+  const fresh = await openWithLibrary('/settings/data');
+  await fresh.page.setInputFiles('label:has-text("Restore a backup") input', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await answerDialog(fresh.page);
+  await fresh.page.waitForFunction(() => /Restored \d+ rows/.test(document.querySelector('.notices')?.textContent ?? ''));
+  const counts = await fresh.page.evaluate(async () => [(await window.seymour.library.query('items.view', { view: 'all' })).length, (await window.seymour.library.query('categories.all')).length, (await window.seymour.library.query('feeds.list')).length, (await window.seymour.library.query('tags.all')).length]);
+  assert.deepEqual(counts, [2, 79, 1, 5]);
+  const rows = await fresh.page.evaluate(async () => { const rows = await window.seymour.library.query('items.view', { view: 'all' }); return window.seymour.library.query('item.tags', { key: rows[0].key }); });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].key, tagged);
+  // Settings files.
+  await fresh.page.locator('#setting-mark_read_on_open, .data').first().waitFor();
+  const [sf] = await Promise.all([fresh.page.waitForEvent('download'), fresh.page.locator('button:has-text("Export settings")').click()]);
+  const settingsFile = JSON.parse(await (await import('node:fs/promises')).readFile(await sf.path(), 'utf8'));
+  assert.equal(settingsFile.seymour, 'settings');
+  assert.deepEqual(errors, []);
+  await fresh.context.close();
+});

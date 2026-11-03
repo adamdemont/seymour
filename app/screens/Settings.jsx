@@ -10,10 +10,11 @@ import { THEMES } from '@core/themes.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { StoragePanel } from './Storage.jsx';
+import { DataPanel } from './Data.jsx';
 
-const SECTIONS = /** @type {const} */ (['appearance', 'reading', 'updates', 'storage', 'logs']);
+const SECTIONS = /** @type {const} */ (['appearance', 'reading', 'updates', 'storage', 'data', 'logs']);
 /** Sections that are wholly this device's: the intro says so once. */
-const SECTION_IS_DEVICE = new Set(['appearance', 'logs']);
+const SECTION_IS_DEVICE = new Set(['appearance', 'logs', 'data']);
 
 /** @param {{ def: import('@core/settings.js').SettingDef }} props */
 function Control({ def }) {
@@ -102,6 +103,7 @@ export function SettingsScreen() {
         <div class="list settings">
           <p class="meta muted settings__intro">{t(`settings.section.${section}.intro`)}</p>
           {section === 'storage' && <StoragePanel />}
+          {section === 'data' && <DataPanel />}
           <div class="sy-panel settings__group">
             {defs.map((def) => (
               <div key={def.key} class="sy-setting">
