@@ -9,7 +9,8 @@
 // Each query is prepared once, as the library worker does, run once to warm up, then
 // timed as the median of seven runs. The estimate for the Pixel 3a is five times the
 // time here (spike 1 measured it at four to five times slower than the development
-// machine). The targets come from the core's checks: lists 10 ms (0.7.10), Dashboard
+// machine). The targets come from the core's checks: lists open in 10 ms (0.7.10; their
+// first 50 rows, then the rest fill in within 50), Dashboard
 // widgets 50 ms (0.9), search 300 ms (0.6.1), Logs views 3 ms (0.14). The plan of every
 // query is printed too, so a full scan or a sort into a temporary tree shows up by name.
 
@@ -27,8 +28,10 @@ const DAY = 86_400_000;
 const json = process.argv.includes('--json');
 
 /** The target a query is held to, by what it draws. */
-function targetOf(/** @type {string} */ name) {
+function targetOf(/** @type {string} */ name, variant = '') {
   if (name === 'items.search') return 300;
+  // Rows that fill in under the first ones, after the list has opened.
+  if (/widened|Load more/.test(variant)) return 50;
   if (name.startsWith('dashboard.')) return 50;
   if (name.startsWith('logs.') || name === 'problems.open') return 3;
   if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'items.externalIds') return 100; // background work, not a screen
@@ -65,7 +68,9 @@ const month = NOW - 30 * DAY;
 /** @type {[string, string, Record<string, unknown>][]} name, variant, params */
 const CASES = [
   ['totals.sidebar', '', {}],
-  ...['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized'].map((view) => /** @type {[string, string, any]} */ (['items.view', view, { view }])),
+  // A list opens with its first 50 (app/screens/Items.jsx), then widens to 200.
+  ...['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized'].map((view) => /** @type {[string, string, any]} */ (['items.view', `${view}, opening (50)`, { view, limit: 50 }])),
+  ...['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized'].map((view) => /** @type {[string, string, any]} */ (['items.view', `${view}, widened (200)`, { view }])),
   ['items.view', 'unread, page 6 (Load more)', { view: 'unread', limit: 1200 }],
   ['items.feed', 'busiest feed', { feedKey: busiest.key }],
   ['items.feed', 'busiest feed, unread', { feedKey: busiest.key, unreadOnly: true }],
@@ -131,6 +136,11 @@ const CASES = [
   ['problems.open', '', {}],
 ];
 
+// Every list on the Items screen opens with its first 50 rows (app/screens/Items.jsx), so
+// that's what these measure; the quick views above show the 200 they widen to as well.
+const OPENS = new Set(['items.feed', 'items.category', 'items.type', 'items.tag', 'items.filtered', 'items.search']);
+for (const c of CASES) if (OPENS.has(c[0]) && c[2].limit == null) { c[2] = { ...c[2], limit: 50 }; c[1] = `${c[1]}, opening (50)`.replace(/^, /, ''); }
+
 const missing = Object.keys(QUERIES).filter((n) => !CASES.some(([c]) => c === n));
 if (missing.length) console.warn(`Not measured (add a case): ${missing.join(', ')}`);
 
@@ -148,7 +158,7 @@ for (const [name, variant, params] of CASES) {
   const plan = db.selectObjects(`EXPLAIN QUERY PLAN ${sql}`, bind).map((r) => /** @type {string} */ (r.detail));
   const flags = [...new Set(plan.filter((d) => /^SCAN (Items|ItemBodies|Feeds|Logs|ItemTags)\b(?! USING (COVERING )?INDEX)|USE TEMP B-TREE/.test(d)).map((d) => d.replace(/ USING .*/, '')))];
   const ms = median(times);
-  const target = targetOf(name);
+  const target = targetOf(name, variant);
   results.push({ name, variant, rows, ms, phone: ms * PHONE, target, over: ms * PHONE > target, flags });
 }
 
