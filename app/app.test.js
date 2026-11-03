@@ -986,3 +986,41 @@ test('Logs has Needs attention, Worked around and a timeline filtered by level a
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the reader resizes by its edge and remembers it; focus mode hides everything but the text; the Feeds table searches with a count', { skip }, async () => {
+  site.feed = rssWith(['Wide one']);
+  site.etag = 'wide-1';
+  const { page, context, errors } = await openWithLibrary('/items/unread');
+  await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
+  await page.waitForSelector('tr.sy-row');
+  await page.locator('tr.sy-row .items__link').first().click();
+  await page.waitForSelector('.reader__edge');
+  const before = (await page.locator('.reader').boundingBox())?.width ?? 0;
+  const edge = await page.locator('.reader__edge').boundingBox();
+  if (!edge) throw new Error('no edge');
+  await page.mouse.move(edge.x + 4, edge.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(edge.x - 150, edge.y + 200, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction((b) => (document.querySelector('.reader')?.getBoundingClientRect().width ?? 0) > b + 100, before);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.reader__edge');
+  assert.ok(((await page.locator('.reader').boundingBox())?.width ?? 0) > before + 100, 'the width is remembered');
+  await page.locator('.reader__edge').dblclick();
+  await page.waitForFunction((b) => Math.abs((document.querySelector('.reader')?.getBoundingClientRect().width ?? 0) - b) < 2, before);
+  // Focus mode.
+  await page.locator('button[aria-label="Focus mode"]').click();
+  await page.waitForSelector('.reader--focus');
+  assert.equal(await page.locator('.reader__filing').isVisible(), false);
+  await page.locator('button[aria-label="Focus mode"]').click();
+  await page.waitForFunction(() => !document.querySelector('.reader--focus'));
+  // The Feeds table's search.
+  await page.goto(served.origin + '/feeds', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  await page.fill('.items__search input', 'nothing-like-this');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 0);
+  await page.fill('.items__search input', 'field');
+  await page.waitForFunction(() => document.querySelectorAll('tr.sy-row').length === 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

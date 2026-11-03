@@ -3,7 +3,7 @@
 // link. Star, Read later, mark unread, delete, next and previous. Opening marks it read
 // unless Reading settings say otherwise (0.7.7).
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useState, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
@@ -15,6 +15,8 @@ import { ItemText } from '../components/ItemText.jsx';
 import { CategoryPicker, TagPicker } from '../components/Filing.jsx';
 import { fileItem } from '@core/taxonomy.js';
 import { setItemType } from '@core/feed-actions.js';
+import { setSetting } from '@core/settings.js';
+import { allModules as modules } from '@core/modules.js';
 import { allModules } from '@core/modules.js';
 import { setHandlers } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
@@ -46,6 +48,14 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
     original: () => { if (item?.url) { if (sameTab) location.assign(item.url); else open(item.url, '_blank', 'noopener'); } },
     delete: async () => { if (item) { await trashItems([item.key]); navigate(listHref); } },
   }), [neighbors.next, neighbors.prev, listHref, item?.key, item?.read, item?.favorite, item?.saved, item?.url, sameTab]);
+  // The reader's width (0.7.3): dragged on its left edge, remembered on this device; double-click resets.
+  const width = Number(setting('reader_width')) || 0;
+  const drag = useRef(/** @type {{ x: number, w: number } | null} */ (null));
+  const onEdgeDown = (/** @type {PointerEvent} */ e) => { const el = /** @type {HTMLElement} */ (e.currentTarget).parentElement; if (!el) return; drag.current = { x: e.clientX, w: el.getBoundingClientRect().width }; /** @type {HTMLElement} */ (e.currentTarget).setPointerCapture(e.pointerId); };
+  const onEdgeMove = (/** @type {PointerEvent} */ e) => { if (!drag.current) return; const w = Math.max(360, Math.min(innerWidth - 400, drag.current.w + (drag.current.x - e.clientX))); setSetting('reader_width', Math.round(w)); };
+  const onEdgeUp = () => { drag.current = null; };
+  // Focus mode (0.8.8): nothing but the text.
+  const focus = setting('focus_mode') === true;
   const [notes, setNotes] = useState(/** @type {string | null} */ (null));
   useEffect(() => { setNotes(null); setArticle('auto'); }, [itemKey]);
   // Whole articles (1.1.2): on their own when the feed or the setting says so, or on the button.
@@ -64,18 +74,21 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const exactDates = setting('dates') === 'exact';
   const html = article === 'summary' ? (item.content ?? item.summary) : (item.fullContent ?? item.content ?? item.summary);
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
+  const laterKey = modules().flatMap((m) => m.itemTypes).find((it) => it.type === item.type)?.later ?? 'items.readLater';
   const proxy = setting('image_proxy') !== false;
   return (
-    <article class="frame__reader reader" aria-labelledby="reader-title" data-type={type}>
+    <article class={`frame__reader reader${focus ? ' reader--focus' : ''}`} aria-labelledby="reader-title" data-type={type} style={width ? `width:${width}px` : undefined}>
+      <div class="reader__edge" role="separator" aria-orientation="vertical" aria-label={t('reader.resize')} title={t('reader.resize')} onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} onDblClick={() => setSetting('reader_width', 0)} />
       <div class="toolbar reader__bar">
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.back')} onClick={() => (onClose ? onClose() : navigate(listHref))}><Icon name="back" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.previous')} disabled={!neighbors.prev} onClick={() => neighbors.prev && navigate(`${listHref}/${encodeURIComponent(neighbors.prev)}`)}><Icon name="up" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.next')} disabled={!neighbors.next} onClick={() => neighbors.next && navigate(`${listHref}/${encodeURIComponent(neighbors.next)}`)}><Icon name="down" /></button>
         <span class="toolbar__gap" />
         <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} title={t('items.column.favorite')} onClick={() => favorite(item.key, !item.favorite)}><Icon name="star" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.saved ? 'true' : 'false'} aria-label={t('items.readLater')} title={t('items.readLater')} onClick={() => save(item.key, !item.saved)}><Icon name="bookmark" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.saved ? 'true' : 'false'} aria-label={t(laterKey)} title={t(laterKey)} onClick={() => save(item.key, !item.saved)}><Icon name="bookmark" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={item.read ? t('reader.markUnread') : t('reader.markRead')} title={item.read ? t('reader.markUnread') : t('reader.markRead')} onClick={() => markRead([item.key], !item.read)}><Icon name={item.read ? 'inbox' : 'check'} /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.delete')} title={t('reader.delete')} onClick={async () => { await trashItems([item.key]); navigate(listHref); }}><Icon name="trash" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={focus ? 'true' : 'false'} aria-label={t('reader.focus')} title={t('reader.focus')} onClick={() => setSetting('focus_mode', !focus)}><Icon name="filter" /></button>
       </div>
       <div class="reader__scroll">
         <header class="reader__head">

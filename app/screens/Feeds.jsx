@@ -16,6 +16,7 @@ import { setFeed, unsubscribe, resubscribe, changeFeedType } from '@core/feed-ac
 import { feedTypes } from '@core/modules.js';
 import { ask } from '@core/dialog.js';
 import { FeedSettings, FindAddress } from './FeedSettings.jsx';
+import { useState } from 'preact/hooks';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { ItemRow } from '../components/ItemRow.jsx';
 
@@ -31,7 +32,12 @@ function health(f) {
 export function FeedsScreen() {
   const q = useQuery('feeds.list');
   const cats = useQuery('categories.all');
-  const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt);
+  const [search, setSearch] = useState('');
+  const [only, setOnly] = useState(/** @type {'all' | 'failing' | 'paused' | 'unsubscribed' | 'favorites'} */ ('all'));
+  const needle = search.trim().toLowerCase();
+  const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt)
+    .filter((f) => (only === 'all' ? true : only === 'failing' ? f.errors > 0 : only === 'paused' ? f.status === 'Paused' : only === 'unsubscribed' ? f.status === 'Unsubscribed' : !!f.favorite))
+    .filter((f) => !needle || String(f.name).toLowerCase().includes(needle) || String(f.url).toLowerCase().includes(needle) || String(f.categoryName ?? '').toLowerCase().includes(needle));
   async function exportOpml() {
     const { writeOpml } = await import('@core/opml.js');
     const rows = /** @type {any[]} */ (cats.result.value ?? []);
@@ -53,6 +59,8 @@ export function FeedsScreen() {
         <MenuButton />
         <h1 class="screen-title toolbar__title" id="screen-title">{t('feeds.title')} <span class="meta toolbar__count sy-num">{feeds.length ? num(feeds.length) : ''}</span></h1>
         <span class="toolbar__gap" />
+        <form class="sy-search items__search" role="search" onSubmit={(e) => e.preventDefault()}><Icon name="search" /><input type="search" class="body" value={search} placeholder={t('feeds.search')} aria-label={t('feeds.search')} onInput={(e) => setSearch(/** @type {HTMLInputElement} */ (e.currentTarget).value)} /></form>
+        <span class="sy-select"><select class="body" aria-label={t('feeds.only')} value={only} onChange={(e) => setOnly(/** @type {any} */ (/** @type {HTMLSelectElement} */ (e.currentTarget).value))}>{['all', 'failing', 'paused', 'unsubscribed', 'favorites'].map((o) => <option key={o} value={o}>{t(`feeds.only.${o}`)}</option>)}</select><Icon name="down" /></span>
         {feeds.length > 0 && <button class="sy-btn sy-btn--quiet label" type="button" onClick={exportOpml}><Icon name="share" />{t('feeds.export')}</button>}
         <a class="sy-btn sy-btn--quiet label" href="/add?what=import&back=/feeds"><Icon name="download" />{t('feeds.import')}</a>
         <a class="sy-btn sy-btn--primary label" href="/add?back=/feeds"><Icon name="plus" />{t('items.add')}</a>

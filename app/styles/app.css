@@ -380,3 +380,12 @@ html[data-setup="true"] body, .setup { background: #000; }
 .about__panel { padding: var(--space-3); display: grid; gap: var(--space-2); } .about__panel h2, .about__panel p { margin: 0; }
 .toolbar__export { position: relative; } .toolbar__export .columns__menu { right: 0; }
 .columns__menu .sy-menu__item { width: 100%; border: 0; background: transparent; color: var(--ink); cursor: pointer; text-align: left; }
+
+/* The reader's edge, focus mode, the dyslexia-friendly text. */
+.reader { position: relative; }
+.reader__edge { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 5; touch-action: none; }
+.reader__edge:hover { background: var(--accent-soft); }
+.reader--focus .reader__filing, .reader--focus .reader__notes, .reader--focus .reader__foot, .reader--focus .reader__feed, .reader--focus .reader__byline { display: none; }
+.reader--focus .reader__text { max-width: 60ch; margin: 0 auto; font-size: 19px; line-height: 1.75; }
+.dyslexia .reader__text, .dyslexia .reader__title { font-family: Verdana, 'Comic Sans MS', 'Atkinson Hyperlegible', sans-serif; letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.8; }
+@media (max-width: 719px) { .reader__edge { display: none; } .frame .frame__reader.reader { width: 100% !important; } }
