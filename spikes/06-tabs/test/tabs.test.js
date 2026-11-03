@@ -153,10 +153,27 @@ test('a stuck tab in charge that keeps the files: the others wait, then carry on
 // good, its requests never sent anywhere.
 test('a tab whose take-over is cut short by another goes back to working through it', { skip, timeout: 120_000 }, async () => {
   while (open().length < 3) await openTab();
-  const roles = await Promise.all(open().map(role));
+  let roles = await Promise.all(open().map(role));
+  for (let i = 0; roles.filter((r) => r.role === 'leader').length !== 1 && i < 50; i += 1) {
+    await new Promise((r) => setTimeout(r, 200));
+    roles = await Promise.all(open().map(role));
+  }
+  const leader = open()[roles.findIndex((r) => r.role === 'leader')];
   const [a, b] = open().filter((p, i) => roles[i].role !== 'leader').slice(-2);
-  await a.evaluate(() => window.__spike.lib.steal('test', performance.now()));
-  await a.waitForFunction(() => window.__spike.lib.role === 'taking-over');
+  // The tab in charge keeps the files for a second, so A's take-over can't finish before
+  // B's starts: A's worker retries the busy files the whole time. Watching for "taking
+  // over" inside the page means the moment can't fall between two polls (it did on a
+  // loaded CI runner, when A opened the files before the next poll).
+  await leader.evaluate(() => window.__spike.lib.stick(1000));
+  const reached = await a.evaluate(() => new Promise((resolve) => {
+    const lib = window.__spike.lib;
+    const t0 = performance.now();
+    lib.steal('test', t0);
+    const timer = setInterval(() => {
+      if (lib.role === 'taking-over' || performance.now() - t0 > 10_000) { clearInterval(timer); resolve(lib.role); }
+    }, 1);
+  }));
+  assert.equal(reached, 'taking-over');
   await b.evaluate(() => window.__spike.lib.steal('test', performance.now()));
   await b.waitForFunction(() => window.__spike.lib.role === 'leader');
   await a.waitForFunction(() => window.__spike.lib.role === 'follower' && window.__spike.lib.leader, null, { timeout: 10_000 });
