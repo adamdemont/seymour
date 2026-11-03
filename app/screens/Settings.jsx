@@ -80,7 +80,7 @@ function visible(/** @type {import('@core/settings.js').SettingDef} */ def) {
 
 export function SettingsScreen() {
   const section = /** @type {typeof SECTIONS[number]} */ (SECTIONS.includes(/** @type {any} */ (route.value.params.section)) ? route.value.params.section : 'appearance');
-  const defs = SETTINGS.filter((d) => d.section === section && visible(d));
+  const defs = SETTINGS.filter((d) => d.section === section && !d.hidden && visible(d));
   return (
     <>
       <Sidebar label={t('settings.title')} title={t('settings.title')}>

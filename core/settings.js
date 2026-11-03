@@ -16,7 +16,8 @@ import { THEMES } from './themes.js';
  * @typedef {object} SettingDef
  * @property {string} key
  * @property {'appearance' | 'reading' | 'updates' | 'storage' | 'logs' | 'privacy'} section
- * @property {'choice' | 'switch' | 'number' | 'time'} type
+ * @property {'choice' | 'switch' | 'number' | 'time' | 'json'} type
+ * @property {boolean} [hidden] kept by the app, not shown on the Settings screen
  * @property {unknown} fallback the default
  * @property {readonly string[]} [options] for a choice; each is a catalog key suffix: settings.<key>.<option>
  * @property {number} [min]
@@ -39,7 +40,13 @@ export const SETTINGS = [
   { key: 'unread_counts', section: 'appearance', type: 'switch', fallback: true },
   { key: 'dates', section: 'appearance', type: 'choice', fallback: 'relative', options: ['relative', 'exact'] },
   { key: 'opening_view', section: 'appearance', type: 'choice', fallback: 'unread', options: ['unread', 'all', 'today', 'dashboard'] },
-  // Reading (0.7.7, 0.7.26)
+  // Reading (0.7.7, 0.7.26), layouts (0.7.1, 0.7.2) and view options (0.7.11)
+  { key: 'layout', section: 'reading', type: 'choice', fallback: 'table', options: ['table', 'list', 'cards', 'magazine'] },
+  { key: 'layout_by_type', section: 'reading', type: 'json', fallback: {}, hidden: true },
+  { key: 'show_images', section: 'reading', type: 'switch', fallback: true },
+  { key: 'show_summaries', section: 'reading', type: 'switch', fallback: true },
+  { key: 'reading_time', section: 'reading', type: 'switch', fallback: true },
+  { key: 'reading_speed', section: 'reading', type: 'number', fallback: 230, min: 100, max: 500, step: 10 },
   { key: 'mark_read_on_open', section: 'reading', type: 'switch', fallback: true },
   { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
   { key: 'image_proxy', section: 'reading', type: 'switch', fallback: true },

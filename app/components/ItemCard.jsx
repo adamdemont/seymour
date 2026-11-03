@@ -1,0 +1,48 @@
+// An item in the Cards and Magazine layouts (0.7.1): the image when there is one and
+// images are on, the title, a snippet when summaries are on, feed, date, reading time.
+
+import { t } from '@core/catalog.js';
+import { navigate } from '@core/router.js';
+import { when, exact } from '@core/time.js';
+import { setting } from '@core/settings.js';
+import { favorite } from '@core/actions.js';
+import { Icon } from './Icon.jsx';
+
+/** The words of a snippet, with its markup and entities gone. @param {string | null} html */
+function text(html) {
+  if (!html) return '';
+  const tag = new RegExp('<[^>]+>', 'g');
+  return html.replace(tag, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** @param {{ row: any, href: string, color?: string | null, magazine?: boolean, selected?: boolean }} props */
+export function ItemCard({ row, href, color, magazine = false, selected = false }) {
+  const images = setting('show_images') !== false;
+  const summaries = setting('show_summaries') !== false;
+  const speed = Number(setting('reading_speed')) || 230;
+  const minutes = setting('reading_time') !== false && row.words ? Math.max(1, Math.round(row.words / speed)) : 0;
+  const exactDates = setting('dates') === 'exact';
+  const type = String(row.feedType ?? 'Blogs').toLowerCase();
+  const snippet = summaries ? text(row.snippet).slice(0, magazine ? 260 : 140) : '';
+  return (
+    <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; navigate(href); }}>
+      {images && row.imageUrl && <img class="card__image" src={row.imageUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+      <div class="card__body">
+        <div class="card__meta meta">
+          {color && <span class="sy-thread" style={`--uc:${color}`} />}
+          <span class="sy-unread" role="img" aria-label={row.unread ? t('items.unreadMark') : t('items.readMark')} />
+          <Icon name={`type-${type}`} label={t(`type.${row.type}`)} />
+          <span class="card__feed">{row.feedName ?? t('reader.noFeed')}</span>
+        </div>
+        <h3 class="item-title card__title"><a class="items__link" href={href}>{row.name}</a></h3>
+        {snippet && <p class="body card__snippet">{snippet}</p>}
+        <div class="card__foot meta">
+          <time dateTime={new Date(row.publishedAt).toISOString()} title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</time>
+          {minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
+          <span class="toolbar__gap" />
+          <button class="sy-star" type="button" aria-pressed={row.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} onClick={() => favorite(row.key, !row.favorite)}><Icon name="star" /></button>
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -14,8 +14,9 @@ const PAGE = 200;
 const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.AuthorName AS author, i.PublishedAt AS publishedAt,
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy,
-  f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor`;
-const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID';
+  f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
+  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash`;
+const ITEM_FROM = 'FROM Items i LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
 
 /** The quick views (0.7.5) as WHERE clauses over Items, each backed by an index. */
 export const VIEWS = {
@@ -49,14 +50,14 @@ export const QUERIES = {
   'items.view': {
     // One branch per view, each using its own index; the view name picks the branch.
     sql: `SELECT * FROM (${Object.entries(VIEWS).map(([view, where]) => `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE ? = '${view}' AND ${where} ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`).map((q) => `SELECT * FROM (${q})`).join(' UNION ALL ')}) ORDER BY publishedAt DESC`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ view = 'unread', page = 0, limit = PAGE }) => Object.keys(VIEWS).flatMap(() => [view, limit, page * limit]),
   },
   // A feed's items, newest first; unreadOnly narrows it.
   'items.feed': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE f.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ feedKey, unreadOnly = false, page = 0, limit = PAGE }) => [feedKey, unreadOnly ? 1 : 0, limit, page * limit],
   },
@@ -65,21 +66,21 @@ export const QUERIES = {
   'items.category': {
     sql: `WITH RECURSIVE under(ID) AS (SELECT ID FROM Categories WHERE Key = ? UNION ALL SELECT c.ID FROM Categories c JOIN under u ON c.ParentID = u.ID)
       SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.CategoryID IN (SELECT ID FROM under) AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ categoryKey, unreadOnly = false, page = 0, limit = PAGE }) => [categoryKey, unreadOnly ? 1 : 0, limit, page * limit],
   },
   // A type's items (the sidebar's Types).
   'items.type': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} WHERE i.ItemType = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ type, unreadOnly = false, page = 0, limit = PAGE }) => [type, unreadOnly ? 1 : 0, limit, page * limit],
   },
   // A tag's items.
   'items.tag': {
     sql: `SELECT ${ITEM_ROW} ${ITEM_FROM} JOIN ItemTags it ON it.ItemID = i.ID JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ? AND NOT i.InTrash AND (? = 0 OR i.IsUnread) ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
-    tables: ['Items', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories', 'ItemTags', 'Tags'],
     shape: 'rows',
     bind: ({ tagKey, unreadOnly = false, page = 0, limit = PAGE }) => [tagKey, unreadOnly ? 1 : 0, limit, page * limit],
   },
@@ -93,9 +94,9 @@ export const QUERIES = {
   // One item with its body, for the reader.
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.ItemURL AS url, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
-      b.ImageURL AS imageUrl, b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
+      b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText
-      ${ITEM_FROM} LEFT JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.Key = ?`,
+      ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',
     bind: ({ key }) => [key],
@@ -186,7 +187,7 @@ export const QUERIES = {
         AND (? = 0 OR i.IsUnread)
         AND (? = 0 OR i.FavoritedAt IS NOT NULL)
         AND (? = 0 OR i.SavedAt IS NOT NULL)
-        AND (? = 0 OR EXISTS (SELECT 1 FROM ItemBodies b WHERE b.ItemID = i.ID AND b.Notes IS NOT NULL))
+        AND (? = 0 OR b.Notes IS NOT NULL)
         AND (? IS NULL OR i.PublishedAt >= ?)
         AND (? IS NULL OR i.PublishedAt < ?)
         AND (? IS NULL OR i.AuthorName LIKE ? ESCAPE '\\')
@@ -243,7 +244,7 @@ export const QUERIES = {
   // The Trash (0.1.1): what's in it, by kind, newest first.
   'trash.items': {
     sql: `SELECT ${ITEM_ROW}, i.TrashedAt AS trashedAt, i.TrashedWith AS trashedWith, i.FeedTrashed AS feedTrashed ${ITEM_FROM} WHERE i.TrashedAt IS NOT NULL ORDER BY i.TrashedAt DESC LIMIT ? OFFSET ?`,
-    tables: ['Items', 'Feeds', 'Categories'],
+    tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ page = 0, limit = PAGE }) => [limit, page * limit],
   },
@@ -289,7 +290,7 @@ export const QUERIES = {
   },
   // Recent items with their text, for a rule's preview and Apply to existing (0.5.11).
   'items.forRules': {
-    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.ItemURL AS url, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} LEFT JOIN ItemBodies b ON b.ItemID = i.ID WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
+    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.ItemURL AS url, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
     bind: ({ limit = 2000 }) => [limit],
