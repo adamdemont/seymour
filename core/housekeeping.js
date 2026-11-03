@@ -1,0 +1,52 @@
+// Housekeeping, once a day in the tab in charge: items older than the Storage setting
+// go for good (favorites, saved and offline ones stay), the Trash empties what has sat
+// there past its days, and the logbook purges by the Logs settings. Each deletion is a
+// change every device honors.
+
+import { effect } from '@preact/signals';
+import { library } from './library.js';
+import { setting, loaded } from './settings.js';
+
+const DAY = 24 * 3600_000;
+const LAST = 'seymour.housekeeping';
+
+export async function runHousekeeping(now = Date.now()) {
+  /** @type {{ cleaned: number, emptied: number }} */ const done = { cleaned: 0, emptied: 0 };
+  const retention = Number(setting('item_retention_days')) || 0;
+  if (retention > 0) {
+    const old = await library.query('housekeeping.oldItems', { before: now - retention * DAY });
+    if (old.length) {
+      await library.change([{ o: 'del', t: 'Items', ks: old.map((/** @type {any} */ r) => r.key) }]);
+      await library.logEvent('items.cleaned-up', { count: old.length, age: `${retention} days` }, {});
+      done.cleaned = old.length;
+    }
+  }
+  const trashDays = Number(setting('trash_empty_after_days')) || 30;
+  const due = await library.query('housekeeping.trashDue', { before: now - trashDays * DAY });
+  if (due.length) {
+    /** @type {Record<string, string[]>} */ const byTable = {};
+    for (const r of due) (byTable[r.t] ??= []).push(r.key);
+    await library.change(Object.entries(byTable).map(([t, ks]) => ({ o: /** @type {const} */ ('del'), t, ks })));
+    await library.logEvent('trash.emptied', { count: due.length }, {});
+    done.emptied = due.length;
+  }
+  const logDays = Number(setting('log_retention_days')) || 0;
+  await library.request('logPurge', { opts: { keepDays: logDays > 0 ? logDays : null } }, { write: true }).catch(() => {});
+  try { localStorage.setItem(LAST, String(now)); } catch { /* private window */ }
+  return done;
+}
+
+/** Runs once a day, a little after the library opens in the tab in charge. */
+export function startHousekeeping() {
+  if (!library) return;
+  let timer = /** @type {ReturnType<typeof setTimeout> | null} */ (null);
+  effect(() => {
+    const s = library.state.value;
+    if (!(s.role === 'leader' && s.open && loaded.value)) { if (timer) { clearTimeout(timer); timer = null; } return; }
+    if (timer) return;
+    let last = 0;
+    try { last = Number(localStorage.getItem(LAST)) || 0; } catch { /* none */ }
+    const wait = Math.max(5_000, last + DAY - Date.now());
+    timer = setTimeout(() => { timer = null; runHousekeeping().catch(() => {}); }, wait);
+  });
+}

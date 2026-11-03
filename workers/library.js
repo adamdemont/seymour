@@ -71,6 +71,7 @@ const OPS = {
   logRequest: ({ details }) => ops?.logRequest(details),
   logDismiss: ({ problemId }) => ops?.logDismiss(problemId),
   logClose: ({ problemId }) => ops?.logClose(problemId),
+  logPurge: ({ opts }) => ops?.logPurge(opts),
 };
 
 self.onmessage = async ({ data }) => {

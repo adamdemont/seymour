@@ -276,3 +276,9 @@ kbd { display: inline-block; padding: 0 var(--space-1); border: 1px solid var(--
 .filters .sy-select select { height: 30px; }
 .side__search .side__searchDelete { opacity: 0; width: 24px; height: 24px; }
 .side__search:hover .side__searchDelete, .side__search:focus-within .side__searchDelete { opacity: 1; }
+
+/* Storage. */
+.storage { max-width: 760px; margin-bottom: var(--space-4); }
+.storage__meter { padding: var(--space-3); display: grid; gap: var(--space-2); }
+.storage__bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
+.storage__bar span { display: block; height: 100%; background: var(--accent); }
