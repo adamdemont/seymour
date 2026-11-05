@@ -2213,6 +2213,10 @@ test('Keep offline saves an article\'s text and images and an episode\'s file, r
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.waitForFunction(() => { const img = document.querySelector('.reader__text img'); return img?.getAttribute('src')?.startsWith('blob:') && img.complete && img.naturalWidth === 24; }, null, { timeout: 10000 });
   const requests = cut.ranges.length;
+  // Chromium keeps a click's activation for 5 seconds, across these page loads too, so the
+  // episode could start by itself (Start playing immediately) before Play is pressed; this
+  // test's flake. No autoplay anywhere (0.8.16) keeps it waiting for Play.
+  await page.evaluate(() => window.seymour.library.change([{ o: 'put', t: 'Settings', k: 'no_autoplay', v: { SettingValue: 'true', CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k: 'no_autoplay', v: { SettingValue: 'true' } }]));
   await page.goto(`${served.origin}/items/offline/${encodeURIComponent(episode)}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.locator('.reader .player-panel button', { hasText: 'Play' }).click();
