@@ -268,6 +268,10 @@ code there.
 | `relay.unreachable` | Warning | Seymour's server can't be reached, so feeds are checked from this device where sites allow it | This is usually brief. Feeds that only work through Seymour's server wait until it's back. | Check now |
 | `relay.device-limit` | Warning | This device reached today's limit on Seymour's server; feeds that need it resume at 8:00 PM | Checking feeds less often keeps you under the limit. | Check less often |
 
+A used-up shared allowance ends when the service answers again or when Seymour's server
+stops marking it over its limit, whichever comes first. A pause ends when the server stops
+marking it.
+
 
 ### Data
 
@@ -316,8 +320,10 @@ code there.
    refresh or sync they describe, so logging adds no writes of its own. A feed check
    that works costs nothing extra: the logbook knows which subjects have open problems
    and only looks when one does.
-7. **Clean-up is cheap.** Once a day and at start-up. Request details are stored in time
-   order, so old ones are removed from the start without a time index.
+7. **Clean-up is cheap.** Once a day: a few seconds after Seymour opens if a day has passed
+   since the last, then every day while it stays open (core/housekeeping.js). Request
+   details are stored in time order, so old ones are removed from the start without a
+   time index.
 8. **Technical detail is capped** at 4 KB per entry.
 
 ## How long things are kept
@@ -331,7 +337,9 @@ code there.
 | Warnings no longer happening | Close themselves after 30 days | |
 
 "What to record" stays as the Requirements set it, default Everything. Turning it down
-skips writing below that level; problems are still tracked, so fixes still appear.
+skips writing below that level; problems are still tracked, so fixes still appear. The
+setting keeps the lowest level written (Error, Warning, Normal or Debug), and the tab in
+charge hands it to its logbook as the library opens and whenever it changes (v0.5).
 
 ## Privacy
 
@@ -383,7 +391,8 @@ plain log has 5,864 error lines for the same six problems.
   entry. Codes are never removed or reused, so old entries always read correctly.
 - The catalog's words move into the translation files when translation arrives; its
   structure stays.
-- Each fix action in the catalog maps to a screen or command; a Phase 3 test checks that
-  every one exists.
+- Each fix action in the catalog maps to a screen or command (`core/fixes.js`, v0.5);
+  `core/connections.test.js` walks the catalog and `app/app.test.js` presses every fix.
+  Merge them and Send a report show no button until merging and crash reports exist.
 - Crash reports stay separate and opt-in. The "Send a report" button on an app error
   appears only when reports are turned on.

@@ -22,7 +22,7 @@
 //   fixes    problems only: up to two buttons, the first one the main fix; the app maps
 //            each action to the screen or command that does it
 //   resolved problems only: the timeline entry when it ends
-//   clears   problems only: the event that ends it on its own (see docs/logs.md)
+//   clears   problems only: the event (or a list of them) that ends it on its own (see docs/logs.md)
 //   raise    problems only: when a warning becomes an error if it keeps happening
 //   fold     events only: repeats within this many minutes join one entry
 //   adds     events only: the values that add up when repeats join ("sent 212 changes");
@@ -308,7 +308,8 @@ export const CATALOG = {
 
   /* ------------------------------------------------------------ Connections */
   'connection.shared-limit': {
-    area: 'Connections', level: 'Warning', subject: 'connection', clears: 'connection-ok',
+    // Ended by the service answering again, or by Seymour's server no longer marking it over its limit (0.11.3).
+    area: 'Connections', level: 'Warning', subject: 'connection', clears: ['connection-ok', 'connection-unpaused'],
     message: 'Seymour\'s shared {service} allowance is used up until {time}',
     tip: '{paused} wait until then. Adding your own free {service} key lifts the limit.',
     fixes: [['add-key', 'Add your own key']],

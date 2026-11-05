@@ -136,6 +136,20 @@ test('a problem keeps the requests that led to it, with addresses cleaned', asyn
   db.close();
 });
 
+test('a used-up shared allowance ends when the service answers or when Seymour\'s server stops marking it; a pause only when it stops', async () => {
+  const { db, log } = await setup();
+  const limit = () => log.problem('connection.shared-limit', { service: 'YouTube', time: '8:00 PM', paused: 'Video lengths' }, { about: 'youtube' }).id;
+  const pause = () => log.problem('connection.paused', { service: 'YouTube', why: 'it isn\'t working right now' }, { about: 'youtube' }).id;
+  let a = limit();
+  assert.deepEqual(log.clear('connection-unpaused', { about: 'youtube' }), [a]);
+  a = limit();
+  assert.deepEqual(log.clear('connection-ok', { about: 'youtube' }), [a]);
+  const b = pause();
+  assert.deepEqual(log.clear('connection-ok', { about: 'youtube' }), [], 'a request that worked doesn\'t end a pause');
+  assert.deepEqual(log.clear('connection-unpaused', { about: 'youtube' }), [b]);
+  db.close();
+});
+
 test('dismissing hides a problem until it ends and comes back', async () => {
   const { db, now, log } = await setup();
   const p = log.problem('feed.quiet', { feed: 'Example', date: 'March 3' }, { feedId: 3 });

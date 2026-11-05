@@ -8,10 +8,10 @@ import '../design/components.css';
 import './styles/app.css';
 import { App } from './App.jsx';
 import { library } from '@core/library.js';
-import { moduleWords } from '@core/modules.js';
+import { moduleWords, moduleSections } from '@core/modules.js';
 import '@modules/index.js';
 import { startChecking, checkFeeds, subscribe } from '@core/checker.js';
-import { applyAppearance, rememberedTheme, rememberedColors, setting, loaded } from '@core/settings.js';
+import { applyAppearance, rememberedTheme, rememberedColors, setting, loaded, allSettings, CORE_SECTIONS } from '@core/settings.js';
 import { startAppearance } from '@core/appearance.js';
 import { startTooltips, tipFor } from '@core/tooltips.js';
 import { startAnnouncing } from '@core/announce.js';
@@ -59,7 +59,8 @@ const stopOpening = effect(() => {
   stopOpening();
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older, tipFor, notify, housekeeping: HOUSEKEEPING, switchModule, refreshRelayConfig, fixes: () => import('@core/fix-actions.js') };
+/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older, tipFor, notify, housekeeping: HOUSEKEEPING, switchModule, refreshRelayConfig, fixes: () => import('@core/fix-actions.js'),
+  settingsList: () => allSettings().map(({ key, section, hidden }) => ({ key, section, hidden: !!hidden })), sections: () => [...CORE_SECTIONS, ...moduleSections()] };
 startChecking();
 startSyncing();
 startUpdates();

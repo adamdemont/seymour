@@ -33,7 +33,7 @@ function Problem({ p }) {
     if ((await (await fixActions()).runFix(action, p)) === 'detail') setShowDetail(true);
   }
   return (
-    <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`}>
+    <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`} data-code={p.code}>
       <div class="sy-problem__head caption">
         <span class="sy-problem__level label"><Icon name="warn" />{t(`logs.level.${p.level}`)}</span>
         <span class="sy-problem__area">{p.area}</span>

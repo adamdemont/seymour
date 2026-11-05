@@ -285,6 +285,14 @@ Requirements' targets, run by the measurement scripts.
     from Reading); Single keys, each action's own key (`shortcut_keys`, none changed).
   - Your themes are rows of `CustomThemes`, which sync; which theme shows is still this
     device's.
+- v0.5's Connections, Modules, Language and Logs slice adds the words `general.*`,
+  `connection.*`, `connections.*`, `modules.*` and `logs.fix.*`, and the log catalog's
+  `connection.paused` and `connection.own-limit`. Its settings: in General, Language
+  English (US) and Dates, times and numbers Follow the device (or your own Clock, Weeks
+  start on and Date order); in Connections, Image proxy, oEmbed, Apple Podcasts, Podcast
+  Index and YouTube, all on (SponsorBlock and DeArrow keep theirs in YouTube); in Logs,
+  What to record Everything, Keep log entries for Forever, Keep request details for 7 days;
+  and `modules_off`, empty. Your own keys are in the device's encrypted store, not settings.
 
 ## Decided here
 
@@ -445,3 +453,82 @@ Requirements' targets, run by the measurement scripts.
 - **First download:** 133.5 KB before this slice, 145.6 KB after (the catalog's new words
   and the Settings parts); the theme editor (2.1 KB) and font handling (1.8 KB) load when
   first used.
+
+### Connections, Modules, Language and Logs (v0.5)
+
+- **Recommended settings are the defaults.** The Requirements tab's defaults are Seymour's
+  recommendations (0.10.3), so Use recommended settings puts every setting shown on the
+  Settings screens back to its default, and leaves how you've arranged things (columns,
+  layouts per type, the Dashboard's widgets, the reader's width) and the module switches
+  alone; Reset to defaults takes those too. Neither touches what the app keeps for itself
+  (setup done, the episode in the player, protected storage asked: `SettingDef.kept`).
+  Both ask first with Seymour's own dialog, say how many settings change and which, and
+  offer Undo. A synced setting is reset as JSON null in the library (sync never deletes a
+  setting), so every device follows; this device's own are reset here.
+- **Connections is a panel of cards, one per outside service in use:** the core's (the
+  image proxy, oEmbed) and those the modules that are on add (`connections` in the
+  manifest, docs/architecture.md). Each says what it's for and its state (on, off, paused by
+  Seymour, not set up, on with your own key), carries its switch, your own key where it
+  takes one, and Test, which asks the cheapest real question (a picture through the
+  relay, YouTube's own @handle, a hash prefix for SponsorBlock and DeArrow, the word
+  "podcast" in each directory) and says how long it took. `image_proxy` moved from Reading
+  to Connections. SponsorBlock's and DeArrow's switches stay in YouTube settings, and show
+  in their cards too. Connect your YouTube account (3.10.9) is a card that says it isn't
+  available yet, with nothing to press.
+- **Every outside service is on by default,** as the Requirements say. New switches:
+  `oembed`, `podcasts_apple_search`, `podcasts_index_search` and `youtube_data`, all synced
+  and in Connections. Services the Requirements list whose modules aren't built (blog and
+  channel search, events, forums, software, the Wayback Machine) appear with their modules.
+- **Your own key goes straight from the device to the service where it allows that.**
+  YouTube's API answers web pages (its own JavaScript client works that way), so with your
+  key the device asks YouTube itself, the same three questions as the relay
+  (`relay/src/youtube-data.js`, shared): the key reaches only YouTube, and neither the
+  shared units nor the relay's per-device limit apply. Podcast Index doesn't say it answers
+  web pages, so the device signs each search itself (sha1 of key, secret and time) and
+  tries Podcast Index directly; refused, it sends the signature through the relay, which
+  passes it on for that one search, outside the shared allowance, and keeps nothing. The
+  secret never leaves the device either way, and a signature lasts minutes. Keys live in
+  the device's encrypted store under `ownkey:<service>`, never in the library, so they
+  never sync; each device needs its own. Screens show eight dots and the last four
+  characters.
+- **Pauses come from `/api/config`, which the app asks again every 10 minutes** while it's
+  in front, on coming back after a minute away, and at once when a relay route answers
+  `paused`. The owner names paused services in the `PAUSED_SERVICES` Cloudflare variable
+  (down, closed, or over the limit, optionally until a time); YouTube's used-up day is
+  added by the relay itself. A paused service isn't asked anywhere (`serviceState`), its
+  Add sources go, each tab shows one plain notice (once per pause on this device), and the
+  tab in charge records `connection.paused` in Logs, under Worked around, which ends by
+  itself; over the shared limit, your own key carries on. The relay's own routes refuse a
+  paused service too, so a copy of Seymour that hasn't heard stops at once. The image
+  proxy paused means images load straight from their sites, as with it off.
+- **A module that's off keeps its data, and its items stay in the quick views.** Its feed
+  and item types, sidebar type entries, settings sections, Add sources and finders,
+  platforms (history, lengths), reader and player parts, connections and checks all go;
+  its words, queries and settings' definitions stay, so its items read as plain items
+  and everything comes back when it's switched on. Taking its items out of every list and
+  count, as docs/architecture.md first planned, would need the running totals to know
+  about modules; it's left until a module needs it. Blogs is the base type (`base: true`)
+  and can't be switched off. The switch is the synced `modules_off` setting.
+- **Formats are the language's words with the device's region.** English words on a German
+  device read "5 Nov 2026, 20:30" and "1.234.567,5" (Intl's `en-DE`); relative dates keep
+  the language's own words. Choose my own sets the clock, the first day of the week (the
+  Dashboard's heatmap and weekday charts start there) and the date order, which reorders
+  Intl's own parts; numbers always follow the device. Every date and number on screen goes
+  through `core/catalog.js`'s `num` and `core/time.js`, the log's messages and sizes too
+  (`setNumberFormat`); the Dashboard's days, months and heatmap hours, which were shown
+  raw, now go through them as well. Only American English is translated, so Language
+  lists it alone.
+- **What to record is the lowest level written,** stored as Error, Warning, Normal or
+  Debug, Everything by default as the Requirements say (it was Normal, and the setting
+  never reached the logbook). The tab in charge tells its logbook whenever it changes.
+  Debug entries are recorded but shown only with the Debug level picked in Logs. Keep log
+  entries for gains 1 and 7 days; Keep request details for is new, 7 days (1 to 30).
+  Housekeeping runs a few seconds after opening if a day has passed, then every day while
+  the tab stays in charge (it ran only once a page before).
+- **Every fix in the log catalog is wired** (`core/fixes.js`): it opens the screen where
+  the fix is, pointed at the feed, rule or service (Find its new address starts looking,
+  Change the address focuses the feed's new address field, Install opens Setup's Install
+  step), or runs where you are (`core/fix-actions.js`, loaded when one is pressed). Three
+  wait for features not built, and show no button until then: Send a report (crash
+  reports) and the two Merge them (finding duplicates, docs/sync.md; nothing raises those
+  problems yet).

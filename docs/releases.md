@@ -49,6 +49,38 @@ A fix to v0.4's Video, from YouTube's rules for apps that use its data:
   its title, with your star, notes, tags and place in it; if it comes back, so do its
   details. One device does it for all of yours. Each run is in Logs.
 
+What the Connections, Modules, Language and Logs slice adds:
+
+- **Connections.** Settings lists every outside service Seymour uses, each with what it's
+  for, a switch and Test, which says whether it answered and how fast: the image proxy,
+  titles for links you add by hand (oEmbed, new), Apple Podcasts, Podcast Index, YouTube,
+  SponsorBlock and DeArrow. Connect your YouTube account is listed as not available yet.
+- **Your own keys.** Add your own free YouTube or Podcast Index key and your searches and
+  lookups use your own allowance instead of the one everyone shares. The key stays on that
+  device, encrypted, shown only by its last four characters, and never syncs. A YouTube
+  key goes straight to YouTube, never through Seymour's server; a Podcast Index secret
+  never leaves the device.
+- **Paused services.** When Seymour's server pauses a service (it's down, or the shared
+  allowance is used up), every copy of Seymour stops using it within minutes, says so
+  once, and shows it in Logs until it's back. No update is needed either way.
+- **Modules.** Switch Podcasts or Video off: their sidebar entries, settings, Add searches,
+  connections and checks go, and their items and settings stay for when you switch them
+  back on. Every device follows the switch. Blogs is always on.
+- **Language and formats.** Dates, times and numbers follow your device's region (a German
+  phone shows "5 Nov 2026, 20:30" and "1.234,5"), or the clock, first day of the week and
+  date order you choose. American English is the only language so far.
+- **Recommended settings and Reset to defaults** in General, each asking first and with
+  Undo.
+- **Logs.** Every fix button in Logs now does what it says, opening the right screen or
+  doing the fix itself. What to record (everything, by default) and how long to keep
+  entries and request details are honored, and the clean-up runs every day.
+
+Known gaps: Merge them, for a feed or a name that exists twice, waits for finding
+duplicates (nothing reports them yet); Send a report waits for crash reports. A module
+that's off still has its items in All and Unread, as plain items. Services the
+Requirements list for later modules (blog, event, forum and software search, the Wayback
+Machine) arrive with those modules.
+
 ## v0.4 — listening, and keeping things offline (in progress)
 
 What works so far (the first slice, the player and Podcasts):

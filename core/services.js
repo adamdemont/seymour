@@ -160,6 +160,8 @@ function seenPauses() {
 export function startPauseWatch() {
   if (!library) return;
   /** @type {Set<string>} */ const cleared = new Set();
+  /** @type {Map<string, string>} the pause each service's problem was last recorded for, by this tab in charge */
+  const logged = new Map();
   effect(() => {
     const info = relayInfo.value;
     const s = library.state.value;
@@ -180,12 +182,18 @@ export function startPauseWatch() {
           notify(t('connection.pausedNotice', { service: c.name(), why }), { kind: 'warn', ms: 0, href: `/settings/connections#${c.id}`, hrefLabel: t('connection.open') });
         }
         const paused = c.paused?.() ?? c.name();
-        // A used-up shared allowance with a key of your own to offer is the problem the
-        // service's own requests report (connection.shared-limit), so it's one problem.
-        if (leader && p.state === 'limit' && c.ownKey) library.logProblem('connection.shared-limit', { service: c.name(), time: p.until ? timeOfDay(p.until) : t('connection.later'), paused }, { about: c.id }).catch(() => {});
-        else if (leader) library.logProblem('connection.paused', { service: c.name(), why, ...(p.until ? { time: timeOfDay(p.until) } : {}) }, { about: c.id }).catch(() => {});
+        // Recorded once per pause by the tab in charge, not at every answer from the relay.
+        if (!leader) logged.delete(c.id);
+        else if (logged.get(c.id) !== mark) {
+          logged.set(c.id, mark);
+          // A used-up shared allowance with a key of your own to offer is the problem the
+          // service's own requests report (connection.shared-limit), so it's one problem.
+          if (p.state === 'limit' && c.ownKey) library.logProblem('connection.shared-limit', { service: c.name(), time: p.until ? timeOfDay(p.until) : t('connection.later'), paused }, { about: c.id }).catch(() => {});
+          else library.logProblem('connection.paused', { service: c.name(), why, ...(p.until ? { time: timeOfDay(p.until) } : {}) }, { about: c.id }).catch(() => {});
+        }
       } else if (leader && !cleared.has(c.id)) {
         cleared.add(c.id);
+        logged.delete(c.id);
         if (seen[c.id]) { delete seen[c.id]; try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch { /* private window */ } }
         library.logClear('connection-unpaused', { about: c.id }).catch(() => {});
       }

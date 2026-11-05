@@ -64,6 +64,9 @@ export function exact(/** @type {number} */ ms) {
 /** A time of day: "8:00 PM", or "20:00" on a 24-hour clock. */
 export const timeOfDay = (/** @type {number} */ ms) => new Intl.DateTimeFormat(getFormatLocale(), { hour: 'numeric', minute: '2-digit' }).format(ms);
 
+/** A day of the week by its number (1 Monday to 7 Sunday; 0 is Sunday too): "Monday". */
+export const weekdayName = (/** @type {number} */ day) => new Intl.DateTimeFormat(getFormatLocale(), { weekday: 'long' }).format(new Date(2026, 0, 4 + (day % 7))); // January 4, 2026 was a Sunday
+
 /** An hour of the day on its own (the Dashboard's heatmap): "3 PM", or "15:00". */
 export function hourLabel(/** @type {number} */ hour) {
   const at = new Date(2026, 0, 1, hour);

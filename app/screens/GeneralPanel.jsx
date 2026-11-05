@@ -4,7 +4,7 @@
 
 import { useState } from 'preact/hooks';
 import { t, num, firstDayOfWeek } from '@core/catalog.js';
-import { exact } from '@core/time.js';
+import { exact, weekdayName } from '@core/time.js';
 import { definition } from '@core/settings.js';
 import { formatsChanged } from '@core/language.js';
 import { pending, putBack } from '@core/defaults.js';
@@ -39,7 +39,7 @@ export default function GeneralPanel() {
     <section class="data general" aria-labelledby="general-formats">
       <h2 class="section-title" id="general-formats">{t('general.looks')}</h2>
       <div class="sy-panel storage__meter">
-        <p class="body general__sample">{t('general.sample', { date: exact(sample), number: num(1234567.5), first: t(`dashboard.weekday.${firstDayOfWeek() % 7}`) })}</p>
+        <p class="body general__sample">{t('general.sample', { date: exact(sample), number: num(1234567.5), first: weekdayName(firstDayOfWeek()) })}</p>
         <p class="caption muted">{t('general.translated')}</p>
       </div>
       <h2 class="section-title" id="general-recommended">{t('general.recommended.heading')}</h2>
