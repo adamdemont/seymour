@@ -10,7 +10,7 @@ import { navigate, route } from '@core/router.js';
 import { library } from '@core/library.js';
 import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
 import { feedTypes, searchSources, loadPart, finderFor } from '@core/modules.js';
-import { serviceReady } from '@core/relay-config.js';
+import { serviceUsable } from '@core/services.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
 import { Icon } from '../components/Icon.jsx';
@@ -76,8 +76,9 @@ function NameSearch({ words, onPick }) {
   useEffect(() => {
     let alive = true;
     (async () => {
+      // Shown only when its service is on in Connections, not paused, and has a key (0.11).
       const all = searchSources();
-      const ready = (await Promise.all(all.map(async (s) => (!s.service || (await serviceReady(s.service)) ? s : null)))).filter((s) => s !== null);
+      const ready = (await Promise.all(all.map(async (s) => (!s.service || (await serviceUsable(s.service)) ? s : null)))).filter((s) => s !== null);
       if (!alive) return;
       setSources(ready);
       setTab((cur) => (ready.some((s) => s.id === cur) ? cur : ready[0]?.id ?? ''));

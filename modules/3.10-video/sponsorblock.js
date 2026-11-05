@@ -7,6 +7,8 @@
 // SponsorBlock's data is CC BY-NC-SA 4.0, credited in Settings.
 
 import { library } from '../../core/library.js';
+import { serviceState } from '../../core/services.js';
+import { notePaused } from '../../core/relay-config.js';
 
 const PREFIX = 4;
 
@@ -15,16 +17,19 @@ const TIMEOUT_MS = 15_000;
 
 /**
  * One question for the relay's SponsorBlock or DeArrow route: its answer, or null when it
- * didn't give one (the caller asks again another time).
+ * didn't give one (the caller asks again another time). Nothing is asked while the
+ * service is off in Connections or paused by Seymour's server (0.11.3).
  * @param {'sponsorblock/segments' | 'dearrow/branding'} route
  * @param {Record<string, string>} params
  */
 export async function askRelay(route, params) {
+  if ((await serviceState(route.startsWith('sponsorblock') ? 'sponsorBlock' : 'deArrow')) !== 'ok') return null;
   const device = library?.info?.deviceId ?? '';
   try {
     const r = await fetch(`/api/svc/${route}?${new URLSearchParams(params)}`, {
       credentials: 'omit', referrerPolicy: 'no-referrer', headers: device ? { 'x-seymour-device': device } : {}, signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    if (r.status === 503) { const body = await r.json().catch(() => null); if (body?.error === 'paused') notePaused(body); return null; }
     return r.ok ? await r.json() : null;
   } catch {
     return null;

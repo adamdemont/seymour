@@ -132,6 +132,8 @@ button { font: inherit; }
 .logs__area { color: var(--muted); }
 .logs__detail { grid-column: 3; overflow-wrap: anywhere; white-space: pre-wrap; }
 @media (max-width: 719px) { .logs__entry { grid-template-columns: 1fr; } .logs__detail { grid-column: 1; } }
+/* A problem's detail shows two lines until a fix asks for all of it (Show skipped items). */
+.sy-problem .logs__detail:not(.logs__detail--open) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Settings. */
 .settings { padding: var(--space-3) var(--space-4) var(--space-8); }
@@ -648,3 +650,23 @@ html[data-setup="true"] body, .setup { background: #000; }
 .sy-setting:has(.shortcutKeys) { grid-template-columns: 1fr; }
 .sy-setting:has(.shortcutKeys) > :last-child { grid-row: auto; grid-column: 1; }
 .setup__access { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; }
+
+/* v0.5: Settings → General's panel, Connections and Modules. */
+.general__sample { margin: 0; }
+.connections { display: grid; gap: var(--space-3); max-width: 760px; }
+.connection { display: grid; gap: var(--space-1); padding: var(--space-3); }
+.connection:focus { outline: none; }
+.connection:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.connection__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.connection__name { margin: 0; }
+.connection__status { display: inline-flex; align-items: center; gap: var(--space-0-5); color: var(--ink-2); }
+.connection__status--paused, .connection__status--notSetUp { color: var(--warn); }
+.connection__switch { border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.connection__switch .sy-setting { border-bottom: 0; }
+.connection__key { display: grid; gap: var(--space-1); padding-top: var(--space-1); }
+.connection__key h3 { margin: 0; }
+.connection__masked { letter-spacing: 0.08em; }
+.connection__test { align-items: center; }
+.connection__result--bad { color: var(--danger); }
+.module__about { display: grid; gap: var(--space-0-5); }
+.module__facts { color: var(--muted); }

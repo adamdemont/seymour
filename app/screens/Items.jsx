@@ -28,7 +28,7 @@ import { load } from '@core/player.js';
 import { ResumeMarker } from '../components/Player.jsx';
 import { keepOffline } from '@core/offline.js';
 import { listShowing } from '@core/shown.js';
-import { itemType } from '@core/modules.js';
+import { itemType, itemTypeOff } from '@core/modules.js';
 
 const LAYOUTS = ['table', 'list', 'cards', 'magazine'];
 import { ask } from '@core/dialog.js';
@@ -103,7 +103,8 @@ function CategoryLink({ node, depth, view, colors, threads }) {
 
 /** @param {{ totals: any[], view: string, categories: any[], tags: any[], colors: Map<string, string | null>, savedKey?: string | null }} props */
 function Sidebar({ totals, view, categories, tags, colors, savedKey = null }) {
-  const types = totals.filter((/** @type {any} */ r) => r.kind === 'type' && r.items > 0).sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.key).localeCompare(String(b.key)));
+  // A switched-off module's types leave the sidebar; their items stay in the quick views (0.13.1).
+  const types = totals.filter((/** @type {any} */ r) => r.kind === 'type' && r.items > 0 && !itemTypeOff(String(r.key))).sort((/** @type {any} */ a, /** @type {any} */ b) => String(a.key).localeCompare(String(b.key)));
   const threads = setting('color_threads') !== false;
   const roots = tree(categories);
   return (

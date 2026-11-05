@@ -223,6 +223,29 @@ test('"What to record" decides what is written; problems keep their trail either
   db.close();
 });
 
+test('0.14.3: the Logs setting\'s levels record what they say, and the library worker\'s logbook follows the setting', async () => {
+  const { LibraryOps } = await import('../workers/library-ops.js');
+  const db = await openLibrary();
+  const ops = new LibraryOps(db);
+  const written = () => db.selectObjects('SELECT LogLevel AS level FROM Logs ORDER BY ID').map((r) => r.level);
+  const requests = () => db.selectValue('SELECT count(*) FROM Requests');
+  // The setting keeps the lowest level written: Error, Warning, Normal or Debug (everything).
+  for (const [record, want] of [['Error', []], ['Warning', ['Warning']], ['Normal', ['Normal', 'Warning']], ['Debug', ['Debug', 'Normal', 'Warning']]]) {
+    db.exec('DELETE FROM Logs; DELETE FROM Requests; DELETE FROM Problems');
+    ops.log.openSubjects.clear();
+    assert.deepEqual(ops.logRecord(record), { record });
+    ops.logEvent('feed.type-detected', { feed: 'F', type: 'Blogs', reason: 'r' }, {});
+    ops.logEvent('feeds.checked', { checked: 1, newItems: 0 }, {});
+    ops.logProblem('feed.slow', { feed: 'F', seconds: 12 }, { feedId: 1 });
+    ops.logRequest({ url: 'https://example.com/feed', purpose: 'Feed', status: 200, ms: 5 });
+    assert.deepEqual(written(), want, record);
+    assert.equal(requests(), record === 'Debug' ? 1 : 0, `${record}: request details only with everything`);
+    assert.equal(db.selectValue('SELECT count(*) FROM Problems'), 1, `${record}: the problem is tracked whatever it says`);
+  }
+  assert.equal(ops.record, 'Debug', 'kept for the logbook a snapshot starts again');
+  ops.close(); db.close();
+});
+
 /* ------------------------------------------------------------------ keeping it small */
 
 test('request details and debug entries go after their days; open problems stay', async () => {

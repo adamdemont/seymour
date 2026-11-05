@@ -328,6 +328,21 @@ export const CATALOG = {
     fixes: [],
     resolved: '{service} is available again',
   },
+  // v0.5 (0.11.2, 0.11.3): a service Seymour's server pauses for everyone, and your own key's allowance.
+  'connection.paused': {
+    area: 'Connections', level: 'Warning', subject: 'connection', clears: 'connection-unpaused',
+    message: 'Seymour has paused {service} for now: {why}',
+    tip: 'Nothing to do: it comes back by itself, with no update.[ It should be back about {time}.]',
+    fixes: [['connections', 'Open Connections']],
+    resolved: '{service} is back',
+  },
+  'connection.own-limit': {
+    area: 'Connections', level: 'Warning', subject: 'connection', clears: 'connection-ok',
+    message: 'Your own {service} key\'s allowance is used up until {time}',
+    tip: '{paused} wait until then. Removing your key uses Seymour\'s shared allowance meanwhile.',
+    fixes: [['edit-key', 'Edit the key']],
+    resolved: 'Your {service} key works again',
+  },
   'relay.unreachable': {
     area: 'Connections', level: 'Warning', subject: 'relay', clears: 'relay-ok',
     message: 'Seymour\'s server can\'t be reached, so feeds are checked from this device where sites allow it',
@@ -404,19 +419,25 @@ export const PHASES = {
   expired: (message) => `No longer happening: ${message}`,
 };
 
+// How numbers are written in messages and sizes (0.12.2): US English unless the page says
+// otherwise (core/language.js sets the device's or the chosen formats). The worker keeps
+// the default; it only stores codes and values, never words.
+let numberFormat = (n, options) => new Intl.NumberFormat('en-US', options).format(n);
+export function setNumberFormat(fn) { numberFormat = fn; }
+
 const plural = (n, noun) => {
   const [one, many] = noun.includes('|') ? noun.split('|') : [noun, `${noun}s`];
-  return `${Number(n).toLocaleString('en-US')} ${Number(n) === 1 ? one : many}`;
+  return `${numberFormat(Number(n))} ${Number(n) === 1 ? one : many}`;
 };
 
 export function formatSize(bytes) {
   const n = Number(bytes);
   if (!Number.isFinite(n)) return String(bytes);
-  if (n < 1024) return `${n} bytes`;
+  if (n < 1024) return `${numberFormat(n)} bytes`;
   const units = ['KB', 'MB', 'GB', 'TB'];
   let v = n / 1024; let u = 0;
   while (v >= 1024 && u < units.length - 1) { v /= 1024; u += 1; }
-  return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[u]}`;
+  return `${v < 10 ? numberFormat(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : numberFormat(Math.round(v))} ${units[u]}`;
 }
 
 const present = (v) => v !== undefined && v !== null && v !== 0 && v !== '';

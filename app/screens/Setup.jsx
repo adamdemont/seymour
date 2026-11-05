@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { navigate } from '@core/router.js';
+import { navigate, route } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
 import { setting, setSetting, device, followsDevice, deviceLargerText, activeTheme } from '@core/settings.js';
 import { THEMES, DARK_THEMES } from '@core/themes.js';
@@ -30,7 +30,8 @@ function platform() {
 }
 
 export function SetupScreen() {
-  const [step, setStep] = useState(0);
+  // /setup/<step> opens at that step (Install Seymour, a fix in Logs).
+  const [step, setStep] = useState(Math.max(0, STEPS.indexOf(route.value.params.step ?? '')));
   const cats = useQuery('categories.all');
   const tags = useQuery('tags.all');
   const set = starterSet();

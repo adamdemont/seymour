@@ -10,6 +10,16 @@ export default {
   'podcasts.search.apple': 'Apple Podcasts',
   'podcasts.search.podcastIndex': 'Podcast Index',
 
+  'podcasts.module.name': 'Podcasts',
+  'podcasts.module.about': 'Podcast feeds and their episodes: chapters, transcripts, Up Next, the sleep timer, and search by name in Add.',
+  'podcasts.connection.apple.about': 'Finds podcasts by name in Add. Asked straight from this device, with no key.',
+  'podcasts.connection.index.about': 'Finds podcasts by name in Add, beside Apple Podcasts.',
+  'podcasts.connection.paused': 'Searching podcasts by name',
+  'settings.podcasts_apple_search': 'Apple Podcasts',
+  'settings.podcasts_apple_search.help': 'Off: Add doesn’t search it.',
+  'settings.podcasts_index_search': 'Podcast Index',
+  'settings.podcasts_index_search.help': 'Off: Add doesn’t search it.',
+
   'podcasts.upNext.add': 'Add to Up Next',
   'podcasts.upNext.remove': 'Take out of Up Next',
   'podcasts.upNext.playNext': 'Play next',

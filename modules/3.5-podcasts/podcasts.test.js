@@ -137,7 +137,11 @@ test('3.5.2: directory answers become results with their feeds, each once; Podca
   assert.deepEqual(fromPodcastIndex({ feeds: [{ title: 'Pitchers', author: null, url: 'https://p.example/rss', image: 'javascript:alert(1)', episodeCount: 3 }] }),
     [{ name: 'Pitchers', by: null, feedUrl: 'https://p.example/rss', image: null, count: 3 }]);
   const sources = searchSources();
-  assert.deepEqual(sources.map((s) => [s.id, s.service ?? null, s.label()]), [['applePodcasts', null, 'Apple Podcasts'], ['podcastIndex', 'podcastIndex', 'Podcast Index']]);
+  // Each source is shown only while its service is usable (Connections, 0.11): Apple's too, since it can be switched off.
+  assert.deepEqual(sources.map((s) => [s.id, s.service ?? null, s.label()]), [['applePodcasts', 'applePodcasts', 'Apple Podcasts'], ['podcastIndex', 'podcastIndex', 'Podcast Index']]);
+  // Raw answers from Podcast Index (a device asking it with your own key) read the same way.
+  assert.deepEqual(fromPodcastIndex({ feeds: [{ title: 'Ferns', ownerName: 'Fern Society', url: 'https://f.example/rss', artwork: 'https://f.example/a.jpg', image: 'https://f.example/b.jpg', episodeCount: 9 }] }),
+    [{ name: 'Ferns', by: 'Fern Society', feedUrl: 'https://f.example/rss', image: 'https://f.example/a.jpg', count: 9 }]);
 });
 
 // Privacy-enhanced mode is Off until the owner decides (docs/modules/3.5-podcasts.md).
@@ -146,8 +150,10 @@ test('its settings have the Requirements\' defaults, in its own section', () => 
   assert.deepEqual(Object.fromEntries(settings.map((d) => [d.key, d.fallback])), {
     podcasts_privacy: false, podcasts_start_immediately: true, podcasts_player_size: 'large', podcasts_mark_read_played: true,
     podcasts_download_format: 'published', podcasts_sleep_timer: 'off', podcasts_chapters: 'show',
+    podcasts_apple_search: true, podcasts_index_search: true,
   });
-  assert.ok(moduleSettings().every((d) => d.section === 'podcasts'));
+  // Its two search services are switched on and off in Connections (0.11.1); the rest are its own section's.
+  assert.deepEqual(moduleSettings().filter((d) => d.section !== 'podcasts').map((d) => [d.key, d.section]), [['podcasts_apple_search', 'connections'], ['podcasts_index_search', 'connections']]);
 });
 
 test('3.5.4: Up Next lists in UpNext.Position order, syncs as link rows switched on and off, and leaves the Trash out', async () => {

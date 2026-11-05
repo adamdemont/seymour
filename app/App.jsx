@@ -27,6 +27,7 @@ import { PlayerBar } from './components/Player.jsx';
 import { OfflineDialogs } from './components/Offline.jsx';
 import { current, options, floating } from '@core/player.js';
 import { spoken } from '@core/announce.js';
+import { formatsChanged } from '@core/language.js';
 
 /** What Accessibility's Announce changes says (0.8.17), for screen readers only. */
 const Announcer = () => <div class="sy-visually-hidden" role="status" aria-live="polite" id="announcer">{spoken.value}</div>;
@@ -52,6 +53,7 @@ function Screen() {
 }
 
 export function App() {
+  void formatsChanged.value; // new formats (General settings) redraw every date and number
   const problems = useQuery('problems.open');
   const open = /** @type {any[]} */ (problems.result.value ?? []).length;
   const dark = DARK_THEMES.has(activeTheme.value);

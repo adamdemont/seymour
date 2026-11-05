@@ -33,7 +33,8 @@ function health(f) {
 export function FeedsScreen() {
   const q = useQuery('feeds.list');
   const cats = useQuery('categories.all');
-  const [search, setSearch] = useState('');
+  // ?q= opens it searched (a site's Feed settings, a fix in Logs, 0.14.2).
+  const [search, setSearch] = useState(route.value.query.get('q') ?? '');
   const [only, setOnly] = useState(/** @type {'all' | 'failing' | 'paused' | 'unsubscribed' | 'favorites'} */ ('all'));
   const needle = search.trim().toLowerCase();
   const feeds = /** @type {any[]} */ (q.result.value ?? []).filter((f) => !f.trashedAt)
@@ -191,7 +192,7 @@ export function FeedScreen() {
                 if (to === f.type) return;
                 const move = rows.length && !(await ask({ title: t('feeds.column.type'), text: t('feeds.typeMoveAll', { n: rows.length }), yes: t('feeds.typeMove.all'), no: t('feeds.typeMove.new') })) ? 'new' : 'all';
                 await changeFeedType({ key, name: f.name, from: f.type, to, move, itemKeys: rows.map((r) => r.key) });
-              }}>{feedTypes().map((ft) => <option key={ft.type} value={ft.type}>{t(`feedType.${ft.type}`)}</option>)}</select><Icon name="down" /></span>
+              }}>{[...feedTypes().map((ft) => ft.type), ...(feedTypes().some((ft) => ft.type === f.type) ? [] : [f.type])].map((type) => <option key={type} value={type}>{t(`feedType.${type}`)}</option>)}</select><Icon name="down" /></span>
               {f.typeReason && <span class="caption muted feed__reason">{f.typeSource === 'You' ? t('add.youChose') : f.typeReason}</span>}
             </dd></div>
             <div><dt>{t('feeds.address')}</dt><dd class="feed__url"><a href={f.url} target="_blank" rel="noopener noreferrer">{f.url}</a></dd></div>

@@ -14,4 +14,7 @@ export default [
   { key: 'podcasts_download_format', section: 'podcasts', type: 'choice', fallback: 'published', options: ['published'] },
   { key: 'podcasts_sleep_timer', section: 'podcasts', type: 'choice', fallback: 'off', options: ['off', '15', '30', '45', '60', 'end'] },
   { key: 'podcasts_chapters', section: 'podcasts', type: 'choice', fallback: 'show', options: ['show', 'hide'] },
+  // Its outside services, on or off in Connections (0.11.1): both on, as the Requirements say.
+  { key: 'podcasts_apple_search', section: 'connections', type: 'switch', fallback: true },
+  { key: 'podcasts_index_search', section: 'connections', type: 'switch', fallback: true },
 ];

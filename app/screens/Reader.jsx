@@ -11,6 +11,7 @@ import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
 import { exact, when } from '@core/time.js';
 import { setting } from '@core/settings.js';
+import { imageProxyOn } from '@core/services.js';
 import { proxyImage } from '@security/sanitize.js';
 import { markRead, favorite, save, trashItems } from '@core/actions.js';
 import { Icon } from '../components/Icon.jsx';
@@ -123,7 +124,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const html = article === 'summary' ? (item.content ?? item.summary) : (item.fullContent ?? item.content ?? item.summary);
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
   const laterKey = itemType(item.type)?.later ?? 'items.readLater';
-  const proxy = setting('image_proxy') !== false;
+  const proxy = imageProxyOn();
   return (
     // An aside named by the item's title, as while it loads: the reader sits beside the list's
     // main landmark, and content outside every landmark is skipped by landmark navigation.

@@ -20,7 +20,11 @@ import { effect } from '@preact/signals';
 import { navigate, route } from '@core/router.js';
 import { startUpdates } from '@core/updates.js';
 import { startShortcuts, handlers } from '@core/shortcuts.js';
-import { startHousekeeping, runHousekeeping } from '@core/housekeeping.js';
+import { startHousekeeping, runHousekeeping, startLogRecording, HOUSEKEEPING } from '@core/housekeeping.js';
+import { startLanguage } from '@core/language.js';
+import { startModuleSwitch, switchModule } from '@core/module-switch.js';
+import { watchRelayConfig, refreshRelayConfig } from '@core/relay-config.js';
+import { startPauseWatch, loadOwnKeys } from '@core/services.js';
 import { startBadge } from '@core/badge.js';
 import { startSyncing, syncNow, takeSignInReturn } from '@core/sync.js';
 import * as player from '@core/player.js';
@@ -31,6 +35,13 @@ import * as older from '@core/older-items.js';
 // address bar before anything else runs.
 takeSignInReturn();
 setCatalog('en-US', { ...en, ...moduleWords() });
+// v0.5: dates and numbers as General settings say (0.12.2), the modules switched off
+// (0.13.1), services paused by the relay (0.11.3) and your own keys (0.11.2).
+startLanguage();
+startModuleSwitch();
+watchRelayConfig();
+loadOwnKeys();
+startPauseWatch();
 // The theme from last time until the library says otherwise, so the first paint is right.
 const remembered = rememberedTheme();
 if (remembered) document.documentElement.dataset.theme = remembered;
@@ -48,12 +59,13 @@ const stopOpening = effect(() => {
   stopOpening();
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older, tipFor, notify };
+/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older, tipFor, notify, housekeeping: HOUSEKEEPING, switchModule, refreshRelayConfig, fixes: () => import('@core/fix-actions.js') };
 startChecking();
 startSyncing();
 startUpdates();
 startShortcuts();
 startHousekeeping();
+startLogRecording();
 offline.startOffline();
 startBadge();
 player.startPlayer();

@@ -3,6 +3,7 @@
 // questions ("which type is this feed?", "how does an Episode play?") and never
 // imports a module itself; modules never import each other (scripts/rules.test.js).
 
+import { signal } from '@preact/signals';
 import { addQueries } from './queries.js';
 
 /**
@@ -81,12 +82,29 @@ import { addQueries } from './queries.js';
  * @property {(url: string) => string | null} recognize the platform's id for a feed address, or null if it isn't one of its feeds
  * @property {() => Promise<{ default: PlatformPart }>} part loaded the first time one of its feeds needs it
  *
+ * @typedef {object} ConnectionPlug an outside service on the Connections screen (0.11.1)
+ * @property {string} id the service as /api/config and the relay name it: youtube, podcastIndex
+ * @property {() => string} name its name, from the catalog
+ * @property {() => string} about what Seymour uses it for, in a line
+ * @property {() => string} [paused] what waits while it's paused or used up: "Video lengths and channel history"
+ * @property {string} [setting] the switch setting that turns it on or off
+ * @property {boolean} [keyed] it needs a key: Seymour's on the relay (/api/config says ready), or your own
+ * @property {{ secret?: boolean, where: string }} [ownKey] it takes your own key (0.11.2): with a secret too, and the page where you get one
+ * @property {() => Promise<{ default: () => Promise<ConnectionResult> }>} [test] what Test asks it, loaded when pressed
+ * @property {() => string} [soon] listed but not yet available, and why (Connect your YouTube account, 3.10.9)
+ *
+ * @typedef {{ code: 'ok' | 'off' | 'paused' | 'notSetUp' | 'rejected' | 'limit' | 'failed', ms: number }} ConnectionResult what a Test found
+ *
  * @typedef {object} Module
  * @property {string} id the module's number on the Features tab: '1.1'
  * @property {string} name
  * @property {string[]} reliesOn other modules it needs, by number
  * @property {string[]} services relay routes it calls (Services tab)
  * @property {boolean} premium
+ * @property {boolean} [base] the base type every other one falls back to (Blogs): always on
+ * @property {() => string} [label] its name on the Modules screen, from its catalog
+ * @property {() => string} [about] what it adds, in a line, for the Modules screen
+ * @property {ConnectionPlug[]} [connections] the outside services it uses, on the Connections screen
  * @property {FeedTypePlug[]} feedTypes
  * @property {ItemTypePlug[]} itemTypes
  * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
@@ -112,7 +130,59 @@ export function registerModule(m) {
   return m;
 }
 
-export const allModules = () => [...modules.values()];
+/* ------------------------------------------------------------------ switching modules off (0.13.1) */
+
+// The modules switched off, from the synced modules_off setting (core/module-switch.js
+// keeps this in step with it). Everything the registry answers below comes from the
+// modules that are on, so a module that's off takes its types, sidebar entries, settings
+// sections, Add sources, platforms and parts with it; its words, queries and settings'
+// definitions stay, so its data reads correctly and comes back as it was.
+export const modulesOff = signal(/** @type {ReadonlySet<string>} */ (new Set()));
+
+/** Every module Seymour has, on or off. */
+export const registeredModules = () => [...modules.values()];
+
+/** The modules that are on. Reading it in a component redraws it when one is switched. */
+export const allModules = () => { const off = modulesOff.value; return registeredModules().filter((m) => !off.has(m.id)); };
+
+export const isModuleOn = (/** @type {string} */ id) => modules.has(id) && !modulesOff.value.has(id);
+
+/** The modules that rely on this one, directly or through another, in the order they registered. */
+export function dependentsOf(/** @type {string} */ id) {
+  const found = new Set([id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const m of modules.values()) if (!found.has(m.id) && m.reliesOn.some((d) => found.has(d))) { found.add(m.id); grew = true; }
+  }
+  found.delete(id);
+  return registeredModules().filter((m) => found.has(m.id));
+}
+
+/** The modules this one relies on, directly or through another. */
+export function reliedOnBy(/** @type {string} */ id) {
+  const out = new Set();
+  const walk = (/** @type {string} */ x) => { for (const d of modules.get(x)?.reliesOn ?? []) if (!out.has(d)) { out.add(d); walk(d); } };
+  walk(id);
+  return registeredModules().filter((m) => out.has(m.id));
+}
+
+/**
+ * Which modules are off, as a setting's value says: unknown numbers and the base type are
+ * dropped, and a module that relies on one that's off is off too.
+ * @param {unknown} value
+ * @returns {Set<string>}
+ */
+export function offFrom(value) {
+  const off = new Set((Array.isArray(value) ? value : []).filter((id) => typeof id === 'string' && modules.has(id) && !modules.get(id)?.base));
+  for (const id of [...off]) for (const d of dependentsOf(id)) off.add(d.id);
+  return off;
+}
+
+/** Whether a feed type belongs only to modules that are off (its feeds aren't checked). */
+export const feedTypeOff = (/** @type {string} */ type) => registeredModules().some((m) => m.feedTypes.some((f) => f.type === type)) && !allModules().some((m) => m.feedTypes.some((f) => f.type === type));
+
+/** Whether an item type belongs only to modules that are off (its sidebar entry goes). */
+export const itemTypeOff = (/** @type {string} */ type) => registeredModules().some((m) => m.itemTypes.some((it) => it.type === type)) && !allModules().some((m) => m.itemTypes.some((it) => it.type === type));
 
 /** Every feed type a module adds, most specific first. */
 export function feedTypes() {
@@ -140,13 +210,13 @@ export function detectType(about) {
   return { type: first.type, itemType: first.itemType, reason: '' };
 }
 
-/** The words every registered module adds, for the catalog. */
+/** The words every registered module adds, for the catalog, on or off. */
 export function moduleWords() {
-  return Object.assign({}, ...allModules().map((m) => m.catalog ?? {}));
+  return Object.assign({}, ...registeredModules().map((m) => m.catalog ?? {}));
 }
 
-/** Every setting the modules add. */
-export const moduleSettings = () => allModules().flatMap((m) => m.settings ?? []);
+/** Every setting the modules add, on or off: a module that's off keeps its values. */
+export const moduleSettings = () => registeredModules().flatMap((m) => m.settings ?? []);
 
 /** Settings sections of the modules' own, in the order they registered. */
 export const moduleSections = () => allModules().flatMap((m) => m.sections ?? []);
@@ -214,4 +284,4 @@ export async function refineItems(items, feed) {
 }
 
 /** For tests: forget every module. */
-export function resetModules() { modules.clear(); }
+export function resetModules() { modules.clear(); modulesOff.value = new Set(); }

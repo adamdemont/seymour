@@ -48,8 +48,10 @@ export class Logbook {
     }
   }
 
+  // record: a "What to record" choice by its words (Errors only...), or the lowest level
+  // itself, as the log_level setting keeps it (Error, Warning, Normal, Debug).
   setRecord(record) {
-    this.lowest = RANK[RECORD[record] ?? 'Debug'];
+    this.lowest = RANK[RECORD[record] ?? record] ?? RANK.Debug;
   }
 
   records(level) { return RANK[level] >= this.lowest; }

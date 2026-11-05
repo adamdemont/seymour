@@ -10,6 +10,7 @@ import { Icon } from './Icon.jsx';
 import { when, exact } from '@core/time.js';
 import { navigate } from '@core/router.js';
 import { setting } from '@core/settings.js';
+import { imageProxyOn } from '@core/services.js';
 import { favorite, markRead, save } from '@core/actions.js';
 import { useRef, useState } from 'preact/hooks';
 import { RowMenu } from './RowMenu.jsx';
@@ -108,7 +109,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
           <Icon name={`type-${type}`} label={t(`type.${row.type}`)} />
         </span>
       </td>
-      <td class="sy-row__title item-title">{picture && <img class="sy-row__thumb" src={setting('image_proxy') !== false ? proxyImage('')(picture) : picture} alt="" width="64" height="36" loading="lazy" referrerpolicy="no-referrer" />}<a href={href} class="items__link" onClick={(e) => openElsewhere(e, row)}>{nameOf(row)}</a>{row.videoKind && <span class="caption video-kind">{t(`items.videoKind.${row.videoKind}`)}</span>}{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}
+      <td class="sy-row__title item-title">{picture && <img class="sy-row__thumb" src={imageProxyOn() ? proxyImage('')(picture) : picture} alt="" width="64" height="36" loading="lazy" referrerpolicy="no-referrer" />}<a href={href} class="items__link" onClick={(e) => openElsewhere(e, row)}>{nameOf(row)}</a>{row.videoKind && <span class="caption video-kind">{t(`items.videoKind.${row.videoKind}`)}</span>}{row.sources && <span class="caption muted sy-row__sources" title={row.sources.join(', ')}> {t('items.sources', { n: row.sources.length })}</span>}
         {row.duration && !columns.length ? <span class="caption muted sy-row__length sy-num">{length(row.duration)}</span> : null}
         <ResumeMarker position={row.position} duration={row.duration} /><OfflineBadge itemKey={row.key} /></td>
       {columns.feed !== false && <td class="sy-row__feed meta">{row.feedName ?? ''}</td>}

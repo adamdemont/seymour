@@ -263,6 +263,8 @@ code there.
 | `connection.shared-limit` | Warning | Seymour's shared YouTube allowance is used up until 8:00 PM | Video lengths and channel history wait until then. Adding your own free YouTube key lifts the limit. | Add your own key |
 | `connection.key-rejected` | Error | Your YouTube key was rejected: it has expired | Check it was copied in full and is still active in your YouTube account. | Edit the key |
 | `connection.unavailable` | Warning | YouTube isn't answering | Nothing to do: Seymour tries again later. | None needed |
+| `connection.paused` | Warning | Seymour has paused SponsorBlock for now: it isn't working right now | Nothing to do: it comes back by itself, with no update. It should be back about 8:00 PM. | Open Connections |
+| `connection.own-limit` | Warning | Your own YouTube key's allowance is used up until 3:00 AM | Video lengths and channel history wait until then. Removing your key uses Seymour's shared allowance meanwhile. | Edit the key |
 | `relay.unreachable` | Warning | Seymour's server can't be reached, so feeds are checked from this device where sites allow it | This is usually brief. Feeds that only work through Seymour's server wait until it's back. | Check now |
 | `relay.device-limit` | Warning | This device reached today's limit on Seymour's server; feeds that need it resume at 8:00 PM | Checking feeds less often keeps you under the limit. | Check less often |
 

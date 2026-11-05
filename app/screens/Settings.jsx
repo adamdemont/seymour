@@ -3,9 +3,10 @@
 // appearing here (0.10.2). Appearance shows the eight themes as swatches drawn in their
 // own colors, with your own themes after them (0.8.6).
 
-import { t } from '@core/catalog.js';
+import { useEffect, useState } from 'preact/hooks';
+import { t, num } from '@core/catalog.js';
 import { route } from '@core/router.js';
-import { allSettings, setting, setSetting, isDevice, yielding, definition } from '@core/settings.js';
+import { allSettings, setting, setSetting, isDevice, yielding, definition, CORE_SECTIONS } from '@core/settings.js';
 import { moduleSections } from '@core/modules.js';
 import { THEMES } from '@core/themes.js';
 import { customThemes, CUSTOM, paintColors } from '@core/custom-themes.js';
@@ -16,8 +17,7 @@ import { DataPanel } from './Data.jsx';
 import { FontControl, ThemesPanel, Swatch } from './Appearance.jsx';
 import { ShortcutKeys } from '../components/Shortcuts.jsx';
 
-const CORE_SECTIONS = ['general', 'appearance', 'accessibility', 'reading', 'playback', 'updates', 'storage', 'data', 'logs', 'shortcuts'];
-/** The core's sections, then one per module that has its own (Podcasts...). */
+/** The core's sections, then one per module that's on and has its own (Podcasts...). */
 const sections = () => [...CORE_SECTIONS, ...moduleSections()];
 /** Sections that are wholly this device's: the intro says so once. */
 const SECTION_IS_DEVICE = new Set(['appearance', 'logs', 'data']);
@@ -26,8 +26,41 @@ const OWN_CONTROLS = /** @type {Record<string, (p: { def: import('@core/settings
   ui_font: FontControl, reading_font: FontControl, shortcut_keys: ShortcutKeys,
 });
 
+// v0.5's panels (General's recommended settings and formats, Connections, Modules), each
+// loaded the first time its section opens, so none is in the first download.
+const PANELS = /** @type {Record<string, () => any>} */ ({
+  general: () => import('./GeneralPanel.jsx'),
+  connections: () => import('./Connections.jsx'),
+  modules: () => import('./Modules.jsx'),
+});
+/** Sections whose panel draws all their settings itself (each service's switch in its card). */
+const PANEL_DRAWS_SETTINGS = new Set(['connections']);
+
+/** @param {{ section: string }} props */
+function Panel({ section }) {
+  const [Part, setPart] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    let alive = true;
+    setPart(null);
+    PANELS[section]?.().then((/** @type {any} */ m) => { if (alive) setPart(() => m.default); }, (/** @type {unknown} */ e) => console.error('a settings panel failed to load', e));
+    return () => { alive = false; };
+  }, [section]);
+  return Part ? <Part /> : null;
+}
+
+/** One setting: its name, its line of help, and its control (0.10.2). @param {{ def: import('@core/settings.js').SettingDef, section?: string }} props */
+export function SettingRow({ def, section = def.section }) {
+  return (
+    <div class="sy-setting">
+      <label class="body" id={`setting-${def.key}-label`} for={`setting-${def.key}`}>{t(`settings.${def.key}`)}</label>
+      <span class="caption sy-setting__help" id={`setting-${def.key}-help`}>{help(def, section)}</span>
+      <Control def={def} />
+    </div>
+  );
+}
+
 /** @param {{ def: import('@core/settings.js').SettingDef }} props */
-function Control({ def }) {
+export function Control({ def }) {
   const value = setting(def.key);
   const id = `setting-${def.key}`;
   const described = `${id}-help`;
@@ -50,7 +83,7 @@ function Control({ def }) {
     return (
       <span class="settings__range">
         <input id={id} type="range" min={def.min} max={def.max} step={def.step} value={Number(value)} aria-describedby={described} onInput={(e) => setSetting(def.key, Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
-        <span class="meta sy-num settings__value">{def.unit ? t(`settings.unit.${def.unit}`, { n: Number(value) }) : String(value)}</span>
+        <span class="meta sy-num settings__value">{def.unit ? t(`settings.unit.${def.unit}`, { n: Number(value) }) : num(Number(value))}</span>
       </span>
     );
   }
@@ -97,6 +130,8 @@ function visible(/** @type {import('@core/settings.js').SettingDef} */ def) {
   if (def.key === 'theme') return mode === 'one';
   if (def.key === 'theme_day' || def.key === 'theme_night') return mode !== 'one';
   if (def.key === 'night_from' || def.key === 'night_until') return mode === 'schedule';
+  // Your own formats only when they don't follow the device (0.12.2).
+  if (def.key === 'clock' || def.key === 'week_start' || def.key === 'date_order') return setting('formats') === 'own';
   return true;
 }
 
@@ -111,7 +146,7 @@ function help(/** @type {import('@core/settings.js').SettingDef} */ def, /** @ty
 export function SettingsScreen() {
   const SECTIONS = sections();
   const section = SECTIONS.includes(route.value.params.section) ? route.value.params.section : 'appearance';
-  const defs = allSettings().filter((d) => d.section === section && !d.hidden && visible(d));
+  const defs = PANEL_DRAWS_SETTINGS.has(section) ? [] : allSettings().filter((d) => d.section === section && !d.hidden && visible(d));
   return (
     <>
       <Sidebar label={t('settings.title')} title={t('settings.title')}>
@@ -135,16 +170,11 @@ export function SettingsScreen() {
           {section === 'storage' && <StoragePanel />}
           {section === 'data' && <DataPanel />}
           {section === 'accessibility' && <p class="meta settings__intro"><a href="/settings/appearance">{t('settings.section.accessibility.appearance')}</a></p>}
-          <div class="sy-panel settings__group">
-            {defs.map((def) => (
-              <div key={def.key} class="sy-setting">
-                <label class="body" id={`setting-${def.key}-label`} for={`setting-${def.key}`}>{t(`settings.${def.key}`)}</label>
-                <span class="caption sy-setting__help" id={`setting-${def.key}-help`}>{help(def, section)}</span>
-                <Control def={def} />
-              </div>
-            ))}
-          </div>
+          {defs.length > 0 && <div class="sy-panel settings__group">
+            {defs.map((def) => <SettingRow key={def.key} def={def} section={section} />)}
+          </div>}
           {section === 'appearance' && <ThemesPanel />}
+          {section in PANELS && <Panel section={section} />}
         </div>
       </main>
     </>
