@@ -12,6 +12,7 @@ import { signal, computed, effect } from '@preact/signals';
 import { library } from './library.js';
 import { THEMES } from './themes.js';
 import { moduleSettings } from './modules.js';
+import { customOf, paintColors } from './custom-themes.js';
 
 /**
  * @typedef {object} SettingDef
@@ -25,7 +26,9 @@ import { moduleSettings } from './modules.js';
  * @property {number} [max]
  * @property {number} [step]
  * @property {boolean} [device] kept on this device whatever the section
- * @property {'percent' | 'seconds'} [unit] how a number reads beside its slider
+ * @property {'percent' | 'seconds' | 'pixels'} [unit] how a number reads beside its slider
+ * @property {{ to: string, when: unknown, value: unknown }} [yields] while setting `to` is `when`, this one is `value` and can't be changed (v0.5: No autoplay anywhere, Captions always on)
+ * @property {(v: unknown) => unknown} [migrate] turns a value an earlier version kept into today's
  */
 
 /** @type {readonly SettingDef[]} */
@@ -37,7 +40,26 @@ export const SETTINGS = [
   { key: 'theme_night', section: 'appearance', type: 'choice', fallback: 'midnight', options: THEMES },
   { key: 'night_from', section: 'appearance', type: 'time', fallback: '20:00' },
   { key: 'night_until', section: 'appearance', type: 'time', fallback: '07:00' },
-  { key: 'text_size', section: 'appearance', type: 'number', fallback: 100, min: 80, max: 140, step: 10 },
+  // Fonts (0.8.7, v0.5): Ubuntu ships with Seymour; a Google Font is fetched through the
+  // relay and kept on the device (core/fonts.js). The built-in fonts stand in until it's here.
+  { key: 'ui_font', section: 'appearance', type: 'choice', fallback: 'ubuntu', options: ['ubuntu', 'sans', 'serif', 'mono'], yields: { to: 'hyperlegible_font', when: true, value: 'google:Atkinson Hyperlegible' } },
+  { key: 'reading_font', section: 'appearance', type: 'choice', fallback: 'ubuntu', options: ['ubuntu', 'sans', 'serif', 'mono'], yields: { to: 'hyperlegible_font', when: true, value: 'google:Atkinson Hyperlegible' } },
+  { key: 'ui_font_fallback', section: 'appearance', type: 'choice', fallback: 'sans', options: ['sans', 'serif', 'mono'] },
+  { key: 'reading_font_fallback', section: 'appearance', type: 'choice', fallback: 'sans', options: ['sans', 'serif', 'mono'] },
+  { key: 'keep_fonts', section: 'appearance', type: 'switch', fallback: true },
+  // Layout (0.8.9). Text size was a percentage until v0.5; it's the body text's pixels now.
+  { key: 'text_size', section: 'appearance', type: 'number', fallback: 15, min: 12, max: 22, step: 1, unit: 'pixels', migrate: (v) => (Number(v) > 30 ? Math.round(Number(v) * 0.15) : v) },
+  { key: 'spacing', section: 'appearance', type: 'choice', fallback: 'compact', options: ['compact', 'comfortable', 'spacious'] },
+  { key: 'line_spacing', section: 'appearance', type: 'choice', fallback: 'tight', options: ['tight', 'normal', 'relaxed'] },
+  { key: 'row_style', section: 'appearance', type: 'choice', fallback: 'lines', options: ['lines', 'striped', 'plain'] },
+  { key: 'corners', section: 'appearance', type: 'choice', fallback: 'soft', options: ['square', 'soft', 'round'] },
+  { key: 'reading_width', section: 'appearance', type: 'choice', fallback: 'wide', options: ['narrow', 'medium', 'wide', 'full'] },
+  { key: 'title_weight', section: 'appearance', type: 'choice', fallback: 'medium', options: ['normal', 'medium', 'bold'] },
+  { key: 'thumbnail_size', section: 'appearance', type: 'choice', fallback: 'small', options: ['none', 'small', 'large'] },
+  { key: 'sidebar_width', section: 'appearance', type: 'choice', fallback: 'normal', options: ['narrow', 'normal', 'wide'] },
+  // High contrast and reduced motion (0.8.13): from the device unless you say otherwise.
+  { key: 'high_contrast', section: 'appearance', type: 'choice', fallback: 'device', options: ['device', 'on', 'off'] },
+  { key: 'reduce_motion', section: 'appearance', type: 'choice', fallback: 'device', options: ['device', 'on', 'off'] },
   { key: 'color_threads', section: 'appearance', type: 'switch', fallback: true },
   { key: 'unread_counts', section: 'appearance', type: 'switch', fallback: true },
   { key: 'dates', section: 'appearance', type: 'choice', fallback: 'relative', options: ['relative', 'exact'] },
@@ -61,9 +83,29 @@ export const SETTINGS = [
   { key: 'mark_read_on_open', section: 'reading', type: 'switch', fallback: true },
   { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
   { key: 'image_proxy', section: 'reading', type: 'switch', fallback: true },
-  { key: 'single_key_shortcuts', section: 'reading', type: 'switch', fallback: true },
   { key: 'swipe_left', section: 'reading', type: 'choice', fallback: 'read', options: ['read', 'star', 'save', 'none'] },
   { key: 'swipe_right', section: 'reading', type: 'choice', fallback: 'save', options: ['read', 'star', 'save', 'none'] },
+  // General (0.8.11, v0.5): tooltips on hover, focus and long-press, after a moment or a longer one.
+  { key: 'tooltips', section: 'general', type: 'choice', fallback: 'on', options: ['on', 'delayed', 'off'] },
+  // Accessibility (0.8.14 to 0.8.17, v0.5): about you, not the device, so they follow you.
+  // Following the device reads its reduced motion, high contrast, dark mode and text size.
+  { key: 'follow_device', section: 'accessibility', type: 'switch', fallback: true },
+  { key: 'larger_targets', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'strong_focus', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'underline_links', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'shapes', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'reduce_transparency', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'wide_spacing', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'hyperlegible_font', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'captions_always', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'reading_guide', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'no_autoplay', section: 'accessibility', type: 'switch', fallback: false },
+  { key: 'notice_time', section: 'accessibility', type: 'choice', fallback: 'normal', options: ['normal', 'longer', 'dismiss'] },
+  { key: 'announce', section: 'accessibility', type: 'choice', fallback: 'off', options: ['off', 'brief', 'detailed'] },
+  // Shortcuts (0.7.16, 0.8.17): single keys can be turned off and given other keys.
+  { key: 'keyboard_shortcuts', section: 'shortcuts', type: 'switch', fallback: true },
+  { key: 'single_key_shortcuts', section: 'shortcuts', type: 'switch', fallback: true, yields: { to: 'keyboard_shortcuts', when: false, value: false } },
+  { key: 'shortcut_keys', section: 'shortcuts', type: 'json', fallback: {} },
   // Playback (0.7.27, 3.5.3): every player shares these; a podcast can have its own speed,
   // skips and next-episode choice (Feeds.PlaybackOptions, 3.5.5).
   { key: 'resume_playback', section: 'playback', type: 'switch', fallback: true },
@@ -72,7 +114,7 @@ export const SETTINGS = [
   { key: 'playback_speed', section: 'playback', type: 'number', fallback: 100, min: 50, max: 300, step: 5, unit: 'percent' },
   { key: 'skip_seconds', section: 'playback', type: 'number', fallback: 30, min: 5, max: 120, step: 5, unit: 'seconds' },
   { key: 'lock_screen_controls', section: 'playback', type: 'switch', fallback: true },
-  { key: 'play_next', section: 'playback', type: 'switch', fallback: true },
+  { key: 'play_next', section: 'playback', type: 'switch', fallback: true, yields: { to: 'no_autoplay', when: true, value: false } },
   { key: 'player_item', section: 'playback', type: 'json', fallback: null, hidden: true, device: true }, // what this device's player holds, so it's there after a reload
   // Updates (0.4.10, 0.4.12)
   { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
@@ -130,16 +172,24 @@ function load() {
 }
 load();
 
-/** The current value of a setting, or its default. Reading it in a component subscribes. */
+/**
+ * The current value of a setting, or its default. Reading it in a component subscribes.
+ * @returns {unknown}
+ */
 export function setting(/** @type {string} */ key) {
   const def = definition(key);
-  const v = values.value[key];
+  if (def?.yields && yielding(def)) return def.yields.value;
+  const kept = values.value[key];
+  const v = def?.migrate && kept != null ? def.migrate(kept) : kept;
   if (v === undefined || v === null) return def?.fallback;
   if (def?.type === 'number' && typeof v !== 'number') return Number(v) || def.fallback;
   return v;
 }
 
 export const isDevice = (/** @type {SettingDef} */ def) => def.device || OWN_SECTIONS.includes(def.section);
+
+/** Whether another setting decides this one right now (No autoplay anywhere turns Start playing immediately off). */
+export const yielding = (/** @type {SettingDef} */ def) => !!def.yields && setting(def.yields.to) === def.yields.when;
 
 /** Writes a setting where it belongs. Resolves when the library has it. */
 export async function setSetting(/** @type {string} */ key, /** @type {unknown} */ value) {
@@ -162,9 +212,27 @@ export const definition = (/** @type {string} */ key) => DEFS.get(key) ?? module
 
 /* ------------------------------------------------------------------ the theme */
 
-const prefersDark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
-const dark = signal(prefersDark?.matches ?? true);
-prefersDark?.addEventListener?.('change', (e) => { dark.value = e.matches; });
+/** What the device asks for, kept current (0.8.14): a signal per media query. */
+function asks(/** @type {string} */ query, fallback = false) {
+  const mq = typeof matchMedia === 'function' ? matchMedia(query) : null;
+  const s = signal(mq?.matches ?? fallback);
+  mq?.addEventListener?.('change', (e) => { s.value = e.matches; });
+  return s;
+}
+const dark = asks('(prefers-color-scheme: dark)', true);
+/** The device's own wishes, for Appearance, Accessibility and setup's Accessibility step. */
+export const device = {
+  dark,
+  contrast: asks('(prefers-contrast: more)'),
+  forcedColors: asks('(forced-colors: active)'),
+  motion: asks('(prefers-reduced-motion: reduce)'),
+  /** The browser's own text size in pixels (16 unless it's been made larger). */
+  textPx: signal(16),
+};
+/** Whether Seymour follows the device's settings (Accessibility, on by default). */
+export const followsDevice = () => setting('follow_device') !== false;
+/** Whether the device asks for larger text than usual. */
+export const deviceLargerText = () => device.textPx.value > 16.5;
 const minute = signal(Date.now());
 // The schedule's clock. In Node (the tests) it mustn't keep the process waiting.
 if (typeof setInterval === 'function') /** @type {any} */ (setInterval(() => { minute.value = Date.now(); }, 30_000))?.unref?.();
@@ -181,25 +249,50 @@ export function isNight(/** @type {string} */ from, /** @type {string} */ until,
 
 /** The theme to show right now (0.8.5): one theme, the device's light or dark, or the schedule. */
 export const activeTheme = computed(() => {
+  // High contrast (0.8.13): on, or the device asks for it while Seymour follows the device.
+  const hc = setting('high_contrast');
+  if (hc === 'on' || (hc === 'device' && followsDevice() && (device.contrast.value || device.forcedColors.value))) return 'contrast';
   const mode = setting('theme_mode');
-  if (mode === 'device') return dark.value ? /** @type {string} */ (setting('theme_night')) : /** @type {string} */ (setting('theme_day'));
+  if (mode === 'device') return dark.value && followsDevice() ? /** @type {string} */ (setting('theme_night')) : /** @type {string} */ (setting('theme_day'));
   if (mode === 'schedule') { void minute.value; return isNight(/** @type {string} */ (setting('night_from')), /** @type {string} */ (setting('night_until'))) ? /** @type {string} */ (setting('theme_night')) : /** @type {string} */ (setting('theme_day')); }
   return /** @type {string} */ (setting('theme'));
 });
 
-/** Applies the theme and text size to the page, and remembers the theme for the next start. */
+/**
+ * Applies the theme and text size to the page, and remembers the theme for the next start.
+ * A custom theme (0.8.6) is its base theme with your colors over it. Until the settings are
+ * read, the theme remembered from last time stays.
+ */
 export function applyAppearance(/** @type {Document} */ doc = document) {
+  const root = doc.documentElement;
+  // Larger text on the device (0.8.14): the browser's own text size, which Seymour's pixel sizes would otherwise ignore.
+  device.textPx.value = parseFloat(getComputedStyle(root).fontSize) || 16;
+  /** @type {string[]} */ let painted = [];
   effect(() => {
+    if (!loaded.value) return;
     const theme = activeTheme.value;
-    doc.documentElement.dataset.theme = theme;
-    doc.documentElement.style.setProperty('--text-scale', String(Number(setting('text_size')) / 100));
-    doc.documentElement.classList.toggle('no-threads', setting('color_threads') === false);
-    doc.documentElement.classList.toggle('dyslexia', setting('dyslexia_font') === true);
-    try { localStorage.setItem('seymour.theme', theme); } catch { /* private window */ }
+    const custom = customOf(theme);
+    const colors = custom ? paintColors(custom.colors) : {};
+    root.dataset.theme = custom ? custom.base : (THEMES.includes(/** @type {any} */ (theme)) ? theme : 'midnight');
+    for (const p of painted) if (!(p in colors)) root.style.removeProperty(`--${p}`);
+    for (const [k, v] of Object.entries(colors)) root.style.setProperty(`--${k}`, v);
+    painted = Object.keys(colors);
+    // Text size (0.8.9) in pixels of body text, 15 being the design's own.
+    const px = Number(setting('text_size')) || 15;
+    root.style.setProperty('--text-scale', String((px / 15) * (followsDevice() ? device.textPx.value / 16 : 1)));
+    root.classList.toggle('no-threads', setting('color_threads') === false);
+    root.classList.toggle('dyslexia', setting('dyslexia_font') === true);
+    try {
+      localStorage.setItem('seymour.theme', root.dataset.theme);
+      localStorage.setItem('seymour.theme.colors', painted.length ? JSON.stringify(colors) : '');
+    } catch { /* private window */ }
   });
 }
 
-/** The theme remembered from last time, so the first paint isn't the default's. */
+/** The theme remembered from last time, so the first paint isn't the default's: its name, and a custom theme's colors. */
 export function rememberedTheme() {
   try { const t = localStorage.getItem('seymour.theme'); return t && THEMES.includes(/** @type {any} */ (t)) ? t : null; } catch { return null; }
+}
+export function rememberedColors() {
+  try { const c = JSON.parse(localStorage.getItem('seymour.theme.colors') || '{}'); return c && typeof c === 'object' ? /** @type {Record<string, string>} */ (c) : {}; } catch { return {}; }
 }

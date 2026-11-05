@@ -4,6 +4,42 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.5 — your dashboard, your settings, your way (in progress)
+
+What the Appearance and Accessibility slice adds:
+
+- **Your own themes.** Under Settings, Appearance, New theme starts from any of the eight
+  themes. Pick colors for the background, panels, text, links, the accent and the warning
+  colors, and see a sample as you go. Seymour checks every pair of colors the way it
+  checks its own themes, and Save stays off while any pair is too close, naming which.
+  A theme can be exported to a file and imported again, on this device or another; a file
+  whose colors don't read clearly is opened in the editor to fix, never saved as it is.
+  Your themes follow you to your other devices.
+- **Fonts.** Choose the font for the interface and the font for reading: Ubuntu (built
+  in), the device's own sans-serif, serif or monospace, or a Google Font from the list or
+  by name, with a preview first. A Google Font downloads through Seymour's server, so
+  Google never sees you, shows at once, and is kept on the device so it works offline.
+  Atkinson Hyperlegible, a font made for low vision, is one switch under Accessibility.
+- **Layout.** Text size in pixels (15 to start), spacing, line spacing, how table rows
+  look (lines, stripes, plain), corners, reading width, title weight, thumbnail size and
+  sidebar width. Each one changes the screen as you move it.
+- **Accessibility settings.** A new section: follow the device (on by default, so Seymour
+  picks up reduced motion, high contrast, dark mode and larger text), larger click and
+  touch targets, a stronger focus outline, underlined links, shapes as well as colors,
+  reduced transparency, wider spacing, captions always on, the reading guide, no autoplay
+  anywhere, how long notices and Undo stay (8 seconds, 24, or until you dismiss them), and
+  announcements for screen readers when syncing and downloads finish. High contrast and
+  reduced motion are under Appearance. Setup has an Accessibility step, ticked where the
+  device already asks.
+- **Tooltips.** Every button, link and setting says what it does on hover, on keyboard
+  focus and on a long press, with its shortcut where it has one. On, Slower or Off, under
+  Settings, General.
+- **Shortcuts.** A Shortcuts section: turn every shortcut off, or just the single keys, and
+  give any single-key shortcut another key. z undoes the last change.
+
+Known not to work yet: words highlighted while reading aloud wait for read aloud itself;
+image descriptions under images and a separate accent color are still to come.
+
 ## v0.4 — listening, and keeping things offline (in progress)
 
 What works so far (the first slice, the player and Podcasts):

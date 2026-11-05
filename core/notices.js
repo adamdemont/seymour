@@ -5,6 +5,9 @@
 import { signal } from '@preact/signals';
 
 export const UNDO_MS = 8_000;
+/** How long notices stay (0.8.17, Accessibility): as they are, three times as long, or until dismissed. */
+export const lasting = signal(/** @type {'normal' | 'longer' | 'dismiss'} */ ('normal'));
+const LONGER = 3;
 
 /** @typedef {{ id: number, text: string, kind: 'ok' | 'warn' | 'danger' | 'plain', undo?: () => Promise<unknown> | unknown, href?: string, hrefLabel?: string, action?: { label: string, run: () => unknown }, until: number }} Notice */
 
@@ -16,8 +19,9 @@ let seq = 0;
  * @param {string} text
  * @param {{ kind?: Notice['kind'], undo?: Notice['undo'], href?: string, hrefLabel?: string, action?: Notice['action'], ms?: number }} [opts] ms: 0 keeps it until dismissed
  */
-export function notify(text, { kind = 'plain', undo, href, hrefLabel, action, ms = UNDO_MS } = {}) {
+export function notify(text, { kind = 'plain', undo, href, hrefLabel, action, ms: asked = UNDO_MS } = {}) {
   const id = (seq += 1);
+  const ms = asked > 0 && lasting.value === 'dismiss' ? 0 : asked * (lasting.value === 'longer' ? LONGER : 1);
   const n = { id, text, kind, undo, href, hrefLabel, action, until: Date.now() + ms };
   notices.value = [...notices.value.slice(-2), n];
   if (ms > 0) setTimeout(() => dismiss(id), ms);

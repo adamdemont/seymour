@@ -206,10 +206,13 @@ holds up the library.
 ### Files on the device
 
 - **The library:** one SQLite file per library in the private file storage.
-- **Offline files** (kept offline, the recent-reading cache, downloads, fonts): files in
+- **Offline files** (kept offline, the recent-reading cache, downloads): files in
   the private file storage, listed in `OfflineItems` with their real sizes, which the
   Storage screen adds up (spike 4). They're under `offline/`, named by their copy's number
   (docs/data-model.md, "This device only").
+- **Fonts** (v0.5): Google Fonts you chose, in the browser's Cache Storage
+  (`seymour.fonts`), under addresses of Seymour's own: they belong to no item, so they
+  aren't offline copies (docs/security.md, "Fonts and site icons").
 - **Secrets** (cloud sign-ins, your own API keys, a library's unlocked key, a Premium
   license key): the device's encrypted store, outside the library
   (docs/security.md).
