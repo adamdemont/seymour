@@ -134,7 +134,7 @@ export default function RecipePart({ item }) {
   );
   if (cooking) {
     return (
-      <section class="recipe recipe--cooking" ref={cookPanel} tabIndex={-1} aria-label={t('recipes.cookMode')} onKeyDown={(e) => { if (e.key === 'Escape') setCooking(false); }}>
+      <section class="recipe recipe--cooking" ref={cookPanel} tabIndex={-1} aria-label={t('recipes.cookMode')} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setCooking(false); } }}>
         <div class="recipe__bar">
           <p class="caption muted" role="status">{t('recipes.cookOn')}</p>
           <button class="sy-btn sy-btn--primary label" type="button" onClick={() => setCooking(false)}><Icon name="check" />{t('recipes.cookDone')}</button>
