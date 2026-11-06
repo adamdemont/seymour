@@ -123,6 +123,8 @@ function NameSearch({ words, onPick }) {
     /** @type {HTMLElement | null} */ (document.getElementById(`add-tab-${next.id}`))?.focus();
   };
   const shown = results[tab];
+  // A line under the results, for data that asks to be credited (ecosyste.ms).
+  const credit = shown?.state === 'done' && shown.rows.length !== 0 ? sources.find((s) => s.id === tab)?.credit?.() ?? null : null;
   return (
     <section class="add__results" aria-labelledby="add-search-title">
       <h2 class="section-title" id="add-search-title">{t('add.searchTitle', { words })}</h2>
@@ -156,7 +158,7 @@ function NameSearch({ words, onPick }) {
             ))}
           </ul>
         )}
-        {shown?.state === 'done' && shown.rows.length > 0 && sources.find((s) => s.id === tab)?.credit && <p class="caption muted add__credit">{sources.find((s) => s.id === tab)?.credit?.()}</p>}
+        {credit && <p class="caption muted add__credit">{credit}</p>}
       </div>
     </section>
   );
