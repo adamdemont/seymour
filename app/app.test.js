@@ -1916,6 +1916,15 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   assert.ok((await page.evaluate(() => window.seymour.library.query('logs.recent', {}))).some((l) => l.code === 'items.refreshed' && JSON.parse(l.params).gone === 1));
   await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later + 60_000);
   assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 1, 'fresh for another 20 days');
+  // With Video switched off its videos stay, and YouTube's rules still apply to them: they're
+  // fetched again in time all the same (0.13.1).
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('modules_off', ['3.10']));
+  await until(page, () => !window.seymour.sections().includes('youtube'));
+  const whileOff = await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later + 21 * 86_400_000);
+  assert.deepEqual([whileOff.refreshed, whileOff.gone], [3, 1]);
+  assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 2);
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('modules_off', []));
+  await until(page, () => window.seymour.sections().includes('youtube'));
   yt.titles = {};
   yt.gone = [];
   assert.deepEqual(outside, []);
