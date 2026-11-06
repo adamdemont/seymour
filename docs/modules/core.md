@@ -532,3 +532,9 @@ Requirements' targets, run by the measurement scripts.
   wait for features not built, and show no button until then: Send a report (crash
   reports) and the two Merge them (finding duplicates, docs/sync.md; nothing raises those
   problems yet).
+- **Work that must go on with a module off walks `registeredModules()`,** every module on
+  or off; `allModules()` is only the ones that are on. Refreshing YouTube data before
+  YouTube's 30 days are up is that kind of work.
+- **First download:** 145.6 KB before this slice, 155.6 KB after (the catalog's new words,
+  the registry and the formatters); General's panel, Connections, Modules and the fix
+  actions load when first used.
