@@ -20,13 +20,16 @@ export function versionOfTag(/** @type {string} */ tag) {
   return (m ? m[1] : t).slice(0, 60);
 }
 
-/** The tag a release page's address names, on GitHub, GitLab, Forgejo or Gitea, or PyPI. */
+/** The tag a release page's address names: on GitHub, GitLab, Forgejo or Gitea, PyPI, RubyGems or crates.io. */
 export function tagInUrl(/** @type {string | null | undefined} */ url) {
   if (!url) return null;
   let u;
   try { u = new URL(url); } catch { return null; }
   const path = u.pathname.replace(/\/+$/, '');
-  const m = /\/(?:-\/)?(?:releases\/tag|releases|tags)\/([^/]+)$/.exec(path) ?? (u.hostname === 'pypi.org' ? /^\/project\/[^/]+\/([^/]+)$/.exec(path) : null);
+  const m = /\/(?:-\/)?(?:releases\/tag|releases|tags)\/([^/]+)$/.exec(path)
+    ?? (u.hostname === 'pypi.org' ? /^\/project\/[^/]+\/([^/]+)$/.exec(path) : null)
+    ?? (u.hostname === 'rubygems.org' ? /^\/gems\/[^/]+\/versions\/([^/]+)$/.exec(path) : null)
+    ?? (u.hostname === 'crates.io' ? /^\/crates\/[^/]+\/([^/]+)$/.exec(path) : null);
   if (!m) return null;
   try { return decodeURIComponent(m[1]); } catch { return m[1]; }
 }

@@ -5,7 +5,10 @@
 //   Forgejo   <host>/<owner>/<repo>/releases.rss or .atom (and tags.rss): Codeberg, Gitea → host/owner/repo
 //   PyPI      pypi.org/rss/project/<name>/releases.xml                      → name
 // Tag feeds are read as releases, but their history isn't fetched: a platform's list of
-// tags has no dates.
+// tags has no dates. RubyGems', Packagist's and crates.io's feeds of a package's versions
+// are releases too, with only what their feeds hold:
+//   rubygems.org/gems/<name>/versions.atom, packagist.org/feeds/package.<vendor>/<name>.rss,
+//   static.crates.io/rss/crates/<name>.xml
 
 const NAME = '[A-Za-z0-9_.-]+';
 const GITHUB = new RegExp(`^/(${NAME})/(${NAME})/(releases|tags)\\.atom$`);
@@ -13,7 +16,14 @@ const GITLAB = /^\/(.+?)\/-\/(releases\.atom|tags)$/;
 const FORGEJO = new RegExp(`^/(${NAME})/(${NAME})/(releases|tags)\\.(rss|atom)$`);
 const PYPI = /^\/rss\/project\/([^/]+)\/releases\.xml$/;
 
-/** @typedef {{ site: 'GitHub' | 'GitLab' | 'Forgejo' | 'PyPI', what: 'releases' | 'tags', id: string }} ReleaseFeed */
+/** @typedef {{ site: 'GitHub' | 'GitLab' | 'Forgejo' | 'PyPI' | 'RubyGems' | 'Packagist' | 'crates.io', what: 'releases' | 'tags', id: string }} ReleaseFeed */
+
+/** Registries whose own feeds list a package's versions, by host. @type {Record<string, [ReleaseFeed['site'], RegExp]>} */
+const REGISTRY_FEEDS = {
+  'rubygems.org': ['RubyGems', /^\/gems\/([^/]+)\/versions\.atom$/],
+  'packagist.org': ['Packagist', /^\/feeds\/package\.([^/]+\/[^/]+)\.rss$/],
+  'static.crates.io': ['crates.io', /^\/rss\/crates\/([^/]+)\.xml$/],
+};
 
 /** Which release feed an address is, or null. @returns {ReleaseFeed | null} */
 export function releaseFeedOf(/** @type {string} */ address) {
@@ -30,6 +40,11 @@ export function releaseFeedOf(/** @type {string} */ address) {
     const m = PYPI.exec(path);
     return m ? { site: 'PyPI', what: 'releases', id: decodeURIComponent(m[1]) } : null;
   }
+  const registry = REGISTRY_FEEDS[host];
+  if (registry) {
+    const m = registry[1].exec(path);
+    return m ? { site: registry[0], what: 'releases', id: decodeURIComponent(m[1]) } : null;
+  }
   const lab = GITLAB.exec(path);
   if (lab) {
     if (lab[2] === 'tags' && u.searchParams.get('format') !== 'atom') return null;
@@ -41,7 +56,7 @@ export function releaseFeedOf(/** @type {string} */ address) {
 }
 
 /** The platform id for a feed address, when its whole history can be fetched there. */
-export const platformIdFor = (/** @type {ReleaseFeed['site']} */ site) => (/** @type {string} */ address) => {
+export const platformIdFor = (/** @type {'GitHub' | 'GitLab' | 'Forgejo' | 'PyPI'} */ site) => (/** @type {string} */ address) => {
   const f = releaseFeedOf(address);
   return f && f.site === site && f.what === 'releases' ? f.id : null;
 };

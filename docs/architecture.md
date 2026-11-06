@@ -335,7 +335,9 @@ give an item the id it's known by (a release, by its page, so the same release f
 platform's history is the same item); a feed's items carry a version and whether it's a
 pre-release (`ParsedItem.version`, `.prerelease`, written to `ItemBodies.Version` and
 `Items.IsPrerelease`); and an item type can name its Default download format setting
-(`downloadSetting`), whose format the Download dialog offers first.
+(`downloadSetting`), whose format the Download dialog offers first. Its search sources
+wait for their tab before they're asked (`SearchPlug.lazy`), so words typed for a podcast
+never reach GitHub, and one can credit its data under its results (`SearchPlug.credit`).
 
 ### What a module can add
 

@@ -13,4 +13,6 @@ export default [
   { key: 'software_gitlab', section: 'connections', type: 'switch', fallback: true },
   { key: 'software_forgejo', section: 'connections', type: 'switch', fallback: true },
   { key: 'software_pypi', section: 'connections', type: 'switch', fallback: true },
+  { key: 'software_npm', section: 'connections', type: 'switch', fallback: true },
+  { key: 'software_ecosystems', section: 'connections', type: 'switch', fallback: true },
 ];

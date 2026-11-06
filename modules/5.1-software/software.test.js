@@ -137,7 +137,7 @@ test('5.1: the Software settings and their defaults, and the format a release do
   const byKey = Object.fromEntries(moduleSettings().map((s) => [s.key, s]));
   assert.deepEqual(settings.map((s) => [s.key, s.fallback]), [
     ['software_prereleases', false], ['software_show_version', true], ['software_download_format', 'md'],
-    ['software_github', true], ['software_gitlab', true], ['software_forgejo', true], ['software_pypi', true],
+    ['software_github', true], ['software_gitlab', true], ['software_forgejo', true], ['software_pypi', true], ['software_npm', true], ['software_ecosystems', true],
   ]);
   assert.equal(byKey.software_download_format.section, 'software');
   assert.deepEqual(moduleSections(), ['software']);
@@ -241,4 +241,61 @@ test('5.1.3: GitLab, Forgejo and PyPI histories', async () => {
     ['2.32.3', Date.parse('2024-05-29T15:30:00Z'), false, false, 'release:pypi.org/project/requests/2.32.3'],
     ['3.0.0b1', Date.parse('2026-10-01T00:00:00Z'), true, true, 'release:pypi.org/project/requests/3.0.0b1'],
   ], 'yanked and empty versions left out; the earliest upload is when it came out');
+});
+
+test('5.1.2: software found by name, each result the feed of its releases; the sites are asked only once their tab is chosen', async () => {
+  const { fromGitHub, fromGitLab, fromCodeberg, fromNpm, fromEcosystems, releasesFeedOf, SOURCES } = await import('./search.js');
+  const { searchSources } = await import('../../core/modules.js');
+  assert.deepEqual(searchSources().map((s) => [s.id, s.label(), s.lazy, s.service]), [
+    ['github', 'GitHub', true, 'github'], ['gitlab', 'GitLab', true, 'gitlab'], ['codeberg', 'Codeberg', true, 'forgejo'], ['npm', 'npm', true, 'npm'], ['packages', 'Packages', true, 'ecosystems'],
+  ]);
+  assert.equal(searchSources().find((s) => s.id === 'packages')?.credit?.(), 'Package data from ecosyste.ms, shared under CC BY-SA 4.0.');
+  for (const [repo, feed] of [
+    ['https://github.com/vitejs/vite', 'https://github.com/vitejs/vite/releases.atom'],
+    ['git+https://github.com/vitejs/vite.git', 'https://github.com/vitejs/vite/releases.atom'],
+    ['git://github.com/lodash/lodash.git', 'https://github.com/lodash/lodash/releases.atom'],
+    ['https://github.com/babel/babel/tree/main/packages/babel-core', 'https://github.com/babel/babel/releases.atom'],
+    ['https://gitlab.com/group/sub/project/-/tree/main', 'https://gitlab.com/group/sub/project/-/releases.atom'],
+    ['https://codeberg.org/forgejo/forgejo', 'https://codeberg.org/forgejo/forgejo/releases.rss'],
+    ['https://bitbucket.org/a/b', null], ['not an address', null], [null, null],
+  ]) assert.equal(releasesFeedOf(repo), feed, String(repo));
+  assert.deepEqual(fromGitHub({ items: [{ full_name: 'vitejs/vite', description: 'Next generation frontend tooling', stargazers_count: 70500, html_url: 'https://github.com/vitejs/vite' }] }),
+    [{ name: 'vitejs/vite', by: 'Next generation frontend tooling', feedUrl: 'https://github.com/vitejs/vite/releases.atom', image: null, count: null, detail: '70,500 stars' }]);
+  assert.deepEqual(fromGitLab([{ path_with_namespace: 'gitlab-org/cli', description: null, star_count: 1 }]).map((r) => [r.feedUrl, r.detail]), [['https://gitlab.com/gitlab-org/cli/-/releases.atom', '1 star']]);
+  assert.deepEqual(fromCodeberg({ ok: true, data: [{ full_name: 'forgejo/forgejo', stars_count: 0 }] }).map((r) => [r.feedUrl, r.detail]), [['https://codeberg.org/forgejo/forgejo/releases.rss', null]]);
+  assert.deepEqual(fromNpm({ objects: [
+    { package: { name: 'vite', version: '6.0.0', description: 'Native-ESM powered web dev build tool', links: { repository: 'https://github.com/vitejs/vite' } } },
+    { package: { name: 'left-pad', version: '1.3.0', links: {} } },
+  ] }).map((r) => [r.name, r.feedUrl, r.detail]), [['vite', 'https://github.com/vitejs/vite/releases.atom', 'latest 6.0.0']], 'a package with no project to follow is left out');
+  assert.deepEqual(fromEcosystems([
+    { name: 'requests', ecosystem: 'pypi', registry: { name: 'pypi.org' }, latest_release_number: '2.32.3', downloads: 900 },
+    { name: 'requests', ecosystem: 'npm', registry: { name: 'npmjs.org' }, repository_url: 'https://github.com/request/request', downloads: 9000 },
+    { name: 'requests', ecosystem: 'rubygems', registry: { name: 'rubygems.org' }, downloads: 5 },
+    { name: 'requests', ecosystem: 'cargo', registry: { name: 'crates.io' } },
+    { name: 'requests', ecosystem: 'nuget', registry: { name: 'nuget.org' } },
+  ]).map((r) => [r.feedUrl, r.detail]), [
+    ['https://github.com/request/request/releases.atom', 'npmjs.org'],
+    ['https://pypi.org/rss/project/requests/releases.xml', 'pypi.org · latest 2.32.3'],
+    ['https://rubygems.org/gems/requests/versions.atom', 'rubygems.org'],
+    ['https://static.crates.io/rss/crates/requests.xml', 'crates.io'],
+  ], 'the most downloaded first; one with no feed and no project to follow left out');
+  // Each asks its site with the words, straight from the device.
+  answers['registry.npmjs.org/-/v1/search'] = (u) => json({ objects: [{ package: { name: u.searchParams.get('text'), version: '1.0.0', links: { repository: 'https://github.com/o/r' } } }] });
+  assert.equal((await SOURCES.npm.search('vite plugin'))[0].name, 'vite plugin');
+  answers['packages.ecosyste.ms/api/v1/packages/lookup'] = (u) => json([{ name: u.searchParams.get('name'), ecosystem: 'pypi', registry: { name: 'pypi.org' } }]);
+  assert.equal((await SOURCES.packages.search('numpy'))[0].feedUrl, 'https://pypi.org/rss/project/numpy/releases.xml');
+  values.value = { software_npm: false };
+  await assert.rejects(() => SOURCES.npm.search('vite'), /npm is switched off in Connections/);
+});
+
+test('5.1: RubyGems\', Packagist\'s and crates.io\'s feeds of a package\'s versions are Software, with their versions read from each release', async () => {
+  const feed = parseFeed(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>rails versions</title><entry><id>https://rubygems.org/gems/rails/versions/8.0.0</id><title>rails (8.0.0)</title><link rel="alternate" href="https://rubygems.org/gems/rails/versions/8.0.0"/><updated>2026-10-01T00:00:00Z</updated></entry></feed>`);
+  assert.equal(detectType({ url: 'https://rubygems.org/gems/rails/versions.atom', feed }).reason, 'A project’s releases on RubyGems');
+  assert.equal(detectType({ url: 'https://packagist.org/feeds/package.monolog/monolog.rss', feed }).reason, 'A project’s releases on Packagist');
+  assert.equal(detectType({ url: 'https://static.crates.io/rss/crates/serde.xml', feed }).reason, 'A project’s releases on crates.io');
+  assert.equal(platformOf('https://rubygems.org/gems/rails/versions.atom'), null, 'what the feed holds, and no more');
+  await refineItems(feed.items, feed, { itemType: 'Release', platform: null });
+  assert.equal(feed.items[0].version, '8.0.0');
+  assert.equal(versionOf({ url: 'https://crates.io/crates/serde/1.0.215', name: 'serde 1.0.215' }), '1.0.215');
+  assert.equal(versionOf({ url: 'https://packagist.org/packages/monolog/monolog', name: 'monolog/monolog (3.8.0)' }), '3.8.0');
 });

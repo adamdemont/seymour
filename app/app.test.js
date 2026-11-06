@@ -1659,18 +1659,27 @@ test('under the policy, audio from a plain-http host is refused, and the episode
   await context.close();
 });
 
-test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result finds its feed; without the key only Apple shows', { skip, timeout: 60_000 }, async () => {
+test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result finds its feed; without the key only Apple shows; the software sites are asked only once their tab is chosen (5.1.2)', { skip, timeout: 60_000 }, async () => {
   site.podcast = podcastWith(served.origin);
   site.piReady = true;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const asked = [];
+  const software = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
   await context.route('**/*', (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1') return route.continue();
     if (u.hostname === 'itunes.apple.com') {
       asked.push(u.searchParams.get('term'));
-      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
     }
+    if (u.hostname === 'api.github.com' && u.pathname === '/search/repositories') {
+      software.push(`github ${u.searchParams.get('q')}`);
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ items: [{ full_name: 'seymour-test/plant-hour', description: 'Plants, in code', stargazers_count: 1200, html_url: 'https://github.com/seymour-test/plant-hour' }] }) });
+    }
+    if (u.href === 'https://github.com/seymour-test/plant-hour/releases.atom') return route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: cors, body: ghAtom([ghEntry('v1.0.0', 3600_000)]).replace(/garden/g, 'plant-hour') });
+    if (u.hostname === 'api.github.com') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    if (['gitlab.com', 'codeberg.org', 'registry.npmjs.org', 'packages.ecosyste.ms'].includes(u.hostname)) software.push(u.hostname);
     return route.abort();
   });
   const page = await context.newPage();
@@ -1680,9 +1689,10 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)']);
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Podcast Index (1)")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
   assert.deepEqual(asked, ['plant hour']);
+  assert.deepEqual(software, [], 'the software sites wait for their tabs');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /The Plant Hour.*Ada.*3 episodes/);
   // The tabs pattern: arrow keys move between sources.
   await page.locator('.add__sources [role="tab"][aria-selected="true"]').focus();
@@ -1690,7 +1700,19 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   assert.equal(await page.locator('.add__sources [role="tab"][aria-selected="true"]').textContent(), 'Podcast Index (1)');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Podcast Index (1)');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /Pitcher Plant Weekly/);
-  await page.keyboard.press('ArrowLeft');
+  // GitHub, once its tab is chosen: asked alone, its project's releases feed found as Software.
+  await page.locator('.add__sources [role="tab"]', { hasText: 'GitHub' }).click();
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("GitHub (1)")');
+  assert.deepEqual(software, ['github plant hour']);
+  assert.match(await page.locator('[role="tabpanel"]').textContent(), /seymour-test\/plant-hour.*Plants, in code.*1,200 stars/);
+  await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).click();
+  await page.waitForSelector('.add__found select');
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Software');
+  assert.match(await page.locator('.add__reason').textContent(), /A project’s releases on GitHub/);
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Apple Podcasts (1)")');
   // Choosing a result finds its feed, with its type and reason.
   await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).click();
   await page.waitForSelector('.add__found select');
@@ -1702,7 +1724,8 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
+  assert.ok(!software.some((x) => x !== 'github plant hour'), 'the other software sites never asked');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -3200,7 +3223,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi']);
+    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);
@@ -3282,7 +3305,7 @@ test('a service Seymour\'s server pauses stops everywhere with a plain notice an
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
   assert.deepEqual(site.piAsked, []);
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
   assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Paused by Seymour: it isn’t working right now/);
@@ -3338,7 +3361,9 @@ test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sou
   await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  await page.waitForSelector('.add__body .sy-banner--danger');
+  // Only Software's sources are left, and none is asked until it's chosen.
+  await page.waitForSelector('[role="tabpanel"] button:has-text("Search GitHub for “plant hour”")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
   // Its feeds aren't checked.
   const hits = site.podcastHits;
   await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));

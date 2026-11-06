@@ -20,6 +20,12 @@ done, then here.
   own wording does.
 - **Release notes download as Markdown** first, keeping their headings, lists and code;
   Default download format (Settings, Software) changes it.
+- **Find software by name.** Type a name in Add and pick a tab: GitHub, GitLab or
+  Codeberg for a project, npm for a JavaScript package, or Packages for a package of that
+  name in any of 75 registries (PyPI, RubyGems, crates.io, Packagist, NuGet, Maven, Go and
+  more, through ecosyste.ms). Each result follows the project's releases. A site is asked
+  only when you open its tab, so a search for a podcast never reaches GitHub.
+- **RubyGems, Packagist and crates.io** feeds of a package's versions are Software too.
 
 ## v0.6 (in progress)
 
