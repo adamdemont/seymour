@@ -3,8 +3,10 @@
 // worker loads only these, not the modules' screens or words.
 
 import { addQueries } from '../core/queries.js';
+import social from './2.1-social/queries.js';
 import podcasts from './3.5-podcasts/queries.js';
 import alerts from './4.6-alerts/queries.js';
 
+addQueries(social);
 addQueries(podcasts);
 addQueries(alerts);

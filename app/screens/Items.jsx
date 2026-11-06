@@ -20,6 +20,7 @@ import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { ItemCard } from '../components/ItemCard.jsx';
+import { OwnLayout } from '../components/OwnLayout.jsx';
 import { collapseDuplicates, sortRows, openFirst } from '@core/duplicates.js';
 import { toCsv, toJson, download } from '@core/export-view.js';
 import { exact } from '@core/time.js';
@@ -229,9 +230,11 @@ export function ItemsScreen() {
   // The layout (0.7.1), per type when a type's page is showing (0.7.2).
   const typeShown = kind === 'type' ? key : null;
   const byType = /** @type {Record<string, string>} */ (setting('layout_by_type') ?? {});
-  // A type of pictures adds the gallery (2.3.1), and its own setting picks its layout until you do.
+  // A type of pictures adds the gallery (2.3.1), a type with a layout of its own adds that
+  // (2.1.1: Social's timeline), and its own setting picks its layout until you do.
   const shownPlug = typeShown ? itemType(typeShown) : null;
-  const layouts = shownPlug?.gallery ? [...LAYOUTS, 'gallery'] : LAYOUTS;
+  const ownLayout = shownPlug?.ownLayout ?? null;
+  const layouts = [...LAYOUTS, ...(shownPlug?.gallery ? ['gallery'] : []), ...(ownLayout ? [ownLayout.id] : [])];
   const typeLayout = shownPlug?.layoutSetting ? String(setting(shownPlug.layoutSetting) ?? '') : shownPlug?.layout;
   const chosenLayout = (typeShown && byType[typeShown]) || typeLayout || String(setting('layout') ?? 'table');
   const layout = layouts.includes(chosenLayout) ? chosenLayout : 'table';
@@ -321,7 +324,9 @@ export function ItemsScreen() {
                 </>
               }
             />
-          )) : layout === 'cards' || layout === 'magazine' || layout === 'gallery' ? (
+          )) : layout === (ownLayout?.id ?? '') && ownLayout ? (
+            <OwnLayout plug={ownLayout} rows={rows} selected={itemKey ?? cursor} label={title} hrefOf={(row) => (view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`)} />
+          ) : layout === 'cards' || layout === 'magazine' || layout === 'gallery' ? (
             <div class={`cards${layout === 'magazine' ? ' cards--magazine' : ''}${layout === 'gallery' ? ` cards--gallery cards--${gallerySize}` : ''}`} aria-label={title}>
               {rows.map((row) => <ItemCard key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} magazine={layout === 'magazine'} gallery={layout === 'gallery'} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
             </div>

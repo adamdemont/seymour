@@ -355,6 +355,15 @@ fifth layout, the gallery, offered on a type's list when its type says (`gallery
 tile size from the type's setting (`gallerySizeSetting`) and the layout itself from another
 (`layoutSetting`) until you pick one; and the feed reader keeps every picture an item carries
 in Media RSS or as an image enclosure (`ParsedItem.media`, written to `ItemBodies.Media`).
+v0.12's Social (2.1) let a type bring a layout of its own, drawn by its module
+(`ownLayout`: the timeline), show an item's words itself in the reader (`ownText`: a post,
+with its thread) and say what its download holds (`downloadAs`: the thread); let a platform
+read a feed's newest items better than its file does (`PlatformPart.latest`: Bluesky's and
+Mastodon's reposts and replies), which the checker asks in place of the file, and for a new
+feed's first items beside it; and gave posts their conversation and parent
+(`ParsedItem.thread`, `.parent`, a Mastodon reply's thread worked out from its parent's),
+the post they repost or quote (`.repostOf`), and the core's Sensitive content (0.7.13:
+`.sensitive`, blurred until tapped, or not added).
 
 ### What a module can add
 
@@ -364,8 +373,8 @@ in Media RSS or as an image enclosure (`ParsedItem.media`, written to `ItemBodie
 | Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
 | Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
 | Link players | Links in an item's text that play in Seymour instead of opening (0.7.25), by the attribute the sanitizer marks them with | YouTube (v0.5) |
-| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Discourse, arXiv |
-| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles |
+| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Bluesky, Mastodon, whose `latest` reads a feed's newest items in place of its file (v0.12); Discourse, arXiv |
+| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles (v0.12) |
 | Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
 | Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |
 | Sections | A sidebar tab or section of its own | Entertainment and its sections |

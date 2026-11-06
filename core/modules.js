@@ -30,6 +30,8 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
  * @property {string} [downloadSetting] its Default download format setting, whose format the Download dialog offers first
+ * @property {() => Promise<{ default: (item: any) => Promise<any> }>} [downloadAs] what its download holds, when that's more than
+ *   the item's own words (2.1.1: a post's whole thread): the item (items.one) with its words replaced, loaded when one's made
  * @property {string} [snippetSetting] its setting for how much of its summary a card shows: hidden, two (lines) or whole (a paper's abstract)
  * @property {boolean} [timed] its items carry a start and end of their own (an alert's onset and expiry), so a start time doesn't make one an Event
  * @property {string} [bandSetting] its setting for a color band by severity on its rows and cards (Items.Severity)
@@ -37,6 +39,10 @@ import { addQueries } from './queries.js';
  * @property {boolean} [gallery] its list can be a gallery, pictures only (2.3.1: Images)
  * @property {string} [layoutSetting] its setting for the layout its list opens in, until you pick one for it
  * @property {string} [gallerySizeSetting] its setting for the gallery's tile size: small, medium or large
+ * @property {{ id: string, part: () => Promise<{ default: any }> }} [ownLayout] a layout of its own its list offers beside
+ *   the core's (2.1.1: Social's timeline), drawn by its part: a component given { rows, hrefOf, selected, label }
+ * @property {boolean} [ownText] its reader part shows the item's words itself (a post, with its thread): the core's title is
+ *   for screen readers only, and it fetches no full article
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture
@@ -86,6 +92,9 @@ import { addQueries } from './queries.js';
  * @typedef {object} PlatformPart what a platform fetches beyond the feed file (docs/architecture.md, "Platforms")
  * @property {(items: import('./feed-parse.js').ParsedItem[], platformId: string) => Promise<unknown>} [fill]
  *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
+ * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay' } | null>} [latest]
+ *   the feed's newest items, when the platform reads them better than its file does (2.1.1: Bluesky's and Mastodon's reposts,
+ *   replies and pictures): the checker uses them instead of the file, and reads the file when this answers null or fails
  * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
  *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
  * @property {(items: import('./platform-refresh.js').DueItem[]) => Promise<import('./platform-refresh.js').Refreshed[]>} [refresh]

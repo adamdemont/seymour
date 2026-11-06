@@ -2731,6 +2731,157 @@ test('Sync: a new device starts from another device\'s snapshot, keeping its own
 // and its best practices in the default theme, and the busiest screens pass its contrast
 // check in every theme. The page is opened without the security policy here, only so axe
 // can run in it; the other tests hold the policy.
+/* ------------------------------------------------------------------ v0.12: Social */
+
+// Bluesky and a Mastodon server as the tests fake them: each account's feed file, and the
+// public answers that add its reposts, replies, pictures and content warnings.
+const ADA_DID = 'did:plc:ada';
+const BSKY_FEED = `https://bsky.app/profile/${ADA_DID}/rss`;
+const MASTO_FEED = 'https://social.example/@ada.rss';
+const ago = (/** @type {number} */ h) => new Date(Date.now() - h * 3600_000).toISOString();
+const bskyAuthor = { did: ADA_DID, handle: 'ada.bsky.social', displayName: 'Ada' };
+const bskyPost = (/** @type {string} */ rkey, /** @type {string} */ text, /** @type {number} */ h, /** @type {Record<string, any>} */ more = {}) => ({ uri: `at://${ADA_DID}/app.bsky.feed.post/${rkey}`, author: bskyAuthor, indexedAt: ago(h), labels: [], record: { text, createdAt: ago(h), ...(more.record ?? {}) }, ...(more.post ?? {}) });
+const bskyRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>@ada.bsky.social - Ada</title><link>https://bsky.app/profile/ada.bsky.social</link>
+${[['3k1', 'Tea at the café https://tea.example', 3], ['3k0', 'Good morning.', 6]].map(([k, text, h]) => `<item><link>https://bsky.app/profile/ada.bsky.social/post/${k}</link><description>${text}</description><pubDate>${new Date(Date.now() - Number(h) * 3600_000).toUTCString()}</pubDate><guid isPermaLink="false">at://${ADA_DID}/app.bsky.feed.post/${k}</guid></item>`).join('')}</channel></rss>`;
+let bskyNew = /** @type {any[]} */ ([]);
+const bskyApi = () => ({
+  cursor: 'C2',
+  feed: [...bskyNew,
+    { post: bskyPost('3k1', 'Tea at the café https://tea.example', 3, { record: { facets: [{ index: { byteStart: 17, byteEnd: 36 }, features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://tea.example/' }] }] },
+      post: { embed: { $type: 'app.bsky.embed.images#view', images: [{ thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:ada/b1@jpeg', fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/b1@jpeg', alt: 'A green teapot', aspectRatio: { width: 1200, height: 800 } }] } } }) },
+    { post: bskyPost('3k2', 'And a second cup.', 2, { record: { reply: { root: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1` }, parent: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1` } } } }), reply: { parent: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1`, author: bskyAuthor } } },
+    { post: bskyPost('3k3', 'Agreed, Bob.', 1, { record: { reply: { root: { uri: 'at://did:plc:bob/app.bsky.feed.post/9' }, parent: { uri: 'at://did:plc:bob/app.bsky.feed.post/9' } } } }), reply: { parent: { uri: 'at://did:plc:bob/app.bsky.feed.post/9', author: { did: 'did:plc:bob', handle: 'bob.example.com' } } } },
+    { post: { uri: 'at://did:plc:cy/app.bsky.feed.post/7', author: { did: 'did:plc:cy', handle: 'cy.bsky.social', displayName: 'Cy' }, indexedAt: ago(5), labels: [{ val: 'nudity' }], record: { text: 'Life drawing tonight', createdAt: ago(5) },
+      embed: { $type: 'app.bsky.embed.images#view', images: [{ fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:cy/c1@jpeg', alt: 'A charcoal figure study' }] } },
+    reason: { $type: 'app.bsky.feed.defs#reasonRepost', by: bskyAuthor, indexedAt: ago(0.5) } },
+  ],
+});
+const mastoAcct = { id: '1', username: 'ada', acct: 'ada', display_name: 'Ada M', url: 'https://social.example/@ada' };
+const mastoRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Ada M</title><link>https://social.example/@ada</link>
+<item><guid isPermaLink="true">https://social.example/@ada/113</guid><link>https://social.example/@ada/113</link><pubDate>${new Date(Date.now() - 4 * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;&lt;strong&gt;Content warning:&lt;/strong&gt; Food&lt;/p&gt;&lt;hr /&gt;&lt;p&gt;Soup is ready!&lt;/p&gt;</description></item></channel></rss>`;
+const mastoStatuses = () => [
+  { id: '114', created_at: ago(3.5), in_reply_to_id: '113', in_reply_to_account_id: '1', sensitive: false, spoiler_text: '', visibility: 'public', url: 'https://social.example/@ada/114', uri: 'https://social.example/users/ada/statuses/114', content: '<p>The recipe follows.</p>', account: mastoAcct, media_attachments: [], mentions: [], tags: [], card: null, poll: null, reblog: null },
+  { id: '113', created_at: ago(4), in_reply_to_id: null, in_reply_to_account_id: null, sensitive: true, spoiler_text: 'Food', visibility: 'public', url: 'https://social.example/@ada/113', uri: 'https://social.example/users/ada/statuses/113', content: '<p>Soup is ready!</p>', account: mastoAcct, media_attachments: [], mentions: [], tags: [], card: null, poll: null, reblog: null },
+];
+
+test('2.1 and 2.1.1: a Bluesky handle in Add becomes its account; its posts and a Mastodon account\'s as a timeline, with reposts, pictures, content warnings and threads', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 640 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const at = `${u.host}${u.pathname}`;
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (at === 'public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle') { asked.push('resolve'); return answer({ did: ADA_DID }); }
+    if (at === 'public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed') { asked.push(`bsky ${u.searchParams.get('cursor') ?? ''}`); return answer(u.searchParams.get('cursor') ? { feed: [] } : bskyApi()); }
+    if (u.href === BSKY_FEED) return answer(bskyRss(), 'application/rss+xml; charset=utf-8');
+    if (u.href === MASTO_FEED) return answer(mastoRss(), 'application/rss+xml; charset=utf-8');
+    if (at === 'social.example/api/v1/accounts/lookup') return answer(mastoAcct);
+    if (at === 'social.example/api/v1/accounts/1/statuses') { asked.push(`masto ${u.searchParams.get('max_id') ?? ''}`); return answer(u.searchParams.get('max_id') ? [] : mastoStatuses()); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  // The handle is looked up, and followed by its DID.
+  await page.fill('#add-box', '@ada.bsky.social');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__url').allTextContents(), [BSKY_FEED]);
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['A Bluesky account’s posts']);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Social');
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const bskyKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), BSKY_FEED);
+  const bsky = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), bskyKey);
+  assert.deepEqual([bsky.type, bsky.platform, bsky.platformId], ['Social', 'Bluesky', ADA_DID]);
+  // Its history from Bluesky: the reply to its own post and the repost come; the reply to Bob, whom you don't follow, doesn't.
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), bskyKey, { timeout: 30000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), MASTO_FEED);
+  const mastoKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), MASTO_FEED);
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), mastoKey, { timeout: 30000 });
+  const posts = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Post' }));
+  assert.deepEqual(posts.map((r) => r.name), ['Life drawing tonight', 'And a second cup.', 'Tea at the café https://tea.example', 'The recipe follows.', 'Food', 'Good morning.']);
+  assert.ok(asked.includes('resolve') && asked.includes('bsky ') && asked.includes('bsky C2') && asked.includes('masto '), asked.join(', '));
+  // The Posts list opens as a timeline.
+  await page.goto(served.origin + '/items/type/Post', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.timeline[role="feed"] .timeline__post .post__head');
+  assert.equal(await page.locator('.toolbar__layout select').inputValue(), 'timeline');
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Timeline']);
+  const post = (/** @type {string} */ words) => page.locator('.timeline__post', { hasText: words });
+  // A repost: who reposted it, its author, and its picture blurred until shown, as it's labeled.
+  await until(page, () => document.querySelectorAll('.timeline__post .post__head').length === 6 && !!document.querySelector('.post__boost'));
+  assert.equal(await post('Life drawing').locator('.post__boost').textContent(), 'Ada reposted');
+  assert.equal(await post('Life drawing').locator('.post__author').textContent(), 'Cy');
+  assert.equal(await post('Life drawing').locator('.sensitive__cover').isVisible(), true);
+  await post('Life drawing').locator('.sensitive__cover button').click();
+  assert.equal(await post('Life drawing').locator('.sensitive.is-shown img').getAttribute('alt'), 'A charcoal figure study');
+  // A post's link, and its picture with its description, through the image proxy.
+  assert.equal(await post('Tea at the').locator('.post__text a').getAttribute('href'), 'https://tea.example/');
+  assert.equal(await post('Tea at the').locator('.post__picture img').getAttribute('src'), `/api/fetch?url=${encodeURIComponent('https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/b1@jpeg')}`);
+  assert.equal(await post('Tea at the').locator('.post__picture img').getAttribute('alt'), 'A green teapot');
+  // A content warning, folded until opened; the list names it by its warning.
+  const soup = page.locator('.timeline__post').filter({ has: page.locator('.post__warning', { hasText: 'Food' }) });
+  assert.equal(await soup.locator('.post__text').count(), 0);
+  await soup.locator('.post__cw button', { hasText: 'Show post' }).click();
+  assert.equal(await soup.locator('.post__text').textContent(), 'Soup is ready!');
+  assert.equal(await post('And a second cup').locator('.post__reply').textContent(), 'Continues a thread');
+  // A thread, in the reader: the account's posts in it, in order, this one marked.
+  await post('And a second cup').locator('.post__text').click();
+  await page.waitForSelector('.post-reader__thread');
+  assert.equal(await page.locator('.post-reader__thread').textContent(), 'Thread: 2 posts');
+  assert.match(await page.locator('.post-reader__item[aria-current="true"]').textContent() ?? '', /And a second cup\./);
+  assert.match(await page.locator('.post-reader__item').first().textContent() ?? '', /Tea at the café/);
+  assert.equal(await page.locator('.reader__title').getAttribute('class'), 'screen-title reader__title sy-visually-hidden');
+  // The thread downloads as one document.
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.deepEqual(await page.locator('form.download input[name="download-format"]').evaluateAll((els) => els.map((e) => e.value)), ['md', 'docx', 'pdf', 'txt']);
+  await page.locator('form.download input[value="md"]').check();
+  if (await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').isChecked()) await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').uncheck();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+  const md = (await downloaded(file)).toString();
+  assert.match(md, /\*\*Ada\*\* @ada\.bsky\.social, [^\n]+\n\nTea at the café \[https:\/\/tea\.example\]\(https:\/\/tea\.example\/\)[\s\S]+!\[A green teapot\]\([^)]+\)[\s\S]+And a second cup\./);
+  await page.keyboard.press('Escape');
+  // Mastodon's thread is worked out from its reply.
+  const recipe = posts.find((r) => r.name === 'The recipe follows.');
+  const one = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), recipe.key);
+  assert.equal(one.thread, 'https://social.example/@ada/113');
+  // Scrolled up past the top of the list, a post is read. (Clicking the posts further down
+  // scrolled it past already, so here it starts at the top, unread again.)
+  const top = posts[0].key;
+  await page.goto(served.origin + '/items/type/Post', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.timeline__post .post__head');
+  await page.evaluate((k) => window.seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: null } }]), top);
+  await page.waitForSelector(`.timeline__post.is-unread[data-key="${top}"]`);
+  await page.locator('.list').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.read === 1), top);
+  // Sensitive content on Hide: a new post marked sensitive isn't added; one that isn't, is,
+  // from Bluesky itself on the next check.
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  await page.locator('.sy-seg[aria-labelledby="setting-sensitive-label"] button', { hasText: 'Hide those items' }).click();
+  await until(page, async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'sensitive' && r.value === '"hide"'));
+  bskyNew = [
+    { post: bskyPost('3k5', 'Not for work', 0.2, { post: { labels: [{ val: 'porn' }], embed: { $type: 'app.bsky.embed.images#view', images: [{ fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/x@jpeg', alt: '' }] } } }) },
+    { post: bskyPost('3k4', 'Lunch soon', 0.3) },
+  ];
+  await page.evaluate((key) => window.seymour.library.request('check', { keys: [key] }, { write: true }), bskyKey);
+  const after = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Post' }));
+  assert.deepEqual(after.slice(0, 2).map((r) => r.name), ['Lunch soon', 'Life drawing tonight']);
+  assert.ok(!after.some((r) => r.name === 'Not for work'));
+  bskyNew = [];
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 /* ------------------------------------------------------------------ offline and storage (0.3) */
 
 // Another origin on the same server, for what the sanitizer won't let point back at the
@@ -3504,7 +3655,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems']);
+    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);

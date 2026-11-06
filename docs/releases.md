@@ -4,6 +4,26 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.12 — social (in progress)
+
+- **People on Bluesky, Mastodon and Micro.blog.** Type a handle in Add (`@name.bsky.social`,
+  `@name@mastodon.social`) or paste an account's address, and Seymour finds its feed. Their
+  posts are Social, and the Posts list opens as a timeline: each post whole, compact or
+  comfortable (Settings, Social).
+- **What their feeds leave out.** For Bluesky and Mastodon accounts, Seymour asks the
+  service itself for each account's posts, so reposts and boosts, replies, every picture
+  with its description, link previews, quoted posts and polls come too, and the account's
+  whole history. Boosts can be hidden; replies to people you don't follow are, unless you
+  say otherwise. Bluesky and Mastodon can each be switched off in Connections, and then
+  only their feeds are read.
+- **Content warnings and sensitive pictures.** A post with a content warning shows only the
+  warning until you choose Show post. Pictures marked sensitive are blurred until tapped,
+  or shown, or those items not added at all (Settings, Reading, Sensitive content).
+- **Threads.** A run of an account's replies to itself reads as one piece in the reader,
+  and downloads as one document.
+- **Read as you scroll.** In the timeline, posts you've scrolled up past are read (Mark
+  posts read when scrolled past).
+
 ## v0.11 — images (in progress)
 
 - **Picture feeds as a gallery.** Flickr's and Pixelfed's feeds, photo blogs, webcomics

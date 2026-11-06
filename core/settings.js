@@ -86,6 +86,9 @@ export const SETTINGS = [
   { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
   { key: 'swipe_left', section: 'reading', type: 'choice', fallback: 'read', options: ['read', 'star', 'save', 'none'] },
   { key: 'swipe_right', section: 'reading', type: 'choice', fallback: 'save', options: ['read', 'star', 'save', 'none'] },
+  // Sensitive content (0.7.13): what its author marked sensitive (a post's pictures) is
+  // blurred until tapped, shown as it is, or not added at all.
+  { key: 'sensitive', section: 'reading', type: 'choice', fallback: 'blur', options: ['blur', 'show', 'hide'] },
   // General (0.8.11, v0.5): tooltips on hover, focus and long-press, after a moment or a longer one.
   { key: 'tooltips', section: 'general', type: 'choice', fallback: 'on', options: ['on', 'delayed', 'off'] },
   // Accessibility (0.8.14 to 0.8.17, v0.5): about you, not the device, so they follow you.

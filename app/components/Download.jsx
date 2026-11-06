@@ -10,7 +10,7 @@ import { t, num } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
 import { setting } from '@core/settings.js';
 import { imageProxyOn } from '@core/services.js';
-import { itemType } from '@core/modules.js';
+import { itemType, loadPart } from '@core/modules.js';
 import { library } from '@core/library.js';
 import {
   downloadDialog, saveToDevice, savedFile, savedCopy, keepDownload, keepOffline, saveToDeviceWhenDone, deleteCopies, trashCopies,
@@ -93,7 +93,9 @@ export function DownloadDialog({ ask }) {
         return;
       }
       const f = /** @type {Record<string, { ext: string }>} */ (FORMATS)[format];
-      const made = await build(format, item, { savedImages: await savedImageFiles(rows), device: library.info?.deviceId ?? '', proxy: imageProxyOn() });
+      // A type can say what its download holds beyond the item's own words (a post's thread, 2.1.1).
+      const shape = await loadPart(plug?.downloadAs);
+      const made = await build(format, shape ? await shape(item) : item, { savedImages: await savedImageFiles(rows), device: library.info?.deviceId ?? '', proxy: imageProxyOn() });
       if (keepHere) {
         if (made.blob.size > (await room())) {
           const s = await space();

@@ -4,6 +4,7 @@
 
 import { registerModule } from '../core/modules.js';
 import blogs from './1.1-blogs/module.js';
+import social from './2.1-social/module.js';
 import podcasts from './3.5-podcasts/module.js';
 import images from './2.3-images/module.js';
 import video from './3.10-video/module.js';
@@ -13,5 +14,5 @@ import status from './5.5-status/module.js';
 import papers from './6.1-papers/module.js';
 import recipes from './7.1-recipes/module.js';
 
-export const MODULES = [blogs, images, podcasts, video, alerts, software, status, papers, recipes];
+export const MODULES = [blogs, social, images, podcasts, video, alerts, software, status, papers, recipes];
 for (const m of MODULES) registerModule(m);
