@@ -95,6 +95,11 @@ import { addQueries } from './queries.js';
  *
  * @typedef {{ code: 'ok' | 'off' | 'paused' | 'notSetUp' | 'rejected' | 'limit' | 'failed', ms: number }} ConnectionResult what a Test found
  *
+ * @typedef {object} LinkPlayer a kind of link in an item's text that plays in a module's player (0.7.25)
+ * @property {string} attribute the attribute the sanitizer marks those links with (security/sanitize.js): data-seymour-video
+ * @property {() => Promise<{ default: (value: string, link: { href: string, text: string }) => Promise<boolean> }>} open
+ *   plays it, loaded the first time one is clicked; false when it can't, and the link opens as any other
+ *
  * @typedef {object} Module
  * @property {string} id the module's number on the Features tab: '1.1'
  * @property {string} name
@@ -109,6 +114,7 @@ import { addQueries } from './queries.js';
  * @property {ItemTypePlug[]} itemTypes
  * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
  * @property {string[]} [sections] Settings sections of its own, after the core's
+ * @property {LinkPlayer[]} [linkPlayers] links in an item's text it plays in Seymour rather than opening (0.7.25)
  * @property {SearchPlug[]} [search]
  * @property {FinderPlug[]} [finders]
  * @property {PlatformPlug[]} [platforms]
@@ -220,6 +226,8 @@ export const moduleSettings = () => registeredModules().flatMap((m) => m.setting
 
 /** Settings sections of the modules' own, in the order they registered. */
 export const moduleSections = () => allModules().flatMap((m) => m.sections ?? []);
+/** The kinds of link in an item's text that play in Seymour (0.7.25). */
+export const linkPlayers = () => allModules().flatMap((m) => m.linkPlayers ?? []);
 
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);

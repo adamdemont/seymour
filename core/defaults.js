@@ -15,7 +15,7 @@
 // device's own settings are reset on this device.
 
 import { library } from './library.js';
-import { allSettings, isDevice } from './settings.js';
+import { allSettings, isDevice, definition } from './settings.js';
 
 /** @typedef {import('./settings.js').SettingDef} SettingDef */
 /** @typedef {{ key: string, value: unknown, device: boolean }} Override */
@@ -67,6 +67,11 @@ async function write(list, valueOf) {
   const own = list.filter((o) => o.device);
   if (synced.length) await library.change(synced.map((o) => ({ o: /** @type {const} */ ('set'), t: 'Settings', k: o.key, v: { SettingValue: JSON.stringify(valueOf(o)) } })));
   if (own.length) await library.deviceWrite(own.map((o) => ({ table: 'DeviceSettings', key: o.key, values: { value: valueOf(o) } })));
+  // What a change does to what's already in the library (SettingDef.changed): null is the default.
+  for (const o of list) {
+    const def = definition(o.key);
+    if (def?.changed) await def.changed(valueOf(o) ?? def.fallback).catch((e) => console.error(`after changing ${o.key}`, e));
+  }
 }
 
 /**

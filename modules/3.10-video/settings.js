@@ -12,7 +12,8 @@ export default [
   { key: 'youtube_captions', section: 'youtube', type: 'switch', fallback: false, yields: { to: 'captions_always', when: true, value: true } },
   { key: 'youtube_mute', section: 'youtube', type: 'switch', fallback: false },
   { key: 'youtube_mark_read_played', section: 'youtube', type: 'switch', fallback: true },
-  { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'] },
+  // Shorts already in the library move when it changes (shorts.js).
+  { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'], changed: (v) => import('./shorts.js').then((m) => m.moveShorts(/** @type {any} */ (v))) },
   { key: 'youtube_sponsorblock', section: 'youtube', type: 'switch', fallback: true },
   { key: 'youtube_dearrow', section: 'youtube', type: 'switch', fallback: true },
   // YouTube's Data API (lengths, whole histories, @handles), on or off in Connections (0.11.1).

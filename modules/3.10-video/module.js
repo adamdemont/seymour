@@ -52,6 +52,8 @@ export default {
     { id: 'deArrow', name: () => t('video.connection.deArrow'), about: () => t('video.connection.deArrow.about'), paused: () => t('video.connection.deArrow.paused'), setting: 'youtube_dearrow', test: test('deArrow') },
     { id: 'youtubeAccount', name: () => t('video.connection.account'), about: () => t('video.connection.account.about'), soon: () => t('video.connection.account.soon') },
   ],
+  // YouTube links and embedded videos in an article play in the overlay (0.7.25).
+  linkPlayers: [{ attribute: 'data-seymour-video', open: () => import('./open-link.js') }],
   refine: () => import('./refine.js'),
   catalog,
 };

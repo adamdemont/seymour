@@ -7,7 +7,24 @@
 
 import { useMemo } from 'preact/hooks';
 import { sanitizer$ } from '@core/clean.js';
+import { linkPlayers, loadPart } from '@core/modules.js';
 import { proxyImage } from '../../security/sanitize.js';
+
+/**
+ * A link a module plays (0.7.25: a YouTube link or embedded video, marked by the
+ * sanitizer) plays in Seymour; a modified click, and every other link, opens as usual.
+ * @param {MouseEvent} e
+ */
+function playLink(e) {
+  const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const player = linkPlayers().find((p) => a.hasAttribute(p.attribute));
+  if (!player) return;
+  e.preventDefault();
+  const href = a.getAttribute('href') ?? '';
+  const fallback = () => { window.open(href, '_blank', 'noopener,noreferrer'); };
+  loadPart(player.open).then((play) => (play ? play(a.getAttribute(player.attribute) ?? '', { href, text: a.textContent ?? '' }) : false)).then((ok) => { if (!ok) fallback(); }, fallback);
+}
 
 /**
  * @param {{ html: string | null | undefined, base?: string | null, proxy?: boolean, saved?: Map<string, string>, smaller?: boolean, class?: string }} props
@@ -28,5 +45,5 @@ export function ItemText({ html, base = null, proxy = false, saved, smaller = fa
   }, [html, base, proxy, saved, smaller]);
   if (!clean) return null;
   // eslint-disable-next-line react/no-danger
-  return <div class={`sy-item-text ${cls}`.trim()} dangerouslySetInnerHTML={{ __html: /** @type {any} */ (clean) }} />;
+  return <div class={`sy-item-text ${cls}`.trim()} onClick={playLink} dangerouslySetInnerHTML={{ __html: /** @type {any} */ (clean) }} />;
 }

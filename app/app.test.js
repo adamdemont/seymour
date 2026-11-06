@@ -1925,6 +1925,23 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 2);
   await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('modules_off', []));
   await until(page, () => window.seymour.sections().includes('youtube'));
+  // 3.10.6: changing the Shorts setting moves the Shorts already here. Back among the
+  // videos with their label, listed apart again, then, hidden, to the Trash with Undo,
+  // since this one's untouched.
+  const shortKey = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Short' })))[0]?.key;
+  const typeOf = (key) => page.evaluate((k) => window.seymour.library.query('items.one', { key: k }).then((r) => [r.type, r.videoKind]), key);
+  const keysOf = (type) => page.evaluate((t) => window.seymour.library.query('items.type', { type: t }).then((rows) => rows.map((r) => r.key)), type);
+  await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
+  await page.locator('[aria-labelledby="setting-youtube_shorts-label"] button').nth(1).click(); // show
+  await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r.type === 'Video'), shortKey);
+  assert.deepEqual(await typeOf(shortKey), ['Video', 'Short']);
+  await page.locator('[aria-labelledby="setting-youtube_shorts-label"] button').nth(2).click(); // separate
+  await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r.type === 'Short'), shortKey);
+  await page.locator('[aria-labelledby="setting-youtube_shorts-label"] button').nth(0).click(); // hide
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Short' }).then((rows) => rows.length === 0));
+  assert.ok(!(await keysOf('Video')).includes(shortKey), 'in the Trash, not among the videos');
+  await page.locator('.notices .sy-notice button:has-text("Undo")').click();
+  await until(page, (k) => window.seymour.library.query('items.type', { type: 'Short' }).then((rows) => rows.some((r) => r.key === k)), shortKey);
   yt.titles = {};
   yt.gone = [];
   assert.deepEqual(outside, []);
@@ -2068,6 +2085,74 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   assert.deepEqual(errors, []);
   yt.ready = false;
   await context.close();
+});
+
+test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
+  site.podcast = podcastWith(served.origin, { n: 2 });
+  const { page, context, errors } = await open('/items/unread');
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
+  const [first, second] = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }));
+  const other = await context.newPage();
+  await other.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await other.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((key) => window.seymour.player.load(key, { play: true }), first.key);
+  await until(page, () => window.seymour.player.playing.value === true);
+  await other.evaluate((key) => window.seymour.player.load(key, { play: true }), second.key);
+  await until(other, () => window.seymour.player.playing.value === true);
+  await until(page, () => window.seymour.player.playing.value === false);
+  // And back: the first tab starting again pauses the second.
+  await page.evaluate(() => window.seymour.player.resume());
+  await until(other, () => window.seymour.player.playing.value === false);
+  await page.evaluate(() => window.seymour.player.close());
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.7.25: a YouTube link or an embedded video in an article plays in the overlay; a video in the library as itself, from its place; one that isn\'t keeps nothing', { skip, timeout: 120_000 }, async () => {
+  yt.ready = true;
+  yt.feed = ytFeed([ytEntry(VIDS.bridge, 'The bridge', 3600_000)]);
+  yt.durations = { [VIDS.bridge]: 245 };
+  yt.kinds = {};
+  yt.pages = { '': { videos: [], next: null, total: 1 } };
+  const { page, context, outside, errors } = await openWithYouTube('/items/unread');
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), YT_FEED);
+  const [bridge] = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Video' }));
+  await page.evaluate((key) => window.seymour.library.change([{ o: 'set', t: 'Items', k: key, v: { PlaybackPosition: 30 } }]), bridge.key);
+  await page.evaluate((changes) => window.seymour.library.change(changes), [
+    { o: 'put', t: 'Feeds', k: 'bridges-blog', v: { FeedType: 'Blogs', Name: 'Bridges weekly', FeedURL: 'https://bridges.example/feed.xml', FeedFormat: 'RSS', Status: 'Paused', CreatedAt: 1_700_000_000_000 } },
+    { o: 'put', t: 'Items', k: 'bridges-1', v: { FeedID: 'bridges-blog', Name: 'Bridges this week', PublishedAt: Date.now(), 'ItemBodies.ExternalID': 'b1', FiledBy: 'Feed', CreatedAt: 1_700_000_000_000,
+      'ItemBodies.Content': `<p>First, <a href="https://www.youtube.com/watch?v=${VIDS.gyro}">the gyroscope one</a>. Then <a href="https://example.com/more">more reading</a>.</p><iframe src="https://www.youtube.com/embed/${VIDS.bridge}"></iframe>` } },
+  ]);
+  await page.goto(served.origin + '/item/bridges-1', { waitUntil: 'networkidle' });
+  await page.waitForSelector(`.reader a[data-seymour-video="${VIDS.gyro}"]`);
+  const outbox = () => page.evaluate(() => window.seymour.library.query('sync.status').then((s) => s.outbox));
+  const before = await outbox();
+  // A video that isn't in the library: it plays over the article, titled by the link, and
+  // nothing is kept for it.
+  await page.locator(`.reader a[data-seymour-video="${VIDS.gyro}"]`).click();
+  await page.waitForSelector('dialog.video.video--full[open] iframe');
+  const src = new URL(await page.locator('dialog.video iframe').getAttribute('src'));
+  assert.equal(src.origin + src.pathname, `https://www.youtube-nocookie.com/embed/${VIDS.gyro}`);
+  assert.equal(await page.locator('#video-title').textContent(), 'the gyroscope one');
+  assert.ok(page.url().endsWith('/item/bridges-1'), 'the article stays');
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate((key) => window.seymour.library.query('items.one', { key }), `link:${VIDS.gyro}`), null);
+  assert.equal(await outbox(), before, 'nothing written for it');
+  // The embedded video is in the library: it plays as itself, from where it stopped.
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.video.video--mini[open]');
+  await page.locator(`.reader a[data-seymour-video="${VIDS.bridge}"]`).click();
+  await page.waitForFunction((id) => document.querySelector('dialog.video iframe')?.getAttribute('src')?.includes(`/embed/${id}`), VIDS.bridge);
+  const again = new URL(await page.locator('dialog.video iframe').getAttribute('src'));
+  assert.equal(again.searchParams.get('start'), '30');
+  assert.match(await page.locator('#video-title').textContent(), /The bridge/);
+  // Any other link opens in a new tab, as before.
+  assert.equal(await page.locator('.reader a[href="https://example.com/more"]').getAttribute('target'), '_blank');
+  assert.ok(!outside.some((u) => u.startsWith('https://www.youtube.com/watch')), outside.join(', '));
+  assert.deepEqual(errors, []);
+  await context.close();
+  yt.ready = false;
 });
 
 // Snapshots inside the browser's storage pool (docs/sync.md, "New devices"): the library
