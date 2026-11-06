@@ -388,6 +388,9 @@ SponsorBlock and DeArrow need no key. The device asks the relay
 (`/api/svc/sponsorblock/segments`, `/api/svc/dearrow/branding`) by the first 4 characters
 of the SHA-256 of the video's id, never the id, and the relay keeps each prefix's answer
 for everyone, as the permission email to their author said it would (docs/security.md).
+He gave permission on November 5, 2026, Premium included: commercial use, with its fee
+waived while Seymour is a small project. Ask him again before Seymour grows past that or
+charges for anything.
 
 Apple Podcasts' search needs no key: the device asks `itunes.apple.com` itself, or the
 relay's `/api/fetch` when Apple doesn't let the page read the answer.
