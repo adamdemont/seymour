@@ -35,6 +35,41 @@ test('a feed and its items arrive, count, list and read, through the merge', asy
   ops.close(); db.close();
 });
 
+test('a put sent again carries the rest of the row as it stands, so it goes out whole; your own changes stay; a row gone since sends nothing', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db);
+  ops.change('r1', [feed('f1'), { ...item('i1', 'f1', 1), v: { ...item('i1', 'f1', 1).v, ContentType: 'Video', VideoKind: 'Short', DurationSeconds: 61, 'ItemBodies.ImageURL': 'https://i.ytimg.com/old.jpg', 'ItemBodies.ItemURL': 'https://www.youtube.com/shorts/aaaaaaaaaaa' } }]);
+  ops.change('r2', [{ o: 'set', t: 'Items', k: 'i1', v: { ReadAt: 5, FavoritedAt: 6 } }, { o: 'set', t: 'Items', k: 'i1', v: { 'ItemBodies.Notes': '<p>mine</p>' } }]);
+  const before = db.selectValue('SELECT count(*) FROM SyncOutbox');
+  const r = ops.change('r3', [
+    { o: 'put', again: true, t: 'Items', k: 'i1', v: { Name: 'Renamed on YouTube', DurationSeconds: 62, 'ItemBodies.ImageURL': 'https://i.ytimg.com/new.jpg', 'ItemBodies.Details': '{"platformAt":7}' } },
+    { o: 'put', again: true, t: 'Items', k: 'gone-since', v: { Name: 'x' } },
+  ]);
+  assert.equal(r.applied, true);
+  const one = db.selectObject(`SELECT i.Name, i.ContentType, i.VideoKind, i.DurationSeconds, i.ReadAt, i.FavoritedAt, i.CreatedAt, b.ImageURL, b.ItemURL, b.Content, b.Notes, b.Details, b.ExternalID
+    FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.Key = 'i1'`);
+  assert.deepEqual(one, {
+    Name: 'Renamed on YouTube', ContentType: 'Video', VideoKind: 'Short', DurationSeconds: 62, ReadAt: 5, FavoritedAt: 6, CreatedAt: 1_700_000_000_000,
+    ImageURL: 'https://i.ytimg.com/new.jpg', ItemURL: 'https://www.youtube.com/shorts/aaaaaaaaaaa', Content: '<p>Hello</p>', Notes: '<p>mine</p>', Details: '{"platformAt":7}', ExternalID: 'e1',
+  });
+  // One change went out, for the row that's here: a whole put, its feed by key, as any device's put.
+  const sent = db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').slice(before).map((c) => JSON.parse(c));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].o, 'put');
+  assert.equal(sent[0].v.FeedID, 'f1');
+  assert.equal(sent[0].v['ItemBodies.Content'], '<p>Hello</p>');
+  assert.equal(sent[0].v.CreatedAt, 1_700_000_000_000);
+  assert.ok(!('again' in sent[0]) && !('ReadAt' in sent[0].v) && !('ItemBodies.Notes' in sent[0].v), 'only the put\'s own columns');
+  // On another device it lands as any put: the fresh details, and the marks it already had.
+  const db2 = await openLibrary();
+  const other = new LibraryOps(db2);
+  for (const c of db.selectValues('SELECT Change FROM SyncOutbox ORDER BY Seq').map((x) => JSON.parse(x))) other.merger.apply(c);
+  assert.deepEqual(db2.selectObject("SELECT i.Name, i.FavoritedAt, b.ImageURL, b.Notes FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.Key = 'i1'"),
+    { Name: 'Renamed on YouTube', FavoritedAt: 6, ImageURL: 'https://i.ytimg.com/new.jpg', Notes: '<p>mine</p>' });
+  assert.throws(() => ops.change('r4', [{ o: 'set', again: true, t: 'Items', k: 'i1', v: { ReadAt: 1 } }]), /Only a put/);
+  ops.close(); db.close(); other.close(); db2.close();
+});
+
 test('a request sent twice applies once', async () => {
   const db = await openLibrary();
   const ops = new LibraryOps(db);

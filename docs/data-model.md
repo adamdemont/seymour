@@ -302,7 +302,7 @@ downloaded. It belongs to its item: same key, synced with it.
 | `ItemBodies.AreaText` | added | Alerts: the area affected. Incidents: the service affected. |
 | `ItemBodies.RepostOf` | added | Social posts: the post it boosts or quotes (author, address, when), as JSON |
 | `ItemBodies.ParentExternalID` | added | Discussions and posts: the message it replies to |
-| `ItemBodies.Details` | added | What only one type has, as JSON: a paper's authors, DOI and PDF; a recipe's ingredients, steps, times and servings; a collection object's creator, date and reuse rights |
+| `ItemBodies.Details` | added | What only one type has, as JSON: a paper's authors, DOI and PDF; a recipe's ingredients, steps, times and servings; a collection object's creator, date and reuse rights; for an item a platform filled in, when that was last fetched (`platformAt`) and whether it's gone from the platform (`gone`) |
 | `ItemBodies.Notes` | changes | Your notes, sanitized HTML |
 
 `EventDates`: every date an event happens on, worked out on each device from

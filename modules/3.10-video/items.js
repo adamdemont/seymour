@@ -100,6 +100,32 @@ export function fromList(v, shorts) {
   };
 }
 
+/**
+ * A video's details fetched again (core/platform-refresh.js), as the columns its
+ * put carries: everything that came from YouTube, as YouTube has it now. A Short stays a
+ * Short (that came from the feed's link). Gone (deleted, or private now): all of it goes,
+ * and the title becomes the video's address, which is all that's left of it.
+ * @param {{ videoKind: string | null }} item
+ * @param {string} id
+ * @param {{ title: string, description: string | null, image: string | null, channel: string | null, duration: number | null, kind: string | null } | null} v YouTube's answer, null when it's gone
+ * @returns {{ values: Record<string, unknown>, gone?: boolean }}
+ */
+export function refreshed(item, id, v) {
+  const short = item.videoKind === 'Short';
+  if (!v) {
+    return {
+      gone: true,
+      values: { Name: watchUrl(id).replace(/^https:\/\/www\./, ''), AuthorName: null, DurationSeconds: null, VideoKind: short ? 'Short' : null, 'ItemBodies.Summary': null, 'ItemBodies.ImageURL': null },
+    };
+  }
+  return {
+    values: {
+      Name: (v.title || id).slice(0, 500), AuthorName: v.channel, DurationSeconds: v.duration && v.duration > 0 ? v.duration : null,
+      VideoKind: short ? 'Short' : v.kind, 'ItemBodies.Summary': describe(v.description), 'ItemBodies.ImageURL': v.image,
+    },
+  };
+}
+
 /** The address YouTube's player is framed from (3.10.6), with the options it takes. */
 export function embedUrl(/** @type {{ host: string, id: string, origin: string, start?: number, autoplay?: boolean, captions?: boolean, mute?: boolean, language?: string }} */ o) {
   const q = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', iv_load_policy: '3', origin: o.origin });

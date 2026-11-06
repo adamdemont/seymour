@@ -368,6 +368,17 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ before }) => [before],
   },
+  // Items whose platform details are due to be fetched again (core/platform-refresh.js),
+  // fetched longest ago first; one from before that was kept counts from when it was added.
+  'platform.refreshDue': {
+    sql: `SELECT i.Key AS key, b.ExternalID AS externalId, b.ItemURL AS url, i.VideoKind AS videoKind, b.Details AS details
+      FROM Items i JOIN Feeds f ON f.ID = i.FeedID JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE f.Platform = ? AND coalesce(json_extract(b.Details, '$.platformAt'), i.CreatedAt) < ?
+      ORDER BY coalesce(json_extract(b.Details, '$.platformAt'), i.CreatedAt) LIMIT ?`,
+    tables: ['Items', 'ItemBodies', 'Feeds'],
+    shape: 'rows',
+    bind: ({ platform = 'YouTube', before, limit = 5000 }) => [platform, before, limit],
+  },
   'housekeeping.trashDue': {
     sql: `SELECT 'Items' AS t, Key AS key FROM Items WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
       UNION ALL SELECT 'Feeds', Key FROM Feeds WHERE TrashedAt IS NOT NULL AND TrashedAt < ?

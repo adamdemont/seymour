@@ -175,7 +175,10 @@ holds up the library.
   (YouTube's first, v0.4): `fill` adds what the feed leaves out of new items before
   they're written, and `older` gives a page of history at a time to the core's
   older-items runner ([`core/older-items.js`](../core/older-items.js)), which carries on
-  after a reload from `Feeds.OlderItemsCursor`.
+  after a reload from `Feeds.OlderItemsCursor`. `refresh` (v0.5) fetches again what a
+  platform gave before its rules say it's too old to keep (YouTube: 30 days), once a day
+  with housekeeping ([`core/platform-refresh.js`](../core/platform-refresh.js)), written
+  as the items' puts sent again so one device's refresh serves them all.
 - **Downloads** of episodes and other large files run in a download worker that writes
   straight to the private file storage, resuming only the same file (spike 4). Built in
   v0.4 ([`workers/download.js`](../workers/download.js)): the tab in charge's offline
@@ -323,7 +326,7 @@ Video module (3.10, v0.4) brought finders, platforms and the floating player:
 | Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color, and its part of a feed's settings | Each of the fourteen feed types; a podcast's own playback |
 | Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
 | Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
-| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time | YouTube (v0.4), GitHub, Discourse, arXiv |
+| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4), GitHub, Discourse, arXiv |
 | Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles |
 | Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
 | Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |

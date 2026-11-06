@@ -50,7 +50,13 @@ const TOUCHES = new Map(Object.keys(SPEC).map((t) => {
 /** Raised when the library closes during a sync: the sync stops and says nothing. */
 class Closed extends Error { constructor() { super('The library closed.'); this.name = 'Closed'; } }
 
-/** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, unknown> }} LocalChange */
+/**
+ * again: a put to a row that's here already, carrying only what changed (a video's details
+ * fetched again, core/platform-refresh.js): the rest of its fixed columns are filled in from the row as it
+ * stands, so the put that goes out is a whole one, like any other. Nothing goes when the
+ * row isn't here any more.
+ * @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, unknown>, again?: boolean }} LocalChange
+ */
 
 /**
  * Where the library worker keeps database files besides the library itself: a snapshot
@@ -234,7 +240,14 @@ export class LibraryOps {
       const tables = new Set(['SyncOutbox']);
       for (const c of changes) {
         if (!SPEC[c.t]) throw new Error(`${c.t} doesn't sync`);
-        const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(c.v ? { v: c.v } : {}) };
+        let v = c.v;
+        if (c.again) {
+          if (c.o !== 'put' || !c.k || c.ks) throw new Error('Only a put to one row can be sent again');
+          const stands = this.fixedOf(c.t, c.k);
+          if (!stands) continue; // deleted since: nothing to send again
+          v = { ...stands, ...c.v };
+        }
+        const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(v ? { v } : {}) };
         // The same check other devices make (applyLog), so this version never sends a
         // change it would refuse itself.
         checkChange(change);
@@ -248,6 +261,31 @@ export class LibraryOps {
       this.setState('clock', JSON.stringify(this.clock.state()));
       return { applied: true, tables: [...tables] };
     });
+  }
+
+  /**
+   * A row's fixed columns as they stand here, the way a put carries them (links as keys),
+   * or null when the row isn't here.
+   * @param {string} t
+   * @param {string} k
+   * @returns {Record<string, unknown> | null}
+   */
+  fixedOf(t, k) {
+    const spec = /** @type {any} */ (SPEC)[t];
+    if (spec.linkKey) return null;
+    const row = this.db.selectObject(`SELECT * FROM ${t} WHERE ${spec.key} = ?`, [k]);
+    if (!row) return null;
+    /** @type {Record<string, any>} */ const parts = {};
+    for (const [table, fk] of Object.entries(spec.parts ?? {})) parts[table] = this.db.selectObject(`SELECT * FROM ${table} WHERE ${fk} = ?`, [row.ID]) ?? {};
+    /** @type {Record<string, unknown>} */ const out = {};
+    for (const col of spec.fixed) {
+      const dot = col.indexOf('.');
+      let value = dot > 0 ? parts[col.slice(0, dot)]?.[col.slice(dot + 1)] : row[col];
+      const ref = spec.refs?.[col];
+      if (ref && value != null) value = this.db.selectValue(`SELECT Key FROM ${ref} WHERE ID = ?`, [value]) ?? null;
+      out[col] = value ?? null;
+    }
+    return out;
   }
 
   // A change to an often-changing group replaces an unsent one to the same row and group

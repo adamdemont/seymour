@@ -25,7 +25,7 @@ const REOPEN_WAIT = 3000;
 const RESEND_AFTER = 2000;
 const now = () => performance.now();
 
-/** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, unknown> }} LocalChange */
+/** @typedef {import('../workers/library-ops.js').LocalChange} LocalChange */
 /** @typedef {{ role: string, leader: string | null, tab: string, open: boolean }} LibraryState */
 
 export class Library {

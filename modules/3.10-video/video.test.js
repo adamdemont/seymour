@@ -19,7 +19,7 @@ import blogs from '../1.1-blogs/module.js';
 import podcasts from '../3.5-podcasts/module.js';
 import video from './module.js';
 import { wanted, platformIdOf, uploadsOf, videoIdOf, isShortLink, channelFeed, playlistFeed } from './ids.js';
-import { refineYouTube, applyDetails, fromList, embedUrl, describe, SHORT_SECONDS } from './items.js';
+import { refineYouTube, applyDetails, fromList, embedUrl, describe, refreshed, SHORT_SECONDS } from './items.js';
 import settings from './settings.js';
 
 // The parts that ask the network reach the library client, which the app's build gives the
@@ -181,6 +181,31 @@ test('3.10.4: lengths, live and premiere come for up to 50 new videos in one req
   await platform.fill?.(later, UC);
   assert.ok(later.every((it) => it.duration === null));
   assert.deepEqual(applyDetails([{ ...later[0] }], [{ id: 'aaaaaaaaaaa', duration: 900, kind: 'Premiere' }]).map((it) => it.videoKind), ['Premiere']);
+});
+
+test('YouTube\'s 30-day rule: what came from YouTube is fetched again for 50 at a time, all of it; a Short stays a Short; a video that\'s gone keeps only its address', async () => {
+  answers['/api/svc/youtube/videos'] = (u) => json({ videos: [
+    { id: 'aaaaaaaaaaa', duration: 250, kind: null, title: 'The bridge, retitled', description: 'Now\nwith more', publishedAt: 0, image: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg', channel: 'Veritasium' },
+    { id: 'bbbbbbbbbbb', duration: 58, kind: null, title: 'A quick one', description: null, publishedAt: 0, image: null, channel: 'Veritasium' },
+  ].filter((v) => u.searchParams.get('ids')?.split(',').includes(v.id)) });
+  const due = [
+    { key: 'k1', externalId: 'yt:video:aaaaaaaaaaa', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', videoKind: null },
+    { key: 'k2', externalId: 'yt:video:bbbbbbbbbbb', url: 'https://www.youtube.com/shorts/bbbbbbbbbbb', videoKind: 'Short' },
+    { key: 'k3', externalId: 'yt:video:ccccccccccc', url: 'https://www.youtube.com/watch?v=ccccccccccc', videoKind: 'Live' },
+    { key: 'k4', externalId: 'not-youtube', url: 'https://vimeo.com/1', videoKind: null },
+  ];
+  const got = await platform.refresh?.(due);
+  const call = new URL(asked.find((a) => a.includes('/api/svc/youtube/videos')) ?? '');
+  assert.deepEqual([call.searchParams.get('ids'), call.searchParams.get('full')], ['aaaaaaaaaaa,bbbbbbbbbbb,ccccccccccc', '1'], 'one request, for the whole of each');
+  assert.deepEqual(got, [
+    { key: 'k1', values: { Name: 'The bridge, retitled', AuthorName: 'Veritasium', DurationSeconds: 250, VideoKind: null, 'ItemBodies.Summary': '<p>Now<br>with more</p>', 'ItemBodies.ImageURL': 'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg' } },
+    { key: 'k2', values: { Name: 'A quick one', AuthorName: 'Veritasium', DurationSeconds: 58, VideoKind: 'Short', 'ItemBodies.Summary': null, 'ItemBodies.ImageURL': null } },
+    { key: 'k3', gone: true, values: { Name: 'youtube.com/watch?v=ccccccccccc', AuthorName: null, DurationSeconds: null, VideoKind: null, 'ItemBodies.Summary': null, 'ItemBodies.ImageURL': null } },
+  ], 'what isn\'t a YouTube video isn\'t asked about, and isn\'t answered');
+  assert.equal(refreshed({ videoKind: 'Short' }, 'ddddddddddd', null).values.VideoKind, 'Short', 'that came from the feed\'s link, not YouTube\'s API');
+  // The day's allowance used up: it throws, and nothing changes until it's back.
+  answers['/api/svc/youtube/videos'] = () => json({ error: 'over_limit', resetsAt: Date.now() + 3600_000 }, 503);
+  await assert.rejects(platform.refresh?.(due) ?? Promise.reject(new Error('no part')), (e) => /** @type {any} */ (e).code === 'over_limit');
 });
 
 test('3.10.3: a channel\'s uploads come as items with the feed\'s own ids, 50 a page, Shorts by length', async () => {
