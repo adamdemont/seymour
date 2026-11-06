@@ -705,7 +705,7 @@ until they update.
 
 ## Appendix: where each v1 feature's data lives
 
-All 184 v1 features on the Features tab, by number. Each section's table lists the
+All 186 v1 features on the Features tab, by number. Each section's table lists the
 features that store data; the line under it names those that store nothing beyond
 settings, or nothing at all.
 
@@ -908,7 +908,9 @@ Nothing stored: 2.2.2 Forum search.
 Settings only, or nothing stored: 3.5.2 Podcast directories; 3.5.3 Podcast player;
 3.10.5 YouTube overlay player; 3.10.7 SponsorBlock (segments are asked for as a video
 plays); 3.10.8 DeArrow (titles and thumbnails are asked for as videos are listed, and
-shown in place of the feed's without being kept).
+shown in place of the feed's without being kept); 3.10.11 More SponsorBlock categories
+(your choice for each is a setting); 3.10.12 Chapters from descriptions (read from
+`ItemBodies.Summary` as the video plays).
 
 ### 4. Events and local
 
@@ -951,7 +953,7 @@ Nothing stored: 5.1.2 Software search.
 | # | Feature | Where its data lives |
 | --- | --- | --- |
 | 8.1.1 | OPML | `Feeds`, with `Categories` as folders |
-| 8.1.2 | Switcher imports | `Feeds`; Pocket items become items added by hand with `Items.SavedAt` |
+| 8.1.2 | Switcher imports | `Feeds`; Pocket's, Instapaper's and Omnivore's saved articles become items added by hand with `Items.SavedAt` (and `Items.ReadAt`, and their tags as `ItemTags`, where the file has them) |
 | 10.1.1 | Older items beyond the feed file | `Feeds.OlderItemsFetchedAt`, `Feeds.OlderItemsCursor` |
 | 10.2.1 | Audio format choice | `OfflineItems.Format` |
 | 13.1 to 13.5 | Google Drive, Dropbox, OneDrive, Box, a folder on your computer | Which one this device uses is a device setting; the folder you chose (13.5) is remembered by the browser for this device; sign-ins are kept outside the library, encrypted |
