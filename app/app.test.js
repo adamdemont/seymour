@@ -2278,6 +2278,70 @@ test('5.1, 5.1.1 and 5.1.3: a GitHub project\'s releases are Software, each with
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.8: Papers */
+
+// arXiv's RSS as the tests fake it: two new papers in cs.DL, the first with three authors.
+const ARXIV_FEED = 'https://rss.arxiv.org/rss/cs.DL';
+const arxivRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+<channel><title>cs.DL updates on arXiv.org</title><link>http://rss.arxiv.org/rss/cs.DL</link><description>cs.DL updates</description>
+<item><title>Reading Feeds at Scale</title><link>https://arxiv.org/abs/2411.01234</link><description>arXiv:2411.01234v1 Announce Type: new
+Abstract: We study how people read feeds, and why some of them keep reading for years while others stop after a week. Our findings suggest that readers who choose their own sources stay.</description>
+<guid isPermaLink="false">oai:arXiv.org:2411.01234v1</guid><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate><dc:creator>Ada Lovelace, Alan Turing, Grace Hopper</dc:creator></item>
+<item><title>A Note on Pitchers</title><link>https://arxiv.org/abs/2411.05678</link><description>arXiv:2411.05678v1 Announce Type: new
+Abstract: Short.</description><guid isPermaLink="false">oai:arXiv.org:2411.05678v1</guid><pubDate>${new Date(Date.now() - 7200_000).toUTCString()}</pubDate><dc:creator>Edsger Dijkstra</dc:creator></item>
+</channel></rss>`;
+
+test('6.1 and 6.1.1: arXiv\'s feed is Papers; each paper shows its authors, DOI and PDF above its abstract, which its card shows two lines of; its citation saves as BibTeX or RIS', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === ARXIV_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: arxivRss() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), ARXIV_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === ARXIV_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Papers', 'arXiv’s new papers']);
+  // The Papers list opens as cards with each abstract, two lines of it; the first author and "et al." on the row.
+  await page.goto(served.origin + '/items/type/Paper', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.card .card__snippet--two');
+  assert.match(await page.locator('.card', { hasText: 'Reading Feeds at Scale' }).locator('.card__snippet').textContent() ?? '', /^We study how people read feeds/);
+  const papers = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Paper' }));
+  assert.equal(papers.find((p) => p.name === 'Reading Feeds at Scale')?.author, 'Ada Lovelace et al.');
+  // The reader: authors, DOI and PDF up front.
+  const key = papers.find((p) => p.name === 'Reading Feeds at Scale').key;
+  await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.paper');
+  assert.match(await page.locator('.paper__authors').textContent() ?? '', /Ada Lovelace, Alan Turing, Grace Hopper$/);
+  assert.match(await page.locator('.paper__journal').textContent() ?? '', /^arXiv · \d{4}$/);
+  assert.equal(await page.locator('.paper a', { hasText: 'DOI 10.48550/arXiv.2411.01234' }).getAttribute('href'), 'https://doi.org/10.48550/arXiv.2411.01234');
+  assert.equal(await page.locator('.paper a', { hasText: 'Read the PDF' }).getAttribute('href'), 'https://arxiv.org/pdf/2411.01234');
+  // Its citation, as BibTeX by default.
+  const [bib] = await Promise.all([page.waitForEvent('download'), page.locator('.paper button', { hasText: 'Save the citation' }).click()]);
+  assert.equal(bib.suggestedFilename(), 'Reading Feeds at Scale.bib');
+  assert.match((await downloaded(bib)).toString(), /^@misc\{lovelace\d{4}reading,\n {2}title = \{Reading Feeds at Scale\},\n {2}author = \{Ada Lovelace and Alan Turing and Grace Hopper\}/);
+  // RIS, and last names first, once Settings, Papers says so.
+  await page.goto(served.origin + '/settings/papers', { waitUntil: 'networkidle' });
+  await page.waitForSelector('[aria-labelledby="setting-papers_citation-label"]');
+  await page.evaluate((changes) => window.seymour.library.change(changes), [...settingChanges('papers_citation', 'ris'), ...settingChanges('papers_author_names', 'lastFirst')]);
+  await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.paper');
+  assert.match(await page.locator('.paper__authors').textContent() ?? '', /Lovelace, Ada; Turing, Alan; Hopper, Grace$/);
+  const [risFile] = await Promise.all([page.waitForEvent('download'), page.locator('.paper button', { hasText: 'Save the citation' }).click()]);
+  assert.equal(risFile.suggestedFilename(), 'Reading Feeds at Scale.ris');
+  assert.match((await downloaded(risFile)).toString(), /^TY {2}- GEN\r\nTI {2}- Reading Feeds at Scale\r\nAU {2}- Ada Lovelace\r\nAU {2}- Alan Turing\r\n/);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');

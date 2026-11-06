@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.8 — papers (in progress)
+
+- **Follow new research.** arXiv's feeds (any subject, such as `rss.arxiv.org/rss/cs.AI`),
+  bioRxiv's and medRxiv's, and journals' feeds whose items carry DOIs are Papers. A
+  paper's card shows two lines of its abstract (Abstract in the list: hidden, two lines
+  or whole), and its row names the first author, with "et al." when there are more.
+- **Authors, DOI and PDF up front.** The reader puts every author, the journal and year,
+  the DOI and the PDF above the abstract. The PDF opens in the browser's viewer, on its
+  site, or downloads, as Open the PDF says; names can read last name first.
+- **Citations.** Copy or save a paper's citation as BibTeX or RIS (Citation format), ready
+  for LaTeX, Zotero, Mendeley or EndNote.
+
 ## v0.7 — releases (in progress)
 
 - **Follow the software you use.** Paste a project's releases feed from GitHub, GitLab,

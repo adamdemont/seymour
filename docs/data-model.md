@@ -959,7 +959,7 @@ Nothing stored: 5.1.2 Software search.
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 6.1.1 | Papers | `ItemBodies.Details` (authors, DOI, PDF link) and `ItemBodies.Summary` (the abstract); citations are made from them |
+| 6.1.1 | Papers | `ItemBodies.Details` as `{ "paper": { authors, doi, pdf, journal, arxiv, volume, issue, pages } }` and `ItemBodies.Summary` (the abstract, arXiv's announcement taken off); `Items.AuthorName` is the first author with "et al." past two; citations are made from them on the device |
 
 ### 7. Home
 

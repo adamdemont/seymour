@@ -16,6 +16,7 @@ import { length } from '@core/playback.js';
 import { OfflineBadge } from './Offline.jsx';
 import { openElsewhere } from './ItemRow.jsx';
 import { nameOf, imageOf } from '@core/shown.js';
+import { itemType } from '@core/modules.js';
 
 /** The words of a snippet, with its markup and entities gone. @param {string | null} html */
 function text(html) {
@@ -32,7 +33,10 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
   const minutes = setting('reading_time') !== false && row.words ? Math.max(1, Math.round(row.words / speed)) : 0;
   const exactDates = setting('dates') === 'exact';
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
-  const snippet = summaries ? text(row.snippet).slice(0, magazine ? 260 : 140) : '';
+  // A type can say how much of its summary a card shows (a paper's abstract, 6.1.1).
+  const shapeSetting = itemType(row.type)?.snippetSetting;
+  const shape = shapeSetting ? String(setting(shapeSetting) ?? '') : null;
+  const snippet = summaries && shape !== 'hidden' ? text(row.snippet).slice(0, shape ? 600 : magazine ? 260 : 140) : '';
   const picture = images ? imageOf(row) : null;
   return (
     <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
@@ -45,7 +49,7 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
           <span class="card__feed">{row.feedName ?? t('reader.noFeed')}</span>
         </div>
         <h2 class="item-title card__title"><a class="items__link" href={href} onClick={(e) => openElsewhere(e, row)}>{nameOf(row)}</a></h2>
-        {snippet && <p class="body card__snippet">{snippet}</p>}
+        {snippet && <p class={`body card__snippet${shape === 'two' || shape === 'whole' ? ` card__snippet--${shape}` : ''}`}>{snippet}</p>}
         <div class="card__foot meta">
           <time dateTime={new Date(row.publishedAt).toISOString()} title={exact(row.publishedAt)}>{exactDates ? exact(row.publishedAt) : when(row.publishedAt)}</time>
           {row.duration > 0 ? <span class="sy-num">{length(row.duration)}</span> : minutes > 0 && <span>{t('reader.minutes', { n: minutes })}</span>}
