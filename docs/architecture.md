@@ -328,6 +328,15 @@ which can't be switched off (Blogs):
   connections: [{ id: 'youtube', name, about, paused, setting: 'youtube_data', keyed: true, ownKey: { where: 'https://console.cloud.google.com/…' }, test: () => import('./connection-test.js') }],
 ```
 
+v0.7's Releases module (5.1) was the first of Phase 5's feed types, and needed three small
+additions: a refinement is told the feed's item type and platform (`refine(item, feed,
+{ itemType, platform })`), and runs before the checker picks out the new items, since it may
+give an item the id it's known by (a release, by its page, so the same release from the
+platform's history is the same item); a feed's items carry a version and whether it's a
+pre-release (`ParsedItem.version`, `.prerelease`, written to `ItemBodies.Version` and
+`Items.IsPrerelease`); and an item type can name its Default download format setting
+(`downloadSetting`), whose format the Download dialog offers first.
+
 ### What a module can add
 
 | Extension point | What it adds | Used by, for example |
@@ -336,7 +345,7 @@ which can't be switched off (Blogs):
 | Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
 | Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
 | Link players | Links in an item's text that play in Seymour instead of opening (0.7.25), by the attribute the sanitizer marks them with | YouTube (v0.5) |
-| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4), GitHub, Discourse, arXiv |
+| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Discourse, arXiv |
 | Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles |
 | Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
 | Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |
@@ -349,7 +358,7 @@ which can't be switched off (Blogs):
 | Tables | Its own tables, created by the schema's migrations whether it's on or off | Entertainment's `Titles` |
 | Log entries | Catalog entries with their tips and fixes | Every module that can fail |
 | Relay routes | A route under `/api/svc/` holding Seymour's key for its service | YouTube, TMDB, Podcast Index |
-| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index |
+| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index; GitHub with your own token, GitLab, Forgejo, PyPI (v0.7) |
 | Storage | A storage connector: list, read, write and remove the library's files | Google Drive, Dropbox, OneDrive, Box, a folder (13) |
 
 Everything a module adds is registered when the app starts, from the manifests, and

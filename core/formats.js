@@ -33,10 +33,12 @@ export const DOCUMENTS = ['docx', 'pdf', 'html', 'md', 'txt'];
  * (ItemTypePlug.downloads, core/modules.js).
  * @param {any} item items.one
  * @param {string[] | undefined} [own] the item type's list
+ * @param {string | null} [first] the format its type's Default download format setting picks, put first when it's one of them
  */
-export function formatsFor(item, own) {
+export function formatsFor(item, own, first = null) {
   const all = [...(item.mediaUrl ? ['published'] : []), ...(item.startTime ? ['ics'] : []), ...DOCUMENTS];
-  return own ? own.filter((f) => all.includes(f)) : all;
+  const list = own ? own.filter((f) => all.includes(f)) : all;
+  return first && list.includes(first) ? [first, ...list.filter((f) => f !== first)] : list;
 }
 
 /** A file name from a title, with what a file system treats specially taken out (docs/security.md). */

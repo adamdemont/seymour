@@ -1,0 +1,57 @@
+// The Software module's words (English, US).
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'feedType.Software': 'Software',
+  'software.reason.releases': 'A project’s releases on {site}',
+  'software.reason.tags': 'A project’s tags on {site}',
+  'software.reason.versions': { one: 'A version number as the title of {n} of {total} items', other: 'Version numbers as the titles of {n} of {total} items' },
+  'software.site.forgejo': 'Forgejo or Gitea',
+
+  'software.module.name': 'Software',
+  'software.module.about': 'Release feeds from GitHub, GitLab, Codeberg and other Forgejo or Gitea sites, and PyPI: each release’s version, pre-releases if you want them, and a project’s whole history.',
+
+  'software.reader.version': 'Version {version}',
+  'software.reader.prerelease': 'Pre-release',
+
+  'settings.section.software': 'Software',
+  'settings.section.software.intro': 'How releases are added and shown. A project’s whole history comes from the site it’s on; those sites are under Connections.',
+  'settings.software_prereleases': 'Include pre-releases',
+  'settings.software_prereleases.help': 'Betas, release candidates and nightly builds. Off: they aren’t added.',
+  'settings.software_show_version': 'Show the version above the notes',
+  'settings.software_show_version.help': 'The release’s version number, in large type, at the top of the reader.',
+  'settings.software_download_format': 'Default download format',
+  'settings.software_download_format.help': 'What the Download dialog offers a release first.',
+  'settings.software_download_format.md': 'Markdown',
+  'settings.software_download_format.docx': 'Word document',
+  'settings.software_download_format.pdf': 'PDF',
+  'settings.software_download_format.html': 'Web page',
+  'settings.software_download_format.txt': 'Plain text',
+
+  'software.connection.github': 'GitHub',
+  'software.connection.github.about': 'A project’s whole release history, and which releases are pre-releases. Asked straight from this device: 60 questions an hour, or 5,000 with your own token, which goes only to GitHub.',
+  'software.connection.gitlab': 'GitLab',
+  'software.connection.gitlab.about': 'A project’s whole release history, on GitLab.com or a GitLab of its own. Asked straight from this device.',
+  'software.connection.forgejo': 'Forgejo and Gitea',
+  'software.connection.forgejo.about': 'A project’s whole release history, and which releases are pre-releases, from Codeberg and other Forgejo or Gitea sites.',
+  'software.connection.pypi': 'PyPI',
+  'software.connection.pypi.about': 'Every version of a Python package, with when it came out.',
+  'software.connection.paused': 'A project’s whole release history',
+  'settings.software_github': 'GitHub',
+  'settings.software_github.help': 'Off: a project’s history isn’t fetched from GitHub, and its version says whether a release is a pre-release.',
+  'settings.software_gitlab': 'GitLab',
+  'settings.software_gitlab.help': 'Off: a project’s history isn’t fetched from GitLab.',
+  'settings.software_forgejo': 'Forgejo and Gitea',
+  'settings.software_forgejo.help': 'Codeberg and the other sites run on Forgejo or Gitea. Off: a project’s history isn’t fetched from them, and its version says whether a release is a pre-release.',
+  'settings.software_pypi': 'PyPI',
+  'settings.software_pypi.help': 'Off: a package’s earlier versions aren’t fetched.',
+
+  'software.problem.off': '{site} is switched off in Connections',
+  'software.problem.paused': 'Seymour has paused {site} for now',
+  'software.problem.unreachable': '{site} isn’t answering',
+  'software.problem.answered': '{site} answered {status}',
+  'software.problem.unreadable': '{site}’s answer couldn’t be read',
+  'software.problem.githubLimit': 'GitHub’s 60 questions an hour are used up until {time}; your own token, in Connections, allows 5,000',
+  'software.problem.githubOwnLimit': 'your GitHub token’s 5,000 questions an hour are used up until {time}',
+  'software.problem.githubToken': 'GitHub refused your token; check it in Connections',
+};

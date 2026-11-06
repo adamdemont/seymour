@@ -2171,6 +2171,90 @@ test('8.1.2: saved articles from Pocket or Instapaper become items: unread ones 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.7: Releases */
+
+// GitHub as the tests fake it: a project's releases feed, and its API's list of releases,
+// both readable by a web page as GitHub's are. Every question the API is asked is kept.
+const GH = { feed: '', releases: /** @type {any[]} */ ([]), asked: /** @type {{ url: string, auth: string | null }[]} */ ([]) };
+const GH_FEED = 'https://github.com/seymour-test/garden/releases.atom';
+const ghEntry = (/** @type {string} */ tag, /** @type {number} */ ago) => `<entry><id>tag:github.com,2008:Repository/42/${tag}</id><updated>${new Date(Date.now() - ago).toISOString()}</updated>
+<link rel="alternate" type="text/html" href="https://github.com/seymour-test/garden/releases/tag/${tag}"/><title>${tag}</title>
+<content type="html">&lt;h2&gt;Changes in ${tag}&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Faster watering&lt;/li&gt;&lt;/ul&gt;</content><author><name>ada</name></author></entry>`;
+const ghAtom = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:github.com,2008:https://github.com/seymour-test/garden/releases</id>
+<link type="text/html" rel="alternate" href="https://github.com/seymour-test/garden/releases"/><title>Release notes from garden</title>${entries.join('')}</feed>`;
+const ghRelease = (/** @type {string} */ tag, /** @type {number} */ ago, prerelease = false) => ({ tag_name: tag, name: tag, html_url: `https://github.com/seymour-test/garden/releases/tag/${tag}`, published_at: new Date(Date.now() - ago).toISOString(), author: { login: 'ada' }, body_html: `<p>Notes for ${tag}</p>`, prerelease, draft: false });
+
+async function openWithGitHub(/** @type {string} */ path) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === GH_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: cors, body: GH.feed });
+    if (u.hostname === 'api.github.com' && u.pathname === '/repos/seymour-test/garden/releases') {
+      GH.asked.push({ url: u.href, auth: req.headers().authorization ?? null });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(Number(u.searchParams.get('page') ?? 1) === 1 ? GH.releases : []) });
+    }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  return { page, context, outside, errors };
+}
+
+test('5.1, 5.1.1 and 5.1.3: a GitHub project\'s releases are Software, each with its version above its notes; its whole history comes from GitHub; pre-releases come only when wanted', { skip, timeout: 120_000 }, async () => {
+  GH.feed = ghAtom([ghEntry('v1.4.0-rc.1', 1800_000), ghEntry('v1.3.0', 3600_000)]);
+  GH.releases = [ghRelease('v1.4.0-rc.1', 1800_000, true), ghRelease('v1.3.0', 3600_000), ghRelease('v1.2.0', 30 * 86_400_000), ghRelease('v1.2.0-beta.1', 40 * 86_400_000, true), ghRelease('v1.1.0', 60 * 86_400_000)];
+  GH.asked = [];
+  const { page, context, outside, errors } = await openWithGitHub('/items/unread');
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), GH_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === GH_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Software', 'A project’s releases on GitHub']);
+  // The feed's release and the two older ones from GitHub's list; the pre-releases left out.
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Release' }).then((rows) => rows.length === 3));
+  await page.waitForTimeout(300);
+  const releases = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Release' }));
+  assert.deepEqual(releases.map((r) => r.name), ['v1.3.0', 'v1.2.0', 'v1.1.0'], 'the one in both the feed and the list is one item');
+  assert.ok(GH.asked.length >= 2 && GH.asked.every((a) => a.auth === null), 'GitHub asked from the page, with no token');
+  // Its version above its notes; the notes as the feed sent them.
+  const v130 = releases.find((r) => r.name === 'v1.3.0');
+  await page.goto(`${served.origin}/items/all/${v130.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.release__version');
+  assert.equal(await page.locator('.release__version').textContent(), 'Version 1.3.0');
+  assert.equal(await page.locator('.release__pre').count(), 0);
+  assert.match(await page.locator('.reader').textContent() ?? '', /Changes in v1\.3\.0.*Faster watering/);
+  // A release downloads as Markdown first, as Default download format says.
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.equal(await page.locator('form.download input[name="download-format"]').first().getAttribute('value'), 'md');
+  assert.equal(await page.locator('form.download input[name="download-format"]:checked').getAttribute('value'), 'md');
+  await page.keyboard.press('Escape');
+  // Settings, Software: its settings, with the Requirements' defaults.
+  await page.goto(served.origin + '/settings/software', { waitUntil: 'networkidle' });
+  await page.waitForSelector('#setting-software_prereleases');
+  assert.equal(await page.locator('#setting-software_prereleases').isChecked(), false);
+  assert.equal(await page.locator('#setting-software_show_version').isChecked(), true);
+  // Include pre-releases on: the feed's release candidate comes at the next check, marked.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('software_prereleases', true));
+  await page.evaluate((key) => window.seymour.library.request('check', { keys: [key] }, { write: true }), feed.key);
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Release' }).then((rows) => rows.some((r) => r.name === 'v1.4.0-rc.1')));
+  const rc = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Release' }))).find((r) => r.name === 'v1.4.0-rc.1');
+  await page.goto(`${served.origin}/items/all/${rc.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.release__pre');
+  assert.equal(await page.locator('.release__pre').textContent(), 'Pre-release');
+  assert.equal(await page.locator('.release__version').textContent(), 'Version 1.4.0-rc.1');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');
@@ -3116,7 +3200,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount']);
+    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);
