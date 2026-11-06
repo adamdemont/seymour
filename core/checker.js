@@ -10,7 +10,7 @@
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
-import { detectType, feedType, refineItems, platformOf, platformPart } from './modules.js';
+import { detectType, feedType, feedTypeOff, refineItems, platformOf, platformPart } from './modules.js';
 import { fetchOlder, startOlder } from './older-items.js';
 import { isAudio } from './media.js';
 import { cleanForLibrary, wordCount } from './clean.js';
@@ -243,6 +243,8 @@ export function checkFeeds({ all = false, keys } = {}) {
     const every = await checkEveryMinutes();
     /** @type {DueFeed[]} */ let due = await library.query('feeds.due', { all: all || !!keys, now });
     if (keys) due = due.filter((f) => keys.includes(f.key));
+    // A module that's switched off isn't checked: its feeds wait, as they were (0.13.1).
+    due = due.filter((f) => !feedTypeOff(f.type));
     let checked = 0, newItems = 0, failed = 0;
     const queue = [...due];
     const workers = Array.from({ length: Math.min(AT_ONCE, queue.length) }, async () => {

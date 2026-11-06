@@ -7,6 +7,7 @@ import { t } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { when, exact } from '@core/time.js';
 import { setting } from '@core/settings.js';
+import { imageProxyOn } from '@core/services.js';
 import { proxyImage } from '@security/sanitize.js';
 import { favorite } from '@core/actions.js';
 import { Icon } from './Icon.jsx';
@@ -35,7 +36,7 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
   const picture = images ? imageOf(row) : null;
   return (
     <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
-      {picture && <img class="card__image" src={setting('image_proxy') !== false ? proxyImage('')(picture) : picture} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+      {picture && <img class="card__image" src={imageProxyOn() ? proxyImage('')(picture) : picture} alt="" loading="lazy" referrerpolicy="no-referrer" />}
       <div class="card__body">
         <div class="card__meta meta">
           {color && <span class="sy-thread" style={`--uc:${color}`} />}

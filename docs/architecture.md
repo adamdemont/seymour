@@ -216,8 +216,8 @@ holds up the library.
 - **Fonts** (v0.5): Google Fonts you chose, in the browser's Cache Storage
   (`seymour.fonts`), under addresses of Seymour's own: they belong to no item, so they
   aren't offline copies (docs/security.md, "Fonts and site icons").
-- **Secrets** (cloud sign-ins, your own API keys, a library's unlocked key, a Premium
-  license key): the device's encrypted store, outside the library
+- **Secrets** (cloud sign-ins, your own API keys under `ownkey:<service>`, a library's
+  unlocked key, a Premium license key): the device's encrypted store, outside the library
   (docs/security.md).
 - **Small per-tab state** (a half-typed search, a tab's scroll position): sessionStorage,
   never anything that matters.
@@ -241,9 +241,8 @@ A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about any
 | `POST /api/fetch`, `GET /api/fetch` | One address passed straight through, Range requests included: pages, large feeds, media, and images through the image proxy | Spike 3, spike 4 |
 | `POST /api/fetch-batch` | Up to 12 small feeds in one request, streamed back as each is ready | Spike 3 |
 | `POST /api/auth/token` | Adds Seymour's secret to Google's and Microsoft's sign-ins, and stores nothing | Spike 2 |
-| `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), and which keyed services are ready | Spike 2 |
+| `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), which keyed services are ready, and, under `paused`, the remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as the `PAUSED_SERVICES` Cloudflare variable, with no app update; the app asks again every 10 minutes (docs/api-access.md, "Pausing a service") | Spike 2; pauses v0.5 |
 | `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
-| `GET /api/services` | The remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as a Cloudflare variable, with no app update | Phase 3 |
 | `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4). SponsorBlock's `segments` and DeArrow's `branding` (v0.4) hold no key and share each answer through the cache, under the relay's own limits | Phase 3 and 4, with each module |
 
 - **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
@@ -319,6 +318,16 @@ Video module (3.10, v0.4) brought finders, platforms and the floating player:
   itemTypes: [{ type: 'Video', reader, thumbnails: true, layout: 'cards', ownImage: true, external: (row) => row.url, lists: () => import('./lists.js') }],
 ```
 
+v0.5 brought the Connections and Modules screens' parts: a module's outside services, each
+with its switch, your own key if it takes one, and its test (loaded when Test is pressed);
+its name and a line on what it adds; and `base` for the type every other falls back to,
+which can't be switched off (Blogs):
+
+```js
+  label: () => t('video.module.name'), about: () => t('video.module.about'),
+  connections: [{ id: 'youtube', name, about, paused, setting: 'youtube_data', keyed: true, ownKey: { where: 'https://console.cloud.google.com/…' }, test: () => import('./connection-test.js') }],
+```
+
 ### What a module can add
 
 | Extension point | What it adds | Used by, for example |
@@ -339,6 +348,7 @@ Video module (3.10, v0.4) brought finders, platforms and the floating player:
 | Tables | Its own tables, created by the schema's migrations whether it's on or off | Entertainment's `Titles` |
 | Log entries | Catalog entries with their tips and fixes | Every module that can fail |
 | Relay routes | A route under `/api/svc/` holding Seymour's key for its service | YouTube, TMDB, Podcast Index |
+| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index |
 | Storage | A storage connector: list, read, write and remove the library's files | Google Drive, Dropbox, OneDrive, Box, a folder (13) |
 
 Everything a module adds is registered when the app starts, from the manifests, and
@@ -368,8 +378,18 @@ setting, which syncs, so a module is off on every device.
 
 - **Off means hidden and quiet:** its sidebar entries, screens, settings, setup step,
   widgets and search sources disappear; feeds of its types aren't checked; its relay
-  routes aren't called; its items leave lists, counts and search, the way the Trash's
-  do.
+  routes aren't called. The registry (`core/modules.js`) answers only from the modules
+  that are on, so everything a module adds goes with it in one place; its words, queries
+  and settings' definitions stay, so its data still reads correctly. Its items stay in
+  the quick views as plain items (decided in v0.5: taking them out of lists, counts and
+  search, the way the Trash's are, needs the running totals to know about modules, and
+  waits until a module needs it).
+- **Work that has to happen whether a module is on reaches it anyway:** `allModules()` is
+  the modules that are on, and `registeredModules()` is every module, on or off. Anything
+  that must run with a module off, such as refreshing YouTube data before YouTube's 30
+  days are up, walks `registeredModules()`.
+- **The base type can't be switched off:** Blogs (`base: true`), since every feed no other
+  module claims is a blog.
 - **Its data stays** until you delete it. The module manager offers to move it to the
   Trash, and switching the module back on brings everything back as it was.
 - **Modules that rely on it are named first,** and switching it off asks whether to

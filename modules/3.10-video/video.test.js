@@ -306,7 +306,9 @@ test('3.10.8: DeArrow\'s title and thumbnail when votes allow, asked by hash pre
 test('3.10.6: the YouTube section holds its settings with this slice\'s defaults', () => {
   assert.deepEqual(moduleSections(), ['podcasts', 'youtube']);
   const mine = moduleSettings().filter((d) => d.section === 'youtube');
-  assert.deepEqual(mine, settings);
+  assert.deepEqual(mine, settings.filter((d) => d.section === 'youtube'));
+  // YouTube's data on or off is in Connections (0.11.1), on by default; SponsorBlock and DeArrow keep their switches here.
+  assert.deepEqual(settings.filter((d) => d.section !== 'youtube').map((d) => [d.key, d.section, d.fallback]), [['youtube_data', 'connections', true]]);
   assert.deepEqual(Object.fromEntries(mine.map((d) => [d.key, d.fallback])), {
     youtube_privacy: true, youtube_start_immediately: true, youtube_player_size: 'medium', youtube_captions: false, youtube_mute: false,
     youtube_mark_read_played: true, youtube_shorts: 'hide', youtube_sponsorblock: true, youtube_dearrow: true,

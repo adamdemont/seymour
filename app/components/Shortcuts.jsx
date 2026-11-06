@@ -50,7 +50,7 @@ export function CommandPalette() {
     ...['unread', 'all', 'today', 'favorites', 'saved'].map((v) => ({ id: `view:${v}`, label: t(`items.${v}`), hint: t('palette.view'), run: go(`/items/${v}`) })),
     ...(/** @type {any[]} */ (feeds.result.value ?? [])).filter((f) => !f.trashedAt).map((f) => ({ id: `feed:${f.key}`, label: f.name, hint: t('palette.feed'), run: go(`/feeds/${encodeURIComponent(f.key)}`) })),
     ...(/** @type {any[]} */ (cats.result.value ?? [])).map((c) => ({ id: `cat:${c.key}`, label: c.name, hint: t(`organize.level.${c.level}`), run: go(`/items/category/${encodeURIComponent(c.key)}`) })),
-    ...['general', 'appearance', 'accessibility', 'reading', 'updates', 'storage', 'logs', 'shortcuts'].map((s) => ({ id: `settings:${s}`, label: t(`settings.section.${s}`), hint: t('settings.title'), run: go(`/settings/${s}`) })),
+    ...['general', 'appearance', 'accessibility', 'reading', 'updates', 'storage', 'connections', 'logs', 'modules', 'shortcuts'].map((s) => ({ id: `settings:${s}`, label: t(`settings.section.${s}`), hint: t('settings.title'), run: go(`/settings/${s}`) })),
     { id: 'act:check', label: t('items.checkNow'), hint: t('palette.action'), run: () => { checkNow(); } },
     { id: 'act:add', label: t('items.empty.addFeed'), hint: t('palette.action'), run: go('/add') },
     { id: 'act:import', label: t('feeds.import'), hint: t('palette.action'), run: go('/add?what=import') },

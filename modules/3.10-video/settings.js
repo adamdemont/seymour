@@ -15,4 +15,7 @@ export default [
   { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'] },
   { key: 'youtube_sponsorblock', section: 'youtube', type: 'switch', fallback: true },
   { key: 'youtube_dearrow', section: 'youtube', type: 'switch', fallback: true },
+  // YouTube's Data API (lengths, whole histories, @handles), on or off in Connections (0.11.1).
+  // SponsorBlock's and DeArrow's switches stay above; Connections shows them too.
+  { key: 'youtube_data', section: 'connections', type: 'switch', fallback: true },
 ];

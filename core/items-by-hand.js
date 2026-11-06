@@ -6,9 +6,18 @@ import { cleanForLibrary, wordCount } from './clean.js';
 import { cleanLink } from '../security/trackers.js';
 import { fetchFeed } from './checker.js';
 import { pageInfo } from './page-info.js';
+import { oembedAddress, oembedFor } from './oembed.js';
+import { serviceUsable } from './services.js';
 
-/** Reads a page's head for the form (Fill from the page). */
+/**
+ * Reads a page's head for the form (Fill from the page). A bare video or audio link asks
+ * its site's oEmbed first, when that's on in Connections (0.4.20).
+ */
 export async function fillFromPage(/** @type {string} */ url) {
+  if (oembedAddress(url) && (await serviceUsable('oembed'))) {
+    const o = await oembedFor(url).catch(() => null);
+    if (o) return { feed: false, title: o.title, description: null, author: o.author, image: o.image, site: o.site };
+  }
   const r = await fetchFeed({ url, fresh: true });
   if (r.ok && r.feed) return { feed: true, title: r.feed.title, description: r.feed.description, author: null, image: r.feed.image, site: null };
   if (!r.ok && r.code === 'feed.not-a-feed' && r.html) return { feed: false, ...pageInfo(r.html, r.finalUrl ?? url) };

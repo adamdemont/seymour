@@ -21,6 +21,7 @@
 import { signal, effect } from '@preact/signals';
 import { library } from './library.js';
 import { setting, setSetting, loaded } from './settings.js';
+import { imageProxyOn } from './services.js';
 import { playerPart } from './modules.js';
 import { t } from './catalog.js';
 import { baseOptions, clampSpeed, startAt, shouldSave, pastEnd, chapterAt } from './playback.js';
@@ -394,7 +395,7 @@ function mediaSession() {
   const item = current.value;
   if (!ms || !item) return;
   if (setting('lock_screen_controls') === false) { clearSession(); return; }
-  const art = item.image ? (setting('image_proxy') !== false ? proxyImage('')(item.image) : item.image) : null;
+  const art = item.image ? (imageProxyOn() ? proxyImage('')(item.image) : item.image) : null;
   ms.metadata = new MediaMetadata({ title: item.name, artist: item.feedName ?? '', album: t('app.name'), artwork: art ? [{ src: new URL(art, location.href).href, sizes: '512x512' }] : [] });
   /** @type {Record<string, (d: any) => void>} */
   const handlers = {

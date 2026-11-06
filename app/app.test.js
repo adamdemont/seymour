@@ -23,10 +23,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 
 // A feed the tests publish on the same origin, so the fetch worker reads it directly.
-const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]) };
+const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]), podcastHits: 0, piAsked: /** @type {{ q: string | null, headers: Record<string, any> }[]} */ ([]) };
 // The relay's YouTube routes (relay/src/youtube.js), as the video tests set them up: off
 // unless a test turns them on, so no other test asks for lengths.
-const yt = { ready: false, asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}), titles: /** @type {Record<string, string>} */ ({}), gone: /** @type {string[]} */ ([]) };
+const yt = { ready: false, paused: /** @type {string | null} */ (null), asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}), titles: /** @type {Record<string, string>} */ ({}), gone: /** @type {string[]} */ ([]) };
 /** SponsorBlock's and DeArrow's answers, by the hash prefix asked for, as the relay's routes give them; and what was asked. */
 const sb = { skipSegments: /** @type {Record<string, any>} */ ({}), branding: /** @type {Record<string, any>} */ ({}), asked: /** @type {string[]} */ ([]) };
 // The relay's /api/config (which providers it has ready) and its sign-in helper, answered
@@ -123,7 +123,7 @@ function serveDist() {
   const app = headers(APP);
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
-    if (url.pathname === '/__podcast') { res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' }); res.end(site.podcast); return; }
+    if (url.pathname === '/__podcast') { site.podcastHits = (site.podcastHits ?? 0) + 1; res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' }); res.end(site.podcast); return; }
     if (url.pathname === '/__image.png') { site.imageHits = (site.imageHits ?? 0) + 1; res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); res.end(IMAGE); return; }
     if (url.pathname === '/__cut.wav') { sendCut(req, res); return; }
     if (url.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
@@ -140,11 +140,15 @@ function serveDist() {
       if (target.hostname === 'fonts.googleapis.com' || target.hostname === 'fonts.gstatic.com') { sendFont(target, res); return; }
       // Video thumbnails, YouTube's and DeArrow's, through the image proxy.
       if (['i.ytimg.com', 'i2.ytimg.com', 'dearrow-thumb.ajay.app'].includes(target.hostname)) { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(IMAGE); return; }
+      // Connections' Test of the image proxy (core/connection-tests.js).
+      if (target.hostname === 'www.wikipedia.org') { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(IMAGE); return; }
       res.writeHead(404); res.end(); return;
     }
     if (url.pathname.startsWith('/api/svc/youtube/')) {
       yt.asked.push(url.pathname.slice('/api/svc/youtube/'.length) + url.search);
       const send = (body, status = 200) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+      // Paused by the owner, as the relay answers before asking YouTube (0.11.3).
+      if (yt.paused) return send({ error: 'paused', service: 'youtube', state: yt.paused, until: null }, 503);
       const q = url.searchParams;
       if (url.pathname.endsWith('/channel')) return (q.get('handle') === '@veritasium' || q.get('video')) ? send({ channelId: YT_CHANNEL, title: 'Veritasium', image: null }) : send({ error: 'not_found' }, 404);
       if (url.pathname.endsWith('/videos')) {
@@ -165,6 +169,8 @@ function serveDist() {
       return;
     }
     if (url.pathname === '/api/svc/podcastIndex/search') {
+      // What came with each search: your own key's signature, when there is one (0.11.2).
+      (site.piAsked ??= []).push({ q: url.searchParams.get('q'), headers: { ...req.headers } });
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ feeds: [{ id: 1, title: 'Pitcher Plant Weekly', url: 'https://pitchers.example/rss', author: 'Cy', image: null, episodeCount: 12 }] }));
       return;
@@ -1910,6 +1916,15 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   assert.ok((await page.evaluate(() => window.seymour.library.query('logs.recent', {}))).some((l) => l.code === 'items.refreshed' && JSON.parse(l.params).gone === 1));
   await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later + 60_000);
   assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 1, 'fresh for another 20 days');
+  // With Video switched off its videos stay, and YouTube's rules still apply to them: they're
+  // fetched again in time all the same (0.13.1).
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('modules_off', ['3.10']));
+  await until(page, () => !window.seymour.sections().includes('youtube'));
+  const whileOff = await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later + 21 * 86_400_000);
+  assert.deepEqual([whileOff.refreshed, whileOff.gone], [3, 1]);
+  assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 2);
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('modules_off', []));
+  await until(page, () => window.seymour.sections().includes('youtube'));
   yt.titles = {};
   yt.gone = [];
   assert.deepEqual(outside, []);
@@ -2885,14 +2900,424 @@ test('0.8.17: notices and Undo stay longer or until dismissed; single keys turn 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.5: Connections, Modules, General and Logs settings */
+
+/**
+ * A page whose outside services are faked as they answer a web page: YouTube's API and
+ * oEmbed and Apple's search let the page read them; Podcast Index here doesn't (as with no
+ * CORS header, the fetch fails), so your own key's signature goes through the relay. Anything else is refused
+ * and kept.
+ * @param {string} path
+ * @param {{ locale?: string, timezoneId?: string }} [opts]
+ */
+async function openWithServices(path, { locale, timezoneId } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...(locale ? { locale } : {}), ...(timezoneId ? { timezoneId } : {}) });
+  const outside = { youtube: /** @type {string[]} */ ([]), podcastIndex: /** @type {{ url: string, headers: Record<string, string> }[]} */ ([]), other: /** @type {string[]} */ ([]) };
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.hostname === 'www.googleapis.com') {
+      outside.youtube.push(u.href);
+      const bad = u.searchParams.get('key') === 'BAD-KEY-00000000';
+      return route.fulfill({ status: bad ? 400 : 200, contentType: 'application/json', headers: cors, body: JSON.stringify(bad ? { error: { errors: [{ reason: 'keyInvalid' }] } } : { items: [{ id: 'UCBR8-60-B28hp2BmDPdntcQ', snippet: { title: 'YouTube' } }] }) });
+    }
+    // Refused to the page, as a missing CORS header makes it: the fetch fails.
+    if (u.hostname === 'api.podcastindex.org') { outside.podcastIndex.push({ url: u.href, headers: req.headers() }); return route.abort(); }
+    if (u.hostname === 'itunes.apple.com') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
+    if (u.hostname === 'www.youtube.com' && u.pathname === '/oembed') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ title: 'Me at the zoo', author_name: 'jawed', thumbnail_url: 'https://i.ytimg.com/vi/jNQXAC9IVRw/hqdefault.jpg', provider_name: 'YouTube', html: '<iframe></iframe>' }) });
+    outside.other.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  return { context, page, errors, outside };
+}
+
+test('Connections: each outside service is on or off, says what it\'s for and tests with one button; your own YouTube key is kept encrypted here, shown masked, and goes to YouTube alone; your Podcast Index secret never leaves the device', { skip, timeout: 120_000 }, async () => {
+  yt.ready = true;
+  site.piReady = false;
+  site.piAsked = [];
+  yt.asked = [];
+  const { context, page, errors, outside } = await openWithServices('/settings/connections');
+  await page.waitForSelector('.connection[data-service="youtubeAccount"]');
+  assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
+    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount']);
+  // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
+  const account = page.locator('.connection[data-service="youtubeAccount"]');
+  assert.match(await account.textContent() ?? '', /Not available yet/);
+  assert.equal(await account.locator('button, input').count(), 0);
+  // Podcast Index has no key on Seymour's server here, so it's waiting for yours.
+  assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Not set up/);
+  // Test asks each one the cheapest real question: through the relay where Seymour's key or proxy is.
+  for (const id of ['imageProxy', 'oembed', 'applePodcasts', 'youtube', 'sponsorBlock', 'deArrow']) {
+    const card = page.locator(`.connection[data-service="${id}"]`);
+    await card.locator('button:has-text("Test")').click();
+    await card.locator('.connection__result:has-text("Working")').waitFor({ timeout: 10000 });
+  }
+  assert.ok(yt.asked.some((a) => a.startsWith('channel?handle=%40YouTube')), 'YouTube through the relay, with Seymour\'s key');
+  assert.deepEqual(outside.youtube, [], 'and not from the page');
+  // Off is off: the switch is in its card, and Test asks nothing.
+  const youtube = page.locator('.connection[data-service="youtube"]');
+  await youtube.locator('#setting-youtube_data').click({ force: true });
+  await page.waitForSelector('.connection[data-service="youtube"][data-state="off"]');
+  const asked = yt.asked.length;
+  await youtube.locator('button:has-text("Test")').click();
+  await youtube.locator('.connection__result:has-text("Switched off")').waitFor();
+  assert.equal(yt.asked.length, asked);
+  await youtube.locator('#setting-youtube_data').click({ force: true });
+  await page.waitForSelector('.connection[data-service="youtube"][data-state="on"]');
+  // Your own YouTube key: saved, tested at once, straight from the device to YouTube.
+  const KEY = 'MY-OWN-YT-KEY-9876wxyz';
+  await youtube.locator('button:has-text("Add your own key")').click();
+  await page.fill('#ownkey-youtube-key', KEY);
+  await youtube.locator('button[type="submit"]').click();
+  await youtube.locator('.connection__masked').waitFor();
+  assert.equal(await youtube.locator('.connection__masked').textContent(), '••••••••wxyz');
+  await youtube.locator('.connection__result:has-text("Working")').waitFor();
+  assert.equal(new URL(outside.youtube.at(-1) ?? '').searchParams.get('key'), KEY);
+  assert.equal(yt.asked.length, asked, 'the relay isn\'t asked with your key');
+  assert.match(await youtube.locator('.connection__status').textContent() ?? '', /your own key/);
+  assert.ok(!(await page.content()).includes(KEY), 'never on screen');
+  // Kept encrypted in the device's store, never in the library, so it never syncs.
+  const raw = await rawSecret(page, 'ownkey:youtube');
+  assert.deepEqual(raw.keys.sort(), ['data', 'iv']);
+  assert.ok(!Buffer.from(raw.data).toString('latin1').includes(KEY));
+  assert.ok(!JSON.stringify(await page.evaluate(() => window.seymour.library.query('settings.all'))).includes(KEY));
+  // A key YouTube refuses says so.
+  await youtube.locator('button:has-text("Replace")').click();
+  await page.fill('#ownkey-youtube-key', 'BAD-KEY-00000000');
+  await youtube.locator('button[type="submit"]').click();
+  await youtube.locator('.connection__result:has-text("refused the key")').waitFor();
+  // Podcast Index: your key and secret. Podcast Index doesn't let the page read it here, so
+  // the signature goes through the relay; the secret goes nowhere.
+  const pi = page.locator('.connection[data-service="podcastIndex"]');
+  await pi.locator('button:has-text("Add your own key")').click();
+  await page.fill('#ownkey-podcastIndex-key', 'MYPIKEY12345');
+  await page.fill('#ownkey-podcastIndex-secret', 'my-pi-secret-shh');
+  await pi.locator('button[type="submit"]').click();
+  await pi.locator('.connection__result:has-text("Working")').waitFor();
+  const signed = site.piAsked.at(-1)?.headers ?? {};
+  assert.equal(signed['x-seymour-auth-key'], 'MYPIKEY12345');
+  assert.match(String(signed['x-seymour-auth']), /^[0-9a-f]{40}$/);
+  assert.match(String(signed['x-seymour-auth-date']), /^\d{10}$/);
+  assert.ok(![...site.piAsked, ...outside.podcastIndex].some((r) => JSON.stringify(r).includes('my-pi-secret-shh')), 'the secret never leaves the device');
+  // Remove asks first, and the key is gone from the store.
+  await pi.locator('button:has-text("Remove the key")').click();
+  await answerDialog(page);
+  await pi.locator('button:has-text("Add your own key")').waitFor();
+  assert.equal(await rawSecret(page, 'ownkey:podcastIndex'), null);
+  assert.deepEqual(outside.other, []);
+  assert.deepEqual(errors, []);
+  yt.ready = false;
+  await context.close();
+});
+
+test('a service Seymour\'s server pauses stops everywhere with a plain notice and in Logs, and comes back with no update', { skip, timeout: 90_000 }, async () => {
+  site.piReady = true;
+  site.piAsked = [];
+  /** @type {any} */ (relay.config).paused = { podcastIndex: { state: 'down', until: null } };
+  const { context, page, errors } = await openWithServices('/add');
+  await page.waitForSelector('.sy-notice:has-text("Seymour has paused Podcast Index for now")');
+  await until(page, () => window.seymour.library.query('problems.open').then((ps) => ps.some((p) => p.code === 'connection.paused' && p.subject === 'connection:podcastIndex' && p.level === 'Warning')));
+  // Add searches only Apple Podcasts while it's paused, and nothing reaches Podcast Index.
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(site.piAsked, []);
+  await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
+  assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Paused by Seymour: it isn’t working right now/);
+  // The pause ends: the relay's next answer brings it back, with no reload, and the problem ends.
+  /** @type {any} */ (relay.config).paused = {};
+  await page.evaluate(() => window.seymour.refreshRelayConfig());
+  await page.waitForSelector('.connection[data-service="podcastIndex"][data-state="on"]');
+  await until(page, () => window.seymour.library.query('problems.open').then((ps) => !ps.some((p) => p.code === 'connection.paused')));
+  // A copy of Seymour that hasn't heard yet: the relay's route answers paused, and it pauses at once.
+  yt.ready = true;
+  yt.paused = 'closed';
+  const youtube = page.locator('.connection[data-service="youtube"]');
+  await youtube.locator('button:has-text("Test")').click();
+  await youtube.locator('.connection__result:has-text("Paused by Seymour")').waitFor();
+  await page.waitForSelector('.connection[data-service="youtube"][data-state="paused"]');
+  await page.waitForSelector('.sy-notice:has-text("Seymour has paused YouTube for now")');
+  yt.paused = null;
+  yt.ready = false;
+  delete (/** @type {any} */ (relay.config)).paused;
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sources and connections, stops its checks and keeps its data; the switch syncs; switched on, all is as it was', { skip, timeout: 120_000 }, async () => {
+  site.podcast = podcastWith(served.origin);
+  site.piReady = true;
+  const { context, page, errors } = await openWithServices('/items/unread');
+  const sub = await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), served.origin + '/__podcast');
+  assert.equal(sub.type, 'Podcasts');
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.frame__side a[href="/items/type/Episode"]');
+  const items = await page.evaluate(() => window.seymour.library.query('items.view', { view: 'all' }).then((r) => r.length));
+  await page.goto(served.origin + '/settings/modules', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.module[data-module="3.10"]');
+  assert.equal(await page.locator('#module-1-1').isDisabled(), true, 'Blogs, the base type, is always on');
+  assert.match(await page.locator('.module[data-module="3.5"]').textContent() ?? '', /Needs: Apple Podcasts, Podcast Index.*Relies on: no other module/);
+  assert.match(await page.locator('.module[data-module="3.10"]').textContent() ?? '', /Needs: YouTube, SponsorBlock, DeArrow/);
+  await page.locator('#module-3-5').click({ force: true });
+  await page.waitForSelector('.sy-notice:has-text("Podcasts switched off")');
+  assert.equal(await page.locator('#module-3-5').isChecked(), false);
+  // The switch is a synced setting, so every device follows it.
+  const row = await page.evaluate(() => window.seymour.library.query('settings.all').then((rs) => rs.find((r) => r.key === 'modules_off')));
+  assert.deepEqual([row.value, row.device], ['["3.5"]', 0]);
+  // Its settings section, sidebar entry, Add sources and connections are gone; its items stay.
+  assert.equal(await page.locator('.frame__side a[href="/settings/podcasts"]').count(), 0);
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  assert.equal(await page.locator('.frame__side a[href="/items/type/Episode"]').count(), 0);
+  assert.equal(await page.evaluate(() => window.seymour.library.query('items.view', { view: 'all' }).then((r) => r.length)), items, 'its data stays');
+  await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.connection[data-service="youtube"]');
+  assert.equal(await page.locator('.connection[data-service="podcastIndex"], .connection[data-service="applePodcasts"]').count(), 0);
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__body .sy-banner--danger');
+  // Its feeds aren't checked.
+  const hits = site.podcastHits;
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  assert.equal(site.podcastHits, hits);
+  // Switched on again, everything is back, and it's checked again.
+  await page.goto(served.origin + '/settings/modules', { waitUntil: 'networkidle' });
+  await page.locator('#module-3-5').click({ force: true });
+  await page.waitForSelector('.sy-notice:has-text("Podcasts switched on")');
+  assert.equal(await page.locator('.frame__side a[href="/settings/podcasts"]').count(), 1);
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  assert.ok(site.podcastHits > hits);
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.frame__side a[href="/items/type/Episode"]');
+  // Video off takes its YouTube section and its three services with it.
+  await page.evaluate(() => window.seymour.switchModule('3.10', false));
+  await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.connection[data-service="podcastIndex"]');
+  assert.equal(await page.locator('.connection[data-service="youtube"], .connection[data-service="sponsorBlock"], .connection[data-service="deArrow"]').count(), 0);
+  assert.equal(await page.locator('.frame__side a[href="/settings/youtube"]').count(), 0);
+  await page.evaluate(() => window.seymour.switchModule('3.10', true));
+  await page.waitForSelector('.frame__side a[href="/settings/youtube"]');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('General: Language lists what\'s translated; dates, times and numbers follow the device\'s region or your formats; Use recommended settings and Reset to defaults ask first, with Undo', { skip, timeout: 120_000 }, async () => {
+  const { context, page, errors } = await openWithServices('/settings/general', { locale: 'de-DE', timezoneId: 'UTC' });
+  await page.waitForSelector('.general__sample');
+  assert.deepEqual(await page.locator('[aria-labelledby="setting-language-label"] [role="radio"]').allTextContents(), ['English (US)']);
+  // A German device: German numbers and dates, English words.
+  assert.equal(await page.locator('.general__sample').textContent(), '5 Nov 2026, 20:30 · 1.234.567,5 · Weeks start on Monday');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'en-US');
+  // An item's date in the list follows them too.
+  await page.evaluate((c) => window.seymour.library.change(c), [FEED, { ...ITEM, v: { ...ITEM.v, PublishedAt: Date.UTC(2026, 0, 5, 10, 0) } }]);
+  await page.goto(served.origin + '/items/all', { waitUntil: 'networkidle' });
+  const date = page.locator('tr.sy-row .sy-row__date').first();
+  await date.waitFor();
+  assert.deepEqual([await date.textContent(), await date.getAttribute('title')], ['5 Jan', '5 Jan 2026, 10:00']);
+  // Use recommended settings: what you changed on these screens goes back; how you arranged things stays.
+  await page.evaluate(async (c) => {
+    await window.seymour.library.change(c);
+    await window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'theme', values: { value: 'paper' } }]);
+  }, [...settingChanges('mark_read_on_open', false), ...settingChanges('columns', { feed: false, date: true, length: false })]);
+  await page.goto(served.origin + '/settings/general', { waitUntil: 'networkidle' });
+  await page.locator('.general button:has-text("Use recommended settings")').click();
+  await page.waitForSelector('[role="alertdialog"]');
+  assert.match(await page.locator('#dialog-body').textContent() ?? '', /puts 2 settings back.*Mark read when opened, Pick a theme/);
+  await page.locator('.sy-dialog button[type="submit"]').click();
+  await page.waitForSelector('.sy-notice:has-text("Using Seymour’s recommended settings: 2 settings changed")');
+  const values = () => page.evaluate(() => window.seymour.library.query('settings.all').then((rs) => Object.fromEntries(rs.map((r) => [r.key, r.value]))));
+  let v = await values();
+  assert.deepEqual([v.mark_read_on_open, v.theme, v.columns], ['null', 'null', '{"feed":false,"date":true,"length":false}']);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  // Undo puts them back.
+  await page.locator('.sy-notice button:has-text("Undo")').click();
+  await until(page, () => window.seymour.library.query('settings.all').then((rs) => rs.find((r) => r.key === 'mark_read_on_open')?.value === 'false'));
+  // Reset to defaults takes the arranging too; asking can be answered No.
+  await page.locator('.general button:has-text("Reset to defaults")').click();
+  await page.waitForSelector('[role="alertdialog"]');
+  assert.match(await page.locator('#dialog-body').textContent() ?? '', /takes away 3 changes/);
+  // Escape once the dialog has the focus, as a person would.
+  await page.waitForFunction(() => document.activeElement?.closest('.sy-dialog'));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[role="alertdialog"]', { state: 'detached' });
+  assert.equal((await values()).columns, '{"feed":false,"date":true,"length":false}');
+  await page.locator('.general button:has-text("Reset to defaults")').click();
+  await page.locator('.sy-dialog button[type="submit"]').click();
+  await page.waitForSelector('.sy-notice:has-text("Reset 3 settings to their defaults")');
+  v = await values();
+  assert.deepEqual([v.mark_read_on_open, v.theme, v.columns], ['null', 'null', 'null']);
+  // Your own formats: a 24-hour clock, the year first, weeks from Monday; numbers still the device's.
+  await page.locator('[aria-labelledby="setting-formats-label"] [role="radio"]:has-text("Choose my own")').click();
+  await page.locator('[aria-labelledby="setting-clock-label"] [role="radio"]:has-text("20:30")').click();
+  await page.locator('[aria-labelledby="setting-date_order-label"] [role="radio"]:has-text("2026 Nov 5")').click();
+  await page.locator('[aria-labelledby="setting-week_start-label"] [role="radio"]:has-text("Saturday")').click();
+  await page.waitForFunction(() => document.querySelector('.general__sample')?.textContent === '2026 Nov 5, 20:30 · 1.234.567,5 · Weeks start on Saturday');
+  await page.locator('[aria-labelledby="setting-clock-label"] [role="radio"]:has-text("8:30 PM")').click();
+  await page.waitForFunction(() => /^2026 Nov 5, 8:30\s(PM|pm) /.test(document.querySelector('.general__sample')?.textContent ?? ''));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.10.2: every setting has its control and a line of help in its section on the Settings screen', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  const list = await page.evaluate(() => window.seymour.settingsList());
+  const sections = await page.evaluate(() => window.seymour.sections());
+  const missing = [];
+  for (const section of sections) {
+    const keys = list.filter((d) => d.section === section && !d.hidden).map((d) => d.key);
+    if (!keys.length) continue;
+    const seen = new Set();
+    // Settings that show only in some states (the theme's schedule, your own formats) are looked for in each.
+    const states = section === 'appearance' ? [['theme_mode', 'one'], ['theme_mode', 'schedule']] : section === 'general' ? [['formats', 'device'], ['formats', 'own']] : [[null, null]];
+    for (const [key, value] of states) {
+      if (key) await page.evaluate(([k, v]) => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: k, values: { value: v } }]).then(() => window.seymour.library.change([{ o: 'put', t: 'Settings', k, v: { SettingValue: JSON.stringify(v), CreatedAt: 1 } }, { o: 'set', t: 'Settings', k, v: { SettingValue: JSON.stringify(v) } }])), [key, value]);
+      await page.goto(served.origin + `/settings/${section}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('h1#screen-title');
+      await page.waitForTimeout(150); // a panel that loads when first used
+      // The control (or, for a row of choices, its label) and the help line beside it.
+      for (const k of keys) if (await page.locator(`.sy-setting:has(#setting-${k}, #setting-${k}-label) .sy-setting__help`).count()) seen.add(k);
+    }
+    for (const k of keys) if (!seen.has(k)) missing.push(`${section}: ${k}`);
+  }
+  assert.deepEqual(missing, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.14.2: every problem\'s fix in the log catalog opens the screen or runs the action it names', { skip, timeout: 300_000 }, async () => {
+  const { CATALOG } = await import('../db/log-catalog.js');
+  const { FIX_ROUTES, FIX_WAITING } = await import('../core/fixes.js');
+  // YouTube paused for the walk, so its pause problem stays open across the screens (each
+  // start ends the pause problems of services Seymour's server doesn't mark).
+  /** @type {any} */ (relay.config).paused = { youtube: { state: 'down', until: null } };
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // What the fixes open in a new tab, kept across the screens the walk goes through.
+  await context.addInitScript(() => {
+    window.open = /** @type {any} */ ((/** @type {string} */ u) => { sessionStorage.setItem('opened', JSON.stringify([...JSON.parse(sessionStorage.getItem('opened') ?? '[]'), u])); return null; });
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const ready = () => page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.goto(served.origin + '/logs', { waitUntil: 'networkidle' });
+  await ready();
+  await page.evaluate((c) => window.seymour.library.change(c), [FEED, { ...ITEM, v: { ...ITEM.v, 'ItemBodies.ItemURL': 'https://fieldnotes.example/quiet' } }]);
+  const feedId = await page.evaluate(() => window.seymour.library.query('feeds.one', { key: 'feed-test' }).then((f) => f.id));
+  // One open problem for every code with a fix, about the feed, the item, a rule, YouTube or itself.
+  const codes = Object.entries(CATALOG).filter(([, e]) => e.subject && e.fixes.some(([a]) => !(a in FIX_WAITING)));
+  for (const [code, e] of codes) {
+    const names = [...new Set([e.message, e.tip, ...e.fixes.map((f) => f[1])].flatMap((s) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1])))];
+    const params = Object.fromEntries(names.map((n) => [n, { feed: 'Field Notes', site: 'fieldnotes.example', provider: 'Dropbox', kind: 'tag', item: 'The quiet comeback of feeds', service: 'YouTube' }[n] ?? 2]));
+    const extra = { feed: { feedId }, item: { about: 'item-test' }, rule: { about: 'rule-1' }, connection: { about: 'youtube' }, site: { about: 'fieldnotes.example' } }[e.subject] ?? { about: code };
+    await page.evaluate(([c, p, x]) => window.seymour.library.logProblem(c, p, x), [code, params, extra]);
+  }
+  const rows = await page.evaluate(() => window.seymour.library.query('problems.open'));
+  const ran = () => page.evaluate(async () => (await window.seymour.fixes()).fixesRun.slice());
+  const walked = [];
+  for (const [code, e] of codes) {
+    const p = rows.find((r) => r.code === code);
+    assert.ok(p, `${code} is open`);
+    for (const [action] of e.fixes) {
+      if (action in FIX_WAITING) continue;
+      const view = p.level === 'Error' ? '/logs' : '/logs/workedAround';
+      if (new URL(page.url()).pathname !== view) { await page.goto(served.origin + view, { waitUntil: 'networkidle' }); await ready(); }
+      const button = page.locator(`.sy-problem[data-code="${code}"] button[data-fix="${action}"]`);
+      await button.waitFor({ timeout: 10000 });
+      const before = (await ran()).length;
+      if (action === 'reload') {
+        await Promise.all([page.waitForEvent('load'), button.dispatchEvent('click')]);
+        await ready();
+        walked.push(action);
+        continue;
+      }
+      await button.dispatchEvent('click');
+      if (action in FIX_ROUTES) {
+        const want = FIX_ROUTES[action](p);
+        await page.waitForFunction((w) => location.pathname + location.search + location.hash === w, want, { timeout: 10000 }).catch(() => { throw new Error(`${code} → ${action} went to ${page.url()}, not ${want}`); });
+      } else {
+        await until(page, ([a, n]) => window.seymour.fixes().then((f) => f.fixesRun.length > n && f.fixesRun.at(-1) === a), [action, before]);
+        await page.waitForTimeout(150);
+        // What it opened or asked: a dialog is answered No, the Download dialog closed.
+        if (await page.locator('.sy-dialog').count()) { await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('.sy-dialog')); }
+        if (await page.locator('form.download').count()) await page.keyboard.press('Escape');
+        if (action === 'show-skipped') assert.equal(await page.locator(`.sy-problem[data-code="${code}"] .logs__detail--open`).count(), p.detail ? 1 : 0);
+      }
+      walked.push(action);
+    }
+  }
+  // Every fix the catalog names was carried out, and the outside pages opened in new tabs.
+  const named = new Set(codes.flatMap(([, e]) => e.fixes.map(([a]) => a)).filter((a) => !(a in FIX_WAITING)));
+  assert.deepEqual([...named].filter((a) => !walked.includes(a)), []);
+  const opened = await page.evaluate(() => JSON.parse(sessionStorage.getItem('opened') ?? '[]'));
+  for (const u of ['https://fieldnotes.example/', 'https://fieldnotes.example/quiet', 'https://web.archive.org/web/https://fieldnotes.example/quiet', 'https://www.dropbox.com/home']) assert.ok(opened.includes(u), `opened ${u}: ${opened.join(', ')}`);
+  delete (/** @type {any} */ (relay.config)).paused;
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.14.3: what to record is honored at once; how long to keep entries and request details reaches the clean-up, which runs again each day', { skip, timeout: 90_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  // The last clean-up was nearly a day ago, so the first comes a few seconds after opening.
+  await context.addInitScript(() => { try { if (!sessionStorage.getItem('seen')) { sessionStorage.setItem('seen', '1'); localStorage.setItem('seymour.housekeeping', String(Date.now() - 86_400_000 + 1000)); } } catch { /* none */ } });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/settings/logs', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  // Watch what the clean-up asks the logbook, and make "each day" a second.
+  await page.evaluate(async () => {
+    const lib = window.seymour.library;
+    const ask = lib.request.bind(lib);
+    /** @type {any} */ (window).__purges = [];
+    lib.request = (op, args, o) => { if (op === 'logPurge') /** @type {any} */ (window).__purges.push(args.opts); return ask(op, args, o); };
+    Object.assign(window.seymour.housekeeping, { everyMs: 1000, firstAfterMs: 200 });
+    await lib.deviceWrite([{ table: 'DeviceSettings', key: 'log_retention_days', values: { value: 1 } }, { table: 'DeviceSettings', key: 'log_request_days', values: { value: 2 } }]);
+  });
+  await until(page, () => /** @type {any} */ (window).__purges.length >= 2, undefined, { timeout: 20000 });
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__purges[0]), { keepDays: 1, keepRequestDays: 2 });
+  // The Requirements' defaults, as the screen shows them: everything recorded, kept forever, request details 7 days.
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'log_retention_days', values: { value: null } }, { table: 'DeviceSettings', key: 'log_request_days', values: { value: null } }]));
+  await page.waitForFunction(() => /** @type {HTMLSelectElement | null} */ (document.querySelector('#setting-log_retention_days'))?.value === '0');
+  assert.equal(await page.locator('#setting-log_level').inputValue(), 'Debug');
+  assert.equal(await page.locator('#setting-log_request_days').inputValue(), '7');
+  const logged = (/** @type {number} */ n) => page.evaluate((x) => window.seymour.library.query('logs.recent', { debug: true, level: null, area: null }).then((rs) => rs.some((r) => r.code === 'feeds.checked' && JSON.parse(r.params).checked === x)), n);
+  // Errors only: a normal entry isn't written. Everything: it is, and debug entries too.
+  await page.selectOption('#setting-log_level', 'Error');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.seymour.library.logEvent('feeds.checked', { checked: 71, newItems: 0 }, {}));
+  assert.equal(await logged(71), false);
+  await page.selectOption('#setting-log_level', 'Debug');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.seymour.library.logEvent('feeds.checked', { checked: 72, newItems: 0 }, {}));
+  await page.evaluate(() => window.seymour.library.logEvent('feed.type-detected', { feed: 'Field Notes', type: 'Blogs', reason: 'testing' }, {}));
+  assert.equal(await logged(72), true);
+  // Debug entries are kept but shown only when asked for.
+  await page.goto(served.origin + '/logs/timeline', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.logs__entry');
+  assert.equal(await page.locator('.logs__entry:has-text("Detected Field Notes")').count(), 0);
+  await page.goto(served.origin + '/logs/timeline?level=Debug', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.logs__entry:has-text("Detected Field Notes as Blogs")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
 const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
   '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment',
   '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod', '/items/offline', '/items/offline/a11y-0', '/trash/offline',
   '/settings/youtube', '/items/type/Video', '/items/type/Video/a11y-vid', '/feeds/a11y-yt',
-  // v0.5: General (tooltips), Accessibility and Shortcuts.
-  '/settings/general', '/settings/accessibility', '/settings/shortcuts'];
+  // v0.5: General, Accessibility, Connections, Shortcuts and Modules (some panels load as they open).
+  '/settings/general', '/settings/accessibility', '/settings/connections', '/settings/shortcuts', '/settings/modules'];
 const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
@@ -2966,6 +3391,20 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   for (const v of await check(null)) found.push(`A question: ${v}`);
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('[role="alertdialog"]').count(), 0);
+  // v0.5: Reset to defaults' question (0.10.4), with a changed setting to put back.
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'text_size', values: { value: 17 } }]));
+  await go('/settings/general');
+  await page.locator('button:has-text("Reset to defaults")').click();
+  await page.waitForSelector('[role="alertdialog"] form');
+  for (const v of await check(null)) found.push(`Reset to defaults: ${v}`);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.seymour.library.deviceWrite([{ table: 'DeviceSettings', key: 'text_size', values: { value: null } }]));
+  // Connections with a key's form open (0.11.2) and a test's result showing (0.11.1).
+  await go('/settings/connections#youtube');
+  await page.waitForSelector('#ownkey-youtube-key');
+  await page.locator('.connection[data-service="oembed"] button:has-text("Test")').click();
+  await page.waitForSelector('.connection[data-service="oembed"] .connection__result:not(:empty)');
+  for (const v of await check(null)) found.push(`Connections, a key's form and a test: ${v}`);
   // The video overlay, full over the reader and then as the corner mini player (3.10.5).
   await go('/items/type/Video/a11y-vid');
   await page.locator('.video-part__poster').click();

@@ -542,6 +542,14 @@ New ones the data model relies on: `trash_empty_after_days` (above) and `modules
 the modules you've switched off (0.13.1). A module that's off keeps its data until you
 delete it.
 
+v0.5 adds, all synced: `language`, `formats` (`device` or `own`), `clock`, `week_start`
+and `date_order` (General, 0.12.2); `oembed`, `podcasts_apple_search`,
+`podcasts_index_search` and `youtube_data` (Connections, 0.11.1, beside `image_proxy`,
+which moved there from Reading). And, on this device, `log_request_days` (7, 1 to 30);
+`log_level` keeps the lowest level written (`Error`, `Warning`, `Normal` or `Debug`, the
+default). Your own keys for a service aren't settings: they're in the device's encrypted
+store (docs/security.md).
+
 **Device-only settings** (`DeviceSettings`), because they depend on the device:
 
 - Storage: recent-reading cache size (`recent_cache_items`), the green, red and

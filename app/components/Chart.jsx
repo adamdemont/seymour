@@ -1,8 +1,9 @@
 // Your own chart on the Dashboard (0.9.4): a measure by a grouping, as bars, a line, a
 // doughnut or a table; drawn with SVG and CSS, no library.
 
-import { t, num } from '@core/catalog.js';
+import { t, num, firstDayOfWeek } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
+import { monthLabel } from '@core/time.js';
 
 export const MEASURES = ['items', 'unread', 'read', 'favorites'];
 export const GROUPINGS = ['category', 'feed', 'type', 'author', 'month', 'weekday'];
@@ -12,7 +13,10 @@ const HUES = [140, 210, 30, 290, 0, 60, 180, 330, 100, 240, 20, 270];
 /** @param {{ definition: { measure: string, grouping: string, style: string }, from: number, categoryKey: string | null }} props */
 export function Chart({ definition, from, categoryKey }) {
   const q = useQuery('dashboard.chart', { grouping: definition.grouping, measure: definition.measure, from, categoryKey });
-  const rows = /** @type {{ label: string, value: number }[]} */ (q.result.value ?? []).map((r) => ({ ...r, label: definition.grouping === 'weekday' ? t(`dashboard.weekday.${r.label}`) : definition.grouping === 'type' ? t(`type.${r.label}`) : r.label || t('items.uncategorized') }));
+  /** @type {{ label: string, value: number }[]} */ let raw = q.result.value ?? [];
+  // Weekdays from the first day of the week, months and weekdays in the formats chosen (0.12.2).
+  if (definition.grouping === 'weekday') { const first = firstDayOfWeek() % 7; raw = [...raw].sort((a, b) => ((Number(a.label) - first + 7) % 7) - ((Number(b.label) - first + 7) % 7)); }
+  const rows = raw.map((r) => ({ ...r, label: definition.grouping === 'weekday' ? t(`dashboard.weekday.${r.label}`) : definition.grouping === 'month' ? monthLabel(String(r.label)) : definition.grouping === 'type' ? t(`type.${r.label}`) : r.label || t('items.uncategorized') }));
   if (!rows.length) return <p class="caption muted">{t('dashboard.widget.empty')}</p>;
   const max = Math.max(1, ...rows.map((r) => r.value));
   const total = rows.reduce((a, r) => a + r.value, 0);

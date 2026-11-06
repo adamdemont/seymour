@@ -5,6 +5,7 @@
 // Everything with a screen or a request loads the first time it's needed; this manifest,
 // its settings, detection, the address recognizer and its words load with the app.
 
+import { t } from '../../core/catalog.js';
 import catalog from './catalog.js';
 import settings from './settings.js';
 import { detect } from './detect.js';
@@ -21,10 +22,14 @@ const video = {
   lists: () => import('./lists.js'),
 };
 
+const test = (/** @type {'youtube' | 'sponsorBlock' | 'deArrow'} */ which) => () => import('./connection-test.js').then((m) => ({ default: m.TESTS[which] }));
+
 /** @type {import('../../core/modules.js').Module} */
 export default {
   id: '3.10',
   name: 'Video',
+  label: () => t('video.module.name'),
+  about: () => t('video.module.about'),
   reliesOn: [],
   services: ['youtube', 'sponsorBlock', 'deArrow'],
   premium: false,
@@ -39,6 +44,14 @@ export default {
   sections: ['youtube'],
   finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],
   platforms: [{ id: 'YouTube', recognize: platformIdOf, part: () => import('./platform.js') }],
+  // Its outside services on the Connections screen (0.11.1, 0.11.2). Signing in to YouTube
+  // to bring your subscriptions (3.10.9) waits for Google's verification.
+  connections: [
+    { id: 'youtube', name: () => t('video.connection.youtube'), about: () => t('video.connection.youtube.about'), paused: () => t('video.problem.paused'), setting: 'youtube_data', keyed: true, ownKey: { where: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com' }, test: test('youtube') },
+    { id: 'sponsorBlock', name: () => t('video.connection.sponsorBlock'), about: () => t('video.connection.sponsorBlock.about'), paused: () => t('video.connection.sponsorBlock.paused'), setting: 'youtube_sponsorblock', test: test('sponsorBlock') },
+    { id: 'deArrow', name: () => t('video.connection.deArrow'), about: () => t('video.connection.deArrow.about'), paused: () => t('video.connection.deArrow.paused'), setting: 'youtube_dearrow', test: test('deArrow') },
+    { id: 'youtubeAccount', name: () => t('video.connection.account'), about: () => t('video.connection.account.about'), soon: () => t('video.connection.account.soon') },
+  ],
   refine: () => import('./refine.js'),
   catalog,
 };

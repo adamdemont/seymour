@@ -47,6 +47,7 @@ below ([Where each feature lives](#where-each-feature-lives)).
 | **Players** | The audio player docked at the bottom once something plays (0.7.27, 3.5.3); YouTube's overlay player, which shrinks to a corner mini-player (3.10.5) | A bar above the bottom bar, giving way while the reader shows the same episode; video goes full width |
 | **Notices** | What just happened, with Undo (0.1.3) | Above the bottom bar |
 | **Banners** | Offline, Reconnect, an update ready (0.2.3, 0.3.1, 0.3.6) | Under the top bar |
+| **Paused services** | A notice when Seymour's server pauses a service in use, once per pause, with Connections (0.11.3); the problem stays in Logs under Worked around until it ends | Above the bottom bar |
 
 **The sync status** shows Synced, Syncing, Offline with how many changes are waiting, or
 a problem; selecting it opens Sync and data (0.3.6).
@@ -369,7 +370,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 
 | Section | What's in it |
 | --- | --- |
-| General | Language and formats (0.12.2), tooltips: On, Slower or Off (0.8.11), Open Seymour to, Use recommended settings and Reset to defaults (0.10.3, 0.10.4), rerun setup |
+| General | Language and formats (0.12.2): Language (American English, alone so far) and Dates, times and numbers, following the device or your own clock, first day of the week and date order, with a line showing how they look; tooltips: On, Slower or Off (0.8.11), Open Seymour to; Use recommended settings and Reset to defaults (0.10.3, 0.10.4), each asking first, with Undo; rerun setup |
 | Appearance | Theme and the day and night schedule (0.8.5); fonts for the interface and the reading text, Google Fonts included, each with the built-in font that stands in, and keeping them on the device (0.8.7); text size, spacing, line spacing, table rows, corners, reading width, title weight, thumbnails and sidebar width (0.8.9); display options (0.8.10); high contrast and reduced motion, each Follow the device, On or Off (0.8.13); then Your themes: New theme opens the custom theme editor, and each theme has Edit, Export and Delete, with Import a theme (0.8.6). The accent is a custom theme's for now |
 | Accessibility | Following the device (0.8.14); the vision options: larger targets, the stronger focus outline, underlined links, shapes as well as colors, reduced transparency, wider spacing, Atkinson Hyperlegible (0.8.15); reading and listening aids: captions always on, the reading guide, no autoplay anywhere (0.8.16); motor and attention aids: how long notices and Undo stay, announcements for screen readers (0.8.17). A link to Appearance for high contrast and reduced motion |
 | Reading | Layouts, marking read, what selecting does, swipe actions, where links open (0.7.26), duplicates, sensitive content |
@@ -377,11 +378,11 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
 | Storage and offline | The Storage screen first (below), then cleanup and the Trash, the recent-reading cache (0.3.4), data saver (0.3.12), where downloads go (0.3.14), and the meter's levels and the stop-downloads level (0.3.8, 0.3.9) |
 | Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
-| Connections | Each outside service on or off, its options, a test, your own keys (0.11.1, 0.11.2), services paused by the relay (0.11.3), Connect your YouTube account (3.10.9), the image proxy (0.4.21) and oEmbed (0.4.20) |
-| Logs | What to record and how long to keep it (0.14.3) |
+| Connections | A card per outside service in use, the core's and those of the modules that are on: what it's for, its state (on, off, paused by Seymour, not set up, on with your own key), its switch, Test with what it found, and your own key where it takes one, shown masked, with Replace and Remove (0.11.1, 0.11.2, 0.11.3). The image proxy (0.4.21), oEmbed (0.4.20), Apple Podcasts, Podcast Index, YouTube, SponsorBlock, DeArrow, and Connect your YouTube account (3.10.9), listed as not yet available. `#<service>` opens at its card |
+| Logs | What to record (Errors only, Warnings and errors, Normal, Everything), Keep log entries for, Keep request details for (0.14.3) |
 | Dashboard | Widgets and the time range |
 | Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |
-| Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
+| Modules | Each module with what it adds, the outside services it needs, the modules it relies on and those that rely on it, and its switch; Blogs, the base type, is always on (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
 | Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow |
 | About | The version, licenses, the privacy policy, terms and help |

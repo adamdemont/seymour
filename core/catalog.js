@@ -10,27 +10,81 @@
 // A catalog value is a string, with {name} holes, or an object of plural forms
 // ({ one: '{n} item', other: '{n} items' }) chosen by Intl.PluralRules for the number in
 // values.n. Numbers in holes are formatted for the locale.
+//
+// Formats (0.12.2): the words are the catalog's language; dates, times and numbers are
+// written as that language is written in this device's region (en-US words on a German
+// device give "5 Nov" and "1.204"), or with the clock, first day of the week and date
+// order chosen in General settings (core/language.js sets them). Every date and number on
+// screen goes through num() here and core/time.js, so they all change together.
 
 /** @typedef {string | { zero?: string, one?: string, two?: string, few?: string, many?: string, other: string }} Entry */
+/** @typedef {'mdy' | 'dmy' | 'ymd'} DateOrder */
 
 let locale = 'en-US';
 /** @type {Record<string, Entry>} */
 let entries = {};
 let plurals = new Intl.PluralRules(locale);
-let numbers = new Intl.NumberFormat(locale);
+let formatLocale = 'en-US';
+let numbers = new Intl.NumberFormat(formatLocale);
+/** @type {{ dateOrder: DateOrder | null, firstDay: number | null }} */
+let chosen = { dateOrder: null, firstDay: null };
 
 /** Installs a catalog. Keys missing from it keep English. */
 export function setCatalog(/** @type {string} */ loc, /** @type {Record<string, Entry>} */ cat) {
   locale = loc;
   entries = cat;
   plurals = new Intl.PluralRules(locale);
-  numbers = new Intl.NumberFormat(locale);
+  setFormats({});
 }
 
 export const getLocale = () => locale;
 
-/** A number in the locale's digits and grouping. */
-export const num = (/** @type {number} */ n) => numbers.format(n);
+/**
+ * The locale dates and numbers are written in: the words' language with a region (this
+ * device's, when formats follow it), and the chosen clock as a Unicode extension.
+ * @param {string} language the catalog's, 'en-US'
+ * @param {string | null | undefined} device the device's locale, navigator.language
+ * @param {'h12' | 'h23' | null} [clock]
+ */
+export function formatLocaleFor(language, device, clock = null) {
+  let region;
+  try { region = device ? new Intl.Locale(device).maximize().region : undefined; } catch { region = undefined; }
+  try {
+    const base = new Intl.Locale(language);
+    const tag = new Intl.Locale(base.language, { region: region ?? base.region, ...(clock ? { hourCycle: clock } : {}) }).toString();
+    return Intl.NumberFormat.supportedLocalesOf([tag]).length ? tag : language;
+  } catch { return language; }
+}
+
+/**
+ * Sets how dates, times and numbers are written. With nothing given, they're written as
+ * the catalog's language is in the United States.
+ * @param {{ device?: string | null, clock?: 'h12' | 'h23' | null, dateOrder?: DateOrder | null, firstDay?: number | null }} f
+ */
+export function setFormats({ device = null, clock = null, dateOrder = null, firstDay = null }) {
+  formatLocale = formatLocaleFor(locale, device, clock);
+  numbers = new Intl.NumberFormat(formatLocale);
+  chosen = { dateOrder, firstDay };
+}
+
+/** The locale for Intl's dates and numbers (core/time.js). */
+export const getFormatLocale = () => formatLocale;
+/** The date order chosen in General settings, or null to follow the locale. */
+export const getDateOrder = () => chosen.dateOrder;
+
+/** The first day of the week: 1 is Monday, 7 Sunday, as Intl.Locale's week info says. */
+export function firstDayOfWeek() {
+  if (chosen.firstDay) return chosen.firstDay;
+  try {
+    const l = /** @type {any} */ (new Intl.Locale(formatLocale));
+    const info = typeof l.getWeekInfo === 'function' ? l.getWeekInfo() : l.weekInfo;
+    if (Number.isInteger(info?.firstDay)) return info.firstDay;
+  } catch { /* an engine without week info */ }
+  return 7;
+}
+
+/** A number in the locale's digits and grouping, with Intl's options if given. */
+export const num = (/** @type {number} */ n, /** @type {Intl.NumberFormatOptions | undefined} */ options = undefined) => (options ? new Intl.NumberFormat(formatLocale, options).format(n) : numbers.format(n));
 
 /**
  * The words for a key, with values filled in. An unknown key returns the key itself,

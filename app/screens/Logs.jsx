@@ -2,23 +2,23 @@
 // buttons; then the timeline. Words come from the log catalog, so the logbook and the
 // screen can't disagree.
 
+import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
 import { library } from '@core/library.js';
 import { when, exact } from '@core/time.js';
-import { setting } from '@core/settings.js';
 import { render, help } from '../../db/log-catalog.js';
 import { Icon } from '../components/Icon.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
-import { route, navigate } from '@core/router.js';
-import { syncNow, reconnect } from '@core/sync.js';
+import { route } from '@core/router.js';
 import { LEVELS, AREAS } from '../../db/log-catalog.js';
-import { protect, retryCopies, downloadDialog } from '@core/offline.js';
+import { canFix } from '@core/fixes.js';
+import { EmptyState } from '../components/EmptyState.jsx';
+
+/** The fixes themselves, loaded the first time one is pressed. */
+const fixActions = () => import('@core/fix-actions.js');
 
 const VIEWS = ['attention', 'workedAround', 'timeline'];
-/** The fix buttons this version can carry out (db/log-catalog.js names them). */
-const FIXES = ['check-now', 'open-feed', 'sync-now', 'reconnect', 'sync-settings', 'open-storage', 'retry-download', 'redownload', 'request-protection', 'save-to-device', 'open-original', 'continue-older-items'];
-import { EmptyState } from '../components/EmptyState.jsx';
 
 const parse = (/** @type {string | null} */ s) => { try { return s ? JSON.parse(s) : {}; } catch { return {}; } };
 
@@ -27,28 +27,13 @@ function Problem({ p }) {
   const params = parse(p.params);
   const h = help(p.code, params);
   const danger = p.level === 'Error';
+  // Each fix opens its screen or runs where you are (core/fixes.js, 0.14.2).
+  const [showDetail, setShowDetail] = useState(false);
   async function fix(/** @type {string} */ action) {
-    if (action === 'check-now') await library.request('check', p.feedKey ? { keys: [p.feedKey] } : { all: true }, { write: true });
-    else if (action === 'open-feed' && p.feedKey) location.assign(`/feeds/${encodeURIComponent(p.feedKey)}`);
-    else if (action === 'sync-now') await syncNow();
-    else if (action === 'reconnect') { if (!(await reconnect())) navigate('/settings/data'); }
-    else if (action === 'sync-settings') navigate('/settings/data');
-    // Offline and downloads (0.3): an item's problem names it in its subject (item:<key>).
-    else if (action === 'open-storage') navigate('/settings/storage');
-    else if (action === 'request-protection') await protect();
-    else if (action === 'retry-download' || action === 'redownload') {
-      const key = String(p.subject ?? '').startsWith('item:') ? String(p.subject).slice(5) : null;
-      const rows = key ? await library.query('offline.forItem', { key }) : await library.query('offline.files');
-      await retryCopies(rows.filter((/** @type {any} */ r) => r.status === 'Failed' && (key || r.error === 'cleared') && !r.trashedAt).map((/** @type {any} */ r) => r.id));
-    } else if (action === 'save-to-device' && String(p.subject ?? '').startsWith('item:')) downloadDialog.value = { key: String(p.subject).slice(5), where: 'device' };
-    // An item's own page, in a new tab (a video that can't play inside Seymour opens on YouTube).
-    else if (action === 'open-original' && String(p.subject ?? '').startsWith('item:')) {
-      const row = await library.query('items.one', { key: String(p.subject).slice(5) });
-      if (row?.url) open(row.url, '_blank', 'noopener,noreferrer');
-    } else if (action === 'continue-older-items' && p.feedKey) await library.request('older', { key: p.feedKey }, { write: true });
+    if ((await (await fixActions()).runFix(action, p)) === 'detail') setShowDetail(true);
   }
   return (
-    <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`}>
+    <div class={`sy-problem ${danger ? 'sy-problem--danger' : 'sy-problem--warn'}`} data-code={p.code}>
       <div class="sy-problem__head caption">
         <span class="sy-problem__level label"><Icon name="warn" />{t(`logs.level.${p.level}`)}</span>
         <span class="sy-problem__area">{p.area}</span>
@@ -57,9 +42,9 @@ function Problem({ p }) {
       </div>
       <p class="sy-problem__msg body">{render(p.code, { ...params, phase: 'opened' })}</p>
       {h?.tip && <p class="sy-problem__tip meta">{h.tip}</p>}
-      {p.detail && <p class="caption muted logs__detail">{p.detail}</p>}
+      {p.detail && <p class={`caption muted logs__detail${showDetail ? ' logs__detail--open' : ''}`}>{p.detail}</p>}
       <div class="sy-problem__actions">
-        {(h?.fixes ?? []).filter((/** @type {any} */ f) => FIXES.includes(f.action)).map((/** @type {any} */ f) => <button key={f.action} class="sy-btn label" type="button" onClick={() => fix(f.action)}>{f.label}</button>)}
+        {(h?.fixes ?? []).filter((/** @type {any} */ f) => canFix(f.action)).map((/** @type {any} */ f) => <button key={f.action} class="sy-btn label" type="button" data-fix={f.action} onClick={() => fix(f.action)}>{f.label}</button>)}
         <span class="sy-gap" />
         <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => library.request('logDismiss', { problemId: p.id }, { write: true })}>{t('logs.dismiss')}</button>
         <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => library.request('logClose', { problemId: p.id }, { write: true })}>{t('logs.close')}</button>
@@ -69,7 +54,9 @@ function Problem({ p }) {
 }
 
 export function LogsScreen() {
-  const debug = setting('log_level') === 'Debug';
+  // Debug entries are recorded by default (Logs settings) but shown only when asked for,
+  // with the Debug level in the sidebar (docs/logs.md, "The Logs tab").
+  const debug = false;
   const view = VIEWS.includes(route.value.params.key ?? '') ? /** @type {string} */ (route.value.params.key) : 'attention';
   const level = LEVELS.includes(/** @type {any} */ (route.value.query.get('level'))) ? route.value.query.get('level') : null;
   const area = AREAS.includes(/** @type {any} */ (route.value.query.get('area'))) ? route.value.query.get('area') : null;

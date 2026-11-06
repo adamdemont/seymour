@@ -9,6 +9,7 @@ import { setFeed, updateAddress } from '@core/feed-actions.js';
 import { discoverFeeds } from '@core/discover.js';
 import { sanitizer$ } from '@core/clean.js';
 import { library } from '@core/library.js';
+import { route } from '@core/router.js';
 import { Icon } from '../components/Icon.jsx';
 
 const INTERVALS = ['', '15', '30', '60', '180', '360', '720', '1440', '0'];
@@ -30,7 +31,16 @@ function TypeSettings({ feed }) {
 export function FeedSettings({ feed }) {
   const [name, setName] = useState(feed.name);
   const [notes, setNotes] = useState(feed.notes ?? '');
+  const [address, setAddress] = useState(feed.url);
   const id = `feed-${feed.key.replace(/\W/g, '')}`;
+  // Change the address (feed.refused's fix, 0.14.2) opens here with the address chosen.
+  useEffect(() => {
+    if (route.value.query.get('edit') !== 'address') return;
+    const box = /** @type {HTMLInputElement | null} */ (document.getElementById(`${id}-address`));
+    box?.focus();
+    box?.select();
+  }, [id]);
+  const previous = (() => { try { return JSON.parse(feed.previousUrls ?? '[]'); } catch { return []; } })();
   return (
     <details class="feed__settings" open>
       <summary class="label">{t('feeds.settings')}</summary>
@@ -39,6 +49,12 @@ export function FeedSettings({ feed }) {
           <label class="body" for={`${id}-name`}>{t('feeds.rename')}</label>
           <span class="caption sy-setting__help">{t('feeds.rename.help')}</span>
           <input id={`${id}-name`} class="sy-input body" type="text" value={name} onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onChange={() => { if (name.trim() && name.trim() !== feed.name) setFeed(feed.key, { Name: name.trim() }); }} />
+        </div>
+        <div class="sy-setting">
+          <label class="body" for={`${id}-address`}>{t('feeds.address')}</label>
+          <span class="caption sy-setting__help">{t('feeds.address.help')}</span>
+          <input id={`${id}-address`} class="sy-input body" type="url" inputMode="url" spellcheck={false} value={address} onInput={(e) => setAddress(/** @type {HTMLInputElement} */ (e.currentTarget).value)}
+            onChange={() => { const next = address.trim(); if (/^https?:\/\/\S+$/i.test(next) && next !== feed.url) updateAddress(feed.key, feed.name, feed.url, next, previous); }} />
         </div>
         <div class="sy-setting">
           <label class="body" for={`${id}-every`}>{t('feeds.checkEvery')}</label>
@@ -80,6 +96,8 @@ export function FeedSettings({ feed }) {
 export function FindAddress({ feed }) {
   const [state, setState] = useState(/** @type {'idle' | 'looking' | 'found' | 'none'} */ ('idle'));
   const [found, setFound] = useState(/** @type {import('@core/discover.js').Found[]} */ ([]));
+  // Find its new address from Logs (0.14.2) starts looking as the feed's screen opens.
+  useEffect(() => { if (route.value.query.get('find') === '1') look(); }, []);
   async function look() {
     setState('looking');
     // The feed's own site first (where it lives), then the site it names.

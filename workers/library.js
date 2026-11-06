@@ -139,6 +139,7 @@ const OPS = {
   logDismiss: ({ problemId }) => ops?.logDismiss(problemId),
   logClose: ({ problemId }) => ops?.logClose(problemId),
   logPurge: ({ opts }) => ops?.logPurge(opts),
+  logRecord: ({ record }) => ops?.logRecord(record),
   dump: ({ tables }) => ops?.dump(tables),
   // Sync (docs/sync.md): connect to the place the page just kept (with a passphrase, for a
   // library locked with one or one made locked), sync now, or stop; lock the library, unlock

@@ -4,12 +4,15 @@
 // on this device. Charts are plain bars drawn with CSS, so nothing is fetched.
 
 import { useState } from 'preact/hooks';
-import { t, num } from '@core/catalog.js';
+import { t, num, firstDayOfWeek } from '@core/catalog.js';
 import { route, navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
 import { setting, setSetting } from '@core/settings.js';
 import { colorOf } from '@core/taxonomy.js';
-import { when } from '@core/time.js';
+import { when, dayLabel, hourLabel } from '@core/time.js';
+
+/** The days of the week (0 is Sunday) from the first one, as General settings or the device say (0.12.2). */
+export const weekdays = () => { const first = firstDayOfWeek() % 7; return Array.from({ length: 7 }, (_, i) => (first + i) % 7); };
 import { hrefFor } from '../components/Filters.jsx';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
@@ -93,7 +96,7 @@ export function DashboardScreen() {
   /** @type {Record<string, () => import('preact').JSX.Element>} */ const draw = {
     activity: () => <Widget id="activity" title={t('dashboard.w.activity')} empty={!act.length}>
       <div class="activity" role="group" aria-label={t('dashboard.w.activity')}>
-        {act.slice(-60).map((d) => { const max = Math.max(1, ...act.map((x) => x.published)); const said = `${d.day}: ${t('dashboard.published', { n: d.published })}, ${t('dashboard.read', { n: d.read })}`; return (
+        {act.slice(-60).map((d) => { const max = Math.max(1, ...act.map((x) => x.published)); const said = `${dayLabel(d.day)}: ${t('dashboard.published', { n: d.published })}, ${t('dashboard.read', { n: d.read })}`; return (
           <a key={d.day} class="activity__day" href={itemsHref({ from: d.day, until: d.day })} title={said} aria-label={said}>
             <span class="activity__bar" style={`height:${Math.round((d.published / max) * 100)}%`}><span class="activity__read" style={`height:${d.published ? Math.round((d.read / d.published) * 100) : 0}%`} /></span>
           </a>
@@ -112,9 +115,9 @@ export function DashboardScreen() {
     </Widget>,
     heatmap: () => <Widget id="heatmap" title={t('dashboard.w.heatmap')} empty={!heat.length}>
       <div class="heat" role="img" aria-label={t('dashboard.w.heatmap')}>
-        {[0, 1, 2, 3, 4, 5, 6].map((wd) => (
+        {weekdays().map((wd) => (
           <div key={wd} class="heat__row"><span class="caption muted heat__day">{t(`dashboard.weekday.${wd}`)}</span>
-            {Array.from({ length: 24 }, (_, h) => { const cell = heat.find((x) => x.weekday === wd && x.hour === h); const v = cell?.items ?? 0; return <span key={h} class="heat__cell" style={`opacity:${v ? 0.2 + 0.8 * (v / heatMax) : 0.06}`} title={`${t(`dashboard.weekday.${wd}`)} ${h}:00 — ${num(v)}`} />; })}
+            {Array.from({ length: 24 }, (_, h) => { const cell = heat.find((x) => x.weekday === wd && x.hour === h); const v = cell?.items ?? 0; return <span key={h} class="heat__cell" style={`opacity:${v ? 0.2 + 0.8 * (v / heatMax) : 0.06}`} title={`${t(`dashboard.weekday.${wd}`)} ${hourLabel(h)} — ${num(v)}`} />; })}
           </div>
         ))}
       </div>

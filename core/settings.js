@@ -26,9 +26,10 @@ import { customOf, paintColors } from './custom-themes.js';
  * @property {number} [max]
  * @property {number} [step]
  * @property {boolean} [device] kept on this device whatever the section
- * @property {'percent' | 'seconds' | 'pixels'} [unit] how a number reads beside its slider
+ * @property {'percent' | 'seconds' | 'pixels' | 'days'} [unit] how a number reads beside its slider
  * @property {{ to: string, when: unknown, value: unknown }} [yields] while setting `to` is `when`, this one is `value` and can't be changed (v0.5: No autoplay anywhere, Captions always on)
  * @property {(v: unknown) => unknown} [migrate] turns a value an earlier version kept into today's
+ * @property {boolean} [kept] the app's own record (setup done, the player's episode), not a choice: Reset to defaults leaves it
  */
 
 /** @type {readonly SettingDef[]} */
@@ -65,7 +66,7 @@ export const SETTINGS = [
   { key: 'dates', section: 'appearance', type: 'choice', fallback: 'relative', options: ['relative', 'exact'] },
   { key: 'opening_view', section: 'appearance', type: 'choice', fallback: 'unread', options: ['unread', 'all', 'today', 'dashboard'] },
   { key: 'dashboard_widgets', section: 'appearance', type: 'json', fallback: null, hidden: true },
-  { key: 'setup_done', section: 'appearance', type: 'json', fallback: false, hidden: true, device: true },
+  { key: 'setup_done', section: 'appearance', type: 'json', fallback: false, hidden: true, device: true, kept: true },
   { key: 'reader_width', section: 'appearance', type: 'json', fallback: 0, hidden: true, device: true },
   { key: 'focus_mode', section: 'reading', type: 'switch', fallback: false },
   { key: 'dyslexia_font', section: 'appearance', type: 'switch', fallback: false },
@@ -82,7 +83,6 @@ export const SETTINGS = [
   { key: 'reading_speed', section: 'reading', type: 'number', fallback: 230, min: 100, max: 500, step: 10 },
   { key: 'mark_read_on_open', section: 'reading', type: 'switch', fallback: true },
   { key: 'links_same_tab', section: 'reading', type: 'switch', fallback: false },
-  { key: 'image_proxy', section: 'reading', type: 'switch', fallback: true },
   { key: 'swipe_left', section: 'reading', type: 'choice', fallback: 'read', options: ['read', 'star', 'save', 'none'] },
   { key: 'swipe_right', section: 'reading', type: 'choice', fallback: 'save', options: ['read', 'star', 'save', 'none'] },
   // General (0.8.11, v0.5): tooltips on hover, focus and long-press, after a moment or a longer one.
@@ -115,7 +115,7 @@ export const SETTINGS = [
   { key: 'skip_seconds', section: 'playback', type: 'number', fallback: 30, min: 5, max: 120, step: 5, unit: 'seconds' },
   { key: 'lock_screen_controls', section: 'playback', type: 'switch', fallback: true },
   { key: 'play_next', section: 'playback', type: 'switch', fallback: true, yields: { to: 'no_autoplay', when: true, value: false } },
-  { key: 'player_item', section: 'playback', type: 'json', fallback: null, hidden: true, device: true }, // what this device's player holds, so it's there after a reload
+  { key: 'player_item', section: 'playback', type: 'json', fallback: null, hidden: true, device: true, kept: true }, // what this device's player holds, so it's there after a reload
   // Updates (0.4.10, 0.4.12)
   { key: 'feed_fetch_interval_minutes', section: 'updates', type: 'choice', fallback: 60, options: ['15', '30', '60', '180', '360', '720', '1440'] },
   { key: 'feeds_at_once', section: 'updates', type: 'number', fallback: 4, min: 1, max: 8, step: 1, device: true },
@@ -133,13 +133,36 @@ export const SETTINGS = [
   { key: 'storage_green_gb', section: 'storage', type: 'choice', fallback: 5, options: ['2', '5', '10', '20'], device: true },
   { key: 'storage_red_gb', section: 'storage', type: 'choice', fallback: 1, options: ['1', '2', '3', '5'], device: true },
   { key: 'storage_stop_mb', section: 'storage', type: 'choice', fallback: 500, options: ['0', '250', '500', '1000', '2000'], device: true },
-  { key: 'storage_protect_asked', section: 'storage', type: 'json', fallback: false, hidden: true, device: true }, // asked the browser to keep Seymour's storage (0.3.11), once
+  { key: 'storage_protect_asked', section: 'storage', type: 'json', fallback: false, hidden: true, device: true, kept: true }, // asked the browser to keep Seymour's storage (0.3.11), once
   // Sync and data (docs/sync.md, "When devices sync"): how often this device syncs while Seymour is open.
   { key: 'sync_interval_seconds', section: 'data', type: 'choice', fallback: 60, options: ['30', '60', '120', '300'], device: true },
-  // Logs (device only)
-  { key: 'log_retention_days', section: 'logs', type: 'choice', fallback: 0, options: ['0', '30', '90', '365'], device: true },
-  { key: 'log_level', section: 'logs', type: 'choice', fallback: 'Normal', options: ['Normal', 'Debug'], device: true },
+  // Logs (0.14.3, device only), with the Requirements' defaults: everything is recorded,
+  // entries are kept forever (or 1 day to a year), request details 7 days (1 to 30). What
+  // to record is the lowest level written: Error (errors only), Warning, Normal or Debug
+  // (everything, with each request); problems are tracked whatever it says.
+  { key: 'log_level', section: 'logs', type: 'choice', fallback: 'Debug', options: ['Error', 'Warning', 'Normal', 'Debug'], device: true },
+  { key: 'log_retention_days', section: 'logs', type: 'choice', fallback: 0, options: ['0', '1', '7', '30', '90', '365'], device: true },
+  { key: 'log_request_days', section: 'logs', type: 'number', fallback: 7, min: 1, max: 30, step: 1, unit: 'days', device: true },
+
+  // v0.5: General (0.12.2, 0.10.4), Connections (0.11), Modules (0.13.1).
+  // Language and formats follow you: the language's words, and dates, times and numbers as
+  // this device's region writes them, or with the clock, first day of the week and date
+  // order chosen here (core/catalog.js).
+  { key: 'language', section: 'general', type: 'choice', fallback: 'en-US', options: ['en-US'] },
+  { key: 'formats', section: 'general', type: 'choice', fallback: 'device', options: ['device', 'own'] },
+  { key: 'clock', section: 'general', type: 'choice', fallback: 'h12', options: ['h12', 'h23'] },
+  { key: 'week_start', section: 'general', type: 'choice', fallback: 'sunday', options: ['sunday', 'monday', 'saturday'] },
+  { key: 'date_order', section: 'general', type: 'choice', fallback: 'mdy', options: ['mdy', 'dmy', 'ymd'] },
+  // Connections: each outside service on or off (a module's are in its own list). Images
+  // through the relay (0.4.21) and a bare link's title from its site's oEmbed (0.4.20).
+  { key: 'image_proxy', section: 'connections', type: 'switch', fallback: true },
+  { key: 'oembed', section: 'connections', type: 'switch', fallback: true },
+  // Modules: the ones you've switched off, by number. Synced, so a module is off everywhere.
+  { key: 'modules_off', section: 'modules', type: 'json', fallback: [], hidden: true },
 ];
+
+/** The core's Settings sections, in the order the screen lists them (docs/screens.md, "Settings"). */
+export const CORE_SECTIONS = ['general', 'appearance', 'accessibility', 'reading', 'playback', 'updates', 'storage', 'data', 'connections', 'logs', 'shortcuts', 'modules'];
 
 const DEFS = new Map(SETTINGS.map((d) => [d.key, d]));
 /** Every setting: the core's, then each module's (core/modules.js). */

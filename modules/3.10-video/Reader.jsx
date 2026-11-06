@@ -7,6 +7,7 @@
 import { useEffect } from 'preact/hooks';
 import { t } from '../../core/catalog.js';
 import { setting } from '../../core/settings.js';
+import { imageProxyOn } from '../../core/services.js';
 import { floating } from '../../core/player.js';
 import { shownAs, imageOf } from '../../core/shown.js';
 import { clock } from '../../core/playback.js';
@@ -34,7 +35,7 @@ export default function VideoPart({ item }) {
   const here = video.value?.key === item.key;
   const resumeAt = setting('resume_playback') !== false && item.position > 0 && !(item.duration && item.position >= item.duration - 5) ? item.position : 0;
   const picture = setting('show_images') !== false ? imageOf(item) : null;
-  const src = picture ? (setting('image_proxy') !== false ? proxyImage('')(picture) : picture) : null;
+  const src = picture ? (imageProxyOn() ? proxyImage('')(picture) : picture) : null;
   const original = shownAs.value.get(item.key)?.name ? item.name : null;
   const poster = (
     <>

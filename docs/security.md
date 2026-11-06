@@ -298,6 +298,22 @@ sign-ins, your own API keys, and the unlocked key of each encrypted library.
   log. Sign-ins go only to their own provider.
 - **Disconnect** revokes the sign-in at the provider where it allows (Google and
   Dropbox), then deletes it. "Forget this device" clears the store, device key included.
+- **Your own keys** (v0.5, Settings → Connections) are kept under `ownkey:<service>`, the
+  key and, for Podcast Index, its secret. They're read only by the page's code that asks
+  that service, never written to the library, a settings file, a backup or a log, so they
+  never sync: each device needs its own. Screens show eight dots and the last four
+  characters; the form's fields are password fields with nothing remembered by the
+  browser. Remove asks first and deletes the entry.
+
+**How a key of yours travels** (decided in v0.5): straight from the device to the service
+where the service answers web pages, so Seymour's server never sees it. YouTube's API does
+(its own JavaScript client works from pages), so with your key the device asks YouTube
+itself. Podcast Index doesn't say it does, so the device signs each search itself (sha1 of
+your key, your secret and the time, as Podcast Index asks) and tries directly; refused,
+the signature goes through the relay, which passes the three values on for that one search
+and keeps nothing. The secret itself never leaves the device, and a signature is good for a
+few minutes. Seymour's own keys stay on the relay as before: no route ever answers with one
+(`relay/test/connections.test.js`).
 
 What it protects against: someone reading the browser's files, a copied browser
 profile, a tool or extension that dumps site storage. What it doesn't: code running as
@@ -364,6 +380,9 @@ provider takes it, as spike 2 built ([`sync/cloud/signin.js`](../sync/cloud/sign
 | Nothing about you passes on | No cookies, no referrer, no network address; Seymour's own user agent; only conditional and range headers forwarded | Spike 3 |
 | Nothing kept | No logs (Workers observability off), no storage; limits keep counts for a minute | Spike 3 |
 | Private addresses stay private | Addresses go in request bodies, not URLs (images excepted, which an `<img>` can only request by URL); an address that may carry a secret (a private calendar, a paid podcast feed, a key in it) never goes into Cloudflare's shared cache | This design: the relay accepts both now, and the app sends bodies from Phase 3 |
+| Its keys never reach a page | No answer, error or header carries a secret, even when a service repeats it; the sign-in helper drops any field that does. A test looks for every secret in every route's answer | v0.5 |
+| Your key passes through, never kept | Your own Podcast Index signature (never the secret) goes on for one search, checked for shape and a time within 5 minutes, outside the shared allowance but inside the per-device and per-address limits, and the cache is keyed by the words alone | v0.5 |
+| A paused service stops at the relay too | A route for a service named in `PAUSED_SERVICES`, or YouTube on its used-up day, answers `paused` before asking anyone, still only for Seymour's pages | v0.5 |
 
 **Abuse.** The relay can fetch any public address, so someone could script it as a free
 proxy. They can only `GET`, without cookies or their own headers, so it's no use for
@@ -415,7 +434,9 @@ add items (which are sanitized like any other); with one, nothing can.
 | Sites you open | You, as a normal visitor in a new tab, with no referrer | That you came from Seymour |
 | Podcast and video hosts | Your address when you stream, with no referrer; with privacy-enhanced mode off, the measurement services in front of them too | Anything else |
 | Apple Podcasts | Your address and the words, when you search podcasts by name (Cloudflare's instead, when Apple doesn't let the page read its answer) | Anything else |
-| YouTube | Your address and the video, when you play one; that it's embedded in Seymour; with privacy-enhanced mode off, your YouTube cookies too. Cloudflare, and the channel or videos, when Seymour looks up a handle, a channel's history or lengths with its key | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
+| YouTube | Your address and the video, when you play one; that it's embedded in Seymour; with privacy-enhanced mode off, your YouTube cookies too. Cloudflare, and the channel or videos, when Seymour looks up a handle, a channel's history or lengths with its key; your address, your key and the same questions, with your own key (no cookies, no referrer) | Anything else; in privacy-enhanced mode YouTube says it stores nothing until you play |
+| Podcast Index | Cloudflare and the words, with Seymour's key; with your own key, your key and the words, from you where it answers web pages, otherwise from Cloudflare | Your secret, and anything else |
+| oEmbed sites (YouTube, Vimeo, SoundCloud, Spotify, Dailymotion) | The link you're adding by hand, when you choose Fill from the page: from you where the site answers web pages, otherwise from Cloudflare | Anything else |
 | SponsorBlock and DeArrow | Cloudflare, and the first 4 characters of the SHA-256 of a video's id: shared by about one video in 65,000, so not which one. Both are asked through the relay, which keeps each prefix's answer for everyone; DeArrow's thumbnails come through the image proxy | You, and which video you watch or list |
 | Your cloud provider | That you use Seymour, and the names, sizes and times of its files | Their contents, if you set a passphrase |
 | Google Fonts, icon services | Cloudflare, and the font or site asked for | You |

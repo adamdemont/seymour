@@ -10,9 +10,12 @@
 //
 // The time they were fetched is kept in ItemBodies.Details (platformAt); an item from
 // before it was kept there counts from when it was added.
+//
+// It walks every registered module, switched on or off (0.13.1): a module that's off keeps
+// its items, and the platform's rules still apply to them.
 
 import { library } from './library.js';
-import { allModules, loadPart } from './modules.js';
+import { registeredModules, loadPart } from './modules.js';
 import { cleanForLibrary } from './clean.js';
 
 const DAY = 24 * 3600_000;
@@ -39,7 +42,7 @@ export const PACE_MS = 3000;
  */
 export async function refreshPlatforms(now = Date.now(), { pace = PACE_MS } = {}) {
   const total = { refreshed: 0, gone: 0 };
-  for (const plug of allModules().flatMap((m) => m.platforms ?? [])) {
+  for (const plug of registeredModules().flatMap((m) => m.platforms ?? [])) {
     const part = /** @type {import('./modules.js').PlatformPart | null} */ (await loadPart(plug.part));
     if (!part?.refresh) continue;
     /** @type {Array<DueItem & { details: string | null }>} */

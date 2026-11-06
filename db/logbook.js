@@ -48,8 +48,10 @@ export class Logbook {
     }
   }
 
+  // record: a "What to record" choice by its words (Errors only...), or the lowest level
+  // itself, as the log_level setting keeps it (Error, Warning, Normal, Debug).
   setRecord(record) {
-    this.lowest = RANK[RECORD[record] ?? 'Debug'];
+    this.lowest = RANK[RECORD[record] ?? record] ?? RANK.Debug;
   }
 
   records(level) { return RANK[level] >= this.lowest; }
@@ -166,7 +168,7 @@ export class Logbook {
   // Something that worked: ends every open problem it clears (e.g. a feed checked fine
   // ends that feed's "couldn't be reached" and "address gone" problems).
   clear(signal, { about, feedId = null, itemId = null } = {}) {
-    const codes = Object.entries(CATALOG).filter(([, e]) => e.clears === signal).map(([c]) => c);
+    const codes = Object.entries(CATALOG).filter(([, e]) => [e.clears].flat().includes(signal)).map(([c]) => c);
     if (!codes.length) return [];
     const ended = [];
     for (const code of codes) {

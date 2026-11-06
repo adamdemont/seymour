@@ -7,6 +7,7 @@
 import { t } from '@core/catalog.js';
 import { proxyImage } from '@security/sanitize.js';
 import { setting } from '@core/settings.js';
+import { imageProxyOn } from '@core/services.js';
 import { current, playing, waiting, time, duration, options, chapters, problem, said, extras, load, toggle, skip, seek, setSpeed, chapterStep, close } from '@core/player.js';
 import { clock, spoken, length, startAt, chapterAt } from '@core/playback.js';
 import { useState } from 'preact/hooks';
@@ -78,7 +79,7 @@ export function PlayerBar() {
   if (!item) return null;
   const small = options.value.size === 'small';
   const Extras = extras.value;
-  const proxy = setting('image_proxy') !== false;
+  const proxy = imageProxyOn();
   const art = item.image ? (proxy ? proxyImage('')(item.image) : item.image) : null;
   return (
     <section class={`player${small ? ' player--small' : ''}`} aria-label={t('player.label')} aria-busy={waiting.value ? 'true' : 'false'}>

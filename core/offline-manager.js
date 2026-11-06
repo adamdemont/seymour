@@ -16,6 +16,7 @@
 
 import { library } from './library.js';
 import { setting } from './settings.js';
+import { imageProxyOn } from './services.js';
 import { playerPart } from './modules.js';
 import { wantsFullText } from './full-text-wants.js';
 import { sanitizer$ } from './clean.js';
@@ -269,8 +270,8 @@ async function saveImages(/** @type {any} */ row) {
   if (!item) { await set(row.id, { Status: 'Failed', Error: 'gone' }); return; }
   const urls = imagesIn(item);
   const dir = `${row.id}/`;
-  // With the image proxy on (Reading settings), the images' sites never see this device: they come through the relay, as they would to show.
-  const via = setting('image_proxy') !== false ? 'relay' : 'auto';
+  // With the image proxy on (Connections settings), the images' sites never see this device: they come through the relay, as they would to show.
+  const via = imageProxyOn() ? 'relay' : 'auto';
   await set(row.id, { Status: 'Downloading', Path: dir, Error: null });
   /** @type {Record<string, { file: string, type: string, bytes: number }>} */ const images = {};
   let bytes = 0, missed = 0;

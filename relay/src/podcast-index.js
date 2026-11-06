@@ -7,6 +7,13 @@
 // API asks (sha1 of key, secret and the Unix time). A device may search 30 times a minute
 // (LIMIT_SERVICE); the same words within an hour are answered from Cloudflare's cache,
 // so popular searches cost Podcast Index one request. Only what the app shows is passed on.
+//
+// Your own key (0.11.2): when Podcast Index doesn't let the page ask it directly, the
+// device sends its own signature here instead, as three headers: x-seymour-auth-key (your
+// key), x-seymour-auth-date (the time) and x-seymour-auth (sha1 of your key, your secret
+// and the time, worked out on the device). The relay passes them on for that one request
+// and keeps nothing: your secret never leaves the device, and the signature is good for a
+// few minutes only. Such a search doesn't count against the shared allowance.
 
 import { USER_AGENT } from './fetcher.js';
 
@@ -38,8 +45,26 @@ export function trimmed(data) {
 /** Whether Seymour's key is set on this relay (/api/config says so to the app). */
 export const podcastIndexReady = (env) => Boolean(env.PODCASTINDEX_KEY && env.PODCASTINDEX_SECRET);
 
-export async function podcastIndexSearch(request, env, ctx, url) {
-  if (!podcastIndexReady(env)) return answer({ error: 'not_configured', error_description: "Podcast Index isn't set up on this relay." }, 503);
+/** How far a signature's time may be from the relay's, as Podcast Index itself allows. */
+const SIGNED_WITHIN_S = 5 * 60;
+
+/**
+ * Your own key's signature, if the device sent one: null when it didn't, 'bad' when what
+ * it sent can't be a signature (or is too old or too new to pass on).
+ * @returns {{ key: string, date: string, hash: string } | 'bad' | null}
+ */
+export function ownSignature(request, now = Date.now()) {
+  const key = request.headers.get('x-seymour-auth-key');
+  const date = request.headers.get('x-seymour-auth-date');
+  const hash = request.headers.get('x-seymour-auth');
+  if (key == null && date == null && hash == null) return null;
+  if (!/^[A-Za-z0-9]{8,64}$/.test(key ?? '') || !/^\d{10}$/.test(date ?? '') || !/^[0-9a-f]{40}$/.test(hash ?? '')) return 'bad';
+  if (Math.abs(Number(date) - now / 1000) > SIGNED_WITHIN_S) return 'bad';
+  return { key, date, hash };
+}
+
+export async function podcastIndexSearch(request, env, ctx, url, own = null) {
+  if (!own && !podcastIndexReady(env)) return answer({ error: 'not_configured', error_description: "Podcast Index isn't set up on this relay." }, 503);
   const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!q) return answer({ error: 'invalid_request', error_description: 'Send the words to search for as q.' }, 400);
   // The same words, whatever their case, share one cached answer.
@@ -48,13 +73,13 @@ export async function podcastIndexSearch(request, env, ctx, url) {
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
   const now = String(Math.floor(Date.now() / 1000));
+  const signed = own
+    ? { 'x-auth-key': own.key, 'x-auth-date': own.date, authorization: own.hash }
+    : { 'x-auth-key': env.PODCASTINDEX_KEY, 'x-auth-date': now, authorization: await sha1(env.PODCASTINDEX_KEY + env.PODCASTINDEX_SECRET + now) };
   let r;
   try {
     r = await fetch(`${PODCAST_INDEX.api}?q=${encodeURIComponent(q)}&max=${PODCAST_INDEX.max}`, {
-      headers: {
-        'user-agent': USER_AGENT, accept: 'application/json',
-        'x-auth-key': env.PODCASTINDEX_KEY, 'x-auth-date': now, authorization: await sha1(env.PODCASTINDEX_KEY + env.PODCASTINDEX_SECRET + now),
-      },
+      headers: { 'user-agent': USER_AGENT, accept: 'application/json', ...signed },
       signal: AbortSignal.timeout(PODCAST_INDEX.timeoutMs),
     });
   } catch {
@@ -62,6 +87,8 @@ export async function podcastIndexSearch(request, env, ctx, url) {
   }
   if (!r.ok) {
     r.body?.cancel();
+    // Your own key refused is yours to fix; Seymour's refused reads as not set up.
+    if (own && (r.status === 401 || r.status === 403)) return answer({ error: 'key_rejected', error_description: 'Podcast Index refused your key.' }, 403);
     return answer({ error: 'unavailable', error_description: `Podcast Index answered ${r.status}.` }, r.status === 401 ? 503 : 502);
   }
   let data;

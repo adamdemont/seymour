@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
 import { setting } from '@core/settings.js';
+import { imageProxyOn } from '@core/services.js';
 import { itemType } from '@core/modules.js';
 import { library } from '@core/library.js';
 import {
@@ -91,7 +92,7 @@ export function DownloadDialog({ ask }) {
         return;
       }
       const f = /** @type {Record<string, { ext: string }>} */ (FORMATS)[format];
-      const made = await build(format, item, { savedImages: await savedImageFiles(rows), device: library.info?.deviceId ?? '', proxy: setting('image_proxy') !== false });
+      const made = await build(format, item, { savedImages: await savedImageFiles(rows), device: library.info?.deviceId ?? '', proxy: imageProxyOn() });
       if (keepHere) {
         if (made.blob.size > (await room())) {
           const s = await space();

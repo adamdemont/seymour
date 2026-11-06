@@ -8,6 +8,10 @@ import catalog from './catalog.js';
 export default {
   id: '1.1',
   name: 'Blogs',
+  label: () => t('blogs.module.name'),
+  about: () => t('blogs.module.about'),
+  // The base type: every feed another module doesn't claim is a blog, so it's always on (0.13.1).
+  base: true,
   reliesOn: [],
   services: [],
   premium: false,

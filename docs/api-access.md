@@ -68,7 +68,10 @@ and Feature list now match.
   channel's video list) are cached briefly at Cloudflare, so people adding the same
   channel around the same time share one lookup.
 - **When an allowance runs out,** the feature says so and when it resets, and offers your
-  own key, which stays on your device.
+  own key, which stays on your device ([Your own keys](#your-own-keys)).
+- **Seymour's keys never reach a page.** No route's answer, error or header carries one,
+  even when a service repeats it in its own error (`relay/test/connections.test.js` looks
+  for every secret in every route's answer).
 - **Keeping each service's terms:**
   - Ticketmaster forbids making money from its data and limits apps that call it mostly
     without a person asking, so event search runs only when you search. Its terms also ask
@@ -87,6 +90,47 @@ and Feature list now match.
     Ticketmaster's and Marginalia's terms would need another look too; all three have been
     asked. Marginalia's reply sent the free key without answering, so that question is asked
     again if Premium goes ahead.
+
+## Your own keys
+
+Settings → Connections takes your own free key for a service that has one (0.11.2): YouTube
+and Podcast Index so far. Its allowance is yours alone, so the shared one and the relay's
+per-device limit for that service don't apply to you. Each key stays on the device where
+you add it, encrypted (docs/security.md, "Secrets on the device"), and never syncs.
+
+| Service | What you add | Where it goes |
+| --- | --- | --- |
+| YouTube Data API | A key from Google Cloud: **APIs & Services → Library → YouTube Data API v3 → Enable**, then **Credentials → Create credentials → API key**. Restrict it to YouTube Data API v3; leave **Application restrictions** at None, since Seymour sends no referrer | Straight from the device to YouTube, which answers web pages. Seymour's server never sees it |
+| Podcast Index | Your API key and secret, from https://api.podcastindex.org/signup | The device signs each search itself, with your key, your secret and the time, and asks Podcast Index directly where it answers web pages. Otherwise the signature goes through the relay (`x-seymour-auth-key`, `x-seymour-auth-date`, `x-seymour-auth`), which passes it on for that search and keeps nothing. The secret never leaves the device, and a signature is good for a few minutes |
+
+Test, in each service's card, asks it one cheap question with your key, so a key that was
+copied wrong says so at once (`connection.key-rejected`). When your own key's day is used
+up, `connection.own-limit` says until when; removing the key goes back to the shared one.
+
+## Pausing a service
+
+To stop every copy of Seymour using a service (it's down, its terms changed, a shared key
+was withdrawn, or it costs too much), add a plain-text variable in Cloudflare: **Workers &
+Pages → seymour → Settings → Variables and Secrets → Add**, type **Text** (not Secret),
+name **`PAUSED_SERVICES`**, then **Deploy**. Its value lists services and why, separated
+by commas:
+
+```
+youtube=down, podcastIndex=limit until 2026-11-06T08:00Z
+```
+
+- **down:** the service isn't working. **closed:** Seymour has stopped using it for now.
+  **limit:** Seymour's shared allowance is used up; your own key still works.
+- **until** and a time (UTC) ends it by itself; without one it lasts until you remove it.
+- The names are the ones `/api/config` uses: `youtube`, `podcastIndex`, `sponsorBlock`,
+  `deArrow`, `applePodcasts`, `oembed`, `imageProxy`.
+
+Within about 10 minutes every open copy pauses it, with a plain notice and an entry in
+Logs, and no update; the relay's routes for it answer `paused` at once. Removing the entry
+(or the variable) brings it back the same way. https://seymourfeeds.com/api/config shows
+what's paused under `paused`. `keep_vars` in `wrangler.jsonc` keeps the variable across
+deploys; don't put it in that file, or each deploy would overwrite it. YouTube's own
+used-up day is added by the relay without any of this.
 
 ## Before you start
 
@@ -292,7 +336,7 @@ Built so far:
 
 | Route | Service | Per device | Kept | Notes |
 | --- | --- | --- | --- | --- |
-| `GET /api/svc/podcastIndex/search?q=` | Podcast Index (v0.4, 3.5.2) | 30 a minute (`LIMIT_SERVICE`, apart from the feed limits) | An hour at Cloudflare, by the words asked | Each request signed with `PODCASTINDEX_KEY`, `PODCASTINDEX_SECRET` and the time; only name, address, author, artwork, episodes, language and last update go to the page. `/api/config` says `podcastIndex.ready`; without the key, Add searches Apple Podcasts alone |
+| `GET /api/svc/podcastIndex/search?q=` | Podcast Index (v0.4, 3.5.2) | 30 a minute (`LIMIT_SERVICE`, apart from the feed limits); none with your own key | An hour at Cloudflare, by the words asked | Each request signed with `PODCASTINDEX_KEY`, `PODCASTINDEX_SECRET` and the time, or with your own key's signature from the device (v0.5, [Your own keys](#your-own-keys)); only name, address, author, artwork, episodes, language and last update go to the page. `/api/config` says `podcastIndex.ready`; without either key, Add searches Apple Podcasts alone |
 | `GET /api/svc/youtube/channel?handle=` (or `user=`, `video=`) | YouTube (v0.4, 3.10.2) | 30 a minute across the three YouTube routes | A day, by the handle (any case), username or video | 1 unit: `channels.list` with `forHandle` or `forUsername`, or `videos.list` for a video's channel. Only the channel's id, name and picture go to the page |
 | `GET /api/svc/youtube/list?playlist=&page=` | YouTube (v0.4, 3.10.3) | The same | 6 hours a page; the newest page 15 minutes | 2 units: a page of 50 from `playlistItems.list` (a channel's uploads are its `UU` playlist), with each video's length from `videos.list`. Private and deleted videos are left out |
 | `GET /api/svc/youtube/videos?ids=[&full=1]` | YouTube (v0.4, 3.10.4) | The same | An hour, by the ids in any order | 1 unit for up to 50: each video's length, and Live or Premiere from its stream details; with `full` (v0.5), its title, description, picture and channel too, for fetching them again before 30 days. A video that's gone isn't in the answer |
@@ -332,6 +376,7 @@ details instead of fetching them too. When it was fetched is kept in
 `ItemBodies.Details` (`platformAt`). A video that's gone from YouTube (deleted, or private
 now) loses all of it: its title becomes its address, and only your own marks, notes, tags
 and place in it stay; if it comes back, the next refresh brings its details back too.
+It runs with Video switched off too (0.13.1), since its videos stay in the library.
 That costs a library 1 unit per 50 YouTube videos every 20 days: 40 units for 2,000
 videos. The relay's own cache keeps answers for at most a day.
 

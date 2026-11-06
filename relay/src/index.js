@@ -1,7 +1,8 @@
 import { fetchOne, fetchBatch } from './feeds.js';
-import { podcastIndexSearch, podcastIndexReady } from './podcast-index.js';
-import { youtube, youtubeReady, youtubeRoute } from './youtube.js';
+import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-index.js';
+import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
+import { pausedServices } from './paused.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
@@ -100,7 +101,26 @@ function publicConfig(env) {
     // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
     podcastIndex: { ready: podcastIndexReady(env) },
     youtube: { ready: youtubeReady(env) },
+    // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
+    // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
+    paused: pausedNow(env),
   };
+}
+
+/** @returns {Record<string, { state: string, until: number | null }>} */
+function pausedNow(env) {
+  const paused = pausedServices(env);
+  const quota = youtubeQuotaUntil();
+  if (quota && !paused.youtube) paused.youtube = { state: 'limit', until: quota };
+  return paused;
+}
+
+// A route for a paused service answers `paused` before anything is asked, so even a copy
+// of Seymour that hasn't heard yet stops. Over the limit, your own key still goes through.
+function pausedAnswer(env, service, ownKey) {
+  const p = pausedNow(env)[service];
+  if (!p || (p.state === 'limit' && ownKey)) return null;
+  return json({ error: 'paused', error_description: 'Seymour has paused this service for now.', service, state: p.state, until: p.until }, 503);
 }
 
 async function token(request, env, url) {
@@ -168,9 +188,9 @@ async function token(request, env, url) {
   }
   let data;
   try { data = await answer.json(); } catch { return fail(502, 'provider_error', `${body.provider} sent an unreadable answer.`); }
-  // Pass back only what the app needs.
+  // Pass back only what the app needs, and never anything that repeats Seymour's secret.
   const keep = ['access_token', 'refresh_token', 'expires_in', 'scope', 'token_type', 'error', 'error_description'];
-  return json(Object.fromEntries(keep.filter((k) => k in data).map((k) => [k, data[k]])), answer.status);
+  return json(Object.fromEntries(keep.filter((k) => k in data && !(typeof data[k] === 'string' && data[k].includes(secret))).map((k) => [k, data[k]])), answer.status);
 }
 
 // Feed and page fetching is only for Seymour's own pages, and each device and each
@@ -239,12 +259,19 @@ async function api(request, env, ctx, url) {
     if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");
     if (url.pathname === '/api/svc/podcastIndex/search') {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
-      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'podcastIndex'))) return slowDown();
-      return podcastIndexSearch(request, env, ctx, url);
+      // Your own key's signature (0.11.2) goes on in place of Seymour's, outside the shared allowance.
+      const own = ownSignature(request);
+      if (own === 'bad') return fail(400, 'invalid_request', 'That signature can\'t be passed on.');
+      const paused = pausedAnswer(env, 'podcastIndex', !!own);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || (!own && !(await serviceAllowed(request, env, 'podcastIndex')))) return slowDown();
+      return podcastIndexSearch(request, env, ctx, url, own);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'youtube', false);
+      if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'youtube'))) return slowDown();
       return youtube(request, env, ctx, url, yt);
     }
@@ -252,6 +279,8 @@ async function api(request, env, ctx, url) {
     const sb = ajayRoute(url.pathname);
     if (sb) {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, sb === 'segments' ? 'sponsorBlock' : 'deArrow', false);
+      if (paused) return paused;
       if (!(await withinLimits(request, env))) return slowDown();
       return ajay(request, env, ctx, url, sb);
     }
