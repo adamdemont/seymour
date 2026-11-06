@@ -44,7 +44,7 @@ export default {
   sections: ['youtube'],
   // YouTube's Developer Policies (III.A) ask for its Terms of Service and Google's Privacy
   // Policy to be linked where its features are used.
-  links: { youtube: [{ label: 'video.links.terms', href: 'https://www.youtube.com/t/terms' }, { label: 'video.links.privacy', href: 'http://www.google.com/policies/privacy' }] },
+  links: { youtube: [{ label: () => t('video.links.terms'), href: 'https://www.youtube.com/t/terms' }, { label: () => t('video.links.privacy'), href: 'http://www.google.com/policies/privacy' }] },
   finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],
   platforms: [{ id: 'YouTube', recognize: platformIdOf, part: () => import('./platform.js') }],
   // Its outside services on the Connections screen (0.11.1, 0.11.2). Signing in to YouTube

@@ -115,7 +115,7 @@ import { addQueries } from './queries.js';
  * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
  * @property {string[]} [sections] Settings sections of its own, after the core's
  * @property {LinkPlayer[]} [linkPlayers] links in an item's text it plays in Seymour rather than opening (0.7.25)
- * @property {Record<string, { label: string, href: string }[]>} [links] outside pages a Settings section links to, by section: a service's terms, say (label is a catalog key)
+ * @property {Record<string, { label: () => string, href: string }[]>} [links] outside pages a Settings section links to, by section: a service's terms, say
  * @property {SearchPlug[]} [search]
  * @property {FinderPlug[]} [finders]
  * @property {PlatformPlug[]} [platforms]

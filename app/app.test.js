@@ -1894,7 +1894,7 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.sy-setting').count(), 15); // nine, and SponsorBlock's six other categories (3.10.11)
   assert.equal(await page.locator('#setting-youtube_privacy').isChecked(), true);
-  assert.match(await page.locator('.settings__intro').textContent(), /overlay player/);
+  assert.match(await page.locator('.settings__intro').first().textContent(), /overlay player/);
   // YouTube's 30-day rule: 21 days on, everything that came from YouTube is fetched again in one request
   // (its rules allow keeping it 30). A new title arrives; a video gone from YouTube keeps
   // only its address and your star; nothing is asked again while it's fresh.

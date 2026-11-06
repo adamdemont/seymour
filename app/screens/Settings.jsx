@@ -169,7 +169,7 @@ export function SettingsScreen() {
         </div>
         <div class="list settings">
           <p class="meta muted settings__intro">{t(`settings.section.${section}.intro`)}</p>
-          {sectionLinks(section).length > 0 && <p class="meta settings__intro settings__links">{sectionLinks(section).map((l, i) => <span key={l.href}>{i > 0 && ' · '}<a href={l.href} target="_blank" rel="noopener noreferrer">{t(l.label)}</a></span>)}</p>}
+          {sectionLinks(section).length > 0 && <p class="meta settings__intro settings__links">{sectionLinks(section).map((l, i) => <span key={l.href}>{i > 0 && ' · '}<a href={l.href} target="_blank" rel="noopener noreferrer">{l.label()}</a></span>)}</p>}
           {section === 'storage' && <StoragePanel />}
           {section === 'data' && <DataPanel />}
           {section === 'accessibility' && <p class="meta settings__intro"><a href="/settings/appearance">{t('settings.section.accessibility.appearance')}</a></p>}
