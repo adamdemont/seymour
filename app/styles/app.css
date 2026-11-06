@@ -689,3 +689,13 @@ html[data-setup="true"] body, .setup { background: #000; }
 .release { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
 .release__version { font-weight: 600; font-size: 1.15em; }
 .release__pre { padding: var(--space-0-5) var(--space-2); border: 1px solid var(--warn); border-radius: var(--radius-full); color: var(--warn); }
+
+/* A paper's abstract in a card: two lines of it, or all of it (6.1.1) */
+.card__snippet--two { -webkit-line-clamp: 2; line-clamp: 2; }
+.card__snippet--whole { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+
+/* A paper's authors, journal, DOI, PDF and citation above its abstract (6.1.1) */
+.paper { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+.paper__authors { margin: 0; }
+.paper__journal { margin: 0; }
+.paper__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

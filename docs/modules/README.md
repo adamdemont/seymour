@@ -14,6 +14,7 @@ names features by number and says how to tell they work.
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
 | [5.1-software.md](5.1-software.md) | Releases and the Software type, with each project's whole history from GitHub, GitLab, Forgejo and PyPI, and software found by name, v0.7 |
+| [6.1-papers.md](6.1-papers.md) | Papers from arXiv, bioRxiv, medRxiv and journals, with citations as BibTeX or RIS, v0.8 |
 | `<number>-<name>.md` | One module, written as its build starts (`3.5-podcasts.md`, `13.1-google-drive.md`) |
 | [../features.json](../features.json) | The Features tab as data: id, name, description, release. `npm test` checks every v1 feature has a home in screens.md and, for the core, a check here |
 

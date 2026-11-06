@@ -29,6 +29,7 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
  * @property {string} [downloadSetting] its Default download format setting, whose format the Download dialog offers first
+ * @property {string} [snippetSetting] its setting for how much of its summary a card shows: hidden, two (lines) or whole (a paper's abstract)
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture

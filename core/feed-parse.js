@@ -32,6 +32,8 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} [videoKind] videos: Short, Live or Premiere (Items.VideoKind), filled in by a module
  * @property {string | null} [ownType] the type it takes from what it holds, when a module says so (a Short listed apart, Items.ContentType)
  * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
+ * @property {string[]} [authors] every author, when the feed names more than one (dc:creator or Atom's author, repeated)
+ * @property {Record<string, unknown>} [details] what only one type has (ItemBodies.Details): a paper's authors, DOI and PDF, filled in by a module
  * @property {string | null} [version] releases: the version number (ItemBodies.Version), filled in by a module
  * @property {boolean} [prerelease] releases: a pre-release (Items.IsPrerelease), the same way
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
@@ -146,6 +148,13 @@ function extrasOf(item) {
   return out;
 }
 
+/** Every name in a repeated element (dc:creator, Atom's author), when there's more than one. */
+function authorsOf(/** @type {unknown} */ list, /** @type {(x: any) => unknown} */ pick = (x) => x) {
+  if (!Array.isArray(list) || list.length < 2) return null;
+  const names = list.map((x) => nonEmpty(text(pick(x)))).filter((x) => x !== null);
+  return names.length > 1 ? /** @type {string[]} */ (names).slice(0, 500) : null;
+}
+
 /** @param {any} item */
 function enclosureOf(item, /** @type {string | null} */ base) {
   // The audio or video one when an item has several (a cover image is often listed first),
@@ -212,6 +221,8 @@ function rss(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.url = abs(nonEmpty(text(i.link)) ?? (guid && typeof guid === 'object' && guid['@isPermaLink'] !== 'false' && /^https?:/.test(text(guid)) ? text(guid) : null), link);
     it.name = nonEmpty(text(i.title)) ?? '';
     it.author = nonEmpty(text(i['dc:creator'])) ?? nonEmpty(text(i.author)) ?? nonEmpty(text(i['itunes:author'])) ?? null;
+    const rssAuthors = authorsOf(i['dc:creator']);
+    if (rssAuthors) it.authors = rssAuthors;
     it.publishedAt = toMs(text(i.pubDate)) ?? toMs(text(i['dc:date'])) ?? 0;
     it.updatedAt = toMs(text(i['atom:updated'])) ?? null;
     it.content = nonEmpty(text(i['content:encoded']));
@@ -245,10 +256,14 @@ function rdf(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.externalId = nonEmpty(i['@rdf:about']) ?? '';
     it.name = nonEmpty(text(i.title)) ?? '';
     it.author = nonEmpty(text(i['dc:creator'])) ?? null;
+    const rdfAuthors = authorsOf(i['dc:creator']);
+    if (rdfAuthors) it.authors = rdfAuthors;
     it.publishedAt = toMs(text(i['dc:date'])) ?? 0;
     it.content = nonEmpty(text(i['content:encoded']));
     it.summary = nonEmpty(text(i.description));
     it.categories = categoriesOf(i);
+    // Journals' RSS 1.0 feeds carry a paper's DOI and journal in PRISM's elements.
+    it.extra = extrasOf(i);
     return finish(it, problems);
   });
   return /** @type {ParsedFeed} */ ({
@@ -280,6 +295,8 @@ function atom(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.url = atomLink(e.link, entryBase);
     it.name = nonEmpty(text(e.title)) ?? '';
     it.author = nonEmpty(text(e.author?.[0]?.name)) ?? nonEmpty(text(f.author?.[0]?.name)) ?? null;
+    const atomAuthors = authorsOf(e.author, (a) => a?.name);
+    if (atomAuthors) it.authors = atomAuthors;
     it.publishedAt = toMs(text(e.published)) ?? toMs(text(e.updated)) ?? 0;
     it.updatedAt = toMs(text(e.updated)) ?? null;
     it.content = nonEmpty(text(e.content));

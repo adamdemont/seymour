@@ -337,7 +337,12 @@ pre-release (`ParsedItem.version`, `.prerelease`, written to `ItemBodies.Version
 `Items.IsPrerelease`); and an item type can name its Default download format setting
 (`downloadSetting`), whose format the Download dialog offers first. Its search sources
 wait for their tab before they're asked (`SearchPlug.lazy`), so words typed for a podcast
-never reach GitHub, and one can credit its data under its results (`SearchPlug.credit`).
+never reach GitHub, and one can credit its data under its results (`SearchPlug.credit`). v0.8's
+Papers (6.1) added that the feed reader keeps every author when a feed names several
+(`ParsedItem.authors`) and RSS 1.0's namespaced elements (journals' PRISM), a refinement
+can give an item what only its type has (`ParsedItem.details`, written to
+`ItemBodies.Details`), and an item type can name the setting for how much of its summary a
+card shows (`snippetSetting`).
 
 ### What a module can add
 
