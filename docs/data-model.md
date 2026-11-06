@@ -664,6 +664,25 @@ So `TotalsDay` (each local day's items, unread, read, starred and saved) and `To
 with it when the library opens in another time zone; those widgets now read about 1,100
 and 168 rows. `TotalsAuthor` does the same for the frequent authors.
 
+Measured again on November 5, 2026, after v0.5 (the speed pass): everything within its
+phone estimate but the Feeds table (1,000 feeds, 25 ms on the Pixel 3a) and the filter
+panel's category with unread sorted by title (16 ms). Two things were fixed:
+- **Pickers no longer reread the feed list.** The command palette, which is always
+  mounted, used the Feeds table's query, and so did the filter panel and Split. That query
+  reads items for each feed's newest date, so it ran again each time an item was read,
+  played (every 15 seconds) or arrived. They now ask `feeds.names` (5 ms on the phone,
+  reading no items), and the Dashboard's failing feeds ask `feeds.attention`.
+- **Running a rule on existing items** read the newest 2,000 in one go (165 ms on the
+  phone). It now reads them 500 at a time (40 to 50 ms each), so a list asked for meanwhile
+  doesn't wait behind it.
+
+New cases cover the v0.5 queries (custom themes, sync status, half-finished episodes,
+YouTube's 30-day refresh, Shorts, a linked video). Moving Shorts when their setting
+changes read every item (65 ms here); it now reads YouTube's feeds' items only, from the
+feeds (`CROSS JOIN`, so SQLite can't start from the items): 6.5 ms with 8,000 YouTube
+videos in the library. A YouTube link in an article finds its video the same way. The Feeds table still reads every feed at once; showing it 50
+rows at a time, as item lists open, is the next step if it's slow on a phone.
+
 `npm run measure:db` builds a library of 1,000 feeds of every type and 100,000 items
 (realistic word spread, about 2 KB of text each, 1% of them in the Trash) in SQLite's
 WebAssembly build and times what the app does. Figures are from the development machine,

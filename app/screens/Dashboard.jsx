@@ -73,7 +73,7 @@ export function DashboardScreen() {
   const authors = useQuery('dashboard.authors', params);
   const progress = useQuery('dashboard.progress', params);
   const favorites = useQuery('dashboard.favorites');
-  const feeds = useQuery('feeds.list');
+  const feeds = useQuery('feeds.attention');
   const problems = useQuery('problems.open');
   const cats = useQuery('categories.all');
   const charts = useQuery('dashboard.charts');
@@ -90,7 +90,7 @@ export function DashboardScreen() {
   const pr = /** @type {any} */ (progress.result.value ?? {});
   const heat = /** @type {any[]} */ (heatmap.result.value ?? []);
   const heatMax = Math.max(1, ...heat.map((h) => h.items));
-  const attention = /** @type {any[]} */ (feeds.result.value ?? []).filter((f) => !f.trashedAt && f.status === 'Active' && f.errors > 0);
+  const attention = /** @type {any[]} */ (feeds.result.value ?? []);
   const empty = !activity.loading.value && act.length === 0 && !(sm.unread > 0);
 
   /** @type {Record<string, () => import('preact').JSX.Element>} */ const draw = {

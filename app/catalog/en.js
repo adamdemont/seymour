@@ -478,6 +478,7 @@ export default {
 
   'feedType.Blogs': 'Blog',
 
+  'reader.label': 'Reader',
   'reader.back': 'Back to the list',
   'reader.previous': 'Previous item (k)',
   'reader.next': 'Next item (j)',

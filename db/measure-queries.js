@@ -34,7 +34,7 @@ function targetOf(/** @type {string} */ name, variant = '') {
   if (/widened|Load more/.test(variant)) return 50;
   if (name.startsWith('dashboard.')) return 50;
   if (name.startsWith('logs.') || name === 'problems.open') return 3;
-  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'feeds.olderUnfinished' || name === 'items.externalIds') return 100; // background work, not a screen
+  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'feeds.olderUnfinished' || name === 'items.externalIds' || name === 'platform.refreshDue' || name === 'items.shorts') return 100; // background work, not a screen
   return 10;
 }
 
@@ -83,6 +83,14 @@ const CASES = [
   ['item.tags', '', { key: 'p5' }],
   ['items.one', '', { key: 'p5' }],
   ['feeds.list', '', {}],
+  ['feeds.names', '', {}],
+  ['feeds.attention', '', {}],
+  ['items.shorts', 'when the Shorts setting changes', {}],
+  ['items.byExternalId', 'a linked YouTube video', { externalId: 'yt:video:aaaaaaaaaaa', platform: 'YouTube' }],
+  ['themes.all', '', {}],
+  ['sync.status', '', {}],
+  ['items.halfFinished', 'Episodes', { type: 'Episode' }],
+  ['platform.refreshDue', 'YouTube, 20 days', { platform: 'YouTube', before: NOW - 20 * DAY, limit: 5000 }],
   ['feeds.one', '', { key: busiest.key }],
   ['feeds.byUrl', '', { url: 'https://site5.example/feed' }],
   ['categories.all', '', {}],
@@ -133,7 +141,8 @@ const CASES = [
   ['trash.counts', '', {}],
   ['sync.deletedItems', '', {}],
   ['rules.all', '', {}],
-  ['items.forRules', '2,000 newest', {}],
+  ['items.forRules', 'a page of 500 (a rule reads four for 2,000)', {}],
+  ['items.forRules', 'the fourth page', { page: 3 }],
   ['logs.recent', '', {}],
   ['problems.open', '', {}],
 ];

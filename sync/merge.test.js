@@ -148,6 +148,9 @@ test('tags come and go; the newest change wins', async () => {
   const off = a.set('ItemTags', 'P T', { present: false });
   const onAgain = a.set('ItemTags', 'P T', { present: true });
   b.receive([on]);
+  // A moment later than a's last change, so it's newest even when the test runs fast
+  // enough for a's three to share b's millisecond (it flaked on GitHub that way).
+  await new Promise((r) => setTimeout(r, 3));
   const offB = b.set('ItemTags', 'P T', { present: false }); // newest
   a.receive([offB]);
   b.receive([off, onAgain]);

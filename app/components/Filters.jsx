@@ -46,7 +46,7 @@ const day = (/** @type {number | null | undefined} */ ms) => (ms ? new Date(ms).
 
 /** @param {{ current: Record<string, any>, raw: URLSearchParams, onClose: () => void }} props */
 export function FilterPanel({ current, raw, onClose }) {
-  const feeds = useQuery('feeds.list');
+  const feeds = useQuery('feeds.names');
   const tags = useQuery('tags.all');
   const searches = useQuery('searches.all');
   const [draft, setDraft] = useState(/** @type {Record<string, any>} */ ({ ...current, from: raw.get('from') ?? '', until: raw.get('until') ?? '' }));

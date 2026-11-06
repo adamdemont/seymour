@@ -2491,7 +2491,8 @@ test('Download makes an article a Word document, a PDF, a web page, Markdown and
     await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.locator('.reader__bar button[aria-label="Download"]').click();
-    await page.waitForSelector('form.download');
+    // The formats show once the dialog knows the item (it flaked on GitHub when read at once).
+    await page.waitForSelector('form.download input[name="download-format"]');
   };
   /** Downloads in a format, to the device only, and gives back the file's name and bytes. */
   const get = async (format) => {
@@ -3509,6 +3510,25 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#upnext-panel').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.closest('.upnext') !== null), true, 'focus goes back to Up Next');
+  // The other views of Organize and Logs, and every step of setup (the speed and
+  // accessibility pass, November 5).
+  for (const path of ['/organize/tags', '/organize/rules', '/logs/workedAround', '/logs/timeline', ...['welcome', 'install', 'library', 'settings', 'categories', 'done'].map((step) => `/setup/${step}`)]) {
+    await go(path);
+    for (const v of await check(null)) found.push(`${path}: ${v}`);
+  }
+  // At a phone's width (390 px): the tab bar, the list on its own, the reader over it, and
+  // the drawer open.
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ['/items/unread', '/item/a11y-0', '/feeds', '/settings/appearance', '/dashboard']) {
+    await go(path);
+    for (const v of await check(null)) found.push(`phone ${path}: ${v}`);
+  }
+  await go('/items/unread');
+  await page.locator('.toolbar__menu').first().click();
+  await page.waitForSelector('.frame__side.is-open');
+  for (const v of await check(null)) found.push(`phone, the drawer open: ${v}`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1280, height: 800 });
   for (const theme of THEMES.slice(1)) {
     for (const path of BUSIEST) {
       await go(path);

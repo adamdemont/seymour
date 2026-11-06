@@ -15,7 +15,7 @@ export default async function playLink(id, { text }) {
   if (!VIDEO_ID.test(id)) return false;
   const [{ open }, { default: Overlay }] = await Promise.all([import('./overlay.js'), import('./Overlay.jsx')]);
   if (!floating.value) floating.value = Overlay;
-  const key = await library.query('items.byExternalId', { externalId: `yt:video:${id}` }).catch(() => null);
+  const key = await library.query('items.byExternalId', { externalId: `yt:video:${id}`, platform: 'YouTube' }).catch(() => null);
   const row = key ? await library.query('items.one', { key }).catch(() => null) : null;
   const words = text.replace(/\s+/g, ' ').trim();
   return open(row ?? {

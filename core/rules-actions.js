@@ -29,10 +29,21 @@ export async function trashRule(/** @type {string} */ key, /** @type {string} */
   notify(t('notice.ruleDeleted', { name }), { undo: () => library.change([{ o: 'set', t: 'Rules', k: key, v: { TrashedAt: null } }]) });
 }
 
-/** The items a rule matches among what's here. @returns {Promise<any[]>} */
+const PAGE = 500;
+
+/**
+ * The items a rule matches among the newest here, up to limit. Read 500 at a time, so a
+ * list or search asked for meanwhile isn't kept waiting behind one long read.
+ * @returns {Promise<any[]>}
+ */
 export async function preview(/** @type {import('./rules.js').Rule} */ rule, limit = 2000) {
-  const items = await library.query('items.forRules', { limit });
-  return items.filter((/** @type {any} */ i) => matches(rule, i));
+  /** @type {any[]} */ const hits = [];
+  for (let page = 0; page * PAGE < limit; page += 1) {
+    const items = await library.query('items.forRules', { limit: PAGE, page });
+    for (const i of items.slice(0, limit - page * PAGE)) if (matches(rule, i)) hits.push(i);
+    if (items.length < PAGE) break;
+  }
+  return hits;
 }
 
 /** Runs a rule on existing items, with Undo. */

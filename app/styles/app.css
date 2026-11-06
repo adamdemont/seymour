@@ -412,7 +412,8 @@ html[data-setup="true"] body, .setup { background: #000; }
 .setup__card h1, .setup__card p { margin: 0; }
 .setup__switch { gap: var(--space-2); }
 .setup__picks { display: grid; gap: var(--space-1); max-height: 50vh; overflow: auto; padding-right: var(--space-1); }
-.setup__cat summary { list-style: none; display: flex; align-items: center; gap: var(--space-2); cursor: pointer; padding: var(--space-1) 0; } .setup__cat summary::-webkit-details-marker { display: none; }
+.setup__catRow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0; }
+.setup__subsToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .setup__subs { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: 0 0 var(--space-2) var(--space-5); }
 .setup__tags { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
 .setup__foot { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }

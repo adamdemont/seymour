@@ -283,6 +283,25 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Just the feeds' names, for pickers (the command palette, filters, Split): it reads no
+  // items, so it doesn't run again each time one is read, played or arrives, as the
+  // Feeds screen's list must (the speed pass, November 5).
+  'feeds.names': {
+    sql: `SELECT f.Key AS key, f.Name AS name, c.Key AS categoryKey, f.TrashedAt AS trashedAt
+      FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID WHERE f.TrashedAt IS NULL ORDER BY f.Name COLLATE NOCASE`,
+    tables: ['Feeds', 'Categories'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // Feeds needing attention, for the Dashboard's widget: failing ones only, and not run
+  // again each time an item changes.
+  'feeds.attention': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.ErrorCount AS errors FROM Feeds f
+      WHERE f.TrashedAt IS NULL AND f.Status = 'Active' AND f.ErrorCount > 0 ORDER BY f.Name COLLATE NOCASE`,
+    tables: ['Feeds'],
+    shape: 'rows',
+    bind: () => [],
+  },
   'feeds.one': {
     sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason,
       f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
@@ -349,21 +368,27 @@ export const QUERIES = {
   // The ids a feed's items had in the feed, so a check processes only new ones (0.4.10).
   // Every Short in the library, and whether you've done anything with it, for moving them
   // when the Shorts setting changes (modules/3.10-video/shorts.js).
+  // Read through YouTube's feeds (Feeds.Platform), which hold every Short, rather than every item.
   'items.shorts': {
     sql: `SELECT i.Key AS key, i.ContentType AS contentType,
       (i.FavoritedAt IS NOT NULL OR i.SavedAt IS NOT NULL OR i.PlaybackPosition IS NOT NULL OR b.Notes IS NOT NULL OR i.TypeOverride IS NOT NULL
         OR EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) OR EXISTS (SELECT 1 FROM ItemTags it WHERE it.ItemID = i.ID)) AS yours
-      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.VideoKind = 'Short' AND NOT i.InTrash`,
-    tables: ['Items', 'ItemBodies', 'UpNext', 'ItemTags'],
+      FROM Feeds f CROSS JOIN Items i INDEXED BY ItemsFeed ON i.FeedID = f.ID CROSS JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE f.Platform = 'YouTube' AND i.VideoKind = 'Short' AND NOT i.InTrash`,
+    tables: ['Feeds', 'Items', 'ItemBodies', 'UpNext', 'ItemTags'],
     shape: 'rows',
     bind: () => [],
   },
   // An item by its id in its feed, in any feed (a YouTube video linked from an article, 0.7.25).
+  // With a platform, only its feeds' items are read (a YouTube video's), not every item's text row.
   'items.byExternalId': {
-    sql: `SELECT i.Key AS key FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID WHERE b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`,
-    tables: ['Items', 'ItemBodies'],
+    sql: (/** @type {any} */ { platform = null } = {}) => (platform
+      ? `SELECT i.Key AS key FROM Feeds f CROSS JOIN Items i INDEXED BY ItemsFeed ON i.FeedID = f.ID CROSS JOIN ItemBodies b ON b.ItemID = i.ID
+          WHERE f.Platform = ? AND b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`
+      : `SELECT i.Key AS key FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID WHERE ? IS NULL AND b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`),
+    tables: ['Items', 'ItemBodies', 'Feeds'],
     shape: 'value',
-    bind: ({ externalId = '' }) => [externalId],
+    bind: ({ externalId = '', platform = null }) => [platform, externalId],
   },
   'items.externalIds': {
     sql: `SELECT b.ExternalID AS externalId FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ?`,
@@ -714,10 +739,11 @@ export const QUERIES = {
   },
   // Recent items with their text, for a rule's preview and Apply to existing (0.5.11).
   'items.forRules': {
-    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
+    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
-    bind: ({ limit = 2000 }) => [limit],
+    // A page at a time (core/rules-actions.js), so the worker answers other questions between.
+    bind: ({ limit = 500, page = 0 }) => [limit, page * limit],
   },
   // The timeline, newest first (docs/logs.md).
   'logs.recent': {
