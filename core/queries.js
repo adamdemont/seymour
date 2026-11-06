@@ -268,14 +268,22 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ feedId, ids }) => [feedId, JSON.stringify(ids)],
   },
+  // Which conversation each of these items is in (core/checker.js: a reply joins its parent's).
+  'items.threads': {
+    sql: 'SELECT Key AS key, ThreadExternalID AS thread FROM Items WHERE Key IN (SELECT value FROM json_each(?))',
+    tables: ['Items'],
+    shape: 'rows',
+    bind: ({ keys }) => [JSON.stringify(keys)],
+  },
   // One item with its body, for the reader.
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
       b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions,
-      i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt,
-      i.IsPrerelease AS prerelease, i.Severity AS severity, b.AreaText AS area
+      i.StartTime AS startTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt,
+      i.IsPrerelease AS prerelease, b.AreaText AS area, i.IsSensitive AS sensitive,
+      b.RepostOf AS repostOf, b.ParentExternalID AS parent, i.ThreadExternalID AS thread, i.FeedID AS feedId
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',

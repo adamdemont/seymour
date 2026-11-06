@@ -822,7 +822,7 @@ Settings only: 0.4.21 Image proxy.
 | 0.7.10 | Sorting | The indexes on `Items` |
 | 0.7.11 | List display options | `Items.WordCount`, `ItemBodies.Summary`, `ItemBodies.ImageURL` |
 | 0.7.12 | Duplicate stories | `Items.StoryHash` |
-| 0.7.13 | Sensitive content | `Items.IsSensitive`, and the sensitive flag on each image in `ItemBodies.Media` |
+| 0.7.13 | Sensitive content | `Items.IsSensitive`, and `sensitive: true` on each picture in `ItemBodies.Media` that's marked so (v0.12) |
 | 0.7.20 | Resizable columns | `DeviceSettings` |
 | 0.7.21 | Show and hide columns | `DeviceSettings` |
 | 0.7.27 | Resume where you stopped | `Items.PlaybackPosition` |
@@ -889,7 +889,7 @@ from the relay, never kept in the library); 0.12.1 American English.
 | # | Feature | Where its data lives |
 | --- | --- | --- |
 | 2.1, 2.2, 2.3 | Social, Forums, Images | `Feeds.FeedType`; their items are posts, discussions and images |
-| 2.1.1 | Social posts | `Items.ThreadExternalID`, `ItemBodies.ParentExternalID`, `ItemBodies.RepostOf`, `ItemBodies.Media` |
+| 2.1.1 | Social posts | `Items.ThreadExternalID` (the conversation's first post; a post that starts one, its own id), `ItemBodies.ParentExternalID`, `ItemBodies.RepostOf` as `{ kind: 'boost' \| 'quote', author, handle, url, at, text }` (a quote's words in `text`), `ItemBodies.Media` (a video's preview with `video`: its address), `ItemBodies.Details` as `{ post: { handle, replyTo: { handle, url, account, self }, cw, card: { url, title, description, image }, poll: { options, closes } } }` (v0.12) |
 | 2.2.1 | Messages | `Items.ThreadExternalID`, `ItemBodies.ParentExternalID` |
 | 2.2.3 | Forum detection by known sites | `Feeds.Platform` |
 | 2.2.4 | Forum platform fingerprinting | `Feeds.Platform` |

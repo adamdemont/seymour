@@ -21,6 +21,7 @@ import { notify } from './notices.js';
 import { t } from './catalog.js';
 import { scriptURL } from './trusted.js';
 import { keepOffline } from './offline.js';
+import { setting } from './settings.js';
 import workerUrl from '../workers/fetch.js?worker&url';
 
 const AT_ONCE = 4;
@@ -98,6 +99,57 @@ async function fillFromPlatform(platform, platformId, items) {
 }
 
 /**
+ * A feed's newest items from its platform, when the platform reads them better than the
+ * feed's file does (Bluesky's and Mastodon's reposts, replies and pictures, 2.1.1), in the
+ * shape the fetch worker answers with; null when it has no such part or didn't answer, so
+ * the file is read as usual.
+ * @param {{ platform?: string | null, platformId?: string | null }} feed
+ */
+async function latestFromPlatform(feed) {
+  if (!feed.platform || !feed.platformId) return null;
+  const part = await platformPart(feed.platform);
+  if (!part?.latest) return null;
+  const started = Date.now();
+  try {
+    const got = await part.latest(feed.platformId);
+    if (!got) return null;
+    return {
+      ok: true, status: 200, via: got.via, ms: Date.now() - started, bytes: null, fromPlatform: true,
+      feed: /** @type {import('./feed-parse.js').ParsedFeed} */ ({ format: 'RSS', title: '', description: null, link: null, image: null, language: null, namespaces: [], items: got.items, problems: [] }),
+    };
+  } catch (e) {
+    console.error(`newest items from ${feed.platform}`, e);
+    return null;
+  }
+}
+
+/**
+ * A reply whose conversation its platform didn't name (a Mastodon thread, 2.1.1) joins
+ * its parent's: the parent's own when it's in the feed already or arriving with it, else
+ * the parent itself. Sets each one's thread, in place.
+ * @param {string} feedKey
+ * @param {import('./feed-parse.js').ParsedItem[]} items
+ * @param {(keys: string[]) => Promise<{ key: string, thread: string | null }[]>} [threadsOf] the threads of items already here, by key
+ */
+export async function threadsFromParents(feedKey, items, threadsOf = (keys) => library.query('items.threads', { keys })) {
+  const open = items.filter((it) => it.parent && it.thread === undefined);
+  if (!open.length) return;
+  const byId = new Map(items.map((it) => [it.externalId, it]));
+  /** @type {Map<string, string>} */ const keys = new Map();
+  for (const it of open) if (it.parent && !byId.has(it.parent)) keys.set(it.parent, await keyFor.item(feedKey, it.parent));
+  const rows = keys.size ? await threadsOf([...keys.values()]).catch(() => []) : [];
+  const known = new Map(rows.map((r) => [r.key, r.thread]));
+  /** @type {(it: import('./feed-parse.js').ParsedItem, depth?: number) => string | null} */
+  const resolve = (it, depth = 0) => {
+    if (it.thread !== undefined || !it.parent || depth > 50) return it.thread ?? it.externalId;
+    const p = byId.get(it.parent);
+    it.thread = p ? resolve(p, depth + 1) : (known.get(keys.get(it.parent) ?? '') ?? it.parent);
+    return it.thread ?? null;
+  };
+  for (const it of open) resolve(it);
+}
+
+/**
  * The library changes for new items of a feed: Items rows with their bodies. The modules
  * refine each item first (an episode's transcript and chapters, core/modules.js), and the
  * feed's platform fills in what the file leaves out; an item a module leaves out (a Short
@@ -114,9 +166,12 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
   if (parsed) await refineItems(items, parsed, { itemType: feed.itemType, platform: feed.platform ?? null, feedType: feed.type });
   if (feed.platform && feed.platformId) await fillFromPlatform(feed.platform, feed.platformId, items.filter((it) => !it.leaveOut));
+  await threadsFromParents(feed.key, items);
   let trackers = 0;
+  // Sensitive content on Hide (0.7.13): what its author marked sensitive isn't added.
+  const hideSensitive = setting('sensitive') === 'hide';
   for (const it of items) {
-    if (it.leaveOut) continue;
+    if (it.leaveOut || (it.sensitive && hideSensitive)) continue;
     const contentType = it.ownType ?? contentTypeOf(it, feed.itemType);
     const key = await itemKeyToFetch(feed.key, it.externalId, feed.forgive, deleteStampOf);
     if (!key) continue;
@@ -139,11 +194,14 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
       v: {
         FeedID: feed.key, ContentType: contentType, VideoKind: it.videoKind ?? null, Name: it.name.slice(0, 500), AuthorName: it.author,
         PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0, IsPrerelease: it.prerelease ? 1 : 0, Severity: it.severity ?? null,
+        IsSensitive: it.sensitive ? 1 : 0, ThreadExternalID: it.thread ?? null,
         DurationSeconds: it.duration, WordCount: words || null, StoryHash: story, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl, 'ItemBodies.AreaText': it.area ?? null,
         'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null, 'ItemBodies.Version': it.version ?? null,
+        'ItemBodies.ParentExternalID': it.parent ?? null,
+        ...(it.repostOf ? { 'ItemBodies.RepostOf': JSON.stringify(it.repostOf) } : {}),
         ...(it.details ? { 'ItemBodies.Details': JSON.stringify(it.details) } : {}),
         ...(it.media?.length ? { 'ItemBodies.Media': JSON.stringify(it.media) } : {}),
         ...ruled,
@@ -242,7 +300,7 @@ async function checkOne(feed, run) {
     const p = platformOf(feed.url);
     if (p) { await library.change([{ o: 'set', t: 'Feeds', k: feed.key, v: { Platform: p.platform, PlatformID: p.platformId } }]).catch(() => {}); Object.assign(feed, p); }
   }
-  const r = await fetchFeed({ url: feed.url, etag: feed.etag, modified: feed.modified, fresh: run.fresh });
+  /** @type {any} */ const r = (await latestFromPlatform(feed)) ?? await fetchFeed({ url: feed.url, etag: feed.etag, modified: feed.modified, fresh: run.fresh });
   const now = Date.now();
   const every = feed.checkEvery ?? run.every;
   await library.request('logRequest', { details: { url: feed.url, purpose: 'feed', via: r.via, status: r.status, failure: r.ok ? null : r.code, ms: r.ms, bytes: r.bytes ?? null, feedId: feed.id } }, { write: true }).catch(() => {});
@@ -255,8 +313,11 @@ async function checkOne(feed, run) {
   /** @type {Record<string, unknown>} */ const status = { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, every, 0) };
   let newItems = 0;
   if (r.status !== 304) {
-    status.HttpETag = r.etag ?? null;
-    status.HttpLastModified = r.modified ?? null;
+    // The file's validators stay as they were when the platform answered instead.
+    if (!r.fromPlatform) {
+      status.HttpETag = r.etag ?? null;
+      status.HttpLastModified = r.modified ?? null;
+    }
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
     // Refined before the new ones are picked out, since a module may give an item the id
@@ -349,7 +410,12 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
     },
   }];
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
-  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName, platform: platform?.platform, platformId: platform?.platformId, type: chosen }, r.feed.items, now, await activeRules(), await deletedItems(), r.feed);
+  // A platform that reads the newest items better than the file does (2.1.1) gives the
+  // first ones too; the file's others come beside them.
+  const better = platform ? await latestFromPlatform(platform) : null;
+  const theirs = new Set(better?.feed.items.map((it) => it.externalId) ?? []);
+  const first = better ? { ...r.feed, items: [...better.feed.items, ...r.feed.items.filter((/** @type {import('./feed-parse.js').ParsedItem} */ it) => !theirs.has(it.externalId))] } : r.feed;
+  const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName, platform: platform?.platform, platformId: platform?.platformId, type: chosen }, first.items, now, await activeRules(), await deletedItems(), first);
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });
   await library.deviceWrite([{ table: 'Feeds', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, NextFetchAt: nextFetchAt(now, await checkEveryMinutes(), 0), HttpETag: r.etag ?? null, HttpLastModified: r.modified ?? null } }]);

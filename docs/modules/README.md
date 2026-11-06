@@ -11,6 +11,7 @@ names features by number and says how to tell they work.
 | --- | --- |
 | [core.md](core.md) | The core, 0.1 to 0.15: 132 features, with a check for each area and the slice that builds it |
 | [1.1-blogs.md](1.1-blogs.md) | Blogs and the Article type, v0.1 |
+| [2.1-social.md](2.1-social.md) | Social: Bluesky, Mastodon and Micro.blog accounts as a timeline, with reposts, replies, pictures, content warnings and threads, and handles in Add, v0.12 |
 | [2.3-images.md](2.3-images.md) | Images: Pixelfed, Flickr, photo blogs and webcomics as a gallery, with a full-screen viewer, v0.11 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |

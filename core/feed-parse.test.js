@@ -87,7 +87,8 @@ test('every format gives items with the same fields', () => {
   for (const [src, ct] of [[RSS, 'application/rss+xml'], [ATOM, 'application/atom+xml'], [RDF, 'text/xml'], [JSONF, 'application/feed+json'], [ICAL, 'text/calendar']]) {
     const f = parseFeed(src, { url: 'https://x.example/feed', contentType: ct });
     assert.ok(f.items.length >= 1, f.format);
-    for (const it of f.items) assert.deepEqual(Object.keys(it).sort(), [...FIELDS].sort(), `${f.format} item fields`);
+    // What only some items have is set only on those (untitled: an item with no title of its own).
+    for (const it of f.items) assert.deepEqual(Object.keys(it).filter((k) => !['untitled'].includes(k)).sort(), [...FIELDS].sort(), `${f.format} item fields`);
   }
 });
 

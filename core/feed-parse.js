@@ -41,12 +41,21 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string[]} [replaces] the ids of earlier items this one updates (an alert's references): it's sent as that item, again
  * @property {string | null} [version] releases: the version number (ItemBodies.Version), filled in by a module
  * @property {boolean} [prerelease] releases: a pre-release (Items.IsPrerelease), the same way
+ * @property {boolean} [untitled] it had no title, so its name is the start of its text (a social post)
+ * @property {boolean} [sensitive] marked sensitive by its author (Items.IsSensitive, 0.7.13): its pictures are blurred until tapped
+ * @property {string | null} [parent] posts: the id of the post it replies to (ItemBodies.ParentExternalID)
+ * @property {string | null} [thread] posts: the id of its conversation's first post (Items.ThreadExternalID)
+ * @property {RepostOf | null} [repostOf] posts: the post it boosts or quotes (ItemBodies.RepostOf)
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
  *   (podcast:transcript, itunes:episodeType...), as parsed, for modules to refine (core/modules.js)
  */
 
 /**
- * @typedef {{ url: string, width: number | null, height: number | null, caption: string | null, alt: string | null }} MediaPicture
+ * @typedef {{ url: string, width: number | null, height: number | null, caption: string | null, alt: string | null, sensitive?: boolean, video?: string | null }} MediaPicture
+ *   video: a video's own address, when the picture is its preview (a post's video)
+ *
+ * @typedef {{ kind: 'boost' | 'quote', author: string | null, handle: string | null, url: string | null, at: number | null, text?: string | null }} RepostOf
+ *   who wrote the post that's boosted or quoted, its address and when; a quote's words, as text
  *
  * @typedef {object} ParsedFeed
  * @property {'RSS' | 'Atom' | 'RSS 1.0' | 'JSON Feed' | 'iCal'} format
@@ -180,7 +189,7 @@ function enclosureOf(item, /** @type {string | null} */ base) {
 function imageOf(item, /** @type {string | null} */ base) {
   const thumb = item['media:thumbnail']?.[0] ?? item['media:group']?.[0]?.['media:thumbnail']?.[0];
   if (thumb?.['@url']) return abs(thumb['@url'], base);
-  const mc = item['media:content']?.find((/** @type {any} */ m) => /^image\//.test(m['@type'] ?? '') || m['@medium'] === 'image');
+  const mc = item['media:content']?.find((/** @type {any} */ m) => /^image\//.test(m['@type'] ?? '') || (m['@medium'] === 'image' && !/^(video|audio)\//.test(m['@type'] ?? '')));
   if (mc?.['@url']) return abs(mc['@url'], base);
   const itunes = item['itunes:image']?.['@href'];
   if (itunes) return abs(itunes, base);
@@ -209,12 +218,16 @@ function mediaOf(item, base) {
     const u = typeof url === 'string' ? abs(url, base) : null;
     if (!u || seen.has(u)) return;
     seen.add(u);
-    out.push({ url: u, width: more.width ?? null, height: more.height ?? null, caption: more.caption ?? null, alt: more.alt ?? null });
+    out.push({ url: u, width: more.width ?? null, height: more.height ?? null, caption: more.caption ?? null, alt: more.alt ?? null, ...(more.sensitive ? { sensitive: true } : {}) });
   };
   for (const g of [item, ...(item['media:group'] ?? [])]) {
     for (const m of g['media:content'] ?? []) {
-      if (!(/^image\//.test(m['@type'] ?? '') || m['@medium'] === 'image')) continue;
-      add(m['@url'], { width: size(m['@width']), height: size(m['@height']), caption: pictureWords(m['media:title'] ?? g['media:title']), alt: pictureWords(m['media:description'] ?? g['media:description']) });
+      // An animated picture sent as a video file (Mastodon's GIFs) isn't one an <img> shows.
+      const type = String(m['@type'] ?? '');
+      if (!(/^image\//.test(type) || (m['@medium'] === 'image' && !/^(video|audio)\//.test(type)))) continue;
+      // Media RSS's rating: "adult" is what Mastodon sends for a post marked sensitive.
+      const sensitive = /^adult$/i.test(text(m['media:rating'] ?? g['media:rating']).trim());
+      add(m['@url'], { width: size(m['@width']), height: size(m['@height']), caption: pictureWords(m['media:title'] ?? g['media:title']), alt: pictureWords(m['media:description'] ?? g['media:description']), ...(sensitive ? { sensitive } : {}) });
     }
   }
   for (const e of item.enclosure ?? []) if (/^image\//.test(e['@type'] ?? '')) add(e['@url']);
@@ -236,6 +249,7 @@ function blank() {
 /** Fills in the id and title an item is missing; says what was missing. */
 function finish(/** @type {ParsedItem} */ it, /** @type {string[]} */ problems) {
   if (!it.name) {
+    it.untitled = true;
     const from = it.summary ?? it.content ?? '';
     it.name = from.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) || it.url || '';
     if (!it.name) problems.push('an item has no title');
