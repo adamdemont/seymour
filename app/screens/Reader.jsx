@@ -6,6 +6,7 @@
 // (0.7.7); opening an episode plays it when its type says so (Start playing immediately).
 
 import { useEffect, useState, useRef } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { t, num } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
@@ -30,6 +31,13 @@ import { library } from '@core/library.js';
 import { wantsFullText } from '@core/full-text-wants.js';
 import { downloadDialog, dataSaving } from '@core/offline.js';
 import { KeepButton, OfflineStatus, useSavedImages } from '../components/Offline.jsx';
+
+// On a phone the reader takes the whole screen and the list is hidden, so the reader is
+// the screen's main content; beside the list it's complementary to it.
+const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 719px)') : null;
+const phone = signal(!!narrow?.matches);
+narrow?.addEventListener?.('change', (e) => { phone.value = e.matches; });
+const role = () => (phone.value ? 'main' : 'complementary');
 // The extractor loads only when an article is wanted.
 const fullText = () => import('@core/full-text.js');
 
@@ -117,8 +125,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   }, [item?.key, item?.fullContent, fullTextSetting, minWords]);
   const getArticle = async () => { if (!item?.url) return; setArticle('fetching'); const words = await (await fullText()).fetchFullText({ key: item.key, url: item.url }); setArticle(words ? 'auto' : 'failed'); };
 
-  if (q.error.value) return <aside class="frame__reader reader"><p class="body reader__pad">{q.error.value}</p></aside>;
-  if (!item) return <aside class="frame__reader reader" aria-busy="true" />;
+  if (q.error.value) return <section class="frame__reader reader" role={role()} aria-label={t('reader.label')}><p class="body reader__pad">{q.error.value}</p></section>;
+  if (!item) return <section class="frame__reader reader" role={role()} aria-label={t('reader.label')} aria-busy="true" />;
   const minutes = setting('reading_time') !== false && item.words ? Math.max(1, Math.round(item.words / (Number(setting('reading_speed')) || 230))) : 0;
   const exactDates = setting('dates') === 'exact';
   const html = article === 'summary' ? (item.content ?? item.summary) : (item.fullContent ?? item.content ?? item.summary);
@@ -128,7 +136,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   return (
     // An aside named by the item's title, as while it loads: the reader sits beside the list's
     // main landmark, and content outside every landmark is skipped by landmark navigation.
-    <aside class={`frame__reader reader${focus ? ' reader--focus' : ''}`} aria-labelledby="reader-title" data-type={type} style={width ? `width:${width}px` : undefined}>
+    <section class={`frame__reader reader${focus ? ' reader--focus' : ''}`} role={role()} aria-labelledby="reader-title" data-type={type} style={width ? `width:${width}px` : undefined}>
       <div class="reader__edge" role="separator" aria-orientation="vertical" aria-label={t('reader.resize')} title={t('reader.resize')} onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} onDblClick={() => setSetting('reader_width', 0)} />
       <div class="toolbar reader__bar">
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.back')} onClick={() => (onClose ? onClose() : navigate(listHref))}><Icon name="back" /></button>
@@ -190,6 +198,6 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
           {item.words > 0 && <span class="meta muted">{t('reader.words', { n: num(item.words) })}</span>}
         </footer>
       </div>
-    </aside>
+    </section>
   );
 }

@@ -100,6 +100,9 @@ Faster and more accessible (the speed and accessibility pass):
   you're looking at.
 - In setup, each starter category has its own button to show its subcategories, so a
   screen reader no longer meets a checkbox inside a disclosure.
+- On a phone, an open item is the screen's main content for screen readers (its landmark
+  was missing while the list was hidden). Accessibility checks now run at a phone's
+  width too, the drawer open.
 
 ## v0.4 — listening, and keeping things offline (in progress)
 
