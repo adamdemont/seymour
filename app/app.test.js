@@ -2342,6 +2342,81 @@ test('6.1 and 6.1.1: arXiv\'s feed is Papers; each paper shows its authors, DOI 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.9: Recipes */
+
+// A food blog as the tests fake it: its feed's posts carry WP Recipe Maker's cards, and each
+// post's page has its recipe in JSON-LD, as recipe sites write it.
+const COOK_FEED = 'https://cook.example/feed/';
+const cookFeed = () => `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Pitcher Kitchen</title><link>https://cook.example/</link>
+${['pitcher-pie', 'sundew-soup', 'bladderwort-bread'].map((slug, i) => `<item><title>${['Pitcher pie', 'Sundew soup', 'Bladderwort bread'][i]}</title><link>https://cook.example/${slug}/</link><guid>${slug}</guid>
+<pubDate>${new Date(Date.now() - (i + 1) * 3600_000).toUTCString()}</pubDate><content:encoded><![CDATA[<p>A family favorite.</p><div class="wprm-recipe-container"><div class="wprm-recipe">Recipe</div></div>]]></content:encoded></item>`).join('')}
+</channel></rss>`;
+const piePage = () => `<!doctype html><html><head><title>Pitcher pie</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'Pitcher pie' }, {
+  '@type': 'Recipe', name: 'Pitcher pie', image: [`${served.origin}/__image.png`], recipeYield: ['4', '4 servings'], prepTime: 'PT20M', cookTime: 'PT1H5M', totalTime: 'PT1H25M',
+  recipeIngredient: ['2 cups flour', '1/2 tsp salt', '3 eggs', 'Sugar to taste'],
+  recipeInstructions: [{ '@type': 'HowToStep', text: 'Heat the oven to 350°F.' }, { '@type': 'HowToStep', text: 'Mix everything and bake.' }],
+}] })}</script></head><body><p>Long story about pie.</p></body></html>`;
+
+test('7.1 and 7.1.1: a food blog\'s posts are Recipes; a recipe\'s card is read from its page once and kept, its servings scale the ingredients, its units convert, and cook mode ticks off steps', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const pages = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === COOK_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: cors, body: cookFeed() });
+    if (u.hostname === 'cook.example') { pages.push(u.pathname); return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: cors, body: u.pathname === '/pitcher-pie/' ? piePage() : '<!doctype html><html><body><p>No recipe here.</p></body></html>' }); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), COOK_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === COOK_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Recipes', 'Recipe cards in 3 of 3 items']);
+  const pie = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Recipe' }))).find((r) => r.name === 'Pitcher pie');
+  // Opened, its page is read for the recipe, and the card shows above the post.
+  await page.goto(`${served.origin}/items/all/${pie.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe .recipe__ingredients');
+  assert.equal(await page.locator('.recipe .section-title').first().textContent(), 'Pitcher pie');
+  assert.equal(await page.locator('.recipe__times').textContent(), 'Prep 20 min · Cook 1 hr 5 min · Total 1 hr 25 min');
+  assert.deepEqual(await page.locator('.recipe__ingredients li').allTextContents(), ['2 cups flour', '1/2 tsp salt', '3 eggs', 'Sugar to taste']);
+  // Kept: in the library, and offline.
+  const kept = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), pie.key);
+  assert.equal(JSON.parse(kept.details).recipe.servings, 4);
+  await until(page, (key) => window.seymour.library.query('offline.forItem', { key }).then((rows) => rows.some((r) => r.reason === 'Rule')), pie.key);
+  // Five servings instead of four.
+  await page.locator('.recipe button[aria-label="More servings"]').click();
+  assert.match(await page.locator('.recipe__servings').textContent() ?? '', /5 servings.*Scaled from 4/);
+  assert.deepEqual(await page.locator('.recipe__ingredients li').allTextContents(), ['2½ cups flour', '⅝ tsp salt', '3¾ eggs', 'Sugar to taste']);
+  // Cook mode: large type, each step ticked off as it's done.
+  await page.locator('.recipe button', { hasText: 'Cook mode' }).click();
+  await page.waitForSelector('.recipe--cooking');
+  await page.locator('.recipe__step').first().click();
+  assert.equal(await page.locator('.recipe__step').first().getAttribute('aria-pressed'), 'true');
+  await page.locator('.recipe button', { hasText: 'Done cooking' }).click();
+  await page.waitForSelector('.recipe:not(.recipe--cooking)');
+  // Metric: the card reads again in milliliters and degrees Celsius; the page isn't fetched again.
+  const fetched = pages.filter((p) => p === '/pitcher-pie/').length;
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('recipes_units', 'metric'));
+  await page.goto(`${served.origin}/items/all/${pie.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe .recipe__ingredients');
+  assert.equal(await page.locator('.recipe__ingredients li').first().textContent(), '480 ml flour');
+  assert.equal(await page.locator('.recipe__steps li').first().textContent(), 'Heat the oven to 175°C.');
+  assert.equal(pages.filter((p) => p === '/pitcher-pie/').length, fetched, 'the card comes from the library now');
+  // A post whose page has no recipe says so, and isn't asked again.
+  const soup = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Recipe' }))).find((r) => r.name === 'Sundew soup');
+  await page.goto(`${served.origin}/items/all/${soup.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe__status:has-text("no recipe card")');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');
