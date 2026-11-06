@@ -229,7 +229,13 @@ export function ItemsScreen() {
   // The layout (0.7.1), per type when a type's page is showing (0.7.2).
   const typeShown = kind === 'type' ? key : null;
   const byType = /** @type {Record<string, string>} */ (setting('layout_by_type') ?? {});
-  const layout = (typeShown && byType[typeShown]) || (typeShown && itemType(typeShown)?.layout) || String(setting('layout') ?? 'table');
+  // A type of pictures adds the gallery (2.3.1), and its own setting picks its layout until you do.
+  const shownPlug = typeShown ? itemType(typeShown) : null;
+  const layouts = shownPlug?.gallery ? [...LAYOUTS, 'gallery'] : LAYOUTS;
+  const typeLayout = shownPlug?.layoutSetting ? String(setting(shownPlug.layoutSetting) ?? '') : shownPlug?.layout;
+  const chosenLayout = (typeShown && byType[typeShown]) || typeLayout || String(setting('layout') ?? 'table');
+  const layout = layouts.includes(chosenLayout) ? chosenLayout : 'table';
+  const gallerySize = shownPlug?.gallerySizeSetting ? String(setting(shownPlug.gallerySizeSetting) ?? 'medium') : 'medium';
   const pickLayout = (/** @type {string} */ l) => (typeShown ? setSetting('layout_by_type', { ...byType, [typeShown]: l }) : setSetting('layout', l));
   // The list's shortcuts: j/k walk the list when nothing is open, o opens, r checks (core/shortcuts.js).
   const [cursor, setCursorState] = useState(/** @type {string | null} */ (null));
@@ -269,7 +275,7 @@ export function ItemsScreen() {
             <input type="search" class="body" value={searchText} placeholder={t('search.placeholder')} aria-label={t('search.label')} onInput={(e) => setSearchText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             {view === 'search' && <a class="sy-btn sy-btn--quiet sy-btn--icon" href="/items/unread" aria-label={t('search.clear')}><Icon name="close" /></a>}
           </form>
-          <span class="sy-select toolbar__layout"><select class="body" aria-label={t('layout.label')} title={typeShown ? t('layout.forType', { type: t(`type.${typeShown}`) }) : t('layout.label')} value={layout} onChange={(e) => pickLayout(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{LAYOUTS.map((l) => <option key={l} value={l}>{t(`layout.${l}`)}</option>)}</select><Icon name="down" /></span>
+          <span class="sy-select toolbar__layout"><select class="body" aria-label={t('layout.label')} title={typeShown ? t('layout.forType', { type: t(`type.${typeShown}`) }) : t('layout.label')} value={layout} onChange={(e) => pickLayout(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>{layouts.map((l) => <option key={l} value={l}>{t(`layout.${l}`)}</option>)}</select><Icon name="down" /></span>
           {rows.length > 0 && <details class="columns toolbar__export"><summary class="sy-btn sy-btn--quiet sy-btn--icon" aria-label={t('items.export')} title={t('items.export')}><Icon name="share" /></summary>
             <div class="sy-menu columns__menu">
               {/** @type {const} */ (['csv', 'json']).map((fmt) => <button key={fmt} class="sy-menu__item body" type="button" onClick={() => {
@@ -315,9 +321,9 @@ export function ItemsScreen() {
                 </>
               }
             />
-          )) : layout === 'cards' || layout === 'magazine' ? (
-            <div class={`cards${layout === 'magazine' ? ' cards--magazine' : ''}`} aria-label={title}>
-              {rows.map((row) => <ItemCard key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} magazine={layout === 'magazine'} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
+          )) : layout === 'cards' || layout === 'magazine' || layout === 'gallery' ? (
+            <div class={`cards${layout === 'magazine' ? ' cards--magazine' : ''}${layout === 'gallery' ? ` cards--gallery cards--${gallerySize}` : ''}`} aria-label={title}>
+              {rows.map((row) => <ItemCard key={row.key} row={row} selected={row.key === itemKey || row.key === cursor} magazine={layout === 'magazine'} gallery={layout === 'gallery'} href={view === 'search' || view === 'filter' ? `/items/all/${encodeURIComponent(row.key)}` : `${listHref}/${encodeURIComponent(row.key)}`} color={row.categoryKey ? colors.get(row.categoryKey) ?? null : null} />)}
             </div>
           ) : (
             <table class={`sy-table${layout === 'list' ? ' sy-table--list' : ''}`} aria-label={title}>

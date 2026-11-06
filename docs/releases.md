@@ -4,6 +4,19 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.11 — images (in progress)
+
+- **Picture feeds as a gallery.** Flickr's and Pixelfed's feeds, photo blogs, webcomics
+  and artists' feeds (pictures with few words) are Images, and their list opens as a
+  gallery of square tiles, small, medium or large (Settings, Images). Gallery is in the
+  layout menu of Images' list too.
+- **Every picture, full screen.** An item shows all its pictures, with their captions and
+  descriptions below (Captions and image descriptions). Selecting one opens it full screen:
+  the arrow keys or buttons move through them, Escape closes, and viewing marks the item
+  read (Mark read when viewed full screen).
+- **Full-size images** load when an item opens, or with the list, or with the list on
+  Wi-Fi only, so a metered connection only pays for thumbnails.
+
 ## v0.10 — alerts and status pages (in progress)
 
 - **Weather and emergency alerts.** An agency's alert feed (the National Weather Service's

@@ -350,7 +350,11 @@ settings for a severity band on its rows (`bandSetting`) and for listing open it
 `.area`), and ask to update one already here (`ParsedItem.refresh`, an incident's new
 updates; `.replaces`, an alert's update), which the checker sends as a put sent again,
 unread; and a module can do its own work after each round of checks (`Module.afterCheck`:
-expired alerts read and put away, notices for severe ones).
+expired alerts read and put away, notices for severe ones). v0.11's Images (2.3) added a
+fifth layout, the gallery, offered on a type's list when its type says (`gallery`), with its
+tile size from the type's setting (`gallerySizeSetting`) and the layout itself from another
+(`layoutSetting`) until you pick one; and the feed reader keeps every picture an item carries
+in Media RSS or as an image enclosure (`ParsedItem.media`, written to `ItemBodies.Media`).
 
 ### What a module can add
 

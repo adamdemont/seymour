@@ -34,6 +34,9 @@ import { addQueries } from './queries.js';
  * @property {boolean} [timed] its items carry a start and end of their own (an alert's onset and expiry), so a start time doesn't make one an Event
  * @property {string} [bandSetting] its setting for a color band by severity on its rows and cards (Items.Severity)
  * @property {string} [openFirstSetting] its setting for listing open items (no end yet, or an end still ahead) before the rest
+ * @property {boolean} [gallery] its list can be a gallery, pictures only (2.3.1: Images)
+ * @property {string} [layoutSetting] its setting for the layout its list opens in, until you pick one for it
+ * @property {string} [gallerySizeSetting] its setting for the gallery's tile size: small, medium or large
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture

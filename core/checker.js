@@ -145,6 +145,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl, 'ItemBodies.AreaText': it.area ?? null,
         'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null, 'ItemBodies.Version': it.version ?? null,
         ...(it.details ? { 'ItemBodies.Details': JSON.stringify(it.details) } : {}),
+        ...(it.media?.length ? { 'ItemBodies.Media': JSON.stringify(it.media) } : {}),
         ...ruled,
       },
     });

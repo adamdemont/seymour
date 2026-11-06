@@ -25,8 +25,8 @@ function text(html) {
   return html.replace(tag, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 
-/** @param {{ row: any, href: string, color?: string | null, magazine?: boolean, selected?: boolean }} props */
-export function ItemCard({ row, href, color, magazine = false, selected = false }) {
+/** @param {{ row: any, href: string, color?: string | null, magazine?: boolean, gallery?: boolean, selected?: boolean }} props */
+export function ItemCard({ row, href, color, magazine = false, gallery = false, selected = false }) {
   const images = setting('show_images') !== false;
   const summaries = setting('show_summaries') !== false;
   const speed = Number(setting('reading_speed')) || 230;
@@ -42,6 +42,18 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
   const shape = shapeSetting ? String(setting(shapeSetting) ?? '') : null;
   const snippet = summaries && shape !== 'hidden' ? text(row.snippet).slice(0, shape ? 600 : magazine ? 260 : 140) : '';
   const picture = images ? imageOf(row) : null;
+  // The gallery (2.3.1): the picture alone, its title for screen readers and on hover.
+  if (gallery) {
+    return (
+      <article class={`card card--tile${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
+        <a class="items__link card__tileLink" href={href} title={nameOf(row)} onClick={(e) => openElsewhere(e, row)}>
+          {picture ? <img class="card__tileImage" src={imageProxyOn() ? proxyImage('')(picture) : picture} alt="" loading="lazy" referrerpolicy="no-referrer" /> : <span class="card__tileImage card__tileImage--none" />}
+          <span class="sy-visually-hidden">{nameOf(row)}</span>
+        </a>
+        <span class="sy-unread" role="img" aria-label={row.unread ? t('items.unreadMark') : t('items.readMark')} />
+      </article>
+    );
+  }
   return (
     <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} data-severity={band} data-ended={ended} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
       {picture && <img class="card__image" src={imageProxyOn() ? proxyImage('')(picture) : picture} alt="" loading="lazy" referrerpolicy="no-referrer" />}

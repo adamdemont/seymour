@@ -33,6 +33,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} [ownType] the type it takes from what it holds, when a module says so (a Short listed apart, Items.ContentType)
  * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
  * @property {string[]} [authors] every author, when the feed names more than one (dc:creator or Atom's author, repeated)
+ * @property {MediaPicture[]} [media] the pictures it carries in Media RSS or as image enclosures, when it has any (ItemBodies.Media)
  * @property {Record<string, unknown>} [details] what only one type has (ItemBodies.Details): a paper's authors, DOI and PDF, filled in by a module
  * @property {string | null} [severity] alerts: Extreme, Severe, Moderate, Minor or Unknown (Items.Severity), filled in by a module
  * @property {string | null} [area] alerts: the area or service affected (ItemBodies.AreaText), the same way
@@ -45,6 +46,8 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  */
 
 /**
+ * @typedef {{ url: string, width: number | null, height: number | null, caption: string | null, alt: string | null }} MediaPicture
+ *
  * @typedef {object} ParsedFeed
  * @property {'RSS' | 'Atom' | 'RSS 1.0' | 'JSON Feed' | 'iCal'} format
  * @property {string} title
@@ -185,6 +188,40 @@ function imageOf(item, /** @type {string | null} */ base) {
   return enc ? abs(enc['@url'], base) : null;
 }
 
+/** A picture's words: markup gone, and short. */
+const pictureWords = (/** @type {unknown} */ v) => {
+  const s = nonEmpty(text(v));
+  return s ? s.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 500) || null : null;
+};
+const size = (/** @type {unknown} */ v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.round(n) : null; };
+
+/**
+ * Every picture an item carries in Media RSS (its media:content, or a media:group's) or
+ * as an image enclosure, with its title and description, once each. A gallery's pictures.
+ * @param {any} item
+ * @param {string | null} base
+ * @returns {MediaPicture[] | null}
+ */
+function mediaOf(item, base) {
+  /** @type {MediaPicture[]} */ const out = [];
+  const seen = new Set();
+  const add = (/** @type {unknown} */ url, /** @type {Partial<MediaPicture>} */ more = {}) => {
+    const u = typeof url === 'string' ? abs(url, base) : null;
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    out.push({ url: u, width: more.width ?? null, height: more.height ?? null, caption: more.caption ?? null, alt: more.alt ?? null });
+  };
+  for (const g of [item, ...(item['media:group'] ?? [])]) {
+    for (const m of g['media:content'] ?? []) {
+      if (!(/^image\//.test(m['@type'] ?? '') || m['@medium'] === 'image')) continue;
+      add(m['@url'], { width: size(m['@width']), height: size(m['@height']), caption: pictureWords(m['media:title'] ?? g['media:title']), alt: pictureWords(m['media:description'] ?? g['media:description']) });
+    }
+  }
+  for (const e of item.enclosure ?? []) if (/^image\//.test(e['@type'] ?? '')) add(e['@url']);
+  for (const l of item.link ?? []) if (typeof l === 'object' && l['@rel'] === 'enclosure' && /^image\//.test(l['@type'] ?? '')) add(l['@href']);
+  return out.length ? out.slice(0, 50) : null;
+}
+
 /** @param {any} item */
 function categoriesOf(item) {
   const list = item.category ?? [];
@@ -233,6 +270,8 @@ function rss(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.summary = nonEmpty(text(i.description)) ?? nonEmpty(text(i['itunes:summary']));
     if (it.content && it.summary === it.content) it.summary = null;
     it.image = imageOf(i, link);
+    const rssMedia = mediaOf(i, link);
+    if (rssMedia) it.media = rssMedia;
     it.enclosure = enclosureOf(i, link);
     it.categories = categoriesOf(i);
     it.duration = seconds(nonEmpty(text(i['itunes:duration'])));
@@ -306,6 +345,8 @@ function atom(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.content = nonEmpty(text(e.content));
     it.summary = nonEmpty(text(e.summary)) ?? nonEmpty(text(e['media:group']?.[0]?.['media:description']));
     it.image = imageOf(e, entryBase);
+    const atomMedia = mediaOf(e, entryBase);
+    if (atomMedia) it.media = atomMedia;
     const enc = (e.link ?? []).find((/** @type {any} */ l) => typeof l === 'object' && l['@rel'] === 'enclosure');
     if (enc?.['@href']) {
       const bytes = Number(enc['@length']);
