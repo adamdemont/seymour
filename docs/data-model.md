@@ -677,7 +677,10 @@ panel's category with unread sorted by title (16 ms). Two things were fixed:
   doesn't wait behind it.
 
 New cases cover the v0.5 queries (custom themes, sync status, half-finished episodes,
-YouTube's 30-day refresh). The Feeds table still reads every feed at once; showing it 50
+YouTube's 30-day refresh, Shorts, a linked video). Moving Shorts when their setting
+changes read every item (65 ms here); it now reads YouTube's feeds' items only, from the
+feeds (`CROSS JOIN`, so SQLite can't start from the items): 6.5 ms with 8,000 YouTube
+videos in the library. A YouTube link in an article finds its video the same way. The Feeds table still reads every feed at once; showing it 50
 rows at a time, as item lists open, is the next step if it's slow on a phone.
 
 `npm run measure:db` builds a library of 1,000 feeds of every type and 100,000 items

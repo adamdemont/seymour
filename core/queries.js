@@ -368,21 +368,27 @@ export const QUERIES = {
   // The ids a feed's items had in the feed, so a check processes only new ones (0.4.10).
   // Every Short in the library, and whether you've done anything with it, for moving them
   // when the Shorts setting changes (modules/3.10-video/shorts.js).
+  // Read through YouTube's feeds (Feeds.Platform), which hold every Short, rather than every item.
   'items.shorts': {
     sql: `SELECT i.Key AS key, i.ContentType AS contentType,
       (i.FavoritedAt IS NOT NULL OR i.SavedAt IS NOT NULL OR i.PlaybackPosition IS NOT NULL OR b.Notes IS NOT NULL OR i.TypeOverride IS NOT NULL
         OR EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) OR EXISTS (SELECT 1 FROM ItemTags it WHERE it.ItemID = i.ID)) AS yours
-      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.VideoKind = 'Short' AND NOT i.InTrash`,
-    tables: ['Items', 'ItemBodies', 'UpNext', 'ItemTags'],
+      FROM Feeds f CROSS JOIN Items i INDEXED BY ItemsFeed ON i.FeedID = f.ID CROSS JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE f.Platform = 'YouTube' AND i.VideoKind = 'Short' AND NOT i.InTrash`,
+    tables: ['Feeds', 'Items', 'ItemBodies', 'UpNext', 'ItemTags'],
     shape: 'rows',
     bind: () => [],
   },
   // An item by its id in its feed, in any feed (a YouTube video linked from an article, 0.7.25).
+  // With a platform, only its feeds' items are read (a YouTube video's), not every item's text row.
   'items.byExternalId': {
-    sql: `SELECT i.Key AS key FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID WHERE b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`,
-    tables: ['Items', 'ItemBodies'],
+    sql: (/** @type {any} */ { platform = null } = {}) => (platform
+      ? `SELECT i.Key AS key FROM Feeds f CROSS JOIN Items i INDEXED BY ItemsFeed ON i.FeedID = f.ID CROSS JOIN ItemBodies b ON b.ItemID = i.ID
+          WHERE f.Platform = ? AND b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`
+      : `SELECT i.Key AS key FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID WHERE ? IS NULL AND b.ExternalID = ? AND NOT i.InTrash ORDER BY i.CreatedAt LIMIT 1`),
+    tables: ['Items', 'ItemBodies', 'Feeds'],
     shape: 'value',
-    bind: ({ externalId = '' }) => [externalId],
+    bind: ({ externalId = '', platform = null }) => [platform, externalId],
   },
   'items.externalIds': {
     sql: `SELECT b.ExternalID AS externalId FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ?`,

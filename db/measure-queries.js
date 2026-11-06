@@ -34,7 +34,7 @@ function targetOf(/** @type {string} */ name, variant = '') {
   if (/widened|Load more/.test(variant)) return 50;
   if (name.startsWith('dashboard.')) return 50;
   if (name.startsWith('logs.') || name === 'problems.open') return 3;
-  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'feeds.olderUnfinished' || name === 'items.externalIds' || name === 'platform.refreshDue') return 100; // background work, not a screen
+  if (name.startsWith('housekeeping.') || name === 'items.forRules' || name === 'sync.deletedItems' || name === 'feeds.due' || name === 'feeds.olderUnfinished' || name === 'items.externalIds' || name === 'platform.refreshDue' || name === 'items.shorts') return 100; // background work, not a screen
   return 10;
 }
 
@@ -85,6 +85,8 @@ const CASES = [
   ['feeds.list', '', {}],
   ['feeds.names', '', {}],
   ['feeds.attention', '', {}],
+  ['items.shorts', 'when the Shorts setting changes', {}],
+  ['items.byExternalId', 'a linked YouTube video', { externalId: 'yt:video:aaaaaaaaaaa', platform: 'YouTube' }],
   ['themes.all', '', {}],
   ['sync.status', '', {}],
   ['items.halfFinished', 'Episodes', { type: 'Episode' }],
