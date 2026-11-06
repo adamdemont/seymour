@@ -40,7 +40,8 @@ register(`data:text/javascript,${encodeURIComponent(`
     if (url.endsWith('?raw')) return { format: 'module', source: 'export default ' + JSON.stringify(readFileSync(new URL(url.replace(/\\?raw$/, '')), 'utf8')) + ';', shortCircuit: true };
     return next(url, context);
   }`)}`);
-const { hashPrefix, segmentsFor, skipFrom, sponsorSegments } = await import('./sponsorblock.js');
+const { hashPrefix, segmentsFor, skipFrom, sponsorSegments, treatment } = await import('./sponsorblock.js');
+const { chaptersOf, chapterAt, stamp, textOf } = await import('./chapters.js');
 const { brandingFor, branding } = await import('./dearrow.js');
 const { default: finder } = await import('./finder.js');
 const { default: platform } = await import('./platform.js');
@@ -255,15 +256,15 @@ test('3.10.7: sponsor segments are asked by a 4-character hash prefix, this vide
       { segment: [300, 330], category: 'sponsor', actionType: 'mute' }, { segment: [400, 430], category: 'sponsor', actionType: 'skip' },
     ] },
   ];
-  const segments = segmentsFor(answer, id);
-  assert.deepEqual(segments, [{ start: 60, end: 90 }, { start: 400, end: 430 }]);
+  const segments = segmentsFor(answer, id).filter((s) => s.category === 'sponsor');
+  assert.deepEqual(segments, [{ start: 60, end: 90, category: 'sponsor' }, { start: 400, end: 430, category: 'sponsor' }]);
   const done = new Set();
   assert.equal(skipFrom(segments, 30, done), null);
   assert.equal(skipFrom(segments, 61, done), 90);
   assert.equal(skipFrom(segments, 62, done), null, 'once: seeking back into it plays it');
   assert.equal(skipFrom(segments, 410, done), 430);
   answers['/api/svc/sponsorblock/segments'] = (u) => json(u.searchParams.get('prefix') === prefix ? answer : []);
-  assert.deepEqual(await sponsorSegments(id), segments);
+  assert.deepEqual((await sponsorSegments(id)).filter((s) => s.category === 'sponsor'), segments);
   const call = new URL(asked.find((a) => a.includes('sponsorblock')) ?? '');
   assert.equal(call.origin, 'https://seymourfeeds.com', 'through the relay, never straight to SponsorBlock');
   assert.equal(call.pathname, '/api/svc/sponsorblock/segments');
@@ -276,6 +277,39 @@ test('3.10.7: sponsor segments are asked by a 4-character hash prefix, this vide
   const before = asked.length;
   await sponsorSegments('notAnswered');
   assert.equal(asked.length, before + 1, 'and it asks again next time');
+});
+
+test('3.10.11: SponsorBlock\'s other categories come too, each kept apart; each is skipped, shown or ignored as set, and nothing with SponsorBlock off', () => {
+  const id = 'aaaaaaaaaaa';
+  const answer = [{ videoID: id, segments: [
+    { segment: [10, 20], category: 'selfpromo', actionType: 'skip' }, { segment: [15, 25], category: 'sponsor', actionType: 'skip' },
+    { segment: [18, 30], category: 'selfpromo', actionType: 'skip' }, { segment: [40, 45], category: 'music_offtopic', actionType: 'skip' },
+    { segment: [50, 55], category: 'poi_highlight', actionType: 'poi' }, { segment: [60, 70], category: 'outro', actionType: 'skip' },
+  ] }];
+  assert.deepEqual(segmentsFor(answer, id), [{ start: 10, end: 30, category: 'selfpromo' }, { start: 15, end: 25, category: 'sponsor' }, { start: 60, end: 70, category: 'outro' }],
+    'same-category overlaps join; categories Seymour doesn\'t ask for are left out');
+  const set = (/** @type {Record<string, unknown>} */ v) => (/** @type {string} */ k) => v[k];
+  assert.equal(treatment('sponsor', set({})), 'skip');
+  assert.equal(treatment('selfpromo', set({ youtube_sb_selfpromo: 'show' })), 'show');
+  assert.equal(treatment('outro', set({ youtube_sb_outro: 'skip' })), 'skip');
+  assert.equal(treatment('filler', set({})), 'ignore');
+  assert.equal(treatment('sponsor', set({ youtube_sponsorblock: false })), 'ignore');
+  assert.equal(treatment('outro', set({ youtube_sponsorblock: false, youtube_sb_outro: 'skip' })), 'ignore');
+});
+
+test('3.10.12: chapters from a description, held to YouTube\'s own rules: from 0:00, three or more, each later and at least 10 seconds long', () => {
+  const html = describe('Today: a load test, see 3:10 for the crack.\n0:00 Intro\n0:12 - The load test\n1:05 | What broke & why\n12:01:02 Q&amp;A? no\nThanks!');
+  assert.equal(textOf('<p>a<br>b &amp; c &#39;d&#39;</p><p>e</p>').trim(), "a\nb & c 'd'\ne");
+  assert.deepEqual(chaptersOf(describe('0:00 Intro\n0:12 - The load test\n1:05 | What broke & why\nThanks!')), [{ start: 0, title: 'Intro' }, { start: 12, title: 'The load test' }, { start: 65, title: 'What broke & why' }]);
+  assert.deepEqual(chaptersOf(html, 3600).map((c) => c.start), [0, 12, 65], 'a time past the video\'s end, and other lines, are left out');
+  assert.deepEqual(chaptersOf(describe('(0:00) Start\n[1:00:00] Part two\n1:30:00 Part three'), 7200).map((c) => [stamp(c.start), c.title]), [['0:00', 'Start'], ['1:00:00', 'Part two'], ['1:30:00', 'Part three']]);
+  assert.deepEqual(chaptersOf(describe('0:00 Intro\n0:12 Two')), [], 'fewer than three');
+  assert.deepEqual(chaptersOf(describe('0:05 Late start\n1:00 Two\n2:00 Three')), [], 'not from 0:00');
+  assert.deepEqual(chaptersOf(describe('0:00 Intro\n0:05 Too soon\n2:00 Three')), [], 'one under 10 seconds');
+  assert.deepEqual(chaptersOf(describe('Mentioned at 4:12 and 9:30.')), [], 'times in a sentence aren\'t chapters');
+  assert.deepEqual(chaptersOf(null), []);
+  const list = chaptersOf(describe('0:00 A\n0:20 B\n0:40 C'));
+  assert.deepEqual([chapterAt(list, 0), chapterAt(list, 19), chapterAt(list, 20), chapterAt(list, 99)], [0, 0, 1, 2]);
 });
 
 test('3.10.8: DeArrow\'s title and thumbnail when votes allow, asked by hash prefix; "keep the original" and voted-down ones are passed over', async () => {
@@ -312,7 +346,10 @@ test('3.10.6: the YouTube section holds its settings with this slice\'s defaults
   assert.deepEqual(Object.fromEntries(mine.map((d) => [d.key, d.fallback])), {
     youtube_privacy: true, youtube_start_immediately: true, youtube_player_size: 'medium', youtube_captions: false, youtube_mute: false,
     youtube_mark_read_played: true, youtube_shorts: 'hide', youtube_sponsorblock: true, youtube_dearrow: true,
+    // 3.10.11: what to do with SponsorBlock's other categories; with SponsorBlock off, each is Ignore.
+    youtube_sb_selfpromo: 'show', youtube_sb_interaction: 'show', youtube_sb_intro: 'ignore', youtube_sb_outro: 'ignore', youtube_sb_preview: 'ignore', youtube_sb_filler: 'ignore',
   });
+  assert.ok(mine.filter((d) => d.key.startsWith('youtube_sb_')).every((d) => d.yields?.to === 'youtube_sponsorblock' && d.yields.when === false && d.yields.value === 'ignore'));
   for (const d of mine) for (const o of d.options ?? []) assert.ok(moduleWords()[`settings.${d.key}.${o}`], `${d.key}.${o} has words`);
 });
 

@@ -31,7 +31,7 @@ beforeEach(() => {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-test('segments: the prefix alone goes to SponsorBlock, for sponsor segments to skip; none is []; the answer is kept 30 minutes and shared', async () => {
+test('segments: the prefix alone goes to SponsorBlock, for the segments of every category Seymour uses; none is []; the answer is kept 30 minutes and shared', async () => {
   const marked = [{ videoID: 'aaaaaaaaaaa', segments: [{ segment: [3, 8], category: 'sponsor', actionType: 'skip' }] }];
   answers['/api/skipSegments/ab12'] = () => json(marked);
   const waits = [];
@@ -42,7 +42,7 @@ test('segments: the prefix alone goes to SponsorBlock, for sponsor segments to s
   assert.equal(seen.length, 1);
   assert.equal(seen[0].url.origin, AJAY.api);
   assert.equal(seen[0].url.pathname, '/api/skipSegments/ab12');
-  assert.deepEqual(JSON.parse(seen[0].url.searchParams.get('categories') ?? ''), ['sponsor']);
+  assert.deepEqual(JSON.parse(seen[0].url.searchParams.get('categories') ?? ''), ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'preview', 'filler'], 'every category Seymour uses (3.10.11), in one cached answer');
   assert.deepEqual(JSON.parse(seen[0].url.searchParams.get('actionTypes') ?? ''), ['skip']);
   assert.ok(!seen[0].headers.has('x-seymour-device') && !seen[0].headers.has('cookie'), 'nothing about the device goes on');
   await Promise.all(waits);

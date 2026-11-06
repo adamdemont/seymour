@@ -15,6 +15,10 @@ export default [
   // Shorts already in the library move when it changes (shorts.js).
   { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'], changed: (v) => import('./shorts.js').then((m) => m.moveShorts(/** @type {any} */ (v))) },
   { key: 'youtube_sponsorblock', section: 'youtube', type: 'switch', fallback: true },
+  // SponsorBlock's other categories (3.10.11): Skip, Show (marked under the player, with a
+  // button to skip it) or Ignore; with SponsorBlock off, all are ignored.
+  ...[['selfpromo', 'show'], ['interaction', 'show'], ['intro', 'ignore'], ['outro', 'ignore'], ['preview', 'ignore'], ['filler', 'ignore']].map(([c, fallback]) => (
+    { key: `youtube_sb_${c}`, section: 'youtube', type: /** @type {const} */ ('choice'), fallback, options: ['skip', 'show', 'ignore'], yields: { to: 'youtube_sponsorblock', when: false, value: 'ignore' } })),
   { key: 'youtube_dearrow', section: 'youtube', type: 'switch', fallback: true },
   // YouTube's Data API (lengths, whole histories, @handles), on or off in Connections (0.11.1).
   // SponsorBlock's and DeArrow's switches stay above; Connections shows them too.

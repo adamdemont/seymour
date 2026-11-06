@@ -191,7 +191,7 @@ Requirements' targets, run by the measurement scripts.
 | 0.9.3 | Widgets show, hide and reorder, starting from what setup ticked | test |
 | 0.9.4 | A measure and a grouping draw as bars, a line, a doughnut or a table, and the chart survives a reload | test |
 | 0.9.5 | The sidebar's jumps open unread, half-finished and failing feeds | test |
-| 0.9.6 | A notice says how many new items arrived; the tab title and the app icon carry the unread count | device |
+| 0.9.6 | A notice says how many new items arrived; the tab title and the app icon carry the unread count; touching and holding the installed app's icon offers Unread, Add and Half finished (the manifest's shortcuts, v0.6) | test, device |
 
 ### 0.10 Settings and setup (v0.1 and v0.3)
 

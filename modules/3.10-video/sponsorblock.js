@@ -41,11 +41,18 @@ export async function hashPrefix(/** @type {string} */ id, length = PREFIX) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, length);
 }
 
-/** @typedef {{ start: number, end: number }} Segment */
+/**
+ * The categories Seymour asks for (3.10.11): sponsors, and the six others you choose what
+ * to do with, each Skip, Show (marked under the player, with a button to skip it) or Ignore.
+ */
+export const CATEGORIES = /** @type {const} */ (['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'preview', 'filler']);
+
+/** @typedef {{ start: number, end: number, category: string }} Segment */
 
 /**
- * This video's sponsor segments from an answer about every video with the same prefix:
- * in order, overlapping ones joined, the skippable ones only.
+ * This video's segments from an answer about every video with the same prefix: the
+ * categories Seymour knows, skippable ones only, in order, overlapping ones of the same
+ * category joined.
  * @param {unknown} answer
  * @param {string} id
  * @returns {Segment[]}
@@ -54,18 +61,32 @@ export function segmentsFor(answer, id) {
   const entry = Array.isArray(answer) ? answer.find((v) => v?.videoID === id) : null;
   /** @type {Segment[]} */ const list = [];
   for (const s of Array.isArray(entry?.segments) ? entry.segments : []) {
-    if (s?.category !== 'sponsor' || (s.actionType && s.actionType !== 'skip')) continue;
+    if (!CATEGORIES.includes(s?.category) || (s.actionType && s.actionType !== 'skip')) continue;
     const [start, end] = Array.isArray(s.segment) ? s.segment.map(Number) : [NaN, NaN];
-    if (Number.isFinite(start) && Number.isFinite(end) && end - start >= 1 && start >= 0) list.push({ start, end });
+    if (Number.isFinite(start) && Number.isFinite(end) && end - start >= 1 && start >= 0) list.push({ start, end, category: s.category });
   }
   list.sort((a, b) => a.start - b.start);
   /** @type {Segment[]} */ const joined = [];
   for (const s of list) {
-    const last = joined.at(-1);
+    const last = [...joined].reverse().find((j) => j.category === s.category);
     if (last && s.start <= last.end + 0.5) last.end = Math.max(last.end, s.end);
     else joined.push({ ...s });
   }
   return joined;
+}
+
+/**
+ * What to do with a category: sponsors are skipped while SponsorBlock is on; the others
+ * as their settings say (3.10.11). Off, nothing.
+ * @param {string} category
+ * @param {(key: string) => unknown} setting
+ * @returns {'skip' | 'show' | 'ignore'}
+ */
+export function treatment(category, setting) {
+  if (setting('youtube_sponsorblock') === false) return 'ignore';
+  if (category === 'sponsor') return 'skip';
+  const v = String(setting(`youtube_sb_${category}`) ?? 'ignore');
+  return v === 'skip' || v === 'show' ? v : 'ignore';
 }
 
 /**

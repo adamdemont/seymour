@@ -25,7 +25,8 @@ import { shownList, nameOf } from '../../core/shown.js';
 import { t, getLocale } from '../../core/catalog.js';
 import { videoIdOf, watchUrl } from './ids.js';
 import { embedUrl } from './items.js';
-import { sponsorSegments, skipFrom } from './sponsorblock.js';
+import { sponsorSegments, skipFrom, treatment } from './sponsorblock.js';
+import { chaptersOf } from './chapters.js';
 
 export const HOSTS = { private: 'https://www.youtube-nocookie.com', open: 'https://www.youtube.com' };
 /** The types whose items the overlay plays, and steps through. */
@@ -54,6 +55,14 @@ export const problem = signal(/** @type {string | null} */ (null));
 export const said = signal('');
 /** The frame's address. */
 export const src = signal('');
+/** Chapters from the description (3.10.12), and the segments marked under the player (3.10.11). */
+export const chapters = signal(/** @type {import('./chapters.js').Chapter[]} */ ([]));
+export const marks = signal(/** @type {import('./sponsorblock.js').Segment[]} */ ([]));
+/** The shown (not skipped) segment playing now, for its Skip button. */
+export const inMark = signal(/** @type {import('./sponsorblock.js').Segment | null} */ (null));
+
+/** What a skip says: sponsors as before, the others by name. */
+const skippedWords = (/** @type {string} */ category) => (category === 'sponsor' ? t('video.sponsorSkipped') : t('video.skipped', { what: t(`video.category.${category}`) }));
 
 /** @type {HTMLIFrameElement | null} */ let frame = null;
 let host = HOSTS.private;
@@ -131,13 +140,34 @@ function progress(/** @type {number} */ at) {
   time.value = at;
   if (playerState.value !== STATE.playing) return;
   save(false);
+  const seg = segments.find((s) => at >= s.start && at < s.end - 0.5 && !skipped.has(s.start));
   const to = skipFrom(segments, at, skipped);
   if (to != null) {
     command('seekTo', [to, true]);
     time.value = to;
     lastAt = to;
-    announce(t('video.sponsorSkipped'));
+    announce(skippedWords(seg?.category ?? 'sponsor'));
   }
+  const here = marks.value.find((s) => !segments.includes(s) && time.value >= s.start && time.value < s.end - 0.5) ?? null;
+  if (here !== inMark.value) inMark.value = here;
+}
+
+/** Skips the shown segment playing now (its button, 3.10.11). */
+export function skipMark() {
+  const s = inMark.value;
+  if (!s) return;
+  command('seekTo', [s.end, true]);
+  time.value = s.end;
+  lastAt = s.end;
+  inMark.value = null;
+  announce(skippedWords(s.category));
+}
+
+/** Plays from a chapter's start (3.10.12). */
+export function seekTo(/** @type {number} */ at) {
+  command('seekTo', [at, true]);
+  time.value = at;
+  lastAt = at;
 }
 
 /** Says something in the live region, even when it's the same words as last time. */
@@ -230,13 +260,23 @@ export async function open(row, { from = 'resume', play = true, full = true } = 
   said.value = '';
   segments = [];
   skipped = new Set();
+  marks.value = [];
+  inMark.value = null;
+  chapters.value = chaptersOf(row.summary, row.duration ?? 0);
   src.value = embedUrl({
     host, id, origin: location.origin, start, autoplay: play,
     captions: setting('youtube_captions') === true, mute: setting('youtube_mute') === true, language: getLocale().split('-')[0],
   });
   mode.value = full ? 'full' : mode.value === 'closed' ? 'mini' : mode.value;
   opening = '';
-  if (setting('youtube_sponsorblock') !== false) sponsorSegments(id).then((s) => { if (video.value?.id === id) segments = s; }).catch(() => {});
+  if (setting('youtube_sponsorblock') !== false) {
+    sponsorSegments(id).then((all) => {
+      if (video.value?.id !== id) return;
+      const how = (/** @type {import('./sponsorblock.js').Segment} */ s) => treatment(s.category, setting);
+      segments = all.filter((s) => how(s) === 'skip');
+      marks.value = all.filter((s) => how(s) !== 'ignore');
+    }).catch(() => {});
+  }
   return true;
 }
 

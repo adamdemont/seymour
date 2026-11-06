@@ -548,6 +548,17 @@ html[data-setup="true"] body, .setup { background: #000; }
 .video__frame { position: relative; aspect-ratio: 16 / 9; background: var(--ink); }
 .video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video__problem { margin: 0; padding: var(--space-2) var(--space-3); color: var(--danger); }
+/* SponsorBlock's marked parts under the player, and the chapter list and Skip button (3.10.11, 3.10.12). */
+.video__segments { position: relative; height: 4px; background: var(--rule); }
+.video__segment { position: absolute; top: 0; bottom: 0; background: var(--muted); }
+.video__segment--sponsor { background: var(--accent); }
+.video__segment--selfpromo { background: var(--warn); }
+.video__segment--interaction { background: var(--ok); }
+.video__below { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.video__chapters { display: flex; align-items: center; gap: var(--space-2); min-width: 0; flex: 1 1 auto; }
+.video__chapters .sy-select { min-width: 0; flex: 1 1 auto; max-width: 28rem; }
+.video__chapters select { width: 100%; }
+.video__skip { margin-left: auto; }
 .video--full { width: min(880px, calc(100vw - 64px)); max-width: none; max-height: none; margin: auto; }
 .video--full.video--small { width: min(560px, calc(100vw - 64px)); }
 .video--full.video--large { width: min(calc(100vw - 64px), calc((100vh - 120px) * 16 / 9)); }
