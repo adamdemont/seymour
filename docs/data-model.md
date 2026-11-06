@@ -949,8 +949,8 @@ city on the device and not kept).
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 5.1.1 | Releases | `ItemBodies.Version`, `Items.IsPrerelease` |
-| 5.1.3 | Full release history | `Feeds.Platform` (GitHub, GitLab, Codeberg, npm, PyPI...), `Feeds.PlatformID` |
+| 5.1.1 | Releases | `ItemBodies.Version`, `Items.IsPrerelease`; a release's `ItemBodies.ExternalID` is its page (`release:github.com/<owner>/<repo>/releases/tag/<tag>`, in lowercase), so the feed's copy and the platform's are one item |
+| 5.1.3 | Full release history | `Feeds.Platform` (GitHub, GitLab, Forgejo for Codeberg and Gitea too, PyPI; npm and the registries ecosyste.ms covers come with 5.1.2), `Feeds.PlatformID` (`owner/repo` on GitHub; the host and path elsewhere, `codeberg.org/forgejo/forgejo`; a PyPI package's name) |
 | 5.5.1 | Incidents | Alert items: `Items.StartTime`, `Items.EndTime` (empty while open), `Items.Severity`, `ItemBodies.AreaText` (the service). When the status page updates an incident, the item is sent again. |
 
 Nothing stored: 5.1.2 Software search.

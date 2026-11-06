@@ -264,7 +264,8 @@ export const QUERIES = {
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
       b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions,
-      i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt
+      i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt,
+      i.IsPrerelease AS prerelease
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',

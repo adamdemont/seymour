@@ -14,6 +14,10 @@ import { addQueries } from './queries.js';
  * @property {(about: DetectAbout) => string | null} detect the reason it's this type, in plain words, or null
  * @property {() => Promise<{ default: any }>} [feedSettings] its part of a feed's settings (a component given { feed })
  *
+ * @typedef {object} RefineAbout what a refinement is told about the feed an item came in
+ * @property {string} itemType the type the feed's items take: Article, Release...
+ * @property {string | null} platform the feed's platform (Feeds.Platform), if it has one
+ *
  * @typedef {object} DetectAbout
  * @property {string} url the feed's address
  * @property {import('./feed-parse.js').ParsedFeed} feed
@@ -24,6 +28,7 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: any }>} [reader] its part of the reader, above the text (a component given { item })
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
+ * @property {string} [downloadSetting] its Default download format setting, whose format the Download dialog offers first
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture
@@ -118,8 +123,8 @@ import { addQueries } from './queries.js';
  * @property {SearchPlug[]} [search]
  * @property {FinderPlug[]} [finders]
  * @property {PlatformPlug[]} [platforms]
- * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
- *   what it reads from a format the core already reads (an episode's transcript and chapters)
+ * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed, about: RefineAbout) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
+ *   what it reads from a format the core already reads (an episode's transcript and chapters, a release's version)
  * @property {Record<string, any>} [queries] its named queries (core/queries.js), run by the library worker
  * @property {Record<string, import('./catalog.js').Entry>} [catalog] its words
  */
@@ -279,13 +284,14 @@ export const playerPart = (/** @type {string} */ type) => loadPart(itemType(type
  * addresses), applied in place. A module that fails to load or refine changes nothing.
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {import('./feed-parse.js').ParsedFeed} feed
+ * @param {RefineAbout} [about] the feed's item type and platform
  */
-export async function refineItems(items, feed) {
+export async function refineItems(items, feed, about = { itemType: 'Article', platform: null }) {
   const refiners = (await Promise.all(allModules().map((m) => loadPart(m.refine)))).filter(Boolean);
   if (!refiners.length) return items;
   for (const it of items) {
     for (const refine of refiners) {
-      try { Object.assign(it, /** @type {any} */ (refine)(it, feed) ?? {}); } catch (e) { console.error('refining an item', e); }
+      try { Object.assign(it, /** @type {any} */ (refine)(it, feed, about) ?? {}); } catch (e) { console.error('refining an item', e); }
     }
   }
   return items;

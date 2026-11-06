@@ -106,11 +106,12 @@ async function fillFromPlatform(platform, platformId, items) {
  * @param {number} now
  * @param {import('./rules.js').Rule[]} [rules] run on each item as it arrives (0.5.11)
  * @param {(key: string) => string | null} [deleteStampOf] an item key's delete stamp, if it was deleted for good
- * @param {import('./feed-parse.js').ParsedFeed | null} [parsed] the feed the items came in, for the modules' refinements
+ * @param {import('./feed-parse.js').ParsedFeed | null} [parsed] the feed the items came in, for the modules' refinements;
+ *   null when they're refined already, or came from a platform
  */
 export async function itemChanges(feed, items, now, rules = [], deleteStampOf = () => null, parsed = null) {
   /** @type {import('./library.js').LocalChange[]} */ const changes = [];
-  if (parsed) await refineItems(items, parsed);
+  if (parsed) await refineItems(items, parsed, { itemType: feed.itemType, platform: feed.platform ?? null });
   if (feed.platform && feed.platformId) await fillFromPlatform(feed.platform, feed.platformId, items.filter((it) => !it.leaveOut));
   let trackers = 0;
   for (const it of items) {
@@ -128,7 +129,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
     /** @type {Record<string, unknown>} */ let ruled = {};
     /** @type {string[]} */ const tagged = [];
     for (const rule of rules) {
-      if (!matches(rule, { name: it.name, content: content.text || summary.text, author: it.author, url: link.url, feedName: feed.name ?? '', type: contentType ?? feed.itemType, words, startTime: it.startTime })) continue;
+      if (!matches(rule, { name: it.name, content: content.text || summary.text, author: it.author, url: link.url, feedName: feed.name ?? '', type: contentType ?? feed.itemType, words, startTime: it.startTime, version: it.version ?? null })) continue;
       ruled = { ...ruled, ...actionValues(rule.actions, {}, now) };
       if (rule.actions.tag) tagged.push(rule.actions.tag);
     }
@@ -136,12 +137,12 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
       o: 'put', t: 'Items', k: key,
       v: {
         FeedID: feed.key, ContentType: contentType, VideoKind: it.videoKind ?? null, Name: it.name.slice(0, 500), AuthorName: it.author,
-        PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0,
+        PublishedAt: it.publishedAt || now, StartTime: it.startTime, EndTime: it.endTime, IsAllDay: it.allDay ? 1 : 0, IsPrerelease: it.prerelease ? 1 : 0,
         DurationSeconds: it.duration, WordCount: words || null, StoryHash: story, TrackersRemoved: removed, CategoryID: feed.categoryKey ?? null, FiledBy: feed.categoryKey ? 'Feed' : null, CreatedAt: now,
         'ItemBodies.ExternalID': it.externalId, 'ItemBodies.ItemURL': link.url, 'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html,
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl,
-        'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null,
+        'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null, 'ItemBodies.Version': it.version ?? null,
         ...ruled,
       },
     });
@@ -213,9 +214,12 @@ async function checkOne(feed, run) {
     status.HttpETag = r.etag ?? null;
     status.HttpLastModified = r.modified ?? null;
     const known = new Set((await library.query('items.externalIds', { feedId: feed.id })).map((/** @type {any} */ x) => x.externalId));
-    const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
     const itemType = feedType(feed.type)?.itemType ?? detectType({ url: feed.url, feed: r.feed }).itemType;
-    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name, platform: feed.platform, platformId: feed.platformId }, fresh, now, await activeRules(), await deletedItems(), r.feed);
+    // Refined before the new ones are picked out, since a module may give an item the id
+    // it's known by (a release, by its page, so its platform's history matches it).
+    await refineItems(r.feed.items, r.feed, { itemType, platform: feed.platform ?? null });
+    const fresh = r.feed.items.filter((/** @type {any} */ it) => !known.has(it.externalId));
+    const { changes } = await itemChanges({ key: feed.key, itemType, forgive: feed.forgive, categoryKey: feed.categoryKey, name: feed.name, platform: feed.platform, platformId: feed.platformId }, fresh, now, await activeRules(), await deletedItems(), null);
     if (changes.length) await library.change(changes);
     // A feed kept offline on this device saves each new item as it arrives (0.3.3).
     const arrived = changes.filter((c) => c.t === 'Items' && c.o === 'put').map((c) => /** @type {string} */ (c.k));

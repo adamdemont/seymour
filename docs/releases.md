@@ -4,6 +4,23 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.7 — releases (in progress)
+
+- **Follow the software you use.** Paste a project's releases feed from GitHub, GitLab,
+  Codeberg (or any Forgejo or Gitea site) or PyPI, and Seymour knows it's Software. So does
+  any feed whose titles are mostly version numbers. Each release shows its version above
+  its notes, in large type.
+- **Its whole history.** Following a project on one of those sites brings every earlier
+  release too, in the background, as Seymour does for a YouTube channel. GitHub answers 60
+  questions an hour for free; for more, add your own GitHub token in Settings,
+  Connections, where each of these sites has its own switch and Test.
+- **Pre-releases only if you want them.** Betas, release candidates and nightly builds
+  aren't added unless you turn on Include pre-releases (Settings, Software); then they
+  come labeled. GitHub and Codeberg say which are pre-releases; elsewhere the version's
+  own wording does.
+- **Release notes download as Markdown** first, keeping their headings, lists and code;
+  Default download format (Settings, Software) changes it.
+
 ## v0.6 (in progress)
 
 - **More of SponsorBlock.** Besides sponsors, choose what happens to self-promotion,

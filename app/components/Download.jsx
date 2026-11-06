@@ -56,7 +56,8 @@ export function DownloadDialog({ ask }) {
   const rows = /** @type {any[]} */ (copies.result.value ?? []);
   const close = () => { downloadDialog.value = null; };
   const { box, onKeyDown } = useDialog(close);
-  const formats = item ? formatsFor(item, itemType(item.type)?.downloads) : [];
+  const plug = item ? itemType(item.type) : null;
+  const formats = item ? formatsFor(item, plug?.downloads, plug?.downloadSetting ? String(setting(plug.downloadSetting) ?? '') : null) : [];
   const [chosen, setChosen] = useState(ask.format ?? '');
   const format = formats.includes(chosen) ? chosen : (formats[0] ?? '');
   const where = ask.where ?? String(setting('download_destination') ?? 'device');

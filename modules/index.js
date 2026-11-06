@@ -6,6 +6,7 @@ import { registerModule } from '../core/modules.js';
 import blogs from './1.1-blogs/module.js';
 import podcasts from './3.5-podcasts/module.js';
 import video from './3.10-video/module.js';
+import software from './5.1-software/module.js';
 
-export const MODULES = [blogs, podcasts, video];
+export const MODULES = [blogs, podcasts, video, software];
 for (const m of MODULES) registerModule(m);
