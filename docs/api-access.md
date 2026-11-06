@@ -376,6 +376,7 @@ details instead of fetching them too. When it was fetched is kept in
 `ItemBodies.Details` (`platformAt`). A video that's gone from YouTube (deleted, or private
 now) loses all of it: its title becomes its address, and only your own marks, notes, tags
 and place in it stay; if it comes back, the next refresh brings its details back too.
+It runs with Video switched off too (0.13.1), since its videos stay in the library.
 That costs a library 1 unit per 50 YouTube videos every 20 days: 40 units for 2,000
 videos. The relay's own cache keeps answers for at most a day.
 
