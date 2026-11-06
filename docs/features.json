@@ -752,7 +752,7 @@
  {
   "id": "0.9.6",
   "name": "Notifications and counts",
-  "description": "A notice when new items arrive while Seymour is open, and unread counts in the browser tab and on the app icon",
+  "description": "A notice when new items arrive while Seymour is open, and unread counts in the browser tab and on the app icon; touching and holding the installed app's icon offers Unread, Add and Up Next",
   "release": "v1"
  },
  {
@@ -1278,6 +1278,18 @@
   "release": "Later"
  },
  {
+  "id": "3.10.11",
+  "name": "More SponsorBlock categories",
+  "description": "Self-promotion, \"like and subscribe\" reminders, intros, outros, previews and filler: skip each, show it, or leave it alone, your choice for each; marked segments shown on a strip under the player",
+  "release": "v1"
+ },
+ {
+  "id": "3.10.12",
+  "name": "Chapters from descriptions",
+  "description": "Timestamps in a video's description (\"4:12 The test\") become chapters in the player, to jump between; nothing more is asked of YouTube",
+  "release": "v1"
+ },
+ {
   "id": "4.1",
   "name": "Calendars",
   "description": "The Calendars feed type: calendar files and event pages",
@@ -1520,7 +1532,7 @@
  {
   "id": "8.1.2",
   "name": "Switcher imports",
-  "description": "One-step import from Feedly, Inoreader and NetNewsWire (OPML) and from Pocket's export file",
+  "description": "One-step import from Feedly, Inoreader and NetNewsWire (OPML), and saved articles from Pocket's, Instapaper's and Omnivore's export files",
   "release": "v1"
  },
  {

@@ -13,8 +13,8 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+\.\d+\b/g) ?? []);
 
-test('v1 is 184 features in 29 modules', () => {
-  assert.equal(leaf.length, 184);
+test('v1 is 186 features in 29 modules', () => {
+  assert.equal(leaf.length, 186);
   assert.equal(features.filter((f) => f.release === 'v1' && f.id.split('.').length === 2).length, 29);
 });
 
