@@ -2500,6 +2500,65 @@ test('4.6, 4.6.1, 5.5 and 5.5.1: an agency\'s alerts show their severity and exp
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.11: Images */
+
+// Flickr's public feed as the tests fake it: three photos, each with its Media RSS.
+const FLICKR_FEED = 'https://www.flickr.com/services/feeds/photos_public.gne?id=ada&format=atom';
+const flickrAtom = () => `<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><title>Uploads from Ada</title>
+${[1, 2, 3].map((n) => `<entry><title>Pitcher ${n}</title><link rel="alternate" type="text/html" href="https://www.flickr.com/photos/ada/${n}/"/><id>tag:flickr.com,2005:/photo/${n}</id><published>${new Date(Date.now() - n * 3600_000).toISOString()}</published>
+<content type="html">&lt;p&gt;&lt;img src="https://live.staticflickr.com/1/${n}_m.jpg" width="240" height="180" alt="Pitcher ${n}, close up" /&gt;&lt;/p&gt;</content>
+<media:content url="https://live.staticflickr.com/1/${n}_b.jpg" type="image/jpeg" medium="image" width="1024" height="768"/><media:title>Pitcher ${n}</media:title><media:description type="html">A green pitcher, number ${n}.</media:description>
+<media:thumbnail url="https://live.staticflickr.com/1/${n}_s.jpg" height="75" width="75"/></entry>`).join('')}</feed>`;
+
+test('2.3 and 2.3.1: a Flickr feed is Images, listed as a gallery; an item\'s pictures open full screen with their captions and descriptions, and viewing marks it read', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === FLICKR_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: flickrAtom() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), FLICKR_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === FLICKR_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Images', 'Flickr’s photos']);
+  // The Images list opens as a gallery: a tile each, through the image proxy.
+  await page.goto(served.origin + '/items/type/Image', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.cards--gallery.cards--medium .card--tile');
+  assert.equal(await page.locator('.card--tile').count(), 3);
+  assert.equal(await page.locator('.card--tile img').first().getAttribute('src'), `/api/fetch?url=${encodeURIComponent('https://live.staticflickr.com/1/1_s.jpg')}`);
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Gallery']);
+  // An item: its two pictures, with their captions, the text's own not shown twice.
+  await page.locator('.card--tile a.items__link').first().click();
+  await page.waitForSelector('.gallery .gallery__item');
+  assert.equal(await page.locator('.gallery__item').count(), 2);
+  assert.deepEqual(await page.locator('.gallery__caption').allTextContents(), ['Pitcher 1', 'Pitcher 1, close up']);
+  assert.equal(await page.locator('.reader__text img').first().isVisible(), false);
+  const key = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Image' }))).find((r) => r.name === 'Pitcher 1').key;
+  await page.evaluate((k) => window.seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: null } }]), key);
+  // Full screen: the picture, its caption and description; arrows move; Escape closes; it's read.
+  await page.locator('.gallery__open').first().click();
+  await page.waitForSelector('.viewer[role="dialog"]');
+  assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 1 of 2');
+  assert.match(await page.locator('.viewer__caption').textContent() ?? '', /^Pitcher 1Description: A green pitcher, number 1\.$/);
+  assert.equal(await page.locator('.viewer__image').getAttribute('alt'), 'A green pitcher, number 1.');
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 2 of 2');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.viewer', { state: 'detached' });
+  await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r?.read === 1), key);
+  assert.ok(page.url().includes(encodeURIComponent(key)) || page.url().includes(key), 'Escape closed the viewer, not the reader');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');

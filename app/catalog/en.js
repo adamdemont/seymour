@@ -618,6 +618,7 @@ export default {
   'layout.list': 'List',
   'layout.cards': 'Cards',
   'layout.magazine': 'Magazine',
+  'layout.gallery': 'Gallery',
   'settings.layout': 'Layout',
   'settings.layout.help': 'The list’s layout; a type’s page can keep its own. Under 600 pixels the List is used.',
   'settings.layout.table': 'Table',

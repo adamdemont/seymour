@@ -896,7 +896,7 @@ from the relay, never kept in the library); 0.12.1 American English.
 | 2.2.5 | Full forum history | `Feeds.Platform`, `Feeds.PlatformID`, `Feeds.OlderItemsFetchedAt` |
 | 2.2.6 | Fetch the whole thread first | `OfflineItems.Kind` = Thread |
 | 2.2.7 | Download a conversation | `OfflineItems.Kind` = Thread |
-| 2.3.1 | Image galleries | `ItemBodies.Media`, with each image's caption and description |
+| 2.3.1 | Image galleries | `ItemBodies.Media` as a list of `{ url, width, height, caption, alt }`: the core keeps an item's Media RSS pictures and image enclosures there for every feed, and the Images module adds the pictures in its text; `ItemBodies.ImageURL` is the gallery's tile |
 
 Nothing stored: 2.2.2 Forum search.
 
