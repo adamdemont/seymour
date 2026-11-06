@@ -294,5 +294,6 @@ export function rememberedTheme() {
   try { const t = localStorage.getItem('seymour.theme'); return t && THEMES.includes(/** @type {any} */ (t)) ? t : null; } catch { return null; }
 }
 export function rememberedColors() {
-  try { const c = JSON.parse(localStorage.getItem('seymour.theme.colors') || '{}'); return c && typeof c === 'object' ? /** @type {Record<string, string>} */ (c) : {}; } catch { return {}; }
+  // Only the theme's own colors, as hex, whatever else the storage holds: they go straight onto the page.
+  try { const c = JSON.parse(localStorage.getItem('seymour.theme.colors') || '{}'); return c && typeof c === 'object' ? paintColors(c) : {}; } catch { return {}; }
 }
