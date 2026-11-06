@@ -37,6 +37,9 @@ export function SetupScreen() {
   const set = starterSet();
   const allKeys = () => new Set([...set.categories.flatMap((c) => [c.name, ...c.subcategories.map((s) => `${c.name}/${s}`)]), ...set.tags.map((g) => g.name)]);
   const [picked, setPicked] = useState(allKeys());
+  // Which categories show their subcategories (a button beside each, not a summary around its checkbox).
+  const [showing, setShowing] = useState(/** @type {Set<string>} */ (new Set()));
+  const flip = (/** @type {string} */ name) => setShowing((was) => { const next = new Set(was); if (next.has(name)) next.delete(name); else next.add(name); return next; });
   const [installed, setInstalled] = useState(matchMedia('(display-mode: standalone)').matches);
   useEffect(() => { document.documentElement.dataset.setup = 'true'; return () => { delete document.documentElement.dataset.setup; }; }, []);
   const name = STEPS[step];
@@ -109,11 +112,16 @@ export function SetupScreen() {
               <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => setPicked(new Set(set.categories.flatMap((c) => [c.name, ...c.subcategories.map((s) => `${c.name}/${s}`)])))}>{t('setup.categoriesOnly')}</button>
             </div>
             <div class="setup__picks">
-              {set.categories.map((c) => (
-                <details key={c.name} class="setup__cat">
-                  <summary class="body"><label class="sy-check" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={picked.has(c.name)} onChange={() => toggle(c.name)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span><span class="sy-dot" style={`background:${c.color}`} /> {c.name}</label> <span class="caption muted">{t('setup.subcount', { n: c.subcategories.filter((s) => picked.has(`${c.name}/${s}`)).length, of: c.subcategories.length })}</span></summary>
-                  <div class="setup__subs">{c.subcategories.map((s) => <label key={s} class="sy-check caption"><input type="checkbox" checked={picked.has(`${c.name}/${s}`)} disabled={!picked.has(c.name)} onChange={() => toggle(`${c.name}/${s}`)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>{s}</label>)}</div>
-                </details>
+              {set.categories.map((c, i) => (
+                <div key={c.name} class="setup__cat">
+                  <div class="setup__catRow body">
+                    <label class="sy-check"><input type="checkbox" checked={picked.has(c.name)} onChange={() => toggle(c.name)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span><span class="sy-dot" style={`background:${c.color}`} /> {c.name}</label>
+                    <button type="button" class="sy-btn sy-btn--quiet caption setup__subsToggle" aria-expanded={showing.has(c.name) ? 'true' : 'false'} aria-controls={`setup-subs-${i}`} aria-label={`${c.name}: ${t('setup.subcount', { n: c.subcategories.filter((s) => picked.has(`${c.name}/${s}`)).length, of: c.subcategories.length })}`} onClick={() => flip(c.name)}>
+                      {t('setup.subcount', { n: c.subcategories.filter((s) => picked.has(`${c.name}/${s}`)).length, of: c.subcategories.length })}<Icon name="down" />
+                    </button>
+                  </div>
+                  {showing.has(c.name) && <div class="setup__subs" id={`setup-subs-${i}`}>{c.subcategories.map((s) => <label key={s} class="sy-check caption"><input type="checkbox" checked={picked.has(`${c.name}/${s}`)} disabled={!picked.has(c.name)} onChange={() => toggle(`${c.name}/${s}`)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>{s}</label>)}</div>}
+                </div>
               ))}
               <div class="setup__tags">{set.tags.map((g) => <label key={g.name} class="sy-check body"><input type="checkbox" checked={picked.has(g.name)} onChange={() => toggle(g.name)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span><span class="sy-dot" style={`background:${g.color}`} /> {g.name}</label>)}</div>
             </div>

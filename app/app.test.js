@@ -3509,6 +3509,12 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#upnext-panel').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.closest('.upnext') !== null), true, 'focus goes back to Up Next');
+  // The other views of Organize and Logs, and every step of setup (the speed and
+  // accessibility pass, November 5).
+  for (const path of ['/organize/tags', '/organize/rules', '/logs/workedAround', '/logs/timeline', ...['welcome', 'install', 'library', 'settings', 'categories', 'done'].map((step) => `/setup/${step}`)]) {
+    await go(path);
+    for (const v of await check(null)) found.push(`${path}: ${v}`);
+  }
   for (const theme of THEMES.slice(1)) {
     for (const path of BUSIEST) {
       await go(path);

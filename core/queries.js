@@ -283,6 +283,25 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Just the feeds' names, for pickers (the command palette, filters, Split): it reads no
+  // items, so it doesn't run again each time one is read, played or arrives, as the
+  // Feeds screen's list must (the speed pass, November 5).
+  'feeds.names': {
+    sql: `SELECT f.Key AS key, f.Name AS name, c.Key AS categoryKey, f.TrashedAt AS trashedAt
+      FROM Feeds f LEFT JOIN Categories c ON c.ID = f.CategoryID WHERE f.TrashedAt IS NULL ORDER BY f.Name COLLATE NOCASE`,
+    tables: ['Feeds', 'Categories'],
+    shape: 'rows',
+    bind: () => [],
+  },
+  // Feeds needing attention, for the Dashboard's widget: failing ones only, and not run
+  // again each time an item changes.
+  'feeds.attention': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.ErrorCount AS errors FROM Feeds f
+      WHERE f.TrashedAt IS NULL AND f.Status = 'Active' AND f.ErrorCount > 0 ORDER BY f.Name COLLATE NOCASE`,
+    tables: ['Feeds'],
+    shape: 'rows',
+    bind: () => [],
+  },
   'feeds.one': {
     sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.FeedType AS type, f.TypeSource AS typeSource, f.TypeReason AS typeReason,
       f.FeedURL AS url, f.FeedFormat AS format, f.WebsiteURL AS site, f.ImageURL AS imageUrl, f.Status AS status, f.IsFavorite AS favorite, f.Notes AS notes,
@@ -714,10 +733,11 @@ export const QUERIES = {
   },
   // Recent items with their text, for a rule's preview and Apply to existing (0.5.11).
   'items.forRules': {
-    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?`,
+    sql: `SELECT ${ITEM_ROW}, b.Summary AS summary, b.Content AS content, b.Version AS version, i.StartTime AS startTime ${ITEM_FROM} WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ? OFFSET ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'rows',
-    bind: ({ limit = 2000 }) => [limit],
+    // A page at a time (core/rules-actions.js), so the worker answers other questions between.
+    bind: ({ limit = 500, page = 0 }) => [limit, page * limit],
   },
   // The timeline, newest first (docs/logs.md).
   'logs.recent': {

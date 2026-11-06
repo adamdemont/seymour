@@ -93,6 +93,14 @@ that's off still has its items in All and Unread, as plain items. Services the
 Requirements list for later modules (blog, event, forum and software search, the Wayback
 Machine) arrive with those modules.
 
+Faster and more accessible (the speed and accessibility pass):
+
+- Reading, playing or getting new items no longer makes Seymour reread your whole feed
+  list in the background; running a rule on existing items no longer holds up the list
+  you're looking at.
+- In setup, each starter category has its own button to show its subcategories, so a
+  screen reader no longer meets a checkbox inside a disclosure.
+
 ## v0.4 — listening, and keeping things offline (in progress)
 
 What works so far (the first slice, the player and Podcasts):

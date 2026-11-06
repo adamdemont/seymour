@@ -41,7 +41,7 @@ export function CommandPalette() {
   const [text, setText] = useState('');
   const [at, setAt] = useState(0);
   const box = useRef(/** @type {HTMLInputElement | null} */ (null));
-  const feeds = useQuery('feeds.list');
+  const feeds = useQuery('feeds.names');
   const cats = useQuery('categories.all');
   useEffect(() => { if (open) { setText(''); setAt(0); setTimeout(() => box.current?.focus(), 0); } }, [open]);
   if (!open) return null;

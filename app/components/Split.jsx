@@ -12,7 +12,7 @@ import { Icon } from './Icon.jsx';
 
 /** @param {{ category: any, rows: any[], onDone: () => void }} props */
 export function SplitPanel({ category, rows, onDone }) {
-  const feeds = useQuery('feeds.list');
+  const feeds = useQuery('feeds.names');
   const [name, setName] = useState('');
   const [feedKey, setFeedKey] = useState('');
   const [from, setFrom] = useState('');
