@@ -4,6 +4,22 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.9 — recipes (in progress)
+
+- **A food blog's recipes as recipe cards.** A feed whose posts carry recipe cards (WP
+  Recipe Maker, Tasty, Mediavine) or name their ingredients and steps is Recipes, and its
+  list opens as cards. Opening a recipe reads its card from the recipe's own page, once,
+  and keeps it: its times, ingredients and steps, in sections where the recipe has them.
+- **Servings that scale.** Plus and minus change the servings, and every amount follows,
+  written the way cooks write them (2½ cups, ⅝ tsp).
+- **Units.** As written, Metric or US (Settings, Recipes): cups, spoons, ounces and pounds
+  become milliliters and grams, or the other way round, and oven temperatures follow.
+- **Cook mode.** Large type, each step ticked off as you go, and the screen kept on while
+  it's open where the browser allows it.
+- **Kept for the kitchen.** A recipe you open is kept offline, pictures too (Keep opened
+  recipes offline), and with Open a recipe as on Page as written, the post comes first and
+  the card is a button away.
+
 ## v0.8 — papers (in progress)
 
 - **Follow new research.** arXiv's feeds (any subject, such as `rss.arxiv.org/rss/cs.AI`),

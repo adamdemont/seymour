@@ -965,7 +965,7 @@ Nothing stored: 5.1.2 Software search.
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 7.1.1 | Recipes | `ItemBodies.Details` (ingredients, steps, times, servings); scaling and cook mode store nothing |
+| 7.1.1 | Recipes | `ItemBodies.Details` as `{ "recipe": { name, description, image, yields, servings, prepMinutes, cookMinutes, totalMinutes, ingredients, sections, cuisine, category }, "recipeAt" }`, read from the recipe page's JSON-LD the first time it opens (`recipe` is null when the page has none, so it isn't asked again) and sent to other devices as a put sent again; scaling, units and cook mode store nothing |
 
 ### 8 to 13. Tools and storage connectors
 

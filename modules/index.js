@@ -8,6 +8,7 @@ import podcasts from './3.5-podcasts/module.js';
 import video from './3.10-video/module.js';
 import software from './5.1-software/module.js';
 import papers from './6.1-papers/module.js';
+import recipes from './7.1-recipes/module.js';
 
-export const MODULES = [blogs, podcasts, video, software, papers];
+export const MODULES = [blogs, podcasts, video, software, papers, recipes];
 for (const m of MODULES) registerModule(m);
