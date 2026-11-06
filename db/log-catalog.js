@@ -139,6 +139,7 @@ export const CATALOG = {
   'items.marked': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Marked {count:item} as {state}' },
   'items.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Moved {count:item} to the Trash' },
   'items.cleaned-up': { area: 'Items', level: 'Normal', message: 'Deleted {count:item} older than {age} for good, as set in Storage settings' },
+  'items.refreshed': { area: 'Items', level: 'Normal', message: 'Fetched {platform}\'s details again for {count:item}, as its rules ask every 30 days[; {gone:item} no longer on {platform} kept only your own marks and notes]' },
   'items.type-changed': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Changed {count:item} to {to}' },
   'trash.restored': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Restored {count:thing} from the Trash' },
   'trash.deleted': { area: 'Items', level: 'Normal', fold: 10, adds: ['count'], message: 'Deleted {count:thing} from the Trash for good' },

@@ -295,7 +295,7 @@ Built so far:
 | `GET /api/svc/podcastIndex/search?q=` | Podcast Index (v0.4, 3.5.2) | 30 a minute (`LIMIT_SERVICE`, apart from the feed limits) | An hour at Cloudflare, by the words asked | Each request signed with `PODCASTINDEX_KEY`, `PODCASTINDEX_SECRET` and the time; only name, address, author, artwork, episodes, language and last update go to the page. `/api/config` says `podcastIndex.ready`; without the key, Add searches Apple Podcasts alone |
 | `GET /api/svc/youtube/channel?handle=` (or `user=`, `video=`) | YouTube (v0.4, 3.10.2) | 30 a minute across the three YouTube routes | A day, by the handle (any case), username or video | 1 unit: `channels.list` with `forHandle` or `forUsername`, or `videos.list` for a video's channel. Only the channel's id, name and picture go to the page |
 | `GET /api/svc/youtube/list?playlist=&page=` | YouTube (v0.4, 3.10.3) | The same | 6 hours a page; the newest page 15 minutes | 2 units: a page of 50 from `playlistItems.list` (a channel's uploads are its `UU` playlist), with each video's length from `videos.list`. Private and deleted videos are left out |
-| `GET /api/svc/youtube/videos?ids=` | YouTube (v0.4, 3.10.4) | The same | An hour, by the ids in any order | 1 unit for up to 50: each video's length, and Live or Premiere from its stream details |
+| `GET /api/svc/youtube/videos?ids=[&full=1]` | YouTube (v0.4, 3.10.4) | The same | An hour, by the ids in any order | 1 unit for up to 50: each video's length, and Live or Premiere from its stream details; with `full` (v0.5), its title, description, picture and channel too, for fetching them again before 30 days. A video that's gone isn't in the answer |
 | `GET /api/svc/sponsorblock/segments?prefix=` | SponsorBlock (v0.4, 3.10.7) | The relay's own limits only (no key) | 30 minutes, by the prefix | A 4-character hash prefix, never a video's id; sponsor segments to skip. 404 from SponsorBlock is an answer (none) |
 | `GET /api/svc/dearrow/branding?prefixes=` | DeArrow (v0.4, 3.10.8) | The same | An hour, each prefix on its own | Up to 12 prefixes a question; one that fails is left out, so the device asks again |
 
@@ -317,6 +317,28 @@ its own terms say using it means agreeing to them, and to have a privacy policy 
 Google's and says access can be revoked in Google's security settings, and the audit
 checks them. The player can be shown now; those can't yet.
 
+### Keeping what YouTube gives
+
+YouTube's Developer Policies (III.E.4) let an app keep what it fetched with its own key
+(Non-Authorized Data) for at most 30 days; then it must fetch it again or delete it, keep
+it consistent with YouTube's, and show the newest it has. In Seymour that's every
+video's length and kind, and, for videos from a channel's history, their title, channel,
+description and picture. Built in v0.5
+([`core/platform-refresh.js`](../core/platform-refresh.js)): once a day, with
+housekeeping in the tab in charge, everything that came from YouTube more than 20 days ago
+is fetched again, 50 videos to a 1-unit request with 3 seconds between, at most 5,000
+videos a day, and written as the items' puts sent again, so other devices take the fresh
+details instead of fetching them too. When it was fetched is kept in
+`ItemBodies.Details` (`platformAt`). A video that's gone from YouTube (deleted, or private
+now) loses all of it: its title becomes its address, and only your own marks, notes, tags
+and place in it stay; if it comes back, the next refresh brings its details back too.
+That costs a library 1 unit per 50 YouTube videos every 20 days: 40 units for 2,000
+videos. The relay's own cache keeps answers for at most a day.
+
+Two other parts of III.E.4 need nothing more: Seymour derives no metrics from YouTube's
+data, and it has no tracking of anyone to turn off for videos made for kids, so the
+player's privacy-enhanced mode is the only setting that changes what YouTube sees.
+
 SponsorBlock and DeArrow need no key. The device asks the relay
 (`/api/svc/sponsorblock/segments`, `/api/svc/dearrow/branding`) by the first 4 characters
 of the SHA-256 of the video's id, never the id, and the relay keeps each prefix's answer
@@ -327,8 +349,9 @@ relay's `/api/fetch` when Apple doesn't let the page read the answer.
 Once the privacy policy and terms are up (Phase 7, above), send the YouTube audit and
 quota request: the Audit and Quota Extension Form, linked from YouTube's
 Quota and Compliance Audits guide (Sources, below), with the project above,
-how Seymour uses each endpoint (the routes table), that it stores no YouTube data beyond
-what a feed reader keeps and caches answers for at most a day, and a screen recording of
+how Seymour uses each endpoint (the routes table), that what it keeps from YouTube is
+fetched again before 30 days ("Keeping what YouTube gives", above) and the relay caches
+answers for at most a day, and a screen recording of
 Add, the overlay player and Fetch older items. The
 privacy policy, drafted in Phase 7, covers what Ticketmaster asks for, and the About
 screen carries TMDB's logo and notice.
@@ -338,7 +361,7 @@ screen carries TMDB's logo and notice.
 - [Reddit Help: Changelog, October 8, 2026](https://support.reddithelp.com/hc/en-us/articles/54353370049684-Changelog-October-8-2026)
 - [Songkick: Developer](https://www.songkick.com/developer)
 - [YouTube Data API: Quota and Compliance Audits](https://developers.google.com/youtube/v3/guides/quota_and_compliance_audits)
-- [YouTube API Services: Developer Policies](https://developers.google.com/youtube/terms/developer-policies) (III.A, terms and privacy policy)
+- [YouTube API Services: Developer Policies](https://developers.google.com/youtube/terms/developer-policies) (III.A, terms and privacy policy; III.E.4, keeping and refreshing API data)
 - [YouTube Data API: Channels: list](https://developers.google.com/youtube/v3/docs/channels/list) (1 unit; `forHandle`)
 - [Ticketmaster: Getting started](https://developer.ticketmaster.com/products-and-docs/apis/getting-started/) (5,000 a day, 5 a second)
 - [Ticketmaster: Terms of Use](https://developer.ticketmaster.com/support/terms-of-use/)

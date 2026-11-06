@@ -5,8 +5,11 @@
 //   GET /api/svc/youtube/list?playlist=UU…|PL…[&page=token]
 //       → { videos: [{ id, title, description, publishedAt, image, channel, duration, kind }], next, total }
 //                                                                        2 units, kept 6 hours (the newest page 15 minutes)
-//   GET /api/svc/youtube/videos?ids=a,b,c (up to 50)
+//   GET /api/svc/youtube/videos?ids=a,b,c (up to 50)[&full=1]
 //       → { videos: [{ id, duration, kind }] }                           1 unit, kept an hour
+//         full: each also with title, description, publishedAt, image and channel, as /list
+//         gives them, for fetching a video's details again (core/platform-refresh.js). A
+//         video that's gone (deleted, or private now) isn't in the answer.
 //
 // The key (YOUTUBE_API_KEY, a Cloudflare secret) is added here and never leaves: no answer,
 // error or header carries it, nor the address it was sent to. A device may ask 30 times a
@@ -143,13 +146,23 @@ async function channel(env, url) {
   throw new Refused('invalid_request', 400);
 }
 
-/** Lengths and live or premiere for up to 50 videos, by id. */
-async function details(env, ids) {
+/** Lengths and live or premiere for up to 50 videos, by id; with full, the rest of what they are (still 1 unit). */
+async function details(env, ids, full = false) {
   if (!ids.length) return new Map();
-  const data = await call(env, 'videos', { part: 'contentDetails,liveStreamingDetails', id: ids.join(','), maxResults: YOUTUBE.maxIds });
+  const data = await call(env, 'videos', { part: `${full ? 'snippet,' : ''}contentDetails,liveStreamingDetails`, id: ids.join(','), maxResults: YOUTUBE.maxIds });
   const out = new Map();
   for (const v of Array.isArray(data?.items) ? data.items : []) {
-    if (typeof v?.id === 'string') out.set(v.id, { id: v.id, duration: kindOf(v) === 'Live' && !v.liveStreamingDetails?.actualEndTime ? null : isoSeconds(v.contentDetails?.duration), kind: kindOf(v) });
+    if (typeof v?.id !== 'string') continue;
+    const d = { id: v.id, duration: kindOf(v) === 'Live' && !v.liveStreamingDetails?.actualEndTime ? null : isoSeconds(v.contentDetails?.duration), kind: kindOf(v) };
+    if (full) {
+      const s = v.snippet ?? {};
+      const at = Date.parse(s.publishedAt ?? '');
+      Object.assign(d, {
+        title: str(s.title) ?? v.id, description: str(s.description, YOUTUBE.description), publishedAt: Number.isFinite(at) ? at : null,
+        image: thumb(s.thumbnails), channel: str(s.channelTitle),
+      });
+    }
+    out.set(v.id, d);
   }
   return out;
 }
@@ -180,14 +193,14 @@ async function list(env, url) {
 async function videos(env, url) {
   const ids = [...new Set((url.searchParams.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean))];
   if (!ids.length || ids.length > YOUTUBE.maxIds || !ids.every((id) => ID.test(id))) throw new Refused('invalid_request', 400);
-  const found = await details(env, ids.sort());
+  const found = await details(env, ids.sort(), url.searchParams.get('full') === '1');
   return { videos: [...found.values()] };
 }
 
 const ROUTES = {
   channel: { run: channel, seconds: () => YOUTUBE.cacheSeconds.channel, key: (q) => ['handle', 'user', 'video'].map((k) => (q.has(k) ? `${k}=${encodeURIComponent(k === 'video' ? q.get(k) : q.get(k).toLowerCase().replace(/^@/, ''))}` : '')).join('') },
   list: { run: list, seconds: (q) => (q.get('page') ? YOUTUBE.cacheSeconds.list : YOUTUBE.cacheSeconds.newest), key: (q) => `playlist=${encodeURIComponent(q.get('playlist') ?? '')}&page=${encodeURIComponent(q.get('page') ?? '')}` },
-  videos: { run: videos, seconds: () => YOUTUBE.cacheSeconds.videos, key: (q) => `ids=${encodeURIComponent((q.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean).sort().join(','))}` },
+  videos: { run: videos, seconds: () => YOUTUBE.cacheSeconds.videos, key: (q) => `ids=${encodeURIComponent((q.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean).sort().join(','))}${q.get('full') === '1' ? '&full=1' : ''}` },
 };
 
 export const youtubeRoute = (pathname) => {

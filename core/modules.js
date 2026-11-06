@@ -71,6 +71,10 @@ import { addQueries } from './queries.js';
  *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
  * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
  *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
+ * @property {(items: import('./platform-refresh.js').DueItem[]) => Promise<import('./platform-refresh.js').Refreshed[]>} [refresh]
+ *   what it filled in or gave, fetched again before the platform's rules say it's too old to keep (core/platform-refresh.js):
+ *   the new values of each item it could ask about (columns as a put names them), or gone: true and its details emptied;
+ *   an item it couldn't ask about is left out, to be asked about the next day
  *
  * @typedef {object} PlatformPlug a platform a feed's address names (Feeds.Platform, Feeds.PlatformID)
  * @property {string} id Feeds.Platform: 'YouTube'

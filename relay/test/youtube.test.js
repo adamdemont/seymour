@@ -16,7 +16,10 @@ const UC = 'UCHnyfMqiRRG1u-2MsSQLbXA';
 /** @type {{ url: URL }[]} */ let seen;
 /** @type {(url: URL) => Response | undefined} */ let override;
 
-const video = (id, { duration = 'PT4M5S', live } = {}) => ({ id, contentDetails: { duration }, ...(live ? { liveStreamingDetails: live } : {}) });
+const video = (id, { duration = 'PT4M5S', live } = {}) => ({
+  id, contentDetails: { duration }, ...(live ? { liveStreamingDetails: live } : {}),
+  snippet: { title: `Video ${id.slice(0, 1)}`, description: 'What it is.', publishedAt: '2026-10-01T12:00:00Z', channelTitle: 'Veritasium', thumbnails: { high: { url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } } },
+});
 const playlistItem = (id, title, at = '2026-10-01T12:00:00Z') => ({
   snippet: { title, description: `About ${title}.\nhttps://example.com/more`, publishedAt: '2026-10-30T00:00:00Z', channelTitle: 'Veritasium', videoOwnerChannelTitle: 'Veritasium',
     thumbnails: { default: { url: `https://i.ytimg.com/vi/${id}/default.jpg` }, high: { url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } }, resourceId: { videoId: id } },
@@ -123,6 +126,19 @@ test('lengths for up to 50 videos in one call: a stream still live has none yet,
   assert.equal((await ask(`videos?ids=${Array.from({ length: 51 }, (_, i) => `v${String(i).padStart(10, '0')}`).join(',')}`)).status, 400);
   assert.equal((await ask('videos?ids=')).status, 400);
   assert.equal((await ask('videos?ids=not-an-id')).status, 400);
+});
+
+test('full: the rest of what each video is, for fetching its details again, still 1 unit; a video that\'s gone isn\'t in the answer', async () => {
+  const body = await (await ask('videos?ids=aaaaaaaaaaa,bbbbbbbbbbb,ddddddddddd&full=1')).json();
+  assert.deepEqual(body.videos, [
+    { id: 'aaaaaaaaaaa', duration: 245, kind: null, title: 'Video a', description: 'What it is.', publishedAt: Date.parse('2026-10-01T12:00:00Z'), image: 'https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg', channel: 'Veritasium' },
+    { id: 'ddddddddddd', duration: 900, kind: 'Premiere', title: 'Video d', description: 'What it is.', publishedAt: Date.parse('2026-10-01T12:00:00Z'), image: 'https://i.ytimg.com/vi/ddddddddddd/hqdefault.jpg', channel: 'Veritasium' },
+  ]);
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url.searchParams.get('part'), 'snippet,contentDetails,liveStreamingDetails');
+  // Without full, only what new items need, and the two aren't the same question to the cache.
+  assert.equal((await ask('videos?ids=aaaaaaaaaaa')).status, 200);
+  assert.equal(seen[1].url.searchParams.get('part'), 'contentDetails,liveStreamingDetails');
 });
 
 test('the same question is answered from the cache: a channel a day, a page six hours, the newest page 15 minutes, lengths an hour', async () => {

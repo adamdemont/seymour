@@ -40,6 +40,15 @@ What the Appearance and Accessibility slice adds:
 Known not to work yet: words highlighted while reading aloud wait for read aloud itself;
 image descriptions under images and a separate accent color are still to come.
 
+A fix to v0.4's Video, from YouTube's rules for apps that use its data:
+
+- **YouTube's details stay current.** A video's title, channel, description, picture,
+  length and kind are fetched again every 20 days, once a day in the background, 50
+  videos to a request, so nothing Seymour got from YouTube is kept past the 30 days its
+  rules allow. A video deleted from YouTube, or made private, keeps only its address as
+  its title, with your star, notes, tags and place in it; if it comes back, so do its
+  details. One device does it for all of yours. Each run is in Logs.
+
 ## v0.4 — listening, and keeping things offline (in progress)
 
 What works so far (the first slice, the player and Podcasts):

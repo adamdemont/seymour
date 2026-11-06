@@ -26,7 +26,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]) };
 // The relay's YouTube routes (relay/src/youtube.js), as the video tests set them up: off
 // unless a test turns them on, so no other test asks for lengths.
-const yt = { ready: false, asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}) };
+const yt = { ready: false, asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}), titles: /** @type {Record<string, string>} */ ({}), gone: /** @type {string[]} */ ([]) };
 /** SponsorBlock's and DeArrow's answers, by the hash prefix asked for, as the relay's routes give them; and what was asked. */
 const sb = { skipSegments: /** @type {Record<string, any>} */ ({}), branding: /** @type {Record<string, any>} */ ({}), asked: /** @type {string[]} */ ([]) };
 // The relay's /api/config (which providers it has ready) and its sign-in helper, answered
@@ -147,7 +147,10 @@ function serveDist() {
       const send = (body, status = 200) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
       const q = url.searchParams;
       if (url.pathname.endsWith('/channel')) return (q.get('handle') === '@veritasium' || q.get('video')) ? send({ channelId: YT_CHANNEL, title: 'Veritasium', image: null }) : send({ error: 'not_found' }, 404);
-      if (url.pathname.endsWith('/videos')) return send({ videos: (q.get('ids') ?? '').split(',').map((id) => ({ id, duration: yt.durations[id] ?? null, kind: yt.kinds[id] ?? null })) });
+      if (url.pathname.endsWith('/videos')) {
+        const full = (/** @type {string} */ id) => (q.get('full') === '1' ? { title: yt.titles[id] ?? id, description: `About ${yt.titles[id] ?? id}, now.`, publishedAt: null, image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, channel: 'Veritasium' } : {});
+        return send({ videos: (q.get('ids') ?? '').split(',').filter((id) => !yt.gone.includes(id)).map((id) => ({ id, duration: yt.durations[id] ?? null, kind: yt.kinds[id] ?? null, ...full(id) })) });
+      }
       if (url.pathname.endsWith('/list')) { const p = yt.pages[q.get('page') ?? ''] ?? { videos: [], next: null, total: 0 }; return send(p.body ?? p, p.status ?? 200); }
       return send({ error: 'not_found' }, 404);
     }
@@ -1884,6 +1887,31 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   assert.equal(await page.locator('.sy-setting').count(), 9);
   assert.equal(await page.locator('#setting-youtube_privacy').isChecked(), true);
   assert.match(await page.locator('.settings__intro').textContent(), /overlay player/);
+  // YouTube's 30-day rule: 21 days on, everything that came from YouTube is fetched again in one request
+  // (its rules allow keeping it 30). A new title arrives; a video gone from YouTube keeps
+  // only its address and your star; nothing is asked again while it's fresh.
+  yt.asked = [];
+  yt.titles = { [VIDS.bridge]: 'The bridge, retitled', [VIDS.gyro]: 'Gyroscopes', [VIDS.short]: 'A quick one' };
+  yt.gone = [VIDS.old1];
+  const olderKey = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Video' }))).find((r) => r.name === 'An older one')?.key;
+  await page.evaluate((k) => window.seymour.library.change([{ o: 'set', t: 'Items', k, v: { FavoritedAt: Date.now() } }]), olderKey);
+  const later = Date.now() + 21 * 86_400_000;
+  const kept = await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later);
+  assert.deepEqual([kept.refreshed, kept.gone], [3, 1]);
+  assert.equal(yt.asked.filter((a) => a.startsWith('videos?') && a.includes('full=1')).length, 1, yt.asked.join(', '));
+  const fresh = await page.evaluate(() => Promise.all(['Video', 'Short'].map((type) => window.seymour.library.query('items.type', { type }))).then((r) => r.flat()));
+  assert.deepEqual(fresh.map((r) => [r.name, r.duration, r.videoKind, r.favorite, r.snippet]).sort(), [
+    ['A quick one', 41, 'Short', 0, `<p>About A quick one, now.</p>`],
+    ['Gyroscopes', 3723, 'Premiere', 0, `<p>About Gyroscopes, now.</p>`],
+    ['The bridge, retitled', 245, null, 0, `<p>About The bridge, retitled, now.</p>`],
+    [`youtube.com/watch?v=${VIDS.old1}`, null, null, 1, null],
+  ]);
+  assert.equal(fresh.find((r) => r.key === olderKey)?.imageUrl, null);
+  assert.ok((await page.evaluate(() => window.seymour.library.query('logs.recent', {}))).some((l) => l.code === 'items.refreshed' && JSON.parse(l.params).gone === 1));
+  await page.evaluate((now) => window.seymour.runHousekeeping(now, { pace: 0 }), later + 60_000);
+  assert.equal(yt.asked.filter((a) => a.includes('full=1')).length, 1, 'fresh for another 20 days');
+  yt.titles = {};
+  yt.gone = [];
   assert.deepEqual(outside, []);
   assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
   assert.deepEqual(errors, []);
@@ -1980,8 +2008,8 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   // Escape shrinks it to the corner, where it keeps playing as the screens change.
   await page.locator('#video-title').focus();
   await page.keyboard.press('Escape');
-  await page.waitForSelector('dialog.video.video--mini[open]');
-  assert.equal(await page.evaluate(() => document.querySelector('dialog.video')?.matches(':modal')), false);
+  // The class changes as it draws, and the dialog stops being modal just after.
+  await page.waitForFunction(() => document.querySelector('dialog.video.video--mini[open]')?.matches(':modal') === false);
   assert.match(page.url(), /\/items\/type\/Video\//, 'the reader stayed where it was');
   const frameBefore = playerFrame(page);
   await page.locator('nav.sy-rail a[aria-label="Feeds"]').click();

@@ -115,7 +115,10 @@ Every column of a synced table is one of these, set out in
 - **Fixed:** written when the row is created (an item's text, its feed, when it was
   published). When a feed changes an item it already sent (an event moved, an alert
   updated, an incident resolved), the device that notices sends the item again as a put,
-  and the newest put's fixed columns win (rule 3).
+  and the newest put's fixed columns win (rule 3). So does a platform's refresh (a
+  video's details fetched again, docs/api-access.md): the page names only what changed
+  (`again: true`), and the library worker fills in the rest from the row as it stands,
+  so what goes out is a whole put like any other.
 - **In a group:** columns that change together, by `set`. An item's groups include
   `filing` (category and who filed it), `read`, `favorite`, `saved`, `playback`, `mark`,
   `type` (a type you gave it), `trash` (when it went to the Trash, and with what),

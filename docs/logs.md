@@ -189,6 +189,7 @@ code there.
 | `items.marked` | Normal | Marked 120 items as read | Join one entry within 10 minutes |
 | `items.deleted` | Normal | Moved 120 items to the Trash | Join one entry within 10 minutes |
 | `items.cleaned-up` | Normal | Deleted 1,200 items older than 2 years for good, as set in Storage settings | Each its own entry |
+| `items.refreshed` | Normal | Fetched YouTube's details again for 412 items, as its rules ask every 30 days; 3 items no longer on YouTube kept only your own marks and notes | Each its own entry |
 | `items.type-changed` | Normal | Changed 12 items to Recipe | Join one entry within 10 minutes |
 | `trash.restored` | Normal | Restored 3 things from the Trash | Join one entry within 10 minutes |
 | `trash.deleted` | Normal | Deleted 3 things from the Trash for good | Join one entry within 10 minutes |

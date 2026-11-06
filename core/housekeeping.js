@@ -1,20 +1,23 @@
 // Housekeeping, once a day in the tab in charge: items older than the Storage setting
 // go for good (favorites, saved and offline ones stay), the Trash empties what has sat
 // there past its days if that's turned on (offline copies included, with their files), the files are matched
-// to their copies again (core/offline-manager.js), and the logbook purges by the Logs
-// settings. Each deletion of an item, feed or the like is a change every device honors;
+// to their copies again (core/offline-manager.js), YouTube's details are fetched again
+// before they're too old to keep (core/platform-refresh.js), and the logbook purges by
+// the Logs settings. Each deletion of an item, feed or the like is a change every device honors;
 // offline copies are this device's own.
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { setting, loaded } from './settings.js';
 import { deleteCopies, sweepSoon } from './offline.js';
+import { refreshPlatforms } from './platform-refresh.js';
 
 const DAY = 24 * 3600_000;
 const LAST = 'seymour.housekeeping';
 
-export async function runHousekeeping(now = Date.now()) {
-  /** @type {{ cleaned: number, emptied: number }} */ const done = { cleaned: 0, emptied: 0 };
+/** @param {number} [now] @param {{ pace?: number }} [opts] the wait between YouTube's batches (the tests' is 0) */
+export async function runHousekeeping(now = Date.now(), opts = {}) {
+  /** @type {{ cleaned: number, emptied: number, refreshed?: number, gone?: number }} */ const done = { cleaned: 0, emptied: 0 };
   const retention = Number(setting('item_retention_days')) || 0;
   if (retention > 0) {
     const old = await library.query('housekeeping.oldItems', { before: now - retention * DAY });
@@ -43,6 +46,10 @@ export async function runHousekeeping(now = Date.now()) {
   const logDays = Number(setting('log_retention_days')) || 0;
   await library.request('logPurge', { opts: { keepDays: logDays > 0 ? logDays : null } }, { write: true }).catch(() => {});
   try { localStorage.setItem(LAST, String(now)); } catch { /* private window */ }
+  // Last, since it can take a few minutes: YouTube's details, fetched again before its
+  // rules say they're too old to keep. What isn't done today is done tomorrow.
+  const fresh = await refreshPlatforms(now, opts).catch(() => ({ refreshed: 0, gone: 0 }));
+  if (fresh.refreshed || fresh.gone) Object.assign(done, fresh);
   return done;
 }
 
