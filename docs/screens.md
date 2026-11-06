@@ -303,7 +303,11 @@ ID or a name.
   Forums (2.2.2), Software (5.1.2), Audiobooks (LibriVox, 3.1.4) and Events (4.2.1). Each
   source is a tab (arrow keys move between them) with its count, shown only when its
   module and connection are on; each result shows its artwork, maker and episodes, and
-  **Find its feed** finds it as an address would. v0.4 has the two podcast sources.
+  **Find its feed** finds it as an address would. v0.4 has the two podcast sources. v0.7
+  adds Software's five (GitHub, GitLab, Codeberg, npm, and Packages through ecosyste.ms,
+  credited under its results), each asked only once its tab is chosen, so words typed for
+  a podcast never reach them; a project's stars or a package's registry and latest
+  version show on its result, and no pictures are fetched for them.
 - **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
 - **A title:** Find a title, when Entertainment is on (3.0.2).
 - **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
@@ -380,7 +384,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
 | Storage and offline | The Storage screen first (below), then cleanup and the Trash, the recent-reading cache (0.3.4), data saver (0.3.12), where downloads go (0.3.14), and the meter's levels and the stop-downloads level (0.3.8, 0.3.9) |
 | Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
-| Connections | A card per outside service in use, the core's and those of the modules that are on: what it's for, its state (on, off, paused by Seymour, not set up, on with your own key), its switch, Test with what it found, and your own key where it takes one, shown masked, with Replace and Remove (0.11.1, 0.11.2, 0.11.3). The image proxy (0.4.21), oEmbed (0.4.20), Apple Podcasts, Podcast Index, YouTube, SponsorBlock, DeArrow, and Connect your YouTube account (3.10.9), listed as not yet available; GitHub (with your own token), GitLab, Forgejo and Gitea (Codeberg among them), and PyPI for release histories (v0.7). `#<service>` opens at its card |
+| Connections | A card per outside service in use, the core's and those of the modules that are on: what it's for, its state (on, off, paused by Seymour, not set up, on with your own key), its switch, Test with what it found, and your own key where it takes one, shown masked, with Replace and Remove (0.11.1, 0.11.2, 0.11.3). The image proxy (0.4.21), oEmbed (0.4.20), Apple Podcasts, Podcast Index, YouTube, SponsorBlock, DeArrow, and Connect your YouTube account (3.10.9), listed as not yet available; GitHub (with your own token), GitLab, Forgejo and Gitea (Codeberg among them), and PyPI for release histories, and npm and ecosyste.ms for finding software by name (v0.7). `#<service>` opens at its card |
 | Logs | What to record (Errors only, Warnings and errors, Normal, Everything), Keep log entries for, Keep request details for (0.14.3) |
 | Dashboard | Widgets and the time range |
 | Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |

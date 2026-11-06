@@ -55,12 +55,15 @@ import { addQueries } from './queries.js';
  * @property {(item: any, percent: number) => Promise<boolean>} [setSpeed] keeps a new speed as the podcast's own, if it has one; false lets the core keep it in Playback
  * @property {any} [Extras] its controls in the docked player (a component given { item })
  *
- * @typedef {{ name: string, by: string | null, feedUrl: string, image: string | null, count: number | null }} SearchResult
+ * @typedef {{ name: string, by: string | null, feedUrl: string, image: string | null, count: number | null, detail?: string | null }} SearchResult
+ *   count: a podcast's episodes; detail: anything else worth a line (a project's stars, a package's registry and latest version)
  *
  * @typedef {object} SearchPlug a "find by name" source in Add (0.4.5)
  * @property {string} id
  * @property {() => string} label its tab's name, from its catalog
- * @property {string} [service] a keyed relay service it needs: shown only when /api/config says it's ready
+ * @property {string} [service] the service it needs (Connections): shown only when that's on, not paused, and has its key if it needs one
+ * @property {boolean} [lazy] asked only once its tab is chosen, so the words go only to the sites looked at (5.1.2)
+ * @property {() => string} [credit] a line under its results, for data that asks to be credited (ecosyste.ms)
  * @property {() => Promise<{ default: { search: (words: string) => Promise<SearchResult[]> } }>} run its search, loaded when first used
  *
  * @typedef {object} FindResult what a finder found for what was typed in Add
