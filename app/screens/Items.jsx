@@ -20,7 +20,7 @@ import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { ItemCard } from '../components/ItemCard.jsx';
-import { collapseDuplicates, sortRows } from '@core/duplicates.js';
+import { collapseDuplicates, sortRows, openFirst } from '@core/duplicates.js';
 import { toCsv, toJson, download } from '@core/export-view.js';
 import { exact } from '@core/time.js';
 import { setSetting } from '@core/settings.js';
@@ -42,12 +42,6 @@ const PAGE = 200;
 // to 7, and a Pixel 3a is about five times slower).
 const FIRST = 50;
 const VIEWS = ['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized', 'offline'];
-
-/** Items still open first (no end yet, or an end ahead), each part in the order it came. */
-export function openFirst(/** @type {any[]} */ rows, /** @type {number} */ now) {
-  const open = rows.filter((r) => !r.endTime || r.endTime > now);
-  return open.length === rows.length || !open.length ? rows : [...open, ...rows.filter((r) => r.endTime && r.endTime <= now)];
-}
 
 /** @param {any[]} totals @param {string} kind */
 function count(totals, kind, key = '') {
