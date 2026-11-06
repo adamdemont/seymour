@@ -7,15 +7,16 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
-import { setting, setSetting } from '@core/settings.js';
-import { THEMES } from '@core/themes.js';
+import { setting, setSetting, device, followsDevice, deviceLargerText, activeTheme } from '@core/settings.js';
+import { THEMES, DARK_THEMES } from '@core/themes.js';
+import { reducedMotion } from '@core/appearance.js';
 import { starterSet, installDefaults } from '@core/taxonomy.js';
 import { notify } from '@core/notices.js';
 import { Icon } from '../components/Icon.jsx';
 import { ImportPanel } from './Import.jsx';
 import markLight from '../../brand/logo/mark-small.svg';
 
-const STEPS = ['welcome', 'install', 'library', 'settings', 'categories', 'done'];
+const STEPS = ['welcome', 'install', 'library', 'settings', 'categories', 'accessibility', 'done'];
 
 /** The browser's install prompt, kept until the Install step asks for it. */
 /** @type {any} */ let installEvent = null;
@@ -117,6 +118,13 @@ export function SetupScreen() {
             </div>
           </>
         )}
+        {name === 'accessibility' && (
+          <>
+            <h1 class="screen-title" id="setup-title">{t('setup.accessibility.title')}</h1>
+            <p class="body">{t('setup.accessibility.text')}</p>
+            <AccessibilityPicks />
+          </>
+        )}
         {name === 'done' && (
           <>
             <h1 class="screen-title" id="setup-title">{t('setup.done.title')}</h1>
@@ -134,5 +142,34 @@ export function SetupScreen() {
         </div>
       </div>
     </main>
+  );
+}
+
+/**
+ * Setup's Accessibility step (0.8.14): each option as a checkbox, the first four ticked
+ * where the device already asks for them (reduced motion, high contrast, dark mode, larger
+ * text). A tick changes the setting at once, so the step shows what it does.
+ */
+function AccessibilityPicks() {
+  const followed = (/** @type {boolean} */ asks) => asks && followsDevice();
+  /** @type {Array<{ key: string, on: boolean, set: (on: boolean) => unknown }>} */
+  const picks = [
+    { key: 'reduce_motion', on: reducedMotion(), set: (on) => setSetting('reduce_motion', on ? (followed(device.motion.value) ? 'device' : 'on') : 'off') },
+    { key: 'high_contrast', on: activeTheme.value === 'contrast', set: (on) => setSetting('high_contrast', on ? (followed(device.contrast.value || device.forcedColors.value) ? 'device' : 'on') : 'off') },
+    { key: 'dark', on: activeTheme.value === 'contrast' ? followed(device.dark.value) : DARK_THEMES.has(activeTheme.value), set: async (on) => { if (on && followed(device.dark.value)) { await setSetting('theme_mode', 'device'); return; } await setSetting('theme_mode', 'one'); await setSetting('theme', on ? 'midnight' : 'daylight'); } },
+    { key: 'larger_text', on: Number(setting('text_size')) > 15 || followed(deviceLargerText()), set: (on) => setSetting('text_size', on ? Math.max(18, Number(setting('text_size'))) : 15) },
+    ...['larger_targets', 'strong_focus', 'underline_links', 'shapes', 'reduce_transparency', 'captions_always', 'no_autoplay'].map((key) => ({ key, on: setting(key) === true, set: (/** @type {boolean} */ on) => setSetting(key, on) })),
+    { key: 'notice_time', on: setting('notice_time') === 'dismiss', set: (on) => setSetting('notice_time', on ? 'dismiss' : 'normal') },
+  ];
+  return (
+    <div class="setup__access">
+      {picks.map((p) => (
+        <label key={p.key} class="sy-check body">
+          <input type="checkbox" name={`access-${p.key}`} checked={p.on} onChange={(e) => p.set(/** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+          {t(`setup.accessibility.${p.key}`)}
+        </label>
+      ))}
+    </div>
   );
 }

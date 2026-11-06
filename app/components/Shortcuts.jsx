@@ -1,11 +1,12 @@
 // The ? sheet (0.7.16) and the command palette (0.7.17): every shortcut in one place,
-// and a box that jumps to any feed, category, setting or action.
+// and a box that jumps to any feed, category, setting or action. Settings → Shortcuts
+// gives a single-key shortcut another key (ShortcutKeys, 0.8.17).
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { navigate } from '@core/router.js';
 import { useQuery } from '@core/use-query.js';
-import { SHORTCUTS, sheetOpen, paletteOpen } from '@core/shortcuts.js';
+import { SHORTCUTS, sheetOpen, paletteOpen, keysOf, keyFor, clash, remap, resetKeys, REMAPPABLE } from '@core/shortcuts.js';
 import { checkNow } from '@core/actions.js';
 import { Icon } from './Icon.jsx';
 
@@ -21,7 +22,7 @@ export function ShortcutSheet() {
             <section key={g}>
               <h3 class="label sheet__group">{t(`shortcuts.group.${g}`)}</h3>
               <dl class="sheet__list">
-                {SHORTCUTS.filter((s) => s.group === g).map((s) => <div key={s.action}><dt><kbd class="caption">{s.keys}</kbd></dt><dd class="body">{t(`shortcuts.${s.action}`)}</dd></div>)}
+                {SHORTCUTS.filter((s) => s.group === g).map((s) => <div key={s.action}><dt><kbd class="caption">{keysOf(s)}</kbd></dt><dd class="body">{t(`shortcuts.${s.action}`)}</dd></div>)}
               </dl>
             </section>
           ))}
@@ -49,7 +50,7 @@ export function CommandPalette() {
     ...['unread', 'all', 'today', 'favorites', 'saved'].map((v) => ({ id: `view:${v}`, label: t(`items.${v}`), hint: t('palette.view'), run: go(`/items/${v}`) })),
     ...(/** @type {any[]} */ (feeds.result.value ?? [])).filter((f) => !f.trashedAt).map((f) => ({ id: `feed:${f.key}`, label: f.name, hint: t('palette.feed'), run: go(`/feeds/${encodeURIComponent(f.key)}`) })),
     ...(/** @type {any[]} */ (cats.result.value ?? [])).map((c) => ({ id: `cat:${c.key}`, label: c.name, hint: t(`organize.level.${c.level}`), run: go(`/items/category/${encodeURIComponent(c.key)}`) })),
-    ...['appearance', 'reading', 'updates', 'storage', 'logs'].map((s) => ({ id: `settings:${s}`, label: t(`settings.section.${s}`), hint: t('settings.title'), run: go(`/settings/${s}`) })),
+    ...['general', 'appearance', 'accessibility', 'reading', 'updates', 'storage', 'logs', 'shortcuts'].map((s) => ({ id: `settings:${s}`, label: t(`settings.section.${s}`), hint: t('settings.title'), run: go(`/settings/${s}`) })),
     { id: 'act:check', label: t('items.checkNow'), hint: t('palette.action'), run: () => { checkNow(); } },
     { id: 'act:add', label: t('items.empty.addFeed'), hint: t('palette.action'), run: go('/add') },
     { id: 'act:import', label: t('feeds.import'), hint: t('palette.action'), run: go('/add?what=import') },
@@ -74,6 +75,56 @@ export function CommandPalette() {
           {hits.length === 0 && <li class="sy-menu__item caption muted">{t('palette.none')}</li>}
         </ul>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Settings → Shortcuts (0.8.17): each single-key shortcut with its key and Change, which
+ * takes the next key pressed (Escape keeps the old one). A key another shortcut has is
+ * refused with its name; Reset puts every key back.
+ * @param {{ described: string }} props
+ */
+export function ShortcutKeys({ described }) {
+  const [listening, setListening] = useState(/** @type {string | null} */ (null));
+  const [said, setSaid] = useState('');
+  // Listening from the moment it's drawn, so the very next key counts.
+  useLayoutEffect(() => {
+    if (!listening) return;
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      if (['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const action = listening;
+      setListening(null);
+      if (e.key === 'Escape') { setSaid(t('shortcuts.kept', { action: t(`shortcuts.${action}`), key: keyFor(action) })); return; }
+      const other = clash(action, e.key);
+      if (other === 'reserved' || other === 'notAKey') { setSaid(t(`shortcuts.${other}`, { key: e.key })); return; }
+      if (other) { setSaid(t('shortcuts.taken', { key: e.key, other: t(`shortcuts.${other}`) })); return; }
+      remap(action, e.key).then(() => setSaid(t('shortcuts.changed', { action: t(`shortcuts.${action}`), key: e.key })));
+    };
+    addEventListener('keydown', onKey, true);
+    return () => removeEventListener('keydown', onKey, true);
+  }, [listening]);
+  return (
+    <div class="shortcutKeys" id="setting-shortcut_keys" aria-describedby={described}>
+      <table class="sy-table shortcutKeys__table">
+        <thead><tr><th class="label" scope="col">{t('shortcuts.action')}</th><th class="label" scope="col">{t('shortcuts.key')}</th><th class="label" scope="col"><span class="sy-visually-hidden">{t('shortcuts.change')}</span></th></tr></thead>
+        <tbody>
+          {REMAPPABLE.map((a) => (
+            <tr key={a}>
+              <td class="body">{t(`shortcuts.${a}`)}</td>
+              <td><kbd class="caption">{keyFor(a)}</kbd></td>
+              <td><button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={listening === a ? 'true' : 'false'} aria-label={t('shortcuts.changeNamed', { action: t(`shortcuts.${a}`) })} onClick={() => { setSaid(listening === a ? '' : t('shortcuts.press', { action: t(`shortcuts.${a}`) })); setListening(listening === a ? null : a); }}>{listening === a ? t('shortcuts.pressShort') : t('shortcuts.change')}</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="shortcutKeys__foot">
+        <span class="caption muted" role="status">{said}</span>
+        <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => resetKeys().then(() => setSaid(t('shortcuts.reset.done')))}>{t('shortcuts.reset')}</button>
+      </div>
+      <p class="caption muted">{t('shortcuts.fixed')}</p>
     </div>
   );
 }

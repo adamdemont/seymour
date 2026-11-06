@@ -262,6 +262,29 @@ Requirements' targets, run by the measurement scripts.
   free (2, 5, 10, 20); Running out under 1 GB free (1, 2, 3, 5); Stop downloads with 500 MB
   left (none, 250 MB, 500 MB, 1 GB, 2 GB); and, kept by the app, whether protected storage
   was asked for. A feed's Keep new items offline is `Feeds.KeepOffline`, on its screen.
+- v0.5's Appearance and Accessibility slice adds the words `themes.*`, `themeEditor.*`,
+  `fonts.*`, `announce.*`, `setup.accessibility.*` and more of `shortcuts.*`, and three
+  Settings sections: General, Accessibility and Shortcuts. Its settings, with the
+  Requirements tab's defaults:
+  - General, following you: Tooltips On (Slower, Off).
+  - Appearance, on this device: Interface font and Reading font Ubuntu (the device's
+    sans-serif, serif or monospace, or any Google Font); the built-in font for each while
+    a web font downloads, sans-serif (serif, monospace); Keep web fonts on this device On;
+    Text size 15 pixels (12 to 22); Spacing Compact (Comfortable, Spacious); Line spacing
+    Tight (Normal, Relaxed); Table rows Lines (Striped, Plain); Corners Soft (Square,
+    Round); Reading width Wide (Narrow, Medium, the whole reader); Title weight Medium
+    (Regular, Bold); Thumbnails Small (None, Large); Sidebar width Normal (Narrow, Wide);
+    High contrast and Reduce motion, each Follow the device (On, Off).
+  - Accessibility, following you: Follow the device's settings On; Larger click and touch
+    targets, Stronger focus outline, Underline links, Shapes as well as colors, Reduce
+    transparency, Wider letter, word and paragraph spacing, Atkinson Hyperlegible font,
+    Captions always on, Reading guide and No autoplay anywhere, each Off; Notices and Undo
+    stay For 8 seconds (24 seconds, Until dismissed); Announce changes Off (Brief, With
+    names).
+  - Shortcuts, following you: Keyboard shortcuts On; Single-key shortcuts On (moved here
+    from Reading); Single keys, each action's own key (`shortcut_keys`, none changed).
+  - Your themes are rows of `CustomThemes`, which sync; which theme shows is still this
+    device's.
 
 ## Decided here
 
@@ -347,3 +370,78 @@ Requirements' targets, run by the measurement scripts.
   in Seymour was ticked too. If the tab closes first, it stays kept, on the Storage screen.
 - **Downloads with the app closed** (Background Fetch) wait for the Android app work; the
   download worker covers Keep offline while Seymour is open.
+
+### Appearance and accessibility (v0.5's slice)
+
+- **A custom theme is your colors over a built-in theme** (0.8.6), a row of `CustomThemes`,
+  so it syncs and is in backups; which theme shows stays per device. The editor offers 14
+  colors; the soft fills, focus ring and hover are worked out from them as
+  `design/build_tokens.py` works them out, and only where yours differ from the base's, and
+  the result is what's saved, so the page paints exactly what was checked.
+- **One contrast check for every theme:** `design/contrast.js` holds the math and the
+  floors, and both `design/tokens.test.js` (the eight themes) and the editor use it; the
+  test's own copy is gone. The editor's Save stays off while any pair falls short and it
+  names the pairs; Import saves a theme that passes and opens one that doesn't in the
+  editor. A theme's file is `{ "seymour": "theme", "version": 1, name, base, colors }`.
+- **The accent is a custom theme's for now.** The Requirements' "any accent, with a contrast
+  check" needs the tone step on the device (`design/colorlib.py`'s `solve`) to keep every
+  theme legible; a custom theme already meets it with a check.
+- **Google Fonts come through the relay into Cache Storage** (`seymour.fonts`; not
+  `seymour-…`, which the service worker clears on each update), under Seymour's own
+  addresses, and reach the page as bytes (`FontFace`). That loads nothing, so the policy's
+  `font-src 'self'` is unchanged and nothing loads from Google even without the service
+  worker. Latin and Latin Extended, in 400, 500, 700 and italic where the family has them
+  (fewer where it doesn't), 2 MB at most. The relay asks for the style sheets with a
+  browser's user agent that also names Seymour, because Google sends WOFF2 split by
+  alphabet only to browsers, about a tenth of the TrueType it sends otherwise. A preview
+  asks for just the sample's letters and isn't kept. With Keep web fonts off, the files go
+  and come through the relay each time Seymour opens.
+- **Text size is pixels of body text,** 12 to 22, 15 by default as the Requirements say; a
+  percentage kept by v0.1 to v0.4 is read as pixels (100% is 15). The app scales from it,
+  times the browser's own text size over 16 while Seymour follows the device.
+- **Reading width is the text's measure, not the pane:** the reader's dragged width stays
+  `reader_width` (0.7.3). Wide is the 68 characters it always had.
+- **High contrast and reduced motion are in Appearance** (0.8.13 and the Requirements'
+  Appearance table), each Follow the device, On or Off; Accessibility links there. High
+  contrast shows the High contrast theme over the one chosen. Reduced motion is an
+  attribute the app sets, not the stylesheet's media query, so Off can overrule the device.
+- **Following the device is one switch** in Accessibility, on by default: it governs every
+  Follow the device choice (reduced motion, high contrast, a theme's light or dark) and the
+  browser's larger text. Off, Seymour ignores what the device asks.
+- **Accessibility settings follow you,** since they're about you rather than the device;
+  so do tooltips (General) and Shortcuts. Appearance stays on the device as before.
+- **Tooltips use words controls already have:** a `data-tip` or title, a setting's help
+  line, otherwise the control's name, with its shortcut after it (`aria-keyshortcuts`).
+  One `role=tooltip` element, placed in its control's landmark or dialog, and linked by
+  `aria-describedby` only when it says more than the control's name and description. Hover
+  shows it after 0.45 seconds (Slower: 1.4), keyboard focus after 0.25 (not a click's, nor
+  a box a screen focuses as it opens), a long press after 0.55, whose tap then does nothing;
+  rows keep their long press for their menu (0.7.14). It stays while the pointer is over
+  it, but clicks go through it to what's underneath, so it never blocks the next row.
+  Escape hides it and still does what it always does. A title becomes its tooltip's words,
+  so the browser's own never shows as well. A switch or checkbox, which draws its own box
+  around a hidden input, shows its input's tooltip. The Requirements' Delayed is called
+  Slower on screen.
+- **A setting can be decided by another** (`yields` in `core/settings.js`): No autoplay
+  anywhere turns off Podcasts' and YouTube's Start playing immediately and Play the next
+  episode (a podcast's own next-episode choice too); Captions always on turns on YouTube's
+  Captions; Keyboard shortcuts off turns off single keys. Those controls show the value,
+  can't be changed, and say what sets them. The module names the core's setting; the core
+  never names a module.
+- **Each single-key action can have its own key** (`shortcut_keys`): a key another action
+  has is refused with that action's name, and g, ?, Enter, Escape and Ctrl-K stay as they
+  are. z undoes the newest notice's change, as docs/flows.md promised.
+- **Notices stay 8 seconds, 24, or until dismissed** (the Requirements' Longer notices and
+  Undo); Undo lasts as long as its notice.
+- **Announce changes** (the Requirements' screen-reader announcements, with less or more
+  detail, Off): Brief or With names says sync finishing, and downloads finishing or
+  failing, in a polite live region. New items already have their notice, which is read.
+- **Shapes as well as colors** (the Requirements' color-blind option): a bar on the
+  selected row, an underline on the chosen option, a check before the chosen theme, a
+  warning sign on warning notices, stripes on the storage meter's orange and red. The safe
+  palette is for later.
+- **Left for later:** words highlighted while read aloud wait for read aloud (0.7.24 isn't
+  built); Show image descriptions under images and Mono audio come later too.
+- **First download:** 133.5 KB before this slice, 145.6 KB after (the catalog's new words
+  and the Settings parts); the theme editor (2.1 KB) and font handling (1.8 KB) load when
+  first used.

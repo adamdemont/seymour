@@ -39,7 +39,8 @@ button { font: inherit; }
 .notices { position: fixed; left: 50%; bottom: var(--space-5); transform: translateX(-50%); display: flex; flex-direction: column; gap: var(--space-2); z-index: 20; }
 @media (max-width: 719px) { .notices { bottom: 68px; width: calc(100% - var(--space-6)); } .notices .sy-notice { width: 100%; } }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* Reduced motion (0.8.13): set from Appearance, or the device's own wish (core/appearance.js). */
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 
 /* The Logs tab's badge on the rail. */
 .rail__badge { position: absolute; top: 1px; right: 0; background: var(--danger); color: var(--on-danger); }
@@ -556,3 +557,94 @@ html[data-setup="true"] body, .setup { background: #000; }
   .frame--player .video--mini { bottom: 72px; }
   .video__size { display: none; }
 }
+
+/* ------------------------------------------------------------------ v0.5: Appearance and Accessibility
+   Each setting is an attribute on <html> or a custom property (core/appearance.js); with
+   the defaults, nothing here changes the design system's own sizes. */
+
+/* Fonts (0.8.7): the reading font for the reader's title and text. */
+.reader__text, .reader__title { font-family: var(--font-reading); }
+.settings__font { display: grid; gap: var(--space-1); justify-items: end; }
+.settings__fontOther { display: flex; flex-wrap: wrap; gap: var(--space-1); justify-content: flex-end; }
+.settings__fontOther .sy-input { width: 180px; }
+.settings__fontSample { margin: 0; color: var(--ink); }
+
+/* Layout (0.8.9): spacing, line spacing, rows, corners, reading width, titles, thumbnails, sidebar. */
+[data-spacing="comfortable"] { --space-1: 5px; --space-2: 10px; --space-3: 15px; --space-4: 20px; --row-height: 40px; --control-height: 32px; }
+[data-spacing="spacious"] { --space-1: 6px; --space-2: 12px; --space-3: 18px; --space-4: 24px; --row-height: 48px; --control-height: 36px; }
+[data-lines="normal"] :is(.body, .item-title, .meta, .label) { line-height: 1.5; }
+[data-lines="normal"] .reader__text { line-height: 1.75; }
+[data-lines="relaxed"] :is(.body, .item-title, .meta, .label) { line-height: 1.7; }
+[data-lines="relaxed"] .reader__text { line-height: 1.95; }
+[data-rows="striped"] .sy-row td, [data-rows="plain"] .sy-row td { border-bottom-color: transparent; }
+[data-rows="striped"] .sy-row:nth-child(even) td { background-color: var(--surface-2); }
+[data-rows="striped"] .sy-row[aria-selected="true"] td { background-color: var(--accent-soft); }
+[data-corners="square"] { --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; }
+[data-corners="round"] { --radius-sm: 8px; --radius-md: 12px; --radius-lg: 18px; }
+[data-reading="narrow"] .reader__text { max-width: 56ch; }
+[data-reading="medium"] .reader__text { max-width: 62ch; }
+[data-reading="full"] .reader__text { max-width: none; }
+[data-titles="normal"] :is(.sy-row.is-unread .sy-row__title, .card.is-unread .card__title, .reader__title) { font-weight: 400; }
+[data-titles="bold"] :is(.sy-row.is-unread .sy-row__title, .card.is-unread .card__title, .reader__title) { font-weight: 700; }
+[data-thumbs="none"] :is(.sy-row__thumb, .card--magazine .card__image) { display: none; }
+[data-thumbs="large"] .sy-row__thumb { width: 112px; height: 63px; }
+[data-thumbs="large"] .card--magazine .card__image { width: 300px; }
+[data-sidebar="narrow"] { --sidebar-width: 208px; }
+[data-sidebar="wide"] { --sidebar-width: 300px; }
+
+/* The vision options (0.8.15); larger targets, the stronger outline and underlined links are components.css's. */
+[data-focus="strong"] :focus-visible { outline-offset: 3px; }
+[data-shapes="on"] .sy-row[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent-text); }
+[data-shapes="on"] .sy-seg button[aria-checked="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+[data-shapes="on"] .settings__theme[aria-checked="true"] .caption::before { content: "✓ "; }
+[data-shapes="on"] .sy-meter--warn .storage__bar span { background-image: repeating-linear-gradient(45deg, transparent 0 4px, var(--surface) 4px 6px); }
+[data-shapes="on"] .sy-meter--danger .storage__bar span { background-image: repeating-linear-gradient(90deg, transparent 0 4px, var(--surface) 4px 6px); }
+.sy-notice__shape { display: none; }
+[data-shapes="on"] .sy-notice__shape { display: inline-block; }
+[data-transparency="reduce"] { --hover: var(--surface-2) !important; --scrim: var(--canvas) !important; }
+[data-transparency="reduce"] .sy-dialog, [data-transparency="reduce"] .sy-notice { box-shadow: 0 0 0 1px var(--rule-strong); }
+[data-text-spacing="wide"] body { letter-spacing: 0.05em; word-spacing: 0.16em; }
+[data-text-spacing="wide"] .reader__text { letter-spacing: 0.08em; line-height: 1.9; }
+[data-text-spacing="wide"] .reader__text p { margin-bottom: 2em; }
+
+/* Tooltips (0.8.11): one at a time, near its control (core/tooltips.js). */
+.sy-tooltip { position: fixed; z-index: 60; max-width: 300px; padding: var(--space-1) var(--space-2); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); pointer-events: none; }
+
+/* The reading guide (0.8.16): two lines across the text, covering nothing. */
+.reader__scroll { position: relative; }
+.reading-guide { position: absolute; left: 0; right: 0; height: 2.1em; border-top: 2px solid var(--accent-text); border-bottom: 2px solid var(--accent-text); pointer-events: none; z-index: 2; }
+
+/* Your themes (0.8.6) and the editor. */
+.settings__themesPanel { margin-top: var(--space-3); }
+.settings__panelTitle { margin: 0; font-weight: 500; }
+.settings__actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.settings__file { position: relative; }
+.settings__mine { list-style: none; margin: 0; padding: 0 var(--space-3) var(--space-2); }
+.settings__mineRow { display: flex; align-items: center; gap: var(--space-1); min-height: var(--row-height); border-top: 1px solid var(--rule); }
+.settings__mineName { flex: 1; }
+.themeEditor { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+.themeEditor__top { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.themeEditor__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); margin-top: var(--space-2); }
+.themeEditor__colors { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-1); }
+.themeEditor__color { display: grid; grid-template-columns: 1fr auto 88px; align-items: center; gap: var(--space-2); }
+.themeEditor__color input[type="color"] { width: 40px; height: var(--control-height); padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); background: var(--surface-2); }
+.themeEditor__hex { width: 88px; }
+.themeEditor__preview { background: var(--canvas); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); padding: var(--space-3); }
+.themeEditor__panel { display: grid; gap: var(--space-1); padding: var(--space-3); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.themeEditor__row { display: flex; align-items: center; gap: var(--space-2); }
+.themeEditor__ink { color: var(--ink); } .themeEditor__muted { color: var(--muted); } .themeEditor__link { color: var(--accent-text); text-decoration: underline; } .themeEditor__danger { color: var(--danger); }
+.themeEditor__buttons { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
+.themeEditor__check { margin-top: var(--space-3); }
+.themeEditor__pass, .themeEditor__fail { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-1); }
+.themeEditor__pass .sy-icon { color: var(--ok); } .themeEditor__fail .sy-icon { color: var(--danger); }
+.themeEditor__pairs { margin: 0; padding-left: var(--space-4); display: grid; gap: var(--space-0-5); }
+@media (max-width: 719px) { .themeEditor__top, .themeEditor__body { grid-template-columns: 1fr; } }
+
+/* Settings → Shortcuts (0.8.17) and setup's Accessibility step (0.8.14). */
+.shortcutKeys { display: grid; gap: var(--space-2); justify-items: stretch; min-width: min(420px, 100%); }
+.shortcutKeys__table td { height: var(--row-height); padding: 0 var(--space-2); border-bottom: 1px solid var(--rule); }
+.shortcutKeys__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.shortcutKeys p { margin: 0; }
+.sy-setting:has(.shortcutKeys) { grid-template-columns: 1fr; }
+.sy-setting:has(.shortcutKeys) > :last-child { grid-row: auto; grid-column: 1; }
+.setup__access { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; }

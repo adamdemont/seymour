@@ -77,6 +77,15 @@ test('fetches a feed, follows redirects, and passes the ETag through', async () 
   assert.equal(res.status, 304);
 });
 
+test('Google Fonts\' style sheets are asked for as a browser, so they name small WOFF2 files; nothing else is', async () => {
+  sites.set('https://fonts.googleapis.com/css2?family=Lora&display=swap', () => new Response('@font-face{}', { headers: { 'content-type': 'text/css' } }));
+  sites.set('https://fonts.gstatic.com/s/lora/v1/a.woff2', () => new Response(new Uint8Array(10), { headers: { 'content-type': 'font/woff2' } }));
+  assert.equal((await get(`/api/fetch?url=${q('https://fonts.googleapis.com/css2?family=Lora&display=swap')}`)).status, 200);
+  assert.equal((await get(`/api/fetch?url=${q('https://fonts.gstatic.com/s/lora/v1/a.woff2')}`)).status, 200);
+  assert.match(seen[0].h.get('user-agent'), /Chrome\/\d+.* Seymour\//);
+  assert.match(seen[1].h.get('user-agent'), /^Seymour\//);
+});
+
 test('refuses private addresses, including through a redirect, and stops redirect loops', async () => {
   let res = await get(`/api/fetch?url=${q('http://192.168.1.1/')}`);
   assert.equal(res.status, 400);

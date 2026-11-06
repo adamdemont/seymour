@@ -26,6 +26,10 @@ import { ConnectScreen } from './screens/Connect.jsx';
 import { PlayerBar } from './components/Player.jsx';
 import { OfflineDialogs } from './components/Offline.jsx';
 import { current, options, floating } from '@core/player.js';
+import { spoken } from '@core/announce.js';
+
+/** What Accessibility's Announce changes says (0.8.17), for screen readers only. */
+const Announcer = () => <div class="sy-visually-hidden" role="status" aria-live="polite" id="announcer">{spoken.value}</div>;
 
 function Screen() {
   switch (route.value.screen) {
@@ -51,7 +55,7 @@ export function App() {
   const problems = useQuery('problems.open');
   const open = /** @type {any[]} */ (problems.result.value ?? []).length;
   const dark = DARK_THEMES.has(activeTheme.value);
-  if (route.value.screen === 'setup') return <><SetupScreen /><Notices /><Dialog /></>;
+  if (route.value.screen === 'setup') return <><SetupScreen /><Notices /><Dialog /><Announcer /></>;
   // The player docks under every screen once something plays (above the tab bar on a
   // phone, where it gives way while the reader shows the same episode).
   const loaded = current.value;
@@ -69,6 +73,7 @@ export function App() {
       <CommandPalette />
       <OfflineDialogs />
       <Dialog />
+      <Announcer />
     </div>
   );
 }

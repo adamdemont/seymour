@@ -564,6 +564,13 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Your own themes (0.8.6), by name: the colors you set over the built-in theme they started from.
+  'themes.all': {
+    sql: `SELECT Key AS key, Name AS name, BaseTheme AS base, Colors AS colors FROM CustomThemes ORDER BY Name COLLATE NOCASE`,
+    tables: ['CustomThemes'],
+    shape: 'rows',
+    bind: () => [],
+  },
   'dashboard.chart': {
     // measure: items | unread | read | favorites; grouping: category | feed | type | author | month | weekday.
     // Months come oldest first (the latest 24), weekdays Sunday first; the rest largest first,

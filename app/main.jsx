@@ -11,7 +11,11 @@ import { library } from '@core/library.js';
 import { moduleWords } from '@core/modules.js';
 import '@modules/index.js';
 import { startChecking, checkFeeds, subscribe } from '@core/checker.js';
-import { applyAppearance, rememberedTheme, setting, loaded } from '@core/settings.js';
+import { applyAppearance, rememberedTheme, rememberedColors, setting, loaded } from '@core/settings.js';
+import { startAppearance } from '@core/appearance.js';
+import { startTooltips, tipFor } from '@core/tooltips.js';
+import { startAnnouncing } from '@core/announce.js';
+import { notify } from '@core/notices.js';
 import { effect } from '@preact/signals';
 import { navigate, route } from '@core/router.js';
 import { startUpdates } from '@core/updates.js';
@@ -30,7 +34,11 @@ setCatalog('en-US', { ...en, ...moduleWords() });
 // The theme from last time until the library says otherwise, so the first paint is right.
 const remembered = rememberedTheme();
 if (remembered) document.documentElement.dataset.theme = remembered;
+for (const [k, v] of Object.entries(rememberedColors())) document.documentElement.style.setProperty(`--${k}`, v);
 applyAppearance();
+// Layout, fonts and the accessibility options (0.8.7, 0.8.9, 0.8.13 to 0.8.17), tooltips (0.8.11).
+startAppearance();
+startTooltips();
 // The opening view (0.8.10): "/" goes where the Appearance setting says, once it's known.
 const stopOpening = effect(() => {
   if (!loaded.value) return;
@@ -40,7 +48,7 @@ const stopOpening = effect(() => {
   stopOpening();
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older };
+/** @type {any} */ (window).seymour = { library, checkFeeds, subscribe, handlers, runHousekeeping, syncNow, player, offline, older, tipFor, notify };
 startChecking();
 startSyncing();
 startUpdates();
@@ -49,4 +57,5 @@ startHousekeeping();
 offline.startOffline();
 startBadge();
 player.startPlayer();
+startAnnouncing();
 render(<App />, /** @type {HTMLElement} */ (document.getElementById('app')));

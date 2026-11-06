@@ -201,7 +201,7 @@ export async function load(key, { play = true, from = 'resume' } = {}) {
  * @param {any} row items.one
  */
 export async function opened(row) {
-  if (!playable(row) || current.value?.key === row.key) return false;
+  if (!playable(row) || current.value?.key === row.key || setting('no_autoplay') === true) return false;
   const active = typeof navigator !== 'undefined' && navigator.userActivation ? navigator.userActivation.isActive : true;
   if (!active) return false;
   const part = await playerPart(row.type);
@@ -325,7 +325,8 @@ async function finish() {
   lastSaved = null; hadPosition = false;
   await Promise.resolve(plug?.finished?.(item.row)).catch(() => {});
   said.value = t('player.finished');
-  let next = options.value.playNext ? await whatsNext(item).catch(() => null) : null;
+  // No autoplay anywhere (0.8.16) holds over a podcast's own choice too.
+  let next = options.value.playNext && setting('no_autoplay') !== true ? await whatsNext(item).catch(() => null) : null;
   if (next && dataSaving.value && !(await hasSavedMedia(next))) next = null;
   finishing = false;
   if (next && next !== item.key) {

@@ -13,6 +13,12 @@
 import { checkAddress, looksPrivate, RefusedAddress } from './address.js';
 
 export const USER_AGENT = 'Seymour/0.1 (feed reader; +https://seymourfeeds.com)';
+// Google Fonts picks a font's file format by the browser asking for its style sheet: to
+// Seymour's own agent it sends TrueType with every character (hundreds of KB a style), to a
+// current browser WOFF2 split by alphabet, a tenth of that. So its style sheets, and only
+// those, are asked for as a browser that says it's Seymour (0.8.7, v0.5).
+const FONT_SHEET_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Seymour/0.1';
+export const agentFor = (url) => (url.hostname === 'fonts.googleapis.com' ? FONT_SHEET_AGENT : USER_AGENT);
 // Podcast episodes often pass through several analytics services on the way to the file;
 // The Vergecast's took more than 5 (spike 4). Browsers allow 20.
 export const LIMITS = { redirects: 10, timeoutMs: 20_000 };
@@ -44,7 +50,7 @@ async function follow(start, { etag, modified, range, accept, cacheTtl, budget, 
   let url = start;
   const redirects = [];
   for (;;) {
-    const headers = new Headers({ 'user-agent': USER_AGENT, accept });
+    const headers = new Headers({ 'user-agent': agentFor(url), accept });
     // Sent at every hop: the ETag and date came from the final address last time, and a
     // redirecting address just ignores them.
     if (etag) headers.set('if-none-match', etag);

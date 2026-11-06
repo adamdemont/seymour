@@ -101,6 +101,24 @@ function sendCut(req, res) {
   step();
 }
 
+// Google Fonts for the font tests (0.8.7): style sheets split by alphabet, as Google sends
+// them to a browser, and every file one of Ubuntu's; a family it doesn't have is refused.
+const fonts = { asked: /** @type {string[]} */ ([]) };
+const FONT_FILE = () => readFileSync(join(root, 'app/public/fonts/ubuntu-latin-400-normal.woff2'));
+function sendFont(/** @type {URL} */ target, res) {
+  fonts.asked.push(target.href);
+  if (target.hostname === 'fonts.gstatic.com') { res.writeHead(200, { 'content-type': 'font/woff2', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(FONT_FILE()); return; }
+  const family = (target.searchParams.get('family') ?? '').split(':')[0];
+  if (family === 'Nonesuch') { res.writeHead(502, { 'content-type': 'text/plain', 'x-seymour-status': '400' }); res.end('Font family not found'); return; }
+  const slug = family.toLowerCase().replace(/\s+/g, '');
+  const face = (sub, weight, style = 'normal') => `/* ${sub} */\n@font-face {\n  font-family: '${family}';\n  font-style: ${style};\n  font-weight: ${weight};\n  font-display: swap;\n  src: url(https://fonts.gstatic.com/s/${slug}/v1/${sub}-${weight}-${style}.woff2) format('woff2');\n  unicode-range: U+0000-00FF;\n}\n`;
+  const css = target.searchParams.get('text')
+    ? `@font-face {\n  font-family: '${family}';\n  font-style: normal;\n  font-weight: 400;\n  src: url(https://fonts.gstatic.com/l/font?kit=${slug}) format('woff2');\n}\n`
+    : face('cyrillic', 400) + face('latin-ext', 400) + face('latin', 400) + face('latin', 700) + face('latin', 400, 'italic');
+  res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'x-seymour-status': '200', 'cache-control': 'no-store' });
+  res.end(css);
+}
+
 function serveDist() {
   const app = headers(APP);
   const server = createServer(async (req, res) => {
@@ -118,6 +136,8 @@ function serveDist() {
       if (target.pathname === '/__episode.wav') { sendMedia(req, res, EPISODE, 'audio/wav'); return; }
       // As the relay answers a page's own fetch: the site's status and final address in headers.
       if (target.pathname === '/__image.png') { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'x-seymour-final-url': target.href, 'cache-control': 'no-store' }); res.end(IMAGE); return; }
+      // Google Fonts (0.8.7), as the relay passes them: a style sheet, then its files.
+      if (target.hostname === 'fonts.googleapis.com' || target.hostname === 'fonts.gstatic.com') { sendFont(target, res); return; }
       // Video thumbnails, YouTube's and DeArrow's, through the image proxy.
       if (['i.ytimg.com', 'i2.ytimg.com', 'dearrow-thumb.ajay.app'].includes(target.hostname)) { res.writeHead(200, { 'content-type': 'image/png', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(IMAGE); return; }
       res.writeHead(404); res.end(); return;
@@ -474,7 +494,7 @@ test('Appearance: a theme applies at once, every tab sees it, and it is there af
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'paper');
   // Follow the device: the test browser prefers light, so the day theme shows.
-  await page.locator('.sy-seg button:has-text("Follow the device")').click();
+  await page.locator('.sy-seg[aria-labelledby="setting-theme_mode-label"] button:has-text("Follow the device")').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   await page.locator('.settings__theme:has(.settings__swatch[data-theme="forest"])').first().click(); // the day theme
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'forest');
@@ -800,11 +820,14 @@ test('shortcuts walk the list and act on items; ? lists them; Ctrl-K jumps; note
   // Ctrl-K jumps to Settings → Reading.
   await page.keyboard.press('Control+k');
   await page.waitForSelector('.palette input');
+  // The box takes focus a moment after it opens; under load, typing sooner went to the list's own shortcuts.
+  await page.waitForFunction(() => document.activeElement?.matches('.palette input'));
   await page.keyboard.type('reading');
   await page.waitForFunction(() => document.querySelector('.palette [role="option"][aria-selected="true"]')?.textContent?.includes('Reading'));
   await page.keyboard.press('Enter');
   await page.waitForURL('**/settings/reading');
-  // Single-key shortcuts off: j does nothing.
+  // Single-key shortcuts off (under Shortcuts since v0.5): j does nothing.
+  await page.goto(served.origin + '/settings/shortcuts', { waitUntil: 'networkidle' });
   await page.locator('#setting-single_key_shortcuts').click({ force: true });
   await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
   await page.waitForSelector('tr.sy-row');
@@ -1122,7 +1145,7 @@ test('a fresh library opens Setup from "/": steps go forward and back, the start
   await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
   await page.waitForURL('**/setup', { timeout: 15000 });
   await page.waitForSelector('.setup__card');
-  assert.match(await page.locator('.setup__count').textContent(), /Step 1 of 6/);
+  assert.match(await page.locator('.setup__count').textContent(), /Step 1 of 7/);
   await page.locator('button:has-text("Next")').click();
   assert.match(await page.locator('#setup-title').textContent(), /Install Seymour/);
   await page.locator('button:has-text("Back")').click();
@@ -1131,6 +1154,11 @@ test('a fresh library opens Setup from "/": steps go forward and back, the start
   assert.match(await page.locator('#setup-title').textContent(), /Categories and tags/);
   await page.locator('button:has-text("Categories only")').click();
   await page.locator('button:has-text("Add 79")').click();
+  // Accessibility (0.8.14): the test browser asks for nothing, so only the dark theme
+  // (Midnight, the default) is ticked.
+  await page.waitForFunction(() => /Accessibility/.test(document.querySelector('#setup-title')?.textContent ?? ''));
+  assert.deepEqual(await page.locator('.setup__access input:checked').evaluateAll((els) => els.map((e) => e.getAttribute('name'))), ['access-dark']);
+  await page.locator('button:has-text("Next")').click();
   await page.waitForFunction(() => /All set/.test(document.querySelector('#setup-title')?.textContent ?? ''));
   await page.locator('button:has-text("Open Seymour")').click();
   await page.waitForURL('**/items/unread');
@@ -2185,6 +2213,10 @@ test('Keep offline saves an article\'s text and images and an episode\'s file, r
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.waitForFunction(() => { const img = document.querySelector('.reader__text img'); return img?.getAttribute('src')?.startsWith('blob:') && img.complete && img.naturalWidth === 24; }, null, { timeout: 10000 });
   const requests = cut.ranges.length;
+  // Chromium keeps a click's activation for 5 seconds, across these page loads too, so the
+  // episode could start by itself (Start playing immediately) before Play is pressed; this
+  // test's flake. No autoplay anywhere (0.8.16) keeps it waiting for Play.
+  await page.evaluate(() => window.seymour.library.change([{ o: 'put', t: 'Settings', k: 'no_autoplay', v: { SettingValue: 'true', CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k: 'no_autoplay', v: { SettingValue: 'true' } }]));
   await page.goto(`${served.origin}/items/offline/${encodeURIComponent(episode)}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.locator('.reader .player-panel button', { hasText: 'Play' }).click();
@@ -2416,12 +2448,423 @@ test('Download makes an article a Word document, a PDF, a web page, Markdown and
   await context.close();
 });
 
+/* ------------------------------------------------------------------ appearance and accessibility (0.8, v0.5) */
+
+/** A setting as the library keeps it (JSON), or undefined. */
+const stored = (page, key) => page.evaluate(async (k) => (await window.seymour.library.query('settings.all')).find((r) => r.key === k)?.value, key);
+/** Waits until the library has a setting's new value, so leaving the page can't lose it. */
+async function settled(page, key, before, ms = 10_000) {
+  const end = Date.now() + ms;
+  while ((await stored(page, key)) === before) {
+    if (Date.now() > end) throw new Error(`${key} wasn't saved`);
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+/** Sets a setting through its control on the Settings screen: a segmented choice by its words, or a list. */
+async function choose(page, key, words) {
+  const before = await stored(page, key);
+  const seg = page.locator(`.sy-seg[aria-labelledby="setting-${key}-label"] button`, { hasText: words });
+  const already = (await seg.count()) && (await seg.first().getAttribute('aria-checked')) === 'true';
+  if (await seg.count()) await seg.first().click();
+  else await page.selectOption(`#setting-${key}`, { label: words });
+  // A list set to the value it already had changes nothing to wait for.
+  if (!already) await settled(page, key, before, 3000).catch(() => {});
+}
+async function toggle(page, key) {
+  const before = await stored(page, key);
+  await page.locator(`#setting-${key}`).click({ force: true });
+  await settled(page, key, before);
+}
+const css = (page, selector, prop) => page.evaluate(([s, p]) => { const el = document.querySelector(s); return el ? getComputedStyle(el).getPropertyValue(p).trim() : null; }, [selector, prop]);
+const attr = (page, name) => page.evaluate((n) => document.documentElement.getAttribute(n), name);
+
+test('0.8.6: the theme editor checks contrast as colors change and won\'t save a pair that falls short; a theme saves, applies, exports and imports, and a failing file is refused', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  await page.locator('button', { hasText: 'New theme' }).click();
+  await page.waitForSelector('.themeEditor .themeEditor__pass');
+  const hex = (name) => page.locator(`.themeEditor input[aria-label="${name}, as a hex code"]`);
+  const set = async (name, value) => { await hex(name).fill(value); await hex(name).press('Tab'); };
+  const save = page.locator('.themeEditor button[type="submit"]');
+  await page.fill('#theme-name', 'Dusk');
+  assert.equal(await save.isDisabled(), false);
+  // Text the color of the panels: the check names the pair, and Save stays off.
+  await set('Text', '#111c31');
+  await page.waitForSelector('.themeEditor__fail');
+  assert.match(await page.locator('.themeEditor__pairs').textContent(), /Text on Panels: 1\.0 to 1, needs 4\.5 to 1/);
+  assert.equal(await save.isDisabled(), true);
+  assert.match(await page.locator('#theme-save-why').textContent(), /Save works once/);
+  await page.keyboard.press('Enter'); // a submit can't get past it either
+  assert.equal(await page.evaluate(async () => (await window.seymour.library.query('themes.all')).length), 0);
+  // Fixed: it passes, saves, and the app takes its colors at once.
+  await set('Text', '#f4efe6');
+  await set('Background', '#160f24');
+  await page.waitForSelector('.themeEditor__pass');
+  await save.click();
+  await page.waitForSelector('.themeEditor', { state: 'detached' });
+  await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--ink') === '#f4efe6');
+  assert.equal(await page.evaluate(() => document.documentElement.style.getPropertyValue('--canvas')), '#160f24');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  const [row] = await page.evaluate(() => window.seymour.library.query('themes.all'));
+  assert.equal(row.name, 'Dusk');
+  await until(page, async (k) => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'theme' && r.value === JSON.stringify(`custom:${k}`)), row.key);
+  // Its swatch is with the built-in ones, and it's there after a reload.
+  assert.equal(await page.locator('.settings__theme[aria-checked="true"] .caption').textContent(), 'Dusk');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--ink') === '#f4efe6');
+  // Export gives its file; importing it gives a second theme just like it.
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('button[aria-label="Export Dusk"]').click()]);
+  const file = JSON.parse(readFileSync(await download.path(), 'utf8'));
+  assert.deepEqual([file.seymour, file.name, file.base, file.colors.ink, file.colors.canvas], ['theme', 'Dusk', 'midnight', '#f4efe6', '#160f24']);
+  await page.setInputFiles('.settings__themesPanel input[type="file"]', { name: 'dusk.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, name: 'Dusk again' })) });
+  await page.waitForSelector('.settings__mineRow:has-text("Dusk again")');
+  // A file whose text can't be read on its panels is refused, and opens in the editor to fix.
+  await page.setInputFiles('.settings__themesPanel input[type="file"]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...file, name: 'Murk', colors: { ...file.colors, ink: '#111c31', surface: '#111c31' } })) });
+  await page.waitForSelector('.sy-notice:has-text("Murk can’t be imported as it is")');
+  await page.waitForSelector('.themeEditor .themeEditor__fail');
+  await page.keyboard.press('Escape');
+  await page.setInputFiles('.settings__themesPanel input[type="file"]', { name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello": 1}') });
+  await page.waitForSelector('.sy-notice:has-text("isn’t a Seymour theme")');
+  assert.deepEqual((await page.evaluate(() => window.seymour.library.query('themes.all'))).map((r) => r.name), ['Dusk', 'Dusk again']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.8.7: a Google Font for the reading text comes through the relay, shows at once, is kept on the device and loads offline; nothing is asked of Google from the page', { skip, timeout: 90_000 }, async () => {
+  fonts.asked = [];
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  const outside = [];
+  page.on('request', (r) => { if (!r.url().startsWith(served.origin)) outside.push(r.url()); });
+  await page.evaluate((changes) => window.seymour.library.change(changes), [FEED, ITEM]);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // Under the real policy (font-src 'self'): nothing is refused.
+  await page.evaluate(() => { window.refused = []; document.addEventListener('securitypolicyviolation', (e) => window.refused.push(`${e.violatedDirective} ${e.blockedURI}`)); });
+  await page.selectOption('#setting-reading_font', 'google:Merriweather');
+  // The reader's text names it at once, with the built-in font standing in until it's here.
+  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-reading')), /^"Merriweather", system-ui/);
+  await page.waitForFunction(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Merriweather' && f.status === 'loaded').length === 4);
+  await page.waitForSelector('.settings__font [role="status"]:has-text("Merriweather is on this device")');
+  // Latin and its accents only: the Cyrillic file isn't fetched.
+  assert.deepEqual(fonts.asked.filter((u) => u.includes('gstatic')).map((u) => u.split('/').pop()).sort(), ['latin-400-italic.woff2', 'latin-400-normal.woff2', 'latin-700-normal.woff2', 'latin-ext-400-normal.woff2']);
+  assert.ok(fonts.asked[0].startsWith('https://fonts.googleapis.com/css2?family=Merriweather:'));
+  assert.ok((await page.evaluate(async () => (await (await caches.open('seymour.fonts')).keys()).map((r) => new URL(r.url).pathname))).includes('/fonts/kept/merriweather/faces.json'));
+  assert.deepEqual(await page.evaluate(() => window.refused), []);
+  // The Storage screen counts it as Seymour's.
+  await page.goto(served.origin + '/settings/storage', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.storage__parts li:has-text("Fonts kept for offline")');
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await page.evaluate(() => { window.refused = []; document.addEventListener('securitypolicyviolation', (e) => window.refused.push(`${e.violatedDirective} ${e.blockedURI}`)); });
+  // A family Google doesn't have: the built-in font stays, and says so.
+  await page.selectOption('#setting-ui_font', 'other');
+  await page.fill('#setting-ui_font-other', 'Nonesuch');
+  await page.locator('.settings__fontOther button', { hasText: 'Use it' }).click();
+  await page.waitForSelector('.settings__font [role="status"]:has-text("Couldn’t download Nonesuch")');
+  await choose(page, 'ui_font', 'Ubuntu (built in)');
+  // Before choosing, a family can be previewed in just the sample's letters.
+  await page.selectOption('#setting-ui_font', 'other');
+  await page.fill('#setting-ui_font-other', 'Lora');
+  await page.locator('.settings__fontOther button', { hasText: 'Preview' }).click();
+  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Lora preview' && f.status === 'loaded'));
+  assert.ok(fonts.asked.some((u) => u.includes('family=Lora&text=')));
+  await choose(page, 'ui_font', 'Ubuntu (built in)');
+  assert.deepEqual(await page.evaluate(() => window.refused), []);
+  // Offline, in the reader: the kept font loads from the device.
+  const asked = fonts.asked.length;
+  await until(page, async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
+  await context.setOffline(true);
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Merriweather' && f.status === 'loaded'));
+  assert.match(await css(page, '.reader__text', 'font-family'), /^Merriweather/);
+  assert.equal(fonts.asked.length, asked);
+  await context.setOffline(false);
+  // Keep web fonts off: the device's copy goes.
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await toggle(page, 'keep_fonts');
+  await until(page, async () => (await (await caches.open('seymour.fonts')).keys()).length === 0);
+  // (The feed's own address is checked straight from the fetch worker, as feeds are.)
+  assert.deepEqual(outside.filter((u) => /google|gstatic/.test(u)), []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.8.9: text size, spacing, line spacing, rows, corners, reading width, title weight, thumbnails and the sidebar each change the screen as they\'re moved', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  const channel = { o: 'put', t: 'Feeds', k: 'lay-yt', v: { FeedType: 'Video', Name: 'Veritasium', FeedURL: YT_FEED, FeedFormat: 'Atom', Platform: 'YouTube', PlatformID: YT_CHANNEL, Status: 'Active', CreatedAt: 1_700_000_000_000 } };
+  const vids = [0, 1, 2].map((i) => ({ o: 'put', t: 'Items', k: `lay-${i}`, v: { FeedID: 'lay-yt', Name: `Video ${i}`, PublishedAt: Date.now() - (i + 1) * 3600_000, DurationSeconds: 60,
+    'ItemBodies.ExternalID': `yt:video:vid${i}`, 'ItemBodies.ItemURL': `https://www.youtube.com/watch?v=vid${i}aaaaaa`, 'ItemBodies.ImageURL': `https://i2.ytimg.com/vi/vid${i}/hqdefault.jpg`, 'ItemBodies.Content': '<p>About it.</p>', CreatedAt: 1_700_000_000_000 } }));
+  await page.evaluate((changes) => window.seymour.library.change(changes), [channel, ...vids]);
+  // The list and the reader, in a second tab, change as each control moves here.
+  const list = await context.newPage();
+  await list.goto(served.origin + '/items/all/lay-1', { waitUntil: 'networkidle' });
+  await list.waitForSelector('tr.sy-row .sy-row__thumb');
+  await list.waitForSelector('.reader__text');
+  const waitFor = (fn, arg) => list.waitForFunction(fn, arg, { timeout: 10000 });
+  await choose(page, 'spacing', 'Spacious');
+  await waitFor(() => getComputedStyle(document.querySelector('tr.sy-row td')).height === '48px');
+  await choose(page, 'line_spacing', 'Relaxed');
+  await waitFor(() => Math.abs(parseFloat(getComputedStyle(document.querySelector('.reader__text')).lineHeight) - 17 * 1.95) < 0.5);
+  await choose(page, 'row_style', 'Striped');
+  await waitFor(() => { const rows = document.querySelectorAll('tr.sy-row'); return getComputedStyle(rows[1].querySelector('td')).backgroundColor !== getComputedStyle(rows[0].querySelector('td')).backgroundColor || rows[1].getAttribute('aria-selected') === 'true'; });
+  await choose(page, 'corners', 'Square');
+  await waitFor(() => getComputedStyle(document.querySelector('.sy-btn')).borderTopLeftRadius === '0px');
+  const wide = parseFloat(await css(list, '.reader__text', 'max-width'));
+  await choose(page, 'reading_width', 'Narrow');
+  await waitFor((w) => parseFloat(getComputedStyle(document.querySelector('.reader__text')).maxWidth) < w, wide);
+  await choose(page, 'title_weight', 'Bold');
+  await waitFor(() => getComputedStyle(document.querySelector('tr.sy-row.is-unread .sy-row__title')).fontWeight === '700');
+  await choose(page, 'thumbnail_size', 'Large');
+  await waitFor(() => getComputedStyle(document.querySelector('.sy-row__thumb')).width === '112px');
+  await choose(page, 'thumbnail_size', 'None');
+  await waitFor(() => getComputedStyle(document.querySelector('.sy-row__thumb')).display === 'none');
+  await choose(page, 'sidebar_width', 'Wide');
+  await waitFor(() => getComputedStyle(document.querySelector('.frame__side')).width === '300px');
+  // Text size, in pixels of body text (15 is the design's): everything scales with it.
+  await page.locator('#setting-text_size').fill('18');
+  await waitFor(() => document.documentElement.style.getPropertyValue('--text-scale') === '1.2');
+  assert.match(await page.locator('.sy-setting:has(#setting-text_size) .settings__value').textContent(), /18 px/);
+  // Kept on this device, and still there after a reload.
+  await list.reload({ waitUntil: 'networkidle' });
+  assert.deepEqual(await list.evaluate(() => ['data-spacing', 'data-lines', 'data-rows', 'data-corners', 'data-reading', 'data-titles', 'data-thumbs', 'data-sidebar'].map((a) => document.documentElement.getAttribute(a))),
+    ['spacious', 'relaxed', 'striped', 'square', 'narrow', 'bold', 'none', 'wide']);
+  assert.ok((await page.evaluate(() => window.seymour.library.query('settings.all'))).filter((r) => ['spacing', 'corners', 'text_size'].includes(r.key)).every((r) => r.device === 1));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.8.11: every icon, control and setting has a tooltip on hover, keyboard focus and a long press, read by screen readers; Slower waits longer and Off shows none', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  await page.evaluate((changes) => window.seymour.library.change(changes), [FEED, ITEM]);
+  const CONTROLS = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="switch"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"], [role="slider"]';
+  const missing = (p) => p.evaluate((sel) => [...document.querySelectorAll(sel)]
+    .filter((el) => el.getClientRects().length && !el.closest('.sy-item-text') && !el.closest('[aria-hidden="true"]'))
+    .filter((el) => !window.seymour.tipFor(el)).map((el) => el.outerHTML.slice(0, 80)), CONTROLS);
+  for (const path of ['/settings/appearance', '/settings/accessibility', '/settings/shortcuts', '/items/all/item-test', '/feeds', '/dashboard']) {
+    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(200);
+    assert.deepEqual(await missing(page), [], path);
+  }
+  const tooltip = page.locator('#sy-tooltip');
+  // Hover: the star's name and its shortcut, which screen readers hear as its description.
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  const star = page.locator('.reader__bar .sy-star');
+  await star.hover();
+  await tooltip.waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await tooltip.textContent(), 'Favorite (s)');
+  assert.equal(await tooltip.getAttribute('role'), 'tooltip');
+  assert.match(await star.getAttribute('aria-describedby'), /sy-tooltip/);
+  await page.mouse.move(600, 790);
+  await tooltip.waitFor({ state: 'hidden' });
+  assert.equal(await star.getAttribute('aria-describedby'), null);
+  // Keyboard focus on a setting: its help line, which the control already has as its description.
+  await page.goto(served.origin + '/settings/accessibility', { waitUntil: 'networkidle' });
+  await page.locator('#setting-strong_focus').focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await tooltip.waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await tooltip.textContent(), 'A thicker ring around what the keyboard is on.');
+  assert.equal(await page.locator('#setting-strong_focus').getAttribute('aria-describedby'), 'setting-strong_focus-help');
+  // Hovering a switch, which draws its own box around a hidden checkbox: the same.
+  await page.locator('.sy-setting:has(#setting-larger_targets) .sy-switch > span').hover();
+  await page.waitForFunction(() => { const tip = document.getElementById('sy-tooltip'); return tip && !tip.hidden && tip.textContent === 'Buttons, rows and links at least 44 pixels high.'; });
+  // Escape hides it, with the pointer still there.
+  await page.keyboard.press('Escape');
+  await tooltip.waitFor({ state: 'hidden' });
+  // A long press on a touch screen shows it, and the tap it ends with does nothing.
+  await page.mouse.move(600, 790);
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.reader__bar .sy-star');
+  const press = (type) => page.evaluate((t) => { const el = document.querySelector('.reader__bar .sy-star'); const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent(t, { pointerType: 'touch', bubbles: true, clientX: r.x + 4, clientY: r.y + 4 })); }, type);
+  await press('pointerdown');
+  await page.waitForTimeout(300);
+  assert.equal(await tooltip.isVisible(), false, 'a tap is not a long press');
+  await tooltip.waitFor({ state: 'visible', timeout: 3000 });
+  await press('pointerup');
+  await page.locator('.reader__bar .sy-star').dispatchEvent('click');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.reader__bar .sy-star').getAttribute('aria-pressed'), 'false');
+  // Slower: not yet after the usual wait.
+  await page.goto(served.origin + '/settings/general', { waitUntil: 'networkidle' });
+  await choose(page, 'tooltips', 'Slower');
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  await page.locator('.reader__bar .sy-star').hover();
+  await page.waitForTimeout(800);
+  assert.equal(await tooltip.isVisible(), false);
+  await tooltip.waitFor({ state: 'visible', timeout: 3000 });
+  // Off: none, and no browser tooltip either (the titles become the tooltips' words).
+  await page.goto(served.origin + '/settings/general', { waitUntil: 'networkidle' });
+  await choose(page, 'tooltips', 'Off');
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  await page.locator('.frame__rail a[aria-label="Feeds"]').hover();
+  await page.waitForTimeout(2000);
+  assert.equal(await tooltip.isVisible().catch(() => false), false);
+  assert.equal(await page.locator('.frame__rail a[aria-label="Feeds"]').getAttribute('title'), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.8.13 and 0.8.14: high contrast and reduced motion apply from Appearance, follow the device unless told not to, and setup shows what the device asks for ticked', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/appearance');
+  await choose(page, 'high_contrast', 'On');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'contrast');
+  await choose(page, 'high_contrast', 'Off');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'midnight');
+  await choose(page, 'reduce_motion', 'On');
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-motion') === 'reduce');
+  assert.equal(await css(page, '.sy-btn', 'transition-duration'), '0s');
+  await choose(page, 'reduce_motion', 'Follow the device');
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-motion'));
+  await choose(page, 'high_contrast', 'Follow the device');
+  // The device asks for both: they apply while Seymour follows the device, and not once it doesn't.
+  await page.emulateMedia({ reducedMotion: 'reduce', contrast: 'more' });
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-motion') === 'reduce' && document.documentElement.dataset.theme === 'contrast');
+  await choose(page, 'reduce_motion', 'Off');
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-motion'));
+  await choose(page, 'reduce_motion', 'Follow the device');
+  await page.goto(served.origin + '/settings/accessibility', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'contrast');
+  await toggle(page, 'follow_device');
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-motion') && document.documentElement.dataset.theme === 'midnight');
+  assert.deepEqual(errors, []);
+  await context.close();
+  // Setup's Accessibility step, on a device that asks for reduced motion, more contrast and dark mode.
+  const fresh = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', colorScheme: 'dark', contrast: 'more' });
+  const setup = await fresh.newPage();
+  await setup.goto(served.origin + '/setup', { waitUntil: 'networkidle' });
+  for (let i = 0; i < 5; i++) await setup.locator('button:has-text("Skip")').click();
+  await setup.waitForFunction(() => /Accessibility/.test(document.querySelector('#setup-title')?.textContent ?? ''));
+  assert.deepEqual(await setup.locator('.setup__access input:checked').evaluateAll((els) => els.map((e) => e.getAttribute('name'))), ['access-reduce_motion', 'access-high_contrast', 'access-dark']);
+  // Unticking one turns it off, though the device asks.
+  await setup.locator('input[name="access-reduce_motion"]').uncheck();
+  await setup.waitForFunction(() => !document.documentElement.hasAttribute('data-motion'));
+  await fresh.close();
+});
+
+test('0.8.15 and 0.8.16: larger targets, the stronger outline, underlined links, shapes, reduced transparency and wider spacing each apply; no autoplay and captions decide the players\' own settings; the reading guide shows', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/accessibility');
+  await page.evaluate((changes) => window.seymour.library.change(changes), [FEED, ITEM]);
+  await toggle(page, 'larger_targets');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.sy-btn, .sy-side a')).minHeight === '44px');
+  await toggle(page, 'strong_focus');
+  await page.locator('#setting-strong_focus').focus();
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => getComputedStyle(document.activeElement).outlineWidth === '3px');
+  await toggle(page, 'underline_links');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.settings a')).textDecorationLine === 'underline');
+  await toggle(page, 'shapes');
+  await page.evaluate(() => window.seymour.notify('Couldn’t check one feed', { kind: 'warn' }));
+  await page.waitForFunction(() => { const s = document.querySelector('.sy-notice .sy-notice__shape'); return s && getComputedStyle(s).display !== 'none'; });
+  await toggle(page, 'reduce_transparency');
+  await page.waitForFunction(() => { const s = getComputedStyle(document.documentElement); return s.getPropertyValue('--hover').trim() === s.getPropertyValue('--surface-2').trim() && s.getPropertyValue('--scrim').trim() === s.getPropertyValue('--canvas').trim(); });
+  await toggle(page, 'wide_spacing');
+  await page.waitForFunction(() => getComputedStyle(document.body).wordSpacing !== '0px');
+  // Atkinson Hyperlegible takes over both fonts, downloaded as any Google Font is.
+  await toggle(page, 'hyperlegible_font');
+  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Atkinson Hyperlegible' && f.status === 'loaded'));
+  assert.deepEqual(await page.evaluate(() => ['--font-ui', '--font-reading'].map((p) => getComputedStyle(document.documentElement).getPropertyValue(p).split(',')[0])), ['"Atkinson Hyperlegible"', '"Atkinson Hyperlegible"']);
+  await toggle(page, 'hyperlegible_font');
+  assert.deepEqual(await page.evaluate(() => ['data-targets', 'data-focus', 'data-links', 'data-shapes', 'data-transparency', 'data-text-spacing'].map((a) => document.documentElement.getAttribute(a))),
+    ['large', 'strong', 'underline', 'on', 'reduce', 'wide']);
+  // They follow you: written to Settings, which syncs.
+  assert.ok((await page.evaluate(() => window.seymour.library.query('settings.all'))).filter((r) => ['larger_targets', 'shapes'].includes(r.key)).every((r) => r.device === 0));
+  // No autoplay anywhere, and captions always on, decide the players' own settings, which say so.
+  await toggle(page, 'no_autoplay');
+  await toggle(page, 'captions_always');
+  await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
+  for (const [key, on] of [['youtube_start_immediately', false], ['youtube_captions', true]]) {
+    assert.equal(await page.locator(`#setting-${key}`).isDisabled(), true, key);
+    assert.equal(await page.locator(`#setting-${key}`).isChecked(), on, key);
+  }
+  assert.match(await page.locator('#setting-youtube_start_immediately-help').textContent(), /Set by No autoplay anywhere, under Accessibility\./);
+  await page.goto(served.origin + '/settings/podcasts', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#setting-podcasts_start_immediately').isChecked(), false);
+  await page.goto(served.origin + '/settings/playback', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#setting-play_next').isDisabled(), true);
+  // The reading guide follows the pointer over the text.
+  await page.goto(served.origin + '/settings/accessibility', { waitUntil: 'networkidle' });
+  await toggle(page, 'reading_guide');
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  const guide = page.locator('.reader__scroll .reading-guide');
+  await guide.waitFor();
+  assert.equal(await guide.getAttribute('aria-hidden'), 'true');
+  const before = await guide.boundingBox();
+  const text = await page.locator('.reader__text').boundingBox();
+  await page.mouse.move(text.x + 20, text.y + 120);
+  await page.waitForFunction((y) => document.querySelector('.reading-guide').getBoundingClientRect().y !== y, before.y);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('0.8.17: notices and Undo stay longer or until dismissed; single keys turn off; shortcuts remap; changes are announced', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await openWithLibrary('/settings/accessibility');
+  await page.evaluate((changes) => window.seymour.library.change(changes), [FEED, ITEM]);
+  await choose(page, 'notice_time', 'For 24 seconds');
+  await page.evaluate(() => window.seymour.notify('Longer', { undo: () => {} }));
+  await choose(page, 'notice_time', 'Until dismissed');
+  await page.evaluate(() => window.seymour.notify('Until dismissed', { undo: () => {} }));
+  await page.waitForTimeout(9000); // past the usual 8 seconds
+  assert.equal(await page.locator('.sy-notice:has-text("Longer")').count(), 1);
+  await page.locator('.sy-notice:has-text("Until dismissed") button[aria-label="Dismiss"]').click();
+  assert.equal(await page.locator('.sy-notice:has-text("Until dismissed")').count(), 0);
+  // Single keys off: s stars nothing.
+  await page.goto(served.origin + '/settings/shortcuts', { waitUntil: 'networkidle' });
+  await toggle(page, 'single_key_shortcuts');
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.reader__bar .sy-star');
+  await page.locator('body').press('s');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.reader__bar .sy-star').getAttribute('aria-pressed'), 'false');
+  // On again, with Star moved to f: f stars, s does nothing, and the ? list and the tooltip say f.
+  await page.goto(served.origin + '/settings/shortcuts', { waitUntil: 'networkidle' });
+  await toggle(page, 'single_key_shortcuts');
+  const change = async (action, key) => {
+    await page.locator(`button[aria-label="Change the key for ${action}"]`).click();
+    await page.waitForSelector(`button[aria-label="Change the key for ${action}"][aria-pressed="true"]`);
+    await page.keyboard.press(key);
+  };
+  await change('Star', 'f');
+  await page.waitForSelector('.shortcutKeys [role="status"]:has-text("Star is now f")');
+  await change('Save for later', 'f');
+  await page.waitForSelector('.shortcutKeys [role="status"]:has-text("f is already Star; pick another.")');
+  await change('Save for later', 'g');
+  await page.waitForSelector('.shortcutKeys [role="status"]:has-text("g is kept for Go to")');
+  await until(page, async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'shortcut_keys' && r.value === '{"star":"f"}' && r.device === 0));
+  await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.reader__bar .sy-star');
+  await page.locator('body').press('s');
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.reader__bar .sy-star').getAttribute('aria-pressed'), 'false');
+  await page.locator('body').press('f');
+  await page.waitForSelector('.reader__bar .sy-star[aria-pressed="true"]');
+  assert.equal(await page.locator('.reader__bar .sy-star').getAttribute('aria-keyshortcuts'), 'f');
+  await page.locator('body').press('?');
+  await page.waitForSelector('.sheet');
+  assert.ok(await page.locator('.sheet__list div:has(dd:text-is("Star")) kbd:text-is("f")').count());
+  await page.keyboard.press('Escape');
+  // Every shortcut off: ? does nothing.
+  await page.goto(served.origin + '/settings/shortcuts', { waitUntil: 'networkidle' });
+  await toggle(page, 'keyboard_shortcuts');
+  assert.equal(await page.locator('#setting-single_key_shortcuts').isDisabled(), true);
+  await page.locator('body').press('?');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.sheet').count(), 0);
+  // Announcements: a copy kept offline is said in the live region.
+  await page.goto(served.origin + '/settings/accessibility', { waitUntil: 'networkidle' });
+  await choose(page, 'announce', 'With names');
+  await page.evaluate(() => window.seymour.offline.keepOffline(['item-test']));
+  await page.waitForFunction(() => document.getElementById('announcer')?.textContent === 'Saved The quiet comeback of feeds for offline', null, { timeout: 15000 });
+  assert.equal(await page.locator('#announcer').getAttribute('aria-live'), 'polite');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const THEMES = ['midnight', 'daylight', 'paper', 'sepia', 'meadow', 'night', 'forest', 'contrast'];
 const SCREENS = ['/items/unread', '/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/feeds/health', '/feeds/a11y-feed', '/organize', '/trash',
   '/logs', '/add', '/settings/appearance', '/settings/reading', '/settings/updates', '/settings/storage', '/settings/data', '/settings/logs', '/about', '/entertainment',
   '/settings/playback', '/settings/podcasts', '/items/type/Episode', '/items/type/Episode/a11y-ep', '/feeds/a11y-pod', '/items/offline', '/items/offline/a11y-0', '/trash/offline',
-  '/settings/youtube', '/items/type/Video', '/items/type/Video/a11y-vid', '/feeds/a11y-yt'];
+  '/settings/youtube', '/items/type/Video', '/items/type/Video/a11y-vid', '/feeds/a11y-yt',
+  // v0.5: General (tooltips), Accessibility and Shortcuts.
+  '/settings/general', '/settings/accessibility', '/settings/shortcuts'];
 const BUSIEST = ['/items/all', '/item/a11y-0', '/dashboard', '/feeds', '/settings/appearance'];
 
 test('every screen passes the accessibility checks, and the busiest pass the contrast check in every theme', { skip, timeout: 300_000 }, async () => {
@@ -2519,6 +2962,30 @@ test('every screen passes the accessibility checks, and the busiest pass the con
       await go(path);
       await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
       for (const v of await check(['color-contrast', 'link-in-text-block'])) found.push(`${theme} ${path}: ${v}`);
+    }
+  }
+  // v0.5: the theme editor (0.8.6), in every theme, and setup's Accessibility step (0.8.14).
+  await go('/settings/appearance');
+  await page.locator('button', { hasText: 'New theme' }).click();
+  await page.waitForSelector('.themeEditor .themeEditor__pass');
+  for (const v of await check(null)) found.push(`Theme editor: ${v}`);
+  for (const theme of THEMES.slice(1)) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+    for (const v of await check(['color-contrast'])) found.push(`${theme} theme editor: ${v}`);
+  }
+  await page.keyboard.press('Escape');
+  await go('/setup');
+  for (let i = 0; i < 5; i++) await page.locator('button:has-text("Skip")').click();
+  await page.waitForSelector('.setup__access');
+  for (const v of await check(null)) found.push(`Setup, Accessibility: ${v}`);
+  // The accessibility options themselves (0.8.15), all on, where contrast matters.
+  await page.evaluate(() => window.seymour.library.change(['larger_targets', 'strong_focus', 'underline_links', 'shapes', 'reduce_transparency', 'wide_spacing'].flatMap((k) => [
+    { o: 'put', t: 'Settings', k, v: { SettingValue: 'true', CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k, v: { SettingValue: 'true' } }])));
+  for (const theme of ['midnight', 'daylight', 'contrast']) {
+    for (const path of ['/items/all', '/settings/accessibility']) {
+      await go(path);
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      for (const v of await check(['color-contrast', 'link-in-text-block', 'target-size'])) found.push(`${theme} ${path}, every option on: ${v}`);
     }
   }
   assert.deepEqual(found, []);

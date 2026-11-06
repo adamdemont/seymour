@@ -12,6 +12,7 @@ export function Notices() {
       {list.map((n) => (
         <div key={n.id} class={`sy-notice${n.kind !== 'plain' ? ` sy-notice--${n.kind}` : ''}`}>
           {n.kind === 'ok' && <Icon name="check" />}
+          {(n.kind === 'warn' || n.kind === 'danger') && <Icon name="warn" class="sy-notice__shape" />}
           <span class="sy-notice__text body">{n.text}</span>
           {n.undo && <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => undo(n.id)}><Icon name="undo" />{t('notice.undo')}</button>}
           {n.action && <button class="sy-btn sy-btn--primary label" type="button" onClick={() => { n.action?.run(); dismiss(n.id); }}>{n.action.label}</button>}

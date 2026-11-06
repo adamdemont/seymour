@@ -1,10 +1,13 @@
 // Keyboard shortcuts (0.7.16): one list, drawn by the ? sheet and read by the frame.
 // Single-key shortcuts can be turned off (the Shortcuts setting); Ctrl/Cmd ones stay.
 // Screens register what j, k, o and the item actions do while they're showing.
+// v0.5 (0.8.17): each single key can be changed in Settings → Shortcuts, and all shortcuts
+// can be turned off.
 
 import { signal } from '@preact/signals';
 import { navigate } from './router.js';
-import { setting } from './settings.js';
+import { setting, setSetting } from './settings.js';
+import { notices, undo } from './notices.js';
 
 /** @typedef {{ keys: string, action: string, group: 'items' | 'reading' | 'go' | 'app' }} Shortcut */
 
@@ -22,6 +25,7 @@ export const SHORTCUTS = [
   { keys: 'r', action: 'checkNow', group: 'app' },
   { keys: 'a', action: 'add', group: 'app' },
   { keys: '/', action: 'search', group: 'app' },
+  { keys: 'z', action: 'undo', group: 'app' },
   { keys: 'g i', action: 'goItems', group: 'go' },
   { keys: 'g f', action: 'goFeeds', group: 'go' },
   { keys: 'g o', action: 'goOrganize', group: 'go' },
@@ -30,6 +34,50 @@ export const SHORTCUTS = [
   { keys: 'Ctrl K', action: 'palette', group: 'app' },
   { keys: '?', action: 'help', group: 'app' },
 ];
+
+/* ------------------------------------------------------------------ remapping (v0.5) */
+
+/** The actions on a single key, with the keys they ship with; Settings → Shortcuts changes them. */
+export const DEFAULT_KEYS = /** @type {Record<string, string>} */ ({ next: 'j', previous: 'k', open: 'o', toggleRead: 'm', star: 's', later: 'b', original: 'v', delete: '#', checkNow: 'r', add: 'a', search: '/', undo: 'z' });
+export const REMAPPABLE = Object.keys(DEFAULT_KEYS);
+/** Keys that mean something already: g starts Go to, ? opens the list. */
+const RESERVED = new Set(['g', '?']);
+
+/** The key an action is on now. */
+export function keyFor(/** @type {string} */ action) {
+  const own = /** @type {Record<string, unknown>} */ (setting('shortcut_keys') ?? {})[action];
+  return typeof own === 'string' && own.length === 1 ? own : DEFAULT_KEYS[action];
+}
+
+/** How a shortcut reads in the ? sheet and Settings, with any key you gave it. */
+export function keysOf(/** @type {Shortcut} */ s) {
+  if (!(s.action in DEFAULT_KEYS)) return s.keys;
+  return s.action === 'open' ? `${keyFor('open')}, Enter` : keyFor(s.action);
+}
+
+/**
+ * Whether a key can go to an action: null when it can, 'reserved', 'notAKey', or the action that has it.
+ * @returns {string | null}
+ */
+export function clash(/** @type {string} */ action, /** @type {string} */ key) {
+  if (key.length !== 1 || key === ' ') return 'notAKey';
+  if (RESERVED.has(key.toLowerCase())) return 'reserved';
+  return REMAPPABLE.find((a) => a !== action && keyFor(a) === key) ?? null;
+}
+
+/** Gives an action another key (or its own back). Resolves when it's kept. */
+export function remap(/** @type {string} */ action, /** @type {string} */ key) {
+  const keys = { .../** @type {Record<string, string>} */ (setting('shortcut_keys') ?? {}) };
+  if (key === DEFAULT_KEYS[action]) delete keys[action]; else keys[action] = key;
+  return setSetting('shortcut_keys', keys);
+}
+export const resetKeys = () => setSetting('shortcut_keys', {});
+
+/** Undo for the newest notice that has it (z). */
+function undoLatest() {
+  const n = [...notices.value].reverse().find((x) => x.undo);
+  if (n) undo(n.id);
+}
 
 export const sheetOpen = signal(false);
 export const paletteOpen = signal(false);
@@ -56,6 +104,7 @@ export function startShortcuts() {
   if (typeof addEventListener === 'undefined') return;
   addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
     if (e.defaultPrevented) return;
+    if (setting('keyboard_shortcuts') === false) { if (e.key === 'Escape' && (sheetOpen.value || paletteOpen.value)) { sheetOpen.value = false; paletteOpen.value = false; } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); paletteOpen.value = !paletteOpen.value; return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape') { if (sheetOpen.value || paletteOpen.value) { sheetOpen.value = false; paletteOpen.value = false; e.preventDefault(); return; } handlers.close?.(); return; }
@@ -67,21 +116,15 @@ export function startShortcuts() {
       if (to) { e.preventDefault(); navigate(to); }
       return;
     }
-    switch (e.key) {
-      case '?': e.preventDefault(); sheetOpen.value = !sheetOpen.value; break;
-      case 'g': pendingG = Date.now(); break;
-      case 'j': handlers.next?.(); break;
-      case 'k': handlers.previous?.(); break;
-      case 'o': case 'Enter': handlers.open?.(); break;
-      case 'm': handlers.toggleRead?.(); break;
-      case 's': handlers.star?.(); break;
-      case 'b': handlers.later?.(); break;
-      case 'v': handlers.original?.(); break;
-      case '#': handlers.delete?.(); break;
-      case 'r': handlers.checkNow?.(); break;
-      case 'a': e.preventDefault(); navigate('/add'); break;
-      case '/': e.preventDefault(); /** @type {HTMLInputElement | null} */ (document.querySelector('.items__search input'))?.focus(); break;
-      default:
+    if (e.key === '?') { e.preventDefault(); sheetOpen.value = !sheetOpen.value; return; }
+    if (e.key === 'g') { pendingG = Date.now(); return; }
+    const action = e.key === 'Enter' ? 'open' : REMAPPABLE.find((a) => keyFor(a) === e.key);
+    switch (action) {
+      case 'add': e.preventDefault(); navigate('/add'); break;
+      case 'search': e.preventDefault(); /** @type {HTMLInputElement | null} */ (document.querySelector('.items__search input'))?.focus(); break;
+      case 'undo': undoLatest(); break;
+      case undefined: break;
+      default: handlers[action]?.();
     }
   });
 }

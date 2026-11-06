@@ -180,7 +180,8 @@ sanitized (0.15.1); then the item's own details.
 - **Next and previous** with the keyboard or by swiping; opening an item marks it read
   unless Reading settings say otherwise (0.7.7).
 - **Focus mode** hides everything but the text (0.8.8). **Reading aids:** the reading
-  guide and words highlighted as they're read aloud (0.8.16).
+  guide, two lines across the text at the pointer or finger, and words highlighted as
+  they're read aloud, once read aloud is built (0.8.16).
 - **A dead link** offers the Wayback Machine's saved copy, and any page can be archived
   there (10.1.2).
 
@@ -368,9 +369,9 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 
 | Section | What's in it |
 | --- | --- |
-| General | Language and formats (0.12.2), tooltips (0.8.11), Open Seymour to, Use recommended settings and Reset to defaults (0.10.3, 0.10.4), rerun setup |
-| Appearance | Theme and the day and night schedule (0.8.5), the custom theme editor (0.8.6), accent, fonts (0.8.7), the layout controls (0.8.9) and display options (0.8.10) |
-| Accessibility | Following the device (0.8.14), high contrast and reduced motion (0.8.13), the vision options (0.8.15), reading and listening aids (0.8.16), motor and attention aids (0.8.17) |
+| General | Language and formats (0.12.2), tooltips: On, Slower or Off (0.8.11), Open Seymour to, Use recommended settings and Reset to defaults (0.10.3, 0.10.4), rerun setup |
+| Appearance | Theme and the day and night schedule (0.8.5); fonts for the interface and the reading text, Google Fonts included, each with the built-in font that stands in, and keeping them on the device (0.8.7); text size, spacing, line spacing, table rows, corners, reading width, title weight, thumbnails and sidebar width (0.8.9); display options (0.8.10); high contrast and reduced motion, each Follow the device, On or Off (0.8.13); then Your themes: New theme opens the custom theme editor, and each theme has Edit, Export and Delete, with Import a theme (0.8.6). The accent is a custom theme's for now |
+| Accessibility | Following the device (0.8.14); the vision options: larger targets, the stronger focus outline, underlined links, shapes as well as colors, reduced transparency, wider spacing, Atkinson Hyperlegible (0.8.15); reading and listening aids: captions always on, the reading guide, no autoplay anywhere (0.8.16); motor and attention aids: how long notices and Undo stay, announcements for screen readers (0.8.17). A link to Appearance for high contrast and reduced motion |
 | Reading | Layouts, marking read, what selecting does, swipe actions, where links open (0.7.26), duplicates, sensitive content |
 | Playback | Remember where I stopped, Only resume after (seconds), Mark as read when finished, Audio speed, Skip buttons jump, Lock-screen controls, Play the next episode automatically |
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
@@ -379,7 +380,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Connections | Each outside service on or off, its options, a test, your own keys (0.11.1, 0.11.2), services paused by the relay (0.11.3), Connect your YouTube account (3.10.9), the image proxy (0.4.21) and oEmbed (0.4.20) |
 | Logs | What to record and how long to keep it (0.14.3) |
 | Dashboard | Widgets and the time range |
-| Shortcuts | Single-key shortcuts on or off, remapping, the full list (0.7.16, 0.8.17) |
+| Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |
 | Modules | Each module with what it needs and relies on, and its switch (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
 | Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow |
@@ -435,7 +436,8 @@ black background, one step a screen, each skippable, with Back and a step count:
 5. **Recommended settings,** with live theme previews and Google Fonts (0.10.3).
 6. **Categories, tags and dashboard widgets,** with checkboxes: Select all, Select none
    and Categories only (0.5.9, 0.9.3).
-7. **Accessibility,** pre-ticked to match the device.
+7. **Accessibility,** pre-ticked to match the device: reduced motion, high contrast, a dark
+   theme and larger text, then the other options unticked. Each tick applies at once.
 8. **Connections,** optional.
 9. **Done:** Items opens, empty, explaining what to add first (0.10.6, 0.10.7).
 

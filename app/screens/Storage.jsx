@@ -67,7 +67,10 @@ export function StoragePanel() {
   // Recount from the files themselves as the screen opens, then ask the browser what's free.
   useEffect(() => { sweepSoon().finally(refresh); }, []);
   useEffect(() => { refresh(); }, [s.files, s.library]);
-  const own = (s.library ?? c.bytes ?? 0) + (s.files ?? 0);
+  // Google Fonts kept on the device (0.8.7, v0.5) are Seymour's too.
+  const [fontBytes, setFontBytes] = useState(0);
+  useEffect(() => { if (typeof caches !== 'undefined') caches.has('seymour.fonts').then((has) => (has ? import('@core/fonts.js').then((m) => m.keptBytes()).then(setFontBytes) : null)).catch(() => {}); }, []);
+  const own = (s.library ?? c.bytes ?? 0) + (s.files ?? 0) + fontBytes;
   const free = estimate?.free ?? 0;
   const level = estimate ? levelOf(free) : null;
   const share = estimate ? Math.min(100, Math.round((own / Math.max(1, own + free)) * 100)) : 0;
@@ -99,6 +102,7 @@ export function StoragePanel() {
           <li>{t('storage.library', { size: s.library ? size(s.library) : '…', items: num(c.items ?? 0), trashed: num(c.trashed ?? 0), logs: num((c.logs ?? 0) + (c.requests ?? 0)) })}</li>
           <li>{t('storage.keptLine', { n: s.kept ?? 0, size: size(s.keptBytes ?? 0) })}</li>
           <li>{Number(setting('recent_cache_items')) ? t('storage.cacheLine', { n: s.cached ?? 0, size: size(s.cachedBytes ?? 0) }) : t('storage.cacheOff')}</li>
+          {fontBytes > 0 && <li>{t('storage.fontsLine', { size: size(fontBytes) })}</li>}
           {(s.trashed ?? 0) > 0 && <li>{t('storage.trashLine', { n: s.trashed, size: size(s.trashedBytes ?? 0) })} <button class="sy-btn sy-btn--link caption" type="button" onClick={async () => { await deleteCopies(await trashIds()); refresh(); }}>{t('storage.trashFree')}</button></li>}
         </ul>
         <div class="add__actions">

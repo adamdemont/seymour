@@ -22,7 +22,7 @@ import { setSetting } from '@core/settings.js';
 import { allModules, itemType, loadPart } from '@core/modules.js';
 import { playable, opened } from '@core/player.js';
 import { PlayerPanel } from '../components/Player.jsx';
-import { setHandlers } from '@core/shortcuts.js';
+import { setHandlers, keyFor } from '@core/shortcuts.js';
 import { sanitizer$ } from '@core/clean.js';
 import { nameOf } from '@core/shown.js';
 import { library } from '@core/library.js';
@@ -32,6 +32,28 @@ import { KeepButton, OfflineStatus, useSavedImages } from '../components/Offline
 // The extractor loads only when an article is wanted.
 const fullText = () => import('@core/full-text.js');
 
+
+/**
+ * The reading guide (0.8.16, Accessibility): a band across the text at the line the pointer
+ * or finger is on, where it stays while scrolling. It draws two lines and covers nothing.
+ */
+function ReadingGuide() {
+  const band = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useEffect(() => {
+    const el = band.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    let y = box.clientHeight * 0.3;
+    const place = () => el.style.setProperty('top', `${Math.round(box.scrollTop + y)}px`);
+    const onMove = (/** @type {PointerEvent} */ e) => { y = e.clientY - box.getBoundingClientRect().top - el.offsetHeight / 2; place(); };
+    box.addEventListener('pointermove', onMove);
+    box.addEventListener('pointerdown', onMove);
+    box.addEventListener('scroll', place);
+    place();
+    return () => { box.removeEventListener('pointermove', onMove); box.removeEventListener('pointerdown', onMove); box.removeEventListener('scroll', place); };
+  }, []);
+  return <div ref={band} class="reading-guide" aria-hidden="true" />;
+}
 
 /** The item type's own part of the reader, loaded the first time one is shown. @param {{ item: any }} props */
 function TypePart({ item }) {
@@ -109,18 +131,19 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
       <div class="reader__edge" role="separator" aria-orientation="vertical" aria-label={t('reader.resize')} title={t('reader.resize')} onPointerDown={onEdgeDown} onPointerMove={onEdgeMove} onPointerUp={onEdgeUp} onPointerCancel={onEdgeUp} onDblClick={() => setSetting('reader_width', 0)} />
       <div class="toolbar reader__bar">
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.back')} onClick={() => (onClose ? onClose() : navigate(listHref))}><Icon name="back" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.previous')} disabled={!neighbors.prev} onClick={() => neighbors.prev && navigate(`${listHref}/${encodeURIComponent(neighbors.prev)}`)}><Icon name="up" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.next')} disabled={!neighbors.next} onClick={() => neighbors.next && navigate(`${listHref}/${encodeURIComponent(neighbors.next)}`)}><Icon name="down" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.previous')} aria-keyshortcuts={keyFor('previous')} disabled={!neighbors.prev} onClick={() => neighbors.prev && navigate(`${listHref}/${encodeURIComponent(neighbors.prev)}`)}><Icon name="up" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.next')} aria-keyshortcuts={keyFor('next')} disabled={!neighbors.next} onClick={() => neighbors.next && navigate(`${listHref}/${encodeURIComponent(neighbors.next)}`)}><Icon name="down" /></button>
         <span class="toolbar__gap" />
-        <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} title={t('items.column.favorite')} onClick={() => favorite(item.key, !item.favorite)}><Icon name="star" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.saved ? 'true' : 'false'} aria-label={t(laterKey)} title={t(laterKey)} onClick={() => save(item.key, !item.saved)}><Icon name="bookmark" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={item.read ? t('reader.markUnread') : t('reader.markRead')} title={item.read ? t('reader.markUnread') : t('reader.markRead')} onClick={() => markRead([item.key], !item.read)}><Icon name={item.read ? 'inbox' : 'check'} /></button>
+        <button class="sy-star sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.favorite ? 'true' : 'false'} aria-label={t('items.column.favorite')} aria-keyshortcuts={keyFor('star')} onClick={() => favorite(item.key, !item.favorite)}><Icon name="star" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={item.saved ? 'true' : 'false'} aria-label={t(laterKey)} aria-keyshortcuts={keyFor('later')} onClick={() => save(item.key, !item.saved)}><Icon name="bookmark" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={item.read ? t('reader.markUnread') : t('reader.markRead')} aria-keyshortcuts={keyFor('toggleRead')} onClick={() => markRead([item.key], !item.read)}><Icon name={item.read ? 'inbox' : 'check'} /></button>
         <KeepButton item={item} />
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-haspopup="dialog" aria-label={t('reader.download')} title={t('reader.download')} onClick={() => { downloadDialog.value = { key: item.key }; }}><Icon name="download" /></button>
-        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.delete')} title={t('reader.delete')} onClick={async () => { await trashItems([item.key]); navigate(listHref); }}><Icon name="trash" /></button>
+        <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-label={t('reader.delete')} aria-keyshortcuts={keyFor('delete')} onClick={async () => { await trashItems([item.key]); navigate(listHref); }}><Icon name="trash" /></button>
         <button class="sy-btn sy-btn--quiet sy-btn--icon" type="button" aria-pressed={focus ? 'true' : 'false'} aria-label={t('reader.focus')} title={t('reader.focus')} onClick={() => setSetting('focus_mode', !focus)}><Icon name="filter" /></button>
       </div>
       <div class="reader__scroll">
+        {setting('reading_guide') === true && <ReadingGuide />}
         <header class="reader__head">
           <div class="meta reader__feed">
             <Icon name={`type-${type}`} label={t(`type.${item.type}`)} />

@@ -216,6 +216,19 @@ Both come through the relay, so Google (or DuckDuckGo, or the site) sees only Cl
 not you. Chosen fonts are kept on the device and loaded from there; previews in the font
 list load just the letters they show. No Google address appears in the policy.
 
+Built in v0.5 ([`core/fonts.js`](../core/fonts.js)): the page asks the relay's single route
+(`GET /api/fetch`) for the family's style sheet from `fonts.googleapis.com`, then for each
+file it names, and only files on `fonts.gstatic.com`. It keeps Latin and Latin Extended,
+at most 2 MB a family. The files go into the browser's Cache Storage under Seymour's own
+addresses and reach the page as bytes (`new FontFace(name, bytes)`), which loads nothing,
+so `font-src 'self'` stays as it was and the browser never fetches a font from anywhere.
+Offline, and after the service worker updates, they load from the device; with Keep web
+fonts off they're fetched through the relay each time Seymour opens, and not kept. The
+relay asks Google for the style sheets alone with a browser's user agent (one that also
+says Seymour), because Google sends small WOFF2 files only to browsers; every other
+request carries Seymour's own. The app test checks that choosing a font makes no request
+outside Seymour and that the policy refuses nothing.
+
 ### Images: the image proxy
 
 On by default. Item images, video posters and thumbnails load through the relay, so the
@@ -484,7 +497,7 @@ few lines of code rather than Sentry's script.
   the current build's tracker list and merged with `trackers.js`.
 - Lint rules for the code rules above; the item component as the only HTML sink.
 - Image batching in the service worker, and its cost measured.
-- Fonts and icons through the relay's batch route.
+- Site icons through the relay's batch route (fonts came through its single route in v0.5).
 - The crash reporter and its consent screen.
 - The policy's `/assets/` paths, and refusals in the device log.
 - Box's revocation, through the relay (Google's and Dropbox's are done); "Forget this

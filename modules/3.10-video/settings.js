@@ -6,9 +6,10 @@
 export default [
   // On, as docs/security.md has always said: youtube-nocookie.com stores nothing until you play.
   { key: 'youtube_privacy', section: 'youtube', type: 'switch', fallback: true },
-  { key: 'youtube_start_immediately', section: 'youtube', type: 'switch', fallback: true },
+  // Accessibility's No autoplay anywhere and Captions always on (0.8.16, the core's) decide these while they're on.
+  { key: 'youtube_start_immediately', section: 'youtube', type: 'switch', fallback: true, yields: { to: 'no_autoplay', when: true, value: false } },
   { key: 'youtube_player_size', section: 'youtube', type: 'choice', fallback: 'medium', options: ['small', 'medium', 'large'] },
-  { key: 'youtube_captions', section: 'youtube', type: 'switch', fallback: false },
+  { key: 'youtube_captions', section: 'youtube', type: 'switch', fallback: false, yields: { to: 'captions_always', when: true, value: true } },
   { key: 'youtube_mute', section: 'youtube', type: 'switch', fallback: false },
   { key: 'youtube_mark_read_played', section: 'youtube', type: 'switch', fallback: true },
   { key: 'youtube_shorts', section: 'youtube', type: 'choice', fallback: 'hide', options: ['hide', 'show', 'separate'] },
