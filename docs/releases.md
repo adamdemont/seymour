@@ -40,6 +40,18 @@ What the Appearance and Accessibility slice adds:
 Known not to work yet: words highlighted while reading aloud wait for read aloud itself;
 image descriptions under images and a separate accent color are still to come.
 
+Gaps closed in what's built:
+
+- **YouTube links in articles play in Seymour.** A link to a YouTube video, or a video
+  embedded in an article, opens the overlay player over the article. A video you already
+  have plays from where you stopped; any other plays without being added to your library.
+  Ctrl- or Shift-click still opens YouTube.
+- **Shorts already in your library move when you change the Shorts setting:** listed
+  apart, back among the videos, or, hidden, to the Trash with Undo (any you starred,
+  saved or noted stay).
+- **One tab plays at a time.** Starting an episode or video in one tab or window pauses
+  whatever plays in another.
+
 A fix to v0.4's Video, from YouTube's rules for apps that use its data:
 
 - **YouTube's details stay current.** A video's title, channel, description, picture,
@@ -156,8 +168,8 @@ the audio converter (10.2.1) comes later; a rule can't keep things offline yet (
 Video's known gaps: signing in to YouTube to bring in your subscriptions (3.10.9) waits
 for Google's verification of the permission it needs; your own YouTube key, which lifts
 the shared allowance, comes with the Connections panel (0.11.2); a premiere first seen
-after it aired reads as a live stream; YouTube links inside articles still open on
-YouTube (0.7.25).
+after it aired reads as a live stream. (YouTube links inside articles play in Seymour
+since v0.5.)
 
 Not yet: statuses and ratings for podcasts and videos (with Entertainment, 3.0), and
 listening time on the Dashboard.

@@ -78,7 +78,20 @@ export const floating = signal(/** @type {any} */ (null));
  */
 export function alongside(pauseIt) {
   others.add(pauseIt);
-  return () => { if (audio && !audio.paused) pause(); };
+  return () => { if (audio && !audio.paused) pause(); startedHere(); };
+}
+
+// One tab plays at a time (0.1.4): anything starting here pauses whatever plays in
+// Seymour's other tabs and windows, audio or video, as the players here take turns.
+const TAB = Math.random().toString(36).slice(2);
+const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('seymour-playing') : null;
+function startedHere() { tabs?.postMessage({ tab: TAB }); }
+if (tabs) {
+  tabs.onmessage = (/** @type {MessageEvent} */ e) => {
+    if (e.data?.tab === TAB) return;
+    if (audio && !audio.paused) pause();
+    for (const other of others) { try { other(); } catch { /* that player is gone */ } }
+  };
 }
 
 /** @type {HTMLAudioElement | null} */ let audio = null;
@@ -109,6 +122,7 @@ function element() {
   a.addEventListener('playing', () => {
     playing.value = true; waiting.value = false; problem.value = null; lastTick = performance.now();
     for (const other of others) { try { other(); } catch { /* that player is gone */ } }
+    startedHere();
     if (atEnd) { atEnd = false; listened = 0; hadPosition = false; }
     const item = current.value;
     if (item && !startedOnce) { startedOnce = true; Promise.resolve(plug?.started?.(item.row)).catch(() => {}); }

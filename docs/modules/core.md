@@ -45,7 +45,7 @@ Requirements' targets, run by the measurement scripts.
 | 0.1.1 | Deleting an item, feed, category, tag, rule or offline item moves it to the Trash; Restore puts it back where it was with its filing; Delete for good and Empty Trash ask first, and the Storage screen counts what the Trash holds | test, device |
 | 0.1.2 | A deleted item doesn't return when its feed refreshes, nor after the Trash is emptied; resubscribing with "bring deleted items back" is the only way back | test |
 | 0.1.3 | Every delete and bulk action shows Undo for the Undo period; Undo restores exactly what changed; a delete reaches the outbox only after the period | test, device |
-| 0.1.4 | Two tabs of one library: a change in one appears in the other within a second; closing the tab in charge hands over with nothing lost or doubled (spike 6's 21 checks, as a Playwright test) | test, device |
+| 0.1.4 | Two tabs of one library: a change in one appears in the other within a second; closing the tab in charge hands over with nothing lost or doubled (spike 6's 21 checks, as a Playwright test); something starting to play in one pauses what plays in another (v0.5) | test, device |
 
 ### 0.2 Sync and data (v0.3)
 
@@ -295,6 +295,14 @@ Requirements' targets, run by the measurement scripts.
   and `modules_off`, empty. Your own keys are in the device's encrypted store, not settings.
 
 ## Decided here
+
+- **One tab plays at a time** (v0.5, 0.1.4): an episode or video starting in one tab
+  tells the others through a `BroadcastChannel`, and each pauses what it plays, as the
+  players within a tab already took turns.
+- **A setting can change what's already in the library** (v0.5, `SettingDef.changed`):
+  run once, after you change it, on that device (Reset to defaults and Use recommended
+  settings too), with what it changes synced like any change. The Shorts setting is the
+  first.
 
 - **The core is specified by area, not by screen:** a check names the feature it proves,
   and screens.md says where it's seen.

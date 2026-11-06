@@ -36,7 +36,11 @@ const SAVE_EVERY_MS = 15_000;
 const HANDSHAKE_MS = 250;
 const HANDSHAKE_TRIES = 60;
 
-/** @typedef {{ key: string, id: string, name: string, url: string, feedName: string | null, row: any }} Playing */
+/**
+ * transient: a video from a link in an article that isn't in the library (0.7.25), which
+ * plays as it is: no place, read state, length or log is kept for it.
+ * @typedef {{ key: string, id: string, name: string, url: string, feedName: string | null, row: any, transient?: boolean }} Playing
+ */
 
 /** @type {import('@preact/signals').Signal<Playing | null>} */ export const video = signal(null);
 /** Full over the screen, the corner mini player, or nothing. */
@@ -144,7 +148,7 @@ function announce(/** @type {string} */ words) {
 
 async function started() {
   const v = video.value;
-  if (!v) return;
+  if (!v || v.transient) return;
   if (setting('youtube_mark_read_played') !== false && !v.row.read) { v.row.read = 1; await markRead([v.key], true).catch(() => {}); }
   library.logClear('video-played', { about: v.key }).catch(() => {});
 }
@@ -152,7 +156,7 @@ async function started() {
 /** Keeps the place now (force) or when it's due, once listened for Playback's seconds (0.7.27). */
 async function save(/** @type {boolean} */ force) {
   const v = video.value;
-  if (!v || atEnd) return;
+  if (!v || v.transient || atEnd) return;
   if (!shouldSave({ resume: setting('resume_playback') !== false, listened, threshold: Number(setting('resume_after_seconds') ?? 15), hadPosition })) return;
   if (!force && Date.now() - savedAt < SAVE_EVERY_MS) return;
   const at = Math.floor(time.value);
@@ -166,7 +170,7 @@ async function save(/** @type {boolean} */ force) {
 /** The video's real length, once the player knows it, when the feed's was missing or off. */
 function keepLength(/** @type {number} */ seconds) {
   const v = video.value;
-  if (!v || v.row.videoKind === 'Live') return;
+  if (!v || v.transient || v.row.videoKind === 'Live') return;
   const s = Math.round(seconds);
   if (v.row.duration && Math.abs(v.row.duration - s) <= 5) return;
   v.row.duration = s;
@@ -180,7 +184,7 @@ async function finish() {
   atEnd = true;
   /** @type {import('../../core/library.js').LocalChange[]} */ const changes = [{ o: 'set', t: 'Items', k: v.key, v: { PlaybackPosition: null } }];
   if (setting('mark_read_when_finished') !== false && !v.row.read) { v.row.read = 1; changes.push({ o: 'set', t: 'Items', k: v.key, v: { ReadAt: Date.now() } }); }
-  await library.change(changes).catch(() => {});
+  if (!v.transient) await library.change(changes).catch(() => {});
   lastSaved = null;
   hadPosition = false;
   announce(t('video.finished'));
@@ -193,7 +197,7 @@ function failed(/** @type {number} */ code) {
   if (!v) return;
   const kind = code === 101 || code === 150 ? 'embed' : code === 100 ? 'gone' : 'other';
   problem.value = t(`video.cantPlay.${kind}`);
-  library.logProblem('video.unplayable', { item: v.name, reason: t(`video.reason.${kind}`) }, { about: v.key, detail: `YouTube's player said error ${code}` }).catch(() => {});
+  if (!v.transient) library.logProblem('video.unplayable', { item: v.name, reason: t(`video.reason.${kind}`) }, { about: v.key, detail: `YouTube's player said error ${code}` }).catch(() => {});
 }
 
 /* ------------------------------------------------------------------ what the screens call */
@@ -217,7 +221,7 @@ export async function open(row, { from = 'resume', play = true, full = true } = 
   if (video.value) await save(true);
   host = setting('youtube_privacy') === false ? HOSTS.open : HOSTS.private;
   const start = startAt(row, { from, resume: setting('resume_playback') !== false });
-  video.value = { key: row.key, id, name: nameOf(row), url: watchUrl(id), feedName: row.feedName ?? null, row: { ...row } };
+  video.value = { key: row.key, id, name: nameOf(row), url: watchUrl(id), feedName: row.feedName ?? null, row: { ...row }, transient: !!row.transient };
   listened = 0; lastAt = null; savedAt = 0; lastSaved = row.position ?? null; hadPosition = (row.position ?? 0) > 0; startedOnce = false; atEnd = false;
   playerState.value = STATE.unstarted;
   time.value = start;

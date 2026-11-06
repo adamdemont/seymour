@@ -30,6 +30,7 @@ import { customOf, paintColors } from './custom-themes.js';
  * @property {{ to: string, when: unknown, value: unknown }} [yields] while setting `to` is `when`, this one is `value` and can't be changed (v0.5: No autoplay anywhere, Captions always on)
  * @property {(v: unknown) => unknown} [migrate] turns a value an earlier version kept into today's
  * @property {boolean} [kept] the app's own record (setup done, the player's episode), not a choice: Reset to defaults leaves it
+ * @property {(value: unknown) => Promise<unknown>} [changed] what the change does to what's already in the library (Shorts moving when the Shorts setting changes), run once, on the device where you changed it; other devices get what it changed through sync
  */
 
 /** @type {readonly SettingDef[]} */
@@ -229,6 +230,7 @@ export async function setSetting(/** @type {string} */ key, /** @type {unknown} 
       { o: 'set', t: 'Settings', k: key, v: { SettingValue: json } },
     ]);
   }
+  if (def.changed) await def.changed(value).catch((e) => console.error(`after changing ${key}`, e));
 }
 
 export const definition = (/** @type {string} */ key) => DEFS.get(key) ?? moduleSettings().find((d) => d.key === key) ?? null;
