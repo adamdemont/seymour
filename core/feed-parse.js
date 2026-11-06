@@ -34,6 +34,10 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
  * @property {string[]} [authors] every author, when the feed names more than one (dc:creator or Atom's author, repeated)
  * @property {Record<string, unknown>} [details] what only one type has (ItemBodies.Details): a paper's authors, DOI and PDF, filled in by a module
+ * @property {string | null} [severity] alerts: Extreme, Severe, Moderate, Minor or Unknown (Items.Severity), filled in by a module
+ * @property {string | null} [area] alerts: the area or service affected (ItemBodies.AreaText), the same way
+ * @property {boolean} [refresh] already in the library, it's updated when the feed changes it (an incident's new updates)
+ * @property {string[]} [replaces] the ids of earlier items this one updates (an alert's references): it's sent as that item, again
  * @property {string | null} [version] releases: the version number (ItemBodies.Version), filled in by a module
  * @property {boolean} [prerelease] releases: a pre-release (Items.IsPrerelease), the same way
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself

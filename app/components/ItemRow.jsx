@@ -55,6 +55,9 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
   };
   const plug = itemType(row.type);
   const picture = plug?.thumbnails && setting('show_images') !== false ? imageOf(row) : null;
+  // An alert's severity as a band, and faded once it's ended (4.6.1, 5.5.1).
+  const band = plug?.bandSetting && setting(plug.bandSetting) !== false && row.severity ? String(row.severity).toLowerCase() : undefined;
+  const ended = plug?.timed && row.endTime && row.endTime <= Date.now() ? 'true' : undefined;
   // The row's menu (0.7.14) and swipes (0.7.15).
   const [menu, setMenu] = useState(/** @type {{ x: number, y: number } | null} */ (null));
   const [offset, setOffset] = useState(0);
@@ -90,7 +93,7 @@ export function ItemRow({ row, selected = false, href, color: given, picked = fa
     setOffset(0);
   };
   return (
-    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}${offset ? ' is-swiping' : ''}`} data-type={type} aria-selected={selected ? 'true' : 'false'} onClick={go}
+    <tr class={`sy-row${row.unread ? ' is-unread' : ''}${picked ? ' is-picked' : ''}${row.mark === 'Watched' ? ' is-watched' : ''}${offset ? ' is-swiping' : ''}`} data-type={type} data-severity={band} data-ended={ended} aria-selected={selected ? 'true' : 'false'} onClick={go}
       onContextMenu={(e) => { if (e.target instanceof Element && e.target.closest('button, a, input')) return; e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
       style={offset ? `transform:translateX(${offset}px)` : undefined} data-swipe={offset < 0 ? swipeLeft : offset > 0 ? swipeRight : undefined}>

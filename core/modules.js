@@ -17,6 +17,7 @@ import { addQueries } from './queries.js';
  * @typedef {object} RefineAbout what a refinement is told about the feed an item came in
  * @property {string} itemType the type the feed's items take: Article, Release...
  * @property {string | null} platform the feed's platform (Feeds.Platform), if it has one
+ * @property {string} [feedType] the feed's type, where two share an item type (Alerts and Status, both Alert)
  *
  * @typedef {object} DetectAbout
  * @property {string} url the feed's address
@@ -30,6 +31,9 @@ import { addQueries } from './queries.js';
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
  * @property {string} [downloadSetting] its Default download format setting, whose format the Download dialog offers first
  * @property {string} [snippetSetting] its setting for how much of its summary a card shows: hidden, two (lines) or whole (a paper's abstract)
+ * @property {boolean} [timed] its items carry a start and end of their own (an alert's onset and expiry), so a start time doesn't make one an Event
+ * @property {string} [bandSetting] its setting for a color band by severity on its rows and cards (Items.Severity)
+ * @property {string} [openFirstSetting] its setting for listing open items (no end yet, or an end still ahead) before the rest
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture
@@ -130,6 +134,8 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed, about: RefineAbout) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
  *   what it reads from a format the core already reads (an episode's transcript and chapters, a release's version)
  * @property {Record<string, any>} [queries] its named queries (core/queries.js), run by the library worker
+ * @property {() => Promise<{ default: (run: { now: number }) => Promise<unknown> }>} [afterCheck]
+ *   what it does after each round of checks, in the tab in charge (expired alerts read and put away, notices for severe ones)
  * @property {Record<string, import('./catalog.js').Entry>} [catalog] its words
  */
 

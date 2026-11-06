@@ -13,7 +13,9 @@ names features by number and says how to tell they work.
 | [1.1-blogs.md](1.1-blogs.md) | Blogs and the Article type, v0.1 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
+| [4.6-alerts.md](4.6-alerts.md) | Agencies' weather and emergency alerts and the Alert item type, v0.10 |
 | [5.1-software.md](5.1-software.md) | Releases and the Software type, with each project's whole history from GitHub, GitLab, Forgejo and PyPI, and software found by name, v0.7 |
+| [5.5-status.md](5.5-status.md) | Status pages' incidents, as Alerts, v0.10 |
 | [6.1-papers.md](6.1-papers.md) | Papers from arXiv, bioRxiv, medRxiv and journals, with citations as BibTeX or RIS, v0.8 |
 | [7.1-recipes.md](7.1-recipes.md) | Recipes as recipe cards, with servings that scale, units that convert and cook mode, v0.9 |
 | `<number>-<name>.md` | One module, written as its build starts (`3.5-podcasts.md`, `13.1-google-drive.md`) |

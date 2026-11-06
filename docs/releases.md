@@ -4,6 +4,24 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.10 — alerts and status pages (in progress)
+
+- **Weather and emergency alerts.** An agency's alert feed (the National Weather Service's
+  `api.weather.gov/alerts/active.atom?area=FL`, MeteoAlarm's, Canada's, GDACS's) is
+  Alerts. Each alert shows its severity in words and as a colored band in lists, the area,
+  and when it started and expires. Open ones list first; expired ones fade.
+- **Updates are the same alert.** When the agency updates or extends an alert, the alert
+  you have is updated and unread again, rather than one more arriving (Group updates to the
+  same alert). A cancellation ends it; tests and exercises never show.
+- **Notices for severe alerts.** A severe or extreme alert gets a notice that stays until
+  you dismiss it. An expired alert stops counting as unread and goes to the Trash a day
+  later (Expired alerts: at once, a day later, or never).
+- **Status pages.** A service's status page (Atlassian Statuspage's `history.rss`, and
+  others like it) is a Status page: each incident is one item, Open or Resolved, with what
+  it affects, updated and unread again as its page adds to it. Resolved incidents go to
+  the Trash after 7 days; scheduled maintenance can be hidden; new incidents can send a
+  notice.
+
 ## v0.9 — recipes (in progress)
 
 - **A food blog's recipes as recipe cards.** A feed whose posts carry recipe cards (WP

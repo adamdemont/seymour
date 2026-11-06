@@ -4,5 +4,7 @@
 
 import { addQueries } from '../core/queries.js';
 import podcasts from './3.5-podcasts/queries.js';
+import alerts from './4.6-alerts/queries.js';
 
 addQueries(podcasts);
+addQueries(alerts);

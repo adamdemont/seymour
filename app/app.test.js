@@ -2417,6 +2417,89 @@ test('7.1 and 7.1.1: a food blog\'s posts are Recipes; a recipe\'s card is read 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.10: Alerts and status pages */
+
+// The National Weather Service's alerts and a Statuspage history, as the tests fake them.
+const NWS_FEED = 'https://api.weather.gov/alerts/active.atom?area=FL';
+const STATUS_FEED = 'https://status.garden.example/history.rss';
+const feeds = { nws: '', status: '' };
+const nwsAtom = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2"><id>${NWS_FEED}</id><title>Current watches, warnings, and advisories for Florida</title>${entries.join('')}</feed>`;
+const capEntry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {Record<string, string>} */ cap) => `<entry><id>https://api.weather.gov/alerts/${id}</id><title>${title}</title><link href="https://api.weather.gov/alerts/${id}"/>
+<updated>${new Date(Date.now() - 600_000).toISOString()}</updated><summary>${title}: take care.</summary>${Object.entries({ status: 'Actual', msgType: 'Alert', ...cap }).map(([k, v]) => `<cap:${k}>${v}</cap:${k}>`).join('')}</entry>`;
+const iso = (/** @type {number} */ ms) => new Date(Date.now() + ms).toISOString();
+const statusUpdate = (/** @type {string} */ state, /** @type {string} */ text) => `&lt;p&gt;&lt;small&gt;Nov &lt;var data-var='date'&gt; 5&lt;/var&gt;, &lt;var data-var='time'&gt;14:05&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt;&lt;strong&gt;${state}&lt;/strong&gt; - ${text}&lt;/p&gt;`;
+const statusRss = (/** @type {string[]} */ updates) => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Garden Status - Incident History</title><link>https://status.garden.example</link><description>Statuspage</description>
+<item><title>Slow watering</title><description>${updates.join('')}</description><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate><link>https://status.garden.example/incidents/abc</link><guid>https://status.garden.example/incidents/abc</guid></item></channel></rss>`;
+
+test('4.6, 4.6.1, 5.5 and 5.5.1: an agency\'s alerts show their severity and expiry, a severe one gets a notice, an expired one is read and faded, an update is the same alert again; a status page\'s incident is updated as it\'s resolved', { skip, timeout: 120_000 }, async () => {
+  feeds.nws = nwsAtom([
+    capEntry('urn:oid:a1', 'Flood Warning issued November 6', { severity: 'Severe', event: 'Flood Warning', onset: iso(-3600_000), expires: iso(6 * 3600_000), areaDesc: 'Leon, FL; Wakulla, FL' }),
+    capEntry('urn:oid:a0', 'Frost Advisory issued November 5', { severity: 'Minor', event: 'Frost Advisory', onset: iso(-12 * 3600_000), expires: iso(-3600_000), areaDesc: 'Leon, FL' }),
+  ]);
+  feeds.status = statusRss([statusUpdate('Investigating', 'We are looking into slow watering. This incident affected: Sprinklers and Hoses.')]);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === NWS_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: cors, body: feeds.nws });
+    if (u.href === STATUS_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: cors, body: feeds.status });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  for (const url of [NWS_FEED, STATUS_FEED]) await page.evaluate((u) => window.seymour.library.request('subscribe', { url: u }, { write: true }), url);
+  const listed = await page.evaluate(() => window.seymour.library.query('feeds.list'));
+  assert.deepEqual([listed.find((f) => f.url === NWS_FEED)?.type, listed.find((f) => f.url === STATUS_FEED)?.type], ['Alerts', 'Status']);
+  // A round of checks: the expired alert is read, and the severe one gets a notice that stays.
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  await page.waitForSelector('.notices .sy-notice:has-text("Flood Warning issued November 6, for Leon, FL; Wakulla, FL")');
+  const alertsNow = () => page.evaluate(() => window.seymour.library.query('items.type', { type: 'Alert' }));
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Alert' }).then((rows) => rows.some((r) => r.name.startsWith('Frost') && r.read === 1)));
+  // The Alerts list: open ones first, each with its severity's band, the expired one faded.
+  await page.goto(served.origin + '/items/type/Alert', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row[data-ended="true"]');
+  assert.deepEqual(await page.locator('tr.sy-row .items__link').allTextContents(), ['Flood Warning issued November 6', 'Slow watering', 'Frost Advisory issued November 5']);
+  assert.equal(await page.locator('tr.sy-row', { hasText: 'Flood Warning' }).getAttribute('data-severity'), 'severe');
+  assert.equal(await page.locator('tr.sy-row', { hasText: 'Frost Advisory' }).getAttribute('data-ended'), 'true');
+  // The reader: severity, area, start and expiry.
+  const flood = (await alertsNow()).find((r) => r.name.startsWith('Flood'));
+  await page.goto(`${served.origin}/items/all/${flood.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.alert__severity');
+  assert.equal(await page.locator('.alert__severity').textContent(), 'Severe');
+  assert.equal(await page.locator('.alert__area').textContent(), 'Leon, FL; Wakulla, FL');
+  assert.match(await page.locator('.alert__times').textContent() ?? '', /^Started .+Expires .+$/);
+  // Read now, as opening it made it; the list showing, so nothing marks it read again.
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r?.read === 1), flood.key);
+  // An update to it, now Extreme: the same alert, unread again, not one more.
+  const before = (await alertsNow()).length;
+  feeds.nws = nwsAtom([capEntry('urn:oid:a2', 'Flood Warning updated November 6', { msgType: 'Update', severity: 'Extreme', event: 'Flood Warning', onset: iso(-3600_000), expires: iso(9 * 3600_000), areaDesc: 'Leon, FL', references: 'w-nws.webmaster@noaa.gov,urn:oid:a1,2026-11-06T15:15:00-05:00' })]);
+  // The incident is resolved.
+  feeds.status = statusRss([statusUpdate('Resolved', 'This incident has been resolved.'), statusUpdate('Investigating', 'We are looking into slow watering. This incident affected: Sprinklers and Hoses.')]);
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Alert' }).then((rows) => rows.some((r) => r.name === 'Flood Warning updated November 6')));
+  const after = await alertsNow();
+  assert.equal(after.length, before, 'the update is the alert it updates');
+  const updated = after.find((r) => r.key === flood.key);
+  assert.deepEqual([updated?.name, updated?.severity, updated?.unread], ['Flood Warning updated November 6', 'Extreme', 1]);
+  const slow = after.find((r) => r.name === 'Slow watering');
+  assert.ok(slow?.endTime && slow.endTime <= Date.now(), 'resolved');
+  await page.goto(`${served.origin}/items/all/${slow.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.alert__state.is-resolved');
+  assert.match(await page.locator('.alert__state').textContent() ?? '', /^Resolved /);
+  assert.equal(await page.locator('.alert .meta').textContent(), 'Affects Sprinklers and Hoses');
+  assert.match(await page.locator('.reader').textContent() ?? '', /This incident has been resolved\..*We are looking into slow watering/);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');

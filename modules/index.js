@@ -6,9 +6,11 @@ import { registerModule } from '../core/modules.js';
 import blogs from './1.1-blogs/module.js';
 import podcasts from './3.5-podcasts/module.js';
 import video from './3.10-video/module.js';
+import alerts from './4.6-alerts/module.js';
 import software from './5.1-software/module.js';
+import status from './5.5-status/module.js';
 import papers from './6.1-papers/module.js';
 import recipes from './7.1-recipes/module.js';
 
-export const MODULES = [blogs, podcasts, video, software, papers, recipes];
+export const MODULES = [blogs, podcasts, video, alerts, software, status, papers, recipes];
 for (const m of MODULES) registerModule(m);

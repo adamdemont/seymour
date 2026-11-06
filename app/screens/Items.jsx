@@ -43,6 +43,12 @@ const PAGE = 200;
 const FIRST = 50;
 const VIEWS = ['unread', 'all', 'today', 'favorites', 'saved', 'halfFinished', 'uncategorized', 'offline'];
 
+/** Items still open first (no end yet, or an end ahead), each part in the order it came. */
+export function openFirst(/** @type {any[]} */ rows, /** @type {number} */ now) {
+  const open = rows.filter((r) => !r.endTime || r.endTime > now);
+  return open.length === rows.length || !open.length ? rows : [...open, ...rows.filter((r) => r.endTime && r.endTime <= now)];
+}
+
 /** @param {any[]} totals @param {string} kind */
 function count(totals, kind, key = '') {
   const row = totals.find((/** @type {any} */ r) => r.kind === kind && r.key === key);
@@ -197,7 +203,10 @@ export function ItemsScreen() {
   // Duplicates fold into one (0.7.12); a column sort reorders what's loaded (0.7.18).
   const [sortBy, setSortBy] = useState(/** @type {{ column: string, asc: boolean } | null} */ (null));
   const folded = setting('collapse_duplicates') !== false ? collapseDuplicates(loaded) : loaded;
-  const fresh = sortBy ? sortRows(folded, sortBy.column, sortBy.asc) : folded;
+  // A type's list can show what's still open first (alerts and incidents that haven't ended).
+  const openFirstKey = view.startsWith('type:') ? itemType(view.slice(5))?.openFirstSetting : undefined;
+  const ordered = openFirstKey && setting(openFirstKey) !== false ? openFirst(folded, Date.now()) : folded;
+  const fresh = sortBy ? sortRows(folded, sortBy.column, sortBy.asc) : ordered;
   const columns = /** @type {{ feed?: boolean, date?: boolean, length?: boolean }} */ (setting('columns') ?? {});
   const showCol = (/** @type {'feed' | 'date' | 'length'} */ c) => columns[c] !== false && (c !== 'length' || columns.length === true);
   const sortHeader = (/** @type {string} */ column, /** @type {string} */ label, cls = '', span = 1) => (
