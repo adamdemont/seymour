@@ -32,6 +32,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || /^\/(0\d-[a-z-]+|spikes)(\/|$)/.test(url.pathname)) return;
+  // The privacy policy and terms are pages of their own, not the app's (app/public).
+  if (/^\/(privacy|terms)(\.html)?\/?$/.test(url.pathname)) return;
   const isPage = req.mode === 'navigate' || req.destination === 'document';
   const path = isPage ? '/index.html' : url.pathname;
   event.respondWith((async () => {

@@ -20,6 +20,7 @@ export function Sidebar({ label, title, children, foot }) {
         {foot}
         <nav class="side__menu" aria-label={t('rail.menu')}>
           <a href="/settings" class="body side__menuLink"><Icon name="settings" /><span class="sy-side__name">{t('rail.settings')}</span></a>
+          <p class="caption side__legal"><a href="/privacy">{t('legal.privacy')}</a> · <a href="/terms">{t('legal.terms')}</a></p>
         </nav>
       </aside>
     </>

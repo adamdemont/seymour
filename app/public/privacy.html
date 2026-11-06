@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Seymour</title>
+<meta name="description" content="What Seymour, the free feed reader, keeps, where, and who sees what.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<a class="skip" href="#policy">Skip to the policy</a>
+<header>
+  <a class="home" href="/"><img src="/favicon.svg" alt="" width="32" height="32">Seymour</a>
+  <nav aria-label="Seymour's policies">
+    <a href="/privacy" aria-current="page">Privacy policy</a>
+    <a href="/terms">Terms of use</a>
+  </nav>
+</header>
+<main id="policy">
+<h1>Privacy policy</h1>
+<p class="updated">Last updated November 5, 2026</p>
+
+<p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no analytics.</p>
+
+<h2>Who runs Seymour</h2>
+<p>Seymour is a free, open-source feed reader made by Adam deMont in the United States. "We" here means him. Questions or complaints go to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a>.</p>
+
+<h2>What stays on your device</h2>
+<ul>
+  <li><strong>Your library:</strong> the feeds you follow, the items they bring, and what you read, star, save, file, note and search. Your settings and the log of what Seymour did are kept here too. All of it sits in your browser's private storage for seymourfeeds.com, which only Seymour can read.</li>
+  <li><strong>Offline copies and downloads</strong> you choose to keep.</li>
+  <li><strong>Sign-ins to cloud storage and any keys you add,</strong> encrypted with a key your browser won't let anyone read out. They never go into your library, your cloud folder, a backup or a log.</li>
+  <li><strong>A random device number</strong> Seymour makes the first time it runs, so your devices can tell their changes apart. The relay uses it for its fair-use limits (below). It identifies the device, not you.</li>
+</ul>
+<p>Seymour sets no cookies. It keeps a few small values in browser storage: the theme to show while it starts (and your own theme's colors, if you made one), when it last tidied up, and a sign-in that's in progress. Fonts you choose are kept in the browser's storage too, so they don't have to be fetched again.</p>
+
+<h2>Syncing through your own cloud storage</h2>
+<p>Sync is off until you turn it on. Then your library goes to a folder in your own Google Drive, OneDrive, Dropbox or Box account, or to a folder on your computer, and your device talks to that provider directly. With a passphrase, every file is encrypted on your device first (AES-256-GCM), so the provider can't read it. Without one, the provider can, under its own privacy policy.</p>
+<p>Seymour asks for the narrowest permission each provider offers:</p>
+<ul>
+  <li><strong>Google Drive:</strong> only the files and folders Seymour created.</li>
+  <li><strong>OneDrive and Dropbox:</strong> only the Apps/Seymour folder, plus your account name, to show who's connected.</li>
+  <li><strong>Box:</strong> Box offers no narrower permission, so Seymour could reach all your files. It only ever opens its own Seymour folder, and Settings says so before you sign in.</li>
+</ul>
+<p>To sign you in to Google, Microsoft and Box, Seymour's relay adds Seymour's app secret to the provider's one-time code and passes the answer straight back to your device. It keeps nothing.</p>
+<p><strong>Google user data.</strong> Seymour's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Seymour uses Google Drive only to keep your library's files in the folder it created, read and written by your own device. No Google data reaches Seymour's servers, it isn't used for ads, and no person reads it.</p>
+<p>You can end Seymour's access at any time: in Seymour, Settings → Sync and data → Stop syncing; or in your account's settings for connected apps. For Google, that's <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+<h2>Seymour's relay</h2>
+<p>Some requests go through Seymour's relay, a small program on Cloudflare:</p>
+<ul>
+  <li>feeds and pages a site won't let a web page read directly;</li>
+  <li>pictures, so sites don't see your address (Settings → Connections turns this off);</li>
+  <li>lookups made with Seymour's keys, such as podcast and YouTube searches.</li>
+</ul>
+<p>The relay passes on no cookies, no referrer and not your network address, so sites see Cloudflare. It keeps no logs and stores nothing about you. To keep the free service fair, it counts each device's and each network address's requests for one minute. It may keep public answers, such as a feed or a podcast search, in Cloudflare's cache for a short time, shared by everyone who asks the same thing. A private address, such as a private calendar or a paid podcast feed, is never cached.</p>
+<p>Cloudflare runs the relay and this website, and handles your network address as requests pass, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+<h2>Outside services, and what each sees</h2>
+<div class="table">
+<table>
+  <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it sees</th></tr></thead>
+  <tbody>
+    <tr><td>Feed sites</td><td data-label="When">When Seymour checks a feed</td><td data-label="What it sees">Your network address when your device reads the feed directly; Cloudflare's when it goes through the relay</td></tr>
+    <tr><td>Sites you open</td><td data-label="When">When you open an item's page</td><td data-label="What it sees">You, as a normal visitor, with no referrer</td></tr>
+    <tr><td>Podcast hosts</td><td data-label="When">When you play or download an episode</td><td data-label="What it sees">Your network address. With privacy-enhanced mode on (Settings → Podcasts, off by default), the measurement services some podcasts put in front of their host don't see you</td></tr>
+    <tr><td>Apple Podcasts</td><td data-label="When">When you search podcasts by name</td><td data-label="What it sees">The words you searched, and your network address (Cloudflare's when the search goes through the relay)</td></tr>
+    <tr><td>Podcast Index</td><td data-label="When">When you search podcasts by name</td><td data-label="What it sees">The words you searched, from Cloudflare. With your own key, your key too (never its secret), from your network address where Podcast Index lets a web page ask it directly</td></tr>
+    <tr><td>YouTube</td><td data-label="When">When a video plays; when Seymour looks up a channel, its videos or their lengths</td><td data-label="What it sees">Playing: your network address and the video. Lookups: Cloudflare, and the channel or videos; with your own key (Settings → Connections), your network address and your key instead</td></tr>
+    <tr><td>SponsorBlock and DeArrow</td><td data-label="When">When a video plays or shows in a list</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video</td></tr>
+    <tr><td>YouTube, Vimeo, SoundCloud, Spotify and Dailymotion's link titles</td><td data-label="When">When you add one of their links by hand and choose Fill from the page (Settings → Connections turns this off)</td><td data-label="What it sees">The link, and your network address where the site lets a web page ask it directly; Cloudflare's otherwise</td></tr>
+    <tr><td>Google Fonts</td><td data-label="When">When you choose one of Google's fonts, or look at them in the font list</td><td data-label="What it sees">Cloudflare, and the font's name: not you. A font you choose is then kept on your device</td></tr>
+    <tr><td>Your cloud provider</td><td data-label="When">When you sync</td><td data-label="What it sees">That you use Seymour, and the names, sizes and times of its files; their contents too, unless you set a passphrase</td></tr>
+  </tbody>
+</table>
+</div>
+<p>When a new feature uses another service, it's added to this table before the feature reaches you.</p>
+
+<h2>YouTube</h2>
+<p>Seymour uses YouTube API Services. With Seymour's key, the relay looks up channels, their uploads and video lengths; with your own key, if you add one, your device asks YouTube itself. Your YouTube data is also covered by the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
+<ul>
+  <li><strong>The player:</strong> videos play in YouTube's own player inside Seymour, from youtube-nocookie.com by default (Settings → YouTube → Privacy-enhanced mode). YouTube may store information in your browser, such as cookies, under Google's privacy policy; in privacy-enhanced mode, YouTube says it does so only once you play. With that mode off, YouTube's player can also use your YouTube sign-in.</li>
+  <li><strong>Ads:</strong> videos can carry ads that YouTube serves. Seymour itself shows none.</li>
+  <li><strong>What Seymour keeps:</strong> the titles, descriptions, thumbnail addresses and lengths of videos from channels you follow, in your library on your devices. Seymour refreshes them from YouTube at least every 30 days and removes what YouTube no longer has.</li>
+  <li><strong>Your YouTube account:</strong> Seymour doesn't connect to it today. If that's added, this policy will first say what Seymour reads. As well as deleting what Seymour keeps (below), you can always revoke an app's access to your Google data on Google's security settings page: <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>.</li>
+</ul>
+
+<h2>No analytics, no ads</h2>
+<p>Seymour has no analytics, no ads and no tracking of its own, and runs no outside code in its pages. It sends no crash reports today. If it ever does, it will ask you first and show you exactly what would be sent.</p>
+
+<h2>Deleting your data</h2>
+<p>Your library lives on your devices and in your own cloud folder, so that's where you delete it. Clear seymourfeeds.com's site data in your browser's settings (or uninstall the installed app), and delete the Seymour folder in your cloud storage. Seymour holds no copy of its own to delete. If you'd like help, email <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> and you'll get an answer within 7 days.</p>
+
+<h2>Children</h2>
+<p>Seymour isn't made for children under 13, and it collects nothing about anyone.</p>
+
+<h2>Changes to this policy</h2>
+<p>When this policy changes, the new version is posted here with its date, and the release notes say what changed.</p>
+
+<h2>Contact</h2>
+<p>Questions or complaints: <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a>.</p>
+</main>
+<footer>
+  <p><a href="/terms">Terms of use</a> · <a href="/">Open Seymour</a></p>
+</footer>
+</body>
+</html>

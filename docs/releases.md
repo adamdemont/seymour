@@ -63,6 +63,11 @@ Gaps closed in what's built:
 - **One tab plays at a time.** Starting an episode or video in one tab or window pauses
   whatever plays in another.
 
+**The privacy policy and terms** are up at seymourfeeds.com/privacy and /terms, linked
+from About, setup's first step, the menu and Settings. YouTube's settings link YouTube's
+Terms of Service and Google's Privacy Policy. About no longer links the code on GitHub
+until it's public, before the beta.
+
 A fix to v0.4's Video, from YouTube's rules for apps that use its data:
 
 - **YouTube's details stay current.** A video's title, channel, description, picture,

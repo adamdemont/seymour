@@ -384,7 +384,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |
 | Modules | Each module with what it adds, the outside services it needs, the modules it relies on and those that rely on it, and its switch; Blogs, the base type, is always on (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
-| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow; links to YouTube's Terms of Service and Google's Privacy Policy |
 | About | The version, licenses, the privacy policy, terms and help |
 
 **The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the
@@ -481,6 +481,13 @@ Every v1 feature on the Features tab, by number, and the screen it's on.
 
 ## Decided here
 
+- **The privacy policy and terms are pages of their own** (v0.5, `app/public/privacy.html`,
+  `terms.html`), at /privacy and /terms: plain HTML with no script, under the same
+  security headers, readable by anyone without the app, as Google's verification and
+  YouTube's review need. The router and the service worker leave them to the browser.
+  About, setup's first step, every sidebar's menu and Settings' sidebar link them, and
+  YouTube's settings link YouTube's Terms of Service and Google's Privacy Policy (a
+  module's `links`). Their text is the Privacy and terms tab's, which changes first.
 - **Six tabs on the rail,** Entertainment included; Settings, Trash, Storage, Help and
   About in the menu.
 - **Add is one dialog for everything:** feeds, items, titles and imports, with one box

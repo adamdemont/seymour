@@ -7,7 +7,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { route } from '@core/router.js';
 import { allSettings, setting, setSetting, isDevice, yielding, definition, CORE_SECTIONS } from '@core/settings.js';
-import { moduleSections } from '@core/modules.js';
+import { moduleSections, sectionLinks } from '@core/modules.js';
 import { THEMES } from '@core/themes.js';
 import { customThemes, CUSTOM, paintColors } from '@core/custom-themes.js';
 import { Icon } from '../components/Icon.jsx';
@@ -158,6 +158,8 @@ export function SettingsScreen() {
           ))}
           <a href="/setup" class="body"><span class="sy-side__name">{t('settings.runSetup')}</span></a>
           <a href="/about" class="body"><span class="sy-side__name">{t('settings.about')}</span></a>
+          <a href="/privacy" class="body"><span class="sy-side__name">{t('legal.privacy')}</span></a>
+          <a href="/terms" class="body"><span class="sy-side__name">{t('legal.terms')}</span></a>
         </nav>
       </Sidebar>
       <main class="frame__main" aria-labelledby="screen-title">
@@ -167,6 +169,7 @@ export function SettingsScreen() {
         </div>
         <div class="list settings">
           <p class="meta muted settings__intro">{t(`settings.section.${section}.intro`)}</p>
+          {sectionLinks(section).length > 0 && <p class="meta settings__intro settings__links">{sectionLinks(section).map((l, i) => <span key={l.href}>{i > 0 && ' · '}<a href={l.href} target="_blank" rel="noopener noreferrer">{t(l.label)}</a></span>)}</p>}
           {section === 'storage' && <StoragePanel />}
           {section === 'data' && <DataPanel />}
           {section === 'accessibility' && <p class="meta settings__intro"><a href="/settings/appearance">{t('settings.section.accessibility.appearance')}</a></p>}
