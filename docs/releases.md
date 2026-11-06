@@ -4,6 +4,22 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.13 — calendars (in progress)
+
+- **Calendars, by their address.** Paste a calendar file's address, a `webcal://` link or
+  a Meetup group's page in Add. The Events Calendar's and Mobilizon's feeds are read
+  through their sites' calendar files, so each event's time comes too. A feed whose items
+  are mostly dated ahead is a calendar as well.
+- **An agenda.** The Events list shows each date an event happens on, under its day, in
+  your time zone (or one you pick in Settings, Calendars). A repeating event is listed on
+  every date; past events are hidden until you turn on Show past events.
+- **Events at the right time.** An event keeps its own time zone, Outlook's included, so
+  a meeting at 7 pm in New York is 7 pm there on either side of a clock change; the reader
+  shows its time in its own zone too when that's different. A moved event is updated.
+- **Where and Add to calendar.** An event's place opens on a map (the phone's maps app on
+  a phone). Add to calendar saves the event for the device's calendar, repeats included,
+  or opens Google Calendar or Outlook with it filled in.
+
 ## v0.12 — social (in progress)
 
 - **People on Bluesky, Mastodon and Micro.blog.** Type a handle in Add (`@name.bsky.social`,

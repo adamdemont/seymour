@@ -15,6 +15,7 @@ names features by number and says how to tell they work.
 | [2.3-images.md](2.3-images.md) | Images: Pixelfed, Flickr, photo blogs and webcomics as a gallery, with a full-screen viewer, v0.11 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
+| [4.1-calendars.md](4.1-calendars.md) | Calendars: calendar files and event sites as an agenda, repeating events on each date, in your time zone, with a map and Add to calendar, v0.13 |
 | [4.6-alerts.md](4.6-alerts.md) | Agencies' weather and emergency alerts and the Alert item type, v0.10 |
 | [5.1-software.md](5.1-software.md) | Releases and the Software type, with each project's whole history from GitHub, GitLab, Forgejo and PyPI, and software found by name, v0.7 |
 | [5.5-status.md](5.5-status.md) | Status pages' incidents, as Alerts, v0.10 |

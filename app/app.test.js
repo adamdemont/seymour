@@ -2882,6 +2882,86 @@ test('2.1 and 2.1.1: a Bluesky handle in Add becomes its account; its posts and 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.13: Calendars */
+
+// A town's calendar as the tests fake it, dated from today: a weekly evening meeting in
+// New York's time that began two weeks ago, a fair three days ahead, and a talk that's over.
+const TOWN_ICS = 'https://town.example/calendar.ics';
+const icsDay = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
+const townIcs = () => {
+  const day = 86_400_000;
+  const now = Date.now();
+  const nyDate = (/** @type {number} */ ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).replace(/-/g, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Town Hall',
+    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(now - 14 * day)}T190000`, `DTEND;TZID=America/New_York:${nyDate(now - 14 * day)}T210000`,
+    'SUMMARY:Council meeting', 'LOCATION:Town Hall\\, 1 Main St', 'RRULE:FREQ=WEEKLY;COUNT=6', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:fair@town.example', `DTSTART;VALUE=DATE:${icsDay(now + 3 * day)}`, `DTEND;VALUE=DATE:${icsDay(now + 5 * day)}`, 'SUMMARY:Winter fair', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:talk@town.example', `DTSTART:${icsDay(now - 10 * day)}T180000Z`, `DTEND:${icsDay(now - 10 * day)}T190000Z`, 'SUMMARY:A talk about trees', 'END:VEVENT',
+    'END:VCALENDAR', ''].join('\r\n');
+};
+
+test('4.1, 4.1.1 and 4.1.5: a webcal link in Add follows a calendar; its events as an agenda on each date, a repeating one on each, past ones hidden until asked; an event\'s times, next dates, map and Add to calendar', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'America/Chicago' });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === TOWN_ICS) return route.fulfill({ status: 200, contentType: 'text/calendar; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: townIcs() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.fill('#add-box', 'webcal://town.example/calendar.ics');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__url').allTextContents(), [TOWN_ICS]);
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['A calendar file']);
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const events = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Event' }));
+  assert.deepEqual(events.map((r) => r.name).sort(), ['A talk about trees', 'Council meeting', 'Winter fair']);
+  // The agenda: today on, each date under its day; the meeting on each of its dates ahead, at 6 PM here (7 PM in New York).
+  await page.goto(served.origin + '/items/type/Event', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.agenda .agenda__event');
+  assert.equal(await page.locator('.toolbar__layout select').inputValue(), 'agenda');
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Agenda']);
+  await until(page, () => document.querySelectorAll('.agenda__event').length === 5);
+  const listed = await page.locator('.agenda__event').evaluateAll((els) => els.map((e) => [e.querySelector('.agenda__name')?.textContent, e.querySelector('.agenda__time')?.textContent]));
+  assert.equal(listed.filter(([n]) => n === 'Council meeting').length, 4, `the meeting's four dates from today: ${JSON.stringify(listed)}`);
+  assert.ok(listed.filter(([n]) => n === 'Council meeting').every(([, time]) => time === '6:00 PM'), JSON.stringify(listed));
+  assert.deepEqual(listed.find(([n]) => n === 'Winter fair'), ['Winter fair', 'All day']);
+  assert.ok(!listed.some(([n]) => n === 'A talk about trees'), 'the talk is over');
+  assert.equal(await page.locator('.agenda__event', { hasText: 'Council meeting' }).first().locator('.agenda__where').textContent(), 'Town Hall, 1 Main St · Town Hall');
+  // An event in the reader: when, in this zone and its own; that it repeats, its next dates; a map; Add to calendar.
+  await page.locator('.agenda__event', { hasText: 'Council meeting' }).first().locator('.agenda__name').click();
+  await page.waitForSelector('.event .event__when');
+  // Its next dates come from this device's EventDates, a moment after the rest.
+  await until(page, () => document.querySelectorAll('.event__next li').length === 3);
+  assert.match(await page.locator('.event__when').textContent() ?? '', /6:00 PM to 8:00 PM/);
+  assert.match(await page.locator('.event__own').textContent() ?? '', /^In its own time zone: 7:00 PM E[SD]T$/);
+  assert.equal(await page.locator('.event__next li').count(), 3, 'the dates after the next');
+  assert.equal(await page.locator('.event__where a').getAttribute('href'), 'https://www.openstreetmap.org/search?query=Town%20Hall%2C%201%20Main%20St');
+  assert.equal(new URL(await page.locator('.event__add a', { hasText: 'Google Calendar' }).getAttribute('href') ?? '').searchParams.get('text'), 'Council meeting');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.event__add button', { hasText: 'Add to calendar' }).click()]);
+  const ics = (await downloaded(file)).toString();
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /\r\nSUMMARY:Council meeting\r\n/);
+  assert.match(ics, /\r\nRRULE:FREQ=WEEKLY;COUNT=6\r\n/);
+  // Show past events: the talk and the meeting's first dates come back.
+  await page.goto(served.origin + '/settings/calendars', { waitUntil: 'networkidle' });
+  await page.locator('#setting-calendars_past').click({ force: true });
+  await page.goto(served.origin + '/items/type/Event', { waitUntil: 'networkidle' });
+  await until(page, () => document.querySelectorAll('.agenda__event').length === 8);
+  assert.equal(await page.locator('.agenda__event', { hasText: 'A talk about trees' }).count(), 1);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 /* ------------------------------------------------------------------ offline and storage (0.3) */
 
 // Another origin on the same server, for what the sanitizer won't let point back at the

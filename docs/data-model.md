@@ -307,7 +307,9 @@ downloaded. It belongs to its item: same key, synced with it.
 
 `EventDates`: every date an event happens on, worked out on each device from
 `ItemBodies.Recurrence` for the range the Calendars settings show (one row for an event
-that doesn't repeat). Device only, rebuilt when needed.
+that doesn't repeat). Device only, rebuilt when needed: the Calendars module writes an
+event's rows through the worker's `eventDates` request, for events without any or whose
+start has moved, and for every repeating one once a day (v0.13).
 
 `ItemTags` and `FeedTags` link items and feeds to tags. They sync, keyed by the two rows
 they connect.
