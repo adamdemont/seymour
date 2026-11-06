@@ -215,6 +215,7 @@ button { font: inherit; }
 .sy-seg__link[aria-selected="true"] { background: var(--surface); border-color: var(--rule-strong); color: var(--ink); }
 .add__textarea { height: auto; padding: var(--space-1) var(--space-2); resize: vertical; width: 100%; }
 .add__item .add__input { width: 100%; }
+.import__saved { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--rule); }
 .import__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); }
 .import__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 

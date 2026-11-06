@@ -296,6 +296,16 @@ Requirements' targets, run by the measurement scripts.
 
 ## Decided here
 
+- **Saved articles from other apps come in as items added by hand** (v0.6, 8.1.2), keyed
+  by their link (`keyFor.item('read-later', link)`) and checked against what's here by
+  story hash, so an article already in the library, from a feed or an earlier import, is
+  left as it is. Their save time is kept as the item's date; unread ones are in Read later,
+  finished ones read. The ZIP is read with the browser's own decompressor (`unzip` in
+  `core/saved-files.js`), so no library comes with it.
+- **A catalog entry's zero form shows for zero** (v0.6), whatever the language's plural
+  rules say: English's have no zero form, so "Imported nothing" used to read "Imported 0
+  feeds".
+
 - **One tab plays at a time** (v0.5, 0.1.4): an episode or video starting in one tab
   tells the others through a `BroadcastChannel`, and each pauses what it plays, as the
   players within a tab already took turns.
