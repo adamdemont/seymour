@@ -2491,7 +2491,8 @@ test('Download makes an article a Word document, a PDF, a web page, Markdown and
     await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.locator('.reader__bar button[aria-label="Download"]').click();
-    await page.waitForSelector('form.download');
+    // The formats show once the dialog knows the item (it flaked on GitHub when read at once).
+    await page.waitForSelector('form.download input[name="download-format"]');
   };
   /** Downloads in a format, to the device only, and gives back the file's name and bytes. */
   const get = async (format) => {
