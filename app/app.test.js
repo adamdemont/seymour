@@ -2008,8 +2008,8 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   // Escape shrinks it to the corner, where it keeps playing as the screens change.
   await page.locator('#video-title').focus();
   await page.keyboard.press('Escape');
-  await page.waitForSelector('dialog.video.video--mini[open]');
-  assert.equal(await page.evaluate(() => document.querySelector('dialog.video')?.matches(':modal')), false);
+  // The class changes as it draws, and the dialog stops being modal just after.
+  await page.waitForFunction(() => document.querySelector('dialog.video.video--mini[open]')?.matches(':modal') === false);
   assert.match(page.url(), /\/items\/type\/Video\//, 'the reader stayed where it was');
   const frameBefore = playerFrame(page);
   await page.locator('nav.sy-rail a[aria-label="Feeds"]').click();
