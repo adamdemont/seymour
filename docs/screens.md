@@ -307,7 +307,9 @@ ID or a name.
 - **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
 - **A title:** Find a title, when Entertainment is on (3.0.2).
 - **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
-  Pocket (8.1.1, 8.1.2).
+  Pocket (8.1.1, 8.1.2). Saved articles (v0.6, `core/saved-files.js`): Pocket's CSV or
+  older HTML page, Instapaper's CSV, or Omnivore's ZIP, each read on the device; it says
+  how many are new and how many are read, and imports them as items added by hand.
 - **Shared to Seymour** (`/share`, 0.4.4): a link from another app opens here, asking
   whether to subscribe to the site or save the page for later.
 

@@ -95,7 +95,10 @@ export const num = (/** @type {number} */ n, /** @type {Intl.NumberFormatOptions
 export function t(key, values = {}) {
   const entry = entries[key];
   if (entry === undefined) return key;
-  const form = typeof entry === 'string' ? entry : (entry[plurals.select(Number(values.n ?? 0))] ?? entry.other);
+  const count = Number(values.n ?? 0);
+  // "zero" is a form of its own where the catalog gives one, whatever the language's rules
+  // say (English's have no zero form, so "Imported 0 feeds" would read for "Imported nothing").
+  const form = typeof entry === 'string' ? entry : ((count === 0 && entry.zero) || (entry[plurals.select(count)] ?? entry.other));
   return form.replace(/\{(\w+)\}/g, (_, name) => {
     const v = values[name];
     if (v === undefined) return `{${name}}`;

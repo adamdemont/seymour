@@ -2132,6 +2132,45 @@ test('3.10.11 and 3.10.12: SponsorBlock\'s other categories are skipped, shown o
   yt.ready = false;
 });
 
+test('8.1.2: saved articles from Pocket or Instapaper become items: unread ones in Read later, finished ones read, starred and tagged; importing again adds nothing', { skip, timeout: 90_000 }, async () => {
+  const { page, context, outside, errors } = await open('/add?what=import');
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForSelector('#import-saved-file');
+  const pocket = 'title,url,time_added,cursor,tags,status\n"Pitchers, a guide",https://plants.example/guide?utm_source=pocket,1700000000,,plants|guides,unread\nOld news,https://news.example/a,1600000000,,,archive\n';
+  await page.setInputFiles('#import-saved-file', { name: 'part_000000.csv', mimeType: 'text/csv', buffer: Buffer.from(pocket) });
+  await page.waitForSelector('#import-saved-found');
+  assert.match(await page.locator('#import-saved-found').textContent(), /2 articles from Pocket: 2 new, 1 of them read; 0 already here/);
+  await page.locator('button:has-text("Import 2 articles")').click();
+  await page.waitForSelector('.notices .sy-notice:has-text("Imported 2 articles from Pocket")');
+  const saved = await page.evaluate(() => window.seymour.library.query('items.view', { view: 'saved' }));
+  assert.deepEqual(saved.map((r) => [r.name, r.url, r.read, r.feedKey]), [['Pitchers, a guide', 'https://plants.example/guide', 0, null]], 'its tracking parameter gone, in Read later');
+  const all = await page.evaluate(() => window.seymour.library.query('items.view', { view: 'all' }));
+  const old = all.find((r) => r.name === 'Old news');
+  assert.equal(old?.read, 1);
+  assert.equal(old?.publishedAt, 1_600_000_000_000, 'kept from when it was saved');
+  const tags = await page.evaluate(() => window.seymour.library.query('tags.all'));
+  assert.ok(['plants', 'guides'].every((n) => tags.some((g) => g.name === n)));
+  const guideTags = await page.evaluate((key) => window.seymour.library.query('item.tags', { key }), saved[0].key);
+  assert.deepEqual(guideTags.map((g) => tags.find((x) => x.key === g.key)?.name).sort(), ['guides', 'plants']);
+  // The same file again: nothing new. Instapaper's starred one is starred.
+  await page.goto(served.origin + '/add?what=import', { waitUntil: 'networkidle' });
+  await page.setInputFiles('#import-saved-file', { name: 'part_000000.csv', mimeType: 'text/csv', buffer: Buffer.from(pocket) });
+  await page.waitForSelector('#import-saved-found');
+  assert.match(await page.locator('#import-saved-found').textContent(), /0 new.*2 already here/);
+  assert.equal(await page.locator('.import__saved button:has-text("Nothing new to import")').isDisabled(), true);
+  await page.setInputFiles('#import-saved-file', { name: 'instapaper-export.csv', mimeType: 'text/csv', buffer: Buffer.from('URL,Title,Selection,Folder,Timestamp\nhttps://i.example/3,Starred one,,Starred,1700000200\n') });
+  await page.waitForSelector('#import-saved-found:has-text("Instapaper")');
+  await page.locator('button:has-text("Import 1 article")').click();
+  await page.waitForSelector('.notices .sy-notice:has-text("Imported 1 article from Instapaper")');
+  assert.equal((await page.evaluate(() => window.seymour.library.query('items.view', { view: 'favorites' }))).some((r) => r.name === 'Starred one'), true);
+  // Something else says so.
+  await page.setInputFiles('#import-saved-file', { name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+  await page.waitForSelector('.import__saved .sy-banner--danger');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');

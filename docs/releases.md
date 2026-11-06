@@ -14,6 +14,12 @@ done, then here.
   the player lists them, and choosing one plays from there.
 - **App icon shortcuts.** Touch and hold the installed app's icon for Unread, Add and Half
   finished.
+- **Saved articles from other apps.** Add, Import, Saved articles reads the export file
+  of Pocket, Instapaper or Omnivore, says how many articles it found and how many are
+  already here, then adds the rest: unread ones in Read later, finished ones read,
+  starred ones favorites, each with its tags.
+- **"Nothing" where there's nothing.** Counts of zero read as words ("Nothing new to
+  import") wherever Seymour has them, rather than "0 articles".
 
 ## v0.5 — your dashboard, your settings, your way (in progress)
 

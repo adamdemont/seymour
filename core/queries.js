@@ -390,6 +390,13 @@ export const QUERIES = {
     shape: 'value',
     bind: ({ externalId = '', platform = null }) => [platform, externalId],
   },
+  // Which of these links are here already, by story hash (core/saved-import.js).
+  'items.byStories': {
+    sql: `SELECT DISTINCT StoryHash AS story FROM Items WHERE StoryHash IN (SELECT value FROM json_each(?))`,
+    tables: ['Items'],
+    shape: 'rows',
+    bind: ({ stories = [] }) => [JSON.stringify(stories)],
+  },
   'items.externalIds': {
     sql: `SELECT b.ExternalID AS externalId FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ?`,
     tables: ['Items', 'ItemBodies'],
