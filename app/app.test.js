@@ -3641,6 +3641,10 @@ test('the privacy policy and terms are pages of their own, at /privacy and /term
   const res = await page.request.get(served.origin + '/privacy');
   assert.match(res.headers()['content-security-policy'] ?? '', /default-src 'none'|script-src/);
   assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
+  // The first screen links them, at the foot of its sidebar (YouTube's review asks for a
+  // home page that does).
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.frame__side .side__legal a[href="/privacy"]').isVisible(), true);
   // Setup's first step, every sidebar's menu (the phone's drawer) and Settings' sidebar.
   await page.goto(served.origin + '/setup', { waitUntil: 'networkidle' });
   assert.deepEqual(await page.locator('.setup__legal a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), ['/privacy', '/terms']);
