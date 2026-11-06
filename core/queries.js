@@ -15,7 +15,8 @@ export const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.Aut
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy, i.VideoKind AS videoKind,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
-  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
+  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url,
+  i.Severity AS severity, i.EndTime AS endTime`;
 export const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
 const ITEM_FROM = `FROM Items i ${ITEM_JOINS}`;
 
@@ -258,6 +259,15 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ key }) => [key],
   },
+  // A feed's items by their ids in it, with what its feed may change (core/checker.js, updateChanges).
+  'items.byExternalIds': {
+    sql: `SELECT i.Key AS key, b.ExternalID AS externalId, i.Name AS name, b.Summary AS summary, b.Content AS content, i.EndTime AS endTime,
+      i.Severity AS severity, b.AreaText AS area, b.ItemURL AS url
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ? AND b.ExternalID IN (SELECT value FROM json_each(?))`,
+    tables: ['Items', 'ItemBodies'],
+    shape: 'rows',
+    bind: ({ feedId, ids }) => [feedId, JSON.stringify(ids)],
+  },
   // One item with its body, for the reader.
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
@@ -265,7 +275,7 @@ export const QUERIES = {
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
       b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions,
       i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt,
-      i.IsPrerelease AS prerelease
+      i.IsPrerelease AS prerelease, i.Severity AS severity, b.AreaText AS area
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',

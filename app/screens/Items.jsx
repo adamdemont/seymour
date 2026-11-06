@@ -20,7 +20,7 @@ import { fileItems } from '@core/taxonomy.js';
 import { CategoryPicker } from '../components/Filing.jsx';
 import { setHandlers } from '@core/shortcuts.js';
 import { ItemCard } from '../components/ItemCard.jsx';
-import { collapseDuplicates, sortRows } from '@core/duplicates.js';
+import { collapseDuplicates, sortRows, openFirst } from '@core/duplicates.js';
 import { toCsv, toJson, download } from '@core/export-view.js';
 import { exact } from '@core/time.js';
 import { setSetting } from '@core/settings.js';
@@ -197,7 +197,10 @@ export function ItemsScreen() {
   // Duplicates fold into one (0.7.12); a column sort reorders what's loaded (0.7.18).
   const [sortBy, setSortBy] = useState(/** @type {{ column: string, asc: boolean } | null} */ (null));
   const folded = setting('collapse_duplicates') !== false ? collapseDuplicates(loaded) : loaded;
-  const fresh = sortBy ? sortRows(folded, sortBy.column, sortBy.asc) : folded;
+  // A type's list can show what's still open first (alerts and incidents that haven't ended).
+  const openFirstKey = view.startsWith('type:') ? itemType(view.slice(5))?.openFirstSetting : undefined;
+  const ordered = openFirstKey && setting(openFirstKey) !== false ? openFirst(folded, Date.now()) : folded;
+  const fresh = sortBy ? sortRows(folded, sortBy.column, sortBy.asc) : ordered;
   const columns = /** @type {{ feed?: boolean, date?: boolean, length?: boolean }} */ (setting('columns') ?? {});
   const showCol = (/** @type {'feed' | 'date' | 'length'} */ c) => columns[c] !== false && (c !== 'length' || columns.length === true);
   const sortHeader = (/** @type {string} */ column, /** @type {string} */ label, cls = '', span = 1) => (

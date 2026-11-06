@@ -34,12 +34,16 @@ export function ItemCard({ row, href, color, magazine = false, selected = false 
   const exactDates = setting('dates') === 'exact';
   const type = String(row.feedType ?? 'Blogs').toLowerCase();
   // A type can say how much of its summary a card shows (a paper's abstract, 6.1.1).
-  const shapeSetting = itemType(row.type)?.snippetSetting;
+  const plug = itemType(row.type);
+  const shapeSetting = plug?.snippetSetting;
+  // An alert's severity as a band, and faded once it's ended (4.6.1, 5.5.1).
+  const band = plug?.bandSetting && setting(plug.bandSetting) !== false && row.severity ? String(row.severity).toLowerCase() : undefined;
+  const ended = plug?.timed && row.endTime && row.endTime <= Date.now() ? 'true' : undefined;
   const shape = shapeSetting ? String(setting(shapeSetting) ?? '') : null;
   const snippet = summaries && shape !== 'hidden' ? text(row.snippet).slice(0, shape ? 600 : magazine ? 260 : 140) : '';
   const picture = images ? imageOf(row) : null;
   return (
-    <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
+    <article class={`card${magazine ? ' card--magazine' : ''}${row.unread ? ' is-unread' : ''}${selected ? ' is-selected' : ''}`} data-type={type} data-severity={band} data-ended={ended} aria-current={selected ? 'true' : undefined} onClick={(e) => { if (e.target instanceof Element && e.target.closest('button, a')) return; if (openElsewhere(e, row)) return; navigate(href); }}>
       {picture && <img class="card__image" src={imageProxyOn() ? proxyImage('')(picture) : picture} alt="" loading="lazy" referrerpolicy="no-referrer" />}
       <div class="card__body">
         <div class="card__meta meta">

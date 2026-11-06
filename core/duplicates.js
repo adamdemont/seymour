@@ -21,3 +21,17 @@ export function sortRows(/** @type {any[]} */ rows, /** @type {string} */ column
   const key = (/** @type {any} */ r) => (column === 'title' ? String(r.name ?? '').toLowerCase() : column === 'feed' ? String(r.feedName ?? '').toLowerCase() : column === 'length' ? Number(r.words ?? 0) : Number(r.publishedAt ?? 0));
   return [...rows].sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1); });
 }
+
+/**
+ * Items still open first (no end yet, or an end still ahead: alerts and incidents), each
+ * part in the order it came (4.6.1, 5.5.1).
+ * @template {{ endTime?: number | null }} R
+ * @param {R[]} rows
+ * @param {number} now
+ * @returns {R[]}
+ */
+export function openFirst(rows, now) {
+  const ended = (/** @type {R} */ r) => !!r.endTime && r.endTime <= now;
+  const open = rows.filter((r) => !ended(r));
+  return open.length === rows.length || !open.length ? rows : [...open, ...rows.filter(ended)];
+}

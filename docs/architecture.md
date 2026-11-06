@@ -342,7 +342,15 @@ Papers (6.1) added that the feed reader keeps every author when a feed names sev
 (`ParsedItem.authors`) and RSS 1.0's namespaced elements (journals' PRISM), a refinement
 can give an item what only its type has (`ParsedItem.details`, written to
 `ItemBodies.Details`), and an item type can name the setting for how much of its summary a
-card shows (`snippetSetting`).
+card shows (`snippetSetting`). v0.10's Alerts (4.6) and Status pages (5.5) share an item type,
+so a refinement is told the feed's type too (`RefineAbout.feedType`); a type can say its
+items carry their own times (`timed`: an alert's start doesn't make it an Event), name the
+settings for a severity band on its rows (`bandSetting`) and for listing open items first
+(`openFirstSetting`); an item can carry its severity and area (`ParsedItem.severity`,
+`.area`), and ask to update one already here (`ParsedItem.refresh`, an incident's new
+updates; `.replaces`, an alert's update), which the checker sends as a put sent again,
+unread; and a module can do its own work after each round of checks (`Module.afterCheck`:
+expired alerts read and put away, notices for severe ones).
 
 ### What a module can add
 
