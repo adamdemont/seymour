@@ -752,7 +752,7 @@
  {
   "id": "0.9.6",
   "name": "Notifications and counts",
-  "description": "A notice when new items arrive while Seymour is open, and unread counts in the browser tab and on the app icon; touching and holding the installed app's icon offers Unread, Add and Up Next",
+  "description": "A notice when new items arrive while Seymour is open, and unread counts in the browser tab and on the app icon; touching and holding the installed app's icon offers Unread, Add and Half finished",
   "release": "v1"
  },
  {

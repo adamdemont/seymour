@@ -1712,11 +1712,11 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
 const YT_CHANNEL = 'UCHnyfMqiRRG1u-2MsSQLbXA';
 const YT_FEED = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL}`;
 const VIDS = { bridge: 'vidAAAAAAA1', gyro: 'vidBBBBBBB2', short: 'vidCCCCCCC3', old1: 'vidDDDDDDD4', old2: 'vidEEEEEEE5', noEmbed: 'NOEMBED0000' };
-const ytEntry = (id, title, ago, { short = false } = {}) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><yt:channelId>${YT_CHANNEL}</yt:channelId><title>${title}</title>
+const ytEntry = (id, title, ago, { short = false, description = null } = {}) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><yt:channelId>${YT_CHANNEL}</yt:channelId><title>${title}</title>
 <link rel="alternate" href="https://www.youtube.com/${short ? 'shorts/' : 'watch?v='}${id}"/><author><name>Veritasium</name></author>
 <published>${new Date(Date.now() - ago).toISOString()}</published><updated>${new Date(Date.now() - ago).toISOString()}</updated><media:group><media:title>${title}</media:title>
 <media:content url="https://www.youtube.com/v/${id}?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
-<media:thumbnail url="https://i2.ytimg.com/vi/${id}/hqdefault.jpg" width="480" height="360"/><media:description>About ${title}.</media:description></media:group></entry>`;
+<media:thumbnail url="https://i2.ytimg.com/vi/${id}/hqdefault.jpg" width="480" height="360"/><media:description>${description ?? `About ${title}.`}</media:description></media:group></entry>`;
 const ytFeed = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
 <id>yt:channel:${YT_CHANNEL.slice(2)}</id><title>Veritasium</title><link rel="alternate" href="https://www.youtube.com/channel/${YT_CHANNEL}"/>${entries.join('')}</feed>`;
 const listed = (id, title, duration, kind = null) => ({ id, title, description: `About ${title}.`, publishedAt: Date.now() - 400 * 86_400_000, image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, channel: 'Veritasium', duration, kind });
@@ -1890,7 +1890,7 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   assert.match(await page.locator('.feed__facts').textContent(), /Older items fetched/);
   // The YouTube section holds its settings with their defaults.
   await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('.sy-setting').count(), 9);
+  assert.equal(await page.locator('.sy-setting').count(), 15); // nine, and SponsorBlock's six other categories (3.10.11)
   assert.equal(await page.locator('#setting-youtube_privacy').isChecked(), true);
   assert.match(await page.locator('.settings__intro').textContent(), /overlay player/);
   // YouTube's 30-day rule: 21 days on, everything that came from YouTube is fetched again in one request
@@ -2085,6 +2085,51 @@ test('the overlay: a video opens over the reader and plays, marked read; Sponsor
   assert.deepEqual(errors, []);
   yt.ready = false;
   await context.close();
+});
+
+test('3.10.11 and 3.10.12: SponsorBlock\'s other categories are skipped, shown or ignored as set, a shown one marked under the player with its Skip button; a description\'s chapters play from where chosen', { skip, timeout: 120_000 }, async () => {
+  yt.ready = true;
+  yt.feed = ytFeed([ytEntry(VIDS.bridge, 'The bridge', 3600_000, { description: 'Today: a load test.\n0:00 Intro\n0:12 The load test\n0:25 What broke\nThanks for watching!' })]);
+  yt.durations = { [VIDS.bridge]: 40 };
+  yt.kinds = {};
+  yt.pages = { '': { videos: [], next: null, total: 1 } };
+  sb.skipSegments = { [prefixOf(VIDS.bridge)]: [{ videoID: VIDS.bridge, segments: [
+    { segment: [2, 5], category: 'sponsor', actionType: 'skip' },
+    { segment: [6, 9], category: 'intro', actionType: 'skip' }, // Ignore, by default
+    { segment: [14, 20], category: 'selfpromo', actionType: 'skip' }, // Show, by default
+    { segment: [30, 34], category: 'outro', actionType: 'skip' }, // set to Skip below
+  ] }] };
+  const { page, context, outside, errors } = await openWithYouTube('/items/unread');
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('youtube_sb_outro', 'skip'));
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), YT_FEED);
+  await page.goto(served.origin + '/items/type/Video', { waitUntil: 'networkidle' });
+  await page.locator('.card', { hasText: 'The bridge' }).locator('a.items__link').click();
+  await page.waitForSelector('dialog.video.video--full[open] iframe');
+  // The description's chapters, from 0:00, its other lines left out.
+  await page.waitForSelector('dialog.video .video__chapters option', { state: 'attached' });
+  assert.deepEqual(await page.locator('dialog.video .video__chapters option').allTextContents(), ['0:00 Intro', '0:12 The load test', '0:25 What broke']);
+  // Marked under the player: the sponsor, the self-promotion and the outro; not the intro.
+  await page.waitForFunction(() => document.querySelectorAll('dialog.video .video__segment').length === 3);
+  assert.deepEqual(await page.locator('dialog.video .video__segment').evaluateAll((els) => els.map((e) => e.className.split('--')[1])), ['sponsor', 'selfpromo', 'outro']);
+  await told(page, (c) => c[0] === 'seekTo' && c[1] === 5, 'to skip the sponsor');
+  assert.ok(!(await commands(page)).some((c) => c[0] === 'seekTo' && c[1] === 9), 'the intro plays');
+  // The self-promotion is shown, not skipped: its button skips it.
+  await page.waitForSelector('dialog.video .video__skip', { timeout: 15000 });
+  assert.equal(await page.locator('dialog.video .video__skip').textContent(), 'Skip self-promotion');
+  await page.locator('dialog.video .video__skip').click();
+  await told(page, (c) => c[0] === 'seekTo' && c[1] === 20, 'to skip the self-promotion');
+  await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Skipped self-promotion');
+  // A chapter plays from its start; the outro is skipped by itself, set to Skip.
+  await page.locator('dialog.video .video__chapters select').selectOption('2');
+  await told(page, (c) => c[0] === 'seekTo' && c[1] === 25, 'to play What broke');
+  await told(page, (c) => c[0] === 'seekTo' && c[1] === 34, 'to skip the outro');
+  await page.waitForFunction(() => document.querySelector('dialog.video [role="status"]')?.textContent === 'Skipped the outro');
+  await page.locator('dialog.video button[aria-label="Close the video"]').click();
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+  sb.skipSegments = {};
+  yt.ready = false;
 });
 
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {

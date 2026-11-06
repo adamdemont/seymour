@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.6 (in progress)
+
+- **More of SponsorBlock.** Besides sponsors, choose what happens to self-promotion,
+  reminders to like and subscribe, intros, outros, previews and filler: skip them, show
+  them, or leave them alone (Settings, YouTube). Shown ones are marked on a strip under the
+  player, with a Skip button while they play.
+- **Chapters.** When a video's description lists chapters ("0:00 Intro", "4:12 The test"),
+  the player lists them, and choosing one plays from there.
+- **App icon shortcuts.** Touch and hold the installed app's icon for Unread, Add and Half
+  finished.
+
 ## v0.5 — your dashboard, your settings, your way (in progress)
 
 What the Appearance and Accessibility slice adds:

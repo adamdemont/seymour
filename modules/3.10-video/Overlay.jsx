@@ -7,7 +7,8 @@ import { useEffect, useRef } from 'preact/hooks';
 import { t } from '../../core/catalog.js';
 import { setting, setSetting } from '../../core/settings.js';
 import { Icon } from '../../app/components/Icon.jsx';
-import { video, mode, playerState, problem, said, src, STATE, setFrame, frameLoaded, step, neighbor, minimize, expand, toggle, close, command } from './overlay.js';
+import { video, mode, playerState, problem, said, src, STATE, setFrame, frameLoaded, step, neighbor, minimize, expand, toggle, close, command, chapters, marks, inMark, skipMark, seekTo, time, length } from './overlay.js';
+import { chapterAt, stamp } from './chapters.js';
 
 const SIZES = ['small', 'medium', 'large'];
 
@@ -75,6 +76,28 @@ export default function Overlay() {
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerpolicy="strict-origin" />
           )}
         </div>
+        {full && marks.value.length > 0 && length.value > 0 && (
+          // Where the marked parts are (3.10.11): a picture only; the Skip button below acts on them.
+          <div class="video__segments" aria-hidden="true" title={t('video.segments')}>
+            {marks.value.map((s) => <span key={`${s.category}${s.start}`} class={`video__segment video__segment--${s.category}`} style={`left:${(s.start / length.value) * 100}%;width:${Math.max(0.5, ((s.end - s.start) / length.value) * 100)}%`} />)}
+          </div>
+        )}
+        {((full && chapters.value.length !== 0) || inMark.value) && (
+          <div class="video__below">
+            {full && chapters.value.length > 0 && (
+              <label class="caption video__chapters">
+                <span>{t('video.chapter')}</span>
+                <span class="sy-select">
+                  <select class="label" value={String(Math.max(0, chapterAt(chapters.value, time.value)))} onChange={(e) => { const c = chapters.value[Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value)]; if (c) seekTo(c.start); }}>
+                    {chapters.value.map((c, i) => <option key={c.start} value={String(i)}>{`${stamp(c.start)} ${c.title}`}</option>)}
+                  </select>
+                  <Icon name="down" />
+                </span>
+              </label>
+            )}
+            {inMark.value && <button class="sy-btn label video__skip" type="button" onClick={skipMark}>{t('video.skipThis', { what: t(`video.category.${inMark.value.category}`) })}</button>}
+          </div>
+        )}
         {problem.value && v && (
           <p class="caption video__problem" role="alert">{problem.value} <a href={v.url} target="_blank" rel="noopener noreferrer">{t('video.openOnYouTube')}</a></p>
         )}

@@ -21,6 +21,7 @@ export const AJAY = {
   cacheSeconds: { segments: 1800, branding: 3600 },
   maxPrefixes: 12,
   maxBytes: 1024 * 1024,
+  categories: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'preview', 'filler'],
 };
 
 const PREFIX = /^[0-9a-f]{4}$/;
@@ -32,8 +33,8 @@ const refuse = (error, error_description, status) => answer({ error, error_descr
 
 const KINDS = {
   segments: {
-    // Sponsor segments to skip, the only ones Seymour skips so far.
-    upstream: (p) => `${AJAY.api}/api/skipSegments/${p}?${new URLSearchParams({ categories: '["sponsor"]', actionTypes: '["skip"]' })}`,
+    // Sponsors and the six other categories you choose what to do with (3.10.11), to skip.
+    upstream: (p) => `${AJAY.api}/api/skipSegments/${p}?${new URLSearchParams({ categories: JSON.stringify(AJAY.categories), actionTypes: '["skip"]' })}`,
     none: () => [],
     fits: (v) => Array.isArray(v),
   },
@@ -48,7 +49,8 @@ const KINDS = {
 async function one(kind, prefix, origin, ctx) {
   const k = KINDS[kind];
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request(`${origin}/api/svc/ajay/${kind}?v=1&prefix=${prefix}`);
+  // v=2: every category, since 3.10.11 (v=1 held sponsors only).
+  const key = new Request(`${origin}/api/svc/ajay/${kind}?v=2&prefix=${prefix}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) { try { return await kept.json(); } catch { /* a bad copy: ask again */ } }
   let r;
