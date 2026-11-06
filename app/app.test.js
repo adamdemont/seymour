@@ -3361,7 +3361,9 @@ test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sou
   await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  await page.waitForSelector('.add__body .sy-banner--danger');
+  // Only Software's sources are left, and none is asked until it's chosen.
+  await page.waitForSelector('[role="tabpanel"] button:has-text("Search GitHub for “plant hour”")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
   // Its feeds aren't checked.
   const hits = site.podcastHits;
   await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));

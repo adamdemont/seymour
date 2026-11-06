@@ -700,6 +700,7 @@ export default {
   'add.searchTitle': 'Results for “{words}”',
   'add.sources': 'Where to search',
   'add.searchFailed': '{source} isn’t answering. Try again in a moment.',
+  'add.searchThere': 'Search {source} for “{words}”',
   'add.searchNone': 'Nothing was found for “{words}”.',
   'add.episodes': { one: '{n} episode', other: '{n} episodes' },
   'add.findFeed': 'Find its feed',

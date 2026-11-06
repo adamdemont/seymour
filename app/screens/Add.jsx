@@ -75,6 +75,9 @@ function NameSearch({ words, onPick }) {
   const [sources, setSources] = useState(/** @type {SearchPlug[] | null} */ (null));
   const [results, setResults] = useState(/** @type {Record<string, SourceResult>} */ ({}));
   const [tab, setTab] = useState('');
+  // Tabs the person chose themselves: a source that waits is asked only once it's chosen.
+  const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));
+  const choose = (/** @type {string} */ id) => { setTab(id); setChosen((c) => (c.includes(id) ? c : [...c, id])); };
   const asked = useRef(/** @type {{ words: string, ids: Set<string> }} */ ({ words: '', ids: new Set() }));
   const ask = (/** @type {SearchPlug} */ s) => {
     if (asked.current.words === words && asked.current.ids.has(s.id)) return;
@@ -95,6 +98,7 @@ function NameSearch({ words, onPick }) {
       const ready = (await Promise.all(all.map(async (s) => (!s.service || (await serviceUsable(s.service)) ? s : null)))).filter((s) => s !== null);
       if (!alive) return;
       asked.current = { words, ids: new Set() };
+      setChosen([]);
       setSources(ready);
       setResults(Object.fromEntries(ready.map((s) => [s.id, { state: 'waiting', rows: [] }])));
       setTab((cur) => (ready.some((s) => s.id === cur) ? cur : ready.find((s) => !s.lazy)?.id ?? ready[0]?.id ?? ''));
@@ -105,8 +109,8 @@ function NameSearch({ words, onPick }) {
   // A source that waits for its tab is asked once it's chosen.
   useEffect(() => {
     const s = sources?.find((x) => x.id === tab);
-    if (s && results[tab]?.state === 'waiting') ask(s);
-  }, [tab, sources, results[tab]?.state]);
+    if (s && results[tab]?.state === 'waiting' && (!s.lazy || chosen.includes(tab))) ask(s);
+  }, [tab, sources, results[tab]?.state, chosen.join()]);
   if (!sources) return <p class="body add__status" role="status">{t('add.searching', { words })}</p>;
   if (!sources.length) return <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{t('add.error.words')}</span></div>;
   const move = (/** @type {KeyboardEvent} */ e) => {
@@ -115,7 +119,7 @@ function NameSearch({ words, onPick }) {
     if (to === null) return;
     e.preventDefault();
     const next = sources[(to + sources.length) % sources.length];
-    setTab(next.id);
+    choose(next.id);
     /** @type {HTMLElement | null} */ (document.getElementById(`add-tab-${next.id}`))?.focus();
   };
   const shown = results[tab];
@@ -124,13 +128,14 @@ function NameSearch({ words, onPick }) {
       <h2 class="section-title" id="add-search-title">{t('add.searchTitle', { words })}</h2>
       <div class="sy-seg add__sources" role="tablist" aria-label={t('add.sources')} onKeyDown={move}>
         {sources.map((s) => (
-          <button key={s.id} id={`add-tab-${s.id}`} type="button" role="tab" class="label" aria-selected={tab === s.id ? 'true' : 'false'} aria-controls="add-search-panel" tabIndex={tab === s.id ? 0 : -1} onClick={() => setTab(s.id)}>
+          <button key={s.id} id={`add-tab-${s.id}`} type="button" role="tab" class="label" aria-selected={tab === s.id ? 'true' : 'false'} aria-controls="add-search-panel" tabIndex={tab === s.id ? 0 : -1} onClick={() => choose(s.id)}>
             {s.label()}{results[s.id]?.state === 'done' ? ` (${results[s.id].rows.length})` : ''}
           </button>
         ))}
       </div>
       <div id="add-search-panel" role="tabpanel" aria-labelledby={`add-tab-${tab}`}>
-        {(shown?.state === 'looking' || shown?.state === 'waiting') && <p class="body add__status" role="status">{t('add.searching', { words })}</p>}
+        {shown?.state === 'looking' && <p class="body add__status" role="status">{t('add.searching', { words })}</p>}
+        {shown?.state === 'waiting' && <p class="body add__status"><button class="sy-btn label" type="button" onClick={() => choose(tab)}><Icon name="search" />{t('add.searchThere', { source: sources.find((s) => s.id === tab)?.label() ?? '', words })}</button></p>}
         {shown?.state === 'failed' && <p class="body add__status" role="status">{t('add.searchFailed', { source: sources.find((s) => s.id === tab)?.label() ?? '' })}</p>}
         {shown?.state === 'done' && !shown.rows.length && <p class="body add__status" role="status">{t('add.searchNone', { words })}</p>}
         {shown?.state === 'done' && shown.rows.length > 0 && (
