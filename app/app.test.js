@@ -23,7 +23,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 
 // A feed the tests publish on the same origin, so the fetch worker reads it directly.
-const site = { feed: '', etag: '1', podcast: '', piReady: false, relayed: /** @type {string[]} */ ([]), podcastHits: 0, piAsked: /** @type {{ q: string | null, headers: Record<string, any> }[]} */ ([]) };
+const site = { feed: '', etag: '1', podcast: '', piReady: false, oldWorker: '', relayed: /** @type {string[]} */ ([]), podcastHits: 0, piAsked: /** @type {{ q: string | null, headers: Record<string, any> }[]} */ ([]) };
 // The relay's YouTube routes (relay/src/youtube.js), as the video tests set them up: off
 // unless a test turns them on, so no other test asks for lengths.
 const yt = { ready: false, paused: /** @type {string | null} */ (null), asked: /** @type {string[]} */ ([]), durations: /** @type {Record<string, number>} */ ({}), kinds: /** @type {Record<string, string>} */ ({}), pages: /** @type {Record<string, any>} */ ({}), titles: /** @type {Record<string, string>} */ ({}), gone: /** @type {string[]} */ ([]) };
@@ -204,6 +204,15 @@ function serveDist() {
       if (req.headers['if-none-match'] === site.etag) { res.writeHead(304); res.end(); return; }
       res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', etag: site.etag, 'cache-control': 'no-store' });
       res.end(site.feed);
+      return;
+    }
+    // An older service worker, for the test of replacing one (site.oldWorker).
+    if (url.pathname === '/sw.js' && site.oldWorker) { res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); res.end(site.oldWorker); return; }
+    // As Cloudflare's assets answer: an .html file's own address is a redirect to the
+    // address without it, and /index.html to / (html_handling's auto-trailing-slash).
+    if (/\.html$/.test(url.pathname) && existsSync(join(dist, decodeURIComponent(url.pathname)))) {
+      res.writeHead(307, { location: url.pathname.replace(/(index)?\.html$/, '') + url.search, 'cache-control': 'no-store' });
+      res.end();
       return;
     }
     let file = normalize(join(dist, decodeURIComponent(url.pathname)));
@@ -525,6 +534,13 @@ test('installed: the service worker caches the app, so it opens offline with the
   await page.evaluate((url) => window.seymour.subscribe({ url }), served.origin + '/__feed');
   await page.waitForSelector('tr.sy-row');
   await until(page, async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
+  // Opened again from the worker, at a screen's address or the start, the app draws: the
+  // page it keeps is '/', never the redirect Cloudflare answers '/index.html' with.
+  for (const path of ['/feeds', '/']) {
+    const res = await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    assert.equal(res?.fromServiceWorker(), true, `${path} comes from the worker`);
+    await page.waitForSelector('nav.sy-rail');
+  }
   await context.setOffline(true);
   await page.goto(served.origin + '/items/all', { waitUntil: 'load' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
@@ -535,6 +551,35 @@ test('installed: the service worker caches the app, so it opens offline with the
   await context.setOffline(false);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('v0.17.2: a worker from before, which kept the app\'s page as a redirect, is replaced at once, even with a tab of it open, and the app opens again', { skip, timeout: 90_000 }, async () => {
+  // The worker as it was, with this build's files but the page kept as '/index.html'.
+  const files = JSON.parse(/** @type {RegExpMatchArray} */ (readFileSync(join(dist, 'sw.js'), 'utf8').match(/const FILES = .*?\((\[.*?\])\)/s))[1]).map((/** @type {string} */ f) => (f === '/' ? '/index.html' : f));
+  site.oldWorker = readFileSync(join(root, 'app/fixtures/sw-before-v0.17.2.js'), 'utf8').replace("'__VERSION__'", '"before"').replace("'__FILES__'", JSON.stringify(files));
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  try {
+    await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await until(page, () => !!navigator.serviceWorker.controller);
+    // What a person saw: the old worker answers with the redirect it kept, and the browser
+    // won't open it. The privacy policy, which it leaves to the network, still opens.
+    await assert.rejects(page.goto(served.origin + '/items/unread'));
+    const policy = await context.newPage();
+    await policy.goto(served.origin + '/privacy', { waitUntil: 'load' });
+    assert.equal(await policy.evaluate(() => !!navigator.serviceWorker.controller), true);
+    // The new version arrives while that tab is open, and takes over without waiting for it.
+    site.oldWorker = '';
+    await policy.evaluate(async () => { await (await navigator.serviceWorker.getRegistration())?.update(); });
+    await until(policy, async () => { const k = await caches.keys(); return !k.includes('seymour-before') && k.some((n) => n.startsWith('seymour-')); }, undefined, { timeout: 30_000 });
+    const res = await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+    assert.equal(res?.fromServiceWorker(), true);
+    await page.waitForSelector('nav.sy-rail');
+  } finally {
+    site.oldWorker = '';
+    await context.close();
+  }
 });
 
 test('on a phone the sidebar is a drawer with Settings in it', { skip }, async () => {
@@ -3804,6 +3849,13 @@ test('0.8.7: a Google Font for the reading text comes through the relay, shows a
   // Offline, in the reader: the kept font loads from the device.
   const asked = fonts.asked.length;
   await until(page, async () => (await caches.keys()).some((k) => k.startsWith('seymour-')));
+  // Opened again from the worker, at a screen's address or the start, the app draws: the
+  // page it keeps is '/', never the redirect Cloudflare answers '/index.html' with.
+  for (const path of ['/feeds', '/']) {
+    const res = await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    assert.equal(res?.fromServiceWorker(), true, `${path} comes from the worker`);
+    await page.waitForSelector('nav.sy-rail');
+  }
   await context.setOffline(true);
   await page.goto(served.origin + '/items/all/item-test', { waitUntil: 'load' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });

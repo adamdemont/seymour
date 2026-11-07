@@ -12,7 +12,16 @@ const FILES = /** @type {string[]} */ (/** @type {unknown} */ ('__FILES__'));
 const CACHE = `seymour-${VERSION}`;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  event.waitUntil((async () => {
+    await (await caches.open(CACHE)).addAll(FILES);
+    // Versions before v0.17.2 kept the page as '/index.html', which Cloudflare answers with
+    // a redirect: a browser won't open a page from one, so after its first visit the app
+    // didn't open again. Replacing one of those can't wait for its tabs to close.
+    for (const name of await caches.keys()) {
+      if (name === CACHE || !name.startsWith('seymour-')) continue;
+      if ((await (await caches.open(name)).match('/index.html'))?.redirected) { await self.skipWaiting(); return; }
+    }
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -35,18 +44,19 @@ self.addEventListener('fetch', (event) => {
   // The privacy policy and terms are pages of their own, not the app's (app/public).
   if (/^\/(privacy|terms)(\.html)?\/?$/.test(url.pathname)) return;
   const isPage = req.mode === 'navigate' || req.destination === 'document';
-  const path = isPage ? '/index.html' : url.pathname;
+  const path = isPage ? '/' : url.pathname;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(path, { ignoreSearch: true });
-    if (hit) return hit;
+    // A page must never be answered with a redirect, which the browser refuses to open.
+    if (hit && !(isPage && hit.redirected)) return hit;
     try {
       const fresh = await fetch(req);
       // Files Vite names by their hash never change, so any it loads later can be kept too.
       if (fresh.ok && url.pathname.startsWith('/assets/')) cache.put(path, fresh.clone());
       return fresh;
     } catch (e) {
-      if (isPage) { const page = await cache.match('/index.html'); if (page) return page; }
+      if (isPage && hit) return new Response(await hit.blob(), { status: hit.status, statusText: hit.statusText, headers: hit.headers });
       throw e;
     }
   })());

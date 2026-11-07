@@ -30,9 +30,16 @@ r = await call(req('/api/auth/token', { method: 'GET', body: undefined }));
 assert.equal(r.status, 405);
 r = await call(new Request(O + '/api/nothing'));
 assert.equal(r.status, 404);
-// A path that isn't a file is a screen's address: the app's page, with its headers.
-const assets = { fetch: async (/** @type {Request} */ q) => (new URL(q.url).pathname === '/index.html' ? new Response('<!doctype html>app', { headers: { 'content-type': 'text/html' } }) : new Response('asset 404', { status: 404 })) };
+// A path that isn't a file is a screen's address: the app's page, with its headers. The
+// assets answer as Cloudflare's do: the page at '/', and '/index.html' a redirect to it.
+const assets = { fetch: async (/** @type {Request} */ q) => {
+  const path = new URL(q.url).pathname;
+  if (path === '/') return new Response('<!doctype html>app', { headers: { 'content-type': 'text/html' } });
+  if (path === '/index.html') return new Response(null, { status: 307, headers: { location: '/' } });
+  return new Response('asset 404', { status: 404 });
+} };
 r = await worker.fetch(new Request(O + '/items/unread'), { ...env, ASSETS: assets }); assert.equal(r.status, 200); assert.equal(await r.text(), '<!doctype html>app');
+assert.equal(r.headers.get('content-type'), 'text/html'); assert.equal(r.headers.get('location'), null);
 assert.match(r.headers.get('content-security-policy') || '', /trusted-types seymour-item/);
 assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
 // A missing file stays a 404, and a spike's address is served as it is, with no app headers.
