@@ -16,7 +16,7 @@ import software from './module.js';
 import settings from './settings.js';
 import { versionOf, versionOfTag, tagInUrl, isPrerelease, looksLikeRelease } from './versions.js';
 import { releaseFeedOf, releaseId } from './addresses.js';
-import { markdownToHtml } from './markdown.js';
+import { markdownToHtml } from '../../core/markdown.js';
 
 // The platform parts reach the library client through the core's fetcher, which the app's
 // build gives the worker's address (`?worker&url`) and the schema (`?raw`); in Node they

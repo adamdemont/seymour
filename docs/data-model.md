@@ -892,7 +892,7 @@ from the relay, never kept in the library); 0.12.1 American English.
 | --- | --- | --- |
 | 2.1, 2.2, 2.3 | Social, Forums, Images | `Feeds.FeedType`; their items are posts, discussions and images |
 | 2.1.1 | Social posts | `Items.ThreadExternalID` (the conversation's first post; a post that starts one, its own id), `ItemBodies.ParentExternalID`, `ItemBodies.RepostOf` as `{ kind: 'boost' \| 'quote', author, handle, url, at, text }` (a quote's words in `text`), `ItemBodies.Media` (a video's preview with `video`: its address), `ItemBodies.Details` as `{ post: { handle, replyTo: { handle, url, account, self }, cw, card: { url, title, description, image }, poll: { options, closes } } }` (v0.12) |
-| 2.2.1 | Messages | `Items.ThreadExternalID`, `ItemBodies.ParentExternalID` |
+| 2.2.1 | Messages | `Items.ThreadExternalID` (a thread on a site whose conversations Seymour reads: `<site>#<kind>:<id>`), and `ItemBodies.Details` as `{ forum: { kind, origin, id }, thread: { messages: [{ id, parent, author, at, html }], count, at } }`: the whole conversation as last read (v0.14) |
 | 2.2.3 | Forum detection by known sites | `Feeds.Platform` |
 | 2.2.4 | Forum platform fingerprinting | `Feeds.Platform` |
 | 2.2.5 | Full forum history | `Feeds.Platform`, `Feeds.PlatformID`, `Feeds.OlderItemsFetchedAt` |

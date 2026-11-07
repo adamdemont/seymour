@@ -849,3 +849,19 @@ tr.sy-row[data-severity] > td:first-child { box-shadow: inset 4px 0 0 var(--sev)
 .event__next { margin: 0; padding-left: calc(var(--icon-size) + var(--space-2)); list-style: none; display: grid; gap: var(--space-0-5); color: var(--ink-2); }
 .event__where { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .event__add { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* A discussion's conversation (2.2.1): replies indented a step under what they answer */
+.conversation { margin: var(--space-4) 0; }
+.conversation__bar { display: flex; align-items: center; gap: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); }
+.conversation__title { margin: 0; }
+.conversation__problem { color: var(--danger); }
+.conversation__list { margin: 0; padding: 0; list-style: none; }
+.conversation__message { --step: 18px; margin-left: calc(var(--depth, 0) * var(--step)); padding: var(--space-2) 0 var(--space-2) var(--space-3); border-left: 2px solid var(--rule); }
+.conversation__message[data-depth="0"] { border-left-color: var(--type-forums); margin-top: var(--space-2); }
+.conversation__who { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-1); }
+.conversation__text { overflow-wrap: anywhere; }
+.conversation__text p { margin: 0 0 var(--space-2); }
+.conversation__text p:last-child { margin-bottom: 0; }
+.conversation__text pre { white-space: pre-wrap; }
+.conversation__more { margin-top: var(--space-1); }
+@media (max-width: 599px) { .conversation__message { --step: 10px; padding-left: var(--space-2); } }

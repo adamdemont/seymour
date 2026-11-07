@@ -4,6 +4,21 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.14 — forums (in progress)
+
+- **Forums of every kind.** Hacker News, Lobsters, Lemmy and PieFed communities, Mbin,
+  Discourse forums, Stack Exchange and Microsoft Tech Community are known by their feeds,
+  and forums run on phpBB, XenForo, NodeBB, Flarum, Invision Community, vBulletin,
+  Vanilla, MyBB, Simple Machines or Khoros by what their feeds say. In Add, search Hacker
+  News by words, Lemmy's communities, or Stack Overflow's tags.
+- **Whole conversations.** A thread from Hacker News, Lobsters, Lemmy or Discourse opens
+  with its whole conversation, each reply under what it answers; replies deeper than four
+  levels fold under a button (Settings, Forums). It's kept, so it reads offline.
+- **Downloaded whole.** A thread downloads as one document, Word by default, with every
+  reply, read again first so nothing's missing.
+- **History.** Following a Discourse forum or a Lemmy community brings its earlier threads
+  too.
+
 ## v0.13 — calendars (in progress)
 
 - **Calendars, by their address.** Paste a calendar file's address, a `webcal://` link or
