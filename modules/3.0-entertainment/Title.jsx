@@ -1,7 +1,8 @@
-// A title's page (docs/screens.md, "A title"; 3.0.2 to 3.0.4): its cover and details from
+// A title's page (docs/screens.md, "A title"; 3.0.2 to 3.0.5): its cover and details from
 // the source, read again when they're a month old; the list it's on, with when you started
-// and finished it; your rating in half stars, notes, favorite, category and tags; its
-// section's own part (a book's pages and subjects); a link to it at the source.
+// and finished it; your rating in half stars, notes, favorite, category and tags; Follow,
+// for a title its source can follow, with its releases coming and lately; its section's
+// own part (a book's pages and subjects); a link to it at the source.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../core/catalog.js';
@@ -17,7 +18,8 @@ import { EmptyState } from '../../app/components/EmptyState.jsx';
 import { CategoryPicker, TagPicker } from '../../app/components/Filing.jsx';
 import { Cover } from './Cover.jsx';
 import { Stars, ratingText } from './Stars.jsx';
-import { LISTS, REFRESH_AFTER, favorite, finishedAgain, listName, listOf, notesToText, parse, rate, refreshTitle, saveNotes, sectionOf, setList, trashTitle } from './titles.js';
+import { LISTS, REFRESH_AFTER, favorite, finishedAgain, listName, listOf, notesToText, parse, rate, refreshTitle, saveNotes, sectionOf, setList, trashTitle,
+  addTitle, canFollow, followAddress, followTitle, unfollowTitle, dayOf, startOfToday } from './titles.js';
 
 /** @typedef {import('../../core/modules.js').ListId} ListId */
 
@@ -100,7 +102,9 @@ export default function TitleScreen() {
               </div>
             </section>
             {title.description && <div class="body title-page__description">{String(title.description).split(/\n\s*\n/).map((p, i) => <p key={i}>{p.trim()}</p>)}</div>}
-            {section?.titlePart && <TitlePart loader={section.titlePart} title={{ ...title, details }} />}
+            <Follow title={title} />
+            {section?.titlePart && <TitlePart loader={section.titlePart} title={{ ...title, details }}
+              add={(/** @type {import('../../core/modules.js').FoundTitle} */ found, /** @type {ListId | null} */ to) => addTitle({ section: section.section, source: title.source, found, list: to })} />}
             <Notes title={title} />
             <div class="title-page__filing">
               <CategoryPicker id="title-filing" value={title.categoryKey ?? null} onChange={(k) => fileTitle(title.key, k)} compact />
@@ -121,6 +125,55 @@ export default function TitleScreen() {
   );
 }
 
+/** Follow (3.0.5): a title its source can follow, with its releases coming and lately. @param {{ title: any }} props */
+function Follow({ title }) {
+  const address = followAddress(title);
+  const q = useQuery('titles.releases', { feedKey: title.feedKey ?? '' });
+  const [busy, setBusy] = useState(false);
+  if (!address) return null;
+  const following = !!title.feedKey && title.feedStatus === 'Active';
+  const rows = /** @type {any[]} */ (q.result.value ?? []);
+  const today = startOfToday();
+  const ahead = rows.filter((r) => r.start >= today).reverse().slice(0, 5);
+  const lately = rows.filter((r) => !(r.start >= today)).slice(0, 3);
+  async function follow() {
+    setBusy(true);
+    try {
+      const r = await followTitle(title);
+      notify(r.ok ? t('entertainment.follow.done', { name: title.name }) : r.reason ?? t('entertainment.follow.failed'), { kind: r.ok ? 'ok' : 'warn' });
+    } finally { setBusy(false); }
+  }
+  const releases = (/** @type {any[]} */ list) => (
+    <ul class="releases">
+      {list.map((r) => (
+        <li key={r.key} class="releases__one"><a href={`/item/${encodeURIComponent(r.key)}`}>{r.name}</a><span class="meta sy-num">{dayOf(r.start, !!r.allDay)}</span></li>
+      ))}
+    </ul>
+  );
+  return (
+    <section class="title-page__follow" aria-labelledby="follow-head">
+      <h2 class="section-title title-page__followHead" id="follow-head">{t('entertainment.follow.title')}</h2>
+      {!canFollow() && <p class="caption muted">{t('entertainment.follow.needsCalendars')} <a href="/settings/modules">{t('app.moduleOff.open')}</a></p>}
+      {canFollow() && following && (
+        <div class="title-page__row">
+          <span class="label title-page__following"><Icon name="check" />{t('entertainment.follow.following')}</span>
+          <a class="sy-btn sy-btn--quiet label" href={`/feeds/${encodeURIComponent(title.feedKey)}`}>{t('entertainment.follow.feed')}</a>
+          <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => unfollowTitle(title)}>{t('entertainment.follow.stop')}</button>
+        </div>
+      )}
+      {canFollow() && !following && (
+        <>
+          <p class="caption muted">{t('entertainment.follow.text')}</p>
+          <button class="sy-btn label title-page__followButton" type="button" disabled={busy} onClick={follow}><Icon name="plus" />{busy ? t('entertainment.follow.busy') : t('entertainment.follow.button')}</button>
+        </>
+      )}
+      {following && !ahead.length && !lately.length && <p class="caption muted">{t('entertainment.follow.none')}</p>}
+      {following && ahead.length > 0 && <><h3 class="label">{t('entertainment.follow.ahead')}</h3>{releases(ahead)}</>}
+      {following && lately.length > 0 && <><h3 class="label">{t('entertainment.follow.lately')}</h3>{releases(lately)}</>}
+    </section>
+  );
+}
+
 /** Notes (3.0.4): kept as you type stops, the way an item's are. @param {{ title: any }} props */
 function Notes({ title }) {
   const [text, setText] = useState(/** @type {string | null} */ (null));
@@ -136,13 +189,14 @@ function Notes({ title }) {
 }
 
 /** @typedef {NonNullable<import('../../core/modules.js').TitleSectionPlug['titlePart']>} PartLoader */
-/** A section's own part of the page (a book's pages and subjects), loaded the first time. @param {{ loader: PartLoader, title: any }} props */
-function TitlePart({ loader, title }) {
+/** @typedef {import('../../core/modules.js').AddTitle} AddTitle */
+/** A section's own part of the page (a book's pages and subjects), loaded the first time. @param {{ loader: PartLoader, title: any, add: AddTitle }} props */
+function TitlePart({ loader, title, add }) {
   const [Part, setPart] = useState(/** @type {any} */ (null));
   useEffect(() => {
     let alive = true;
     loadPart(loader).then((p) => { if (alive) setPart(() => p); });
     return () => { alive = false; };
   }, [loader]);
-  return Part ? <Part title={title} /> : null;
+  return Part ? <Part title={title} add={add} /> : null;
 }

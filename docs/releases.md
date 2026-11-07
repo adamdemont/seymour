@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.16 — music, and new releases (in progress)
+
+- **Music.** Find an artist, an album or a song by name (or paste its MusicBrainz address)
+  in Entertainment → Music, with album covers, and put it on Want to Listen, Listening or
+  Listened. An artist's page shows where it's from, its years and genres, and its albums
+  and EPs, each to add to a list.
+- **Follow new releases.** On an artist's page, Follow new releases: its albums, EPs and
+  singles from the last year and those announced arrive in Calendars as events on their
+  release dates, checked once a day. The page lists what's coming and what came lately,
+  and the shelf shows each followed artist's next release. Stop following keeps what came.
+
 ## v0.15 — entertainment and books (in progress)
 
 - **The Entertainment tab.** Books, and later films, shows, music and games, followed by

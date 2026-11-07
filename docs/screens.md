@@ -353,6 +353,12 @@ free audiobook) and a link to it at the source. Follow (3.0.5) and Where to watc
 come with the sections that need them. With Entertainment off in Modules, the rail's tab
 goes and its addresses say how to turn it on again.
 
+v0.16 adds Music (docs/modules/3.4-music.md) and Follow (3.0.5): an artist's page has Follow
+new releases, then Following with Its feed and Stop following, and its releases coming and
+lately, each opening its event; a followed title's next release shows under its cover
+("Next: Nov 28") and in the table's Next release column. An artist's page lists its albums
+and EPs, when asked, each with Add to.
+
 ## Organize
 
 `/organize/...` (0.5.3).

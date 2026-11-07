@@ -8,8 +8,10 @@ import { library } from '../../core/library.js';
 import { keyFor } from '../../db/keys.js';
 import { notify } from '../../core/notices.js';
 import { t } from '../../core/catalog.js';
-import { titleSections, loadPart } from '../../core/modules.js';
+import { titleSections, loadPart, feedType } from '../../core/modules.js';
 import { serviceUsable } from '../../core/services.js';
+import { unsubscribe, resubscribe } from '../../core/feed-actions.js';
+import { formatDate } from '../../core/time.js';
 
 /** @typedef {import('../../core/modules.js').ListId} ListId */
 /** @typedef {import('../../core/modules.js').FoundTitle} FoundTitle */
@@ -160,6 +162,55 @@ export async function refreshTitle(title) {
   });
   await library.change([{ o: 'set', t: 'Titles', k: title.key, v: aboutOf(merged, Date.now()) }]);
   return 'refreshed';
+}
+
+/* ------------------------------------------------------------------ following (3.0.5) */
+
+/** A release's day, as its source dates it: an all-day date is the same day everywhere, so it's read in UTC. */
+export function dayOf(/** @type {number} */ ms, allDay = true, now = Date.now()) {
+  const sameYear = new Date(ms).getUTCFullYear() === new Date(now).getUTCFullYear();
+  return formatDate({ month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }), ...(allDay ? { timeZone: 'UTC' } : {}) }, new Date(ms));
+}
+
+/** The start of today, as all-day dates are kept (UTC midnight): releases from then on are still to come. */
+export function startOfToday(now = new Date()) {
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+/** Following needs the Calendars feed type: a title's new releases arrive as events on their dates. */
+export const canFollow = () => !!feedType('Calendars');
+
+/** The address a title's new releases arrive from, when its source can follow it. */
+export const followAddress = (/** @type {any} */ title) => sectionOf(title.section)?.sources.find((s) => s.id === title.source)?.follow?.(title.sourceId) ?? null;
+
+/**
+ * Follows a title for its new releases (3.0.5): subscribes to its source's feed of them,
+ * a Calendars feed checked once a day, and links it to the title (Titles.FeedID). A feed
+ * you'd stopped following picks up again.
+ * @returns {Promise<{ ok: boolean, key?: string, reason?: string }>}
+ */
+export async function followTitle(/** @type {any} */ title) {
+  const url = followAddress(title);
+  if (!url || !canFollow()) return { ok: false };
+  const name = t('entertainment.follow.feedName', { name: title.name });
+  const r = await library.request('subscribe', { url, type: 'Calendars', name }, { write: true });
+  if (!r?.ok && !r?.already) return { ok: false, reason: r?.reason };
+  if (r.already) {
+    const feed = await library.query('feeds.byUrl', { url });
+    if (feed?.status === 'Unsubscribed') await resubscribe(r.key, feed.name);
+  } else {
+    // Releases are announced weeks ahead: once a day is plenty, and kind to the source.
+    await library.change([{ o: 'set', t: 'Feeds', k: r.key, v: { CheckEveryMinutes: 1440, SendNotices: null } }]);
+  }
+  await library.change([{ o: 'set', t: 'Titles', k: title.key, v: { FeedID: r.key } }]);
+  return { ok: true, key: r.key };
+}
+
+/** Stops following (3.0.5): the feed stops being checked, its releases so far stay. */
+export async function unfollowTitle(/** @type {any} */ title) {
+  if (!title.feedKey) return;
+  await unsubscribe(title.feedKey, t('entertainment.follow.feedName', { name: title.name }));
+  await library.change([{ o: 'set', t: 'Titles', k: title.key, v: { FeedID: null } }]);
 }
 
 /** A JSON column as an object, or null. */
