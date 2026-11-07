@@ -27,6 +27,8 @@ export default {
   'entertainment.column.rating': 'Rating',
   'entertainment.column.released': 'Released',
   'entertainment.column.changed': 'Changed',
+  'entertainment.column.next': 'Next release',
+  'entertainment.next': 'Next: {when}',
   'entertainment.rating.stars': { one: '{n} star', other: '{n} stars' },
   'entertainment.rating.none': 'Not rated',
 
@@ -77,6 +79,22 @@ export default {
   'entertainment.title.atSource': 'On {source}',
   'entertainment.title.from': 'Details from {source}, {when}',
   'entertainment.title.added': 'Added {when}',
+
+  // Follow (3.0.5).
+  'entertainment.follow.title': 'New releases',
+  'entertainment.follow.text': 'Follow it, and its new releases arrive as events in Calendars on their dates, checked once a day.',
+  'entertainment.follow.button': 'Follow new releases',
+  'entertainment.follow.busy': 'Following…',
+  'entertainment.follow.done': 'Following {name}: its new releases arrive in Calendars',
+  'entertainment.follow.failed': 'Couldn’t follow it just now. Try again in a moment.',
+  'entertainment.follow.following': 'Following',
+  'entertainment.follow.feed': 'Its feed',
+  'entertainment.follow.stop': 'Stop following',
+  'entertainment.follow.none': 'Nothing new in the last year, and nothing announced yet.',
+  'entertainment.follow.ahead': 'Coming',
+  'entertainment.follow.lately': 'Lately',
+  'entertainment.follow.needsCalendars': 'Following new releases needs Calendars, which is off.',
+  'entertainment.follow.feedName': '{name}: new releases',
 
   // Settings → Entertainment.
   'settings.section.entertainment': 'Entertainment',

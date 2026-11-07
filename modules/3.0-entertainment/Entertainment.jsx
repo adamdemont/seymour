@@ -13,7 +13,7 @@ import { when } from '../../core/time.js';
 import { Sidebar, MenuButton } from '../../app/components/Drawer.jsx';
 import { Icon } from '../../app/components/Icon.jsx';
 import { EmptyState } from '../../app/components/EmptyState.jsx';
-import { LISTS, STATUS, listName, listOf, sectionOf } from './titles.js';
+import { LISTS, STATUS, listName, listOf, sectionOf, dayOf, startOfToday } from './titles.js';
 import { FindTitle } from './Find.jsx';
 import { Cover } from './Cover.jsx';
 import { StarsShown } from './Stars.jsx';
@@ -43,8 +43,12 @@ export default function EntertainmentScreen() {
   // /entertainment, or a section that's gone, opens the first section.
   useEffect(() => { if (!section && sections[0]) navigate(`/entertainment/${sections[0].slug}`, { replace: true }); }, [slug, sections.length]);
   const counts = useQuery('titles.counts');
-  const q = useQuery('titles.section', { section: section?.section ?? '', status: list ? STATUS[list] : null });
-  const [words, setWords] = useState(route.value.query.get('find') ?? '');
+  const q = useQuery('titles.section', { section: section?.section ?? '', status: list ? STATUS[list] : null, from: startOfToday() });
+  // What's being found belongs to the section it was typed in, so moving to another
+  // section never asks that section's sources the same words.
+  const [found, setFound] = useState({ slug, words: route.value.query.get('find') ?? '' });
+  const words = found.slug === slug ? found.words : '';
+  const setWords = (/** @type {string} */ w) => setFound({ slug, words: w });
   const [box, setBox] = useState(words);
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   // A new section starts without a search, unless the address asks for one (Add's link).
@@ -66,6 +70,7 @@ export default function EntertainmentScreen() {
   const all = /** @type {any[]} */ (q.result.value ?? []);
   const rows = (list || setting('entertainment_dropped_in_all') ? all : all.filter((r) => r.status !== STATUS.dropped)).slice().sort(ORDER[sort]);
   const title = list ? listName(section, list) : section.label();
+  const following = rows.some((r) => r.following);
   const find = (/** @type {Event} */ e) => { e.preventDefault(); setWords(box.trim()); };
   return (
     <>
@@ -107,6 +112,7 @@ export default function EntertainmentScreen() {
                       <StarsShown rating={r.rating} />
                       {r.favorite && <Icon name="star" label={t('entertainment.favorite')} class="shelf__favorite" />}
                     </span>
+                    {r.next && <span class="caption shelf__next">{t('entertainment.next', { when: dayOf(r.next) })}</span>}
                   </a>
                 </li>
               ))}
@@ -120,6 +126,7 @@ export default function EntertainmentScreen() {
                   {!list && <th class="label">{t('entertainment.column.list')}</th>}
                   <th class="label">{t('entertainment.column.rating')}</th>
                   <th class="label">{t('entertainment.column.released')}</th>
+                  {following && <th class="label">{t('entertainment.column.next')}</th>}
                   <th class="label">{t('entertainment.column.changed')}</th>
                 </tr>
               </thead>
@@ -131,6 +138,7 @@ export default function EntertainmentScreen() {
                     {!list && <td class="meta">{listOf(r.status) ? listName(section, /** @type {ListId} */ (listOf(r.status))) : ''}</td>}
                     <td><StarsShown rating={r.rating} /></td>
                     <td class="meta sy-num">{r.released ? String(r.released).slice(0, 4) : ''}</td>
+                    {following && <td class="meta">{r.next ? dayOf(r.next) : ''}</td>}
                     <td class="meta">{when(r.statusAt ?? r.createdAt)}</td>
                   </tr>
                 ))}

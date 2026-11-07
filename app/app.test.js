@@ -3098,7 +3098,7 @@ test('3.0.1 to 3.0.4, 3.1.1 and 3.1.4: books found by words go on lists; a book\
   await page.waitForURL('**/entertainment/books');
   assert.equal(await page.locator('.frame__rail a[href="/entertainment"]').getAttribute('aria-current'), 'page');
   await page.waitForSelector('.sy-empty:has-text("Nothing in Books yet")');
-  assert.deepEqual(await page.locator('.frame__side .side__cat .sy-side__name').allTextContents(), ['Want to Read', 'Reading', 'On hold', 'Read', 'Dropped']);
+  assert.deepEqual(await page.locator('.frame__side a[href^="/entertainment/books/"] .sy-side__name').allTextContents(), ['Want to Read', 'Reading', 'On hold', 'Read', 'Dropped']);
   // Find a title: what Open Library has, each with Add to.
   await page.fill('#find-title-box', 'austen');
   await page.press('#find-title-box', 'Enter');
@@ -3176,11 +3176,106 @@ test('3.0.1 to 3.0.4, 3.1.1 and 3.1.4: books found by words go on lists; a book\
   await page.locator('#add-title-box').press('Enter');
   await page.waitForURL('**/entertainment/books?find=emma');
   await page.waitForSelector('.find__found .find__on:has-text("On Read")');
-  // With Books off, the tab says how to bring a section back; Entertainment stays.
+  // With Books off, the tab opens the next section; with every section off, it says how to bring one back.
   await page.evaluate(() => window.seymour.switchModule('3.1', false));
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForURL('**/entertainment/music');
+  await page.evaluate(() => window.seymour.switchModule('3.4', false));
   await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
   await page.waitForSelector('.sy-empty:has-text("No sections are on")');
   await page.evaluate(() => window.seymour.switchModule('3.1', true));
+  await page.evaluate(() => window.seymour.switchModule('3.4', true));
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.16: Music, and following for new releases */
+
+// MusicBrainz as the tests fake it: Radiohead found by name, its page's details, its
+// albums, and its releases of the last year and ahead (one in three weeks, one in March).
+const RH = 'a74b1b7f-71a5-4011-9441-d0b5e4122711';
+const RH_CREDIT = [{ name: 'Radiohead', artist: { id: RH, name: 'Radiohead' }, joinphrase: '' }];
+const RH_ARTIST = { id: RH, name: 'Radiohead', type: 'Group', area: { name: 'United Kingdom' }, 'life-span': { begin: '1985' }, score: 100, genres: [{ name: 'alternative rock', count: 20 }] };
+
+test('3.4 and 3.0.5: Radiohead found by name and put on a list; its page reads MusicBrainz, lists its albums to add, and follows its new releases as a Calendars feed with no file, checked from MusicBrainz alone; the shelf shows its next release; stopping keeps what came', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  const soon = new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
+    const at = `${u.host}${u.pathname}`;
+    if (at === 'musicbrainz.org/ws/2/artist') { asked.push('search artists'); return answer({ artists: [RH_ARTIST] }); }
+    if (at === 'musicbrainz.org/ws/2/recording') return answer({ recordings: [] });
+    if (at === `musicbrainz.org/ws/2/artist/${RH}`) { asked.push('artist'); return answer({ ...RH_ARTIST, genres: [{ name: 'art rock', count: 5 }, { name: 'alternative rock', count: 20 }] }); }
+    if (at === 'musicbrainz.org/ws/2/release-group') {
+      const q = u.searchParams.get('query') ?? '';
+      if (q.startsWith(`arid:${RH}`)) {
+        asked.push('releases');
+        return answer({ 'release-groups': [
+          { id: '00000000-0000-0000-0000-0000000000a1', title: 'A New Album', 'primary-type': 'Album', 'first-release-date': soon, 'artist-credit': RH_CREDIT },
+          { id: '00000000-0000-0000-0000-0000000000a2', title: 'A Single', 'primary-type': 'Single', 'first-release-date': new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10), 'artist-credit': RH_CREDIT },
+        ] });
+      }
+      if (u.searchParams.get('artist') === RH) return answer({ 'release-groups': [{ id: 'b1392450-e666-3926-a536-22c65f834433', title: 'OK Computer', 'primary-type': 'Album', 'first-release-date': '1997-05-21', 'artist-credit': RH_CREDIT }] });
+      return answer({ 'release-groups': [] });
+    }
+    if (u.host === 'coverartarchive.org') return route.fulfill({ status: 404, headers: cors, body: '' });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/entertainment/music', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  assert.deepEqual(await page.locator('.frame__side .ent__section .sy-side__name').allTextContents(), ['Books', 'Music']);
+  await page.fill('#find-title-box', 'radiohead');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found', { timeout: 20000 });
+  assert.deepEqual(await page.locator('.find__found .item-title').allTextContents(), ['Radiohead']);
+  assert.equal(await page.locator('.find__found .find__meta').textContent(), 'Group · United Kingdom · 1985');
+  await page.locator('.find__found select').selectOption('want');
+  await page.locator('.find__found .find__on:has-text("On Want to Listen")').click();
+  await page.waitForURL('**/entertainment/music/title/**');
+  // Its page: MusicBrainz's details, then its albums to put on a list.
+  await page.waitForSelector('.book__subject:has-text("art rock")');
+  assert.ok(asked.includes('artist'));
+  assert.match(await page.locator('.book__facts').textContent() ?? '', /Kind\s*Group.*From\s*United Kingdom.*Active\s*1985/);
+  await page.locator('button', { hasText: 'Show albums and EPs' }).click();
+  await page.waitForSelector('.music__list .find__found');
+  await page.locator('.music__list select').selectOption('done');
+  await until(page, () => window.seymour.library.query('titles.section', { section: 'Music', status: 'Done' }).then((r) => r.length === 1 && r[0].name === 'OK Computer' && r[0].kind === 'Album'));
+  // Follow: a Calendars feed with no file, its releases events on their dates.
+  assert.ok(!asked.includes('releases'));
+  await page.locator('button', { hasText: 'Follow new releases' }).click();
+  await page.waitForSelector('.title-page__following');
+  const title = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Music', status: 'Want to' }).then((r) => r[0]));
+  const one = await page.evaluate((key) => window.seymour.library.query('titles.one', { key }), title.key);
+  const feed = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), one.feedKey);
+  assert.deepEqual([feed.name, feed.type, feed.format, feed.platform, feed.platformId, feed.checkEvery], ['Radiohead: new releases', 'Calendars', 'API', 'MusicBrainz', RH, 1440]);
+  await page.waitForSelector('.releases__one');
+  assert.deepEqual(await page.locator('.releases__one a').allTextContents(), ['A New Album', 'A Single']);
+  assert.deepEqual(await page.locator('.title-page__follow h3').allTextContents(), ['Coming', 'Lately']);
+  // Checked again from MusicBrainz alone: nothing asked of its page, no problem logged.
+  const before = asked.filter((a) => a === 'releases').length;
+  await page.evaluate(() => window.seymour.library.request('check', { all: true, fresh: true }, { write: true }));
+  assert.equal(asked.filter((a) => a === 'releases').length, before + 1);
+  assert.deepEqual(await page.evaluate(() => window.seymour.library.query('problems.open').then((r) => r.map((p) => p.code))), []);
+  // The shelf shows its next release.
+  await page.goto(served.origin + '/entertainment/music/want', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__next');
+  assert.match(await page.locator('.shelf__next').textContent() ?? '', /^Next: [A-Z][a-z]{2} \d{1,2}/);
+  // Stopping keeps the releases that came; the title is no longer linked to the feed.
+  await page.goto(`${served.origin}/entertainment/music/title/${encodeURIComponent(title.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Stop following' }).click();
+  await page.waitForSelector('button:has-text("Follow new releases")');
+  assert.equal(await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }).then((f) => f.status), one.feedKey), 'Unsubscribed');
+  assert.equal(await page.evaluate((feedKey) => window.seymour.library.query('items.feed', { feedKey }).then((r) => r.length), one.feedKey), 2);
   assert.deepEqual(outside, []);
   assert.deepEqual(errors, []);
   await context.close();
@@ -3959,7 +4054,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange', 'openLibrary', 'librivox']);
+    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange', 'openLibrary', 'librivox', 'musicBrainz']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);

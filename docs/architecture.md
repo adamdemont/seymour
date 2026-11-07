@@ -377,7 +377,9 @@ v0.15's Entertainment (3.0) and Books (3.1) gave modules screens of their own
 (`Module.screens`, loaded the first time they open; the rail's tab shows while the module
 is on) and the Entertainment tab's sections (`TitleSectionPlug`: a section's lists' words,
 where its titles are found, and its part of a title's page), and put titles in the Trash
-and the category and tag pickers.
+and the category and tag pickers. v0.16's Music (3.4) let a platform's feeds have no file
+(`PlatformPlug.fileless`: an artist's MusicBrainz page, read only by `latest`, which names
+the feed too), for Follow for new releases (3.0.5).
 
 ### What a module can add
 

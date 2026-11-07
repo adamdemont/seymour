@@ -93,6 +93,11 @@ import { addQueries } from './queries.js';
  * @property {string} [service] the Connections service it uses: off, its tab goes
  * @property {() => Promise<{ default: { search: (words: string) => Promise<FoundTitle[]>, refresh?: (sourceId: string) => Promise<FoundTitle | null> } }>} run
  *   its search (and a title's details again), loaded when first used
+ * @property {(sourceId: string) => string | null} [follow] the address of the feed a title's new releases arrive in (3.0.5): a
+ *   fileless platform's page (an artist's at MusicBrainz); null for a title that can't be followed
+ *
+ * @typedef {(found: FoundTitle, list: ListId | null) => Promise<string>} AddTitle puts a title a source found on a list, as Find a
+ *   title does, and answers its key: given to a section's part of a title's page
  *
  * @typedef {object} TitleSectionPlug a section of the Entertainment tab (3.0.1): Books, Movies...
  * @property {string} section Titles.Section: 'Books'
@@ -102,7 +107,8 @@ import { addQueries } from './queries.js';
  * @property {Record<ListId, () => string>} lists its lists' names: Want to Read, Reading, On hold, Read, Dropped (3.0.3)
  * @property {() => string} [hint] what Find a title takes, in its box: "Title, author or ISBN"
  * @property {TitleSourcePlug[]} sources where its titles are found, in Find a title's order
- * @property {() => Promise<{ default: any }>} [titlePart] its part of a title's page, below its details (a component given { title })
+ * @property {() => Promise<{ default: any }>} [titlePart] its part of a title's page, below its details (a component given
+ *   { title, add }: add(found, list) puts a title its source found on a list, as Find a title does, and answers its key)
  *
  * @typedef {object} FindResult what a finder found for what was typed in Add
  * @property {string[]} [feeds] feed addresses, the likeliest first
@@ -116,11 +122,11 @@ import { addQueries } from './queries.js';
  * @typedef {object} PlatformPart what a platform fetches beyond the feed file (docs/architecture.md, "Platforms")
  * @property {(items: import('./feed-parse.js').ParsedItem[], platformId: string) => Promise<unknown>} [fill]
  *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
- * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay', only?: boolean } | null>} [latest]
+ * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay', only?: boolean, feed?: FilelessFeed } | null>} [latest]
  *   the feed's newest items, when the platform reads them better than its file does (2.1.1: Bluesky's and Mastodon's reposts,
  *   replies and pictures): the checker uses them instead of the file, and reads the file when this answers null or fails;
  *   only: they're all the feed's items, named differently from the file's (4.1.3: a site's calendar file for its RSS feed),
- *   so a new feed's first items leave the file's out
+ *   so a new feed's first items leave the file's out; feed: the feed's own name and page, for a platform whose feeds have no file
  * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
  *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
  * @property {(items: import('./platform-refresh.js').DueItem[]) => Promise<import('./platform-refresh.js').Refreshed[]>} [refresh]
@@ -128,9 +134,13 @@ import { addQueries } from './queries.js';
  *   the new values of each item it could ask about (columns as a put names them), or gone: true and its details emptied;
  *   an item it couldn't ask about is left out, to be asked about the next day
  *
+ * @typedef {{ title: string, link?: string | null, image?: string | null, description?: string | null }} FilelessFeed
+ *
  * @typedef {object} PlatformPlug a platform a feed's address names (Feeds.Platform, Feeds.PlatformID)
  * @property {string} id Feeds.Platform: 'YouTube'
  * @property {(url: string) => string | null} recognize the platform's id for a feed address, or null if it isn't one of its feeds
+ * @property {boolean} [fileless] its feeds have no file (Feeds.FeedFormat API): the address names the platform's page, and only
+ *   `latest` reads them, with no file to fall back on (3.0.5: an artist followed for new releases)
  * @property {() => Promise<{ default: PlatformPart }>} part loaded the first time one of its feeds needs it
  *
  * @typedef {object} ConnectionPlug an outside service on the Connections screen (0.11.1)

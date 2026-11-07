@@ -6,13 +6,24 @@ const ROW = `x.Key AS key, x.Name AS name, x.Creator AS creator, x.ReleaseDate A
 
 /** @type {Record<string, any>} */
 export default {
-  // A section's titles (3.0.1), or one list's (3.0.3: a Titles.Status), newest change first.
+  // A section's titles (3.0.1), or one list's (3.0.3: a Titles.Status), newest change first,
+  // each followed one with its next release from its feed (3.0.5) since the start of a day.
   'titles.section': {
-    sql: `SELECT ${ROW}, c.Key AS categoryKey FROM Titles x LEFT JOIN Categories c ON c.ID = x.CategoryID
+    sql: `SELECT ${ROW}, c.Key AS categoryKey, x.FeedID IS NOT NULL AS following,
+      (SELECT min(i.StartTime) FROM Items i WHERE x.FeedID IS NOT NULL AND i.FeedID = x.FeedID AND i.StartTime >= ? AND NOT i.InTrash) AS next
+      FROM Titles x LEFT JOIN Categories c ON c.ID = x.CategoryID
       WHERE x.Section = ? AND x.TrashedAt IS NULL AND (? IS NULL OR x.Status = ?) ORDER BY coalesce(x.StatusAt, x.CreatedAt) DESC LIMIT 5000`,
-    tables: ['Titles', 'Categories'],
+    tables: ['Titles', 'Categories', 'Items'],
     shape: 'rows',
-    bind: (/** @type {{ section: string, status?: string | null }} */ { section, status = null }) => [section, status, status],
+    bind: (/** @type {{ section: string, status?: string | null, from?: number }} */ { section, status = null, from = 0 }) => [from, section, status, status],
+  },
+  // A followed title's releases (3.0.5): the events in its feed, newest date first.
+  'titles.releases': {
+    sql: `SELECT i.Key AS key, i.Name AS name, i.StartTime AS start, i.IsAllDay AS allDay FROM Items i JOIN Feeds f ON f.ID = i.FeedID
+      WHERE f.Key = ? AND i.StartTime IS NOT NULL AND NOT i.InTrash ORDER BY i.StartTime DESC LIMIT 20`,
+    tables: ['Items', 'Feeds'],
+    shape: 'rows',
+    bind: (/** @type {{ feedKey: string }} */ { feedKey }) => [feedKey],
   },
   // How many titles each section's lists hold, for the sidebar.
   'titles.counts': {
@@ -24,7 +35,7 @@ export default {
   // One title, everything about it: its page (3.0.2 to 3.0.4).
   'titles.one': {
     sql: `SELECT ${ROW}, x.Section AS section, x.Description AS description, x.ExternalIDs AS externalIds, x.Details AS details, x.RefreshedAt AS refreshedAt,
-      x.Progress AS progress, x.Notes AS notes, x.TrashedAt AS trashedAt, c.Key AS categoryKey, f.Key AS feedKey
+      x.Progress AS progress, x.Notes AS notes, x.TrashedAt AS trashedAt, c.Key AS categoryKey, f.Key AS feedKey, f.Status AS feedStatus
       FROM Titles x LEFT JOIN Categories c ON c.ID = x.CategoryID LEFT JOIN Feeds f ON f.ID = x.FeedID WHERE x.Key = ?`,
     tables: ['Titles', 'Categories', 'Feeds'],
     shape: 'row',

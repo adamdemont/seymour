@@ -339,7 +339,7 @@ in the Entertainment tab (3.0).
 | `Titles.Progress` | changes | How far along: season and episode, page, track, as JSON |
 | `Titles.Rating` | changes | 1 to 10, shown as five stars in halves |
 | `Titles.FavoritedAt`, `Titles.CategoryID`, `Titles.Notes` | changes | As for items |
-| `Titles.FeedID` | changes | Following it (3.0.5): the feed its new episodes, releases, specials or games arrive in |
+| `Titles.FeedID` | changes | Following it (3.0.5): the feed its new episodes, releases, specials or games arrive in. v0.16: an artist's, a Calendars feed with no file (`FeedFormat` API, `Platform` MusicBrainz), its releases all-day events on their dates |
 | `Titles.TrashedAt`, `Titles.TrashedWith` | changes | In the Trash since; the key of the category it went in with |
 
 `TitleTags` tags titles the way `ItemTags` tags items. `TitleSearch` finds a title you

@@ -10,7 +10,7 @@
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
-import { detectType, feedType, feedTypeOff, refineItems, platformOf, platformPart, itemType, allModules, loadPart } from './modules.js';
+import { detectType, feedType, feedTypeOff, refineItems, platformOf, platformPart, platformNamed, itemType, allModules, loadPart } from './modules.js';
 import { fetchOlder, startOlder } from './older-items.js';
 import { isAudio } from './media.js';
 import { cleanForLibrary, wordCount } from './clean.js';
@@ -102,24 +102,28 @@ async function fillFromPlatform(platform, platformId, items) {
  * A feed's newest items from its platform, when the platform reads them better than the
  * feed's file does (Bluesky's and Mastodon's reposts, replies and pictures, 2.1.1), in the
  * shape the fetch worker answers with; null when it has no such part or didn't answer, so
- * the file is read as usual.
+ * the file is read as usual. A platform whose feeds have no file (3.0.5) answers why it
+ * failed instead, as a fetch would, since there's nothing else to read.
  * @param {{ platform?: string | null, platformId?: string | null }} feed
  */
 async function latestFromPlatform(feed) {
   if (!feed.platform || !feed.platformId) return null;
+  const fileless = !!platformNamed(feed.platform)?.fileless;
   const part = await platformPart(feed.platform);
-  if (!part?.latest) return null;
   const started = Date.now();
+  const failed = (/** @type {string} */ reason, /** @type {number} */ status = 0) => (fileless ? { ok: false, code: 'feed.unreachable', reason, via: 'Direct', status, ms: Date.now() - started, bytes: null } : null);
+  if (!part?.latest) return failed('its module is off');
   try {
     const got = await part.latest(feed.platformId);
-    if (!got) return null;
+    if (!got) return failed('it answered nothing');
+    const own = got.feed ?? null;
     return {
-      ok: true, status: 200, via: got.via, ms: Date.now() - started, bytes: null, fromPlatform: true, only: !!got.only,
-      feed: /** @type {import('./feed-parse.js').ParsedFeed} */ ({ format: 'RSS', title: '', description: null, link: null, image: null, language: null, namespaces: [], items: got.items, problems: [] }),
+      ok: true, status: 200, via: got.via, ms: Date.now() - started, bytes: null, fromPlatform: true, only: !!got.only || fileless,
+      feed: /** @type {import('./feed-parse.js').ParsedFeed} */ ({ format: fileless ? 'API' : 'RSS', title: own?.title ?? '', description: own?.description ?? null, link: own?.link ?? null, image: own?.image ?? null, language: null, namespaces: [], items: got.items, problems: [] }),
     };
   } catch (e) {
     console.error(`newest items from ${feed.platform}`, e);
-    return null;
+    return failed(String(/** @type {any} */ (e)?.message ?? e), Number(/** @type {any} */ (e)?.status) || 0);
   }
 }
 
@@ -303,6 +307,7 @@ async function checkOne(feed, run) {
     const p = platformOf(feed.url);
     if (p) { await library.change([{ o: 'set', t: 'Feeds', k: feed.key, v: { Platform: p.platform, PlatformID: p.platformId } }]).catch(() => {}); Object.assign(feed, p); }
   }
+  // A fileless platform's feed (3.0.5) is read only from it; any other falls back on its file.
   /** @type {any} */ const r = (await latestFromPlatform(feed)) ?? await fetchFeed({ url: feed.url, etag: feed.etag, modified: feed.modified, fresh: run.fresh });
   const now = Date.now();
   const every = feed.checkEvery ?? run.every;
@@ -395,7 +400,10 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
   const address = normalizeFeedUrl(url);
   const existing = await library.query('feeds.byUrl', { url: address });
   if (existing && !existing.trashedAt) return { already: true, key: existing.key, name: existing.name };
-  const r = await fetchFeed({ url: address, fresh: true });
+  const platform = platformOf(address);
+  // A fileless platform's feed (3.0.5: an artist's new releases) is its newest items, with no file to read.
+  const fileless = platform && platformNamed(platform.platform)?.fileless ? await latestFromPlatform(platform) : null;
+  /** @type {any} */ const r = fileless ?? await fetchFeed({ url: address, fresh: true });
   await library.request('logRequest', { details: { url: address, purpose: 'subscribe', via: r.via, status: r.status, failure: r.ok ? null : r.code, ms: r.ms, bytes: r.bytes ?? null } }, { write: true }).catch(() => {});
   if (!r.ok) return { ok: false, code: r.code, reason: r.reason, html: r.html ?? null, finalUrl: r.finalUrl ?? address };
   const now = Date.now();
@@ -403,7 +411,6 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
   const chosen = type ?? detected.type;
   const key = await keyFor.feed(address);
   const feedName = (name ?? r.feed.title ?? '').trim() || new URL(address).hostname;
-  const platform = platformOf(address);
   /** @type {import('./library.js').LocalChange[]} */ const changes = [{
     o: 'put', t: 'Feeds', k: key,
     v: {
@@ -415,8 +422,8 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
   const itemType = type ? (feedType(type)?.itemType ?? detected.itemType) : detected.itemType;
   // A platform that reads the newest items better than the file does (2.1.1) gives the
   // first ones too; the file's others come beside them.
-  const better = platform ? await latestFromPlatform(platform) : null;
-  const theirs = new Set(better?.feed.items.map((it) => it.externalId) ?? []);
+  /** @type {any} */ const better = platform && !fileless ? await latestFromPlatform(platform) : null;
+  const theirs = new Set(better?.feed.items.map((/** @type {import('./feed-parse.js').ParsedItem} */ it) => it.externalId) ?? []);
   const first = better ? { ...r.feed, items: [...better.feed.items, ...(better.only ? [] : r.feed.items.filter((/** @type {import('./feed-parse.js').ParsedItem} */ it) => !theirs.has(it.externalId)))] } : r.feed;
   const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName, platform: platform?.platform, platformId: platform?.platformId, type: chosen }, first.items, now, await activeRules(), await deletedItems(), first);
   await library.change([...changes, ...items.changes]);
