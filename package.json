@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"scripts/**/*.test.js\" \"app/**/*.test.js\" \"core/**/*.test.js\" \"modules/**/*.test.js\" \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"sync/**/*.test.js\" \"spikes/0[1-57]*/**/*.test.js\" \"relay/**/*.test.js\" \"security/**/*.test.js\" && node --test \"spikes/06-tabs/**/*.test.js\"",
+    "test": "node --test \"scripts/**/*.test.js\" \"app/**/*.test.js\" \"core/**/*.test.js\" \"modules/**/*.test.js\" \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"workers/**/*.test.js\" \"sync/**/*.test.js\" \"spikes/0[1-57]*/**/*.test.js\" \"relay/**/*.test.js\" \"security/**/*.test.js\" && node --test \"spikes/06-tabs/**/*.test.js\"",
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "measure:db": "node db/measure.js",

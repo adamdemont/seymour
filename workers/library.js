@@ -131,6 +131,7 @@ const OPS = {
   change: ({ requestId, changes }) => ops?.change(requestId, changes),
   deviceWrite: ({ requestId, writes }) => ops?.deviceWrite(requestId, writes),
   offline: ({ requestId, writes }) => ops?.offline(requestId, writes),
+  eventDates: ({ requestId, writes }) => ops?.eventDates(requestId, writes),
   offlineCache: ({ requestId, limit }) => ops?.offlineCache(requestId, { limit }),
   logEvent: ({ code, params, extra }) => ops?.logEvent(code, params, extra),
   logProblem: ({ code, params, extra }) => ops?.logProblem(code, params, extra),

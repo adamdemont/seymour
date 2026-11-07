@@ -46,6 +46,25 @@ export default {
   // Policy to be linked where its features are used.
   links: { youtube: [{ label: () => t('video.links.terms'), href: 'https://www.youtube.com/t/terms' }, { label: () => t('video.links.privacy'), href: 'http://www.google.com/policies/privacy' }] },
   finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],
+  // The channels you follow, on lists in Entertainment with your rating (3.10), when it's on.
+  // They're followed in Add: there's nowhere to find one by name without YouTube's key.
+  titleSections: [{
+    section: 'Video',
+    slug: 'video',
+    icon: 'type-video',
+    feedType: 'Video',
+    kind: 'Channel',
+    label: () => t('video.section'),
+    empty: () => t('video.empty'),
+    lists: {
+      want: () => t('video.list.want'),
+      doing: () => t('video.list.doing'),
+      paused: () => t('video.list.paused'),
+      done: () => t('video.list.done'),
+      dropped: () => t('video.list.dropped'),
+    },
+    sources: [],
+  }],
   platforms: [{ id: 'YouTube', recognize: platformIdOf, part: () => import('./platform.js') }],
   // Its outside services on the Connections screen (0.11.1, 0.11.2). Signing in to YouTube
   // to bring your subscriptions (3.10.9) waits for Google's verification.

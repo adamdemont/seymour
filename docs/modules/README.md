@@ -11,8 +11,20 @@ names features by number and says how to tell they work.
 | --- | --- |
 | [core.md](core.md) | The core, 0.1 to 0.15: 132 features, with a check for each area and the slice that builds it |
 | [1.1-blogs.md](1.1-blogs.md) | Blogs and the Article type, v0.1 |
+| [2.1-social.md](2.1-social.md) | Social: Bluesky, Mastodon and Micro.blog accounts as a timeline, with reposts, replies, pictures, content warnings and threads, and handles in Add, v0.12 |
+| [2.2-forums.md](2.2-forums.md) | Forums: Hacker News, Lobsters, Lemmy, Discourse, Stack Exchange and a dozen kinds of forum software, each thread's whole conversation indented and downloadable, a forum's history, v0.14 |
+| [2.3-images.md](2.3-images.md) | Images: Pixelfed, Flickr, photo blogs and webcomics as a gallery, with a full-screen viewer, v0.11 |
+| [3.0-entertainment.md](3.0-entertainment.md) | Entertainment: the tab where titles are followed by name, on lists worded for each section, rated in half stars, with notes, categories and tags, v0.15 |
+| [3.1-books.md](3.1-books.md) | Books: found by title, author or ISBN with covers from Open Library, and LibriVox's free audiobooks as feeds played in the podcast player, v0.15 |
+| [3.4-music.md](3.4-music.md) | Music: artists, albums and songs from MusicBrainz with album covers, and an artist followed for its new releases, which arrive in Calendars, v0.16 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
+| [4.1-calendars.md](4.1-calendars.md) | Calendars: calendar files and event sites as an agenda, repeating events on each date, in your time zone, with a map and Add to calendar, v0.13 |
+| [4.6-alerts.md](4.6-alerts.md) | Agencies' weather and emergency alerts and the Alert item type, v0.10 |
+| [5.1-software.md](5.1-software.md) | Releases and the Software type, with each project's whole history from GitHub, GitLab, Forgejo and PyPI, and software found by name, v0.7 |
+| [5.5-status.md](5.5-status.md) | Status pages' incidents, as Alerts, v0.10 |
+| [6.1-papers.md](6.1-papers.md) | Papers from arXiv, bioRxiv, medRxiv and journals, with citations as BibTeX or RIS, v0.8 |
+| [7.1-recipes.md](7.1-recipes.md) | Recipes as recipe cards, with servings that scale, units that convert and cook mode, v0.9 |
 | `<number>-<name>.md` | One module, written as its build starts (`3.5-podcasts.md`, `13.1-google-drive.md`) |
 | [../features.json](../features.json) | The Features tab as data: id, name, description, release. `npm test` checks every v1 feature has a home in screens.md and, for the core, a check here |
 

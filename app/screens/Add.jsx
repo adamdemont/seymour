@@ -2,14 +2,15 @@
 // or words. For an address, Seymour finds the feeds there, shows each with its type and
 // the reason, flags the ones you already follow, and subscribes to the ones you check.
 // Words search by name (0.4.5): a tab for each source a module adds whose connection is
-// ready (Apple Podcasts, Podcast Index); choosing a result finds its feeds the same way.
+// ready (Apple Podcasts, Podcast Index; GitHub, GitLab, Codeberg, npm and ecosyste.ms's
+// registries, 5.1.2); choosing a result finds its feeds the same way.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { navigate, route } from '@core/router.js';
 import { library } from '@core/library.js';
 import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
-import { feedTypes, searchSources, loadPart, finderFor } from '@core/modules.js';
+import { feedTypes, searchSources, loadPart, finderFor, titleSections } from '@core/modules.js';
 import { serviceUsable } from '@core/services.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
@@ -17,7 +18,36 @@ import { Icon } from '../components/Icon.jsx';
 import { AddItemPanel } from './AddItem.jsx';
 import { ImportPanel } from './Import.jsx';
 
-const WHATS = ['feed', 'item', 'import'];
+const WHATS = ['feed', 'item', 'title', 'import'];
+/** Add's tabs: A title only while Entertainment has a section (3.0.2). */
+const whats = () => WHATS.filter((w) => w !== 'title' || titleSections().length > 0);
+
+/** A title (3.0.2): what to find and in which section; Find opens the section with it found. */
+function TitlePanel() {
+  const sections = titleSections();
+  const [slug, setSlug] = useState(sections[0]?.slug ?? '');
+  const [words, setWords] = useState('');
+  const section = sections.find((s) => s.slug === slug) ?? sections[0];
+  if (!section) return null;
+  return (
+    <form class="add__form" onSubmit={(e) => { e.preventDefault(); if (words.trim()) navigate(`/entertainment/${section.slug}?find=${encodeURIComponent(words.trim())}`); }}>
+      {sections.length > 1 && (
+        <>
+          <label class="label" for="add-title-section">{t('add.title.section')}</label>
+          <span class="sy-select"><select id="add-title-section" class="body" value={section.slug} onChange={(e) => setSlug(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+            {sections.map((s) => <option key={s.slug} value={s.slug}>{s.label()}</option>)}
+          </select><Icon name="down" /></span>
+        </>
+      )}
+      <label class="label" for="add-title-box">{t('add.title.label', { section: section.label() })}</label>
+      <div class="add__row">
+        <input id="add-title-box" class="sy-input body add__input" type="search" autoComplete="off" placeholder={section.hint?.() ?? ''} value={words} onInput={(e) => setWords(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        <button class="sy-btn sy-btn--primary label" type="submit" disabled={!words.trim()}><Icon name="search" />{t('add.find')}</button>
+      </div>
+      <p class="caption muted add__help">{t('add.title.help')}</p>
+    </form>
+  );
+}
 
 /** The site an address is on, or what was typed when it isn't one. */
 const hostOf = (/** @type {string | undefined} */ address) => { try { return address ? new URL(address).hostname : ''; } catch { return address ?? ''; } };
@@ -62,17 +92,33 @@ function FoundFeed({ f, picked, type, onPick, onType }) {
 }
 
 /** @typedef {import('@core/modules.js').SearchPlug} SearchPlug */
-/** @typedef {{ state: 'looking' | 'done' | 'failed', rows: import('@core/modules.js').SearchResult[] }} SourceResult */
+/** @typedef {{ state: 'waiting' | 'looking' | 'done' | 'failed', rows: import('@core/modules.js').SearchResult[] }} SourceResult */
 
 /**
- * Search by name (0.4.5, 3.5.2): every ready source asked at once, one tab each (the
- * tabs pattern: arrow keys move between them).
+ * Search by name (0.4.5, 3.5.2, 5.1.2): one tab each (the tabs pattern: arrow keys move
+ * between them). Every ready source is asked at once, except one that waits for its tab
+ * (SearchPlug.lazy: the software sites), so what's typed reaches only the sites looked at.
  * @param {{ words: string, onPick: (feedUrl: string) => void }} props
  */
 function NameSearch({ words, onPick }) {
   const [sources, setSources] = useState(/** @type {SearchPlug[] | null} */ (null));
   const [results, setResults] = useState(/** @type {Record<string, SourceResult>} */ ({}));
   const [tab, setTab] = useState('');
+  // Tabs the person chose themselves: a source that waits is asked only once it's chosen.
+  const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));
+  const choose = (/** @type {string} */ id) => { setTab(id); setChosen((c) => (c.includes(id) ? c : [...c, id])); };
+  const asked = useRef(/** @type {{ words: string, ids: Set<string> }} */ ({ words: '', ids: new Set() }));
+  const ask = (/** @type {SearchPlug} */ s) => {
+    if (asked.current.words === words && asked.current.ids.has(s.id)) return;
+    if (asked.current.words !== words) asked.current = { words, ids: new Set() };
+    asked.current.ids.add(s.id);
+    const now = asked.current;
+    const still = () => asked.current === now;
+    setResults((r) => ({ ...r, [s.id]: { state: 'looking', rows: [] } }));
+    loadPart(s.run).then((part) => (part ? part.search(words) : Promise.reject(new Error('no source'))))
+      .then((rows) => { if (still()) setResults((r) => ({ ...r, [s.id]: { state: 'done', rows } })); })
+      .catch(() => { if (still()) setResults((r) => ({ ...r, [s.id]: { state: 'failed', rows: [] } })); });
+  };
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -80,17 +126,20 @@ function NameSearch({ words, onPick }) {
       const all = searchSources();
       const ready = (await Promise.all(all.map(async (s) => (!s.service || (await serviceUsable(s.service)) ? s : null)))).filter((s) => s !== null);
       if (!alive) return;
+      asked.current = { words, ids: new Set() };
+      setChosen([]);
       setSources(ready);
-      setTab((cur) => (ready.some((s) => s.id === cur) ? cur : ready[0]?.id ?? ''));
-      setResults(Object.fromEntries(ready.map((s) => [s.id, { state: 'looking', rows: [] }])));
-      for (const s of ready) {
-        loadPart(s.run).then((part) => (part ? part.search(words) : Promise.reject(new Error('no source'))))
-          .then((rows) => { if (alive) setResults((r) => ({ ...r, [s.id]: { state: 'done', rows } })); })
-          .catch(() => { if (alive) setResults((r) => ({ ...r, [s.id]: { state: 'failed', rows: [] } })); });
-      }
+      setResults(Object.fromEntries(ready.map((s) => [s.id, { state: 'waiting', rows: [] }])));
+      setTab((cur) => (ready.some((s) => s.id === cur) ? cur : ready.find((s) => !s.lazy)?.id ?? ready[0]?.id ?? ''));
+      for (const s of ready) if (!s.lazy) ask(s);
     })();
-    return () => { alive = false; };
+    return () => { alive = false; asked.current = { words: '', ids: new Set() }; };
   }, [words]);
+  // A source that waits for its tab is asked once it's chosen.
+  useEffect(() => {
+    const s = sources?.find((x) => x.id === tab);
+    if (s && results[tab]?.state === 'waiting' && (!s.lazy || chosen.includes(tab))) ask(s);
+  }, [tab, sources, results[tab]?.state, chosen.join()]);
   if (!sources) return <p class="body add__status" role="status">{t('add.searching', { words })}</p>;
   if (!sources.length) return <div class="sy-banner sy-banner--danger body" role="alert"><Icon name="warn" /><span class="sy-banner__text">{t('add.error.words')}</span></div>;
   const move = (/** @type {KeyboardEvent} */ e) => {
@@ -99,22 +148,25 @@ function NameSearch({ words, onPick }) {
     if (to === null) return;
     e.preventDefault();
     const next = sources[(to + sources.length) % sources.length];
-    setTab(next.id);
+    choose(next.id);
     /** @type {HTMLElement | null} */ (document.getElementById(`add-tab-${next.id}`))?.focus();
   };
   const shown = results[tab];
+  // A line under the results, for data that asks to be credited (ecosyste.ms).
+  const credit = shown?.state === 'done' && shown.rows.length !== 0 ? sources.find((s) => s.id === tab)?.credit?.() ?? null : null;
   return (
     <section class="add__results" aria-labelledby="add-search-title">
       <h2 class="section-title" id="add-search-title">{t('add.searchTitle', { words })}</h2>
       <div class="sy-seg add__sources" role="tablist" aria-label={t('add.sources')} onKeyDown={move}>
         {sources.map((s) => (
-          <button key={s.id} id={`add-tab-${s.id}`} type="button" role="tab" class="label" aria-selected={tab === s.id ? 'true' : 'false'} aria-controls="add-search-panel" tabIndex={tab === s.id ? 0 : -1} onClick={() => setTab(s.id)}>
+          <button key={s.id} id={`add-tab-${s.id}`} type="button" role="tab" class="label" aria-selected={tab === s.id ? 'true' : 'false'} aria-controls="add-search-panel" tabIndex={tab === s.id ? 0 : -1} onClick={() => choose(s.id)}>
             {s.label()}{results[s.id]?.state === 'done' ? ` (${results[s.id].rows.length})` : ''}
           </button>
         ))}
       </div>
       <div id="add-search-panel" role="tabpanel" aria-labelledby={`add-tab-${tab}`}>
         {shown?.state === 'looking' && <p class="body add__status" role="status">{t('add.searching', { words })}</p>}
+        {shown?.state === 'waiting' && <p class="body add__status"><button class="sy-btn label" type="button" onClick={() => choose(tab)}><Icon name="search" />{t('add.searchThere', { source: sources.find((s) => s.id === tab)?.label() ?? '', words })}</button></p>}
         {shown?.state === 'failed' && <p class="body add__status" role="status">{t('add.searchFailed', { source: sources.find((s) => s.id === tab)?.label() ?? '' })}</p>}
         {shown?.state === 'done' && !shown.rows.length && <p class="body add__status" role="status">{t('add.searchNone', { words })}</p>}
         {shown?.state === 'done' && shown.rows.length > 0 && (
@@ -127,6 +179,7 @@ function NameSearch({ words, onPick }) {
                   <div class="meta add__meta">
                     {r.by && <span>{r.by}</span>}
                     {r.count != null && <span>{t('add.episodes', { n: r.count })}</span>}
+                    {r.detail && <span>{r.detail}</span>}
                   </div>
                 </div>
                 <button class="sy-btn label" type="button" aria-label={t('add.findFeedOf', { name: r.name })} onClick={() => onPick(r.feedUrl)}><Icon name="search" />{t('add.findFeed')}</button>
@@ -134,6 +187,7 @@ function NameSearch({ words, onPick }) {
             ))}
           </ul>
         )}
+        {credit && <p class="caption muted add__credit">{credit}</p>}
       </div>
     </section>
   );
@@ -187,7 +241,7 @@ export function AddScreen() {
     navigate(route.value.query.get('back') ?? '/items/unread');
   }
 
-  const what = WHATS.includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
+  const what = whats().includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
   const back = route.value.query.get('back');
   const tabHref = (/** @type {string} */ w) => `/add?what=${w}${back ? `&back=${encodeURIComponent(back)}` : ''}`;
   const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid')
@@ -201,10 +255,11 @@ export function AddScreen() {
       </div>
       <div class="add__body">
         <div class="sy-seg add__tabs" role="tablist" aria-label={t('add.title')}>
-          {WHATS.map((w) => <a key={w} role="tab" href={tabHref(w)} aria-selected={what === w ? 'true' : 'false'} class="label sy-seg__link">{t(`add.what.${w}`)}</a>)}
+          {whats().map((w) => <a key={w} role="tab" href={tabHref(w)} aria-selected={what === w ? 'true' : 'false'} class="label sy-seg__link">{t(`add.what.${w}`)}</a>)}
         </div>
         {what === 'item' && <AddItemPanel />}
         {what === 'import' && <ImportPanel />}
+        {what === 'title' && <TitlePanel />}
         {what === 'feed' && <form class="add__form" onSubmit={find}>
           <label class="label" for="add-box">{t('add.label')}</label>
           <div class="add__row">

@@ -135,8 +135,9 @@ The heart of Seymour: every item from every feed, in one list.
 ### The list
 
 - **Layouts:** Table (the default), List, Cards and Magazine (0.7.1), chosen per type if
-  you like (0.7.2): cards for videos and images, a compact timeline for social posts
-  (2.1.1), lists for discussions. Events sort by start time and hide past ones (4.1.1).
+  you like (0.7.2): cards for videos, a gallery for images (2.3.1), a timeline for social
+  posts, each post whole, which its module draws (2.1.1), lists for discussions. Events open as an agenda, each date under its day, a
+  repeating event on every one, past ones hidden unless asked (4.1.1).
 - **Table columns:** the category thread, unread dot, type, title, feed, date, length or
   reading time, offline badge, star; every column sorts both ways, resizes, and can be
   shown or hidden (0.7.18, 0.7.20, 0.7.21). Seven sort orders, newest first by default
@@ -189,12 +190,12 @@ sanitized (0.15.1); then the item's own details.
 | Item type | Above the text | Its own parts |
 | --- | --- | --- |
 | Article | Author, date, reading time | Fetch the whole article (1.1.1, 1.1.2) |
-| Post | Author and handle, boosts and replies | The whole thread (2.1.1) |
-| Discussion | Thread title, comment count | Messages grouped into a conversation, indented, collapsing past a depth (2.2.1); Download conversation, fetching the whole thread first (2.2.6, 2.2.7) |
+| Post | Who reposted it, the author and handle, whom it replies to, the content warning folded until opened; the post itself is the reader's text (its title only for screen readers) | The account's whole thread, in order, this post marked; pictures blurred while sensitive (0.7.13); downloads as the thread (2.1.1) |
+| Discussion | Thread title | Its whole conversation from Hacker News, Lobsters, Lemmy or Discourse, how many replies, Refresh; each reply indented under what it answers, folded past a depth with a button saying how many (2.2.1, 2.2.6); downloads as the thread with its conversation, read again first (2.2.7) |
 | Image | The gallery | Full-screen viewer with captions and image descriptions (2.3.1) |
 | Episode | The player: play and pause, skips, speed, the position with its time, the current chapter; Resume at its place or Start from the beginning, and its length (0.7.27) | Add to Up Next and Play next; the chapters, each playing from its start; the transcript beside the player, a part per line with its time (3.5.1, 3.5.4) |
 | Video | Its poster with its length and kind (Short, Live stream, Premiere): selecting it plays it in the overlay player, from where it stopped or the start | SponsorBlock skips sponsor segments (3.10.7); Open on YouTube; YouTube's own title when DeArrow's shows (3.10.8). Vimeo and PeerTube videos open on their own sites |
-| Event | Start, end, all-day, location and a Map link | Add to calendar, Google Calendar and Outlook links (4.1.1, 4.1.5) |
+| Event | When, start to end, in the zone Settings → Calendars picks, and in its own zone when that differs; All day; a repeating event's next date and the three after it; where, with Map (the phone's maps app on a phone, OpenStreetMap elsewhere) | Add to calendar (the event's calendar file, repeats included), Google Calendar and Outlook links (4.1.1, 4.1.5) |
 | Alert | Severity, area, when it started and expires; faded once expired | (4.6.1) |
 | Incident | Open or resolved, the service affected | The incident's history (5.5.1) |
 | Release | The version number | Pre-release label (5.1.1) |
@@ -303,11 +304,19 @@ ID or a name.
   Forums (2.2.2), Software (5.1.2), Audiobooks (LibriVox, 3.1.4) and Events (4.2.1). Each
   source is a tab (arrow keys move between them) with its count, shown only when its
   module and connection are on; each result shows its artwork, maker and episodes, and
-  **Find its feed** finds it as an address would. v0.4 has the two podcast sources.
+  **Find its feed** finds it as an address would. v0.4 has the two podcast sources. v0.7
+  adds Software's five (GitHub, GitLab, Codeberg, npm, and Packages through ecosyste.ms,
+  credited under its results), each asked only once its tab is chosen, so words typed for
+  a podcast never reach them; a project's stars or a package's registry and latest
+  version show on its result, and no pictures are fetched for them.
 - **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
-- **A title:** Find a title, when Entertainment is on (3.0.2).
+- **A title:** Find a title, when Entertainment is on (3.0.2): a tab in Add (v0.15) with
+  the words to find and, when there are several, the section; Find opens the section with
+  them found.
 - **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
-  Pocket (8.1.1, 8.1.2).
+  Pocket (8.1.1, 8.1.2). Saved articles (v0.6, `core/saved-files.js`): Pocket's CSV or
+  older HTML page, Instapaper's CSV, or Omnivore's ZIP, each read on the device; it says
+  how many are new and how many are read, and imports them as items added by hand.
 - **Shared to Seymour** (`/share`, 0.4.4): a link from another app opens here, asking
   whether to subscribe to the site or save the page for later.
 
@@ -331,6 +340,29 @@ title rather than by feed.
 - **Podcasts and Video** list the shows and channels you follow; their episodes and videos
   are items, in Items.
 - **Empty:** explains following a title, with Find a title.
+
+v0.15 builds the tab with Books (docs/modules/3.0-entertainment.md, 3.1-books.md): the
+sidebar lists each section with its five lists and their counts; the main part shows covers
+(a shelf, two or three across on a phone) or a table, sorted by Last moved, Date added,
+Title, Author or maker, Your rating or Release date, and Find a title opens above it,
+each result with Add to and the list it's on. A title's page has its cover, maker, year,
+description, its list with when it was started and finished and Finished again, your
+rating (a slider of five stars, a half at a time), Favorite, Refresh, Move to the Trash,
+notes, category and tags, its section's part (a book's pages, editions, ISBN, subjects and
+free audiobook) and a link to it at the source. Follow (3.0.5) and Where to watch (3.0.6)
+come with the sections that need them. With Entertainment off in Modules, the rail's tab
+goes and its addresses say how to turn it on again.
+
+v0.16 adds Music (docs/modules/3.4-music.md) and Follow (3.0.5): an artist's page has Follow
+new releases, then Following with Its feed and Stop following, and its releases coming and
+lately, each opening its event; a followed title's next release shows under its cover
+("Next: Nov 28") and in the table's Next release column. An artist's page lists its albums
+and EPs, when asked, each with Add to.
+
+v0.17 adds Podcasts and Video: the podcasts and channels you follow, each a title as the tab
+opens, with its feed's name, picture and description; a title's page links to its feed and
+its website. Podcasts' Find a title asks Apple Podcasts and follows a podcast as it's added;
+Video has no Find a title, and its empty section says to follow a channel in Add.
 
 ## Organize
 
@@ -378,13 +410,13 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Updates | Checking feeds and when (0.4.10, 0.4.11), failing feeds (0.4.12), notices and unread counts (0.9.6) |
 | Storage and offline | The Storage screen first (below), then cleanup and the Trash, the recent-reading cache (0.3.4), data saver (0.3.12), where downloads go (0.3.14), and the meter's levels and the stop-downloads level (0.3.8, 0.3.9) |
 | Sync and data | Cloud storage and the library (0.2.1, 13.1 to 13.5), the passphrase (0.2.2), reconnect and disconnect (0.2.3), media files (0.2.4), settings that follow you (0.2.8), backups (0.2.5, 0.2.6), settings files (0.2.7), import and export with OPML (8.1.1, 8.1.2) |
-| Connections | A card per outside service in use, the core's and those of the modules that are on: what it's for, its state (on, off, paused by Seymour, not set up, on with your own key), its switch, Test with what it found, and your own key where it takes one, shown masked, with Replace and Remove (0.11.1, 0.11.2, 0.11.3). The image proxy (0.4.21), oEmbed (0.4.20), Apple Podcasts, Podcast Index, YouTube, SponsorBlock, DeArrow, and Connect your YouTube account (3.10.9), listed as not yet available. `#<service>` opens at its card |
+| Connections | A card per outside service in use, the core's and those of the modules that are on: what it's for, its state (on, off, paused by Seymour, not set up, on with your own key), its switch, Test with what it found, and your own key where it takes one, shown masked, with Replace and Remove (0.11.1, 0.11.2, 0.11.3). The image proxy (0.4.21), oEmbed (0.4.20), Apple Podcasts, Podcast Index, YouTube, SponsorBlock, DeArrow, and Connect your YouTube account (3.10.9), listed as not yet available; GitHub (with your own token), GitLab, Forgejo and Gitea (Codeberg among them), and PyPI for release histories, and npm and ecosyste.ms for finding software by name (v0.7). `#<service>` opens at its card |
 | Logs | What to record (Errors only, Warnings and errors, Normal, Everything), Keep log entries for, Keep request details for (0.14.3) |
 | Dashboard | Widgets and the time range |
 | Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |
 | Modules | Each module with what it adds, the outside services it needs, the modules it relies on and those that rely on it, and its switch; Blogs, the base type, is always on (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
-| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow; links to YouTube's Terms of Service and Google's Privacy Policy |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow; links to YouTube's Terms of Service and Google's Privacy Policy. Software (v0.7): Include pre-releases, Show the version above the notes, Default download format. Papers (v0.8): Abstract in the list, Open the PDF, Citation format, Author names (Keep PDFs offline comes with saving PDFs). Recipes (v0.9): Units, Open a recipe as, Cook mode keeps the screen on, Keep opened recipes offline. Alerts (v0.10): Expired alerts, Severity as a color band on the item, Notice for Severe and Extreme alerts, Alerts in the unread count, Group updates to the same alert. Status pages (v0.10): Open incidents first, Resolved incidents, Updates to one incident, Notice for new incidents, Scheduled maintenance. Images (v0.11): Layout for image feeds, Thumbnail size, Full-size images, Captions and image descriptions below the image, Mark read when viewed full screen (Keep gallery images offline comes with keeping a gallery's pictures). Social (v0.12): Timeline layout, Boosts and reposts, Replies to people you don't follow, Images in posts, Mark posts read when scrolled past, Keep content warnings folded until opened. Calendars (v0.13): Show past events, Show events up to, Sort events by, Time zone, Default download format. Forums (v0.14): Group messages into conversations, Collapse replies deeper than, Order within a conversation, Fetch the whole thread before downloading, Default download format. Entertainment (v0.15): Layout, Sort by, Show dropped titles in a section's All |
 | About | The version, licenses, the privacy policy, terms and help |
 
 **The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the
@@ -488,6 +520,8 @@ Every v1 feature on the Features tab, by number, and the screen it's on.
   About, setup's first step, every sidebar's menu and Settings' sidebar link them, and
   YouTube's settings link YouTube's Terms of Service and Google's Privacy Policy (a
   module's `links`). Their text is the Privacy and terms tab's, which changes first.
+  `app/legal.test.js` fails when a service on the Connections screen isn't named in the
+  policy, so a new service can't reach you before the policy says so.
 - **Six tabs on the rail,** Entertainment included; Settings, Trash, Storage, Help and
   About in the menu.
 - **Add is one dialog for everything:** feeds, items, titles and imports, with one box

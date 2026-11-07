@@ -1661,18 +1661,27 @@ test('under the policy, audio from a plain-http host is refused, and the episode
   await context.close();
 });
 
-test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result finds its feed; without the key only Apple shows', { skip, timeout: 60_000 }, async () => {
+test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result finds its feed; without the key only Apple shows; the software sites are asked only once their tab is chosen (5.1.2)', { skip, timeout: 60_000 }, async () => {
   site.podcast = podcastWith(served.origin);
   site.piReady = true;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const asked = [];
+  const software = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
   await context.route('**/*', (route) => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1') return route.continue();
     if (u.hostname === 'itunes.apple.com') {
       asked.push(u.searchParams.get('term'));
-      return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ resultCount: 1, results: [{ collectionName: 'The Plant Hour', artistName: 'Ada', feedUrl: served.origin + '/__podcast', trackCount: 3 }] }) });
     }
+    if (u.hostname === 'api.github.com' && u.pathname === '/search/repositories') {
+      software.push(`github ${u.searchParams.get('q')}`);
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ items: [{ full_name: 'seymour-test/plant-hour', description: 'Plants, in code', stargazers_count: 1200, html_url: 'https://github.com/seymour-test/plant-hour' }] }) });
+    }
+    if (u.href === 'https://github.com/seymour-test/plant-hour/releases.atom') return route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: cors, body: ghAtom([ghEntry('v1.0.0', 3600_000)]).replace(/garden/g, 'plant-hour') });
+    if (u.hostname === 'api.github.com') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: '[]' });
+    if (['gitlab.com', 'codeberg.org', 'registry.npmjs.org', 'packages.ecosyste.ms'].includes(u.hostname)) software.push(u.hostname);
     return route.abort();
   });
   const page = await context.newPage();
@@ -1682,9 +1691,10 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)']);
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Podcast Index (1)")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   assert.deepEqual(asked, ['plant hour']);
+  assert.deepEqual(software, [], 'the software sites wait for their tabs');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /The Plant Hour.*Ada.*3 episodes/);
   // The tabs pattern: arrow keys move between sources.
   await page.locator('.add__sources [role="tab"][aria-selected="true"]').focus();
@@ -1692,7 +1702,19 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   assert.equal(await page.locator('.add__sources [role="tab"][aria-selected="true"]').textContent(), 'Podcast Index (1)');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Podcast Index (1)');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /Pitcher Plant Weekly/);
-  await page.keyboard.press('ArrowLeft');
+  // GitHub, once its tab is chosen: asked alone, its project's releases feed found as Software.
+  await page.locator('.add__sources [role="tab"]', { hasText: 'GitHub' }).click();
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("GitHub (1)")');
+  assert.deepEqual(software, ['github plant hour']);
+  assert.match(await page.locator('[role="tabpanel"]').textContent(), /seymour-test\/plant-hour.*Plants, in code.*1,200 stars/);
+  await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).click();
+  await page.waitForSelector('.add__found select');
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Software');
+  assert.match(await page.locator('.add__reason').textContent(), /A project’s releases on GitHub/);
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.fill('#add-box', 'plant hour');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Apple Podcasts (1)")');
   // Choosing a result finds its feed, with its type and reason.
   await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).click();
   await page.waitForSelector('.add__found select');
@@ -1704,7 +1726,8 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
+  assert.ok(!software.some((x) => x !== 'github plant hour'), 'the other software sites never asked');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -2134,6 +2157,412 @@ test('3.10.11 and 3.10.12: SponsorBlock\'s other categories are skipped, shown o
   yt.ready = false;
 });
 
+test('8.1.2: saved articles from Pocket or Instapaper become items: unread ones in Read later, finished ones read, starred and tagged; importing again adds nothing', { skip, timeout: 90_000 }, async () => {
+  const { page, context, outside, errors } = await open('/add?what=import');
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForSelector('#import-saved-file');
+  const pocket = 'title,url,time_added,cursor,tags,status\n"Pitchers, a guide",https://plants.example/guide?utm_source=pocket,1700000000,,plants|guides,unread\nOld news,https://news.example/a,1600000000,,,archive\n';
+  await page.setInputFiles('#import-saved-file', { name: 'part_000000.csv', mimeType: 'text/csv', buffer: Buffer.from(pocket) });
+  await page.waitForSelector('#import-saved-found');
+  assert.match(await page.locator('#import-saved-found').textContent(), /2 articles from Pocket: 2 new, 1 of them read; 0 already here/);
+  await page.locator('button:has-text("Import 2 articles")').click();
+  await page.waitForSelector('.notices .sy-notice:has-text("Imported 2 articles from Pocket")');
+  const saved = await page.evaluate(() => window.seymour.library.query('items.view', { view: 'saved' }));
+  assert.deepEqual(saved.map((r) => [r.name, r.url, r.read, r.feedKey]), [['Pitchers, a guide', 'https://plants.example/guide', 0, null]], 'its tracking parameter gone, in Read later');
+  const all = await page.evaluate(() => window.seymour.library.query('items.view', { view: 'all' }));
+  const old = all.find((r) => r.name === 'Old news');
+  assert.equal(old?.read, 1);
+  assert.equal(old?.publishedAt, 1_600_000_000_000, 'kept from when it was saved');
+  const tags = await page.evaluate(() => window.seymour.library.query('tags.all'));
+  assert.ok(['plants', 'guides'].every((n) => tags.some((g) => g.name === n)));
+  const guideTags = await page.evaluate((key) => window.seymour.library.query('item.tags', { key }), saved[0].key);
+  assert.deepEqual(guideTags.map((g) => tags.find((x) => x.key === g.key)?.name).sort(), ['guides', 'plants']);
+  // The same file again: nothing new. Instapaper's starred one is starred.
+  await page.goto(served.origin + '/add?what=import', { waitUntil: 'networkidle' });
+  await page.setInputFiles('#import-saved-file', { name: 'part_000000.csv', mimeType: 'text/csv', buffer: Buffer.from(pocket) });
+  await page.waitForSelector('#import-saved-found');
+  assert.match(await page.locator('#import-saved-found').textContent(), /0 new.*2 already here/);
+  assert.equal(await page.locator('.import__saved button:has-text("Nothing new to import")').isDisabled(), true);
+  await page.setInputFiles('#import-saved-file', { name: 'instapaper-export.csv', mimeType: 'text/csv', buffer: Buffer.from('URL,Title,Selection,Folder,Timestamp\nhttps://i.example/3,Starred one,,Starred,1700000200\n') });
+  await page.waitForSelector('#import-saved-found:has-text("Instapaper")');
+  await page.locator('button:has-text("Import 1 article")').click();
+  await page.waitForSelector('.notices .sy-notice:has-text("Imported 1 article from Instapaper")');
+  assert.equal((await page.evaluate(() => window.seymour.library.query('items.view', { view: 'favorites' }))).some((r) => r.name === 'Starred one'), true);
+  // Something else says so.
+  await page.setInputFiles('#import-saved-file', { name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+  await page.waitForSelector('.import__saved .sy-banner--danger');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.7: Releases */
+
+// GitHub as the tests fake it: a project's releases feed, and its API's list of releases,
+// both readable by a web page as GitHub's are. Every question the API is asked is kept.
+const GH = { feed: '', releases: /** @type {any[]} */ ([]), asked: /** @type {{ url: string, auth: string | null }[]} */ ([]) };
+const GH_FEED = 'https://github.com/seymour-test/garden/releases.atom';
+const ghEntry = (/** @type {string} */ tag, /** @type {number} */ ago) => `<entry><id>tag:github.com,2008:Repository/42/${tag}</id><updated>${new Date(Date.now() - ago).toISOString()}</updated>
+<link rel="alternate" type="text/html" href="https://github.com/seymour-test/garden/releases/tag/${tag}"/><title>${tag}</title>
+<content type="html">&lt;h2&gt;Changes in ${tag}&lt;/h2&gt;&lt;ul&gt;&lt;li&gt;Faster watering&lt;/li&gt;&lt;/ul&gt;</content><author><name>ada</name></author></entry>`;
+const ghAtom = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>tag:github.com,2008:https://github.com/seymour-test/garden/releases</id>
+<link type="text/html" rel="alternate" href="https://github.com/seymour-test/garden/releases"/><title>Release notes from garden</title>${entries.join('')}</feed>`;
+const ghRelease = (/** @type {string} */ tag, /** @type {number} */ ago, prerelease = false) => ({ tag_name: tag, name: tag, html_url: `https://github.com/seymour-test/garden/releases/tag/${tag}`, published_at: new Date(Date.now() - ago).toISOString(), author: { login: 'ada' }, body_html: `<p>Notes for ${tag}</p>`, prerelease, draft: false });
+
+async function openWithGitHub(/** @type {string} */ path) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === GH_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: cors, body: GH.feed });
+    if (u.hostname === 'api.github.com' && u.pathname === '/repos/seymour-test/garden/releases') {
+      GH.asked.push({ url: u.href, auth: req.headers().authorization ?? null });
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(Number(u.searchParams.get('page') ?? 1) === 1 ? GH.releases : []) });
+    }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  return { page, context, outside, errors };
+}
+
+test('5.1, 5.1.1 and 5.1.3: a GitHub project\'s releases are Software, each with its version above its notes; its whole history comes from GitHub; pre-releases come only when wanted', { skip, timeout: 120_000 }, async () => {
+  GH.feed = ghAtom([ghEntry('v1.4.0-rc.1', 1800_000), ghEntry('v1.3.0', 3600_000)]);
+  GH.releases = [ghRelease('v1.4.0-rc.1', 1800_000, true), ghRelease('v1.3.0', 3600_000), ghRelease('v1.2.0', 30 * 86_400_000), ghRelease('v1.2.0-beta.1', 40 * 86_400_000, true), ghRelease('v1.1.0', 60 * 86_400_000)];
+  GH.asked = [];
+  const { page, context, outside, errors } = await openWithGitHub('/items/unread');
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), GH_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === GH_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Software', 'A project’s releases on GitHub']);
+  // The feed's release and the two older ones from GitHub's list; the pre-releases left out.
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Release' }).then((rows) => rows.length === 3));
+  await page.waitForTimeout(300);
+  const releases = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Release' }));
+  assert.deepEqual(releases.map((r) => r.name), ['v1.3.0', 'v1.2.0', 'v1.1.0'], 'the one in both the feed and the list is one item');
+  assert.ok(GH.asked.length >= 2 && GH.asked.every((a) => a.auth === null), 'GitHub asked from the page, with no token');
+  // Its version above its notes; the notes as the feed sent them.
+  const v130 = releases.find((r) => r.name === 'v1.3.0');
+  await page.goto(`${served.origin}/items/all/${v130.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.release__version');
+  assert.equal(await page.locator('.release__version').textContent(), 'Version 1.3.0');
+  assert.equal(await page.locator('.release__pre').count(), 0);
+  assert.match(await page.locator('.reader').textContent() ?? '', /Changes in v1\.3\.0.*Faster watering/);
+  // A release downloads as Markdown first, as Default download format says.
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.equal(await page.locator('form.download input[name="download-format"]').first().getAttribute('value'), 'md');
+  assert.equal(await page.locator('form.download input[name="download-format"]:checked').getAttribute('value'), 'md');
+  await page.keyboard.press('Escape');
+  // Settings, Software: its settings, with the Requirements' defaults.
+  await page.goto(served.origin + '/settings/software', { waitUntil: 'networkidle' });
+  await page.waitForSelector('#setting-software_prereleases');
+  assert.equal(await page.locator('#setting-software_prereleases').isChecked(), false);
+  assert.equal(await page.locator('#setting-software_show_version').isChecked(), true);
+  // Include pre-releases on: the feed's release candidate comes at the next check, marked.
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('software_prereleases', true));
+  await page.evaluate((key) => window.seymour.library.request('check', { keys: [key] }, { write: true }), feed.key);
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Release' }).then((rows) => rows.some((r) => r.name === 'v1.4.0-rc.1')));
+  const rc = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Release' }))).find((r) => r.name === 'v1.4.0-rc.1');
+  await page.goto(`${served.origin}/items/all/${rc.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.release__pre');
+  assert.equal(await page.locator('.release__pre').textContent(), 'Pre-release');
+  assert.equal(await page.locator('.release__version').textContent(), 'Version 1.4.0-rc.1');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.8: Papers */
+
+// arXiv's RSS as the tests fake it: two new papers in cs.DL, the first with three authors.
+const ARXIV_FEED = 'https://rss.arxiv.org/rss/cs.DL';
+const arxivRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+<channel><title>cs.DL updates on arXiv.org</title><link>http://rss.arxiv.org/rss/cs.DL</link><description>cs.DL updates</description>
+<item><title>Reading Feeds at Scale</title><link>https://arxiv.org/abs/2411.01234</link><description>arXiv:2411.01234v1 Announce Type: new
+Abstract: We study how people read feeds, and why some of them keep reading for years while others stop after a week. Our findings suggest that readers who choose their own sources stay.</description>
+<guid isPermaLink="false">oai:arXiv.org:2411.01234v1</guid><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate><dc:creator>Ada Lovelace, Alan Turing, Grace Hopper</dc:creator></item>
+<item><title>A Note on Pitchers</title><link>https://arxiv.org/abs/2411.05678</link><description>arXiv:2411.05678v1 Announce Type: new
+Abstract: Short.</description><guid isPermaLink="false">oai:arXiv.org:2411.05678v1</guid><pubDate>${new Date(Date.now() - 7200_000).toUTCString()}</pubDate><dc:creator>Edsger Dijkstra</dc:creator></item>
+</channel></rss>`;
+
+test('6.1 and 6.1.1: arXiv\'s feed is Papers; each paper shows its authors, DOI and PDF above its abstract, which its card shows two lines of; its citation saves as BibTeX or RIS', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === ARXIV_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: arxivRss() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), ARXIV_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === ARXIV_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Papers', 'arXiv’s new papers']);
+  // The Papers list opens as cards with each abstract, two lines of it; the first author and "et al." on the row.
+  await page.goto(served.origin + '/items/type/Paper', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.card .card__snippet--two');
+  assert.match(await page.locator('.card', { hasText: 'Reading Feeds at Scale' }).locator('.card__snippet').textContent() ?? '', /^We study how people read feeds/);
+  const papers = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Paper' }));
+  assert.equal(papers.find((p) => p.name === 'Reading Feeds at Scale')?.author, 'Ada Lovelace et al.');
+  // The reader: authors, DOI and PDF up front.
+  const key = papers.find((p) => p.name === 'Reading Feeds at Scale').key;
+  await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.paper');
+  assert.match(await page.locator('.paper__authors').textContent() ?? '', /Ada Lovelace, Alan Turing, Grace Hopper$/);
+  assert.match(await page.locator('.paper__journal').textContent() ?? '', /^arXiv · \d{4}$/);
+  assert.equal(await page.locator('.paper a', { hasText: 'DOI 10.48550/arXiv.2411.01234' }).getAttribute('href'), 'https://doi.org/10.48550/arXiv.2411.01234');
+  assert.equal(await page.locator('.paper a', { hasText: 'Read the PDF' }).getAttribute('href'), 'https://arxiv.org/pdf/2411.01234');
+  // Its citation, as BibTeX by default.
+  const [bib] = await Promise.all([page.waitForEvent('download'), page.locator('.paper button', { hasText: 'Save the citation' }).click()]);
+  assert.equal(bib.suggestedFilename(), 'Reading Feeds at Scale.bib');
+  assert.match((await downloaded(bib)).toString(), /^@misc\{lovelace\d{4}reading,\n {2}title = \{Reading Feeds at Scale\},\n {2}author = \{Ada Lovelace and Alan Turing and Grace Hopper\}/);
+  // RIS, and last names first, once Settings, Papers says so.
+  await page.goto(served.origin + '/settings/papers', { waitUntil: 'networkidle' });
+  await page.waitForSelector('[aria-labelledby="setting-papers_citation-label"]');
+  await page.evaluate((changes) => window.seymour.library.change(changes), [...settingChanges('papers_citation', 'ris'), ...settingChanges('papers_author_names', 'lastFirst')]);
+  await page.goto(`${served.origin}/items/all/${key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.paper');
+  assert.match(await page.locator('.paper__authors').textContent() ?? '', /Lovelace, Ada; Turing, Alan; Hopper, Grace$/);
+  const [risFile] = await Promise.all([page.waitForEvent('download'), page.locator('.paper button', { hasText: 'Save the citation' }).click()]);
+  assert.equal(risFile.suggestedFilename(), 'Reading Feeds at Scale.ris');
+  assert.match((await downloaded(risFile)).toString(), /^TY {2}- GEN\r\nTI {2}- Reading Feeds at Scale\r\nAU {2}- Ada Lovelace\r\nAU {2}- Alan Turing\r\n/);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.9: Recipes */
+
+// A food blog as the tests fake it: its feed's posts carry WP Recipe Maker's cards, and each
+// post's page has its recipe in JSON-LD, as recipe sites write it.
+const COOK_FEED = 'https://cook.example/feed/';
+const cookFeed = () => `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Pitcher Kitchen</title><link>https://cook.example/</link>
+${['pitcher-pie', 'sundew-soup', 'bladderwort-bread'].map((slug, i) => `<item><title>${['Pitcher pie', 'Sundew soup', 'Bladderwort bread'][i]}</title><link>https://cook.example/${slug}/</link><guid>${slug}</guid>
+<pubDate>${new Date(Date.now() - (i + 1) * 3600_000).toUTCString()}</pubDate><content:encoded><![CDATA[<p>A family favorite.</p><div class="wprm-recipe-container"><div class="wprm-recipe">Recipe</div></div>]]></content:encoded></item>`).join('')}
+</channel></rss>`;
+const piePage = () => `<!doctype html><html><head><title>Pitcher pie</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: 'Pitcher pie' }, {
+  '@type': 'Recipe', name: 'Pitcher pie', image: [`${served.origin}/__image.png`], recipeYield: ['4', '4 servings'], prepTime: 'PT20M', cookTime: 'PT1H5M', totalTime: 'PT1H25M',
+  recipeIngredient: ['2 cups flour', '1/2 tsp salt', '3 eggs', 'Sugar to taste'],
+  recipeInstructions: [{ '@type': 'HowToStep', text: 'Heat the oven to 350°F.' }, { '@type': 'HowToStep', text: 'Mix everything and bake.' }],
+}] })}</script></head><body><p>Long story about pie.</p></body></html>`;
+
+test('7.1 and 7.1.1: a food blog\'s posts are Recipes; a recipe\'s card is read from its page once and kept, its servings scale the ingredients, its units convert, and cook mode ticks off steps', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const pages = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === COOK_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: cors, body: cookFeed() });
+    if (u.hostname === 'cook.example') { pages.push(u.pathname); return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: cors, body: u.pathname === '/pitcher-pie/' ? piePage() : '<!doctype html><html><body><p>No recipe here.</p></body></html>' }); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), COOK_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === COOK_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Recipes', 'Recipe cards in 3 of 3 items']);
+  const pie = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Recipe' }))).find((r) => r.name === 'Pitcher pie');
+  // Opened, its page is read for the recipe, and the card shows above the post.
+  await page.goto(`${served.origin}/items/all/${pie.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe .recipe__ingredients');
+  assert.equal(await page.locator('.recipe .section-title').first().textContent(), 'Pitcher pie');
+  assert.equal(await page.locator('.recipe__times').textContent(), 'Prep 20 min · Cook 1 hr 5 min · Total 1 hr 25 min');
+  assert.deepEqual(await page.locator('.recipe__ingredients li').allTextContents(), ['2 cups flour', '1/2 tsp salt', '3 eggs', 'Sugar to taste']);
+  // Kept: in the library, and offline.
+  const kept = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), pie.key);
+  assert.equal(JSON.parse(kept.details).recipe.servings, 4);
+  await until(page, (key) => window.seymour.library.query('offline.forItem', { key }).then((rows) => rows.some((r) => r.reason === 'Rule')), pie.key);
+  // Five servings instead of four.
+  await page.locator('.recipe button[aria-label="More servings"]').click();
+  assert.match(await page.locator('.recipe__servings').textContent() ?? '', /5 servings.*Scaled from 4/);
+  assert.deepEqual(await page.locator('.recipe__ingredients li').allTextContents(), ['2½ cups flour', '⅝ tsp salt', '3¾ eggs', 'Sugar to taste']);
+  // Cook mode: large type, each step ticked off as it's done.
+  await page.locator('.recipe button', { hasText: 'Cook mode' }).click();
+  await page.waitForSelector('.recipe--cooking');
+  await page.locator('.recipe__step').first().click();
+  assert.equal(await page.locator('.recipe__step').first().getAttribute('aria-pressed'), 'true');
+  await page.locator('.recipe button', { hasText: 'Done cooking' }).click();
+  await page.waitForSelector('.recipe:not(.recipe--cooking)');
+  // Metric: the card reads again in milliliters and degrees Celsius; the page isn't fetched again.
+  const fetched = pages.filter((p) => p === '/pitcher-pie/').length;
+  await page.evaluate((changes) => window.seymour.library.change(changes), settingChanges('recipes_units', 'metric'));
+  await page.goto(`${served.origin}/items/all/${pie.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe .recipe__ingredients');
+  assert.equal(await page.locator('.recipe__ingredients li').first().textContent(), '480 ml flour');
+  assert.equal(await page.locator('.recipe__steps li').first().textContent(), 'Heat the oven to 175°C.');
+  assert.equal(pages.filter((p) => p === '/pitcher-pie/').length, fetched, 'the card comes from the library now');
+  // A post whose page has no recipe says so, and isn't asked again.
+  const soup = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Recipe' }))).find((r) => r.name === 'Sundew soup');
+  await page.goto(`${served.origin}/items/all/${soup.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.recipe__status:has-text("no recipe card")');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.10: Alerts and status pages */
+
+// The National Weather Service's alerts and a Statuspage history, as the tests fake them.
+const NWS_FEED = 'https://api.weather.gov/alerts/active.atom?area=FL';
+const STATUS_FEED = 'https://status.garden.example/history.rss';
+const feeds = { nws: '', status: '' };
+const nwsAtom = (/** @type {string[]} */ entries) => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2"><id>${NWS_FEED}</id><title>Current watches, warnings, and advisories for Florida</title>${entries.join('')}</feed>`;
+const capEntry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {Record<string, string>} */ cap) => `<entry><id>https://api.weather.gov/alerts/${id}</id><title>${title}</title><link href="https://api.weather.gov/alerts/${id}"/>
+<updated>${new Date(Date.now() - 600_000).toISOString()}</updated><summary>${title}: take care.</summary>${Object.entries({ status: 'Actual', msgType: 'Alert', ...cap }).map(([k, v]) => `<cap:${k}>${v}</cap:${k}>`).join('')}</entry>`;
+const iso = (/** @type {number} */ ms) => new Date(Date.now() + ms).toISOString();
+const statusUpdate = (/** @type {string} */ state, /** @type {string} */ text) => `&lt;p&gt;&lt;small&gt;Nov &lt;var data-var='date'&gt; 5&lt;/var&gt;, &lt;var data-var='time'&gt;14:05&lt;/var&gt; UTC&lt;/small&gt;&lt;br&gt;&lt;strong&gt;${state}&lt;/strong&gt; - ${text}&lt;/p&gt;`;
+const statusRss = (/** @type {string[]} */ updates) => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Garden Status - Incident History</title><link>https://status.garden.example</link><description>Statuspage</description>
+<item><title>Slow watering</title><description>${updates.join('')}</description><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate><link>https://status.garden.example/incidents/abc</link><guid>https://status.garden.example/incidents/abc</guid></item></channel></rss>`;
+
+test('4.6, 4.6.1, 5.5 and 5.5.1: an agency\'s alerts show their severity and expiry, a severe one gets a notice, an expired one is read and faded, an update is the same alert again; a status page\'s incident is updated as it\'s resolved', { skip, timeout: 120_000 }, async () => {
+  feeds.nws = nwsAtom([
+    capEntry('urn:oid:a1', 'Flood Warning issued November 6', { severity: 'Severe', event: 'Flood Warning', onset: iso(-3600_000), expires: iso(6 * 3600_000), areaDesc: 'Leon, FL; Wakulla, FL' }),
+    capEntry('urn:oid:a0', 'Frost Advisory issued November 5', { severity: 'Minor', event: 'Frost Advisory', onset: iso(-12 * 3600_000), expires: iso(-3600_000), areaDesc: 'Leon, FL' }),
+  ]);
+  feeds.status = statusRss([statusUpdate('Investigating', 'We are looking into slow watering. This incident affected: Sprinklers and Hoses.')]);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === NWS_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: cors, body: feeds.nws });
+    if (u.href === STATUS_FEED) return route.fulfill({ status: 200, contentType: 'application/rss+xml; charset=utf-8', headers: cors, body: feeds.status });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  for (const url of [NWS_FEED, STATUS_FEED]) await page.evaluate((u) => window.seymour.library.request('subscribe', { url: u }, { write: true }), url);
+  const listed = await page.evaluate(() => window.seymour.library.query('feeds.list'));
+  assert.deepEqual([listed.find((f) => f.url === NWS_FEED)?.type, listed.find((f) => f.url === STATUS_FEED)?.type], ['Alerts', 'Status']);
+  // A round of checks: the expired alert is read, and the severe one gets a notice that stays.
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  await page.waitForSelector('.notices .sy-notice:has-text("Flood Warning issued November 6, for Leon, FL; Wakulla, FL")');
+  const alertsNow = () => page.evaluate(() => window.seymour.library.query('items.type', { type: 'Alert' }));
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Alert' }).then((rows) => rows.some((r) => r.name.startsWith('Frost') && r.read === 1)));
+  // The Alerts list: open ones first, each with its severity's band, the expired one faded.
+  await page.goto(served.origin + '/items/type/Alert', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row[data-ended="true"]');
+  assert.deepEqual(await page.locator('tr.sy-row .items__link').allTextContents(), ['Flood Warning issued November 6', 'Slow watering', 'Frost Advisory issued November 5']);
+  assert.equal(await page.locator('tr.sy-row', { hasText: 'Flood Warning' }).getAttribute('data-severity'), 'severe');
+  assert.equal(await page.locator('tr.sy-row', { hasText: 'Frost Advisory' }).getAttribute('data-ended'), 'true');
+  // The reader: severity, area, start and expiry.
+  const flood = (await alertsNow()).find((r) => r.name.startsWith('Flood'));
+  await page.goto(`${served.origin}/items/all/${flood.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.alert__severity');
+  assert.equal(await page.locator('.alert__severity').textContent(), 'Severe');
+  assert.equal(await page.locator('.alert__area').textContent(), 'Leon, FL; Wakulla, FL');
+  assert.match(await page.locator('.alert__times').textContent() ?? '', /^Started .+Expires .+$/);
+  // Read now, as opening it made it; the list showing, so nothing marks it read again.
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r?.read === 1), flood.key);
+  // An update to it, now Extreme: the same alert, unread again, not one more.
+  const before = (await alertsNow()).length;
+  feeds.nws = nwsAtom([capEntry('urn:oid:a2', 'Flood Warning updated November 6', { msgType: 'Update', severity: 'Extreme', event: 'Flood Warning', onset: iso(-3600_000), expires: iso(9 * 3600_000), areaDesc: 'Leon, FL', references: 'w-nws.webmaster@noaa.gov,urn:oid:a1,2026-11-06T15:15:00-05:00' })]);
+  // The incident is resolved.
+  feeds.status = statusRss([statusUpdate('Resolved', 'This incident has been resolved.'), statusUpdate('Investigating', 'We are looking into slow watering. This incident affected: Sprinklers and Hoses.')]);
+  await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
+  await until(page, () => window.seymour.library.query('items.type', { type: 'Alert' }).then((rows) => rows.some((r) => r.name === 'Flood Warning updated November 6')));
+  const after = await alertsNow();
+  assert.equal(after.length, before, 'the update is the alert it updates');
+  const updated = after.find((r) => r.key === flood.key);
+  assert.deepEqual([updated?.name, updated?.severity, updated?.unread], ['Flood Warning updated November 6', 'Extreme', 1]);
+  const slow = after.find((r) => r.name === 'Slow watering');
+  assert.ok(slow?.endTime && slow.endTime <= Date.now(), 'resolved');
+  await page.goto(`${served.origin}/items/all/${slow.key}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.alert__state.is-resolved');
+  assert.match(await page.locator('.alert__state').textContent() ?? '', /^Resolved /);
+  assert.equal(await page.locator('.alert .meta').textContent(), 'Affects Sprinklers and Hoses');
+  assert.match(await page.locator('.reader').textContent() ?? '', /This incident has been resolved\..*We are looking into slow watering/);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.11: Images */
+
+// Flickr's public feed as the tests fake it: three photos, each with its Media RSS.
+const FLICKR_FEED = 'https://www.flickr.com/services/feeds/photos_public.gne?id=ada&format=atom';
+const flickrAtom = () => `<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/"><title>Uploads from Ada</title>
+${[1, 2, 3].map((n) => `<entry><title>Pitcher ${n}</title><link rel="alternate" type="text/html" href="https://www.flickr.com/photos/ada/${n}/"/><id>tag:flickr.com,2005:/photo/${n}</id><published>${new Date(Date.now() - n * 3600_000).toISOString()}</published>
+<content type="html">&lt;p&gt;&lt;img src="https://live.staticflickr.com/1/${n}_m.jpg" width="240" height="180" alt="Pitcher ${n}, close up" /&gt;&lt;/p&gt;</content>
+<media:content url="https://live.staticflickr.com/1/${n}_b.jpg" type="image/jpeg" medium="image" width="1024" height="768"/><media:title>Pitcher ${n}</media:title><media:description type="html">A green pitcher, number ${n}.</media:description>
+<media:thumbnail url="https://live.staticflickr.com/1/${n}_s.jpg" height="75" width="75"/></entry>`).join('')}</feed>`;
+
+test('2.3 and 2.3.1: a Flickr feed is Images, listed as a gallery; an item\'s pictures open full screen with their captions and descriptions, and viewing marks it read', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === FLICKR_FEED) return route.fulfill({ status: 200, contentType: 'application/atom+xml; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: flickrAtom() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), FLICKR_FEED);
+  const feed = (await page.evaluate(() => window.seymour.library.query('feeds.list'))).find((f) => f.url === FLICKR_FEED);
+  assert.deepEqual([feed?.type, feed?.typeReason], ['Images', 'Flickr’s photos']);
+  // The Images list opens as a gallery: a tile each, through the image proxy.
+  await page.goto(served.origin + '/items/type/Image', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.cards--gallery.cards--medium .card--tile');
+  assert.equal(await page.locator('.card--tile').count(), 3);
+  assert.equal(await page.locator('.card--tile img').first().getAttribute('src'), `/api/fetch?url=${encodeURIComponent('https://live.staticflickr.com/1/1_s.jpg')}`);
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Gallery']);
+  // An item: its two pictures, with their captions, the text's own not shown twice.
+  await page.locator('.card--tile a.items__link').first().click();
+  await page.waitForSelector('.gallery .gallery__item');
+  assert.equal(await page.locator('.gallery__item').count(), 2);
+  assert.deepEqual(await page.locator('.gallery__caption').allTextContents(), ['Pitcher 1', 'Pitcher 1, close up']);
+  assert.equal(await page.locator('.reader__text img').first().isVisible(), false);
+  const key = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Image' }))).find((r) => r.name === 'Pitcher 1').key;
+  await page.evaluate((k) => window.seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: null } }]), key);
+  // Full screen: the picture, its caption and description; arrows move; Escape closes; it's read.
+  await page.locator('.gallery__open').first().click();
+  await page.waitForSelector('.viewer[role="dialog"]');
+  assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 1 of 2');
+  assert.match(await page.locator('.viewer__caption').textContent() ?? '', /^Pitcher 1Description: A green pitcher, number 1\.$/);
+  assert.equal(await page.locator('.viewer__image').getAttribute('alt'), 'A green pitcher, number 1.');
+  // Keys go to the viewer once it has the focus, which it takes as it opens.
+  await page.waitForFunction(() => !!document.querySelector('.viewer')?.contains(document.activeElement));
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.viewer__count:has-text("Picture 2 of 2")');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.viewer', { state: 'detached' });
+  await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r?.read === 1), key);
+  assert.ok(page.url().includes(encodeURIComponent(key)) || page.url().includes(key), 'Escape closed the viewer, not the reader');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('0.1.4: one tab plays at a time: an episode starting in one tab pauses the one playing in another', { skip, timeout: 90_000 }, async () => {
   site.podcast = podcastWith(served.origin, { n: 2 });
   const { page, context, errors } = await open('/items/unread');
@@ -2306,6 +2735,635 @@ test('Sync: a new device starts from another device\'s snapshot, keeping its own
 // and its best practices in the default theme, and the busiest screens pass its contrast
 // check in every theme. The page is opened without the security policy here, only so axe
 // can run in it; the other tests hold the policy.
+/* ------------------------------------------------------------------ v0.12: Social */
+
+// Bluesky and a Mastodon server as the tests fake them: each account's feed file, and the
+// public answers that add its reposts, replies, pictures and content warnings.
+const ADA_DID = 'did:plc:ada';
+const BSKY_FEED = `https://bsky.app/profile/${ADA_DID}/rss`;
+const MASTO_FEED = 'https://social.example/@ada.rss';
+const ago = (/** @type {number} */ h) => new Date(Date.now() - h * 3600_000).toISOString();
+const bskyAuthor = { did: ADA_DID, handle: 'ada.bsky.social', displayName: 'Ada' };
+const bskyPost = (/** @type {string} */ rkey, /** @type {string} */ text, /** @type {number} */ h, /** @type {Record<string, any>} */ more = {}) => ({ uri: `at://${ADA_DID}/app.bsky.feed.post/${rkey}`, author: bskyAuthor, indexedAt: ago(h), labels: [], record: { text, createdAt: ago(h), ...(more.record ?? {}) }, ...(more.post ?? {}) });
+const bskyRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>@ada.bsky.social - Ada</title><link>https://bsky.app/profile/ada.bsky.social</link>
+${[['3k1', 'Tea at the café https://tea.example', 3], ['3k0', 'Good morning.', 6]].map(([k, text, h]) => `<item><link>https://bsky.app/profile/ada.bsky.social/post/${k}</link><description>${text}</description><pubDate>${new Date(Date.now() - Number(h) * 3600_000).toUTCString()}</pubDate><guid isPermaLink="false">at://${ADA_DID}/app.bsky.feed.post/${k}</guid></item>`).join('')}</channel></rss>`;
+let bskyNew = /** @type {any[]} */ ([]);
+const bskyApi = () => ({
+  cursor: 'C2',
+  feed: [...bskyNew,
+    { post: bskyPost('3k1', 'Tea at the café https://tea.example', 3, { record: { facets: [{ index: { byteStart: 17, byteEnd: 36 }, features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://tea.example/' }] }] },
+      post: { embed: { $type: 'app.bsky.embed.images#view', images: [{ thumb: 'https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:ada/b1@jpeg', fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/b1@jpeg', alt: 'A green teapot', aspectRatio: { width: 1200, height: 800 } }] } } }) },
+    { post: bskyPost('3k2', 'And a second cup.', 2, { record: { reply: { root: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1` }, parent: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1` } } } }), reply: { parent: { uri: `at://${ADA_DID}/app.bsky.feed.post/3k1`, author: bskyAuthor } } },
+    { post: bskyPost('3k3', 'Agreed, Bob.', 1, { record: { reply: { root: { uri: 'at://did:plc:bob/app.bsky.feed.post/9' }, parent: { uri: 'at://did:plc:bob/app.bsky.feed.post/9' } } } }), reply: { parent: { uri: 'at://did:plc:bob/app.bsky.feed.post/9', author: { did: 'did:plc:bob', handle: 'bob.example.com' } } } },
+    { post: { uri: 'at://did:plc:cy/app.bsky.feed.post/7', author: { did: 'did:plc:cy', handle: 'cy.bsky.social', displayName: 'Cy' }, indexedAt: ago(5), labels: [{ val: 'nudity' }], record: { text: 'Life drawing tonight', createdAt: ago(5) },
+      embed: { $type: 'app.bsky.embed.images#view', images: [{ fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:cy/c1@jpeg', alt: 'A charcoal figure study' }] } },
+    reason: { $type: 'app.bsky.feed.defs#reasonRepost', by: bskyAuthor, indexedAt: ago(0.5) } },
+  ],
+});
+const mastoAcct = { id: '1', username: 'ada', acct: 'ada', display_name: 'Ada M', url: 'https://social.example/@ada' };
+const mastoRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Ada M</title><link>https://social.example/@ada</link>
+<item><guid isPermaLink="true">https://social.example/@ada/113</guid><link>https://social.example/@ada/113</link><pubDate>${new Date(Date.now() - 4 * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;&lt;strong&gt;Content warning:&lt;/strong&gt; Food&lt;/p&gt;&lt;hr /&gt;&lt;p&gt;Soup is ready!&lt;/p&gt;</description></item></channel></rss>`;
+const mastoStatuses = () => [
+  { id: '114', created_at: ago(3.5), in_reply_to_id: '113', in_reply_to_account_id: '1', sensitive: false, spoiler_text: '', visibility: 'public', url: 'https://social.example/@ada/114', uri: 'https://social.example/users/ada/statuses/114', content: '<p>The recipe follows.</p>', account: mastoAcct, media_attachments: [], mentions: [], tags: [], card: null, poll: null, reblog: null },
+  { id: '113', created_at: ago(4), in_reply_to_id: null, in_reply_to_account_id: null, sensitive: true, spoiler_text: 'Food', visibility: 'public', url: 'https://social.example/@ada/113', uri: 'https://social.example/users/ada/statuses/113', content: '<p>Soup is ready!</p>', account: mastoAcct, media_attachments: [], mentions: [], tags: [], card: null, poll: null, reblog: null },
+];
+
+test('2.1 and 2.1.1: a Bluesky handle in Add becomes its account; its posts and a Mastodon account\'s as a timeline, with reposts, pictures, content warnings and threads', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 640 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const at = `${u.host}${u.pathname}`;
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (at === 'public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle') { asked.push('resolve'); return answer({ did: ADA_DID }); }
+    if (at === 'public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed') { asked.push(`bsky ${u.searchParams.get('cursor') ?? ''}`); return answer(u.searchParams.get('cursor') ? { feed: [] } : bskyApi()); }
+    if (u.href === BSKY_FEED) return answer(bskyRss(), 'application/rss+xml; charset=utf-8');
+    if (u.href === MASTO_FEED) return answer(mastoRss(), 'application/rss+xml; charset=utf-8');
+    if (at === 'social.example/api/v1/accounts/lookup') return answer(mastoAcct);
+    if (at === 'social.example/api/v1/accounts/1/statuses') { asked.push(`masto ${u.searchParams.get('max_id') ?? ''}`); return answer(u.searchParams.get('max_id') ? [] : mastoStatuses()); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  // The handle is looked up, and followed by its DID.
+  await page.fill('#add-box', '@ada.bsky.social');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__url').allTextContents(), [BSKY_FEED]);
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['A Bluesky account’s posts']);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Social');
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const bskyKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), BSKY_FEED);
+  const bsky = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), bskyKey);
+  assert.deepEqual([bsky.type, bsky.platform, bsky.platformId], ['Social', 'Bluesky', ADA_DID]);
+  // Its history from Bluesky: the reply to its own post and the repost come; the reply to Bob, whom you don't follow, doesn't.
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), bskyKey, { timeout: 30000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), MASTO_FEED);
+  const mastoKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), MASTO_FEED);
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), mastoKey, { timeout: 30000 });
+  const posts = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Post' }));
+  assert.deepEqual(posts.map((r) => r.name), ['Life drawing tonight', 'And a second cup.', 'Tea at the café https://tea.example', 'The recipe follows.', 'Food', 'Good morning.']);
+  assert.ok(asked.includes('resolve') && asked.includes('bsky ') && asked.includes('bsky C2') && asked.includes('masto '), asked.join(', '));
+  // The Posts list opens as a timeline.
+  await page.goto(served.origin + '/items/type/Post', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.timeline[role="feed"] .timeline__post .post__head');
+  assert.equal(await page.locator('.toolbar__layout select').inputValue(), 'timeline');
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Timeline']);
+  const post = (/** @type {string} */ words) => page.locator('.timeline__post', { hasText: words });
+  // A repost: who reposted it, its author, and its picture blurred until shown, as it's labeled.
+  await until(page, () => document.querySelectorAll('.timeline__post .post__head').length === 6 && !!document.querySelector('.post__boost'));
+  assert.equal(await post('Life drawing').locator('.post__boost').textContent(), 'Ada reposted');
+  assert.equal(await post('Life drawing').locator('.post__author').textContent(), 'Cy');
+  assert.equal(await post('Life drawing').locator('.sensitive__cover').isVisible(), true);
+  await post('Life drawing').locator('.sensitive__cover button').click();
+  assert.equal(await post('Life drawing').locator('.sensitive.is-shown img').getAttribute('alt'), 'A charcoal figure study');
+  // A post's link, and its picture with its description, through the image proxy.
+  assert.equal(await post('Tea at the').locator('.post__text a').getAttribute('href'), 'https://tea.example/');
+  assert.equal(await post('Tea at the').locator('.post__picture img').getAttribute('src'), `/api/fetch?url=${encodeURIComponent('https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/b1@jpeg')}`);
+  assert.equal(await post('Tea at the').locator('.post__picture img').getAttribute('alt'), 'A green teapot');
+  // A content warning, folded until opened; the list names it by its warning.
+  const soup = page.locator('.timeline__post').filter({ has: page.locator('.post__warning', { hasText: 'Food' }) });
+  assert.equal(await soup.locator('.post__text').count(), 0);
+  await soup.locator('.post__cw button', { hasText: 'Show post' }).click();
+  assert.equal(await soup.locator('.post__text').textContent(), 'Soup is ready!');
+  assert.equal(await post('And a second cup').locator('.post__reply').textContent(), 'Continues a thread');
+  // A thread, in the reader: the account's posts in it, in order, this one marked.
+  await post('And a second cup').locator('.post__text').click();
+  await page.waitForSelector('.post-reader__thread');
+  assert.equal(await page.locator('.post-reader__thread').textContent(), 'Thread: 2 posts');
+  assert.match(await page.locator('.post-reader__item[aria-current="true"]').textContent() ?? '', /And a second cup\./);
+  assert.match(await page.locator('.post-reader__item').first().textContent() ?? '', /Tea at the café/);
+  assert.equal(await page.locator('.reader__title').getAttribute('class'), 'screen-title reader__title sy-visually-hidden');
+  // The thread downloads as one document.
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.deepEqual(await page.locator('form.download input[name="download-format"]').evaluateAll((els) => els.map((e) => e.value)), ['md', 'docx', 'pdf', 'txt']);
+  await page.locator('form.download input[value="md"]').check();
+  if (await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').isChecked()) await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').uncheck();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+  const md = (await downloaded(file)).toString();
+  assert.match(md, /\*\*Ada\*\* @ada\.bsky\.social, [^\n]+\n\nTea at the café \[https:\/\/tea\.example\]\(https:\/\/tea\.example\/\)[\s\S]+!\[A green teapot\]\([^)]+\)[\s\S]+And a second cup\./);
+  await page.keyboard.press('Escape');
+  // Mastodon's thread is worked out from its reply.
+  const recipe = posts.find((r) => r.name === 'The recipe follows.');
+  const one = await page.evaluate((key) => window.seymour.library.query('items.one', { key }), recipe.key);
+  assert.equal(one.thread, 'https://social.example/@ada/113');
+  // Scrolled up past the top of the list, a post is read. (Clicking the posts further down
+  // scrolled it past already, so here it starts at the top, unread again.)
+  const top = posts[0].key;
+  await page.goto(served.origin + '/items/type/Post', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.timeline__post .post__head');
+  await page.evaluate((k) => window.seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: null } }]), top);
+  await page.waitForSelector(`.timeline__post.is-unread[data-key="${top}"]`);
+  await page.locator('.list').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await until(page, (key) => window.seymour.library.query('items.one', { key }).then((r) => r.read === 1), top);
+  // Sensitive content on Hide: a new post marked sensitive isn't added; one that isn't, is,
+  // from Bluesky itself on the next check.
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  await page.locator('.sy-seg[aria-labelledby="setting-sensitive-label"] button', { hasText: 'Hide those items' }).click();
+  await until(page, async () => (await window.seymour.library.query('settings.all')).some((r) => r.key === 'sensitive' && r.value === '"hide"'));
+  bskyNew = [
+    { post: bskyPost('3k5', 'Not for work', 0.2, { post: { labels: [{ val: 'porn' }], embed: { $type: 'app.bsky.embed.images#view', images: [{ fullsize: 'https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:ada/x@jpeg', alt: '' }] } } }) },
+    { post: bskyPost('3k4', 'Lunch soon', 0.3) },
+  ];
+  await page.evaluate((key) => window.seymour.library.request('check', { keys: [key] }, { write: true }), bskyKey);
+  const after = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Post' }));
+  assert.deepEqual(after.slice(0, 2).map((r) => r.name), ['Lunch soon', 'Life drawing tonight']);
+  assert.ok(!after.some((r) => r.name === 'Not for work'));
+  bskyNew = [];
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.13: Calendars */
+
+// A town's calendar as the tests fake it, dated from today: a weekly evening meeting in
+// New York's time that began two weeks ago, a fair three days ahead, and a talk that's over.
+// Run late in New York's evening, the meeting's days move on one, so today's is never one
+// that has just ended (the agenda lists the day's; the reader's next date is still ahead).
+const TOWN_ICS = 'https://town.example/calendar.ics';
+const icsDay = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
+const townIcs = () => {
+  const day = 86_400_000;
+  const now = Date.now();
+  const nyDate = (/** @type {number} */ ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).replace(/-/g, '');
+  const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));
+  const first = now - 14 * day + (nyHour >= 18 ? day : 0);
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Town Hall',
+    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(first)}T190000`, `DTEND;TZID=America/New_York:${nyDate(first)}T210000`,
+    'SUMMARY:Council meeting', 'LOCATION:Town Hall\\, 1 Main St', 'RRULE:FREQ=WEEKLY;COUNT=6', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:fair@town.example', `DTSTART;VALUE=DATE:${icsDay(now + 3 * day)}`, `DTEND;VALUE=DATE:${icsDay(now + 5 * day)}`, 'SUMMARY:Winter fair', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:talk@town.example', `DTSTART:${icsDay(now - 10 * day)}T180000Z`, `DTEND:${icsDay(now - 10 * day)}T190000Z`, 'SUMMARY:A talk about trees', 'END:VEVENT',
+    'END:VCALENDAR', ''].join('\r\n');
+};
+
+test('4.1, 4.1.1 and 4.1.5: a webcal link in Add follows a calendar; its events as an agenda on each date, a repeating one on each, past ones hidden until asked; an event\'s times, next dates, map and Add to calendar', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: 'America/Chicago' });
+  const outside = /** @type {string[]} */ ([]);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    if (u.href === TOWN_ICS) return route.fulfill({ status: 200, contentType: 'text/calendar; charset=utf-8', headers: { 'access-control-allow-origin': '*' }, body: townIcs() });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.fill('#add-box', 'webcal://town.example/calendar.ics');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__url').allTextContents(), [TOWN_ICS]);
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['A calendar file']);
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const events = await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Event' }));
+  assert.deepEqual(events.map((r) => r.name).sort(), ['A talk about trees', 'Council meeting', 'Winter fair']);
+  // The agenda: today on, each date under its day; the meeting on each of its dates ahead, at 6 PM here (7 PM in New York).
+  await page.goto(served.origin + '/items/type/Event', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.agenda .agenda__event');
+  assert.equal(await page.locator('.toolbar__layout select').inputValue(), 'agenda');
+  assert.deepEqual(await page.locator('.toolbar__layout option').allTextContents(), ['Table', 'List', 'Cards', 'Magazine', 'Agenda']);
+  await until(page, () => document.querySelectorAll('.agenda__event').length === 5);
+  const listed = await page.locator('.agenda__event').evaluateAll((els) => els.map((e) => [e.querySelector('.agenda__name')?.textContent, e.querySelector('.agenda__time')?.textContent]));
+  assert.equal(listed.filter(([n]) => n === 'Council meeting').length, 4, `the meeting's four dates from today: ${JSON.stringify(listed)}`);
+  assert.ok(listed.filter(([n]) => n === 'Council meeting').every(([, time]) => time === '6:00 PM'), JSON.stringify(listed));
+  assert.deepEqual(listed.find(([n]) => n === 'Winter fair'), ['Winter fair', 'All day']);
+  assert.ok(!listed.some(([n]) => n === 'A talk about trees'), 'the talk is over');
+  assert.equal(await page.locator('.agenda__event', { hasText: 'Council meeting' }).first().locator('.agenda__where').textContent(), 'Town Hall, 1 Main St · Town Hall');
+  // An event in the reader: when, in this zone and its own; that it repeats, its next dates; a map; Add to calendar.
+  await page.locator('.agenda__event', { hasText: 'Council meeting' }).first().locator('.agenda__name').click();
+  await page.waitForSelector('.event .event__when');
+  // Its next dates come from this device's EventDates, a moment after the rest.
+  await until(page, () => document.querySelectorAll('.event__next li').length === 3);
+  assert.match(await page.locator('.event__when').textContent() ?? '', /6:00 PM to 8:00 PM/);
+  assert.match(await page.locator('.event__own').textContent() ?? '', /^In its own time zone: 7:00 PM E[SD]T$/);
+  assert.equal(await page.locator('.event__next li').count(), 3, 'the dates after the next');
+  assert.equal(await page.locator('.event__where a').getAttribute('href'), 'https://www.openstreetmap.org/search?query=Town%20Hall%2C%201%20Main%20St');
+  assert.equal(new URL(await page.locator('.event__add a', { hasText: 'Google Calendar' }).getAttribute('href') ?? '').searchParams.get('text'), 'Council meeting');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.event__add button', { hasText: 'Add to calendar' }).click()]);
+  const ics = (await downloaded(file)).toString();
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /\r\nSUMMARY:Council meeting\r\n/);
+  assert.match(ics, /\r\nRRULE:FREQ=WEEKLY;COUNT=6\r\n/);
+  // Show past events: the talk and the meeting's first dates come back.
+  await page.goto(served.origin + '/settings/calendars', { waitUntil: 'networkidle' });
+  await page.locator('#setting-calendars_past').click({ force: true });
+  await page.goto(served.origin + '/items/type/Event', { waitUntil: 'networkidle' });
+  await until(page, () => document.querySelectorAll('.agenda__event').length === 8);
+  assert.equal(await page.locator('.agenda__event', { hasText: 'A talk about trees' }).count(), 1);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.14: Forums */
+
+// Hacker News and a Lemmy community as the tests fake them: hnrss's feed of stories, each
+// with its comments' page; Algolia's tree of one story's comments, five deep; the
+// community's feed and its history through Lemmy's API.
+const HN_FEED = 'https://hnrss.org/newest?q=sqlite';
+const LEMMY_FEED = 'https://lemmy.world/feeds/c/sqlite.xml?sort=New';
+const hnRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Hacker News: sqlite</title><link>https://news.ycombinator.com/</link>
+${[[42, 'SQLite in the browser', 2], [50, 'Show HN: a tiny database', 5]].map(([id, title, h]) => `<item><title>${title}</title><link>https://example.com/story-${id}</link><guid isPermaLink="false">https://news.ycombinator.com/item?id=${id}</guid><comments>https://news.ycombinator.com/item?id=${id}</comments><pubDate>${new Date(Date.now() - Number(h) * 3600_000).toUTCString()}</pubDate><description>Story ${id}</description></item>`).join('')}</channel></rss>`;
+const comment = (/** @type {number} */ id, /** @type {string} */ author, /** @type {string} */ text, /** @type {any[]} */ children = []) => ({ id, type: 'comment', author, created_at_i: 1_790_000_000 + id, text: `<p>${text}</p>`, children });
+const hnTree = () => ({ id: 42, type: 'story', children: [
+  comment(43, 'ada', 'Top comment', [comment(44, 'bo', 'Depth one', [comment(45, 'cy', 'Depth two', [comment(46, 'dee', 'Depth three', [comment(47, 'eve', 'Depth four, folded')])])])]),
+  comment(48, 'fay', 'Another top comment'),
+] });
+const lemmyRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>sqlite</title><link>https://lemmy.world/c/sqlite</link>
+<item><title>WAL mode explained</title><link>https://blog.example/wal</link><guid>https://lemmy.world/post/77</guid><comments>https://lemmy.world/post/77</comments><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate></item></channel></rss>`;
+
+test('2.2, 2.2.1, 2.2.2, 2.2.5, 2.2.6 and 2.2.7: Hacker News found by words in Add; a story\'s whole conversation, replies indented and folded past a depth; downloaded as one document; a Lemmy community\'s history', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    const at = `${u.host}${u.pathname}`;
+    if (at === 'itunes.apple.com/search') return answer({ resultCount: 0, results: [] }); // Add's podcast tab, searched at once
+    if (at === 'hn.algolia.com/api/v1/search_by_date') { asked.push('hn search'); return answer({ nbHits: 2 }); }
+    if (at === 'hn.algolia.com/api/v1/items/42') { asked.push('hn thread'); return answer(hnTree()); }
+    if (at === 'hn.algolia.com/api/v1/items/50') return answer({ id: 50, type: 'story', children: [] });
+    if (u.href === HN_FEED) return answer(hnRss(), 'application/rss+xml; charset=utf-8');
+    if (u.href === LEMMY_FEED) return answer(lemmyRss(), 'application/rss+xml; charset=utf-8');
+    if (at === 'lemmy.world/api/v3/post/list') { asked.push(`lemmy history ${u.searchParams.get('page')}`); return answer({ posts: u.searchParams.get('page') === '1' ? [
+      { post: { id: 77, name: 'WAL mode explained', url: 'https://blog.example/wal', published: new Date(Date.now() - 3600_000).toISOString() }, creator: { name: 'ada' } },
+      { post: { id: 70, name: 'An older post', url: null, body: 'From **last month**', published: new Date(Date.now() - 30 * 86_400_000).toISOString() }, creator: { name: 'bo' } },
+    ] : [] }); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  // Found by words: Hacker News is asked only once its tab is chosen.
+  await page.fill('#add-box', 'sqlite');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Hacker News")');
+  assert.ok(!asked.includes('hn search'));
+  await page.locator('.add__sources [role="tab"]', { hasText: 'Hacker News' }).click();
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Hacker News (1)")');
+  await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).first().click();
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['Hacker News']);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Forums');
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const story = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Discussion' }))).find((r) => r.name === 'SQLite in the browser');
+  // The story's whole conversation, read as it opens: replies a step deeper; the fourth level folded.
+  await page.goto(`${served.origin}/items/type/Discussion/${encodeURIComponent(story.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.conversation__message');
+  assert.equal(await page.locator('.conversation__title').textContent(), 'Conversation: 6 replies');
+  assert.deepEqual(await page.locator('.conversation__message').evaluateAll((els) => els.map((e) => [e.getAttribute('data-depth'), e.querySelector('.conversation__who .label')?.textContent])),
+    [['0', 'ada'], ['1', 'bo'], ['2', 'cy'], ['3', 'dee'], ['0', 'fay']]);
+  await page.locator('.conversation__more', { hasText: 'Show 1 more reply' }).click();
+  assert.equal(await page.locator('.conversation__message[data-depth="4"] .conversation__text').textContent(), 'Depth four, folded');
+  const kept = await page.evaluate((key) => window.seymour.library.query('items.one', { key }).then((r) => JSON.parse(r.details).thread.count), story.key);
+  assert.equal(kept, 6, 'kept with the item');
+  // Downloaded as one document, the thread read again first.
+  const before = asked.filter((a) => a === 'hn thread').length;
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.deepEqual(await page.locator('form.download input[name="download-format"]').evaluateAll((els) => els.map((e) => e.value)), ['docx', 'pdf', 'html', 'md', 'txt']);
+  await page.locator('form.download input[value="md"]').check();
+  if (await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').isChecked()) await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').uncheck();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+  const md = (await downloaded(file)).toString();
+  assert.match(md, /## Conversation: 6 replies\n\n\*\*ada\*\*, [^\n]+\n\nTop comment\n\n\*\*› bo\*\*, [^\n]+\n\nDepth one\n\n[\s\S]+\*\*› › › › eve\*\*, [^\n]+\n\nDepth four, folded\n\n\*\*fay\*\*/);
+  assert.equal(asked.filter((a) => a === 'hn thread').length, before + 1);
+  await page.keyboard.press('Escape');
+  // A Lemmy community: its history through Lemmy's API, the post the feed has not twice.
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), LEMMY_FEED);
+  const lemmyKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), LEMMY_FEED);
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), lemmyKey, { timeout: 30000 });
+  const lemmy = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), lemmyKey);
+  assert.deepEqual([lemmy.type, lemmy.typeReason, lemmy.platform, lemmy.platformId], ['Forums', 'A Lemmy community', 'Lemmy', 'https://lemmy.world/c/sqlite']);
+  const names = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Discussion' }))).map((r) => r.name);
+  assert.deepEqual(names.filter((n) => n === 'WAL mode explained' || n === 'An older post'), ['WAL mode explained', 'An older post']);
+  assert.ok(asked.includes('lemmy history 1'), asked.join(', '));
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.15: Entertainment and Books */
+
+// Open Library and LibriVox as the tests fake them: two books found by words, Pride and
+// Prejudice's work page with its author, and LibriVox's reading of it with its feed.
+const PRIDE = { key: '/works/OL66554W', title: 'Pride and Prejudice', author_name: ['Jane Austen'], first_publish_year: 1813, cover_i: 14348537, isbn: ['9780141439518'], edition_count: 3000, number_of_pages_median: 432, subject: ['Courtship', 'England'] };
+const EMMA = { key: '/works/OL66534W', title: 'Emma', author_name: ['Jane Austen'], first_publish_year: 1815, edition_count: 1200 };
+const LIBRIVOX_FEED = 'https://librivox.org/rss/52';
+const prideRss = () => `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Pride and Prejudice by Jane Austen</title><link>https://librivox.org/pride-and-prejudice-by-jane-austen/</link>
+${[1, 2].map((n) => `<item><title>Chapter ${n}</title><guid>https://archive.org/download/pp/pp_${n}.mp3</guid><enclosure url="https://archive.org/download/pp/pp_${n}.mp3" length="5000000" type="audio/mpeg"/><pubDate>${new Date(Date.now() - n * 3600_000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+
+test('3.0.1 to 3.0.4, 3.1.1 and 3.1.4: books found by words go on lists; a book\'s page refreshes its details, moves between lists, rates in half stars, keeps notes and favorites; its free audiobook is followed as a Books feed of episodes; the Trash, the table and Add\'s A title', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json', status = 200) => route.fulfill({ status, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    const at = `${u.host}${decodeURIComponent(u.pathname)}`;
+    if (at === 'openlibrary.org/search.json') { asked.push(`search ${u.searchParams.get('q')}`); return answer({ docs: [PRIDE, EMMA] }); }
+    if (at === 'openlibrary.org/works/OL66554W.json') { asked.push('work'); return answer({ key: '/works/OL66554W', title: 'Pride and Prejudice', first_publish_date: '1813', covers: [14348537], authors: [{ author: { key: '/authors/OL21594A' } }], description: 'Elizabeth Bennet meets **Mr. Darcy**.\n\n----------\nAlso contained in: a box set' }); }
+    if (at === 'openlibrary.org/works/OL66534W.json') return answer({ key: '/works/OL66534W', title: 'Emma', authors: [] });
+    if (at === 'openlibrary.org/authors/OL21594A.json') return answer({ name: 'Jane Austen' });
+    if (u.host === 'covers.openlibrary.org') return route.fulfill({ status: 404, headers: cors, body: '' });
+    if (at === 'librivox.org/api/feed/audiobooks/title/^Pride and Prejudice') { asked.push('librivox'); return answer({ books: [{ id: '52', title: 'Pride and Prejudice', authors: [{ first_name: 'Jane', last_name: 'Austen' }], url_rss: LIBRIVOX_FEED, num_sections: '61', totaltime: '11:22:33', language: 'English' }] }); }
+    if (u.href === LIBRIVOX_FEED) return answer(prideRss(), 'application/rss+xml; charset=utf-8');
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  // The tab opens its first section, Books, with its lists in the sidebar, worded for books.
+  await page.waitForURL('**/entertainment/books');
+  assert.equal(await page.locator('.frame__rail a[href="/entertainment"]').getAttribute('aria-current'), 'page');
+  await page.waitForSelector('.sy-empty:has-text("Nothing in Books yet")');
+  assert.deepEqual(await page.locator('.frame__side a[href^="/entertainment/books/"] .sy-side__name').allTextContents(), ['Want to Read', 'Reading', 'On hold', 'Read', 'Dropped']);
+  // Find a title: what Open Library has, each with Add to.
+  await page.fill('#find-title-box', 'austen');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found');
+  assert.deepEqual(asked, ['search austen']);
+  assert.deepEqual(await page.locator('.find__found .item-title').allTextContents(), ['Pride and Prejudice', 'Emma']);
+  assert.match(await page.locator('.find__found').first().locator('.find__meta').textContent() ?? '', /Jane Austen.*1813.*3,000 editions/);
+  await page.locator('.find__found').nth(0).locator('select').selectOption('want');
+  await page.waitForSelector('.find__found:nth-child(1) .find__on:has-text("On Want to Read")');
+  await page.locator('.find__found').nth(1).locator('select').selectOption('done');
+  await page.waitForSelector('.find__found:nth-child(2) .find__on:has-text("On Read")');
+  await until(page, () => window.seymour.library.query('titles.counts').then((r) => r.length === 2));
+  assert.equal(await page.locator('.frame__side a[href="/entertainment/books/want"] .sy-count').textContent(), '1');
+  const pride = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Books' }).then((r) => r.find((x) => x.name === 'Pride and Prejudice')));
+  assert.deepEqual([pride.status, pride.source, pride.sourceId, pride.kind, pride.creator, pride.released], ['Want to', 'Open Library', 'OL66554W', 'Book', 'Jane Austen', '1813']);
+  // Its list, as covers.
+  await page.goto(served.origin + '/entertainment/books/want', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  assert.deepEqual(await page.locator('.shelf__name').allTextContents(), ['Pride and Prejudice']);
+  // Its page: details read again from its work page as it opens (Open Library's references and box-set list left out).
+  await page.locator('.shelf__link').click();
+  await page.waitForURL(`**/entertainment/books/title/${pride.key}`);
+  await page.waitForSelector('.title-page__description p');
+  assert.ok(asked.includes('work'));
+  assert.deepEqual(await page.locator('.title-page__description p').allTextContents(), ['Elizabeth Bennet meets Mr. Darcy.']);
+  assert.match(await page.locator('.book__facts').textContent() ?? '', /About 432 pages.*3,000.*9780141439518/);
+  assert.deepEqual(await page.locator('.book__subject').allTextContents(), ['Courtship', 'England']);
+  // Moving between lists notes when it was started and finished; Finished again counts.
+  await page.locator('#title-list').selectOption('doing');
+  await page.waitForSelector('.title-page__when:has-text("Started")');
+  await page.locator('#title-list').selectOption('done');
+  await page.waitForSelector('.title-page__when:has-text("Finished")');
+  await page.locator('button', { hasText: 'Finished again' }).click();
+  await page.waitForSelector('.title-page__when:has-text("Finished 2 times")');
+  // Rated by keyboard, a half star at a time.
+  await page.locator('#title-rating').focus();
+  for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#title-rating[aria-valuetext="3.5 stars"]');
+  await page.locator('.title-page__favorite').click();
+  await page.waitForSelector('.title-page__favorite[aria-pressed="true"]');
+  await page.fill('#title-notes', 'Reread every winter.\nThe ball at Netherfield.');
+  await page.locator('#title-notes').blur();
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => r.rating === 7 && !!r.favorite && r.notes === '<p>Reread every winter.<br>The ball at Netherfield.</p>' && r.times === 2), pride.key);
+  // Its free audiobook: asked of LibriVox only when pressed, followed as a Books feed whose chapters are episodes.
+  assert.ok(!asked.includes('librivox'));
+  await page.locator('button', { hasText: 'Look on LibriVox' }).click();
+  await page.waitForSelector('.book__reading');
+  assert.match(await page.locator('.book__reading .add__meta').textContent() ?? '', /Jane Austen.*61 sections · 11 hr 22 min · English/);
+  await page.locator('.book__reading button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('.book__following');
+  const feed = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => window.seymour.library.query('feeds.one', { key: f.key })), LIBRIVOX_FEED);
+  assert.deepEqual([feed.type, feed.typeReason], ['Books', 'A LibriVox audiobook']);
+  assert.equal(await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }).then((r) => r.filter((x) => /^Chapter/.test(x.name)).length)), 2);
+  // The Trash: moved there from its page with Undo, listed with its section, restored.
+  await page.locator('button[aria-label="Move to the Trash"]').click();
+  await page.waitForURL('**/entertainment/books/done');
+  await page.waitForSelector('.sy-notice:has-text("Moved Pride and Prejudice to the Trash")');
+  await page.goto(served.origin + '/trash/titles', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  assert.deepEqual(await page.locator('tr.sy-row td.item-title').allTextContents(), ['Pride and Prejudice']);
+  assert.match(await page.locator('tr.sy-row td.meta').first().textContent() ?? '', /^Books/);
+  await page.locator('tr.sy-row button', { hasText: 'Restore' }).click();
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => !r.trashedAt && r.rating === 7), pride.key);
+  // The table, sorted by rating.
+  await page.goto(served.origin + '/entertainment/books', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  await page.locator('select[aria-label="Layout"]').selectOption('table');
+  await page.locator('select[aria-label="Sort by"]').selectOption('rating');
+  await page.waitForSelector('.ent__table tbody tr');
+  assert.deepEqual(await page.locator('.ent__table tbody td.item-title a').allTextContents(), ['Pride and Prejudice', 'Emma']);
+  assert.equal(await page.locator('.ent__table tbody tr').first().locator('.stars').getAttribute('aria-label'), '3.5 stars');
+  // Add's A title opens the section with it found.
+  await page.goto(served.origin + '/add?what=title', { waitUntil: 'networkidle' });
+  await page.fill('#add-title-box', 'emma');
+  await page.locator('#add-title-box').press('Enter');
+  await page.waitForURL('**/entertainment/books?find=emma');
+  await page.waitForSelector('.find__found .find__on:has-text("On Read")');
+  // With Books off, the tab opens the next section. With Entertainment off (its sections
+  // with it, once asked), the rail's tab goes and its address says how to turn it on again.
+  await page.evaluate(() => window.seymour.switchModule('3.1', false));
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForURL('**/entertainment/music');
+  const off = page.evaluate(() => window.seymour.switchModule('3.0', false));
+  await page.locator('[role="alertdialog"] button', { hasText: 'Switch off all' }).click();
+  assert.equal(await off, true);
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-empty:has-text("Entertainment is off")');
+  assert.equal(await page.locator('.frame__rail a[href="/entertainment"]').count(), 0);
+  const on = page.evaluate(() => window.seymour.switchModule('3.1', true));
+  await page.locator('[role="alertdialog"] button', { hasText: /^Switch (it on|on all)/ }).click();
+  assert.equal(await on, true);
+  await page.waitForSelector('.frame__rail a[href="/entertainment"]');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.16: Music, and following for new releases */
+
+// MusicBrainz as the tests fake it: Radiohead found by name, its page's details, its
+// albums, and its releases of the last year and ahead (one in three weeks, one in March).
+const RH = 'a74b1b7f-71a5-4011-9441-d0b5e4122711';
+const RH_CREDIT = [{ name: 'Radiohead', artist: { id: RH, name: 'Radiohead' }, joinphrase: '' }];
+const RH_ARTIST = { id: RH, name: 'Radiohead', type: 'Group', area: { name: 'United Kingdom' }, 'life-span': { begin: '1985' }, score: 100, genres: [{ name: 'alternative rock', count: 20 }] };
+
+test('3.4 and 3.0.5: Radiohead found by name and put on a list; its page reads MusicBrainz, lists its albums to add, and follows its new releases as a Calendars feed with no file, checked from MusicBrainz alone; the shelf shows its next release; stopping keeps what came', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  const soon = new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10);
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
+    const at = `${u.host}${u.pathname}`;
+    if (at === 'musicbrainz.org/ws/2/artist') { asked.push('search artists'); return answer({ artists: [RH_ARTIST] }); }
+    if (at === 'musicbrainz.org/ws/2/recording') return answer({ recordings: [] });
+    if (at === `musicbrainz.org/ws/2/artist/${RH}`) { asked.push('artist'); return answer({ ...RH_ARTIST, genres: [{ name: 'art rock', count: 5 }, { name: 'alternative rock', count: 20 }] }); }
+    if (at === 'musicbrainz.org/ws/2/release-group') {
+      const q = u.searchParams.get('query') ?? '';
+      if (q.startsWith(`arid:${RH}`)) {
+        asked.push('releases');
+        return answer({ 'release-groups': [
+          { id: '00000000-0000-0000-0000-0000000000a1', title: 'A New Album', 'primary-type': 'Album', 'first-release-date': soon, 'artist-credit': RH_CREDIT },
+          { id: '00000000-0000-0000-0000-0000000000a2', title: 'A Single', 'primary-type': 'Single', 'first-release-date': new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10), 'artist-credit': RH_CREDIT },
+        ] });
+      }
+      if (u.searchParams.get('artist') === RH) return answer({ 'release-groups': [{ id: 'b1392450-e666-3926-a536-22c65f834433', title: 'OK Computer', 'primary-type': 'Album', 'first-release-date': '1997-05-21', 'artist-credit': RH_CREDIT }] });
+      return answer({ 'release-groups': [] });
+    }
+    if (u.host === 'coverartarchive.org') return route.fulfill({ status: 404, headers: cors, body: '' });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/entertainment/music', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  assert.deepEqual(await page.locator('.frame__side .ent__section .sy-side__name').allTextContents(), ['Books', 'Music', 'Podcasts', 'Video']);
+  await page.fill('#find-title-box', 'radiohead');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found', { timeout: 20000 });
+  assert.deepEqual(await page.locator('.find__found .item-title').allTextContents(), ['Radiohead']);
+  assert.equal(await page.locator('.find__found .find__meta').textContent(), 'Group · United Kingdom · 1985');
+  await page.locator('.find__found select').selectOption('want');
+  await page.locator('.find__found .find__on:has-text("On Want to Listen")').click();
+  await page.waitForURL('**/entertainment/music/title/**');
+  // Its page: MusicBrainz's details, then its albums to put on a list.
+  await page.waitForSelector('.book__subject:has-text("art rock")');
+  assert.ok(asked.includes('artist'));
+  assert.match(await page.locator('.book__facts').textContent() ?? '', /Kind\s*Group.*From\s*United Kingdom.*Active\s*1985/);
+  await page.locator('button', { hasText: 'Show albums and EPs' }).click();
+  await page.waitForSelector('.music__list .find__found');
+  await page.locator('.music__list select').selectOption('done');
+  await until(page, () => window.seymour.library.query('titles.section', { section: 'Music', status: 'Done' }).then((r) => r.length === 1 && r[0].name === 'OK Computer' && r[0].kind === 'Album'));
+  // Follow: a Calendars feed with no file, its releases events on their dates.
+  assert.ok(!asked.includes('releases'));
+  await page.locator('button', { hasText: 'Follow new releases' }).click();
+  await page.waitForSelector('.title-page__following');
+  const title = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Music', status: 'Want to' }).then((r) => r[0]));
+  const one = await page.evaluate((key) => window.seymour.library.query('titles.one', { key }), title.key);
+  const feed = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), one.feedKey);
+  assert.deepEqual([feed.name, feed.type, feed.format, feed.platform, feed.platformId, feed.checkEvery], ['Radiohead: new releases', 'Calendars', 'API', 'MusicBrainz', RH, 1440]);
+  await page.waitForSelector('.releases__one');
+  assert.deepEqual(await page.locator('.releases__one a').allTextContents(), ['A New Album', 'A Single']);
+  assert.deepEqual(await page.locator('.title-page__follow h3').allTextContents(), ['Coming', 'Lately']);
+  // Checked again from MusicBrainz alone: nothing asked of its page, no problem logged.
+  const before = asked.filter((a) => a === 'releases').length;
+  await page.evaluate(() => window.seymour.library.request('check', { all: true, fresh: true }, { write: true }));
+  assert.equal(asked.filter((a) => a === 'releases').length, before + 1);
+  assert.deepEqual(await page.evaluate(() => window.seymour.library.query('problems.open').then((r) => r.map((p) => p.code))), []);
+  // The shelf shows its next release.
+  await page.goto(served.origin + '/entertainment/music/want', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__next');
+  assert.match(await page.locator('.shelf__next').textContent() ?? '', /^Next: [A-Z][a-z]{2} \d{1,2}/);
+  // Stopping keeps the releases that came; the title is no longer linked to the feed.
+  await page.goto(`${served.origin}/entertainment/music/title/${encodeURIComponent(title.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Stop following' }).click();
+  await page.waitForSelector('button:has-text("Follow new releases")');
+  assert.equal(await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }).then((f) => f.status), one.feedKey), 'Unsubscribed');
+  assert.equal(await page.evaluate((feedKey) => window.seymour.library.query('items.feed', { feedKey }).then((r) => r.length), one.feedKey), 2);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.17: Podcasts and Video in Entertainment */
+
+// Two podcasts as the tests fake them: one already followed, one found in Apple Podcasts.
+const SHOW_FEED = 'https://shows.example/plants.xml';
+const GARDEN_FEED = 'https://shows.example/garden.xml';
+const showRss = (/** @type {string} */ title) => `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>${title}</title><link>https://shows.example/</link>
+<description>&lt;p&gt;A show about &lt;b&gt;plants&lt;/b&gt; &amp;amp; soil.&lt;/p&gt;</description><itunes:image href="https://shows.example/art.jpg"/>
+<item><title>Episode 1</title><guid>${title}-1</guid><enclosure url="https://shows.example/${title.length}.mp3" type="audio/mpeg" length="1000"/><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate></item></channel></rss>`;
+
+test('3.5 and 3.10: the podcasts you follow are titles in Entertainment, to put on a list and rate; one found in Apple Podcasts is followed as it\'s added; Video has no Find a title and says to follow channels in Add', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (u.href === SHOW_FEED) return answer(showRss('Plant Talk'), 'application/rss+xml; charset=utf-8');
+    if (u.href === GARDEN_FEED) return answer(showRss('Garden Hour'), 'application/rss+xml; charset=utf-8');
+    if (`${u.host}${u.pathname}` === 'itunes.apple.com/search') return answer({ resultCount: 1, results: [{ collectionName: 'Garden Hour', artistName: 'Ada', feedUrl: GARDEN_FEED, artworkUrl600: 'https://shows.example/garden.jpg', trackCount: 12 }] });
+    if (u.host === 'shows.example') return route.fulfill({ status: 404, headers: cors, body: '' });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/feeds', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), SHOW_FEED);
+  // The podcast you follow is a title as the tab opens, named and pictured as its feed is.
+  await page.goto(served.origin + '/entertainment/podcasts', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  assert.deepEqual(await page.locator('.shelf__name').allTextContents(), ['Plant Talk']);
+  const show = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Podcasts' }).then((r) => r[0]));
+  assert.deepEqual([show.source, show.kind, show.status, show.image], ['Feed', 'Podcast', null, 'https://shows.example/art.jpg']);
+  // On a list and rated from its page, which links to its feed.
+  await page.locator('.shelf__link').click();
+  await page.waitForSelector('.title-page__description');
+  assert.equal(await page.locator('.title-page__description').textContent(), 'A show about plants & soil.');
+  assert.match(await page.locator('.title-page__foot a', { hasText: 'Its feed' }).getAttribute('href') ?? '', /^\/feeds\//);
+  await page.locator('#title-list').selectOption('doing');
+  await page.locator('#title-rating').focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#title-rating[aria-valuetext="4 stars"]');
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => r.status === 'In progress' && r.rating === 8), show.key);
+  // Found in Apple Podcasts and put on Want to Listen: followed as it's added.
+  await page.goto(served.origin + '/entertainment/podcasts', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.frame__side a[href="/entertainment/podcasts/doing"] .sy-count:has-text("1")');
+  await page.fill('#find-title-box', 'garden');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found');
+  assert.equal(await page.locator('.find__found .find__meta').textContent(), 'Ada12 episodes');
+  await page.locator('.find__found select').selectOption('want');
+  await page.waitForSelector('.find__found .find__on:has-text("On Want to Listen")', { timeout: 20000 });
+  const garden = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => window.seymour.library.query('feeds.one', { key: f.key })), GARDEN_FEED);
+  assert.equal(garden.type, 'Podcasts');
+  const titles = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Podcasts' }));
+  assert.deepEqual(titles.map((r) => [r.name, r.status, r.source]).sort(), [['Garden Hour', 'Want to', 'Feed'], ['Plant Talk', 'In progress', 'Feed']]);
+  // Video: the channels you follow, followed in Add, with no Find a title.
+  await page.goto(served.origin + '/entertainment/video', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-empty:has-text("Follow one in Add")');
+  assert.equal(await page.locator('#find-title-box').count(), 0);
+  assert.equal(await page.locator('.sy-empty a[href="/add"]').count(), 1);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 /* ------------------------------------------------------------------ offline and storage (0.3) */
 
 // Another origin on the same server, for what the sanitizer won't let point back at the
@@ -3079,7 +4137,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount']);
+    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange', 'openLibrary', 'librivox', 'musicBrainz']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);
@@ -3161,7 +4219,7 @@ test('a service Seymour\'s server pauses stops everywhere with a plain notice an
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   assert.deepEqual(site.piAsked, []);
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
   assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Paused by Seymour: it isn’t working right now/);
@@ -3217,7 +4275,9 @@ test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sou
   await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  await page.waitForSelector('.add__body .sy-banner--danger');
+  // Only Software's, Forums' and Books' sources are left, and none is asked until it's chosen.
+  await page.waitForSelector('[role="tabpanel"] button:has-text("Search GitHub for “plant hour”")');
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   // Its feeds aren't checked.
   const hits = site.podcastHits;
   await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));
@@ -3462,8 +4522,11 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Quiet network is waited for, but only so long: a busy machine running every suite at
+  // once can keep a request open past it, and the screen is checked once it's settled anyway.
   const go = async (path) => {
-    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.goto(served.origin + path, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.waitForTimeout(300); // widgets and lists settle
   };

@@ -307,7 +307,9 @@ downloaded. It belongs to its item: same key, synced with it.
 
 `EventDates`: every date an event happens on, worked out on each device from
 `ItemBodies.Recurrence` for the range the Calendars settings show (one row for an event
-that doesn't repeat). Device only, rebuilt when needed.
+that doesn't repeat). Device only, rebuilt when needed: the Calendars module writes an
+event's rows through the worker's `eventDates` request, for events without any or whose
+start has moved, and for every repeating one once a day (v0.13).
 
 `ItemTags` and `FeedTags` link items and feeds to tags. They sync, keyed by the two rows
 they connect.
@@ -326,18 +328,18 @@ in the Entertainment tab (3.0).
 | --- | --- | --- |
 | `Titles.Key` | | Source + its id there; random for titles added by hand |
 | `Titles.Section` | added | Books, Games, Movies, Music, Podcasts, Sports, Stand-up or TV |
-| `Titles.TitleKind` | added | Book, Audiobook, Game, Movie, Artist, Album, Song, Podcast, Team, League, Comedian, Special or Show |
-| `Titles.Source`, `Titles.SourceID` | added | Where it was found (TMDB, Open Library, MusicBrainz, IGDB, TheSportsDB, Podcast Index...) and its id there |
+| `Titles.TitleKind` | added | Book, Audiobook, Game, Movie, Artist, Album, Song, Podcast, Channel, Team, League, Comedian, Special or Show |
+| `Titles.Source`, `Titles.SourceID` | added | Where it was found (TMDB, Open Library, MusicBrainz, IGDB, TheSportsDB, Podcast Index...) and its id there. Feed (v0.17): a podcast or channel you follow, its id the feed's key, so every device names it the same |
 | `Titles.Name`, `Titles.Creator`, `Titles.ReleaseDate`, `Titles.Description`, `Titles.ImageURL` | changes | From the source, refreshed from it. ReleaseDate is YYYY, YYYY-MM or YYYY-MM-DD, since sources often know only the year. |
 | `Titles.ExternalIDs` | changes | Its ids elsewhere (IMDb, ISBN, Wikidata), as JSON, for links and pasted addresses (3.0.2) |
-| `Titles.Details` | changes | What only some sections have, as JSON: runtime, seasons, page count, platforms, genres, league, and where to watch (3.0.6) |
+| `Titles.Details` | changes | What only some sections have, as JSON: runtime, seasons, page count, platforms, genres, league, and where to watch (3.0.6); its page at the source (`url`). A book (v0.15): `subtitle`, `pages` (the median of its editions), `editions`, `subjects` |
 | `Titles.RefreshedAt` | changes | When the details were last refreshed |
 | `Titles.Status`, `Titles.StatusAt` | changes | Want to, In progress, On hold, Done or Dropped, worded for each section (Want to Watch, Watching, Watched); empty when it's on no list |
 | `Titles.StartedAt`, `Titles.FinishedAt`, `Titles.TimesFinished` | changes | Change with the status |
 | `Titles.Progress` | changes | How far along: season and episode, page, track, as JSON |
 | `Titles.Rating` | changes | 1 to 10, shown as five stars in halves |
 | `Titles.FavoritedAt`, `Titles.CategoryID`, `Titles.Notes` | changes | As for items |
-| `Titles.FeedID` | changes | Following it (3.0.5): the feed its new episodes, releases, specials or games arrive in |
+| `Titles.FeedID` | changes | Following it (3.0.5): the feed its new episodes, releases, specials or games arrive in. v0.16: an artist's, a Calendars feed with no file (`FeedFormat` API, `Platform` MusicBrainz), its releases all-day events on their dates |
 | `Titles.TrashedAt`, `Titles.TrashedWith` | changes | In the Trash since; the key of the category it went in with |
 
 `TitleTags` tags titles the way `ItemTags` tags items. `TitleSearch` finds a title you
@@ -822,7 +824,7 @@ Settings only: 0.4.21 Image proxy.
 | 0.7.10 | Sorting | The indexes on `Items` |
 | 0.7.11 | List display options | `Items.WordCount`, `ItemBodies.Summary`, `ItemBodies.ImageURL` |
 | 0.7.12 | Duplicate stories | `Items.StoryHash` |
-| 0.7.13 | Sensitive content | `Items.IsSensitive`, and the sensitive flag on each image in `ItemBodies.Media` |
+| 0.7.13 | Sensitive content | `Items.IsSensitive`, and `sensitive: true` on each picture in `ItemBodies.Media` that's marked so (v0.12) |
 | 0.7.20 | Resizable columns | `DeviceSettings` |
 | 0.7.21 | Show and hide columns | `DeviceSettings` |
 | 0.7.27 | Resume where you stopped | `Items.PlaybackPosition` |
@@ -889,14 +891,14 @@ from the relay, never kept in the library); 0.12.1 American English.
 | # | Feature | Where its data lives |
 | --- | --- | --- |
 | 2.1, 2.2, 2.3 | Social, Forums, Images | `Feeds.FeedType`; their items are posts, discussions and images |
-| 2.1.1 | Social posts | `Items.ThreadExternalID`, `ItemBodies.ParentExternalID`, `ItemBodies.RepostOf`, `ItemBodies.Media` |
-| 2.2.1 | Messages | `Items.ThreadExternalID`, `ItemBodies.ParentExternalID` |
+| 2.1.1 | Social posts | `Items.ThreadExternalID` (the conversation's first post; a post that starts one, its own id), `ItemBodies.ParentExternalID`, `ItemBodies.RepostOf` as `{ kind: 'boost' \| 'quote', author, handle, url, at, text }` (a quote's words in `text`), `ItemBodies.Media` (a video's preview with `video`: its address), `ItemBodies.Details` as `{ post: { handle, replyTo: { handle, url, account, self }, cw, card: { url, title, description, image }, poll: { options, closes } } }` (v0.12) |
+| 2.2.1 | Messages | `Items.ThreadExternalID` (a thread on a site whose conversations Seymour reads: `<site>#<kind>:<id>`), and `ItemBodies.Details` as `{ forum: { kind, origin, id }, thread: { messages: [{ id, parent, author, at, html }], count, at } }`: the whole conversation as last read (v0.14) |
 | 2.2.3 | Forum detection by known sites | `Feeds.Platform` |
 | 2.2.4 | Forum platform fingerprinting | `Feeds.Platform` |
 | 2.2.5 | Full forum history | `Feeds.Platform`, `Feeds.PlatformID`, `Feeds.OlderItemsFetchedAt` |
 | 2.2.6 | Fetch the whole thread first | `OfflineItems.Kind` = Thread |
 | 2.2.7 | Download a conversation | `OfflineItems.Kind` = Thread |
-| 2.3.1 | Image galleries | `ItemBodies.Media`, with each image's caption and description |
+| 2.3.1 | Image galleries | `ItemBodies.Media` as a list of `{ url, width, height, caption, alt }`: the core keeps an item's Media RSS pictures and image enclosures there for every feed, and the Images module adds the pictures in its text; `ItemBodies.ImageURL` is the gallery's tile |
 
 Nothing stored: 2.2.2 Forum search.
 
@@ -949,9 +951,9 @@ city on the device and not kept).
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 5.1.1 | Releases | `ItemBodies.Version`, `Items.IsPrerelease` |
-| 5.1.3 | Full release history | `Feeds.Platform` (GitHub, GitLab, Codeberg, npm, PyPI...), `Feeds.PlatformID` |
-| 5.5.1 | Incidents | Alert items: `Items.StartTime`, `Items.EndTime` (empty while open), `Items.Severity`, `ItemBodies.AreaText` (the service). When the status page updates an incident, the item is sent again. |
+| 5.1.1 | Releases | `ItemBodies.Version`, `Items.IsPrerelease`; a release's `ItemBodies.ExternalID` is its page (`release:github.com/<owner>/<repo>/releases/tag/<tag>`, in lowercase), so the feed's copy and the platform's are one item |
+| 5.1.3 | Full release history | `Feeds.Platform` (GitHub, GitLab, Forgejo for Codeberg and Gitea too, PyPI; npm and the registries ecosyste.ms covers come with 5.1.2), `Feeds.PlatformID` (`owner/repo` on GitHub; the host and path elsewhere, `codeberg.org/forgejo/forgejo`; a PyPI package's name) |
+| 5.5.1 | Incidents | Alert items: `Items.StartTime`, `Items.EndTime` (empty while open), `Items.Severity`, `ItemBodies.AreaText` (the service). When the status page updates an incident, the item is sent again: its feed's columns as a put sent again, `Name` and `ReadAt` (empty: unread again) as a set. An agency's update to an alert (CAP's references) is sent as that alert the same way. |
 
 Nothing stored: 5.1.2 Software search.
 
@@ -959,13 +961,13 @@ Nothing stored: 5.1.2 Software search.
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 6.1.1 | Papers | `ItemBodies.Details` (authors, DOI, PDF link) and `ItemBodies.Summary` (the abstract); citations are made from them |
+| 6.1.1 | Papers | `ItemBodies.Details` as `{ "paper": { authors, doi, pdf, journal, arxiv, volume, issue, pages } }` and `ItemBodies.Summary` (the abstract, arXiv's announcement taken off); `Items.AuthorName` is the first author with "et al." past two; citations are made from them on the device |
 
 ### 7. Home
 
 | # | Feature | Where its data lives |
 | --- | --- | --- |
-| 7.1.1 | Recipes | `ItemBodies.Details` (ingredients, steps, times, servings); scaling and cook mode store nothing |
+| 7.1.1 | Recipes | `ItemBodies.Details` as `{ "recipe": { name, description, image, yields, servings, prepMinutes, cookMinutes, totalMinutes, ingredients, sections, cuisine, category }, "recipeAt" }`, read from the recipe page's JSON-LD the first time it opens (`recipe` is null when the page has none, so it isn't asked again) and sent to other devices as a put sent again; scaling, units and cook mode store nothing |
 
 ### 8 to 13. Tools and storage connectors
 

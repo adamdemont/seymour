@@ -36,6 +36,25 @@ export default {
   }],
   settings,
   sections: ['podcasts'],
+  // Statuses and ratings (3.5): the podcasts you follow, on lists in Entertainment, when it's on.
+  titleSections: [{
+    section: 'Podcasts',
+    slug: 'podcasts',
+    icon: 'type-podcasts',
+    feedType: 'Podcasts',
+    kind: 'Podcast',
+    label: () => t('podcasts.section'),
+    hint: () => t('podcasts.hint'),
+    empty: () => t('podcasts.empty'),
+    lists: {
+      want: () => t('podcasts.list.want'),
+      doing: () => t('podcasts.list.doing'),
+      paused: () => t('podcasts.list.paused'),
+      done: () => t('podcasts.list.done'),
+      dropped: () => t('podcasts.list.dropped'),
+    },
+    sources: [{ id: 'Apple Podcasts', label: () => t('podcasts.search.apple'), service: 'applePodcasts', feeds: true, run: () => import('./titles.js') }],
+  }],
   search: [
     { id: 'applePodcasts', label: () => t('podcasts.search.apple'), service: 'applePodcasts', run: () => import('./apple.js') },
     { id: 'podcastIndex', label: () => t('podcasts.search.podcastIndex'), service: 'podcastIndex', run: () => import('./podcast-index.js') },

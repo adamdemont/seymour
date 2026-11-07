@@ -1,11 +1,11 @@
-// Filing an item or a feed (0.5.1, 0.5.4): category, subcategory and topic as cascading
-// dropdowns, each ending with "Add a…", which makes one on the spot and applies it. Tags
-// as a row of toggles with "Add a tag".
+// Filing an item, a feed or a title (0.5.1, 0.5.4, 3.0.4): category, subcategory and topic
+// as cascading dropdowns, each ending with "Add a…", which makes one on the spot and
+// applies it. Tags as a row of toggles with "Add a tag".
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useQuery } from '@core/use-query.js';
-import { addCategory, addTag, tagItem } from '@core/taxonomy.js';
+import { addCategory, addTag, tagItem, tagTitle } from '@core/taxonomy.js';
 import { Icon } from './Icon.jsx';
 import { askText } from '@core/dialog.js';
 
@@ -60,10 +60,11 @@ export function CategoryPicker({ value, onChange, id, compact = false }) {
   );
 }
 
-/** @param {{ itemKey: string }} props */
-export function TagPicker({ itemKey }) {
+/** An item's tags, or a title's (titleKey). @param {{ itemKey?: string, titleKey?: string }} props */
+export function TagPicker({ itemKey, titleKey }) {
   const all = useQuery('tags.all');
-  const mine = useQuery('item.tags', { key: itemKey });
+  const mine = useQuery(titleKey ? 'title.tags' : 'item.tags', { key: titleKey ?? itemKey });
+  const tag = (/** @type {string} */ tagKey, /** @type {boolean} */ on) => (titleKey ? tagTitle(titleKey, tagKey, on) : tagItem(/** @type {string} */ (itemKey), tagKey, on));
   const tags = /** @type {any[]} */ (all.result.value ?? []);
   const on = new Set(/** @type {any[]} */ (mine.result.value ?? []).map((r) => r.key));
   const [busy, setBusy] = useState(false);
@@ -71,12 +72,12 @@ export function TagPicker({ itemKey }) {
     const name = await askText({ title: t('filing.add.Tag'), label: t('organize.nameLabel'), yes: t('organize.add') });
     if (!name) return;
     setBusy(true);
-    try { const key = await addTag(name, tags); await tagItem(itemKey, key, true); } finally { setBusy(false); }
+    try { const key = await addTag(name, tags); await tag(key, true); } finally { setBusy(false); }
   }
   return (
     <div class="tags" role="group" aria-label={t('filing.tags')}>
       {tags.map((g) => (
-        <button key={g.key} type="button" class={`sy-tag label${on.has(g.key) ? ' is-on' : ''}`} aria-pressed={on.has(g.key) ? 'true' : 'false'} style={g.color ? `--uc:${g.color}` : undefined} onClick={() => tagItem(itemKey, g.key, !on.has(g.key))}>
+        <button key={g.key} type="button" class={`sy-tag label${on.has(g.key) ? ' is-on' : ''}`} aria-pressed={on.has(g.key) ? 'true' : 'false'} style={g.color ? `--uc:${g.color}` : undefined} onClick={() => tag(g.key, !on.has(g.key))}>
           <span class="sy-dot" />{g.name}
         </button>
       ))}

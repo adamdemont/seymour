@@ -14,6 +14,11 @@ import { addQueries } from './queries.js';
  * @property {(about: DetectAbout) => string | null} detect the reason it's this type, in plain words, or null
  * @property {() => Promise<{ default: any }>} [feedSettings] its part of a feed's settings (a component given { feed })
  *
+ * @typedef {object} RefineAbout what a refinement is told about the feed an item came in
+ * @property {string} itemType the type the feed's items take: Article, Release...
+ * @property {string | null} platform the feed's platform (Feeds.Platform), if it has one
+ * @property {string} [feedType] the feed's type, where two share an item type (Alerts and Status, both Alert)
+ *
  * @typedef {object} DetectAbout
  * @property {string} url the feed's address
  * @property {import('./feed-parse.js').ParsedFeed} feed
@@ -24,6 +29,20 @@ import { addQueries } from './queries.js';
  * @property {() => Promise<{ default: any }>} [reader] its part of the reader, above the text (a component given { item })
  * @property {() => Promise<{ default: PlayerPlug }>} [player] how its items play in the core's player (core/player.js)
  * @property {string[]} [downloads] the formats its items download as, the default first (core/formats.js, FORMATS); the core's own choice when not given
+ * @property {string} [downloadSetting] its Default download format setting, whose format the Download dialog offers first
+ * @property {() => Promise<{ default: (item: any) => Promise<any> }>} [downloadAs] what its download holds, when that's more than
+ *   the item's own words (2.1.1: a post's whole thread): the item (items.one) with its words replaced, loaded when one's made
+ * @property {string} [snippetSetting] its setting for how much of its summary a card shows: hidden, two (lines) or whole (a paper's abstract)
+ * @property {boolean} [timed] its items carry a start and end of their own (an alert's onset and expiry), so a start time doesn't make one an Event
+ * @property {string} [bandSetting] its setting for a color band by severity on its rows and cards (Items.Severity)
+ * @property {string} [openFirstSetting] its setting for listing open items (no end yet, or an end still ahead) before the rest
+ * @property {boolean} [gallery] its list can be a gallery, pictures only (2.3.1: Images)
+ * @property {string} [layoutSetting] its setting for the layout its list opens in, until you pick one for it
+ * @property {string} [gallerySizeSetting] its setting for the gallery's tile size: small, medium or large
+ * @property {{ id: string, part: () => Promise<{ default: any }> }} [ownLayout] a layout of its own its list offers beside
+ *   the core's (2.1.1: Social's timeline), drawn by its part: a component given { rows, hrefOf, selected, label }
+ * @property {boolean} [ownText] its reader part shows the item's words itself (a post, with its thread): the core's title is
+ *   for screen readers only, and it fetches no full article
  * @property {boolean} [thumbnails] its rows show their picture in the Table and List layouts too (a video's thumbnail)
  * @property {string} [layout] the layout its list opens in until you pick one for it (0.7.2: Cards for videos)
  * @property {boolean} [ownImage] its reader part shows the item's picture itself, so the core leaves out its lead picture
@@ -50,13 +69,52 @@ import { addQueries } from './queries.js';
  * @property {(item: any, percent: number) => Promise<boolean>} [setSpeed] keeps a new speed as the podcast's own, if it has one; false lets the core keep it in Playback
  * @property {any} [Extras] its controls in the docked player (a component given { item })
  *
- * @typedef {{ name: string, by: string | null, feedUrl: string, image: string | null, count: number | null }} SearchResult
+ * @typedef {{ name: string, by: string | null, feedUrl: string, image: string | null, count: number | null, detail?: string | null }} SearchResult
+ *   count: a podcast's episodes; detail: anything else worth a line (a project's stars, a package's registry and latest version)
  *
  * @typedef {object} SearchPlug a "find by name" source in Add (0.4.5)
  * @property {string} id
  * @property {() => string} label its tab's name, from its catalog
- * @property {string} [service] a keyed relay service it needs: shown only when /api/config says it's ready
+ * @property {string} [service] the service it needs (Connections): shown only when that's on, not paused, and has its key if it needs one
+ * @property {boolean} [lazy] asked only once its tab is chosen, so the words go only to the sites looked at (5.1.2)
+ * @property {() => string} [credit] a line under its results, for data that asks to be credited (ecosyste.ms)
  * @property {() => Promise<{ default: { search: (words: string) => Promise<SearchResult[]> } }>} run its search, loaded when first used
+ *
+ * @typedef {'want' | 'doing' | 'paused' | 'done' | 'dropped'} ListId a list in the Entertainment tab (3.0.3)
+ *
+ * @typedef {{ sourceId: string, kind: string, name: string, creator: string | null, releaseDate: string | null, description: string | null,
+ *   imageUrl: string | null, url: string | null, externalIds?: Record<string, string>, details?: Record<string, unknown>, line?: string | null }} FoundTitle
+ *   a title as a source gives it (3.0.2); kind is Titles.TitleKind: Book, Audiobook...; url its page at the source;
+ *   details what only its section has (Titles.Details: pages, subjects...); line a line for its result in Find a title
+ *
+ * @typedef {object} TitleSourcePlug where a section's titles are found (3.0.2): Open Library, TMDB...
+ * @property {string} id Titles.Source, as the library keeps it: 'Open Library'
+ * @property {() => string} label its tab's name in Find a title, from its catalog
+ * @property {string} [service] the Connections service it uses: off, its tab goes
+ * @property {() => Promise<{ default: { search: (words: string) => Promise<FoundTitle[]>, refresh?: (sourceId: string) => Promise<FoundTitle | null> } }>} run
+ *   its search (and a title's details again), loaded when first used
+ * @property {boolean} [feeds] what it finds are feeds to follow (3.5: podcasts): a result's url is its feed's address, and adding
+ *   one subscribes to it, the title being the feed's
+ * @property {(sourceId: string) => string | null} [follow] the address of the feed a title's new releases arrive in (3.0.5): a
+ *   fileless platform's page (an artist's at MusicBrainz); null for a title that can't be followed
+ *
+ * @typedef {(found: FoundTitle, list: ListId | null) => Promise<string>} AddTitle puts a title a source found on a list, as Find a
+ *   title does, and answers its key: given to a section's part of a title's page
+ *
+ * @typedef {object} TitleSectionPlug a section of the Entertainment tab (3.0.1): Books, Movies...
+ * @property {string} section Titles.Section: 'Books'
+ * @property {string} slug its address, /entertainment/<slug>: 'books'
+ * @property {string} icon its icon: 'type-books'
+ * @property {() => string} label its name, from its catalog
+ * @property {Record<ListId, () => string>} lists its lists' names: Want to Read, Reading, On hold, Read, Dropped (3.0.3)
+ * @property {string} [feedType] its titles are the feeds of this type you follow (3.5, 3.10: podcasts, channels), each a title
+ *   from its feed (Titles.Source Feed), made when the tab opens, to give a list, a rating and notes
+ * @property {string} [kind] the Titles.TitleKind those feeds' titles take: Podcast, Channel
+ * @property {() => string} [empty] what its empty section says, when it has more to say than Find a title (Follow a channel in Add)
+ * @property {() => string} [hint] what Find a title takes, in its box: "Title, author or ISBN"
+ * @property {TitleSourcePlug[]} sources where its titles are found, in Find a title's order
+ * @property {() => Promise<{ default: any }>} [titlePart] its part of a title's page, below its details (a component given
+ *   { title, add }: add(found, list) puts a title its source found on a list, as Find a title does, and answers its key)
  *
  * @typedef {object} FindResult what a finder found for what was typed in Add
  * @property {string[]} [feeds] feed addresses, the likeliest first
@@ -70,6 +128,11 @@ import { addQueries } from './queries.js';
  * @typedef {object} PlatformPart what a platform fetches beyond the feed file (docs/architecture.md, "Platforms")
  * @property {(items: import('./feed-parse.js').ParsedItem[], platformId: string) => Promise<unknown>} [fill]
  *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
+ * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay', only?: boolean, feed?: FilelessFeed } | null>} [latest]
+ *   the feed's newest items, when the platform reads them better than its file does (2.1.1: Bluesky's and Mastodon's reposts,
+ *   replies and pictures): the checker uses them instead of the file, and reads the file when this answers null or fails;
+ *   only: they're all the feed's items, named differently from the file's (4.1.3: a site's calendar file for its RSS feed),
+ *   so a new feed's first items leave the file's out; feed: the feed's own name and page, for a platform whose feeds have no file
  * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
  *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
  * @property {(items: import('./platform-refresh.js').DueItem[]) => Promise<import('./platform-refresh.js').Refreshed[]>} [refresh]
@@ -77,9 +140,13 @@ import { addQueries } from './queries.js';
  *   the new values of each item it could ask about (columns as a put names them), or gone: true and its details emptied;
  *   an item it couldn't ask about is left out, to be asked about the next day
  *
+ * @typedef {{ title: string, link?: string | null, image?: string | null, description?: string | null }} FilelessFeed
+ *
  * @typedef {object} PlatformPlug a platform a feed's address names (Feeds.Platform, Feeds.PlatformID)
  * @property {string} id Feeds.Platform: 'YouTube'
  * @property {(url: string) => string | null} recognize the platform's id for a feed address, or null if it isn't one of its feeds
+ * @property {boolean} [fileless] its feeds have no file (Feeds.FeedFormat API): the address names the platform's page, and only
+ *   `latest` reads them, with no file to fall back on (3.0.5: an artist followed for new releases)
  * @property {() => Promise<{ default: PlatformPart }>} part loaded the first time one of its feeds needs it
  *
  * @typedef {object} ConnectionPlug an outside service on the Connections screen (0.11.1)
@@ -117,11 +184,16 @@ import { addQueries } from './queries.js';
  * @property {LinkPlayer[]} [linkPlayers] links in an item's text it plays in Seymour rather than opening (0.7.25)
  * @property {Record<string, { label: () => string, href: string }[]>} [links] outside pages a Settings section links to, by section: a service's terms, say
  * @property {SearchPlug[]} [search]
+ * @property {TitleSectionPlug[]} [titleSections] its sections of the Entertainment tab (3.0.1)
+ * @property {Record<string, () => Promise<{ default: any }>>} [screens] screens of its own, by the route's screen name
+ *   (3.0: entertainment, title), each loaded the first time it opens; its tab on the rail shows while it's on
  * @property {FinderPlug[]} [finders]
  * @property {PlatformPlug[]} [platforms]
- * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
- *   what it reads from a format the core already reads (an episode's transcript and chapters)
+ * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed, about: RefineAbout) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
+ *   what it reads from a format the core already reads (an episode's transcript and chapters, a release's version)
  * @property {Record<string, any>} [queries] its named queries (core/queries.js), run by the library worker
+ * @property {() => Promise<{ default: (run: { now: number }) => Promise<unknown> }>} [afterCheck]
+ *   what it does after each round of checks, in the tab in charge (expired alerts read and put away, notices for severe ones)
  * @property {Record<string, import('./catalog.js').Entry>} [catalog] its words
  */
 
@@ -235,6 +307,16 @@ export const sectionLinks = (/** @type {string} */ section) => allModules().flat
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);
 
+/** A module's number as parts to sort by: 3.10 after 3.5. */
+const numberOf = (/** @type {string} */ id) => id.split('.').map(Number);
+const byNumber = (/** @type {Module} */ a, /** @type {Module} */ b) => { const [x, y] = [numberOf(a.id), numberOf(b.id)]; return x[0] - y[0] || (x[1] ?? 0) - (y[1] ?? 0); };
+
+/** The Entertainment tab's sections (3.0.1), in their modules' order on the Features tab: Books, Music, Podcasts, Video. */
+export const titleSections = () => allModules().slice().sort(byNumber).flatMap((m) => m.titleSections ?? []);
+
+/** A module's screen by the route's screen name (3.0: the Entertainment tab), or null when no module that's on has it. */
+export const moduleScreen = (/** @type {string} */ name) => allModules().find((m) => m.screens?.[name])?.screens?.[name] ?? null;
+
 /** The finder that recognizes what was typed in Add (3.10.2), or null. */
 export const finderFor = (/** @type {string} */ text) => allModules().flatMap((m) => m.finders ?? []).find((f) => { try { return f.recognize(text); } catch { return false; } }) ?? null;
 
@@ -282,13 +364,14 @@ export const playerPart = (/** @type {string} */ type) => loadPart(itemType(type
  * addresses), applied in place. A module that fails to load or refine changes nothing.
  * @param {import('./feed-parse.js').ParsedItem[]} items
  * @param {import('./feed-parse.js').ParsedFeed} feed
+ * @param {RefineAbout} [about] the feed's item type and platform
  */
-export async function refineItems(items, feed) {
+export async function refineItems(items, feed, about = { itemType: 'Article', platform: null }) {
   const refiners = (await Promise.all(allModules().map((m) => loadPart(m.refine)))).filter(Boolean);
   if (!refiners.length) return items;
   for (const it of items) {
     for (const refine of refiners) {
-      try { Object.assign(it, /** @type {any} */ (refine)(it, feed) ?? {}); } catch (e) { console.error('refining an item', e); }
+      try { Object.assign(it, /** @type {any} */ (refine)(it, feed, about) ?? {}); } catch (e) { console.error('refining an item', e); }
     }
   }
   return items;

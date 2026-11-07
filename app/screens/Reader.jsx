@@ -119,7 +119,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const [article, setArticle] = useState(/** @type {'auto' | 'fetching' | 'failed' | 'summary'} */ ('auto'));
   const [fullTextSetting, minWords] = [setting('full_text'), setting('full_text_min_words')];
   useEffect(() => {
-    if (!item || article !== 'auto' || !wantsFullText({ feedFullText: item.feedFullText, words: item.words, fullContent: item.fullContent, url: item.url })) return;
+    if (!item || article !== 'auto' || itemType(item.type)?.ownText || !wantsFullText({ feedFullText: item.feedFullText, words: item.words, fullContent: item.fullContent, url: item.url })) return;
     setArticle('fetching');
     fullText().then((m) => m.fetchFullText({ key: item.key, url: item.url })).then((words) => setArticle(words ? 'auto' : 'failed'));
   }, [item?.key, item?.fullContent, fullTextSetting, minWords]);
@@ -133,6 +133,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
   const type = String(item.feedType ?? 'Blogs').toLowerCase();
   const laterKey = itemType(item.type)?.later ?? 'items.readLater';
   const proxy = imageProxyOn();
+  // A post shows its own words, with its thread (2.1.1): the title is its words' start.
+  const ownText = itemType(item.type)?.ownText === true;
   return (
     // An aside named by the item's title, as while it loads: the reader sits beside the list's
     // main landmark, and content outside every landmark is skipped by landmark navigation.
@@ -158,7 +160,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             <Icon name={`type-${type}`} label={t(`type.${item.type}`)} />
             {item.feedKey ? <a href={`/feeds/${encodeURIComponent(item.feedKey)}`}>{item.feedName}</a> : <span>{t('reader.noFeed')}</span>}
           </div>
-          <h1 class="screen-title reader__title" id="reader-title">{nameOf(item)}</h1>
+          <h1 class={`screen-title reader__title${ownText ? ' sy-visually-hidden' : ''}`} id="reader-title">{nameOf(item)}</h1>
           <p class="meta reader__byline">
             {item.author && <span>{item.author}</span>}
             <time dateTime={new Date(item.publishedAt).toISOString()} title={exact(item.publishedAt)}>{exactDates ? exact(item.publishedAt) : when(item.publishedAt)}</time>
@@ -179,8 +181,8 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
         {playable(item) && <PlayerPanel item={item} />}
         <TypePart item={item} />
         {item.imageUrl && !itemType(item.type)?.ownImage && !/<img/i.test(html ?? '') && <img class="reader__image" src={saved.get(item.imageUrl) ?? (proxy ? proxyImage('')(item.imageUrl) : item.imageUrl)} alt="" loading="lazy" referrerpolicy="no-referrer" />}
-        <ItemText html={html} base={item.url} proxy={proxy} saved={saved} smaller={dataSaving.value} class="reader__text item-text" />
-        {!html && <p class="body reader__pad muted">{t('reader.noText')}</p>}
+        {!ownText && <ItemText html={html} base={item.url} proxy={proxy} saved={saved} smaller={dataSaving.value} class="reader__text item-text" />}
+        {!html && !ownText && <p class="body reader__pad muted">{t('reader.noText')}</p>}
         <section class="reader__notes">
           <label class="label" for="reader-notes">{t('reader.notes')}</label>
           <textarea id="reader-notes" class="sy-input body add__textarea" rows={3} value={notes ?? (item.notes ? String(item.notes).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '')} placeholder={t('reader.notes.placeholder')}
@@ -188,7 +190,7 @@ export function Reader({ itemKey, listHref, neighbors = { prev: null, next: null
             onChange={() => { if (notes !== null) library.change([{ o: 'set', t: 'Items', k: item.key, v: { 'ItemBodies.Notes': notes.trim() ? String(sanitizer$().note(notes.trim().replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c] ?? c).replace(/\n/g, '<br>')).html) : null } }]); }} />
         </section>
         <footer class="reader__foot">
-          {item.url && !item.fullContent && article !== 'fetching' && <button class="sy-btn label" type="button" onClick={getArticle}><Icon name="download" />{t('reader.fullArticle')}</button>}
+          {item.url && !item.fullContent && !ownText && article !== 'fetching' && <button class="sy-btn label" type="button" onClick={getArticle}><Icon name="download" />{t('reader.fullArticle')}</button>}
           {article === 'fetching' && <span class="meta muted" role="status">{t('reader.fetchingArticle')}</span>}
           {article === 'failed' && <span class="meta muted" role="status">{t('reader.fullArticleFailed')}</span>}
           {item.fullContent && <button class="sy-btn sy-btn--quiet label" type="button" aria-pressed={article === 'summary' ? 'true' : 'false'} onClick={() => setArticle(article === 'summary' ? 'auto' : 'summary')}>{article === 'summary' ? t('reader.fullArticle') : t('reader.showSummary')}</button>}

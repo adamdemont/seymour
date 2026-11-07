@@ -236,3 +236,18 @@ test('the recent-reading cache keeps the newest unread items\' text, as many as 
   assert.equal(ops.query('offline.forItem', { key: 'i5' }).length, 1, 'what you kept stays');
   ops.close(); db.close();
 });
+
+test('event dates (4.1.1): each write replaces one event\'s dates, stays out of the outbox, and passes over an item that isn\'t there', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => 1_800_000_000_000 });
+  ops.change('r1', [feed('f1'), item('i1', 'f1', 1), item('i2', 'f1', 2)]);
+  const outbox = db.selectValue('SELECT count(*) FROM SyncOutbox');
+  let r = ops.eventDates('d1', [{ item: 'i1', dates: [[100, 200], [300, null]] }, { item: 'i2', dates: [[150, 160]] }, { item: 'nobody', dates: [[1, 2]] }]);
+  assert.deepEqual(r.tables, ['EventDates']);
+  const rows = () => db.selectArrays('SELECT i.Key, d.StartTime, d.EndTime FROM EventDates d JOIN Items i ON i.ID = d.ItemID ORDER BY d.StartTime');
+  assert.deepEqual(rows(), [['i1', 100, 200], ['i2', 150, 160], ['i1', 300, null]]);
+  r = ops.eventDates('d2', [{ item: 'i1', dates: [[400, 500]] }]);
+  assert.deepEqual(rows(), [['i2', 150, 160], ['i1', 400, 500]]);
+  assert.equal(ops.eventDates('d2', [{ item: 'i1', dates: [] }]).applied, false, 'a request sent twice applies once');
+  assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
+});

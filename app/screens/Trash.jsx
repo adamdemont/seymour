@@ -1,4 +1,4 @@
-// The Trash (docs/screens.md, "Trash"): items, feeds, categories, tags and offline copies,
+// The Trash (docs/screens.md, "Trash"): items, feeds, categories, tags, titles (3.0) and offline copies,
 // each with Restore and Delete for good, one or several, and Empty Trash. Deleting for good
 // asks first and says it can't be undone (0.1.1, 0.1.2). Offline copies are this device's
 // own (0.3.10): their files stay until they're deleted for good, which says the space freed.
@@ -16,8 +16,11 @@ import { Icon } from '../components/Icon.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { Sidebar, MenuButton } from '../components/Drawer.jsx';
 import { restoreCopies, deleteCopies, size } from '@core/offline.js';
+import { titleSections } from '@core/modules.js';
 
-const KINDS = /** @type {const} */ ([['items', 'Items', 'trash.items'], ['feeds', 'Feeds', 'trash.feeds'], ['categories', 'Categories', 'trash.categories'], ['tags', 'Tags', 'trash.tags'], ['offline', 'OfflineItems', 'offline.trash']]);
+const KINDS = /** @type {const} */ ([['items', 'Items', 'trash.items'], ['feeds', 'Feeds', 'trash.feeds'], ['categories', 'Categories', 'trash.categories'], ['tags', 'Tags', 'trash.tags'], ['titles', 'Titles', 'trash.titles'], ['offline', 'OfflineItems', 'offline.trash']]);
+/** A title's section by name, as its module words it (Books), or as the library keeps it. */
+const sectionName = (/** @type {string} */ section) => titleSections().find((s) => s.section === section)?.label() ?? section;
 /** An offline copy row's copies, by number. */
 const idsOf = (/** @type {any[]} */ list) => list.flatMap((r) => String(r.ids ?? '').split(',').map(Number).filter(Boolean));
 
@@ -41,11 +44,11 @@ export function TrashScreen() {
   };
   const putBack = (/** @type {any[]} */ list) => (offline ? restoreCopies(idsOf(list), list.length) : restore(/** @type {any} */ (table), keysOf(list), rows));
   const empty = async () => {
-    const total = (c.items ?? 0) + (c.feeds ?? 0) + (c.categories ?? 0) + (c.tags ?? 0) + (c.offline ?? 0);
+    const total = (c.items ?? 0) + (c.feeds ?? 0) + (c.categories ?? 0) + (c.tags ?? 0) + (c.titles ?? 0) + (c.offline ?? 0);
     if (!total || !(await ask({ title: t('trash.empty'), text: t('trash.emptyConfirm', { n: total }), yes: t('trash.empty'), danger: true }))) return;
-    const [items, feeds, categories, tags, copies] = await Promise.all(['trash.items', 'trash.feeds', 'trash.categories', 'trash.tags', 'offline.trash'].map((name) => /** @type {Promise<any[]>} */ (library.query(name, { limit: 100000 }))));
-    if (copies.length) await deleteCopies(idsOf(copies), { quiet: !!(items.length + feeds.length + categories.length + tags.length) });
-    await emptyTrash({ Items: keysOf(items), Feeds: keysOf(feeds), Categories: keysOf(categories), Tags: keysOf(tags) });
+    const [items, feeds, categories, tags, titles, copies] = await Promise.all(['trash.items', 'trash.feeds', 'trash.categories', 'trash.tags', 'trash.titles', 'offline.trash'].map((name) => /** @type {Promise<any[]>} */ (library.query(name, { limit: 100000 }))));
+    if (copies.length) await deleteCopies(idsOf(copies), { quiet: !!(items.length + feeds.length + categories.length + tags.length + titles.length) });
+    await emptyTrash({ Items: keysOf(items), Feeds: keysOf(feeds), Categories: keysOf(categories), Tags: keysOf(tags), Titles: keysOf(titles) });
   };
   const toggle = (/** @type {string} */ key) => { const n = new Set(picked); if (n.has(key)) n.delete(key); else n.add(key); setPicked(n); };
   return (
@@ -88,7 +91,7 @@ export function TrashScreen() {
                   <tr key={r.key} class="sy-row" aria-selected={picked.has(r.key) ? 'true' : 'false'}>
                     <td class="trash__pick"><label class="sy-check"><input type="checkbox" aria-label={r.name} checked={picked.has(r.key)} onChange={() => toggle(r.key)} /><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span></label></td>
                     <td class="item-title">{r.name}</td>
-                    <td class="meta">{r.feedName ?? (r.level ? t(`organize.level.${r.level}`) : r.type ? t(`feedType.${r.type}`) : '')}{r.items ? ` · ${t('items.count', { n: r.items })}` : ''}{r.trashedWith ? ` · ${t('trash.withParent')}` : ''}{offline ? ` · ${size(r.bytes)}` : ''}</td>
+                    <td class="meta">{r.feedName ?? (r.level ? t(`organize.level.${r.level}`) : r.type ? t(`feedType.${r.type}`) : r.section ? sectionName(r.section) : '')}{r.items ? ` · ${t('items.count', { n: r.items })}` : ''}{r.trashedWith ? ` · ${t('trash.withParent')}` : ''}{offline ? ` · ${size(r.bytes)}` : ''}</td>
                     <td class="meta">{when(r.trashedAt)}</td>
                     <td class="trash__actions">
                       <button class="sy-btn sy-btn--quiet label" type="button" onClick={() => putBack([r])}>{t('trash.restoreOne')}</button>

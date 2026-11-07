@@ -326,6 +326,32 @@ export class LibraryOps {
     });
   }
 
+  /* ------------------------------------------------------------------ event dates (4.1.1) */
+
+  /**
+   * Writes the dates events happen on (EventDates), worked out on this device from their
+   * repeat rules (modules/4.1-calendars), so never through the merge. Each write replaces
+   * one event's dates; an item that isn't in the library is passed over.
+   * @param {string} requestId
+   * @param {{ item: string, dates: [number, number | null][] }[]} writes
+   */
+  eventDates(requestId, writes) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [] };
+      for (const w of writes) {
+        const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+        if (itemId == null) continue;
+        this.db.exec({ sql: 'DELETE FROM EventDates WHERE ItemID = ?', bind: [itemId] });
+        for (const [start, end] of w.dates.slice(0, 1000)) {
+          if (!Number.isFinite(start)) continue;
+          this.db.exec({ sql: 'INSERT INTO EventDates (ItemID, StartTime, EndTime) VALUES (?, ?, ?) ON CONFLICT DO NOTHING', bind: [itemId, Math.round(start), end != null && Number.isFinite(end) ? Math.round(end) : null] });
+        }
+      }
+      return { applied: true, tables: ['EventDates'] };
+    });
+  }
+
   /* ------------------------------------------------------------------ offline copies (0.3) */
 
   /**

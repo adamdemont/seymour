@@ -328,6 +328,61 @@ which can't be switched off (Blogs):
   connections: [{ id: 'youtube', name, about, paused, setting: 'youtube_data', keyed: true, ownKey: { where: 'https://console.cloud.google.com/…' }, test: () => import('./connection-test.js') }],
 ```
 
+v0.7's Releases module (5.1) was the first of Phase 5's feed types, and needed three small
+additions: a refinement is told the feed's item type and platform (`refine(item, feed,
+{ itemType, platform })`), and runs before the checker picks out the new items, since it may
+give an item the id it's known by (a release, by its page, so the same release from the
+platform's history is the same item); a feed's items carry a version and whether it's a
+pre-release (`ParsedItem.version`, `.prerelease`, written to `ItemBodies.Version` and
+`Items.IsPrerelease`); and an item type can name its Default download format setting
+(`downloadSetting`), whose format the Download dialog offers first. Its search sources
+wait for their tab before they're asked (`SearchPlug.lazy`), so words typed for a podcast
+never reach GitHub, and one can credit its data under its results (`SearchPlug.credit`). v0.8's
+Papers (6.1) added that the feed reader keeps every author when a feed names several
+(`ParsedItem.authors`) and RSS 1.0's namespaced elements (journals' PRISM), a refinement
+can give an item what only its type has (`ParsedItem.details`, written to
+`ItemBodies.Details`), and an item type can name the setting for how much of its summary a
+card shows (`snippetSetting`). v0.10's Alerts (4.6) and Status pages (5.5) share an item type,
+so a refinement is told the feed's type too (`RefineAbout.feedType`); a type can say its
+items carry their own times (`timed`: an alert's start doesn't make it an Event), name the
+settings for a severity band on its rows (`bandSetting`) and for listing open items first
+(`openFirstSetting`); an item can carry its severity and area (`ParsedItem.severity`,
+`.area`), and ask to update one already here (`ParsedItem.refresh`, an incident's new
+updates; `.replaces`, an alert's update), which the checker sends as a put sent again,
+unread; and a module can do its own work after each round of checks (`Module.afterCheck`:
+expired alerts read and put away, notices for severe ones). v0.11's Images (2.3) added a
+fifth layout, the gallery, offered on a type's list when its type says (`gallery`), with its
+tile size from the type's setting (`gallerySizeSetting`) and the layout itself from another
+(`layoutSetting`) until you pick one; and the feed reader keeps every picture an item carries
+in Media RSS or as an image enclosure (`ParsedItem.media`, written to `ItemBodies.Media`).
+v0.12's Social (2.1) let a type bring a layout of its own, drawn by its module
+(`ownLayout`: the timeline), show an item's words itself in the reader (`ownText`: a post,
+with its thread) and say what its download holds (`downloadAs`: the thread); let a platform
+read a feed's newest items better than its file does (`PlatformPart.latest`: Bluesky's and
+Mastodon's reposts and replies), which the checker asks in place of the file, and for a new
+feed's first items beside it; and gave posts their conversation and parent
+(`ParsedItem.thread`, `.parent`, a Mastodon reply's thread worked out from its parent's),
+the post they repost or quote (`.repostOf`), and the core's Sensitive content (0.7.13:
+`.sensitive`, blurred until tapped, or not added).
+v0.13's Calendars (4.1) had the core keep a calendar file's raw times, zones and repeat
+rules for a module to read (`extra.ical`), write an event's zone and rules
+(`ParsedItem.timeZone`, `.recurrence`), compare an updated item's start, place and repeats,
+and take a platform's newest items as a feed's whole set (`latest`'s `only`: a site's
+calendar file for its RSS feed); and gave the library worker a request for a table that
+stays on the device (`eventDates`), where the module keeps each date an event happens on.
+v0.14's Forums (2.2) had the core read what made a feed (`ParsedFeed.generator`), for
+recognizing forum software, and moved the Markdown reader into the core
+(`core/markdown.js`), which Software and Forums both use.
+v0.15's Entertainment (3.0) and Books (3.1) gave modules screens of their own
+(`Module.screens`, loaded the first time they open; the rail's tab shows while the module
+is on) and the Entertainment tab's sections (`TitleSectionPlug`: a section's lists' words,
+where its titles are found, and its part of a title's page), and put titles in the Trash
+and the category and tag pickers. v0.16's Music (3.4) let a platform's feeds have no file
+(`PlatformPlug.fileless`: an artist's MusicBrainz page, read only by `latest`, which names
+the feed too), for Follow for new releases (3.0.5). v0.17 let a section be the feeds of a
+type you follow (`TitleSectionPlug.feedType`: Podcasts, Video), each made a title as the
+tab opens, and a source find feeds to follow (`TitleSourcePlug.feeds`: Apple Podcasts).
+
 ### What a module can add
 
 | Extension point | What it adds | Used by, for example |
@@ -336,11 +391,11 @@ which can't be switched off (Blogs):
 | Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
 | Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
 | Link players | Links in an item's text that play in Seymour instead of opening (0.7.25), by the attribute the sanitizer marks them with | YouTube (v0.5) |
-| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4), GitHub, Discourse, arXiv |
-| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles |
+| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Bluesky, Mastodon, whose `latest` reads a feed's newest items in place of its file (v0.12); The Events Calendar, Mobilizon, read through their calendar files (v0.13); Discourse and Lemmy, a forum's whole history (v0.14); arXiv |
+| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles (v0.12); webcal links and Meetup groups (v0.13) |
 | Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
-| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index, Marginalia, Ticketmaster, TMDB |
-| Sections | A sidebar tab or section of its own | Entertainment and its sections |
+| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index; GitHub, GitLab, Codeberg, npm, ecosyste.ms (v0.7); Hacker News, Lemmy, Stack Exchange (v0.14); LibriVox in Add, Open Library in Find a title (v0.15); Marginalia, Ticketmaster, TMDB |
+| Sections | A sidebar tab or section of its own: screens by the route's name (`screens`), and the Entertainment tab's sections (`titleSections`) | Entertainment's tab and a title's page; Books (v0.15) |
 | Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |
 | Setup | A step in the guided setup | Storage connectors |
 | Widgets | Dashboard widgets and chart measures | Podcasts' listening time |
@@ -349,7 +404,7 @@ which can't be switched off (Blogs):
 | Tables | Its own tables, created by the schema's migrations whether it's on or off | Entertainment's `Titles` |
 | Log entries | Catalog entries with their tips and fixes | Every module that can fail |
 | Relay routes | A route under `/api/svc/` holding Seymour's key for its service | YouTube, TMDB, Podcast Index |
-| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index |
+| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index; GitHub with your own token, GitLab, Forgejo, PyPI (v0.7) |
 | Storage | A storage connector: list, read, write and remove the library's files | Google Drive, Dropbox, OneDrive, Box, a folder (13) |
 
 Everything a module adds is registered when the app starts, from the manifests, and

@@ -4,6 +4,174 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.17 — podcasts and channels in Entertainment (in progress)
+
+- **Your podcasts and channels, on lists.** Every podcast and every YouTube, PeerTube or
+  Vimeo channel you follow shows in Entertainment → Podcasts or Video, to put on a list
+  (Listening, Finished, Want to Watch, Watched...) and rate in half stars, with notes, a
+  category and tags. Each links to its feed and its website.
+- **Find a podcast there too.** Podcasts' Find a title asks Apple Podcasts; putting one on a
+  list follows it, so its episodes arrive as they would from Add.
+- **Sections in order:** Books, Music, Podcasts, Video.
+
+## v0.16 — music, and new releases (in progress)
+
+- **Music.** Find an artist, an album or a song by name (or paste its MusicBrainz address)
+  in Entertainment → Music, with album covers, and put it on Want to Listen, Listening or
+  Listened. An artist's page shows where it's from, its years and genres, and its albums
+  and EPs, each to add to a list.
+- **Follow new releases.** On an artist's page, Follow new releases: its albums, EPs and
+  singles from the last year and those announced arrive in Calendars as events on their
+  release dates, checked once a day. The page lists what's coming and what came lately,
+  and the shelf shows each followed artist's next release. Stop following keeps what came.
+
+## v0.15 — entertainment and books (in progress)
+
+- **The Entertainment tab.** Books, and later films, shows, music and games, followed by
+  title rather than by feed. Find a book by its title, author or ISBN (or paste its Open
+  Library address) and put it on Want to Read, Reading, On hold, Read or Dropped, from
+  the search or from Add's new A title.
+- **Your books.** Each shows as a cover, or a row in the table, sorted how you like. A
+  book's page has its description and subjects from Open Library, when you started and
+  finished it (and how many times), your rating in half stars, your notes, a favorite
+  star, a category and tags. It moves to the Trash and back like anything else.
+- **Free audiobooks.** LibriVox's readings of public-domain books: find one in Add's
+  Audiobooks tab, or from a book's page with Look on LibriVox, and follow it. Its chapters
+  arrive as episodes and play in the podcast player.
+
+## v0.14 — forums (in progress)
+
+- **Forums of every kind.** Hacker News, Lobsters, Lemmy and PieFed communities, Mbin,
+  Discourse forums, Stack Exchange and Microsoft Tech Community are known by their feeds,
+  and forums run on phpBB, XenForo, NodeBB, Flarum, Invision Community, vBulletin,
+  Vanilla, MyBB, Simple Machines or Khoros by what their feeds say. In Add, search Hacker
+  News by words, Lemmy's communities, or Stack Overflow's tags.
+- **Whole conversations.** A thread from Hacker News, Lobsters, Lemmy or Discourse opens
+  with its whole conversation, each reply under what it answers; replies deeper than four
+  levels fold under a button (Settings, Forums). It's kept, so it reads offline.
+- **Downloaded whole.** A thread downloads as one document, Word by default, with every
+  reply, read again first so nothing's missing.
+- **History.** Following a Discourse forum or a Lemmy community brings its earlier threads
+  too.
+
+## v0.13 — calendars (in progress)
+
+- **Calendars, by their address.** Paste a calendar file's address, a `webcal://` link or
+  a Meetup group's page in Add. The Events Calendar's and Mobilizon's feeds are read
+  through their sites' calendar files, so each event's time comes too. A feed whose items
+  are mostly dated ahead is a calendar as well.
+- **An agenda.** The Events list shows each date an event happens on, under its day, in
+  your time zone (or one you pick in Settings, Calendars). A repeating event is listed on
+  every date; past events are hidden until you turn on Show past events.
+- **Events at the right time.** An event keeps its own time zone, Outlook's included, so
+  a meeting at 7 pm in New York is 7 pm there on either side of a clock change; the reader
+  shows its time in its own zone too when that's different. A moved event is updated.
+- **Where and Add to calendar.** An event's place opens on a map (the phone's maps app on
+  a phone). Add to calendar saves the event for the device's calendar, repeats included,
+  or opens Google Calendar or Outlook with it filled in.
+
+## v0.12 — social (in progress)
+
+- **People on Bluesky, Mastodon and Micro.blog.** Type a handle in Add (`@name.bsky.social`,
+  `@name@mastodon.social`) or paste an account's address, and Seymour finds its feed. Their
+  posts are Social, and the Posts list opens as a timeline: each post whole, compact or
+  comfortable (Settings, Social).
+- **What their feeds leave out.** For Bluesky and Mastodon accounts, Seymour asks the
+  service itself for each account's posts, so reposts and boosts, replies, every picture
+  with its description, link previews, quoted posts and polls come too, and the account's
+  whole history. Boosts can be hidden; replies to people you don't follow are, unless you
+  say otherwise. Bluesky and Mastodon can each be switched off in Connections, and then
+  only their feeds are read.
+- **Content warnings and sensitive pictures.** A post with a content warning shows only the
+  warning until you choose Show post. Pictures marked sensitive are blurred until tapped,
+  or shown, or those items not added at all (Settings, Reading, Sensitive content).
+- **Threads.** A run of an account's replies to itself reads as one piece in the reader,
+  and downloads as one document.
+- **Read as you scroll.** In the timeline, posts you've scrolled up past are read (Mark
+  posts read when scrolled past).
+
+## v0.11 — images (in progress)
+
+- **Picture feeds as a gallery.** Flickr's and Pixelfed's feeds, photo blogs, webcomics
+  and artists' feeds (pictures with few words) are Images, and their list opens as a
+  gallery of square tiles, small, medium or large (Settings, Images). Gallery is in the
+  layout menu of Images' list too.
+- **Every picture, full screen.** An item shows all its pictures, with their captions and
+  descriptions below (Captions and image descriptions). Selecting one opens it full screen:
+  the arrow keys or buttons move through them, Escape closes, and viewing marks the item
+  read (Mark read when viewed full screen).
+- **Full-size images** load when an item opens, or with the list, or with the list on
+  Wi-Fi only, so a metered connection only pays for thumbnails.
+
+## v0.10 — alerts and status pages (in progress)
+
+- **Weather and emergency alerts.** An agency's alert feed (the National Weather Service's
+  `api.weather.gov/alerts/active.atom?area=FL`, MeteoAlarm's, Canada's, GDACS's) is
+  Alerts. Each alert shows its severity in words and as a colored band in lists, the area,
+  and when it started and expires. Open ones list first; expired ones fade.
+- **Updates are the same alert.** When the agency updates or extends an alert, the alert
+  you have is updated and unread again, rather than one more arriving (Group updates to the
+  same alert). A cancellation ends it; tests and exercises never show.
+- **Notices for severe alerts.** A severe or extreme alert gets a notice that stays until
+  you dismiss it. An expired alert stops counting as unread and goes to the Trash a day
+  later (Expired alerts: at once, a day later, or never).
+- **Status pages.** A service's status page (Atlassian Statuspage's `history.rss`, and
+  others like it) is a Status page: each incident is one item, Open or Resolved, with what
+  it affects, updated and unread again as its page adds to it. Resolved incidents go to
+  the Trash after 7 days; scheduled maintenance can be hidden; new incidents can send a
+  notice.
+
+## v0.9 — recipes (in progress)
+
+- **A food blog's recipes as recipe cards.** A feed whose posts carry recipe cards (WP
+  Recipe Maker, Tasty, Mediavine) or name their ingredients and steps is Recipes, and its
+  list opens as cards. Opening a recipe reads its card from the recipe's own page, once,
+  and keeps it: its times, ingredients and steps, in sections where the recipe has them.
+- **Servings that scale.** Plus and minus change the servings, and every amount follows,
+  written the way cooks write them (2½ cups, ⅝ tsp).
+- **Units.** As written, Metric or US (Settings, Recipes): cups, spoons, ounces and pounds
+  become milliliters and grams, or the other way round, and oven temperatures follow.
+- **Cook mode.** Large type, each step ticked off as you go, and the screen kept on while
+  it's open where the browser allows it.
+- **Kept for the kitchen.** A recipe you open is kept offline, pictures too (Keep opened
+  recipes offline), and with Open a recipe as on Page as written, the post comes first and
+  the card is a button away.
+
+## v0.8 — papers (in progress)
+
+- **Follow new research.** arXiv's feeds (any subject, such as `rss.arxiv.org/rss/cs.AI`),
+  bioRxiv's and medRxiv's, and journals' feeds whose items carry DOIs are Papers. A
+  paper's card shows two lines of its abstract (Abstract in the list: hidden, two lines
+  or whole), and its row names the first author, with "et al." when there are more.
+- **Authors, DOI and PDF up front.** The reader puts every author, the journal and year,
+  the DOI and the PDF above the abstract. The PDF opens in the browser's viewer, on its
+  site, or downloads, as Open the PDF says; names can read last name first.
+- **Citations.** Copy or save a paper's citation as BibTeX or RIS (Citation format), ready
+  for LaTeX, Zotero, Mendeley or EndNote.
+
+## v0.7 — releases (in progress)
+
+- **Follow the software you use.** Paste a project's releases feed from GitHub, GitLab,
+  Codeberg (or any Forgejo or Gitea site) or PyPI, and Seymour knows it's Software. So does
+  any feed whose titles are mostly version numbers. Each release shows its version above
+  its notes, in large type.
+- **Its whole history.** Following a project on one of those sites brings every earlier
+  release too, in the background, as Seymour does for a YouTube channel. GitHub answers 60
+  questions an hour for free; for more, add your own GitHub token in Settings,
+  Connections, where each of these sites has its own switch and Test.
+- **Pre-releases only if you want them.** Betas, release candidates and nightly builds
+  aren't added unless you turn on Include pre-releases (Settings, Software); then they
+  come labeled. GitHub and Codeberg say which are pre-releases; elsewhere the version's
+  own wording does.
+- **Release notes download as Markdown** first, keeping their headings, lists and code;
+  Default download format (Settings, Software) changes it.
+- **Find software by name.** Type a name in Add and pick a tab: GitHub, GitLab or
+  Codeberg for a project, npm for a JavaScript package, or Packages for a package of that
+  name in any of 75 registries (PyPI, RubyGems, crates.io, Packagist, NuGet, Maven, Go and
+  more, through ecosyste.ms). Each result follows the project's releases. A site is asked
+  only when you open its tab, so a search for a podcast never reaches GitHub.
+- **RubyGems, Packagist and crates.io** feeds of a package's versions are Software too.
+
 ## v0.6 (in progress)
 
 - **More of SponsorBlock.** Besides sponsors, choose what happens to self-promotion,
@@ -14,6 +182,12 @@ done, then here.
   the player lists them, and choosing one plays from there.
 - **App icon shortcuts.** Touch and hold the installed app's icon for Unread, Add and Half
   finished.
+- **Saved articles from other apps.** Add, Import, Saved articles reads the export file
+  of Pocket, Instapaper or Omnivore, says how many articles it found and how many are
+  already here, then adds the rest: unread ones in Read later, finished ones read,
+  starred ones favorites, each with its tags.
+- **"Nothing" where there's nothing.** Counts of zero read as words ("Nothing new to
+  import") wherever Seymour has them, rather than "0 articles".
 
 ## v0.5 — your dashboard, your settings, your way (in progress)
 

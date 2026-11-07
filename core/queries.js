@@ -15,7 +15,8 @@ export const ITEM_ROW = `i.Key AS key, i.Name AS name, i.ItemType AS type, i.Aut
   i.IsUnread AS unread, i.IsRead AS read, i.IsFavorite AS favorite, i.IsSaved AS saved, i.PlaybackPosition AS position,
   i.DurationSeconds AS duration, i.WordCount AS words, i.TrackersRemoved AS trackers, i.Mark AS mark, i.FiledBy AS filedBy, i.VideoKind AS videoKind,
   f.Key AS feedKey, f.Name AS feedName, f.FeedType AS feedType, c.Key AS categoryKey, c.Name AS categoryName, c.Color AS categoryColor,
-  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url`;
+  b.ImageURL AS imageUrl, substr(coalesce(b.Summary, b.Content), 1, 600) AS snippet, i.StoryHash AS storyHash, b.ItemURL AS url,
+  i.Severity AS severity, i.EndTime AS endTime`;
 export const ITEM_JOINS = 'LEFT JOIN Feeds f ON f.ID = i.FeedID LEFT JOIN Categories c ON c.ID = i.CategoryID LEFT JOIN ItemBodies b ON b.ItemID = i.ID';
 const ITEM_FROM = `FROM Items i ${ITEM_JOINS}`;
 
@@ -258,13 +259,38 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ key }) => [key],
   },
+  // A title's tags (3.0.4), for the tag picker.
+  'title.tags': {
+    sql: `SELECT g.Key AS key FROM TitleTags tt JOIN Titles x ON x.ID = tt.TitleID JOIN Tags g ON g.ID = tt.TagID WHERE x.Key = ? AND g.TrashedAt IS NULL`,
+    tables: ['TitleTags', 'Titles', 'Tags'],
+    shape: 'rows',
+    bind: ({ key }) => [key],
+  },
+  // A feed's items by their ids in it, with what its feed may change (core/checker.js, updateChanges).
+  'items.byExternalIds': {
+    sql: `SELECT i.Key AS key, b.ExternalID AS externalId, i.Name AS name, b.Summary AS summary, b.Content AS content, i.EndTime AS endTime,
+      i.Severity AS severity, b.AreaText AS area, b.ItemURL AS url, i.StartTime AS startTime, b.LocationText AS location, b.Recurrence AS recurrence
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ? AND b.ExternalID IN (SELECT value FROM json_each(?))`,
+    tables: ['Items', 'ItemBodies'],
+    shape: 'rows',
+    bind: ({ feedId, ids }) => [feedId, JSON.stringify(ids)],
+  },
+  // Which conversation each of these items is in (core/checker.js: a reply joins its parent's).
+  'items.threads': {
+    sql: 'SELECT Key AS key, ThreadExternalID AS thread FROM Items WHERE Key IN (SELECT value FROM json_each(?))',
+    tables: ['Items'],
+    shape: 'rows',
+    bind: ({ keys }) => [JSON.stringify(keys)],
+  },
   // One item with its body, for the reader.
   'items.one': {
     sql: `SELECT ${ITEM_ROW}, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
       b.Media AS media, b.MediaURL AS mediaUrl, b.MediaType AS mediaType, b.MediaBytes AS mediaBytes, b.Notes AS notes,
       b.Details AS details, b.Version AS version, b.LocationText AS location, b.CommentsURL AS commentsUrl, f.WebsiteURL AS feedSite, f.FullText AS feedFullText,
       b.ChaptersURL AS chaptersUrl, b.TranscriptURL AS transcriptUrl, b.Transcript AS transcript, f.ImageURL AS feedImage, f.PlaybackOptions AS playbackOptions,
-      i.StartTime AS startTime, i.EndTime AS endTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt
+      i.StartTime AS startTime, i.IsAllDay AS allDay, b.EventTimeZone AS timeZone, b.Recurrence AS recurrence, i.ReadAt AS readAt,
+      i.IsPrerelease AS prerelease, b.AreaText AS area, i.IsSensitive AS sensitive,
+      b.RepostOf AS repostOf, b.ParentExternalID AS parent, i.ThreadExternalID AS thread, i.FeedID AS feedId
       ${ITEM_FROM} WHERE i.Key = ?`,
     tables: ['Items', 'ItemBodies', 'Feeds', 'Categories'],
     shape: 'row',
@@ -390,6 +416,13 @@ export const QUERIES = {
     shape: 'value',
     bind: ({ externalId = '', platform = null }) => [platform, externalId],
   },
+  // Which of these links are here already, by story hash (core/saved-import.js).
+  'items.byStories': {
+    sql: `SELECT DISTINCT StoryHash AS story FROM Items WHERE StoryHash IN (SELECT value FROM json_each(?))`,
+    tables: ['Items'],
+    shape: 'rows',
+    bind: ({ stories = [] }) => [JSON.stringify(stories)],
+  },
   'items.externalIds': {
     sql: `SELECT b.ExternalID AS externalId FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ?`,
     tables: ['Items', 'ItemBodies'],
@@ -427,10 +460,11 @@ export const QUERIES = {
       UNION ALL SELECT 'Feeds', Key FROM Feeds WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
       UNION ALL SELECT 'Categories', Key FROM Categories WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
       UNION ALL SELECT 'Tags', Key FROM Tags WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
-      UNION ALL SELECT 'Rules', Key FROM Rules WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
-    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Rules'],
+      UNION ALL SELECT 'Rules', Key FROM Rules WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Titles', Key FROM Titles WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Rules', 'Titles'],
     shape: 'rows',
-    bind: ({ before }) => [before, before, before, before, before],
+    bind: ({ before }) => [before, before, before, before, before, before],
   },
   // The Storage screen (0.3.7): what the library holds, by count.
   'storage.counts': {
@@ -704,11 +738,18 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Titles from the Entertainment tab (3.0), with the section each was in.
+  'trash.titles': {
+    sql: `SELECT x.Key AS key, x.Name AS name, x.Section AS section, x.TrashedAt AS trashedAt, x.TrashedWith AS trashedWith FROM Titles x WHERE x.TrashedAt IS NOT NULL ORDER BY x.TrashedAt DESC`,
+    tables: ['Titles'],
+    shape: 'rows',
+    bind: () => [],
+  },
   'trash.counts': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE TrashedAt IS NOT NULL) AS items, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NOT NULL) AS feeds,
       (SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL) AS categories, (SELECT count(*) FROM Tags WHERE TrashedAt IS NOT NULL) AS tags,
-      (SELECT count(DISTINCT ItemID) FROM OfflineItems WHERE TrashedAt IS NOT NULL) AS offline`,
-    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'OfflineItems'],
+      (SELECT count(*) FROM Titles WHERE TrashedAt IS NOT NULL) AS titles, (SELECT count(DISTINCT ItemID) FROM OfflineItems WHERE TrashedAt IS NOT NULL) AS offline`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Titles', 'OfflineItems'],
     shape: 'row',
     bind: () => [],
   },
