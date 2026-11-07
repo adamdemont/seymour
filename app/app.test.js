@@ -2888,14 +2888,18 @@ test('2.1 and 2.1.1: a Bluesky handle in Add becomes its account; its posts and 
 
 // A town's calendar as the tests fake it, dated from today: a weekly evening meeting in
 // New York's time that began two weeks ago, a fair three days ahead, and a talk that's over.
+// Run late in New York's evening, the meeting's days move on one, so today's is never one
+// that has just ended (the agenda lists the day's; the reader's next date is still ahead).
 const TOWN_ICS = 'https://town.example/calendar.ics';
 const icsDay = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
 const townIcs = () => {
   const day = 86_400_000;
   const now = Date.now();
   const nyDate = (/** @type {number} */ ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).replace(/-/g, '');
+  const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));
+  const first = now - 14 * day + (nyHour >= 18 ? day : 0);
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Town Hall',
-    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(now - 14 * day)}T190000`, `DTEND;TZID=America/New_York:${nyDate(now - 14 * day)}T210000`,
+    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(first)}T190000`, `DTEND;TZID=America/New_York:${nyDate(first)}T210000`,
     'SUMMARY:Council meeting', 'LOCATION:Town Hall\\, 1 Main St', 'RRULE:FREQ=WEEKLY;COUNT=6', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:fair@town.example', `DTSTART;VALUE=DATE:${icsDay(now + 3 * day)}`, `DTEND;VALUE=DATE:${icsDay(now + 5 * day)}`, 'SUMMARY:Winter fair', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:talk@town.example', `DTSTART:${icsDay(now - 10 * day)}T180000Z`, `DTEND:${icsDay(now - 10 * day)}T190000Z`, 'SUMMARY:A talk about trees', 'END:VEVENT',
