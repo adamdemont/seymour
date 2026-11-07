@@ -310,7 +310,9 @@ ID or a name.
   a podcast never reach them; a project's stars or a package's registry and latest
   version show on its result, and no pictures are fetched for them.
 - **An item** (0.4.19): save a page that isn't from a feed, with Fill from the page.
-- **A title:** Find a title, when Entertainment is on (3.0.2).
+- **A title:** Find a title, when Entertainment is on (3.0.2): a tab in Add (v0.15) with
+  the words to find and, when there are several, the section; Find opens the section with
+  them found.
 - **Import:** a Seymour backup, OPML, or a file from Feedly, Inoreader, NetNewsWire or
   Pocket (8.1.1, 8.1.2). Saved articles (v0.6, `core/saved-files.js`): Pocket's CSV or
   older HTML page, Instapaper's CSV, or Omnivore's ZIP, each read on the device; it says
@@ -338,6 +340,18 @@ title rather than by feed.
 - **Podcasts and Video** list the shows and channels you follow; their episodes and videos
   are items, in Items.
 - **Empty:** explains following a title, with Find a title.
+
+v0.15 builds the tab with Books (docs/modules/3.0-entertainment.md, 3.1-books.md): the
+sidebar lists each section with its five lists and their counts; the main part shows covers
+(a shelf, two or three across on a phone) or a table, sorted by Last moved, Date added,
+Title, Author or maker, Your rating or Release date, and Find a title opens above it,
+each result with Add to and the list it's on. A title's page has its cover, maker, year,
+description, its list with when it was started and finished and Finished again, your
+rating (a slider of five stars, a half at a time), Favorite, Refresh, Move to the Trash,
+notes, category and tags, its section's part (a book's pages, editions, ISBN, subjects and
+free audiobook) and a link to it at the source. Follow (3.0.5) and Where to watch (3.0.6)
+come with the sections that need them. With Entertainment off in Modules, the rail's tab
+goes and its addresses say how to turn it on again.
 
 ## Organize
 
@@ -391,7 +405,7 @@ of help (0.10.1, 0.10.2). Search at the top finds any setting.
 | Shortcuts | Keyboard shortcuts on or off, single-key shortcuts on or off, and each single key with Change and Put every key back (0.7.16, 0.8.17); the full list is the ? sheet |
 | Modules | Each module with what it adds, the outside services it needs, the modules it relies on and those that rely on it, and its switch; Blogs, the base type, is always on (0.13.1) |
 | Privacy | Crash reports (nothing sent until you say yes), tracker stripping, the referrer, reading history and recent searches, with defaults on the Requirements tab |
-| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow. Software (v0.7): Include pre-releases, Show the version above the notes, Default download format. Papers (v0.8): Abstract in the list, Open the PDF, Citation format, Author names (Keep PDFs offline comes with saving PDFs). Recipes (v0.9): Units, Open a recipe as, Cook mode keeps the screen on, Keep opened recipes offline. Alerts (v0.10): Expired alerts, Severity as a color band on the item, Notice for Severe and Extreme alerts, Alerts in the unread count, Group updates to the same alert. Status pages (v0.10): Open incidents first, Resolved incidents, Updates to one incident, Notice for new incidents, Scheduled maintenance. Images (v0.11): Layout for image feeds, Thumbnail size, Full-size images, Captions and image descriptions below the image, Mark read when viewed full screen (Keep gallery images offline comes with keeping a gallery's pictures). Social (v0.12): Timeline layout, Boosts and reposts, Replies to people you don't follow, Images in posts, Mark posts read when scrolled past, Keep content warnings folded until opened. Calendars (v0.13): Show past events, Show events up to, Sort events by, Time zone, Default download format. Forums (v0.14): Group messages into conversations, Collapse replies deeper than, Order within a conversation, Fetch the whole thread before downloading, Default download format |
+| Entertainment, and one per feed type | Blogs, Social, Forums, Images, Books, Podcasts, YouTube, Calendars, Alerts, Software, Status, Papers, Recipes: each type's own settings, from the Requirements tab (3.10.6 for YouTube). Podcasts (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Mark podcast episodes read when played, Default download format, Sleep timer, Chapters. YouTube (v0.4): Privacy-enhanced mode, Start playing immediately, Player size, Captions, Mute, Mark videos read when played, Shorts, SponsorBlock, DeArrow. Software (v0.7): Include pre-releases, Show the version above the notes, Default download format. Papers (v0.8): Abstract in the list, Open the PDF, Citation format, Author names (Keep PDFs offline comes with saving PDFs). Recipes (v0.9): Units, Open a recipe as, Cook mode keeps the screen on, Keep opened recipes offline. Alerts (v0.10): Expired alerts, Severity as a color band on the item, Notice for Severe and Extreme alerts, Alerts in the unread count, Group updates to the same alert. Status pages (v0.10): Open incidents first, Resolved incidents, Updates to one incident, Notice for new incidents, Scheduled maintenance. Images (v0.11): Layout for image feeds, Thumbnail size, Full-size images, Captions and image descriptions below the image, Mark read when viewed full screen (Keep gallery images offline comes with keeping a gallery's pictures). Social (v0.12): Timeline layout, Boosts and reposts, Replies to people you don't follow, Images in posts, Mark posts read when scrolled past, Keep content warnings folded until opened. Calendars (v0.13): Show past events, Show events up to, Sort events by, Time zone, Default download format. Forums (v0.14): Group messages into conversations, Collapse replies deeper than, Order within a conversation, Fetch the whole thread before downloading, Default download format. Entertainment (v0.15): Layout, Sort by, Show dropped titles in a section's All |
 | About | The version, licenses, the privacy policy, terms and help |
 
 **The ? key** opens the shortcut sheet anywhere (0.7.16); **Ctrl or Cmd-K** opens the

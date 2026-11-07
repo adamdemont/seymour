@@ -111,7 +111,7 @@ yellow is used only as a dot with an outline, since it's unreadable as text on a
 background.
 
 The areas are the Requirements' list: Feeds, Items, Organize, Offline and storage, Sync,
-Downloads, Connections, Data and App.
+Downloads, Connections, Data and App, with Entertainment (v0.15) after Organize.
 
 ## How a problem lives
 
@@ -209,6 +209,16 @@ code there.
 | `organize.moved` | Normal | Moved 86 items to Technology › Networking | Each its own entry |
 | `organize.deleted` | Normal | Moved subcategory Gadgets to the Trash with 40 items | Each its own entry |
 | `rule.applied` | Normal | Rule "Recipes" changed 14 items | Join one entry within 60 minutes |
+
+### Entertainment
+
+Titles you follow in the Entertainment tab (3.0). Changing a title's list, rating or notes
+isn't logged: it shows on the title itself.
+
+| Event | Level | Message, for example | Repeats |
+| --- | --- | --- | --- |
+| `title.added` | Normal | Added Dune to Want to Read | Each its own entry |
+| `title.deleted` | Normal | Moved Dune to the Trash | Each its own entry |
 
 ### Offline and storage
 

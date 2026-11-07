@@ -10,7 +10,7 @@ import { t } from '@core/catalog.js';
 import { navigate, route } from '@core/router.js';
 import { library } from '@core/library.js';
 import { discoverFeeds, looksLikeAddress } from '@core/discover.js';
-import { feedTypes, searchSources, loadPart, finderFor } from '@core/modules.js';
+import { feedTypes, searchSources, loadPart, finderFor, titleSections } from '@core/modules.js';
 import { serviceUsable } from '@core/services.js';
 import { notify } from '@core/notices.js';
 import { when } from '@core/time.js';
@@ -18,7 +18,36 @@ import { Icon } from '../components/Icon.jsx';
 import { AddItemPanel } from './AddItem.jsx';
 import { ImportPanel } from './Import.jsx';
 
-const WHATS = ['feed', 'item', 'import'];
+const WHATS = ['feed', 'item', 'title', 'import'];
+/** Add's tabs: A title only while Entertainment has a section (3.0.2). */
+const whats = () => WHATS.filter((w) => w !== 'title' || titleSections().length > 0);
+
+/** A title (3.0.2): what to find and in which section; Find opens the section with it found. */
+function TitlePanel() {
+  const sections = titleSections();
+  const [slug, setSlug] = useState(sections[0]?.slug ?? '');
+  const [words, setWords] = useState('');
+  const section = sections.find((s) => s.slug === slug) ?? sections[0];
+  if (!section) return null;
+  return (
+    <form class="add__form" onSubmit={(e) => { e.preventDefault(); if (words.trim()) navigate(`/entertainment/${section.slug}?find=${encodeURIComponent(words.trim())}`); }}>
+      {sections.length > 1 && (
+        <>
+          <label class="label" for="add-title-section">{t('add.title.section')}</label>
+          <span class="sy-select"><select id="add-title-section" class="body" value={section.slug} onChange={(e) => setSlug(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+            {sections.map((s) => <option key={s.slug} value={s.slug}>{s.label()}</option>)}
+          </select><Icon name="down" /></span>
+        </>
+      )}
+      <label class="label" for="add-title-box">{t('add.title.label', { section: section.label() })}</label>
+      <div class="add__row">
+        <input id="add-title-box" class="sy-input body add__input" type="search" autoComplete="off" placeholder={section.hint?.() ?? ''} value={words} onInput={(e) => setWords(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        <button class="sy-btn sy-btn--primary label" type="submit" disabled={!words.trim()}><Icon name="search" />{t('add.find')}</button>
+      </div>
+      <p class="caption muted add__help">{t('add.title.help')}</p>
+    </form>
+  );
+}
 
 /** The site an address is on, or what was typed when it isn't one. */
 const hostOf = (/** @type {string | undefined} */ address) => { try { return address ? new URL(address).hostname : ''; } catch { return address ?? ''; } };
@@ -212,7 +241,7 @@ export function AddScreen() {
     navigate(route.value.query.get('back') ?? '/items/unread');
   }
 
-  const what = WHATS.includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
+  const what = whats().includes(route.value.query.get('what') ?? '') ? /** @type {string} */ (route.value.query.get('what')) : (route.value.screen === 'share' && !looksLikeAddress(route.value.query.get('url') ?? route.value.query.get('text') ?? '') ? 'item' : 'feed');
   const back = route.value.query.get('back');
   const tabHref = (/** @type {string} */ w) => `/add?what=${w}${back ? `&back=${encodeURIComponent(back)}` : ''}`;
   const errorText = result?.error === 'words' ? t('add.error.words') : result?.error === 'invalid' ? t('add.error.invalid')
@@ -226,10 +255,11 @@ export function AddScreen() {
       </div>
       <div class="add__body">
         <div class="sy-seg add__tabs" role="tablist" aria-label={t('add.title')}>
-          {WHATS.map((w) => <a key={w} role="tab" href={tabHref(w)} aria-selected={what === w ? 'true' : 'false'} class="label sy-seg__link">{t(`add.what.${w}`)}</a>)}
+          {whats().map((w) => <a key={w} role="tab" href={tabHref(w)} aria-selected={what === w ? 'true' : 'false'} class="label sy-seg__link">{t(`add.what.${w}`)}</a>)}
         </div>
         {what === 'item' && <AddItemPanel />}
         {what === 'import' && <ImportPanel />}
+        {what === 'title' && <TitlePanel />}
         {what === 'feed' && <form class="add__form" onSubmit={find}>
           <label class="label" for="add-box">{t('add.label')}</label>
           <div class="add__row">

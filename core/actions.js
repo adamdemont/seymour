@@ -44,7 +44,7 @@ export async function checkNow() {
 
 /* ------------------------------------------------------------------ the Trash (0.1.1, 0.1.2) */
 
-/** @typedef {'Items' | 'Feeds' | 'Categories' | 'Tags'} TrashTable */
+/** @typedef {'Items' | 'Feeds' | 'Categories' | 'Tags' | 'Titles'} TrashTable */
 
 /** Puts rows back where they were. A feed's items come back with it (their flag is a trigger's); a category's children come back with it. */
 export async function restore(/** @type {TrashTable} */ table, /** @type {string[]} */ keys, /** @type {{ key: string, trashedWith: string | null }[]} */ all = []) {

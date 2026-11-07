@@ -4,6 +4,20 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.15 — entertainment and books (in progress)
+
+- **The Entertainment tab.** Books, and later films, shows, music and games, followed by
+  title rather than by feed. Find a book by its title, author or ISBN (or paste its Open
+  Library address) and put it on Want to Read, Reading, On hold, Read or Dropped, from
+  the search or from Add's new A title.
+- **Your books.** Each shows as a cover, or a row in the table, sorted how you like. A
+  book's page has its description and subjects from Open Library, when you started and
+  finished it (and how many times), your rating in half stars, your notes, a favorite
+  star, a category and tags. It moves to the Trash and back like anything else.
+- **Free audiobooks.** LibriVox's readings of public-domain books: find one in Add's
+  Audiobooks tab, or from a book's page with Look on LibriVox, and follow it. Its chapters
+  arrive as episodes and play in the podcast player.
+
 ## v0.14 — forums (in progress)
 
 - **Forums of every kind.** Hacker News, Lobsters, Lemmy and PieFed communities, Mbin,

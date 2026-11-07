@@ -1690,7 +1690,7 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("Podcast Index (1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   assert.deepEqual(asked, ['plant hour']);
   assert.deepEqual(software, [], 'the software sites wait for their tabs');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /The Plant Hour.*Ada.*3 episodes/);
@@ -1724,7 +1724,7 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   assert.ok(!software.some((x) => x !== 'github plant hour'), 'the other software sites never asked');
   assert.deepEqual(errors, []);
   await context.close();
@@ -3059,6 +3059,133 @@ test('2.2, 2.2.1, 2.2.2, 2.2.5, 2.2.6 and 2.2.7: Hacker News found by words in A
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.15: Entertainment and Books */
+
+// Open Library and LibriVox as the tests fake them: two books found by words, Pride and
+// Prejudice's work page with its author, and LibriVox's reading of it with its feed.
+const PRIDE = { key: '/works/OL66554W', title: 'Pride and Prejudice', author_name: ['Jane Austen'], first_publish_year: 1813, cover_i: 14348537, isbn: ['9780141439518'], edition_count: 3000, number_of_pages_median: 432, subject: ['Courtship', 'England'] };
+const EMMA = { key: '/works/OL66534W', title: 'Emma', author_name: ['Jane Austen'], first_publish_year: 1815, edition_count: 1200 };
+const LIBRIVOX_FEED = 'https://librivox.org/rss/52';
+const prideRss = () => `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Pride and Prejudice by Jane Austen</title><link>https://librivox.org/pride-and-prejudice-by-jane-austen/</link>
+${[1, 2].map((n) => `<item><title>Chapter ${n}</title><guid>https://archive.org/download/pp/pp_${n}.mp3</guid><enclosure url="https://archive.org/download/pp/pp_${n}.mp3" length="5000000" type="audio/mpeg"/><pubDate>${new Date(Date.now() - n * 3600_000).toUTCString()}</pubDate></item>`).join('')}</channel></rss>`;
+
+test('3.0.1 to 3.0.4, 3.1.1 and 3.1.4: books found by words go on lists; a book\'s page refreshes its details, moves between lists, rates in half stars, keeps notes and favorites; its free audiobook is followed as a Books feed of episodes; the Trash, the table and Add\'s A title', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json', status = 200) => route.fulfill({ status, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    const at = `${u.host}${decodeURIComponent(u.pathname)}`;
+    if (at === 'openlibrary.org/search.json') { asked.push(`search ${u.searchParams.get('q')}`); return answer({ docs: [PRIDE, EMMA] }); }
+    if (at === 'openlibrary.org/works/OL66554W.json') { asked.push('work'); return answer({ key: '/works/OL66554W', title: 'Pride and Prejudice', first_publish_date: '1813', covers: [14348537], authors: [{ author: { key: '/authors/OL21594A' } }], description: 'Elizabeth Bennet meets **Mr. Darcy**.\n\n----------\nAlso contained in: a box set' }); }
+    if (at === 'openlibrary.org/works/OL66534W.json') return answer({ key: '/works/OL66534W', title: 'Emma', authors: [] });
+    if (at === 'openlibrary.org/authors/OL21594A.json') return answer({ name: 'Jane Austen' });
+    if (u.host === 'covers.openlibrary.org') return route.fulfill({ status: 404, headers: cors, body: '' });
+    if (at === 'librivox.org/api/feed/audiobooks/title/^Pride and Prejudice') { asked.push('librivox'); return answer({ books: [{ id: '52', title: 'Pride and Prejudice', authors: [{ first_name: 'Jane', last_name: 'Austen' }], url_rss: LIBRIVOX_FEED, num_sections: '61', totaltime: '11:22:33', language: 'English' }] }); }
+    if (u.href === LIBRIVOX_FEED) return answer(prideRss(), 'application/rss+xml; charset=utf-8');
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  // The tab opens its first section, Books, with its lists in the sidebar, worded for books.
+  await page.waitForURL('**/entertainment/books');
+  assert.equal(await page.locator('.frame__rail a[href="/entertainment"]').getAttribute('aria-current'), 'page');
+  await page.waitForSelector('.sy-empty:has-text("Nothing in Books yet")');
+  assert.deepEqual(await page.locator('.frame__side .side__cat .sy-side__name').allTextContents(), ['Want to Read', 'Reading', 'On hold', 'Read', 'Dropped']);
+  // Find a title: what Open Library has, each with Add to.
+  await page.fill('#find-title-box', 'austen');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found');
+  assert.deepEqual(asked, ['search austen']);
+  assert.deepEqual(await page.locator('.find__found .item-title').allTextContents(), ['Pride and Prejudice', 'Emma']);
+  assert.match(await page.locator('.find__found').first().locator('.find__meta').textContent() ?? '', /Jane Austen.*1813.*3,000 editions/);
+  await page.locator('.find__found').nth(0).locator('select').selectOption('want');
+  await page.waitForSelector('.find__found:nth-child(1) .find__on:has-text("On Want to Read")');
+  await page.locator('.find__found').nth(1).locator('select').selectOption('done');
+  await page.waitForSelector('.find__found:nth-child(2) .find__on:has-text("On Read")');
+  await until(page, () => window.seymour.library.query('titles.counts').then((r) => r.length === 2));
+  assert.equal(await page.locator('.frame__side a[href="/entertainment/books/want"] .sy-count').textContent(), '1');
+  const pride = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Books' }).then((r) => r.find((x) => x.name === 'Pride and Prejudice')));
+  assert.deepEqual([pride.status, pride.source, pride.sourceId, pride.kind, pride.creator, pride.released], ['Want to', 'Open Library', 'OL66554W', 'Book', 'Jane Austen', '1813']);
+  // Its list, as covers.
+  await page.goto(served.origin + '/entertainment/books/want', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  assert.deepEqual(await page.locator('.shelf__name').allTextContents(), ['Pride and Prejudice']);
+  // Its page: details read again from its work page as it opens (Open Library's references and box-set list left out).
+  await page.locator('.shelf__link').click();
+  await page.waitForURL(`**/entertainment/books/title/${pride.key}`);
+  await page.waitForSelector('.title-page__description p');
+  assert.ok(asked.includes('work'));
+  assert.deepEqual(await page.locator('.title-page__description p').allTextContents(), ['Elizabeth Bennet meets Mr. Darcy.']);
+  assert.match(await page.locator('.book__facts').textContent() ?? '', /About 432 pages.*3,000.*9780141439518/);
+  assert.deepEqual(await page.locator('.book__subject').allTextContents(), ['Courtship', 'England']);
+  // Moving between lists notes when it was started and finished; Finished again counts.
+  await page.locator('#title-list').selectOption('doing');
+  await page.waitForSelector('.title-page__when:has-text("Started")');
+  await page.locator('#title-list').selectOption('done');
+  await page.waitForSelector('.title-page__when:has-text("Finished")');
+  await page.locator('button', { hasText: 'Finished again' }).click();
+  await page.waitForSelector('.title-page__when:has-text("Finished 2 times")');
+  // Rated by keyboard, a half star at a time.
+  await page.locator('#title-rating').focus();
+  for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#title-rating[aria-valuetext="3.5 stars"]');
+  await page.locator('.title-page__favorite').click();
+  await page.waitForSelector('.title-page__favorite[aria-pressed="true"]');
+  await page.fill('#title-notes', 'Reread every winter.\nThe ball at Netherfield.');
+  await page.locator('#title-notes').blur();
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => r.rating === 7 && !!r.favorite && r.notes === '<p>Reread every winter.<br>The ball at Netherfield.</p>' && r.times === 2), pride.key);
+  // Its free audiobook: asked of LibriVox only when pressed, followed as a Books feed whose chapters are episodes.
+  assert.ok(!asked.includes('librivox'));
+  await page.locator('button', { hasText: 'Look on LibriVox' }).click();
+  await page.waitForSelector('.book__reading');
+  assert.match(await page.locator('.book__reading .add__meta').textContent() ?? '', /Jane Austen.*61 sections · 11 hr 22 min · English/);
+  await page.locator('.book__reading button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('.book__following');
+  const feed = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => window.seymour.library.query('feeds.one', { key: f.key })), LIBRIVOX_FEED);
+  assert.deepEqual([feed.type, feed.typeReason], ['Books', 'A LibriVox audiobook']);
+  assert.equal(await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Episode' }).then((r) => r.filter((x) => /^Chapter/.test(x.name)).length)), 2);
+  // The Trash: moved there from its page with Undo, listed with its section, restored.
+  await page.locator('button[aria-label="Move to the Trash"]').click();
+  await page.waitForURL('**/entertainment/books/done');
+  await page.waitForSelector('.sy-notice:has-text("Moved Pride and Prejudice to the Trash")');
+  await page.goto(served.origin + '/trash/titles', { waitUntil: 'networkidle' });
+  await page.waitForSelector('tr.sy-row');
+  assert.deepEqual(await page.locator('tr.sy-row td.item-title').allTextContents(), ['Pride and Prejudice']);
+  assert.match(await page.locator('tr.sy-row td.meta').first().textContent() ?? '', /^Books/);
+  await page.locator('tr.sy-row button', { hasText: 'Restore' }).click();
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => !r.trashedAt && r.rating === 7), pride.key);
+  // The table, sorted by rating.
+  await page.goto(served.origin + '/entertainment/books', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  await page.locator('select[aria-label="Layout"]').selectOption('table');
+  await page.locator('select[aria-label="Sort by"]').selectOption('rating');
+  await page.waitForSelector('.ent__table tbody tr');
+  assert.deepEqual(await page.locator('.ent__table tbody td.item-title a').allTextContents(), ['Pride and Prejudice', 'Emma']);
+  assert.equal(await page.locator('.ent__table tbody tr').first().locator('.stars').getAttribute('aria-label'), '3.5 stars');
+  // Add's A title opens the section with it found.
+  await page.goto(served.origin + '/add?what=title', { waitUntil: 'networkidle' });
+  await page.fill('#add-title-box', 'emma');
+  await page.locator('#add-title-box').press('Enter');
+  await page.waitForURL('**/entertainment/books?find=emma');
+  await page.waitForSelector('.find__found .find__on:has-text("On Read")');
+  // With Books off, the tab says how to bring a section back; Entertainment stays.
+  await page.evaluate(() => window.seymour.switchModule('3.1', false));
+  await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-empty:has-text("No sections are on")');
+  await page.evaluate(() => window.seymour.switchModule('3.1', true));
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 /* ------------------------------------------------------------------ offline and storage (0.3) */
 
 // Another origin on the same server, for what the sanitizer won't let point back at the
@@ -3832,7 +3959,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange']);
+    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange', 'openLibrary', 'librivox']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);
@@ -3914,7 +4041,7 @@ test('a service Seymour\'s server pauses stops everywhere with a plain notice an
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   assert.deepEqual(site.piAsked, []);
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
   assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Paused by Seymour: it isn’t working right now/);
@@ -3970,9 +4097,9 @@ test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sou
   await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  // Only Software's and Forums' sources are left, and none is asked until it's chosen.
+  // Only Software's, Forums' and Books' sources are left, and none is asked until it's chosen.
   await page.waitForSelector('[role="tabpanel"] button:has-text("Search GitHub for “plant hour”")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange', 'Audiobooks']);
   // Its feeds aren't checked.
   const hits = site.podcastHits;
   await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));

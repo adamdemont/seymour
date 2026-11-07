@@ -80,6 +80,30 @@ import { addQueries } from './queries.js';
  * @property {() => string} [credit] a line under its results, for data that asks to be credited (ecosyste.ms)
  * @property {() => Promise<{ default: { search: (words: string) => Promise<SearchResult[]> } }>} run its search, loaded when first used
  *
+ * @typedef {'want' | 'doing' | 'paused' | 'done' | 'dropped'} ListId a list in the Entertainment tab (3.0.3)
+ *
+ * @typedef {{ sourceId: string, kind: string, name: string, creator: string | null, releaseDate: string | null, description: string | null,
+ *   imageUrl: string | null, url: string | null, externalIds?: Record<string, string>, details?: Record<string, unknown>, line?: string | null }} FoundTitle
+ *   a title as a source gives it (3.0.2); kind is Titles.TitleKind: Book, Audiobook...; url its page at the source;
+ *   details what only its section has (Titles.Details: pages, subjects...); line a line for its result in Find a title
+ *
+ * @typedef {object} TitleSourcePlug where a section's titles are found (3.0.2): Open Library, TMDB...
+ * @property {string} id Titles.Source, as the library keeps it: 'Open Library'
+ * @property {() => string} label its tab's name in Find a title, from its catalog
+ * @property {string} [service] the Connections service it uses: off, its tab goes
+ * @property {() => Promise<{ default: { search: (words: string) => Promise<FoundTitle[]>, refresh?: (sourceId: string) => Promise<FoundTitle | null> } }>} run
+ *   its search (and a title's details again), loaded when first used
+ *
+ * @typedef {object} TitleSectionPlug a section of the Entertainment tab (3.0.1): Books, Movies...
+ * @property {string} section Titles.Section: 'Books'
+ * @property {string} slug its address, /entertainment/<slug>: 'books'
+ * @property {string} icon its icon: 'type-books'
+ * @property {() => string} label its name, from its catalog
+ * @property {Record<ListId, () => string>} lists its lists' names: Want to Read, Reading, On hold, Read, Dropped (3.0.3)
+ * @property {() => string} [hint] what Find a title takes, in its box: "Title, author or ISBN"
+ * @property {TitleSourcePlug[]} sources where its titles are found, in Find a title's order
+ * @property {() => Promise<{ default: any }>} [titlePart] its part of a title's page, below its details (a component given { title })
+ *
  * @typedef {object} FindResult what a finder found for what was typed in Add
  * @property {string[]} [feeds] feed addresses, the likeliest first
  * @property {'notFound' | 'unavailable'} [error] nothing there, or the service that would know didn't answer
@@ -143,6 +167,9 @@ import { addQueries } from './queries.js';
  * @property {string[]} [sections] Settings sections of its own, after the core's
  * @property {LinkPlayer[]} [linkPlayers] links in an item's text it plays in Seymour rather than opening (0.7.25)
  * @property {SearchPlug[]} [search]
+ * @property {TitleSectionPlug[]} [titleSections] its sections of the Entertainment tab (3.0.1)
+ * @property {Record<string, () => Promise<{ default: any }>>} [screens] screens of its own, by the route's screen name
+ *   (3.0: entertainment, title), each loaded the first time it opens; its tab on the rail shows while it's on
  * @property {FinderPlug[]} [finders]
  * @property {PlatformPlug[]} [platforms]
  * @property {() => Promise<{ default: (item: import('./feed-parse.js').ParsedItem, feed: import('./feed-parse.js').ParsedFeed, about: RefineAbout) => Partial<import('./feed-parse.js').ParsedItem> | null }>} [refine]
@@ -260,6 +287,12 @@ export const linkPlayers = () => allModules().flatMap((m) => m.linkPlayers ?? []
 
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);
+
+/** The Entertainment tab's sections (3.0.1), in the order their modules registered. */
+export const titleSections = () => allModules().flatMap((m) => m.titleSections ?? []);
+
+/** A module's screen by the route's screen name (3.0: the Entertainment tab), or null when no module that's on has it. */
+export const moduleScreen = (/** @type {string} */ name) => allModules().find((m) => m.screens?.[name])?.screens?.[name] ?? null;
 
 /** The finder that recognizes what was typed in Add (3.10.2), or null. */
 export const finderFor = (/** @type {string} */ text) => allModules().flatMap((m) => m.finders ?? []).find((f) => { try { return f.recognize(text); } catch { return false; } }) ?? null;
