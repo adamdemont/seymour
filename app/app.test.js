@@ -1690,7 +1690,7 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("Podcast Index (1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'Podcast Index (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
   assert.deepEqual(asked, ['plant hour']);
   assert.deepEqual(software, [], 'the software sites wait for their tabs');
   assert.match(await page.locator('[role="tabpanel"]').textContent(), /The Plant Hour.*Ada.*3 episodes/);
@@ -1724,7 +1724,7 @@ test('words in Add search Apple Podcasts and Podcast Index, a tab each; a result
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
   assert.ok(!software.some((x) => x !== 'github plant hour'), 'the other software sites never asked');
   assert.deepEqual(errors, []);
   await context.close();
@@ -2962,6 +2962,103 @@ test('4.1, 4.1.1 and 4.1.5: a webcal link in Add follows a calendar; its events 
   await context.close();
 });
 
+/* ------------------------------------------------------------------ v0.14: Forums */
+
+// Hacker News and a Lemmy community as the tests fake them: hnrss's feed of stories, each
+// with its comments' page; Algolia's tree of one story's comments, five deep; the
+// community's feed and its history through Lemmy's API.
+const HN_FEED = 'https://hnrss.org/newest?q=sqlite';
+const LEMMY_FEED = 'https://lemmy.world/feeds/c/sqlite.xml?sort=New';
+const hnRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Hacker News: sqlite</title><link>https://news.ycombinator.com/</link>
+${[[42, 'SQLite in the browser', 2], [50, 'Show HN: a tiny database', 5]].map(([id, title, h]) => `<item><title>${title}</title><link>https://example.com/story-${id}</link><guid isPermaLink="false">https://news.ycombinator.com/item?id=${id}</guid><comments>https://news.ycombinator.com/item?id=${id}</comments><pubDate>${new Date(Date.now() - Number(h) * 3600_000).toUTCString()}</pubDate><description>Story ${id}</description></item>`).join('')}</channel></rss>`;
+const comment = (/** @type {number} */ id, /** @type {string} */ author, /** @type {string} */ text, /** @type {any[]} */ children = []) => ({ id, type: 'comment', author, created_at_i: 1_790_000_000 + id, text: `<p>${text}</p>`, children });
+const hnTree = () => ({ id: 42, type: 'story', children: [
+  comment(43, 'ada', 'Top comment', [comment(44, 'bo', 'Depth one', [comment(45, 'cy', 'Depth two', [comment(46, 'dee', 'Depth three', [comment(47, 'eve', 'Depth four, folded')])])])]),
+  comment(48, 'fay', 'Another top comment'),
+] });
+const lemmyRss = () => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>sqlite</title><link>https://lemmy.world/c/sqlite</link>
+<item><title>WAL mode explained</title><link>https://blog.example/wal</link><guid>https://lemmy.world/post/77</guid><comments>https://lemmy.world/post/77</comments><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate></item></channel></rss>`;
+
+test('2.2, 2.2.1, 2.2.2, 2.2.5, 2.2.6 and 2.2.7: Hacker News found by words in Add; a story\'s whole conversation, replies indented and folded past a depth; downloaded as one document; a Lemmy community\'s history', { skip, timeout: 150_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const asked = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    const at = `${u.host}${u.pathname}`;
+    if (at === 'itunes.apple.com/search') return answer({ resultCount: 0, results: [] }); // Add's podcast tab, searched at once
+    if (at === 'hn.algolia.com/api/v1/search_by_date') { asked.push('hn search'); return answer({ nbHits: 2 }); }
+    if (at === 'hn.algolia.com/api/v1/items/42') { asked.push('hn thread'); return answer(hnTree()); }
+    if (at === 'hn.algolia.com/api/v1/items/50') return answer({ id: 50, type: 'story', children: [] });
+    if (u.href === HN_FEED) return answer(hnRss(), 'application/rss+xml; charset=utf-8');
+    if (u.href === LEMMY_FEED) return answer(lemmyRss(), 'application/rss+xml; charset=utf-8');
+    if (at === 'lemmy.world/api/v3/post/list') { asked.push(`lemmy history ${u.searchParams.get('page')}`); return answer({ posts: u.searchParams.get('page') === '1' ? [
+      { post: { id: 77, name: 'WAL mode explained', url: 'https://blog.example/wal', published: new Date(Date.now() - 3600_000).toISOString() }, creator: { name: 'ada' } },
+      { post: { id: 70, name: 'An older post', url: null, body: 'From **last month**', published: new Date(Date.now() - 30 * 86_400_000).toISOString() }, creator: { name: 'bo' } },
+    ] : [] }); }
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => { window.seymour.older.OLDER.pauseMs = 50; });
+  // Found by words: Hacker News is asked only once its tab is chosen.
+  await page.fill('#add-box', 'sqlite');
+  await page.click('button[type="submit"]');
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Hacker News")');
+  assert.ok(!asked.includes('hn search'));
+  await page.locator('.add__sources [role="tab"]', { hasText: 'Hacker News' }).click();
+  await page.waitForSelector('.add__sources [role="tab"]:has-text("Hacker News (1)")');
+  await page.locator('[role="tabpanel"] button', { hasText: 'Find its feed' }).first().click();
+  await page.waitForSelector('.add__found select');
+  assert.deepEqual(await page.locator('.add__reason').allTextContents(), ['Hacker News']);
+  assert.equal(await page.locator('.add__found select').inputValue(), 'Forums');
+  await page.locator('.add__actions button', { hasText: 'Subscribe' }).click();
+  await page.waitForURL('**/items/unread');
+  const story = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Discussion' }))).find((r) => r.name === 'SQLite in the browser');
+  // The story's whole conversation, read as it opens: replies a step deeper; the fourth level folded.
+  await page.goto(`${served.origin}/items/type/Discussion/${encodeURIComponent(story.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.conversation__message');
+  assert.equal(await page.locator('.conversation__title').textContent(), 'Conversation: 6 replies');
+  assert.deepEqual(await page.locator('.conversation__message').evaluateAll((els) => els.map((e) => [e.getAttribute('data-depth'), e.querySelector('.conversation__who .label')?.textContent])),
+    [['0', 'ada'], ['1', 'bo'], ['2', 'cy'], ['3', 'dee'], ['0', 'fay']]);
+  await page.locator('.conversation__more', { hasText: 'Show 1 more reply' }).click();
+  assert.equal(await page.locator('.conversation__message[data-depth="4"] .conversation__text').textContent(), 'Depth four, folded');
+  const kept = await page.evaluate((key) => window.seymour.library.query('items.one', { key }).then((r) => JSON.parse(r.details).thread.count), story.key);
+  assert.equal(kept, 6, 'kept with the item');
+  // Downloaded as one document, the thread read again first.
+  const before = asked.filter((a) => a === 'hn thread').length;
+  await page.locator('.reader__bar button[aria-label="Download"]').click();
+  await page.waitForSelector('form.download input[name="download-format"]');
+  assert.deepEqual(await page.locator('form.download input[name="download-format"]').evaluateAll((els) => els.map((e) => e.value)), ['docx', 'pdf', 'html', 'md', 'txt']);
+  await page.locator('form.download input[value="md"]').check();
+  if (await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').isChecked()) await page.locator('form.download label', { hasText: 'Keep in Seymour' }).locator('input').uncheck();
+  await page.locator('form.download label', { hasText: 'Downloads folder' }).locator('input').check();
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('form.download button[type="submit"]').click()]);
+  const md = (await downloaded(file)).toString();
+  assert.match(md, /## Conversation: 6 replies\n\n\*\*ada\*\*, [^\n]+\n\nTop comment\n\n\*\*› bo\*\*, [^\n]+\n\nDepth one\n\n[\s\S]+\*\*› › › › eve\*\*, [^\n]+\n\nDepth four, folded\n\n\*\*fay\*\*/);
+  assert.equal(asked.filter((a) => a === 'hn thread').length, before + 1);
+  await page.keyboard.press('Escape');
+  // A Lemmy community: its history through Lemmy's API, the post the feed has not twice.
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), LEMMY_FEED);
+  const lemmyKey = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => f.key), LEMMY_FEED);
+  await until(page, (key) => window.seymour.library.query('feeds.one', { key }).then((f) => !!f.olderFetchedAt && !f.olderCursor), lemmyKey, { timeout: 30000 });
+  const lemmy = await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }), lemmyKey);
+  assert.deepEqual([lemmy.type, lemmy.typeReason, lemmy.platform, lemmy.platformId], ['Forums', 'A Lemmy community', 'Lemmy', 'https://lemmy.world/c/sqlite']);
+  const names = (await page.evaluate(() => window.seymour.library.query('items.type', { type: 'Discussion' }))).map((r) => r.name);
+  assert.deepEqual(names.filter((n) => n === 'WAL mode explained' || n === 'An older post'), ['WAL mode explained', 'An older post']);
+  assert.ok(asked.includes('lemmy history 1'), asked.join(', '));
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 /* ------------------------------------------------------------------ offline and storage (0.3) */
 
 // Another origin on the same server, for what the sanitizer won't let point back at the
@@ -3735,7 +3832,7 @@ test('Connections: each outside service is on or off, says what it\'s for and te
   const { context, page, errors, outside } = await openWithServices('/settings/connections');
   await page.waitForSelector('.connection[data-service="youtubeAccount"]');
   assert.deepEqual(await page.locator('.connection').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.service)),
-    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems']);
+    ['imageProxy', 'oembed', 'bluesky', 'mastodon', 'applePodcasts', 'podcastIndex', 'youtube', 'sponsorBlock', 'deArrow', 'youtubeAccount', 'github', 'gitlab', 'forgejo', 'pypi', 'npm', 'ecosystems', 'hackerNews', 'lobsters', 'lemmy', 'discourse', 'stackExchange']);
   // Connect your YouTube account waits for Google's verification: listed, not yet available, nothing to press.
   const account = page.locator('.connection[data-service="youtubeAccount"]');
   assert.match(await account.textContent() ?? '', /Not available yet/);
@@ -3817,7 +3914,7 @@ test('a service Seymour\'s server pauses stops everywhere with a plain notice an
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
   await page.waitForSelector('.add__sources [role="tab"]:has-text("(1)")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['Apple Podcasts (1)', 'GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
   assert.deepEqual(site.piAsked, []);
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
   assert.match(await page.locator('.connection[data-service="podcastIndex"] .connection__status').textContent() ?? '', /Paused by Seymour: it isn’t working right now/);
@@ -3873,9 +3970,9 @@ test('Modules: switching Podcasts off hides its sidebar entry, settings, Add sou
   await page.goto(served.origin + '/add', { waitUntil: 'networkidle' });
   await page.fill('#add-box', 'plant hour');
   await page.click('button[type="submit"]');
-  // Only Software's sources are left, and none is asked until it's chosen.
+  // Only Software's and Forums' sources are left, and none is asked until it's chosen.
   await page.waitForSelector('[role="tabpanel"] button:has-text("Search GitHub for “plant hour”")');
-  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages']);
+  assert.deepEqual(await page.locator('.add__sources [role="tab"]').allTextContents(), ['GitHub', 'GitLab', 'Codeberg', 'npm', 'Packages', 'Hacker News', 'Lemmy', 'Stack Exchange']);
   // Its feeds aren't checked.
   const hits = site.podcastHits;
   await page.evaluate(() => window.seymour.library.request('check', { all: true }, { write: true }));

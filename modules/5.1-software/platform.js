@@ -12,7 +12,7 @@ import { setting } from '../../core/settings.js';
 import { github, askJson } from './api.js';
 import { releaseId, splitId } from './addresses.js';
 import { versionOfTag, isPrerelease, tagInUrl } from './versions.js';
-import { markdownToHtml } from './markdown.js';
+import { markdownToHtml } from '../../core/markdown.js';
 
 const includePre = () => setting('software_prereleases') === true;
 const when = (/** @type {unknown} */ s) => { const ms = Date.parse(String(s ?? '')); return Number.isFinite(ms) ? ms : 0; };
