@@ -2548,8 +2548,10 @@ test('2.3 and 2.3.1: a Flickr feed is Images, listed as a gallery; an item\'s pi
   assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 1 of 2');
   assert.match(await page.locator('.viewer__caption').textContent() ?? '', /^Pitcher 1Description: A green pitcher, number 1\.$/);
   assert.equal(await page.locator('.viewer__image').getAttribute('alt'), 'A green pitcher, number 1.');
+  // Keys go to the viewer once it has the focus, which it takes as it opens.
+  await page.waitForFunction(() => !!document.querySelector('.viewer')?.contains(document.activeElement));
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 2 of 2');
+  await page.waitForSelector('.viewer__count:has-text("Picture 2 of 2")');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.viewer', { state: 'detached' });
   await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r?.read === 1), key);
@@ -4514,8 +4516,11 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Quiet network is waited for, but only so long: a busy machine running every suite at
+  // once can keep a request open past it, and the screen is checked once it's settled anyway.
   const go = async (path) => {
-    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.goto(served.origin + path, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.waitForTimeout(300); // widgets and lists settle
   };
