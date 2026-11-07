@@ -2548,8 +2548,10 @@ test('2.3 and 2.3.1: a Flickr feed is Images, listed as a gallery; an item\'s pi
   assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 1 of 2');
   assert.match(await page.locator('.viewer__caption').textContent() ?? '', /^Pitcher 1Description: A green pitcher, number 1\.$/);
   assert.equal(await page.locator('.viewer__image').getAttribute('alt'), 'A green pitcher, number 1.');
+  // Keys go to the viewer once it has the focus, which it takes as it opens.
+  await page.waitForFunction(() => !!document.querySelector('.viewer')?.contains(document.activeElement));
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.locator('.viewer__count').textContent(), 'Picture 2 of 2');
+  await page.waitForSelector('.viewer__count:has-text("Picture 2 of 2")');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.viewer', { state: 'detached' });
   await until(page, (k) => window.seymour.library.query('items.one', { key: k }).then((r) => r?.read === 1), key);
@@ -2886,14 +2888,18 @@ test('2.1 and 2.1.1: a Bluesky handle in Add becomes its account; its posts and 
 
 // A town's calendar as the tests fake it, dated from today: a weekly evening meeting in
 // New York's time that began two weeks ago, a fair three days ahead, and a talk that's over.
+// Run late in New York's evening, the meeting's days move on one, so today's is never one
+// that has just ended (the agenda lists the day's; the reader's next date is still ahead).
 const TOWN_ICS = 'https://town.example/calendar.ics';
 const icsDay = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
 const townIcs = () => {
   const day = 86_400_000;
   const now = Date.now();
   const nyDate = (/** @type {number} */ ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms).replace(/-/g, '');
+  const nyHour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));
+  const first = now - 14 * day + (nyHour >= 18 ? day : 0);
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Town Hall',
-    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(now - 14 * day)}T190000`, `DTEND;TZID=America/New_York:${nyDate(now - 14 * day)}T210000`,
+    'BEGIN:VEVENT', 'UID:council@town.example', `DTSTART;TZID=America/New_York:${nyDate(first)}T190000`, `DTEND;TZID=America/New_York:${nyDate(first)}T210000`,
     'SUMMARY:Council meeting', 'LOCATION:Town Hall\\, 1 Main St', 'RRULE:FREQ=WEEKLY;COUNT=6', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:fair@town.example', `DTSTART;VALUE=DATE:${icsDay(now + 3 * day)}`, `DTEND;VALUE=DATE:${icsDay(now + 5 * day)}`, 'SUMMARY:Winter fair', 'END:VEVENT',
     'BEGIN:VEVENT', 'UID:talk@town.example', `DTSTART:${icsDay(now - 10 * day)}T180000Z`, `DTEND:${icsDay(now - 10 * day)}T190000Z`, 'SUMMARY:A talk about trees', 'END:VEVENT',
@@ -4514,8 +4520,11 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  // Quiet network is waited for, but only so long: a busy machine running every suite at
+  // once can keep a request open past it, and the screen is checked once it's settled anyway.
   const go = async (path) => {
-    await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+    await page.goto(served.origin + path, { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.waitForTimeout(300); // widgets and lists settle
   };
