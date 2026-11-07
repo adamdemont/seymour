@@ -46,6 +46,8 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} [parent] posts: the id of the post it replies to (ItemBodies.ParentExternalID)
  * @property {string | null} [thread] posts: the id of its conversation's first post (Items.ThreadExternalID)
  * @property {RepostOf | null} [repostOf] posts: the post it boosts or quotes (ItemBodies.RepostOf)
+ * @property {string | null} [timeZone] events: the zone its times are in, an IANA name (ItemBodies.EventTimeZone), filled in by a module
+ * @property {string | null} [recurrence] events: its repeat rules, RRULE, RDATE and EXDATE lines (ItemBodies.Recurrence), the same way
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
  *   (podcast:transcript, itunes:episodeType...), as parsed, for modules to refine (core/modules.js)
  */
@@ -432,8 +434,8 @@ function icalDate(/** @type {string} */ v, /** @type {Record<string, string>} */
   const allDay = params.VALUE === 'DATE' || !h;
   if (allDay) return { ms: Date.UTC(+y, +mo - 1, +d), allDay: true };
   if (z) return { ms: Date.UTC(+y, +mo - 1, +d, +h, +mi, +(s ?? 0)), allDay: false };
-  // Floating or TZID time: taken in the device's zone for v0.1; the Calendars module
-  // applies the zone from TZID (ItemBodies.EventTimeZone).
+  // Floating or TZID time: taken in the device's zone here; the Calendars module applies
+  // the zone from TZID (ItemBodies.EventTimeZone), from what's kept in extra.ical.
   return { ms: new Date(+y, +mo - 1, +d, +h, +mi, +(s ?? 0)).getTime(), allDay: false };
 }
 
@@ -444,12 +446,15 @@ function ical(/** @type {string} */ src, /** @type {string | null} */ base) {
   /** @type {ParsedItem[]} */ const items = [];
   /** @type {ParsedItem | null} */ let cur = null;
   /** @type {string[]} */ let recurrence = [];
+  /** @type {Record<string, string>} */ let raw = {};
   for (const l of lines) {
     if (l.name === 'X-WR-CALNAME' && !cur) title = unescapeIcal(l.value);
-    else if (l.name === 'BEGIN' && l.value.toUpperCase() === 'VEVENT') { cur = blank(); recurrence = []; }
+    else if (l.name === 'BEGIN' && l.value.toUpperCase() === 'VEVENT') { cur = blank(); recurrence = []; raw = {}; }
     else if (l.name === 'END' && l.value.toUpperCase() === 'VEVENT' && cur) {
       if (!cur.publishedAt) cur.publishedAt = cur.startTime ?? 0;
-      if (recurrence.length) cur.content = (cur.content ?? '') + `\n<!--recurrence ${recurrence.join('\n')}-->`;
+      // What a module needs to place the event in its own zone and repeat it: the start and
+      // end as written, their zone, and the repeat rules (RRULE, RDATE, EXDATE lines).
+      cur.extra.ical = { ...raw, ...(recurrence.length ? { recurrence } : {}) };
       items.push(finish(cur, problems));
       cur = null;
     } else if (cur) {
@@ -459,12 +464,13 @@ function ical(/** @type {string} */ src, /** @type {string | null} */ base) {
         case 'DESCRIPTION': cur.summary = unescapeIcal(l.value); break;
         case 'LOCATION': cur.location = unescapeIcal(l.value); break;
         case 'URL': cur.url = abs(l.value, base); break;
-        case 'DTSTART': { const d = icalDate(l.value, l.params); cur.startTime = d.ms; cur.allDay = d.allDay; break; }
-        case 'DTEND': cur.endTime = icalDate(l.value, l.params).ms; break;
+        case 'DTSTART': { const d = icalDate(l.value, l.params); cur.startTime = d.ms; cur.allDay = d.allDay; raw.start = l.value.trim(); if (l.params.TZID) raw.zone = l.params.TZID; break; }
+        case 'DTEND': cur.endTime = icalDate(l.value, l.params).ms; raw.end = l.value.trim(); if (l.params.TZID) raw.endZone = l.params.TZID; break;
+        case 'DURATION': raw.duration = l.value.trim(); break;
         case 'DTSTAMP': case 'CREATED': if (!cur.publishedAt) cur.publishedAt = icalDate(l.value, l.params).ms ?? 0; break;
         case 'LAST-MODIFIED': cur.updatedAt = icalDate(l.value, l.params).ms; break;
         case 'CATEGORIES': cur.categories = l.value.split(',').map((c) => unescapeIcal(c).trim()).filter(Boolean); break;
-        case 'RRULE': case 'RDATE': case 'EXDATE': recurrence.push(`${l.name}:${l.value}`); break;
+        case 'RRULE': case 'RDATE': case 'EXDATE': recurrence.push(`${l.name}${l.params.TZID ? `;TZID=${l.params.TZID}` : ''}${l.params.VALUE ? `;VALUE=${l.params.VALUE}` : ''}:${l.value}`); break;
         default: break;
       }
     }

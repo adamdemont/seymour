@@ -114,7 +114,7 @@ async function latestFromPlatform(feed) {
     const got = await part.latest(feed.platformId);
     if (!got) return null;
     return {
-      ok: true, status: 200, via: got.via, ms: Date.now() - started, bytes: null, fromPlatform: true,
+      ok: true, status: 200, via: got.via, ms: Date.now() - started, bytes: null, fromPlatform: true, only: !!got.only,
       feed: /** @type {import('./feed-parse.js').ParsedFeed} */ ({ format: 'RSS', title: '', description: null, link: null, image: null, language: null, namespaces: [], items: got.items, problems: [] }),
     };
   } catch (e) {
@@ -200,7 +200,7 @@ export async function itemChanges(feed, items, now, rules = [], deleteStampOf = 
         'ItemBodies.ImageURL': it.image, 'ItemBodies.MediaURL': it.enclosure?.url ?? null, 'ItemBodies.MediaType': it.enclosure?.type ?? null,
         'ItemBodies.MediaBytes': it.enclosure?.bytes ?? null, 'ItemBodies.LocationText': it.location, 'ItemBodies.CommentsURL': it.commentsUrl, 'ItemBodies.AreaText': it.area ?? null,
         'ItemBodies.TranscriptURL': it.transcriptUrl ?? null, 'ItemBodies.ChaptersURL': it.chaptersUrl ?? null, 'ItemBodies.Version': it.version ?? null,
-        'ItemBodies.ParentExternalID': it.parent ?? null,
+        'ItemBodies.ParentExternalID': it.parent ?? null, 'ItemBodies.EventTimeZone': it.timeZone ?? null, 'ItemBodies.Recurrence': it.recurrence ?? null,
         ...(it.repostOf ? { 'ItemBodies.RepostOf': JSON.stringify(it.repostOf) } : {}),
         ...(it.details ? { 'ItemBodies.Details': JSON.stringify(it.details) } : {}),
         ...(it.media?.length ? { 'ItemBodies.Media': JSON.stringify(it.media) } : {}),
@@ -242,11 +242,14 @@ export async function updateChanges(feed, items, known) {
     const content = cleanForLibrary(it.content, link.url);
     const summary = cleanForLibrary(it.summary, link.url);
     const fixed = {
-      StartTime: it.startTime ?? null, EndTime: it.endTime ?? null, Severity: it.severity ?? null,
+      StartTime: it.startTime ?? null, EndTime: it.endTime ?? null, IsAllDay: it.allDay ? 1 : 0, Severity: it.severity ?? null,
       'ItemBodies.Summary': summary.html, 'ItemBodies.Content': content.html, 'ItemBodies.AreaText': it.area ?? null,
+      'ItemBodies.LocationText': it.location ?? null, 'ItemBodies.EventTimeZone': it.timeZone ?? null, 'ItemBodies.Recurrence': it.recurrence ?? null,
     };
+    // An event moved, or its place or repeats changed (4.1.1), is an update too.
     const same = row.name === it.name.slice(0, 500) && row.summary === fixed['ItemBodies.Summary'] && row.content === fixed['ItemBodies.Content']
-      && row.endTime === fixed.EndTime && row.severity === fixed.Severity && row.area === fixed['ItemBodies.AreaText'];
+      && row.endTime === fixed.EndTime && row.severity === fixed.Severity && row.area === fixed['ItemBodies.AreaText']
+      && row.startTime === fixed.StartTime && row.location === fixed['ItemBodies.LocationText'] && row.recurrence === fixed['ItemBodies.Recurrence'];
     if (same) continue;
     changes.push({ o: 'put', again: true, t: 'Items', k: row.key, v: fixed }, { o: 'set', t: 'Items', k: row.key, v: { Name: it.name.slice(0, 500), ReadAt: null } });
   }
@@ -414,7 +417,7 @@ export async function subscribe({ url, type = null, name = null, categoryKey = n
   // first ones too; the file's others come beside them.
   const better = platform ? await latestFromPlatform(platform) : null;
   const theirs = new Set(better?.feed.items.map((it) => it.externalId) ?? []);
-  const first = better ? { ...r.feed, items: [...better.feed.items, ...r.feed.items.filter((/** @type {import('./feed-parse.js').ParsedItem} */ it) => !theirs.has(it.externalId))] } : r.feed;
+  const first = better ? { ...r.feed, items: [...better.feed.items, ...(better.only ? [] : r.feed.items.filter((/** @type {import('./feed-parse.js').ParsedItem} */ it) => !theirs.has(it.externalId)))] } : r.feed;
   const items = await itemChanges({ key, itemType, forgive: null, categoryKey, name: feedName, platform: platform?.platform, platformId: platform?.platformId, type: chosen }, first.items, now, await activeRules(), await deletedItems(), first);
   await library.change([...changes, ...items.changes]);
   const row = await library.query('feeds.one', { key });

@@ -262,7 +262,7 @@ export const QUERIES = {
   // A feed's items by their ids in it, with what its feed may change (core/checker.js, updateChanges).
   'items.byExternalIds': {
     sql: `SELECT i.Key AS key, b.ExternalID AS externalId, i.Name AS name, b.Summary AS summary, b.Content AS content, i.EndTime AS endTime,
-      i.Severity AS severity, b.AreaText AS area, b.ItemURL AS url
+      i.Severity AS severity, b.AreaText AS area, b.ItemURL AS url, i.StartTime AS startTime, b.LocationText AS location, b.Recurrence AS recurrence
       FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.FeedID = ? AND b.ExternalID IN (SELECT value FROM json_each(?))`,
     tables: ['Items', 'ItemBodies'],
     shape: 'rows',

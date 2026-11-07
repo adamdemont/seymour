@@ -92,9 +92,11 @@ import { addQueries } from './queries.js';
  * @typedef {object} PlatformPart what a platform fetches beyond the feed file (docs/architecture.md, "Platforms")
  * @property {(items: import('./feed-parse.js').ParsedItem[], platformId: string) => Promise<unknown>} [fill]
  *   fills in, in place, what the feed leaves out of new items (a video's length) before they're written; a failure leaves them as they are
- * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay' } | null>} [latest]
+ * @property {(platformId: string) => Promise<{ items: import('./feed-parse.js').ParsedItem[], via: 'Direct' | 'Relay', only?: boolean } | null>} [latest]
  *   the feed's newest items, when the platform reads them better than its file does (2.1.1: Bluesky's and Mastodon's reposts,
- *   replies and pictures): the checker uses them instead of the file, and reads the file when this answers null or fails
+ *   replies and pictures): the checker uses them instead of the file, and reads the file when this answers null or fails;
+ *   only: they're all the feed's items, named differently from the file's (4.1.3: a site's calendar file for its RSS feed),
+ *   so a new feed's first items leave the file's out
  * @property {(platformId: string, cursor: string | null) => Promise<{ items: import('./feed-parse.js').ParsedItem[], next: string | null, total?: number | null }>} [older]
  *   a page of older items (10.1.1), from the cursor the last page gave (null: the first); next is null on the last page
  * @property {(items: import('./platform-refresh.js').DueItem[]) => Promise<import('./platform-refresh.js').Refreshed[]>} [refresh]

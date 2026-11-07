@@ -171,7 +171,8 @@ test('iCalendar: folded lines, escapes, all-day dates, recurrence kept', () => {
   assert.equal(a.allDay, false);
   assert.equal(a.publishedAt, Date.UTC(2026, 9, 1, 12));
   assert.deepEqual(a.categories, ['Civic', 'Meetings']);
-  assert.match(a.content ?? '', /RRULE:FREQ=MONTHLY;BYDAY=2TU/);
+  assert.deepEqual(a.extra.ical, { start: '20261110T180000Z', end: '20261110T200000Z', recurrence: ['RRULE:FREQ=MONTHLY;BYDAY=2TU'] });
+  assert.equal(a.content, null, 'the repeat rules are kept apart, for the Calendars module');
   assert.equal(b.allDay, true);
   assert.equal(b.startTime, Date.UTC(2026, 11, 25));
   assert.equal(b.publishedAt, b.startTime);
