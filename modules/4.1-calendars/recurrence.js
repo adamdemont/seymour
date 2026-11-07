@@ -15,6 +15,9 @@ import { instantOf } from './zones.js';
 const WEEKDAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 const FREQS = new Set(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY']);
 const MAX_PERIODS = 5000;
+const DAY = 86_400_000;
+// Each kind of period at its longest, so skipping ahead never skips a date in the window.
+const LONGEST = { DAILY: DAY, WEEKLY: 7 * DAY, MONTHLY: 31 * DAY, YEARLY: 366 * DAY };
 const MAX_OCCURRENCES = 1000;
 
 /** An iCalendar DATE or DATE-TIME value as a wall-clock time, and whether it's UTC or a date alone. */
@@ -138,7 +141,10 @@ export function occurrences(event, { from, to }) {
     const startDay = { y: event.start.y, mo: event.start.mo, d: event.start.d };
     let n = 0;
     let done = false;
-    for (let k = 0; k < MAX_PERIODS && !done; k++) {
+    // A rule without a count that began long before the window (a daily event since 2010)
+    // skips the periods before it, rather than walking through every one.
+    const skipTo = r.count === null && from > first ? Math.max(0, Math.floor((from - first) / (LONGEST[r.freq] * r.interval)) - 1) : 0;
+    for (let k = skipTo; k < skipTo + MAX_PERIODS && !done; k++) {
       for (const day of datesOfPeriod(r, startDay, k)) {
         if (dayKey(day) < dayKey(startDay)) continue;
         const ms = at({ ...event.start, ...day });

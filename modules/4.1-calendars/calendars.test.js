@@ -146,6 +146,11 @@ test('4.1.1: repeating events on each date: weekly across a clock change, the 2n
     ['2026-11-03T12:00:00.000Z', '2026-11-05T12:00:00.000Z', '2026-11-17T12:00:00.000Z', '2026-11-19T12:00:00.000Z']);
   assert.equal(parseRule('FREQ=HOURLY', null), null, 'not one a calendar people follow uses');
   assert.equal(occurrences({ start: at(2026, 1, 1), zone: null, allDay: true, rules: ['FREQ=DAILY'] }, { from: 0, to: Infinity }).length, 1000, 'no end: capped');
+  // One that began long before the window: its dates in the window, without walking from 2010.
+  assert.deepEqual(occurrences({ start: at(2010, 3, 1, 9), zone: 'Etc/UTC', allDay: false, rules: ['FREQ=DAILY'] }, { from: Date.UTC(2026, 10, 7), to: Date.UTC(2026, 10, 9, 12) }).map(iso),
+    ['2026-11-07T09:00:00.000Z', '2026-11-08T09:00:00.000Z', '2026-11-09T09:00:00.000Z']);
+  assert.deepEqual(occurrences({ start: at(2001, 1, 31, 9), zone: 'Etc/UTC', allDay: false, rules: ['FREQ=MONTHLY;BYMONTHDAY=-1'] }, { from: Date.UTC(2026, 10, 1), to: Date.UTC(2027, 1, 1) }).map(iso),
+    ['2026-11-30T09:00:00.000Z', '2026-12-31T09:00:00.000Z', '2027-01-31T09:00:00.000Z'], 'a month\'s last day, 25 years on');
 });
 
 test('4.1.1: a calendar file\'s events at their own zone\'s time, with their repeats kept, ready to update; an RSS feed\'s event dates', async () => {
