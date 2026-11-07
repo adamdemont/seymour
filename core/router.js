@@ -79,6 +79,9 @@ export function navigate(/** @type {string} */ path, { replace = false } = {}) {
   route.value = read();
 }
 
+/** Addresses that are pages of their own rather than the app's screens. */
+export const PAGES = /^\/(privacy|terms)\/?(?:[?#]|$)/;
+
 if (typeof addEventListener !== 'undefined') {
   addEventListener('popstate', () => { route.value = read(); });
   // Links inside the app navigate without a reload; outside links and modified clicks
@@ -88,6 +91,8 @@ if (typeof addEventListener !== 'undefined') {
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const href = a.getAttribute('href') || '';
     if (!href.startsWith('/') || href.startsWith('//') || a.getAttribute('target') === '_blank' || a.hasAttribute('download')) return;
+    // The privacy policy and terms are pages of their own (app/public), opened as pages.
+    if (PAGES.test(href)) return;
     e.preventDefault();
     navigate(href);
   });

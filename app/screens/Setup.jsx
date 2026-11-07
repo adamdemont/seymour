@@ -65,6 +65,7 @@ export function SetupScreen() {
             <img class="setup__logo" src={markLight} alt="" width="64" height="64" />
             <h1 class="screen-title" id="setup-title">{t('setup.welcome.title')}</h1>
             <p class="body">{t('setup.welcome.text')}</p>
+            <p class="meta muted setup__legal">{t('setup.welcome.legal')} <a href="/privacy">{t('legal.privacy')}</a> · <a href="/terms">{t('legal.terms')}</a></p>
           </>
         )}
         {name === 'install' && (

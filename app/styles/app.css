@@ -157,6 +157,9 @@ button { font: inherit; }
 .side__head { display: flex; align-items: center; justify-content: space-between; }
 .side__close, .toolbar__menu, .drawer__scrim { display: none; }
 .side__menu { border-top: 1px solid var(--rule); }
+.side__legal { margin: auto 0 0; padding: var(--space-2) var(--space-4) var(--space-3); color: var(--muted); }
+.side__menu + .side__legal { margin-top: 0; }
+.side__legal a { color: inherit; }
 .side__menuLink { display: flex; align-items: center; gap: var(--space-2); height: 40px; padding: 0 var(--space-4); color: var(--ink); text-decoration: none; }
 .sy-rail__gap { flex: 1; }
 @media (max-width: 719px) {

@@ -81,7 +81,9 @@ export default {
   'video.original': 'YouTube’s title: {title}',
 
   'settings.section.youtube': 'YouTube',
-  'settings.section.youtube.intro': 'How videos play in Seymour’s overlay player. Resuming, marking finished videos read and the next video follow Playback.',
+  'settings.section.youtube.intro': 'How videos play in Seymour’s overlay player. Resuming, marking finished videos read and the next video follow Playback. Using Seymour’s YouTube features means agreeing to YouTube’s Terms of Service.',
+  'video.links.terms': 'YouTube Terms of Service',
+  'video.links.privacy': 'Google Privacy Policy',
   'settings.youtube_privacy': 'Privacy-enhanced mode',
   'settings.youtube_privacy.help': 'Plays from youtube-nocookie.com, which keeps nothing about you until you play. Off, videos play from youtube.com, as if you were signed in there.',
   'settings.youtube_start_immediately': 'Start playing immediately',

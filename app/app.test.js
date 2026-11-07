@@ -209,6 +209,8 @@ function serveDist() {
     let file = normalize(join(dist, decodeURIComponent(url.pathname)));
     if (!file.startsWith(dist)) { res.writeHead(403); res.end(); return; }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    // As Cloudflare serves them: /privacy is privacy.html.
+    if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`;
     if (!existsSync(file) && !/\.[a-z0-9]+$/i.test(url.pathname)) file = join(dist, 'index.html');
     if (!existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
     const h = { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' };
@@ -1915,7 +1917,7 @@ test('YouTube from one box: a handle, an ID or a video\'s address finds the chan
   await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.sy-setting').count(), 15); // nine, and SponsorBlock's six other categories (3.10.11)
   assert.equal(await page.locator('#setting-youtube_privacy').isChecked(), true);
-  assert.match(await page.locator('.settings__intro').textContent(), /overlay player/);
+  assert.match(await page.locator('.settings__intro').first().textContent(), /overlay player/);
   // YouTube's 30-day rule: 21 days on, everything that came from YouTube is fetched again in one request
   // (its rules allow keeping it 30). A new title arrives; a video gone from YouTube keeps
   // only its address and your star; nothing is asked again while it's fresh.
@@ -4671,4 +4673,73 @@ test('every screen passes the accessibility checks, and the busiest pass the con
   assert.deepEqual(found, []);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('the privacy policy and terms are pages of their own, at /privacy and /terms, under the policy with no script, passing axe light and dark; About, setup, the menu and Settings link them, and YouTube\'s settings its terms', { skip, timeout: 120_000 }, async () => {
+  // Their own pages, as Google's and YouTube's reviewers will read them: no app, no script,
+  // nothing from outside, nothing the policy refuses.
+  const { page, context, outside, errors } = await open('/about');
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.addInitScript(() => { /** @type {any} */ (window).__refused = []; document.addEventListener('securitypolicyviolation', (e) => /** @type {any} */ (window).__refused.push(`${e.effectiveDirective} ${e.blockedURI}`)); });
+  // About links both; following one opens the page itself, not a screen of the app, even
+  // with the service worker in charge.
+  assert.deepEqual(await page.locator('main .about__legal a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), ['/privacy', '/terms']);
+  assert.match(await page.locator('main').textContent(), /The code is published on GitHub before the beta/);
+  assert.equal(await page.locator('main a[href^="https://github.com"]').count(), 0, 'the repository is private for now');
+  await page.locator('main .about__legal a', { hasText: 'Privacy policy' }).click();
+  await page.waitForURL('**/privacy');
+  await page.waitForSelector('h1');
+  assert.equal(await page.locator('h1').textContent(), 'Privacy policy');
+  assert.equal(await page.evaluate(() => document.scripts.length), 0);
+  const privacy = await page.locator('main').textContent();
+  for (const words of ['uses YouTube API Services', 'Adam deMont', 'Seymour sets no cookies', 'at least every 30 days', 'dev@seymourfeeds.com', 'Limited Use']) assert.ok(privacy.includes(words), words);
+  const links = await page.locator('main a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const href of ['http://www.google.com/policies/privacy', 'https://security.google.com/settings/security/permissions', 'https://developers.google.com/terms/api-services-user-data-policy', 'mailto:dev@seymourfeeds.com']) assert.ok(links.includes(href), href);
+  await page.locator('header nav a', { hasText: 'Terms of use' }).click();
+  await page.waitForURL('**/terms');
+  assert.equal(await page.locator('h1').textContent(), 'Terms of use');
+  assert.match(await page.locator('main').textContent(), /By using them, you agree to be bound by the YouTube Terms of Service/);
+  assert.equal(await page.locator('main a[href="https://www.youtube.com/t/terms"]').count(), 1);
+  const res = await page.request.get(served.origin + '/privacy');
+  assert.match(res.headers()['content-security-policy'] ?? '', /default-src 'none'|script-src/);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
+  // The first screen links them, at the foot of its sidebar (YouTube's review asks for a
+  // home page that does).
+  await page.goto(served.origin + '/items/unread', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.frame__side .side__legal a[href="/privacy"]').isVisible(), true);
+  // Setup's first step, every sidebar's menu (the phone's drawer) and Settings' sidebar.
+  await page.goto(served.origin + '/setup', { waitUntil: 'networkidle' });
+  assert.deepEqual(await page.locator('.setup__legal a').evaluateAll((as) => as.map((a) => a.getAttribute('href'))), ['/privacy', '/terms']);
+  assert.match(await page.locator('.setup__legal').textContent(), /By using Seymour, you agree to its terms/);
+  await page.goto(served.origin + '/settings/youtube', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.settings__links');
+  assert.deepEqual(await page.locator('.settings__links a').evaluateAll((as) => as.map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target')])),
+    [['YouTube Terms of Service', 'https://www.youtube.com/t/terms', '_blank'], ['Google Privacy Policy', 'http://www.google.com/policies/privacy', '_blank']]);
+  assert.match(await page.locator('.settings__intro').first().textContent(), /means agreeing to YouTube’s Terms of Service/);
+  assert.ok(await page.locator('.frame__side nav a[href="/terms"]').count() >= 1, 'Settings\' sidebar');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('.toolbar__menu').click();
+  await page.locator('.side__legal a', { hasText: 'Terms of use' }).click();
+  await page.waitForURL('**/terms');
+  assert.equal(await page.locator('h1').textContent(), 'Terms of use');
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+  // axe, in the device's light and dark.
+  const checking = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true });
+  const p = await checking.newPage();
+  for (const scheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme: scheme });
+    for (const path of ['/privacy', '/terms']) {
+      await p.goto(served.origin + path, { waitUntil: 'networkidle' });
+      const found = await p.evaluate(async (src) => {
+        (0, eval)(src);
+        const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }, resultTypes: ['violations'] });
+        return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(', ')})`);
+      }, AXE);
+      assert.deepEqual(found, [], `${path} in ${scheme}`);
+    }
+  }
+  await checking.close();
 });

@@ -21,6 +21,8 @@ export function Sidebar({ label, title, children, foot }) {
         <nav class="side__menu" aria-label={t('rail.menu')}>
           <a href="/settings" class="body side__menuLink"><Icon name="settings" /><span class="sy-side__name">{t('rail.settings')}</span></a>
         </nav>
+        {/* At the foot of every sidebar, on a phone and beside the list alike, so the first screen links them (YouTube's review asks for that). */}
+        <p class="caption side__legal"><a href="/privacy">{t('legal.privacy')}</a> · <a href="/terms">{t('legal.terms')}</a></p>
       </aside>
     </>
   );

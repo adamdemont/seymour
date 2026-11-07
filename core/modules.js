@@ -182,6 +182,7 @@ import { addQueries } from './queries.js';
  * @property {import('./settings.js').SettingDef[]} [settings] its settings with their defaults, in its own sections or the core's
  * @property {string[]} [sections] Settings sections of its own, after the core's
  * @property {LinkPlayer[]} [linkPlayers] links in an item's text it plays in Seymour rather than opening (0.7.25)
+ * @property {Record<string, { label: () => string, href: string }[]>} [links] outside pages a Settings section links to, by section: a service's terms, say
  * @property {SearchPlug[]} [search]
  * @property {TitleSectionPlug[]} [titleSections] its sections of the Entertainment tab (3.0.1)
  * @property {Record<string, () => Promise<{ default: any }>>} [screens] screens of its own, by the route's screen name
@@ -300,6 +301,8 @@ export const moduleSettings = () => registeredModules().flatMap((m) => m.setting
 export const moduleSections = () => allModules().flatMap((m) => m.sections ?? []);
 /** The kinds of link in an item's text that play in Seymour (0.7.25). */
 export const linkPlayers = () => allModules().flatMap((m) => m.linkPlayers ?? []);
+/** The outside pages a Settings section links to (a service's terms and privacy policy). */
+export const sectionLinks = (/** @type {string} */ section) => allModules().flatMap((m) => m.links?.[section] ?? []);
 
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);

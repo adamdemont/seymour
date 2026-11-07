@@ -42,6 +42,9 @@ export default {
   itemTypes: [{ type: 'Video', ...video }, { type: 'Short', ...video }],
   settings,
   sections: ['youtube'],
+  // YouTube's Developer Policies (III.A) ask for its Terms of Service and Google's Privacy
+  // Policy to be linked where its features are used.
+  links: { youtube: [{ label: () => t('video.links.terms'), href: 'https://www.youtube.com/t/terms' }, { label: () => t('video.links.privacy'), href: 'http://www.google.com/policies/privacy' }] },
   finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],
   // The channels you follow, on lists in Entertainment with your rating (3.10), when it's on.
   // They're followed in Add: there's nowhere to find one by name without YouTube's key.
