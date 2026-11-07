@@ -12,11 +12,15 @@ import { notify } from '../../core/notices.js';
 import { Icon } from '../../app/components/Icon.jsx';
 import { Cover } from './Cover.jsx';
 import { LISTS, addTitle, listName, listOf } from './titles.js';
+import { normalizeFeedUrl } from '../../core/checker.js';
 
 /** @typedef {import('../../core/modules.js').TitleSectionPlug} Section */
 /** @typedef {import('../../core/modules.js').TitleSourcePlug} Source */
 /** @typedef {import('../../core/modules.js').FoundTitle} FoundTitle */
 /** @typedef {{ state: 'looking' | 'done' | 'failed', rows: FoundTitle[] }} Found */
+
+/** A feed's address as the library keeps it, or the address as it was when that fails. */
+const feedAddress = (/** @type {string} */ url) => { try { return normalizeFeedUrl(url); } catch { return url; } };
 
 /** @param {{ section: Section, words: string, onClose: () => void }} props */
 export function FindTitle({ section, words, onClose }) {
@@ -24,7 +28,10 @@ export function FindTitle({ section, words, onClose }) {
   const [results, setResults] = useState(/** @type {Record<string, Found>} */ ({}));
   const [tab, setTab] = useState('');
   const mine = useQuery('titles.found', { section: section.section });
-  const have = new Map(/** @type {any[]} */ (mine.result.value ?? []).map((r) => [`${r.source}\n${r.sourceId}`, r]));
+  // A title you have, by its source's id, or a feed's by its address (a podcast found again).
+  /** @type {Map<string, any>} */ const have = new Map();
+  for (const r of /** @type {any[]} */ (mine.result.value ?? [])) { have.set(`${r.source}\n${r.sourceId}`, r); if (r.feedUrl) have.set(`url\n${r.feedUrl}`, r); }
+  const had = (/** @type {Source} */ s, /** @type {FoundTitle} */ f) => have.get(s.feeds ? `url\n${feedAddress(f.url ?? f.sourceId)}` : `${s.id}\n${f.sourceId}`) ?? null;
   const asked = useRef('');
   useEffect(() => {
     let alive = true;
@@ -86,7 +93,7 @@ export function FindTitle({ section, words, onClose }) {
           <>
             {sources.length === 1 && <p class="caption muted find__from">{t('entertainment.find.from', { source: source.label() })}</p>}
             <ul class="find__list">
-              {shown.rows.map((r) => <Result key={r.sourceId} section={section} source={source} found={r} had={have.get(`${source.id}\n${r.sourceId}`) ?? null} />)}
+              {shown.rows.map((r) => <Result key={r.sourceId} section={section} source={source} found={r} had={had(source, r)} />)}
             </ul>
           </>
         )}
@@ -105,8 +112,10 @@ function Result({ section, source, found, had }) {
     if (!to) return;
     setBusy(true);
     try {
-      const key = await addTitle({ section: section.section, source: source.id, found, list: /** @type {any} */ (to) });
+      const key = await addTitle({ section: section.section, source: source.id, found, list: /** @type {any} */ (to), feeds: !!source.feeds });
       notify(t('entertainment.notice.added', { name: found.name, list: listName(section, /** @type {any} */ (to)) }), { kind: 'ok', href: `/entertainment/${section.slug}/title/${encodeURIComponent(key)}`, hrefLabel: t('entertainment.notice.open') });
+    } catch (e) {
+      notify(String(/** @type {any} */ (e)?.message ?? e), { kind: 'warn' });
     } finally { setBusy(false); }
   }
   return (

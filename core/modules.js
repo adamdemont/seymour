@@ -93,6 +93,8 @@ import { addQueries } from './queries.js';
  * @property {string} [service] the Connections service it uses: off, its tab goes
  * @property {() => Promise<{ default: { search: (words: string) => Promise<FoundTitle[]>, refresh?: (sourceId: string) => Promise<FoundTitle | null> } }>} run
  *   its search (and a title's details again), loaded when first used
+ * @property {boolean} [feeds] what it finds are feeds to follow (3.5: podcasts): a result's url is its feed's address, and adding
+ *   one subscribes to it, the title being the feed's
  * @property {(sourceId: string) => string | null} [follow] the address of the feed a title's new releases arrive in (3.0.5): a
  *   fileless platform's page (an artist's at MusicBrainz); null for a title that can't be followed
  *
@@ -105,6 +107,10 @@ import { addQueries } from './queries.js';
  * @property {string} icon its icon: 'type-books'
  * @property {() => string} label its name, from its catalog
  * @property {Record<ListId, () => string>} lists its lists' names: Want to Read, Reading, On hold, Read, Dropped (3.0.3)
+ * @property {string} [feedType] its titles are the feeds of this type you follow (3.5, 3.10: podcasts, channels), each a title
+ *   from its feed (Titles.Source Feed), made when the tab opens, to give a list, a rating and notes
+ * @property {string} [kind] the Titles.TitleKind those feeds' titles take: Podcast, Channel
+ * @property {() => string} [empty] what its empty section says, when it has more to say than Find a title (Follow a channel in Add)
  * @property {() => string} [hint] what Find a title takes, in its box: "Title, author or ISBN"
  * @property {TitleSourcePlug[]} sources where its titles are found, in Find a title's order
  * @property {() => Promise<{ default: any }>} [titlePart] its part of a title's page, below its details (a component given
@@ -298,8 +304,12 @@ export const linkPlayers = () => allModules().flatMap((m) => m.linkPlayers ?? []
 /** Every "find by name" source, in the order the modules registered. */
 export const searchSources = () => allModules().flatMap((m) => m.search ?? []);
 
-/** The Entertainment tab's sections (3.0.1), in the order their modules registered. */
-export const titleSections = () => allModules().flatMap((m) => m.titleSections ?? []);
+/** A module's number as parts to sort by: 3.10 after 3.5. */
+const numberOf = (/** @type {string} */ id) => id.split('.').map(Number);
+const byNumber = (/** @type {Module} */ a, /** @type {Module} */ b) => { const [x, y] = [numberOf(a.id), numberOf(b.id)]; return x[0] - y[0] || (x[1] ?? 0) - (y[1] ?? 0); };
+
+/** The Entertainment tab's sections (3.0.1), in their modules' order on the Features tab: Books, Music, Podcasts, Video. */
+export const titleSections = () => allModules().slice().sort(byNumber).flatMap((m) => m.titleSections ?? []);
 
 /** A module's screen by the route's screen name (3.0: the Entertainment tab), or null when no module that's on has it. */
 export const moduleScreen = (/** @type {string} */ name) => allModules().find((m) => m.screens?.[name])?.screens?.[name] ?? null;

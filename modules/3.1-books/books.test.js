@@ -101,8 +101,8 @@ test('ISBNs and Open Library addresses are recognized; a wrong check digit isnâ€
 const dune = { key: '/works/OL893415W', title: 'Dune', author_name: ['Frank Herbert'], first_publish_year: 1965, cover_i: 11481354, isbn: ['0441013597', '9780441013593'], edition_count: 120, number_of_pages_median: 604, subject: ['Science fiction', 'Arrakis'] };
 
 test('Open Library: books by words or ISBN, with covers, editions and pages; one already deduplicated', async () => {
-  const section = titleSections()[0];
-  assert.equal(section.section, 'Books');
+  const section = /** @type {any} */ (titleSections().find((s) => s.section === 'Books'));
+  assert.equal(section.slug, 'books');
   assert.deepEqual(section.sources.map((s) => s.id), ['Open Library']);
   answers['openlibrary.org/search.json'] = (u) => json({ docs: [dune, { ...dune }, { key: '/works/OL1W', title: 'Good Omens', author_name: ['Terry Pratchett', 'Neil Gaiman'], first_publish_year: 1990 }, { key: '/authors/OL1A', title: 'not a work' }] });
   const found = await ol.search('dune herbert');

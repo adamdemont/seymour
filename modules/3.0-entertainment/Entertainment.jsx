@@ -13,7 +13,7 @@ import { when } from '../../core/time.js';
 import { Sidebar, MenuButton } from '../../app/components/Drawer.jsx';
 import { Icon } from '../../app/components/Icon.jsx';
 import { EmptyState } from '../../app/components/EmptyState.jsx';
-import { LISTS, STATUS, listName, listOf, sectionOf, dayOf, startOfToday } from './titles.js';
+import { LISTS, STATUS, listName, listOf, sectionOf, dayOf, startOfToday, makeFeedTitles } from './titles.js';
 import { FindTitle } from './Find.jsx';
 import { Cover } from './Cover.jsx';
 import { StarsShown } from './Stars.jsx';
@@ -53,6 +53,8 @@ export default function EntertainmentScreen() {
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   // A new section starts without a search, unless the address asks for one (Add's link).
   useEffect(() => { const w = route.value.query.get('find') ?? ''; setWords(w); setBox(w); }, [slug]);
+  // The podcasts and channels you follow are titles too (3.5, 3.10): any new ones get theirs as the tab opens.
+  useEffect(() => { for (const s of sections) makeFeedTitles(s).catch((e) => console.error('titles from feeds', e)); }, [sections.map((s) => s.slug).join()]);
   if (!sections.length) {
     return (
       <>
@@ -70,7 +72,9 @@ export default function EntertainmentScreen() {
   const all = /** @type {any[]} */ (q.result.value ?? []);
   const rows = (list || setting('entertainment_dropped_in_all') ? all : all.filter((r) => r.status !== STATUS.dropped)).slice().sort(ORDER[sort]);
   const title = list ? listName(section, list) : section.label();
-  const following = rows.some((r) => r.following);
+  const following = rows.some((r) => r.following && r.source !== 'Feed');
+  // A section with nowhere to look (Video: channels are followed in Add) has no Find a title.
+  const findable = section.sources.length > 0;
   const find = (/** @type {Event} */ e) => { e.preventDefault(); setWords(box.trim()); };
   return (
     <>
@@ -80,12 +84,14 @@ export default function EntertainmentScreen() {
           <MenuButton />
           <h1 class="screen-title toolbar__title" id="screen-title">{title} {list && <span class="meta toolbar__count">{section.label()}</span>} <span class="meta toolbar__count sy-num">{q.loading.value ? '' : num(rows.length)}</span></h1>
           <span class="toolbar__gap" />
-          <form class="sy-search ent__find" role="search" onSubmit={find}>
-            <Icon name="search" />
-            <input ref={input} id="find-title-box" type="search" class="body" value={box} placeholder={section.hint?.() ?? t('entertainment.find.placeholder')}
-              aria-label={t('entertainment.find.label', { section: section.label() })} onInput={(e) => setBox(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-            <button class="sy-btn sy-btn--quiet label" type="submit">{t('entertainment.find.go')}</button>
-          </form>
+          {findable && (
+            <form class="sy-search ent__find" role="search" onSubmit={find}>
+              <Icon name="search" />
+              <input ref={input} id="find-title-box" type="search" class="body" value={box} placeholder={section.hint?.() ?? t('entertainment.find.placeholder')}
+                aria-label={t('entertainment.find.label', { section: section.label() })} onInput={(e) => setBox(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+              <button class="sy-btn sy-btn--quiet label" type="submit">{t('entertainment.find.go')}</button>
+            </form>
+          )}
           <span class="sy-select"><select class="body" aria-label={t('entertainment.layout')} value={layout} onChange={(e) => setSetting('entertainment_layout', /** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
             {['covers', 'table'].map((l) => <option key={l} value={l}>{t(`settings.entertainment_layout.${l}`)}</option>)}
           </select><Icon name="down" /></span>
@@ -94,11 +100,12 @@ export default function EntertainmentScreen() {
           </select><Icon name="down" /></span>
         </div>
         <div class="list ent">
-          {words && <FindTitle section={section} words={words} onClose={() => { setWords(''); setBox(''); input.current?.focus(); }} />}
+          {words && findable && <FindTitle section={section} words={words} onClose={() => { setWords(''); setBox(''); input.current?.focus(); }} />}
           {q.loading.value ? null : rows.length === 0 ? (
             <EmptyState icon={section.icon} title={list ? t('entertainment.empty.listTitle', { list: title }) : t('entertainment.empty.title', { section: title })}
-              text={list ? t('entertainment.empty.listText') : t('entertainment.empty.text')}
-              actions={<button class="sy-btn label" type="button" onClick={() => input.current?.focus()}><Icon name="search" />{t('entertainment.find.button')}</button>} />
+              text={list ? t('entertainment.empty.listText') : section.empty?.() ?? t('entertainment.empty.text')}
+              actions={findable ? <button class="sy-btn label" type="button" onClick={() => input.current?.focus()}><Icon name="search" />{t('entertainment.find.button')}</button>
+                : <a class="sy-btn label" href="/add"><Icon name="plus" />{t('entertainment.empty.add')}</a>} />
           ) : layout === 'covers' ? (
             <ul class="shelf" aria-label={title}>
               {rows.map((r) => (

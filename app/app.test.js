@@ -3176,15 +3176,21 @@ test('3.0.1 to 3.0.4, 3.1.1 and 3.1.4: books found by words go on lists; a book\
   await page.locator('#add-title-box').press('Enter');
   await page.waitForURL('**/entertainment/books?find=emma');
   await page.waitForSelector('.find__found .find__on:has-text("On Read")');
-  // With Books off, the tab opens the next section; with every section off, it says how to bring one back.
+  // With Books off, the tab opens the next section. With Entertainment off (its sections
+  // with it, once asked), the rail's tab goes and its address says how to turn it on again.
   await page.evaluate(() => window.seymour.switchModule('3.1', false));
   await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
   await page.waitForURL('**/entertainment/music');
-  await page.evaluate(() => window.seymour.switchModule('3.4', false));
+  const off = page.evaluate(() => window.seymour.switchModule('3.0', false));
+  await page.locator('[role="alertdialog"] button', { hasText: 'Switch off all' }).click();
+  assert.equal(await off, true);
   await page.goto(served.origin + '/entertainment', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.sy-empty:has-text("No sections are on")');
-  await page.evaluate(() => window.seymour.switchModule('3.1', true));
-  await page.evaluate(() => window.seymour.switchModule('3.4', true));
+  await page.waitForSelector('.sy-empty:has-text("Entertainment is off")');
+  assert.equal(await page.locator('.frame__rail a[href="/entertainment"]').count(), 0);
+  const on = page.evaluate(() => window.seymour.switchModule('3.1', true));
+  await page.locator('[role="alertdialog"] button', { hasText: /^Switch (it on|on all)/ }).click();
+  assert.equal(await on, true);
+  await page.waitForSelector('.frame__rail a[href="/entertainment"]');
   assert.deepEqual(outside, []);
   assert.deepEqual(errors, []);
   await context.close();
@@ -3233,7 +3239,7 @@ test('3.4 and 3.0.5: Radiohead found by name and put on a list; its page reads M
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(served.origin + '/entertainment/music', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
-  assert.deepEqual(await page.locator('.frame__side .ent__section .sy-side__name').allTextContents(), ['Books', 'Music']);
+  assert.deepEqual(await page.locator('.frame__side .ent__section .sy-side__name').allTextContents(), ['Books', 'Music', 'Podcasts', 'Video']);
   await page.fill('#find-title-box', 'radiohead');
   await page.press('#find-title-box', 'Enter');
   await page.waitForSelector('.find__found', { timeout: 20000 });
@@ -3276,6 +3282,75 @@ test('3.4 and 3.0.5: Radiohead found by name and put on a list; its page reads M
   await page.waitForSelector('button:has-text("Follow new releases")');
   assert.equal(await page.evaluate((key) => window.seymour.library.query('feeds.one', { key }).then((f) => f.status), one.feedKey), 'Unsubscribed');
   assert.equal(await page.evaluate((feedKey) => window.seymour.library.query('items.feed', { feedKey }).then((r) => r.length), one.feedKey), 2);
+  assert.deepEqual(outside, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/* ------------------------------------------------------------------ v0.17: Podcasts and Video in Entertainment */
+
+// Two podcasts as the tests fake them: one already followed, one found in Apple Podcasts.
+const SHOW_FEED = 'https://shows.example/plants.xml';
+const GARDEN_FEED = 'https://shows.example/garden.xml';
+const showRss = (/** @type {string} */ title) => `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>${title}</title><link>https://shows.example/</link>
+<description>&lt;p&gt;A show about &lt;b&gt;plants&lt;/b&gt; &amp;amp; soil.&lt;/p&gt;</description><itunes:image href="https://shows.example/art.jpg"/>
+<item><title>Episode 1</title><guid>${title}-1</guid><enclosure url="https://shows.example/${title.length}.mp3" type="audio/mpeg" length="1000"/><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate></item></channel></rss>`;
+
+test('3.5 and 3.10: the podcasts you follow are titles in Entertainment, to put on a list and rate; one found in Apple Podcasts is followed as it\'s added; Video has no Find a title and says to follow channels in Add', { skip, timeout: 120_000 }, async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const outside = /** @type {string[]} */ ([]);
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('**/*', (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    const answer = (/** @type {any} */ body, type = 'application/json') => route.fulfill({ status: 200, contentType: type, headers: cors, body: typeof body === 'string' ? body : JSON.stringify(body) });
+    if (u.href === SHOW_FEED) return answer(showRss('Plant Talk'), 'application/rss+xml; charset=utf-8');
+    if (u.href === GARDEN_FEED) return answer(showRss('Garden Hour'), 'application/rss+xml; charset=utf-8');
+    if (`${u.host}${u.pathname}` === 'itunes.apple.com/search') return answer({ resultCount: 1, results: [{ collectionName: 'Garden Hour', artistName: 'Ada', feedUrl: GARDEN_FEED, artworkUrl600: 'https://shows.example/garden.jpg', trackCount: 12 }] });
+    if (u.host === 'shows.example') return route.fulfill({ status: 404, headers: cors, body: '' });
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  const errors = /** @type {string[]} */ ([]);
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(served.origin + '/feeds', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate((url) => window.seymour.library.request('subscribe', { url }, { write: true }), SHOW_FEED);
+  // The podcast you follow is a title as the tab opens, named and pictured as its feed is.
+  await page.goto(served.origin + '/entertainment/podcasts', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.shelf__title');
+  assert.deepEqual(await page.locator('.shelf__name').allTextContents(), ['Plant Talk']);
+  const show = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Podcasts' }).then((r) => r[0]));
+  assert.deepEqual([show.source, show.kind, show.status, show.image], ['Feed', 'Podcast', null, 'https://shows.example/art.jpg']);
+  // On a list and rated from its page, which links to its feed.
+  await page.locator('.shelf__link').click();
+  await page.waitForSelector('.title-page__description');
+  assert.equal(await page.locator('.title-page__description').textContent(), 'A show about plants & soil.');
+  assert.match(await page.locator('.title-page__foot a', { hasText: 'Its feed' }).getAttribute('href') ?? '', /^\/feeds\//);
+  await page.locator('#title-list').selectOption('doing');
+  await page.locator('#title-rating').focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#title-rating[aria-valuetext="4 stars"]');
+  await until(page, (key) => window.seymour.library.query('titles.one', { key }).then((r) => r.status === 'In progress' && r.rating === 8), show.key);
+  // Found in Apple Podcasts and put on Want to Listen: followed as it's added.
+  await page.goto(served.origin + '/entertainment/podcasts', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.frame__side a[href="/entertainment/podcasts/doing"] .sy-count:has-text("1")');
+  await page.fill('#find-title-box', 'garden');
+  await page.press('#find-title-box', 'Enter');
+  await page.waitForSelector('.find__found');
+  assert.equal(await page.locator('.find__found .find__meta').textContent(), 'Ada12 episodes');
+  await page.locator('.find__found select').selectOption('want');
+  await page.waitForSelector('.find__found .find__on:has-text("On Want to Listen")', { timeout: 20000 });
+  const garden = await page.evaluate((url) => window.seymour.library.query('feeds.byUrl', { url }).then((f) => window.seymour.library.query('feeds.one', { key: f.key })), GARDEN_FEED);
+  assert.equal(garden.type, 'Podcasts');
+  const titles = await page.evaluate(() => window.seymour.library.query('titles.section', { section: 'Podcasts' }));
+  assert.deepEqual(titles.map((r) => [r.name, r.status, r.source]).sort(), [['Garden Hour', 'Want to', 'Feed'], ['Plant Talk', 'In progress', 'Feed']]);
+  // Video: the channels you follow, followed in Add, with no Find a title.
+  await page.goto(served.origin + '/entertainment/video', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.sy-empty:has-text("Follow one in Add")');
+  assert.equal(await page.locator('#find-title-box').count(), 0);
+  assert.equal(await page.locator('.sy-empty a[href="/add"]').count(), 1);
   assert.deepEqual(outside, []);
   assert.deepEqual(errors, []);
   await context.close();

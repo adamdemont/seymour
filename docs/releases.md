@@ -4,6 +4,16 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## v0.17 — podcasts and channels in Entertainment (in progress)
+
+- **Your podcasts and channels, on lists.** Every podcast and every YouTube, PeerTube or
+  Vimeo channel you follow shows in Entertainment → Podcasts or Video, to put on a list
+  (Listening, Finished, Want to Watch, Watched...) and rate in half stars, with notes, a
+  category and tags. Each links to its feed and its website.
+- **Find a podcast there too.** Podcasts' Find a title asks Apple Podcasts; putting one on a
+  list follows it, so its episodes arrive as they would from Add.
+- **Sections in order:** Books, Music, Podcasts, Video.
+
 ## v0.16 — music, and new releases (in progress)
 
 - **Music.** Find an artist, an album or a song by name (or paste its MusicBrainz address)
