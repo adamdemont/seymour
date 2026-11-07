@@ -320,8 +320,9 @@ const SPIKES = /^\/(0\d-[a-z-]+|spikes)(\/|$)/;
 async function app(request, env, url) {
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404 || /\.[a-z0-9]+$/i.test(url.pathname)) return asset;
-  // A screen's address: serve the app's page at that address (it routes itself).
-  const page = await env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+  // A screen's address: serve the app's page at that address (it routes itself). Cloudflare
+  // serves the page at '/'; it answers '/index.html' with a redirect to '/' and no body.
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url), request));
   return new Response(page.body, { status: 200, headers: page.headers });
 }
 

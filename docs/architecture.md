@@ -189,10 +189,15 @@ holds up the library.
 ### The service worker
 
 - **Offline:** it keeps the app's own files, so Seymour opens with no connection (0.3.1).
+  It keeps the page as `/`, where Cloudflare serves it: Cloudflare answers `/index.html`
+  with a redirect, and a browser won't open a page a service worker answers with one
+  (v0.17.2). The relay answers a screen's address with the page from `/` too.
   Saved media plays, and saved images show, from the private file storage through the
   page itself (blob: addresses, spike 4's first way), so the service worker plays no part
   in that.
-- **Updates:** a new version waits until every tab can take it, then asks to reload.
+- **Updates:** a new version waits until every tab can take it, then asks to reload. The
+  exception is replacing a version from before v0.17.2, which kept the redirect: that one
+  is replaced as soon as the new version has installed.
 - **Downloads with the app closed:** Background Fetch, given the file's final address,
   and the finished file moved into the private file storage (spike 4). Not built yet: it
   comes with the Android app's work, and the download worker covers Keep offline while

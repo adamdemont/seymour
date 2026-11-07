@@ -33,10 +33,13 @@ for (const entry of readdirSync(spikes, { withFileTypes: true })) {
 
 // The service worker: the app's own files, so it opens offline (app/sw.js). Spikes,
 // fonts not yet loaded and on-demand pieces are left to the network and cached as used.
-const files = ['/index.html', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
+// The page is kept as '/', where Cloudflare serves it: '/index.html' is a redirect there,
+// and a browser won't open a page the worker answers with a redirect.
+const files = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 for (const name of readdirSync(join(dist, 'assets'))) if (!name.endsWith('.map')) files.push(`/assets/${name}`);
 for (const name of readdirSync(join(dist, 'fonts'))) if (name.endsWith('.woff2')) files.push(`/fonts/${name}`);
-const version = createHash('sha256').update(files.map((f) => readFileSync(join(dist, f))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 12);
+const onDisk = (/** @type {string} */ f) => join(dist, f === '/' ? 'index.html' : f);
+const version = createHash('sha256').update(files.map((f) => readFileSync(onDisk(f))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 12);
 writeFileSync(join(dist, 'sw.js'), readFileSync(join(root, 'app/sw.js'), 'utf8').replace("'__VERSION__'", JSON.stringify(version)).replace("'__FILES__'", JSON.stringify(files)));
 console.log(`Service worker: ${files.length} files, version ${version}`);
 

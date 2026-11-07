@@ -14,6 +14,15 @@ done, then here.
   list follows it, so its episodes arrive as they would from Add.
 - **Sections in order:** Books, Music, Podcasts, Video.
 
+A fix (v0.17.2), from your report on November 7:
+
+- **Seymour opens every time, not only the first.** After setup, reopening Seymour or
+  reloading a screen showed nothing, because the page the app keeps for opening offline
+  was a redirect, and the server answered a screen's address with an empty page. Both
+  now hand over the app itself. On a device that was stuck, open Seymour and, if it's
+  still blank, reload after a few seconds: the new version takes over by itself, and the
+  library is untouched.
+
 ## v0.16 — music, and new releases (in progress)
 
 - **Music.** Find an artist, an album or a song by name (or paste its MusicBrainz address)
