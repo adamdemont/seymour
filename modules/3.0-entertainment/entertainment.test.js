@@ -29,7 +29,7 @@ register(`data:text/javascript,${encodeURIComponent(`
     if (url.endsWith('?raw')) return { format: 'module', source: 'export default ' + JSON.stringify(readFileSync(new URL(url.replace(/\\?raw$/, '')), 'utf8')) + ';', shortCircuit: true };
     return next(url, context);
   }`)}`);
-const { LISTS, STATUS, listOf, statusChange, notesToHtml, notesToText, parse, listName, sectionOf } = await import('./titles.js');
+const { LISTS, STATUS, listOf, statusChange, notesToHtml, notesToText, parse, listName, sectionOf, fromFeed, FEED } = await import('./titles.js');
 
 resetModules();
 registerModule(blogs);
@@ -99,4 +99,12 @@ test('notes are kept as HTML, escaped, a paragraph each, and read back as typed'
   assert.deepEqual(parse({ a: 1 }), { a: 1 });
   assert.equal(parse('not json'), null);
   assert.equal(parse(null), null);
+});
+
+test('a feed you follow as a title: its name, picture, site and description in plain words', () => {
+  assert.equal(FEED, 'Feed');
+  assert.deepEqual(fromFeed({ key: 'k1', name: 'Plant Talk', description: '<p>A show about <b>plants</b> &amp; soil.</p><p>Weekly.</p>', image: 'https://x.example/a.jpg', site: 'https://x.example/' }, 'Podcast'), {
+    sourceId: 'k1', kind: 'Podcast', name: 'Plant Talk', creator: null, releaseDate: null, description: 'A show about plants & soil.\n\nWeekly.', imageUrl: 'https://x.example/a.jpg', url: 'https://x.example/',
+  });
+  assert.equal(fromFeed({ key: 'k2', name: 'Quiet', description: '  ' }, 'Channel').description, null);
 });

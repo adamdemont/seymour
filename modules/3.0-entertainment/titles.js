@@ -70,14 +70,76 @@ const aboutOf = (f, refreshedAt) => ({
   ImageURL: f.imageUrl ?? null, ExternalIDs: json(f.externalIds), Details: json({ ...(f.details ?? {}), ...(f.url ? { url: f.url } : {}) }), RefreshedAt: refreshedAt,
 });
 
+/* ------------------------------------------------------------------ titles that are feeds (3.5, 3.10) */
+
+/** Titles.Source for a title that's a feed you follow: a podcast, a channel. Its SourceID is the feed's key. */
+export const FEED = 'Feed';
+
+/** A feed's description as plain words. */
+const plain = (/** @type {unknown} */ html) => {
+  const text = String(html ?? '').replace(/<\/(p|div)\s*>/gi, '\n\n').replace(/<(br|\/li)\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ').replace(/\n\s*\n\s*/g, '\n\n').trim();
+  return text ? text.slice(0, 5000) : null;
+};
+
+/** A followed feed (feeds.one, or titles.unmade's row) as what its title says about it. @returns {FoundTitle} */
+export const fromFeed = (/** @type {any} */ f, /** @type {string} */ kind) => ({
+  sourceId: f.key, kind, name: String(f.name ?? ''), creator: null, releaseDate: null, description: plain(f.description), imageUrl: f.imageUrl ?? f.image ?? null, url: f.site ?? null,
+});
+
+/**
+ * A title for each feed of a section's type that has none yet (3.5, 3.10), so each can
+ * have a list, a rating and notes; named after its feed, so two devices make one. One
+ * deleted for good stays deleted, and one in the Trash stays there.
+ * @param {TitleSectionPlug} section
+ * @returns {Promise<number>} how many were made
+ */
+export async function makeFeedTitles(section) {
+  if (!section.feedType) return 0;
+  const feeds = /** @type {any[]} */ (await library.query('titles.unmade', { feedType: section.feedType, section: section.section }));
+  const now = Date.now();
+  /** @type {import('../../core/library.js').LocalChange[]} */ const changes = [];
+  for (const f of feeds) {
+    const key = await keyFor.title(FEED, f.key);
+    if (await library.query('titles.deleted', { key })) continue;
+    changes.push({
+      o: 'put', t: 'Titles', k: key,
+      v: { Section: section.section, TitleKind: section.kind ?? 'Show', Source: FEED, SourceID: f.key, FeedID: f.key, CreatedAt: f.createdAt ?? now,
+        ...aboutOf(fromFeed(f, section.kind ?? 'Show'), now), Status: null, StatusAt: null, StartedAt: null, FinishedAt: null, TimesFinished: 0 },
+    });
+  }
+  if (changes.length) await library.change(changes);
+  return changes.length;
+}
+
+/**
+ * Follows a feed a source found (3.5: a podcast from Apple Podcasts) and answers its
+ * title's source and id: the feed's key. One you'd stopped following picks up again.
+ * @returns {Promise<{ feedKey: string }>}
+ */
+async function followFound(/** @type {FoundTitle} */ found) {
+  const url = found.url ?? found.sourceId;
+  const r = await library.request('subscribe', { url }, { write: true });
+  if (!r?.ok && !r?.already) throw new Error(r?.reason ?? t('entertainment.find.followFailed'));
+  if (r.already) {
+    const feed = await library.query('feeds.byUrl', { url });
+    if (feed?.status === 'Unsubscribed') await resubscribe(r.key, feed.name);
+  }
+  return { feedKey: r.key };
+}
+
 /**
  * Adds a title a source found to one of a section's lists (3.0.2, 3.0.3). One you
  * already have moves to that list instead, and comes back from the Trash if it was there.
- * @param {{ section: string, source: string, found: FoundTitle, list: ListId | null, refreshed?: boolean }} args
+ * A source that finds feeds (feeds) follows the feed first, and the title is the feed's.
+ * @param {{ section: string, source: string, found: FoundTitle, list: ListId | null, refreshed?: boolean, feeds?: boolean }} args
  * @returns {Promise<string>} the title's key
  */
-export async function addTitle({ section, source, found, list, refreshed = false }) {
+export async function addTitle({ section, source, found, list, refreshed = false, feeds = false }) {
   const now = Date.now();
+  const feedKey = feeds ? (await followFound(found)).feedKey : null;
+  if (feedKey) { source = FEED; found = { ...found, sourceId: feedKey }; }
   const key = await titleKeyToAdd(source, found.sourceId);
   const had = await library.query('titles.one', { key });
   if (had) {
@@ -89,7 +151,8 @@ export async function addTitle({ section, source, found, list, refreshed = false
   }
   await library.change([{
     o: 'put', t: 'Titles', k: key,
-    v: { Section: section, TitleKind: found.kind, Source: source, SourceID: found.sourceId, CreatedAt: now, ...aboutOf(found, refreshed ? now : null), ...statusChange(list, null, now) },
+    v: { Section: section, TitleKind: found.kind, Source: source, SourceID: found.sourceId, CreatedAt: now, ...aboutOf(found, refreshed ? now : null), ...statusChange(list, null, now),
+      ...(feedKey ? { FeedID: feedKey } : {}) },
   }]);
   if (list) await library.logEvent('title.added', { title: found.name, list: listName(sectionOf(section), list) }, {});
   return key;
@@ -147,6 +210,13 @@ export async function trashTitle(/** @type {string} */ key, /** @type {string} *
  * @returns {Promise<'refreshed' | 'gone' | 'unavailable'>}
  */
 export async function refreshTitle(title) {
+  // A feed's title follows its feed: its name, picture, description and site.
+  if (title.source === FEED) {
+    const f = await library.query('feeds.one', { key: title.sourceId });
+    if (!f) return 'gone';
+    await library.change([{ o: 'set', t: 'Titles', k: title.key, v: aboutOf(fromFeed(f, title.kind), Date.now()) }]);
+    return 'refreshed';
+  }
   const plug = sectionOf(title.section)?.sources.find((s) => s.id === title.source) ?? null;
   if (!plug || (plug.service && !(await serviceUsable(plug.service)))) return 'unavailable';
   const part = await loadPart(plug.run);

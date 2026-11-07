@@ -111,7 +111,8 @@ export default function TitleScreen() {
               <TagPicker titleKey={title.key} />
             </div>
             <footer class="title-page__foot">
-              {details.url && <a class="sy-btn label" href={details.url} target="_blank" rel="noopener noreferrer"><Icon name="external" />{t('entertainment.title.atSource', { source: source?.label() ?? title.source })}</a>}
+              {title.source === 'Feed' && title.feedKey && <a class="sy-btn label" href={`/feeds/${encodeURIComponent(title.feedKey)}`}><Icon name="feeds" />{t('entertainment.title.itsFeed')}</a>}
+              {details.url && <a class="sy-btn label" href={details.url} target="_blank" rel="noopener noreferrer"><Icon name="external" />{title.source === 'Feed' ? t('entertainment.title.itsSite') : t('entertainment.title.atSource', { source: source?.label() ?? title.source })}</a>}
               <span class="caption muted">
                 {refreshing === 'yes' ? t('entertainment.title.refreshing') : refreshing === 'failed' ? t('entertainment.title.refreshFailed', { source: source?.label() ?? title.source ?? '' })
                   : title.refreshedAt ? t('entertainment.title.from', { source: source?.label() ?? title.source ?? '', when: when(title.refreshedAt) }) : ''}

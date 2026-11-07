@@ -379,7 +379,9 @@ is on) and the Entertainment tab's sections (`TitleSectionPlug`: a section's lis
 where its titles are found, and its part of a title's page), and put titles in the Trash
 and the category and tag pickers. v0.16's Music (3.4) let a platform's feeds have no file
 (`PlatformPlug.fileless`: an artist's MusicBrainz page, read only by `latest`, which names
-the feed too), for Follow for new releases (3.0.5).
+the feed too), for Follow for new releases (3.0.5). v0.17 let a section be the feeds of a
+type you follow (`TitleSectionPlug.feedType`: Podcasts, Video), each made a title as the
+tab opens, and a source find feeds to follow (`TitleSourcePlug.feeds`: Apple Podcasts).
 
 ### What a module can add
 

@@ -41,12 +41,23 @@ export default {
     shape: 'row',
     bind: (/** @type {{ key: string }} */ { key }) => [key],
   },
-  // The titles a section already has, by their id in each source: Find a title marks them (3.0.2).
+  // The titles a section already has, by their id in each source, and a feed's by its
+  // address: Find a title marks them (3.0.2).
   'titles.found': {
-    sql: `SELECT Key AS key, Source AS source, SourceID AS sourceId, Status AS status FROM Titles WHERE Section = ? AND TrashedAt IS NULL AND Source IS NOT NULL`,
-    tables: ['Titles'],
+    sql: `SELECT x.Key AS key, x.Source AS source, x.SourceID AS sourceId, x.Status AS status, f.FeedURL AS feedUrl FROM Titles x LEFT JOIN Feeds f ON f.ID = x.FeedID
+      WHERE x.Section = ? AND x.TrashedAt IS NULL AND x.Source IS NOT NULL`,
+    tables: ['Titles', 'Feeds'],
     shape: 'rows',
     bind: (/** @type {{ section: string }} */ { section }) => [section],
+  },
+  // The feeds of a section's type you follow that have no title in it yet (3.5, 3.10).
+  'titles.unmade': {
+    sql: `SELECT f.Key AS key, f.Name AS name, f.Description AS description, f.ImageURL AS image, f.WebsiteURL AS site, f.CreatedAt AS createdAt FROM Feeds f
+      WHERE f.FeedType = ? AND f.TrashedAt IS NULL AND f.Status <> 'Unsubscribed'
+      AND NOT EXISTS (SELECT 1 FROM Titles x WHERE x.Source = 'Feed' AND x.SourceID = f.Key AND x.Section = ?)`,
+    tables: ['Feeds', 'Titles'],
+    shape: 'rows',
+    bind: (/** @type {{ feedType: string, section: string }} */ { feedType, section }) => [feedType, section],
   },
   // Whether a title's key was deleted for good (db/keys.js): adding it again moves to the next key.
   'titles.deleted': {

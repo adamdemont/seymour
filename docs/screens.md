@@ -359,6 +359,11 @@ lately, each opening its event; a followed title's next release shows under its 
 ("Next: Nov 28") and in the table's Next release column. An artist's page lists its albums
 and EPs, when asked, each with Add to.
 
+v0.17 adds Podcasts and Video: the podcasts and channels you follow, each a title as the tab
+opens, with its feed's name, picture and description; a title's page links to its feed and
+its website. Podcasts' Find a title asks Apple Podcasts and follows a podcast as it's added;
+Video has no Find a title, and its empty section says to follow a channel in Add.
+
 ## Organize
 
 `/organize/...` (0.5.3).
