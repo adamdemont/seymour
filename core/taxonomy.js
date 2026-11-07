@@ -158,6 +158,17 @@ export function tagItem(/** @type {string} */ itemKey, /** @type {string} */ tag
     : [{ o: 'set', t: 'ItemTags', k: key, v: { present: false } }]);
 }
 
+/** Tags a title in the Entertainment tab (3.0.4) or takes a tag off it, as for an item. */
+export function tagTitle(/** @type {string} */ titleKey, /** @type {string} */ tagKey, on = true) {
+  const key = `${titleKey} ${tagKey}`;
+  return library.change(on
+    ? [{ o: 'put', t: 'TitleTags', k: key, v: { CreatedAt: Date.now() } }, { o: 'set', t: 'TitleTags', k: key, v: { present: true } }]
+    : [{ o: 'set', t: 'TitleTags', k: key, v: { present: false } }]);
+}
+
+/** Files a title (3.0.4): the lowest level picked. */
+export const fileTitle = (/** @type {string} */ titleKey, /** @type {string | null} */ categoryKey) => library.change([{ o: 'set', t: 'Titles', k: titleKey, v: { CategoryID: categoryKey } }]);
+
 /* ------------------------------------------------------------------ the starter set */
 
 /** The starter set as setup lists it (0.5.9): categories with their subcategories, and tags. */

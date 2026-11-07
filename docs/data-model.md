@@ -332,7 +332,7 @@ in the Entertainment tab (3.0).
 | `Titles.Source`, `Titles.SourceID` | added | Where it was found (TMDB, Open Library, MusicBrainz, IGDB, TheSportsDB, Podcast Index...) and its id there |
 | `Titles.Name`, `Titles.Creator`, `Titles.ReleaseDate`, `Titles.Description`, `Titles.ImageURL` | changes | From the source, refreshed from it. ReleaseDate is YYYY, YYYY-MM or YYYY-MM-DD, since sources often know only the year. |
 | `Titles.ExternalIDs` | changes | Its ids elsewhere (IMDb, ISBN, Wikidata), as JSON, for links and pasted addresses (3.0.2) |
-| `Titles.Details` | changes | What only some sections have, as JSON: runtime, seasons, page count, platforms, genres, league, and where to watch (3.0.6) |
+| `Titles.Details` | changes | What only some sections have, as JSON: runtime, seasons, page count, platforms, genres, league, and where to watch (3.0.6); its page at the source (`url`). A book (v0.15): `subtitle`, `pages` (the median of its editions), `editions`, `subjects` |
 | `Titles.RefreshedAt` | changes | When the details were last refreshed |
 | `Titles.Status`, `Titles.StatusAt` | changes | Want to, In progress, On hold, Done or Dropped, worded for each section (Want to Watch, Watching, Watched); empty when it's on no list |
 | `Titles.StartedAt`, `Titles.FinishedAt`, `Titles.TimesFinished` | changes | Change with the status |

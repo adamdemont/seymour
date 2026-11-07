@@ -259,6 +259,13 @@ export const QUERIES = {
     shape: 'rows',
     bind: ({ key }) => [key],
   },
+  // A title's tags (3.0.4), for the tag picker.
+  'title.tags': {
+    sql: `SELECT g.Key AS key FROM TitleTags tt JOIN Titles x ON x.ID = tt.TitleID JOIN Tags g ON g.ID = tt.TagID WHERE x.Key = ? AND g.TrashedAt IS NULL`,
+    tables: ['TitleTags', 'Titles', 'Tags'],
+    shape: 'rows',
+    bind: ({ key }) => [key],
+  },
   // A feed's items by their ids in it, with what its feed may change (core/checker.js, updateChanges).
   'items.byExternalIds': {
     sql: `SELECT i.Key AS key, b.ExternalID AS externalId, i.Name AS name, b.Summary AS summary, b.Content AS content, i.EndTime AS endTime,
@@ -453,10 +460,11 @@ export const QUERIES = {
       UNION ALL SELECT 'Feeds', Key FROM Feeds WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
       UNION ALL SELECT 'Categories', Key FROM Categories WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
       UNION ALL SELECT 'Tags', Key FROM Tags WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
-      UNION ALL SELECT 'Rules', Key FROM Rules WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
-    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Rules'],
+      UNION ALL SELECT 'Rules', Key FROM Rules WHERE TrashedAt IS NOT NULL AND TrashedAt < ?
+      UNION ALL SELECT 'Titles', Key FROM Titles WHERE TrashedAt IS NOT NULL AND TrashedAt < ?`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Rules', 'Titles'],
     shape: 'rows',
-    bind: ({ before }) => [before, before, before, before, before],
+    bind: ({ before }) => [before, before, before, before, before, before],
   },
   // The Storage screen (0.3.7): what the library holds, by count.
   'storage.counts': {
@@ -730,11 +738,18 @@ export const QUERIES = {
     shape: 'rows',
     bind: () => [],
   },
+  // Titles from the Entertainment tab (3.0), with the section each was in.
+  'trash.titles': {
+    sql: `SELECT x.Key AS key, x.Name AS name, x.Section AS section, x.TrashedAt AS trashedAt, x.TrashedWith AS trashedWith FROM Titles x WHERE x.TrashedAt IS NOT NULL ORDER BY x.TrashedAt DESC`,
+    tables: ['Titles'],
+    shape: 'rows',
+    bind: () => [],
+  },
   'trash.counts': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE TrashedAt IS NOT NULL) AS items, (SELECT count(*) FROM Feeds WHERE TrashedAt IS NOT NULL) AS feeds,
       (SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL) AS categories, (SELECT count(*) FROM Tags WHERE TrashedAt IS NOT NULL) AS tags,
-      (SELECT count(DISTINCT ItemID) FROM OfflineItems WHERE TrashedAt IS NOT NULL) AS offline`,
-    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'OfflineItems'],
+      (SELECT count(*) FROM Titles WHERE TrashedAt IS NOT NULL) AS titles, (SELECT count(DISTINCT ItemID) FROM OfflineItems WHERE TrashedAt IS NOT NULL) AS offline`,
+    tables: ['Items', 'Feeds', 'Categories', 'Tags', 'Titles', 'OfflineItems'],
     shape: 'row',
     bind: () => [],
   },

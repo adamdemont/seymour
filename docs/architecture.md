@@ -373,6 +373,11 @@ stays on the device (`eventDates`), where the module keeps each date an event ha
 v0.14's Forums (2.2) had the core read what made a feed (`ParsedFeed.generator`), for
 recognizing forum software, and moved the Markdown reader into the core
 (`core/markdown.js`), which Software and Forums both use.
+v0.15's Entertainment (3.0) and Books (3.1) gave modules screens of their own
+(`Module.screens`, loaded the first time they open; the rail's tab shows while the module
+is on) and the Entertainment tab's sections (`TitleSectionPlug`: a section's lists' words,
+where its titles are found, and its part of a title's page), and put titles in the Trash
+and the category and tag pickers.
 
 ### What a module can add
 
@@ -385,8 +390,8 @@ recognizing forum software, and moved the Markdown reader into the core
 | Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Bluesky, Mastodon, whose `latest` reads a feed's newest items in place of its file (v0.12); The Events Calendar, Mobilizon, read through their calendar files (v0.13); Discourse and Lemmy, a forum's whole history (v0.14); arXiv |
 | Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles (v0.12); webcal links and Meetup groups (v0.13) |
 | Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
-| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index; GitHub, GitLab, Codeberg, npm, ecosyste.ms (v0.7); Hacker News, Lemmy, Stack Exchange (v0.14); Marginalia, Ticketmaster, TMDB |
-| Sections | A sidebar tab or section of its own | Entertainment and its sections |
+| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index; GitHub, GitLab, Codeberg, npm, ecosyste.ms (v0.7); Hacker News, Lemmy, Stack Exchange (v0.14); LibriVox in Add, Open Library in Find a title (v0.15); Marginalia, Ticketmaster, TMDB |
+| Sections | A sidebar tab or section of its own: screens by the route's name (`screens`), and the Entertainment tab's sections (`titleSections`) | Entertainment's tab and a title's page; Books (v0.15) |
 | Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |
 | Setup | A step in the guided setup | Storage connectors |
 | Widgets | Dashboard widgets and chart measures | Podcasts' listening time |

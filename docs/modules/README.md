@@ -14,6 +14,8 @@ names features by number and says how to tell they work.
 | [2.1-social.md](2.1-social.md) | Social: Bluesky, Mastodon and Micro.blog accounts as a timeline, with reposts, replies, pictures, content warnings and threads, and handles in Add, v0.12 |
 | [2.2-forums.md](2.2-forums.md) | Forums: Hacker News, Lobsters, Lemmy, Discourse, Stack Exchange and a dozen kinds of forum software, each thread's whole conversation indented and downloadable, a forum's history, v0.14 |
 | [2.3-images.md](2.3-images.md) | Images: Pixelfed, Flickr, photo blogs and webcomics as a gallery, with a full-screen viewer, v0.11 |
+| [3.0-entertainment.md](3.0-entertainment.md) | Entertainment: the tab where titles are followed by name, on lists worded for each section, rated in half stars, with notes, categories and tags, v0.15 |
+| [3.1-books.md](3.1-books.md) | Books: found by title, author or ISBN with covers from Open Library, and LibriVox's free audiobooks as feeds played in the podcast player, v0.15 |
 | [3.5-podcasts.md](3.5-podcasts.md) | Podcasts and the Episode type, with the shared player it plugs into, v0.4 |
 | [3.10-video.md](3.10-video.md) | Video and YouTube's overlay player, with SponsorBlock and DeArrow, v0.4 |
 | [4.1-calendars.md](4.1-calendars.md) | Calendars: calendar files and event sites as an agenda, repeating events on each date, in your time zone, with a map and Add to calendar, v0.13 |

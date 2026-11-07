@@ -452,6 +452,7 @@ export default {
   'trash.kind.feeds': 'Feeds',
   'trash.kind.categories': 'Categories',
   'trash.kind.tags': 'Tags',
+  'trash.kind.titles': 'Titles',
   'trash.kind.offline': 'Offline copies',
   'trash.deleteCopiesConfirm': { one: 'Delete this offline copy for good? The item stays; it can be kept offline again.', other: 'Delete these {n} offline copies for good? The items stay; they can be kept offline again.' },
   'trash.column.from': 'From',
@@ -475,6 +476,9 @@ export default {
   'items.markAllConfirm': { one: 'Mark {n} item read?', other: 'Mark {n} items read?' },
 
   'app.notFound': 'Not found',
+  'app.moduleOff.title': '{name} is off',
+  'app.moduleOff.text': 'Its titles are kept as they were. Turn it on again in Settings → Modules.',
+  'app.moduleOff.open': 'Open Modules',
 
   'feedType.Blogs': 'Blog',
 
@@ -498,6 +502,10 @@ export default {
   'add.what.feed': 'A feed',
   'add.what.item': 'An item',
   'add.what.import': 'Import',
+  'add.what.title': 'A title',
+  'add.title.section': 'Section',
+  'add.title.label': 'Find a title for {section}',
+  'add.title.help': 'It opens in the Entertainment tab, where you put it on a list: what you want to get to, what you’re in the middle of, what you’ve finished.',
 
   'addItem.url': 'Page address (optional)',
   'addItem.fill': 'Fill from the page',

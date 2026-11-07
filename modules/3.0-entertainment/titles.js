@@ -1,0 +1,169 @@
+// What you do to a title in the Entertainment tab (3.0.2 to 3.0.4): add one a source
+// found, put it on a list, rate it, write notes about it, favorite it, refresh its
+// details, move it to the Trash. Each is one change through the library, so it syncs as
+// any other. Titles from a source take their key from it (db/keys.js), so a book added on
+// two devices is one book.
+
+import { library } from '../../core/library.js';
+import { keyFor } from '../../db/keys.js';
+import { notify } from '../../core/notices.js';
+import { t } from '../../core/catalog.js';
+import { titleSections, loadPart } from '../../core/modules.js';
+import { serviceUsable } from '../../core/services.js';
+
+/** @typedef {import('../../core/modules.js').ListId} ListId */
+/** @typedef {import('../../core/modules.js').FoundTitle} FoundTitle */
+/** @typedef {import('../../core/modules.js').TitleSectionPlug} TitleSectionPlug */
+
+/** The lists, in the order they show (3.0.3). @type {ListId[]} */
+export const LISTS = ['want', 'doing', 'paused', 'done', 'dropped'];
+
+/** Each list's Titles.Status, as the library keeps it whatever the section calls it. */
+export const STATUS = /** @type {Record<ListId, string>} */ ({ want: 'Want to', doing: 'In progress', paused: 'On hold', done: 'Done', dropped: 'Dropped' });
+
+/** The list a Titles.Status is, or null for none. */
+export const listOf = (/** @type {string | null | undefined} */ status) => LISTS.find((l) => STATUS[l] === status) ?? null;
+
+/** A section by its address (books) or its name (Books), among the modules that are on. */
+export const sectionOf = (/** @type {string | null | undefined} */ slugOrName) => titleSections().find((s) => s.slug === slugOrName || s.section === slugOrName) ?? null;
+
+/** What a list is called in a section: Want to Read, Reading... */
+export const listName = (/** @type {TitleSectionPlug | null} */ section, /** @type {ListId} */ list) => section?.lists[list]?.() ?? t(`entertainment.list.${list}`);
+
+/** Details older than this are read again from the source when the title opens. */
+export const REFRESH_AFTER = 30 * 24 * 3600 * 1000;
+
+/**
+ * The whole status group (sync/spec.js: Status, StatusAt, StartedAt, FinishedAt,
+ * TimesFinished) after a move to a list: starting it notes when; finishing it notes when
+ * and counts one more time. Moving it back doesn't undo when it was started or finished.
+ * @param {ListId | null} list
+ * @param {{ status?: string | null, startedAt?: number | null, finishedAt?: number | null, times?: number | null } | null} before
+ * @param {number} now
+ */
+export function statusChange(list, before, now) {
+  const was = before ?? {};
+  const finishing = list === 'done' && was.status !== STATUS.done;
+  return {
+    Status: list ? STATUS[list] : null,
+    StatusAt: now,
+    StartedAt: was.startedAt ?? (list === 'doing' || finishing ? now : null),
+    FinishedAt: finishing ? now : was.finishedAt ?? null,
+    TimesFinished: (Number(was.times) || 0) + (finishing ? 1 : 0),
+  };
+}
+
+/** The key a title from a source goes in under: a key deleted for good moves along to the next, the same on every device. */
+export async function titleKeyToAdd(/** @type {string} */ source, /** @type {string} */ sourceId) {
+  let key = await keyFor.title(source, sourceId);
+  while (await library.query('titles.deleted', { key })) key = await keyFor.next(key);
+  return key;
+}
+
+const json = (/** @type {unknown} */ v) => (v && typeof v === 'object' && Object.keys(v).length ? JSON.stringify(v) : null);
+
+/** A found title's details, as the about group carries them. @param {FoundTitle} f @param {number | null} refreshedAt */
+const aboutOf = (f, refreshedAt) => ({
+  Name: String(f.name).slice(0, 500), Creator: f.creator ?? null, ReleaseDate: f.releaseDate ?? null, Description: f.description ?? null,
+  ImageURL: f.imageUrl ?? null, ExternalIDs: json(f.externalIds), Details: json({ ...(f.details ?? {}), ...(f.url ? { url: f.url } : {}) }), RefreshedAt: refreshedAt,
+});
+
+/**
+ * Adds a title a source found to one of a section's lists (3.0.2, 3.0.3). One you
+ * already have moves to that list instead, and comes back from the Trash if it was there.
+ * @param {{ section: string, source: string, found: FoundTitle, list: ListId | null, refreshed?: boolean }} args
+ * @returns {Promise<string>} the title's key
+ */
+export async function addTitle({ section, source, found, list, refreshed = false }) {
+  const now = Date.now();
+  const key = await titleKeyToAdd(source, found.sourceId);
+  const had = await library.query('titles.one', { key });
+  if (had) {
+    await library.change([
+      { o: 'set', t: 'Titles', k: key, v: statusChange(list, had, now) },
+      ...(had.trashedAt ? [{ o: /** @type {const} */ ('set'), t: 'Titles', k: key, v: { TrashedAt: null, TrashedWith: null } }] : []),
+    ]);
+    return key;
+  }
+  await library.change([{
+    o: 'put', t: 'Titles', k: key,
+    v: { Section: section, TitleKind: found.kind, Source: source, SourceID: found.sourceId, CreatedAt: now, ...aboutOf(found, refreshed ? now : null), ...statusChange(list, null, now) },
+  }]);
+  if (list) await library.logEvent('title.added', { title: found.name, list: listName(sectionOf(section), list) }, {});
+  return key;
+}
+
+/** Moves a title to a list, or off every list (null). */
+export async function setList(/** @type {any} */ title, /** @type {ListId | null} */ list) {
+  await library.change([{ o: 'set', t: 'Titles', k: title.key, v: statusChange(list, title, Date.now()) }]);
+}
+
+/** Finished it again (3.0.3): one more time, and when. */
+export async function finishedAgain(/** @type {any} */ title) {
+  const now = Date.now();
+  await library.change([{ o: 'set', t: 'Titles', k: title.key, v: { Status: STATUS.done, StatusAt: now, StartedAt: title.startedAt ?? null, FinishedAt: now, TimesFinished: (Number(title.times) || 0) + 1 } }]);
+}
+
+/** Your rating, 1 to 10 (shown as five stars in halves), or null to take it away (3.0.4). */
+export const rate = (/** @type {string} */ key, /** @type {number | null} */ rating) => library.change([{ o: 'set', t: 'Titles', k: key, v: { Rating: rating == null ? null : Math.min(10, Math.max(1, Math.round(rating))) } }]);
+
+export const favorite = (/** @type {string} */ key, on = true) => library.change([{ o: 'set', t: 'Titles', k: key, v: { FavoritedAt: on ? Date.now() : null } }]);
+
+/* ------------------------------------------------------------------ notes */
+
+const escape = (/** @type {string} */ s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
+
+/** Notes as the library keeps them (Titles.Notes, HTML): a paragraph per blank-line-separated part, line breaks kept. Empty: null. */
+export function notesToHtml(/** @type {string} */ text) {
+  const parts = String(text ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return parts.length ? parts.map((p) => `<p>${escape(p).replace(/\n/g, '<br>')}</p>`).join('') : null;
+}
+
+/** Notes back as text to edit. */
+export function notesToText(/** @type {string | null | undefined} */ html) {
+  if (!html) return '';
+  return String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>\s*<p>/gi, '\n\n').replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+}
+
+export const saveNotes = (/** @type {string} */ key, /** @type {string} */ text) => library.change([{ o: 'set', t: 'Titles', k: key, v: { Notes: notesToHtml(text) } }]);
+
+/* ------------------------------------------------------------------ the Trash, and details again */
+
+/** Moves a title to the Trash with Undo; its status, rating and notes come back with it. */
+export async function trashTitle(/** @type {string} */ key, /** @type {string} */ name) {
+  await library.change([{ o: 'set', t: 'Titles', k: key, v: { TrashedAt: Date.now(), TrashedWith: null } }]);
+  await library.logEvent('title.deleted', { title: name }, {});
+  notify(t('entertainment.notice.deleted', { name }), { undo: () => library.change([{ o: 'set', t: 'Titles', k: key, v: { TrashedAt: null, TrashedWith: null } }]) });
+}
+
+/**
+ * Reads a title's details again from its source (3.0.2), when the source can and its
+ * service is on: the about group as one set. Nothing changes when it can't, or the source
+ * no longer knows it.
+ * @param {any} title titles.one
+ * @returns {Promise<'refreshed' | 'gone' | 'unavailable'>}
+ */
+export async function refreshTitle(title) {
+  const plug = sectionOf(title.section)?.sources.find((s) => s.id === title.source) ?? null;
+  if (!plug || (plug.service && !(await serviceUsable(plug.service)))) return 'unavailable';
+  const part = await loadPart(plug.run);
+  if (!part?.refresh) return 'unavailable';
+  const found = await part.refresh(title.sourceId);
+  if (!found) return 'gone';
+  // What the source no longer says is kept as it was: a refresh only adds and corrects.
+  const before = { name: title.name, creator: title.creator, releaseDate: title.released, description: title.description, imageUrl: title.image, url: null, externalIds: parse(title.externalIds), details: parse(title.details) };
+  const merged = /** @type {FoundTitle} */ ({
+    sourceId: title.sourceId, kind: title.kind, name: found.name || before.name, creator: found.creator ?? before.creator, releaseDate: found.releaseDate ?? before.releaseDate,
+    description: found.description ?? before.description, imageUrl: found.imageUrl ?? before.imageUrl, url: found.url ?? /** @type {any} */ (before.details)?.url ?? null,
+    externalIds: { ...(before.externalIds ?? {}), ...(found.externalIds ?? {}) }, details: { ...(before.details ?? {}), ...(found.details ?? {}) },
+  });
+  await library.change([{ o: 'set', t: 'Titles', k: title.key, v: aboutOf(merged, Date.now()) }]);
+  return 'refreshed';
+}
+
+/** A JSON column as an object, or null. */
+export function parse(/** @type {unknown} */ v) {
+  if (v && typeof v === 'object') return /** @type {Record<string, any>} */ (v);
+  try { const o = JSON.parse(String(v ?? '')); return o && typeof o === 'object' ? o : null; } catch { return null; }
+}
