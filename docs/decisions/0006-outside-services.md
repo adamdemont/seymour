@@ -1,5 +1,8 @@
 # 6. Outside services: free keys only, no Reddit or Songkick, no paid search
 
+> **Amended November 8, 2026** by [decision 11](0011-new-direction.md): the rule stands (free keys only, commercial-safe or with permission, shared through the relay with per-device limits). The services for the dropped kinds leave; the social networks, video platforms, forum platforms and Events sources on the Services tab join under the same rule, and every Add sheet says which platforms work and why the others don't. Reddit stays excluded.
+
+
 Decided October 24, 2026; updated October 25 (below) to make every service safe for
 commercial use. The services, their allowances and how each key is set up are in
 [docs/api-access.md](../api-access.md).

@@ -330,8 +330,10 @@ test('the library opens in the tab in charge, a write shows in every tab, and su
   await context.close();
 });
 
+// Items are dated within the last few hours, newest last in the list, so date-range tests
+// hold on any day (they used to carry fixed November dates and expired on November 8).
 const rssWith = (/** @type {string[]} */ titles) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Field Notes</title><link>https://fieldnotes.example/</link>
-${titles.map((t, i) => `<item><title>${t}</title><link>https://fieldnotes.example/p/${i}?utm_source=rss&amp;id=${i}</link><guid>fn-${t}</guid><pubDate>Mon, 0${i + 1} Nov 2026 09:00:00 GMT</pubDate>
+${titles.map((t, i) => `<item><title>${t}</title><link>https://fieldnotes.example/p/${i}?utm_source=rss&amp;id=${i}</link><guid>fn-${t}</guid><pubDate>${new Date(Date.now() - (titles.length - i) * 3600_000).toUTCString()}</pubDate>
 <description><![CDATA[<p>About ${t}.</p><img src="https://px.example/pixel.gif" width="1" height="1"><script>alert(1)</script>]]></description></item>`).join('')}
 </channel></rss>`;
 

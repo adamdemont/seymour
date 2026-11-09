@@ -1,5 +1,8 @@
 # Seymour data model
 
+> **Status, November 8, 2026.** The product was redesigned on November 8 ([decision 11](decisions/0011-new-direction.md)). The tables below are the first build's; they are replaced in slice R1 by one core Items table plus a detail table per section (ArticleDetails, EventDetails, ThreadDetails with ThreadPosts, PostDetails, EpisodeDetails, VideoDetails), People, Moments, Up next, saved views, muted words, Tasks and Projects, with migrations that keep existing libraries. The Trash, sync keys, running totals and search design stand.
+
+
 How a Seymour library is stored: every table, what each column holds, what syncs between
 devices, and why it differs from the Core, Taxonomy, Feeds and Entertainment templates it
 started from. Written in Phase 1 (October 2026) and updated on October 27 for the Trash,

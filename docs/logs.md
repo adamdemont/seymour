@@ -1,5 +1,8 @@
 # Seymour logs
 
+> **Status, November 8, 2026.** The Logs tab is gone ([decision 11](decisions/0011-new-direction.md)). The catalog below (each problem, its message, its tip and its fix) drives Needs attention, built in slice R2; the developer log under Settings → Advanced keeps the levels and areas, off by default. This document is rewritten when Needs attention is built.
+
+
 How Seymour records what happens, and how the Logs tab shows it, so that when something
 goes wrong you can see what happened and fix it in one step. Written in Phase 1
 (October 2026), with [decision 3](decisions/0003-logs.md); Phase 3 builds it.

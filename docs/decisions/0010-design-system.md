@@ -1,5 +1,8 @@
 # 10. The design system
 
+> **Amended November 8, 2026** by [decision 11](0011-new-direction.md): the design system stays; the screens it dresses are the Seymour Navigation prototype's, described in [screens.md](../screens.md), not the first build's.
+
+
 Decided October 29, 2026: you left the remaining calls to me ("design it the best you see
 possible"). The design system is a Claude design artifact with a brand book, a guide and a
 live preview for each component, and the logos and icons; its tokens and the code that
