@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-Seymour: a local-first, offline-ready feed reader PWA. Follow RSS, YouTube, podcasts and more; organize by Category, Subcategory and Topic; your data stays on your devices and in your own cloud storage.
+Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); the app at seymourfeeds.com is the first build, being replaced slice by slice ([docs/releases.md](docs/releases.md)).
 
 Logo, app icons and how to use them: [brand/](brand/README.md).
 
@@ -17,7 +17,7 @@ How a library is stored, table by table: [docs/data-model.md](docs/data-model.md
 
 Every screen, its address, and where each feature lives: [docs/screens.md](docs/screens.md).
 The core flows, step by step: [docs/flows.md](docs/flows.md).
-The core's spec, with the acceptance checks each release must pass, and the template for each module's: [docs/modules/](docs/modules/).
+The core's and each section's spec, with the acceptance checks each slice must pass: [docs/modules/](docs/modules/).
 
 Colors, type, spacing and the contrast checks: [design/](design/README.md).
 

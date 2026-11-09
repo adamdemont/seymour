@@ -1,5 +1,8 @@
 # 8. The Trash, item types and resubscribing in the data model
 
+> **Amended November 8, 2026** by [decision 11](0011-new-direction.md): an item's type becomes its section (Articles, Events, Forums, Social, Podcasts, Videos) plus a kind within the section (post, newsletter issue, liveblog; boost, reply; trailer, bonus; short, live, premiere), still taken from the feed unless the content or the person says otherwise. The Trash, deleted-stays-deleted and resubscribing rules stand; the data model is rewritten in slice R1.
+
+
 Decided October 27, 2026. It updates [decision 4](0004-sync.md) for the Features tab's
 Trash (0.1.1), deleted items staying deleted (0.1.2), resubscribing (0.4.17), per-item
 types (0.4.6, 0.4.18) and the new modules. The full design is in

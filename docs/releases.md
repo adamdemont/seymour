@@ -4,6 +4,16 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## R0 — realign (November 9, 2026)
+
+Nothing changes in the app. The product was redesigned on November 8 (the Plan's New
+direction tab, [decision 11](decisions/0011-new-direction.md)); this slice rewrites the
+repository's documents to it: [screens.md](screens.md), [flows.md](flows.md), the section
+specs in [modules/](modules/README.md), [features.json](features.json) (314 rows, 308 v1),
+the decision records, and status notes on the engine documents that slice R1 rewrites.
+The first build below (v0.1 to v0.17) stays live at seymourfeeds.com until the rebuild's
+slices replace it; its history here is kept as it was.
+
 ## v0.17 — podcasts and channels in Entertainment (in progress)
 
 - **Your podcasts and channels, on lists.** Every podcast and every YouTube, PeerTube or

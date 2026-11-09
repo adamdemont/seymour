@@ -1,5 +1,8 @@
 # Seymour architecture
 
+> **Status, November 8, 2026.** The product was redesigned on November 8 ([decision 11](decisions/0011-new-direction.md)); this document describes the engine the rebuild keeps (the library, sync, the relay, security, the code layout) and the first build's module interface. It is rewritten in slice R1 for the section model (one Items table plus a detail table per section) and the always-present sections; until then, where it and decision 11 disagree, decision 11 wins. The screens are in [screens.md](screens.md), the flows in [flows.md](flows.md), the section specs in [modules/](modules/README.md).
+
+
 How Seymour is put together: the parts that run on each device, the two that Seymour runs
 itself, how a module plugs into the core and how it's switched off, the hooks a Premium
 tier would use, and the code, tools and checks Phase 3 starts from. Written at the end of
