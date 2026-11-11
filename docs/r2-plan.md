@@ -39,13 +39,18 @@ request.
 | `carryOver` (a snapshot replacing the library) | `Feeds`, `OfflineItems`, feed fetch columns, `feed:` subjects | `Sources` and its fetch columns, `OfflineCopies`, `source:` subjects; plus `EpisodePeople`, `ItemOutLinks` and `ThreadPosts`, which triggers rebuild or this device fetches again |
 | The logbook (`db/logbook.js`) and `docs/logs.md` | `FeedID` in Problems, Logs and Requests | `SourceID` |
 | Device-only writes (`DEVICE_KEYS`, `DEVICE_COLUMNS`) | `Feeds` fetch columns | `Sources` fetch columns |
-| `sync/testing.js` `syncDevice` | `db/testing.js` | The same harness on `db/v2/testing.js`, so every syncer test also runs on version 2 |
+| `sync/testing.js` `syncDevice` | `db/testing.js` | `db/v2/testing.js` has its own `syncDevice` on version 2 (done); R2 moves the random multi-device runs onto it |
+| `LibraryOps.offline`'s recent-reading cache | `OfflineItems`, `Feeds.FullText`, `Items.WordCount` | Rewritten with the reader in R3, on `OfflineCopies` and `ArticleDetails` |
 
 The order is:
 
 1. Make the library worker take a schema profile (rules, totals, search, carry-over, log
-   columns), with version 1 as the default. All of today's tests must still pass.
-2. Add the version 2 profile, and run the syncer tests on version 2 too.
+   columns), with version 1 as the default. All of today's tests must still pass. **Done
+   November 11**: `workers/profile-v1.js`; the logbook takes its source column.
+2. Add the version 2 profile, and run the syncer on version 2. **Done November 11**:
+   `db/v2/profile.js`. `db/v2/sync.test.js` syncs two version 2 devices through a folder
+   with the library worker's own operations, then a third joins from a snapshot and ends
+   identical, with search, links and Context working.
 3. Build the frame's screens on version 2's queries.
 4. Switch the app over and delete version 1.
 

@@ -17,6 +17,8 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
 | [`db/v2/people.js`](../db/v2/people.js) | Keys for your answers about people |
 | [`db/v2/totals.js`](../db/v2/totals.js) | The running totals counted again from the items |
+| [`db/v2/profile.js`](../db/v2/profile.js) | Version 2 for the library worker: what a snapshot leaves out, search, totals |
+| [`db/v2/sync.test.js`](../db/v2/sync.test.js) | Version 2 through the whole sync path, a new device starting from a snapshot |
 | [`db/v2/trash.js`](../db/v2/trash.js) | Restoring with what went alongside, and emptying the Trash (favorites kept) |
 | [`db/v2/schema.test.js`](../db/v2/schema.test.js) | Checks everything below (`npm test`) |
 | [`docs/data-model-v1.md`](data-model-v1.md) | The first build's model, kept until slice R2 moves the app onto this one |
