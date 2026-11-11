@@ -4,10 +4,31 @@
 // suggestions you can answer), mentions from links inside items, the same subject from
 // your categories and tags, and Yours from your own tasks and notes.
 //
-// Each group leaves out what an earlier group already showed, so an item appears once.
+// Every query starts from the one item and follows indexes, so the panel costs the same in
+// a library of 100 items or 100,000 (db/v2/measure.js). Each group leaves out what an
+// earlier group already showed, so an item appears once.
 
-const ROW = `i.ID AS id, i.Section AS section, i.Kind AS kind, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt,
-  i.SourceID AS sourceId, i.CategoryID AS categoryId`;
+const SECTIONS = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
+const COLS = 'ID AS id, Section AS section, Kind AS kind, Title AS title, Author AS author, PublishedAt AS publishedAt, SourceID AS sourceId, CategoryID AS categoryId';
+const ICOLS = COLS.replace(/(\w+) AS/g, 'i.$1 AS');
+
+// The items a person's confirmed identities point to (ItemPeople, one person at a time):
+// each identity is one indexed lookup, so a prolific byline never means reading every item.
+function itemsOfPerson(/** @type {any} */ db, /** @type {number} */ personId, /** @type {number} */ exceptId) {
+  const ids = new Set();
+  for (const x of db.selectObjects("SELECT Kind, Value, SourceID FROM PersonIdentities WHERE PersonID = ? AND Answer = 'Yes'", [personId])) {
+    const found = x.Kind === 'Account' ? db.selectValues('SELECT ItemID FROM PostDetails WHERE lower(Account) = ?', [x.Value])
+      : x.Kind === 'Guest' || x.Kind === 'Host' ? db.selectValues('SELECT ItemID FROM EpisodePeople WHERE NameKey = ?', [x.Value])
+      : x.SourceID == null ? db.selectValues('SELECT ID FROM Items WHERE AuthorKey = ? AND Author IS NOT NULL', [x.Value])
+      : db.selectValues('SELECT ID FROM Items WHERE AuthorKey = ? AND Author IS NOT NULL AND SourceID = ?', [x.Value, x.SourceID]);
+    for (const id of found) if (id !== exceptId) ids.add(id);
+  }
+  if (!ids.size) return { bySection: {}, newest: [] };
+  const list = JSON.stringify([...ids]);
+  const bySection = Object.fromEntries(db.selectArrays('SELECT Section, count(*) FROM Items WHERE ID IN (SELECT value FROM json_each(?)) AND NOT InTrash GROUP BY 1', [list]));
+  const newest = db.selectObjects(`SELECT ${COLS} FROM Items WHERE ID IN (SELECT value FROM json_each(?)) AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 20`, [list]);
+  return { bySection, newest };
+}
 
 /**
  * Everything the panel shows for one item.
@@ -16,6 +37,9 @@ const ROW = `i.ID AS id, i.Section AS section, i.Kind AS kind, i.Title AS title,
  * @param {{ perGroup?: number }} [options]
  */
 export function contextFor(db, itemId, { perGroup = 3 } = {}) {
+  const me = db.selectObject(`SELECT i.ID, i.Section, i.SourceID, i.CategoryID, i.AuthorKey, i.StoryHash, c.ParentID AS ParentCat
+    FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE i.ID = ?`, [itemId]);
+  if (!me) return null;
   const seen = new Set([itemId]);
   const take = (/** @type {any[]} */ rows, n = perGroup) => {
     const out = [];
@@ -27,61 +51,67 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
     }
     return out;
   };
+  const personItems = (/** @type {number} */ personId) => itemsOfPerson(db, personId, itemId);
 
-  const people = db.selectObjects(`SELECT DISTINCT p.ID AS id, p.Name AS name, p.FollowedAt AS followedAt
-    FROM ItemPeople ip JOIN People p ON p.ID = ip.PersonID WHERE ip.ItemID = ? AND p.TrashedAt IS NULL ORDER BY p.Name`, [itemId])
-    .map((p) => {
-      const others = db.selectObjects(`SELECT DISTINCT ${ROW} FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID
-        WHERE ip.PersonID = ? AND i.ID <> ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC`, [p.id, itemId]);
-      const bySection = {};
-      for (const o of others) bySection[o.section] = (bySection[o.section] ?? 0) + 1;
-      return { ...p, confirmed: true, bySection, items: take(others) };
-    });
+  // People: whose confirmed identities this item matches (its byline, account or guests).
+  const people = db.selectObjects(`SELECT DISTINCT p.ID AS id, p.Name AS name, p.FollowedAt AS followedAt FROM (
+      SELECT x.PersonID FROM PersonIdentities x WHERE x.Kind IN ('Byline', 'Channel') AND x.Value = ?2 AND x.Answer = 'Yes' AND (x.SourceID IS NULL OR x.SourceID = ?3)
+      UNION SELECT x.PersonID FROM PostDetails d JOIN PersonIdentities x ON x.Kind = 'Account' AND x.Value = lower(d.Account) AND x.Answer = 'Yes' WHERE d.ItemID = ?1
+      UNION SELECT x.PersonID FROM EpisodePeople e JOIN PersonIdentities x ON x.Kind IN ('Guest', 'Host') AND x.Value = e.NameKey AND x.Answer = 'Yes' WHERE e.ItemID = ?1
+    ) m JOIN People p ON p.ID = m.PersonID WHERE p.TrashedAt IS NULL ORDER BY p.Name`, [itemId, me.AuthorKey ?? '', me.SourceID])
+    .map((p) => { const { bySection, newest } = personItems(p.id); return { ...p, confirmed: true, bySection, items: take(newest) }; });
 
-  // Suggestions about this item's own byline or guests: shown as "Maybe by", with Yes and No.
-  const suggested = db.selectObjects(`SELECT DISTINCT s.PersonID AS id, p.Name AS name, s.Kind AS kind, s.Value AS value, s.SourceID AS sourceId
-    FROM PersonSuggestions s JOIN People p ON p.ID = s.PersonID JOIN Items i ON i.ID = ?
-    WHERE (s.Kind = 'Byline' AND s.Value = i.AuthorKey AND s.SourceID IS i.SourceID)
-       OR (s.Kind = 'Guest' AND s.SourceID IS i.SourceID AND EXISTS (SELECT 1 FROM EpisodeDetails e, json_each(e.People) j
-           WHERE e.ItemID = i.ID AND lower(trim(j.value ->> 'name')) = s.Value))`, [itemId])
-    .filter((s) => !people.some((p) => p.id === s.id))
-    .map((s) => {
-      const others = db.selectObjects(`SELECT DISTINCT ${ROW} FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID
-        WHERE ip.PersonID = ? AND i.ID <> ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC`, [s.id, itemId]);
-      return { ...s, confirmed: false, items: take(others) };
-    });
+  // Suggestions about this item's own byline or guests: a person whose name, or one of whose
+  // confirmed identities, matches, where you haven't answered. Shown as "Maybe by".
+  const known = new Set(people.map((p) => p.id));
+  const suggested = db.selectObjects(`WITH mine AS (
+      SELECT 'Byline' AS Kind, ?2 AS Value, ?3 AS SourceID WHERE ?2 <> ''
+      UNION SELECT 'Guest', NameKey, ?3 FROM EpisodePeople WHERE ItemID = ?1
+    ), matches AS (
+      SELECT mine.*, p.ID AS PersonID FROM mine JOIN People p ON lower(trim(p.Name)) = mine.Value AND p.TrashedAt IS NULL
+      UNION SELECT mine.*, x.PersonID FROM mine JOIN PersonIdentities x ON x.Value = mine.Value AND x.Answer = 'Yes'
+        AND x.Kind IN ('Byline', 'Guest', 'Host', 'Channel') AND x.PersonID IS NOT NULL
+    )
+    SELECT DISTINCT m.PersonID AS id, p.Name AS name, m.Kind AS kind, m.Value AS value, m.SourceID AS sourceId
+    FROM matches m JOIN People p ON p.ID = m.PersonID
+    WHERE NOT EXISTS (SELECT 1 FROM PersonIdentities a WHERE a.Kind = m.Kind AND a.Value = m.Value AND (a.SourceID IS NULL OR a.SourceID IS m.SourceID))
+    ORDER BY p.Name`, [itemId, me.AuthorKey ?? '', me.SourceID])
+    .filter((s) => !known.has(s.id))
+    .map((s) => ({ ...s, confirmed: false, items: take(personItems(s.id).newest) }));
 
-  const linksOut = take(db.selectObjects(`SELECT DISTINCT ${ROW}, 'out' AS direction FROM ItemLinks l JOIN Items i ON i.ID = l.ToID
-    WHERE l.FromID = ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC`, [itemId]), 50);
-  const linksIn = take(db.selectObjects(`SELECT DISTINCT ${ROW}, 'in' AS direction FROM ItemLinks l JOIN Items i ON i.ID = l.FromID
-    WHERE l.ToID = ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC`, [itemId]), 50);
+  const linksOut = take(db.selectObjects(`SELECT DISTINCT ${ICOLS}, 'out' AS direction FROM ItemOutLinks o JOIN Items i ON i.URLKey = o.URLKey
+    WHERE o.ItemID = ? AND i.ID <> o.ItemID AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 50`, [itemId]), 50);
+  const linksIn = take(db.selectObjects(`SELECT DISTINCT ${ICOLS}, 'in' AS direction FROM Items me JOIN ItemOutLinks o ON o.URLKey = me.URLKey
+    JOIN Items i ON i.ID = o.ItemID WHERE me.ID = ? AND me.URLKey IS NOT NULL AND i.ID <> me.ID AND NOT i.InTrash
+    ORDER BY i.PublishedAt DESC LIMIT 50`, [itemId]), 50);
 
   // The same story from another source, or cross-posted: shown once, as "Also in" (0.11).
-  const alsoIn = take(db.selectObjects(`SELECT ${ROW} FROM Items me JOIN Items i ON i.StoryHash = me.StoryHash AND i.ID <> me.ID
-    WHERE me.ID = ? AND me.StoryHash IS NOT NULL AND NOT i.InTrash ORDER BY i.PublishedAt`, [itemId]), 10);
+  const alsoIn = me.StoryHash == null ? [] : take(db.selectObjects(`SELECT ${COLS} FROM Items WHERE StoryHash = ? AND ID <> ? AND NOT InTrash
+    ORDER BY PublishedAt LIMIT 10`, [me.StoryHash, itemId]), 10);
 
-  // Other sections with the same subcategory first, then the same category, then a shared tag.
-  const sameSubject = take(db.selectObjects(`WITH me AS (
-      SELECT i.ID, i.Section, i.CategoryID, c.ParentID AS ParentCat FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE i.ID = ?
-    )
-    SELECT ${ROW},
-      CASE WHEN i.CategoryID = me.CategoryID THEN 'category'
-           WHEN me.CategoryID IS NOT NULL AND (i.CategoryID = me.ParentCat OR c.ParentID = coalesce(me.ParentCat, me.CategoryID)) THEN 'parent'
-           ELSE 'tag' END AS why,
-      (SELECT t.Name FROM ItemTags a JOIN ItemTags b ON b.TagID = a.TagID JOIN Tags t ON t.ID = a.TagID
-        WHERE a.ItemID = me.ID AND b.ItemID = i.ID AND t.TrashedAt IS NULL ORDER BY t.Name LIMIT 1) AS tag
-    FROM me JOIN Items i ON i.Section <> me.Section AND NOT i.InTrash AND i.MutedAt IS NULL
-    LEFT JOIN Categories c ON c.ID = i.CategoryID
-    WHERE (me.CategoryID IS NOT NULL AND (i.CategoryID = me.CategoryID OR i.CategoryID = me.ParentCat OR c.ParentID = coalesce(me.ParentCat, me.CategoryID)))
-       OR EXISTS (SELECT 1 FROM ItemTags a JOIN ItemTags b ON b.TagID = a.TagID WHERE a.ItemID = me.ID AND b.ItemID = i.ID)
-    ORDER BY CASE why WHEN 'category' THEN 0 WHEN 'parent' THEN 1 ELSE 2 END, i.PublishedAt DESC
-    LIMIT 40`, [itemId]), perGroup + 1);
+  // Other sections: the same subcategory, then the same category, then a shared tag.
+  const others = SECTIONS.filter((s) => s !== me.Section);
+  const n = perGroup + 1;
+  const newestIn = (/** @type {number[]} */ cats) => cats.length === 0 ? [] : db.selectObjects(
+    cats.flatMap((c) => others.map((s) => `SELECT * FROM (SELECT ${COLS} FROM Items WHERE CategoryID = ${c} AND Section = '${s}'
+      AND NOT InTrash AND MutedAt IS NULL ORDER BY PublishedAt DESC LIMIT ${n})`)).join(' UNION ALL ') + ` ORDER BY publishedAt DESC LIMIT ${n * 4}`);
+  const top = me.CategoryID == null ? null : (me.ParentCat ?? me.CategoryID);
+  const family = top == null ? [] : [top, ...db.selectValues('SELECT ID FROM Categories WHERE ParentID = ? AND TrashedAt IS NULL', [top])]
+    .filter((c) => c !== me.CategoryID);
+  const tagged = db.selectObjects(`SELECT ${ICOLS}, t.Name AS tag FROM ItemTags mine JOIN Tags t ON t.ID = mine.TagID AND t.TrashedAt IS NULL
+    JOIN ItemTags o ON o.TagID = mine.TagID JOIN Items i ON i.ID = o.ItemID
+    WHERE mine.ItemID = ? AND i.Section <> ? AND NOT i.InTrash AND i.MutedAt IS NULL ORDER BY i.PublishedAt DESC LIMIT ${n * 4}`, [itemId, me.Section]);
+  const sameSubject = take([
+    ...(me.CategoryID == null ? [] : newestIn([me.CategoryID]).map((r) => ({ ...r, why: 'category', tag: null }))),
+    ...newestIn(family).map((r) => ({ ...r, why: 'parent', tag: null })),
+    ...tagged.map((r) => ({ ...r, why: 'tag' })),
+  ], n);
 
   const tasks = db.selectObjects(`SELECT ID AS id, Title AS title, Status AS status, DueAt AS dueAt FROM Tasks
     WHERE FromItemID = ? AND TrashedAt IS NULL ORDER BY Status IN ('Done', 'Dropped'), coalesce(DueAt, 9e15)`, [itemId]);
   const moments = db.selectValue('SELECT count(*) FROM Moments WHERE ItemID = ? AND TrashedAt IS NULL', [itemId]);
 
-  const count = people.reduce((n, p) => n + p.items.length, 0) + suggested.reduce((n, s) => n + s.items.length, 0)
+  const count = people.reduce((k, p) => k + p.items.length, 0) + suggested.reduce((k, s) => k + s.items.length, 0)
     + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0);
   return { count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments } };
 }
