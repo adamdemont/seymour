@@ -1,0 +1,142 @@
+// From what the feed reader parsed (core/feed-parse.js) to what the write layer stores
+// (db/v2/store.js, storeFetched): one function per section, so each section slice (R3 to
+// R7) starts from a tested mapping and adds what its own fetcher learns (an event's
+// status, a video's views, a post's content warning).
+//
+// HTML is passed through `clean`, the sanitizer the library uses (security/), before it's
+// stored; the default here leaves it as it is, for tests. An entry a section can't use (an
+// episode with no audio, an event with no date) gives null, and the caller logs it.
+
+/** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
+/** @typedef {import('./store.js').Fetched} Fetched */
+
+// The parser keeps a namespaced element as text, as { '#': text, '@attr': ... }, or as a
+// list of either.
+const list = (/** @type {any} */ v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
+const txt = (/** @type {any} */ v) => { const x = list(v)[0]; return x == null ? null : typeof x === 'object' ? (x['#'] ?? null) : String(x); };
+const attr = (/** @type {any} */ v, /** @type {string} */ name) => { const x = list(v)[0]; return x && typeof x === 'object' ? (x[`@${name}`] ?? null) : null; };
+const int = (/** @type {any} */ v) => { const n = Number.parseInt(String(v ?? ''), 10); return Number.isFinite(n) ? n : null; };
+const yes = (/** @type {any} */ v) => /^(true|yes|explicit)$/i.test(String(v ?? '').trim());
+const plain = (/** @type {string | null} */ html) => (html ?? '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+const wordCount = (/** @type {string | null} */ html) => { const w = plain(html).trim(); return w ? w.split(/\s+/).length : 0; };
+
+/**
+ * What every section shares.
+ * @param {ParsedItem} p
+ * @param {{ now: number, clean?: (html: string) => string }} o
+ * @returns {Fetched}
+ */
+function common(p, { now, clean = (h) => h }) {
+  const media = p.media ?? null;
+  return {
+    externalId: p.externalId,
+    title: p.name,
+    author: p.author,
+    url: p.url,
+    publishedAt: p.publishedAt || now, // a feed with no dates: when it arrived
+    changedAt: p.updatedAt,
+    summary: p.summary == null ? null : clean(p.summary),
+    content: p.content == null ? null : clean(p.content),
+    imageUrl: p.image,
+    media,
+    commentsUrl: p.commentsUrl,
+    sensitive: !!media?.some((m) => m.sensitive),
+  };
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, sourceKind?: string }} o @returns {Fetched} */
+export function articleFrom(p, o) {
+  const f = common(p, o);
+  const text = f.content ?? f.summary;
+  const comments = int(txt(p.extra['slash:comments'])) ?? int(txt(p.extra['thr:total']));
+  return {
+    ...f,
+    kind: o.sourceKind === 'Newsletter' ? 'Newsletter issue' : /\blive ?blog\b|\blive:/i.test(p.name) ? 'Liveblog' : 'Post',
+    details: { WordCount: wordCount(text) || null, HasImages: /<img\b/i.test(text ?? '') || !!f.media?.length, CommentCount: comments },
+  };
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string }} o @returns {Fetched | null} */
+export function episodeFrom(p, o) {
+  const audio = p.enclosure && (!p.enclosure.type || /^(audio|video)\//.test(p.enclosure.type)) ? p.enclosure : null;
+  if (!audio) return null;
+  const type = String(txt(p.extra['itunes:episodeType']) ?? 'full').toLowerCase();
+  const people = list(p.extra['podcast:person']).map((x) => ({ name: (typeof x === 'object' ? x['#'] : String(x))?.trim(), role: (typeof x === 'object' ? x['@role'] : null) ?? 'host', href: typeof x === 'object' ? x['@href'] ?? null : null }))
+    .filter((x) => x.name);
+  return {
+    ...common(p, o),
+    kind: type === 'trailer' ? 'Trailer' : type === 'bonus' ? 'Bonus' : 'Full',
+    details: {
+      AudioURL: audio.url, AudioType: audio.type, AudioBytes: audio.bytes, DurationSeconds: p.duration,
+      Season: int(txt(p.extra['itunes:season'])), Number: int(txt(p.extra['itunes:episode'])), IsExplicit: yes(txt(p.extra['itunes:explicit'])),
+      TranscriptURL: p.transcriptUrl ?? attr(p.extra['podcast:transcript'], 'url'), ChaptersURL: p.chaptersUrl ?? attr(p.extra['podcast:chapters'], 'url'),
+      People: people.length ? people : null,
+    },
+  };
+}
+
+/** The platform and its id for a video, from the feed's own id or the page address. */
+export function videoIdOf(/** @type {ParsedItem} */ p, /** @type {string | null} */ platform) {
+  const yt = txt(p.extra['yt:videoId']) ?? p.url?.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/)?.[1];
+  if (yt) return { platform: 'YouTube', id: yt };
+  const vimeo = p.url?.match(/vimeo\.com\/(?:.*\/)?(\d+)/)?.[1];
+  if (vimeo) return { platform: 'Vimeo', id: vimeo };
+  const peertube = p.url?.match(/\/(?:videos\/watch|w)\/([\w-]+)/)?.[1];
+  if (peertube) return { platform: platform ?? 'PeerTube', id: peertube };
+  return null;
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, platform?: string | null }} o @returns {Fetched | null} */
+export function videoFrom(p, o) {
+  const v = videoIdOf(p, o.platform ?? null);
+  if (!v) return null;
+  const kind = /\/shorts\//.test(p.url ?? '') || p.videoKind === 'Short' ? 'Short' : p.videoKind === 'Live' ? 'Live' : p.videoKind === 'Premiere' ? 'Premiere' : 'Video';
+  return { ...common(p, o), kind, details: { Platform: v.platform, VideoID: v.id, DurationSeconds: p.duration } };
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string }} o @returns {Fetched | null} */
+export function eventFrom(p, o) {
+  if (p.startTime == null) return null;
+  const ical = /** @type {any} */ (p.extra.ical) ?? {};
+  const f = common(p, o);
+  const words = plain(`${f.summary ?? ''} ${f.content ?? ''}`);
+  return {
+    ...f,
+    kind: 'Event',
+    details: {
+      StartsAt: p.startTime, EndsAt: p.endTime, IsAllDay: p.allDay, TimeZone: ical.zone ?? null, Place: p.location,
+      Recurrence: ical.recurrence?.length ? ical.recurrence.join('\n') : null,
+      // Only when the listing says so plainly: "free" as a word, not "free parking".
+      Cost: /\bfree\b(?!\s+(parking|wi-?fi|coffee|snacks))/i.test(words) ? 'Free' : null,
+    },
+  };
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, forum?: string | null }} o @returns {Fetched} */
+export function threadFrom(p, o) {
+  const replies = int(txt(p.extra['slash:comments'])) ?? int(txt(p.extra['thr:total'])) ?? int(txt(p.extra['discourse:topicReplyCount'])) ?? 0;
+  return {
+    ...common(p, o),
+    kind: 'Thread',
+    details: { Forum: o.forum ?? null, Board: p.categories[0] ?? null, Replies: replies, LastActivityAt: p.updatedAt ?? (p.publishedAt || o.now) },
+  };
+}
+
+/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, network: string, account: string }} o @returns {Fetched} */
+export function postFrom(p, o) {
+  const f = common(p, o);
+  const text = `${f.summary ?? ''}${f.content ?? ''}`;
+  // Mastodon's and others' feeds list hashtags as categories; the text carries the rest.
+  const tags = new Set(p.categories.map((c) => c.replace(/^#/, '').toLowerCase()));
+  for (const m of plain(text).matchAll(/(?:^|\s)#([\p{L}\p{N}_]{2,64})/gu)) tags.add(m[1].toLowerCase());
+  const media = f.media ?? [];
+  return {
+    ...f,
+    author: f.author ?? o.account,
+    kind: media.length ? 'Photo' : /<a\b/i.test(text) ? 'Link' : 'Post',
+    details: { Network: o.network, Account: o.account, Hashtags: tags.size ? [...tags] : null, HasAltText: media.length > 0 && media.every((m) => m.alt) },
+  };
+}
+
+/** The mapping for a source's section. */
+export const FROM_FEED = { Articles: articleFrom, Podcasts: episodeFrom, Videos: videoFrom, Events: eventFrom, Forums: threadFrom, Social: postFrom };

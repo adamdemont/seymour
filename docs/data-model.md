@@ -10,6 +10,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/schema.sql`](../db/v2/schema.sql) | The schema, version 2, with a comment on every column |
 | [`db/v2/sync-spec.js`](../db/v2/sync-spec.js) | What syncs, table by table, for the one merge engine ([`sync/merge.js`](../sync/merge.js)) |
 | [`db/v2/store.js`](../db/v2/store.js) | The write layer: what sources send and what you do, as the changes that sync |
+| [`db/v2/from-feed.js`](../db/v2/from-feed.js) | From what the feed reader parsed to what the write layer stores, per section |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
 | [`db/v2/people.js`](../db/v2/people.js) | Keys for your answers about people |
@@ -264,6 +265,13 @@ links as keys). Slice R2 hands them to the worker unchanged.
   `Items.StoryHash`, and the source's filing (set here so the filing trigger doesn't run
   again). Sent again when the source changes it, the put replaces what the source sent and
   keeps what you chose; a column the source didn't send takes the schema's default.
+- **From a feed to an item** (`db/v2/from-feed.js`): one mapping per section from what
+  the feed reader parsed. An episode's audio, season, number, kind, people, transcript and
+  chapters; a video's platform and id from the feed or its address, and Shorts; an event's
+  start, end, time zone, place and repeats, and "free" only when it says so; an article's
+  word count, images and comments; a thread's board and replies; a post's account and
+  hashtags. An entry a section can't use (an episode with no audio) gives nothing, and the
+  caller logs it. Each section slice adds what its own fetcher learns.
 - **What you do** is a set to its own group: read (one change for many items), progress
   (coalesced), favorite and Done, mute, filing, Going, a thread's read point and follow,
   tags and Up next (link rows switched on and off), the Trash, answers about people,
