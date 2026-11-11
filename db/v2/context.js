@@ -115,3 +115,48 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
     + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0);
   return { count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments } };
 }
+
+/**
+ * A source page's "Also by them" (0.11.2): the people behind this source's items, from the
+ * identities you confirmed, and the other sources their work comes from, followed or
+ * not; and sources that carry the same stories (cross-posting, Items.StoryHash).
+ * @param {any} db
+ * @param {number} sourceId
+ */
+export function alsoByThem(db, sourceId) {
+  const people = db.selectObjects(`SELECT DISTINCT p.ID AS id, p.Name AS name, p.FollowedAt AS followedAt FROM People p
+    WHERE p.TrashedAt IS NULL AND p.ID IN (
+      SELECT x.PersonID FROM PersonIdentities x WHERE x.Answer = 'Yes' AND x.SourceID = ?1
+      UNION SELECT x.PersonID FROM PersonIdentities x JOIN Items i ON i.AuthorKey = x.Value AND i.Author IS NOT NULL
+        WHERE x.Answer = 'Yes' AND x.SourceID IS NULL AND x.Kind IN ('Byline', 'Channel') AND i.SourceID = ?1
+      UNION SELECT x.PersonID FROM PersonIdentities x JOIN EpisodePeople e ON e.NameKey = x.Value JOIN Items i ON i.ID = e.ItemID
+        WHERE x.Answer = 'Yes' AND x.Kind IN ('Guest', 'Host') AND i.SourceID = ?1
+      UNION SELECT x.PersonID FROM PersonIdentities x JOIN PostDetails d ON lower(d.Account) = x.Value JOIN Items i ON i.ID = d.ItemID
+        WHERE x.Answer = 'Yes' AND x.Kind = 'Account' AND i.SourceID = ?1)
+    ORDER BY p.Name`, [sourceId])
+    .map((p) => {
+      const { newest } = itemsOfPerson(db, p.id, -1);
+      const ids = [...new Set(itemsOfPersonAll(db, p.id))];
+      const sources = ids.length ? db.selectObjects(`SELECT s.ID AS id, s.Name AS name, s.Section AS section, s.TrashedAt IS NULL AS following, count(*) AS items
+        FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE i.ID IN (SELECT value FROM json_each(?)) AND s.ID <> ? GROUP BY s.ID ORDER BY count(*) DESC, s.Name`,
+        [JSON.stringify(ids), sourceId]) : [];
+      return { ...p, sources, newest: newest.slice(0, 3) };
+    });
+  const crossPosted = db.selectObjects(`SELECT s.ID AS id, s.Name AS name, s.Section AS section, count(DISTINCT mine.StoryHash) AS stories
+    FROM Items mine JOIN Items other ON other.StoryHash = mine.StoryHash AND other.SourceID <> mine.SourceID
+    JOIN Sources s ON s.ID = other.SourceID
+    WHERE mine.SourceID = ? AND mine.StoryHash IS NOT NULL GROUP BY s.ID ORDER BY stories DESC LIMIT 10`, [sourceId]);
+  return { people, crossPosted };
+}
+
+/** Every item id a person's confirmed identities point to. */
+function itemsOfPersonAll(/** @type {any} */ db, /** @type {number} */ personId) {
+  const out = [];
+  for (const x of db.selectObjects("SELECT Kind, Value, SourceID FROM PersonIdentities WHERE PersonID = ? AND Answer = 'Yes'", [personId])) {
+    out.push(...(x.Kind === 'Account' ? db.selectValues('SELECT ItemID FROM PostDetails WHERE lower(Account) = ?', [x.Value])
+      : x.Kind === 'Guest' || x.Kind === 'Host' ? db.selectValues('SELECT ItemID FROM EpisodePeople WHERE NameKey = ?', [x.Value])
+      : x.SourceID == null ? db.selectValues('SELECT ID FROM Items WHERE AuthorKey = ? AND Author IS NOT NULL', [x.Value])
+      : db.selectValues('SELECT ID FROM Items WHERE AuthorKey = ? AND Author IS NOT NULL AND SourceID = ?', [x.Value, x.SourceID])));
+  }
+  return out;
+}

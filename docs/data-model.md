@@ -313,6 +313,11 @@ so an item appears once.
 | Same subject | Other sections' items with the same subcategory, then the same category, then a shared tag, each with its reason |
 | Yours | Tasks made from it and its notes and highlights |
 
+A source page's **Also by them** (0.11.2, `alsoByThem`) starts from the source instead: the
+people behind its items, from the identities you confirmed, each with the other sources
+their work comes from and whether you still follow each (for Also follow), and the
+sources that carry the same stories.
+
 **How mentions are found.** When an item is stored, its page address is normalized into
 `Items.URLKey` and the links in its text into `ItemBodies.Links` (`db/v2/links.js`).
 Normalizing drops what doesn't name the page: http or https, "www.", a default port, the
