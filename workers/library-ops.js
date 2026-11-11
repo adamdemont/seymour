@@ -494,7 +494,8 @@ export class LibraryOps {
       const refs = spec.refs ?? {};
       const select = own.map((c) => (refs[c] ? `(SELECT Key FROM ${refs[c]} r WHERE r.ID = t.${c}) AS "${c}"` : `t.${c} AS "${c}"`));
       let from = `${t} t`;
-      for (const [part, col] of Object.entries(spec.parts ?? {})) { from += ` LEFT JOIN ${part} p ON p.${col} = t.ID`; for (const c of parts.filter((x) => x.startsWith(`${part}.`))) select.push(`p.${c.split('.')[1]} AS "${c}"`); }
+      // One alias per part: version 2's items have seven (db/v2/sync-spec.js).
+      Object.entries(spec.parts ?? {}).forEach(([part, col], n) => { from += ` LEFT JOIN ${part} p${n} ON p${n}.${col} = t.ID`; for (const c of parts.filter((x) => x.startsWith(`${part}.`))) select.push(`p${n}.${c.split('.')[1]} AS "${c}"`); });
       // A link row's key is its two parents' keys (sync/spec.js, linkKey).
       const keyExpr = spec.linkKey ? spec.linkKey.map((/** @type {string} */ c) => `(SELECT Key FROM ${refs[c]} r WHERE r.ID = t.${c})`).join(" || ' ' || ") : `t.${spec.key}`;
       const rows = this.db.selectObjects(`SELECT ${keyExpr} AS Key, ${select.join(', ')} FROM ${from}`);

@@ -5,9 +5,8 @@
 
 import { library } from './library.js';
 import { download } from './export-view.js';
-import { SPEC, columnsOf } from '../sync/spec.js';
-import { BACKUP_TABLES, withNeeds } from './backup-tables.js';
-export { BACKUP_TABLES, withNeeds } from './backup-tables.js';
+import { withNeeds, backupBatches } from './backup-tables.js';
+export { BACKUP_TABLES, withNeeds, backupBatches } from './backup-tables.js';
 
 /** @param {string[]} tables */
 export async function makeBackup(tables) {
@@ -25,22 +24,10 @@ export async function downloadBackup(/** @type {string[]} */ tables) {
 
 /** Reads a backup into the library: every row a put, parents first. Returns how many rows went in. */
 export async function restoreBackup(/** @type {any} */ file) {
-  if (!file || file.seymour !== 'backup' || typeof file.tables !== 'object') throw new Error('not a Seymour backup');
-  const order = BACKUP_TABLES.filter((t) => file.tables[t]);
   let count = 0;
-  for (const t of order) {
-    const rows = /** @type {{ k: string, v: Record<string, unknown> }[]} */ (file.tables[t]);
-    for (let i = 0; i < rows.length; i += 500) {
-      // Columns this version doesn't know (a backup from a newer one) are left out: the
-      // library refuses a change that carries them (docs/sync.md, "Versions").
-      const columns = columnsOf(t);
-      const slice = rows.slice(i, i + 500).map((r) => ({ k: r.k, v: Object.fromEntries(Object.entries(r.v ?? {}).filter(([c]) => columns.has(c) && c !== 'present')) }));
-      const changes = slice.flatMap((r) => (/** @type {any} */ (SPEC)[t].toggle
-        ? [{ o: /** @type {const} */ ('put'), t, k: r.k, v: r.v }, { o: /** @type {const} */ ('set'), t, k: r.k, v: { present: true } }]
-        : [{ o: /** @type {const} */ ('put'), t, k: r.k, v: r.v }]));
-      await library.change(changes);
-      count += slice.length;
-    }
+  for (const b of backupBatches(file)) {
+    await library.change(b.changes);
+    count += b.rows;
   }
   await library.logEvent('data.imported', { imported: count, file: 'backup' }, {});
   return count;
