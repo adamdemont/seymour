@@ -356,3 +356,31 @@ test('docs/data-model.md names only tables and columns that exist, and describes
   const undocumented = [...tables].filter((t) => !t.startsWith('sqlite') && !/^(Item|Moment|Task)Search_/.test(t) && !doc.includes(`\`${t}\``));
   assert.deepEqual(undocumented, []);
 });
+
+/* ------------------------------------------------------------------ the Trash */
+
+test('emptying the Trash keeps favorites of an unfollowed source; restoring brings back what went with it', async () => {
+  const { emptyTrash, restore } = await import('./trash.js');
+  const db = await openLibrary();
+  const cat = insert(db, 'Categories', { Key: 'cat-home', Name: 'Home lab' });
+  const s = addSource(db, 'Forums', { CategoryID: cat });
+  const plain = addItem(db, { section: 'Forums', SourceID: s });
+  const fav = addItem(db, { section: 'Forums', SourceID: s, FavoritedAt: T0 });
+  const mine = addItem(db, { Title: 'Deleted by hand', TrashedAt: T0 });
+  const recent = addItem(db, { Title: 'Deleted just now', TrashedAt: T0 + 40 * 86400000 });
+  // Deleting the category takes the source with it, remembered by TrashedWith.
+  db.exec({ sql: 'UPDATE Categories SET TrashedAt = ? WHERE ID = ?', bind: [T0, cat] });
+  db.exec({ sql: "UPDATE Sources SET TrashedAt = ?, TrashedWith = 'cat-home' WHERE ID = ?", bind: [T0, s] });
+  const sKey = db.selectValue('SELECT Key FROM Sources WHERE ID = ?', [s]);
+  assert.deepEqual(restore(db, 'Categories', 'cat-home'), { Categories: ['cat-home'], Sources: [sKey] });
+  assert.equal(item(db, plain).InTrash, 0, 'restoring the category restored the source and its items');
+  db.exec({ sql: 'UPDATE Sources SET TrashedAt = ? WHERE ID = ?', bind: [T0, s] });
+  const gone = emptyTrash(db, T0 + 30 * 86400000);
+  assert.deepEqual(Object.keys(gone).sort(), ['Items', 'Sources']);
+  assert.equal(gone.Items.length, 2);
+  assert.equal(item(db, plain), undefined);
+  assert.equal(item(db, mine), undefined);
+  assert.equal(item(db, fav).SourceID, null, 'the favorite stays, its source gone');
+  assert.equal(item(db, recent).InTrash, 1, 'not yet 30 days in the Trash');
+  assert.deepEqual(totalsMismatches(db), []);
+});
