@@ -39,7 +39,7 @@ request.
 | `carryOver` (a snapshot replacing the library) | `Feeds`, `OfflineItems`, feed fetch columns, `feed:` subjects | `Sources` and its fetch columns, `OfflineCopies`, `source:` subjects; plus `EpisodePeople`, `ItemOutLinks` and `ThreadPosts`, which triggers rebuild or this device fetches again |
 | The logbook (`db/logbook.js`) and `docs/logs.md` | `FeedID` in Problems, Logs and Requests | `SourceID` |
 | Device-only writes (`DEVICE_KEYS`, `DEVICE_COLUMNS`) | `Feeds` fetch columns | `Sources` fetch columns |
-| `sync/testing.js` `syncDevice` | `db/testing.js` | `db/v2/testing.js` has its own `syncDevice` on version 2 (done); R2 moves the random multi-device runs onto it |
+| `sync/testing.js` `syncDevice` | `db/testing.js` | Done: `db/v2/testing.js` has its own `syncDevice`, and `db/v2/simulate.test.js` runs random devices, snapshots and a late joiner on version 2 |
 | `LibraryOps.offline`'s recent-reading cache | `OfflineItems`, `Feeds.FullText`, `Items.WordCount` | Rewritten with the reader in R3, on `OfflineCopies` and `ArticleDetails` |
 
 The order is:

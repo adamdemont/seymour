@@ -53,8 +53,8 @@ test('what sources send is stored with its section\'s details, its links and its
   same(a, b);
   for (const d of [a, b]) {
     const t = d.db.selectObject('SELECT i.*, x.Replies, x.Board FROM Items i JOIN ThreadDetails x ON x.ItemID = i.ID WHERE i.Key = ?', [keys.thread]);
-    assert.deepEqual([t.Replies, t.Board, t.FiledBy], [41, 'Backups', 'Source']);
-    assert.equal(t.CategoryID, idOf(d, 'Categories', 'homelab'));
+    assert.deepEqual([t.Replies, t.Board, t.FiledBy, t.CategoryID], [41, 'Backups', null, null]);
+    assert.equal(t.CategoryShown, idOf(d, 'Categories', 'homelab'), 'shown under its source\'s filing');
     assert.equal(d.db.selectValue('SELECT count(*) FROM ArticleDetails'), 0);
     assert.equal(d.db.selectValue('SELECT URLKey FROM Items WHERE Key = ?', [keys.video]), 'youtube.com/watch?v=vid1');
     assert.equal(d.db.selectValue("SELECT IsFree FROM EventDetails"), 1);

@@ -19,6 +19,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/totals.js`](../db/v2/totals.js) | The running totals counted again from the items |
 | [`db/v2/profile.js`](../db/v2/profile.js) | Version 2 for the library worker: what a snapshot leaves out, search, totals |
 | [`db/v2/sync.test.js`](../db/v2/sync.test.js) | Version 2 through the whole sync path, a new device starting from a snapshot |
+| [`db/v2/simulate.test.js`](../db/v2/simulate.test.js) | Version 2 at random: devices on an unreliable folder, snapshots and a late joiner, ending identical |
 | [`db/v2/trash.js`](../db/v2/trash.js) | Restoring with what went alongside, and emptying the Trash (favorites kept) |
 | [`db/v2/schema.test.js`](../db/v2/schema.test.js) | Checks everything below (`npm test`) |
 | [`docs/data-model-v1.md`](data-model-v1.md) | The first build's model, kept until slice R2 moves the app onto this one |
@@ -126,9 +127,12 @@ this device's own (`Sources.Health`, `Sources.NextFetchAt`).
   (0.2.5). A favorite is `Items.FavoritedAt`; finishing one sets `Items.DoneAt`, which
   leaves the default Favorites filter and keeps the favorite (0.9.3). Muting a thread or a
   post sets `Items.MutedAt`.
-- **Filing.** `Items.CategoryID` with `Items.FiledBy`: Source, Rule or You. A source's filing
-  never re-files what you or a rule filed. An item that arrives from another device before
-  its source takes the source's filing when the link fills in.
+- **Filing.** `Items.CategoryID` holds only filing by you or a rule (`Items.FiledBy`), and
+  syncs. The source's filing is worked out on each device into `Items.SourceCategoryID`,
+  and `Items.CategoryShown` is yours if you filed it, else the source's: lists, counts and
+  Context use it. Copying the source's filing into the synced column let two devices that
+  got the same changes in different orders disagree for good (the random runs in
+  `db/v2/simulate.test.js` found it), so anything a device works out stays its own.
 - **Occasions.** An event made from a post, a premiere, a podcast schedule or a favorite's
   anniversary is an Events item with `Items.AddedBy` set to Occasion and
   `Items.OriginItemID` pointing at where it came from (0.13). `db/v2/occasions.js` finds
@@ -272,9 +276,8 @@ links as keys). Slice R2 hands them to the worker unchanged.
 
 - **What a source sends** (`storeFetched`) is one put: the item, its text and its section's
   details. Its key comes from the source and the item's id there, so two devices that fetch
-  it make one item. Worked out on the way in: `Items.URLKey`, `ItemBodies.Links`,
-  `Items.StoryHash`, and the source's filing (set here so the filing trigger doesn't run
-  again). Sent again when the source changes it, the put replaces what the source sent and
+  it make one item. Worked out on the way in: `Items.URLKey`, `ItemBodies.Links` and
+  `Items.StoryHash`. Sent again when the source changes it, the put replaces what the source sent and
   keeps what you chose; a column the source didn't send takes the schema's default.
 - **From a feed to an item** (`db/v2/from-feed.js`): one mapping per section from what
   the feed reader parsed. An episode's audio, season, number, kind, people, transcript and
@@ -354,7 +357,7 @@ app's); the Pixel 3a has measured about 5 times slower.
 | The Context panel, slowest of 40 items | 8.5 ms | 42 ms |
 | Marking 500 items read | 14 ms | 68 ms |
 | Emptying the Trash (1,000 items) | 2 ms | 10 ms |
-| Items arriving, prepared statements, filing set on the way in | 7,300 a second | about 1,500 a second |
+| Items arriving, prepared statements | 5,400 a second | about 1,100 a second |
 
 What the first measurement found, and what changed:
 
@@ -364,8 +367,9 @@ What the first measurement found, and what changed:
   is a few newest-first lookups per section, and guests are rows (`EpisodePeople`)
   instead of every episode's JSON.
 - **Items arriving at half speed.** The source-filing trigger updated every new item a
-  second time, which recounted its totals again. The write layer now sets filing as it
-  inserts, and the trigger only runs for rows that arrive without it.
+  second time. It now runs only for items from a filed or trashed source and writes a
+  device-only column. Setting the source's filing on the way in was faster still (7,300 a
+  second) but let devices disagree, so correctness won.
 - **A subcategory's list sorted all its items:** `ItemsCategory` now ends with the date.
 - **Every same-person suggestion** (for a People page) read every item; it now starts from
   your people's names. About 15 ms here at 30,000 items; an estimated 250 ms on the phone

@@ -9,7 +9,7 @@ export const RECOUNT = {
   TotalsSection: `SELECT Section, count(*) AS Items, sum(IsUnread) AS Unread, sum(IsFavorite) AS Favorites, sum(IsOpenFavorite) AS OpenFavorites
     FROM Items WHERE NOT InTrash GROUP BY 1`,
   TotalsSource: 'SELECT coalesce(SourceID, 0) AS SourceID, count(*) AS Items, sum(IsUnread) AS Unread FROM Items WHERE NOT InTrash GROUP BY 1',
-  TotalsCategory: `SELECT coalesce(CategoryID, 0) AS CategoryID, Section, count(*) AS Items, sum(IsUnread) AS Unread, sum(IsFavorite) AS Favorites
+  TotalsCategory: `SELECT coalesce(CategoryShown, 0) AS CategoryID, Section, count(*) AS Items, sum(IsUnread) AS Unread, sum(IsFavorite) AS Favorites
     FROM Items WHERE NOT InTrash GROUP BY 1, 2`,
   TotalsTag: `SELECT t.TagID, i.Section, count(*) AS Items, sum(i.IsUnread) AS Unread, sum(i.IsFavorite) AS Favorites
     FROM ItemTags t JOIN Items i ON i.ID = t.ItemID WHERE NOT i.InTrash GROUP BY 1, 2`,

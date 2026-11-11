@@ -9,7 +9,7 @@
 // earlier group already showed, so an item appears once.
 
 const SECTIONS = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
-const COLS = 'ID AS id, Section AS section, Kind AS kind, Title AS title, Author AS author, PublishedAt AS publishedAt, SourceID AS sourceId, CategoryID AS categoryId';
+const COLS = 'ID AS id, Section AS section, Kind AS kind, Title AS title, Author AS author, PublishedAt AS publishedAt, SourceID AS sourceId, CategoryShown AS categoryId';
 const ICOLS = COLS.replace(/(\w+) AS/g, 'i.$1 AS');
 
 // The items a person's confirmed identities point to (ItemPeople, one person at a time):
@@ -37,8 +37,8 @@ function itemsOfPerson(/** @type {any} */ db, /** @type {number} */ personId, /*
  * @param {{ perGroup?: number }} [options]
  */
 export function contextFor(db, itemId, { perGroup = 3 } = {}) {
-  const me = db.selectObject(`SELECT i.ID, i.Section, i.SourceID, i.CategoryID, i.AuthorKey, i.StoryHash, c.ParentID AS ParentCat
-    FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryID WHERE i.ID = ?`, [itemId]);
+  const me = db.selectObject(`SELECT i.ID, i.Section, i.SourceID, i.CategoryShown AS CategoryID, i.AuthorKey, i.StoryHash, c.ParentID AS ParentCat
+    FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryShown WHERE i.ID = ?`, [itemId]);
   if (!me) return null;
   const seen = new Set([itemId]);
   const take = (/** @type {any[]} */ rows, n = perGroup) => {
@@ -93,7 +93,7 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
   const others = SECTIONS.filter((s) => s !== me.Section);
   const n = perGroup + 1;
   const newestIn = (/** @type {number[]} */ cats) => cats.length === 0 ? [] : db.selectObjects(
-    cats.flatMap((c) => others.map((s) => `SELECT * FROM (SELECT ${COLS} FROM Items WHERE CategoryID = ${c} AND Section = '${s}'
+    cats.flatMap((c) => others.map((s) => `SELECT * FROM (SELECT ${COLS} FROM Items WHERE CategoryShown = ${c} AND Section = '${s}'
       AND NOT InTrash AND MutedAt IS NULL ORDER BY PublishedAt DESC LIMIT ${n})`)).join(' UNION ALL ') + ` ORDER BY publishedAt DESC LIMIT ${n * 4}`);
   const top = me.CategoryID == null ? null : (me.ParentCat ?? me.CategoryID);
   const family = top == null ? [] : [top, ...db.selectValues('SELECT ID FROM Categories WHERE ParentID = ? AND TrashedAt IS NULL', [top])]

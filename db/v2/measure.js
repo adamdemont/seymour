@@ -70,8 +70,7 @@ for (let n = 0; n < 300; n += 1) {
   db.exec({ sql: "INSERT INTO PersonIdentities (Key, PersonID, Kind, Value, SourceID, Answer) VALUES (?, ?, 'Byline', ?, ?, 'Yes')",
     bind: [`id${n}`, people[n], `person ${n}`, pick(sources).id] });
 }
-// Filing is set as the item goes in, as the write layer does (db/v2/store.js).
-const itemSql = 'INSERT INTO Items (Key, SourceID, Section, Kind, Title, Author, URL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt, CategoryID, FiledBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+const itemSql = 'INSERT INTO Items (Key, SourceID, Section, Kind, Title, Author, URL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 const urls = [];
 for (let n = 0; n < ITEMS; n += 1) {
   const src = pick(sources);
@@ -80,7 +79,7 @@ for (let n = 0; n < ITEMS; n += 1) {
   const read = rand() < 0.7 ? when + DAY : null;
   const fav = rand() < 0.02 ? when + DAY : null;
   const id = ins(itemSql, [`i${n}`, src.id, src.section, KIND[src.section], words(6), rand() < 0.1 ? `Person ${Math.floor(rand() * 300)}` : `Writer ${Math.floor(rand() * 5000)}`,
-    url, urlKey(url), when, read, fav, fav && rand() < 0.3 ? when + 2 * DAY : null, rand() < 0.03 ? Math.floor(rand() * 2000) : null, rand() < 0.01 ? NOW - 40 * DAY : null, src.cat, src.cat ? 'Source' : null]);
+    url, urlKey(url), when, read, fav, fav && rand() < 0.3 ? when + 2 * DAY : null, rand() < 0.03 ? Math.floor(rand() * 2000) : null, rand() < 0.01 ? NOW - 40 * DAY : null]);
   const links = urls.length && rand() < 0.15 ? JSON.stringify([urlKey(pick(urls)), urlKey(pick(urls))]) : null;
   db.exec({ sql: 'INSERT INTO ItemBodies (ItemID, ExternalID, Summary, Content, Links) VALUES (?, ?, ?, ?, ?)',
     bind: [id, `e${n}`, `<p>${words(30)}</p>`, `<p>${words(120)}</p>`, links] });
@@ -111,7 +110,7 @@ for (const section of ['Articles', 'Events']) {
 }
 row('One source: newest 50', time(() => db.selectObjects('SELECT ID, Title FROM Items WHERE SourceID = ? ORDER BY PublishedAt DESC LIMIT 50', [sources[3].id])).ms);
 const sub = allSubs[0];
-row('A subcategory in Articles: newest 50', time(() => db.selectObjects("SELECT ID, Title FROM Items WHERE CategoryID = ? AND Section = 'Articles' AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50", [sub])).ms);
+row('A subcategory in Articles: newest 50', time(() => db.selectObjects("SELECT ID, Title FROM Items WHERE CategoryShown = ? AND Section = 'Articles' AND NOT InTrash ORDER BY PublishedAt DESC LIMIT 50", [sub])).ms);
 row('Favorites, open, every section', time(() => db.selectObjects('SELECT ID, Title, Section FROM Items WHERE IsFavorite AND DoneAt IS NULL ORDER BY FavoritedAt DESC LIMIT 50')).ms);
 row('A tag across sections: newest 50', time(() => db.selectObjects('SELECT i.ID, i.Title FROM ItemTags t JOIN Items i ON i.ID = t.ItemID WHERE t.TagID = ? AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 50', [tags[0]])).ms);
 row('Search: one word, newest 50', time(() => db.selectObjects("SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH 'telescope nebula' ORDER BY rowid DESC LIMIT 50")).ms);
