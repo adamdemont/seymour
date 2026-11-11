@@ -3,7 +3,7 @@
 
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
-/** @typedef {{ url: string, title: string, site: string | null, folder: string[] }} OpmlFeed */
+/** @typedef {{ url: string, title: string, site: string | null, folder: string[], category?: string | null }} OpmlFeed */
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', isArray: (name) => name === 'outline', trimValues: true, htmlEntities: true, processEntities: true, parseTagValue: false, parseAttributeValue: false });
 
@@ -20,7 +20,7 @@ export function readOpml(/** @type {string} */ text) {
       const url = (o['@xmlUrl'] ?? o['@xmlurl'] ?? o['@url'] ?? '').trim();
       const title = (o['@title'] ?? o['@text'] ?? '').trim();
       if (url && /^https?:/i.test(url)) {
-        if (!seen.has(url)) { seen.add(url); out.push({ url, title, site: (o['@htmlUrl'] ?? o['@htmlurl'] ?? null) || null, folder }); }
+        if (!seen.has(url)) { seen.add(url); out.push({ url, title, site: (o['@htmlUrl'] ?? o['@htmlurl'] ?? null) || null, folder, ...((o['@category'] ?? '').trim() ? { category: o['@category'].trim() } : {}) }); }
       } else if (o.outline) {
         walk(o.outline, title ? [...folder, title].slice(0, 2) : folder);
       }
