@@ -38,13 +38,16 @@ const assets = { fetch: async (/** @type {Request} */ q) => {
   if (path === '/index.html') return new Response(null, { status: 307, headers: { location: '/' } });
   return new Response('asset 404', { status: 404 });
 } };
-r = await worker.fetch(new Request(O + '/items/unread'), { ...env, ASSETS: assets }); assert.equal(r.status, 200); assert.equal(await r.text(), '<!doctype html>app');
+// The app is served on the workers.dev address; seymourfeeds.com shows the holding page until
+// device checkpoint 1 (relay/test/hold.test.js).
+const APP = 'https://seymour.adam-demont.workers.dev';
+r = await worker.fetch(new Request(APP + '/items/unread'), { ...env, ASSETS: assets }); assert.equal(r.status, 200); assert.equal(await r.text(), '<!doctype html>app');
 assert.equal(r.headers.get('content-type'), 'text/html'); assert.equal(r.headers.get('location'), null);
 assert.match(r.headers.get('content-security-policy') || '', /trusted-types seymour-item/);
 assert.equal(r.headers.get('referrer-policy'), 'no-referrer');
 // A missing file stays a 404, and a spike's address is served as it is, with no app headers.
-r = await worker.fetch(new Request(O + '/missing.js'), { ...env, ASSETS: assets }); assert.equal(r.status, 404);
-r = await worker.fetch(new Request(O + '/06-tabs/missing'), { ...env, ASSETS: assets }); assert.equal(r.status, 404); assert.equal(r.headers.get('content-security-policy'), null);
+r = await worker.fetch(new Request(APP + '/missing.js'), { ...env, ASSETS: assets }); assert.equal(r.status, 404);
+r = await worker.fetch(new Request(APP + '/06-tabs/missing'), { ...env, ASSETS: assets }); assert.equal(r.status, 404); assert.equal(r.headers.get('content-security-policy'), null);
 const r2 = await worker.fetch(req('/api/auth/token', { body: { provider: 'microsoft', grant_type: 'refresh_token', refresh_token: 'rt' } }), { ...env, MICROSOFT_CLIENT_SECRET: '' });
 assert.equal(r2.status, 503);
 
