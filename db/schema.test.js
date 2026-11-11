@@ -1,5 +1,5 @@
 // Checks db/schema.sql: it loads, its rules hold, its running totals stay exact, search
-// works, and docs/data-model.md only names tables and columns that exist.
+// works, and docs/data-model-v1.md only names tables and columns that exist.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { randomKey, derivedKey, keyFor, storyHash, feedKeyToAdd, itemKeyToFetch 
 import { plainText } from './plain-text.js';
 
 const taxonomy = JSON.parse(readFileSync(new URL('./default-taxonomy.json', import.meta.url), 'utf8'));
-const DOC = readFileSync(new URL('../docs/data-model.md', import.meta.url), 'utf8');
+const DOC = readFileSync(new URL('../docs/data-model-v1.md', import.meta.url), 'utf8');
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -559,7 +559,7 @@ test('plain_text keeps the words and drops the markup', () => {
   assert.equal(plainText(null), null);
 });
 
-test('docs/data-model.md names only tables and columns that exist', async () => {
+test('docs/data-model-v1.md names only tables and columns that exist', async () => {
   const db = await openLibrary();
   const tables = new Set(db.selectValues("SELECT name FROM sqlite_schema WHERE type IN ('table', 'view')"));
   const refs = new Set([...DOC.matchAll(/`([A-Z][A-Za-z]+)\.([A-Z][A-Za-z]+)`/g)].map((m) => `${m[1]}.${m[2]}`));

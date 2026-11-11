@@ -191,8 +191,8 @@ export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'Items', 'ItemT
   'TitleTags', 'Rules', 'SavedSearches', 'CustomThemes', 'DashboardWidgets'];
 
 // Every column a change for this table may carry, and the group each belongs to.
-export function columnsOf(table) {
-  const spec = SPEC[table];
+export function columnsOf(table, specs = SPEC) {
+  const spec = specs[table];
   const out = new Map();
   for (const c of spec.fixed) out.set(c, null);
   for (const [group, cols] of Object.entries(spec.groups)) for (const c of cols) out.set(c, group);
@@ -201,9 +201,9 @@ export function columnsOf(table) {
 }
 
 // Which synced tables link to this one, and by which column, for deletes and arrivals.
-export function linksTo(table) {
+export function linksTo(table, specs = SPEC) {
   const out = [];
-  for (const [t, spec] of Object.entries(SPEC)) {
+  for (const [t, spec] of Object.entries(specs)) {
     for (const [col, target] of Object.entries(spec.refs ?? {})) {
       if (target === table) out.push({ table: t, column: col, parent: (spec.parents ?? []).includes(col) });
     }

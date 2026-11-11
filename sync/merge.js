@@ -34,8 +34,11 @@ const DEL = '~';
 const SEP = ' '; // between the parts of a link row's key; keys never contain spaces
 
 export class Merger {
-  constructor(db) {
+  // spec: which tables sync and how (spec.js); the library's own unless a test or a new
+  // schema passes another.
+  constructor(db, spec = SPEC) {
     this.db = db;
+    this.spec = spec;
     this.stmts = new Map();
     // How often each rule came into play, for the simulation's report and the Logs tab's
     // debug detail.
@@ -43,7 +46,7 @@ export class Merger {
     // What a fixed column a put leaves out becomes: the schema's constant default, the same
     // on every device. A default that depends on the moment (CreatedAt) must be sent.
     this.defaults = new Map();
-    for (const [t, spec] of Object.entries(SPEC)) {
+    for (const [t, spec] of Object.entries(this.spec)) {
       const d = new Map();
       for (const col of spec.fixed) {
         const dot = col.indexOf('.');
@@ -107,7 +110,7 @@ export class Merger {
   // This device's ID for a row, or null.
   idOf(t, k) {
     if (k == null) return null;
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     if (!spec.linkKey) return this.one(`SELECT ID FROM ${t} WHERE ${spec.key} = ?`, [k])?.ID ?? null;
     const ids = this.linkIds(t, k);
     if (!ids) return null;
@@ -117,7 +120,7 @@ export class Merger {
 
   // A link row's parent IDs, from its key, if they all exist here.
   linkIds(t, k) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     const keys = k.split(SEP);
     const ids = {};
     for (const [i, col] of spec.linkKey.entries()) {
@@ -129,7 +132,7 @@ export class Merger {
   }
 
   linkParentKeys(t, k) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     const keys = k.split(SEP);
     return Object.fromEntries(spec.linkKey.map((c, i) => [c, keys[i]]));
   }
@@ -161,7 +164,7 @@ export class Merger {
 
   apply(change) {
     const { t, o, h, v } = change;
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     if (!spec) throw new Error(`Unknown table ${t}: a change from a newer version of Seymour`);
     // Already applied here and everywhere, and its stamps since pruned: applying it again
     // could only do harm.
@@ -180,7 +183,7 @@ export class Merger {
     if (c.del) { this.stats.refusedAfterDelete += 1; return; } // deleted for good
     if (c.put && h <= c.put) { this.stats.olderIgnored += 1; return; }
     this.setClock(t, k, PUT, h);
-    const columns = columnsOf(t);
+    const columns = columnsOf(t, this.spec);
     const id = this.idOf(t, k);
     const held = id == null ? this.held(t, k) : null;
     // Groups with a deliberate change keep it; the rest take this put's values. Fixed
@@ -201,7 +204,7 @@ export class Merger {
     if (held) { this.hold(t, k, { ...held.data, ...fresh }, held.reason); return; }
     // A new row: its put's values, then any changes that arrived before it.
     const data = { ...fresh };
-    if (SPEC[t].toggle && !('present' in data)) data.present = true;
+    if (this.spec[t].toggle && !('present' in data)) data.present = true;
     for (const [group, s] of c.groups) {
       if (s.value) Object.assign(data, s.value);
       this.setClock(t, k, group, s.stamp); // the value now lives with the row
@@ -213,7 +216,7 @@ export class Merger {
     this.stats.sets += 1;
     const c = this.clock(t, k);
     if (c.del) return;
-    const columns = columnsOf(t);
+    const columns = columnsOf(t, this.spec);
     const byGroup = new Map();
     for (const [col, value] of Object.entries(v)) {
       const group = columns.get(col);
@@ -262,7 +265,7 @@ export class Merger {
 
   // Creates a row from its values if its parents exist; otherwise holds it.
   create(t, k, data, h) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     if (spec.toggle && !data.present) { this.hold(t, k, data, 'off'); return; }
     const parentKeys = spec.linkKey ? this.linkParentKeys(t, k) : Object.fromEntries((spec.parents ?? []).map((c) => [c, data[c]]));
     for (const [col, key] of Object.entries(parentKeys)) {
@@ -281,7 +284,7 @@ export class Merger {
   }
 
   insert(t, k, data) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     const main = {}; const parts = {};
     for (const [col, value] of Object.entries(data)) {
       if (col === 'present') continue;
@@ -299,6 +302,8 @@ export class Merger {
     if (spec.linkKey) return;
     const id = this.idOf(t, k);
     for (const [part, link] of Object.entries(spec.parts ?? {})) {
+      const when = spec.optionalParts?.[part]; // [column, value]: created only for rows with that value (an item's own section's details)
+      if (when && main[when[0]] !== when[1]) continue;
       const values = { [link]: id, ...(parts[part] ?? {}) };
       const pcols = Object.keys(values);
       this.run(`INSERT INTO ${part} (${pcols.join(', ')}) VALUES (${pcols.map(() => '?').join(', ')})`, pcols.map((c) => values[c] ?? null));
@@ -308,7 +313,7 @@ export class Merger {
 
   // Changes columns of a row that exists here.
   write(t, k, id, values) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     const main = {}; const parts = {};
     for (const [col, value] of Object.entries(values)) {
       if (col === 'present') continue;
@@ -357,11 +362,11 @@ export class Merger {
 
   // A link row switched off: kept aside, with its values, until it's switched on again.
   switchOff(t, k, ids) {
-    const spec = SPEC[t];
+    const spec = this.spec[t];
     const where = spec.linkKey.map((c) => `${c} = ?`).join(' AND ');
     const row = this.one(`SELECT * FROM ${t} WHERE ${where}`, spec.linkKey.map((c) => ids[c]));
     const data = { present: false };
-    for (const col of columnsOf(t).keys()) if (col !== 'present' && !spec.linkKey.includes(col) && row && col in row) data[col] = row[col];
+    for (const col of columnsOf(t, this.spec).keys()) if (col !== 'present' && !spec.linkKey.includes(col) && row && col in row) data[col] = row[col];
     this.run(`DELETE FROM ${t} WHERE ${where}`, spec.linkKey.map((c) => ids[c]));
     this.hold(t, k, data, 'off');
   }
@@ -371,13 +376,13 @@ export class Merger {
   remove(t, k, h) {
     const id = this.idOf(t, k);
     // Rows that need this one go first, and are marked gone for good too.
-    for (const link of linksTo(t)) {
+    for (const link of linksTo(t, this.spec)) {
       if (!link.parent) {
         this.run('DELETE FROM SyncWaiting WHERE TargetTable = ? AND TargetKey = ? AND Field = ?', [t, k, link.column]);
         continue;
       }
-      if (id != null && !SPEC[t].linkKey) {
-        const keyCol = SPEC[link.table].linkKey ? null : SPEC[link.table].key;
+      if (id != null && !this.spec[t].linkKey) {
+        const keyCol = this.spec[link.table].linkKey ? null : this.spec[link.table].key;
         if (keyCol) {
           for (const r of this.all(`SELECT ${keyCol} AS k FROM ${link.table} WHERE ${link.column} = ?`, [id])) this.bury(link.table, r.k, h);
         } else {
@@ -391,12 +396,12 @@ export class Merger {
       this.bury(w.TableName, w.Key, h);
     }
     for (const r of this.all("SELECT TableName, Key FROM SyncHeld WHERE Reason = 'off' AND TableName IN (SELECT TableName FROM SyncHeld) AND Key LIKE ?", [`%${k}%`])) {
-      const spec = SPEC[r.TableName];
+      const spec = this.spec[r.TableName];
       if (spec.linkKey && r.Key.split(SEP).includes(k) && spec.linkKey.some((c, i) => spec.refs[c] === t && r.Key.split(SEP)[i] === k)) this.bury(r.TableName, r.Key, h);
     }
     this.release(t, k);
     if (id != null) {
-      const spec = SPEC[t];
+      const spec = this.spec[t];
       if (spec.linkKey) this.run(`DELETE FROM ${t} WHERE ${spec.linkKey.map((c) => `${c} = ?`).join(' AND ')}`, spec.linkKey.map((c) => id[c]));
       else this.run(`DELETE FROM ${t} WHERE ID = ?`, [id]);
     }
@@ -416,8 +421,8 @@ export class Merger {
   }
 
   linkKeyOf(t, row) {
-    const spec = SPEC[t];
-    return spec.linkKey.map((c) => this.one(`SELECT ${SPEC[spec.refs[c]].key} AS k FROM ${spec.refs[c]} WHERE ID = ?`, [row[c]]).k).join(SEP);
+    const spec = this.spec[t];
+    return spec.linkKey.map((c) => this.one(`SELECT ${this.spec[spec.refs[c]].key} AS k FROM ${spec.refs[c]} WHERE ID = ?`, [row[c]]).k).join(SEP);
   }
 
   /* ---------------------------------------------------------------- keeping it small */
@@ -447,13 +452,13 @@ export class Merger {
     const key = (table, id) => {
       if (id == null) return null;
       if (!keyOf.has(table)) {
-        keyOf.set(table, new Map(this.all(`SELECT ID, ${SPEC[table].key} AS k FROM ${table}`).map((r) => [r.ID, r.k])));
+        keyOf.set(table, new Map(this.all(`SELECT ID, ${this.spec[table].key} AS k FROM ${table}`).map((r) => [r.ID, r.k])));
       }
       return keyOf.get(table).get(id) ?? `missing ${table} ${id}`;
     };
     const out = {};
-    for (const [t, spec] of Object.entries(SPEC)) {
-      const cols = [...columnsOf(t).keys()].filter((c) => c !== 'present');
+    for (const [t, spec] of Object.entries(this.spec)) {
+      const cols = [...columnsOf(t, this.spec).keys()].filter((c) => c !== 'present');
       const rows = this.all(`SELECT * FROM ${t}`);
       const parts = Object.fromEntries(Object.entries(spec.parts ?? {}).map(([p, link]) => [p, new Map(this.all(`SELECT * FROM ${p}`).map((r) => [r[link], r]))]));
       out[t] = rows.map((r) => {

@@ -1,0 +1,938 @@
+-- Seymour library database, schema version 2: the new direction (decision 11, slice R1).
+--
+-- One library is one SQLite database file on each device. Version 2 starts fresh: nothing
+-- is carried over from version 1 (decided November 11). It is built beside version 1 and
+-- the app moves onto it in slice R2, when the frame is rebuilt; until then db/schema.sql
+-- keeps serving the first build's screens. docs/data-model.md explains every table, which
+-- of them sync, and the queries the Context panel runs (db/v2/context.js).
+--
+-- Conventions (as version 1)
+--   * Times are UTC, stored as whole milliseconds since 1970 (INTEGER).
+--   * Booleans are 0 or 1.
+--   * Option lists are TEXT spelled as the app shows them. The app checks them, not the
+--     database, so a value added by a newer version of Seymour on one device can't break
+--     syncing on a device that hasn't updated yet.
+--   * Synced tables have a Key that is the same on every device. ID is this device's own
+--     number for the row: other rows link to it, and it is never reused.
+--   * Links between synced rows use ON DELETE SET NULL (or CASCADE for a row's own
+--     parts), so changes merged from other devices can never fail on a missing row.
+--   * Deleting something moves it to the Trash (TrashedAt). Only emptying the Trash, or
+--     deleting something there for good, removes the row. Nothing else removes anything:
+--     read items are kept for good (decided November 11).
+--
+-- Before running this file the app must, on every connection:
+--   PRAGMA foreign_keys = ON;
+--   register plain_text(html): turns sanitized HTML into plain text for the search index.
+
+-------------------------------------------------------------------------------- Settings
+
+-- Settings you changed that apply to the whole library, on every device. Defaults, labels
+-- and value types live in the app; a setting with no row here uses its default.
+CREATE TABLE IF NOT EXISTS Settings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  SettingKey TEXT NOT NULL UNIQUE,
+  SettingValue TEXT NOT NULL CHECK (json_valid(SettingValue)),
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Settings for this device only: its layouts, cellular rules, storage threshold. "Copy to
+-- my other devices" sends them as ordinary Settings rows under a device-layout key.
+CREATE TABLE IF NOT EXISTS DeviceSettings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  SettingKey TEXT NOT NULL UNIQUE,
+  SettingValue TEXT NOT NULL CHECK (json_valid(SettingValue)),
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-------------------------------------------------------------------------------- Taxonomy
+
+-- Categories and subcategories in one tree, shared by every section (0.5). Two levels
+-- only: a third can't be made (0.5.4).
+CREATE TABLE IF NOT EXISTS Categories (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  ParentID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- empty for a category; a subcategory's category
+  Name TEXT NOT NULL,
+  Color TEXT,                      -- #rrggbb; empty = a lighter shade of the parent's color
+  Position TEXT NOT NULL DEFAULT '', -- sort order among siblings (fractional index); A to Z unless you dragged
+  TrashedAt INTEGER,               -- in the Trash since; empty = not deleted
+  TrashedWith TEXT,                -- the Key of the category deleted with it, so restoring that one restores this
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS CategoriesParent ON Categories (ParentID, Position);
+
+-- A subcategory sits under a category, never under another subcategory. (A subcategory can
+-- be left without a parent when another device deleted it for good; the app offers to
+-- re-file it.)
+CREATE TRIGGER IF NOT EXISTS CategoriesTwoLevelsInsert BEFORE INSERT ON Categories
+WHEN new.ParentID IS NOT NULL AND (SELECT ParentID FROM Categories WHERE ID = new.ParentID) IS NOT NULL
+BEGIN
+  SELECT RAISE(ABORT, 'Categories have two levels: a subcategory sits under a category');
+END;
+CREATE TRIGGER IF NOT EXISTS CategoriesTwoLevelsUpdate BEFORE UPDATE OF ParentID ON Categories
+WHEN new.ParentID IS NOT NULL AND ((SELECT ParentID FROM Categories WHERE ID = new.ParentID) IS NOT NULL
+  OR EXISTS (SELECT 1 FROM Categories WHERE ParentID = new.ID))
+BEGIN
+  SELECT RAISE(ABORT, 'Categories have two levels: a subcategory sits under a category');
+END;
+
+-- Tags are shared by items, sources, tasks and moments (0.5.2). Hashtags from posts are
+-- not tags: they stay in PostDetails.Hashtags.
+CREATE TABLE IF NOT EXISTS Tags (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Color TEXT,                      -- #rrggbb
+  Note TEXT,                       -- the tag page's optional note (3.4.2)
+  NoteDate INTEGER,                -- the tag page's optional date (3.4.2)
+  ClearAfterDoneDays INTEGER,      -- unfavorite its favorites this many days after Done (3.4.2); empty = never
+  Position TEXT NOT NULL DEFAULT '',
+  TrashedAt INTEGER,               -- in the Trash since; its rows keep it until the Trash is emptied
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-------------------------------------------------------------------------------- Sources
+
+-- Everything you follow: a blog, a newsletter, a calendar, a forum or one thread, a social
+-- account or list, a show, a channel or playlist. One source belongs to one section.
+CREATE TABLE IF NOT EXISTS Sources (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- derived from the address it was first added with (db/keys.js)
+  Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
+  SourceKind TEXT NOT NULL,        -- Site, Newsletter, Calendar, Venue, Forum, Board, Thread, Account, List, Custom feed, Show, Channel, Playlist
+  Name TEXT NOT NULL,
+  Description TEXT,
+  WebsiteURL TEXT,
+  Address TEXT NOT NULL,           -- what Seymour reads: a feed, a calendar, an API address, a handle
+  PreviousAddresses TEXT CHECK (PreviousAddresses IS NULL OR json_valid(PreviousAddresses)), -- JSON list: moves followed (0.4.6)
+  Format TEXT NOT NULL,            -- RSS, Atom, JSON Feed, iCal, API, Web page
+  Platform TEXT,                   -- Mastodon, Bluesky, Discourse, Lemmy, YouTube, PeerTube, Vimeo, Twitch...; empty for plain feeds
+  PlatformID TEXT,                 -- that platform's id for it: an account, a channel, a community
+  ImageURL TEXT,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- filing its items inherit (0.5)
+  Status TEXT NOT NULL DEFAULT 'Following', -- Following, Paused (checks off), Muted (kept, left out of counts)
+  FetchScope TEXT NOT NULL DEFAULT 'Only new', -- Everything (the back catalog), Only new, Latest (0.4.5)
+  FetchLatest INTEGER,             -- how many, for Latest
+  CheckEveryMinutes INTEGER,       -- empty = the refresh setting (0.4.3)
+  Options TEXT CHECK (Options IS NULL OR json_valid(Options)), -- per-source overrides: full text or summary, speed, intro and outro skip, download rule, boosts and replies, quiet threads...
+  Rules TEXT CHECK (Rules IS NULL OR json_valid(Rules)), -- per-source rules (0.4.7): mark read on arrival, skip by words, file under, make a task from each new post
+  TrashedAt INTEGER,               -- unfollowed: in the Trash since, with its items except favorites (0.9.2)
+  TrashedWith TEXT,                -- the Key of the category deleted with it
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  -- This device only:
+  Health TEXT NOT NULL DEFAULT 'Fine', -- Fine, Slow, Broken, Paused by its service, Quiet, Moved (0.4.6)
+  LastFetchedAt INTEGER,
+  LastSuccessAt INTEGER,
+  ErrorCount INTEGER NOT NULL DEFAULT 0, -- failures in a row; what failed is in Problems
+  NextFetchAt INTEGER,
+  HttpETag TEXT,
+  HttpLastModified TEXT,
+  BackCatalogCursor TEXT           -- where an unfinished back-catalog fetch carries on
+) STRICT;
+CREATE INDEX IF NOT EXISTS SourcesSection ON Sources (Section, Name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS SourcesAddress ON Sources (Address);
+CREATE INDEX IF NOT EXISTS SourcesCategory ON Sources (CategoryID);
+CREATE INDEX IF NOT EXISTS SourcesNext ON Sources (NextFetchAt) WHERE TrashedAt IS NULL AND Status = 'Following';
+
+-------------------------------------------------------------------------------- Items
+
+-- Everything a source brings, and everything you add yourself, is an item: an article, an
+-- event, a thread, a post, an episode, a video. This row is the part every section shares
+-- (the table pattern, counts, favorites, Context); the rest is in ItemBodies and the
+-- section's detail table.
+CREATE TABLE IF NOT EXISTS Items (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- derived from the source and ExternalID; random for items added by hand
+  SourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- empty for items you added by hand and for occasions; emptying the Trash deletes a source's items itself, except favorites (0.9.2)
+  Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
+  Kind TEXT NOT NULL,              -- the section's kinds: Post, Newsletter issue, Liveblog, Paywalled; Event, Occasion; Thread; Post, Boost, Reply, Quote, Poll, Photo, Video, Link; Full, Trailer, Bonus; Video, Short, Live, Premiere, Upcoming
+  Title TEXT NOT NULL,             -- posts get one made from their text
+  Author TEXT,                     -- the byline, the account, the host, the started-by, the channel's name
+  URL TEXT,                        -- its page
+  URLKey TEXT,                     -- URL normalized (db/v2/links.js): what other items' links are matched against (Mentions)
+  PublishedAt INTEGER NOT NULL,    -- events: when it was announced; their date is in EventDetails
+  ChangedAt INTEGER,               -- the source's own updated time, for "updated since you read"
+  StoryHash INTEGER,               -- the same story from two sources, or cross-posted, shares this (Also in, 0.11)
+  IsSensitive INTEGER NOT NULL DEFAULT 0 CHECK (IsSensitive IN (0, 1)), -- marked sensitive by its author: blurred until tapped
+  TrackersRemoved INTEGER NOT NULL DEFAULT 0, -- tracking parameters and pixels stripped (0.18.1)
+  AddedBy TEXT NOT NULL DEFAULT 'Source', -- Source, You, Rule, Occasion
+  OriginItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- occasions: the post, premiere, episode or favorite an event came from (0.13)
+  -- Your choices:
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- a category or a subcategory
+  FiledBy TEXT,                    -- Source, Rule, You (a source's filing never re-files what you filed)
+  ReadAt INTEGER,                  -- read, played, watched or seen; empty = not yet
+  Progress INTEGER,                -- seconds into an episode or video; tenths of a percent through an article
+  ProgressAt INTEGER,              -- when the progress was made, for "offered on the next device" (0.2.5)
+  FavoritedAt INTEGER,             -- empty = not a favorite
+  DoneAt INTEGER,                  -- a favorite you finished: it leaves the default Favorites filter (0.9.3)
+  MutedAt INTEGER,                 -- muted (a thread, a post): kept, folded, left out of counts
+  TrashedAt INTEGER,               -- in the Trash since; empty = not deleted
+  TrashedWith TEXT,                -- the Key of the source or category deleted with it, so restoring that one restores this
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  -- This device only, kept by the triggers below:
+  SourceTrashed INTEGER NOT NULL DEFAULT 0 CHECK (SourceTrashed IN (0, 1)), -- its source is in the Trash
+  -- Worked out from the columns above:
+  AuthorKey TEXT GENERATED ALWAYS AS (lower(trim(Author))) VIRTUAL, -- for People and Also by them
+  InTrash INTEGER GENERATED ALWAYS AS (TrashedAt IS NOT NULL OR (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL, -- favorites outlive an unfollow (0.9.2)
+  IsUnread INTEGER GENERATED ALWAYS AS (ReadAt IS NULL AND MutedAt IS NULL AND TrashedAt IS NULL AND NOT (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL,
+  IsFavorite INTEGER GENERATED ALWAYS AS (FavoritedAt IS NOT NULL) VIRTUAL,
+  IsOpenFavorite INTEGER GENERATED ALWAYS AS (FavoritedAt IS NOT NULL AND DoneAt IS NULL) VIRTUAL -- the default Favorites filter
+) STRICT;
+-- Lists leave out what's in the Trash, so most indexes do too. ItemsSource and
+-- ItemsCategory hold every item: links need them, and the Trash lists a source's items.
+CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Items (Section, PublishedAt) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Items (Section, PublishedAt) WHERE IsUnread;
+CREATE INDEX IF NOT EXISTS ItemsSource ON Items (SourceID, PublishedAt);
+CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryID, Section);
+CREATE INDEX IF NOT EXISTS ItemsFavorites ON Items (Section, FavoritedAt) WHERE IsFavorite;
+CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsURL ON Items (URLKey) WHERE URLKey IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorKey) WHERE Author IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
+
+-- A new item takes its source's filing, unless it came with its own; and knows whether
+-- its source is in the Trash.
+CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Items WHEN new.SourceID IS NOT NULL BEGIN
+  UPDATE Items SET
+    CategoryID = coalesce(new.CategoryID, (SELECT CategoryID FROM Sources WHERE ID = new.SourceID)),
+    FiledBy = CASE WHEN new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL THEN 'Source' ELSE new.FiledBy END,
+    SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID)
+  WHERE ID = new.ID;
+END;
+-- The same when the item arrived (from another device) before its source did, and the
+-- link filled in later.
+CREATE TRIGGER IF NOT EXISTS ItemsSourceArrived AFTER UPDATE OF SourceID ON Items WHEN new.SourceID IS NOT NULL AND old.SourceID IS NULL BEGIN
+  UPDATE Items SET
+    CategoryID = coalesce(new.CategoryID, (SELECT CategoryID FROM Sources WHERE ID = new.SourceID)),
+    FiledBy = CASE WHEN new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL THEN 'Source' ELSE new.FiledBy END,
+    SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID)
+  WHERE ID = new.ID;
+END;
+-- Filing a source re-files its items, except those you or a rule filed yourself (0.5).
+CREATE TRIGGER IF NOT EXISTS SourcesFilingToItems AFTER UPDATE OF CategoryID ON Sources BEGIN
+  UPDATE Items SET CategoryID = new.CategoryID, FiledBy = CASE WHEN new.CategoryID IS NULL THEN NULL ELSE 'Source' END
+  WHERE SourceID = new.ID AND (FiledBy IS NULL OR FiledBy = 'Source');
+END;
+CREATE TRIGGER IF NOT EXISTS SourcesTrashToItems AFTER UPDATE OF TrashedAt ON Sources
+WHEN (old.TrashedAt IS NULL) <> (new.TrashedAt IS NULL) BEGIN
+  UPDATE Items SET SourceTrashed = (new.TrashedAt IS NOT NULL) WHERE SourceID = new.ID;
+END;
+
+-- The heavy part of each item, read only when it's opened, searched or kept offline.
+CREATE TABLE IF NOT EXISTS ItemBodies (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  ExternalID TEXT NOT NULL,        -- the item's id at its source (RSS guid, iCal UID, post URI...); the page address for items added by hand
+  Summary TEXT,                    -- sanitized HTML
+  Content TEXT,                    -- sanitized HTML, as the source sent it
+  FullContent TEXT,                -- sanitized HTML of the whole article, when fetched (6.2)
+  ImageURL TEXT,                   -- the thumbnail or artwork
+  Media TEXT CHECK (Media IS NULL OR json_valid(Media)), -- images and videos it carries: address, size, alt text, caption, sensitive
+  Links TEXT CHECK (Links IS NULL OR json_valid(Links)), -- the normalized addresses it links to (db/v2/links.js), for Mentions
+  Language TEXT,                   -- BCP 47
+  Transcript TEXT,                 -- episodes and videos: the transcript's text, once fetched
+  CommentsURL TEXT
+) STRICT;
+CREATE INDEX IF NOT EXISTS ItemBodiesFull ON ItemBodies (ItemID) WHERE FullContent IS NOT NULL;
+
+-- Full-text search over titles, authors, text and transcripts. Accents are ignored. The
+-- index holds only the words; the text itself stays in Items and ItemBodies.
+CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearch USING fts5 (
+  Title, Author, Summary, Content, Transcript,
+  content = '', contentless_delete = 1,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS ItemSearchInsert AFTER INSERT ON ItemBodies BEGIN
+  INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
+    SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
+    FROM Items i WHERE i.ID = new.ItemID;
+END;
+CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateBody AFTER UPDATE OF Summary, Content, FullContent, Transcript ON ItemBodies BEGIN
+  DELETE FROM ItemSearch WHERE rowid = new.ItemID;
+  INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
+    SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
+    FROM Items i WHERE i.ID = new.ItemID;
+END;
+CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateTitle AFTER UPDATE OF Title, Author ON Items BEGIN
+  DELETE FROM ItemSearch WHERE rowid = new.ID;
+  INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
+    SELECT new.ID, new.Title, new.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+    FROM ItemBodies b WHERE b.ItemID = new.ID;
+END;
+CREATE TRIGGER IF NOT EXISTS ItemSearchDelete AFTER DELETE ON ItemBodies BEGIN
+  DELETE FROM ItemSearch WHERE rowid = old.ItemID;
+END;
+
+-- What each item links to, one row per address, kept from ItemBodies.Links on this device.
+-- Joined to Items.URLKey it gives Mentions both ways (the ItemLinks view below), so an
+-- item that arrives after the one linking to it is found without any work on arrival.
+CREATE TABLE IF NOT EXISTS ItemOutLinks (
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  URLKey TEXT NOT NULL,
+  PRIMARY KEY (ItemID, URLKey)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ItemOutLinksURL ON ItemOutLinks (URLKey, ItemID);
+CREATE TRIGGER IF NOT EXISTS ItemOutLinksInsert AFTER INSERT ON ItemBodies WHEN new.Links IS NOT NULL BEGIN
+  INSERT OR IGNORE INTO ItemOutLinks (ItemID, URLKey) SELECT new.ItemID, value FROM json_each(new.Links) WHERE type = 'text';
+END;
+CREATE TRIGGER IF NOT EXISTS ItemOutLinksUpdate AFTER UPDATE OF Links ON ItemBodies BEGIN
+  DELETE FROM ItemOutLinks WHERE ItemID = new.ItemID;
+  INSERT OR IGNORE INTO ItemOutLinks (ItemID, URLKey) SELECT new.ItemID, value FROM json_each(coalesce(new.Links, '[]')) WHERE type = 'text';
+END;
+-- One item linking to another in your library: FromID's text links to ToID's page. An
+-- item linking to itself isn't a mention.
+CREATE VIEW IF NOT EXISTS ItemLinks AS
+  SELECT o.ItemID AS FromID, i.ID AS ToID
+  FROM ItemOutLinks o JOIN Items i ON i.URLKey = o.URLKey
+  WHERE i.ID <> o.ItemID;
+
+CREATE TABLE IF NOT EXISTS ItemTags (
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (ItemID, TagID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ItemTagsTag ON ItemTags (TagID, ItemID);
+
+CREATE TABLE IF NOT EXISTS SourceTags (
+  SourceID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (SourceID, TagID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS SourceTagsTag ON SourceTags (TagID, SourceID);
+
+-------------------------------------------------------------------------------- Section details
+
+-- One table per section, one row per item of that section, belonging to the item: synced
+-- with it as one of its parts. What the source sends is fixed (sent again when it
+-- changes); what you choose changes on its own.
+
+CREATE TABLE IF NOT EXISTS ArticleDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  WordCount INTEGER,               -- read time comes from it
+  HasImages INTEGER NOT NULL DEFAULT 0 CHECK (HasImages IN (0, 1)),
+  CommentCount INTEGER,
+  IsPaywalled INTEGER NOT NULL DEFAULT 0 CHECK (IsPaywalled IN (0, 1)),
+  FullTextChoice TEXT              -- yours, for this article: Full text, Summary; empty = the source's choice
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS EventDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  StartsAt INTEGER NOT NULL,       -- the first start of a repeating event
+  EndsAt INTEGER,
+  IsAllDay INTEGER NOT NULL DEFAULT 0 CHECK (IsAllDay IN (0, 1)),
+  TimeZone TEXT,                   -- IANA
+  Place TEXT,                      -- the venue's name
+  Address TEXT,
+  Latitude REAL,
+  Longitude REAL,
+  OnlineURL TEXT,                  -- held online, or moved online
+  Cost TEXT,                       -- as the source says it: Free, $10, $5 to $20
+  IsFree INTEGER GENERATED ALWAYS AS (lower(Cost) = 'free') VIRTUAL,
+  Organizer TEXT,
+  Status TEXT NOT NULL DEFAULT 'Confirmed', -- Confirmed, Canceled, Rescheduled, Moved online (7.2.4)
+  PreviousStartsAt INTEGER,        -- the old time, kept when it moved (7.2.4)
+  Recurrence TEXT,                 -- iCalendar repeat rules (RRULE, RDATE, EXDATE lines)
+  SeriesKey TEXT,                  -- the series it belongs to, followable on its own (7.2.5)
+  -- Yours:
+  Going TEXT,                      -- Going, Maybe, No; empty = not answered (7.2.2)
+  GoingNote TEXT,
+  Ticket TEXT,                     -- Registered, Ticket bought
+  Reminders TEXT CHECK (Reminders IS NULL OR json_valid(Reminders)), -- minutes before, leave-by (7.2.3)
+  AddedToCalendarAt INTEGER        -- (7.2.1)
+) STRICT;
+CREATE INDEX IF NOT EXISTS EventDetailsStarts ON EventDetails (StartsAt);
+CREATE INDEX IF NOT EXISTS EventDetailsSeries ON EventDetails (SeriesKey) WHERE SeriesKey IS NOT NULL;
+
+-- Every date an event happens on, worked out on each device from its repeat rules for the
+-- range Events shows. One row for an event that doesn't repeat.
+CREATE TABLE IF NOT EXISTS EventDates (
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  StartsAt INTEGER NOT NULL,
+  EndsAt INTEGER,
+  PRIMARY KEY (ItemID, StartsAt)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS EventDatesStart ON EventDates (StartsAt);
+
+CREATE TABLE IF NOT EXISTS ThreadDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  Forum TEXT,                      -- the forum's name, when the source is a board or a thread
+  Board TEXT,
+  Replies INTEGER NOT NULL DEFAULT 0,
+  LastActivityAt INTEGER,
+  IsSolved INTEGER NOT NULL DEFAULT 0 CHECK (IsSolved IN (0, 1)),
+  AnswerPostID TEXT,               -- the accepted answer's post id at the forum
+  -- Yours:
+  RepliesRead INTEGER NOT NULL DEFAULT 0, -- replies you'd read: Replies minus this is "7 new" (8.1)
+  LastReadPostID TEXT,             -- "New replies start here" (8.2)
+  FollowedAt INTEGER,              -- new replies float it up (8.2.1)
+  YoureIn INTEGER NOT NULL DEFAULT 0 CHECK (YoureIn IN (0, 1)) -- you posted in it (set by a connected account or by you)
+) STRICT;
+CREATE INDEX IF NOT EXISTS ThreadDetailsActivity ON ThreadDetails (LastActivityAt);
+
+-- A thread's posts, as fetched on this device: not synced (each device fetches them, and
+-- what you'd read syncs as RepliesRead and LastReadPostID).
+CREATE TABLE IF NOT EXISTS ThreadPosts (
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID TEXT NOT NULL,            -- the post's id at the forum
+  ParentPostID TEXT,               -- the post it replies to, for the tree (8.2)
+  Author TEXT,
+  PostedAt INTEGER NOT NULL,
+  Body TEXT,                       -- sanitized HTML
+  Likes INTEGER,
+  IsOriginal INTEGER NOT NULL DEFAULT 0 CHECK (IsOriginal IN (0, 1)),
+  Position INTEGER NOT NULL,       -- order in the thread
+  PRIMARY KEY (ItemID, PostID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ThreadPostsOrder ON ThreadPosts (ItemID, Position);
+
+CREATE TABLE IF NOT EXISTS PostDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  Network TEXT NOT NULL,           -- Mastodon, Bluesky, Threads, Tumblr, Pixelfed, Micro.blog...
+  Account TEXT NOT NULL,           -- handle@instance, did, or the network's own form
+  BoostedBy TEXT,                  -- boosts: the account that boosted it
+  Conversation TEXT,               -- the conversation's first post id, for Conversations (9.2.1)
+  Boosts INTEGER,
+  Likes INTEGER,
+  Replies INTEGER,
+  ContentWarning TEXT,
+  HasAltText INTEGER NOT NULL DEFAULT 0 CHECK (HasAltText IN (0, 1)),
+  Hashtags TEXT CHECK (Hashtags IS NULL OR json_valid(Hashtags)), -- JSON list, lowercase, without the #
+  MentionsYou INTEGER NOT NULL DEFAULT 0 CHECK (MentionsYou IN (0, 1))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PostDetailsAccount ON PostDetails (Account);
+CREATE INDEX IF NOT EXISTS PostDetailsConversation ON PostDetails (Conversation) WHERE Conversation IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS EpisodeDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  DurationSeconds INTEGER,
+  Season INTEGER,
+  Number INTEGER,
+  AudioURL TEXT NOT NULL,
+  AudioType TEXT,                  -- e.g. audio/mpeg
+  AudioBytes INTEGER,              -- as the feed states it; offline copies record their real size
+  ChaptersURL TEXT,
+  TranscriptURL TEXT,
+  IsExplicit INTEGER NOT NULL DEFAULT 0 CHECK (IsExplicit IN (0, 1)),
+  People TEXT CHECK (People IS NULL OR json_valid(People)) -- the feed's hosts and guests: [{name, role, href}]
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS VideoDetails (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  Platform TEXT NOT NULL,          -- YouTube, PeerTube, Vimeo, Odysee, Twitch, Kick
+  VideoID TEXT NOT NULL,           -- the platform's id, for its player
+  DurationSeconds INTEGER,
+  StartsAt INTEGER,                -- premieres and streams: when it starts (Remind me, 11.2.1)
+  Views INTEGER,
+  HasCaptions INTEGER NOT NULL DEFAULT 0 CHECK (HasCaptions IN (0, 1)),
+  Chapters TEXT CHECK (Chapters IS NULL OR json_valid(Chapters)), -- [{seconds, title}]
+  Playlist TEXT,
+  CanDownload INTEGER NOT NULL DEFAULT 0 CHECK (CanDownload IN (0, 1)) -- the platform and uploader allow it
+) STRICT;
+CREATE INDEX IF NOT EXISTS VideoDetailsStarts ON VideoDetails (StartsAt) WHERE StartsAt IS NOT NULL;
+
+-------------------------------------------------------------------------------- People
+
+-- One person across their bylines, handles, accounts, appearances and channels (0.10).
+-- Seymour suggests that two of them are the same person and links them only when you say
+-- yes (decided November 11): suggestions are worked out on each device (PersonSuggestions
+-- below); only your answers are stored, and they sync.
+CREATE TABLE IF NOT EXISTS People (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Note TEXT,                       -- yours
+  FollowedAt INTEGER,              -- Follow: their new work lands in Home wherever it appears
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Where a person appears, and your answer about it. The Key is derived from Kind, Value
+-- and the source (db/v2/people.js), so two devices answering about the same byline write
+-- the same row.
+CREATE TABLE IF NOT EXISTS PersonIdentities (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
+  Kind TEXT NOT NULL,              -- Byline (Items.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source)
+  Value TEXT NOT NULL,             -- lowercase and trimmed, as Items.AuthorKey and the others are matched
+  SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- a byline at one source; empty = anywhere
+  Answer TEXT NOT NULL,            -- Yes (the same person), No (not them: never suggested again)
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS PersonIdentitiesPerson ON PersonIdentities (PersonID);
+CREATE INDEX IF NOT EXISTS PersonIdentitiesValue ON PersonIdentities (Kind, Value);
+
+-- Items by or with each person, from the identities you confirmed.
+CREATE VIEW IF NOT EXISTS ItemPeople AS
+  SELECT i.ID AS ItemID, p.PersonID, 'Byline' AS Role
+    FROM PersonIdentities p JOIN Items i ON i.AuthorKey = p.Value AND (p.SourceID IS NULL OR p.SourceID = i.SourceID)
+    WHERE p.Kind IN ('Byline', 'Channel') AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL
+  UNION
+  SELECT d.ItemID, p.PersonID, 'Account'
+    FROM PersonIdentities p JOIN PostDetails d ON lower(d.Account) = p.Value
+    WHERE p.Kind = 'Account' AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL
+  UNION
+  SELECT e.ItemID, p.PersonID, p.Kind
+    FROM PersonIdentities p JOIN EpisodeDetails e ON e.People IS NOT NULL
+    JOIN json_each(e.People) j ON lower(trim(j.value ->> 'name')) = p.Value
+    WHERE p.Kind IN ('Guest', 'Host') AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL;
+
+-- Suggestions: a byline, account or guest that matches the name of a person you have, or
+-- of one of their confirmed identities, in another place, that you haven't answered yet.
+CREATE VIEW IF NOT EXISTS PersonSuggestions AS
+  WITH names AS (
+    SELECT ID AS PersonID, lower(trim(Name)) AS Value FROM People WHERE TrashedAt IS NULL
+    UNION SELECT PersonID, Value FROM PersonIdentities WHERE Answer = 'Yes' AND PersonID IS NOT NULL AND Kind IN ('Byline', 'Guest', 'Host', 'Channel')
+  ), seen AS (
+    SELECT DISTINCT 'Byline' AS Kind, AuthorKey AS Value, SourceID FROM Items WHERE AuthorKey IS NOT NULL AND AuthorKey <> '' AND TrashedAt IS NULL
+    UNION SELECT DISTINCT 'Guest', lower(trim(j.value ->> 'name')), i.SourceID
+      FROM EpisodeDetails e JOIN Items i ON i.ID = e.ItemID JOIN json_each(e.People) j WHERE e.People IS NOT NULL
+  )
+  SELECT n.PersonID, s.Kind, s.Value, s.SourceID
+  FROM seen s JOIN names n ON n.Value = s.Value
+  WHERE NOT EXISTS (
+    SELECT 1 FROM PersonIdentities x
+    WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.SourceID IS NULL OR x.SourceID IS s.SourceID)
+  );
+
+-------------------------------------------------------------------------------- Moments
+
+-- A highlight, a timestamped bookmark, an item note, an event note, an account note or a
+-- "Why I saved it": one record, one Notes table, one search, one export (0.9.4).
+CREATE TABLE IF NOT EXISTS Moments (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL,              -- Highlight, Bookmark, Note, Event note, Account note, Why I saved it
+  ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE, -- what it's on; empty for an account note
+  SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- account notes
+  Quote TEXT,                      -- the words highlighted, or the transcript line
+  Note TEXT,                       -- yours: plain text with Markdown
+  Anchor TEXT CHECK (Anchor IS NULL OR json_valid(Anchor)), -- where in the text: a quote selector with prefix and suffix
+  AtSeconds INTEGER,               -- bookmarks in episodes and videos
+  Color TEXT,                      -- highlights
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS MomentsItem ON Moments (ItemID) WHERE ItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS MomentsSource ON Moments (SourceID) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS MomentsCreated ON Moments (CreatedAt) WHERE TrashedAt IS NULL;
+
+CREATE TABLE IF NOT EXISTS MomentTags (
+  MomentID INTEGER NOT NULL REFERENCES Moments (ID) ON DELETE CASCADE,
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (MomentID, TagID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS MomentTagsTag ON MomentTags (TagID, MomentID);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS MomentSearch USING fts5 (
+  Quote, Note,
+  content = 'Moments', content_rowid = 'ID',
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS MomentSearchInsert AFTER INSERT ON Moments BEGIN
+  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+END;
+CREATE TRIGGER IF NOT EXISTS MomentSearchUpdate AFTER UPDATE OF Quote, Note ON Moments BEGIN
+  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+END;
+CREATE TRIGGER IF NOT EXISTS MomentSearchDelete AFTER DELETE ON Moments BEGIN
+  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+END;
+
+-------------------------------------------------------------------------------- Lists and rules
+
+-- The one queue the player plays from; each section's queue view is a slice of it (0.8).
+CREATE TABLE IF NOT EXISTS UpNext (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  Position TEXT NOT NULL,          -- fractional index
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
+-- A table's filters, sort, columns and layout saved under a name in its Views menu (0.6).
+CREATE TABLE IF NOT EXISTS SavedViews (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Section TEXT NOT NULL,           -- the table it belongs to: a section, Tasks, Projects, Saved, Search
+  Name TEXT NOT NULL,
+  Definition TEXT NOT NULL CHECK (json_valid(Definition)), -- filters, sort, columns, layout, grouping
+  Position TEXT NOT NULL DEFAULT '',
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SavedViewsSection ON SavedViews (Section, Position);
+
+-- Words that fold matching items to one line, everywhere or in some sections, for good or
+-- until a date (0.12).
+CREATE TABLE IF NOT EXISTS MutedWords (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Phrase TEXT NOT NULL,
+  WholeWord INTEGER NOT NULL DEFAULT 1 CHECK (WholeWord IN (0, 1)),
+  Sections TEXT CHECK (Sections IS NULL OR json_valid(Sections)), -- JSON list of sections; empty = everywhere
+  ExpiresAt INTEGER,               -- empty = for good
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-------------------------------------------------------------------------------- Projects and Tasks
+
+CREATE TABLE IF NOT EXISTS Projects (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Area TEXT,                       -- a grouping of projects (Home, Work...)
+  Notes TEXT,
+  Status TEXT NOT NULL DEFAULT 'Active', -- Active, On hold, Done, Archived
+  DueAt INTEGER,
+  Color TEXT,
+  ProjectSections TEXT CHECK (ProjectSections IS NULL OR json_valid(ProjectSections)), -- JSON list of its sections' names, in order
+  Position TEXT NOT NULL DEFAULT '',
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- A task (5.1). Subtasks are tasks with a parent. Every column is one to show, sort, group
+-- and filter by.
+CREATE TABLE IF NOT EXISTS Tasks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL,
+  Notes TEXT,
+  Status TEXT NOT NULL DEFAULT 'Open', -- Open, Doing, Waiting, Done, Dropped
+  WaitingOn TEXT,
+  DueAt INTEGER,
+  DueHasTime INTEGER NOT NULL DEFAULT 0 CHECK (DueHasTime IN (0, 1)),
+  StartAt INTEGER,                 -- hidden until then
+  IsSomeday INTEGER NOT NULL DEFAULT 0 CHECK (IsSomeday IN (0, 1)),
+  Priority INTEGER NOT NULL DEFAULT 0, -- 0 none to 4 urgent
+  EstimateMinutes INTEGER,
+  ProjectID INTEGER REFERENCES Projects (ID) ON DELETE SET NULL,
+  ProjectSection TEXT,             -- one of the project's sections
+  ParentTaskID INTEGER REFERENCES Tasks (ID) ON DELETE CASCADE, -- subtasks
+  Position TEXT NOT NULL DEFAULT '',
+  RepeatRule TEXT,                 -- an iCalendar RRULE, read back as a sentence (5.3.1)
+  Reminders TEXT CHECK (Reminders IS NULL OR json_valid(Reminders)), -- [{at | minutesBefore}] (5.3.2)
+  WebLinks TEXT CHECK (WebLinks IS NULL OR json_valid(WebLinks)), -- links and attachments: [{title, url}]
+  FromItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- the post, event or episode it came from (5.2.1)
+  FromMomentID INTEGER REFERENCES Moments (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
+  FromSourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- made by a source's rule (5.2.6)
+  SnoozedFrom INTEGER,             -- the original due, kept when snoozed (5.3.3)
+  CompletedAt INTEGER,
+  TrashedAt INTEGER,
+  TrashedWith TEXT,                -- the Key of the project or parent task deleted with it
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS TasksDue ON Tasks (DueAt) WHERE TrashedAt IS NULL AND Status NOT IN ('Done', 'Dropped');
+CREATE INDEX IF NOT EXISTS TasksProject ON Tasks (ProjectID, Position);
+CREATE INDEX IF NOT EXISTS TasksParent ON Tasks (ParentTaskID) WHERE ParentTaskID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS TasksFromItem ON Tasks (FromItemID) WHERE FromItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS TasksCompleted ON Tasks (CompletedAt) WHERE CompletedAt IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS TaskTags (
+  TaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (TaskID, TagID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS TaskTagsTag ON TaskTags (TagID, TaskID);
+
+-- Blocked by (5.1.2): TaskID can't start until BlockedByID is done.
+CREATE TABLE IF NOT EXISTS TaskBlockers (
+  TaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  BlockedByID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (TaskID, BlockedByID),
+  CHECK (TaskID <> BlockedByID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS TaskBlockersBy ON TaskBlockers (BlockedByID);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS TaskSearch USING fts5 (
+  Title, Notes,
+  content = 'Tasks', content_rowid = 'ID',
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS TaskSearchInsert AFTER INSERT ON Tasks BEGIN
+  INSERT INTO TaskSearch (rowid, Title, Notes) VALUES (new.ID, new.Title, new.Notes);
+END;
+CREATE TRIGGER IF NOT EXISTS TaskSearchUpdate AFTER UPDATE OF Title, Notes ON Tasks BEGIN
+  INSERT INTO TaskSearch (TaskSearch, rowid, Title, Notes) VALUES ('delete', old.ID, old.Title, old.Notes);
+  INSERT INTO TaskSearch (rowid, Title, Notes) VALUES (new.ID, new.Title, new.Notes);
+END;
+CREATE TRIGGER IF NOT EXISTS TaskSearchDelete AFTER DELETE ON Tasks BEGIN
+  INSERT INTO TaskSearch (TaskSearch, rowid, Title, Notes) VALUES ('delete', old.ID, old.Title, old.Notes);
+END;
+
+-------------------------------------------------------------------------------- Offline and storage (this device only)
+
+-- What this device keeps: a favorite's text and images, a thread as read so far, a post's
+-- media, audio and allowed video downloads (0.3). The files are in the browser's private
+-- file storage, at Path.
+CREATE TABLE IF NOT EXISTS OfflineCopies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  Kind TEXT NOT NULL,              -- Text, Images, Thread, Media, Audio, Video
+  Reason TEXT NOT NULL,            -- Favorite, Download rule, You, Cache
+  Status TEXT NOT NULL DEFAULT 'Queued', -- Queued, Downloading, Paused, Done, Failed
+  Path TEXT,
+  SourceURL TEXT,
+  ContentType TEXT,
+  Bytes INTEGER NOT NULL DEFAULT 0, -- size on this device, added up by the storage screen
+  TotalBytes INTEGER,
+  Error TEXT,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CompletedAt INTEGER
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS OfflineCopiesItem ON OfflineCopies (ItemID, Kind);
+CREATE INDEX IF NOT EXISTS OfflineCopiesWaiting ON OfflineCopies (CreatedAt) WHERE Status <> 'Done';
+
+-------------------------------------------------------------------------------- Logs (this device only)
+
+-- As version 1 (docs/logs.md), with SourceID for FeedID: Needs attention reads Problems.
+CREATE TABLE IF NOT EXISTS Problems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Code TEXT NOT NULL,              -- catalog entry, e.g. source.not-found
+  Subject TEXT NOT NULL,           -- what it's about: source:12, item:345, sync, storage, connection:youtube...
+  Source TEXT NOT NULL,            -- area
+  LogLevel TEXT NOT NULL,          -- Warning (worked around) or Error (needs you); can rise while open
+  SourceID INTEGER,
+  ItemID INTEGER,
+  Params TEXT CHECK (Params IS NULL OR json_valid(Params)),
+  Detail TEXT,                     -- at most 4 KB
+  Trail TEXT CHECK (Trail IS NULL OR json_valid(Trail)),
+  Count INTEGER NOT NULL DEFAULT 1,
+  FirstSeenAt INTEGER NOT NULL,
+  LastSeenAt INTEGER NOT NULL,
+  DismissedAt INTEGER,
+  ResolvedAt INTEGER,
+  ResolvedBy TEXT                  -- Seymour or You
+) STRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS ProblemsOpen ON Problems (Code, Subject) WHERE ResolvedAt IS NULL;
+CREATE INDEX IF NOT EXISTS ProblemsSource ON Problems (SourceID) WHERE ResolvedAt IS NULL AND SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ProblemsRecent ON Problems (LastSeenAt);
+
+CREATE TABLE IF NOT EXISTS Logs (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Timestamp INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  LastAt INTEGER,
+  Count INTEGER NOT NULL DEFAULT 1,
+  LogLevel TEXT NOT NULL,          -- Normal, Debug, Warning, Error
+  Source TEXT NOT NULL,            -- area: Sources, Items, Organize, Offline and storage, Sync, Downloads, Connections, Data, App
+  Code TEXT NOT NULL,
+  Params TEXT CHECK (Params IS NULL OR json_valid(Params)),
+  Detail TEXT,
+  DurationMs INTEGER,
+  SourceID INTEGER,
+  ItemID INTEGER,
+  ProblemID INTEGER
+) STRICT;
+CREATE INDEX IF NOT EXISTS LogsTime ON Logs (Timestamp);
+CREATE INDEX IF NOT EXISTS LogsSource ON Logs (SourceID, Timestamp) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS LogsProblem ON Logs (ProblemID) WHERE ProblemID IS NOT NULL;
+
+-- What leaves your device: the last requests, when the requests log is on (0.18.2).
+CREATE TABLE IF NOT EXISTS Requests (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Timestamp INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  Purpose TEXT NOT NULL,           -- Source, Back catalog, Page, Full text, Media, Lookup, Sync
+  Via TEXT NOT NULL,               -- Relay, Direct
+  Host TEXT NOT NULL,
+  Path TEXT,                       -- no query string; parts that look like keys or tokens masked
+  Status INTEGER,
+  Failure TEXT,
+  Ms INTEGER NOT NULL,
+  Bytes INTEGER,
+  SourceID INTEGER,
+  ItemID INTEGER,
+  Note TEXT
+) STRICT;
+CREATE INDEX IF NOT EXISTS RequestsSource ON Requests (SourceID, ID) WHERE SourceID IS NOT NULL;
+
+-- What the last few undoable actions changed, so Undo puts it back exactly (0.1.2).
+CREATE TABLE IF NOT EXISTS UndoRows (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  ActionID INTEGER NOT NULL,
+  TableName TEXT NOT NULL,
+  RowData TEXT NOT NULL CHECK (json_valid(RowData))
+) STRICT;
+CREATE INDEX IF NOT EXISTS UndoRowsAction ON UndoRows (ActionID);
+
+-- Each write request the library worker applied, so one sent twice applies once (spike 6).
+CREATE TABLE IF NOT EXISTS AppliedRequests (
+  RequestID TEXT PRIMARY KEY,
+  At INTEGER NOT NULL
+) STRICT, WITHOUT ROWID;
+
+-------------------------------------------------------------------------------- Running totals (this device only)
+
+-- The panel's counts, kept exact by the triggers below so nothing counts every item. An
+-- item's share: 1 item and its unread, favorite and open-favorite flags, all 0 while it's
+-- in the Trash. Each trigger takes the old share off where the item was and adds the new
+-- share where it is now, so any mix of changes in one update adds up. SourceID 0 holds
+-- items with no source; CategoryID 0 items with no category. Bulk changes put a row in
+-- TotalsPaused, then rebuild the totals in the same transaction (db/v2/totals.js).
+CREATE TABLE IF NOT EXISTS TotalsPaused (Paused INTEGER) STRICT;
+CREATE TABLE IF NOT EXISTS TotalsSection (
+  Section TEXT PRIMARY KEY,
+  Items INTEGER NOT NULL DEFAULT 0,
+  Unread INTEGER NOT NULL DEFAULT 0,
+  Favorites INTEGER NOT NULL DEFAULT 0,
+  OpenFavorites INTEGER NOT NULL DEFAULT 0
+) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS TotalsSource (
+  SourceID INTEGER PRIMARY KEY,
+  Items INTEGER NOT NULL DEFAULT 0,
+  Unread INTEGER NOT NULL DEFAULT 0
+) STRICT;
+CREATE TABLE IF NOT EXISTS TotalsCategory (
+  CategoryID INTEGER NOT NULL,
+  Section TEXT NOT NULL,
+  Items INTEGER NOT NULL DEFAULT 0,
+  Unread INTEGER NOT NULL DEFAULT 0,
+  Favorites INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (CategoryID, Section)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS TotalsTag (
+  TagID INTEGER NOT NULL,
+  Section TEXT NOT NULL,
+  Items INTEGER NOT NULL DEFAULT 0,
+  Unread INTEGER NOT NULL DEFAULT 0,
+  Favorites INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (TagID, Section)
+) STRICT, WITHOUT ROWID;
+
+CREATE TRIGGER IF NOT EXISTS TotalsItemAdded AFTER INSERT ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  INSERT INTO TotalsSection (Section, Items, Unread, Favorites, OpenFavorites)
+    VALUES (new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash, new.IsOpenFavorite AND NOT new.InTrash)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread,
+      Favorites = Favorites + excluded.Favorites, OpenFavorites = OpenFavorites + excluded.OpenFavorites;
+  INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
+  INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
+    VALUES (coalesce(new.CategoryID, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+END;
+
+-- Tag totals are taken off before the item goes, while its tags still exist.
+CREATE TRIGGER IF NOT EXISTS TotalsItemRemoving BEFORE DELETE ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsTag SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM ItemTags WHERE ItemID = old.ID);
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsItemRemoved AFTER DELETE ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsSection SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread,
+    Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash), OpenFavorites = OpenFavorites - (old.IsOpenFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section;
+  UPDATE TotalsSource SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE SourceID = coalesce(old.SourceID, 0);
+  UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE CategoryID = coalesce(old.CategoryID, 0) AND Section = old.Section;
+END;
+
+CREATE TRIGGER IF NOT EXISTS TotalsItemChanged
+AFTER UPDATE OF ReadAt, FavoritedAt, DoneAt, MutedAt, TrashedAt, SourceTrashed, CategoryID, SourceID ON Items
+WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsSection SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread,
+    Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash), OpenFavorites = OpenFavorites - (old.IsOpenFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section;
+  INSERT INTO TotalsSection (Section, Items, Unread, Favorites, OpenFavorites)
+    VALUES (new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash, new.IsOpenFavorite AND NOT new.InTrash)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread,
+      Favorites = Favorites + excluded.Favorites, OpenFavorites = OpenFavorites + excluded.OpenFavorites;
+  UPDATE TotalsSource SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE SourceID = coalesce(old.SourceID, 0);
+  INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
+  UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE CategoryID = coalesce(old.CategoryID, 0) AND Section = old.Section;
+  INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
+    VALUES (coalesce(new.CategoryID, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+  UPDATE TotalsTag SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM ItemTags WHERE ItemID = new.ID);
+  INSERT INTO TotalsTag (TagID, Section, Items, Unread, Favorites)
+    SELECT TagID, new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash FROM ItemTags WHERE ItemID = new.ID
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+END;
+
+CREATE TRIGGER IF NOT EXISTS TotalsTagAdded AFTER INSERT ON ItemTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  INSERT INTO TotalsTag (TagID, Section, Items, Unread, Favorites)
+    SELECT new.TagID, Section, NOT InTrash, IsUnread, IsFavorite AND NOT InTrash FROM Items WHERE ID = new.ItemID
+    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsTagRemoved AFTER DELETE ON ItemTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsTag SET Items = Items - (SELECT NOT InTrash FROM Items WHERE ID = old.ItemID),
+    Unread = Unread - (SELECT IsUnread FROM Items WHERE ID = old.ItemID),
+    Favorites = Favorites - (SELECT IsFavorite AND NOT InTrash FROM Items WHERE ID = old.ItemID)
+    WHERE TagID = old.TagID AND Section = (SELECT Section FROM Items WHERE ID = old.ItemID);
+END;
+
+-- Totals for rows that no longer exist are dropped with them.
+CREATE TRIGGER IF NOT EXISTS TotalsSourceGone AFTER DELETE ON Sources BEGIN
+  DELETE FROM TotalsSource WHERE SourceID = old.ID;
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsCategoryGone AFTER DELETE ON Categories BEGIN
+  DELETE FROM TotalsCategory WHERE CategoryID = old.ID;
+END;
+CREATE TRIGGER IF NOT EXISTS TotalsTagGone AFTER DELETE ON Tags BEGIN
+  DELETE FROM TotalsTag WHERE TagID = old.ID;
+END;
+
+-------------------------------------------------------------------------------- Sync bookkeeping
+
+-- As version 1 (docs/sync.md). SyncClock, SyncHeld, SyncWaiting and SyncApplied travel in
+-- snapshots; SyncOutbox and SyncState stay on the device.
+CREATE TABLE IF NOT EXISTS SyncClock (
+  TableName TEXT NOT NULL,
+  Key TEXT NOT NULL,
+  Field TEXT NOT NULL,
+  Stamp TEXT NOT NULL,             -- hybrid clock: time, counter, device
+  Value TEXT,
+  PRIMARY KEY (TableName, Key, Field)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS SyncHeld (
+  TableName TEXT NOT NULL,
+  Key TEXT NOT NULL,
+  Data TEXT NOT NULL CHECK (json_valid(Data)),
+  Reason TEXT NOT NULL,
+  PRIMARY KEY (TableName, Key)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS SyncWaiting (
+  TargetTable TEXT NOT NULL,
+  TargetKey TEXT NOT NULL,
+  TableName TEXT NOT NULL,
+  Key TEXT NOT NULL,
+  Field TEXT NOT NULL,
+  PRIMARY KEY (TargetTable, TargetKey, TableName, Key, Field)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS SyncWaitingFrom ON SyncWaiting (TableName, Key, Field);
+CREATE TABLE IF NOT EXISTS SyncApplied (
+  DeviceID TEXT PRIMARY KEY,
+  Seq INTEGER NOT NULL
+) STRICT, WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS SyncOutbox (
+  Seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  Change TEXT NOT NULL CHECK (json_valid(Change)),
+  Coalesce TEXT
+) STRICT;
+CREATE INDEX IF NOT EXISTS SyncOutboxCoalesce ON SyncOutbox (Coalesce) WHERE Coalesce IS NOT NULL;
+CREATE TABLE IF NOT EXISTS SyncState (
+  Key TEXT PRIMARY KEY,
+  Value ANY
+) STRICT, WITHOUT ROWID;
+
+PRAGMA user_version = 2;
