@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## R1 — data (November 11, 2026)
+
+Nothing changes in what you can see yet. seymourfeeds.com now shows a holding page ("Seymour
+is being developed and will be released soon."), with the privacy policy and terms still
+there, until the first device checkpoint; any installed copy of the first build retires
+itself the next time it opens. This slice builds the new library underneath:
+[schema version 2](data-model.md), started fresh, with one Items table and a detail table
+per section, People that link only when you say yes, Moments, one Up next, Done on
+favorites, saved views, muted words, Projects and Tasks, and the links between items that
+the Context panel reads. Read items are kept for good. Slice R2 moves the app onto it.
+
 ## R0 — realign (November 9, 2026)
 
 Nothing changes in the app. The product was redesigned on November 8 (the Plan's New

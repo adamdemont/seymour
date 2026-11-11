@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); the app at seymourfeeds.com is the first build, being replaced slice by slice ([docs/releases.md](docs/releases.md)).
+Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); seymourfeeds.com shows a holding page while the app is rebuilt slice by slice ([docs/releases.md](docs/releases.md)).
 
 Logo, app icons and how to use them: [brand/](brand/README.md).
 

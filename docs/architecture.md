@@ -1,6 +1,6 @@
 # Seymour architecture
 
-> **Status, November 8, 2026.** The product was redesigned on November 8 ([decision 11](decisions/0011-new-direction.md)); this document describes the engine the rebuild keeps (the library, sync, the relay, security, the code layout) and the first build's module interface. It is rewritten in slice R1 for the section model (one Items table plus a detail table per section) and the always-present sections; until then, where it and decision 11 disagree, decision 11 wins. The screens are in [screens.md](screens.md), the flows in [flows.md](flows.md), the section specs in [modules/](modules/README.md).
+> **Status, November 11, 2026.** The product was redesigned on November 8 ([decision 11](decisions/0011-new-direction.md)); this document describes the engine the rebuild keeps (the library, sync, the relay, security, the code layout) and the first build's module interface. Slice R1 built the section model's data layer, schema version 2 ([data-model.md](data-model.md)): one `Items` table with a detail table per section, People, Moments, the links between items the Context panel reads, and the merge engine taking its table rules as an argument so both schema versions run through it. It sits beside version 1 until slice R2 moves the app onto it, when this document's module interface is rewritten for the always-present sections. Until then, where it and decision 11 disagree, decision 11 wins. The screens are in [screens.md](screens.md), the flows in [flows.md](flows.md), the section specs in [modules/](modules/README.md).
 
 
 How Seymour is put together: the parts that run on each device, the two that Seymour runs
@@ -10,7 +10,7 @@ Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
 
 | Document | What it covers |
 | --- | --- |
-| [docs/data-model.md](data-model.md) | Every table and column, the Trash, item types and resubscribing |
+| [docs/data-model.md](data-model.md) | Schema version 2: every table, what syncs, the Context panel's queries (the first build's is [data-model-v1.md](data-model-v1.md)) |
 | [docs/sync.md](sync.md) | How a library syncs through the person's own cloud storage |
 | [docs/security.md](security.md) | The sanitizer, the page's security rules, the encrypted store |
 | [docs/logs.md](logs.md) | The Logs tab and its catalog |

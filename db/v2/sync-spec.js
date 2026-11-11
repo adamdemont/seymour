@@ -1,0 +1,219 @@
+// What syncs in schema version 2, table by table: the same rules as version 1's
+// sync/spec.js (fixed columns, groups, refs, parents, toggles, parts, coalesce), which the
+// one merge engine (sync/merge.js) applies to either. Read that file's header first.
+//
+// New in version 2:
+//   optionalParts  part -> [column, value]: the part's row is created only for rows with
+//                  that value. An item has its own section's detail table and no other;
+//                  Section is fixed, so it never needs another. Changes to the other
+//                  sections' columns are ignored.
+//
+// Device-only columns (Sources.Health, Items.SourceTrashed...) and tables (ThreadPosts,
+// EventDates, ItemOutLinks, OfflineCopies, logs, totals) are simply not listed.
+
+const g = (...columns) => columns;
+
+const DETAILS = { ArticleDetails: 'Articles', EventDetails: 'Events', ThreadDetails: 'Forums', PostDetails: 'Social', EpisodeDetails: 'Podcasts', VideoDetails: 'Videos' };
+
+// "<table>.<column>" for each column a part's source sends.
+const sent = (table, ...columns) => columns.map((c) => `${table}.${c}`);
+
+/** @type {Record<string, any>} */
+export const SPEC = {
+  Settings: {
+    key: 'SettingKey',
+    fixed: ['CreatedAt'],
+    groups: { value: g('SettingValue') }, // never deleted: resetting writes JSON null
+  },
+  Categories: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name'), color: g('Color'), position: g('Position'), parent: g('ParentID'), trash: g('TrashedAt', 'TrashedWith') },
+    refs: { ParentID: 'Categories' },
+  },
+  Tags: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      name: g('Name'), color: g('Color'), note: g('Note', 'NoteDate'), clearAfterDone: g('ClearAfterDoneDays'),
+      position: g('Position'), trash: g('TrashedAt'),
+    },
+  },
+  Sources: {
+    key: 'Key',
+    fixed: ['Section', 'SourceKind', 'CreatedAt'],
+    groups: {
+      name: g('Name'),
+      about: g('Description', 'WebsiteURL', 'ImageURL'),
+      address: g('Address', 'PreviousAddresses', 'Format', 'Platform', 'PlatformID'),
+      filing: g('CategoryID'),
+      status: g('Status'),
+      fetch: g('FetchScope', 'FetchLatest', 'CheckEveryMinutes'),
+      options: g('Options'),
+      rules: g('Rules'),
+      trash: g('TrashedAt', 'TrashedWith'),
+    },
+    refs: { CategoryID: 'Categories' },
+  },
+  Items: {
+    key: 'Key',
+    fixed: [
+      'SourceID', 'Section', 'Kind', 'URL', 'URLKey', 'PublishedAt', 'ChangedAt', 'StoryHash', 'IsSensitive', 'TrackersRemoved',
+      'AddedBy', 'OriginItemID', 'CreatedAt',
+      ...sent('ItemBodies', 'ExternalID', 'Summary', 'Content', 'ImageURL', 'Media', 'Links', 'Language', 'CommentsURL'),
+      ...sent('ArticleDetails', 'HasImages', 'CommentCount', 'IsPaywalled'),
+      ...sent('EventDetails', 'StartsAt', 'EndsAt', 'IsAllDay', 'TimeZone', 'Place', 'Address', 'Latitude', 'Longitude', 'OnlineURL',
+        'Cost', 'Organizer', 'Status', 'PreviousStartsAt', 'Recurrence', 'SeriesKey'),
+      ...sent('ThreadDetails', 'Forum', 'Board', 'Replies', 'LastActivityAt', 'IsSolved', 'AnswerPostID'),
+      ...sent('PostDetails', 'Network', 'Account', 'BoostedBy', 'Conversation', 'Boosts', 'Likes', 'Replies', 'ContentWarning',
+        'HasAltText', 'Hashtags', 'MentionsYou'),
+      ...sent('EpisodeDetails', 'DurationSeconds', 'Season', 'Number', 'AudioURL', 'AudioType', 'AudioBytes', 'ChaptersURL',
+        'TranscriptURL', 'IsExplicit', 'People'),
+      ...sent('VideoDetails', 'Platform', 'VideoID', 'DurationSeconds', 'StartsAt', 'Views', 'HasCaptions', 'Chapters', 'Playlist',
+        'CanDownload'),
+    ],
+    groups: {
+      title: g('Title', 'Author'), // from the source; editable on items you added
+      filing: g('CategoryID', 'FiledBy'),
+      read: g('ReadAt'),
+      progress: g('Progress', 'ProgressAt'),
+      favorite: g('FavoritedAt'),
+      done: g('DoneAt'),
+      mute: g('MutedAt'),
+      fullText: g('ItemBodies.FullContent', 'ArticleDetails.WordCount'),
+      fullTextChoice: g('ArticleDetails.FullTextChoice'),
+      transcript: g('ItemBodies.Transcript'),
+      going: g('EventDetails.Going', 'EventDetails.GoingNote'),
+      ticket: g('EventDetails.Ticket'),
+      reminders: g('EventDetails.Reminders'),
+      calendar: g('EventDetails.AddedToCalendarAt'),
+      readPoint: g('ThreadDetails.RepliesRead', 'ThreadDetails.LastReadPostID'),
+      follow: g('ThreadDetails.FollowedAt'),
+      youreIn: g('ThreadDetails.YoureIn'),
+      trash: g('TrashedAt', 'TrashedWith'),
+    },
+    // Not a parent: favorites outlive their source (0.9.2), so an item whose source is
+    // deleted for good keeps itself with the link empty.
+    refs: { SourceID: 'Sources', CategoryID: 'Categories', OriginItemID: 'Items' },
+    parts: Object.fromEntries(['ItemBodies', ...Object.keys(DETAILS)].map((t) => [t, 'ItemID'])),
+    optionalParts: Object.fromEntries(Object.entries(DETAILS).map(([t, section]) => [t, ['Section', section]])),
+    coalesce: ['progress'], // changes every few seconds while playing or reading: only the newest unsent one goes
+  },
+  ItemTags: {
+    key: 'Key', // "<item key> <tag key>"
+    linkKey: ['ItemID', 'TagID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { ItemID: 'Items', TagID: 'Tags' },
+    parents: ['ItemID', 'TagID'],
+    toggle: true,
+  },
+  SourceTags: {
+    key: 'Key', // "<source key> <tag key>"
+    linkKey: ['SourceID', 'TagID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { SourceID: 'Sources', TagID: 'Tags' },
+    parents: ['SourceID', 'TagID'],
+    toggle: true,
+  },
+  UpNext: {
+    key: 'Key', // "<item key>"
+    linkKey: ['ItemID'],
+    fixed: ['CreatedAt'],
+    groups: { position: g('Position') },
+    refs: { ItemID: 'Items' },
+    parents: ['ItemID'],
+    toggle: true,
+  },
+  People: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name'), note: g('Note'), follow: g('FollowedAt'), trash: g('TrashedAt') },
+  },
+  PersonIdentities: {
+    key: 'Key', // derived from Kind, Value and the source's key (db/v2/people.js)
+    fixed: ['Kind', 'Value', 'SourceID', 'CreatedAt'],
+    groups: { person: g('PersonID'), answer: g('Answer') },
+    refs: { PersonID: 'People', SourceID: 'Sources' },
+    parents: ['PersonID', 'SourceID'],
+  },
+  Moments: {
+    key: 'Key',
+    fixed: ['Kind', 'ItemID', 'SourceID', 'CreatedAt'],
+    groups: { text: g('Quote', 'Note'), anchor: g('Anchor', 'AtSeconds'), color: g('Color'), trash: g('TrashedAt') },
+    refs: { ItemID: 'Items', SourceID: 'Sources' },
+    parents: ['ItemID', 'SourceID'],
+  },
+  MomentTags: {
+    key: 'Key', // "<moment key> <tag key>"
+    linkKey: ['MomentID', 'TagID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { MomentID: 'Moments', TagID: 'Tags' },
+    parents: ['MomentID', 'TagID'],
+    toggle: true,
+  },
+  SavedViews: {
+    key: 'Key',
+    fixed: ['Section', 'CreatedAt'],
+    groups: { name: g('Name'), definition: g('Definition'), position: g('Position'), trash: g('TrashedAt') },
+  },
+  MutedWords: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { phrase: g('Phrase', 'WholeWord'), scope: g('Sections'), expiry: g('ExpiresAt'), trash: g('TrashedAt') },
+  },
+  Projects: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      name: g('Name'), area: g('Area'), notes: g('Notes'), status: g('Status'), due: g('DueAt'), color: g('Color'),
+      sections: g('ProjectSections'), position: g('Position'), trash: g('TrashedAt'),
+    },
+  },
+  Tasks: {
+    key: 'Key',
+    fixed: ['FromItemID', 'FromMomentID', 'FromSourceID', 'CreatedAt'],
+    groups: {
+      title: g('Title'),
+      notes: g('Notes'),
+      status: g('Status', 'WaitingOn', 'CompletedAt'),
+      dates: g('DueAt', 'DueHasTime', 'StartAt', 'IsSomeday', 'SnoozedFrom'),
+      priority: g('Priority'),
+      estimate: g('EstimateMinutes'),
+      project: g('ProjectID', 'ProjectSection'),
+      parent: g('ParentTaskID'),
+      position: g('Position'),
+      repeat: g('RepeatRule'),
+      reminders: g('Reminders'),
+      links: g('WebLinks'),
+      trash: g('TrashedAt', 'TrashedWith'),
+    },
+    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromMomentID: 'Moments', FromSourceID: 'Sources' },
+    parents: ['ParentTaskID'], // a subtask goes with its task
+  },
+  TaskTags: {
+    key: 'Key', // "<task key> <tag key>"
+    linkKey: ['TaskID', 'TagID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { TaskID: 'Tasks', TagID: 'Tags' },
+    parents: ['TaskID', 'TagID'],
+    toggle: true,
+  },
+  TaskBlockers: {
+    key: 'Key', // "<task key> <blocking task key>"
+    linkKey: ['TaskID', 'BlockedByID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { TaskID: 'Tasks', BlockedByID: 'Tasks' },
+    parents: ['TaskID', 'BlockedByID'],
+    toggle: true,
+  },
+};
+
+// The order rows are created in when a snapshot or a fresh device has many at once, so
+// parents come before the rows that need them.
+export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'SourceTags',
+  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'Tasks', 'TaskTags', 'TaskBlockers'];
