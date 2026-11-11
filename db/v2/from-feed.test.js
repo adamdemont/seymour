@@ -1,0 +1,77 @@
+// Real-shaped feeds for each section, parsed by the feed reader and mapped for the write
+// layer, then stored on a device: what a section slice starts from.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseFeed } from '../../core/feed-parse.js';
+import { articleFrom, episodeFrom, videoFrom, eventFrom, threadFrom, postFrom, videoIdOf } from './from-feed.js';
+import { makeDevice } from './testing.js';
+import * as store from './store.js';
+
+const NOW = Date.UTC(2026, 10, 11);
+const rss = (/** @type {string} */ items, ns = '') => `<?xml version="1.0"?><rss version="2.0" ${ns}><channel><title>T</title><link>https://x.example</link>${items}</channel></rss>`;
+
+test('a podcast episode: audio, length, season, number, kind, people, transcript and chapters', () => {
+  const p = parseFeed(rss(`<item><title>Certificate expiry</title><guid>ep-12</guid><pubDate>Tue, 10 Nov 2026 10:00:00 GMT</pubDate>
+    <enclosure url="https://pod.example/12.mp3" type="audio/mpeg" length="12345"/><itunes:duration>51:40</itunes:duration><itunes:season>3</itunes:season>
+    <itunes:episode>12</itunes:episode><itunes:episodeType>bonus</itunes:episodeType><itunes:explicit>yes</itunes:explicit>
+    <podcast:person role="guest">Priya Nair</podcast:person><podcast:person>Nell Okafor</podcast:person>
+    <podcast:transcript url="https://pod.example/12.vtt" type="text/vtt"/><podcast:chapters url="https://pod.example/12.json"/></item>
+    <item><title>No audio</title><guid>x</guid></item>`,
+  'xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0"'));
+  const e = episodeFrom(p.items[0], { now: NOW });
+  assert.equal(e?.kind, 'Bonus');
+  assert.deepEqual(e?.details, { AudioURL: 'https://pod.example/12.mp3', AudioType: 'audio/mpeg', AudioBytes: 12345, DurationSeconds: 3100, Season: 3, Number: 12,
+    IsExplicit: true, TranscriptURL: 'https://pod.example/12.vtt', ChaptersURL: 'https://pod.example/12.json',
+    People: [{ name: 'Priya Nair', role: 'guest', href: null }, { name: 'Nell Okafor', role: 'host', href: null }] });
+  assert.equal(episodeFrom(p.items[1], { now: NOW }), null, 'an entry with no audio isn\'t an episode');
+});
+
+test('a video: YouTube, Vimeo and PeerTube ids, and Shorts', () => {
+  const p = parseFeed(`<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom"><title>C</title>
+    <entry><id>yt:video:vid1</id><yt:videoId>vid1</yt:videoId><title>Backups</title><link rel="alternate" href="https://www.youtube.com/watch?v=vid1"/><published>2026-11-10T10:00:00Z</published></entry>
+    <entry><id>s1</id><title>Short</title><link rel="alternate" href="https://www.youtube.com/shorts/abc123"/><published>2026-11-10T10:00:00Z</published></entry></feed>`);
+  assert.deepEqual(videoFrom(p.items[0], { now: NOW })?.details, { Platform: 'YouTube', VideoID: 'vid1', DurationSeconds: null });
+  assert.equal(videoFrom(p.items[1], { now: NOW })?.kind, 'Short');
+  const fake = (/** @type {string} */ url) => /** @type {any} */ ({ url, extra: {} });
+  assert.deepEqual(videoIdOf(fake('https://vimeo.com/channels/staffpicks/123456'), null), { platform: 'Vimeo', id: '123456' });
+  assert.deepEqual(videoIdOf(fake('https://tube.example/w/9c9de5e8'), 'PeerTube'), { platform: 'PeerTube', id: '9c9de5e8' });
+  assert.equal(videoIdOf(fake('https://example.com/post'), null), null);
+});
+
+test('an event: start, end, time zone, place, repeats, and "free" only when it says so', () => {
+  const ics = (/** @type {string} */ desc) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:uid-7\r\nSUMMARY:Story time\r\nDTSTART;TZID=America/New_York:20261114T100000\r\nDTEND;TZID=America/New_York:20261114T110000\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;BYDAY=SA\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const e = eventFrom(parseFeed(ics('Free\\, all ages')).items[0], { now: NOW });
+  assert.equal(e?.details?.TimeZone, 'America/New_York');
+  assert.equal(e?.details?.Place, 'Parkside Library');
+  assert.equal(e?.details?.Recurrence, 'RRULE:FREQ=WEEKLY;BYDAY=SA');
+  assert.equal(e?.details?.Cost, 'Free');
+  assert.equal(eventFrom(parseFeed(ics('Free parking behind the library')).items[0], { now: NOW })?.details?.Cost, null);
+});
+
+test('an article, a thread and a post', () => {
+  const a = parseFeed(rss(`<item><title>Why the build is slow</title><link>https://blog.example/slow</link><guid>a1</guid><slash:comments>7</slash:comments>
+    <description>&lt;p&gt;One two three &lt;img src="x.png"&gt; four&lt;/p&gt;</description></item>`, 'xmlns:slash="http://purl.org/rss/1.0/modules/slash/"')).items[0];
+  assert.deepEqual(articleFrom(a, { now: NOW }).details, { WordCount: 4, HasImages: true, CommentCount: 7 });
+  assert.equal(articleFrom(a, { now: NOW, sourceKind: 'Newsletter' }).kind, 'Newsletter issue');
+  assert.equal(articleFrom(a, { now: NOW }).publishedAt, NOW, 'no date: when it arrived');
+  const t = parseFeed(rss('<item><title>Is a UPS worth it?</title><guid>t9</guid><category>Show and tell</category><slash:comments>19</slash:comments></item>',
+    'xmlns:slash="http://purl.org/rss/1.0/modules/slash/"')).items[0];
+  assert.deepEqual(threadFrom(t, { now: NOW, forum: 'Self-Hosted Forum' }).details, { Forum: 'Self-Hosted Forum', Board: 'Show and tell', Replies: 19, LastActivityAt: NOW });
+  const s = parseFeed(rss('<item><guid>p1</guid><link>https://social.example/@ada/1</link><category>lisbon</category><description>&lt;p&gt;Tiles at dawn #Azulejos&lt;/p&gt;</description></item>')).items[0];
+  const post = postFrom(s, { now: NOW, network: 'Mastodon', account: '@ada@social.example' });
+  assert.deepEqual(post.details, { Network: 'Mastodon', Account: '@ada@social.example', Hashtags: ['lisbon', 'azulejos'], HasAltText: false });
+  assert.equal(post.author, '@ada@social.example');
+});
+
+test('mapped entries store and sync like any other', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'S', address: 'https://pod.example/feed', format: 'RSS', now: NOW });
+  const p = parseFeed(rss('<item><title>E</title><guid>e1</guid><enclosure url="https://pod.example/1.mp3" type="audio/mpeg"/><podcast:person role="guest">Priya Nair</podcast:person></item>',
+    'xmlns:podcast="https://podcastindex.org/namespace/1.0"'));
+  const ep = /** @type {any} */ (episodeFrom(p.items[0], { now: NOW }));
+  const stored = await store.storeFetched({ key: show.key, section: 'Podcasts' }, ep, NOW);
+  b.receive(a.make([...show.changes, stored.change]));
+  assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
+  assert.deepEqual(b.db.selectObject('SELECT NameKey, Role FROM EpisodePeople'), { NameKey: 'priya nair', Role: 'Guest' });
+});
