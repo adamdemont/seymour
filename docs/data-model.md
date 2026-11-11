@@ -292,6 +292,10 @@ links as keys). Slice R2 hands them to the worker unchanged.
   moments and tasks.
 - **Emptying the Trash** runs on one device (`db/v2/trash.js`) and sends deletes; the
   others delete the same rows, and favorites stay everywhere.
+- **A backup** (0.1.4) is the library worker's dump of the synced tables, links as keys;
+  reading one is every row as a put, parents first (`backupBatches` in
+  `core/backup-tables.js`, given version 2's rules and `ORDER`). Into an empty library it
+  gives the same library; into a full one it adds what's missing and undoes nothing.
 
 ## Context
 

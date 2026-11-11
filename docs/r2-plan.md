@@ -40,6 +40,7 @@ request.
 | The logbook (`db/logbook.js`) and `docs/logs.md` | `FeedID` in Problems, Logs and Requests | `SourceID` |
 | Device-only writes (`DEVICE_KEYS`, `DEVICE_COLUMNS`) | `Feeds` fetch columns | `Sources` fetch columns |
 | `sync/testing.js` `syncDevice` | `db/testing.js` | Done: `db/v2/testing.js` has its own `syncDevice`, and `db/v2/simulate.test.js` runs random devices, snapshots and a late joiner on version 2 |
+| Backups (0.1.4) | `core/backup.js` read version 1's rules | Done: `backupBatches` takes the rules; a version 2 backup reads back into an empty library identical (`db/v2/sync.test.js`). The worker's dump now aliases each part (version 2 items have seven) |
 | `LibraryOps.offline`'s recent-reading cache | `OfflineItems`, `Feeds.FullText`, `Items.WordCount` | Rewritten with the reader in R3, on `OfflineCopies` and `ArticleDetails` |
 
 The order is:

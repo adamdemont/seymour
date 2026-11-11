@@ -75,3 +75,29 @@ test('version 2 libraries sync through a folder, and a new device starts from a 
     Object.assign(LIMITS, saved);
   }
 });
+
+test('a version 2 backup read into an empty library gives the same library (0.1.4)', async () => {
+  const { backupBatches } = await import('../../core/backup-tables.js');
+  const { SPEC, ORDER } = await import('./sync-spec.js');
+  const a = await syncDevice(0);
+  const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'F', address: 'https://forum.example/rss', format: 'RSS', categoryKey: null, now: NOW });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'S', address: 'https://pod.example/feed', format: 'RSS', now: NOW });
+  const thread = await store.storeFetched({ key: forum.key, section: 'Forums' }, { externalId: 't', title: 'T', publishedAt: NOW, details: { Replies: 4 } }, NOW);
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'e', title: 'E', publishedAt: NOW,
+    details: { AudioURL: 'https://pod.example/e.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
+  const person = await store.answerPerson({ newPersonName: 'Priya Nair', kind: 'Guest', value: 'Priya Nair', answer: 'Yes', now: NOW });
+  const task = store.addTask({ title: 'Listen', fromItemKey: ep.key, now: NOW });
+  const t2 = store.addTask({ title: 'Then this', now: NOW });
+  a.change([{ o: 'put', t: 'Categories', k: 'c', v: { Name: 'C', CreatedAt: NOW } }, { o: 'put', t: 'Tags', k: 'tag', v: { Name: 'tag', CreatedAt: NOW } },
+    ...forum.changes, ...show.changes, thread.change, ep.change, ...store.favorite(ep.key, NOW), ...store.fileItems(thread.key, 'c'), ...store.tagItem(thread.key, 'tag', true, NOW),
+    ...store.queue(ep.key, 'a0', NOW), ...store.readThreadTo(thread.key, 3, 'p3'), ...person.changes, ...task.changes, ...t2.changes, ...store.blockTask(t2.key, task.key, true, NOW)]);
+  const file = { seymour: 'backup', version: 2, tables: a.ops.dump(ORDER) };
+  const fresh = await syncDevice(1);
+  let n = 0;
+  for (const b of backupBatches(JSON.parse(JSON.stringify(file)), SPEC, ORDER)) fresh.change(b.changes), (n += b.rows);
+  assert.ok(n > 10);
+  assert.equal(JSON.stringify(fresh.dump()), JSON.stringify(a.dump()));
+  assert.deepEqual(totalsMismatches(fresh.db), []);
+  assert.equal(contextFor(fresh.db, fresh.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [ep.key]))?.people[0]?.name, 'Priya Nair');
+  a.close(); fresh.close();
+});
