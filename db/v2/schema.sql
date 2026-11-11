@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS Items (
 CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Items (Section, PublishedAt) WHERE NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Items (Section, PublishedAt) WHERE IsUnread;
 CREATE INDEX IF NOT EXISTS ItemsSource ON Items (SourceID, PublishedAt);
-CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryID, Section);
+CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryID, Section, PublishedAt);
 CREATE INDEX IF NOT EXISTS ItemsFavorites ON Items (Section, FavoritedAt) WHERE IsFavorite;
 CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
@@ -198,8 +198,14 @@ CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemI
 CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
 
 -- A new item takes its source's filing, unless it came with its own; and knows whether
--- its source is in the Trash.
-CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Items WHEN new.SourceID IS NOT NULL BEGIN
+-- its source is in the Trash. The write layer (db/v2/store.js) sets both as it inserts, so
+-- this only runs for rows that arrive without them (from another device): updating every
+-- new item again would double the cost of items arriving.
+CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Items
+WHEN new.SourceID IS NOT NULL AND (
+  (new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL)
+  OR new.SourceTrashed IS NOT (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID))
+BEGIN
   UPDATE Items SET
     CategoryID = coalesce(new.CategoryID, (SELECT CategoryID FROM Sources WHERE ID = new.SourceID)),
     FiledBy = CASE WHEN new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL THEN 'Source' ELSE new.FiledBy END,
@@ -407,7 +413,7 @@ CREATE TABLE IF NOT EXISTS PostDetails (
   Hashtags TEXT CHECK (Hashtags IS NULL OR json_valid(Hashtags)), -- JSON list, lowercase, without the #
   MentionsYou INTEGER NOT NULL DEFAULT 0 CHECK (MentionsYou IN (0, 1))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS PostDetailsAccount ON PostDetails (Account);
+CREATE INDEX IF NOT EXISTS PostDetailsAccount ON PostDetails (lower(Account));
 CREATE INDEX IF NOT EXISTS PostDetailsConversation ON PostDetails (Conversation) WHERE Conversation IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS EpisodeDetails (
@@ -423,6 +429,27 @@ CREATE TABLE IF NOT EXISTS EpisodeDetails (
   IsExplicit INTEGER NOT NULL DEFAULT 0 CHECK (IsExplicit IN (0, 1)),
   People TEXT CHECK (People IS NULL OR json_valid(People)) -- the feed's hosts and guests: [{name, role, href}]
 ) STRICT;
+
+-- An episode's hosts and guests as rows, kept from EpisodeDetails.People on this device, so
+-- People and suggestions find a guest without reading every episode.
+CREATE TABLE IF NOT EXISTS EpisodePeople (
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  NameKey TEXT NOT NULL,           -- lowercase and trimmed, as PersonIdentities.Value
+  Role TEXT NOT NULL,              -- Guest, Host
+  PRIMARY KEY (ItemID, NameKey)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS EpisodePeopleName ON EpisodePeople (NameKey, ItemID);
+CREATE TRIGGER IF NOT EXISTS EpisodePeopleInsert AFTER INSERT ON EpisodeDetails WHEN new.People IS NOT NULL BEGIN
+  INSERT OR IGNORE INTO EpisodePeople (ItemID, NameKey, Role)
+    SELECT new.ItemID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
+    FROM json_each(new.People) WHERE value ->> 'name' IS NOT NULL;
+END;
+CREATE TRIGGER IF NOT EXISTS EpisodePeopleUpdate AFTER UPDATE OF People ON EpisodeDetails BEGIN
+  DELETE FROM EpisodePeople WHERE ItemID = new.ItemID;
+  INSERT OR IGNORE INTO EpisodePeople (ItemID, NameKey, Role)
+    SELECT new.ItemID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
+    FROM json_each(coalesce(new.People, '[]')) WHERE value ->> 'name' IS NOT NULL;
+END;
 
 CREATE TABLE IF NOT EXISTS VideoDetails (
   ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
@@ -454,6 +481,7 @@ CREATE TABLE IF NOT EXISTS People (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
+CREATE INDEX IF NOT EXISTS PeopleName ON People (lower(trim(Name))) WHERE TrashedAt IS NULL;
 
 -- Where a person appears, and your answer about it. The Key is derived from Kind, Value
 -- and the source (db/v2/people.js), so two devices answering about the same byline write
@@ -483,23 +511,23 @@ CREATE VIEW IF NOT EXISTS ItemPeople AS
     WHERE p.Kind = 'Account' AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL
   UNION
   SELECT e.ItemID, p.PersonID, p.Kind
-    FROM PersonIdentities p JOIN EpisodeDetails e ON e.People IS NOT NULL
-    JOIN json_each(e.People) j ON lower(trim(j.value ->> 'name')) = p.Value
+    FROM PersonIdentities p JOIN EpisodePeople e ON e.NameKey = p.Value
     WHERE p.Kind IN ('Guest', 'Host') AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL;
 
--- Suggestions: a byline, account or guest that matches the name of a person you have, or
--- of one of their confirmed identities, in another place, that you haven't answered yet.
+-- Suggestions: a byline or guest that matches the name of a person you have, or one of
+-- their confirmed identities, in a place you haven't answered about. It starts from the
+-- names (a few hundred) and looks each up by index, never reading every item.
 CREATE VIEW IF NOT EXISTS PersonSuggestions AS
   WITH names AS (
     SELECT ID AS PersonID, lower(trim(Name)) AS Value FROM People WHERE TrashedAt IS NULL
     UNION SELECT PersonID, Value FROM PersonIdentities WHERE Answer = 'Yes' AND PersonID IS NOT NULL AND Kind IN ('Byline', 'Guest', 'Host', 'Channel')
   ), seen AS (
-    SELECT DISTINCT 'Byline' AS Kind, AuthorKey AS Value, SourceID FROM Items WHERE AuthorKey IS NOT NULL AND AuthorKey <> '' AND TrashedAt IS NULL
-    UNION SELECT DISTINCT 'Guest', lower(trim(j.value ->> 'name')), i.SourceID
-      FROM EpisodeDetails e JOIN Items i ON i.ID = e.ItemID JOIN json_each(e.People) j WHERE e.People IS NOT NULL
+    SELECT DISTINCT n.PersonID, 'Byline' AS Kind, n.Value, i.SourceID
+      FROM names n JOIN Items i ON i.AuthorKey = n.Value AND i.Author IS NOT NULL WHERE i.TrashedAt IS NULL
+    UNION SELECT DISTINCT n.PersonID, 'Guest', n.Value, i.SourceID
+      FROM names n JOIN EpisodePeople e ON e.NameKey = n.Value JOIN Items i ON i.ID = e.ItemID
   )
-  SELECT n.PersonID, s.Kind, s.Value, s.SourceID
-  FROM seen s JOIN names n ON n.Value = s.Value
+  SELECT PersonID, Kind, Value, SourceID FROM seen s
   WHERE NOT EXISTS (
     SELECT 1 FROM PersonIdentities x
     WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.SourceID IS NULL OR x.SourceID IS s.SourceID)

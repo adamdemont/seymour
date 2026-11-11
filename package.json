@@ -12,6 +12,7 @@
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "measure:db": "node db/measure.js",
+    "measure:v2": "node db/v2/measure.js",
     "measure:queries": "node db/measure-queries.js",
     "measure:logs": "node db/measure-logs.js",
     "measure:snapshot": "node sync/measure-snapshot.js",

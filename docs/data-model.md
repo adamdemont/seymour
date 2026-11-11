@@ -156,6 +156,8 @@ only for items of that section (see What syncs).
   warning, alt text, hashtags, and whether it mentions you.
 - `EpisodeDetails`: length, season and number, the audio, chapters and transcript
   addresses, explicit, and the feed's hosts and guests (`EpisodeDetails.People`).
+  `EpisodePeople` holds those hosts and guests as rows on this device, kept by triggers, so
+  People and suggestions find a guest without reading every episode.
 - `VideoDetails`: platform and its video id for the embedded player, length, the start of
   a premiere or stream (`VideoDetails.StartsAt`), views, captions, chapters, playlist, and
   whether the platform lets it be downloaded.
@@ -242,7 +244,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |
 | `Tasks` | title, notes, status, dates, priority, estimate, project, parent, position, repeat, reminders, links, trash |
 
-Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`,
+Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, the logs, the running totals, and the sync bookkeeping tables
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncOutbox`, `SyncState`), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
@@ -294,6 +296,44 @@ address it was first added with, an item's from its source's key and its id ther
 category's from its parent and name, a tag's from its name, and an answer about a person
 from what it's about. Everything else gets a random key. Deleting for good is final: a
 deleted key can't come back, and resubscribing moves to the next key.
+
+## Measured at full size
+
+`npm run measure:v2` builds a library of 1,000 sources and 100,000 items across the six
+sections, with tags, people, notes, tasks and links between items, and times what the
+app does most. Measured November 11, 2026, in Node with SQLite's WebAssembly build (the
+app's); the Pixel 3a has measured about 5 times slower.
+
+| What | Here | Pixel 3a, estimated |
+| --- | ---: | ---: |
+| The panel: every section, source, category and tag count | 1.7 ms | 9 ms |
+| A section's newest 50, unread or all | 0.3 ms | 2 ms |
+| A source, a subcategory, a tag or the open favorites: newest 50 | 0.02 to 0.06 ms | under 1 ms |
+| Search, newest 50 | 0.35 ms | 2 ms |
+| The Context panel for one item, typical (median of 39) | 3 ms | 15 ms |
+| The Context panel, slowest of 40 items | 8.5 ms | 42 ms |
+| Marking 500 items read | 14 ms | 68 ms |
+| Emptying the Trash (1,000 items) | 2 ms | 10 ms |
+| Items arriving, prepared statements, filing set on the way in | 7,300 a second | about 1,500 a second |
+
+What the first measurement found, and what changed:
+
+- **The Context panel took 36 ms here** (an estimated 180 ms on the phone) because it
+  joined whole-library views. Each group now starts from the one item and follows
+  indexes: a person's items are found one confirmed identity at a time, the same subject
+  is a few newest-first lookups per section, and guests are rows (`EpisodePeople`)
+  instead of every episode's JSON.
+- **Items arriving at half speed.** The source-filing trigger updated every new item a
+  second time, which recounted its totals again. The write layer now sets filing as it
+  inserts, and the trigger only runs for rows that arrive without it.
+- **A subcategory's list sorted all its items:** `ItemsCategory` now ends with the date.
+- **Every same-person suggestion** (for a People page) read every item; it now starts from
+  your people's names. About 15 ms here at 30,000 items; an estimated 250 ms on the phone
+  at 100,000, so that page shows its list as it arrives.
+
+Known and accepted: marking a whole section read at once (25,000 items) takes about 0.5 s
+here, an estimated 2.5 s on the phone. It runs in the library worker with the totals
+paused and recounted, so the screen and Undo respond at once.
 
 ## Changing the schema later
 
