@@ -9,17 +9,13 @@
 // page can re-run the queries that read them.
 
 import { Merger } from '../sync/merge.js';
-import { SPEC as SPEC_, columnsOf, linksTo } from '../sync/spec.js';
+import { columnsOf, linksTo } from '../sync/spec.js';
+import { V1 } from './profile-v1.js';
 
-/** @type {Record<string, any>} */
-const SPEC = SPEC_;
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
-import { QUERIES } from '../core/queries.js';
 import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
-import { cleanSnapshot, REBUILD_SEARCH } from '../sync/snapshot.js';
-import { rebuildTotals } from '../db/totals.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -33,19 +29,47 @@ const FLOORS_KEPT = 32;
 const FIRST_LIBRARY = 'Personal';
 // A change's stamp (sync/hlc.js): 9 characters of time, 5 of counter, the device's 12.
 const STAMP = /^[0-9a-z]{14}[a-z2-7]{12}$/;
-const TOTALS = ['TotalsFeed', 'TotalsCategory', 'TotalsType', 'TotalsTag', 'TotalsMonth', 'TotalsDay', 'TotalsHour', 'TotalsAuthor'];
 
 /**
  * The tables a change to this table can touch on arrival: its own and its parts, rows
  * that link to it (a feed's items, which go with it), and the totals over items.
  * @type {Map<string, string[]>}
  */
-const TOUCHES = new Map(Object.keys(SPEC).map((t) => {
-  const out = new Set([t, ...Object.keys(SPEC[t].parts ?? {})]);
-  for (const l of linksTo(t)) { out.add(l.table); for (const p of Object.keys(SPEC[l.table].parts ?? {})) out.add(p); }
-  if (out.has('Items') || out.has('ItemTags')) for (const x of TOTALS) out.add(x);
-  return [t, [...out]];
-}));
+/** @type {WeakMap<object, Map<string, string[]>>} */
+const touchesByProfile = new WeakMap();
+function touches(/** @type {SchemaProfile} */ profile) {
+  let m = touchesByProfile.get(profile);
+  if (m) return m;
+  const SPEC = profile.spec;
+  m = new Map(Object.keys(SPEC).map((t) => {
+    const out = new Set([t, ...Object.keys(SPEC[t].parts ?? {})]);
+    for (const l of linksTo(t, SPEC)) { out.add(l.table); for (const p of Object.keys(SPEC[l.table].parts ?? {})) out.add(p); }
+    if (out.has('Items') || out.has('ItemTags')) for (const x of profile.itemTotals) out.add(x);
+    return [t, [...out]];
+  }));
+  touchesByProfile.set(profile, m);
+  return m;
+}
+
+/**
+ * What the library worker needs to know about a schema (workers/profile-v1.js, db/v2/profile.js).
+ * @typedef {object} SchemaProfile
+ * @property {number} version PRAGMA user_version
+ * @property {Record<string, any>} spec the sync rules
+ * @property {Record<string, any>} queries the named queries
+ * @property {string[]} itemTotals the totals a change to an item can move
+ * @property {(db: any) => void} rebuildTotals
+ * @property {string | null} localTotals SQL counting again the totals kept in local time; null if there are none
+ * @property {(db: any) => void} cleanSnapshot
+ * @property {string} searchReset SQL emptying the search indexes
+ * @property {(db: any, start: number, to: number, last: boolean) => void} searchBatch
+ * @property {string} sources the sources table
+ * @property {string} sourceColumn what the log and offline tables call a source
+ * @property {string} offline the offline copies table
+ * @property {string[]} sourceState the sources' columns that are this device's own
+ * @property {Record<string, string>} deviceKeys
+ * @property {Record<string, Set<string>>} deviceColumns
+ */
 
 /** Raised when the library closes during a sync: the sync stops and says nothing. */
 class Closed extends Error { constructor() { super('The library closed.'); this.name = 'Closed'; } }
@@ -88,11 +112,12 @@ const memoryKeys = () => {
 export class LibraryOps {
   /**
    * @param {any} db an open sqlite3 oo1 database with the schema applied
-   * @param {{ now?: () => number, record?: string, version?: string, files?: LibraryFiles | null, keys?: KeyStore }} [options]
+   * @param {{ now?: () => number, record?: string, version?: string, files?: LibraryFiles | null, keys?: KeyStore, profile?: SchemaProfile }} [options]
    *   version: Seymour's, for this device's file in the sync folder; files: where snapshots are made and loaded (none: no snapshots)
    */
-  constructor(db, { now = () => Date.now(), record = 'Normal', version = '', files = null, keys = memoryKeys() } = {}) {
+  constructor(db, { now = () => Date.now(), record = 'Normal', version = '', files = null, keys = memoryKeys(), profile = V1 } = {}) {
     this.db = db;
+    this.profile = profile;
     this.now = now;
     this.version = version;
     this.record = record;
@@ -105,13 +130,13 @@ export class LibraryOps {
     /** @type {Set<any>} snapshot files open while they upload, closed with the library */
     this.copies = new Set();
     this.prepared = new Map();
-    this.merger = new Merger(db);
+    this.merger = new Merger(db, profile.spec);
     // This device's id and clock live in SyncState, so stamps stay in order across restarts.
     let deviceId = this.state('deviceId');
     if (!deviceId) { deviceId = newDeviceId(); this.setState('deviceId', deviceId); }
     this.deviceId = deviceId;
     this.clock = this.loadClock();
-    /** @type {any} */ this.log = new Logbook(db, { now, record }); // db/logbook.js isn't typed yet
+    /** @type {any} */ this.log = new Logbook(db, { now, record, sourceColumn: profile.sourceColumn }); // db/logbook.js isn't typed yet
     db.exec({ sql: 'DELETE FROM AppliedRequests WHERE At < ?', bind: [now() - DAY] });
     this.localTotals();
     /** @type {Promise<void> | null} */ this.searching = null;
@@ -135,14 +160,9 @@ export class LibraryOps {
   localTotals() {
     const stamp = `${LOCAL_TOTALS} ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
     if (this.state('localTotals') === stamp) return false;
-    const local = "CAST(strftime('%s', PublishedAt / 1000, 'unixepoch', 'localtime') AS INTEGER)";
+    if (!this.profile.localTotals) return false;
     this.tx(() => {
-      this.db.exec(`DELETE FROM TotalsMonth; DELETE FROM TotalsDay; DELETE FROM TotalsHour; DELETE FROM TotalsAuthor;
-        INSERT INTO TotalsMonth (Month, Items) SELECT strftime('%Y-%m', PublishedAt / 1000, 'unixepoch', 'localtime'), count(*) FROM Items WHERE NOT InTrash GROUP BY 1;
-        INSERT INTO TotalsDay (Day, Items, Unread, Read, Favorites, Saved) SELECT ${local} / 86400, count(*), sum(IsUnread), sum(ReadAt IS NOT NULL),
-          sum(FavoritedAt IS NOT NULL), sum(SavedAt IS NOT NULL) FROM Items WHERE NOT InTrash GROUP BY 1;
-        INSERT INTO TotalsHour (WeekHour, Items) SELECT (${local} / 3600 + 96) % 168, count(*) FROM Items WHERE NOT InTrash GROUP BY 1;
-        INSERT INTO TotalsAuthor (Author, Items) SELECT coalesce(AuthorName, '') COLLATE NOCASE, count(*) FROM Items WHERE NOT InTrash GROUP BY 1`);
+      this.db.exec(/** @type {string} */ (this.profile.localTotals));
       this.setState('localTotals', stamp);
     });
     return true;
@@ -169,7 +189,7 @@ export class LibraryOps {
    * @returns {any}
    */
   query(/** @type {string} */ name, /** @type {any} */ params = {}) {
-    const q = QUERIES[name];
+    const q = this.profile.queries[name];
     if (!q) throw new Error(`No query named ${name}`);
     const sql = typeof q.sql === 'function' ? q.sql(params) : q.sql;
     const entry = this.statement(sql);
@@ -239,7 +259,7 @@ export class LibraryOps {
       if (this.db.changes() === 0) return { applied: false, tables: [] };
       const tables = new Set(['SyncOutbox']);
       for (const c of changes) {
-        if (!SPEC[c.t]) throw new Error(`${c.t} doesn't sync`);
+        if (!this.profile.spec[c.t]) throw new Error(`${c.t} doesn't sync`);
         let v = c.v;
         if (c.again) {
           if (c.o !== 'put' || !c.k || c.ks) throw new Error('Only a put to one row can be sent again');
@@ -250,13 +270,13 @@ export class LibraryOps {
         const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(v ? { v } : {}) };
         // The same check other devices make (applyLog), so this version never sends a
         // change it would refuse itself.
-        checkChange(change);
+        checkChange(change, this.profile.spec);
         this.merger.apply(change);
         this.outbox(change);
         tables.add(c.t);
         // A change to a row's parts (ItemBodies.*) touches that table too.
         for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
-        if (c.t === 'Items') tables.add('TotalsFeed').add('TotalsCategory').add('TotalsType').add('TotalsTag').add('TotalsMonth').add('TotalsDay').add('TotalsHour').add('TotalsAuthor');
+        if (c.t === 'Items') for (const x of this.profile.itemTotals) tables.add(x);
       }
       this.setState('clock', JSON.stringify(this.clock.state()));
       return { applied: true, tables: [...tables] };
@@ -271,7 +291,7 @@ export class LibraryOps {
    * @returns {Record<string, unknown> | null}
    */
   fixedOf(t, k) {
-    const spec = /** @type {any} */ (SPEC)[t];
+    const spec = this.profile.spec[t];
     if (spec.linkKey) return null;
     const row = this.db.selectObject(`SELECT * FROM ${t} WHERE ${spec.key} = ?`, [k]);
     if (!row) return null;
@@ -291,8 +311,8 @@ export class LibraryOps {
   // A change to an often-changing group replaces an unsent one to the same row and group
   // (SyncOutbox.Coalesce), so one playback position goes per sync.
   outbox(/** @type {any} */ change) {
-    const groups = change.v ? [...new Set(Object.keys(change.v).map((col) => columnsOf(change.t).get(col)))] : [];
-    const tag = change.o === 'set' && change.k && groups.length === 1 && SPEC[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
+    const groups = change.v ? [...new Set(Object.keys(change.v).map((col) => columnsOf(change.t, this.profile.spec).get(col)))] : [];
+    const tag = change.o === 'set' && change.k && groups.length === 1 && this.profile.spec[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
     if (tag) this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Coalesce = ?', bind: [tag] });
     this.db.exec({ sql: 'INSERT INTO SyncOutbox (Change, Coalesce) VALUES (?, ?)', bind: [JSON.stringify(change), tag] });
   }
@@ -310,10 +330,10 @@ export class LibraryOps {
       if (this.db.changes() === 0) return { applied: false, tables: [] };
       const tables = new Set();
       for (const w of writes) {
-        const keyColumn = /** @type {Record<string, string>} */ (DEVICE_KEYS)[w.table];
+        const keyColumn = this.profile.deviceKeys[w.table];
         if (!keyColumn) throw new Error(`${w.table} can't be written directly`);
         const cols = Object.keys(w.values);
-        const bad = w.table === 'DeviceSettings' ? null : cols.find((c) => !DEVICE_COLUMNS[w.table]?.has(c));
+        const bad = w.table === 'DeviceSettings' ? null : cols.find((c) => !this.profile.deviceColumns[w.table]?.has(c));
         if (bad) throw new Error(`${w.table}.${bad} isn't this device's own; it changes through the merge`);
         if (w.table === 'DeviceSettings') {
           this.db.exec({ sql: 'INSERT INTO DeviceSettings (SettingKey, SettingValue) VALUES (?, ?) ON CONFLICT (SettingKey) DO UPDATE SET SettingValue = excluded.SettingValue, UpdatedAt = ?', bind: [w.key, JSON.stringify(w.values.value), this.now()] });
@@ -466,9 +486,9 @@ export class LibraryOps {
   dump(tables) {
     /** @type {Record<string, Record<string, unknown>[]>} */ const out = {};
     for (const t of tables) {
-      const spec = SPEC[t];
+      const spec = this.profile.spec[t];
       if (!spec) continue;
-      const cols = [...columnsOf(t).keys()].filter((c) => c !== 'present');
+      const cols = [...columnsOf(t, this.profile.spec).keys()].filter((c) => c !== 'present');
       const own = cols.filter((c) => !c.includes('.'));
       const parts = cols.filter((c) => c.includes('.'));
       const refs = spec.refs ?? {};
@@ -508,8 +528,8 @@ export class LibraryOps {
     const rows = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects('SELECT Seq, Change FROM SyncOutbox WHERE Seq > ? ORDER BY Seq LIMIT ?', [sent, limit]));
     if (!rows.length) return null;
     const known = (/** @type {any} */ c) => {
-      if (c.o !== 'put' || !c.v || !SPEC[c.t]) return c;
-      const columns = columnsOf(c.t);
+      if (c.o !== 'put' || !c.v || !this.profile.spec[c.t]) return c;
+      const columns = columnsOf(c.t, this.profile.spec);
       return Object.keys(c.v).every((k) => columns.has(k)) ? c : { ...c, v: Object.fromEntries(Object.entries(c.v).filter(([k]) => columns.has(k))) };
     };
     return { first: sent + 1, last: rows[rows.length - 1].Seq, changes: rows.map((r) => known(JSON.parse(r.Change))) };
@@ -555,14 +575,14 @@ export class LibraryOps {
     this.ensureOpen();
     return this.tx(() => {
       if (this.applied(device) >= last) return { applied: false, tables: /** @type {string[]} */ ([]) };
-      for (const c of changes) checkChange(c);
+      for (const c of changes) checkChange(c, this.profile.spec);
       const tables = new Set(['SyncClock']);
       for (const c of /** @type {any[]} */ (changes)) {
         this.clock.observe(c.h);
         try { this.merger.apply(c); } catch (e) {
           throw new DamagedFile(`a change to ${c.t} ${c.k ?? ''} couldn't be applied: ${/** @type {any} */ (e)?.message ?? e}`);
         }
-        for (const t of /** @type {string[]} */ (TOUCHES.get(c.t))) tables.add(t);
+        for (const t of /** @type {string[]} */ (touches(this.profile).get(c.t))) tables.add(t);
       }
       this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [device, last] });
       this.setState('clock', JSON.stringify(this.clock.state()));
@@ -689,7 +709,7 @@ export class LibraryOps {
     };
     try {
       copy.exec('PRAGMA journal_mode = MEMORY'); // a copy: it needs no journal of its own
-      cleanSnapshot(copy);
+      this.profile.cleanSnapshot(copy);
     } catch (e) { close(); throw e; }
     const vector = Object.fromEntries(copy.selectObjects('SELECT DeviceID, Seq FROM SyncApplied').map((/** @type {any} */ r) => [r.DeviceID, r.Seq]));
     const horizon = String(copy.selectValue("SELECT Stamp FROM SyncClock WHERE TableName = '*' AND Key = '*' AND Field = 'horizon'") ?? '');
@@ -766,8 +786,8 @@ export class LibraryOps {
       next.exec('PRAGMA foreign_keys = ON');
       next.exec('BEGIN');
       try {
-        rebuildTotals(next);
-        next.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all'); INSERT INTO TitleSearch (TitleSearch) VALUES ('delete-all')");
+        this.profile.rebuildTotals(next);
+        next.exec(this.profile.searchReset);
         next.exec('COMMIT');
       } catch (e) { next.exec('ROLLBACK'); throw e; }
       // From here to the swap, nothing waits: no change made here can fall between them.
@@ -788,8 +808,9 @@ export class LibraryOps {
   carryOver(next, before) {
     const old = this.db;
     const stmt = (/** @type {any} */ db, /** @type {string} */ sql) => db.prepare(sql);
-    const keyOf = { Feeds: stmt(old, 'SELECT Key FROM Feeds WHERE ID = ?'), Items: stmt(old, 'SELECT Key FROM Items WHERE ID = ?') };
-    const idOf = { Feeds: stmt(next, 'SELECT ID FROM Feeds WHERE Key = ?'), Items: stmt(next, 'SELECT ID FROM Items WHERE Key = ?') };
+    const P = this.profile;
+    const keyOf = { Feeds: stmt(old, `SELECT Key FROM ${P.sources} WHERE ID = ?`), Items: stmt(old, 'SELECT Key FROM Items WHERE ID = ?') };
+    const idOf = { Feeds: stmt(next, `SELECT ID FROM ${P.sources} WHERE Key = ?`), Items: stmt(next, 'SELECT ID FROM Items WHERE Key = ?') };
     const one = (/** @type {any} */ s, /** @type {unknown} */ v) => { try { s.bind([v]); return s.step() ? s.get(0) : null; } finally { s.reset(true); } };
     /** This device's number for a feed or item, in the snapshot's numbering; null if it isn't there. */
     const moved = (/** @type {'Feeds' | 'Items'} */ t, /** @type {unknown} */ id) => {
@@ -810,7 +831,7 @@ export class LibraryOps {
     const at = this.now();
     /** Feed and item numbers in a log row, moved; a problem about something not in the snapshot ends. */
     const logRow = (/** @type {any} */ r) => {
-      const out = { ...r, FeedID: moved('Feeds', r.FeedID), ItemID: moved('Items', r.ItemID) };
+      const out = { ...r, [P.sourceColumn]: moved('Feeds', r[P.sourceColumn]), ItemID: moved('Items', r.ItemID) };
       if (typeof r.Subject === 'string') {
         const m = /^(feed|item):(\d+)$/.exec(r.Subject);
         if (m) {
@@ -832,17 +853,16 @@ export class LibraryOps {
       copy('Problems', logRow);
       copy('Logs', logRow);
       copy('Requests', logRow);
-      copy('OfflineItems', (r) => { const ItemID = moved('Items', r.ItemID); return ItemID == null ? null : { ...r, ItemID }; });
+      copy(P.offline, (r) => { const ItemID = moved('Items', r.ItemID); return ItemID == null ? null : { ...r, ItemID }; });
       // Offline files are named by their copy's number, so the numbering carries on from
       // this device's own: a new copy never takes the number of one left out above, whose
       // file waits for the next sweep (core/offline-manager.js).
-      next.exec({ sql: "DELETE FROM sqlite_sequence WHERE name = 'OfflineItems'" });
-      next.exec({ sql: "INSERT INTO sqlite_sequence (name, seq) VALUES ('OfflineItems', ?)", bind: [Number(old.selectValue("SELECT coalesce(max(seq), 0) FROM sqlite_sequence WHERE name = 'OfflineItems'") ?? 0)] });
+      next.exec({ sql: 'DELETE FROM sqlite_sequence WHERE name = ?', bind: [P.offline] });
+      next.exec({ sql: 'INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', bind: [P.offline, Number(old.selectValue('SELECT coalesce(max(seq), 0) FROM sqlite_sequence WHERE name = ?', [P.offline]) ?? 0)] });
       // Each feed's fetching state, by key.
-      const feedState = next.prepare(`UPDATE Feeds SET KeepOffline = ?, ErrorCount = ?, LastFetchedAt = ?, LastSuccessAt = ?, NextFetchAt = ?, HttpETag = ?,
-        HttpLastModified = ?, OlderItemsCursor = ? WHERE Key = ?`);
+      const feedState = next.prepare(`UPDATE ${P.sources} SET ${P.sourceState.map((c) => `${c} = ?`).join(', ')} WHERE Key = ?`);
       try {
-        for (const f of old.selectArrays('SELECT KeepOffline, ErrorCount, LastFetchedAt, LastSuccessAt, NextFetchAt, HttpETag, HttpLastModified, OlderItemsCursor, Key FROM Feeds')) feedState.bind(f).stepReset();
+        for (const f of old.selectArrays(`SELECT ${P.sourceState.join(', ')}, Key FROM ${P.sources}`)) feedState.bind(f).stepReset();
       } finally { feedState.finalize(); }
       // The waiting changes, under the same numbers, and the numbering carries on from this device's own.
       const outbox = next.prepare('INSERT INTO SyncOutbox (Seq, Change, Coalesce) VALUES (?, ?, ?)');
@@ -853,7 +873,7 @@ export class LibraryOps {
       // passed get new stamps; then every waiting change applies on top, in order.
       const newest = next.selectValue("SELECT max(Stamp) FROM SyncClock WHERE TableName <> '*' AND Stamp <> ''");
       if (newest) this.clock.observe(String(newest));
-      const merger = new Merger(next);
+      const merger = new Merger(next, P.spec);
       try {
         const horizon = merger.horizon > before ? merger.horizon : before;
         const stale = waiting.filter((w) => JSON.parse(w.Change).h < horizon);
@@ -896,9 +916,9 @@ export class LibraryOps {
       if (rc !== capi.SQLITE_DONE || finished !== 0) throw new Error(`Couldn't replace the library (${capi.sqlite3_js_rc_str?.(rc) ?? rc})`);
       try { this.db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* a library in memory has no log to fold in */ }
     } finally {
-      this.merger = new Merger(this.db);
+      this.merger = new Merger(this.db, this.profile.spec);
       this.clock = this.loadClock();
-      this.log = new Logbook(this.db, { now: this.now, record: this.record });
+      this.log = new Logbook(this.db, { now: this.now, record: this.record, sourceColumn: this.profile.sourceColumn });
     }
   }
 
@@ -916,12 +936,8 @@ export class LibraryOps {
     const start = Number(from);
     const to = Number(this.db.selectValue('SELECT ID FROM Items WHERE ID > ? ORDER BY ID LIMIT 1 OFFSET ?', [start, SEARCH_BATCH - 1]) ?? Number.MAX_SAFE_INTEGER);
     this.tx(() => {
-      this.db.exec({ sql: 'DELETE FROM ItemSearch WHERE rowid > ? AND rowid <= ?', bind: [start, to] });
-      this.db.exec({ sql: `INSERT INTO ItemSearch (rowid, Name, Summary, Content, Transcript)
-        SELECT i.ID, i.Name, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
-        FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
+      this.profile.searchBatch(this.db, start, to, to === Number.MAX_SAFE_INTEGER);
       if (to === Number.MAX_SAFE_INTEGER) {
-        this.db.exec("INSERT INTO TitleSearch (TitleSearch) VALUES ('delete-all'); INSERT INTO TitleSearch (rowid, Name, Creator, Description) SELECT ID, Name, Creator, Description FROM Titles");
         this.db.exec("DELETE FROM SyncState WHERE Key = 'searchFrom'");
       } else {
         this.setState('searchFrom', to);
@@ -1234,7 +1250,7 @@ export class LibraryOps {
     return {
       deviceId: this.deviceId,
       items: this.db.selectValue('SELECT count(*) FROM Items'),
-      feeds: this.db.selectValue('SELECT count(*) FROM Feeds'),
+      feeds: this.db.selectValue(`SELECT count(*) FROM ${this.profile.sources}`),
       outbox: this.db.selectValue('SELECT count(*) FROM SyncOutbox'),
       schema: this.db.selectValue('PRAGMA user_version'),
     };
@@ -1256,8 +1272,9 @@ export class LibraryOps {
  * damage. Checked for changes made here as well as arriving ones, so a device never sends
  * what it would refuse.
  * @param {any} c
+ * @param {Record<string, any>} [SPEC] the sync rules (version 1's unless given)
  */
-export function checkChange(c) {
+export function checkChange(c, SPEC = V1.spec) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) throw new DamagedFile('a change that isn\'t one');
   if (typeof c.h !== 'string' || !STAMP.test(c.h)) throw new DamagedFile('a change with a broken stamp');
   if (typeof c.t !== 'string' || !SPEC[c.t]) throw new NewerVersion(`the table ${String(c.t)}`);
@@ -1266,7 +1283,7 @@ export function checkChange(c) {
   if (!Array.isArray(keys) || keys.some((k) => typeof k !== 'string' || !k)) throw new DamagedFile(`a change to ${c.t} without a key`);
   if (c.v == null) return;
   if (typeof c.v !== 'object' || Array.isArray(c.v)) throw new DamagedFile(`a change to ${c.t} with broken values`);
-  const columns = columnsOf(c.t);
+  const columns = columnsOf(c.t, SPEC);
   for (const col of Object.keys(c.v)) {
     if (!columns.has(col)) throw new NewerVersion(`the column ${c.t}.${col}`);
     if (c.o === 'set' && columns.get(col) == null) throw new DamagedFile(`a change to ${c.t}.${col}, which only a put can write`);
@@ -1303,10 +1320,5 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
 // Raised when a totals table is added that libraries with items must count once.
 const LOCAL_TOTALS = 2;
 /** Tables with device-only columns the page may write, and the column that names a row. */
-const DEVICE_KEYS = { Feeds: 'Key', DeviceSettings: 'SettingKey' };
-/** The device-only columns the page may write (db/schema.sql, "This device only"); synced ones go through the merge. */
-const DEVICE_COLUMNS = /** @type {Record<string, Set<string>>} */ ({
-  Feeds: new Set(['KeepOffline', 'LastFetchedAt', 'LastSuccessAt', 'ErrorCount', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'OlderItemsCursor']),
-});
 /** The columns of an offline copy the page may write (LibraryOps.offline). */
 const OFFLINE_COLUMNS = new Set(['Reason', 'Status', 'Path', 'SourceURL', 'ContentType', 'Bytes', 'TotalBytes', 'CheckModified', 'Error', 'TrashedAt', 'CompletedAt']);

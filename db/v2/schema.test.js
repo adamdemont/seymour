@@ -63,7 +63,7 @@ test('version 2 loads, and says so', async () => {
 // own, so a column added later can't be forgotten by sync.
 const DEVICE_ONLY = {
   Sources: ['ID', 'Health', 'LastFetchedAt', 'LastSuccessAt', 'ErrorCount', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor', 'UpdatedAt'],
-  Items: ['ID', 'SourceTrashed', 'AuthorKey', 'InTrash', 'IsUnread', 'IsFavorite', 'IsOpenFavorite'],
+  Items: ['ID', 'SourceTrashed', 'SourceCategoryID', 'CategoryShown', 'AuthorKey', 'InTrash', 'IsUnread', 'IsFavorite', 'IsOpenFavorite'],
 };
 test('every column of every synced table has a sync rule or is this device\'s own', async () => {
   const db = await openLibrary();
@@ -102,7 +102,7 @@ test('categories have two levels: a subcategory under a category, nothing under 
   assert.throws(() => db.exec({ sql: 'UPDATE Categories SET ParentID = ? WHERE ID = ?', bind: [other, cat] }), /two levels/, 'a category with subcategories can\'t become one');
 });
 
-test('items take their source\'s filing; re-filing the source never moves what you filed', async () => {
+test('items show their source\'s filing; yours comes first and re-filing the source never moves it', async () => {
   const db = await openLibrary();
   const a = insert(db, 'Categories', { Key: key('c'), Name: 'A' });
   const b = insert(db, 'Categories', { Key: key('c'), Name: 'B' });
@@ -110,12 +110,16 @@ test('items take their source\'s filing; re-filing the source never moves what y
   const fromSource = addItem(db, { SourceID: s });
   const yours = addItem(db, { SourceID: s });
   db.exec({ sql: "UPDATE Items SET CategoryID = ?, FiledBy = 'You' WHERE ID = ?", bind: [b, yours] });
-  assert.deepEqual([item(db, fromSource).CategoryID, item(db, fromSource).FiledBy], [a, 'Source']);
+  // The source's filing is shown, never written into the synced column.
+  assert.deepEqual([item(db, fromSource).CategoryShown, item(db, fromSource).CategoryID, item(db, fromSource).FiledBy], [a, null, null]);
   db.exec({ sql: 'UPDATE Sources SET CategoryID = ? WHERE ID = ?', bind: [b, s] });
-  assert.equal(item(db, fromSource).CategoryID, b);
+  assert.equal(item(db, fromSource).CategoryShown, b);
   db.exec({ sql: 'UPDATE Sources SET CategoryID = ? WHERE ID = ?', bind: [a, s] });
-  assert.equal(item(db, fromSource).CategoryID, a);
-  assert.deepEqual([item(db, yours).CategoryID, item(db, yours).FiledBy], [b, 'You']);
+  assert.equal(item(db, fromSource).CategoryShown, a);
+  assert.deepEqual([item(db, yours).CategoryShown, item(db, yours).FiledBy], [b, 'You']);
+  db.exec({ sql: "UPDATE Items SET CategoryID = NULL, FiledBy = NULL WHERE ID = ?", bind: [yours] });
+  assert.equal(item(db, yours).CategoryShown, a, 'back to following its source');
+  assert.deepEqual(totalsMismatches(db), []);
 });
 
 test('unfollowing puts a source\'s items in the Trash except favorites, which stay when it\'s deleted for good', async () => {
@@ -319,7 +323,8 @@ test('two devices merge version 2: details only for the item\'s own section, you
   for (const d of [a, b]) {
     const row = d.db.selectObject('SELECT i.*, e.Going, e.Place FROM Items i JOIN EventDetails e ON e.ItemID = i.ID');
     assert.deepEqual([row.Going, row.Place, row.FavoritedAt], ['Going', 'Parkside Library', 5]);
-    assert.equal(row.CategoryID, d.db.selectValue("SELECT ID FROM Categories WHERE Key = 'C'"), 'the source\'s filing applies');
+    assert.equal(row.CategoryShown, d.db.selectValue("SELECT ID FROM Categories WHERE Key = 'C'"), 'the source\'s filing applies');
+    assert.equal(row.CategoryID, null, 'and isn\'t written into the synced column');
     for (const t of ['ArticleDetails', 'ThreadDetails', 'PostDetails', 'EpisodeDetails', 'VideoDetails']) {
       assert.equal(d.db.selectValue(`SELECT count(*) FROM ${t}`), 0, `no ${t} row for an event`);
     }

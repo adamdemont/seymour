@@ -1,0 +1,54 @@
+// Schema version 2 for the library worker (workers/library-ops.js, SchemaProfile): its
+// sync rules, running totals, search, what a snapshot leaves out, and which rows and
+// columns are this device's own. Slice R2 makes it the app's (docs/r2-plan.md); until
+// then the tests run the library worker and the syncer on it.
+
+import { SPEC } from './sync-spec.js';
+import { rebuildTotals } from './totals.js';
+
+const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
+// A snapshot leaves out this device's own tables: logs, offline copies, Undo, running
+// totals, event dates, fetched thread posts, settings, the outbox and sync state.
+// ItemOutLinks and EpisodePeople stay: they follow the rows they're kept from, exactly.
+export const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'TotalsSection', 'TotalsSource', 'TotalsCategory',
+  'TotalsTag', 'EventDates', 'ThreadPosts', 'DeviceSettings', 'SyncOutbox', 'SyncState', 'AppliedRequests'];
+
+/** @type {import('../../workers/library-ops.js').SchemaProfile} */
+export const V2 = {
+  version: 2,
+  spec: SPEC,
+  queries: {}, // written with the frame's screens in slice R2
+  itemTotals: ['TotalsSection', 'TotalsSource', 'TotalsCategory', 'TotalsTag'],
+  rebuildTotals,
+  localTotals: null, // no totals in local time
+  cleanSnapshot(db) {
+    db.exec('BEGIN');
+    try {
+      db.exec('INSERT INTO TotalsPaused VALUES (1)');
+      for (const t of DEVICE_TABLES) db.exec(`DELETE FROM ${t}`);
+      db.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all')");
+      db.exec(`UPDATE Sources SET Health = 'Fine', ErrorCount = 0, ${SOURCE_STATE.filter((c) => c !== 'Health' && c !== 'ErrorCount').map((c) => `${c} = NULL`).join(', ')}`);
+      db.exec("DELETE FROM TotalsPaused; DELETE FROM sqlite_sequence WHERE name IN ('SyncOutbox', 'Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'DeviceSettings')");
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
+    }
+    db.exec('VACUUM');
+  },
+  // Notes and tasks keep their own search indexes, which travel with their rows; the item
+  // index holds only words, so it's built again on the device.
+  searchReset: "INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all')",
+  searchBatch(db, start, to) {
+    db.exec({ sql: 'DELETE FROM ItemSearch WHERE rowid > ? AND rowid <= ?', bind: [start, to] });
+    db.exec({ sql: `INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
+      SELECT i.ID, i.Title, i.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
+  },
+  sources: 'Sources',
+  sourceColumn: 'SourceID',
+  offline: 'OfflineCopies',
+  sourceState: SOURCE_STATE,
+  deviceKeys: { Sources: 'Key', DeviceSettings: 'SettingKey' },
+  deviceColumns: { Sources: new Set(SOURCE_STATE) },
+};

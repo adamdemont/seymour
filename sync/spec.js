@@ -191,6 +191,7 @@ export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'Items', 'ItemT
   'TitleTags', 'Rules', 'SavedSearches', 'CustomThemes', 'DashboardWidgets'];
 
 // Every column a change for this table may carry, and the group each belongs to.
+/** @param {string} table @param {Record<string, any>} [specs] */
 export function columnsOf(table, specs = SPEC) {
   const spec = specs[table];
   const out = new Map();
@@ -201,6 +202,7 @@ export function columnsOf(table, specs = SPEC) {
 }
 
 // Which synced tables link to this one, and by which column, for deletes and arrivals.
+/** @param {string} table @param {Record<string, any>} [specs] */
 export function linksTo(table, specs = SPEC) {
   const out = [];
   for (const [t, spec] of Object.entries(specs)) {

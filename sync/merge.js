@@ -36,6 +36,7 @@ const SEP = ' '; // between the parts of a link row's key; keys never contain sp
 export class Merger {
   // spec: which tables sync and how (spec.js); the library's own unless a test or a new
   // schema passes another.
+  /** @param {any} db @param {Record<string, any>} [spec] */
   constructor(db, spec = SPEC) {
     this.db = db;
     this.spec = spec;

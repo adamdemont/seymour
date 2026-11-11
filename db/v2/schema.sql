@@ -163,8 +163,8 @@ CREATE TABLE IF NOT EXISTS Items (
   AddedBy TEXT NOT NULL DEFAULT 'Source', -- Source, You, Rule, Occasion
   OriginItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- occasions: the post, premiere, episode or favorite an event came from (0.13)
   -- Your choices:
-  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- a category or a subcategory
-  FiledBy TEXT,                    -- Source, Rule, You (a source's filing never re-files what you filed)
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- filed by you or a rule; empty = the source's filing (CategoryShown)
+  FiledBy TEXT,                    -- You, Rule; empty when it follows its source
   ReadAt INTEGER,                  -- read, played, watched or seen; empty = not yet
   Progress INTEGER,                -- seconds into an episode or video; tenths of a percent through an article
   ProgressAt INTEGER,              -- when the progress was made, for "offered on the next device" (0.2.5)
@@ -176,7 +176,10 @@ CREATE TABLE IF NOT EXISTS Items (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   -- This device only, kept by the triggers below:
   SourceTrashed INTEGER NOT NULL DEFAULT 0 CHECK (SourceTrashed IN (0, 1)), -- its source is in the Trash
+  SourceCategoryID INTEGER,        -- its source's filing. Worked out here, never synced: a device writing it into the synced
+                                   -- CategoryID would end different from one that got the changes in another order
   -- Worked out from the columns above:
+  CategoryShown INTEGER GENERATED ALWAYS AS (coalesce(CategoryID, SourceCategoryID)) VIRTUAL, -- where it's listed and counted
   AuthorKey TEXT GENERATED ALWAYS AS (lower(trim(Author))) VIRTUAL, -- for People and Also by them
   InTrash INTEGER GENERATED ALWAYS AS (TrashedAt IS NOT NULL OR (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL, -- favorites outlive an unfollow (0.9.2)
   IsUnread INTEGER GENERATED ALWAYS AS (ReadAt IS NULL AND MutedAt IS NULL AND TrashedAt IS NULL AND NOT (SourceTrashed AND FavoritedAt IS NULL)) VIRTUAL,
@@ -188,7 +191,8 @@ CREATE TABLE IF NOT EXISTS Items (
 CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Items (Section, PublishedAt) WHERE NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Items (Section, PublishedAt) WHERE IsUnread;
 CREATE INDEX IF NOT EXISTS ItemsSource ON Items (SourceID, PublishedAt);
-CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryID, Section, PublishedAt);
+CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryShown, Section, PublishedAt);
+CREATE INDEX IF NOT EXISTS ItemsFiled ON Items (CategoryID) WHERE CategoryID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsFavorites ON Items (Section, FavoritedAt) WHERE IsFavorite;
 CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
@@ -197,34 +201,26 @@ CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorKey) WHERE Author IS NOT 
 CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
 
--- A new item takes its source's filing, unless it came with its own; and knows whether
--- its source is in the Trash. The write layer (db/v2/store.js) sets both as it inserts, so
--- this only runs for rows that arrive without them (from another device): updating every
--- new item again would double the cost of items arriving.
+-- An item knows its source's filing and whether its source is in the Trash: worked out on
+-- each device from the synced Sources row, so every device agrees whatever order changes
+-- arrive in. Only items from a filed or trashed source need the update.
 CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Items
-WHEN new.SourceID IS NOT NULL AND (
-  (new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL)
-  OR new.SourceTrashed IS NOT (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID))
+WHEN new.SourceID IS NOT NULL AND EXISTS (SELECT 1 FROM Sources WHERE ID = new.SourceID AND (CategoryID IS NOT NULL OR TrashedAt IS NOT NULL))
 BEGIN
-  UPDATE Items SET
-    CategoryID = coalesce(new.CategoryID, (SELECT CategoryID FROM Sources WHERE ID = new.SourceID)),
-    FiledBy = CASE WHEN new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL THEN 'Source' ELSE new.FiledBy END,
+  UPDATE Items SET SourceCategoryID = (SELECT CategoryID FROM Sources WHERE ID = new.SourceID),
     SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID)
   WHERE ID = new.ID;
 END;
--- The same when the item arrived (from another device) before its source did, and the
--- link filled in later.
-CREATE TRIGGER IF NOT EXISTS ItemsSourceArrived AFTER UPDATE OF SourceID ON Items WHEN new.SourceID IS NOT NULL AND old.SourceID IS NULL BEGIN
-  UPDATE Items SET
-    CategoryID = coalesce(new.CategoryID, (SELECT CategoryID FROM Sources WHERE ID = new.SourceID)),
-    FiledBy = CASE WHEN new.CategoryID IS NULL AND (SELECT CategoryID FROM Sources WHERE ID = new.SourceID) IS NOT NULL THEN 'Source' ELSE new.FiledBy END,
-    SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID)
+-- The same when the link changes: an item that arrived before its source, or whose source
+-- was deleted for good.
+CREATE TRIGGER IF NOT EXISTS ItemsSourceChanged AFTER UPDATE OF SourceID ON Items BEGIN
+  UPDATE Items SET SourceCategoryID = (SELECT CategoryID FROM Sources WHERE ID = new.SourceID),
+    SourceTrashed = coalesce((SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID), 0)
   WHERE ID = new.ID;
 END;
--- Filing a source re-files its items, except those you or a rule filed yourself (0.5).
+-- Filing a source files its items, except those you or a rule filed (theirs comes first).
 CREATE TRIGGER IF NOT EXISTS SourcesFilingToItems AFTER UPDATE OF CategoryID ON Sources BEGIN
-  UPDATE Items SET CategoryID = new.CategoryID, FiledBy = CASE WHEN new.CategoryID IS NULL THEN NULL ELSE 'Source' END
-  WHERE SourceID = new.ID AND (FiledBy IS NULL OR FiledBy = 'Source');
+  UPDATE Items SET SourceCategoryID = new.CategoryID WHERE SourceID = new.ID;
 END;
 CREATE TRIGGER IF NOT EXISTS SourcesTrashToItems AFTER UPDATE OF TrashedAt ON Sources
 WHEN (old.TrashedAt IS NULL) <> (new.TrashedAt IS NULL) BEGIN
@@ -854,7 +850,7 @@ CREATE TRIGGER IF NOT EXISTS TotalsItemAdded AFTER INSERT ON Items WHEN NOT EXIS
   INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
     ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
   INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
-    VALUES (coalesce(new.CategoryID, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
+    VALUES (coalesce(new.CategoryShown, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
     ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
 END;
 
@@ -869,11 +865,11 @@ CREATE TRIGGER IF NOT EXISTS TotalsItemRemoved AFTER DELETE ON Items WHEN NOT EX
     WHERE Section = old.Section;
   UPDATE TotalsSource SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE SourceID = coalesce(old.SourceID, 0);
   UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
-    WHERE CategoryID = coalesce(old.CategoryID, 0) AND Section = old.Section;
+    WHERE CategoryID = coalesce(old.CategoryShown, 0) AND Section = old.Section;
 END;
 
 CREATE TRIGGER IF NOT EXISTS TotalsItemChanged
-AFTER UPDATE OF ReadAt, FavoritedAt, DoneAt, MutedAt, TrashedAt, SourceTrashed, CategoryID, SourceID ON Items
+AFTER UPDATE OF ReadAt, FavoritedAt, DoneAt, MutedAt, TrashedAt, SourceTrashed, CategoryID, SourceCategoryID, SourceID ON Items
 WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
   UPDATE TotalsSection SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread,
     Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash), OpenFavorites = OpenFavorites - (old.IsOpenFavorite AND NOT old.InTrash)
@@ -886,9 +882,9 @@ WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
   INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
     ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
   UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
-    WHERE CategoryID = coalesce(old.CategoryID, 0) AND Section = old.Section;
+    WHERE CategoryID = coalesce(old.CategoryShown, 0) AND Section = old.Section;
   INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
-    VALUES (coalesce(new.CategoryID, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
+    VALUES (coalesce(new.CategoryShown, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
     ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
   UPDATE TotalsTag SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
     WHERE Section = old.Section AND TagID IN (SELECT TagID FROM ItemTags WHERE ItemID = new.ID);

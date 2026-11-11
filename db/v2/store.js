@@ -6,9 +6,9 @@
 //
 // What's worked out on the way in, so it never has to be worked out per query: the page
 // address as Mentions matches it (Items.URLKey), the links in the text (ItemBodies.Links),
-// the same story from another source (Items.StoryHash), and the source's filing, set as
-// the item goes in so the filing trigger doesn't run again (docs/data-model.md, "Measured
-// at full size").
+// the same story from another source (Items.StoryHash). The source's filing isn't sent:
+// each device works it out from the source (Items.SourceCategoryID), so devices that get
+// changes in different orders still agree.
 
 import { keyFor, randomKey, storyHash } from '../keys.js';
 import { urlKey, linksIn } from './links.js';
@@ -91,7 +91,6 @@ export async function storeFetched(source, f, now) {
     URL: f.url ?? null, URLKey: page, PublishedAt: f.publishedAt, ChangedAt: f.changedAt ?? null,
     StoryHash: page ? await storyHash(page) : null, IsSensitive: bool(f.sensitive), TrackersRemoved: f.trackersRemoved ?? 0,
     AddedBy: 'Source', OriginItemID: null, CreatedAt: now,
-    CategoryID: source.categoryKey ?? null, FiledBy: source.categoryKey ? 'Source' : null,
     'ItemBodies.ExternalID': f.externalId, 'ItemBodies.Summary': f.summary ?? null, 'ItemBodies.Content': f.content ?? null,
     'ItemBodies.ImageURL': f.imageUrl ?? null, 'ItemBodies.Media': json(f.media), 'ItemBodies.Language': f.language ?? null,
     'ItemBodies.CommentsURL': f.commentsUrl ?? null,
@@ -140,7 +139,7 @@ export const done = (/** @type {string | string[]} */ keys, /** @type {number | 
 export const mute = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { MutedAt: at });
 /** Where you are in an episode, a video or an article; coalesced, so one goes per sync. */
 export const progress = (/** @type {string} */ key, /** @type {number | null} */ value, /** @type {number} */ at) => setItems(key, { Progress: value, ProgressAt: at });
-/** Filing by you: a source's filing never moves it again. null = back to the source's. */
+/** Filing by you, which comes before the source's. null = back to following the source. */
 export const fileItems = (/** @type {string | string[]} */ keys, /** @type {string | null} */ categoryKey) => setItems(keys, { CategoryID: categoryKey, FiledBy: categoryKey ? 'You' : null });
 /** Going, Maybe or No, with a note (7.2.2). */
 export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
