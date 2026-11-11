@@ -28,7 +28,8 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 - **It is built beside version 1.** `db/schema.sql` keeps serving the first build's screens
   on the workers.dev address while seymourfeeds.com shows the holding page. Slice R2
   rebuilds the frame on version 2, switches the library worker to it, and deletes
-  version 1, its screens and `docs/data-model-v1.md` in the same change.
+  version 1, its screens and `docs/data-model-v1.md` in the same change. The steps, and every
+  place the library worker is tied to version 1, are in [r2-plan.md](r2-plan.md).
 - **The engine stays.** The library worker, the sync engine, the Trash, running totals and
   full-text search work as they did. The merge engine now takes the table rules it applies
   as an argument, so both versions run through the same tested code.

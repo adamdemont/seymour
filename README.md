@@ -15,6 +15,8 @@ How Seymour is put together: [docs/architecture.md](docs/architecture.md).
 
 How a library is stored, table by table: [docs/data-model.md](docs/data-model.md).
 
+How the app moves onto it, slice R2: [docs/r2-plan.md](docs/r2-plan.md).
+
 Every screen, its address, and where each feature lives: [docs/screens.md](docs/screens.md).
 The core flows, step by step: [docs/flows.md](docs/flows.md).
 The core's and each section's spec, with the acceptance checks each slice must pass: [docs/modules/](docs/modules/).
