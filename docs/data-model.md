@@ -13,6 +13,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/from-feed.js`](../db/v2/from-feed.js) | From what the feed reader parsed to what the write layer stores, per section |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
 | [`db/v2/opml.js`](../db/v2/opml.js) | OPML in and out: sources by category, each marked with its section |
+| [`db/v2/search.js`](../db/v2/search.js) | Searching your library: operators, sections with counts, context lines, notes, tasks and things |
 | [`db/v2/muted.js`](../db/v2/muted.js) | Which items in a list a muted word folds |
 | [`db/v2/occasions.js`](../db/v2/occasions.js) | Premieres, streams and favorites' anniversaries to offer as events |
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
@@ -335,7 +336,10 @@ a full recount.
 
 `ItemSearch` covers titles, authors, summaries, text and transcripts, ignoring accents; it
 holds only the words. `MomentSearch` covers notes and quotes, and `TaskSearch` covers task
-titles and notes. Search runs all three.
+titles and notes. Search runs all three (`searchLibrary` in `db/v2/search.js`): items newest
+first with counts per section and a line of context, the operators `source:`, `tag:`,
+`in:`, `before:`, `after:`, `is:unread`, `is:saved` and quoted phrases, the last word
+matching as a prefix as you type, and your sources, categories, tags and views as chips.
 
 ## Keys
 
