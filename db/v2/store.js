@@ -1,0 +1,246 @@
+// The write layer of schema version 2: everything a source sends and everything you do,
+// as the changes the library worker applies through the merge and sends to your other
+// devices (workers/library-ops.js: { o: put | set | del, t, k | ks, v }, links as keys).
+// Pure: it reads nothing and writes nothing itself, so the same change lands the same way
+// on every device. Slice R2 wires it to the worker; the tests run it through two devices.
+//
+// What's worked out on the way in, so it never has to be worked out per query: the page
+// address as Mentions matches it (Items.URLKey), the links in the text (ItemBodies.Links),
+// the same story from another source (Items.StoryHash), and the source's filing, set as
+// the item goes in so the filing trigger doesn't run again (docs/data-model.md, "Measured
+// at full size").
+
+import { keyFor, randomKey, storyHash } from '../keys.js';
+import { urlKey, linksIn } from './links.js';
+import { identityKey, identityValue } from './people.js';
+
+/** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, any> }} Change */
+
+export const SECTIONS = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
+export const DETAIL_TABLE = { Articles: 'ArticleDetails', Events: 'EventDetails', Forums: 'ThreadDetails', Social: 'PostDetails', Podcasts: 'EpisodeDetails', Videos: 'VideoDetails' };
+const DEFAULT_KIND = { Articles: 'Post', Events: 'Event', Forums: 'Thread', Social: 'Post', Podcasts: 'Full', Videos: 'Video' };
+
+// The detail columns a source sends, per section (the fixed ones in db/v2/sync-spec.js).
+const SENT = {
+  ArticleDetails: ['WordCount', 'HasImages', 'CommentCount', 'IsPaywalled'],
+  EventDetails: ['StartsAt', 'EndsAt', 'IsAllDay', 'TimeZone', 'Place', 'Address', 'Latitude', 'Longitude', 'OnlineURL', 'Cost', 'Organizer', 'Status',
+    'PreviousStartsAt', 'Recurrence', 'SeriesKey'],
+  ThreadDetails: ['Forum', 'Board', 'Replies', 'LastActivityAt', 'IsSolved', 'AnswerPostID'],
+  PostDetails: ['Network', 'Account', 'BoostedBy', 'Conversation', 'Boosts', 'Likes', 'Replies', 'ContentWarning', 'HasAltText', 'Hashtags', 'MentionsYou'],
+  EpisodeDetails: ['DurationSeconds', 'Season', 'Number', 'AudioURL', 'AudioType', 'AudioBytes', 'ChaptersURL', 'TranscriptURL', 'IsExplicit', 'People'],
+  VideoDetails: ['Platform', 'VideoID', 'DurationSeconds', 'StartsAt', 'Views', 'HasCaptions', 'Chapters', 'Playlist', 'CanDownload'],
+};
+const JSON_COLUMNS = new Set(['Hashtags', 'People', 'Chapters', 'Media']);
+const json = (/** @type {any} */ v) => (v == null ? null : typeof v === 'string' ? v : JSON.stringify(v));
+const bool = (/** @type {any} */ v) => (v ? 1 : 0);
+
+/* ------------------------------------------------------------------ sources */
+
+/**
+ * Following a source: its key comes from the address it was first added with, so two
+ * devices that follow the same address make one source.
+ * @param {{ section: string, kind: string, name: string, address: string, format: string, website?: string, platform?: string,
+ *   platformId?: string, imageUrl?: string, categoryKey?: string | null, fetchScope?: string, fetchLatest?: number, now: number }} s
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function followSource(s) {
+  if (!SECTIONS.includes(s.section)) throw new Error(`Not a section: ${s.section}`);
+  const key = await keyFor.feed(s.address);
+  return {
+    key,
+    changes: [{ o: 'put', t: 'Sources', k: key, v: {
+      Section: s.section, SourceKind: s.kind, Name: s.name, Address: s.address, Format: s.format, WebsiteURL: s.website ?? null,
+      Platform: s.platform ?? null, PlatformID: s.platformId ?? null, ImageURL: s.imageUrl ?? null, CategoryID: s.categoryKey ?? null,
+      FetchScope: s.fetchScope ?? 'Only new', FetchLatest: s.fetchLatest ?? null, CreatedAt: s.now,
+    } }],
+  };
+}
+
+/** Unfollowing: the source goes to the Trash with its items, except favorites (0.9.2). */
+export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }];
+
+/** Filing a source files its items, except those you filed yourself (a trigger on each device). */
+export const fileSource = (/** @type {string} */ sourceKey, /** @type {string | null} */ categoryKey) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { CategoryID: categoryKey } }];
+
+/* ------------------------------------------------------------------ items from a source */
+
+/**
+ * An item as a source sent it, ready to store. `details` holds the section's columns by
+ * their schema names (StartsAt, Replies, Account, AudioURL, VideoID...).
+ * @typedef {{ externalId: string, title: string, author?: string | null, url?: string | null, publishedAt: number, changedAt?: number | null,
+ *   kind?: string, summary?: string | null, content?: string | null, imageUrl?: string | null, media?: any, language?: string | null,
+ *   commentsUrl?: string | null, sensitive?: boolean, trackersRemoved?: number, details?: Record<string, any> }} Fetched
+ */
+
+/**
+ * Storing what a source sent: one put carrying the item, its text and its section's
+ * details. Sent again when the source changes it (an event moved, new replies), the put
+ * replaces what the source sent and keeps everything you chose.
+ * @param {{ key: string, section: string, categoryKey?: string | null }} source
+ * @param {Fetched} f
+ * @param {number} now
+ * @returns {Promise<{ key: string, change: Change }>}
+ */
+export async function storeFetched(source, f, now) {
+  const key = await keyFor.item(source.key, f.externalId);
+  const page = urlKey(f.url);
+  const table = DETAIL_TABLE[source.section];
+  /** @type {Record<string, any>} */
+  const v = {
+    SourceID: source.key, Section: source.section, Kind: f.kind ?? DEFAULT_KIND[source.section], Title: f.title, Author: f.author ?? null,
+    URL: f.url ?? null, URLKey: page, PublishedAt: f.publishedAt, ChangedAt: f.changedAt ?? null,
+    StoryHash: page ? await storyHash(page) : null, IsSensitive: bool(f.sensitive), TrackersRemoved: f.trackersRemoved ?? 0,
+    AddedBy: 'Source', OriginItemID: null, CreatedAt: now,
+    CategoryID: source.categoryKey ?? null, FiledBy: source.categoryKey ? 'Source' : null,
+    'ItemBodies.ExternalID': f.externalId, 'ItemBodies.Summary': f.summary ?? null, 'ItemBodies.Content': f.content ?? null,
+    'ItemBodies.ImageURL': f.imageUrl ?? null, 'ItemBodies.Media': json(f.media), 'ItemBodies.Language': f.language ?? null,
+    'ItemBodies.CommentsURL': f.commentsUrl ?? null,
+    'ItemBodies.Links': JSON.stringify(linksIn(`${f.summary ?? ''}${f.content ?? ''}`, f.url ?? null)),
+  };
+  // A column the source didn't send is left out: the put then carries the schema's default
+  // for it (0 for a flag), the same on every device.
+  for (const col of SENT[table]) {
+    const value = f.details?.[col];
+    if (value === undefined || value === null) continue;
+    v[`${table}.${col}`] = JSON_COLUMNS.has(col) ? json(value) : typeof value === 'boolean' ? bool(value) : value;
+  }
+  if (source.section === 'Events' && v['EventDetails.StartsAt'] == null) throw new Error('An event needs StartsAt');
+  if (source.section === 'Podcasts' && !v['EpisodeDetails.AudioURL']) throw new Error('An episode needs AudioURL');
+  if (source.section === 'Videos' && !(v['VideoDetails.Platform'] && v['VideoDetails.VideoID'])) throw new Error('A video needs Platform and VideoID');
+  if (source.section === 'Social' && !(v['PostDetails.Network'] && v['PostDetails.Account'])) throw new Error('A post needs Network and Account');
+  return { key, change: { o: 'put', t: 'Items', k: key, v } };
+}
+
+/**
+ * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
+ * anniversary (0.13), linked back to where it came from.
+ * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o
+ */
+export function occasion(o) {
+  const key = randomKey();
+  return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Items', k: key, v: {
+    SourceID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
+    'ItemBodies.ExternalID': `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
+    'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
+  } }) };
+}
+
+/* ------------------------------------------------------------------ what you do with items */
+
+const many = (/** @type {string | string[]} */ keys) => (Array.isArray(keys) ? (keys.length === 1 ? { k: keys[0] } : { ks: keys }) : { k: keys });
+const setItems = (/** @type {string | string[]} */ keys, /** @type {Record<string, any>} */ v) => [{ o: /** @type {const} */ ('set'), t: 'Items', ...many(keys), v }];
+
+/** Read, played or watched; at = null for unread. One change however many items. */
+export const markRead = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { ReadAt: at });
+/** Favorite, or not; unfavoriting clears Done too. */
+export const favorite = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, at == null ? { FavoritedAt: null } : { FavoritedAt: at }).concat(at == null ? setItems(keys, { DoneAt: null }) : []);
+/** Done on a favorite: it leaves the default Favorites filter and stays a favorite (0.9.3). */
+export const done = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { DoneAt: at });
+/** Muting a thread or a post: kept, folded, out of the counts. */
+export const mute = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { MutedAt: at });
+/** Where you are in an episode, a video or an article; coalesced, so one goes per sync. */
+export const progress = (/** @type {string} */ key, /** @type {number | null} */ value, /** @type {number} */ at) => setItems(key, { Progress: value, ProgressAt: at });
+/** Filing by you: a source's filing never moves it again. null = back to the source's. */
+export const fileItems = (/** @type {string | string[]} */ keys, /** @type {string | null} */ categoryKey) => setItems(keys, { CategoryID: categoryKey, FiledBy: categoryKey ? 'You' : null });
+/** Going, Maybe or No, with a note (7.2.2). */
+export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
+/** Where you've read a thread to: "42 · 7 new" and "New replies start here" (8.1, 8.2). */
+export const readThreadTo = (/** @type {string} */ key, /** @type {number} */ repliesRead, /** @type {string | null} */ lastPostId) =>
+  setItems(key, { 'ThreadDetails.RepliesRead': repliesRead, 'ThreadDetails.LastReadPostID': lastPostId });
+/** Following a thread: new replies float it up (8.2.1). */
+export const followThread = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'ThreadDetails.FollowedAt': at });
+
+/** Link rows (tags, Up next, blockers) are created once and switched on and off. */
+const toggle = (/** @type {string} */ t, /** @type {string} */ k, /** @type {boolean} */ on, /** @type {number} */ now, extra = {}) => /** @type {Change[]} */ (on
+  ? [{ o: 'put', t, k, v: { CreatedAt: now, ...extra } }, { o: 'set', t, k, v: { present: true, ...extra } }]
+  : [{ o: 'set', t, k, v: { present: false } }]);
+export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('ItemTags', `${itemKey} ${tagKey}`, on, now);
+export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('SourceTags', `${sourceKey} ${tagKey}`, on, now);
+export const tagTask = (/** @type {string} */ taskKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('TaskTags', `${taskKey} ${tagKey}`, on, now);
+/** Up next: position is a fractional index (between its neighbors). */
+export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
+  position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });
+
+/* ------------------------------------------------------------------ the Trash */
+
+/** Deleting: into the Trash, with what goes alongside named by the row it went with. */
+export function trash(/** @type {string} */ table, /** @type {string} */ key, /** @type {number} */ now, /** @type {Record<string, string[]>} */ alongside = {}) {
+  /** @type {Change[]} */
+  const out = [{ o: 'set', t: table, k: key, v: TRASHED_WITH.has(table) ? { TrashedAt: now, TrashedWith: null } : { TrashedAt: now } }];
+  for (const [t, keys] of Object.entries(alongside)) {
+    if (keys.length) out.push({ o: 'set', t, ...many(keys), v: TRASHED_WITH.has(t) ? { TrashedAt: now, TrashedWith: key } : { TrashedAt: now } });
+  }
+  return out;
+}
+const TRASHED_WITH = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
+/** Restoring and emptying, from what db/v2/trash.js changed on this device: sets and deletes for the rest. */
+export const restored = (/** @type {Record<string, string[]>} */ byTable) => Object.entries(byTable).map(([t, keys]) =>
+  /** @type {Change} */ ({ o: 'set', t, ...many(keys), v: TRASHED_WITH.has(t) ? { TrashedAt: null, TrashedWith: null } : { TrashedAt: null } }));
+export const emptied = (/** @type {Record<string, string[]>} */ byTable) => Object.entries(byTable).flatMap(([t, keys]) => keys.map((k) => /** @type {Change} */ ({ o: 'del', t, k })));
+
+/* ------------------------------------------------------------------ people */
+
+/**
+ * Your answer to "Is this the same person?" (decided November 11). Yes links the byline,
+ * account or guest to the person; No is remembered so it's never suggested again. A new
+ * person can be made in the same answer.
+ * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel', value: string,
+ *   sourceKey?: string | null, answer: 'Yes' | 'No', now: number }} a
+ * @returns {Promise<{ personKey: string, changes: Change[] }>}
+ */
+export async function answerPerson(a) {
+  /** @type {Change[]} */
+  const changes = [];
+  let personKey = a.personKey;
+  if (!personKey) {
+    if (!a.newPersonName) throw new Error('An answer needs a person');
+    personKey = randomKey();
+    changes.push({ o: 'put', t: 'People', k: personKey, v: { Name: a.newPersonName.trim(), CreatedAt: a.now } });
+  }
+  const value = identityValue(a.value);
+  const sourceKey = a.kind === 'Byline' || a.kind === 'Channel' ? a.sourceKey ?? null : null;
+  const k = await identityKey(a.kind, value, sourceKey);
+  changes.push({ o: 'put', t: 'PersonIdentities', k, v: { Kind: a.kind, Value: value, SourceID: sourceKey, PersonID: personKey, Answer: a.answer, CreatedAt: a.now } },
+    // A changed mind on another device is newer than the put: the answer is its own group.
+    { o: 'set', t: 'PersonIdentities', k, v: { PersonID: personKey, Answer: a.answer } });
+  return { personKey, changes };
+}
+export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => [{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }];
+
+/* ------------------------------------------------------------------ moments and tasks */
+
+/**
+ * A highlight, a bookmark, a note, an event or account note, or "Why I saved it" (0.9.4).
+ * @param {{ kind: string, itemKey?: string | null, sourceKey?: string | null, quote?: string | null, note?: string | null, anchor?: any,
+ *   atSeconds?: number | null, color?: string | null, now: number }} m
+ */
+export function addMoment(m) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Moments', k: key, v: {
+    Kind: m.kind, ItemID: m.itemKey ?? null, SourceID: m.sourceKey ?? null, Quote: m.quote ?? null, Note: m.note ?? null,
+    Anchor: json(m.anchor), AtSeconds: m.atSeconds ?? null, Color: m.color ?? null, CreatedAt: m.now,
+  } })] };
+}
+
+/**
+ * A task, from scratch or from an item, a moment or a source's rule (5.2), linked back.
+ * @param {{ title: string, notes?: string | null, dueAt?: number | null, dueHasTime?: boolean, priority?: number, estimateMinutes?: number | null,
+ *   projectKey?: string | null, parentKey?: string | null, fromItemKey?: string | null, fromMomentKey?: string | null, fromSourceKey?: string | null,
+ *   position?: string, now: number }} t
+ */
+export function addTask(t) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Tasks', k: key, v: {
+    Title: t.title, Notes: t.notes ?? null, DueAt: t.dueAt ?? null, DueHasTime: bool(t.dueHasTime), Priority: t.priority ?? 0,
+    EstimateMinutes: t.estimateMinutes ?? null, ProjectID: t.projectKey ?? null, ParentTaskID: t.parentKey ?? null, Position: t.position ?? '',
+    FromItemID: t.fromItemKey ?? null, FromMomentID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
+  } })] };
+}
+/** Done, dropped, waiting or back to open; completing stamps CompletedAt. */
+export const taskStatus = (/** @type {string} */ key, /** @type {string} */ status, /** @type {number} */ now, waitingOn = null) =>
+  [/** @type {Change} */ ({ o: 'set', t: 'Tasks', k: key, v: { Status: status, WaitingOn: status === 'Waiting' ? waitingOn : null, CompletedAt: status === 'Done' ? now : null } })];
+/** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */
+export const blockTask = (/** @type {string} */ key, /** @type {string} */ blockerKey, on = true, now = Date.now()) => {
+  if (key === blockerKey) throw new Error('A task can\'t block itself');
+  return toggle('TaskBlockers', `${key} ${blockerKey}`, on, now);
+};
