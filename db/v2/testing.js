@@ -45,6 +45,14 @@ export async function makeDevice(/** @type {number} */ n) {
     put(/** @type {string} */ t, /** @type {string} */ k, /** @type {any} */ v) { return device.change('put', t, k, { CreatedAt: 1_700_000_000_000, ...v }); },
     set(/** @type {string} */ t, /** @type {string} */ k, /** @type {any} */ v) { return device.change('set', t, k, v); },
     del(/** @type {string} */ t, /** @type {string} */ k) { return device.change('del', t, k); },
+    // Changes made on this device (db/v2/store.js), each stamped now; returns them stamped, to send.
+    make(/** @type {any[]} */ changes) {
+      return changes.map((c) => {
+        const stamped = { ...c, h: clock.tick() };
+        tx(() => merger.apply(stamped));
+        return stamped;
+      });
+    },
     receive(/** @type {any[]} */ changes) { tx(() => { for (const c of changes) { clock.observe(c.h); merger.apply(c); } }); },
     dump() { return merger.dump(); },
   };

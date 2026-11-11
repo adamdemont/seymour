@@ -9,6 +9,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | --- | --- |
 | [`db/v2/schema.sql`](../db/v2/schema.sql) | The schema, version 2, with a comment on every column |
 | [`db/v2/sync-spec.js`](../db/v2/sync-spec.js) | What syncs, table by table, for the one merge engine ([`sync/merge.js`](../sync/merge.js)) |
+| [`db/v2/store.js`](../db/v2/store.js) | The write layer: what sources send and what you do, as the changes that sync |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
 | [`db/v2/people.js`](../db/v2/people.js) | Keys for your answers about people |
@@ -249,6 +250,26 @@ Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `Epis
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncOutbox`, `SyncState`), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
 either has a rule or is listed as the device's own, so a new column can't be forgotten.
+
+## Writing
+
+Everything goes in through the write layer (`db/v2/store.js`). Its functions are pure: each
+turns what a source sent, or what you did, into the changes the library worker applies
+through the merge and sends to your other devices (`{ o: put | set | del, t, k | ks, v }`,
+links as keys). Slice R2 hands them to the worker unchanged.
+
+- **What a source sends** (`storeFetched`) is one put: the item, its text and its section's
+  details. Its key comes from the source and the item's id there, so two devices that fetch
+  it make one item. Worked out on the way in: `Items.URLKey`, `ItemBodies.Links`,
+  `Items.StoryHash`, and the source's filing (set here so the filing trigger doesn't run
+  again). Sent again when the source changes it, the put replaces what the source sent and
+  keeps what you chose; a column the source didn't send takes the schema's default.
+- **What you do** is a set to its own group: read (one change for many items), progress
+  (coalesced), favorite and Done, mute, filing, Going, a thread's read point and follow,
+  tags and Up next (link rows switched on and off), the Trash, answers about people,
+  moments and tasks.
+- **Emptying the Trash** runs on one device (`db/v2/trash.js`) and sends deletes; the
+  others delete the same rows, and favorites stay everywhere.
 
 ## Context
 
