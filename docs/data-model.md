@@ -12,6 +12,8 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/store.js`](../db/v2/store.js) | The write layer: what sources send and what you do, as the changes that sync |
 | [`db/v2/from-feed.js`](../db/v2/from-feed.js) | From what the feed reader parsed to what the write layer stores, per section |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
+| [`db/v2/muted.js`](../db/v2/muted.js) | Which items in a list a muted word folds |
+| [`db/v2/occasions.js`](../db/v2/occasions.js) | Premieres, streams and favorites' anniversaries to offer as events |
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
 | [`db/v2/people.js`](../db/v2/people.js) | Keys for your answers about people |
 | [`db/v2/totals.js`](../db/v2/totals.js) | The running totals counted again from the items |
@@ -126,7 +128,10 @@ this device's own (`Sources.Health`, `Sources.NextFetchAt`).
   its source takes the source's filing when the link fills in.
 - **Occasions.** An event made from a post, a premiere, a podcast schedule or a favorite's
   anniversary is an Events item with `Items.AddedBy` set to Occasion and
-  `Items.OriginItemID` pointing at where it came from (0.13).
+  `Items.OriginItemID` pointing at where it came from (0.13). `db/v2/occasions.js` finds
+  what to offer: premieres and streams starting in the next two weeks, and favorites whose
+  anniversary falls in the coming week in your time zone; one you've accepted isn't
+  offered again. Dates written inside posts come with the Events slice.
 - **The Trash and favorites.** `Items.InTrash` is worked out: in the Trash yourself, or its
   source is (`Items.SourceTrashed`), unless it's a favorite. Unfollowing never removes a
   favorite (0.9.2), so `Items.SourceID` empties rather than deleting the item when a source
@@ -194,7 +199,10 @@ A highlight, a timestamped bookmark, an item note, an event note, an account not
 - `SavedViews` holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
-  and an optional expiry (0.12).
+  and an optional expiry (0.12). Lists ask `db/v2/muted.js` which of the rows they show a
+  word folds (title, author and summary, ignoring case and accents, whole words unless
+  you ask otherwise), so nothing is stored per item and a word you add or remove applies
+  at once.
 
 ### Projects and Tasks
 
