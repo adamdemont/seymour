@@ -12,6 +12,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/store.js`](../db/v2/store.js) | The write layer: what sources send and what you do, as the changes that sync |
 | [`db/v2/from-feed.js`](../db/v2/from-feed.js) | From what the feed reader parsed to what the write layer stores, per section |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
+| [`db/v2/opml.js`](../db/v2/opml.js) | OPML in and out: sources by category, each marked with its section |
 | [`db/v2/muted.js`](../db/v2/muted.js) | Which items in a list a muted word folds |
 | [`db/v2/occasions.js`](../db/v2/occasions.js) | Premieres, streams and favorites' anniversaries to offer as events |
 | [`db/v2/links.js`](../db/v2/links.js) | How addresses are normalized, so links between items match |
