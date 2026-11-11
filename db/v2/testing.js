@@ -60,3 +60,31 @@ export async function makeDevice(/** @type {number} */ n) {
 }
 
 export { columnsOf };
+
+/** Where a version 2 test device makes and loads snapshots: sync/testing.js's, on this schema. */
+export async function memoryFiles() {
+  const { memoryFiles: v1Files } = await import('../../sync/testing.js');
+  return { ...(await v1Files()), schema: SCHEMA };
+}
+
+/**
+ * A whole version 2 device: its library worker operations (workers/library-ops.js) on
+ * schema version 2, syncing through a folder like any other, snapshots included.
+ * @param {number} n
+ * @param {{ now?: () => number }} [options]
+ */
+export async function syncDevice(n, { now = () => Date.now() } = {}) {
+  const { LibraryOps } = await import('../../workers/library-ops.js');
+  const { V2 } = await import('./profile.js');
+  const db = await openLibrary();
+  db.exec({ sql: "INSERT INTO SyncState (Key, Value) VALUES ('deviceId', ?)", bind: [ALPHABET[n % 32].repeat(12)] });
+  const ops = new LibraryOps(db, { now, version: 'test', files: await memoryFiles(), profile: V2 });
+  let seq = 0;
+  return {
+    n, db, ops,
+    /** Changes from db/v2/store.js, as the page sends them. */
+    change(/** @type {any[]} */ changes) { return ops.change(`device${n}-${(seq += 1)}`, changes); },
+    dump() { return ops.merger.dump(); },
+    close() { ops.close(); db.close(); },
+  };
+}
