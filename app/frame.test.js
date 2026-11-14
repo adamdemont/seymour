@@ -399,10 +399,69 @@ test('the keys: a number and g then a letter go to sections, ? opens help for th
   await context.close();
 });
 
+test('Articles: unread newest first as a table, then rows; search, favorites, a source, sorting, Mark all as read and Undo', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', seed.changes);
+  await page.waitForSelector('.fr-art-table tbody tr');
+  const titles = () => entries(page, '.fr-art-table tbody th a');
+  assert.deepEqual(await titles(), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^3 of 3 articles/);
+  // A header sorts; pressed again, the other way.
+  await page.locator('.fr-art-table th button', { hasText: 'Title' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-art-table tbody th a')?.textContent === 'Choosing an eyepiece');
+  assert.equal(await page.locator('th[aria-sort="ascending"]').innerText(), 'TITLE');
+  await page.locator('.fr-art-table th button', { hasText: 'Published' }).click();
+  // Search inside Articles.
+  await page.fill('input[aria-label="Search articles"]', 'nebula');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
+  await page.fill('input[aria-label="Search articles"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 3);
+  // A source's name filters to it.
+  await page.locator('.fr-art-table tbody tr', { hasText: 'On short sentences' }).locator('button', { hasText: 'Plain Words' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
+  assert.equal(await page.locator('select[aria-label="Source"]').inputValue(), seed.keys.plain);
+  await page.selectOption('select[aria-label="Source"]', '');
+  // Favorites: none yet, so nothing matches and Clear the filters puts them back.
+  await page.locator('button', { hasText: 'Favorites' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing matches")');
+  await page.locator('button', { hasText: 'Clear the filters' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 3);
+  // Rows, remembered on this device.
+  await page.locator('[role="radio"]', { hasText: 'Rows' }).click();
+  await page.waitForSelector('.fr-art-rows li');
+  assert.deepEqual(await entries(page, '.fr-art-rows .fr-rows__title a'), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences']);
+  // Mark all as read, then Undo.
+  await page.locator('button', { hasText: 'Mark all as read' }).click();
+  await page.waitForSelector('.fr-empty:has-text("You’re caught up")');
+  assert.equal(await page.locator('.fr-toast span').first().innerText(), 'Marked 3 articles as read');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-rows li').length === 3);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-art-rows li');
+  // A title opens its article.
+  await page.locator('.fr-art-rows a', { hasText: 'Choosing an eyepiece' }).click();
+  assert.match(new URL(page.url()).pathname, /^\/articles\/item\//);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Articles on a phone: rows, with nothing scrolling sideways; with nothing followed, how to start', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 390 });
+  await page.waitForSelector('.fr-empty:has-text("No articles yet")');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-art-rows li');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('fr-main')?.scrollWidth === document.getElementById('fr-main')?.clientWidth), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring']]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

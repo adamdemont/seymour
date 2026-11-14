@@ -128,3 +128,39 @@ test('restoring and emptying the Trash through changes ends where db/v2/trash.js
   assert.equal(db.selectValue('SELECT count(*) FROM Items WHERE Key = ?', [a2.key]), 1, 'the favorite outlives its source');
   assert.deepEqual(d.ops.query('frame.trash'), []);
 });
+
+test('the Articles table: unread first by default, filters, search, sorting and the limit', async () => {
+  const { d, blog, plain, a1, a2, a3 } = await library();
+  const titles = (/** @type {any} */ p) => d.ops.query('articles.list', p).map((r) => r.title);
+  assert.deepEqual(titles({}), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences'], 'newest first, articles only');
+  d.change([...store.markRead(a1.key, NOW), ...store.favorite(a3.key, NOW)]);
+  assert.deepEqual(titles({}), ['Choosing an eyepiece', 'On short sentences'], 'unread only by default');
+  assert.deepEqual(titles({ keep: [a1.key] }), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences'], 'one you opened stays in the list');
+  assert.deepEqual(titles({ unread: false, favorites: true }), ['On short sentences']);
+  assert.deepEqual(titles({ unread: false, source: plain.key }), ['On short sentences']);
+  assert.deepEqual(titles({ unread: false, fts: '"eyepi"*' }), ['Choosing an eyepiece'], 'search uses the full-text index');
+  assert.deepEqual(titles({ unread: false, sort: 'title', asc: true }), ['Choosing an eyepiece', 'On short sentences', 'Seeing the Ring Nebula']);
+  assert.deepEqual(titles({ unread: false, sort: 'source', asc: true }).at(-1), 'On short sentences');
+  assert.deepEqual(titles({ unread: false, sort: 'Title; DROP TABLE Items' }), titles({ unread: false }), 'an unknown sort is newest first');
+  const limited = d.ops.query('articles.list', { unread: false, limit: 2 });
+  assert.equal(limited.length, 2);
+  assert.equal(limited[0].shown, 3, 'shown counts every match, past the limit');
+  const row = d.ops.query('articles.list', { unread: false, sort: 'published', asc: true })[0];
+  assert.equal(row.sourceName, 'Plain Words');
+  assert.equal(row.favoritedAt, NOW);
+  assert.ok(d.ops.query('articles.sources').some((s) => s.key === blog.key));
+  assert.deepEqual(d.ops.query('articles.totals'), { items: 3, unread: 2 });
+  assert.deepEqual(d.ops.query('articles.unreadKeys', {}).map((r) => r.key).sort(), [a2.key, a3.key].sort(), 'Mark all as read marks what the list shows');
+  assert.deepEqual(d.ops.query('articles.unreadKeys', { source: blog.key }).map((r) => r.key), [a2.key]);
+});
+
+test('an article’s excerpt is its summary as plain text, and read time comes from its word count', async () => {
+  const { d, blog } = await library();
+  const a = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a4', title: 'Dark skies', publishedAt: NOW, summary: '<p>Find a <b>dark</b> place &amp; wait.</p>', details: { WordCount: 1200, HasImages: true } }, NOW);
+  d.change([a.change]);
+  const row = d.ops.query('articles.list', {})[0];
+  assert.equal(row.title, 'Dark skies');
+  assert.match(row.excerpt, /^Find a dark place & wait\.?$/);
+  assert.equal(row.words, 1200);
+  assert.equal(row.images, 1);
+});

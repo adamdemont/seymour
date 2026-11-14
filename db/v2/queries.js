@@ -19,6 +19,14 @@ const OPEN_TASK = "TrashedAt IS NULL AND Status NOT IN ('Done', 'Dropped')";
 /** A source that needs you (0.4.6): it can't be read, its service paused it, or it moved. */
 export const NEEDS_YOU = "('Broken', 'Paused by its service', 'Moved')";
 
+/** What the Articles table sorts by, by column. */
+export const ARTICLE_SORT = /** @type {Record<string, string>} */ ({
+  published: 'i.PublishedAt',
+  title: 'i.Title COLLATE NOCASE',
+  source: 's.Name COLLATE NOCASE',
+  time: 'coalesce(a.WordCount, 0)',
+});
+
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
 export const QUERIES = {
   // ------------------------------------------------------------------ the Sections tab
@@ -242,6 +250,59 @@ export const QUERIES = {
     tables: ['SyncState', 'SyncOutbox'],
     bind: () => [],
     shape: 'row',
+  },
+
+  // ------------------------------------------------------------------ Articles (R3)
+  // The Articles table (modules/articles.md, Table): unread only or everything, open
+  // favorites, one source, words found in the library's full-text index; sorted by one of
+  // ARTICLE_SORT (never the page's own text), newest first by default. `shown` is how many
+  // match before the limit. The excerpt is worked out only for the rows returned.
+  'articles.list': {
+    sql: (p) => {
+      const dir = p.asc ? 'ASC' : 'DESC';
+      return `SELECT x.*, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 240) AS excerpt FROM (
+        SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
+          i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
+          i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
+          a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
+          count(*) OVER () AS shown
+        FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+          LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        WHERE i.Section = 'Articles' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
+        ORDER BY ${ARTICLE_SORT[p.sort] ?? ARTICLE_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5
+      ) x LEFT JOIN ItemBodies b ON b.ItemID = x.id`;
+    },
+    tables: ['Items', 'Sources', 'ArticleDetails', 'Categories', 'ItemBodies'],
+    // keep: items you opened from this list, kept in it while Unread only is on so the
+    // list doesn't jump under you.
+    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? [])],
+    shape: 'rows',
+  },
+  // How many articles there are at all, and unread, for the screen's line.
+  'articles.totals': {
+    sql: "SELECT coalesce(sum(Items), 0) AS items, coalesce(sum(Unread), 0) AS unread FROM TotalsSection WHERE Section = 'Articles'",
+    tables: ['TotalsSection'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // The sources that have articles, for the source picker.
+  'articles.sources': {
+    sql: `SELECT s.Key AS key, s.Name AS name FROM Sources s WHERE s.Section = 'Articles' AND s.TrashedAt IS NULL
+      ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // The unread articles a Mark all as read would mark: what the list shows, without the limit.
+  'articles.unreadKeys': {
+    sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Articles' AND i.IsUnread AND (?1 = 0 OR i.IsOpenFavorite) AND (?2 IS NULL OR s.Key = ?2)
+        AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))`,
+    tables: ['Items', 'Sources', 'ItemSearch'],
+    bind: (p) => [p.favorites ? 1 : 0, p.source ?? null, p.fts || null],
+    shape: 'rows',
   },
 
   // ------------------------------------------------------------------ settings
