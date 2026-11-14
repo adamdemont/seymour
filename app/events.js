@@ -108,3 +108,38 @@ export function clashesIn(rows) {
   }
   return out;
 }
+
+/** Local midnight n days after a day. @param {number} day @param {number} n */
+export function addDays(day, n) { const d = new Date(day); d.setDate(d.getDate() + n); return d.getTime(); }
+
+/**
+ * The period a calendar view shows, moved on by `offset` periods: a week from the first
+ * day of the week you use, a month, or a year.
+ * @param {'week' | 'month' | 'year'} kind @param {number} offset @param {number} now @param {number} firstDay 1 Monday … 7 Sunday
+ */
+export function periodOf(kind, offset, now, firstDay) {
+  const today = startOfDay(now);
+  if (kind === 'week') {
+    const back = (new Date(today).getDay() - (firstDay % 7) + 7) % 7;
+    const start = addDays(today, -back + 7 * offset);
+    return { start, end: addDays(start, 7) };
+  }
+  const d = new Date(today);
+  if (kind === 'month') {
+    const start = new Date(d.getFullYear(), d.getMonth() + offset, 1).getTime();
+    return { start, end: new Date(d.getFullYear(), d.getMonth() + offset + 1, 1).getTime() };
+  }
+  return { start: new Date(d.getFullYear() + offset, 0, 1).getTime(), end: new Date(d.getFullYear() + offset + 1, 0, 1).getTime() };
+}
+
+/**
+ * Free this weekend? (7.1.1): the coming weekend's dates that don't clash with what you're
+ * going to, canceled ones left out, soonest first.
+ * @param {any[]} rows the weekend's dates @param {any[]} going the dates you're going to then
+ */
+export function freeThisWeekend(rows, going) {
+  const mine = going.filter((g) => g.going === 'Going' && g.status !== 'Canceled');
+  const overlaps = (/** @type {any} */ a, /** @type {any} */ b) => a.startsAt < (b.endsAt ?? b.startsAt + 3_600_000) && (a.endsAt ?? a.startsAt + 3_600_000) > b.startsAt;
+  return rows.filter((e) => e.status !== 'Canceled' && e.going !== 'Going' && e.going !== 'No' && (e.allDay || !mine.some((g) => !g.allDay && g.key !== e.key && overlaps(e, g))))
+    .sort((a, b) => a.startsAt - b.startsAt);
+}

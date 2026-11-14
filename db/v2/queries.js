@@ -488,6 +488,19 @@ export const QUERIES = {
     bind: (p) => [p.from ?? 0, p.to ?? 0],
     shape: 'rows',
   },
+  // Dates you went to before a moment: a repeating event's from its dates, a one-off's its own (On this day; 7.2.7).
+  'events.went': {
+    sql: `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.IsAllDay AS allDay, e.GoingNote AS goingNote
+        FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+        WHERE e.Going = 'Going' AND NOT i.InTrash AND d.StartsAt < ?1
+      UNION
+      SELECT i.Key, i.Title, e.StartsAt, e.EndsAt, e.IsAllDay, e.GoingNote FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
+        WHERE e.Going = 'Going' AND NOT i.InTrash AND e.StartsAt < ?1 AND e.Recurrence IS NULL
+      ORDER BY startsAt DESC LIMIT 500`,
+    tables: ['EventDates', 'Items', 'EventDetails'],
+    bind: (p) => [p.before ?? 0],
+    shape: 'rows',
+  },
   'events.calendars': {
     sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Events' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
     tables: ['Sources'],

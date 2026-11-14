@@ -14,11 +14,16 @@ import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addOpen } from '../Add.jsx';
-import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown, rangeOf, partOfDay, dateKey, clashesIn } from '../events.js';
+import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown, rangeOf, partOfDay, dateKey, clashesIn, periodOf, freeThisWeekend } from '../events.js';
+import { WeekView, MonthView, CardsView, YearView, FreeWeekend } from '../EventViews.jsx';
+import { formatDate } from '@core/time.js';
+import { firstDayOfWeek } from '@core/catalog.js';
 import { clock } from '../player.js';
 
 const MORE = 300;
-const VIEWS = ['table', 'agenda'];
+const VIEWS = ['table', 'agenda', 'week', 'month', 'cards', 'year'];
+const CALENDAR_VIEWS = ['week', 'month', 'year'];
+const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', agenda: 'rows', week: 'events', month: 'events', cards: 'cards', year: 'stats' });
 const STATUSES = ['Confirmed', 'Canceled', 'Rescheduled', 'Moved online'];
 /** The table's columns after Title, and which way each sorts first. */
 const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
@@ -27,9 +32,12 @@ const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
   ['status', 'status', true], ['inCalendar', null, true],
 ]);
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
-const START = { upcoming: true, past: false, favorites: false, going: false, free: false, online: false, range: '', tod: '', status: '', source: '', q: '', sort: 'when', asc: true, limit: MORE };
+const START = { day: 0, upcoming: true, past: false, favorites: false, going: false, free: false, online: false, range: '', tod: '', status: '', source: '', q: '', sort: 'when', asc: true, limit: MORE };
 const filters = signal(START);
 const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
+/** How far Week, Month and Year have moved from now. */
+const periods = signal({ week: 0, month: 0, year: 0 });
+const freeOpen = signal(false);
 
 export const eventPath = (/** @type {string} */ key, /** @type {number} */ at) => `/events/item/${encodeURIComponent(key)}?at=${at}`;
 export const calendarPath = (/** @type {string} */ key) => `/events/source/${encodeURIComponent(key)}`;
@@ -173,6 +181,13 @@ function ColumnsMenu() {
   );
 }
 
+/** What a period is called: "Nov 16 to 22", "November 2026", "2026". @param {'week' | 'month' | 'year'} kind @param {{ start: number, end: number }} p @param {number} now */
+function periodName(kind, p, now) {
+  if (kind === 'year') return String(new Date(p.start).getFullYear());
+  if (kind === 'month') return formatDate({ month: 'long', year: 'numeric' }, new Date(p.start));
+  return t('frame.events.weekOf', { from: dayWords(p.start, now), to: dayWords(p.end - DAY, now) });
+}
+
 function viewNow() {
   const v = pref('events.view');
   if (VIEWS.includes(v)) return v;
@@ -183,7 +198,11 @@ export function EventsScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const range = f.past ? { lo: null, hi: now } : f.upcoming ? rangeOf(f.range, now) : { lo: null, hi: f.range ? rangeOf(f.range, now).hi : null };
+  const view = viewNow();
+  const calendarView = CALENDAR_VIEWS.includes(view);
+  const firstDay = firstDayOfWeek();
+  const period = calendarView ? periodOf(/** @type {'week' | 'month' | 'year'} */ (view), periods.value[/** @type {'week' | 'month' | 'year'} */ (view)], now, firstDay) : null;
+  const range = period ? { lo: period.start, hi: period.end } : f.day ? { lo: f.day, hi: f.day + DAY } : f.past ? { lo: null, hi: now } : f.upcoming ? rangeOf(f.range, now) : { lo: null, hi: f.range ? rangeOf(f.range, now).hi : null };
   const params = { lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
     sort: f.sort, asc: f.past && f.sort === 'when' ? !f.asc : f.asc, limit: f.limit };
   const got = /** @type {any[] | undefined} */ (useQuery('events.list', params).result.value);
@@ -194,16 +213,18 @@ export function EventsScreen() {
   const totals = /** @type {any} */ (useQuery('events.totals', { now }).result.value);
   const calendars = /** @type {{ key: string, name: string }[]} */ (useQuery('events.calendars').result.value ?? []);
   const clashes = useMemo(() => clashesIn(rows), [rows]);
+  const weekend = rangeOf('weekend', now);
+  const weekendRows = /** @type {any[]} */ (useQuery('events.list', { lo: freeOpen.value ? weekend.lo : 0, hi: freeOpen.value ? weekend.hi : 0, limit: 300 }).result.value ?? []);
+  const free = useMemo(() => freeThisWeekend(weekendRows, weekendRows), [weekendRows]);
   const [q, setQ] = useState(f.q);
   useEffect(() => {
     if (q === f.q) return undefined;
     const timer = setTimeout(() => setFilters({ q, limit: MORE }), 200);
     return () => clearTimeout(timer);
   }, [q]);
-  const view = viewNow();
   const shownAll = rows[0]?.shown ?? 0;
   const more = Math.max(0, shownAll - all.length);
-  const narrowed = Boolean(f.q.trim() || f.favorites || f.going || f.free || f.online || f.range || f.tod || f.status || f.source || f.past || !f.upcoming);
+  const narrowed = Boolean(f.day || f.q.trim() || f.favorites || f.going || f.free || f.online || f.range || f.tod || f.status || f.source || f.past || !f.upcoming);
   const clashCount = new Set([...clashes].map((k) => k.split('@')[0])).size;
   const sub = totals ? [
     f.past ? t('frame.events.subPast', { n: rows.length }) : t('frame.events.sub', { n: rows.length }),
@@ -224,9 +245,10 @@ export function EventsScreen() {
   const add = () => { addOpen.value = { section: 'events' }; };
   return (
     <div class="fr-screen fr-events">
-      <ScreenHead title={t('frame.section.events')} sub={sub} actions={
+      <ScreenHead title={t('frame.section.events')} sub={sub} actions={<>
+        <button type="button" class="fr-btn" aria-pressed={freeOpen.value} onClick={() => { freeOpen.value = !freeOpen.value; }}>{t('frame.events.free')}</button>
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
-      } />
+      </>} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
@@ -235,7 +257,7 @@ export function EventsScreen() {
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.events.view.${v}`)} title={t(`frame.events.view.${v}`)} onClick={() => setPref('events.view', v)}>
-              <Icon name={v === 'table' ? 'table' : 'rows'} />
+              <Icon name={VIEW_ICON[v]} />
               <span class="fr-art-views__name" aria-hidden="true">{t(`frame.events.view.${v}`)}</span>
             </button>
           ))}
@@ -243,23 +265,35 @@ export function EventsScreen() {
         {view === 'table' && <ColumnsMenu />}
       </div>
       <div class="fr-toolbar fr-chips">
-        {chip('upcoming')}
+        {Boolean(f.day) && !calendarView && (
+          <button type="button" class="fr-chip is-on" aria-pressed="true" onClick={() => setFilters({ day: 0 })}><Icon name="close" />{t('frame.events.onlyDay', { day: dayWords(f.day, now) })}</button>
+        )}
+        {!calendarView && !f.day && chip('upcoming')}
         {chip('favorites')}
-        {select('range', t('frame.events.when'), [['', t('frame.events.range.any')], ['today', t('frame.events.range.today')], ['weekend', t('frame.events.range.weekend')], ['week', t('frame.events.range.week')], ['month', t('frame.events.range.month')]])}
+        {!calendarView && !f.day && select('range', t('frame.events.when'), [['', t('frame.events.range.any')], ['today', t('frame.events.range.today')], ['weekend', t('frame.events.range.weekend')], ['week', t('frame.events.range.week')], ['month', t('frame.events.range.month')]])}
         {select('tod', t('frame.events.timeOfDay'), [['', t('frame.events.tod.any')], ['morning', t('frame.events.tod.morning')], ['afternoon', t('frame.events.tod.afternoon')], ['evening', t('frame.events.tod.evening')]])}
         {chip('online')}
         {chip('free')}
         {chip('going')}
         {select('status', t('frame.events.col.status'), [['', t('frame.events.anyStatus')], ...STATUSES.map((s) => /** @type {[string, string]} */ ([s, t(`frame.events.status.${s}`)]))])}
         {calendars.length > 1 && select('source', t('frame.events.calendar'), [['', t('frame.events.everyCalendar')], ...calendars.map((c) => /** @type {[string, string]} */ ([c.key, c.name]))])}
-        {chip('past')}
+        {!calendarView && !f.day && chip('past')}
       </div>
+      {period && (
+        <div class="fr-toolbar fr-period">
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { periods.value = { ...periods.value, [view]: periods.value[/** @type {'week' | 'month' | 'year'} */ (view)] - 1 }; }}><Icon name="prev" />{t('frame.events.previous')}</button>
+          <h2 class="fr-period__name">{periodName(/** @type {'week' | 'month' | 'year'} */ (view), period, now)}</h2>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { periods.value = { ...periods.value, [view]: 0 }; }}>{t('frame.events.today')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { periods.value = { ...periods.value, [view]: periods.value[/** @type {'week' | 'month' | 'year'} */ (view)] + 1 }; }}>{t('frame.events.next')}<Icon name="next" /></button>
+        </div>
+      )}
+      {freeOpen.value && <FreeWeekend rows={free} now={now} onClose={() => { freeOpen.value = false; }} />}
       {totals && totals.items === 0 && (
         <Empty title={t('frame.events.none')} text={t('frame.events.noneText')}>
           <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
         </Empty>
       )}
-      {Boolean(totals?.items) && !rows.length && (narrowed
+      {Boolean(totals?.items) && !rows.length && !calendarView && (narrowed
         ? (
           <Empty title={t('frame.articles.noMatch')} text={t('frame.events.noMatchText')}>
             <button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = START; }}>{t('frame.articles.clear')}</button>
@@ -268,6 +302,12 @@ export function EventsScreen() {
         : <Empty title={t('frame.events.nothingSoon')} text={t('frame.events.nothingSoonText')} />)}
       {Boolean(rows.length) && view === 'table' && <EventTable rows={rows} now={now} clashes={clashes} />}
       {Boolean(rows.length) && view === 'agenda' && <Agenda rows={rows} now={now} clashes={clashes} />}
+      {Boolean(rows.length) && view === 'cards' && <CardsView rows={rows} now={now} clashes={clashes} />}
+      {Boolean(totals?.items) && view === 'week' && period && <WeekView rows={rows} start={period.start} now={now} clashes={clashes} />}
+      {Boolean(totals?.items) && view === 'month' && period && <MonthView rows={rows} start={period.start} now={now} firstDay={firstDay} clashes={clashes} onDay={(day) => { setFilters({ day }); setPref('events.view', 'agenda'); }} />}
+      {Boolean(totals?.items) && view === 'year' && period && (
+        <YearView rows={rows} start={period.start} now={now} firstDay={firstDay} onMonth={(offset) => { periods.value = { ...periods.value, month: offset }; setPref('events.view', 'month'); }} />
+      )}
       {Boolean(more) && <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>}
     </div>
   );
