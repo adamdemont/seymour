@@ -1,0 +1,103 @@
+// The new frame's addresses (docs/screens.md, Addresses): real paths, so Back and the
+// browser's history work and a reload lands on the same screen. Until the frame replaces
+// the first build (docs/r2-plan.md, step 4) it lives under /next; BASE is what's taken
+// off the front of every path and put back on every link.
+
+import { signal } from '@preact/signals';
+import { CONTENT } from './sections.js';
+
+export const BASE = '/next';
+
+/** @typedef {{ screen: string, params: Record<string, string>, path: string, query: URLSearchParams }} Route */
+
+/** The screen patterns, first match wins. ":name" takes one path segment; ":section" a content section. */
+const PATTERNS = [
+  ['/home', 'home'],
+  ['/search', 'search'],
+  ['/saved', 'saved'],
+  ['/saved/notes', 'savedNotes'],
+  ['/saved/tag/:tag', 'saved'],
+  ['/saved/cat/:cat', 'saved'],
+  ['/projects', 'projects'],
+  ['/projects/:id', 'project'],
+  ['/tasks', 'tasks'],
+  ['/tasks/:id', 'task'],
+  ['/journal', 'journal'],
+  ['/journal/day/:day', 'journalDay'],
+  ['/journal/:id', 'journalEntry'],
+  ['/cat/:cat', 'category'],
+  ['/tag/:tag', 'tag'],
+  ['/unfiled', 'unfiled'],
+  ['/people', 'people'],
+  ['/people/:id', 'person'],
+  ['/player', 'player'],
+  ['/queue', 'queue'],
+  ['/settings', 'settings'],
+  ['/settings/:group', 'settings'],
+  ['/following', 'following'],
+  ['/needs-attention', 'needsAttention'],
+  ['/trash', 'trash'],
+  ['/bring', 'bring'],
+  ['/more', 'more'],
+  ['/:section', 'section'],
+  ['/:section/view/:id', 'section'],
+  ['/:section/source/:id', 'source'],
+  ['/:section/item/:id', 'item'],
+];
+
+/** The screen a path names (without BASE), or notFound. @param {string} path */
+export function match(path) {
+  const parts = path.replace(/\/+$/, '').split('/').filter(Boolean);
+  for (const [pattern, screen] of PATTERNS) {
+    const want = pattern.split('/').filter(Boolean);
+    if (want.length !== parts.length) continue;
+    /** @type {Record<string, string>} */
+    const params = {};
+    let ok = true;
+    for (let i = 0; i < want.length; i++) {
+      if (want[i] === ':section' && !CONTENT.includes(parts[i])) { ok = false; break; }
+      if (want[i].startsWith(':')) params[want[i].slice(1)] = decodeURIComponent(parts[i]);
+      else if (want[i] !== parts[i]) { ok = false; break; }
+    }
+    if (ok) return { screen, params };
+  }
+  return { screen: 'notFound', params: {} };
+}
+
+/** A frame path as a link: BASE in front. */
+export const href = (/** @type {string} */ path) => BASE + path;
+
+const read = () => {
+  const url = new URL(location.href);
+  let path = url.pathname.startsWith(BASE) ? url.pathname.slice(BASE.length) : url.pathname;
+  if (path === '' || path === '/') path = '/home';
+  return /** @type {Route} */ ({ ...match(path), path, query: url.searchParams });
+};
+
+export const route = signal(typeof location === 'undefined'
+  ? /** @type {Route} */ ({ screen: 'home', params: {}, path: '/home', query: new URLSearchParams() })
+  : read());
+
+/** Goes to a frame path, adding it to the browser's history unless replace is set. */
+export function navigate(/** @type {string} */ path, { replace = false } = {}) {
+  if (path === route.value.path) return;
+  history[replace ? 'replaceState' : 'pushState'](null, '', href(path));
+  route.value = read();
+}
+
+if (typeof addEventListener !== 'undefined') {
+  // The bare page opens Home, with an address of its own.
+  if (location.pathname.replace(/\/+$/, '') === BASE) history.replaceState(null, '', href('/home') + location.search);
+  addEventListener('popstate', () => { route.value = read(); });
+  // Links inside the frame navigate without a reload; outside links and modified clicks
+  // behave as the browser does.
+  addEventListener('click', (/** @type {MouseEvent} */ e) => {
+    const a = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('a[href]') : null);
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = a.getAttribute('href') || '';
+    if (!to.startsWith(BASE + '/') || a.getAttribute('target') === '_blank' || a.hasAttribute('download')) return;
+    e.preventDefault();
+    const url = new URL(to, location.href);
+    navigate(url.pathname.slice(BASE.length) + url.search);
+  });
+}

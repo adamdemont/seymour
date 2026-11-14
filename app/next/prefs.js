@@ -1,0 +1,73 @@
+// The frame's own settings: what you chose that follows you to every device (Settings,
+// synced) and what stays on this one (DeviceSettings: the panel's width, which tab and
+// folds are open). Read from the library once and kept current as either table changes;
+// a setting you never changed has its default here.
+
+import { signal, computed } from '@preact/signals';
+import { library } from './library.js';
+
+/** Defaults: synced ones, then this device's. */
+export const DEFAULTS = {
+  'panel.sectionOrder': null, // the content sections in your order; null = the default order
+  'panel.showCounts': true,
+  'panel.childOrder': {}, // your order for a list in the panel, by list: category keys, tag keys, source keys
+};
+export const DEVICE_DEFAULTS = {
+  'panel.tab': 'sections',
+  'panel.width': 260,
+  'panel.collapsed': false,
+  'panel.folds': {}, // what you folded or opened: a section, a category, a source group
+};
+
+/** @type {import('@preact/signals').Signal<Record<string, any>>} */
+const values = signal({});
+/** @type {import('@preact/signals').Signal<Record<string, any>>} */
+const deviceValues = signal({});
+export const loaded = signal(false);
+
+const parse = (/** @type {string} */ v) => { try { return JSON.parse(v); } catch { return null; } };
+
+async function load() {
+  const rows = /** @type {{ key: string, value: string, device: number }[]} */ (await library.query('settings.all'));
+  /** @type {Record<string, any>} */ const synced = {};
+  /** @type {Record<string, any>} */ const own = {};
+  for (const r of rows) (r.device ? own : synced)[r.key] = parse(r.value);
+  values.value = synced;
+  deviceValues.value = own;
+  loaded.value = true;
+}
+
+/** Starts reading settings, and again whenever they change in any tab. */
+export function startPrefs() {
+  if (!library) return;
+  load();
+  library.onChange((tables) => { if (tables.includes('Settings') || tables.includes('DeviceSettings')) load(); });
+}
+
+/** A setting's value: yours, or its default. @param {string} key */
+export function pref(key) {
+  if (key in DEVICE_DEFAULTS) return deviceValues.value[key] ?? /** @type {any} */ (DEVICE_DEFAULTS)[key];
+  return values.value[key] ?? /** @type {any} */ (DEFAULTS)[key];
+}
+/** The same, as a computed signal for components that only read one. */
+export const prefSignal = (/** @type {string} */ key) => computed(() => pref(key));
+
+/**
+ * Changes a setting: this device's own are written here alone; the rest go through the
+ * merge to your other devices. The screen shows the change at once.
+ * @param {string} key @param {any} value
+ */
+export async function setPref(key, value) {
+  if (key in DEVICE_DEFAULTS) {
+    deviceValues.value = { ...deviceValues.value, [key]: value };
+    await library.deviceWrite([{ table: 'DeviceSettings', key, values: { value } }]);
+  } else {
+    values.value = { ...values.value, [key]: value };
+    // A put makes the row if it's new; the set is what wins over an older change elsewhere.
+    const json = JSON.stringify(value);
+    await library.change([
+      { o: 'put', t: 'Settings', k: key, v: { SettingValue: json, CreatedAt: Date.now() } },
+      { o: 'set', t: 'Settings', k: key, v: { SettingValue: json } },
+    ]);
+  }
+}
