@@ -14,6 +14,7 @@ import { startPrefs, pref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
 import { startChecking, checkDue } from './checker.js';
+import { startKeys } from './keys.js';
 
 setCatalog('en-US', en);
 // Daylight or Midnight: as the device is set, or as Appearance says.
@@ -35,6 +36,7 @@ effect(() => {
 });
 startTrashEmptying();
 startChecking();
+startKeys();
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library, checkDue };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));

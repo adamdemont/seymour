@@ -16,6 +16,7 @@ import { TrashScreen } from './screens/Trash.jsx';
 import { SettingsScreen } from './screens/Settings.jsx';
 import { BringScreen } from './screens/Bring.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
+import { HelpSheet, helpOpen } from './Help.jsx';
 
 /** The name of the screen showing, for the phone's header and the page's title. */
 export function screenName(/** @type {import('./router.js').Route} */ r) {
@@ -47,6 +48,7 @@ function MoreScreen() {
       <PanelTabs where="more" />
       <div class="fr-rule" role="presentation" />
       <StatusLine />
+      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { helpOpen.value = true; }}>{t('frame.help.title')}</button>
     </div>
   );
 }
@@ -113,6 +115,7 @@ export function Frame() {
       </main>
       <TabBar />
       <AddSheet />
+      <HelpSheet />
     </div>
   );
 }
