@@ -16,7 +16,7 @@ export const STACKS = {
 };
 export const GOOGLE = 'google:';
 /** The Google Fonts the font lists offer by name; any other family can be typed in. */
-export const SUGGESTED = ['Atkinson Hyperlegible', 'EB Garamond', 'Fira Sans', 'IBM Plex Sans', 'IBM Plex Serif', 'Inter', 'Lexend', 'Literata', 'Lora', 'Merriweather', 'Noto Sans', 'Noto Serif', 'Open Sans', 'Roboto', 'Source Serif 4'];
+export const SUGGESTED = ['EB Garamond', 'Fira Sans', 'IBM Plex Sans', 'IBM Plex Serif', 'Inter', 'Lexend', 'Lora', 'Merriweather', 'Noto Sans', 'Noto Serif', 'Open Sans', 'Roboto', 'Source Serif 4'];
 /** A Google Font's family as Google names it: letters, digits and spaces. */
 export const isFamily = (/** @type {string} */ s) => /^[A-Za-z0-9][A-Za-z0-9 ]{0,59}$/.test(s.trim());
 
