@@ -2,26 +2,13 @@
 // keys on, plain_text() registered), and devices that merge changes with version 2's sync
 // rules, for the tests in this folder.
 
-import { readFileSync } from 'node:fs';
-import { sqlite } from '../testing.js';
-import { harden } from '../file-check.js';
-import { registerPlainText } from '../plain-text.js';
 import { Merger } from '../../sync/merge.js';
 import { columnsOf } from '../../sync/spec.js';
 import { Clock } from '../../sync/hlc.js';
 import { SPEC } from './sync-spec.js';
 
-export const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
-
-export async function openLibrary() {
-  const sqlite3 = await sqlite();
-  const db = new sqlite3.oo1.DB(':memory:');
-  harden(sqlite3, db);
-  db.exec('PRAGMA foreign_keys = ON');
-  registerPlainText(db);
-  db.exec(SCHEMA);
-  return db;
-}
+export { SCHEMA, openLibrary } from '../testing.js';
+import { openLibrary } from '../testing.js';
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
 
@@ -61,10 +48,10 @@ export async function makeDevice(/** @type {number} */ n) {
 
 export { columnsOf };
 
-/** Where a version 2 test device makes and loads snapshots: sync/testing.js's, on this schema. */
+/** Where a test device makes and loads snapshots (sync/testing.js). */
 export async function memoryFiles() {
-  const { memoryFiles: v1Files } = await import('../../sync/testing.js');
-  return { ...(await v1Files()), schema: SCHEMA };
+  const { memoryFiles: files } = await import('../../sync/testing.js');
+  return files();
 }
 
 /**

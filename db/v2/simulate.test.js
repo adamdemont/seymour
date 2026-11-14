@@ -3,7 +3,7 @@
 // Up next, Going, read points, the Trash, deleting for good, people, tasks), sync in random
 // order with snapshots, and a late device joins. Every device must end identical, with
 // exact totals, one detail row per item for its own section, and each item knowing whether
-// its source is in the Trash. The version 1 runs are in sync/syncer.test.js.
+// its source is in the Trash. sync/simulate.js runs the merge alone the same way.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';

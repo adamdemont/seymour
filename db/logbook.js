@@ -33,8 +33,8 @@ export function cleanAddress(url) {
 }
 
 export class Logbook {
-  // sourceColumn: what the log tables call a source (FeedID in schema version 1, SourceID in version 2).
-  constructor(db, { now = () => Date.now(), record = 'Everything', sourceColumn = 'FeedID' } = {}) {
+  // sourceColumn: what the log tables call a source (SourceID; FeedID was version 1's).
+  constructor(db, { now = () => Date.now(), record = 'Everything', sourceColumn = 'SourceID' } = {}) {
     this.src = sourceColumn;
     this.db = db;
     this.now = now;

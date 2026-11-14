@@ -29,7 +29,7 @@ function allow(sqlite3, db, on) {
   capi.sqlite3_db_config(db.pointer, capi.SQLITE_DBCONFIG_ENABLE_VIEW, on ? 1 : 0, 0);
 }
 
-// Seymour's own schema (db/schema.sql), as SQLite stores it: what every library file
+// Seymour's own schema (db/v2/schema.sql), as SQLite stores it: what every library file
 // must match.
 const references = new Map();
 function expected(sqlite3, schema) {
@@ -43,7 +43,7 @@ function expected(sqlite3, schema) {
   return reference;
 }
 
-// Checks an opened library file against schema, the text of db/schema.sql. Returns
+// Checks an opened library file against schema, the text of db/v2/schema.sql. Returns
 // { ok: true } and lets its triggers run again, or { ok: false, reason, problems } and
 // leaves them off. Reasons: 'newer' (ask to update Seymour), 'older' (check it again
 // against that version's schema, then migrate it), 'schema', 'damaged', 'unreadable'

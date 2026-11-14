@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LocalFolder, shownName } from './folder.js';
-import { syncDevice, feed, item } from './testing.js';
+import { syncDevice, source, item } from './testing.js';
 import { render } from '../db/log-catalog.js';
 
 const dom = (name) => Object.assign(new Error(name), { name });
@@ -109,7 +109,7 @@ test('two devices sync through the folder on this computer; a permission the bro
     d.place = new LocalFolder({ handle: chosen });
     assert.equal((await d.ops.syncConnect(d.place, { provider: 'Dropbox folder', deviceName: `Computer ${d.n}` })).connected, true);
   }
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   a.put('Items', 'P', item('F', 1));
   assert.equal((await a.ops.sync(a.place)).sent, 2);
   assert.equal((await b.ops.sync(b.place)).received, 2);

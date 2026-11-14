@@ -17,7 +17,7 @@ import { SIZES as DROPBOX } from './dropbox.js';
 import { SIZES as ONEDRIVE } from './onedrive.js';
 import { SIZES as BOX } from './box.js';
 import { writeInPieces } from '../folder.js';
-import { syncDevice, feed, item } from '../testing.js';
+import { syncDevice, source, item } from '../testing.js';
 import { totalsMismatches } from '../../db/testing.js';
 import { render } from '../../db/log-catalog.js';
 
@@ -114,7 +114,7 @@ for (const kind of KINDS) {
 
     const [a, b] = await signedIn(f, kind);
     assert.deepEqual((await probe.listLibraries()).map((l) => l.name), ['Personal']);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     for (let i = 0; i < 20; i += 1) a.put('Items', `I${i}`, item('F', i));
     assert.equal((await a.ops.sync(a.place)).sent, 21);
     assert.equal((await b.ops.sync(b.place)).received, 21);
@@ -169,7 +169,7 @@ for (const kind of KINDS) {
   test(`${label}: a snapshot goes up through its upload in pieces, carrying on after failures, and a new device starts from it`, () => withFakes(async (f) => {
     const cloud = f[kind];
     const [a, , c] = await signedIn(f, kind, 3);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     // Words that don't compress away, so the snapshot is several of the upload's chunks.
     const words = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(4500))));
     for (let i = 0; i < 300; i += 1) a.put('Items', `I${i}`, item('F', i, { 'ItemBodies.Content': `<p>${words()}</p>` }));
@@ -191,7 +191,7 @@ for (const kind of KINDS) {
   test(`${label}: a refused token is refreshed once, a rate limit waits as asked, a busy provider is tried again; full storage and an ended sign-in are problems until fixed`, () => withFakes(async (f) => {
     const cloud = f[kind];
     const [a] = await signedIn(f, kind, 1);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
 
     // 401: the token is refused (it ran out early), so it's refreshed and the sync goes on.
     const before = (await a.store.get('sync:default')).access_token;
@@ -205,14 +205,14 @@ for (const kind of KINDS) {
     // 429 with Retry-After: waits that long, then carries on.
     waited.length = 0;
     cloud.trouble(API[kind], 'rate', { seconds: 7 });
-    a.set('Feeds', 'F', { Name: 'One' });
+    a.set('Sources', 'F', { Name: 'One' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error, null);
     assert.ok(waited.includes(7000), `waited ${waited}`);
     // 5xx twice: tried again after a backoff (how it grows is checked below, on its own).
     waited.length = 0;
     cloud.trouble(API[kind], 'busy', { times: 2 });
-    a.set('Feeds', 'F', { Name: 'Two' });
+    a.set('Sources', 'F', { Name: 'Two' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error, null);
     assert.equal(waited.length, 2);
@@ -223,7 +223,7 @@ for (const kind of KINDS) {
 
     // Full: the change waits on this device, and the Logs say so until there's room.
     cloud.full = true;
-    a.set('Feeds', 'F', { Name: 'Three' });
+    a.set('Sources', 'F', { Name: 'Three' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error.code, 'full');
     assert.equal(a.outbox(), 1);
@@ -237,7 +237,7 @@ for (const kind of KINDS) {
     // The sign-in ends at the provider: the refresh is refused, the change waits, and the
     // Logs show sync.signed-out with Reconnect. Which provider and account stay.
     f.server.revokeAll(kind);
-    a.set('Feeds', 'F', { Name: 'Four' });
+    a.set('Sources', 'F', { Name: 'Four' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error.code, 'permission');
     assert.equal(a.outbox(), 1);
@@ -262,7 +262,7 @@ test('Google Drive: a rate limit spelled as 403 is waited out; two devices makin
   let n = 0;
   const realFetch = f.google.fetch.bind(f.google);
   f.google.fetch = async (url, init) => (n++ === 0 ? new Response(JSON.stringify({ error: { code: 403, errors: [{ reason: 'userRateLimitExceeded' }] } }), { status: 403 }) : realFetch(url, init));
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   assert.equal((await a.ops.sync(a.place)).error, null);
   assert.equal(waited.length, 1);
   f.google.fetch = realFetch;
@@ -284,7 +284,7 @@ test('Google Drive: a rate limit spelled as 403 is waited out; two devices makin
 
 test('Box: a file uploaded a moment ago is waited for, and a commit Box is still putting together is tried again', () => withFakes(async (f) => {
   const [a, b] = await signedIn(f, 'box');
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   const log = f.box.file(`Personal/logs/${a.id}-0000000001-0000000001.seylog`);
   f.box.notReady.add(log.id);

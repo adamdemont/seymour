@@ -25,20 +25,19 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/simulate.test.js`](../db/v2/simulate.test.js) | Version 2 at random: devices on an unreliable folder, snapshots and a late joiner, ending identical |
 | [`db/v2/trash.js`](../db/v2/trash.js) | Restoring with what went alongside, and emptying the Trash (favorites kept) |
 | [`db/v2/schema.test.js`](../db/v2/schema.test.js) | Checks everything below (`npm test`) |
-| [`docs/data-model-v1.md`](data-model-v1.md) | The first build's model, kept until slice R2 moves the app onto this one |
+| [`db/v2/sample-library.js`](../db/v2/sample-library.js) | A seeded sample library, for the measurements and tests |
 
 ## Status and how the app moves onto it
 
 - **Version 2 starts fresh.** Nothing is carried over from the first build's libraries
   (decided November 11). There is no migration from version 1.
-- **It is built beside version 1.** `db/schema.sql` keeps serving the first build's screens
-  on the workers.dev address while seymourfeeds.com shows the holding page. Slice R2
-  rebuilds the frame on version 2, switches the library worker to it, and deletes
-  version 1, its screens and `docs/data-model-v1.md` in the same change. The steps, and every
-  place the library worker is tied to version 1, are in [r2-plan.md](r2-plan.md).
+- **It is the only version.** Slice R2 rebuilt the frame on version 2 and deleted version 1
+  with its screens (November 14); the steps are in [r2-plan.md](r2-plan.md).
 - **The engine stays.** The library worker, the sync engine, the Trash, running totals and
-  full-text search work as they did. The merge engine now takes the table rules it applies
-  as an argument, so both versions run through the same tested code.
+  full-text search work as they did, and their own tests (db/, sync/, workers/) run on
+  version 2. `sync/simulate.js` mixes every kind of change at random across devices with
+  wrong clocks; its first run on version 2 found the two-level category rule stopping a
+  merge, now read by `CategoryTree` instead.
 
 ## At a glance
 
@@ -99,8 +98,12 @@ uses its default from the app.
 ### Taxonomy
 
 `Categories` is one tree for every section, two levels deep: a category and its
-subcategories (0.5.4). Triggers refuse a third level, including by moving a category with
-subcategories under another. `Tags` are shared by items, sources, tasks and moments
+subcategories (0.5.4). The app only offers that, but the schema doesn't refuse a third
+level: two devices can each make a move that's fine alone and together nest three deep or
+in a circle, and a merge must take both (the randomized sync runs found it on November 14,
+when a refusing trigger stopped the sync). The view `CategoryTree` reads the tree the same
+way on every device: a category shows under its parent only when that parent has none of
+its own, and otherwise at the top. `Tags` are shared by items, sources, tasks and moments
 (`ItemTags`, `SourceTags`, `TaskTags`, `MomentTags`); a tag can carry a note and a date for
 its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`). Hashtags are not tags:
 they stay in `PostDetails.Hashtags` with their own column and filter (0.5.2).

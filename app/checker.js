@@ -82,8 +82,11 @@ export async function storeNew(source, feed, now = Date.now()) {
     if (!f) continue;
     try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped an item', e); }
   }
-  for (let i = 0; i < changes.length; i += BATCH) await library.change(changes.slice(i, i + BATCH));
-  return changes.length;
+  // An item deleted for good stays deleted, even while its source still lists it.
+  const gone = new Set(/** @type {{ key: string }[]} */ (await library.query('checker.deleted', { keys: changes.map((c) => c.k) })).map((r) => r.key));
+  const fresh = changes.filter((c) => !gone.has(c.k));
+  for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
+  return fresh.length;
 }
 
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */

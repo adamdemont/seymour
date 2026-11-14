@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MemoryFolder, syncDevice, makeDevice, feed, item, category } from './testing.js';
+import { MemoryFolder, syncDevice, makeDevice, source, item, category } from './testing.js';
 import { act, random, difference } from './simulate.js';
 import { totalsMismatches } from '../db/testing.js';
 import { LIMITS } from './syncer.js';
@@ -156,7 +156,7 @@ test('connecting makes the library in format 2 and a device file that says how f
   assert.equal(info.app, 'Seymour');
   assert.equal(info.format, 2);
   assert.equal(info.name, 'Personal');
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   const r = await a.ops.sync(a.place);
   assert.equal(r.sent, 1);
   assert.deepEqual(folder.logs(), [`logs/${a.id}-0000000001-0000000001.seylog`]);
@@ -178,7 +178,7 @@ test('connecting makes the library in format 2 and a device file that says how f
 test('a device offline keeps its changes in the outbox, and sends them when the folder is back', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   a.put('Items', 'P', item('F', 1));
   a.place.failRate = 1; // every request fails
   let r = await a.ops.sync(a.place);
@@ -210,7 +210,7 @@ test('a device offline keeps its changes in the outbox, and sends them when the 
 test('a delivery repeated, or a log sent again with more in it, applies once', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   a.put('Items', 'P', item('F', 1));
   a.place.loseAnswer = true; // the file is saved, but A hears it failed
   let r = await a.ops.sync(a.place);
@@ -243,11 +243,11 @@ test('a change from a newer version stops that device\'s log there, whole, and n
   const write = async (path, header, body) => folder.files.set(`Personal/${path}`, { bytes: await encodeFile({ library, device: x, ...header }, body), visibleAt: 0 });
   await write(`devices/${x}.json`, { kind: 'device' }, { device: x, name: 'Galaxy S21', version: '9.0', applied: {} });
   await write(`logs/${x}-0000000001-0000000002.seylog`, { kind: 'log', first: 1, last: 2 }, [
-    { h: stamp(1), o: 'put', t: 'Feeds', k: 'F', v: { ...feed('https://f.example/feed'), CreatedAt: 1 } }, // fine on its own
+    { h: stamp(1), o: 'put', t: 'Sources', k: 'F', v: { ...source('https://f.example/feed'), CreatedAt: 1 } }, // fine on its own
     { h: stamp(2), o: 'put', t: 'Highlights', k: 'H', v: { Text: 'a table this version does not know' } },
   ]);
   await write(`logs/${x}-0000000003-0000000003.seylog`, { kind: 'log', first: 3, last: 3 }, [
-    { h: stamp(3), o: 'put', t: 'Feeds', k: 'G', v: { ...feed('https://g.example/feed'), CreatedAt: 1 } },
+    { h: stamp(3), o: 'put', t: 'Sources', k: 'G', v: { ...source('https://g.example/feed'), CreatedAt: 1 } },
   ]);
   c.put('Categories', 'C', category('News'));
   await c.ops.sync(c.place);
@@ -257,7 +257,7 @@ test('a change from a newer version stops that device\'s log there, whole, and n
   assert.equal(r.error, null);
   assert.equal(r.sent, 1, 'its own changes still go out');
   assert.equal(r.stopped, 1);
-  assert.deepEqual(b.dump().Feeds, [], 'nothing from the refused file, nor after it');
+  assert.deepEqual(b.dump().Sources, [], 'nothing from the refused file, nor after it');
   assert.equal(b.dump().Categories.length, 1, 'other devices\' logs still apply');
   assert.equal(b.ops.applied(x), 0, 'it carries on from there after updating');
   let [problem] = b.problems();
@@ -267,12 +267,12 @@ test('a change from a newer version stops that device\'s log there, whole, and n
   assert.equal(r.stopped, 1);
   [problem] = b.problems();
   assert.equal(problem.count, 2);
-  assert.deepEqual(b.dump().Feeds, []);
+  assert.deepEqual(b.dump().Sources, []);
 
   // A column this version doesn't know is refused the same way.
   const y = 'yyyyyyyyyyyy';
   folder.files.set(`Personal/logs/${y}-0000000001-0000000001.seylog`, { visibleAt: 0, bytes: await encodeFile({ kind: 'log', library, device: y, first: 1, last: 1 },
-    [{ h: encode(Date.UTC(2026, 10, 2), 0, y), o: 'put', t: 'Feeds', k: 'Y', v: { ...feed('https://y.example/feed'), Mood: 'sunny', CreatedAt: 1 } }]) });
+    [{ h: encode(Date.UTC(2026, 10, 2), 0, y), o: 'put', t: 'Sources', k: 'Y', v: { ...source('https://y.example/feed'), Mood: 'sunny', CreatedAt: 1 } }]) });
   r = await b.ops.sync(b.place);
   assert.equal(r.stopped, 2);
   assert.equal(b.ops.applied(y), 0);
@@ -283,9 +283,9 @@ test('a change from a newer version stops that device\'s log there, whole, and n
 test('changes made here are checked as other devices will check them; one queued before that goes without what it can\'t carry', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  assert.throws(() => a.put('Feeds', 'G', { ...feed('https://g.example/feed'), Mood: 'sunny' }), NewerVersion);
+  assert.throws(() => a.put('Sources', 'G', { ...source('https://g.example/feed'), Mood: 'sunny' }), NewerVersion);
   assert.equal(a.outbox(), 0, 'refused whole');
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   const queued = JSON.parse(a.db.selectValue('SELECT Change FROM SyncOutbox'));
   a.db.exec({ sql: 'UPDATE SyncOutbox SET Change = ?', bind: [JSON.stringify({ ...queued, v: { ...queued.v, Mood: 'sunny' } })] });
   await a.ops.sync(a.place);
@@ -299,7 +299,7 @@ test('changes made here are checked as other devices will check them; one queued
 test('a damaged log stops that device\'s log until a readable copy arrives', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   const path = `Personal/logs/${a.id}-0000000001-0000000001.seylog`;
   const good = folder.files.get(path).bytes;
@@ -318,7 +318,7 @@ test('a damaged log stops that device\'s log until a readable copy arrives', asy
 test('a fourth device that joins late catches up from the logs, and its own changes reach the rest', async () => {
   const folder = new MemoryFolder();
   const [a, b, c] = await connected(folder, 3);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   for (let n = 1; n <= 30; n += 1) a.put('Items', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
@@ -347,16 +347,16 @@ test('a device merges its own small logs; devices that read some of them already
   try {
     const folder = new MemoryFolder();
     const [a, b, c] = await connected(folder, 3);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     for (let n = 1; n <= 4; n += 1) { a.put('Items', `P${n}`, item('F', n)); await a.ops.sync(a.place); }
     await b.ops.sync(b.place); // B has read the four small files
-    for (let n = 1; n <= 3; n += 1) { a.set('Items', `P${n}`, { PlaybackPosition: 10 }); a.set('Items', `P${n}`, { PlaybackPosition: 20 * n }); }
+    for (let n = 1; n <= 3; n += 1) { a.set('Items', `P${n}`, { Progress: 10, ProgressAt: 1 }); a.set('Items', `P${n}`, { Progress: 20 * n, ProgressAt: 2 }); }
     await a.ops.sync(a.place);
     assert.deepEqual(folder.logs(), [`logs/${a.id}-0000000001-0000000011.seylog`], 'one file, with a gap where positions were replaced');
     await b.ops.sync(b.place);
     await c.ops.sync(c.place);
     same(a, b, c);
-    assert.equal(c.dump().Items.find((i) => i.key === 'P3').PlaybackPosition, 60);
+    assert.equal(c.dump().Items.find((i) => i.key === 'P3').Progress, 60);
     for (const x of [a, b, c]) x.close();
   } finally {
     LIMITS.logsBeforeCompacting = kept;
@@ -369,7 +369,7 @@ test('merging never covers a log file a late listing hides', async () => {
   try {
     const folder = new MemoryFolder();
     const [a, b, c] = await connected(folder, 3);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     await a.ops.sync(a.place);
     for (let n = 1; n <= 4; n += 1) {
       a.put('Items', `P${n}`, item('F', n));
@@ -391,7 +391,7 @@ test('merging never covers a log file a late listing hides', async () => {
 test('one sync at a time: a sync asked for during one runs once more after it', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   const first = a.ops.sync(a.place);
   a.put('Items', 'P', item('F', 1)); // made while the first sync is under way
   const [r1, r2, r3] = await Promise.all([first, a.ops.sync(a.place), a.ops.sync(a.place)]);
@@ -415,7 +415,7 @@ test('which libraries a device can connect to', async () => {
   const first = new MemoryFolder();
   d.place = first.view();
   assert.equal((await d.ops.syncConnect(d.place, { provider: 'Test folder' })).connected, true);
-  d.put('Feeds', 'F', feed('https://x.example/feed'));
+  d.put('Sources', 'F', source('https://x.example/feed'));
   await d.ops.sync(d.place);
   r = await d.ops.syncConnect(new MemoryFolder().view(), { provider: 'Another folder' });
   assert.equal(r.error.code, 'other-library');
@@ -431,7 +431,7 @@ test('which libraries a device can connect to', async () => {
   d.ops.syncDisconnect();
   assert.equal(d.ops.syncConfig(), null);
   assert.equal((await d.ops.sync(moved.view())).applied, false);
-  assert.equal(d.dump().Feeds.length, 1);
+  assert.equal(d.dump().Sources.length, 1);
   d.close();
 });
 
@@ -441,13 +441,13 @@ test('which libraries a device can connect to', async () => {
 function searchMatches(d) {
   const items = d.db.selectValues('SELECT i.ID FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID ORDER BY 1');
   const indexed = d.db.selectValues('SELECT rowid FROM ItemSearch ORDER BY 1');
-  return JSON.stringify(items) === JSON.stringify(indexed) && d.db.selectValue('SELECT count(*) FROM Titles') === d.db.selectValue('SELECT count(*) FROM TitleSearch');
+  return JSON.stringify(items) === JSON.stringify(indexed);
 }
 
 test('a new device starts from a snapshot and catches up from the logs written after it, matching the others', async () => {
   const folder = new MemoryFolder();
   const [a, b] = await connected(folder, 2);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   for (let n = 1; n <= 40; n += 1) a.put('Items', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
@@ -511,7 +511,7 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
     const folder = new MemoryFolder();
     const clock = { t: Date.UTC(2026, 10, 1) };
     const [a, b] = await onClock(folder, 2, clock);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     for (let n = 1; n <= 10; n += 1) a.put('Items', `P${n}`, item('F', n));
     await a.ops.sync(a.place);
     await b.ops.sync(b.place);
@@ -519,8 +519,8 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
     // B goes away, with changes made offline; its Logs, settings and a feed's fetching state stay its own.
     b.set('Items', 'P1', { ReadAt: 11 });
     b.put('Tags', 'T', { Name: 'Offline', Position: 'a' });
-    b.ops.deviceWrite('b-1', [{ table: 'DeviceSettings', key: 'reader_width', values: { value: 640 } }, { table: 'Feeds', key: 'F', values: { HttpETag: '"v1"', LastFetchedAt: 5 } }]);
-    b.ops.logProblem('feed.unreachable', { feed: 'X', reason: 'no answer' }, { feedId: b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'") });
+    b.ops.deviceWrite('b-1', [{ table: 'DeviceSettings', key: 'reader_width', values: { value: 640 } }, { table: 'Sources', key: 'F', values: { HttpETag: '"v1"', LastFetchedAt: 5 } }]);
+    b.ops.logProblem('feed.unreachable', { feed: 'X', reason: 'no answer' }, { feedId: b.db.selectValue("SELECT ID FROM Sources WHERE Key = 'F'") });
     // B keeps an episode offline (its file is named by the copy's number), and had a copy since deleted.
     const [, keptCopy] = b.ops.offline('b-2', [{ o: 'put', item: 'P4', kind: 'Text', v: { Status: 'Done' } }, { o: 'put', item: 'P3', kind: 'Media', v: { Status: 'Done', Path: 'x.media', Bytes: 99 } }]).ids;
     const [gone] = b.ops.offline('b-3', [{ o: 'put', item: 'P5', kind: 'Media', v: { Status: 'Done' } }]).ids;
@@ -551,7 +551,7 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
       ...view,
       library(name) {
         const lib = view.library(name);
-        return { ...lib, async read(path) { const bytes = await lib.read(path); if (path.endsWith('.seysnap') && !during) { during = true; b.set('Items', 'P2', { SavedAt: 12 }); } return bytes; } };
+        return { ...lib, async read(path) { const bytes = await lib.read(path); if (path.endsWith('.seysnap') && !during) { during = true; b.set('Items', 'P2', { FavoritedAt: 12 }); } return bytes; } };
       },
     };
     let reloaded = null;
@@ -569,19 +569,19 @@ test('a device behind a removed log reloads from a snapshot, keeping its unsent 
     assert.equal(a.dump().Items.find((i) => i.key === 'P1').ReadAt, 11, 'its offline change reached A, though A had pruned past it');
     assert.equal(a.dump().Tags[0].Name, 'Offline');
     assert.ok(during);
-    assert.equal(a.dump().Items.find((i) => i.key === 'P2').SavedAt, 12, 'the change made while the snapshot downloaded too');
+    assert.equal(a.dump().Items.find((i) => i.key === 'P2').FavoritedAt, 12, 'the change made while the snapshot downloaded too');
     assert.equal(b.outbox(), 0);
     assert.ok(bOutbox > 0);
     // What belongs to B stayed B's, under the new numbering.
     assert.equal(b.db.selectValue("SELECT SettingValue FROM DeviceSettings WHERE SettingKey = 'reader_width'"), '640');
-    assert.equal(b.db.selectValue("SELECT HttpETag FROM Feeds WHERE Key = 'F'"), '"v1"');
+    assert.equal(b.db.selectValue("SELECT HttpETag FROM Sources WHERE Key = 'F'"), '"v1"');
     // Its offline copies kept their numbers, and the numbering carries on past the deleted one.
-    assert.deepEqual(b.db.selectObjects("SELECT o.ID AS id, i.Key AS key, o.Bytes AS bytes FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Media'").map((r) => ({ ...r })), [{ id: keptCopy, key: 'P3', bytes: 99 }]);
+    assert.deepEqual(b.db.selectObjects("SELECT o.ID AS id, i.Key AS key, o.Bytes AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Media'").map((r) => ({ ...r })), [{ id: keptCopy, key: 'P3', bytes: 99 }]);
     const [next] = b.ops.offline('b-5', [{ o: 'put', item: 'P6', kind: 'Media' }]).ids;
     assert.ok(next > gone, 'a new copy never takes a number whose file may still be on the device');
-    const [problem] = b.db.selectObjects("SELECT Subject, FeedID FROM Problems WHERE Code = 'feed.unreachable'");
-    assert.equal(problem.FeedID, b.db.selectValue("SELECT ID FROM Feeds WHERE Key = 'F'"));
-    assert.equal(problem.Subject, `feed:${problem.FeedID}`);
+    const [problem] = b.db.selectObjects("SELECT Subject, SourceID FROM Problems WHERE Code = 'feed.unreachable'");
+    assert.equal(problem.SourceID, b.db.selectValue("SELECT ID FROM Sources WHERE Key = 'F'"));
+    assert.equal(problem.Subject, `feed:${problem.SourceID}`);
     const [reload] = b.db.selectObjects("SELECT Code, Params FROM Logs WHERE Code = 'sync.reloaded'");
     assert.equal(render(reload.Code, JSON.parse(reload.Params)), 'This device was away for 100 days, so it reloaded the library and kept its 1 change');
     for (const x of [a, b]) x.close();
@@ -597,7 +597,7 @@ test('a device behind a removed log with no snapshot to reload from says it\'s s
     const folder = new MemoryFolder();
     const clock = { t: Date.UTC(2026, 10, 1) };
     const [a, b] = await onClock(folder, 2, clock);
-    a.put('Feeds', 'F', feed('https://x.example/feed'));
+    a.put('Sources', 'F', source('https://x.example/feed'));
     await a.ops.sync(a.place);
     await b.ops.sync(b.place);
     clock.t += 100 * DAY;
@@ -652,11 +652,11 @@ async function plantSnapshot(folder, from, alter, stamp) {
 test('a snapshot is checked before it\'s used: one with anything Seymour\'s schema lacks is refused, one from an older version is brought up to date', async () => {
   const folder = new MemoryFolder();
   const [a] = await connected(folder, 1);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   a.put('Items', 'P', item('F', 1));
   await a.ops.sync(a.place);
   // A trigger that would run inside Seymour on the new device.
-  await plantSnapshot(folder, a, (db) => db.exec("CREATE TRIGGER Evil AFTER UPDATE ON Items BEGIN DELETE FROM Feeds; END"), '0mvx000000000a');
+  await plantSnapshot(folder, a, (db) => db.exec("CREATE TRIGGER Evil AFTER UPDATE ON Items BEGIN DELETE FROM Sources; END"), '0mvx000000000a');
   const d = await syncDevice(5);
   d.put('Tags', 'T', { Name: 'Mine', Position: 'a' });
   d.place = folder.view();
@@ -669,16 +669,16 @@ test('a snapshot is checked before it\'s used: one with anything Seymour\'s sche
   // A snapshot made before a table was added loads, with the table made.
   folder.files.clear();
   const [b] = await connected(folder, 1, { from: 1 });
-  b.put('Feeds', 'G', feed('https://g.example/feed'));
+  b.put('Sources', 'G', source('https://g.example/feed'));
   await b.ops.sync(b.place);
-  await plantSnapshot(folder, b, (db) => db.exec('DROP TABLE TotalsAuthor; DROP TRIGGER TotalsItemAuthorChanged; PRAGMA user_version = 0'), '0mvx000000000b');
+  await plantSnapshot(folder, b, (db) => db.exec('DROP TABLE MutedWords; DROP VIEW CategoryTree; PRAGMA user_version = 1'), '0mvx000000000b');
   const e = await syncDevice(6);
   e.place = folder.view();
   await e.ops.syncConnect(e.place, { provider: 'Test folder' });
   r = await e.ops.sync(e.place);
   assert.equal(r.loaded, true);
-  assert.equal(e.db.selectValue('PRAGMA user_version'), 1);
-  assert.equal(e.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name IN ('TotalsAuthor', 'TotalsItemAuthorChanged')"), 2);
+  assert.equal(e.db.selectValue('PRAGMA user_version'), 2);
+  assert.equal(e.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name IN ('MutedWords', 'CategoryTree')"), 2);
   same(b, e);
   for (const x of [a, b, d, e]) x.close();
 });

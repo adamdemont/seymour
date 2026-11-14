@@ -12,7 +12,6 @@ for the Trash, item types and resubscribing with
 | [`sync/merge.js`](../sync/merge.js) | The merge rules, working on the real schema |
 | [`sync/merge.test.js`](../sync/merge.test.js) | Each rule on its own (`npm test`) |
 | [`sync/simulate.js`](../sync/simulate.js) | Randomized devices, all rules mixed (`npm run simulate:sync`) |
-| [`sync/measure-snapshot.js`](../sync/measure-snapshot.js) | How a new device should start (`npm run measure:snapshot`) |
 | [`sync/syncer.js`](../sync/syncer.js) | Spike 2's transport on the real library: pushing the outbox as log files, pulling other devices' logs in order, snapshots, cleaning up, the horizon |
 | [`sync/codec.js`](../sync/codec.js) | The sync files' framing and format header (format 2), snapshots in pieces, and the passphrase |
 | [`sync/snapshot.js`](../sync/snapshot.js) | What a snapshot leaves out, and how the device that loads one rebuilds it |
@@ -273,7 +272,7 @@ tests decide"; with the real schema's indexes, the measurement decides.
   pool's chunked import). Then, in the library
   worker, with nothing waiting in between: check it's exactly a Seymour library (0.2 s;
   see [security.md](security.md#library-files-from-outside)), bringing one from an older
-  version up to date; count the running totals ([`db/totals.js`](../db/totals.js), 0.6 s);
+  version up to date; count the running totals ([`db/v2/totals.js`](../db/v2/totals.js); 0.6 s was measured on the first build's schema);
   put in it what belongs to this device (its changes not yet sent, applied again on top
   with new stamps if the snapshot's horizon has passed them, its sync state, settings,
   Logs, offline items and request ids, and its feeds' fetching state, moved to the

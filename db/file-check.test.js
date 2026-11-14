@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openLibrary, sqlite, SCHEMA, totalsMismatches } from './testing.js';
 import { checkLibraryFile, harden } from './file-check.js';
-import { buildLibrary } from './sample-library.js';
+import { buildLibrary } from './v2/sample-library.js';
 import { registerPlainText } from './plain-text.js';
 
 const sqlite3 = await sqlite();

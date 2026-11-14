@@ -93,13 +93,21 @@ test('every column of every synced table has a sync rule or is this device\'s ow
   }
 });
 
-test('categories have two levels: a subcategory under a category, nothing under a subcategory', async () => {
+test('categories read as two levels, whatever two devices did at once: deeper or circular nesting shows at the top', async () => {
   const db = await openLibrary();
+  const shown = () => Object.fromEntries(db.selectObjects('SELECT c.Name AS name, p.Name AS parent FROM CategoryTree t JOIN Categories c ON c.ID = t.ID LEFT JOIN Categories p ON p.ID = t.ShownParentID')
+    .map((r) => [r.name, r.parent]));
   const cat = insert(db, 'Categories', { Key: key('c'), Name: 'Technology' });
   const sub = insert(db, 'Categories', { Key: key('c'), Name: 'Home lab', ParentID: cat });
-  assert.throws(() => insert(db, 'Categories', { Key: key('c'), Name: 'Too deep', ParentID: sub }), /two levels/);
+  // One device put a third level under Home lab while another moved Technology under Hobbies.
+  insert(db, 'Categories', { Key: key('c'), Name: 'Too deep', ParentID: sub });
   const other = insert(db, 'Categories', { Key: key('c'), Name: 'Hobbies' });
-  assert.throws(() => db.exec({ sql: 'UPDATE Categories SET ParentID = ? WHERE ID = ?', bind: [other, cat] }), /two levels/, 'a category with subcategories can\'t become one');
+  assert.deepEqual(shown(), { Technology: null, 'Home lab': 'Technology', 'Too deep': null, Hobbies: null });
+  db.exec({ sql: 'UPDATE Categories SET ParentID = ? WHERE ID = ?', bind: [other, cat] });
+  assert.deepEqual(shown(), { Technology: 'Hobbies', 'Home lab': null, 'Too deep': null, Hobbies: null });
+  // Each under the other: both at the top.
+  db.exec({ sql: 'UPDATE Categories SET ParentID = ? WHERE ID = ?', bind: [cat, other] });
+  assert.deepEqual(shown(), { Technology: null, 'Home lab': null, 'Too deep': null, Hobbies: null });
 });
 
 test('items show their source\'s filing; yours comes first and re-filing the source never moves it', async () => {

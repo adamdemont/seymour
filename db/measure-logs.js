@@ -202,10 +202,10 @@ const queries = [
     UNION ALL SELECT * FROM (SELECT ID, Timestamp, 'request' FROM Requests ORDER BY ID DESC LIMIT 200) ORDER BY Timestamp DESC LIMIT 200`],
   ['Errors only, the whole year', "SELECT * FROM Logs WHERE LogLevel = 'Error' ORDER BY Timestamp DESC LIMIT 200"],
   ['Sync area, last 30 days', `SELECT * FROM Logs WHERE Source = 'Sync' AND Timestamp >= ${now - 30 * DAY} ORDER BY Timestamp DESC LIMIT 200`],
-  ['One feed: its problems, entries and requests', `SELECT (SELECT count(*) FROM Problems WHERE FeedID = 3 AND ResolvedAt IS NULL),
-    (SELECT count(*) FROM (SELECT * FROM Logs WHERE FeedID = 3 ORDER BY Timestamp DESC LIMIT 50)),
-    (SELECT count(*) FROM (SELECT * FROM Requests WHERE FeedID = 3 ORDER BY ID DESC LIMIT 50))`],
-  ['Feeds table error badges (open problems per feed)', 'SELECT FeedID, max(LogLevel) FROM Problems WHERE ResolvedAt IS NULL AND FeedID IS NOT NULL GROUP BY FeedID'],
+  ['One feed: its problems, entries and requests', `SELECT (SELECT count(*) FROM Problems WHERE SourceID = 3 AND ResolvedAt IS NULL),
+    (SELECT count(*) FROM (SELECT * FROM Logs WHERE SourceID = 3 ORDER BY Timestamp DESC LIMIT 50)),
+    (SELECT count(*) FROM (SELECT * FROM Requests WHERE SourceID = 3 ORDER BY ID DESC LIMIT 50))`],
+  ['Needs attention per source (open problems per source)', 'SELECT SourceID, max(LogLevel) FROM Problems WHERE ResolvedAt IS NULL AND SourceID IS NOT NULL GROUP BY SourceID'],
 ];
 console.log('Logs tab, after a year');
 for (const [label, sql] of queries) {

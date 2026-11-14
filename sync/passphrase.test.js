@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MemoryFolder, syncDevice, feed, item, category } from './testing.js';
+import { MemoryFolder, syncDevice, source, item, category } from './testing.js';
 import { encodeFile, decodeFile, readHeader, encodeStream, decodeStream, lockLibrary, unlockLibrary, changePassphrase, ARGON2, KDF, PIECE, DamagedFile, WrongPassphrase } from './codec.js';
 import { render } from '../db/log-catalog.js';
 
@@ -93,7 +93,7 @@ test('a library locked from the start: every file encrypted; joining asks for th
   const info = libraryFile(folder);
   assert.equal(info.encryption.kdf.name, 'argon2id');
   assert.ok(!JSON.stringify(info).includes(PASSPHRASE), 'library.json holds the wrapped key, never the passphrase');
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   for (let n = 1; n <= 5; n += 1) a.put('Items', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   assert.ok(protections(folder).every(([, e]) => e === 'aes-256-gcm'), JSON.stringify(protections(folder)));
@@ -118,10 +118,10 @@ test('a library locked from the start: every file encrypted; joining asks for th
 
   // A planted file anyone could have written: refused.
   folder.files.set(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`, { visibleAt: 0, bytes: await encodeFile({ kind: 'log', library: info.id, device: 'z'.repeat(12), first: 1, last: 1 },
-    [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Feeds', k: 'F' }]) });
+    [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Sources', k: 'F' }]) });
   r = await a.ops.sync(a.place);
   assert.equal(r.stopped, 1);
-  assert.equal(a.dump().Feeds.length, 1, 'the planted delete did nothing');
+  assert.equal(a.dump().Sources.length, 1, 'the planted delete did nothing');
   folder.files.delete(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`);
 
   // A snapshot, encrypted in pieces, and a new device that starts from it.
@@ -142,7 +142,7 @@ test('changing the passphrase keeps every file readable and other devices syncin
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a, PASSPHRASE);
   await connect(b, PASSPHRASE);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   let r = await a.ops.syncChangePassphrase(a.place, 'not it', 'a new passphrase');
@@ -175,7 +175,7 @@ test('locking a library later: files are encrypted again in place; another devic
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a);
   await connect(b);
-  a.put('Feeds', 'F', feed('https://x.example/feed'));
+  a.put('Sources', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   b.put('Items', 'P', item('F', 1));
   await b.ops.sync(b.place);
