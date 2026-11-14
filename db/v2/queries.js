@@ -53,6 +53,7 @@ function articlesShown(p) {
   return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
       i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
       i.FavoritedAt AS favoritedAt, i.StoryHash AS storyHash, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
+      json_extract(s.Rules, '$.skip') AS sourceSkip,
       a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
       count(*) OVER () AS shown
     FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
@@ -260,7 +261,8 @@ export const QUERIES = {
   // by their sections' own fetchers.
   'checker.due': {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
-        HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health
+        HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
+        json_extract(Rules, '$.readOnArrival') AS readOnArrival
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND Format NOT IN ('API', 'Web page') AND coalesce(NextFetchAt, 0) <= ?
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Sources'],
@@ -309,6 +311,39 @@ export const QUERIES = {
     tables: ['SyncState', 'SyncOutbox'],
     bind: () => [],
     shape: 'row',
+  },
+
+  // ------------------------------------------------------------------ a source's page (R3)
+  // One source with what its page shows (modules/articles.md, A source page; 6.5): health,
+  // how often it posts, what you set for it, and its latest items.
+  'source.page': {
+    sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Address AS address, s.WebsiteURL AS website,
+        s.Status AS status, s.Health AS health, s.CheckEveryMinutes AS checkEvery, s.LastFetchedAt AS lastFetchedAt, s.LastSuccessAt AS lastSuccessAt,
+        s.ErrorCount AS errors, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
+        coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
+        (SELECT max(i.PublishedAt) FROM Items i WHERE i.SourceID = s.ID) AS lastItemAt,
+        (SELECT count(*) FROM Items i WHERE i.SourceID = s.ID AND i.PublishedAt >= ?2 - ${8 * 7 * DAY}) AS lastEightWeeks
+      FROM Sources s LEFT JOIN TotalsSource t ON t.SourceID = s.ID LEFT JOIN Categories c ON c.ID = s.CategoryID
+      WHERE s.Key = ?1`,
+    tables: ['Sources', 'TotalsSource', 'Categories', 'Items'],
+    bind: (p) => [p.key ?? '', p.now ?? Date.now()],
+    shape: 'row',
+  },
+  // A source's latest items, newest first.
+  'source.latest': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, a.WordCount AS words
+      FROM Items i JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+      WHERE s.Key = ?1 AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?2`,
+    tables: ['Items', 'Sources', 'ArticleDetails'],
+    bind: (p) => [p.key ?? '', p.limit ?? 10],
+    shape: 'rows',
+  },
+  // A source's unread items, for its Mark all as read.
+  'source.unreadKeys': {
+    sql: 'SELECT i.Key AS key FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE s.Key = ?1 AND i.IsUnread',
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
   },
 
   // ------------------------------------------------------------------ Articles (R3)

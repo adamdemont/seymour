@@ -50,10 +50,10 @@ function Fav({ a }) {
   return <span class="fr-art__fav"><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.favorite')}</span></span>;
 }
 
-/** The source's name, which filters the list to it. @param {{ a: any }} props */
+/** The source's name, which opens its page. @param {{ a: any }} props */
 function SourceButton({ a }) {
   if (!a.sourceKey) return <span class="fr-muted">{t('frame.articles.yours')}</span>;
-  return <button type="button" class="fr-link" onClick={() => setFilters({ source: a.sourceKey, limit: MORE })}>{a.sourceName}</button>;
+  return <a class="fr-link" href={href(`/articles/source/${encodeURIComponent(a.sourceKey)}`)}>{a.sourceName}</a>;
 }
 
 /** A row a muted word folded: one line naming the word, and Show anyway. @param {{ a: any, as?: 'li' | 'div' }} props */
@@ -380,6 +380,15 @@ export function ArticlesScreen() {
   const rows = useMemo(() => {
     const base = got ?? last.current;
     const hits = mutedFor(mutes, base.map((a) => ({ id: a.id, section: 'Articles', title: a.title, author: a.author, summary: a.excerpt })));
+    // A source's own words fold its posts the same way (its rules, 6.5).
+    /** @type {Map<string, ReturnType<typeof compileMutes>>} */ const bySource = new Map();
+    for (const a of base) {
+      if (!a.sourceSkip || hits.has(a.id)) continue;
+      if (!bySource.has(a.sourceSkip)) bySource.set(a.sourceSkip, compileMutes((/** @type {string[]} */ (JSON.parse(a.sourceSkip))).map((w) => ({ Phrase: w, WholeWord: 1, Sections: null, ExpiresAt: null }))));
+      const own = mutedFor(/** @type {any} */ (bySource.get(a.sourceSkip)), [{ id: a.id, section: 'Articles', title: a.title, author: a.author, summary: a.excerpt }]);
+      const word = own.get(a.id);
+      if (word) hits.set(a.id, word);
+    }
     const anyway = shownAnyway.value;
     return hits.size ? base.map((a) => (hits.has(a.id) && !anyway.includes(a.key) ? { ...a, mutedBy: hits.get(a.id) } : a)) : base;
   }, [got, mutes, shownAnyway.value]);
