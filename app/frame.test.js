@@ -69,6 +69,23 @@ function serveDist() {
       res.end(all);
       return;
     }
+    // A show's feed, the open index's answer about it, and an episode's page.
+    if (url.pathname === '/__show.xml' || url.pathname === '/api/svc/podcastIndex/search' || url.pathname === '/__episode') {
+      const here = `http://${req.headers.host}`;
+      if (url.pathname === '/__show.xml') {
+        res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(rss('Night Sky Radio', [1, 2, 3].map((n) => `<item><guid>nsr-${n}</guid><title>Night sky ${n}</title><pubDate>${new Date(Date.now() - n * DAY).toUTCString()}</pubDate><enclosure url="${here}/__audio/20" type="audio/wav" length="160044"/></item>`).join('')));
+        return;
+      }
+      if (url.pathname === '/__episode') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(`<!doctype html><html><head><title>Comets | Night Sky Radio</title><meta property="og:title" content="Comets, up close"><meta property="og:site_name" content="Night Sky Radio"><meta property="og:description" content="Where comets come from."><meta property="og:audio" content="/__audio/12"><link rel="alternate" type="application/rss+xml" title="Night Sky Radio" href="/__show.xml"></head><body><h1>Comets</h1></body></html>`);
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ feeds: url.searchParams.get('q')?.toLowerCase().includes('night') ? [{ id: 1, title: 'Night Sky Radio', url: `${here}/__show.xml`, author: 'Ana Ruiz', image: null, episodeCount: 3 }] : [] }));
+      return;
+    }
     if (url.pathname === '/__chapters.json') {
       res.writeHead(200, { 'content-type': 'application/json+chapters', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ version: '1.2.0', chapters: [{ startTime: 0, title: 'Welcome' }, { startTime: 10, title: 'Owls at dusk' }, { startTime: 20, title: 'Your questions' }] }));
@@ -901,6 +918,40 @@ test('The full player: chapters to jump between, a transcript that follows along
   await context.close();
 });
 
+test('Add for Podcasts: a show found by name with its past episodes played, and one episode from its page, queued, its show not offered again', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
+  await page.fill('input[aria-label="Show name or link"]', 'nothing like it');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("No shows by that name")');
+  await page.fill('input[aria-label="Show name or link"]', 'night sky');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Night Sky Radio")');
+  assert.equal(await page.locator('dialog[open] .fr-rows__meta').innerText(), 'Ana Ruiz · 3 episodes');
+  await page.locator('dialog[open] select').selectOption('played');
+  await page.locator('dialog[open] .fr-rows button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("3 episodes came in, marked played.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-empty:has-text("All caught up")');
+  // One episode from its page: queued; its show is already followed, so not offered.
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one episode' }).click();
+  await page.fill('input[aria-label="The episode’s address"]', served.origin + '/__episode');
+  await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+  await page.waitForSelector('dialog[open] label:has-text("Title") input');
+  assert.equal(await page.inputValue('dialog[open] label:has-text("Title") input'), 'Comets, up close');
+  assert.equal(await page.isChecked('dialog[open] label:has-text("Add it to Up next") input'), true);
+  assert.equal(await page.locator('dialog[open] label:has-text("Also follow")').count(), 0);
+  await page.locator('dialog[open] button', { hasText: 'Add the episode' }).click();
+  await page.waitForSelector('dialog[open] :text("Added “Comets, up close” to Podcasts.")');
+  await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
+  await page.waitForSelector('.fr-episode__notes :text("Where comets come from.")');
+  assert.equal(await page.locator('.fr-episode button[aria-pressed="true"]', { hasText: 'In Up next' }).count(), 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -927,6 +978,18 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           await page.goBack();
+          // Podcasts' Add: its two ways in, then following a show.
+          await page.locator('.fr-head button', { hasText: 'Add' }).click();
+          await page.waitForSelector('dialog[open] .fr-option');
+          const a = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(a.violations.map((/** @type {any} */ v) => `${scheme} Podcasts' Add: ${v.id}`), []);
+          await page.locator('dialog[open] .fr-option', { hasText: 'Follow a show' }).click();
+          await page.fill('input[aria-label="Show name or link"]', 'night sky');
+          await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+          await page.waitForSelector('dialog[open] .fr-rows__title');
+          const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}`), []);
+          await page.keyboard.press('Escape');
         }
       }
       await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });

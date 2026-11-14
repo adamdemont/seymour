@@ -172,6 +172,25 @@ export function addMutedWord(m) {
 export const removeMutedWord = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'MutedWords', k: key }]);
 
 /**
+ * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
+ * said, with no show.
+ * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,
+ *   imageUrl?: string | null, duration?: number | null, audioType?: string | null, now: number }} e
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addEpisode(e) {
+  const key = randomKey();
+  const page = urlKey(e.pageUrl ?? e.audioUrl);
+  return { key, changes: [{ o: 'put', t: 'Items', k: key, v: {
+    SourceID: null, Section: 'Podcasts', Kind: 'Full', Title: e.title, Author: e.author ?? null, URL: e.pageUrl ?? null, URLKey: page,
+    PublishedAt: e.publishedAt ?? e.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
+    'ItemBodies.ExternalID': e.audioUrl, 'ItemBodies.Summary': null, 'ItemBodies.Content': e.html ?? null, 'ItemBodies.ImageURL': e.imageUrl ?? null,
+    'ItemBodies.Links': JSON.stringify(linksIn(e.html ?? '', e.pageUrl ?? null)),
+    'EpisodeDetails.AudioURL': e.audioUrl, 'EpisodeDetails.AudioType': e.audioType ?? null, 'EpisodeDetails.DurationSeconds': e.duration ?? null,
+  } }] };
+}
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
  * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o
