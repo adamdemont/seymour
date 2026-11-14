@@ -21,5 +21,6 @@ export const SETTINGS = [
   { key: 'appearance.theme', group: 'appearance', kind: 'seg', fallback: 'system', device: true, options: ['system', 'light', 'dark'] },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
+  { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

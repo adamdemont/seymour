@@ -22,7 +22,9 @@ Each step is one pull request, built so the one before it is useful on its own.
    only a summary, the whole article is fetched through the relay and extracted with
    Readability (the first build's way, rewritten for version 2), with Show original
    toggling back; a site that blocks it shows the summary and Open on the site, never an
-   error. The per-source and per-article full text choice lands here.
+   error. Show original is kept for the article and syncs; the source's own choice is
+   read here and set on the source page (step 6); the Reading setting Whole articles is
+   the default for everything else.
 3. **Add, for Articles.** Add one article from a link: the page is fetched, the article
    extracted and stored as yours (`AddedBy` You, no source), with Also follow the site
    offered and left unticked. Following a blog already works (R2).
@@ -60,5 +62,9 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
   Undo) rather than asking first.
 - Table or rows is this device's choice; until you choose, a computer shows the table and a
   phone shows rows.
+- A feed's text under 300 words is taken for a summary, and only then is the whole article
+  fetched without being asked; Fetch the whole article is always there for the rest.
+- The fetched article syncs (it's in the item's `fullText` part), so your other devices
+  don't fetch it again.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.

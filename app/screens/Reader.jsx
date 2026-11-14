@@ -1,0 +1,214 @@
+// The reader (/articles/item/:key; modules/articles.md, The reader; prototype round 1):
+// the article's title, source, author, date and read time, then its text. Opening it marks
+// it read. When the feed sent only a summary, the whole article is fetched from its page
+// (app/full-text.js) and Show original goes back to what the feed sent; that choice is kept
+// for the article and follows you. How far you've read is kept as you scroll, and you come
+// back to it. Next and previous follow the list you came from: buttons, j and k, a swipe.
+
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { exact } from '@core/time.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { pref } from '../prefs.js';
+import { route, navigate, href } from '../router.js';
+import { listed, noteOpened, readMinutes, articlePath } from '../articles.js';
+import { ItemText } from '../components/ItemText.jsx';
+import { Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { say } from '../toast.jsx';
+import { minutesWords } from './Articles.jsx';
+
+/** Below this many words, what a feed sent is taken for a summary. */
+const SHORT = 300;
+const typing = (/** @type {EventTarget | null} */ el) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const TAGS = /<[^>]+>/g;
+const wordsIn = (/** @type {string | null} */ html) => (html ? html.replace(TAGS, ' ').split(/\s+/).filter(Boolean).length : 0);
+/** Articles whose whole text was already tried this session, so a site that refuses isn't asked on every open. */
+const tried = new Set();
+
+/** Whether to fetch the whole article: yours for this article, else the source's, else the Reading setting. @param {any} a */
+export function wantsWhole(a) {
+  const choice = a.fullTextChoice ?? a.sourceFullText ?? (pref('reading.fullText') ? 'Full text' : 'Summary');
+  return choice === 'Full text' && !a.fullContent && !!a.url && !a.paywalled && wordsIn(a.content ?? a.summary) < SHORT;
+}
+
+/** How far down the article the bottom of the screen is, 0 to 1000. @param {HTMLElement} main @param {HTMLElement} text */
+function depth(main, text) {
+  const top = text.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+  const seen = main.scrollTop + main.clientHeight - top;
+  return Math.max(0, Math.min(1000, Math.round((seen / Math.max(1, text.offsetHeight)) * 1000)));
+}
+
+/** The article's text, its progress kept as you scroll. @param {{ a: any, html: string | null, onDepth: (n: number) => void }} props */
+function Body({ a, html, onDepth }) {
+  const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useEffect(() => {
+    const main = document.getElementById('fr-main');
+    const text = ref.current;
+    if (!main || !text) return undefined;
+    let saved = a.progress ?? 0;
+    let latest = saved;
+    // Back where you left off, unless you'd finished or only just started.
+    if (30 < saved && saved < 970) {
+      const top = text.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+      main.scrollTo(0, Math.max(0, top + (saved / 1000) * text.offsetHeight - main.clientHeight));
+    }
+    const save = () => {
+      if (latest === saved || (Math.abs(latest - saved) < 10 && latest !== 1000)) return;
+      saved = latest;
+      library.change(store.progress(a.key, latest, Date.now()));
+    };
+    const onScroll = () => { latest = depth(main, text); onDepth(latest); };
+    onScroll();
+    const timer = setInterval(save, 3000);
+    main.addEventListener('scroll', onScroll, { passive: true });
+    // The whole article arriving, or images loading, changes how far down you are.
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(onScroll) : null;
+    resized?.observe(text);
+    return () => { main.removeEventListener('scroll', onScroll); resized?.disconnect(); clearInterval(timer); save(); };
+  }, [a.key]);
+  return (
+    <div ref={ref} class="fr-reader__text">
+      {a.imageUrl && !/<img\b/i.test(html ?? '') && <img class="fr-reader__lead" src={a.imageUrl} alt="" referrerPolicy="no-referrer" loading="lazy" />}
+      <ItemText html={html} base={a.url} />
+    </div>
+  );
+}
+
+export function ReaderScreen() {
+  const key = route.value.params.id;
+  const q = useQuery('articles.item', { key });
+  const a = /** @type {any} */ (q.result.value);
+  const [fetching, setFetching] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [shown, setShown] = useState(0);
+  const marked = useRef('');
+  const list = listed.value;
+  const at = list.indexOf(key);
+  const prev = at > 0 ? list[at - 1] : null;
+  const next = at !== -1 && at !== list.length - 1 ? list[at + 1] : null;
+  const go = (/** @type {string | null} */ k) => { if (k) navigate(articlePath(k), { replace: true }); };
+
+  const fetchWhole = async () => {
+    if (!a?.url) return;
+    tried.add(a.key);
+    setFetching(true);
+    setFailed(false);
+    const { fetchFullText } = await import('../full-text.js');
+    const words = await fetchFullText({ key: a.key, url: a.url }).catch(() => 0);
+    setFetching(false);
+    if (!words) setFailed(true);
+  };
+
+  // Opening marks it read, once; it stays in the list you came from.
+  useEffect(() => {
+    if (!a || marked.current === a.key) return;
+    marked.current = a.key;
+    setFailed(false);
+    // Focus moves to the title, for a screen reader, unless you're in the panel or the bar.
+    if (!document.activeElement?.closest('.fr-panel, .fr-tabbar')) document.getElementById('fr-title')?.focus({ preventScroll: true });
+    noteOpened(a.key);
+    if (!a.readAt) library.change(store.markRead(a.key, Date.now()));
+    if (wantsWhole(a) && !tried.has(a.key)) fetchWhole();
+  }, [a?.key]);
+
+  const favorite = () => library.change(store.favorite(a.key, a.favoritedAt ? null : Date.now()));
+  const unread = () => { library.change(store.markRead(a.key, null)); say(t('frame.reader.markedUnread')); };
+  const openSite = () => { if (a?.url) window.open(a.url, '_blank', 'noopener,noreferrer'); };
+
+  // The reader's keys: j and k move on, o opens the site, s favorites, m marks unread.
+  useEffect(() => {
+    if (!a) return undefined;
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+      const act = { j: () => go(next), k: () => go(prev), o: openSite, s: favorite, m: unread }[e.key];
+      if (act) { e.preventDefault(); act(); }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [a, next, prev]);
+
+  // A swipe across moves on, on a phone.
+  useEffect(() => {
+    const main = document.getElementById('fr-main');
+    if (!main) return undefined;
+    let x = 0; let y = 0;
+    const start = (/** @type {TouchEvent} */ e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; };
+    const end = (/** @type {TouchEvent} */ e) => {
+      const dx = e.changedTouches[0].clientX - x;
+      const dy = e.changedTouches[0].clientY - y;
+      if (80 < Math.abs(dx) && Math.abs(dy) < 40 && !getSelection()?.toString()) go(dx < 0 ? next : prev);
+    };
+    main.addEventListener('touchstart', start, { passive: true });
+    main.addEventListener('touchend', end, { passive: true });
+    return () => { main.removeEventListener('touchstart', start); main.removeEventListener('touchend', end); };
+  }, [next, prev]);
+
+  if (a === undefined) return <div class="fr-screen" aria-busy="true" />;
+  if (a === null || a.inTrash) {
+    return (
+      <div class="fr-screen">
+        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.reader.gone')}</h1>
+        <Empty title={t('frame.reader.gone')} text={t('frame.reader.goneText')}>
+          <a class="fr-btn" href={href('/articles')}>{t('frame.reader.toList')}</a>
+        </Empty>
+      </div>
+    );
+  }
+
+  const feedText = a.content ?? a.summary;
+  const original = a.fullTextChoice === 'Summary' || !a.fullContent;
+  const html = original ? feedText : a.fullContent;
+  const words = a.words ?? wordsIn(html);
+  const m = readMinutes(words);
+  const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
+  return (
+    <article class="fr-screen fr-reader" aria-labelledby="fr-title">
+      <div class="fr-reader__bar">
+        <div class="fr-toolbar">
+          <a class="fr-btn fr-btn--quiet fr-reader__back" href={href('/articles')}><Icon name="back" />{t('frame.section.articles')}</a>
+          {at >= 0 && (
+            <>
+              <button type="button" class="fr-iconbtn" aria-label={t('frame.reader.prev')} disabled={!prev} onClick={() => go(prev)}><Icon name="prev" /></button>
+              <span class="fr-muted fr-num">{t('frame.reader.position', { n: at + 1, of: list.length })}</span>
+              <button type="button" class="fr-iconbtn" aria-label={t('frame.reader.next')} disabled={!next} onClick={() => go(next)}><Icon name="next" /></button>
+            </>
+          )}
+        </div>
+        <div class="fr-toolbar">
+          <button type="button" class={`fr-btn fr-btn--quiet ${a.favoritedAt ? 'is-on' : ''}`} aria-pressed={!!a.favoritedAt} onClick={favorite}><Icon name="saved" /><span class="fr-reader__label">{t('frame.reader.favorite')}</span></button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
+          {a.url && <a class="fr-btn fr-btn--quiet" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" /><span class="fr-reader__label">{t('frame.reader.open')}</span></a>}
+        </div>
+        <div class="fr-reader__progress" role="progressbar" aria-label={t('frame.reader.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(shown / 10)}>
+          <i style={{ width: `${shown / 10}%` }} />
+        </div>
+      </div>
+      <header class="fr-reader__head">
+        <p class="fr-reader__kind">{a.sourceName ?? t('frame.articles.yours')}</p>
+        <h1 class="fr-reader__title" id="fr-title" tabIndex={-1}>{a.title}</h1>
+        <p class="fr-reader__byline">
+          {a.author && <span>{a.author}</span>}
+          <time dateTime={new Date(a.publishedAt).toISOString()}>{exact(a.publishedAt)}</time>
+          {m && <span>{t('frame.reader.minutes', { time: minutesWords(m) })}</span>}
+        </p>
+      </header>
+      {a.paywalled ? <p class="fr-reader__note">{t('frame.reader.paywall')}</p> : null}
+      {fetching && <p class="fr-reader__note" role="status">{t('frame.reader.fetching')}</p>}
+      <Body key={a.key} a={a} html={html} onDepth={setShown} />
+      {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}
+      <div class="fr-reader__foot">
+        {failed && <p class="fr-reader__note" role="status">{t('frame.reader.failed')}</p>}
+        <div class="fr-toolbar">
+          {a.fullContent && original && <button type="button" class="fr-btn" onClick={() => showChoice('Full text')}>{t('frame.reader.showWhole')}</button>}
+          {a.fullContent && !original && <button type="button" class="fr-btn" onClick={() => showChoice('Summary')}>{t('frame.reader.showOriginal')}</button>}
+          {!a.fullContent && a.url && !fetching && <button type="button" class="fr-btn" onClick={fetchWhole}>{failed ? t('frame.reader.tryAgain') : t('frame.reader.fetch')}</button>}
+          {a.url && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}>{t('frame.reader.unread')}</button>
+        </div>
+        {next && <a class="fr-btn fr-btn--primary fr-reader__next" href={href(articlePath(next))} onClick={(e) => { e.preventDefault(); go(next); }}>{t('frame.reader.nextArticle')}<Icon name="next" /></a>}
+      </div>
+    </article>
+  );
+}

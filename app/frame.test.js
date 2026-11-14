@@ -39,6 +39,14 @@ function serveDist() {
       res.end(SITE[/** @type {keyof typeof SITE} */ (url.pathname)]());
       return;
     }
+    // An article's page, whole, for the reader to fetch; a site that refuses.
+    if (url.pathname.startsWith('/__article/')) {
+      const paras = Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${i + 1} of the whole article, long enough that Readability takes this page for an article and keeps every word of it in the text.</p>`).join('');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Dark skies</title></head><body><nav><a href="/">Home</a></nav><article><h1>Dark skies</h1>${paras}</article><footer>Footer</footer><script>window.ran = true</script></body></html>`);
+      return;
+    }
+    if (url.pathname === '/__blocked') { res.writeHead(403); res.end(); return; }
     if (url.pathname === '/__site') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" href="/__feed.xml"></head><body>Hello</body></html>');
@@ -458,10 +466,66 @@ test('Articles on a phone: rows, with nothing scrolling sideways; with nothing f
   await context.close();
 });
 
+test('The reader: opening marks read, the whole article fetched with Show original, progress kept, j and k, s, and a site that refuses', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const at = (/** @type {string} */ p) => served.origin + p;
+  const extra = await Promise.all([
+    store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'w1', title: 'Dark skies', url: at('/__article/1'), publishedAt: NOW - 60_000, summary: '<p>A short summary.</p>' }, NOW),
+    store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'w2', title: 'Behind a wall', url: at('/__blocked'), publishedAt: NOW - 120_000, summary: '<p>Only this much.</p>' }, NOW),
+  ]);
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', [...seed.changes, ...extra.map((x) => x.change)]);
+  const item = (/** @type {string} */ key) => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }), key);
+  await page.locator('.fr-art-table a', { hasText: 'Dark skies' }).click();
+  await page.waitForSelector('.fr-reader__text :text("Paragraph 40 of the whole article")');
+  assert.equal(await page.locator('h1#fr-title').innerText(), 'Dark skies');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).ran), undefined, 'the page’s own script never ran');
+  const got = await item(extra[0].key);
+  assert.ok(got.readAt, 'opening it marked it read');
+  assert.ok(got.fullContent.includes('Paragraph 40'), 'the whole article is kept in the library');
+  assert.ok(got.words > 400);
+  // Show original goes back to what the feed sent, and is kept for the article.
+  await page.locator('button', { hasText: 'Show original' }).click();
+  await page.waitForSelector('.fr-reader__text :text("A short summary.")');
+  assert.equal((await item(extra[0].key)).fullTextChoice, 'Summary');
+  await page.locator('button', { hasText: 'Show the whole article' }).click();
+  await page.waitForSelector('.fr-reader__text :text("Paragraph 1 of the whole article")');
+  // s favorites; progress is kept as you scroll to the end and leave.
+  await page.keyboard.press('s');
+  await page.waitForSelector('.fr-reader__bar button[aria-pressed="true"]');
+  await page.evaluate(() => { const m = /** @type {HTMLElement} */ (document.getElementById('fr-main')); m.scrollTo(0, m.scrollHeight); });
+  await page.waitForFunction(() => document.querySelector('.fr-reader__progress')?.getAttribute('aria-valuenow') === '100');
+  // j moves to the next in the list (newest first: Dark skies, then Behind a wall), which refuses.
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent === 'Behind a wall');
+  const read = await item(extra[0].key);
+  assert.equal(read.progress, 1000, 'finished, and kept on leaving');
+  assert.ok(read.favoritedAt);
+  await page.waitForSelector('.fr-reader__note:has-text("wouldn’t give Seymour the whole article")');
+  assert.ok(await page.locator('.fr-reader__text :text("Only this much.")').isVisible(), 'the summary still shows');
+  assert.equal(await page.locator('.fr-reader__foot a', { hasText: 'Open on the site' }).getAttribute('href'), at('/__blocked'));
+  // k goes back; m marks unread.
+  await page.keyboard.press('k');
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent === 'Dark skies');
+  await page.keyboard.press('m');
+  await page.waitForSelector('.fr-toast:has-text("Marked as unread")');
+  assert.equal((await item(extra[0].key)).readAt, null);
+  // Back in the list, the article you read is still there under Unread only.
+  await page.locator('.fr-reader__back').click();
+  await page.waitForSelector('.fr-art-table');
+  assert.ok((await entries(page, '.fr-art-table tbody th a')).includes('Behind a wall'));
+  // An address for an article that isn't there.
+  await page.goto(at('/articles/item/nothing-here'), { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty:has-text("isn’t in your library")');
+  assert.deepEqual(errors.filter((e) => !/403/.test(e)), []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles']]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

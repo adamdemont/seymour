@@ -16,6 +16,7 @@ import { TrashScreen } from './screens/Trash.jsx';
 import { SettingsScreen } from './screens/Settings.jsx';
 import { BringScreen } from './screens/Bring.jsx';
 import { ArticlesScreen } from './screens/Articles.jsx';
+import { ReaderScreen } from './screens/Reader.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
@@ -64,6 +65,7 @@ function Screen() {
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
     case 'section': return route.value.params.section === 'articles' ? <ArticlesScreen /> : <Soon />;
+    case 'item': return route.value.params.section === 'articles' ? <ReaderScreen /> : <Soon />;
     default: return <Soon />;
   }
 }

@@ -280,6 +280,21 @@ export const QUERIES = {
     bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? [])],
     shape: 'rows',
   },
+  // One article for the reader: what it is, its text in all three forms, its source's
+  // name and full text choice, and yours for this article.
+  'articles.item': {
+    sql: `SELECT i.Key AS key, i.Section AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
+        i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt,
+        i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, s.Key AS sourceKey, s.Name AS sourceName, s.WebsiteURL AS website,
+        json_extract(s.Options, '$.fullText') AS sourceFullText, a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments,
+        a.IsPaywalled AS paywalled, a.FullTextChoice AS fullTextChoice, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
+        b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.Key = ?1`,
+    tables: ['Items', 'Sources', 'ArticleDetails', 'ItemBodies'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   // How many articles there are at all, and unread, for the screen's line.
   'articles.totals': {
     sql: "SELECT coalesce(sum(Items), 0) AS items, coalesce(sum(Unread), 0) AS unread FROM TotalsSection WHERE Section = 'Articles'",
