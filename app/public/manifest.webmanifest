@@ -54,20 +54,19 @@
   },
   "shortcuts": [
     {
-      "name": "Unread",
-      "url": "/items/unread",
-      "description": "What's new since you last looked"
+      "name": "Home",
+      "url": "/home",
+      "description": "What's new and what's next"
     },
     {
-      "name": "Add a feed or item",
-      "short_name": "Add",
-      "url": "/add",
-      "description": "Subscribe to a site, a channel or a podcast"
+      "name": "Saved",
+      "url": "/saved",
+      "description": "Your favorites"
     },
     {
-      "name": "Half finished",
-      "url": "/items/halfFinished",
-      "description": "Episodes and videos you started"
+      "name": "Tasks",
+      "url": "/tasks",
+      "description": "What's due"
     }
   ]
 }

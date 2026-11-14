@@ -1,7 +1,7 @@
 // A named query as a signal, for a given library and its queries: runs when first read,
 // re-runs when a table it reads changes in any tab, and when its params change. Screens
 // read `result.value`. The first build's hook is core/use-query.js; the new frame's is
-// app/next/query.js, on schema version 2.
+// app/query.js, on schema version 2.
 
 import { signal, effect } from '@preact/signals';
 import { useEffect, useMemo } from 'preact/hooks';

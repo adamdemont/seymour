@@ -3,9 +3,8 @@
 // spelling test can check the words in one place. English (US) ships; a catalog for
 // another language has the same keys.
 //
-//   t('items.unread')                      → 'Unread'
-//   t('items.count', { n: 1204 })          → '1,204 items'   (plural forms by Intl)
-//   t('notice.undo')
+//   t('frame.section.articles')            → 'Articles'
+//   t('frame.add.items', { n: 1204 })      → '1,204 items'   (plural forms by Intl)
 //
 // A catalog value is a string, with {name} holes, or an object of plural forms
 // ({ one: '{n} item', other: '{n} items' }) chosen by Intl.PluralRules for the number in

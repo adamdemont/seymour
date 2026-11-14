@@ -61,7 +61,15 @@ The order is:
    the worker and a lock name, so a tab of the first build and a tab of the new frame never
    share files. The frame's first queries are in `db/v2/queries.js`, with the store's
    category and tag writes.
-4. Switch the app over and delete version 1.
+4. Switch the app over and delete version 1. Split in two (November 14):
+   - **4a, done November 14**: the frame is the app at `/`; the first build's screens,
+     components, modules, and the core code only they used are deleted, with their tests and
+     words. The frame lets go of the first build's storage pool (`.seymour`) once it's in
+     charge. The privacy policy's check against the Connections screen comes back with
+     that screen.
+   - **4b**: port the engine's own tests (db/, sync/, workers/) to version 2, then delete
+     `db/schema.sql`, `workers/profile-v1.js`, `core/queries.js`, `db/totals.js`,
+     version 1's rules in `sync/spec.js` and `docs/data-model-v1.md`.
 
 ## Reading sources in the frame (decided November 14)
 
