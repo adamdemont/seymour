@@ -17,10 +17,13 @@ import { identityKey, identityValue } from './people.js';
 /** @typedef {{ o: 'put' | 'set' | 'del', t: string, k?: string, ks?: string[], v?: Record<string, any> }} Change */
 
 export const SECTIONS = ['Articles', 'Events', 'Forums', 'Social', 'Podcasts', 'Videos'];
+/** @type {Record<string, string>} */
 export const DETAIL_TABLE = { Articles: 'ArticleDetails', Events: 'EventDetails', Forums: 'ThreadDetails', Social: 'PostDetails', Podcasts: 'EpisodeDetails', Videos: 'VideoDetails' };
+/** @type {Record<string, string>} */
 const DEFAULT_KIND = { Articles: 'Post', Events: 'Event', Forums: 'Thread', Social: 'Post', Podcasts: 'Full', Videos: 'Video' };
 
 // The detail columns a source sends, per section (the fixed ones in db/v2/sync-spec.js).
+/** @type {Record<string, string[]>} */
 const SENT = {
   ArticleDetails: ['WordCount', 'HasImages', 'CommentCount', 'IsPaywalled'],
   EventDetails: ['StartsAt', 'EndsAt', 'IsAllDay', 'TimeZone', 'Place', 'Address', 'Latitude', 'Longitude', 'OnlineURL', 'Cost', 'Organizer', 'Status',
@@ -55,6 +58,10 @@ export async function followSource(s) {
     } }],
   };
 }
+
+/** Following, Paused (kept, not checked) or Muted (kept, left out of counts) (0.4.6). */
+export const sourceStatus = (/** @type {string | string[]} */ keys, /** @type {'Following' | 'Paused' | 'Muted'} */ status) =>
+  [/** @type {Change} */ ({ o: 'set', t: 'Sources', ...many(keys), v: { Status: status } })];
 
 /** Unfollowing: the source goes to the Trash with its items, except favorites (0.9.2). */
 export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }];

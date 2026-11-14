@@ -10,6 +10,9 @@ import { useQuery } from './library.js';
 import { pref } from './prefs.js';
 import { route, href } from './router.js';
 import { TAB_BAR, BY_ID } from './sections.js';
+import { FollowingScreen } from './screens/Following.jsx';
+import { NeedsAttentionScreen } from './screens/NeedsAttention.jsx';
+import { TrashScreen } from './screens/Trash.jsx';
 
 /** The name of the screen showing, for the phone's header and the page's title. */
 export function screenName(/** @type {import('./router.js').Route} */ r) {
@@ -27,7 +30,7 @@ function Soon() {
   const name = screenName(route.value);
   return (
     <div class="fr-screen">
-      <h1 class="screen-title fr-screen__title" id="fr-title">{name}</h1>
+      <h1 class="screen-title fr-screen__title" id="fr-title" tabIndex={-1}>{name}</h1>
       <p class="fr-soon">{route.value.screen === 'notFound' ? t('frame.notFound.text') : t('frame.soon')}</p>
     </div>
   );
@@ -48,6 +51,9 @@ function MoreScreen() {
 function Screen() {
   switch (route.value.screen) {
     case 'more': return <MoreScreen />;
+    case 'following': return <FollowingScreen />;
+    case 'needsAttention': return <NeedsAttentionScreen />;
+    case 'trash': return <TrashScreen />;
     default: return <Soon />;
   }
 }

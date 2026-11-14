@@ -106,12 +106,6 @@ export const QUERIES = {
   },
 
   // ------------------------------------------------------------------ the status line and Needs attention
-  'frame.needsAttentionCount': {
-    sql: `SELECT count(*) FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND Health IN ${NEEDS_YOU}`,
-    tables: ['Sources'],
-    bind: () => [],
-    shape: 'value',
-  },
   'frame.needsAttention': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.Health AS health, s.ErrorCount AS errors,
         s.LastSuccessAt AS lastSuccessAt, s.Address AS address
@@ -127,12 +121,15 @@ export const QUERIES = {
   'frame.following': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Platform AS platform,
         s.Address AS address, s.WebsiteURL AS website, s.Status AS status, s.Health AS health, s.FetchScope AS scope,
-        s.CheckEveryMinutes AS checkEvery, s.LastSuccessAt AS lastSuccessAt, s.CreatedAt AS followedAt,
-        c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread
+        s.CheckEveryMinutes AS checkEvery, s.LastFetchedAt AS lastFetchedAt, s.LastSuccessAt AS lastSuccessAt, s.CreatedAt AS followedAt,
+        c.Key AS categoryKey, c.Name AS categoryName, coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
+        (SELECT max(i.PublishedAt) FROM Items i WHERE i.SourceID = s.ID) AS lastItemAt,
+        (SELECT count(*) FROM Items i WHERE i.SourceID = s.ID AND i.PublishedAt >= ?1 - ${8 * 7 * DAY}) AS lastEightWeeks,
+        EXISTS (SELECT 1 FROM Items i WHERE i.SourceID = s.ID AND (i.ReadAt IS NOT NULL OR i.Progress IS NOT NULL)) AS opened
       FROM Sources s LEFT JOIN TotalsSource t ON t.SourceID = s.ID LEFT JOIN Categories c ON c.ID = s.CategoryID
       WHERE s.TrashedAt IS NULL ORDER BY s.Name COLLATE NOCASE`,
-    tables: ['Sources', 'TotalsSource', 'Categories'],
-    bind: () => [],
+    tables: ['Sources', 'TotalsSource', 'Categories', 'Items'],
+    bind: (p) => [p.now ?? Date.now()],
     shape: 'rows',
   },
 
@@ -154,6 +151,47 @@ export const QUERIES = {
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Sources', 'Items', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Moments', 'People'],
     bind: () => [],
+    shape: 'rows',
+  },
+
+  // What went to the Trash along with a row (TrashedWith), so restoring brings it back too
+  // (db/v2/trash.js restore, worked out here and sent as changes).
+  'frame.trashedWith': {
+    sql: `SELECT 'Items' AS t, Key AS key FROM Items WHERE TrashedWith = ?1
+      UNION ALL SELECT 'Categories', Key FROM Categories WHERE TrashedWith = ?1
+      UNION ALL SELECT 'Sources', Key FROM Sources WHERE TrashedWith = ?1
+      UNION ALL SELECT 'Tasks', Key FROM Tasks WHERE TrashedWith = ?1`,
+    tables: ['Items', 'Categories', 'Sources', 'Tasks'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
+  // A source deleted for good takes its items with it, except favorites (0.9.2).
+  'frame.sourceItemsDue': {
+    sql: 'SELECT Key AS key FROM Items WHERE FavoritedAt IS NULL AND SourceID = (SELECT ID FROM Sources WHERE Key = ?)',
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
+  // What emptying the Trash deletes for good (db/v2/trash.js emptyTrash): everything put
+  // there before ?1, and a trashed source's items except favorites; children first, so
+  // the deletes go in an order every device can apply.
+  'frame.trashDue': {
+    sql: `SELECT t, key FROM (
+        SELECT 1 AS o, 'JournalEntries' AS t, Key AS key FROM JournalEntries WHERE TrashedAt < ?1
+        UNION ALL SELECT 2, 'Moments', Key FROM Moments WHERE TrashedAt < ?1
+        UNION ALL SELECT 3, 'Tasks', Key FROM Tasks WHERE TrashedAt < ?1
+        UNION ALL SELECT 4, 'Items', Key FROM Items WHERE TrashedAt < ?1
+          OR (FavoritedAt IS NULL AND SourceID IN (SELECT ID FROM Sources WHERE TrashedAt < ?1))
+        UNION ALL SELECT 5, 'SavedViews', Key FROM SavedViews WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'MutedWords', Key FROM MutedWords WHERE TrashedAt < ?1
+        UNION ALL SELECT 7, 'Projects', Key FROM Projects WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'People', Key FROM People WHERE TrashedAt < ?1
+        UNION ALL SELECT 9, 'Sources', Key FROM Sources WHERE TrashedAt < ?1
+        UNION ALL SELECT 10, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
+        UNION ALL SELECT 11, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
+      ) ORDER BY o`,
+    tables: ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'],
+    bind: (p) => [p.before],
     shape: 'rows',
   },
 

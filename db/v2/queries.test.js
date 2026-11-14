@@ -29,7 +29,7 @@ async function library() {
   const e2 = await store.storeFetched({ key: library_.key, section: 'Events' }, { externalId: 'e2', title: 'Book sale', publishedAt: NOW - DAY, details: { StartsAt: NOW + 20 * DAY } }, NOW);
   const e3 = await store.storeFetched({ key: library_.key, section: 'Events' }, { externalId: 'e3', title: 'Canceled talk', publishedAt: NOW - DAY, details: { StartsAt: NOW + DAY, Status: 'Canceled' } }, NOW);
   d.change([a1.change, a2.change, a3.change, e1.change, e2.change, e3.change]);
-  return { d, hobbies, astronomy, local, weekend, blog, plain, library_, a1, a2, a3, e1 };
+  return { d, db: d.db, hobbies, astronomy, local, weekend, blog, plain, library_, a1, a2, a3, e1 };
 }
 
 test('the Sections tab counts what each section asks of you', async () => {
@@ -69,10 +69,9 @@ test('the Sources tab, Needs attention and Following', async () => {
   const { d, blog, plain } = await library();
   const sources = d.ops.query('panel.sources');
   assert.deepEqual(sources.map((s) => [s.name, s.section, s.unread]).sort(), [['Deep Sky Notes', 'articles', 2], ['Parkside Library', 'events', 3], ['Plain Words', 'articles', 1]]);
-  assert.equal(d.ops.query('frame.needsAttentionCount'), 0);
+  assert.equal(d.ops.query('frame.needsAttention').length, 0);
   d.ops.deviceWrite('w1', [{ table: 'Sources', key: plain.key, values: { Health: 'Broken', ErrorCount: 4 } }]);
-  assert.equal(d.ops.query('frame.needsAttentionCount'), 1);
-  assert.deepEqual(d.ops.query('frame.needsAttention').map((s) => [s.name, s.errors]), [['Plain Words', 4]]);
+    assert.deepEqual(d.ops.query('frame.needsAttention').map((s) => [s.name, s.errors]), [['Plain Words', 4]]);
   d.change(store.fileSource(blog.key, null));
   assert.equal(d.ops.query('frame.following').find((s) => s.key === blog.key)?.categoryKey, null);
 });
@@ -93,4 +92,39 @@ test('every query names only tables that exist, and binds what its SQL asks for'
     assert.doesNotThrow(() => d.ops.query(name, { now: NOW, todayEnd: TODAY_END }), name);
   }
   assert.ok(d.ops.query('settings.all').length >= 0);
+});
+
+test('Following counts what each source has brought, and Pause or Mute changes its status', async () => {
+  const { d, blog, a1 } = await library();
+  d.change(store.markRead(a1.key, NOW));
+  const row = d.ops.query('frame.following', { now: NOW }).find((s) => s.key === blog.key);
+  assert.deepEqual([row.items, row.unread, row.lastItemAt, row.lastEightWeeks, row.opened], [2, 1, NOW - 3600_000, 2, 1]);
+  d.change(store.sourceStatus(blog.key, 'Paused'));
+  assert.equal(d.ops.query('frame.following', { now: NOW }).find((s) => s.key === blog.key).status, 'Paused');
+});
+
+test('restoring and emptying the Trash through changes ends where db/v2/trash.js does', async () => {
+  const { emptyTrash, restore } = await import('./trash.js');
+  const l = await library();
+  const { d, db, hobbies, astronomy, blog, a2, a3 } = l;
+  d.change([...store.favorite(a2.key, NOW), ...store.unfollow(blog.key, NOW), ...store.trash('Items', a3.key, NOW),
+    ...store.trash('Categories', hobbies.key, NOW, { Categories: [astronomy.key] })]);
+  /** What db/v2/trash.js would do, worked out and undone. @param {() => any} fn */
+  const dryRun = (fn) => { db.exec('SAVEPOINT dry'); try { return fn(); } finally { db.exec('ROLLBACK TO dry'); db.exec('RELEASE dry'); } };
+  const sorted = (/** @type {Record<string, string[]>} */ r) => Object.fromEntries(Object.entries(r).map(([t, k]) => [t, [...k].sort()]).sort());
+  // Restoring a category brings back its subcategory.
+  const alongside = d.ops.query('frame.trashedWith', { key: hobbies.key });
+  assert.deepEqual(alongside, [{ t: 'Categories', key: astronomy.key }]);
+  /** @type {Record<string, string[]>} */ const back = { Categories: [hobbies.key] };
+  for (const r of alongside) (back[r.t] ??= []).push(r.key);
+  assert.deepEqual(sorted(back), sorted(dryRun(() => restore(db, 'Categories', hobbies.key))));
+  d.change(store.restored(back));
+  assert.equal(db.selectValue('SELECT count(*) FROM Categories WHERE TrashedAt IS NOT NULL'), 0);
+  // Emptying: the same rows go, favorites stay.
+  /** @type {Record<string, string[]>} */ const gone = {};
+  for (const r of d.ops.query('frame.trashDue', { before: NOW + 1 })) (gone[r.t] ??= []).push(r.key);
+  assert.deepEqual(sorted(gone), sorted(dryRun(() => emptyTrash(db, NOW + 1))));
+  d.change(store.emptied(gone));
+  assert.equal(db.selectValue('SELECT count(*) FROM Items WHERE Key = ?', [a2.key]), 1, 'the favorite outlives its source');
+  assert.deepEqual(d.ops.query('frame.trash'), []);
 });
