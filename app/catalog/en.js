@@ -230,6 +230,8 @@ export default {
   'frame.setting.playback.forward.30': '30 seconds',
   'frame.setting.playback.forward.45': '45 seconds',
   'frame.setting.playback.forward.60': 'A minute',
+  'frame.setting.videos.sponsorBlock.label': 'Videos: skip sponsor reads',
+  'frame.setting.videos.sponsorBlock.help': 'In YouTube videos, skips the stretches SponsorBlock’s community marked as sponsor reads. Seymour asks with only the first characters of a scrambled video id, so SponsorBlock can’t tell what you watch.',
   'frame.setting.articles.olderThan.label': 'Articles: hide older than',
   'frame.setting.articles.olderThan.help': 'Leaves old articles out of the list unless you search. Favorites always stay.',
   'frame.setting.articles.olderThan.0': 'Keep them all',
@@ -687,4 +689,8 @@ export default {
   'frame.videos.openOn': 'Open on {platform}',
   'frame.videos.playerTitle': 'Video player: {title}',
   'frame.videos.next': 'Next video',
+  'frame.videos.skippedSponsor': 'Skipped a sponsor read',
+  'frame.videos.starts': 'Starts {when}.',
+  'frame.videos.addToEvents': 'Add to Events',
+  'frame.videos.addedToEvents': 'Added to Events',
 };

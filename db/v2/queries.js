@@ -103,7 +103,8 @@ export const QUERIES = {
   // task due in the next seven days. Home, Search, Journal and Settings have none: a
   // journal isn't something to catch up on.
   'panel.sectionCounts': {
-    sql: `SELECT lower(Section) AS section, Unread AS count FROM TotalsSection WHERE Section <> 'Events'
+    sql: `SELECT lower(Section) AS section, Unread - CASE WHEN Section = 'Videos' THEN (SELECT count(*) FROM Items WHERE Section = 'Videos' AND Kind = 'Short' AND IsUnread) ELSE 0 END AS count
+        FROM TotalsSection WHERE Section <> 'Events'
       UNION ALL SELECT 'events', count(*) FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
         WHERE NOT i.InTrash AND e.Status <> 'Canceled' AND (
           (e.Recurrence IS NULL AND e.StartsAt >= ?1 AND e.StartsAt < ?1 + ${7 * DAY})
@@ -378,7 +379,7 @@ export const QUERIES = {
           AND (?2 = 1 OR i.Kind <> 'Short') AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite)
           AND (?8 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL))
-        ORDER BY ${VIDEO_SORT[p.sort] ?? VIDEO_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+        ORDER BY (i.Kind = 'Live') DESC, ${VIDEO_SORT[p.sort] ?? VIDEO_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies', 'UpNext'],
     bind: (p) => [p.unwatched === false ? 0 : 1, p.shorts ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), p.favorites ? 1 : 0, p.inProgress ? 1 : 0],

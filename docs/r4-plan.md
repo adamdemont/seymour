@@ -29,8 +29,11 @@ Each step is one pull request; nothing merges until device checkpoint 3.
    the YouTube player embedded (youtube-nocookie) with its position kept, theater on a
    computer, Up next shared with Podcasts; a channel's page; Add for Videos from a channel,
    handle or video link.
-5. **Videos' depth.** Live and upcoming with Remind me, chapters from descriptions,
-   SponsorBlock opt-in through the relay, PeerTube and Vimeo players.
+5. **Videos' depth.** Chapters from a description, SponsorBlock opt-in through the relay
+   (sponsor reads only), a premiere's start with Add to Events (an occasion), a live
+   stream first in the list, and the panel's count without Shorts. PeerTube and Vimeo
+   players wait: each needs its own player messages and, for PeerTube's many hosts, a
+   way through the page's frame policy; until then they open on their site.
 
 Device checkpoint 3 comes after step 5.
 
@@ -53,7 +56,8 @@ Device checkpoint 3 comes after step 5.
 - YouTube's feeds don't give a video's length or say which are Shorts; the checker asks the
   relay (Seymour's key) as new videos arrive, and a video of 60 seconds or less with no
   live state is taken for a Short.
-- The panel's Videos count still includes Shorts; it leaves them out when the totals learn
-  about kinds (later in R4).
+- The panel's Videos count leaves Shorts out (step 5).
+- SponsorBlock asks with the first four characters of a hashed video id, so the service
+  can't tell which video you watch; only sponsor reads are skipped, once each.
 - Plain-http audio plays through the relay only on the secure site; a host that refuses
   the page is tried once through the relay.
