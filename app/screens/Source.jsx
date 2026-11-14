@@ -1,0 +1,173 @@
+// A source's page (/<section>/source/:key; modules/articles.md, A source page; 6.5): its
+// name (rename it here), health and how often it posts, then what you set for it: how
+// often Seymour checks it, whole articles or the feed's summary, its category, and its
+// rules (mark read on arrival; words that fold its posts to one line). Mark all as read,
+// Pause, Mute and Unfollow (with Undo). Its latest items at the foot.
+
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { when, exact } from '@core/time.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { route, href, navigate } from '../router.js';
+import { setFilters, FILTERS_START, readMinutes, minutesWords } from '../articles.js';
+import { healthOf } from './Following.jsx';
+import { Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { say } from '../toast.jsx';
+import { restoreRow } from '../trash.js';
+import { checkSource } from '../checker.js';
+
+const CHECK_EVERY = [0, 30, 60, 360, 1440];
+const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : {}; } catch { return {}; } };
+
+/** A suggestion for how often to check, from how often it posts. @param {number} perWeek */
+function cadenceHint(perWeek) {
+  if (perWeek >= 14) return 'often';
+  if (perWeek >= 1) return 'weekly';
+  return 'rarely';
+}
+
+export function SourceScreen() {
+  const key = route.value.params.id;
+  const section = route.value.path.split('/')[1];
+  const now = Math.floor(Date.now() / 60_000) * 60_000;
+  const s = /** @type {any} */ (useQuery('source.page', { key, now }).result.value);
+  const latest = /** @type {any[]} */ (useQuery('source.latest', { key, limit: 10 }).result.value ?? []);
+  const cats = /** @type {{ key: string, parentKey: string | null, name: string }[]} */ (useQuery('panel.categories').result.value ?? []);
+  const [name, setName] = useState('');
+  const [skip, setSkip] = useState('');
+  const [checking, setChecking] = useState(false);
+  useEffect(() => { if (s) { setName(s.name); setSkip((parse(s.rules).skip ?? []).join(', ')); } }, [s?.key, s?.name, s?.rules]);
+
+  if (s === undefined) return <div class="fr-screen" aria-busy="true" />;
+  if (s === null || s.trashedAt) {
+    return (
+      <div class="fr-screen">
+        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.source.gone')}</h1>
+        <Empty title={t('frame.source.gone')} text={t('frame.source.goneText')}>
+          <a class="fr-btn" href={href('/following')}>{t('frame.screen.following')}</a>
+        </Empty>
+      </div>
+    );
+  }
+  const options = parse(s.options);
+  const rules = parse(s.rules);
+  const perWeek = Math.round((s.lastEightWeeks / 8) * 10) / 10;
+  const health = healthOf(s, now);
+  const change = (/** @type {any[]} */ c) => library.change(c);
+  const rename = () => { if (name.trim() && name.trim() !== s.name) change(store.editSource(s.key, { name })); else setName(s.name); };
+  const setRule = (/** @type {string} */ k, /** @type {any} */ v) => change(store.editSource(s.key, { rules: { ...rules, [k]: v || undefined } }));
+  const saveSkip = () => {
+    const words = skip.split(',').map((w) => w.trim()).filter(Boolean);
+    if (JSON.stringify(words) !== JSON.stringify(rules.skip ?? [])) setRule('skip', words.length ? words : null);
+  };
+  const markAll = async () => {
+    const keys = /** @type {{ key: string }[]} */ (await library.query('source.unreadKeys', { key: s.key })).map((r) => r.key);
+    if (!keys.length) return;
+    await change(store.markRead(keys, Date.now()));
+    say(t('frame.articles.markedRead', { n: keys.length }), () => change(store.markRead(keys, null)));
+  };
+  const unfollow = async () => {
+    await change(store.unfollow(s.key, Date.now()));
+    say(t('frame.source.unfollowed', { name: s.name }), () => restoreRow('Sources', s.key));
+    navigate(`/${section}`);
+  };
+  const checkNow = async () => {
+    setChecking(true);
+    await checkSource({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: null, platformId: null, etag: null, modified: null,
+      errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0 }).catch(() => null);
+    setChecking(false);
+  };
+  const tops = cats.filter((c) => !c.parentKey).sort((a, b) => a.name.localeCompare(b.name));
+  const sub = [
+    t(`frame.following.h.${health}`),
+    s.lastSuccessAt ? t('frame.source.checked', { when: when(s.lastSuccessAt, now) }) : null,
+    t('frame.source.perWeek', { n: perWeek }),
+    t('frame.source.unreadOf', { n: s.unread, of: s.items }),
+  ].filter(Boolean).join(' · ');
+  return (
+    <div class="fr-screen fr-source">
+      <div class="fr-head">
+        <div class="fr-source__name">
+          <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{s.name}</h1>
+          <input class="fr-source__input" value={name} aria-label={t('frame.source.name')}
+            onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={rename}
+            onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); if (e.key === 'Escape') setName(s.name); }} />
+          <p class="fr-head__sub">{sub}</p>
+        </div>
+        <div class="fr-toolbar">
+          {Boolean(s.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
+          <button type="button" class="fr-btn" disabled={checking} onClick={checkNow}>{checking ? t('frame.source.checking') : t('frame.source.checkNow')}</button>
+        </div>
+      </div>
+      <div class="fr-toolbar">
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { setFilters({ ...FILTERS_START, unread: false, source: s.key }); navigate(`/${section}`); }}><Icon name={section} />{t('frame.source.showAll')}</button>
+        {s.website && <a class="fr-btn fr-btn--quiet" href={s.website} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.source.site')}</a>}
+        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Paused'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Paused' ? 'Following' : 'Paused'))}>{s.status === 'Paused' ? t('frame.following.resume') : t('frame.following.pause')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Muted'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Muted' ? 'Following' : 'Muted'))}>{s.status === 'Muted' ? t('frame.following.unmute') : t('frame.following.mute')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={unfollow}>{t('frame.following.unfollow')}</button>
+      </div>
+      {health === 'broken' && <p class="fr-reader__note">{t('frame.source.broken', { when: s.lastSuccessAt ? exact(s.lastSuccessAt) : t('frame.following.never') })}</p>}
+      <section class="fr-setcard" aria-labelledby="src-settings">
+        <h2 class="fr-setcard__title" id="src-settings">{t('frame.source.settings')}</h2>
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.checkEvery')}</span><span class="fr-setrow__help">{t(`frame.source.hint.${cadenceHint(perWeek)}`)}</span></span>
+          <select class="fr-select" value={s.checkEvery ?? 0} onChange={(e) => change(store.editSource(s.key, { checkEvery: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || null }))}>
+            {CHECK_EVERY.map((m) => <option key={m} value={m}>{t(`frame.source.every.${m}`)}</option>)}
+          </select>
+        </label>
+        {section === 'articles' && (
+          <label class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.text')}</span><span class="fr-setrow__help">{t('frame.source.textHelp')}</span></span>
+            <select class="fr-select" value={options.fullText ?? ''} onChange={(e) => change(store.editSource(s.key, { options: { ...options, fullText: /** @type {HTMLSelectElement} */ (e.currentTarget).value || undefined } }))}>
+              <option value="">{t('frame.source.text.setting')}</option>
+              <option value="Full text">{t('frame.source.text.full')}</option>
+              <option value="Summary">{t('frame.source.text.summary')}</option>
+            </select>
+          </label>
+        )}
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.addArticle.category')}</span><span class="fr-setrow__help">{t('frame.source.categoryHelp')}</span></span>
+          <select class="fr-select" value={s.categoryKey ?? ''} onChange={(e) => change(store.fileSource(s.key, /** @type {HTMLSelectElement} */ (e.currentTarget).value || null))}>
+            <option value="">{t('frame.addArticle.unfiled')}</option>
+            {tops.flatMap((c) => [
+              <option key={c.key} value={c.key}>{c.name}</option>,
+              ...cats.filter((x) => x.parentKey === c.key).sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.key} value={x.key}>{t('frame.addArticle.sub', { parent: c.name, name: x.name })}</option>),
+            ])}
+          </select>
+        </label>
+      </section>
+      <section class="fr-setcard" aria-labelledby="src-rules">
+        <h2 class="fr-setcard__title" id="src-rules">{t('frame.source.rules')}</h2>
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.readOnArrival')}</span><span class="fr-setrow__help">{t('frame.source.readOnArrivalHelp')}</span></span>
+          <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.readOnArrival} onChange={(e) => setRule('readOnArrival', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+        </label>
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.skip')}</span><span class="fr-setrow__help">{t('frame.source.skipHelp')}</span></span>
+          <input class="fr-input fr-source__skip" value={skip} placeholder={t('frame.source.skipPlaceholder')} onInput={(e) => setSkip(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={saveSkip}
+            onKeyDown={(e) => { if (e.key === 'Enter') saveSkip(); }} />
+        </label>
+      </section>
+      <section aria-labelledby="src-latest">
+        <h2 class="fr-label fr-source__label" id="src-latest">{t('frame.source.latest')}</h2>
+        {latest.length ? (
+          <ul class="fr-rows">
+            {latest.map((i) => {
+              const m = readMinutes(i.words);
+              return (
+                <li key={i.key} class={`fr-rows__row ${i.readAt ? 'is-read' : 'is-unread'}`}>
+                  <div class="fr-rows__body">
+                    <p class="fr-rows__title"><a href={href(`/${section}/item/${encodeURIComponent(i.key)}`)}>{i.title}</a></p>
+                    <p class="fr-rows__meta">{[when(i.publishedAt, now), m ? minutesWords(m) : null, i.readAt ? t('frame.articles.state.read') : null].filter(Boolean).join(' · ')}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : <p class="fr-hint">{t('frame.source.nothingYet')}</p>}
+      </section>
+    </div>
+  );
+}

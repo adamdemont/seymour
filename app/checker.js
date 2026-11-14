@@ -55,13 +55,13 @@ export function fetchPage(job) {
 
 /* ------------------------------------------------------------------ one source */
 
-/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string }} Due */
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null }} Due */
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
 /**
  * Stores what a feed holds that the library doesn't have yet. Returns how many came in.
- * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null }} source section as the frame names it (articles)
+ * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null, readOnArrival?: number | null }} source section as the frame names it (articles)
  * @param {any} feed what the fetch worker parsed
  */
 export async function storeNew(source, feed, now = Date.now()) {
@@ -89,6 +89,8 @@ export async function storeNew(source, feed, now = Date.now()) {
   // An item deleted for good stays deleted, even while its source still lists it.
   const gone = new Set(/** @type {{ key: string }[]} */ (await library.query('checker.deleted', { keys: changes.map((c) => c.k) })).map((r) => r.key));
   const fresh = changes.filter((c) => !gone.has(c.k));
+  // Its rule: what arrives is already read (6.5).
+  if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
   return fresh.length;
 }
@@ -105,13 +107,13 @@ export async function checkSource(s) {
     return { ok: false, code: r.code, added: 0 };
   }
   const added = r.status === 304 ? 0 : await storeNew(s, r.feed, now);
-  await noteChecked(s.key, r, now, s);
+  await noteChecked(s.key, r, now, s, s.checkEvery ? s.checkEvery * MINUTE : EVERY);
   return { ok: true, added };
 }
 
-/** A check that worked: fine, when, and the site's caching headers for next time. @param {string} key @param {any} r @param {Partial<Due>} [was] */
-export function noteChecked(key, r, now = Date.now(), was = {}) {
-  return library.deviceWrite([{ table: 'Sources', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + EVERY,
+/** A check that worked: fine, when, and the site's caching headers for next time. @param {string} key @param {any} r @param {Partial<Due>} [was] @param {number} [every] until the next check */
+export function noteChecked(key, r, now = Date.now(), was = {}, every = EVERY) {
+  return library.deviceWrite([{ table: 'Sources', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + every,
     HttpETag: r.etag ?? was.etag ?? null, HttpLastModified: r.modified ?? was.modified ?? null } }]);
 }
 

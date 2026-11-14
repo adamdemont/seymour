@@ -227,3 +227,19 @@ test('muted words: added, in force until they expire, and removed', async () => 
   d.change(store.removeMutedWord(a.key));
   assert.equal(d.ops.query('muted.active', { now: NOW }).length, 0);
 });
+
+test('a source’s page: what you set for it, how often it posts, its latest, and its own words in the list', async () => {
+  const { d, plain, a3 } = await library();
+  d.change(store.editSource(plain.key, { name: ' Plainer Words ', checkEvery: 360, options: { fullText: 'Summary' }, rules: { readOnArrival: true, skip: ['short'] } }));
+  const s = d.ops.query('source.page', { key: plain.key, now: NOW });
+  assert.deepEqual([s.name, s.checkEvery, JSON.parse(s.options), JSON.parse(s.rules), s.items, s.unread, s.lastEightWeeks], ['Plainer Words', 360, { fullText: 'Summary' }, { readOnArrival: true, skip: ['short'] }, 1, 1, 1]);
+  assert.deepEqual(d.ops.query('source.latest', { key: plain.key }).map((r) => r.key), [a3.key]);
+  assert.deepEqual(d.ops.query('source.unreadKeys', { key: plain.key }).map((r) => r.key), [a3.key]);
+  assert.equal(d.ops.query('articles.item', { key: a3.key }).sourceFullText, 'Summary');
+  assert.equal(d.ops.query('articles.list', { source: plain.key })[0].sourceSkip, '["short"]');
+  const due = d.ops.query('checker.due', { now: Number.MAX_SAFE_INTEGER }).find((r) => r.key === plain.key);
+  assert.deepEqual([due.checkEvery, due.readOnArrival], [360, 1]);
+  d.change(store.editSource(plain.key, { options: {}, rules: null, checkEvery: null }));
+  const back = d.ops.query('source.page', { key: plain.key, now: NOW });
+  assert.deepEqual([back.options, back.rules, back.checkEvery], [null, null, null]);
+});

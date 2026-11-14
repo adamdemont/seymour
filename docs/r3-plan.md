@@ -42,7 +42,9 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
    muted words folding a row to one line (`db/v2/muted.js`); the Older than rule, which
    never hides a favorite.
 6. **The source page.** `/articles/source/:key`: latest posts, health, cadence, category,
-   rename, mute, unfollow, refresh rate, the full text choice, and Also by them.
+   rename, mute, unfollow, refresh rate, the full text choice, and the rules Mark read on
+   arrival and words that fold its posts. Also by them waits for People, and Make a task
+   from each new post waits for Tasks.
 7. **Reading extras.** I have N minutes (the reading budget), Listen (the browser's own
    speech), highlights and notes as Moments, export as Markdown or text, and reading stats.
 
@@ -83,5 +85,9 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
 - Older than (Settings > Sections) leaves out old articles that aren't favorites, except in
   a search. Muted words are kept in Settings > Reading, whole words by default, for good,
   a week or a month.
+- A source's name in the list opens its page (as in the prototype); the Source picker
+  and the page's Show all its posts filter the list to it.
+- Check it offers every 30 minutes, every hour (the usual), every 6 hours or once a day,
+  with a hint from how often it has posted over eight weeks. Unfollow leaves Undo.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.

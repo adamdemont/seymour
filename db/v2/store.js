@@ -67,6 +67,22 @@ export const sourceStatus = (/** @type {string | string[]} */ keys, /** @type {'
 export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }];
 
 /** Filing a source files its items, except those you filed yourself (a trigger on each device). */
+/**
+ * What you set for one source (6.5): its name, how often it's checked (minutes; empty =
+ * the refresh setting), its options (full text or summary) and rules (mark read on arrival,
+ * words that fold its posts). Options and rules are written whole.
+ * @param {string} sourceKey
+ * @param {{ name?: string, checkEvery?: number | null, options?: Record<string, any> | null, rules?: Record<string, any> | null }} v
+ */
+export function editSource(sourceKey, v) {
+  /** @type {Record<string, any>} */ const out = {};
+  if (v.name !== undefined) out.Name = v.name.trim();
+  if (v.checkEvery !== undefined) out.CheckEveryMinutes = v.checkEvery;
+  if (v.options !== undefined) out.Options = v.options && Object.keys(v.options).length ? JSON.stringify(v.options) : null;
+  if (v.rules !== undefined) out.Rules = v.rules && Object.keys(v.rules).length ? JSON.stringify(v.rules) : null;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Sources', k: sourceKey, v: out }]);
+}
+
 export const fileSource = (/** @type {string} */ sourceKey, /** @type {string | null} */ categoryKey) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { CategoryID: categoryKey } }];
 
 /* ------------------------------------------------------------------ items from a source */

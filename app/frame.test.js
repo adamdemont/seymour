@@ -439,10 +439,9 @@ test('Articles: unread newest first as a table, then rows; search, favorites, a 
   await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
   await page.fill('input[aria-label="Search articles"]', '');
   await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 3);
-  // A source's name filters to it.
-  await page.locator('.fr-art-table tbody tr', { hasText: 'On short sentences' }).locator('button', { hasText: 'Plain Words' }).click();
+  // The source picker.
+  await page.selectOption('select[aria-label="Source"]', seed.keys.plain);
   await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
-  assert.equal(await page.locator('select[aria-label="Source"]').inputValue(), seed.keys.plain);
   await page.selectOption('select[aria-label="Source"]', '');
   // Favorites: none yet, so nothing matches and Clear the filters puts them back.
   await page.locator('button', { hasText: 'Favorites' }).click();
@@ -669,10 +668,50 @@ test('Articles’ columns and filters: a column added and sorted, More filters, 
   await context.close();
 });
 
+test('A source’s page: rules, Check now, a new name, words that fold its posts, and Unfollow with Undo', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const notes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: served.origin + '/__feed.xml', format: 'RSS', now: NOW });
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', [...seed.changes, ...notes.changes]);
+  await lib('deviceWrite', [{ table: 'Sources', key: notes.key, values: { NextFetchAt: NOW + DAY } }]); // not due: it waits for Check now
+  // From a row's source, to its page.
+  await page.locator('.fr-art-table tbody tr', { hasText: 'On short sentences' }).locator('a', { hasText: 'Plain Words' }).click();
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('.fr-source__input'))?.value === 'Plain Words');
+  assert.match(new URL(page.url()).pathname, /^\/articles\/source\//);
+  await page.goto(served.origin + `/articles/source/${encodeURIComponent(notes.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-source :text("Nothing from it yet.")');
+  // Mark read on arrival, then Check now: its posts come in read.
+  await page.locator('label:has-text("Mark read on arrival") input').check();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.waitForSelector('.fr-source .fr-rows li:has-text("Field note 3")');
+  assert.ok((await entries(page, '.fr-source .fr-rows__meta')).every((m) => m.endsWith('Read')), 'they arrived read');
+  // A new name.
+  await page.fill('.fr-source__input', 'Field Notes Weekly');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.name === 'Field Notes Weekly'), notes.key);
+  // Words that fold its posts, then all its posts in Articles.
+  await page.fill('.fr-source__skip', 'note 2');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => JSON.parse(r.rules).skip?.[0] === 'note 2'), notes.key);
+  await page.locator('button', { hasText: 'Show all its posts' }).click();
+  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “note 2” · Field Notes Weekly")');
+  assert.equal(await page.locator('.fr-art-table tbody th a').count(), 2);
+  // Unfollow, from its page; Undo brings it back.
+  await page.goto(served.origin + `/articles/source/${encodeURIComponent(notes.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.fr-source button', { hasText: 'Unfollow' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Unfollowed Field Notes Weekly")');
+  assert.equal(new URL(page.url()).pathname, '/articles');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.trashedAt === null), notes.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
