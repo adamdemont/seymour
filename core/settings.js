@@ -33,6 +33,9 @@ import { customOf, paintColors } from './custom-themes.js';
  * @property {(value: unknown) => Promise<unknown>} [changed] what the change does to what's already in the library (Shorts moving when the Shorts setting changes), run once, on the device where you changed it; other devices get what it changed through sync
  */
 
+/** The fonts Seymour serves itself (design/tokens.json), then the device's own. */
+export const BUILT_IN_FONTS = ['atkinson', 'literata', 'sans', 'serif', 'mono'];
+
 /** @type {readonly SettingDef[]} */
 export const SETTINGS = [
   // Appearance (0.8.5, 0.8.10): the whole section stays on this device by default.
@@ -42,12 +45,13 @@ export const SETTINGS = [
   { key: 'theme_night', section: 'appearance', type: 'choice', fallback: 'midnight', options: THEMES },
   { key: 'night_from', section: 'appearance', type: 'time', fallback: '20:00' },
   { key: 'night_until', section: 'appearance', type: 'time', fallback: '07:00' },
-  // Fonts (0.8.7, v0.5): Ubuntu ships with Seymour; a Google Font is fetched through the
-  // relay and kept on the device (core/fonts.js). The built-in fonts stand in until it's here.
-  { key: 'ui_font', section: 'appearance', type: 'choice', fallback: 'ubuntu', options: ['ubuntu', 'sans', 'serif', 'mono'], yields: { to: 'hyperlegible_font', when: true, value: 'google:Atkinson Hyperlegible' } },
-  { key: 'reading_font', section: 'appearance', type: 'choice', fallback: 'ubuntu', options: ['ubuntu', 'sans', 'serif', 'mono'], yields: { to: 'hyperlegible_font', when: true, value: 'google:Atkinson Hyperlegible' } },
+  // Fonts (0.8.7, v0.5, R2): Atkinson Hyperlegible Next and Literata ship with Seymour (Ubuntu
+  // did until R2, and reads as the built-in default); a Google Font is fetched through the
+  // relay and kept on the device (core/fonts.js). The device's fonts stand in until it's here.
+  { key: 'ui_font', section: 'appearance', type: 'choice', fallback: 'atkinson', options: BUILT_IN_FONTS, migrate: (v) => (v === 'ubuntu' ? 'atkinson' : v), yields: { to: 'hyperlegible_font', when: true, value: 'atkinson' } },
+  { key: 'reading_font', section: 'appearance', type: 'choice', fallback: 'literata', options: BUILT_IN_FONTS, migrate: (v) => (v === 'ubuntu' ? 'literata' : v), yields: { to: 'hyperlegible_font', when: true, value: 'atkinson' } },
   { key: 'ui_font_fallback', section: 'appearance', type: 'choice', fallback: 'sans', options: ['sans', 'serif', 'mono'] },
-  { key: 'reading_font_fallback', section: 'appearance', type: 'choice', fallback: 'sans', options: ['sans', 'serif', 'mono'] },
+  { key: 'reading_font_fallback', section: 'appearance', type: 'choice', fallback: 'serif', options: ['sans', 'serif', 'mono'] },
   { key: 'keep_fonts', section: 'appearance', type: 'switch', fallback: true },
   // Layout (0.8.9). Text size was a percentage until v0.5; it's the body text's pixels now.
   { key: 'text_size', section: 'appearance', type: 'number', fallback: 15, min: 12, max: 22, step: 1, unit: 'pixels', migrate: (v) => (Number(v) > 30 ? Math.round(Number(v) * 0.15) : v) },

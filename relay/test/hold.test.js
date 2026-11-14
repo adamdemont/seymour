@@ -35,7 +35,7 @@ test('the privacy policy, terms and the relay stay reachable on seymourfeeds.com
   served.length = 0;
   const privacy = await get('https://seymourfeeds.com/privacy');
   assert.equal(await privacy.text(), 'page /privacy');
-  for (const path of ['/terms', '/terms.html', '/legal.css', '/fonts/ubuntu-latin-400-normal.woff2', '/soon/lockup.svg', '/favicon.svg']) {
+  for (const path of ['/terms', '/terms.html', '/legal.css', '/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', '/soon/lockup.svg', '/favicon.svg']) {
     await get(`https://seymourfeeds.com${path}`);
     assert.ok(served.includes(path), path);
   }

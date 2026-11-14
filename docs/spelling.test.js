@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 // .claude holds other checkouts of this repository (an agent's worktree), not more of it.
 const SKIP = new Set(['node_modules', '.git', '.wrangler', 'vendor', 'lib', 'dist', '.claude']);
 const TEXT = /\.(md|js|mjs|html|css|json|jsonc|txt)$/;
-const IGNORE_FILES = new Set(['package-lock.json', 'docs/spelling.test.js', 'db/logs.test.js', 'app/public/fonts/LICENSE-Ubuntu.txt']);
+const IGNORE_FILES = new Set(['package-lock.json', 'docs/spelling.test.js', 'db/logs.test.js', 'app/public/fonts/LICENSE-AtkinsonHyperlegibleNext.txt', 'app/public/fonts/LICENSE-Literata.txt', 'app/public/fonts/LICENSE-Fraunces.txt']);
 
 const ise = 'recogni|priori|customi|summari|optimi|minimi|maximi|apologi|reali|utili|finali|initiali|normali|seriali|authori|categori|synchroni|visuali|organi';
 const BRITISH = new RegExp(`\\b(licence|colours?|coloured|favourites?|behaviours?|centres?|catalogues?|cancell(ed|ing)|labell(ed|ing)|travell(ed|ing|er)|modell(ed|ing)|analys(e|ed|ing)|programmes?|defence|honour|grey|whilst|amongst|(${ise})s(e|ed|es|ing|ation|ations))\\b`, 'i');
