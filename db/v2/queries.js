@@ -195,6 +195,34 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // ------------------------------------------------------------------ checking and adding
+  // The sources due a check on this device (app/next/checker.js): followed, read from a
+  // feed or a calendar, and never checked or due by now. API and web-page sources are read
+  // by their sections' own fetchers.
+  'checker.due': {
+    sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
+        HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health
+      FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND Format NOT IN ('API', 'Web page') AND coalesce(NextFetchAt, 0) <= ?
+      ORDER BY coalesce(NextFetchAt, 0)`,
+    tables: ['Sources'],
+    bind: (p) => [p.now],
+    shape: 'rows',
+  },
+  // What a source already brought, by the id its feed gives each entry.
+  'checker.known': {
+    sql: 'SELECT b.ExternalID AS id FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)',
+    tables: ['Items', 'ItemBodies'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
+  // Add: a source you already follow at this address.
+  'frame.sourceByAddress': {
+    sql: 'SELECT Key AS key, lower(Section) AS section FROM Sources WHERE Address = ? AND TrashedAt IS NULL',
+    tables: ['Sources'],
+    bind: (p) => [p.address],
+    shape: 'row',
+  },
+
   // ------------------------------------------------------------------ settings
   // Every setting you changed: the library's, then this device's own (device 1).
   'settings.all': {

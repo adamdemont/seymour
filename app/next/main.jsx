@@ -13,6 +13,7 @@ import { effect } from '@preact/signals';
 import { startPrefs, pref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
+import { startChecking, checkDue } from './checker.js';
 
 setCatalog('en-US', en);
 // Daylight or Midnight: as the device is set, or as Appearance says.
@@ -33,6 +34,7 @@ effect(() => {
   if (openedBare && route.value.path === '/home' && to !== '/home') navigate(to, { replace: true });
 });
 startTrashEmptying();
+startChecking();
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library };
+/** @type {any} */ (window).seymour = { library, checkDue };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));

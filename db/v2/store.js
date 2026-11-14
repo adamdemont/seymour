@@ -42,8 +42,8 @@ const bool = (/** @type {any} */ v) => (v ? 1 : 0);
 /**
  * Following a source: its key comes from the address it was first added with, so two
  * devices that follow the same address make one source.
- * @param {{ section: string, kind: string, name: string, address: string, format: string, website?: string, platform?: string,
- *   platformId?: string, imageUrl?: string, categoryKey?: string | null, fetchScope?: string, fetchLatest?: number, now: number }} s
+ * @param {{ section: string, kind: string, name: string, address: string, format: string, website?: string | null, platform?: string | null,
+ *   platformId?: string | null, imageUrl?: string | null, categoryKey?: string | null, fetchScope?: string, fetchLatest?: number, now: number }} s
  * @returns {Promise<{ key: string, changes: Change[] }>}
  */
 export async function followSource(s) {

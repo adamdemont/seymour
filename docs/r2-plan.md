@@ -63,6 +63,17 @@ The order is:
    category and tag writes.
 4. Switch the app over and delete version 1.
 
+## Reading sources in the frame (decided November 14)
+
+So device checkpoint 1 has something real in it, R2 reads feeds and calendars itself:
+`app/next/checker.js` reads each source that's due through the fetch worker, maps new
+entries with `db/v2/from-feed.js` and stores them with `db/v2/store.js`; health, when it
+was checked and the site's caching headers are this device's own. Add finds the feed at a
+pasted link and follows it in the section `sectionOf` guesses (you can change it); Bring
+your stuff reads an OPML file. Each section's slice (R3 to R7) adds what its own fetcher
+knows (full text, a video's length, a post's thread) on top. Known gap until R3: an item
+deleted for good comes back if its feed still lists it.
+
 ## Writing goes through the write layer
 
 Every screen writes through `db/v2/store.js`, which already covers following, storing what
