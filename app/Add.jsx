@@ -194,7 +194,7 @@ export function AddSheet() {
     setError(null);
     try {
       const r = await fetchFeed({ url, fresh: true });
-      if (!r.ok || !r.feed) { setError('unreachable'); return; }
+      if (!r.ok || !r.feed) { console.error('Add', r.code, r.reason); setError('unreachable'); return; }
       setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null }));
       setPhase('done');
     } catch (err) {

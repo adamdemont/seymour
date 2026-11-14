@@ -7,6 +7,10 @@
 //   GET  /api/fetch?url=...   the same, for images and media players, which can only GET
 //   POST /api/fetch-batch     up to 12 small feeds in one request, for routine checks
 //
+// One exception to passing things straight through: a YouTube channel's or playlist's feed
+// that YouTube refuses to send here is answered from the YouTube Data API instead
+// (youtube-feed.js).
+//
 // Seymour runs on Cloudflare's free plan, which allows 100,000 relay requests a day across
 // everyone and 10 ms of computing per request. Both routes are built around those limits.
 //
@@ -41,6 +45,7 @@
 
 import { safeFetch, FetchProblem, LIMITS } from './fetcher.js';
 import { RefusedAddress } from './address.js';
+import { youtubeStandIn, youtubeFeedAsk } from './youtube-feed.js';
 
 // maxItems, feedBytes and totalBytes keep a batch within the free plan's 10 ms (see above).
 // subrequests: Cloudflare's 50 outside requests per relay request, less a margin; every
@@ -79,14 +84,35 @@ async function askedFor(request) {
 
 const text = (v) => (typeof v === 'string' && v ? v : undefined);
 
-export async function fetchOne(request) {
+// YouTube's own feed refused or failed (see youtube-feed.js): worth asking the API instead.
+const youtubeFailed = (url, status) => Boolean(youtubeFeedAsk(url)) && (status == null || status === 404 || status >= 500);
+
+/** The stand-in for a YouTube feed, answered like a feed the site sent. */
+function standInAnswer(atom, url, t0) {
+  return new Response(atom, {
+    status: 200,
+    headers: {
+      'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store',
+      'x-seymour-status': '200', 'x-seymour-final-url': url, 'x-seymour-redirects': '0', 'x-seymour-ms': String(Date.now() - t0), 'x-seymour-cache': 'youtube-api',
+      'access-control-expose-headers': 'x-seymour-status, x-seymour-final-url, x-seymour-redirects, x-seymour-ms, x-seymour-cache, etag, last-modified, content-range',
+    },
+  });
+}
+
+export async function fetchOne(request, env = {}, ctx = null) {
   const t0 = Date.now();
+  const origin = new URL(request.url).origin;
+  let asked = null;
   try {
-    const asked = await askedFor(request);
+    asked = await askedFor(request);
     const { response, finalUrl, redirects } = await safeFetch(asked.url, {
       etag: text(asked.etag), modified: text(asked.modified),
       range: request.headers.get('range') || undefined, cacheTtl: asked.fresh ? 0 : BATCH.cacheTtl,
     });
+    if (youtubeFailed(asked.url, response.status)) {
+      const atom = await youtubeStandIn(asked.url, env, ctx, origin);
+      if (atom) { response.body?.cancel(); return standInAnswer(atom, asked.url, t0); }
+    }
     const headers = new Headers({
       'cache-control': 'no-store',
       'x-seymour-status': String(response.status),
@@ -103,6 +129,10 @@ export async function fetchOne(request) {
       headers,
     });
   } catch (e) {
+    if (asked?.url && !(e instanceof RefusedAddress) && youtubeFailed(asked.url, null)) {
+      const atom = await youtubeStandIn(asked.url, env, ctx, origin);
+      if (atom) return standInAnswer(atom, asked.url, t0);
+    }
     return json(problem(e), e instanceof RefusedAddress || e.code === 'invalid' ? 400 : 502);
   }
 }
@@ -163,7 +193,8 @@ function head(kind, index, length) {
   return h;
 }
 
-export async function fetchBatch(request, ctx) {
+export async function fetchBatch(request, ctx, env = {}) {
+  const origin = new URL(request.url).origin;
   let items;
   try {
     const body = await request.json();
@@ -198,8 +229,27 @@ export async function fetchBatch(request, ctx) {
         const item = items[i] || {};
         const t0 = Date.now();
         let bytes = 0;
+        let started = false;
+        // YouTube wouldn't send its feed: the API's videos in its shape, if there's a subrequest left.
+        const standIn = async () => {
+          if (started || budget.left < 1) return false;
+          budget.left -= 1;
+          const atom = await youtubeStandIn(item.url, env, ctx, origin);
+          if (!atom) return false;
+          started = true;
+          bytes = atom.length;
+          await sendJson(KIND.start, i, { status: 200, finalUrl: item.url, redirects: 0, contentType: 'application/atom+xml; charset=utf-8', etag: '', modified: '', cache: 'youtube-api' });
+          await send(KIND.data, i, atom);
+          await sendJson(KIND.end, i, { bytes, ms: Date.now() - t0 });
+          return true;
+        };
         try {
           const { response, finalUrl, redirects } = await safeFetch(item.url, { etag: item.etag, modified: item.modified, cacheTtl: BATCH.cacheTtl, budget });
+          if (youtubeFailed(item.url, response.status)) {
+            response.body?.cancel();
+            if (await standIn()) continue;
+          }
+          started = true;
           await sendJson(KIND.start, i, {
             status: response.status, finalUrl, redirects: redirects.length,
             contentType: response.headers.get('content-type') || '', etag: response.headers.get('etag') || '',
@@ -233,6 +283,7 @@ export async function fetchBatch(request, ctx) {
           }
           await sendJson(KIND.end, i, { bytes, ms: Date.now() - t0 });
         } catch (e) {
+          if (!(e instanceof RefusedAddress) && youtubeFailed(item.url, null) && await standIn()) continue;
           await sendJson(KIND.end, i, { ...problem(e), bytes, ms: Date.now() - t0 });
         }
       }
