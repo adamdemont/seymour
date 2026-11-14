@@ -4,7 +4,6 @@ import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtub
 import { ajay, ajayRoute } from './ajay.js';
 import { pausedServices } from './paused.js';
 import { headers as appHeaders } from '../../security/csp.js';
-import { held, holding } from './hold.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -337,7 +336,6 @@ function withAppHeaders(response) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (held(url)) return withAppHeaders(await holding(request, env, url));
     if (url.pathname.startsWith('/api/')) return secured(await api(request, env, ctx, url));
     if (SPIKES.test(url.pathname)) return env.ASSETS.fetch(request);
     return withAppHeaders(await app(request, env, url));
