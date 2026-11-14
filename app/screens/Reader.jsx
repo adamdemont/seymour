@@ -12,12 +12,11 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref } from '../prefs.js';
 import { route, navigate, href } from '../router.js';
-import { listed, noteOpened, readMinutes, articlePath } from '../articles.js';
+import { listed, noteOpened, readMinutes, minutesWords, articlePath } from '../articles.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
-import { minutesWords } from './Articles.jsx';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -40,11 +39,11 @@ function depth(main, text) {
   return Math.max(0, Math.min(1000, Math.round((seen / Math.max(1, text.offsetHeight)) * 1000)));
 }
 
-/** The article's text, its progress kept as you scroll. @param {{ a: any, html: string | null, onDepth: (n: number) => void }} props */
-function Body({ a, html, onDepth }) {
+/** The article's text, its progress kept as you scroll. @param {{ a: any, html: string | null, onDepth: (n: number) => void, scroller: () => HTMLElement | null }} props */
+function Body({ a, html, onDepth, scroller }) {
   const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
   useEffect(() => {
-    const main = document.getElementById('fr-main');
+    const main = scroller();
     const text = ref.current;
     if (!main || !text) return undefined;
     let saved = a.progress ?? 0;
@@ -76,8 +75,20 @@ function Body({ a, html, onDepth }) {
   );
 }
 
+const mainArea = () => document.getElementById('fr-main');
+
+/** The reader as a screen of its own: /articles/item/:key. */
 export function ReaderScreen() {
   const key = route.value.params.id;
+  return <ArticleView articleKey={key} go={(k) => navigate(articlePath(k), { replace: true })} scroller={mainArea} />;
+}
+
+/**
+ * One article, on its own screen or beside the list (the Reader view).
+ * @param {{ articleKey: string, go: (key: string) => void, scroller: () => HTMLElement | null, inline?: boolean }} props
+ *   go: moves to another article in the list; scroller: what scrolls the text
+ */
+export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = false }) {
   const q = useQuery('articles.item', { key });
   const a = /** @type {any} */ (q.result.value);
   const [fetching, setFetching] = useState(false);
@@ -88,7 +99,7 @@ export function ReaderScreen() {
   const at = list.indexOf(key);
   const prev = at > 0 ? list[at - 1] : null;
   const next = at !== -1 && at !== list.length - 1 ? list[at + 1] : null;
-  const go = (/** @type {string | null} */ k) => { if (k) navigate(articlePath(k), { replace: true }); };
+  const go = (/** @type {string | null} */ k) => { if (k) moveTo(k); };
 
   const fetchWhole = async () => {
     if (!a?.url) return;
@@ -106,8 +117,8 @@ export function ReaderScreen() {
     if (!a || marked.current === a.key) return;
     marked.current = a.key;
     setFailed(false);
-    // Focus moves to the title, for a screen reader, unless you're in the panel or the bar.
-    if (!document.activeElement?.closest('.fr-panel, .fr-tabbar')) document.getElementById('fr-title')?.focus({ preventScroll: true });
+    // On its own screen, focus moves to the title for a screen reader, unless you're in the panel or the bar.
+    if (!inline && !document.activeElement?.closest('.fr-panel, .fr-tabbar')) document.getElementById('fr-title')?.focus({ preventScroll: true });
     noteOpened(a.key);
     if (!a.readAt) library.change(store.markRead(a.key, Date.now()));
     if (wantsWhole(a) && !tried.has(a.key)) fetchWhole();
@@ -117,22 +128,25 @@ export function ReaderScreen() {
   const unread = () => { library.change(store.markRead(a.key, null)); say(t('frame.reader.markedUnread')); };
   const openSite = () => { if (a?.url) window.open(a.url, '_blank', 'noopener,noreferrer'); };
 
-  // The reader's keys: j and k move on, o opens the site, s favorites, m marks unread.
+  // The reader's keys: j and k move on, o opens the site, s favorites, m marks unread. One
+  // listener for the reader's life, reading the latest of everything, so a key pressed
+  // while the next article loads isn't lost.
+  const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
+  latest.current = { j: () => go(next), k: () => go(prev), ...(a ? { o: openSite, s: favorite, m: unread } : {}) };
   useEffect(() => {
-    if (!a) return undefined;
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
-      const act = { j: () => go(next), k: () => go(prev), o: openSite, s: favorite, m: unread }[e.key];
+      const act = latest.current[e.key];
       if (act) { e.preventDefault(); act(); }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [a, next, prev]);
+  }, []);
 
   // A swipe across moves on, on a phone.
   useEffect(() => {
-    const main = document.getElementById('fr-main');
-    if (!main) return undefined;
+    const main = scroller();
+    if (!main || inline) return undefined;
     let x = 0; let y = 0;
     const start = (/** @type {TouchEvent} */ e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; };
     const end = (/** @type {TouchEvent} */ e) => {
@@ -149,7 +163,7 @@ export function ReaderScreen() {
   if (a === null || a.inTrash) {
     return (
       <div class="fr-screen">
-        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.reader.gone')}</h1>
+        {!inline && <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.reader.gone')}</h1>}
         <Empty title={t('frame.reader.gone')} text={t('frame.reader.goneText')}>
           <a class="fr-btn" href={href('/articles')}>{t('frame.reader.toList')}</a>
         </Empty>
@@ -164,10 +178,10 @@ export function ReaderScreen() {
   const m = readMinutes(words);
   const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
   return (
-    <article class="fr-screen fr-reader" aria-labelledby="fr-title">
+    <article class={inline ? 'fr-reader fr-reader--inline' : 'fr-screen fr-reader'} aria-labelledby={inline ? 'fr-reader-title' : 'fr-title'}>
       <div class="fr-reader__bar">
         <div class="fr-toolbar">
-          <a class="fr-btn fr-btn--quiet fr-reader__back" href={href('/articles')}><Icon name="back" />{t('frame.section.articles')}</a>
+          {!inline && <a class="fr-btn fr-btn--quiet fr-reader__back" href={href('/articles')}><Icon name="back" />{t('frame.section.articles')}</a>}
           {at >= 0 && (
             <>
               <button type="button" class="fr-iconbtn" aria-label={t('frame.reader.prev')} disabled={!prev} onClick={() => go(prev)}><Icon name="prev" /></button>
@@ -187,7 +201,9 @@ export function ReaderScreen() {
       </div>
       <header class="fr-reader__head">
         <p class="fr-reader__kind">{a.sourceName ?? t('frame.articles.yours')}</p>
-        <h1 class="fr-reader__title" id="fr-title" tabIndex={-1}>{a.title}</h1>
+        {inline
+          ? <h2 class="fr-reader__title" id="fr-reader-title">{a.title}</h2>
+          : <h1 class="fr-reader__title" id="fr-title" tabIndex={-1}>{a.title}</h1>}
         <p class="fr-reader__byline">
           {a.author && <span>{a.author}</span>}
           <time dateTime={new Date(a.publishedAt).toISOString()}>{exact(a.publishedAt)}</time>
@@ -196,7 +212,7 @@ export function ReaderScreen() {
       </header>
       {a.paywalled ? <p class="fr-reader__note">{t('frame.reader.paywall')}</p> : null}
       {fetching && <p class="fr-reader__note" role="status">{t('frame.reader.fetching')}</p>}
-      <Body key={a.key} a={a} html={html} onDepth={setShown} />
+      <Body key={a.key} a={a} html={html} onDepth={setShown} scroller={scroller} />
       {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}
       <div class="fr-reader__foot">
         {failed && <p class="fr-reader__note" role="status">{t('frame.reader.failed')}</p>}

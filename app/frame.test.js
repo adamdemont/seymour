@@ -575,6 +575,49 @@ test('Add one article from a link: fetched, a favorite, its blog followed too wi
   await context.close();
 });
 
+test('Articles’ other views: cards, a magazine, the reader beside the list, and a digest that marks read as you scroll past', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 1280, height: 640 });
+  const seed = await seedChanges();
+  const more = await Promise.all(Array.from({ length: 10 }, (_, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `v${i}`, title: `Long read ${i + 1}`, publishedAt: NOW - (20 + i) * 3600_000, summary: `<p>${'Words to read down the page. '.repeat(30)}</p>`, imageUrl: i === 0 ? served.origin + '/icons/icon-192.png' : null }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...more.map((m) => m.change)]);
+  await page.waitForSelector('.fr-art-table tbody tr');
+  const view = async (/** @type {string} */ name, /** @type {string} */ sel) => { await page.locator(`.fr-art-views [role="radio"][aria-label="${name}"]`).click(); await page.waitForSelector(sel); };
+  await view('Cards', '.fr-art-cards .fr-art-card');
+  assert.equal(await page.locator('.fr-art-card').count(), 13);
+  await view('Magazine', '.fr-art-card--lead');
+  assert.equal(await page.locator('.fr-art-card--lead .fr-art-card__title a').innerText(), 'Seeing the Ring Nebula');
+  // The reader beside the list: picking a row shows it there, without leaving the list.
+  await view('Reader', '.fr-art-split__pane .fr-reader__title');
+  assert.equal(await page.locator('.fr-art-split__pane .fr-reader__title').innerText(), 'Seeing the Ring Nebula');
+  await page.locator('.fr-art-split__list a', { hasText: 'On short sentences' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-art-split__pane .fr-reader__title')?.textContent === 'On short sentences');
+  assert.equal(new URL(page.url()).pathname, '/articles');
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => document.querySelector('.fr-art-split__pane .fr-reader__title')?.textContent === 'Long read 1');
+  assert.equal(await page.locator('.fr-art-split__list [aria-current="true"]').innerText(), 'Long read 1');
+  // The digest: scrolling past the first two marks them read; the rest stay unread.
+  await view('Digest', '.fr-art-dig');
+  const unread = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.totals').then((r) => r.unread));
+  const before = await unread();
+  await page.evaluate(() => {
+    const main = /** @type {HTMLElement} */ (document.getElementById('fr-main'));
+    const third = /** @type {HTMLElement} */ (document.querySelectorAll('.fr-art-dig')[2]);
+    main.scrollTo(0, third.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop + 4);
+  });
+  await page.waitForFunction((b) => /** @type {any} */ (window).seymour.library.query('articles.totals').then((r) => r.unread <= b - 2), before);
+  assert.ok(await unread() >= before - 3, 'only what was scrolled past');
+  // Other views don't mark read by scrolling.
+  await view('Rows', '.fr-art-rows li');
+  await page.waitForTimeout(1000); // what the digest had counted lands as it closes
+  const after = await unread();
+  await page.evaluate(() => { const m = /** @type {HTMLElement} */ (document.getElementById('fr-main')); m.scrollTo(0, m.scrollHeight); });
+  await page.waitForTimeout(1200);
+  assert.equal(await unread(), after);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -609,8 +652,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
       }
-      // Articles' Add: its two ways in, then the one-article form.
+      // Articles' other views, then its Add: two ways in, then the one-article form.
       if (path === '/articles' && width === 1280) {
+        for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
+          await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+          await page.waitForTimeout(250);
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Articles ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        }
         const dialog = async (/** @type {string} */ what) => {
           const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
           assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);

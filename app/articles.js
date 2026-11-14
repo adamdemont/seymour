@@ -4,6 +4,7 @@
 // time from a word count.
 
 import { signal } from '@preact/signals';
+import { t } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 
 /** About how many words a minute, for read time (modules/articles.md). */
@@ -11,6 +12,12 @@ export const WORDS_A_MINUTE = 230;
 
 /** Minutes to read this many words: at least 1, or null with no count. */
 export const readMinutes = (/** @type {number | null | undefined} */ words) => (words ? Math.max(1, Math.round(words / WORDS_A_MINUTE)) : null);
+
+/** Minutes as words: "12 min", "1 hr 5 min". @param {number} m */
+export function minutesWords(m) {
+  if (m < 60) return t('frame.minutes', { n: m });
+  return t('frame.hours', { h: Math.floor(m / 60), m: m % 60 });
+}
 
 /** @typedef {{ unread: boolean, favorites: boolean, source: string, q: string, sort: string, asc: boolean, limit: number }} ArticleFilters */
 
@@ -22,6 +29,8 @@ export const setFilters = (/** @type {Partial<ArticleFilters>} */ v) => { filter
 
 /** The list's keys in order, as last shown, for the reader's next and previous. */
 export const listed = signal(/** @type {string[]} */ ([]));
+/** The article showing beside the list in the Reader view. */
+export const splitPick = signal(/** @type {string | null} */ (null));
 /** Articles opened from the list this session: they stay in it under Unread only. */
 export const opened = signal(/** @type {string[]} */ ([]));
 export const noteOpened = (/** @type {string} */ key) => { if (!opened.value.includes(key)) opened.value = [...opened.value, key]; };
