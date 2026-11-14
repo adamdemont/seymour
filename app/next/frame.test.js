@@ -375,6 +375,30 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
 });
 
 
+test('the keys: a number and g then a letter go to sections, ? opens help for the screen, a opens Add', { skip }, async () => {
+  const { page, context, errors } = await open('/next/following');
+  await page.locator('body').click();
+  await page.keyboard.press('7');
+  await page.waitForFunction(() => location.pathname === '/next/articles');
+  await page.keyboard.press('g');
+  await page.keyboard.press('l');
+  await page.waitForFunction(() => location.pathname === '/next/journal');
+  await page.goto(served.origin + '/next/trash', { waitUntil: 'networkidle' });
+  await page.locator('body').click();
+  await page.keyboard.press('?');
+  await page.waitForSelector('dialog[open] #fr-help-title');
+  assert.match(await page.locator('dialog[open]').innerText(), /What you deleted waits here/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('a');
+  await page.waitForSelector('dialog[open] #fr-add-title');
+  // Typing in a field is typing, not keys.
+  await page.locator('dialog[open] input').type('g/7');
+  assert.equal(await page.locator('dialog[open] input').inputValue(), 'g/7');
+  assert.equal(new URL(page.url()).pathname, '/next/trash');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -397,11 +421,16 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         assert.deepEqual(found, []);
         if (width === 760) break;
       }
-      // The Add sheet, open over the frame.
+      // The help sheet and the Add sheet, open over the frame.
       if (path === '/next/home' && width !== 760) {
+        await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
+        await page.waitForSelector('dialog[open]');
+        const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
+        await page.keyboard.press('Escape');
         await page.locator('button[aria-label="Add"]:visible').first().click();
         await page.waitForSelector('dialog[open]');
-        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
       }
       await context.close();

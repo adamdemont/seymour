@@ -12,6 +12,7 @@ import { useQuery } from './library.js';
 import { pref, setPref } from './prefs.js';
 import { useAttention } from './attention.js';
 import { addOpen } from './Add.jsx';
+import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
 import { SECTIONS, FIXED, contentOrder, moved } from './sections.js';
 
@@ -409,6 +410,7 @@ export function Panel() {
       <div class="fr-panel__foot">
         <StatusLine />
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} title={t('frame.add.title')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
+        <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} title={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
         {attention > 0 && (
           <a class="fr-iconbtn fr-icons-only fr-attention" href={href('/needs-attention')} aria-label={t('frame.status.attention', { n: attention })} title={t('frame.status.attention', { n: attention })}>
             <Icon name="warn" />
