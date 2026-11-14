@@ -10,6 +10,7 @@ import './frame.css';
 import { Frame } from './Frame.jsx';
 import { library } from './library.js';
 import { startPrefs } from './prefs.js';
+import { startTrashEmptying } from './trash.js';
 
 setCatalog('en-US', en);
 // Daylight or Midnight, as the device is set; Settings' Appearance comes with its screen.
@@ -18,6 +19,7 @@ const theme = () => { document.documentElement.dataset.theme = dark.matches ? 'm
 theme();
 dark.addEventListener('change', theme);
 startPrefs();
+startTrashEmptying();
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));

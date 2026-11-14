@@ -11,12 +11,14 @@ export const DEFAULTS = {
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
   'panel.showCounts': true,
   'panel.childOrder': {}, // your order for a list in the panel, by list: category keys, tag keys, source keys
+  'trash.emptyAfterDays': 30, // 0 = never on its own
 };
 export const DEVICE_DEFAULTS = {
   'panel.tab': 'sections',
   'panel.width': 260,
   'panel.collapsed': false,
   'panel.folds': {}, // what you folded or opened: a section, a category, a source group
+  'attention.snoozed': {}, // Needs attention: a source's key → snoozed until; its health is this device's, so is this
 };
 
 /** @type {import('@preact/signals').Signal<Record<string, any>>} */

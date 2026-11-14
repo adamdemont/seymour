@@ -10,6 +10,7 @@ import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { useQuery } from './library.js';
 import { pref, setPref } from './prefs.js';
+import { useAttention } from './attention.js';
 import { route, href } from './router.js';
 import { SECTIONS, FIXED, contentOrder, moved } from './sections.js';
 
@@ -353,7 +354,7 @@ export function PanelTabs({ where }) {
 
 /** Sync state and Needs attention (screens.md, The status line). */
 export function StatusLine() {
-  const attention = useQuery('frame.needsAttentionCount').result.value ?? 0;
+  const attention = useAttention().open.length;
   return (
     <div class="fr-status">
       <span class="fr-status__sync is-off" aria-hidden="true" />
@@ -370,7 +371,7 @@ export function StatusLine() {
 /** The panel beside the main area, on a tablet or a computer. */
 export function Panel() {
   const collapsed = !!pref('panel.collapsed');
-  const attention = useQuery('frame.needsAttentionCount').result.value ?? 0;
+  const attention = useAttention().open.length;
   const startResize = (/** @type {PointerEvent} */ e) => {
     const handle = /** @type {HTMLElement} */ (e.currentTarget);
     handle.setPointerCapture(e.pointerId);
