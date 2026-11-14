@@ -25,7 +25,7 @@ step 5, and nothing else merges while he tests.
    calendar: an .ics file, Google Calendar and Outlook links; Settings can make Going add
    it. Reminders (None, at the start, 15 minutes, 1 hour, 1 day before; the default in
    Settings), shown while Seymour is open and as a system notification when allowed; quiet
-   hours wait. Repeating events: this date or the whole series. Past events: You went,
+   hours wait. Past events: You went,
    with a note. A changed or canceled event you're going to goes in Needs attention.
 3. **More views.** Week and Month (dated tasks join them in R8), Cards, a Year grid with
    On this day, and Free this weekend? (the next weekend's events with no clash against
@@ -47,8 +47,11 @@ Device checkpoint 4 comes after step 5.
 ## Decided here (Adam reviews later)
 
 - Dates come from `EventDates` only: a repeating event is one item with many dates, so
-  Going, a note or a favorite applies to the series unless you choose "this date only",
-  which makes that date its own item linked to the series.
+  Going, a note, a reminder or a favorite applies to every date, and its page says so.
+  "This date only" waits: it needs a date to become its own item linked to the series.
+- A calendar that changes an event is read as such: a moved time is Rescheduled (the old
+  time kept), its STATUS canceled is Canceled, a place swapped for a meeting link is Moved
+  online. One you're going to shows in Needs attention until you open it.
 - Reminders are this device's, kept in `EventDetails.Reminders` so they sync, and fire on
   whichever device is open at the time; Seymour has no push server, so a reminder for a
   closed app shows when it next opens (and the .ics it adds to your calendar carries its
