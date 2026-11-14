@@ -93,6 +93,17 @@ function serveDist() {
       res.end(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><title>Backyard Astronomy</title><link rel="alternate" href="https://www.youtube.com/channel/UCxyz"/>${entry('vid00000001', 'Finding Andromeda', 3600_000)}${entry('vid00000002', 'Cleaning a mirror', 2 * 3600_000)}${entry('vid00000003', 'Quick tip', 3 * 3600_000)}</feed>`);
       return;
     }
+    if (url.pathname === '/api/svc/marginalia/search') {
+      const here = `http://${req.headers.host}`;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ results: url.searchParams.get('q')?.toLowerCase().includes('field') ? [{ url: `${here}/__site`, title: 'Field Notes', description: 'Notes from the field' }] : [] }));
+      return;
+    }
+    if (url.pathname === '/api/svc/youtube/channel') {
+      res.writeHead(404, { 'content-type': 'application/json' });
+      res.end('{"error":"not_found"}');
+      return;
+    }
     if (url.pathname === '/api/svc/sponsorblock/segments') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify([{ videoID: 'vidsponsor1', segments: [{ category: 'sponsor', segment: [30, 50], UUID: 'x' }, { category: 'intro', segment: [0, 5], UUID: 'y' }] }]));
@@ -1069,6 +1080,32 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   await context.close();
 });
 
+test('Add by name: a blog found by its name then its feed, a show by its name followed straight away, and a name with nothing', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.fill('dialog[open] input.fr-input', 'nothing like it');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("Nothing by that name")');
+  // A blog by name: Marginalia finds the site, then its feed is found there.
+  await page.fill('dialog[open] input.fr-input', 'field notes');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] #fr-named-sites');
+  assert.match(await page.locator('dialog[open] .fr-named').innerText(), /Results from Marginalia Search/);
+  await page.locator('dialog[open] button', { hasText: 'Find its feeds' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Field Notes")');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Field Notes in Articles.")');
+  // A show by name, followed from the results.
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.fill('dialog[open] input.fr-input', 'night sky');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] #fr-named-shows');
+  await page.locator('dialog[open] #fr-named-shows ~ ul button, dialog[open] .fr-named section:has(#fr-named-shows) button', { hasText: 'Follow' }).first().click();
+  await page.waitForSelector('dialog[open] :text("Following Night Sky Radio in Podcasts.")');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'a handle YouTube doesn’t know is a plain 404');
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -1156,6 +1193,11 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         await page.waitForSelector('dialog[open]');
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
+        await page.fill('dialog[open] input.fr-input', 'field notes');
+        await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+        await page.waitForSelector('dialog[open] .fr-named');
+        const n = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(n.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add by name: ${v.id}`), []);
       }
       // Articles' other views, then its Add: two ways in, then the one-article form.
       if (path === '/articles' && width === 1280) {

@@ -2,6 +2,7 @@ import { fetchOne, fetchBatch } from './feeds.js';
 import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-index.js';
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
+import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { pausedServices } from './paused.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
@@ -100,6 +101,7 @@ function publicConfig(env) {
     box: env.BOX_CLIENT_ID ? { clientId: env.BOX_CLIENT_ID, ready: Boolean(env.BOX_CLIENT_SECRET) } : null,
     // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
     podcastIndex: { ready: podcastIndexReady(env) },
+    marginalia: { ready: marginaliaReady(env) },
     youtube: { ready: youtubeReady(env) },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
@@ -266,6 +268,13 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || (!own && !(await serviceAllowed(request, env, 'podcastIndex')))) return slowDown();
       return podcastIndexSearch(request, env, ctx, url, own);
+    }
+    if (url.pathname === '/api/svc/marginalia/search') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'marginalia', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'marginalia'))) return slowDown();
+      return marginaliaSearch(request, env, ctx, url);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

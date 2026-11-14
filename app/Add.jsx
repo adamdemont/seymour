@@ -18,6 +18,7 @@ import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
+import { isName, searchByName } from './name-search.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -73,6 +74,60 @@ export async function followFound(f) {
   return { name, added, key: s.key, section: f.section };
 }
 
+/**
+ * What a search by name found, by kind: sites to look in for feeds, shows and channels to follow.
+ * @param {{ named: Awaited<ReturnType<typeof searchByName>>, busy: string, onSite: (url: string) => void, onFollow: (url: string, section: string, platform: string | null) => void }} props
+ */
+function NamedResults({ named, busy, onSite, onFollow }) {
+  const host = (/** @type {string} */ u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+  return (
+    <div class="fr-named">
+      {named.channels.length > 0 && (
+        <section aria-labelledby="fr-named-channels">
+          <h3 class="fr-label" id="fr-named-channels">{t('frame.add.named.channels')}</h3>
+          <ul class="fr-rows">
+            {named.channels.map((c) => (
+              <li key={c.url} class="fr-rows__row">
+                {c.image ? <img class="fr-ep__art" src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-ep__art fr-ep__art--none" />}
+                <div class="fr-rows__body"><p class="fr-rows__title">{c.title}</p><p class="fr-rows__meta">{t('frame.add.named.youtube', { handle: c.handle })}</p></div>
+                <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(c.url, 'videos', 'YouTube')}>{busy === c.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {named.shows.length > 0 && (
+        <section aria-labelledby="fr-named-shows">
+          <h3 class="fr-label" id="fr-named-shows">{t('frame.add.named.shows')}</h3>
+          <ul class="fr-rows">
+            {named.shows.map((p) => (
+              <li key={p.url} class="fr-rows__row">
+                {p.image ? <img class="fr-ep__art" src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-ep__art fr-ep__art--none" />}
+                <div class="fr-rows__body"><p class="fr-rows__title">{p.title}</p><p class="fr-rows__meta">{[p.author, p.episodeCount ? t('frame.addPodcast.episodes', { n: p.episodeCount }) : null].filter(Boolean).join(' · ')}</p></div>
+                <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(p.url, 'podcasts', null)}>{busy === p.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {named.sites.length > 0 && (
+        <section aria-labelledby="fr-named-sites">
+          <h3 class="fr-label" id="fr-named-sites">{t('frame.add.named.sites')}</h3>
+          <ul class="fr-rows">
+            {named.sites.map((site) => (
+              <li key={site.url} class="fr-rows__row">
+                <div class="fr-rows__body"><p class="fr-rows__title">{site.title}</p><p class="fr-rows__meta">{[host(site.url), site.description].filter(Boolean).join(' · ')}</p></div>
+                <button type="button" class="fr-btn" onClick={() => onSite(site.url)}>{t('frame.add.named.findFeeds')}</button>
+              </li>
+            ))}
+          </ul>
+          <p class="fr-hint">{t('frame.add.named.credit')}</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
 export function AddSheet() {
   const open = addOpen.value;
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
@@ -84,7 +139,7 @@ export function AddSheet() {
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
   const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode'} */ ('feed'));
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -92,16 +147,42 @@ export function AddSheet() {
     if (!open && d.open) d.close();
   }, [open]);
   const close = () => { addOpen.value = null; };
+  const [named, setNamed] = useState(/** @type {Awaited<ReturnType<typeof searchByName>> | null} */ (null));
+  const [busy, setBusy] = useState('');
   const submit = async (/** @type {Event} */ e) => {
     e.preventDefault();
     if (!text.trim()) return;
     setPhase('finding');
     setError(null);
-    const r = await find(text.trim());
+    setNamed(null);
+    setFound([]);
+    // Words, not an address: search for it by name.
+    if (isName(text)) {
+      const n = await searchByName(text, addOpen.value?.section ?? null);
+      setNamed(n);
+      setError(!n.answered ? 'searchDown' : !n.sites.length && !n.shows.length && !n.channels.length ? 'noNames' : null);
+      setPhase('idle');
+      return;
+    }
+    await findAt(text.trim());
+  };
+  /** The feeds at an address, shown to follow. @param {string} address */
+  const findAt = async (address) => {
+    setPhase('finding');
+    const r = await find(address);
     const want = addOpen.value?.section;
     setFound(r.found.map((f) => (want && CONTENT.includes(want) ? { ...f, section: want } : f)));
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
+  };
+  /** Follows a show or a channel found by name, straight from its feed. @param {string} url @param {string} section @param {string | null} platform */
+  const followNamed = async (url, section, platform) => {
+    setBusy(url);
+    const r = await fetchFeed({ url, fresh: true });
+    setBusy('');
+    if (!r.ok || !r.feed) { setError('unreachable'); return; }
+    setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null }));
+    setPhase('done');
   };
   const follow = async (/** @type {Found} */ f) => {
     setDone(await followFound(f));
@@ -170,6 +251,7 @@ export function AddSheet() {
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
           {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
+          {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onFollow={followNamed} />}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>
               {found.map((f, i) => (
