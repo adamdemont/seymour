@@ -14,6 +14,7 @@ import { FROM_FEED, videoIdOf } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
+import { refreshEventDates } from './event-dates.js';
 
 const MINUTE = 60_000;
 const EVERY = 60 * MINUTE;
@@ -102,6 +103,8 @@ export async function storeNew(source, feed, now = Date.now()) {
   // Its rule: what arrives is already read (6.5).
   if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
+  // New or changed events: their dates.
+  if (section === 'Events' && fresh.length) await refreshEventDates(fresh.map((c) => /** @type {string} */ (c.k))).catch((e) => console.warn('Event dates', e));
   return fresh.length;
 }
 
@@ -177,7 +180,8 @@ export function startChecking() {
   effect(() => {
     if (library.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
     if (timer) return;
-    checkDue();
+    // Every event's dates, for the year around today (they move on as days pass), then checks.
+    refreshEventDates().catch((e) => console.warn('Event dates', e)).finally(() => checkDue());
     timer = window.setInterval(() => checkDue(), 5 * MINUTE);
   });
 }

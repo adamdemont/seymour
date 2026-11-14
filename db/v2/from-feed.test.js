@@ -43,6 +43,9 @@ test('an event: start, end, time zone, place, repeats, and "free" only when it s
   const ics = (/** @type {string} */ desc) => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:uid-7\r\nSUMMARY:Story time\r\nDTSTART;TZID=America/New_York:20261114T100000\r\nDTEND;TZID=America/New_York:20261114T110000\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;BYDAY=SA\r\nDESCRIPTION:${desc}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
   const e = eventFrom(parseFeed(ics('Free\\, all ages')).items[0], { now: NOW });
   assert.equal(e?.details?.TimeZone, 'America/New_York');
+  // 10 AM in New York, whatever zone this device is in.
+  assert.equal(new Date(/** @type {number} */ (e?.details?.StartsAt)).toISOString(), '2026-11-14T15:00:00.000Z');
+  assert.equal(/** @type {number} */ (e?.details?.EndsAt) - /** @type {number} */ (e?.details?.StartsAt), 3600_000);
   assert.equal(e?.details?.Place, 'Parkside Library');
   assert.equal(e?.details?.Recurrence, 'RRULE:FREQ=WEEKLY;BYDAY=SA');
   assert.equal(e?.details?.Cost, 'Free');

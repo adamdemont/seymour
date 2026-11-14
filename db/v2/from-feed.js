@@ -7,6 +7,8 @@
 // stored; the default here leaves it as it is, for tests. An entry a section can't use (an
 // episode with no audio, an event with no date) gives null, and the caller logs it.
 
+import { icalMoment, knownZone } from '../../core/recurrence.js';
+
 /** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
 /** @typedef {import('./store.js').Fetched} Fetched */
 
@@ -94,17 +96,31 @@ export function videoFrom(p, o) {
   return { ...common(p, o), kind, details: { Platform: v.platform, VideoID: v.id, DurationSeconds: p.duration } };
 }
 
+/** An iCalendar DURATION ("PT1H30M", "P1D") in ms. @param {string} v */
+export function isoDurationMs(v) {
+  const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(String(v).trim());
+  if (!m) return null;
+  const [, sign, w, d, h, mi, sec] = m;
+  const ms = ((+(w ?? 0) * 7 + +(d ?? 0)) * 86_400 + +(h ?? 0) * 3600 + +(mi ?? 0) * 60 + +(sec ?? 0)) * 1000;
+  return sign === '-' ? -ms : ms;
+}
+
 /** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string }} o @returns {Fetched | null} */
 export function eventFrom(p, o) {
   if (p.startTime == null) return null;
   const ical = /** @type {any} */ (p.extra.ical) ?? {};
   const f = common(p, o);
   const words = plain(`${f.summary ?? ''} ${f.content ?? ''}`);
+  // Placed in the event's own zone (TZID), not the device's (core/recurrence.js).
+  const zone = ical.zone ?? null;
+  const startsAt = (ical.start ? icalMoment(ical.start, zone)?.ms : null) ?? p.startTime;
+  const endsAt = (ical.end ? icalMoment(ical.end, ical.endZone ?? zone)?.ms : null) ?? p.endTime
+    ?? (ical.duration && isoDurationMs(ical.duration) ? startsAt + /** @type {number} */ (isoDurationMs(ical.duration)) : null);
   return {
     ...f,
     kind: 'Event',
     details: {
-      StartsAt: p.startTime, EndsAt: p.endTime, IsAllDay: p.allDay, TimeZone: ical.zone ?? null, Place: p.location,
+      StartsAt: startsAt, EndsAt: endsAt, IsAllDay: p.allDay, TimeZone: knownZone(zone) ?? zone, Place: p.location,
       Recurrence: ical.recurrence?.length ? ical.recurrence.join('\n') : null,
       // Only when the listing says so plainly: "free" as a word, not "free parking".
       Cost: /\bfree\b(?!\s+(parking|wi-?fi|coffee|snacks))/i.test(words) ? 'Free' : null,

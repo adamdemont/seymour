@@ -54,6 +54,17 @@ export const VIDEO_SORT = /** @type {Record<string, string>} */ ({
   length: 'coalesce(v.DurationSeconds, 0)',
 });
 
+/** What the Events table sorts by: each date an event happens on is a row. */
+export const EVENT_SORT = /** @type {Record<string, string>} */ ({
+  when: 'd.StartsAt',
+  title: 'i.Title COLLATE NOCASE',
+  where: "coalesce(e.Place, '') COLLATE NOCASE",
+  source: "coalesce(s.Name, '') COLLATE NOCASE",
+  cost: "coalesce(e.Cost, '') COLLATE NOCASE",
+  status: 'e.Status',
+  duration: 'coalesce(d.EndsAt - d.StartsAt, 0)',
+});
+
 /** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
 const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
@@ -367,6 +378,58 @@ export const QUERIES = {
   },
   // The Videos table (modules/videos.md, Table): unwatched by default, newest first, Shorts
   // left out unless asked for; Progress is seconds into the video.
+  // ------------------------------------------------------------------ Events (R5)
+  // Every event's start, zone and repeat rules, for working out its dates (app/event-dates.js).
+  'events.forDates': {
+    sql: `SELECT i.Key AS key, e.StartsAt AS startsAt, e.EndsAt AS endsAt, e.IsAllDay AS allDay, e.TimeZone AS zone, e.Recurrence AS recurrence
+      FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND (?1 IS NULL OR i.Key IN (SELECT value FROM json_each(?1)))`,
+    tables: ['Items', 'EventDetails'],
+    bind: (p) => [p.keys ? JSON.stringify(p.keys) : null],
+    shape: 'rows',
+  },
+  // Each date an event happens on in a range (lo: still on or ending after it; hi: starting
+  // before it), with what the table and the agenda show.
+  'events.list': {
+    sql: (p) => {
+      const dir = p.asc === false ? 'DESC' : 'ASC';
+      return `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
+          e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
+          e.Status AS status, e.PreviousStartsAt AS previousStartsAt, e.Recurrence IS NOT NULL AS repeats, e.Going AS going, e.Ticket AS ticket,
+          e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt,
+          s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category,
+          (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+          count(*) OVER () AS shown
+        FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+          LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        WHERE i.Section = 'Events' AND NOT i.InTrash
+          AND (?1 IS NULL OR coalesce(d.EndsAt, d.StartsAt) >= ?1) AND (?2 IS NULL OR d.StartsAt < ?2)
+          AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
+          AND (?4 = 0 OR i.IsOpenFavorite) AND (?5 = 0 OR e.Going IN ('Going', 'Maybe')) AND (?6 = 0 OR e.IsFree)
+          AND (?7 = 0 OR e.OnlineURL IS NOT NULL OR lower(coalesce(e.Place, '')) IN ('online', 'virtual', 'zoom'))
+          AND (?8 IS NULL OR e.Status = ?8) AND (?9 IS NULL OR s.Key = ?9)
+        ORDER BY ${EVENT_SORT[p.sort] ?? EVENT_SORT.when} ${dir}, d.StartsAt ${dir}, i.ID LIMIT ?10`;
+    },
+    tables: ['EventDates', 'Items', 'EventDetails', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, p.favorites ? 1 : 0, p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
+    shape: 'rows',
+  },
+  // The heading's counts: events still to come, and how many of them you're going to.
+  'events.totals': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE Section = 'Events' AND NOT InTrash) AS items,
+        count(DISTINCT CASE WHEN e.Going = 'Going' THEN i.ID END) AS going
+      FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND coalesce(d.EndsAt, d.StartsAt) >= ?1`,
+    tables: ['EventDates', 'Items', 'EventDetails'],
+    bind: (p) => [p.now ?? 0],
+    shape: 'row',
+  },
+  'events.calendars': {
+    sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Events' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'videos.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
