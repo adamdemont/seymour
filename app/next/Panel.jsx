@@ -1,0 +1,414 @@
+// The navigation panel (docs/screens.md, The navigation panel; prototype round 1): three
+// tabs, Sections, Taxonomy and Sources, with gray counts; the status line at its foot. On
+// a phone the same tabs fill the More screen (MoreScreen). Every list is A to Z until you
+// drag it into your own order; the content sections can be dragged, or moved with Alt and
+// an arrow key.
+
+import { Fragment } from 'preact';
+import { useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { Icon } from './Icon.jsx';
+import { useQuery } from './library.js';
+import { pref, setPref } from './prefs.js';
+import { route, href } from './router.js';
+import { SECTIONS, FIXED, contentOrder, moved } from './sections.js';
+
+/* ------------------------------------------------------------------ shared pieces */
+
+/** What the counts depend on: now, to the minute, and the end of today on this device. */
+export function clock() {
+  const now = Math.floor(Date.now() / 60_000) * 60_000;
+  const end = new Date(now);
+  end.setHours(24, 0, 0, 0);
+  return { now, todayEnd: end.getTime() };
+}
+
+/** Is this link the screen showing? Its path and, when it has one, its query. */
+function isCurrent(/** @type {string} */ to) {
+  const [path, query = ''] = to.split('?');
+  const r = route.value;
+  if (r.path !== path) return false;
+  return query ? r.query.toString() === query : r.query.toString() === '';
+}
+
+/** Dragged rows first, in their Position (a fractional index, so plain text order), then A to Z. */
+const byPosition = (/** @type {{ position?: string, name: string }} */ a, /** @type {{ position?: string, name: string }} */ b) => {
+  if (a.position && b.position && a.position !== b.position) return a.position > b.position ? 1 : -1;
+  if (!!a.position !== !!b.position) return a.position ? -1 : 1;
+  return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+};
+
+/** A list in your order (panel.childOrder) if you dragged it, otherwise A to Z. @template {{ key: string, name: string }} T */
+function ordered(/** @type {string} */ list, /** @type {T[]} */ rows) {
+  const mine = /** @type {string[] | undefined} */ (pref('panel.childOrder')?.[list]);
+  const az = [...rows].sort(byPosition);
+  if (!mine?.length) return az;
+  const at = (/** @type {T} */ r) => { const i = mine.indexOf(r.key); return i === -1 ? Infinity : i; };
+  return az.sort((a, b) => at(a) - at(b));
+}
+
+/** What an unread count is called in a section: unplayed, unwatched; Events' own count is something else, so its unread is "unread". */
+const unreadWord = (/** @type {string} */ id) => t(id === 'events' ? 'frame.count.unread' : `frame.count.${id}`);
+
+function folded(/** @type {string} */ id, fallback = false) {
+  const f = pref('panel.folds')?.[id];
+  return f === undefined ? fallback : !!f;
+}
+const setFold = (/** @type {string} */ id, /** @type {boolean} */ isFolded) => setPref('panel.folds', { ...pref('panel.folds'), [id]: isFolded });
+
+/** @param {{ n: number, what: string }} props */
+export function Count({ n, what }) {
+  if (!n || !pref('panel.showCounts')) return null;
+  return <span class="fr-count" title={`${n.toLocaleString()} ${what}`}>{n.toLocaleString()}<span class="sy-visually-hidden">{` ${what}`}</span></span>;
+}
+
+/** The twisty that folds a list open or shut. @param {{ open: boolean, name: string, onToggle: () => void }} props */
+function Twisty({ open, name, onToggle }) {
+  return (
+    <button type="button" class={`fr-twisty ${open ? 'is-open' : ''}`} aria-expanded={open} aria-label={open ? t('frame.fold.open', { name }) : t('frame.fold.closed', { name })}
+      onClick={onToggle}>
+      <Icon name="chev" />
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ Sections */
+
+/**
+ * A section's entry: its link, and the twisty beside it when it has categories inside.
+ * @param {{ id: string, counts: Record<string, number>, fold?: import('preact').JSX.Element | null, drag?: Record<string, any> }} props
+ */
+function SectionEntry({ id, counts, fold = null, drag = {} }) {
+  const to = `/${id}`;
+  const name = t(`frame.section.${id}`);
+  const n = counts[id] ?? 0;
+  const what = n ? t(`frame.count.${id}`) : '';
+  const { class: dragClass = '', ...dragProps } = drag;
+  return (
+    <div class={`fr-row ${dragClass}`}>
+      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} data-section={id}
+        title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps}>
+        <Icon name={id} />
+        <span class="fr-entry__name">{name}</span>
+        <Count n={n} what={what} />
+      </a>
+      {fold}
+    </div>
+  );
+}
+
+function SectionsTab() {
+  const { now, todayEnd } = clock();
+  const countRows = /** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []);
+  const cats = /** @type {any[]} */ (useQuery('panel.sectionCategories').result.value ?? []);
+  /** @type {Record<string, number>} */ const counts = Object.fromEntries(countRows.map((r) => [r.section, r.count]));
+  const order = contentOrder(pref('panel.sectionOrder'));
+  const [dragging, setDragging] = useState(/** @type {string | null} */ (null));
+  const [over, setOver] = useState(/** @type {string | null} */ (null));
+  const move = (/** @type {string} */ id, /** @type {string} */ to) => { if (id !== to) setPref('panel.sectionOrder', moved(order, id, to)); };
+  return (
+    <div class="fr-list">
+      {FIXED.map((id) => <SectionEntry key={id} id={id} counts={counts} />)}
+      <div class="fr-rule" role="presentation" />
+      {order.map((id, i) => {
+        const inside = ordered(`section:${id}`, cats.filter((c) => c.section === id));
+        const open = inside.length > 0 && !folded(`section:${id}`);
+        const drag = {
+          draggable: true,
+          'aria-describedby': 'fr-reorder-hint',
+          class: `${dragging === id ? 'is-dragging' : ''} ${over === id ? 'is-over' : ''}`,
+          onDragStart: (/** @type {DragEvent} */ e) => { setDragging(id); e.dataTransfer?.setData('text/plain', id); if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'; },
+          onDragOver: (/** @type {DragEvent} */ e) => { if (dragging) { e.preventDefault(); setOver(id); } },
+          onDragLeave: () => setOver(null),
+          onDrop: (/** @type {DragEvent} */ e) => { e.preventDefault(); if (dragging) move(dragging, id); setDragging(null); setOver(null); },
+          onDragEnd: () => { setDragging(null); setOver(null); },
+          onKeyDown: (/** @type {KeyboardEvent} */ e) => {
+            if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+            e.preventDefault();
+            const to = order[i + (e.key === 'ArrowUp' ? -1 : 1)];
+            if (to) { move(id, to); requestAnimationFrame(() => /** @type {HTMLElement | null} */ (document.querySelector(`.fr-panel [data-section="${id}"], .fr-more [data-section="${id}"]`))?.focus()); }
+          },
+        };
+        return (
+          <Fragment key={id}>
+            <SectionEntry id={id} counts={counts} drag={drag}
+              fold={inside.length ? <Twisty open={open} name={t(`frame.section.${id}`)} onToggle={() => setFold(`section:${id}`, open)} /> : null} />
+            {open && inside.map((c) => {
+              const to = `/${id}?cat=${encodeURIComponent(c.key)}`;
+              return (
+                <a key={`${id}:${c.key}`} class="fr-entry fr-entry--sub" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}
+                  title={t('frame.categoryIn', { name: c.name, section: t(`frame.section.${id}`) })}>
+                  <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
+                  <span class="fr-entry__name">{c.name}</span>
+                  <Count n={c.unread} what={unreadWord(id)} />
+                </a>
+              );
+            })}
+          </Fragment>
+        );
+      })}
+      <div class="fr-rule" role="presentation" />
+      <SectionEntry id="settings" counts={counts} />
+      <p id="fr-reorder-hint" class="sy-visually-hidden">{t('frame.reorder.hint')}</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Taxonomy */
+
+function TaxonomyTab() {
+  const categories = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
+  const totals = /** @type {any[]} */ (useQuery('panel.categoryTotals').result.value ?? []);
+  const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const [filter, setFilter] = useState('');
+  const f = filter.trim().toLowerCase();
+  const hit = (/** @type {string} */ name) => !f || name.toLowerCase().includes(f);
+  const tops = ordered('categories', categories.filter((c) => !c.parentKey));
+  const subsOf = (/** @type {string} */ key) => ordered(`category:${key}`, categories.filter((c) => c.parentKey === key));
+  /** The sections with items filed on these categories, with their unread. */
+  const sectionsOn = (/** @type {(string | null)[]} */ keys) => {
+    /** @type {Map<string, number>} */ const m = new Map();
+    for (const r of totals) if (keys.includes(r.key)) m.set(r.section, (m.get(r.section) ?? 0) + r.unread);
+    return SECTIONS.filter((s) => m.has(s.id)).map((s) => ({ id: s.id, unread: /** @type {number} */ (m.get(s.id)) }));
+  };
+  const unreadOn = (/** @type {(string | null)[]} */ keys) => sectionsOn(keys).reduce((a, x) => a + x.unread, 0);
+  const sectionRows = (/** @type {string} */ key, /** @type {number} */ depth) => sectionsOn([key]).map((s) => {
+    const to = `/${s.id}?cat=${encodeURIComponent(key)}`;
+    return (
+      <a key={`${key}:${s.id}`} class={`fr-entry fr-entry--sub fr-entry--d${depth}`} href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+        <Icon name={s.id} />
+        <span class="fr-entry__name">{t(`frame.section.${s.id}`)}</span>
+        <Count n={s.unread} what={unreadWord(s.id)} />
+      </a>
+    );
+  });
+  /** @type {import('preact').JSX.Element[]} */ const rows = [];
+  for (const c of tops) {
+    const subs = subsOf(c.key);
+    const shownSubs = subs.filter((s) => hit(s.name) || hit(c.name));
+    if (!hit(c.name) && !shownSubs.length) continue;
+    const open = !!f || folded(`category:${c.key}`, true) === false;
+    const to = `/cat/${encodeURIComponent(c.key)}`;
+    rows.push(
+      <div key={c.key} class="fr-row">
+        <Twisty open={open} name={c.name} onToggle={() => setFold(`category:${c.key}`, open)} />
+        <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+          <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
+          <span class="fr-entry__name">{c.name}</span>
+          <Count n={unreadOn([c.key, ...subs.map((s) => s.key)])} what={t('frame.count.unread')} />
+        </a>
+      </div>,
+    );
+    if (!open) continue;
+    for (const s of shownSubs) {
+      const subOpen = !!f || folded(`category:${s.key}`, true) === false;
+      const has = sectionsOn([s.key]).length > 0;
+      const subTo = `/cat/${encodeURIComponent(s.key)}`;
+      rows.push(
+        <div key={s.key} class="fr-row fr-row--sub">
+          {has ? <Twisty open={subOpen} name={s.name} onToggle={() => setFold(`category:${s.key}`, subOpen)} /> : <span class="fr-twisty" aria-hidden="true" />}
+          <a class="fr-entry" href={href(subTo)} aria-current={isCurrent(subTo) ? 'page' : undefined}>
+            <span class="fr-entry__name">{s.name}</span>
+            <Count n={unreadOn([s.key])} what={t('frame.count.unread')} />
+          </a>
+        </div>,
+      );
+      if (subOpen) rows.push(...sectionRows(s.key, 2));
+    }
+    // Filed on the category itself, not a subcategory.
+    if (!subs.length) rows.push(...sectionRows(c.key, 1));
+    else if (sectionsOn([c.key]).length) {
+      rows.push(<p key={`${c.key}:direct`} class="fr-label fr-label--sub">{t('frame.taxonomy.direct', { name: c.name })}</p>);
+      rows.push(...sectionRows(c.key, 2));
+    }
+  }
+  const shownTags = ordered('tags', tags.filter((g) => hit(g.name)));
+  const unfiled = unreadOn([null]);
+  return (
+    <div class="fr-list">
+      <label class="fr-filter">
+        <Icon name="search" />
+        <input type="search" value={filter} placeholder={t('frame.taxonomy.filter')} aria-label={t('frame.taxonomy.filter')} onInput={(e) => setFilter(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </label>
+      {rows}
+      {!categories.length && !f && <p class="fr-note">{t('frame.taxonomy.none')}</p>}
+      {shownTags.length > 0 && <p class="fr-label">{t('frame.taxonomy.tags')}</p>}
+      {shownTags.map((g) => {
+        const to = `/tag/${encodeURIComponent(g.key)}`;
+        return (
+          <a key={g.key} class="fr-entry fr-entry--tag" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+            <span class="fr-hash" aria-hidden="true">#</span>
+            <span class="fr-entry__name">{g.name}</span>
+            <Count n={g.unread} what={t('frame.count.unread')} />
+          </a>
+        );
+      })}
+      {f && !rows.length && !shownTags.length && <p class="fr-note">{t('frame.taxonomy.noMatch', { q: filter.trim() })}</p>}
+      {!f && (
+        <>
+          <div class="fr-rule" role="presentation" />
+          <a class="fr-entry" href={href('/unfiled')} aria-current={isCurrent('/unfiled') ? 'page' : undefined}>
+            <span class="fr-swatch fr-swatch--none" />
+            <span class="fr-entry__name">{t('frame.taxonomy.unfiled')}</span>
+            <Count n={unfiled} what={t('frame.count.unread')} />
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Sources */
+
+/** A source's health, as its dot and the words read out for it. @param {{ status: string, health: string }} s */
+function health(s) {
+  if (s.status === 'Paused') return { dot: 'paused', words: t('frame.health.pausedByYou') };
+  if (s.status === 'Muted') return { dot: 'paused', words: t('frame.health.muted') };
+  switch (s.health) {
+    case 'Broken': return { dot: 'bad', words: t('frame.health.broken') };
+    case 'Paused by its service': return { dot: 'paused', words: t('frame.health.pausedByService') };
+    case 'Moved': return { dot: 'bad', words: t('frame.health.moved') };
+    case 'Slow': return { dot: 'slow', words: t('frame.health.slow') };
+    case 'Quiet': return { dot: 'quiet', words: t('frame.health.quiet') };
+    default: return { dot: 'ok', words: t('frame.health.fine') };
+  }
+}
+
+function SourcesTab() {
+  const sources = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
+  const questions = useQuery('panel.peopleQuestions').result.value ?? 0;
+  const order = contentOrder(pref('panel.sectionOrder'));
+  return (
+    <div class="fr-list">
+      {order.map((id) => {
+        const list = ordered(`sources:${id}`, sources.filter((s) => s.section === id));
+        if (!list.length) return null;
+        const open = !folded(`sources:${id}`);
+        const name = t(`frame.section.${id}`);
+        return (
+          <Fragment key={id}>
+            <button type="button" class="fr-group" aria-expanded={open} onClick={() => setFold(`sources:${id}`, open)}>
+              <span class={`fr-twisty ${open ? 'is-open' : ''}`} aria-hidden="true"><Icon name="chev" /></span>
+              <span class="fr-entry__name">{name}</span>
+              <span class="fr-group__n">{list.length.toLocaleString()}</span>
+            </button>
+            {open && list.map((s) => {
+              const h = health(s);
+              const to = `/${id}/source/${encodeURIComponent(s.key)}`;
+              return (
+                <a key={s.key} class="fr-entry fr-entry--source" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} title={h.words}>
+                  <span class={`fr-health fr-health--${h.dot}`} />
+                  <span class="fr-entry__name">{s.name}</span>
+                  <span class="sy-visually-hidden">{`, ${h.words}`}</span>
+                  <Count n={s.unread} what={unreadWord(id)} />
+                </a>
+              );
+            })}
+          </Fragment>
+        );
+      })}
+      {!sources.length && <p class="fr-note">{t('frame.sources.none')}</p>}
+      <div class="fr-rule" role="presentation" />
+      <a class="fr-entry" href={href('/following')} aria-current={isCurrent('/following') ? 'page' : undefined}>
+        <Icon name="eye" /><span class="fr-entry__name">{t('frame.sources.manage')}</span>
+      </a>
+      <a class="fr-entry" href={href('/people')} aria-current={isCurrent('/people') ? 'page' : undefined}>
+        <Icon name="people" /><span class="fr-entry__name">{t('frame.sources.people')}</span>
+        <Count n={questions} what={t('frame.count.people')} />
+      </a>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ the tabs and the status line */
+
+const TABS = ['sections', 'taxonomy', 'sources'];
+
+/** The three tabs and the list under the chosen one. @param {{ where: string }} props where: panel or more, for ids */
+export function PanelTabs({ where }) {
+  const tab = TABS.includes(pref('panel.tab')) ? pref('panel.tab') : 'sections';
+  const choose = (/** @type {string} */ id) => setPref('panel.tab', id);
+  const onKey = (/** @type {KeyboardEvent} */ e) => {
+    const i = TABS.indexOf(tab);
+    const next = e.key === 'ArrowRight' ? TABS[(i + 1) % 3] : e.key === 'ArrowLeft' ? TABS[(i + 2) % 3] : e.key === 'Home' ? TABS[0] : e.key === 'End' ? TABS[2] : null;
+    if (!next) return;
+    e.preventDefault();
+    choose(next);
+    requestAnimationFrame(() => /** @type {HTMLElement | null} */ (document.getElementById(`${where}-tab-${next}`))?.focus());
+  };
+  return (
+    <>
+      <div class="fr-tabs" role="tablist" aria-label={t('frame.tabs.label')} onKeyDown={onKey}>
+        {TABS.map((id) => (
+          <button key={id} type="button" role="tab" id={`${where}-tab-${id}`} aria-selected={tab === id} aria-controls={`${where}-tabpanel`}
+            tabIndex={tab === id ? 0 : -1} onClick={() => choose(id)}>{t(`frame.tab.${id}`)}</button>
+        ))}
+      </div>
+      <div class="fr-tabpanel" role="tabpanel" id={`${where}-tabpanel`} aria-labelledby={`${where}-tab-${tab}`}>
+        {tab === 'taxonomy' ? <TaxonomyTab /> : tab === 'sources' ? <SourcesTab /> : <SectionsTab />}
+      </div>
+    </>
+  );
+}
+
+/** Sync state and Needs attention (screens.md, The status line). */
+export function StatusLine() {
+  const attention = useQuery('frame.needsAttentionCount').result.value ?? 0;
+  return (
+    <div class="fr-status">
+      <span class="fr-status__sync is-off" aria-hidden="true" />
+      <span class="fr-status__text">{t('frame.status.local')}</span>
+      {attention > 0 && (
+        <a class="fr-attention" href={href('/needs-attention')} aria-current={isCurrent('/needs-attention') ? 'page' : undefined}>
+          <Icon name="warn" />{t('frame.status.attention', { n: attention })}
+        </a>
+      )}
+    </div>
+  );
+}
+
+/** The panel beside the main area, on a tablet or a computer. */
+export function Panel() {
+  const collapsed = !!pref('panel.collapsed');
+  const attention = useQuery('frame.needsAttentionCount').result.value ?? 0;
+  const startResize = (/** @type {PointerEvent} */ e) => {
+    const handle = /** @type {HTMLElement} */ (e.currentTarget);
+    handle.setPointerCapture(e.pointerId);
+    const shell = /** @type {HTMLElement} */ (handle.closest('.fr'));
+    const left = shell.getBoundingClientRect().left;
+    let width = pref('panel.width');
+    const onMove = (/** @type {PointerEvent} */ m) => { width = Math.round(Math.min(400, Math.max(200, m.clientX - left))); shell.style.setProperty('--fr-nav-w', `${width}px`); };
+    const onUp = () => { handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', onUp); setPref('panel.width', width); };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+  };
+  const nudge = (/** @type {KeyboardEvent} */ e) => {
+    const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setPref('panel.width', Math.min(400, Math.max(200, pref('panel.width') + step)));
+  };
+  return (
+    <nav class="fr-panel" aria-label={t('frame.panel.label')}>
+      <div class="fr-panel__top">
+        <a class="fr-brand" href={href('/home')}><Icon name="leaf" /><span>{t('frame.brand')}</span></a>
+        <button type="button" class="fr-iconbtn fr-wide-only" aria-label={collapsed ? t('frame.panel.expand') : t('frame.panel.collapse')} title={collapsed ? t('frame.panel.expand') : t('frame.panel.collapse')}
+          onClick={() => setPref('panel.collapsed', !collapsed)}>
+          <Icon name={collapsed ? 'expand' : 'collapse'} />
+        </button>
+      </div>
+      <PanelTabs where="panel" />
+      <div class="fr-panel__foot">
+        <StatusLine />
+        {attention > 0 && (
+          <a class="fr-iconbtn fr-icons-only fr-attention" href={href('/needs-attention')} aria-label={t('frame.status.attention', { n: attention })} title={t('frame.status.attention', { n: attention })}>
+            <Icon name="warn" />
+          </a>
+        )}
+      </div>
+      <div class="fr-resizer" role="separator" aria-orientation="vertical" aria-label={t('frame.panel.resize')} tabIndex={0}
+        aria-valuenow={pref('panel.width')} aria-valuemin={200} aria-valuemax={400} onPointerDown={startResize} onKeyDown={nudge} />
+    </nav>
+  );
+}
+

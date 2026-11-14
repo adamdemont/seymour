@@ -28,6 +28,8 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     modulePreload: { polyfill: false },
+    // The first build at /, and the new frame beside it at /next until R2 switches them.
+    rollupOptions: { input: { main: new URL('./app/index.html', import.meta.url).pathname, next: new URL('./app/next/index.html', import.meta.url).pathname } },
   },
   worker: { format: 'es' },
   server: {

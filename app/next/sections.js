@@ -1,0 +1,41 @@
+// The thirteen sections (docs/screens.md, At a glance), in the panel's default order:
+// the fixed ones, the six content sections you can drag into your own order, Settings.
+// Words are in the catalog under frame.section.<id>; `key` is the g-then-letter shortcut.
+
+/** @typedef {{ id: string, key: string, content?: boolean, v2?: string }} Section */
+
+/** @type {Section[]} */
+export const SECTIONS = [
+  { id: 'home', key: 'h' },
+  { id: 'search', key: 's' },
+  { id: 'saved', key: 'v' },
+  { id: 'projects', key: 'j' },
+  { id: 'tasks', key: 't' },
+  { id: 'journal', key: 'l' },
+  { id: 'articles', key: 'a', content: true, v2: 'Articles' },
+  { id: 'events', key: 'e', content: true, v2: 'Events' },
+  { id: 'forums', key: 'f', content: true, v2: 'Forums' },
+  { id: 'social', key: 'o', content: true, v2: 'Social' },
+  { id: 'podcasts', key: 'p', content: true, v2: 'Podcasts' },
+  { id: 'videos', key: 'd', content: true, v2: 'Videos' },
+  { id: 'settings', key: ',' },
+];
+export const BY_ID = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+export const FIXED = SECTIONS.filter((s) => !s.content && s.id !== 'settings').map((s) => s.id);
+export const CONTENT = SECTIONS.filter((s) => s.content).map((s) => s.id);
+/** The phone's bottom bar (screens.md, At a glance). */
+export const TAB_BAR = ['home', 'search', 'saved', 'tasks'];
+
+/** The content sections in your order: any you dragged, then the rest in the default order. */
+export function contentOrder(/** @type {unknown} */ saved) {
+  const mine = Array.isArray(saved) ? saved.filter((id) => CONTENT.includes(id)) : [];
+  return [...new Set([...mine, ...CONTENT])];
+}
+
+/** Moves `id` to where `to` is, for a drag or Alt+arrow; returns the new order. */
+export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /** @type {string} */ to) {
+  const out = order.filter((x) => x !== id);
+  const at = out.indexOf(to);
+  out.splice(at === -1 ? out.length : order.indexOf(to) > order.indexOf(id) ? at + 1 : at, 0, id);
+  return out;
+}
