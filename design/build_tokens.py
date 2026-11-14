@@ -200,12 +200,12 @@ tokens = {
             # Chosen November 11 and approved with prototype round 1 on November 14: Atkinson
             # Hyperlegible Next for the interface, Literata for reading, Fraunces for headings.
             # Variable fonts, Latin, served from seymourfeeds.com (no visit contacts Google). OFL.
+            # Headings are never italic, so Fraunces ships upright only.
             {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'weight': '200 800', 'style': 'normal'},
             {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2', 'weight': '200 800', 'style': 'italic'},
             {'family': 'Literata', 'file': 'fonts/literata-latin-wght-normal.woff2', 'weight': '200 900', 'style': 'normal'},
             {'family': 'Literata', 'file': 'fonts/literata-latin-wght-italic.woff2', 'weight': '200 900', 'style': 'italic'},
             {'family': 'Fraunces', 'file': 'fonts/fraunces-latin-wght-normal.woff2', 'weight': '100 900', 'style': 'normal'},
-            {'family': 'Fraunces', 'file': 'fonts/fraunces-latin-wght-italic.woff2', 'weight': '100 900', 'style': 'italic'},
         ],
         'families': {
             'ui': '"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif',
