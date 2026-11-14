@@ -129,10 +129,29 @@ export async function fetchPage(/** @type {{ id: number, url: string, relay?: st
   } finally { clearTimeout(timer); }
 }
 
+/** A small text file whole (a chapters or transcript file, 10.2): same route rules as a feed, at most 5 MB. */
+export async function fetchText(/** @type {{ id: number, url: string, relay?: string, device?: string }} */ job) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  try {
+    /** @type {{ response: Response, finalUrl: string, via: string, status?: number }} */ let got;
+    try { got = await direct({ ...job, fresh: false }, timeout.signal); } catch (e) { if (timeout.signal.aborted) throw e; got = await relayed({ ...job, fresh: false }, timeout.signal); }
+    const status = got.status ?? got.response.status;
+    if (status < 200 || status >= 300) return { id: job.id, ok: false, ...problemFor(status), status };
+    const bytes = new Uint8Array(await got.response.arrayBuffer());
+    if (bytes.length > 5_000_000) return { id: job.id, ok: false, code: 'feed.too-big', reason: 'more than 5 MB' };
+    const contentType = got.response.headers.get('content-type') ?? '';
+    return { id: job.id, ok: true, status, text: decodeText(bytes, contentType), contentType, finalUrl: got.finalUrl };
+  } catch (e) {
+    return { id: job.id, ok: false, code: 'feed.unreachable', reason: String(/** @type {any} */ (e)?.message ?? e) };
+  } finally { clearTimeout(timer); }
+}
+
 if (typeof self !== 'undefined' && typeof document === 'undefined' && typeof /** @type {any} */ (self).postMessage === 'function') {
   self.onmessage = async (/** @type {MessageEvent} */ ev) => {
     const job = ev.data;
     if (job?.op === 'page') { self.postMessage(await fetchPage(job)); return; }
+    if (job?.op === 'text') { self.postMessage(await fetchText(job)); return; }
     if (job?.op !== 'feed') { self.postMessage({ id: job?.id, ok: false, code: 'app.error', reason: `unknown op ${job?.op}` }); return; }
     self.postMessage(await fetchFeed(job));
   };

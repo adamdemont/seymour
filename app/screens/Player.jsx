@@ -3,13 +3,16 @@
 // and forward, speed, Mark played, Favorite and the episode's page; then Up next, one list
 // for everything playable, in your order: play one, move it up or down, take it off.
 
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { atTime } from '@core/media-text.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href } from '../router.js';
-import { current, playing, waiting, time, length, problem, toggle, skip, seek, play, setSpeed, speed, SPEEDS, back, forward, clock, dequeue, reorder } from '../player.js';
+import { current, playing, waiting, time, length, problem, toggle, skip, seek, play, setSpeed, speed, SPEEDS, back, forward, clock, dequeue, reorder, chapters, transcript, transcriptState, sleep, setSleep, bookmark } from '../player.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { say } from '../toast.jsx';
 
 /** Up next, everything in it. */
 export function UpNextList() {
@@ -42,6 +45,125 @@ export function UpNextList() {
   );
 }
 
+const SLEEP = [5, 15, 30, 45, 60];
+
+/** The chapter's own picture while it plays, else the episode's. @param {string | null} fallback */
+function chapterImage(fallback) {
+  const list = chapters.value;
+  const i = atTime(list, time.value);
+  const img = i >= 0 ? list.slice(0, i + 1).reverse().find((c) => c.image)?.image : null;
+  return img && /^https:/.test(img) ? img : fallback;
+}
+
+/** The chapters, the one playing marked; tapping one goes there. */
+function Chapters() {
+  const list = chapters.value;
+  if (!list.length) return null;
+  const now = atTime(list, time.value);
+  const d = length.value || current.value?.duration || 0;
+  return (
+    <section aria-labelledby="fr-chapters-title" class="fr-chapters">
+      <h2 class="fr-label" id="fr-chapters-title">{t('frame.player.chapters')}</h2>
+      <ol class="fr-chapters__list">
+        {list.map((c, i) => (
+          <li key={`${c.at}-${i}`}>
+            <button type="button" class={`fr-chapter ${i === now ? 'is-now' : ''}`} aria-current={i === now ? 'true' : undefined} onClick={() => seek(c.at)}>
+              <span class="fr-num fr-muted">{clock(c.at)}</span>
+              <span class="fr-chapter__title">{c.title}</span>
+              <span class="fr-num fr-muted">{clock((list[i + 1]?.at ?? d) - c.at)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** The transcript, following along; search it, tap a line to go there. */
+function Transcript() {
+  const cues = transcript.value;
+  const state = transcriptState.value;
+  const [q, setQ] = useState('');
+  const [follow, setFollow] = useState(true);
+  const box = useRef(/** @type {HTMLOListElement | null} */ (null));
+  const now = atTime(cues, time.value);
+  useEffect(() => {
+    if (!follow || q || now < 0) return;
+    const el = box.current?.querySelector(`[data-cue="${now}"]`);
+    if (el && box.current) box.current.scrollTop = /** @type {HTMLElement} */ (el).offsetTop - box.current.clientHeight / 3;
+  }, [now, follow, q]);
+  if (state === 'none') return null;
+  const needle = q.trim().toLowerCase();
+  const shown = cues.map((c, i) => ({ c, i })).filter(({ c }) => !needle || c.text.toLowerCase().includes(needle) || (c.speaker ?? '').toLowerCase().includes(needle));
+  return (
+    <section aria-labelledby="fr-transcript-title" class="fr-transcript">
+      <div class="fr-upnext__head">
+        <h2 class="fr-label" id="fr-transcript-title">{t('frame.player.transcript')}</h2>
+        {state === 'ready' && (
+          <div class="fr-toolbar">
+            <label class="fr-field fr-transcript__find"><Icon name="search" /><input type="search" value={q} placeholder={t('frame.player.findInTranscript')} aria-label={t('frame.player.findInTranscript')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} /></label>
+            <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={follow} onClick={() => setFollow(!follow)}>{t('frame.player.follow')}</button>
+          </div>
+        )}
+      </div>
+      {state === 'loading' && <p class="fr-hint" role="status">{t('frame.player.transcriptLoading')}</p>}
+      {state === 'failed' && <p class="fr-hint">{t('frame.player.transcriptFailed')}</p>}
+      {state === 'ready' && (
+        <ol class="fr-transcript__list" ref={box}>
+          {shown.map(({ c, i }) => (
+            <li key={i} data-cue={i} class={i === now ? 'is-now' : undefined}>
+              <button type="button" class="fr-cue" onClick={() => seek(c.start)}>
+                <span class="fr-num fr-muted">{clock(c.start)}</span>
+                <span>{c.speaker && <b>{`${c.speaker}: `}</b>}{c.text}</span>
+              </button>
+            </li>
+          ))}
+          {needle && !shown.length && <li class="fr-hint">{t('frame.player.noLines')}</li>}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** Bookmarks on what's playing: a time and a note; tap one to go there. @param {{ itemKey: string }} props */
+function Bookmarks({ itemKey }) {
+  const list = /** @type {any[]} */ (useQuery('player.bookmarks', { key: itemKey }).result.value ?? []);
+  if (!list.length) return null;
+  return (
+    <section aria-labelledby="fr-bookmarks-title">
+      <h2 class="fr-label" id="fr-bookmarks-title">{t('frame.player.bookmarks')}</h2>
+      <ul class="fr-rows">
+        {list.map((b) => (
+          <li key={b.key} class="fr-rows__row">
+            <button type="button" class="fr-btn fr-btn--quiet fr-num" onClick={() => seek(b.at)}>{clock(b.at)}</button>
+            <input class="fr-input fr-bookmark__note" value={b.note ?? ''} placeholder={t('frame.player.bookmarkNote')} aria-label={t('frame.player.bookmarkNoteAt', { at: clock(b.at) })}
+              onBlur={(e) => { const v = /** @type {HTMLInputElement} */ (e.currentTarget).value; if ((v.trim() || null) !== (b.note ?? null)) library.change(store.noteMoment(b.key, b.quote, v)); }} />
+            <button type="button" class="fr-iconbtn" aria-label={t('frame.player.removeBookmark', { at: clock(b.at) })} onClick={() => library.change(store.trash('Moments', b.key, Date.now()))}><Icon name="close" /></button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The sleep timer: off, minutes, or the end of this episode. */
+function SleepTimer() {
+  const z = sleep.value;
+  const left = typeof z === 'number' ? Math.max(1, Math.ceil((z - Date.now()) / 60_000)) : 0;
+  const value = z === 'end' ? 'end' : z ? 'on' : '';
+  return (
+    <label class="fr-player__speed">
+      <span class="sy-visually-hidden">{t('frame.player.sleep')}</span>
+      <select class="fr-select" value={value} onChange={(e) => { const v = /** @type {HTMLSelectElement} */ (e.currentTarget).value; setSleep(v === '' ? null : v === 'end' ? 'end' : Number(v)); }}>
+        <option value="">{t('frame.player.sleepOff')}</option>
+        {value === 'on' && <option value="on">{t('frame.player.sleepIn', { n: left })}</option>}
+        {SLEEP.map((m) => <option key={m} value={String(m)}>{t('frame.player.sleepFor', { n: m })}</option>)}
+        <option value="end">{t('frame.player.sleepEnd')}</option>
+      </select>
+    </label>
+  );
+}
+
 export function PlayerScreen() {
   const p = current.value;
   const isQueue = route.value.screen === 'queue';
@@ -58,7 +180,7 @@ export function PlayerScreen() {
   return (
     <div class="fr-screen fr-player">
       <div class="fr-player__top">
-        {p.imageUrl ? <img class="fr-player__art" src={p.imageUrl} alt="" referrerPolicy="no-referrer" /> : <span class="fr-player__art fr-pbar__art--none"><Icon name="podcasts" /></span>}
+        {chapterImage(p.imageUrl) ? <img class="fr-player__art" src={chapterImage(p.imageUrl) ?? ''} alt="" referrerPolicy="no-referrer" /> : <span class="fr-player__art fr-pbar__art--none"><Icon name="podcasts" /></span>}
         <div class="fr-player__what">
           <p class="fr-reader__kind">{p.sourceName}</p>
           <h1 class="fr-player__title" id="fr-title" tabIndex={-1}>{p.title}</h1>
@@ -66,6 +188,9 @@ export function PlayerScreen() {
         </div>
       </div>
       <div class="fr-player__scrub">
+        {chapters.value.length > 1 && d ? (
+          <div class="fr-player__marks" aria-hidden="true">{chapters.value.slice(1).map((c) => <i key={c.at} style={{ left: `${(c.at / d) * 100}%` }} />)}</div>
+        ) : null}
         <input type="range" min={0} max={Math.max(1, Math.floor(d))} step={1} value={Math.floor(time.value)} aria-label={t('frame.player.position')}
           aria-valuetext={t('frame.player.at', { at: clock(time.value), of: clock(d) })} onInput={(e) => seek(Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
         <div class="fr-player__times fr-num"><span>{clock(time.value)}</span><span>{`-${clock(Math.max(0, d - time.value))}`}</span></div>
@@ -88,8 +213,13 @@ export function PlayerScreen() {
             <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(p.key, live.readAt ? null : Date.now()))}>{live.readAt ? t('frame.podcasts.markUnplayed') : t('frame.podcasts.markPlayed')}</button>
           </>
         )}
+        <SleepTimer />
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={async () => { await bookmark(); say(t('frame.player.bookmarked', { at: clock(time.value) })); }}><Icon name="saved" />{t('frame.player.bookmark')}</button>
         <a class="fr-btn fr-btn--quiet" href={href(`/${p.section}/item/${encodeURIComponent(p.key)}`)}>{t('frame.player.episodePage')}</a>
       </div>
+      <Chapters />
+      <Bookmarks itemKey={p.key} />
+      <Transcript />
       <UpNextList />
     </div>
   );

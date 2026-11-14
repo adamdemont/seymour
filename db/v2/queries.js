@@ -361,7 +361,7 @@ export const QUERIES = {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt,
         i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt, i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash,
         s.Key AS sourceKey, s.Name AS sourceName, s.Options AS sourceOptions, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
-        b.Summary AS summary, b.Content AS content,
+        b.Summary AS summary, b.Content AS content, b.Transcript AS transcript,
         e.AudioURL AS audioUrl, e.AudioType AS audioType, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
         e.ChaptersURL AS chaptersUrl, e.TranscriptURL AS transcriptUrl, e.People AS people, e.IsExplicit AS explicit,
         v.Platform AS platform, v.VideoID AS videoId,
@@ -372,6 +372,14 @@ export const QUERIES = {
     tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'UpNext'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
+  },
+  // An episode's or a video's bookmarks: a time and a note (Moments with AtSeconds).
+  'player.bookmarks': {
+    sql: `SELECT m.Key AS key, m.AtSeconds AS at, m.Note AS note, m.Quote AS quote FROM Moments m JOIN Items i ON i.ID = m.ItemID
+      WHERE i.Key = ?1 AND m.TrashedAt IS NULL AND m.AtSeconds IS NOT NULL ORDER BY m.AtSeconds`,
+    tables: ['Moments', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
   },
   // One Up next for everything playable, in your order.
   'upnext.list': {

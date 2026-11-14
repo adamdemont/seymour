@@ -17,8 +17,10 @@ import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { checkSource } from '../checker.js';
+import { SPEEDS } from '../player.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
+const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : {}; } catch { return {}; } };
 
 /** A suggestion for how often to check, from how often it posts. @param {number} perWeek */
@@ -126,6 +128,25 @@ export function SourceScreen() {
               <option value="Summary">{t('frame.source.text.summary')}</option>
             </select>
           </label>
+        )}
+        {section === 'podcasts' && (
+          <>
+            <label class="fr-setrow">
+              <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.speed')}</span><span class="fr-setrow__help">{t('frame.source.speedHelp')}</span></span>
+              <select class="fr-select" value={String(options.speed ?? '')} onChange={(e) => change(store.editSource(s.key, { options: { ...options, speed: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || undefined } }))}>
+                <option value="">{t('frame.source.speed.default')}</option>
+                {SPEEDS.map((x) => <option key={x} value={String(x)}>{t('frame.player.times', { n: x })}</option>)}
+              </select>
+            </label>
+            {(/** @type {const} */ (['skipIntro', 'skipOutro'])).map((k) => (
+              <label key={k} class="fr-setrow">
+                <span class="fr-setrow__text"><span class="fr-setrow__label">{t(`frame.source.${k}`)}</span><span class="fr-setrow__help">{t('frame.source.skipHelp2')}</span></span>
+                <select class="fr-select" value={String(options[k] ?? 0)} onChange={(e) => change(store.editSource(s.key, { options: { ...options, [k]: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || undefined } }))}>
+                  {SKIPS.map((n) => <option key={n} value={String(n)}>{n ? t('frame.source.skip.n', { n }) : t('frame.source.skip.0')}</option>)}
+                </select>
+              </label>
+            ))}
+          </>
         )}
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.addArticle.category')}</span><span class="fr-setrow__help">{t('frame.source.categoryHelp')}</span></span>

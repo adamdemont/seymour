@@ -494,3 +494,18 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-plain:hover { text-decoration: underline; }
 .fr-episode__notes { font-size: 1rem; }
 @media (max-width: 599px) { .fr-player__art { width: 96px; height: 96px; } .fr-player__top { gap: 12px; } }
+
+/* The full player's depth (R4 step 2): chapter marks, chapters, the transcript, bookmarks. */
+.fr-player__scrub { position: relative; }
+.fr-player__marks { position: absolute; left: 0; right: 0; top: 2px; height: 10px; pointer-events: none; }
+.fr-player__marks i { position: absolute; width: 2px; height: 10px; background: var(--muted); opacity: 0.6; }
+.fr-chapters__list, .fr-transcript__list { list-style: none; margin: 0; padding: 0; }
+.fr-chapter, .fr-cue { width: 100%; display: flex; gap: 12px; align-items: baseline; text-align: left; padding: 7px 10px; border-radius: var(--radius-md); }
+.fr-chapter:hover, .fr-cue:hover { background: var(--surface-2); }
+.fr-chapter.is-now { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.fr-chapter__title { flex: 1; }
+.fr-transcript__list { max-height: 360px; overflow-y: auto; position: relative; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); padding: 6px; }
+.fr-transcript__list li.is-now .fr-cue { background: var(--accent-soft); }
+.fr-cue { font: 1rem/1.5 var(--font-reading); }
+.fr-transcript__find { min-width: 160px; }
+.fr-bookmark__note { flex: 1 1 200px; }
