@@ -708,6 +708,75 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await context.close();
 });
 
+test('Reading extras: a highlight and a note kept and painted, exported as Markdown; I have 10 minutes; reading stats; read at the end', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const paras = Array.from({ length: 30 }, (_, i) => `<p>Line ${i + 1} about owls and the long, slow dusk over the field.</p>`).join('');
+  const long = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'r1', title: 'Owls in winter', publishedAt: NOW - 60_000, content: paras, details: { WordCount: 3000 } }, NOW);
+  const short = await Promise.all([1, 2, 3].map((n) => store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: `q${n}`, title: `Quick read ${n}`, publishedAt: NOW - n * DAY, content: '<p>Brief.</p>', details: { WordCount: 900 } }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, long.change, ...short.map((x) => x.change)]);
+  // I have 10 minutes: the short ones that fit, shortest first.
+  await page.waitForSelector('.fr-art-table tbody tr');
+  await page.locator('summary', { hasText: 'I have…' }).click();
+  await page.locator('.fr-menu__item', { hasText: '10 min' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("articles fit")');
+  assert.deepEqual((await entries(page, '.fr-art-table tbody th a')).sort(), ['Quick read 1', 'Quick read 2']);
+  await page.locator('.fr-budget__off').click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 7);
+  // A highlight from a selection, with h; a note from the bar.
+  await page.locator('.fr-art-table a', { hasText: 'Owls in winter' }).click();
+  await page.waitForSelector('.fr-reader__text :text("Line 30 about owls")');
+  const select = (/** @type {string} */ words) => page.evaluate((w) => {
+    const p = [...document.querySelectorAll('.fr-reader__text p')].find((x) => x.textContent?.includes(w));
+    const node = /** @type {Text} */ (p?.firstChild);
+    const at = (node.nodeValue ?? '').indexOf(w);
+    const r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + w.length);
+    getSelection()?.removeAllRanges(); getSelection()?.addRange(r);
+  }, words);
+  await select('the long, slow dusk');
+  await page.waitForSelector('.fr-selbar');
+  await page.keyboard.press('h');
+  await page.waitForSelector('.fr-moment__quote:has-text("the long, slow dusk")');
+  await page.waitForFunction(() => /** @type {any} */ (CSS).highlights?.get('seymour')?.size === 1); // painted in the text
+  await select('Line 7 about owls');
+  await page.locator('.fr-selbar button', { hasText: 'Note' }).click();
+  await page.waitForFunction(() => document.activeElement?.classList.contains('fr-moment__note'));
+  await page.keyboard.type('Ask the warden about the barn.');
+  await page.locator('h1#fr-title').click();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('articles.moments', { key: k }).then((r) => r.some((m) => m.note === 'Ask the warden about the barn.')), long.key);
+  // Removed, then back with Undo.
+  await page.locator('.fr-moment', { hasText: 'the long, slow dusk' }).locator('button[aria-label="Remove"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-moment').length === 1);
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-moment').length === 2);
+  // Exported as Markdown, with the highlights after the text.
+  await page.locator('summary', { hasText: 'Export' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.fr-menu__item', { hasText: 'As Markdown' }).click()]);
+  assert.equal(file.suggestedFilename(), 'owls-in-winter.md');
+  const text = readFileSync(await file.path(), 'utf8');
+  assert.match(text, /^# Owls in winter\n/);
+  assert.match(text, /Line 30 about owls/);
+  assert.match(text, /## Your highlights and notes\n\n> the long, slow dusk/);
+  assert.match(text, /> Line 7 about owls\n\nAsk the warden about the barn\./);
+  // Reading stats.
+  await page.locator('.fr-reader__back').click();
+  await page.locator('button[aria-label="Reading stats"]').click();
+  await page.waitForSelector('dialog[open] .fr-stat');
+  assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'Read this week' }).innerText(), /\d/);
+  assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'Streak' }).innerText(), /1 day/);
+  assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'With your highlights' }).innerText(), /1/);
+  await page.keyboard.press('Escape');
+  // Count as read at the end: opening doesn't mark it; reaching the end does.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'reading.markRead', v: { SettingValue: '"end"', CreatedAt: Date.now() } }]));
+  await page.waitForTimeout(300);
+  await page.locator('.fr-art-table a', { hasText: 'Quick read 3' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Quick read 3")');
+  const q3 = short[2].key;
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }).then((r) => r.readAt), q3); // it fits on the screen, so its end is reached at once
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -744,8 +813,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       }
       // Articles' other views, then its Add: two ways in, then the one-article form.
       if (path === '/articles' && width === 1280) {
+        await page.locator('button[aria-label="Reading stats"]').click();
+        await page.waitForSelector('dialog[open] .fr-stat');
+        const st = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(st.violations.map((/** @type {any} */ x) => `${scheme} Reading stats: ${x.id}`), []);
+        await page.keyboard.press('Escape');
+        await page.locator('summary', { hasText: 'I have…' }).click();
         await page.locator('button', { hasText: 'More filters' }).click();
-        await page.locator('.fr-menu summary').click();
+        await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
         const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
         await page.keyboard.press('Escape');

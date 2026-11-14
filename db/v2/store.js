@@ -313,6 +313,10 @@ export function addMoment(m) {
   } })] };
 }
 
+/** Your note on a moment changed (its quote stays as it was). */
+export const noteMoment = (/** @type {string} */ key, /** @type {string | null} */ quote, /** @type {string | null} */ note) =>
+  /** @type {Change[]} */ ([{ o: 'set', t: 'Moments', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
+
 /**
  * A task, from scratch or from an item, a moment or a source's rule (5.2), linked back.
  * @param {{ title: string, notes?: string | null, dueAt?: number | null, dueHasTime?: boolean, priority?: number, estimateMinutes?: number | null,

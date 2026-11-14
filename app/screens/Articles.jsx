@@ -11,13 +11,14 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
-import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, shownAnyway, MORE_FILTERS, FILTERS_START } from '../articles.js';
+import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, shownAnyway, MORE_FILTERS, FILTERS_START, budget, fitBudget } from '../articles.js';
 import { ArticleView } from './Reader.jsx';
 import { compileMutes, mutedFor } from '@db/v2/muted.js';
-import { ScreenHead, Empty } from '../ui.jsx';
+import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
+import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 
 const MORE = 200;
 /** Every column the table can show after Title (modules/articles.md, Table), in order, and which way each sorts first. */
@@ -140,25 +141,30 @@ function ArticleTable({ rows, now }) {
   );
 }
 
+const BUDGETS = [10, 20, 30, 60];
+
+/** I have N minutes: the unread articles that fit, shortest first (6.3). */
+function BudgetMenu() {
+  const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  useMenuDismiss(ref);
+  const pick = (/** @type {number} */ m) => { budget.value = m; if (ref.current) ref.current.open = false; };
+  return (
+    <details class="fr-menu" ref={ref}>
+      <summary class={`fr-btn ${budget.value ? 'is-on' : ''}`}><Icon name="eye" />{budget.value ? t('frame.budget.on', { time: minutesWords(budget.value) }) : t('frame.budget.button')}</summary>
+      <div class="fr-menu__body" role="group" aria-label={t('frame.budget.label')}>
+        {BUDGETS.map((m) => <button key={m} type="button" class="fr-menu__item" aria-pressed={budget.value === m} onClick={() => pick(m)}>{minutesWords(m)}</button>)}
+        {Boolean(budget.value) && <button type="button" class="fr-menu__item" onClick={() => pick(0)}>{t('frame.budget.off')}</button>}
+      </div>
+    </details>
+  );
+}
+
 /** Which columns the table shows, on this device. */
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('articles.columns'));
   const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('articles.columns', on ? [...cols, id] : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
-  // It closes with Escape or a click anywhere else, as a menu does.
-  useEffect(() => {
-    const close = (/** @type {Event} */ e) => {
-      const d = ref.current;
-      if (!d?.open) return;
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !d.contains(/** @type {Node} */ (e.target))) {
-        d.open = false;
-        if (e instanceof KeyboardEvent) d.querySelector('summary')?.focus();
-      }
-    };
-    document.addEventListener('keydown', close);
-    document.addEventListener('pointerdown', close);
-    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
-  }, []);
+  useMenuDismiss(ref);
   return (
     <details class="fr-menu" ref={ref}>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
@@ -396,7 +402,8 @@ export function ArticlesScreen() {
   const sources = /** @type {{ key: string, name: string }[]} */ (useQuery('articles.sources').result.value ?? []);
   const [q, setQ] = useState(f.q);
   const view = viewNow();
-  useEffect(() => { listed.value = rows.map((r) => r.key); }, [rows]);
+  const shownRows = useMemo(() => (budget.value ? fitBudget(rows, budget.value) : rows), [rows, budget.value]);
+  useEffect(() => { listed.value = shownRows.map((r) => r.key); }, [shownRows]);
   // Typing searches after a pause, so each key doesn't run a query.
   useEffect(() => {
     if (q === f.q) return undefined;
@@ -426,12 +433,15 @@ export function ArticlesScreen() {
   const sub = totals ? [t('frame.articles.sub', { n: shown, of: totals.items }), reading ? t('frame.articles.reading', { time: minutesWords(reading) }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
+      <ArticleStats />
       <ScreenHead
         title={t('frame.section.articles')}
         sub={sub}
         actions={<>
+          <BudgetMenu />
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>
         </>}
       />
       <div class="fr-toolbar" role="search">
@@ -494,8 +504,14 @@ export function ArticlesScreen() {
             <button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = FILTERS_START; }}>{t('frame.articles.clear')}</button>
           </Empty>
         ))}
-      {rows.length > 0 && <View view={view} rows={rows} now={now} />}
-      {Boolean(more) && (
+      {Boolean(budget.value) && (
+        <p class="fr-reader__note" role="status">
+          {shownRows.length ? t('frame.budget.fits', { n: shownRows.length, time: minutesWords(shownRows.reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0)) }) : t('frame.budget.none')}
+          <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.budget.off')}</button>
+        </p>
+      )}
+      {shownRows.length > 0 && <View view={view} rows={shownRows} now={now} />}
+      {Boolean(more) && !budget.value && (
         <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>
       )}
     </div>

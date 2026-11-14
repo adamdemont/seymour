@@ -369,7 +369,7 @@ export const QUERIES = {
         i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, s.Key AS sourceKey, s.Name AS sourceName, s.WebsiteURL AS website,
         json_extract(s.Options, '$.fullText') AS sourceFullText, a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments,
         a.IsPaywalled AS paywalled, a.FullTextChoice AS fullTextChoice, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
-        b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl,
+        b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl, b.Language AS language,
         (SELECT json_group_array(o.Key) FROM Items o WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID <> i.ID AND o.Section = 'Articles' AND NOT o.InTrash) AS alsoKeys,
         (SELECT group_concat(coalesce(s2.Name, ''), ', ') FROM Items o LEFT JOIN Sources s2 ON s2.ID = o.SourceID
           WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID <> i.ID AND o.Section = 'Articles' AND NOT o.InTrash) AS alsoIn
@@ -409,6 +409,39 @@ export const QUERIES = {
       UNION SELECT o.Key FROM Items o JOIN shown ON o.StoryHash = shown.storyHash WHERE o.Section = 'Articles' AND o.IsUnread`,
     tables: ['Items', 'Sources', 'ArticleDetails', 'ItemSearch'],
     bind: (p) => articleBind({ ...p, unread: true, limit: -1, keep: [] }),
+    shape: 'rows',
+  },
+  // Your highlights and notes on one article, in the order you made them.
+  'articles.moments': {
+    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.Anchor AS anchor, m.CreatedAt AS createdAt
+      FROM Moments m JOIN Items i ON i.ID = m.ItemID WHERE i.Key = ?1 AND m.TrashedAt IS NULL ORDER BY m.CreatedAt, m.ID`,
+    tables: ['Moments', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // Reading stats (6.4.2): what you've read since a time, the words in it, what's unread, and
+  // how many have your highlights; each source's read and total; when you read, for the streak.
+  'articles.stats': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE Section = 'Articles' AND ReadAt >= ?1) AS readSince,
+        (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.Section = 'Articles' AND i.ReadAt >= ?1) AS wordsSince,
+        (SELECT coalesce(sum(Unread), 0) FROM TotalsSection WHERE Section = 'Articles') AS unread,
+        (SELECT count(DISTINCT m.ItemID) FROM Moments m JOIN Items i ON i.ID = m.ItemID WHERE i.Section = 'Articles' AND m.TrashedAt IS NULL) AS highlighted`,
+    tables: ['Items', 'ArticleDetails', 'TotalsSection', 'Moments'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'row',
+  },
+  'articles.statsBySource': {
+    sql: `SELECT s.Key AS key, s.Name AS name, count(i.ID) AS items, count(i.ReadAt) AS read, max(i.ReadAt) AS lastRead
+      FROM Sources s LEFT JOIN Items i ON i.SourceID = s.ID AND NOT i.InTrash
+      WHERE s.Section = 'Articles' AND s.TrashedAt IS NULL GROUP BY s.ID ORDER BY read DESC, s.Name COLLATE NOCASE`,
+    tables: ['Sources', 'Items'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'articles.readTimes': {
+    sql: "SELECT ReadAt AS at FROM Items WHERE Section = 'Articles' AND ReadAt >= ?1 ORDER BY ReadAt DESC",
+    tables: ['Items'],
+    bind: (p) => [p.since ?? 0],
     shape: 'rows',
   },
   // The bylines among your articles, most frequent first, for the author filter.

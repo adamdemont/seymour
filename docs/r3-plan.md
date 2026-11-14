@@ -46,7 +46,8 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
    arrival and words that fold its posts. Also by them waits for People, and Make a task
    from each new post waits for Tasks.
 7. **Reading extras.** I have N minutes (the reading budget), Listen (the browser's own
-   speech), highlights and notes as Moments, export as Markdown or text, and reading stats.
+   speech), highlights and notes as Moments, export as Markdown or text, reading stats,
+   and the Reading setting Count an article as read (when opened, at the end, by hand).
 
 ## What it reuses
 
@@ -89,5 +90,12 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
   and the page's Show all its posts filter the list to it.
 - Check it offers every 30 minutes, every hour (the usual), every 6 hours or once a day,
   with a hint from how often it has posted over eight weeks. Unfollow leaves Undo.
+- Highlights are painted with the browser's Custom Highlight API, so the sanitized text is
+  never changed; a browser without it still keeps and lists them.
+- Listen reads paragraph by paragraph with the device's own voice; sending it to Up next
+  waits for the player (Podcasts).
+- I have N minutes picks unread articles shortest first until the time is used, from the
+  list as filtered. Reading stats count the week from Monday, and time reading from the
+  words of what you read.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.
