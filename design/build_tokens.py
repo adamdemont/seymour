@@ -197,25 +197,29 @@ tokens = {
     'color': {'themes': [{'id': t, 'name': NAMES[t]} for t in ORDER], 'tokens': color},
     'type': {
         'fonts': [
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-300-normal.woff2', 'weight': '300', 'style': 'normal'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-400-normal.woff2', 'weight': '400', 'style': 'normal'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-400-italic.woff2', 'weight': '400', 'style': 'italic'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-500-normal.woff2', 'weight': '500', 'style': 'normal'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-500-italic.woff2', 'weight': '500', 'style': 'italic'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-700-normal.woff2', 'weight': '700', 'style': 'normal'},
-            {'family': 'Ubuntu', 'file': 'fonts/ubuntu-latin-700-italic.woff2', 'weight': '700', 'style': 'italic'},
+            # Chosen November 11 and approved with prototype round 1 on November 14: Atkinson
+            # Hyperlegible Next for the interface, Literata for reading, Fraunces for headings.
+            # Variable fonts, Latin, served from seymourfeeds.com (no visit contacts Google). OFL.
+            # Headings are never italic, so Fraunces ships upright only.
+            {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'weight': '200 800', 'style': 'normal'},
+            {'family': 'Atkinson Hyperlegible Next', 'file': 'fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2', 'weight': '200 800', 'style': 'italic'},
+            {'family': 'Literata', 'file': 'fonts/literata-latin-wght-normal.woff2', 'weight': '200 900', 'style': 'normal'},
+            {'family': 'Literata', 'file': 'fonts/literata-latin-wght-italic.woff2', 'weight': '200 900', 'style': 'italic'},
             {'family': 'Fraunces', 'file': 'fonts/fraunces-latin-wght-normal.woff2', 'weight': '100 900', 'style': 'normal'},
         ],
         'families': {
-            'ui': '"Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif',
-            'reading': '"Ubuntu", system-ui, -apple-system, "Segoe UI", sans-serif',
+            'ui': '"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif',
+            'reading': '"Literata", Georgia, "Times New Roman", serif',
+            'display': '"Fraunces", Georgia, serif',
             'mono': 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
             'wordmark': '"Fraunces", Georgia, serif',
         },
         'groups': [
-            {'name': 'Interface', 'family': 'ui', 'note': 'Ubuntu at the default text size, 15, with Tight line spacing. Text size scales every step; Line spacing changes the line heights.', 'styles': [
-                {'name': 'screen-title', 'fontSize': '22px', 'lineHeight': '28px', 'fontWeight': 500, 'letterSpacing': '-0.005em', 'sample': 'Unread items', 'usage': 'The one title at the top of a screen.'},
-                {'name': 'section-title', 'fontSize': '17px', 'lineHeight': '24px', 'fontWeight': 500, 'sample': 'Appearance', 'usage': 'Settings sections, dialog titles, dashboard widget titles.'},
+            {'name': 'Headings', 'family': 'display', 'note': 'Fraunces, as in the approved prototype: screen titles, section and sheet titles, the big number on a tile.', 'styles': [
+                {'name': 'screen-title', 'fontSize': '22px', 'lineHeight': '28px', 'fontWeight': 600, 'letterSpacing': '-0.005em', 'sample': 'Unread items', 'usage': 'The one title at the top of a screen.'},
+                {'name': 'section-title', 'fontSize': '17px', 'lineHeight': '24px', 'fontWeight': 600, 'sample': 'Appearance', 'usage': 'Settings sections, dialog titles, dashboard widget titles.'},
+            ]},
+            {'name': 'Interface', 'family': 'ui', 'note': 'Atkinson Hyperlegible Next at the default text size, 15, with Tight line spacing. Text size scales every step; Line spacing changes the line heights.', 'styles': [
                 {'name': 'item-title', 'fontSize': '15px', 'lineHeight': '21px', 'fontWeight': 500, 'sample': 'Lemmy 0.20 adds private communities', 'usage': 'Item and feed titles in lists. Title weight sets 300, 500 or 700; read items drop to ink-2.'},
                 {'name': 'body', 'fontSize': '15px', 'lineHeight': '21px', 'fontWeight': 400, 'sample': 'Checks every 60 minutes, and when you open Seymour.', 'usage': 'Everything else in the interface: summaries, setting labels, menu items, notices.'},
                 {'name': 'label', 'fontSize': '14px', 'lineHeight': '20px', 'fontWeight': 500, 'sample': 'Mark all read', 'usage': 'Buttons, tabs, segmented controls, table headers.'},
@@ -231,7 +235,7 @@ tokens = {
             {'name': 'Code', 'family': 'mono', 'styles': [
                 {'name': 'code', 'fontSize': '14px', 'lineHeight': '20px', 'fontWeight': 400, 'sample': 'https://seymourfeeds.com/feed.xml', 'usage': 'Code in articles, feed addresses, log details.'},
             ]},
-            {'name': 'Wordmark', 'family': 'wordmark', 'note': 'Fraunces is the logo’s face. The interface never sets text in it.', 'styles': [
+            {'name': 'Wordmark', 'family': 'wordmark', 'note': 'Fraunces is also the logo’s face; the logo itself ships as SVG.', 'styles': [
                 {'name': 'wordmark', 'fontSize': '48px', 'lineHeight': '48px', 'fontWeight': 800, 'sample': 'Seymour', 'usage': 'Only where the name stands for the brand and the logo files can’t be used: the setup welcome, the About screen. Prefer wordmark.svg.'},
             ]},
         ],

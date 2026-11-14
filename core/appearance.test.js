@@ -64,8 +64,9 @@ test('0.8.7: a Google Fonts style sheet gives Latin\'s faces from Google\'s file
   // Not split by alphabet (TrueType for an unknown browser): every face.
   assert.equal(facesOf("@font-face { font-family: 'Lora'; font-style: italic; font-weight: 400; src: url(https://fonts.gstatic.com/a.ttf) format('truetype'); }").length, 1);
   assert.equal(fontStack('google:Lora', 'serif').split(',')[0], '"Lora"');
-  assert.match(fontStack('google:Lora"; color: red', 'sans'), /^"Ubuntu"/, 'a family name is letters, digits and spaces');
+  assert.match(fontStack('google:Lora"; color: red', 'sans'), /^"Atkinson Hyperlegible Next"/, 'a family name is letters, digits and spaces');
   assert.match(fontStack('mono', 'sans'), /^ui-monospace/);
+  assert.match(fontStack('literata', 'serif'), /^"Literata", ui-serif/);
 });
 
 test('a setting another decides shows that one\'s value; an old text size reads as pixels', () => {
@@ -75,7 +76,9 @@ test('a setting another decides shows that one\'s value; an old text size reads 
   values.value = { keyboard_shortcuts: false };
   assert.equal(setting('single_key_shortcuts'), false);
   values.value = { hyperlegible_font: true, reading_font: 'serif' };
-  assert.deepEqual([setting('ui_font'), setting('reading_font')], ['google:Atkinson Hyperlegible', 'google:Atkinson Hyperlegible']);
+  assert.deepEqual([setting('ui_font'), setting('reading_font')], ['atkinson', 'atkinson']);
+  values.value = { ui_font: 'ubuntu', reading_font: 'ubuntu' };
+  assert.deepEqual([setting('ui_font'), setting('reading_font')], ['atkinson', 'literata'], 'Ubuntu, built in until R2, reads as the new built-in fonts');
   values.value = {};
   assert.equal(setting('play_next'), true);
   assert.equal(setting('text_size'), 15);

@@ -16,7 +16,7 @@ export const STACKS = {
 };
 export const GOOGLE = 'google:';
 /** The Google Fonts the font lists offer by name; any other family can be typed in. */
-export const SUGGESTED = ['Atkinson Hyperlegible', 'EB Garamond', 'Fira Sans', 'IBM Plex Sans', 'IBM Plex Serif', 'Inter', 'Lexend', 'Literata', 'Lora', 'Merriweather', 'Noto Sans', 'Noto Serif', 'Open Sans', 'Roboto', 'Source Serif 4'];
+export const SUGGESTED = ['EB Garamond', 'Fira Sans', 'IBM Plex Sans', 'IBM Plex Serif', 'Inter', 'Lexend', 'Lora', 'Merriweather', 'Noto Sans', 'Noto Serif', 'Open Sans', 'Roboto', 'Source Serif 4'];
 /** A Google Font's family as Google names it: letters, digits and spaces. */
 export const isFamily = (/** @type {string} */ s) => /^[A-Za-z0-9][A-Za-z0-9 ]{0,59}$/.test(s.trim());
 
@@ -24,17 +24,20 @@ export const isFamily = (/** @type {string} */ s) => /^[A-Za-z0-9][A-Za-z0-9 ]{0
 /** Each Google Font asked for this session, by family: downloading, ready (and its size), or what went wrong. */
 export const fontStates = signal(/** @type {Record<string, FontState>} */ ({}));
 
-/** The font a setting names, as CSS: a web font first, then the built-in one chosen to stand in. */
+/** The fonts Seymour serves itself (R2), by setting value: app/styles/tokens.css loads them. */
+export const SERVED = { atkinson: 'Atkinson Hyperlegible Next', literata: 'Literata' };
+
+/** The font a setting names, as CSS: Seymour's own or a web font first, then the device's chosen to stand in. */
 export function fontStack(/** @type {unknown} */ choice, /** @type {unknown} */ fallback) {
   const stand = STACKS[/** @type {keyof typeof STACKS} */ (String(fallback))] ?? STACKS.sans;
-  const c = String(choice ?? 'ubuntu');
-  if (c === 'ubuntu') return `"Ubuntu", ${stand}`;
+  const c = String(choice ?? 'atkinson');
+  if (c in SERVED) return `"${SERVED[/** @type {keyof typeof SERVED} */ (c)]}", ${stand}`;
   if (c in STACKS) return STACKS[/** @type {keyof typeof STACKS} */ (c)];
   if (c.startsWith(GOOGLE) && isFamily(c.slice(GOOGLE.length))) return `"${c.slice(GOOGLE.length).trim()}", ${stand}`;
-  return `"Ubuntu", ${stand}`;
+  return `"${SERVED.atkinson}", ${stand}`;
 }
 
-/** The Google Fonts the settings want right now (Atkinson Hyperlegible's switch decides both, core/settings.js). */
+/** The Google Fonts the settings want right now (Atkinson Hyperlegible's switch sets both to Seymour's own, core/settings.js). */
 export function wantedFamilies() {
   return [...new Set([setting('ui_font'), setting('reading_font')].map(String).filter((c) => c.startsWith(GOOGLE)).map((c) => c.slice(GOOGLE.length).trim()).filter(isFamily))];
 }

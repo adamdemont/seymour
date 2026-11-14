@@ -21,8 +21,8 @@ function themeBlock(theme) {
 
 export function tokensCss() {
   const out = ['/* Written by scripts/tokens.mjs from design/tokens.json. Edit those, not this file. */'];
-  // Fraunces is the logo's face only; the logo ships as SVG, so the app loads Ubuntu alone.
-  for (const f of tokens.type.fonts.filter((f) => f.family === 'Ubuntu')) {
+  // The three faces Seymour serves itself (R2): Atkinson Hyperlegible Next, Literata, Fraunces.
+  for (const f of tokens.type.fonts) {
     out.push(`@font-face{font-family:"${f.family}";src:url("/fonts/${f.file.replace(/^fonts\//, '')}") format("woff2");font-weight:${f.weight};font-style:${f.style};font-display:swap}`);
   }
   const fixed = [];

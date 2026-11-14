@@ -102,9 +102,9 @@ function sendCut(req, res) {
 }
 
 // Google Fonts for the font tests (0.8.7): style sheets split by alphabet, as Google sends
-// them to a browser, and every file one of Ubuntu's; a family it doesn't have is refused.
+// them to a browser, and every file one of Seymour's own; a family it doesn't have is refused.
 const fonts = { asked: /** @type {string[]} */ ([]) };
-const FONT_FILE = () => readFileSync(join(root, 'app/public/fonts/ubuntu-latin-400-normal.woff2'));
+const FONT_FILE = () => readFileSync(join(root, 'app/public/fonts/literata-latin-wght-normal.woff2'));
 function sendFont(/** @type {URL} */ target, res) {
   fonts.asked.push(target.href);
   if (target.hostname === 'fonts.gstatic.com') { res.writeHead(200, { 'content-type': 'font/woff2', 'x-seymour-status': '200', 'cache-control': 'no-store' }); res.end(FONT_FILE()); return; }
@@ -3826,8 +3826,8 @@ test('0.8.7: a Google Font for the reading text comes through the relay, shows a
   // Under the real policy (font-src 'self'): nothing is refused.
   await page.evaluate(() => { window.refused = []; document.addEventListener('securitypolicyviolation', (e) => window.refused.push(`${e.violatedDirective} ${e.blockedURI}`)); });
   await page.selectOption('#setting-reading_font', 'google:Merriweather');
-  // The reader's text names it at once, with the built-in font standing in until it's here.
-  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-reading')), /^"Merriweather", system-ui/);
+  // The reader's text names it at once, with the device's serif standing in until it's here.
+  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-reading')), /^"Merriweather", ui-serif/);
   await page.waitForFunction(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Merriweather' && f.status === 'loaded').length === 4);
   await page.waitForSelector('.settings__font [role="status"]:has-text("Merriweather is on this device")');
   // Latin and its accents only: the Cyrillic file isn't fetched.
@@ -3845,14 +3845,14 @@ test('0.8.7: a Google Font for the reading text comes through the relay, shows a
   await page.fill('#setting-ui_font-other', 'Nonesuch');
   await page.locator('.settings__fontOther button', { hasText: 'Use it' }).click();
   await page.waitForSelector('.settings__font [role="status"]:has-text("Couldn’t download Nonesuch")');
-  await choose(page, 'ui_font', 'Ubuntu (built in)');
+  await choose(page, 'ui_font', 'Atkinson Hyperlegible Next (built in)');
   // Before choosing, a family can be previewed in just the sample's letters.
   await page.selectOption('#setting-ui_font', 'other');
   await page.fill('#setting-ui_font-other', 'Lora');
   await page.locator('.settings__fontOther button', { hasText: 'Preview' }).click();
   await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Lora preview' && f.status === 'loaded'));
   assert.ok(fonts.asked.some((u) => u.includes('family=Lora&text=')));
-  await choose(page, 'ui_font', 'Ubuntu (built in)');
+  await choose(page, 'ui_font', 'Atkinson Hyperlegible Next (built in)');
   assert.deepEqual(await page.evaluate(() => window.refused), []);
   // Offline, in the reader: the kept font loads from the device.
   const asked = fonts.asked.length;
@@ -4051,10 +4051,9 @@ test('0.8.15 and 0.8.16: larger targets, the stronger outline, underlined links,
   await page.waitForFunction(() => { const s = getComputedStyle(document.documentElement); return s.getPropertyValue('--hover').trim() === s.getPropertyValue('--surface-2').trim() && s.getPropertyValue('--scrim').trim() === s.getPropertyValue('--canvas').trim(); });
   await toggle(page, 'wide_spacing');
   await page.waitForFunction(() => getComputedStyle(document.body).wordSpacing !== '0px');
-  // Atkinson Hyperlegible takes over both fonts, downloaded as any Google Font is.
+  // Atkinson Hyperlegible Next, which Seymour serves itself, takes over both fonts.
   await toggle(page, 'hyperlegible_font');
-  await page.waitForFunction(() => [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Atkinson Hyperlegible' && f.status === 'loaded'));
-  assert.deepEqual(await page.evaluate(() => ['--font-ui', '--font-reading'].map((p) => getComputedStyle(document.documentElement).getPropertyValue(p).split(',')[0])), ['"Atkinson Hyperlegible"', '"Atkinson Hyperlegible"']);
+  await page.waitForFunction(() => ['--font-ui', '--font-reading'].every((p) => getComputedStyle(document.documentElement).getPropertyValue(p).startsWith('"Atkinson Hyperlegible Next"')));
   await toggle(page, 'hyperlegible_font');
   assert.deepEqual(await page.evaluate(() => ['data-targets', 'data-focus', 'data-links', 'data-shapes', 'data-transparency', 'data-text-spacing'].map((a) => document.documentElement.getAttribute(a))),
     ['large', 'strong', 'underline', 'on', 'reduce', 'wide']);

@@ -26,10 +26,9 @@ export function Swatch({ theme, colors }) {
 }
 
 const OTHER = 'other';
-const BUILT_IN = ['ubuntu', 'sans', 'serif', 'mono'];
 
 /**
- * The interface or reading font (0.8.7): Ubuntu, the device's own fonts, or a Google Font,
+ * The interface or reading font (0.8.7): Seymour's own, the device's, or a Google Font,
  * which downloads through Seymour's server as soon as it's chosen and shows at once.
  * @param {{ def: import('@core/settings.js').SettingDef, described: string }} props
  */
@@ -40,7 +39,7 @@ export function FontControl({ def, described }) {
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
   const [sample, setSample] = useState(/** @type {string | null} */ (null));
-  // Atkinson Hyperlegible (Accessibility) decides both fonts while it's on, and the help says so.
+  // Atkinson Hyperlegible Next (Accessibility) decides both fonts while it's on, and the help says so.
   const legible = yielding(def);
   const families = family && !SUGGESTED.includes(family) ? [...SUGGESTED, family].sort() : SUGGESTED;
   const state = family ? fontStates.value[family] : undefined;
@@ -64,7 +63,7 @@ export function FontControl({ def, described }) {
       <span class="sy-select">
         <select id={id} class="body" value={typing ? OTHER : value} disabled={legible} aria-describedby={described} onChange={(e) => choose(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <optgroup label={t('fonts.builtIn')}>
-            {BUILT_IN.map((o) => <option key={o} value={o}>{t(`settings.${def.key}.${o}`)}</option>)}
+            {(def.options ?? []).map((o) => <option key={o} value={o}>{t(`settings.${def.key}.${o}`)}</option>)}
           </optgroup>
           <optgroup label={t('fonts.google')}>
             {families.map((f) => <option key={f} value={GOOGLE + f}>{f}</option>)}
