@@ -3826,8 +3826,8 @@ test('0.8.7: a Google Font for the reading text comes through the relay, shows a
   // Under the real policy (font-src 'self'): nothing is refused.
   await page.evaluate(() => { window.refused = []; document.addEventListener('securitypolicyviolation', (e) => window.refused.push(`${e.violatedDirective} ${e.blockedURI}`)); });
   await page.selectOption('#setting-reading_font', 'google:Merriweather');
-  // The reader's text names it at once, with the built-in font standing in until it's here.
-  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-reading')), /^"Merriweather", system-ui/);
+  // The reader's text names it at once, with the device's serif standing in until it's here.
+  assert.match(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-reading')), /^"Merriweather", ui-serif/);
   await page.waitForFunction(() => [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'Merriweather' && f.status === 'loaded').length === 4);
   await page.waitForSelector('.settings__font [role="status"]:has-text("Merriweather is on this device")');
   // Latin and its accents only: the Cyrillic file isn't fetched.
