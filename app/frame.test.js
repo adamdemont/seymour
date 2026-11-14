@@ -46,6 +46,29 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Dark skies</title></head><body><nav><a href="/">Home</a></nav><article><h1>Dark skies</h1>${paras}</article><footer>Footer</footer><script>window.ran = true</script><script src="/__nothing.js"></script></body></html>`);
       return;
     }
+    // A few seconds of quiet, for the player.
+    if (url.pathname.startsWith('/__audio/')) {
+      const seconds = Number(url.pathname.split('/')[2]) || 4;
+      const rate = 8000;
+      const data = Buffer.alloc(seconds * rate, 128);
+      const head = Buffer.alloc(44);
+      head.write('RIFF', 0); head.writeUInt32LE(36 + data.length, 4); head.write('WAVE', 8); head.write('fmt ', 12);
+      head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22); head.writeUInt32LE(rate, 24); head.writeUInt32LE(rate, 28);
+      head.writeUInt16LE(1, 32); head.writeUInt16LE(8, 34); head.write('data', 36); head.writeUInt32LE(data.length, 40);
+      const all = Buffer.concat([head, data]);
+      // Ranges, as podcast hosts serve them, so the player can seek.
+      const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
+      if (range) {
+        const from = Number(range[1]);
+        const to = range[2] ? Math.min(Number(range[2]), all.length - 1) : all.length - 1;
+        res.writeHead(206, { 'content-type': 'audio/wav', 'content-range': `bytes ${from}-${to}/${all.length}`, 'content-length': String(to - from + 1), 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+        res.end(all.subarray(from, to + 1));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': String(all.length), 'accept-ranges': 'bytes', 'cache-control': 'no-store' });
+      res.end(all);
+      return;
+    }
     if (url.pathname === '/__blocked') { res.writeHead(403); res.end(); return; }
     // A blog post that names its blog's feed, and that feed, which lists the post too.
     if (url.pathname === '/__post' || url.pathname === '/__blog.xml') {
@@ -777,10 +800,52 @@ test('Reading extras: a highlight and a note kept and painted, exported as Markd
   await context.close();
 });
 
+test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const ep = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs, /** @type {number} */ ago) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: NOW - ago, summary: `<p>Notes for ${title}.</p>`, details: { AudioURL: `${served.origin}/__audio/${secs}`, AudioType: 'audio/wav', DurationSeconds: secs } }, NOW);
+  const eps = await Promise.all([ep('p1', 'Episode one', 20, 60_000), ep('p2', 'Episode two', 3, 120_000), ep('p3', 'Episode three', 30, 180_000)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ...eps.map((e) => e.change)]);
+  await page.waitForSelector('.fr-ep-table tbody tr');
+  assert.deepEqual(await entries(page, '.fr-ep-table tbody th a'), ['Episode one', 'Episode two', 'Episode three']);
+  const item = (/** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('player.item', { key }), k);
+  // Episode two goes in Up next; Episode one plays from its row.
+  await page.locator('button[aria-label="Add Episode two to Up next"]').click();
+  await page.waitForSelector('button[aria-label="Take Episode two off Up next"]');
+  await page.locator('button[aria-label="Play Episode one"]').click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Episode one")');
+  await page.waitForFunction(() => /\b0:0[2-9]\b/.test(document.querySelector('.fr-pbar__meta')?.textContent ?? ''));
+  // The bar stays on another screen; where you are is kept.
+  await page.locator('.fr-panel a', { hasText: 'Settings' }).click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Episode one")');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((r) => r.progress >= 1), eps[0].key, { timeout: 20_000 });
+  // The full player: seek near the end; at 95% it's played, and at the end Up next plays on.
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('h1#fr-title:has-text("Episode one")');
+  assert.deepEqual(await entries(page, '.fr-upnext .fr-rows__title'), ['Episode two']);
+  await page.locator('.fr-player__scrub input').fill('19');
+  await page.waitForFunction(() => document.querySelector('h1#fr-title')?.textContent === 'Episode two', null, { timeout: 20_000 });
+  assert.ok((await item(eps[0].key)).readAt, 'played at 95%');
+  assert.equal((await item(eps[1].key)).queued, 0, 'playing it took it off Up next');
+  await page.waitForSelector('.fr-upnext:has-text("Up next is empty"), .fr-empty:has-text("Up next is empty")');
+  // Pause from the bar.
+  await page.locator('.fr-pbar button[aria-label="Pause"], .fr-pbar button[aria-label="Play"]').first().waitFor();
+  // The episode's page: its notes, and Resume where you were.
+  await page.goto(served.origin + `/podcasts/item/${encodeURIComponent(eps[2].key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-episode__notes :text("Notes for Episode three.")');
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { Progress: 12, ProgressAt: Date.now() } }]), eps[2].key);
+  await page.waitForSelector('button:has-text("Resume at 0:12")');
+  await page.locator('button', { hasText: 'Resume at 0:12' }).click();
+  await page.waitForFunction(() => { const m = document.querySelector('.fr-pbar__meta')?.textContent ?? ''; const s = Number(m.match(/(\d+):(\d\d) \//)?.[2]); return s >= 9 && s <= 14; });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -788,6 +853,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
       await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
       if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+      if (path === '/podcasts') {
+        // A show with an episode playing, so the bar is checked too.
+        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+        await page.locator('button[aria-label="Play A quiet episode"]').click();
+        await page.waitForSelector('.fr-pbar');
+      }
       await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
       const tabs = path === '/home' || path === '/more' ? ['Sections', 'Taxonomy', 'Sources'] : ['Sections'];
       for (const tab of tabs) {

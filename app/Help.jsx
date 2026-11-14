@@ -21,7 +21,7 @@ const SHORTCUTS = [
 ];
 
 /** Screens with words of their own in the sheet; the rest say they're still being built. */
-const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader']);
+const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader', 'podcasts', 'player', 'queue', 'source']);
 
 /** A screen's own keys, shown before the frame's. */
 const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
@@ -29,7 +29,7 @@ const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
 });
 
 /** Which help a route gets: a section's list by its name, an article by the reader's. @param {import('./router.js').Route} r */
-const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? 'reader' : r.screen);
+const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? (r.params.section === 'podcasts' ? 'player' : 'reader') : r.screen);
 
 export function HelpSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));

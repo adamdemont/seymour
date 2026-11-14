@@ -18,6 +18,9 @@ import { BringScreen } from './screens/Bring.jsx';
 import { ArticlesScreen } from './screens/Articles.jsx';
 import { ReaderScreen } from './screens/Reader.jsx';
 import { SourceScreen } from './screens/Source.jsx';
+import { PodcastsScreen, EpisodeScreen } from './screens/Podcasts.jsx';
+import { PlayerScreen } from './screens/Player.jsx';
+import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
@@ -65,9 +68,13 @@ function Screen() {
     case 'trash': return <TrashScreen />;
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
-    case 'section': return route.value.params.section === 'articles' ? <ArticlesScreen /> : <Soon />;
+    case 'section': {
+      const sec = route.value.params.section;
+      return sec === 'articles' ? <ArticlesScreen /> : sec === 'podcasts' ? <PodcastsScreen /> : <Soon />;
+    }
+    case 'player': case 'queue': return <PlayerScreen />;
     case 'source': return <SourceScreen />;
-    case 'item': return route.value.params.section === 'articles' ? <ReaderScreen /> : <Soon />;
+    case 'item': return route.value.params.section === 'articles' ? <ReaderScreen /> : route.value.params.section === 'podcasts' ? <EpisodeScreen /> : <Soon />;
     default: return <Soon />;
   }
 }
@@ -120,6 +127,7 @@ export function Frame() {
       <main class="fr-main" id="fr-main" tabIndex={-1}>
         <Screen />
       </main>
+      <PlayerBar />
       <TabBar />
       <AddSheet />
       <HelpSheet />

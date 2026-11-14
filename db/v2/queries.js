@@ -38,6 +38,14 @@ export const ARTICLE_SORT = /** @type {Record<string, string>} */ ({
   kind: 'i.Kind',
 });
 
+/** What the Podcasts table sorts by. */
+export const PODCAST_SORT = /** @type {Record<string, string>} */ ({
+  published: 'i.PublishedAt',
+  title: 'i.Title COLLATE NOCASE',
+  show: 's.Name COLLATE NOCASE',
+  length: 'coalesce(e.DurationSeconds, 0)',
+});
+
 /** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
 const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
@@ -311,6 +319,78 @@ export const QUERIES = {
     tables: ['SyncState', 'SyncOutbox'],
     bind: () => [],
     shape: 'row',
+  },
+
+  // ------------------------------------------------------------------ Podcasts and the player (R4)
+  // The Podcasts table (modules/podcasts.md, Table): unplayed by default, newest first; in
+  // progress, one show, words in the index; Progress is seconds into the episode.
+  'podcasts.list': {
+    sql: (p) => {
+      const dir = p.asc ? 'ASC' : 'DESC';
+      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+          i.Progress AS progress, i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName,
+          coalesce(b.ImageURL, s.ImageURL) AS imageUrl, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
+          e.ChaptersURL IS NOT NULL AS hasChapters, e.TranscriptURL IS NOT NULL AS hasTranscript, e.IsExplicit AS explicit,
+          EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
+        FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        WHERE i.Section = 'Podcasts' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL)) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite)
+        ORDER BY ${PODCAST_SORT[p.sort] ?? PODCAST_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+    },
+    tables: ['Items', 'EpisodeDetails', 'Sources', 'ItemBodies', 'UpNext'],
+    bind: (p) => [p.unplayed === false ? 0 : 1, p.inProgress ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), p.favorites ? 1 : 0],
+    shape: 'rows',
+  },
+  'podcasts.totals': {
+    sql: `SELECT coalesce(sum(Items), 0) AS items, coalesce(sum(Unread), 0) AS unread,
+        (SELECT count(*) FROM Items i WHERE i.Section = 'Podcasts' AND i.Progress > 0 AND i.ReadAt IS NULL AND NOT i.InTrash) AS inProgress
+      FROM TotalsSection WHERE Section = 'Podcasts'`,
+    tables: ['TotalsSection', 'Items'],
+    bind: () => [],
+    shape: 'row',
+  },
+  'podcasts.shows': {
+    sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Podcasts' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // What the player needs to play one item, and what the episode page shows.
+  'player.item': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt,
+        i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt, i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash,
+        s.Key AS sourceKey, s.Name AS sourceName, s.Options AS sourceOptions, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
+        b.Summary AS summary, b.Content AS content,
+        e.AudioURL AS audioUrl, e.AudioType AS audioType, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
+        e.ChaptersURL AS chaptersUrl, e.TranscriptURL AS transcriptUrl, e.People AS people, e.IsExplicit AS explicit,
+        v.Platform AS platform, v.VideoID AS videoId,
+        EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE i.Key = ?1`,
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'UpNext'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // One Up next for everything playable, in your order.
+  'upnext.list': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, u.Position AS position, s.Name AS sourceName,
+        coalesce(b.ImageURL, s.ImageURL) AS imageUrl, coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
+      FROM UpNext u JOIN Items i ON i.ID = u.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE NOT i.InTrash ORDER BY u.Position, u.CreatedAt`,
+    tables: ['UpNext', 'Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A show's unplayed episodes, oldest first, for Mark all played.
+  'podcasts.unplayedKeys': {
+    sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Podcasts' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.source ?? null],
+    shape: 'rows',
   },
 
   // ------------------------------------------------------------------ a source's page (R3)
