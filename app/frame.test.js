@@ -93,6 +93,11 @@ function serveDist() {
       res.end(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><title>Backyard Astronomy</title><link rel="alternate" href="https://www.youtube.com/channel/UCxyz"/>${entry('vid00000001', 'Finding Andromeda', 3600_000)}${entry('vid00000002', 'Cleaning a mirror', 2 * 3600_000)}${entry('vid00000003', 'Quick tip', 3 * 3600_000)}</feed>`);
       return;
     }
+    if (url.pathname === '/api/svc/sponsorblock/segments') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify([{ videoID: 'vidsponsor1', segments: [{ category: 'sponsor', segment: [30, 50], UUID: 'x' }, { category: 'intro', segment: [0, 5], UUID: 'y' }] }]));
+      return;
+    }
     if (url.pathname === '/api/svc/youtube/videos') {
       const lengths = /** @type {Record<string, number>} */ ({ vid00000001: 100, vid00000002: 600, vid00000003: 45 });
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -972,6 +977,7 @@ const FAKE_EMBED = `<!doctype html><html><body style="background:#000;color:#fff
   let time = start, duration = 100, state = 1, timer = 0;
   addEventListener('message', (e) => {
     const m = JSON.parse(e.data);
+    if (m.event === 'command' && m.func === 'seekTo') { time = m.args[0]; window.seekedTo = (window.seekedTo || []).concat(time); return; }
     if (m.event !== 'listening' || timer) return;
     window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: time, duration, playerState: state } }), '*');
     timer = setInterval(() => {
@@ -1021,6 +1027,44 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   assert.ok(done.progress >= 90, 'where it was is kept');
   assert.equal((await item(rows.find((/** @type {any} */ r) => r.title === 'Cleaning a mirror').key)).queued, 0);
   assert.match(embeds.at(-1) ?? '', /\/embed\/vid00000002\?/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Videos’ depth: chapters from a description, a sponsor read skipped when asked, a premiere into Events, a live stream first, and Shorts left out of the count', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const put = (/** @type {string} */ id, /** @type {string} */ title, /** @type {any} */ more = {}) => store.storeFetched({ key: ch.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, publishedAt: NOW - (more.ago ?? 0), kind: more.kind ?? 'Video', summary: more.summary ?? null, details: { Platform: 'YouTube', VideoID: id, DurationSeconds: 100, StartsAt: more.startsAt ?? null } }, NOW);
+  const vids = await Promise.all([
+    put('vidsponsor1', 'Mirrors, with chapters', { summary: '<p>All about mirrors.</p><p>0:00 Intro<br>0:20 Taking it out<br>1:10 The wash</p>', ago: 60_000 }),
+    put('vidlive0001', 'Saturn, live now', { kind: 'Live', ago: 5 * 3600_000 }),
+    put('vidpremier1', 'Comet watch', { kind: 'Premiere', startsAt: NOW + 2 * 86_400_000, ago: 120_000 }),
+    put('vidshort001', 'Quick tip', { kind: 'Short', ago: 1000 }),
+  ]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+  await page.waitForSelector('.fr-vcard');
+  assert.equal((await entries(page, '.fr-vcard__title a'))[0], 'Saturn, live now', 'a live stream comes first');
+  assert.match(await page.locator('[data-section="videos"] .fr-count').innerText(), /^3\b/, 'the Short isn’t counted');
+  // Skip sponsor reads: on in Settings, then the read is skipped.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'videos.sponsorBlock', v: { SettingValue: 'true', CreatedAt: Date.now() } }]));
+  await page.waitForTimeout(300);
+  await page.locator('.fr-vcard__title a', { hasText: 'Mirrors, with chapters' }).click();
+  await page.waitForSelector('.fr-chapter:has-text("The wash")');
+  assert.deepEqual(await entries(page, '.fr-chapter__title'), ['Intro', 'Taking it out', 'The wash']);
+  await page.waitForSelector('.fr-toast:has-text("Skipped a sponsor read")', { timeout: 20_000 });
+  const frame = page.frames().find((/** @type {any} */ f) => f.url().includes('youtube-nocookie'));
+  assert.ok((await frame.evaluate(() => /** @type {any} */ (window).seekedTo)).includes(50), 'to the end of the read');
+  // A chapter goes there.
+  await page.locator('.fr-chapter', { hasText: 'Taking it out' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-chapter.is-now')?.textContent?.includes('Taking it out'));
+  // A premiere: Add to Events makes an occasion there.
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[2].key)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Add to Events' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Events")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: Date.now() + 86_400_000 }).then((r) => r.find((x) => x.section === 'events')?.count)), 1);
   assert.deepEqual(errors, []);
   await context.close();
 });

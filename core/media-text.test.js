@@ -31,3 +31,12 @@ test('transcripts from WebVTT with voices, SRT with names, the index JSON in wor
   assert.equal(kept, '1|Ana|Welcome to the show.\n4.5|Sam|Thanks & hello.');
   assert.deepEqual(readTranscript(kept).map((c) => [c.start, c.speaker, c.text]), [[1, 'Ana', 'Welcome to the show.'], [4.5, 'Sam', 'Thanks & hello.']]);
 });
+
+test('a video description’s chapters, only when it lists them as YouTube reads them', async () => {
+  const { descriptionChapters } = await import('./media-text.js');
+  const text = 'A video about mirrors.\n\n0:00 Intro\n1:15 - Taking it out\n12:30 – The wash\n1:02:03 Putting it back\nThanks for watching';
+  assert.deepEqual(descriptionChapters(text).map((c) => [c.at, c.title]), [[0, 'Intro'], [75, 'Taking it out'], [750, 'The wash'], [3723, 'Putting it back']]);
+  assert.deepEqual(descriptionChapters('0:10 Late start\n1:00 Next\n2:00 Last'), [], 'the first must be at the start');
+  assert.deepEqual(descriptionChapters('0:00 Only\n1:00 two'), [], 'at least three');
+  assert.deepEqual(descriptionChapters('<p>0:00 Intro<br>0:30 Middle<br>1:00 End</p>').map((c) => c.title), ['Intro', 'Middle', 'End']);
+});

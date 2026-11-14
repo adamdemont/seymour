@@ -88,3 +88,23 @@ export function atTime(list, time) {
   for (let i = 0; i < list.length; i++) if ((list[i].at ?? list[i].start ?? 0) <= time + 0.25) found = i;
   return found;
 }
+
+/**
+ * Chapters a video's description lists ("0:00 Intro", "12:30 – The mirror"), as YouTube reads
+ * them: at least three, the first at the start, in order. Otherwise none.
+ * @param {string | null} text plain text
+ * @returns {{ at: number, title: string, url: null, image: null }[]}
+ */
+export function descriptionChapters(text) {
+  if (!text) return [];
+  const out = [];
+  for (const line of text.split(/\n|<br\s*\/?>/i)) {
+    const m = line.replace(/<[^>]+>/g, '').trim().match(/^\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\s*[-–—:|]?\s*(.+)$/);
+    if (!m) continue;
+    const at = seconds(m[1]);
+    if (!Number.isNaN(at) && m[2].trim()) out.push({ at, title: m[2].trim(), url: null, image: null });
+  }
+  if (out.length < 3 || out[0].at !== 0) return [];
+  for (let i = 1; i < out.length; i++) if (out[i].at <= out[i - 1].at) return [];
+  return out;
+}

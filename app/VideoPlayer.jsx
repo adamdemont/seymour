@@ -8,12 +8,37 @@
 // the audio player. Other platforms open on their own site for now.
 
 import { useEffect, useRef } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { navigate } from './router.js';
 import { current as audioCurrent, playing as audioPlaying, toggle as audioToggle } from './player.js';
 import { Icon } from './Icon.jsx';
+import { pref } from './prefs.js';
+import { say } from './toast.jsx';
+
+/** Where the video showing is, in seconds, for its chapters. */
+export const videoTime = signal(0);
+/** The embed showing, for seeking from outside it. */
+let shownFrame = /** @type {HTMLIFrameElement | null} */ (null);
+/** Goes to a time in the video showing. @param {number} s */
+export function videoSeek(s) {
+  shownFrame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [s, true] }), '*');
+  videoTime.value = s;
+}
+
+/** The segments SponsorBlock's community marked as sponsor reads in a YouTube video (11.3.2), through the relay. @param {string} id */
+async function sponsorSegments(id) {
+  try {
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    const r = await fetch(`/api/svc/sponsorblock/segments?prefix=${hash.slice(0, 4)}`, { credentials: 'omit', headers: { accept: 'application/json' } });
+    if (!r.ok) return [];
+    const all = /** @type {any[]} */ (await r.json());
+    const mine = all.find((v) => v.videoID === id);
+    return /** @type {[number, number][]} */ ((/** @type {any[]} */ (mine?.segments ?? [])).filter((x) => x.category === 'sponsor' && Array.isArray(x.segment)).map((x) => x.segment));
+  } catch { return []; }
+}
 
 const WATCHED_AT = 0.9;
 const SAVE_EVERY = 5_000;
@@ -47,6 +72,11 @@ export function VideoPlayer({ v, nextKey }) {
     let savedAt = 0;
     let watched = !!v.readAt;
     let length = v.videoDuration ?? 0;
+    shownFrame = frame.current;
+    videoTime.value = latest;
+    /** @type {[number, number][]} */ let skips = [];
+    if (pref('videos.sponsorBlock')) sponsorSegments(v.videoId).then((x) => { skips = x; });
+    let skippedAt = -1;
     const send = (/** @type {any} */ msg) => frame.current?.contentWindow?.postMessage(JSON.stringify(msg), '*');
     const save = (/** @type {boolean} */ now) => {
       if (Math.floor(latest) === Math.floor(saved) || latest < 1) return;
@@ -62,7 +92,14 @@ export function VideoPlayer({ v, nextKey }) {
       const info = data?.info;
       if (data?.event === 'infoDelivery' && info) {
         if (Number.isFinite(info.duration) && info.duration > 0) length = info.duration;
-        if (Number.isFinite(info.currentTime)) { latest = info.currentTime; save(false); }
+        if (Number.isFinite(info.currentTime)) {
+          latest = info.currentTime;
+          videoTime.value = latest;
+          save(false);
+          // A sponsor read the community marked: skipped, once each.
+          const seg = skips.find(([a, b]) => a <= latest && latest < b - 0.5);
+          if (seg && skippedAt !== seg[0]) { skippedAt = seg[0]; send({ event: 'command', func: 'seekTo', args: [seg[1], true] }); say(t('frame.videos.skippedSponsor')); }
+        }
         if (!watched && length && latest / length >= WATCHED_AT) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
         if (info.playerState === 1 && audioCurrent.value && audioPlaying.value) audioToggle();
         if (info.playerState === 0) {
@@ -81,6 +118,7 @@ export function VideoPlayer({ v, nextKey }) {
     const hidden = () => { if (document.visibilityState === 'hidden') save(true); };
     document.addEventListener('visibilitychange', hidden);
     return () => {
+      if (shownFrame === frame.current) shownFrame = null;
       save(true);
       removeEventListener('message', onMessage);
       el?.removeEventListener('load', hello);

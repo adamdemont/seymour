@@ -15,7 +15,8 @@ import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
-import { VideoPlayer, platformUrl } from '../VideoPlayer.jsx';
+import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.jsx';
+import { descriptionChapters, atTime } from '@core/media-text.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addOpen } from '../Add.jsx';
@@ -258,6 +259,28 @@ export function VideosScreen() {
   );
 }
 
+/** The chapters its description lists; tapping one goes there. @param {{ v: any }} props */
+function VideoChapters({ v }) {
+  const list = useMemo(() => descriptionChapters((v.content ?? v.summary ?? '').replace(/<\/p>/gi, '\n')), [v.content, v.summary]);
+  if (!list.length || v.platform !== 'YouTube') return null;
+  const now = atTime(list, videoTime.value);
+  return (
+    <section aria-labelledby="fr-vchapters-title" class="fr-chapters">
+      <h2 class="fr-label" id="fr-vchapters-title">{t('frame.player.chapters')}</h2>
+      <ol class="fr-chapters__list">
+        {list.map((c, i) => (
+          <li key={c.at}>
+            <button type="button" class={`fr-chapter ${i === now ? 'is-now' : ''}`} aria-current={i === now ? 'true' : undefined} onClick={() => videoSeek(c.at)}>
+              <span class="fr-num fr-muted">{clock(c.at)}</span>
+              <span class="fr-chapter__title">{c.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /** A video's page (/videos/item/:key): the player, then what it is and its description. */
 export function VideoScreen() {
   const key = route.value.params.id;
@@ -273,6 +296,7 @@ export function VideoScreen() {
     );
   }
   // After it: the next video in Up next, else the next in the list you came from.
+  const upcoming = Boolean(v.startsAt) && Date.now() < v.startsAt;
   const nextInQueue = queue.find((x) => x.section === 'videos' && x.key !== v.key)?.key ?? null;
   const at = listed.value.indexOf(v.key);
   const nextKey = nextInQueue ?? (at >= 0 ? listed.value[at + 1] ?? null : null);
@@ -294,6 +318,13 @@ export function VideoScreen() {
         <a class="fr-btn fr-btn--quiet" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>
         {nextKey && <a class="fr-btn fr-btn--quiet" href={href(videoPath(nextKey))}>{t('frame.videos.next')}<Icon name="next" /></a>}
       </div>
+      {upcoming && (
+        <p class="fr-reader__note">
+          {t('frame.videos.starts', { when: exact(v.startsAt) })}
+          <button type="button" class="fr-link fr-budget__off" onClick={async () => { await library.change([store.occasion({ originKey: v.key, title: v.title, startsAt: v.startsAt, onlineUrl: platformUrl(v), now: Date.now() }).change]); say(t('frame.videos.addedToEvents')); }}>{t('frame.videos.addToEvents')}</button>
+        </p>
+      )}
+      <VideoChapters v={v} />
       {(v.content || v.summary) && <div class="fr-reader__text fr-episode__notes"><ItemText html={v.content ?? v.summary} base={v.url} /></div>}
     </article>
   );
