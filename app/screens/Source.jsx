@@ -18,6 +18,7 @@ import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { checkSource } from '../checker.js';
 import { SPEEDS } from '../player.js';
+import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
@@ -40,6 +41,7 @@ export function SourceScreen() {
   const [name, setName] = useState('');
   const [skip, setSkip] = useState('');
   const [checking, setChecking] = useState(false);
+  const [older, setOlder] = useState(/** @type {{ busy?: boolean, said?: string } | null} */ (null));
   useEffect(() => { if (s) { setName(s.name); setSkip((parse(s.rules).skip ?? []).join(', ')); } }, [s?.key, s?.name, s?.rules]);
 
   if (s === undefined) return <div class="fr-screen" aria-busy="true" />;
@@ -81,6 +83,12 @@ export function SourceScreen() {
       errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0 }).catch(() => null);
     setChecking(false);
   };
+  const loadOlder = async () => {
+    setOlder({ busy: true });
+    const r = await loadYouTubeVideos({ key: s.key, name: s.name, address: s.address, cursor: s.cursor }, { older: true });
+    setOlder({ said: !r.ok ? t(`frame.source.olderError.${r.error ?? 'unavailable'}`) : r.added ? `${t('frame.source.olderAdded', { n: r.added })}${r.more ? '' : ` ${t('frame.source.olderAll')}`}` : t('frame.source.olderAll') });
+  };
+  const youtube = section === 'videos' && Boolean(youtubePlaylistOf(s.address));
   const tops = cats.filter((c) => !c.parentKey).sort((a, b) => a.name.localeCompare(b.name));
   const sub = [
     t(`frame.following.h.${health}`),
@@ -189,6 +197,16 @@ export function SourceScreen() {
           </ul>
         ) : <p class="fr-hint">{t('frame.source.nothingYet')}</p>}
       </section>
+      {youtube && (
+        <section class="fr-source__older" aria-labelledby="src-older">
+          <p class="fr-hint" id="src-older">{t('frame.source.olderHelp')}</p>
+          <div class="fr-toolbar">
+            {s.cursor !== END && <button type="button" class="fr-btn" disabled={Boolean(older?.busy)} onClick={loadOlder}>{older?.busy ? t('frame.source.olderBusy') : t('frame.source.older')}</button>}
+            {Boolean(older?.said) && <p class="fr-hint" role="status">{older?.said}</p>}
+            {s.cursor === END && !older?.said && <p class="fr-hint">{t('frame.source.olderAll')}</p>}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
