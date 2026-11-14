@@ -36,7 +36,7 @@ request.
 | Where | Tied to version 1 by | Becomes |
 | --- | --- | --- |
 | `LibraryOps` constructor, `TOUCHES` | `sync/spec.js` | `db/v2/sync-spec.js` (the merge engine already takes rules as an argument) |
-| `LibraryOps.query` | `core/queries.js` | The frame's queries on version 2, written with the screens |
+| `LibraryOps.query` | `core/queries.js` | The frame's queries on version 2, written with the screens. Started November 14: `db/v2/queries.js` has the panel's three tabs, the status line, Needs attention, Following, the Trash and settings |
 | Totals after changes and snapshots | `TOTALS`, `db/totals.js`, `localTotals()` (month, day and hour totals in local time) | `db/v2/totals.js`: version 2 has no local-time totals, so `localTotals()` goes |
 | Search rebuild after a snapshot | `ItemSearch` columns `Name...`, `TitleSearch` | `ItemSearch` (Title, Author, Summary, Content, Transcript), `MomentSearch`, `TaskSearch` |
 | `carryOver` (a snapshot replacing the library) | `Feeds`, `OfflineItems`, feed fetch columns, `feed:` subjects | `Sources` and its fetch columns, `OfflineCopies`, `source:` subjects; plus `EpisodePeople`, `ItemOutLinks` and `ThreadPosts`, which triggers rebuild or this device fetches again |
@@ -55,7 +55,12 @@ The order is:
    `db/v2/profile.js`. `db/v2/sync.test.js` syncs two version 2 devices through a folder
    with the library worker's own operations, then a third joins from a snapshot and ends
    identical, with search, links and Context working.
-3. Build the frame's screens on version 2's queries.
+3. Build the frame's screens on version 2's queries. **Started November 14**: the worker is
+   one host (`workers/library-host.js`) with an entry per schema; `workers/library-v2.js`
+   opens version 2 in its own storage pool (`seymour-v2`), and `core/library-tab.js` takes
+   the worker and a lock name, so a tab of the first build and a tab of the new frame never
+   share files. The frame's first queries are in `db/v2/queries.js`, with the store's
+   category and tag writes.
 4. Switch the app over and delete version 1.
 
 ## Writing goes through the write layer

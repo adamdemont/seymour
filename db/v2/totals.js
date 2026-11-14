@@ -40,7 +40,7 @@ export function rebuildTotals(db) {
 export function totalsMismatches(db) {
   const out = [];
   for (const [table, query] of Object.entries(RECOUNT)) {
-    const stored = `SELECT * FROM ${table} WHERE ${NONZERO[table]}`;
+    const stored = `SELECT * FROM ${table} WHERE ${NONZERO[/** @type {keyof typeof NONZERO} */ (table)]}`;
     for (const row of db.selectObjects(`SELECT 'stored' AS side, * FROM (${stored} EXCEPT ${query})
       UNION ALL SELECT 'counted', * FROM (${query} EXCEPT ${stored})`)) out.push({ table, ...row });
   }

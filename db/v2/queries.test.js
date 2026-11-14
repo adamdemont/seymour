@@ -1,0 +1,96 @@
+// The new frame's named queries (db/v2/queries.js) on a version 2 library driven the way
+// the page drives it: the write layer's changes through the library worker's operations.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { syncDevice } from './testing.js';
+import { QUERIES, SECTION_ORDER } from './queries.js';
+import * as store from './store.js';
+
+const NOW = Date.UTC(2026, 10, 14, 15);
+const DAY = 86_400_000;
+const TODAY_END = Date.UTC(2026, 10, 15);
+const counts = (d) => Object.fromEntries(d.ops.query('panel.sectionCounts', { now: NOW, todayEnd: TODAY_END }).map((r) => [r.section, r.count]));
+
+async function library() {
+  const d = await syncDevice(0, { now: () => NOW });
+  const hobbies = store.addCategory({ name: 'Hobbies', now: NOW });
+  const astronomy = store.addCategory({ name: 'Astronomy', parentKey: hobbies.key, now: NOW });
+  const local = store.addCategory({ name: 'Local', color: '#3366aa', now: NOW });
+  const weekend = store.addTag({ name: 'weekend', now: NOW });
+  const blog = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Deep Sky Notes', address: 'https://deepsky.example/feed', format: 'RSS', categoryKey: astronomy.key, now: NOW });
+  const plain = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Plain Words', address: 'https://plain.example/feed', format: 'RSS', now: NOW });
+  const library_ = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Parkside Library', address: 'https://library.example/events.ics', format: 'iCal', categoryKey: local.key, now: NOW });
+  d.change([...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library_.changes]);
+  const a1 = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a1', title: 'Seeing the Ring Nebula', publishedAt: NOW - 3600_000 }, NOW);
+  const a2 = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a2', title: 'Choosing an eyepiece', publishedAt: NOW - 7200_000 }, NOW);
+  const a3 = await store.storeFetched({ key: plain.key, section: 'Articles' }, { externalId: 'a3', title: 'On short sentences', publishedAt: NOW - 9000_000 }, NOW);
+  const e1 = await store.storeFetched({ key: library_.key, section: 'Events' }, { externalId: 'e1', title: 'Star party', publishedAt: NOW - DAY, details: { StartsAt: NOW + 2 * DAY } }, NOW);
+  const e2 = await store.storeFetched({ key: library_.key, section: 'Events' }, { externalId: 'e2', title: 'Book sale', publishedAt: NOW - DAY, details: { StartsAt: NOW + 20 * DAY } }, NOW);
+  const e3 = await store.storeFetched({ key: library_.key, section: 'Events' }, { externalId: 'e3', title: 'Canceled talk', publishedAt: NOW - DAY, details: { StartsAt: NOW + DAY, Status: 'Canceled' } }, NOW);
+  d.change([a1.change, a2.change, a3.change, e1.change, e2.change, e3.change]);
+  return { d, hobbies, astronomy, local, weekend, blog, plain, library_, a1, a2, a3, e1 };
+}
+
+test('the Sections tab counts what each section asks of you', async () => {
+  const { d, a1, a2, e1 } = await library();
+  assert.deepEqual(counts(d), { articles: 3, events: 1, saved: 0, tasks: 0, projects: 0 }, 'Events counts the next seven days, not canceled');
+  const today = store.addTask({ title: 'Clean the eyepiece', dueAt: NOW + 3600_000, now: NOW });
+  const later = store.addTask({ title: 'Plan the trip', dueAt: NOW + 3 * DAY, now: NOW });
+  d.change([...store.markRead(a1.key, NOW), ...store.favorite([a2.key, e1.key], NOW), ...store.done(e1.key, NOW), ...today.changes, ...later.changes]);
+  const c = counts(d);
+  assert.deepEqual([c.articles, c.saved, c.tasks], [2, 1, 1], 'read leaves the count; a done favorite leaves Saved; a task due later waits');
+  assert.equal(SECTION_ORDER.indexOf('journal'), SECTION_ORDER.indexOf('tasks') + 1, 'Journal comes after Tasks');
+  assert.equal(SECTION_ORDER.length, 13);
+});
+
+test('inside a section, each category with items there, its subcategories rolled up', async () => {
+  const { d, hobbies, local } = await library();
+  const rows = d.ops.query('panel.sectionCategories').map((r) => [r.section, r.name, r.unread]).sort();
+  assert.deepEqual(rows, [['articles', 'Hobbies', 2], ['events', 'Local', 3]]);
+  assert.ok(d.ops.query('panel.sectionCategories').every((r) => [hobbies.key, local.key].includes(r.key)));
+});
+
+test('the Taxonomy tab: the tree, what is filed where, tags and Unfiled', async () => {
+  const { d, hobbies, astronomy, weekend, a1, a3 } = await library();
+  const cats = d.ops.query('panel.categories');
+  assert.deepEqual(cats.find((c) => c.key === astronomy.key)?.parentKey, hobbies.key);
+  d.change([...store.tagItem(a1.key, weekend.key, true, NOW), ...store.tagItem(a3.key, weekend.key, true, NOW)]);
+  const totals = d.ops.query('panel.categoryTotals');
+  assert.deepEqual(totals.filter((t) => t.key === astronomy.key).map((t) => [t.section, t.unread]), [['articles', 2]], 'filed through its source');
+  assert.deepEqual(totals.filter((t) => t.key === null).map((t) => [t.section, t.unread]), [['articles', 1]], 'Unfiled');
+  assert.deepEqual(d.ops.query('panel.tags').map((t) => [t.name, t.unread]), [['weekend', 2]]);
+  // Filing the item itself moves it, and the counts follow.
+  d.change(store.fileItems(a3.key, hobbies.key));
+  assert.equal(d.ops.query('panel.categoryTotals').find((t) => t.key === null), undefined);
+});
+
+test('the Sources tab, Needs attention and Following', async () => {
+  const { d, blog, plain } = await library();
+  const sources = d.ops.query('panel.sources');
+  assert.deepEqual(sources.map((s) => [s.name, s.section, s.unread]).sort(), [['Deep Sky Notes', 'articles', 2], ['Parkside Library', 'events', 3], ['Plain Words', 'articles', 1]]);
+  assert.equal(d.ops.query('frame.needsAttentionCount'), 0);
+  d.ops.deviceWrite('w1', [{ table: 'Sources', key: plain.key, values: { Health: 'Broken', ErrorCount: 4 } }]);
+  assert.equal(d.ops.query('frame.needsAttentionCount'), 1);
+  assert.deepEqual(d.ops.query('frame.needsAttention').map((s) => [s.name, s.errors]), [['Plain Words', 4]]);
+  d.change(store.fileSource(blog.key, null));
+  assert.equal(d.ops.query('frame.following').find((s) => s.key === blog.key)?.categoryKey, null);
+});
+
+test('the Trash lists what was deleted, with what went alongside', async () => {
+  const { d, blog, a3, astronomy } = await library();
+  d.change([...store.unfollow(blog.key, NOW), ...store.trash('Items', a3.key, NOW + 1), ...store.trash('Categories', astronomy.key, NOW + 2)]);
+  const rows = d.ops.query('frame.trash');
+  assert.deepEqual(rows.map((r) => [r.kind, r.name, r.alongside]), [['Categories', 'Astronomy', 0], ['Items', 'On short sentences', 0], ['Sources', 'Deep Sky Notes', 2]]);
+  assert.deepEqual(counts(d).articles, 0, 'what went to the Trash leaves the counts');
+});
+
+test('every query names only tables that exist, and binds what its SQL asks for', async () => {
+  const { d } = await library();
+  const tables = new Set(d.db.selectValues("SELECT name FROM sqlite_master WHERE type IN ('table', 'view')"));
+  for (const [name, q] of Object.entries(QUERIES)) {
+    for (const t of q.tables) assert.ok(tables.has(t), `${name} reads ${t}`);
+    assert.doesNotThrow(() => d.ops.query(name, { now: NOW, todayEnd: TODAY_END }), name);
+  }
+  assert.ok(d.ops.query('settings.all').length >= 0);
+});

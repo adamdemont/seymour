@@ -1,7 +1,7 @@
 // sqlite-wasm deletes a storage pool's files when it fails to open the pool (removeVfs()),
 // unless told to keep them, and failing to open is what a take-over meets while another tab
 // still holds the files. It also answers every later try with the first failure unless told
-// to try afresh. So every place that opens a pool must say both (workers/library.js).
+// to try afresh. So every place that opens a pool must say both (workers/library-host.js).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,7 +28,7 @@ test('every pool is opened so that a failed try keeps the files and the next try
     for (const m of text.matchAll(/installOpfsSAHPoolVfs\(\{([^}]*)\}/g)) calls.push([path.slice(root.length), m[1]]);
   }
   assert.ok(calls.length >= 4, `found ${calls.length} places`);
-  const SAFE = readFileSync(join(root, 'workers/library.js'), 'utf8').match(/const SAFE_RETRIES = \{([^}]*)\}/)?.[1] ?? '';
+  const SAFE = readFileSync(join(root, 'workers/library-host.js'), 'utf8').match(/const SAFE_RETRIES = \{([^}]*)\}/)?.[1] ?? '';
   for (const [path, options] of calls) {
     const all = options.includes('...SAFE_RETRIES') ? `${options} ${SAFE}` : options;
     assert.match(all, /preserveOnInitFailure: true/, `${path} keeps the files when it fails`);

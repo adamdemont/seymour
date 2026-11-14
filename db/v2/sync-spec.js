@@ -11,12 +11,12 @@
 // Device-only columns (Sources.Health, Items.SourceTrashed...) and tables (ThreadPosts,
 // EventDates, ItemOutLinks, OfflineCopies, logs, totals) are simply not listed.
 
-const g = (...columns) => columns;
+const g = (/** @type {string[]} */ ...columns) => columns;
 
 const DETAILS = { ArticleDetails: 'Articles', EventDetails: 'Events', ThreadDetails: 'Forums', PostDetails: 'Social', EpisodeDetails: 'Podcasts', VideoDetails: 'Videos' };
 
 // "<table>.<column>" for each column a part's source sends.
-const sent = (table, ...columns) => columns.map((c) => `${table}.${c}`);
+const sent = (/** @type {string} */ table, /** @type {string[]} */ ...columns) => columns.map((c) => `${table}.${c}`);
 
 /** @type {Record<string, any>} */
 export const SPEC = {
