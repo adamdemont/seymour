@@ -100,8 +100,9 @@ function serveDist() {
       return;
     }
     if (url.pathname === '/api/svc/youtube/channel') {
-      res.writeHead(404, { 'content-type': 'application/json' });
-      res.end('{"error":"not_found"}');
+      const known = url.searchParams.get('handle')?.toLowerCase() === '@backyardastronomy' || url.searchParams.get('video') === 'vid00000001';
+      res.writeHead(known ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(known ? JSON.stringify({ channelId: 'UCbackyard0000000000000000', title: 'Backyard Astronomy', image: null }) : '{"error":"not_found"}');
       return;
     }
     if (url.pathname === '/api/svc/sponsorblock/segments') {
@@ -879,6 +880,7 @@ test('Podcasts and the player: play from a row, the bar on every screen, where y
   // The full player: seek near the end; at 95% it's played, and at the end Up next plays on.
   await page.locator('.fr-pbar__text').click();
   await page.waitForSelector('h1#fr-title:has-text("Episode one")');
+  await page.waitForSelector('.fr-upnext .fr-rows__title');
   assert.deepEqual(await entries(page, '.fr-upnext .fr-rows__title'), ['Episode two']);
   await page.locator('.fr-player__scrub input').fill('19');
   await page.waitForFunction(() => document.querySelector('h1#fr-title')?.textContent === 'Episode two', null, { timeout: 20_000 });
@@ -999,6 +1001,9 @@ const FAKE_EMBED = `<!doctype html><html><body style="background:#000;color:#fff
   });
 </script></body></html>`;
 
+// The same, at a steadier pace (a second of video every 250 ms), so saves happen mid-video.
+const SLOW_EMBED = FAKE_EMBED.replace('time + 4', 'time + 1').replace('}, 150);', '}, 250);');
+
 test('Videos: a channel followed with its lengths and a Short left out, a video played in its embed with where you are kept, watched at 90%, and Up next going on', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/videos');
   /** @type {string[]} */ const embeds = [];
@@ -1103,6 +1108,54 @@ test('Add by name: a blog found by its name then its feed, a show by its name fo
   await page.locator('dialog[open] #fr-named-shows ~ ul button, dialog[open] .fr-named section:has(#fr-named-shows) button', { hasText: 'Follow' }).first().click();
   await page.waitForSelector('dialog[open] :text("Following Night Sky Radio in Podcasts.")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'a handle YouTube doesn’t know is a plain 404');
+  await context.close();
+});
+
+test('A playing video keeps its embed: saving where you are never reloads it (it looped its first seconds)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  /** @type {string[]} */ const embeds = [];
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => { embeds.push(route.request().url()); route.fulfill({ status: 200, contentType: 'text/html', body: SLOW_EMBED }); });
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const v = await store.storeFetched({ key: ch.key, section: 'Videos' }, { externalId: 'yt:video:vidloop00001', title: 'A long one', publishedAt: NOW, details: { Platform: 'YouTube', VideoID: 'vidloop00001', DurationSeconds: 600 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, v.change]);
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(v.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-video iframe');
+  // Past two saves of where you are, the same embed is still playing.
+  const progress = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((r) => r.progress ?? 0), v.key);
+  for (let i = 0; i < 60 && (await progress()) < 12; i++) await page.waitForTimeout(500);
+  assert.ok(await progress() >= 12, 'it kept playing past two saves');
+  assert.equal(embeds.length, 1, `the embed loaded ${embeds.length} times`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('YouTube in Add: a channel by its name from Videos, a name that isn’t a handle says so, and a video’s link finds its channel', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  // YouTube's own channel feed, answered as YouTube would (with CORS, so the fetch worker reads it directly).
+  const channelFeed = await (await fetch(served.origin + '/__channel.xml')).text();
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  await context.route('https://www.youtube.com/feeds/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: { 'access-control-allow-origin': '*' }, body: channelFeed }));
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Nobody Here');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("No YouTube channel goes by that name")');
+  await page.fill('dialog[open] input.fr-input', 'Backyard Astronomy');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] #fr-named-channels');
+  assert.match(await page.locator('dialog[open] .fr-named').innerText(), /YouTube · @BackyardAstronomy/);
+  await page.locator('dialog[open] .fr-named button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Backyard Astronomy in Videos.")');
+  // A video's link: its channel is found, and it's already followed.
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.fill('dialog[open] input.fr-input', 'https://www.youtube.com/watch?v=vid00000001');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Backyard Astronomy") :text("Already following")');
+  // A YouTube address YouTube doesn't know says so.
+  await page.fill('dialog[open] input.fr-input', 'https://www.youtube.com/@nobodyhere');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("YouTube doesn’t know that address")');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
 

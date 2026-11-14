@@ -7,7 +7,7 @@
 // the end plays the next video in Up next. Starting a video pauses anything playing in
 // the audio player. Other platforms open on their own site for now.
 
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
@@ -50,6 +50,14 @@ export function videoStart(v) {
   const d = v.videoDuration ?? 0;
   if (!at || v.readAt || (d && at >= d - 10)) return 0;
   return Math.max(0, at - 3);
+}
+
+/** The embed's address for a video, starting where you were. @param {any} v */
+function srcFor(v) {
+  const start = videoStart(v);
+  const origin = typeof location !== 'undefined' ? location.origin : '';
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.videoId)}?enablejsapi=1&rel=0&playsinline=1&autoplay=1${start ? `&start=${Math.floor(start)}` : ''}&origin=${encodeURIComponent(origin)}`;
+  return src;
 }
 
 /** The video's page on its platform. @param {any} v */
@@ -127,6 +135,11 @@ export function VideoPlayer({ v, nextKey }) {
     };
   }, [v.key, nextKey]);
 
+  // The embed's address is made once per video. Saving where you are changes the video's
+  // row every few seconds; a new start time in the address would reload the embed, which
+  // then played its first seconds over and over.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const src = useMemo(() => srcFor(v), [v.key]);
   if (v.platform !== 'YouTube') {
     return (
       <div class="fr-video fr-video--elsewhere">
@@ -135,9 +148,6 @@ export function VideoPlayer({ v, nextKey }) {
       </div>
     );
   }
-  const start = videoStart(v);
-  const origin = typeof location !== 'undefined' ? location.origin : '';
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.videoId)}?enablejsapi=1&rel=0&playsinline=1&autoplay=1${start ? `&start=${Math.floor(start)}` : ''}&origin=${encodeURIComponent(origin)}`;
   return (
     <div class="fr-video">
       <iframe ref={frame} key={v.key} src={src} title={t('frame.videos.playerTitle', { title: v.title })}

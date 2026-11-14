@@ -18,7 +18,7 @@ import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
-import { isName, searchByName } from './name-search.js';
+import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -40,7 +40,10 @@ async function find(raw) {
   const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
   const address = handle ?? completeAddress(raw);
   if (!address) return { error: 'invalid', found: [] };
-  const first = await fetchFeed({ url: address, fresh: true });
+  // YouTube: its channel's feed, looked up, rather than its page read.
+  const yt = await youtubeFeedFor(address);
+  if (/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(address) && !/\/feeds\/videos\.xml/.test(address) && !yt) return { error: 'youtube', found: [] };
+  const first = await fetchFeed({ url: yt ?? address, fresh: true });
   /** @type {{ url: string, r: any }[]} */ let hits = [];
   if (first.ok && first.feed) hits = [{ url: first.finalUrl ?? address, r: first }];
   else if (first.code !== 'feed.not-a-feed') return { error: 'unreachable', found: [] };
@@ -156,15 +159,25 @@ export function AddSheet() {
     setError(null);
     setNamed(null);
     setFound([]);
-    // Words, not an address: search for it by name.
-    if (isName(text)) {
-      const n = await searchByName(text, addOpen.value?.section ?? null);
-      setNamed(n);
-      setError(!n.answered ? 'searchDown' : !n.sites.length && !n.shows.length && !n.channels.length ? 'noNames' : null);
+    try {
+      // Words, not an address: search for it by name.
+      if (isName(text)) {
+        const section = addOpen.value?.section ?? null;
+        const n = await searchByName(text, section);
+        setNamed(n);
+        const none = !n.sites.length && !n.shows.length && !n.channels.length;
+        // From Videos, a name is tried as a channel's handle: say so when there's none.
+        setError(!none ? null : section === 'videos' ? 'noHandle' : !n.answered ? 'searchDown' : 'noNames');
+        setPhase('idle');
+        return;
+      }
+      await findAt(text.trim());
+    } catch (err) {
+      // Whatever went wrong, say so rather than sit there.
+      console.error('Add', err);
+      setError('unreachable');
       setPhase('idle');
-      return;
     }
-    await findAt(text.trim());
   };
   /** The feeds at an address, shown to follow. @param {string} address */
   const findAt = async (address) => {
@@ -178,15 +191,25 @@ export function AddSheet() {
   /** Follows a show or a channel found by name, straight from its feed. @param {string} url @param {string} section @param {string | null} platform */
   const followNamed = async (url, section, platform) => {
     setBusy(url);
-    const r = await fetchFeed({ url, fresh: true });
-    setBusy('');
-    if (!r.ok || !r.feed) { setError('unreachable'); return; }
-    setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null }));
-    setPhase('done');
+    setError(null);
+    try {
+      const r = await fetchFeed({ url, fresh: true });
+      if (!r.ok || !r.feed) { setError('unreachable'); return; }
+      setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null }));
+      setPhase('done');
+    } catch (err) {
+      console.error('Add', err);
+      setError('unreachable');
+    } finally { setBusy(''); }
   };
   const follow = async (/** @type {Found} */ f) => {
-    setDone(await followFound(f));
-    setPhase('done');
+    try {
+      setDone(await followFound(f));
+      setPhase('done');
+    } catch (err) {
+      console.error('Add', err);
+      setError('unreachable');
+    }
   };
   const section = addOpen.value?.section ?? '';
   const picks = PICKS[section];

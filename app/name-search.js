@@ -40,3 +40,32 @@ export async function searchByName(q, section) {
   const channels = y?.channelId ? [{ url: `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(y.channelId)}`, title: y.title ?? handle, image: y.image ?? null, handle }] : [];
   return { sites, shows, channels, answered: Boolean(m || p || y) };
 }
+
+/**
+ * A YouTube address as its channel's or playlist's feed (11.1, 11.7): a channel's own id
+ * is used as it is; a @handle, an old /user/ name or a video's address is looked up through
+ * the relay (one unit of Seymour's quota) rather than by reading YouTube's page, which is
+ * large and slow and names its feed too far in to be found. Null for any other address, or
+ * when YouTube doesn't know it.
+ * @param {string} address
+ * @returns {Promise<string | null>}
+ */
+export async function youtubeFeedFor(address) {
+  let u;
+  try { u = new URL(address); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m|music)\./, '');
+  if (host !== 'youtube.com' && host !== 'youtu.be') return null;
+  const feed = (/** @type {string} */ q) => `https://www.youtube.com/feeds/videos.xml?${q}`;
+  if (u.pathname === '/feeds/videos.xml') return u.href;
+  const list = u.searchParams.get('list');
+  if (u.pathname === '/playlist' && list) return feed(`playlist_id=${encodeURIComponent(list)}`);
+  const channel = u.pathname.match(/^\/channel\/(UC[\w-]{20,})/)?.[1];
+  if (channel) return feed(`channel_id=${channel}`);
+  const handle = u.pathname.match(/^\/(@[\w.-]{3,})/)?.[1];
+  const user = u.pathname.match(/^\/(?:user|c)\/([\w.-]+)/)?.[1];
+  const video = host === 'youtu.be' ? u.pathname.slice(1).split('/')[0] : u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{6,})/)?.[1];
+  const ask = handle ? `handle=${encodeURIComponent(handle)}` : user ? `user=${encodeURIComponent(user)}` : video ? `video=${encodeURIComponent(video)}` : null;
+  if (!ask) return null;
+  const r = await get(`/api/svc/youtube/channel?${ask}`);
+  return r?.channelId ? feed(`channel_id=${encodeURIComponent(r.channelId)}`) : null;
+}
