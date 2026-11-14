@@ -409,10 +409,14 @@ export const QUERIES = {
           e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt,
           s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category,
           (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+          (SELECT group_concat(coalesce(s2.Name, 'you'), ', ') FROM ItemBodies b2 JOIN Items i2 ON i2.ID = b2.ItemID LEFT JOIN Sources s2 ON s2.ID = i2.SourceID
+            WHERE b2.ExternalID = b.ExternalID AND i2.ID > i.ID AND i2.Section = 'Events' AND NOT i2.InTrash) AS alsoIn,
           count(*) OVER () AS shown
-        FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+        FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID JOIN ItemBodies b ON b.ItemID = i.ID
           LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
         WHERE i.Section = 'Events' AND NOT i.InTrash
+          -- The same event from two calendars shows once, from the first, "also in" the others (7.3.5).
+          AND NOT EXISTS (SELECT 1 FROM ItemBodies b2 JOIN Items i2 ON i2.ID = b2.ItemID WHERE b2.ExternalID = b.ExternalID AND i2.ID < i.ID AND i2.Section = 'Events' AND NOT i2.InTrash)
           AND (?1 IS NULL OR coalesce(d.EndsAt, d.StartsAt) >= ?1) AND (?2 IS NULL OR d.StartsAt < ?2)
           AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
           AND (?4 = 0 OR i.IsOpenFavorite) AND (?5 = 0 OR e.Going IN ('Going', 'Maybe')) AND (?6 = 0 OR e.IsFree)
@@ -420,7 +424,7 @@ export const QUERIES = {
           AND (?8 IS NULL OR e.Status = ?8) AND (?9 IS NULL OR s.Key = ?9)
         ORDER BY ${EVENT_SORT[p.sort] ?? EVENT_SORT.when} ${dir}, d.StartsAt ${dir}, i.ID LIMIT ?10`;
     },
-    tables: ['EventDates', 'Items', 'EventDetails', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    tables: ['EventDates', 'Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
     bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, p.favorites ? 1 : 0, p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
     shape: 'rows',
   },
@@ -441,7 +445,7 @@ export const QUERIES = {
         e.StartsAt AS firstStartsAt, e.EndsAt AS firstEndsAt, e.IsAllDay AS allDay, e.TimeZone AS zone, e.Place AS place, e.Address AS address,
         e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer, e.Status AS status,
         e.PreviousStartsAt AS previousStartsAt, e.Recurrence AS recurrence, e.Going AS going, e.GoingNote AS goingNote, e.Ticket AS ticket,
-        e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category
+        e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, s.Key AS sourceKey, s.Name AS sourceName, s.Options AS sourceOptions, c.Name AS category
       FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
       WHERE i.Key = ?1 AND i.Section = 'Events'`,
@@ -500,6 +504,17 @@ export const QUERIES = {
     tables: ['EventDates', 'Items', 'EventDetails'],
     bind: (p) => [p.before ?? 0],
     shape: 'rows',
+  },
+  // A calendar's page: how many dates are coming, how far ahead it publishes, its usual zone.
+  'events.calendarFacts': {
+    sql: `SELECT count(*) AS coming, max(d.StartsAt) AS furthest,
+        (SELECT e2.TimeZone FROM Items i2 JOIN EventDetails e2 ON e2.ItemID = i2.ID WHERE i2.SourceID = s.ID AND e2.TimeZone IS NOT NULL
+          GROUP BY e2.TimeZone ORDER BY count(*) DESC LIMIT 1) AS zone
+      FROM Sources s LEFT JOIN Items i ON i.SourceID = s.ID AND NOT i.InTrash LEFT JOIN EventDates d ON d.ItemID = i.ID AND coalesce(d.EndsAt, d.StartsAt) >= ?2
+      WHERE s.Key = ?1 AND d.StartsAt IS NOT NULL`,
+    tables: ['Sources', 'Items', 'EventDates', 'EventDetails'],
+    bind: (p) => [p.key ?? '', p.now ?? 0],
+    shape: 'row',
   },
   'events.calendars': {
     sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Events' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",

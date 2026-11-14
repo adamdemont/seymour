@@ -591,3 +591,4 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-year__dot.going { background: var(--accent-text); opacity: 1; }
 .fr-year__dot.today { outline: 2px solid var(--ink); outline-offset: 1px; }
 .fr-free__head { display: flex; justify-content: space-between; align-items: center; }
+.fr-event__also { margin-left: 6px; font-size: 0.8rem; }

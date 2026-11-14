@@ -97,6 +97,15 @@ function serveDist() {
       res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Harbor Astronomy Club\r\n${ev('story', 'Story time', `DTSTART:${day(1)}\r\nDTEND:${day(1, 13)}\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\n`)}${ev('party', 'Star party', `DTSTART:${day(moved ? 4 : 3, 23)}\r\nDTEND:${day(moved ? 5 : 4, 1)}\r\nLOCATION:Harbor Point\r\nORGANIZER;CN=Harbor Astronomy Club:mailto:club@example.org\r\nDESCRIPTION:Free\\, bring a chair\r\n`)}${ev('tokyo', 'Live from Tokyo', `DTSTART;TZID=Asia/Tokyo:${day(5).slice(0, 8)}T090000\r\nLOCATION:Online\r\n${moved ? 'STATUS:CANCEL\u004cED\r\n' : ''}`)}${ev('sale', 'Old book sale', `DTSTART:${day(-5)}\r\nDTEND:${day(-5, 14)}\r\nLOCATION:Parkside Library\r\n`)}END:VCALENDAR\r\n`);
       return;
     }
+    if (url.pathname === '/__event-page') {
+      const start = new Date(Date.now() + 86_400_000);
+      start.setUTCHours(23, 30, 0, 0);
+      const ld = { '@context': 'https://schema.org', '@type': 'MusicEvent', name: 'Harbor Jazz Night', startDate: start.toISOString(), endDate: new Date(start.getTime() + 2.5 * 3600_000).toISOString(),
+        location: { '@type': 'Place', name: 'The Pier Hall', address: '1 Pier Rd, Harbor City' }, offers: { price: '15', priceCurrency: 'USD' }, organizer: { name: 'Harbor Arts' }, description: 'Live jazz by the water.' };
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Jazz</title><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><h1>Harbor Jazz Night</h1><a href="/__calendar.ics">Subscribe to our calendar</a></body></html>`);
+      return;
+    }
     if (url.pathname === '/__channel.xml') {
       const entry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/watch?v=${id}"/><published>${new Date(Date.now() - ago).toISOString()}</published><media:group><media:description>About ${title}.</media:description></media:group></entry>`;
       res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
@@ -1180,6 +1189,7 @@ test('Events: a calendar\'s dates soonest first, a weekly series on each of its 
   const { page, context, errors } = await open('/events');
   await page.waitForSelector('.fr-empty__title:has-text("No events yet")');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
@@ -1220,6 +1230,7 @@ test('An event\'s page: where and when, Going with a note and a ticket, a remind
   site.calendarMoved = false;
   const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
@@ -1268,6 +1279,7 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   site.calendarMoved = false;
   const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
@@ -1313,6 +1325,70 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   await page.locator('.fr-free button', { hasText: 'Close' }).click();
   await page.locator('button[aria-label="Table"]').click();
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Add for Events: a public Google Calendar by its ID, the same events from two calendars shown once, Facebook says why not, one event from its page with its calendar, a calendar file, and a calendar\'s page', { skip, timeout: 150_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
+  const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
+  await context.route('https://calendar.google.com/calendar/ical/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: calendar }));
+  const add = async () => { await page.locator('.fr-head button', { hasText: 'Add' }).click(); await page.waitForSelector('dialog[open] .fr-option'); };
+  // Follow the club's own calendar, then the same events through a Google Calendar's ID.
+  await add();
+  assert.deepEqual(await entries(page, 'dialog[open] .fr-option__title'), ['Follow a calendar', 'Add one event']);
+  assert.deepEqual(await axeFinds(page, 'Add for Events'), []);
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'https://www.facebook.com/events/1234567890/');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("Facebook doesn’t share events"), dialog[open] .fr-error:has-text("Facebook doesn\'t share events")');
+  await page.fill('dialog[open] input.fr-input', 'harbor-club@group.calendar.google.com');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("calendar.google.com/calendar/ical/harbor-club%40group.calendar.google.com/public/basic.ics")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  // Five dates, not ten: each once, also in the other calendar.
+  await page.waitForSelector('.fr-events-table tbody tr:nth-child(5)');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.fr-events-table tbody tr').count(), 5);
+  assert.match(await page.locator('.fr-events-table tbody tr').first().innerText(), /also in /);
+  // One event from its page, and the calendar it links to.
+  await add();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__event-page');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Jazz Night")');
+  assert.match(await page.locator('dialog[open] .fr-rows__meta').innerText(), /The Pier Hall · \$15/);
+  assert.match(await page.locator('dialog[open] .fr-setrow').innerText(), /Also follow Harbor Astronomy Club/);
+  await page.locator('dialog[open] button', { hasText: 'Add to Events' }).click();
+  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Harbor Jazz Night")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /The Pier Hall[\s\S]*1 Pier Rd[\s\S]*\$15[\s\S]*Harbor Arts/);
+  // A calendar file you saved: its two events.
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await add();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  const day = (/** @type {number} */ n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
+  const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:fb-1\r\nSUMMARY:Pottery night\r\nDTSTART:${day(6)}T230000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:fb-2\r\nSUMMARY:Garden swap\r\nDTSTART;VALUE=DATE:${day(9)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: 'event.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
+  await page.locator('dialog[open] button', { hasText: 'Add 2 events' }).click();
+  await page.waitForSelector('dialog[open] :text("Added 2 events to Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("Garden swap")');
+  // A calendar's page: what it publishes and its coming dates.
+  await page.locator('.fr-events-table tbody tr', { hasText: 'Star party' }).locator('td a').first().click();
+  await page.waitForSelector('#src-calendar');
+  assert.match(await page.locator('#src-calendar').locator('..').innerText(), /dates coming up · publishes through/);
+  assert.ok((await entries(page, '#src-coming ~ ul .fr-rows__title')).includes('Star party'));
+  assert.deepEqual(await axeFinds(page, 'Calendar page'), []);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
 

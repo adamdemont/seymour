@@ -71,7 +71,8 @@ export function EventScreen() {
     change(store.going(e.key, next, next ? (note.trim() || null) : null));
     // Going adds the default reminder, and to your calendar when Settings says so.
     if (next === 'Going' && !reminders.length) {
-      const def = Number(pref('events.defaultReminder'));
+      const own = (() => { try { return JSON.parse(e.sourceOptions ?? '{}').remind; } catch { return undefined; } })();
+      const def = Number(own ?? pref('events.defaultReminder'));
       if (Number.isFinite(def) && def >= 0) change(store.eventReminders(e.key, [def]));
     }
   };
