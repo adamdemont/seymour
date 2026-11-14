@@ -1,0 +1,439 @@
+// The frame built, in Chromium, under the real security headers
+// (security/csp.js), served as the Worker serves it: any address that isn't a
+// file gets the frame's page. Its library is schema version 2, seeded through the page with
+// changes from the write layer (db/v2/store.js), as the frame's own screens will write.
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { launch, chromiumPath } from '../security/browser.js';
+import { headers, APP } from '../security/csp.js';
+import * as store from '../db/v2/store.js';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const dist = join(root, 'dist');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
+const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
+const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+
+// Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
+const site = { items: 3, broken: false };
+const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
+const SITE = {
+  '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
+  '/__pod.xml': () => rss('The Quiet Hour', '<item><guid>q1</guid><title>Episode one</title><enclosure url="http://example.org/e1.mp3" type="audio/mpeg" length="1000"/></item>'),
+  '/__other.xml': () => rss('Plain Words', '<item><guid>p1</guid><title>On short sentences</title></item>'),
+};
+
+function serveDist() {
+  const app = headers(APP);
+  const server = createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://x');
+    if (url.pathname in SITE) {
+      if (site.broken && url.pathname === '/__feed.xml') { res.writeHead(500); res.end(); return; }
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(SITE[/** @type {keyof typeof SITE} */ (url.pathname)]());
+      return;
+    }
+    if (url.pathname === '/__site') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" href="/__feed.xml"></head><body>Hello</body></html>');
+      return;
+    }
+    let file = normalize(join(dist, decodeURIComponent(url.pathname)));
+    if (!file.startsWith(dist)) { res.writeHead(403); res.end(); return; }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file) && !/\.[a-z0-9]+$/i.test(url.pathname)) file = join(dist, 'index.html');
+    if (!existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
+    /** @type {Record<string, string>} */
+    const h = { 'content-type': TYPES[/** @type {keyof typeof TYPES} */ (extname(file))] || 'application/octet-stream', 'cache-control': 'no-store' };
+    for (const [k, v] of Object.entries(app)) h[k] = k === 'Content-Security-Policy' ? v.replace(/;\s*upgrade-insecure-requests/, '') : v;
+    res.writeHead(200, h);
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ origin: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}`, close: () => new Promise((r) => server.close(r)) })));
+}
+
+/** @type {any} */ let browser;
+/** @type {any} */ let served;
+before(async () => {
+  if (skip) return;
+  if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
+  [browser, served] = await Promise.all([launch(), serveDist()]);
+});
+after(async () => { await browser?.close(); await served?.close(); });
+
+/** A fresh browser profile (its own storage, so its own library) at a frame address. */
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark' } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+  const outside = /** @type {string[]} */ ([]);
+  const errors = /** @type {string[]} */ ([]);
+  await context.route('**/*', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === '127.0.0.1') return route.continue();
+    outside.push(u.href);
+    return route.abort();
+  });
+  const page = await context.newPage();
+  page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (/** @type {any} */ e) => errors.push(String(e)));
+  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  return { page, context, outside, errors };
+}
+
+const NOW = Date.now();
+const DAY = 86_400_000;
+/** A small library: categories, a tag, three sources in two sections, items in each. */
+async function seedChanges() {
+  const hobbies = store.addCategory({ name: 'Hobbies', now: NOW });
+  const astronomy = store.addCategory({ name: 'Astronomy', parentKey: hobbies.key, now: NOW });
+  const local = store.addCategory({ name: 'Local', color: '#3366aa', now: NOW });
+  const weekend = store.addTag({ name: 'weekend', now: NOW });
+  const blog = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Deep Sky Notes', address: 'https://deepsky.example/feed', format: 'RSS', categoryKey: astronomy.key, now: NOW });
+  const plain = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Plain Words', address: 'https://plain.example/feed', format: 'RSS', now: NOW });
+  const library = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Parkside Library', address: 'https://library.example/events.ics', format: 'iCal', categoryKey: local.key, now: NOW });
+  const items = await Promise.all([
+    store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a1', title: 'Seeing the Ring Nebula', publishedAt: NOW - 3600_000 }, NOW),
+    store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a2', title: 'Choosing an eyepiece', publishedAt: NOW - 7200_000 }, NOW),
+    store.storeFetched({ key: plain.key, section: 'Articles' }, { externalId: 'a3', title: 'On short sentences', publishedAt: NOW - 9000_000 }, NOW),
+    store.storeFetched({ key: library.key, section: 'Events' }, { externalId: 'e1', title: 'Star party', publishedAt: NOW - DAY, details: { StartsAt: NOW + 2 * DAY } }, NOW),
+  ]);
+  return {
+    keys: { plain: plain.key, blog: blog.key, a1: items[0].key },
+    changes: [...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library.changes,
+      ...items.map((i) => i.change), ...store.tagItem(items[0].key, weekend.key, true, NOW)],
+  };
+}
+
+const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
+
+test('the frame opens at Home with the thirteen sections, Journal after Tasks, under the policy', { skip }, async () => {
+  const { page, context, outside, errors } = await open('/');
+  assert.equal(new URL(page.url()).pathname, '/home');
+  assert.deepEqual(await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section'))),
+    ['home', 'search', 'saved', 'projects', 'tasks', 'journal', 'articles', 'events', 'forums', 'social', 'podcasts', 'videos', 'settings']);
+  assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'home');
+  assert.equal(await page.title(), 'Home · Seymour');
+  // Seymour's own fonts, from its own address.
+  await page.waitForFunction(() => document.fonts.check('600 20px Fraunces') && document.fonts.check('15px "Atkinson Hyperlegible Next"'));
+  // A link moves without a reload, and a reload stays.
+  await page.locator('.fr-panel a[data-section="journal"]').click();
+  assert.equal(new URL(page.url()).pathname, '/journal');
+  assert.equal(await page.locator('#fr-title').textContent(), 'Journal');
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.fr-panel a[aria-current="page"]').getAttribute('data-section'), 'journal');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(outside, []);
+  await context.close();
+});
+
+test('the panel counts and lists what the library holds, in all three tabs', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  // Sections: counts, and the categories inside a section (a subcategory rolls up).
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count');
+  assert.deepEqual(await entries(page, '.fr-panel a[data-section="articles"], .fr-panel a[data-section="events"]'), ['Articles 3 unread', 'Events 1 coming up this week']);
+  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Hobbies 2 unread', 'Local 1 unread']);
+  await page.locator('.fr-panel button[aria-label="Collapse Articles"]').click();
+  await page.waitForSelector('.fr-panel button[aria-label="Expand Articles"]');
+  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Local 1 unread']);
+  // Taxonomy: the tree, folded until opened; tags; Unfiled.
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("weekend")');
+  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'Unfiled 1 unread']);
+  await page.locator('.fr-panel button[aria-label="Expand Hobbies"]').click();
+  await page.locator('.fr-panel button[aria-label="Expand Astronomy"]').click();
+  assert.deepEqual((await entries(page, '.fr-panel .fr-tabpanel .fr-entry')).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
+  await page.fill('.fr-panel input[type="search"]', 'loc');
+  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Local 1 unread', 'Events 1 unread']);
+  // Sources: by section, with health; a broken one shows in Needs attention.
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
+  await page.waitForSelector('.fr-panel .fr-entry--source');
+  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread', 'Parkside Library , Working 1 unread']);
+  assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
+  await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  assert.equal(await page.locator('.fr-panel .fr-entry--source .fr-health--bad').count(), 1);
+  // Reading an item takes it off every count.
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.markRead(seed.keys.a1, NOW));
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sections' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("2")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the content sections move by keyboard and stay moved; the panel collapses and stays collapsed', { skip }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-panel a[data-section="articles"]').focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-panel [data-section]')[6]?.getAttribute('data-section') === 'events');
+  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-section')), 'articles', 'focus stays on what moved');
+  await page.locator('.fr-panel button[aria-label="Collapse the panel"]').click();
+  await page.waitForSelector('.fr.fr--collapsed');
+  // Both are kept: the order in Settings (it follows you), the panel's state on this device.
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr.fr--collapsed');
+  assert.deepEqual((await page.locator('.fr-panel [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')))).slice(6, 8), ['events', 'articles']);
+  const panel = await page.locator('.fr-panel').boundingBox();
+  assert.equal(Math.round(panel?.width ?? 0), 64);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; nothing scrolls sideways', { skip }, async () => {
+  const { page, context, errors } = await open('/home', { width: 390, height: 844 });
+  assert.equal(await page.locator('.fr-panel').isVisible(), false);
+  assert.deepEqual(await entries(page, '.fr-tabbar a'), ['Home', 'Search', 'Saved', 'Tasks', 'More']);
+  await page.locator('.fr-tabbar a', { hasText: 'More' }).click();
+  assert.equal(new URL(page.url()).pathname, '/more');
+  assert.equal(await page.locator('.fr-more [role="tab"][aria-selected="true"]').textContent(), 'Sections');
+  await page.locator('.fr-more a[data-section="podcasts"]').click();
+  assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
+  assert.equal(await page.locator('.fr-tabbar a[aria-current="page"]').textContent(), 'More');
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(width <= 390, `the page is ${width} pixels wide`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Following: every source with its health, filtered; Pause and Unfollow; the Trash restores, deletes and empties', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', seed.changes);
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
+  await page.locator('.fr-panel a', { hasText: 'Manage all sources' }).click();
+  assert.equal(new URL(page.url()).pathname, '/following');
+  await page.waitForSelector('.fr-table tbody tr');
+  const names = () => entries(page, '.fr-table tbody th');
+  assert.deepEqual(await names(), ['Deep Sky Notes', 'Parkside Library', 'Plain Words']);
+  assert.equal(await page.locator('.fr-head__sub').textContent(), '3 of 3 sources');
+  await page.selectOption('select[aria-label="Section"]', 'events');
+  assert.deepEqual(await names(), ['Parkside Library']);
+  await page.selectOption('select[aria-label="Section"]', '');
+  await lib('deviceWrite', [{ table: 'Sources', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
+  await page.locator('button', { hasText: 'Broken or moved' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-table tbody tr').length === 1);
+  assert.deepEqual(await entries(page, '.fr-table tbody tr .fr-chip'), ['Can’t be read']);
+  await page.locator('button', { hasText: 'Broken or moved' }).click();
+  // Pause one, then unfollow it.
+  await page.locator('input[aria-label="Select Plain Words"]').check();
+  await page.locator('.fr-picked button', { hasText: 'Pause' }).click();
+  await page.waitForSelector('.fr-table tbody tr:has-text("Plain Words") .fr-chip:has-text("Paused")');
+  await page.locator('input[aria-label="Select Plain Words"]').check();
+  await page.locator('.fr-picked button', { hasText: 'Unfollow' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-table tbody tr').length === 2);
+  // In the Trash, with its item; Restore brings it back.
+  await page.goto(served.origin + '/trash', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-rows__row');
+  assert.match(await page.locator('.fr-rows__row').first().innerText(), /Plain Words\s+Source · Articles · with its 1 item · deleted/);
+  await page.locator('.fr-rows__row button', { hasText: 'Restore' }).click();
+  await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
+  // Deleting for good asks first, then takes the source and its items, except favorites.
+  await lib('change', [...store.favorite(seed.keys.a1, NOW), ...store.unfollow(seed.keys.plain, NOW), ...store.unfollow(seed.keys.blog, NOW)]);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-rows__row').length === 2);
+  const row = page.locator('.fr-rows__row', { hasText: 'Plain Words' });
+  await row.locator('button', { hasText: 'Delete now' }).click();
+  await row.locator('button', { hasText: 'Cancel' }).click();
+  await row.locator('button', { hasText: 'Delete now' }).click();
+  await row.locator('button', { hasText: 'Delete for good' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-rows__row').length === 1);
+  await page.locator('button', { hasText: 'Empty Trash' }).click();
+  await page.locator('button', { hasText: 'Delete everything for good' }).click();
+  await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
+  const left = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('frame.following', { now: Date.now() }));
+  assert.deepEqual(left.map((/** @type {any} */ s) => s.name), ['Parkside Library']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', seed.changes);
+  await lib('deviceWrite', [{ table: 'Sources', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
+  await page.locator('.fr-panel .fr-status .fr-attention').click();
+  assert.equal(new URL(page.url()).pathname, '/needs-attention');
+  await page.waitForSelector('.fr-rows__row');
+  assert.equal(await page.locator('.fr-rows__title').first().textContent(), 'Plain Words can’t be read');
+  assert.equal(await page.locator('.fr-rows__row a', { hasText: 'Open' }).getAttribute('href'), `/articles/source/${encodeURIComponent(seed.keys.plain)}`);
+  await page.locator('button', { hasText: 'Snooze a week' }).click();
+  await page.waitForSelector('.fr-empty:has-text("All quiet")');
+  assert.equal(await page.locator('.fr-panel .fr-status .fr-attention').count(), 0);
+  await page.locator('button', { hasText: 'Unsnooze' }).click();
+  await page.waitForSelector('.fr-panel .fr-status .fr-attention');
+  // Something deleted ten days ago goes when the Trash empties after a week.
+  await lib('change', store.trash('Items', seed.keys.a1, NOW - 10 * DAY));
+  await page.goto(served.origin + '/trash', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-rows__row');
+  await page.selectOption('select[aria-label="Empty on its own"]', '7');
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
+  assert.match(await page.locator('.fr-head__sub').textContent(), /emptied on its own after 7 days/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Settings: groups, search, a theme, counts and the opening screen, Changed from default and Reset', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  assert.equal((await entries(page, '.fr-snav__item')).length, 19, 'fifteen groups and four screens');
+  assert.equal(await page.locator('.fr-setcard__title').textContent(), 'General');
+  assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
+  // Appearance: the theme (this device's) and the panel's counts (they follow you).
+  await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
+  assert.equal(new URL(page.url()).pathname, '/settings/appearance');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  await page.locator('[role="radio"]', { hasText: 'Light' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
+  assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
+  await page.waitForSelector('.fr-panel [data-section="articles"] .fr-count');
+  await page.locator('#setting-panel-showCounts').uncheck();
+  await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
+  assert.equal(await page.locator('.fr-head__sub').textContent(), '2 settings changed from their defaults');
+  // Search finds a setting in any group.
+  await page.fill('input[aria-label="Search settings"]', 'trash');
+  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own']);
+  await page.fill('input[aria-label="Search settings"]', '');
+  // The opening screen, kept and used the next time the frame opens at its bare address.
+  await page.locator('.fr-snav a', { hasText: 'General' }).click();
+  await page.selectOption('#setting-general-opening', 'journal');
+  await page.waitForTimeout(300);
+  await page.goto(served.origin + '/', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => location.pathname === '/journal');
+  // Changed from default, and Reset everything.
+  await page.goto(served.origin + '/settings', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Changed from default' }).click();
+  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Opening screen', 'Theme', 'Counts in the panel']);
+  await page.locator('button', { hasText: 'Reset everything to its default' }).click();
+  await page.waitForSelector('text=Nothing changed. Every setting is at its default.');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'midnight');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Add finds the feed a page names, follows it in its section and brings its items; checks keep it current and notice when it breaks', { skip, timeout: 90_000 }, async () => {
+  Object.assign(site, { items: 3, broken: false });
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  const sheet = page.locator('dialog.fr-sheet');
+  await sheet.locator('input').fill(`${served.origin}/__site`);
+  await sheet.locator('button', { hasText: 'Find' }).click();
+  await sheet.locator('.fr-rows__row').waitFor();
+  assert.match(await sheet.locator('.fr-rows__row').innerText(), /Field Notes\s+3 items · newest/);
+
+  assert.equal(await sheet.locator('select').inputValue(), 'articles');
+  await sheet.locator('button', { hasText: 'Follow' }).click();
+  await sheet.locator('[role="status"]').waitFor();
+  assert.match(await sheet.locator('[role="status"]').innerText(), /Following Field Notes in Articles\.\s+3 items came in\./);
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("3")');
+  // The same address again: already followed.
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await sheet.locator('input').fill(`${served.origin}/__feed.xml`);
+  await sheet.locator('button', { hasText: 'Find' }).click();
+  await sheet.locator('.fr-badge:has-text("Already following")').waitFor();
+  await page.keyboard.press('Escape');
+  // A new entry comes in on the next check; three failures in a row and it needs attention.
+  site.items = 4;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("4")');
+  site.broken = true;
+  for (let i = 0; i < 3; i += 1) await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  site.broken = false;
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Bring your stuff: an OPML file brings its sources into their sections and folders, then their items', { skip, timeout: 60_000 }, async () => {
+  Object.assign(site, { items: 3, broken: false });
+  const { page, context, errors } = await open('/bring');
+  const opml = `<?xml version="1.0"?><opml version="2.0"><head><title>Mine</title></head><body><outline text="Tech">
+    <outline type="rss" text="Plain Words" xmlUrl="${served.origin}/__other.xml"/>
+    <outline type="rss" text="The Quiet Hour podcast" xmlUrl="${served.origin}/__pod.xml"/></outline></body></opml>`;
+  await page.setInputFiles('.fr-file input', { name: 'subscriptions.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await page.waitForSelector('.fr-done');
+  assert.match(await page.locator('.fr-done').innerText(), /2 sources came in\.\s+1 in Articles, 1 in Podcasts/);
+  await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
+  await page.locator('a', { hasText: 'Finish' }).click();
+  assert.equal(new URL(page.url()).pathname, '/home');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+
+test('the keys: a number and g then a letter go to sections, ? opens help for the screen, a opens Add', { skip }, async () => {
+  const { page, context, errors } = await open('/following');
+  await page.locator('body').click();
+  await page.keyboard.press('7');
+  await page.waitForFunction(() => location.pathname === '/articles');
+  await page.keyboard.press('g');
+  await page.keyboard.press('l');
+  await page.waitForFunction(() => location.pathname === '/journal');
+  await page.goto(served.origin + '/trash', { waitUntil: 'networkidle' });
+  await page.locator('body').click();
+  await page.keyboard.press('?');
+  await page.waitForSelector('dialog[open] #fr-help-title');
+  assert.match(await page.locator('dialog[open]').innerText(), /What you deleted waits here/);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('a');
+  await page.waitForSelector('dialog[open] #fr-add-title');
+  // Typing in a field is typing, not keys.
+  await page.locator('dialog[open] input').type('g/7');
+  assert.equal(await page.locator('dialog[open] input').inputValue(), 'g/7');
+  assert.equal(new URL(page.url()).pathname, '/trash');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
+  const seed = await seedChanges();
+  for (const scheme of ['light', 'dark']) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring']]) {
+      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
+      const page = await context.newPage();
+      await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+      await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+      await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+      if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+      await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
+      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Taxonomy', 'Sources'] : ['Sections'];
+      for (const tab of tabs) {
+        if (width !== 760 && tabs.length > 1) await page.locator('[role="tab"]:visible', { hasText: tab }).click();
+        await page.waitForTimeout(150);
+        await page.addScriptTag({ content: AXE });
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
+        assert.deepEqual(found, []);
+        if (width === 760) break;
+      }
+      // The help sheet and the Add sheet, open over the frame.
+      if (path === '/home' && width !== 760) {
+        await page.locator('.fr-panel button[aria-label="Help"], .fr-more button:has-text("Help")').locator('visible=true').first().click();
+        await page.waitForSelector('dialog[open]');
+        const h = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(h.violations.map((/** @type {any} */ v) => `${scheme} ${width} Help: ${v.id}`), []);
+        await page.keyboard.press('Escape');
+        await page.locator('button[aria-label="Add"]:visible').first().click();
+        await page.waitForSelector('dialog[open]');
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
+      }
+      await context.close();
+    }
+  }
+});

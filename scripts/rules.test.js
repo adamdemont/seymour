@@ -1,9 +1,8 @@
 // Seymour's own code rules (docs/architecture.md, "Code quality"), checked over app/,
-// core/, workers/ and modules/ on every pull request:
+// core/ and workers/ on every pull request:
 //   1. no raw HTML outside the item component (the only Trusted Types sink);
-//   2. no module importing another module;
-//   3. no words in components: text in JSX comes from the catalog, never typed inline;
-//   4. every catalog key a component uses exists, and every key in the catalog is used.
+//   2. no words in components: text in JSX comes from the catalog, never typed inline;
+//   3. every catalog key a component uses exists, and every key in the catalog is used.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,13 +10,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import en from '../app/catalog/en.js';
-import { MODULES } from '../modules/index.js';
 
-// The app's words and every module's, as the app merges them at startup (app/main.jsx).
-const catalogWords = Object.assign({}, en, ...MODULES.map((m) => m.catalog ?? {}));
+const catalogWords = en;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const CODE = ['app', 'core', 'workers', 'modules'];
+const CODE = ['app', 'core', 'workers'];
 
 function* files(dir) {
   if (!statSync(dir, { throwIfNoEntry: false })) return;
@@ -31,19 +28,6 @@ const sources = [...CODE.flatMap((d) => [...files(join(root, d))])].map((p) => [
 
 test('raw HTML is set only by the item component', () => {
   const found = sources.filter(([rel, text]) => /dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|outerHTML\s*=/.test(text) && !/^app\/components\/ItemText\.jsx$/.test(rel)).map(([rel]) => rel);
-  assert.deepEqual(found, []);
-});
-
-test('no module imports another module', () => {
-  const found = [];
-  for (const [rel, text] of sources) {
-    const mine = rel.match(/^modules\/([^/]+)\//)?.[1];
-    for (const m of text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-      const target = m[1];
-      const other = target.match(/(?:^|\/)modules\/([^/]+)\//)?.[1] ?? target.match(/^@modules\/([^/]+)\//)?.[1];
-      if (other && other !== mine) found.push(`${rel} imports ${target}`);
-    }
-  }
   assert.deepEqual(found, []);
 });
 

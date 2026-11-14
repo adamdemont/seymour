@@ -196,7 +196,7 @@ export const QUERIES = {
   },
 
   // ------------------------------------------------------------------ checking and adding
-  // The sources due a check on this device (app/next/checker.js): followed, read from a
+  // The sources due a check on this device (app/checker.js): followed, read from a
   // feed or a calendar, and never checked or due by now. API and web-page sources are read
   // by their sections' own fetchers.
   'checker.due': {

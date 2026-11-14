@@ -23,9 +23,6 @@
       "@workers/*": [
         "./workers/*"
       ],
-      "@modules/*": [
-        "./modules/*"
-      ],
       "@db/*": [
         "./db/*"
       ],
@@ -42,8 +39,7 @@
   "include": [
     "app/**/*",
     "core/**/*",
-    "workers/**/*",
-    "modules/**/*"
+    "workers/**/*"
   ],
   "exclude": [
     "node_modules",
