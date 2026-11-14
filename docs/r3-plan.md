@@ -72,5 +72,8 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
   don't fetch it again.
 - An article you add from a link starts as a favorite (Read later is the Favorites
   filter); untick it to keep it as an ordinary article. Tags come with the tag picker.
+- The Reader view needs a wide screen: a phone doesn't offer it, and one set to it shows
+  rows. The article showing beside the list counts as opened, so it's marked read.
+- Digest counts an article read once its bottom has scrolled above the top of the screen.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.

@@ -269,7 +269,7 @@ export const QUERIES = {
   'articles.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
-      return `SELECT x.*, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 240) AS excerpt FROM (
+      return `SELECT x.*, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 240) AS excerpt, b.ImageURL AS imageUrl FROM (
         SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
           i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
           i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
