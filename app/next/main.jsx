@@ -9,16 +9,29 @@ import '../styles/tokens.css';
 import './frame.css';
 import { Frame } from './Frame.jsx';
 import { library } from './library.js';
-import { startPrefs } from './prefs.js';
+import { effect } from '@preact/signals';
+import { startPrefs, pref, loaded } from './prefs.js';
+import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
 
 setCatalog('en-US', en);
-// Daylight or Midnight, as the device is set; Settings' Appearance comes with its screen.
+// Daylight or Midnight: as the device is set, or as Appearance says.
 const dark = matchMedia('(prefers-color-scheme: dark)');
-const theme = () => { document.documentElement.dataset.theme = dark.matches ? 'midnight' : 'daylight'; };
-theme();
+const theme = () => {
+  const chosen = pref('appearance.theme');
+  document.documentElement.dataset.theme = chosen === 'dark' || (chosen !== 'light' && dark.matches) ? 'midnight' : 'daylight';
+};
+effect(theme);
 dark.addEventListener('change', theme);
 startPrefs();
+// Opened at the bare address: the screen General's Opening screen names, once it's read.
+let opened = false;
+effect(() => {
+  if (opened || !loaded.value) return;
+  opened = true;
+  const to = `/${pref('general.opening')}`;
+  if (openedBare && route.value.path === '/home' && to !== '/home') navigate(to, { replace: true });
+});
 startTrashEmptying();
 // For the console and the tests: the library this tab talks to.
 /** @type {any} */ (window).seymour = { library };

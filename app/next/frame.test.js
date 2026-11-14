@@ -262,12 +262,51 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   await context.close();
 });
 
+test('Settings: groups, search, a theme, counts and the opening screen, Changed from default and Reset', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/next/settings');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  assert.equal((await entries(page, '.fr-snav__item')).length, 19, 'fifteen groups and four screens');
+  assert.equal(await page.locator('.fr-setcard__title').textContent(), 'General');
+  assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
+  // Appearance: the theme (this device's) and the panel's counts (they follow you).
+  await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
+  assert.equal(new URL(page.url()).pathname, '/next/settings/appearance');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  await page.locator('[role="radio"]', { hasText: 'Light' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
+  assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
+  await page.waitForSelector('.fr-panel [data-section="articles"] .fr-count');
+  await page.locator('#setting-panel-showCounts').uncheck();
+  await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
+  assert.equal(await page.locator('.fr-head__sub').textContent(), '2 settings changed from their defaults');
+  // Search finds a setting in any group.
+  await page.fill('input[aria-label="Search settings"]', 'trash');
+  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own']);
+  await page.fill('input[aria-label="Search settings"]', '');
+  // The opening screen, kept and used the next time the frame opens at its bare address.
+  await page.locator('.fr-snav a', { hasText: 'General' }).click();
+  await page.selectOption('#setting-general-opening', 'journal');
+  await page.waitForTimeout(300);
+  await page.goto(served.origin + '/next', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => location.pathname === '/next/journal');
+  // Changed from default, and Reset everything.
+  await page.goto(served.origin + '/next/settings', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Changed from default' }).click();
+  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Opening screen', 'Theme', 'Counts in the panel']);
+  await page.locator('button', { hasText: 'Reset everything to its default' }).click();
+  await page.waitForSelector('text=Nothing changed. Every setting is at its default.');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'midnight');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/next/home'], [760, '/next/home'], [390, '/next/more'], [1280, '/next/following'], [390, '/next/following'], [1280, '/next/trash'], [1280, '/next/needs-attention']]) {
+    for (const [width, path] of [[1280, '/next/home'], [760, '/next/home'], [390, '/next/more'], [1280, '/next/following'], [390, '/next/following'], [1280, '/next/trash'], [1280, '/next/needs-attention'], [1280, '/next/settings/appearance'], [390, '/next/settings']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

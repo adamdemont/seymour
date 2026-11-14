@@ -1,0 +1,128 @@
+// Settings (/settings, /settings/<group>; docs/screens.md, Settings; prototype round 1):
+// the groups down the left (a row of chips on a phone), a search that finds a setting by
+// its name or help in every group, and Changed from default with Reset. Settings that stay
+// on this device say so. Following, Needs attention, the Trash and Bring your stuff are
+// screens of their own, linked under the groups.
+
+import { useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { pref, setPref } from '../prefs.js';
+import { route, href } from '../router.js';
+import { GROUPS, SETTINGS } from '../settings-list.js';
+import { ScreenHead, Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+
+/** @typedef {import('../settings-list.js').SettingDef} SettingDef */
+
+const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
+const changed = () => SETTINGS.filter((d) => !same(pref(d.key), d.fallback));
+const label = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.label`);
+const help = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.help`);
+const optionWords = (/** @type {SettingDef} */ d, /** @type {any} */ o) => t(`${d.words ?? `frame.setting.${d.key}`}.${o}`);
+
+/** One setting: its name, help and control, and Reset when it isn't at its default. @param {{ def: SettingDef }} props */
+function Row({ def }) {
+  const value = pref(def.key);
+  const id = `setting-${def.key.replace(/\./g, '-')}`;
+  const isChanged = !same(value, def.fallback);
+  let control;
+  if (def.kind === 'switch') {
+    control = <input type="checkbox" role="switch" class="fr-switch" id={id} checked={!!value} aria-describedby={`${id}-help`} onChange={(e) => setPref(def.key, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />;
+  } else if (def.kind === 'seg') {
+    control = (
+      <div class="fr-seg" role="radiogroup" aria-labelledby={`${id}-label`}>
+        {(def.options ?? []).map((o) => (
+          <button key={String(o)} type="button" role="radio" aria-checked={same(value, o)} onClick={() => setPref(def.key, o)}>{optionWords(def, o)}</button>
+        ))}
+      </div>
+    );
+  } else {
+    control = (
+      <select class="fr-select" id={id} value={String(value)} aria-describedby={`${id}-help`}
+        onChange={(e) => { const v = /** @type {HTMLSelectElement} */ (e.currentTarget).value; setPref(def.key, typeof def.fallback === 'number' ? Number(v) : v); }}>
+        {(def.options ?? []).map((o) => <option key={String(o)} value={String(o)}>{optionWords(def, o)}</option>)}
+      </select>
+    );
+  }
+  return (
+    <div class={`fr-setrow ${isChanged ? 'is-changed' : ''}`}>
+      <div class="fr-setrow__text">
+        <label class="fr-setrow__label" id={`${id}-label`} for={def.kind === 'seg' ? undefined : id}>{label(def)}</label>
+        {def.device && <span class="fr-badge">{t('frame.settings.thisDevice')}</span>}
+        {isChanged && <button type="button" class="fr-link" onClick={() => setPref(def.key, def.fallback)}>{t('frame.settings.reset')}</button>}
+        <p class="fr-setrow__help" id={`${id}-help`}>{help(def)}</p>
+      </div>
+      {control}
+    </div>
+  );
+}
+
+/** A group's card: its settings, or what's coming. @param {{ group: string, defs: SettingDef[], searching: boolean }} props */
+function Card({ group, defs, searching }) {
+  return (
+    <section class="fr-setcard" aria-labelledby={`group-${group}`}>
+      <h2 class="fr-setcard__title" id={`group-${group}`}>{t(`frame.settings.group.${group}`)}</h2>
+      {defs.map((d) => <Row key={d.key} def={d} />)}
+      {!defs.length && !searching && <p class="fr-setrow__help">{t('frame.settings.later')}</p>}
+    </section>
+  );
+}
+
+export function SettingsScreen() {
+  const [q, setQ] = useState('');
+  const [onlyChanged, setOnlyChanged] = useState(false);
+  const group = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'general';
+  const moved = changed();
+  const needle = q.trim().toLowerCase();
+  const matches = (/** @type {SettingDef} */ d) => `${label(d)} ${help(d)}`.toLowerCase().includes(needle);
+  /** @type {import('preact').JSX.Element} */ let content;
+  if (onlyChanged && !needle) {
+    content = (
+      <section class="fr-setcard" aria-labelledby="group-changed">
+        <h2 class="fr-setcard__title" id="group-changed">{t('frame.settings.changed')}</h2>
+        {moved.map((d) => <Row key={d.key} def={d} />)}
+        {moved.length ? (
+          <div class="fr-toolbar"><button type="button" class="fr-btn" onClick={() => { for (const d of moved) setPref(d.key, d.fallback); }}>{t('frame.settings.resetAll')}</button></div>
+        ) : <p class="fr-setrow__help">{t('frame.settings.noneChanged')}</p>}
+      </section>
+    );
+  } else if (needle) {
+    const cards = GROUPS.map((g) => ({ g, defs: SETTINGS.filter((d) => d.group === g && matches(d)) })).filter((c) => c.defs.length);
+    content = cards.length ? <>{cards.map((c) => <Card key={c.g} group={c.g} defs={c.defs} searching />)}</> : <Empty title={t('frame.settings.noMatch', { q: q.trim() })} />;
+  } else {
+    content = <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />;
+  }
+  const link = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ words) => (
+    <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>
+  );
+  return (
+    <div class="fr-screen">
+      <ScreenHead title={t('frame.section.settings')} sub={moved.length ? t('frame.settings.sub', { n: moved.length }) : t('frame.settings.subNone')}
+        actions={(
+          <>
+            <label class="fr-field">
+              <Icon name="search" />
+              <input type="search" value={q} placeholder={t('frame.settings.search')} aria-label={t('frame.settings.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+            </label>
+            <button type="button" class={`fr-btn ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
+              {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{moved.length.toLocaleString()}</span>}
+            </button>
+          </>
+        )} />
+      <div class="fr-settings">
+        <nav class="fr-snav" aria-label={t('frame.settings.groups')}>
+          {GROUPS.map((g) => (
+            <a key={g} class="fr-snav__item" href={href(`/settings/${g}`)} aria-current={!needle && !onlyChanged && g === group ? 'page' : undefined}
+              onClick={() => { setQ(''); setOnlyChanged(false); }}>{t(`frame.settings.group.${g}`)}</a>
+          ))}
+          <div class="fr-rule" role="presentation" />
+          {link('/following', 'eye', t('frame.screen.following'))}
+          {link('/needs-attention', 'warn', t('frame.screen.needsAttention'))}
+          {link('/trash', 'trash', t('frame.screen.trash'))}
+          {link('/bring', 'plus', t('frame.screen.bring'))}
+        </nav>
+        <div class="fr-settings__content">{content}</div>
+      </div>
+    </div>
+  );
+}

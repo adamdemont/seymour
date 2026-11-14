@@ -33,6 +33,12 @@ function isCurrent(/** @type {string} */ to) {
 }
 
 /** Dragged rows first, in their Position (a fractional index, so plain text order), then A to Z. */
+/** A section's entry is current on any of its screens: its table, a source, an item, a group. */
+function inSection(/** @type {string} */ to) {
+  const r = route.value;
+  return r.path === to || r.path.startsWith(`${to}/`);
+}
+
 const byPosition = (/** @type {{ position?: string, name: string }} */ a, /** @type {{ position?: string, name: string }} */ b) => {
   if (a.position && b.position && a.position !== b.position) return a.position > b.position ? 1 : -1;
   if (!!a.position !== !!b.position) return a.position ? -1 : 1;
@@ -87,7 +93,7 @@ function SectionEntry({ id, counts, fold = null, drag = {} }) {
   const { class: dragClass = '', ...dragProps } = drag;
   return (
     <div class={`fr-row ${dragClass}`}>
-      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} data-section={id}
+      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id}
         title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps}>
         <Icon name={id} />
         <span class="fr-entry__name">{name}</span>
