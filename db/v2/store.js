@@ -144,6 +144,18 @@ export async function addArticle(a) {
 }
 
 /**
+ * A muted word (0.12): a phrase that folds matching items to one line, everywhere or in some
+ * sections, for good or until a date. Removing one deletes it.
+ * @param {{ phrase: string, wholeWord?: boolean, sections?: string[] | null, expiresAt?: number | null, now: number }} m
+ */
+export function addMutedWord(m) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'MutedWords', k: key, v: { Phrase: m.phrase.trim(), WholeWord: m.wholeWord === false ? 0 : 1,
+    Sections: m.sections?.length ? JSON.stringify(m.sections) : null, ExpiresAt: m.expiresAt ?? null, CreatedAt: m.now } }]) };
+}
+export const removeMutedWord = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'MutedWords', k: key }]);
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
  * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o

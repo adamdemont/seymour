@@ -4,23 +4,28 @@
 // a column's header sorts by it. Mark all as read marks what the list shows, with Undo.
 // A title opens the reader.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
-import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, FILTERS_START } from '../articles.js';
+import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, shownAnyway, MORE_FILTERS, FILTERS_START } from '../articles.js';
 import { ArticleView } from './Reader.jsx';
+import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 
 const MORE = 200;
-/** The sorts the table offers, and which way each starts. */
-const COLUMNS = /** @type {const} */ ([['title', true], ['source', true], ['published', false], ['time', true]]);
+/** Every column the table can show after Title (modules/articles.md, Table), in order, and which way each sorts first. */
+const COLUMNS = /** @type {[string, boolean][]} */ ([['source', true], ['published', false], ['time', true], ['author', true], ['category', true], ['tags', true],
+  ['favorite', false], ['state', true], ['fetched', false], ['updated', false], ['words', false], ['images', false], ['comments', false], ['kind', true]]);
+const NUMERIC = new Set(['time', 'words', 'comments']);
+/** The kinds the Kind filter offers. */
+const KINDS = ['Post', 'Newsletter issue', 'Liveblog', 'Paywalled', 'You'];
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
 
 
@@ -51,40 +56,82 @@ function SourceButton({ a }) {
   return <button type="button" class="fr-link" onClick={() => setFilters({ source: a.sourceKey, limit: MORE })}>{a.sourceName}</button>;
 }
 
+/** A row a muted word folded: one line naming the word, and Show anyway. @param {{ a: any, as?: 'li' | 'div' }} props */
+function Folded({ a, as = 'li' }) {
+  const Tag = as;
+  return (
+    <Tag class="fr-rows__row fr-art-folded">
+      <span class="fr-muted">{t('frame.articles.folded', { word: a.mutedBy, source: a.sourceName ?? t('frame.articles.yours') })}</span>
+      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { shownAnyway.value = [...shownAnyway.value, a.key]; }}>{t('frame.articles.showAnyway')}</button>
+    </Tag>
+  );
+}
+
+/** The other source carrying the same story. @param {{ a: any }} props */
+function AlsoIn({ a }) {
+  if (a.alsoIn == null) return null;
+  return <span class="fr-muted fr-art__also">{t('frame.articles.alsoIn', { source: a.alsoIn || t('frame.articles.yours') })}</span>;
+}
+
+/** One cell of the table. @param {{ a: any, col: string, now: number }} props */
+function Cell({ a, col, now }) {
+  const m = readMinutes(a.words);
+  switch (col) {
+    case 'source': return <td><SourceButton a={a} /></td>;
+    case 'published': return <td class="fr-muted"><time dateTime={new Date(a.publishedAt).toISOString()} title={exact(a.publishedAt)}>{when(a.publishedAt, now)}</time></td>;
+    case 'time': return <td class="fr-num fr-muted">{m ? minutesWords(m) : ''}</td>;
+    case 'author': return <td>{a.author ? <button type="button" class="fr-link" onClick={() => setFilters({ author: a.author, limit: MORE })}>{a.author}</button> : null}</td>;
+    case 'category': return <td class="fr-muted">{a.categoryName ?? ''}</td>;
+    case 'tags': return <td class="fr-muted">{a.tags ?? ''}</td>;
+    case 'favorite': return <td>{a.favoritedAt ? <Fav a={a} /> : null}</td>;
+    case 'state': return <td class="fr-muted">{a.readAt ? t('frame.articles.state.read') : a.progress ? t('frame.articles.progress', { n: Math.round(a.progress / 10) }) : t('frame.articles.state.unread')}</td>;
+    case 'fetched': return <td class="fr-muted">{when(a.fetchedAt, now)}</td>;
+    case 'updated': return <td class="fr-muted">{a.changedAt ? when(a.changedAt, now) : ''}</td>;
+    case 'words': return <td class="fr-num fr-muted">{a.words ? a.words.toLocaleString() : ''}</td>;
+    case 'images': return <td class="fr-muted">{a.images ? t('frame.articles.yes') : ''}</td>;
+    case 'comments': return <td class="fr-num fr-muted">{a.comments ? a.comments.toLocaleString() : ''}</td>;
+    case 'kind': return <td class="fr-muted">{a.addedBy === 'You' ? t('frame.articles.kind.You') : t(`frame.articles.kind.${a.kind}`)}</td>;
+    default: return <td />;
+  }
+}
+
 /** @param {{ rows: any[], now: number }} props */
 function ArticleTable({ rows, now }) {
   const f = filters.value;
+  const cols = /** @type {string[]} */ (pref('articles.columns'));
+  const shownCols = COLUMNS.filter(([id]) => cols.includes(id));
+  const head = (/** @type {string} */ id, /** @type {boolean} */ up) => (
+    <th key={id} scope="col" class={NUMERIC.has(id) ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
+      <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
+        {t(`frame.articles.col.${id}`)}
+        {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}
+      </button>
+    </th>
+  );
   return (
     <div class="fr-tablewrap">
       <table class="fr-table fr-art-table">
         <caption class="sy-visually-hidden">{t('frame.section.articles')}</caption>
         <thead>
           <tr>
-            {COLUMNS.map(([id, up]) => (
-              <th key={id} scope="col" class={id === 'time' ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
-                <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
-                  {t(`frame.articles.col.${id}`)}
-                  {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}
-                </button>
-              </th>
-            ))}
+            {head('title', true)}
+            {shownCols.map(([id, up]) => head(id, up))}
           </tr>
         </thead>
         <tbody>
           {rows.map((a) => {
-            const m = readMinutes(a.words);
+            if (a.mutedBy) return <tr key={a.key} class="fr-art-folded-row"><td colSpan={shownCols.length + 1}><Folded a={a} as="div" /></td></tr>;
             return (
-              <tr key={a.key} class={a.readAt ? 'is-read' : 'is-unread'}>
-                <th scope="row" class="fr-table__title fr-art__title">
-                  <Badge a={a} />
-                  <a href={href(articlePath(a.key))}>{a.title}</a>
-                  <Fav a={a} />
-                  <Progress a={a} />
-                </th>
-                <td><SourceButton a={a} /></td>
-                <td class="fr-muted"><time dateTime={new Date(a.publishedAt).toISOString()} title={exact(a.publishedAt)}>{when(a.publishedAt, now)}</time></td>
-                <td class="fr-num fr-muted">{m ? minutesWords(m) : ''}</td>
-              </tr>
+            <tr key={a.key} class={a.readAt ? 'is-read' : 'is-unread'}>
+              <th scope="row" class="fr-table__title fr-art__title">
+                <Badge a={a} />
+                <a href={href(articlePath(a.key))}>{a.title}</a>
+                <Fav a={a} />
+                <Progress a={a} />
+                <AlsoIn a={a} />
+              </th>
+              {shownCols.map(([id]) => <Cell key={id} a={a} col={id} now={now} />)}
+            </tr>
             );
           })}
         </tbody>
@@ -93,11 +140,47 @@ function ArticleTable({ rows, now }) {
   );
 }
 
+/** Which columns the table shows, on this device. */
+function ColumnsMenu() {
+  const cols = /** @type {string[]} */ (pref('articles.columns'));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('articles.columns', on ? [...cols, id] : cols.filter((c) => c !== id));
+  const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  // It closes with Escape or a click anywhere else, as a menu does.
+  useEffect(() => {
+    const close = (/** @type {Event} */ e) => {
+      const d = ref.current;
+      if (!d?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !d.contains(/** @type {Node} */ (e.target))) {
+        d.open = false;
+        if (e instanceof KeyboardEvent) d.querySelector('summary')?.focus();
+      }
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+  }, []);
+  return (
+    <details class="fr-menu" ref={ref}>
+      <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
+      <fieldset class="fr-menu__body">
+        <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>
+        {COLUMNS.map(([id]) => (
+          <label key={id} class="fr-menu__item">
+            <input type="checkbox" checked={cols.includes(id)} onChange={(e) => flip(id, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+            {t(`frame.articles.col.${id}`)}
+          </label>
+        ))}
+      </fieldset>
+    </details>
+  );
+}
+
 /** @param {{ rows: any[], now: number }} props */
 function ArticleRows({ rows, now }) {
   return (
     <ul class="fr-rows fr-art-rows">
       {rows.map((a) => {
+        if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
           <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}`}>
             <div class="fr-rows__body">
@@ -134,6 +217,7 @@ function Meta({ a, now }) {
       <span>{` · ${when(a.publishedAt, now)}`}</span>
       {m && <span>{` · ${minutesWords(m)}`}</span>}
       <Progress a={a} />
+      <AlsoIn a={a} />
     </p>
   );
 }
@@ -148,7 +232,9 @@ function Picture({ a, big = false }) {
 function ArticleCards({ rows, now }) {
   return (
     <ul class="fr-art-cards">
-      {rows.map((a) => (
+      {rows.map((a) => {
+        if (a.mutedBy) return <Folded key={a.key} a={a} />;
+        return (
         <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}`}>
           <Picture a={a} />
           <div class="fr-art-card__body">
@@ -157,14 +243,18 @@ function ArticleCards({ rows, now }) {
             <Meta a={a} now={now} />
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
 
 /** The newest as a lead, the rest in a grid beneath. @param {{ rows: any[], now: number }} props */
 function ArticleMagazine({ rows, now }) {
-  const [lead, ...rest] = rows;
+  const at = rows.findIndex((r) => !r.mutedBy);
+  if (at === -1) return <ArticleCards rows={rows} now={now} />;
+  const lead = rows[at];
+  const rest = rows.filter((_, i) => i !== at);
   return (
     <div class="fr-art-mag">
       <article class={`fr-art-card fr-art-card--lead ${lead.readAt ? 'is-read' : 'is-unread'}`}>
@@ -207,7 +297,9 @@ function ArticleDigest({ rows, now }) {
   }, [rows]);
   return (
     <div class="fr-art-digest" ref={ref}>
-      {rows.map((a) => (
+      {rows.map((a) => {
+        if (a.mutedBy) return <Folded key={a.key} a={a} as="div" />;
+        return (
         <article key={a.key} class={`fr-art-dig ${a.readAt ? 'is-read' : 'is-unread'}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} aria-labelledby={`dig-${a.key}`}>
           <Meta a={a} now={now} />
           <h2 class="fr-art-dig__title" id={`dig-${a.key}`}><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
@@ -218,7 +310,8 @@ function ArticleDigest({ rows, now }) {
             <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!a.favoritedAt} onClick={() => library.change(store.favorite(a.key, a.favoritedAt ? null : Date.now()))}>{t('frame.reader.favorite')}</button>
           </div>
         </article>
-      ))}
+        );
+      })}
       <p class="fr-hint">{t('frame.articles.digestHint')}</p>
     </div>
   );
@@ -229,12 +322,14 @@ function ArticleSplit({ rows, now }) {
   const pick = splitPick.value;
   const setPick = (/** @type {string} */ k) => { splitPick.value = k; };
   const pane = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const current = pick && rows.some((r) => r.key === pick) ? pick : rows[0].key;
+  const current = pick && rows.some((r) => r.key === pick) ? pick : (rows.find((r) => !r.mutedBy) ?? rows[0]).key;
   const choose = (/** @type {string} */ k) => { setPick(k); pane.current?.scrollTo(0, 0); };
   return (
     <div class="fr-art-split">
       <ul class="fr-rows fr-art-split__list" aria-label={t('frame.section.articles')}>
-        {rows.map((a) => (
+        {rows.map((a) => {
+          if (a.mutedBy) return <Folded key={a.key} a={a} />;
+          return (
           <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'} ${a.key === current ? 'is-current' : ''}`}>
             <div class="fr-rows__body">
               <h2 class="fr-rows__title">
@@ -245,7 +340,8 @@ function ArticleSplit({ rows, now }) {
               <Meta a={a} now={now} />
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
       <div class="fr-art-split__pane" ref={pane}>
         <ArticleView articleKey={current} go={choose} scroller={() => pane.current} inline />
@@ -269,13 +365,24 @@ function View({ view, rows, now }) {
 export function ArticlesScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
-  const params = listParams(f);
+  const params = listParams(f, Number(pref('articles.olderThan')) || 0);
+  const hour = Math.floor(now / 3_600_000) * 3_600_000;
+  const words = /** @type {any[]} */ (useQuery('muted.active', { now: hour }).result.value ?? []);
+  const authors = /** @type {{ name: string }[]} */ (useQuery('articles.authors').result.value ?? []);
+  const [moreOpen, setMoreOpen] = useState(MORE_FILTERS.some((k) => f[k]));
   // While new filters run, the list you were looking at stays (nothing flashes empty or
   // loses its place).
   const got = /** @type {any[] | undefined} */ (useQuery('articles.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
-  const rows = got ?? last.current;
+  // A muted word folds a row to one line naming it (6.4.1); it never hides the row.
+  const mutes = useMemo(() => compileMutes(words), [words]);
+  const rows = useMemo(() => {
+    const base = got ?? last.current;
+    const hits = mutedFor(mutes, base.map((a) => ({ id: a.id, section: 'Articles', title: a.title, author: a.author, summary: a.excerpt })));
+    const anyway = shownAnyway.value;
+    return hits.size ? base.map((a) => (hits.has(a.id) && !anyway.includes(a.key) ? { ...a, mutedBy: hits.get(a.id) } : a)) : base;
+  }, [got, mutes, shownAnyway.value]);
   const totals = /** @type {{ items: number, unread: number } | null} */ (useQuery('articles.totals').result.value);
   const sources = /** @type {{ key: string, name: string }[]} */ (useQuery('articles.sources').result.value ?? []);
   const [q, setQ] = useState(f.q);
@@ -291,7 +398,10 @@ export function ArticlesScreen() {
   const reading = rows.filter((a) => !a.readAt).reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0);
   const anyUnread = rows.some((a) => !a.readAt);
   const more = Math.max(0, shown - rows.length);
-  const narrowed = Boolean(f.q.trim() || f.source || f.favorites);
+  // An author picked from a row who isn't among the commonest bylines still shows as picked.
+  const authorElsewhere = Boolean(f.author) && !authors.some((a) => a.name.trim().toLowerCase() === f.author.trim().toLowerCase());
+  const activeMore = MORE_FILTERS.filter((k) => f[k]).length;
+  const narrowed = Boolean(f.q.trim() || f.source || f.favorites || activeMore);
   const markAll = async () => {
     const keys = /** @type {{ key: string }[]} */ (await library.query('articles.unreadKeys', params)).map((r) => r.key);
     if (!keys.length) return;
@@ -326,6 +436,11 @@ export function ArticlesScreen() {
           <option value="">{t('frame.articles.everySource')}</option>
           {sources.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
         </select>
+        <button type="button" class={`fr-btn fr-btn--quiet ${moreOpen ? 'is-on' : ''}`} aria-expanded={moreOpen} aria-controls="fr-art-more" onClick={() => setMoreOpen(!moreOpen)}>
+          <Icon name="filter" />
+          {t('frame.articles.moreFilters')}
+          {Boolean(activeMore) && <span class="fr-count">{activeMore}</span>}
+        </button>
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.filter((v) => v !== 'reader' || !narrow?.matches).map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.articles.view.${v}`)} title={t(`frame.articles.view.${v}`)} onClick={() => setPref('articles.view', v)}>
@@ -334,7 +449,30 @@ export function ArticlesScreen() {
             </button>
           ))}
         </div>
+        {view === 'table' && <ColumnsMenu />}
       </div>
+      {moreOpen && (
+        <div class="fr-toolbar fr-art-more" id="fr-art-more" role="group" aria-label={t('frame.articles.moreFilters')}>
+          <select class="fr-select" value={f.author} aria-label={t('frame.articles.author')} onChange={(e) => setFilters({ author: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+            <option value="">{t('frame.articles.anyAuthor')}</option>
+            {authorElsewhere && <option value={f.author}>{f.author}</option>}
+            {authors.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
+          </select>
+          <select class="fr-select" value={f.kind} aria-label={t('frame.articles.kind')} onChange={(e) => setFilters({ kind: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+            <option value="">{t('frame.articles.anyKind')}</option>
+            {KINDS.map((k) => <option key={k} value={k}>{t(`frame.articles.kinds.${k}`)}</option>)}
+          </select>
+          <span class="fr-muted fr-art-more__label" id="fr-art-time">{t('frame.articles.readTime')}</span>
+          <div class="fr-toolbar" role="group" aria-labelledby="fr-art-time">
+            {['short', 'mid', 'long'].map((b) => (
+              <button key={b} type="button" class={`fr-chip ${f.time === b ? 'is-on' : ''}`} aria-pressed={f.time === b} onClick={() => setFilters({ time: f.time === b ? '' : b, limit: MORE })}>{t(`frame.articles.time.${b}`)}</button>
+            ))}
+          </div>
+          {(/** @type {const} */ (['images', 'updated'])).map((k) => (
+            <button key={k} type="button" class={`fr-chip ${f[k] ? 'is-on' : ''}`} aria-pressed={f[k]} onClick={() => setFilters({ [k]: !f[k], limit: MORE })}>{f[k] && <Icon name="check" />}{t(`frame.articles.filter.${k}`)}</button>
+          ))}
+        </div>
+      )}
       {totals && totals.items === 0 && (
         <Empty title={t('frame.articles.none')} text={t('frame.articles.noneText')}>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>

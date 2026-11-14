@@ -11,6 +11,7 @@ import { route, href } from '../router.js';
 import { GROUPS, SETTINGS } from '../settings-list.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { MutedWords } from '../MutedWords.jsx';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
 
@@ -90,7 +91,12 @@ export function SettingsScreen() {
     const cards = GROUPS.map((g) => ({ g, defs: SETTINGS.filter((d) => d.group === g && matches(d)) })).filter((c) => c.defs.length);
     content = cards.length ? <>{cards.map((c) => <Card key={c.g} group={c.g} defs={c.defs} searching />)}</> : <Empty title={t('frame.settings.noMatch', { q: q.trim() })} />;
   } else {
-    content = <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />;
+    content = (
+      <>
+        <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />
+        {group === 'reading' && <MutedWords />}
+      </>
+    );
   }
   const link = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ words) => (
     <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>

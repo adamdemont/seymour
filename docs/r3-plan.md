@@ -75,5 +75,13 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
 - The Reader view needs a wide screen: a phone doesn't offer it, and one set to it shows
   rows. The article showing beside the list counts as opened, so it's marked read.
 - Digest counts an article read once its bottom has scrolled above the top of the screen.
+- Columns are this device's choice, like the view. Read time bands are under 5 minutes, 5
+  to 15, and over 15 at 230 words a minute; an article with no word count is in none.
+- Also in folds the same page from two sources (the cleaned address's story hash) to the
+  earliest copy, unless that one is read and a later one isn't. Opening it, or Mark all as
+  read, reads every copy.
+- Older than (Settings > Sections) leaves out old articles that aren't favorites, except in
+  a search. Muted words are kept in Settings > Reading, whole words by default, for good,
+  a week or a month.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.

@@ -35,6 +35,7 @@ const PATHS = {
   table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 10v10" /></>,
   rows: <path d="M4 6h16M4 12h16M4 18h10" />,
   ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  columns: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M15 4v16" /></>,
   cards: <><rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="3" y="13" width="8" height="7" rx="1.5" /><rect x="13" y="13" width="8" height="7" rx="1.5" /></>,
   magazine: <><rect x="3" y="4" width="18" height="8" rx="1.5" /><path d="M3 16h8M3 20h8M14 16h7M14 20h7" /></>,
   digest: <path d="M5 4h14M5 8h14M5 12h10M5 17h14M5 21h10" />,

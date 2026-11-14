@@ -19,26 +19,42 @@ export function minutesWords(m) {
   return t('frame.hours', { h: Math.floor(m / 60), m: m % 60 });
 }
 
-/** @typedef {{ unread: boolean, favorites: boolean, source: string, q: string, sort: string, asc: boolean, limit: number }} ArticleFilters */
+/**
+ * @typedef {{ unread: boolean, favorites: boolean, source: string, q: string, sort: string, asc: boolean, limit: number,
+ *   author: string, kind: string, time: string, images: boolean, updated: boolean }} ArticleFilters
+ */
 
 /** @type {ArticleFilters} */
-export const FILTERS_START = { unread: true, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: 200 };
+export const FILTERS_START = { unread: true, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: 200, author: '', kind: '', time: '', images: false, updated: false };
+/** The filters past the first row, for More filters' count. */
+export const MORE_FILTERS = /** @type {const} */ (['author', 'kind', 'time', 'images', 'updated']);
 /** The filters showing; kept for the session. */
 export const filters = signal(FILTERS_START);
 export const setFilters = (/** @type {Partial<ArticleFilters>} */ v) => { filters.value = { ...filters.value, ...v }; };
 
 /** The list's keys in order, as last shown, for the reader's next and previous. */
 export const listed = signal(/** @type {string[]} */ ([]));
+/** Rows a muted word folded that you chose to see anyway, this session. */
+export const shownAnyway = signal(/** @type {string[]} */ ([]));
 /** The article showing beside the list in the Reader view. */
 export const splitPick = signal(/** @type {string | null} */ (null));
 /** Articles opened from the list this session: they stay in it under Unread only. */
 export const opened = signal(/** @type {string[]} */ ([]));
 export const noteOpened = (/** @type {string} */ key) => { if (!opened.value.includes(key)) opened.value = [...opened.value, key]; };
 
-/** The query's parameters for these filters. @param {ArticleFilters} f */
-export function listParams(f) {
+const DAY = 86_400_000;
+
+/**
+ * The query's parameters for these filters. The Older than rule (days, 0 = off) applies to
+ * the default view, not to a search.
+ * @param {ArticleFilters} f @param {number} [olderThanDays]
+ */
+export function listParams(f, olderThanDays = 0) {
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  return { unread: f.unread, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: opened.value };
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  return { unread: f.unread, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: opened.value,
+    author: f.author || null, kind: f.kind || null, time: f.time || null, images: f.images, updated: f.updated,
+    olderThan: olderThanDays && !fts ? hour - olderThanDays * DAY : null };
 }
 
 /** An article's address in the frame. */
