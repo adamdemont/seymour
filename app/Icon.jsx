@@ -29,6 +29,14 @@ const PATHS = {
   leaf: <><path d="M12 3c-3 4-7 5-7 10a7 7 0 0 0 14 0c0-5-4-6-7-10z" /><path d="M12 22V11" /></>,
   trash: <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />,
   filter: <path d="M4 5h16l-6 8v6l-4-2v-4z" />,
+  check: <path d="M5 12l5 5 9-10" />,
+  up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  down: <path d="M12 5v14M6 13l6 6 6-6" />,
+  table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 10v10" /></>,
+  rows: <path d="M4 6h16M4 12h16M4 18h10" />,
+  ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  next: <path d="M9 6l6 6-6 6" />,
+  prev: <path d="M15 6l-6 6 6 6" />,
 };
 
 /** @param {{ name: string, class?: string }} props */

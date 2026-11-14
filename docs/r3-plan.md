@@ -1,0 +1,64 @@
+# R3: Articles, and the reader every section shares (plan)
+
+Written November 14, 2026, while device checkpoint 1 is out. R3 builds the Articles section
+from the approved prototype (round 1) and [modules/articles.md](modules/articles.md), on
+schema version 2. Its pull requests stay unmerged until Adam reports on checkpoint 1.
+
+## Steps
+
+Each step is one pull request, built so the one before it is useful on its own.
+
+1. **The Articles screen.** `/articles` shows every post from the sites you follow, unread
+   first by default, newest first, as a table (Title, Source, Published, Read time) or rows
+   with an excerpt. The toolbar has search inside Articles, Unread only, Favorites, and a
+   source picker; a column header sorts. Mark all as read marks what the list shows and offers Undo. A
+   row opens the reader at `/articles/item/:key`. The query is `articles.list`; sorting is
+   from a fixed list, never the page's text.
+2. **The reader.** The article's text through the sanitizer's `seymour-item` policy (the
+   one place the app sets HTML), with its title, source, author, date and read time.
+   Opening it marks it read; Favorite, Mark unread, Open on the site; next and previous by
+   button, by j and k, and by swiping on a phone; o, s and m as in the prototype. Progress
+   is kept in tenths of a percent as you scroll and shown in the list. When the feed gives
+   only a summary, the whole article is fetched through the relay and extracted with
+   Readability (the first build's way, rewritten for version 2), with Show original
+   toggling back; a site that blocks it shows the summary and Open on the site, never an
+   error. The per-source and per-article full text choice lands here.
+3. **Add, for Articles.** Add one article from a link: the page is fetched, the article
+   extracted and stored as yours (`AddedBy` You, no source), with Also follow the site
+   offered and left unticked. Following a blog already works (R2).
+
+Device checkpoint 2 comes after step 3: the list, the reader and Add on the three devices.
+
+4. **The other views.** Cards, Reader (list left, article right), Magazine and Digest, from
+   the prototype; Digest marks read as you scroll past, and only Digest does.
+5. **Columns and filters.** The column picker (every column in modules/articles.md), read
+   time bands, author, kind and has images; Also in for the same story from two sources;
+   muted words folding a row to one line (`db/v2/muted.js`); the Older than rule, which
+   never hides a favorite.
+6. **The source page.** `/articles/source/:key`: latest posts, health, cadence, category,
+   rename, mute, unfollow, refresh rate, the full text choice, and Also by them.
+7. **Reading extras.** I have N minutes (the reading budget), Listen (the browser's own
+   speech), highlights and notes as Moments, export as Markdown or text, and reading stats.
+
+## What it reuses
+
+- `db/v2/store.js` for every write (markRead, favorite, progress, storeFetched), and
+  `db/v2/from-feed.js`'s `articleFrom` for what a feed sends.
+- `core/clean.js` and `security/sanitize.js`: items are cleaned when stored and again when
+  shown.
+- The relay's `/api/fetch` for pages, through the fetch worker (`app/checker.js`
+  `fetchPage`).
+- `db/v2/muted.js`, `db/v2/search.js` (`parseQuery`, `ftsQuery`) and `db/v2/context.js`
+  for later steps.
+
+## Decided here (Adam reviews later)
+
+- The list loads 200 rows and Show more adds 200; a library of thousands stays quick.
+- Search inside Articles uses the library's full-text index (titles, authors and text), the
+  same one Search will use, rather than matching titles only.
+- Mark all as read is undone from the note it leaves (`app/toast.jsx`, the frame's first
+  Undo) rather than asking first.
+- Table or rows is this device's choice; until you choose, a computer shows the table and a
+  phone shows rows.
+- Opening an article marks it read at once, as the first build did; the Count as read when…
+  setting comes with step 7's reading settings.

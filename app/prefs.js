@@ -18,6 +18,7 @@ export const DEVICE_DEFAULTS = {
   'panel.width': 260,
   'panel.folds': {}, // what you folded or opened: a section, a category, a source group
   'attention.snoozed': {}, // Needs attention: a source's key → snoozed until; its health is this device's, so is this
+  'articles.view': 'auto', // Articles: table or rows on this device; auto = a table on a wide screen, rows on a phone
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
 

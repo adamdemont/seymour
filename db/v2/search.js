@@ -7,7 +7,7 @@
 // is:saved (favorites), and "quoted phrases". The last word matches as a prefix, so results
 // arrive as you type.
 
-const SECTION_NAMES = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
+const SECTION_NAMES = /** @type {Record<string, string>} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' });
 
 /**
  * A query typed in the box, taken apart.

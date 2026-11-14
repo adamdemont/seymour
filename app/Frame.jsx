@@ -15,6 +15,8 @@ import { NeedsAttentionScreen } from './screens/NeedsAttention.jsx';
 import { TrashScreen } from './screens/Trash.jsx';
 import { SettingsScreen } from './screens/Settings.jsx';
 import { BringScreen } from './screens/Bring.jsx';
+import { ArticlesScreen } from './screens/Articles.jsx';
+import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
 
@@ -61,6 +63,7 @@ function Screen() {
     case 'trash': return <TrashScreen />;
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
+    case 'section': return route.value.params.section === 'articles' ? <ArticlesScreen /> : <Soon />;
     default: return <Soon />;
   }
 }
@@ -116,6 +119,7 @@ export function Frame() {
       <TabBar />
       <AddSheet />
       <HelpSheet />
+      <Toast />
     </div>
   );
 }
