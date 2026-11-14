@@ -1,6 +1,6 @@
 // The new frame's named queries on schema version 2 (docs/r2-plan.md, step 3): the panel's
 // three tabs, the status line, Needs attention, Following, the Trash and settings. Each is
-// what core/queries.js's are: its SQL, the tables it reads (the page runs it again when one
+// what the first build's were: its SQL, the tables it reads (the page runs it again when one
 // changes), bind(params) → the bound values, and shape: 'rows', 'row' or 'value'.
 //
 // Keys travel to the page, never this device's IDs. Sections travel in lower case, as the
@@ -46,8 +46,8 @@ export const QUERIES = {
   'panel.sectionCategories': {
     sql: `SELECT lower(t.Section) AS section, top.Key AS key, top.Name AS name, top.Color AS color, top.Position AS position,
         sum(t.Items) AS items, sum(t.Unread) AS unread
-      FROM TotalsCategory t JOIN Categories c ON c.ID = t.CategoryID
-      JOIN Categories top ON top.ID = coalesce(c.ParentID, c.ID)
+      FROM TotalsCategory t JOIN Categories c ON c.ID = t.CategoryID JOIN CategoryTree ct ON ct.ID = c.ID
+      JOIN Categories top ON top.ID = coalesce(ct.ShownParentID, c.ID)
       WHERE c.TrashedAt IS NULL AND top.TrashedAt IS NULL AND t.Items > 0
       GROUP BY t.Section, top.ID`,
     tables: ['TotalsCategory', 'Categories'],
@@ -56,10 +56,11 @@ export const QUERIES = {
   },
 
   // ------------------------------------------------------------------ the Taxonomy tab
-  // Every category and subcategory, with its parent's key; the page builds the tree.
+  // Every category and subcategory, with the key of the parent it shows under (CategoryTree);
+  // the page builds the tree.
   'panel.categories': {
     sql: `SELECT c.Key AS key, p.Key AS parentKey, c.Name AS name, c.Color AS color, c.Position AS position
-      FROM Categories c LEFT JOIN Categories p ON p.ID = c.ParentID AND p.TrashedAt IS NULL
+      FROM Categories c JOIN CategoryTree ct ON ct.ID = c.ID LEFT JOIN Categories p ON p.ID = ct.ShownParentID AND p.TrashedAt IS NULL
       WHERE c.TrashedAt IS NULL`,
     tables: ['Categories'],
     bind: () => [],
@@ -220,6 +221,26 @@ export const QUERIES = {
     sql: 'SELECT Key AS key, lower(Section) AS section FROM Sources WHERE Address = ? AND TrashedAt IS NULL',
     tables: ['Sources'],
     bind: (p) => [p.address],
+    shape: 'row',
+  },
+
+  // Items deleted for good, among these keys: a source that still lists one doesn't bring
+  // it back (deletes are final; the merge refuses it anyway, this saves sending it).
+  'checker.deleted': {
+    sql: "SELECT Key AS key FROM SyncClock WHERE TableName = 'Items' AND Field = '~' AND Key IN (SELECT value FROM json_each(?))",
+    tables: ['SyncClock'],
+    bind: (p) => [JSON.stringify(p.keys ?? [])],
+    shape: 'rows',
+  },
+
+  // ------------------------------------------------------------------ sync
+  // Where this library syncs, when it last did, what stopped it, and what's waiting to go.
+  'sync.status': {
+    sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,
+      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox,
+      (SELECT Value FROM SyncState WHERE Key = 'connectLocked') AS needsPassphrase`,
+    tables: ['SyncState', 'SyncOutbox'],
+    bind: () => [],
     shape: 'row',
   },
 

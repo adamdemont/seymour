@@ -28,167 +28,19 @@
 //            one replaces an older change to it that hasn't been uploaded yet, so a
 //            device sends one position per sync, not one every few seconds.
 //
-// Device-only columns (Feeds.LastFetchedAt...) and columns each device works out for
-// itself (Items.ItemType, Items.FeedTrashed) are simply not listed, so sync never reads
-// or writes them.
+// Device-only columns (Sources.LastFetchedAt...) and columns each device works out for
+// itself (Items.SourceCategoryID, Items.SourceTrashed) are simply not listed, so sync never
+// reads or writes them.
 //
 // Deleting moves a row to the Trash: a set to its "trash" group, which restoring undoes.
 // Only deleting from the Trash, or emptying it, sends a delete.
 
-const g = (...columns) => columns;
+// The rules themselves are schema version 2's (db/v2/sync-spec.js; docs/data-model.md):
+// every table that syncs, and the order rows are created in. This file keeps the helpers
+// that read them.
+import { SPEC, ORDER } from '../db/v2/sync-spec.js';
 
-export const SPEC = {
-  Settings: {
-    key: 'SettingKey',
-    fixed: ['CreatedAt'],
-    groups: { value: g('SettingValue') }, // never deleted: resetting writes JSON null
-  },
-  Categories: {
-    key: 'Key',
-    fixed: ['CategoryLevel', 'IsDefault', 'CreatedAt'],
-    groups: {
-      name: g('Name'), description: g('Description'), color: g('Color'), position: g('Position'), parent: g('ParentID'),
-      trash: g('TrashedAt', 'TrashedWith'),
-    },
-    refs: { ParentID: 'Categories' },
-  },
-  Tags: {
-    key: 'Key',
-    fixed: ['IsDefault', 'CreatedAt'],
-    groups: { name: g('Name'), description: g('Description'), color: g('Color'), position: g('Position'), trash: g('TrashedAt') },
-  },
-  Feeds: {
-    key: 'Key',
-    fixed: ['CreatedAt'],
-    groups: {
-      name: g('Name'),
-      type: g('FeedType', 'TypeSource', 'TypeReason'),
-      address: g('FeedURL', 'PreviousFeedURLs'),
-      source: g('FeedFormat', 'Platform', 'PlatformID'),
-      about: g('Description', 'WebsiteURL', 'ImageURL'),
-      filing: g('CategoryID'),
-      status: g('Status'),
-      favorite: g('IsFavorite'),
-      notes: g('Notes'),
-      fullText: g('FullText'),
-      checks: g('CheckEveryMinutes', 'SendNotices'),
-      playback: g('PlaybackOptions'),
-      history: g('OlderItemsFetchedAt'),
-      revive: g('ForgiveDeletesBefore'), // resubscribing with deleted items restored (db/keys.js, itemKeyToFetch)
-      trash: g('TrashedAt', 'TrashedWith'),
-    },
-    refs: { CategoryID: 'Categories' },
-  },
-  Items: {
-    key: 'Key',
-    fixed: ['FeedID', 'ContentType', 'PublishedAt', 'StartTime', 'EndTime', 'IsAllDay', 'IsPrerelease', 'Severity', 'VideoKind',
-      'IsSensitive', 'ThreadExternalID', 'StoryHash', 'TrackersRemoved', 'CreatedAt',
-      'ItemBodies.ExternalID', 'ItemBodies.ItemURL', 'ItemBodies.Summary', 'ItemBodies.Content', 'ItemBodies.ImageURL',
-      'ItemBodies.Media', 'ItemBodies.MediaURL', 'ItemBodies.MediaType', 'ItemBodies.MediaBytes', 'ItemBodies.ChaptersURL',
-      'ItemBodies.TranscriptURL', 'ItemBodies.Version', 'ItemBodies.LocationText', 'ItemBodies.EventTimeZone',
-      'ItemBodies.Recurrence', 'ItemBodies.AreaText', 'ItemBodies.RepostOf', 'ItemBodies.ParentExternalID',
-      'ItemBodies.CommentsURL', 'ItemBodies.Details'],
-    groups: {
-      title: g('Name', 'AuthorName'), // from the feed; editable on items added by hand
-      type: g('TypeOverride'), // a type you gave it; the usual one is worked out on each device
-      filing: g('CategoryID', 'FiledBy'),
-      read: g('ReadAt'),
-      favorite: g('FavoritedAt'),
-      saved: g('SavedAt'),
-      playback: g('PlaybackPosition'),
-      mark: g('Mark'),
-      duration: g('DurationSeconds'),
-      fullText: g('ItemBodies.FullContent', 'WordCount'),
-      transcript: g('ItemBodies.Transcript'),
-      notes: g('ItemBodies.Notes'),
-      trash: g('TrashedAt', 'TrashedWith'),
-    },
-    refs: { FeedID: 'Feeds', CategoryID: 'Categories' },
-    parents: ['FeedID'],
-    parts: { ItemBodies: 'ItemID' },
-    coalesce: ['playback'], // changes every few seconds while playing: only the newest unsent one goes
-  },
-  ItemTags: {
-    key: 'Key', // "<item key> <tag key>"
-    linkKey: ['ItemID', 'TagID'],
-    fixed: ['CreatedAt'],
-    groups: {},
-    refs: { ItemID: 'Items', TagID: 'Tags' },
-    parents: ['ItemID', 'TagID'],
-    toggle: true,
-  },
-  FeedTags: {
-    key: 'Key', // "<feed key> <tag key>"
-    linkKey: ['FeedID', 'TagID'],
-    fixed: ['CreatedAt'],
-    groups: {},
-    refs: { FeedID: 'Feeds', TagID: 'Tags' },
-    parents: ['FeedID', 'TagID'],
-    toggle: true,
-  },
-  UpNext: {
-    key: 'Key', // "<item key>"
-    linkKey: ['ItemID'],
-    fixed: ['CreatedAt'],
-    groups: { position: g('Position') },
-    refs: { ItemID: 'Items' },
-    parents: ['ItemID'],
-    toggle: true,
-  },
-  Titles: {
-    key: 'Key',
-    fixed: ['Section', 'TitleKind', 'Source', 'SourceID', 'CreatedAt'],
-    groups: {
-      about: g('Name', 'Creator', 'ReleaseDate', 'Description', 'ImageURL', 'ExternalIDs', 'Details', 'RefreshedAt'),
-      status: g('Status', 'StatusAt', 'StartedAt', 'FinishedAt', 'TimesFinished'),
-      progress: g('Progress'),
-      rating: g('Rating'),
-      favorite: g('FavoritedAt'),
-      filing: g('CategoryID'),
-      notes: g('Notes'),
-      follow: g('FeedID'),
-      trash: g('TrashedAt', 'TrashedWith'),
-    },
-    refs: { CategoryID: 'Categories', FeedID: 'Feeds' },
-  },
-  TitleTags: {
-    key: 'Key', // "<title key> <tag key>"
-    linkKey: ['TitleID', 'TagID'],
-    fixed: ['CreatedAt'],
-    groups: {},
-    refs: { TitleID: 'Titles', TagID: 'Tags' },
-    parents: ['TitleID', 'TagID'],
-    toggle: true,
-  },
-  Rules: {
-    key: 'Key',
-    fixed: ['CreatedAt'],
-    groups: {
-      name: g('Name'), position: g('Position'), enabled: g('IsEnabled'), logic: g('MatchAll', 'Conditions', 'Actions'),
-      trash: g('TrashedAt'),
-    },
-  },
-  SavedSearches: {
-    key: 'Key',
-    fixed: ['CreatedAt'],
-    groups: { name: g('Name'), filters: g('Filters'), position: g('Position') },
-  },
-  CustomThemes: {
-    key: 'Key',
-    fixed: ['CreatedAt'],
-    groups: { name: g('Name'), colors: g('BaseTheme', 'Colors') },
-  },
-  DashboardWidgets: {
-    key: 'Key',
-    fixed: ['WidgetType', 'CreatedAt'],
-    groups: { name: g('Name'), definition: g('Definition'), position: g('Position'), visible: g('IsVisible') },
-  },
-};
-
-// The order rows are created in when a snapshot or fresh device has many at once, so
-// parents come before the rows that need them.
-export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'Items', 'ItemTags', 'FeedTags', 'UpNext', 'Titles',
-  'TitleTags', 'Rules', 'SavedSearches', 'CustomThemes', 'DashboardWidgets'];
+export { SPEC, ORDER };
 
 // Every column a change for this table may carry, and the group each belongs to.
 /** @param {string} table @param {Record<string, any>} [specs] */

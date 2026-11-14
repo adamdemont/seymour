@@ -1,9 +1,8 @@
 -- Seymour library database, schema version 2: the new direction (decision 11, slice R1).
 --
 -- One library is one SQLite database file on each device. Version 2 starts fresh: nothing
--- is carried over from version 1 (decided November 11). It is built beside version 1 and
--- the app moves onto it in slice R2, when the frame is rebuilt; until then db/schema.sql
--- keeps serving the first build's screens. docs/data-model.md explains every table, which
+-- is carried over from version 1 (decided November 11), which slice R2 deleted once the
+-- frame moved onto this one. docs/data-model.md explains every table, which
 -- of them sync, and the queries the Context panel runs (db/v2/context.js).
 --
 -- Conventions (as version 1)
@@ -48,8 +47,8 @@ CREATE TABLE IF NOT EXISTS DeviceSettings (
 
 -------------------------------------------------------------------------------- Taxonomy
 
--- Categories and subcategories in one tree, shared by every section (0.5). Two levels
--- only: a third can't be made (0.5.4).
+-- Categories and subcategories in one tree, shared by every section (0.5). Two levels:
+-- see CategoryTree below.
 CREATE TABLE IF NOT EXISTS Categories (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -64,20 +63,17 @@ CREATE TABLE IF NOT EXISTS Categories (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS CategoriesParent ON Categories (ParentID, Position);
 
--- A subcategory sits under a category, never under another subcategory. (A subcategory can
--- be left without a parent when another device deleted it for good; the app offers to
--- re-file it.)
-CREATE TRIGGER IF NOT EXISTS CategoriesTwoLevelsInsert BEFORE INSERT ON Categories
-WHEN new.ParentID IS NOT NULL AND (SELECT ParentID FROM Categories WHERE ID = new.ParentID) IS NOT NULL
-BEGIN
-  SELECT RAISE(ABORT, 'Categories have two levels: a subcategory sits under a category');
-END;
-CREATE TRIGGER IF NOT EXISTS CategoriesTwoLevelsUpdate BEFORE UPDATE OF ParentID ON Categories
-WHEN new.ParentID IS NOT NULL AND ((SELECT ParentID FROM Categories WHERE ID = new.ParentID) IS NOT NULL
-  OR EXISTS (SELECT 1 FROM Categories WHERE ParentID = new.ID))
-BEGIN
-  SELECT RAISE(ABORT, 'Categories have two levels: a subcategory sits under a category');
-END;
+-- A subcategory sits under a category, never under another subcategory (0.5.4). The app
+-- only ever offers that, but two devices can each make a move that's fine on its own and
+-- together aren't (one puts a subcategory under B while the other puts B under A), and a
+-- merge has to take both. So the rule isn't enforced here, where it would stop the sync;
+-- it's how the tree is read, the same on every device: a category shows under its parent
+-- only when that parent has no parent of its own; otherwise it shows at the top. A
+-- subcategory left without a parent (another device deleted it for good) shows at the top
+-- too, and the app offers to re-file it.
+CREATE VIEW IF NOT EXISTS CategoryTree AS
+  SELECT c.ID, c.Key, CASE WHEN p.ID IS NOT NULL AND p.ParentID IS NULL THEN p.ID END AS ShownParentID
+  FROM Categories c LEFT JOIN Categories p ON p.ID = c.ParentID;
 
 -- Tags are shared by items, sources, tasks and moments (0.5.2). Hashtags from posts are
 -- not tags: they stay in PostDetails.Hashtags.

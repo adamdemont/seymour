@@ -10,6 +10,7 @@ import { Merger } from './merge.js';
 import { SPEC, columnsOf } from './spec.js';
 import { Clock } from './hlc.js';
 import { LibraryOps } from '../workers/library-ops.js';
+import { V2 } from '../db/v2/profile.js';
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
 export const deviceId = (n) => ALPHABET[n % 32].repeat(12);
@@ -201,7 +202,7 @@ export async function memoryFiles() {
 export async function syncDevice(n, { now = () => Date.now(), keys = undefined } = {}) {
   const db = await openLibrary();
   db.exec({ sql: "INSERT INTO SyncState (Key, Value) VALUES ('deviceId', ?)", bind: [deviceId(n)] });
-  const ops = new LibraryOps(db, { now, version: 'test', files: await memoryFiles(), keys });
+  const ops = new LibraryOps(db, { now, version: 'test', files: await memoryFiles(), keys, profile: V2 });
   let seq = 0;
   return {
     n, db, ops, get merger() { return ops.merger; }, get clock() { return ops.clock; }, id: deviceId(n),
@@ -217,10 +218,10 @@ export async function syncDevice(n, { now = () => Date.now(), keys = undefined }
 }
 
 // Typical rows, with links as keys.
-export const feed = (url, extra = {}) => ({ FeedType: 'Blogs', Name: url, FeedURL: url, FeedFormat: 'RSS', Status: 'Active', ...extra });
-export const item = (feedKey, n, extra = {}) => ({
-  FeedID: feedKey, Name: `Item ${n}`, PublishedAt: 1_000_000 + n, 'ItemBodies.ExternalID': `item-${n}`,
-  'ItemBodies.Content': `<p>Words for item ${n}</p>`, FiledBy: 'Feed', ...extra,
+export const source = (url, extra = {}) => ({ Section: 'Articles', SourceKind: 'Site', Name: url, Address: url, Format: 'RSS', ...extra });
+export const item = (sourceKey, n, extra = {}) => ({
+  SourceID: sourceKey, Section: 'Articles', Kind: 'Post', Title: `Item ${n}`, PublishedAt: 1_000_000 + n, 'ItemBodies.ExternalID': `item-${n}`,
+  'ItemBodies.Content': `<p>Words for item ${n}</p>`, ...extra,
 });
-export const category = (name, extra = {}) => ({ CategoryLevel: 'Category', Name: name, Position: 'a', ...extra });
+export const category = (name, extra = {}) => ({ Name: name, Position: 'a', ...extra });
 export const tag = (name) => ({ Name: name, Position: 'a' });

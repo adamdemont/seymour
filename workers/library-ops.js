@@ -10,7 +10,7 @@
 
 import { Merger } from '../sync/merge.js';
 import { columnsOf, linksTo } from '../sync/spec.js';
-import { V1 } from './profile-v1.js';
+import { V2 } from '../db/v2/profile.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
@@ -52,7 +52,7 @@ function touches(/** @type {SchemaProfile} */ profile) {
 }
 
 /**
- * What the library worker needs to know about a schema (workers/profile-v1.js, db/v2/profile.js).
+ * What the library worker needs to know about a schema (db/v2/profile.js).
  * @typedef {object} SchemaProfile
  * @property {number} version PRAGMA user_version
  * @property {Record<string, any>} spec the sync rules
@@ -88,7 +88,7 @@ class Closed extends Error { constructor() { super('The library closed.'); this.
  * library; the tests keep them in memory (sync/testing.js).
  * @typedef {object} LibraryFiles
  * @property {any} sqlite3 SQLite's module: the backup API and the file check
- * @property {string} schema db/schema.sql, which a snapshot must match
+ * @property {string} schema db/v2/schema.sql, which a snapshot must match
  * @property {(name: string) => string} path what VACUUM INTO writes to
  * @property {(name: string) => any} open opens one as a database, hardened, with plain_text()
  * @property {(name: string, next: () => Promise<Uint8Array | undefined>) => Promise<unknown>} write writes one from its bytes, a piece at a time
@@ -115,7 +115,7 @@ export class LibraryOps {
    * @param {{ now?: () => number, record?: string, version?: string, files?: LibraryFiles | null, keys?: KeyStore, profile?: SchemaProfile }} [options]
    *   version: Seymour's, for this device's file in the sync folder; files: where snapshots are made and loaded (none: no snapshots)
    */
-  constructor(db, { now = () => Date.now(), record = 'Normal', version = '', files = null, keys = memoryKeys(), profile = V1 } = {}) {
+  constructor(db, { now = () => Date.now(), record = 'Normal', version = '', files = null, keys = memoryKeys(), profile = V2 } = {}) {
     this.db = db;
     this.profile = profile;
     this.now = now;
@@ -177,7 +177,7 @@ export class LibraryOps {
   /* ------------------------------------------------------------------ queries */
 
   /**
-   * Runs a named query (core/queries.js). A query's SQL can depend on its values (one
+   * Runs a named query (db/v2/queries.js). A query's SQL can depend on its values (one
    * statement per quick view, the filter panel's chosen filters), so statements are
    * kept by their text, the most recently used 64 of them.
    *
@@ -318,7 +318,7 @@ export class LibraryOps {
   }
 
   /**
-   * Writes columns that stay on this device (Feeds.LastFetchedAt, DeviceSettings...),
+   * Writes columns that stay on this device (Sources.LastFetchedAt, DeviceSettings...),
    * never through the merge. Keys name the rows; table decides the key column. A synced
    * column is refused, so nothing skips the merge and goes unsynced.
    * @param {string} requestId
@@ -365,7 +365,7 @@ export class LibraryOps {
         this.db.exec({ sql: 'DELETE FROM EventDates WHERE ItemID = ?', bind: [itemId] });
         for (const [start, end] of w.dates.slice(0, 1000)) {
           if (!Number.isFinite(start)) continue;
-          this.db.exec({ sql: 'INSERT INTO EventDates (ItemID, StartTime, EndTime) VALUES (?, ?, ?) ON CONFLICT DO NOTHING', bind: [itemId, Math.round(start), end != null && Number.isFinite(end) ? Math.round(end) : null] });
+          this.db.exec({ sql: 'INSERT INTO EventDates (ItemID, StartsAt, EndsAt) VALUES (?, ?, ?) ON CONFLICT DO NOTHING', bind: [itemId, Math.round(start), end != null && Number.isFinite(end) ? Math.round(end) : null] });
         }
       }
       return { applied: true, tables: ['EventDates'] };
@@ -375,14 +375,14 @@ export class LibraryOps {
   /* ------------------------------------------------------------------ offline copies (0.3) */
 
   /**
-   * Writes this device's offline copies (OfflineItems), which never sync, so never go
-   * through the merge. put: an item's copy of one kind and format, made or updated (one
-   * per item, kind and format, OfflineItemsItem); set: columns of copies by id; del: copies
+   * Writes this device's offline copies (OfflineCopies), which never sync, so never go
+   * through the merge. put: an item's copy of one kind, made or updated (one per item and
+   * kind, OfflineCopiesItem); set: columns of copies by id; del: copies
    * removed for good (core/offline-manager.js removes their files). A write marked quiet
    * (a download's progress) re-runs no list. Returns the ids of the copies put, null for an
    * item that isn't in the library.
    * @param {string} requestId
-   * @param {({ o: 'put', item: string, kind: string, format?: string | null, v?: Record<string, unknown>, quiet?: boolean }
+   * @param {({ o: 'put', item: string, kind: string, v?: Record<string, unknown>, quiet?: boolean }
    *   | { o: 'set', ids: number[], v: Record<string, unknown>, quiet?: boolean } | { o: 'del', ids: number[] })[]} writes
    */
   offline(requestId, writes) {
@@ -400,29 +400,29 @@ export class LibraryOps {
           if (itemId == null) { ids.push(null); continue; }
           const cols = values(w.v);
           const at = this.now();
-          const existing = this.db.selectValue("SELECT ID FROM OfflineItems WHERE ItemID = ? AND Kind = ? AND coalesce(Format, '') = ?", [itemId, w.kind, w.format ?? '']);
+          const existing = this.db.selectValue('SELECT ID FROM OfflineCopies WHERE ItemID = ? AND Kind = ?', [itemId, w.kind]);
           if (existing == null) {
-            const names = ['ItemID', 'Kind', 'Format', 'CreatedAt', 'UpdatedAt', ...cols.map(([c]) => c)];
+            const names = ['ItemID', 'Kind', 'CreatedAt', 'UpdatedAt', ...cols.map(([c]) => c)];
             if (!cols.some(([c]) => c === 'Reason')) { names.push('Reason'); cols.push(['Reason', 'You']); }
-            this.db.exec({ sql: `INSERT INTO OfflineItems (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`, bind: [itemId, w.kind, w.format ?? null, at, at, ...cols.map(([, v]) => v)] });
+            this.db.exec({ sql: `INSERT INTO OfflineCopies (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`, bind: [itemId, w.kind, at, at, ...cols.map(([, v]) => v)] });
             ids.push(Number(this.db.selectValue('SELECT last_insert_rowid()')));
           } else {
-            if (cols.length) this.db.exec({ sql: `UPDATE OfflineItems SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID = ?`, bind: [...cols.map(([, v]) => v), at, existing] });
+            if (cols.length) this.db.exec({ sql: `UPDATE OfflineCopies SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID = ?`, bind: [...cols.map(([, v]) => v), at, existing] });
             ids.push(Number(existing));
           }
         } else if (w.o === 'set') {
           const cols = values(w.v);
           const which = list(w.ids);
           if (!cols.length || !which.length) continue;
-          this.db.exec({ sql: `UPDATE OfflineItems SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: [...cols.map(([, v]) => v), this.now(), ...which] });
+          this.db.exec({ sql: `UPDATE OfflineCopies SET ${cols.map(([c]) => `${c} = ?`).join(', ')}, UpdatedAt = ? WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: [...cols.map(([, v]) => v), this.now(), ...which] });
         } else if (w.o === 'del') {
           const which = list(w.ids);
-          if (which.length) this.db.exec({ sql: `DELETE FROM OfflineItems WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: which });
+          if (which.length) this.db.exec({ sql: `DELETE FROM OfflineCopies WHERE ID IN (${which.map(() => '?').join(', ')})`, bind: which });
         } else {
           throw new Error(`An offline write of kind ${/** @type {any} */ (w).o}`);
         }
       }
-      return { applied: true, tables: loud ? ['OfflineItems'] : [], ids };
+      return { applied: true, tables: loud ? ['OfflineCopies'] : [], ids };
     });
   }
 
@@ -442,26 +442,27 @@ export class LibraryOps {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [], added: 0, removed: 0, articles: [] };
       const n = Math.max(0, Math.floor(Number(limit) || 0));
-      const newest = 'SELECT ID FROM Items INDEXED BY ItemsUnread WHERE IsUnread ORDER BY PublishedAt DESC LIMIT ?';
+      const newest = 'SELECT ID FROM Items WHERE IsUnread ORDER BY PublishedAt DESC LIMIT ?';
       const size = "length(CAST(coalesce(b.FullContent, b.Content, b.Summary, '') AS BLOB))";
-      this.db.exec({ sql: `DELETE FROM OfflineItems WHERE Reason = 'Cache' AND ItemID NOT IN (${newest})`, bind: [n] });
+      this.db.exec({ sql: `DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND ItemID NOT IN (${newest})`, bind: [n] });
       const removed = this.db.changes();
       const at = this.now();
       this.db.exec({
-        sql: `INSERT INTO OfflineItems (ItemID, Kind, Reason, Status, Bytes, CreatedAt, UpdatedAt, CompletedAt)
+        sql: `INSERT INTO OfflineCopies (ItemID, Kind, Reason, Status, Bytes, CreatedAt, UpdatedAt, CompletedAt)
           SELECT i.ID, 'Text', 'Cache', 'Done', ${size}, ?, ?, ? FROM (${newest}) w JOIN Items i ON i.ID = w.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-          WHERE NOT EXISTS (SELECT 1 FROM OfflineItems o WHERE o.ItemID = i.ID AND o.Kind = 'Text')`,
+          WHERE NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = 'Text')`,
         bind: [at, at, at, n],
       });
       const added = this.db.changes();
       // A whole article fetched since makes the copy bigger.
-      this.db.exec(`UPDATE OfflineItems SET Bytes = (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineItems.ItemID)
-        WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineItems.ItemID)`);
+      this.db.exec(`UPDATE OfflineCopies SET Bytes = (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineCopies.ItemID)
+        WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineCopies.ItemID)`);
       const resized = this.db.changes();
-      const articles = this.db.selectObjects(`SELECT i.Key AS key, b.ItemURL AS url, i.WordCount AS words, f.FullText AS feedFullText
-        FROM OfflineItems o JOIN Items i ON i.ID = o.ItemID JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Feeds f ON f.ID = i.FeedID
-        WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND b.ItemURL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
-      return { applied: true, tables: added || removed || resized ? ['OfflineItems'] : [], added, removed, articles };
+      const articles = this.db.selectObjects(`SELECT i.Key AS key, i.URL AS url, a.WordCount AS words, json_extract(s.Options, '$.fullText') AS sourceFullText
+        FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+        LEFT JOIN Sources s ON s.ID = i.SourceID
+        WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND i.URL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
+      return { applied: true, tables: added || removed || resized ? ['OfflineCopies'] : [], added, removed, articles };
     });
   }
 
@@ -1273,9 +1274,9 @@ export class LibraryOps {
  * damage. Checked for changes made here as well as arriving ones, so a device never sends
  * what it would refuse.
  * @param {any} c
- * @param {Record<string, any>} [SPEC] the sync rules (version 1's unless given)
+ * @param {Record<string, any>} [SPEC] the sync rules (version 2's unless given)
  */
-export function checkChange(c, SPEC = V1.spec) {
+export function checkChange(c, SPEC = V2.spec) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) throw new DamagedFile('a change that isn\'t one');
   if (typeof c.h !== 'string' || !STAMP.test(c.h)) throw new DamagedFile('a change with a broken stamp');
   if (typeof c.t !== 'string' || !SPEC[c.t]) throw new NewerVersion(`the table ${String(c.t)}`);
@@ -1325,4 +1326,4 @@ function named(/** @type {string[]} */ names, /** @type {unknown[]} */ values) {
 const LOCAL_TOTALS = 2;
 /** Tables with device-only columns the page may write, and the column that names a row. */
 /** The columns of an offline copy the page may write (LibraryOps.offline). */
-const OFFLINE_COLUMNS = new Set(['Reason', 'Status', 'Path', 'SourceURL', 'ContentType', 'Bytes', 'TotalBytes', 'CheckModified', 'Error', 'TrashedAt', 'CompletedAt']);
+const OFFLINE_COLUMNS = new Set(['Reason', 'Status', 'Path', 'SourceURL', 'ContentType', 'Bytes', 'TotalBytes', 'Error', 'CompletedAt']);

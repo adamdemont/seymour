@@ -363,7 +363,7 @@ export class Library {
 
   /* ------------------------------------------------------------------ what the app calls */
 
-  /** A named query (core/queries.js). */
+  /** A named query (db/v2/queries.js). */
   query(/** @type {string} */ name, /** @type {Record<string, unknown>} */ params = {}) { return this.request('query', { name, params }); }
   /** Changes made here: through the merge and into the outbox. */
   change(/** @type {LocalChange[]} */ changes) { return this.request('change', { changes }, { write: true }); }

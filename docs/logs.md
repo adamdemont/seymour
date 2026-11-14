@@ -9,7 +9,7 @@ goes wrong you can see what happened and fix it in one step. Written in Phase 1
 
 | File | What it is |
 | --- | --- |
-| [`db/schema.sql`](../db/schema.sql) | The `Problems`, `Logs` and `Requests` tables |
+| [`db/v2/schema.sql`](../db/v2/schema.sql) | The `Problems`, `Logs` and `Requests` tables |
 | [`db/log-catalog.js`](../db/log-catalog.js) | Every message, tip and fix button, by code |
 | [`db/logbook.js`](../db/logbook.js) | Writes the log, ends problems, keeps it small, searches it |
 | [`db/logs.test.js`](../db/logs.test.js) | Checks all of the above (`npm test`) |

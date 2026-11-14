@@ -10,7 +10,7 @@ Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
 
 | Document | What it covers |
 | --- | --- |
-| [docs/data-model.md](data-model.md) | Schema version 2: every table, what syncs, the Context panel's queries (the first build's is [data-model-v1.md](data-model-v1.md)) |
+| [docs/data-model.md](data-model.md) | Schema version 2: every table, what syncs, the Context panel's queries |
 | [docs/sync.md](sync.md) | How a library syncs through the person's own cloud storage |
 | [docs/security.md](security.md) | The sanitizer, the page's security rules, the encrypted store |
 | [docs/logs.md](logs.md) | The Logs tab and its catalog |
@@ -126,7 +126,7 @@ A dedicated worker in the tab in charge, as spikes 1 and 6 proved.
 
 - **SQLite in WebAssembly**, its file in the browser's private file storage
   (`opfs-sahpool` storage mode, which needs no special server headers). One library is one
-  file; the schema is [`db/schema.sql`](../db/schema.sql), and migrations run in one
+  file; the schema is [`db/v2/schema.sql`](../db/v2/schema.sql), and migrations run in one
   transaction when it opens.
 - **One tab in charge:** the tab holding the library's Web Lock runs this worker. Other
   tabs send it requests on a BroadcastChannel and get answers back the same way. When the

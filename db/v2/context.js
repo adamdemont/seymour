@@ -37,8 +37,8 @@ function itemsOfPerson(/** @type {any} */ db, /** @type {number} */ personId, /*
  * @param {{ perGroup?: number }} [options]
  */
 export function contextFor(db, itemId, { perGroup = 3 } = {}) {
-  const me = db.selectObject(`SELECT i.ID, i.Section, i.SourceID, i.CategoryShown AS CategoryID, i.AuthorKey, i.StoryHash, c.ParentID AS ParentCat
-    FROM Items i LEFT JOIN Categories c ON c.ID = i.CategoryShown WHERE i.ID = ?`, [itemId]);
+  const me = db.selectObject(`SELECT i.ID, i.Section, i.SourceID, i.CategoryShown AS CategoryID, i.AuthorKey, i.StoryHash, ct.ShownParentID AS ParentCat
+    FROM Items i LEFT JOIN CategoryTree ct ON ct.ID = i.CategoryShown WHERE i.ID = ?`, [itemId]);
   if (!me) return null;
   const seen = new Set([itemId]);
   const take = (/** @type {any[]} */ rows, n = perGroup) => {
@@ -96,7 +96,7 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
     cats.flatMap((c) => others.map((s) => `SELECT * FROM (SELECT ${COLS} FROM Items WHERE CategoryShown = ${c} AND Section = '${s}'
       AND NOT InTrash AND MutedAt IS NULL ORDER BY PublishedAt DESC LIMIT ${n})`)).join(' UNION ALL ') + ` ORDER BY publishedAt DESC LIMIT ${n * 4}`);
   const top = me.CategoryID == null ? null : (me.ParentCat ?? me.CategoryID);
-  const family = top == null ? [] : [top, ...db.selectValues('SELECT ID FROM Categories WHERE ParentID = ? AND TrashedAt IS NULL', [top])]
+  const family = top == null ? [] : [top, ...db.selectValues('SELECT c.ID FROM Categories c JOIN CategoryTree ct ON ct.ID = c.ID WHERE ct.ShownParentID = ? AND c.TrashedAt IS NULL', [top])]
     .filter((c) => c !== me.CategoryID);
   const tagged = db.selectObjects(`SELECT ${ICOLS}, t.Name AS tag FROM ItemTags mine JOIN Tags t ON t.ID = mine.TagID AND t.TrashedAt IS NULL
     JOIN ItemTags o ON o.TagID = mine.TagID JOIN Items i ON i.ID = o.ItemID

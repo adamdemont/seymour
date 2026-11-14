@@ -1,5 +1,5 @@
-// The library worker's host (docs/architecture.md), shared by schema version 1's entry
-// (workers/library.js) and version 2's (workers/library-v2.js): SQLite in the browser's private file storage,
+// The library worker's host (docs/architecture.md), run by the entry for the schema it opens
+// (workers/library-v2.js): SQLite in the browser's private file storage,
 // run by the tab in charge only (core/library.js). Opens the library, applies the schema
 // and its migrations, then answers messages { id, op, args } with { id, ok, result } or
 // { id, ok: false, error }. The work itself is in library-ops.js. Syncing reaches the
@@ -160,7 +160,7 @@ const OPS = {
 
 /**
  * Runs this worker for one schema: its SQL, the storage pool its files live in, and the
- * profile LibraryOps reads it by (version 1 when none is given).
+ * profile LibraryOps reads it by (version 2's when none is given).
  * @param {{ schema: string, pool: string, profile?: import('./library-ops.js').SchemaProfile }} options
  */
 export function hostLibrary({ schema, pool: poolName, profile }) {

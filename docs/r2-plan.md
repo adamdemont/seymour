@@ -67,9 +67,12 @@ The order is:
      words. The frame lets go of the first build's storage pool (`.seymour`) once it's in
      charge. The privacy policy's check against the Connections screen comes back with
      that screen.
-   - **4b**: port the engine's own tests (db/, sync/, workers/) to version 2, then delete
-     `db/schema.sql`, `workers/profile-v1.js`, `core/queries.js`, `db/totals.js`,
-     version 1's rules in `sync/spec.js` and `docs/data-model-v1.md`.
+   - **4b, done November 14**: the engine's own tests (db/, sync/, workers/) and
+     `sync/simulate.js` run on version 2; version 1's schema, profile, queries, totals,
+     rules, snapshot cleaner, measurements and data model are deleted. The worker's offline
+     copies and event dates write version 2's tables. The first randomized run on version 2
+     found the two-level category triggers stopping a merge when two devices re-nest at
+     once; the rule is now how the tree is read (`CategoryTree`), not a refusal.
 
 ## Reading sources in the frame (decided November 14)
 
@@ -79,8 +82,7 @@ entries with `db/v2/from-feed.js` and stores them with `db/v2/store.js`; health,
 was checked and the site's caching headers are this device's own. Add finds the feed at a
 pasted link and follows it in the section `sectionOf` guesses (you can change it); Bring
 your stuff reads an OPML file. Each section's slice (R3 to R7) adds what its own fetcher
-knows (full text, a video's length, a post's thread) on top. Known gap until R3: an item
-deleted for good comes back if its feed still lists it.
+knows (full text, a video's length, a post's thread) on top.
 
 ## Writing goes through the write layer
 
