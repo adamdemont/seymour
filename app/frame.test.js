@@ -69,6 +69,16 @@ function serveDist() {
       res.end(all);
       return;
     }
+    if (url.pathname === '/__chapters.json') {
+      res.writeHead(200, { 'content-type': 'application/json+chapters', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ version: '1.2.0', chapters: [{ startTime: 0, title: 'Welcome' }, { startTime: 10, title: 'Owls at dusk' }, { startTime: 20, title: 'Your questions' }] }));
+      return;
+    }
+    if (url.pathname === '/__transcript.vtt') {
+      res.writeHead(200, { 'content-type': 'text/vtt', 'cache-control': 'no-store' });
+      res.end('WEBVTT\n\n00:00:01.000 --> 00:00:05.000\n<v Ana>Welcome to the quiet hour.\n\n00:00:11.000 --> 00:00:15.000\n<v Sam>The barn owl hunts at dusk.\n\n00:00:21.000 --> 00:00:25.000\n<v Ana>Now, your questions about nesting.');
+      return;
+    }
     if (url.pathname === '/__blocked') { res.writeHead(403); res.end(); return; }
     // A blog post that names its blog's feed, and that feed, which lists the post too.
     if (url.pathname === '/__post' || url.pathname === '/__blog.xml') {
@@ -842,6 +852,55 @@ test('Podcasts and the player: play from a row, the bar on every screen, where y
   await context.close();
 });
 
+test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'c1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-chapter:has-text("Your questions")');
+  assert.deepEqual(await entries(page, '.fr-chapter__title'), ['Welcome', 'Owls at dusk', 'Your questions']);
+  assert.equal(await page.locator('.fr-player__marks i').count(), 2, 'marks on the scrubber');
+  // A chapter jumps; the transcript follows.
+  await page.locator('.fr-chapter', { hasText: 'Owls at dusk' }).click();
+  await page.waitForSelector('.fr-chapter.is-now:has-text("Owls at dusk")');
+  await page.waitForSelector('.fr-transcript__list li.is-now:has-text("The barn owl hunts at dusk.")');
+  // Find a line, then tap it to go there.
+  await page.fill('input[aria-label="Find in the transcript"]', 'nesting');
+  assert.deepEqual(await entries(page, '.fr-transcript__list li'), ['0:21 Ana: Now, your questions about nesting.']);
+  await page.locator('.fr-cue', { hasText: 'nesting' }).click();
+  await page.waitForSelector('.fr-chapter.is-now:has-text("Your questions")');
+  // The transcript is kept with the episode, so Podcasts' search finds a word in it.
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((r) => r.transcript?.includes('barn owl')), one.key);
+  // A bookmark with a note.
+  await page.locator('button', { hasText: 'Bookmark this moment' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Bookmarked at 0:2")');
+  await page.locator('.fr-bookmark__note').fill('Ask about owl boxes');
+  await page.locator('h1#fr-title').click();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('player.bookmarks', { key: k }).then((r) => r[0]?.note === 'Ask about owl boxes'), one.key);
+  // The sleep timer at the end of the episode: it stops there, nothing plays on.
+  await page.locator('select:has(option:has-text("Sleep timer off"))').selectOption('end');
+  await page.waitForFunction(() => document.querySelector('.fr-player__big')?.getAttribute('aria-label') === 'Play', null, { timeout: 20_000 });
+  // Search finds the transcript's word.
+  await page.goto(served.origin + '/podcasts', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Unplayed' }).click();
+  await page.fill('input[aria-label="Search episodes and show notes"]', 'barn');
+  await page.waitForSelector('.fr-ep-table tbody tr:has-text("Owls and questions")');
+  // The show skips its first 8 seconds: a fresh episode starts there.
+  await page.goto(served.origin + `/podcasts/source/${encodeURIComponent(show.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('label:has-text("Skip its intro") select').selectOption('10');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => JSON.parse(r.options).skipIntro === 10), show.key);
+  const two = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'c2', title: 'Second hour', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [two.change]);
+  await page.goto(served.origin + `/podcasts/item/${encodeURIComponent(two.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.fr-episode button', { hasText: 'Play' }).first().click();
+  await page.waitForFunction(() => { const m = (document.querySelector('.fr-pbar__meta')?.textContent ?? '').match(/0:(\d\d) \//); return m && Number(m[1]) >= 10; });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -856,10 +915,19 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       if (path === '/podcasts') {
         // A show with an episode playing, so the bar is checked too.
         const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
-        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'a11y', title: 'A quiet episode', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, ChaptersURL: `${served.origin}/__chapters.json`, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
         await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
         await page.locator('button[aria-label="Play A quiet episode"]').click();
         await page.waitForSelector('.fr-pbar');
+        if (width === 1280) {
+          // The full player, with its chapters and transcript.
+          await page.locator('.fr-pbar__text').click();
+          await page.waitForSelector('.fr-transcript__list li');
+          await page.addScriptTag({ content: AXE });
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} the player: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          await page.goBack();
+        }
       }
       await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
       const tabs = path === '/home' || path === '/more' ? ['Sections', 'Taxonomy', 'Sources'] : ['Sections'];

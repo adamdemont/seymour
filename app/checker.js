@@ -53,6 +53,15 @@ export function fetchPage(job) {
   });
 }
 
+/** A small text file: chapters, a transcript. @param {{ url: string }} job @returns {Promise<any>} */
+export function fetchText(job) {
+  return new Promise((resolve) => {
+    const id = (seq += 1);
+    calls.set(id, resolve);
+    fetcher().postMessage({ ...job, id, op: 'text', relay: '', device: library.info?.deviceId ?? '' });
+  });
+}
+
 /* ------------------------------------------------------------------ one source */
 
 /** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null }} Due */

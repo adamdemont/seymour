@@ -15,10 +15,14 @@ import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { between } from '@db/v2/position.js';
+import { parseChapters, parseTranscript, transcriptLines, readTranscript } from '@core/media-text.js';
 import { library } from './library.js';
 import { pref } from './prefs.js';
+import { fetchText } from './checker.js';
 
-/** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null }} Playing */
+/** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null, chaptersUrl: string | null, transcriptUrl: string | null, transcript: string | null }} Playing */
+/** @typedef {{ at: number, title: string, url: string | null, image: string | null }} Chapter */
+/** @typedef {{ start: number, end: number, text: string, speaker: string | null }} Cue */
 
 /** What's loaded, or null. */
 export const current = signal(/** @type {Playing | null} */ (null));
@@ -29,6 +33,13 @@ export const length = signal(0);
 export const speed = signal(1);
 /** Something went wrong with what's loaded: words to show, or null. */
 export const problem = signal(/** @type {string | null} */ (null));
+/** What's loaded's chapters, and its transcript, once read (empty until then, or without). */
+export const chapters = signal(/** @type {Chapter[]} */ ([]));
+export const transcript = signal(/** @type {Cue[]} */ ([]));
+/** 'loading' while a transcript is fetched, 'none' when there's none to have. */
+export const transcriptState = signal(/** @type {'none' | 'loading' | 'ready' | 'failed'} */ ('none'));
+/** The sleep timer: a time to pause at, 'end' for the end of this episode, or null. */
+export const sleep = signal(/** @type {number | 'end' | null} */ (null));
 
 const SAVE_EVERY = 5_000;
 const PLAYED_AT = 0.95;
@@ -72,10 +83,15 @@ export function playable(url) {
   return url;
 }
 
+/** A show's own settings (its page): speed, seconds to skip at the start and the end. @param {Playing | null} p */
+export function showOptions(p) {
+  try { return p?.sourceOptions ? JSON.parse(p.sourceOptions) : {}; } catch { return {}; }
+}
+
 /** A show's own speed, else the Playback setting's. @param {Playing} p */
 function speedFor(p) {
-  try { const o = p.sourceOptions ? JSON.parse(p.sourceOptions) : {}; if (o.speed) return Number(o.speed); } catch { /* no options */ }
-  return Number(pref('playback.speed')) || 1;
+  const o = showOptions(p);
+  return Number(o.speed) || Number(pref('playback.speed')) || 1;
 }
 
 function element() {
@@ -97,9 +113,15 @@ function element() {
     if (!a.paused) save(false);
     const d = length.value || current.value?.duration || 0;
     if (d && !markedPlayed && a.currentTime / d >= PLAYED_AT) played();
+    // The show's outro is skipped: past it, the episode is over.
+    const outro = Number(showOptions(current.value).skipOutro) || 0;
+    if (outro && d && !a.paused && a.currentTime >= d - outro) { a.pause(); save(true); played(); next(); return; }
+    // The sleep timer.
+    const z = sleep.value;
+    if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); }
   });
   a.addEventListener('seeked', () => { time.value = a.currentTime; save(true); positionState(); });
-  a.addEventListener('ended', () => { save(true); played(); next(); });
+  a.addEventListener('ended', () => { save(true); played(); if (sleep.value === 'end') { sleep.value = null; return; } next(); });
   a.addEventListener('error', () => {
     const p = current.value;
     // Some hosts refuse a page's request but not the relay's: try once through it.
@@ -146,16 +168,50 @@ export async function play(key) {
   markedPlayed = !!p.readAt;
   lastSaved = -1;
   viaRelay = false;
-  time.value = resumeAt = startAt(p);
+  time.value = resumeAt = startAt(p) || Number(showOptions(p).skipIntro) || 0;
   length.value = p.duration ?? 0;
   speed.value = speedFor(p);
   a.src = playable(p.audioUrl);
   a.playbackRate = speed.value;
   waiting.value = true;
   metadata(p);
+  loadExtras(p);
   // Playing it takes it off Up next.
   library.change(store.queue(key, null)).catch(() => {});
   try { await a.play(); } catch { waiting.value = false; }
+}
+
+/** Reads its chapters and transcript; a transcript read once is kept with the episode, and searchable. @param {Playing} p */
+async function loadExtras(p) {
+  chapters.value = [];
+  transcript.value = readTranscript(p.transcript);
+  transcriptState.value = transcript.value.length ? 'ready' : p.transcriptUrl ? 'loading' : 'none';
+  if (p.chaptersUrl) {
+    const r = await fetchText({ url: p.chaptersUrl });
+    if (current.value?.key === p.key && r.ok) chapters.value = parseChapters(r.text);
+  }
+  if (!transcript.value.length && p.transcriptUrl) {
+    const r = await fetchText({ url: p.transcriptUrl });
+    if (current.value?.key !== p.key) return;
+    const cues = r.ok ? parseTranscript(r.text, r.contentType) : [];
+    transcript.value = cues;
+    transcriptState.value = cues.length ? 'ready' : 'failed';
+    if (cues.length) library.change([{ o: 'set', t: 'Items', k: p.key, v: { 'ItemBodies.Transcript': transcriptLines(cues) } }]).catch(() => {});
+  }
+}
+
+/** Sets the sleep timer: minutes from now, the end of this episode, or off. @param {number | 'end' | null} v */
+export function setSleep(v) {
+  sleep.value = typeof v === 'number' ? Date.now() + v * 60_000 : v;
+}
+
+/** Bookmarks this moment, with an optional note. @param {string | null} [note] */
+export async function bookmark(note = null) {
+  const p = current.value;
+  if (!p || !audio) return null;
+  const m = store.addMoment({ kind: 'Bookmark', itemKey: p.key, atSeconds: Math.floor(audio.currentTime), note, now: Date.now() });
+  await library.change(m.changes);
+  return m.key;
 }
 
 export function toggle() {
