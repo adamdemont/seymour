@@ -180,3 +180,50 @@ test('the reader’s article: its text in three forms, the whole article and you
   assert.ok(d.ops.query('articles.list', { unread: false, fts: '"whole"' }).some((r) => r.key === a1.key), 'the whole article is searchable');
   assert.equal(d.ops.query('articles.item', { key: 'nothing' }), null);
 });
+
+test('the Articles filters: author, kind, read time, images, updated since read, Older than, and the same story folded with Also in', async () => {
+  const { d, blog, plain, a1 } = await library();
+  const put = async (/** @type {any} */ src, /** @type {any} */ f) => (await store.storeFetched({ key: src.key, section: 'Articles' }, { publishedAt: NOW - DAY, ...f }, NOW));
+  const long = await put(blog, { externalId: 'l1', title: 'A long one', author: 'Kit Marsh', details: { WordCount: 5000, HasImages: true } });
+  const mid = await put(plain, { externalId: 'm1', title: 'A middling one', author: ' kit marsh', kind: 'Newsletter issue', details: { WordCount: 2000 } });
+  const old = await put(plain, { externalId: 'o1', title: 'An old one', publishedAt: NOW - 90 * DAY, details: { WordCount: 300 } });
+  const oldFav = await put(plain, { externalId: 'o2', title: 'An old favorite', publishedAt: NOW - 90 * DAY });
+  const story1 = await put(blog, { externalId: 's1', title: 'The same story', url: 'https://news.example/story?utm_source=a' });
+  const story2 = await put(plain, { externalId: 's2', title: 'The same story', url: 'https://www.news.example/story' });
+  d.change([long.change, mid.change, old.change, oldFav.change, story1.change, story2.change, ...store.favorite(oldFav.key, NOW)]);
+  const titles = (/** @type {any} */ p) => d.ops.query('articles.list', { unread: false, ...p }).map((r) => r.title).sort();
+  assert.deepEqual(titles({ author: 'Kit Marsh' }), ['A long one', 'A middling one'], 'authors match however the byline is spaced or cased');
+  assert.deepEqual(titles({ kind: 'Newsletter issue' }), ['A middling one']);
+  assert.deepEqual(titles({ time: 'long' }), ['A long one']);
+  assert.deepEqual(titles({ time: 'mid' }), ['A middling one']);
+  assert.deepEqual(titles({ time: 'short' }), ['An old one'], 'no word count, no band');
+  assert.deepEqual(titles({ images: true }), ['A long one']);
+  assert.deepEqual(titles({ olderThan: NOW - 30 * DAY }).filter((t) => t.startsWith('An old')), ['An old favorite'], 'Older than never hides a favorite');
+  // Two sources, one story: one row, also in the other.
+  const same = d.ops.query('articles.list', { unread: false }).filter((r) => r.title === 'The same story');
+  assert.equal(same.length, 1);
+  assert.equal(same[0].key, story1.key);
+  assert.equal(same[0].alsoIn, 'Plain Words');
+  assert.deepEqual(JSON.parse(d.ops.query('articles.item', { key: story1.key }).alsoKeys), [story2.key]);
+  // Mark all as read reaches the copy that was folded away.
+  assert.ok(d.ops.query('articles.unreadKeys', {}).some((r) => r.key === story2.key));
+  // Updated since you read it.
+  d.change([...store.markRead(a1.key, NOW - 1000)]);
+  d.change([(await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'a1', title: 'Seeing the Ring Nebula', publishedAt: NOW - 3600_000, changedAt: NOW }, NOW)).change]);
+  assert.deepEqual(titles({ updated: true }), ['Seeing the Ring Nebula']);
+  assert.ok(d.ops.query('articles.authors').some((a) => a.name.trim().toLowerCase() === 'kit marsh' && a.n === 2));
+});
+
+test('muted words: added, in force until they expire, and removed', async () => {
+  const { d } = await library();
+  const a = store.addMutedWord({ phrase: ' election ', now: NOW });
+  const b = store.addMutedWord({ phrase: 'spoilers', wholeWord: false, sections: ['Articles'], expiresAt: NOW - 1, now: NOW });
+  d.change([...a.changes, ...b.changes]);
+  const active = d.ops.query('muted.active', { now: NOW });
+  assert.deepEqual(active.map((m) => m.Phrase), ['election'], 'an expired one is out of force');
+  const { compileMutes, mutedFor } = await import('./muted.js');
+  const hits = mutedFor(compileMutes(active), [{ id: 1, section: 'Articles', title: 'The Election, explained' }, { id: 2, section: 'Articles', title: 'Elections abroad' }]);
+  assert.deepEqual([...hits], [[1, 'election']], 'whole words, ignoring case');
+  d.change(store.removeMutedWord(a.key));
+  assert.equal(d.ops.query('muted.active', { now: NOW }).length, 0);
+});

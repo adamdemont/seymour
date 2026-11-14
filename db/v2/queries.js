@@ -25,7 +25,57 @@ export const ARTICLE_SORT = /** @type {Record<string, string>} */ ({
   title: 'i.Title COLLATE NOCASE',
   source: 's.Name COLLATE NOCASE',
   time: 'coalesce(a.WordCount, 0)',
+  author: 'coalesce(i.AuthorKey, \'\')',
+  category: 'coalesce(c.Name, \'\') COLLATE NOCASE',
+  tags: 'i.ID',
+  favorite: 'coalesce(i.FavoritedAt, 0)',
+  state: 'coalesce(i.ReadAt, 0)',
+  fetched: 'i.CreatedAt',
+  updated: 'coalesce(i.ChangedAt, 0)',
+  words: 'coalesce(a.WordCount, 0)',
+  images: 'a.HasImages',
+  comments: 'coalesce(a.CommentCount, 0)',
+  kind: 'i.Kind',
 });
+
+/** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
+const WPM = 230;
+const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
+
+/**
+ * The articles a list shows, before the excerpt and the rest are added: every filter, the
+ * Older than rule, and the same story from two sources folded to one row (Also in, 6.4) —
+ * the earliest copy, unless it's read and a later one isn't.
+ * @param {any} p
+ */
+function articlesShown(p) {
+  const dir = p.asc ? 'ASC' : 'DESC';
+  return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
+      i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
+      i.FavoritedAt AS favoritedAt, i.StoryHash AS storyHash, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
+      a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
+      count(*) OVER () AS shown
+    FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+      LEFT JOIN Categories c ON c.ID = i.CategoryShown
+    WHERE i.Section = 'Articles' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+      AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+      AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
+      AND (?7 IS NULL OR i.AuthorKey = ?7)
+      AND (?8 IS NULL OR (?8 = 'You' AND i.AddedBy = 'You') OR (?8 = 'Paywalled' AND (i.Kind = 'Paywalled' OR a.IsPaywalled)) OR (?8 NOT IN ('You', 'Paywalled') AND i.Kind = ?8))
+      AND (?9 IS NULL OR a.WordCount >= ?9) AND (?10 IS NULL OR a.WordCount < ?10) AND (?9 IS NULL AND ?10 IS NULL OR a.WordCount IS NOT NULL)
+      AND (?11 = 0 OR a.HasImages) AND (?12 = 0 OR (i.ReadAt IS NOT NULL AND i.ChangedAt > i.ReadAt))
+      AND (?13 IS NULL OR i.PublishedAt >= ?13 OR i.FavoritedAt IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM Items o WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID < i.ID
+        AND o.Section = 'Articles' AND NOT o.InTrash AND (i.ReadAt IS NOT NULL OR o.ReadAt IS NULL))
+    ORDER BY ${ARTICLE_SORT[p.sort] ?? ARTICLE_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+}
+
+/** The values articlesShown's numbered places take. keep: articles opened from the list, kept in it under Unread only so it doesn't jump. @param {any} p */
+function articleBind(p) {
+  const [min, max] = BANDS[p.time] ?? [null, null];
+  return [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+    p.author ? String(p.author).trim().toLowerCase() : null, p.kind || null, min, max, p.images ? 1 : 0, p.updated ? 1 : 0, p.olderThan ?? null];
+}
 
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
 export const QUERIES = {
@@ -267,26 +317,13 @@ export const QUERIES = {
   // ARTICLE_SORT (never the page's own text), newest first by default. `shown` is how many
   // match before the limit. The excerpt is worked out only for the rows returned.
   'articles.list': {
-    sql: (p) => {
-      const dir = p.asc ? 'ASC' : 'DESC';
-      return `SELECT x.*, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 240) AS excerpt, b.ImageURL AS imageUrl FROM (
-        SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
-          i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
-          i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
-          a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
-          count(*) OVER () AS shown
-        FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
-          LEFT JOIN Categories c ON c.ID = i.CategoryShown
-        WHERE i.Section = 'Articles' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
-          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
-          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
-        ORDER BY ${ARTICLE_SORT[p.sort] ?? ARTICLE_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5
-      ) x LEFT JOIN ItemBodies b ON b.ItemID = x.id`;
-    },
-    tables: ['Items', 'Sources', 'ArticleDetails', 'Categories', 'ItemBodies'],
-    // keep: items you opened from this list, kept in it while Unread only is on so the
-    // list doesn't jump under you.
-    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? [])],
+    sql: (p) => `SELECT x.*, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 240) AS excerpt, b.ImageURL AS imageUrl,
+        (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = x.id AND g.TrashedAt IS NULL) AS tags,
+        (SELECT coalesce(s2.Name, '') FROM Items o LEFT JOIN Sources s2 ON s2.ID = o.SourceID
+          WHERE x.storyHash IS NOT NULL AND o.StoryHash = x.storyHash AND o.ID <> x.id AND o.Section = 'Articles' AND NOT o.InTrash LIMIT 1) AS alsoIn
+      FROM (${articlesShown(p)}) x LEFT JOIN ItemBodies b ON b.ItemID = x.id`,
+    tables: ['Items', 'Sources', 'ArticleDetails', 'Categories', 'ItemBodies', 'ItemTags', 'Tags'],
+    bind: articleBind,
     shape: 'rows',
   },
   // One article for the reader: what it is, its text in all three forms, its source's
@@ -297,7 +334,10 @@ export const QUERIES = {
         i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, s.Key AS sourceKey, s.Name AS sourceName, s.WebsiteURL AS website,
         json_extract(s.Options, '$.fullText') AS sourceFullText, a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments,
         a.IsPaywalled AS paywalled, a.FullTextChoice AS fullTextChoice, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
-        b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl
+        b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl,
+        (SELECT json_group_array(o.Key) FROM Items o WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID <> i.ID AND o.Section = 'Articles' AND NOT o.InTrash) AS alsoKeys,
+        (SELECT group_concat(coalesce(s2.Name, ''), ', ') FROM Items o LEFT JOIN Sources s2 ON s2.ID = o.SourceID
+          WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID <> i.ID AND o.Section = 'Articles' AND NOT o.InTrash) AS alsoIn
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
       WHERE i.Key = ?1`,
     tables: ['Items', 'Sources', 'ArticleDetails', 'ItemBodies'],
@@ -329,11 +369,27 @@ export const QUERIES = {
   },
   // The unread articles a Mark all as read would mark: what the list shows, without the limit.
   'articles.unreadKeys': {
-    sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
-      WHERE i.Section = 'Articles' AND i.IsUnread AND (?1 = 0 OR i.IsOpenFavorite) AND (?2 IS NULL OR s.Key = ?2)
-        AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))`,
-    tables: ['Items', 'Sources', 'ItemSearch'],
-    bind: (p) => [p.favorites ? 1 : 0, p.source ?? null, p.fts || null],
+    sql: (p) => `WITH shown AS (${articlesShown({ ...p, sort: 'published' })})
+      SELECT key FROM shown WHERE readAt IS NULL
+      UNION SELECT o.Key FROM Items o JOIN shown ON o.StoryHash = shown.storyHash WHERE o.Section = 'Articles' AND o.IsUnread`,
+    tables: ['Items', 'Sources', 'ArticleDetails', 'ItemSearch'],
+    bind: (p) => articleBind({ ...p, unread: true, limit: -1, keep: [] }),
+    shape: 'rows',
+  },
+  // The bylines among your articles, most frequent first, for the author filter.
+  'articles.authors': {
+    sql: `SELECT Author AS name, count(*) AS n FROM Items WHERE Section = 'Articles' AND Author IS NOT NULL AND trim(Author) <> '' AND NOT InTrash
+      GROUP BY AuthorKey ORDER BY n DESC, name COLLATE NOCASE LIMIT 300`,
+    tables: ['Items'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // The muted words in force: the page folds what matches them (db/v2/muted.js).
+  'muted.active': {
+    sql: `SELECT Key AS key, Phrase, WholeWord, Sections, ExpiresAt FROM MutedWords
+      WHERE TrashedAt IS NULL AND (ExpiresAt IS NULL OR ExpiresAt > ?1) ORDER BY Phrase COLLATE NOCASE`,
+    tables: ['MutedWords'],
+    bind: (p) => [p.now ?? Date.now()],
     shape: 'rows',
   },
 

@@ -16,7 +16,17 @@ const escape = (/** @type {string} */ s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\
  * @returns {{ phrase: string, sections: string[] | null, re: RegExp }[]}
  */
 export function activeMutes(db, now) {
-  return db.selectObjects('SELECT Phrase, WholeWord, Sections, ExpiresAt FROM MutedWords WHERE TrashedAt IS NULL AND (ExpiresAt IS NULL OR ExpiresAt > ?)', [now])
+  return compileMutes(db.selectObjects('SELECT Phrase, WholeWord, Sections, ExpiresAt FROM MutedWords WHERE TrashedAt IS NULL AND (ExpiresAt IS NULL OR ExpiresAt > ?)', [now]));
+}
+
+/**
+ * Muted words as read from the library (the page reads them with the muted.active query),
+ * ready to match.
+ * @param {MutedWord[]} words
+ * @returns {{ phrase: string, sections: string[] | null, re: RegExp }[]}
+ */
+export function compileMutes(words) {
+  return words
     .map((/** @type {MutedWord} */ m) => {
       const p = escape(fold(m.Phrase.trim()));
       return { phrase: m.Phrase.trim(), sections: m.Sections ? JSON.parse(m.Sections) : null, re: new RegExp(m.WholeWord ? `(?<![\\p{L}\\p{N}])${p}(?![\\p{L}\\p{N}])` : p, 'u') };

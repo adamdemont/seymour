@@ -120,7 +120,9 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
     // On its own screen, focus moves to the title for a screen reader, unless you're in the panel or the bar.
     if (!inline && !document.activeElement?.closest('.fr-panel, .fr-tabbar')) document.getElementById('fr-title')?.focus({ preventScroll: true });
     noteOpened(a.key);
-    if (!a.readAt) library.change(store.markRead(a.key, Date.now()));
+    // The same story from another source is read with it (Also in, 6.4).
+    const copies = /** @type {string[]} */ (JSON.parse(a.alsoKeys ?? '[]'));
+    if (!a.readAt || copies.length) library.change(store.markRead([a.key, ...copies], a.readAt ?? Date.now()));
     if (wantsWhole(a) && !tried.has(a.key)) fetchWhole();
   }, [a?.key]);
 
@@ -208,6 +210,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           {a.author && <span>{a.author}</span>}
           <time dateTime={new Date(a.publishedAt).toISOString()}>{exact(a.publishedAt)}</time>
           {m && <span>{t('frame.reader.minutes', { time: minutesWords(m) })}</span>}
+          {a.alsoIn != null && <span>{t('frame.articles.alsoIn', { source: a.alsoIn || t('frame.articles.yours') })}</span>}
         </p>
       </header>
       {a.paywalled ? <p class="fr-reader__note">{t('frame.reader.paywall')}</p> : null}

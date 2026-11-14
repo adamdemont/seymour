@@ -618,10 +618,61 @@ test('Articles’ other views: cards, a magazine, the reader beside the list, an
   await context.close();
 });
 
+test('Articles’ columns and filters: a column added and sorted, More filters, a muted word folding a row, the same story once, and Older than', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/reading');
+  const seed = await seedChanges();
+  const put = (/** @type {any} */ f) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { publishedAt: NOW - DAY, ...f }, NOW);
+  const extra = await Promise.all([
+    put({ externalId: 'x1', title: 'Election night, explained', author: 'Ana Ruiz', details: { WordCount: 4000, HasImages: true } }),
+    put({ externalId: 'x2', title: 'The same story', url: 'https://news.example/story' }),
+    store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'x3', title: 'The same story', url: 'https://www.news.example/story?utm_medium=rss', publishedAt: NOW - DAY }, NOW),
+    put({ externalId: 'x4', title: 'From last spring', publishedAt: NOW - 200 * DAY }),
+  ]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...extra.map((x) => x.change)]);
+  // Mute a word in Settings > Reading.
+  await page.fill('input[aria-label="Word or phrase to mute"]', 'election');
+  await page.locator('button', { hasText: 'Mute' }).click();
+  await page.waitForSelector('.fr-muted-list :text("election")');
+  await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-art-table tbody tr');
+  // Folded to one line, naming the word; Show anyway brings it back.
+  const folded = page.locator('.fr-art-folded', { hasText: 'Hidden: mentions “election” · Plain Words' });
+  await folded.waitFor();
+  await folded.locator('button', { hasText: 'Show anyway' }).click();
+  await page.waitForSelector('.fr-art-table th a:has-text("Election night, explained")');
+  // The same story from two sources is one row, also in the other.
+  const same = page.locator('.fr-art-table tbody tr', { hasText: 'The same story' });
+  assert.equal(await same.count(), 1);
+  assert.match(await same.locator('.fr-art__also').innerText(), /^also in (Deep Sky Notes|Plain Words)$/);
+  // A column added, then sorted by.
+  await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
+  await page.locator('.fr-menu__item', { hasText: 'Author' }).locator('input').check();
+  await page.keyboard.press('Escape');
+  await page.locator('.fr-art-table th button', { hasText: 'Author' }).click();
+  await page.waitForSelector('th[aria-sort="ascending"]:has-text("Author")');
+  // More filters: has images, then a read time band.
+  await page.locator('button', { hasText: 'More filters' }).click();
+  await page.locator('#fr-art-more button', { hasText: 'Has images' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
+  await page.locator('#fr-art-more button', { hasText: 'Has images' }).click();
+  await page.locator('#fr-art-more button', { hasText: 'Over 15' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 1);
+  assert.equal(await page.locator('button:has-text("More filters") .fr-count').innerText(), '1');
+  await page.locator('#fr-art-more button', { hasText: 'Over 15' }).click();
+  // Older than: the old article leaves the list, and comes back in a search.
+  await page.waitForSelector('.fr-art-table tbody tr:has-text("From last spring")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'articles.olderThan', v: { SettingValue: '90', CreatedAt: Date.now() } }]));
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-art-table tbody tr')].some((r) => r.textContent?.includes('From last spring')));
+  await page.fill('input[aria-label="Search articles"]', 'spring');
+  await page.waitForSelector('.fr-art-table tbody tr:has-text("From last spring")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -654,6 +705,11 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       }
       // Articles' other views, then its Add: two ways in, then the one-article form.
       if (path === '/articles' && width === 1280) {
+        await page.locator('button', { hasText: 'More filters' }).click();
+        await page.locator('.fr-menu summary').click();
+        const open_ = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(open_.violations.map((/** @type {any} */ x) => `${scheme} Articles filters and columns: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+        await page.keyboard.press('Escape');
         for (const v of ['Cards', 'Reader', 'Magazine', 'Digest', 'Table']) {
           await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
           await page.waitForTimeout(250);
