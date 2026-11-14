@@ -20,6 +20,7 @@ import { ReaderScreen } from './screens/Reader.jsx';
 import { SourceScreen } from './screens/Source.jsx';
 import { PodcastsScreen, EpisodeScreen } from './screens/Podcasts.jsx';
 import { PlayerScreen } from './screens/Player.jsx';
+import { VideosScreen, VideoScreen } from './screens/Videos.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
@@ -70,11 +71,14 @@ function Screen() {
     case 'bring': return <BringScreen />;
     case 'section': {
       const sec = route.value.params.section;
-      return sec === 'articles' ? <ArticlesScreen /> : sec === 'podcasts' ? <PodcastsScreen /> : <Soon />;
+      return sec === 'articles' ? <ArticlesScreen /> : sec === 'podcasts' ? <PodcastsScreen /> : sec === 'videos' ? <VideosScreen /> : <Soon />;
     }
     case 'player': case 'queue': return <PlayerScreen />;
     case 'source': return <SourceScreen />;
-    case 'item': return route.value.params.section === 'articles' ? <ReaderScreen /> : route.value.params.section === 'podcasts' ? <EpisodeScreen /> : <Soon />;
+    case 'item': {
+      const sec = route.value.params.section;
+      return sec === 'articles' ? <ReaderScreen /> : sec === 'podcasts' ? <EpisodeScreen /> : sec === 'videos' ? <VideoScreen /> : <Soon />;
+    }
     default: return <Soon />;
   }
 }

@@ -35,7 +35,9 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw */
 async function find(raw) {
-  const address = completeAddress(raw);
+  // A YouTube handle on its own ("@name") is its channel's page.
+  const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
+  const address = handle ?? completeAddress(raw);
   if (!address) return { error: 'invalid', found: [] };
   const first = await fetchFeed({ url: address, fresh: true });
   /** @type {{ url: string, r: any }[]} */ let hits = [];

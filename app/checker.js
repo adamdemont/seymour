@@ -10,7 +10,7 @@ import { effect } from '@preact/signals';
 import { scriptURL } from '@core/trusted.js';
 import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
-import { FROM_FEED } from '@db/v2/from-feed.js';
+import { FROM_FEED, videoIdOf } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
@@ -85,6 +85,7 @@ export async function storeNew(source, feed, now = Date.now()) {
   // An article you already added by hand from its link isn't brought in again.
   const pages = (feed.items ?? []).map((/** @type {any} */ i) => urlKey(i.url ?? null)).filter(Boolean);
   const yours = new Set(pages.length ? /** @type {{ url: string }[]} */ (await library.query('checker.addedUrls', { urls: pages })).map((r) => r.url) : []);
+  if (section === 'Videos') await youtubeDetails((feed.items ?? []).filter((/** @type {any} */ i) => i.externalId && !known.has(i.externalId)), source.platform ?? null);
   const base = feed.link ?? undefined;
   const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
   /** @type {any[]} */ const changes = [];
@@ -102,6 +103,34 @@ export async function storeNew(source, feed, now = Date.now()) {
   if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
   return fresh.length;
+}
+
+/** A video this short with no live state is taken for a Short (YouTube's feeds don't say). */
+export const SHORT_SECONDS = 60;
+
+/**
+ * What YouTube's feeds leave out (11.1): each new video's length, and whether it's a Short,
+ * live or a premiere, from the relay's lookup with Seymour's key. Best effort: without an
+ * answer the videos are stored as the feed has them.
+ * @param {any[]} items parsed entries, changed in place
+ * @param {string | null} platform
+ */
+export async function youtubeDetails(items, platform) {
+  const ids = items.map((i) => ({ i, v: videoIdOf(i, platform) })).filter((x) => x.v?.platform === 'YouTube');
+  for (let n = 0; n < ids.length; n += 50) {
+    const batch = ids.slice(n, n + 50);
+    try {
+      const r = await fetch(`/api/svc/youtube/videos?ids=${batch.map((x) => x.v?.id).join(',')}`, { credentials: 'omit', headers: { accept: 'application/json' } });
+      if (!r.ok) return;
+      const by = new Map(/** @type {any[]} */ ((await r.json()).videos ?? []).map((v) => [v.id, v]));
+      for (const { i, v } of batch) {
+        const d = by.get(v?.id);
+        if (!d) continue;
+        if (Number.isFinite(d.duration)) i.duration = d.duration;
+        i.videoKind = d.kind ?? (Number.isFinite(d.duration) && d.duration > 0 && d.duration <= SHORT_SECONDS ? 'Short' : null);
+      }
+    } catch { return; }
+  }
 }
 
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */

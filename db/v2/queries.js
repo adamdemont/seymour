@@ -46,6 +46,14 @@ export const PODCAST_SORT = /** @type {Record<string, string>} */ ({
   length: 'coalesce(e.DurationSeconds, 0)',
 });
 
+/** What the Videos table sorts by. */
+export const VIDEO_SORT = /** @type {Record<string, string>} */ ({
+  published: 'i.PublishedAt',
+  title: 'i.Title COLLATE NOCASE',
+  channel: 's.Name COLLATE NOCASE',
+  length: 'coalesce(v.DurationSeconds, 0)',
+});
+
 /** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
 const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
@@ -356,6 +364,48 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // The Videos table (modules/videos.md, Table): unwatched by default, newest first, Shorts
+  // left out unless asked for; Progress is seconds into the video.
+  'videos.list': {
+    sql: (p) => {
+      const dir = p.asc ? 'ASC' : 'DESC';
+      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+          i.Progress AS progress, i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName,
+          b.ImageURL AS imageUrl, v.Platform AS platform, v.VideoID AS videoId, v.DurationSeconds AS duration, v.StartsAt AS startsAt,
+          EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
+        FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        WHERE i.Section = 'Videos' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 1 OR i.Kind <> 'Short') AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite)
+          AND (?8 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL))
+        ORDER BY ${VIDEO_SORT[p.sort] ?? VIDEO_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+    },
+    tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies', 'UpNext'],
+    bind: (p) => [p.unwatched === false ? 0 : 1, p.shorts ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), p.favorites ? 1 : 0, p.inProgress ? 1 : 0],
+    shape: 'rows',
+  },
+  'videos.totals': {
+    sql: `SELECT coalesce(sum(Items), 0) AS items, coalesce(sum(Unread), 0) AS unread,
+        (SELECT count(*) FROM Items i WHERE i.Section = 'Videos' AND i.Kind = 'Short' AND i.IsUnread) AS shorts
+      FROM TotalsSection WHERE Section = 'Videos'`,
+    tables: ['TotalsSection', 'Items'],
+    bind: () => [],
+    shape: 'row',
+  },
+  'videos.channels': {
+    sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Videos' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A channel's unwatched videos, for Mark all watched.
+  'videos.unwatchedKeys': {
+    sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Videos' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1) AND (?2 = 1 OR i.Kind <> 'Short')`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.source ?? null, p.shorts ? 1 : 0],
+    shape: 'rows',
+  },
   // What the player needs to play one item, and what the episode page shows.
   'player.item': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt,
@@ -364,7 +414,7 @@ export const QUERIES = {
         b.Summary AS summary, b.Content AS content, b.Transcript AS transcript,
         e.AudioURL AS audioUrl, e.AudioType AS audioType, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
         e.ChaptersURL AS chaptersUrl, e.TranscriptURL AS transcriptUrl, e.People AS people, e.IsExplicit AS explicit,
-        v.Platform AS platform, v.VideoID AS videoId,
+        v.Platform AS platform, v.VideoID AS videoId, v.DurationSeconds AS videoDuration, v.StartsAt AS startsAt,
         EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
