@@ -202,6 +202,28 @@ export const SPEC = {
     parents: ['TaskID', 'TagID'],
     toggle: true,
   },
+  JournalEntries: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { title: g('Title'), body: g('Body'), date: g('EntryDate'), status: g('Status'), filing: g('CategoryID'), trash: g('TrashedAt') },
+    refs: { CategoryID: 'Categories' },
+  },
+  JournalTags: {
+    key: 'Key', // "<entry key> <tag key>"
+    linkKey: ['EntryID', 'TagID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { EntryID: 'JournalEntries', TagID: 'Tags' },
+    parents: ['EntryID', 'TagID'],
+    toggle: true,
+  },
+  JournalLinks: {
+    key: 'Key', // "<entry key> <table> <target key>": the same link from two devices is one row
+    fixed: ['EntryID', 'TargetTable', 'TargetKey', 'CreatedAt'],
+    groups: { linked: g('LinkedAt') },
+    refs: { EntryID: 'JournalEntries' },
+    parents: ['EntryID'],
+  },
   TaskBlockers: {
     key: 'Key', // "<task key> <blocking task key>"
     linkKey: ['TaskID', 'BlockedByID'],
@@ -216,4 +238,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'SourceTags',
-  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'Tasks', 'TaskTags', 'TaskBlockers'];
+  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'Tasks', 'TaskTags', 'TaskBlockers',
+  'JournalEntries', 'JournalTags', 'JournalLinks'];

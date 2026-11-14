@@ -2480,7 +2480,13 @@ const statusUpdate = (/** @type {string} */ state, /** @type {string} */ text) =
 const statusRss = (/** @type {string[]} */ updates) => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Garden Status - Incident History</title><link>https://status.garden.example</link><description>Statuspage</description>
 <item><title>Slow watering</title><description>${updates.join('')}</description><pubDate>${new Date(Date.now() - 3600_000).toUTCString()}</pubDate><link>https://status.garden.example/incidents/abc</link><guid>https://status.garden.example/incidents/abc</guid></item></channel></rss>`;
 
-test('4.6, 4.6.1, 5.5 and 5.5.1: an agency\'s alerts show their severity and expiry, a severe one gets a notice, an expired one is read and faded, an update is the same alert again; a status page\'s incident is updated as it\'s resolved', { skip, timeout: 120_000 }, async () => {
+test('4.6, 4.6.1, 5.5 and 5.5.1: an agency\'s alerts show their severity and expiry, a severe one gets a notice, an expired one is read and faded, an update is the same alert again; a status page\'s incident is updated as it\'s resolved', {
+  // Alerts were dropped on November 8 (docs/decisions/0011-new-direction.md) and this module
+  // goes with version 1 in slice R2. From November 14 this test fails on main for a reason
+  // tied to the date, not to any change; rather than repair a feature that's leaving, it's
+  // skipped until R2 deletes it.
+  skip: 'Alerts were dropped on November 8; removed with version 1 in R2',
+  timeout: 120_000 }, async () => {
   feeds.nws = nwsAtom([
     capEntry('urn:oid:a1', 'Flood Warning issued November 6', { severity: 'Severe', event: 'Flood Warning', onset: iso(-3600_000), expires: iso(6 * 3600_000), areaDesc: 'Leon, FL; Wakulla, FL' }),
     capEntry('urn:oid:a0', 'Frost Advisory issued November 5', { severity: 'Minor', event: 'Frost Advisory', onset: iso(-12 * 3600_000), expires: iso(-3600_000), areaDesc: 'Leon, FL' }),

@@ -110,10 +110,14 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
   const tasks = db.selectObjects(`SELECT ID AS id, Title AS title, Status AS status, DueAt AS dueAt FROM Tasks
     WHERE FromItemID = ? AND TrashedAt IS NULL ORDER BY Status IN ('Done', 'Dropped'), coalesce(DueAt, 9e15)`, [itemId]);
   const moments = db.selectValue('SELECT count(*) FROM Moments WHERE ItemID = ? AND TrashedAt IS NULL', [itemId]);
+  // Journal entries that link to it (added November 14), newest day first.
+  const journal = db.selectObjects(`SELECT j.ID AS id, j.Title AS title, j.EntryDate AS date, j.Status AS status, substr(j.Body, 1, 200) AS excerpt
+    FROM Items i JOIN JournalLinks l ON l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL
+    JOIN JournalEntries j ON j.ID = l.EntryID AND j.TrashedAt IS NULL WHERE i.ID = ? ORDER BY j.EntryDate DESC LIMIT 10`, [itemId]);
 
   const count = people.reduce((k, p) => k + p.items.length, 0) + suggested.reduce((k, s) => k + s.items.length, 0)
-    + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0);
-  return { count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments } };
+    + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0) + journal.length;
+  return { count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments, journal } };
 }
 
 /**

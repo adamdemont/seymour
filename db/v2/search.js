@@ -1,6 +1,6 @@
 // Searching your library (Search, 2.2 and 2.3) on schema version 2: items in every section,
-// newest first, grouped by section with counts and a line of context; your notes and
-// tasks; and your sources, categories and tags that match, as chips. Things you could add
+// newest first, grouped by section with counts and a line of context; your notes, tasks
+// and journal entries; and your sources, categories and tags that match, as chips. Things you could add
 // (feeds found through the relay) come with the Search slice.
 //
 // Operators: source:name, tag:name, in:section, before:2026-11-01, after:..., is:unread,
@@ -72,7 +72,7 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   if (q.unread) where.push('i.IsUnread');
   if (q.saved) where.push('i.IsFavorite');
   const hasQuery = fts || q.source || q.tag || q.before != null || q.after != null || q.unread || q.saved;
-  if (!hasQuery) return { query: q, counts: {}, items: [], notes: [], tasks: [], things: [] };
+  if (!hasQuery) return { query: q, counts: {}, items: [], notes: [], tasks: [], journal: [], things: [] };
   const base = `FROM Items i WHERE ${where.join(' AND ')}`;
   const counts = Object.fromEntries(db.selectArrays(`SELECT i.Section, count(*) ${base} GROUP BY 1`, bind));
   const only = section ?? q.section;
@@ -91,6 +91,9 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
     WHERE MomentSearch MATCH ? AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 20`, [fts]) : [];
   const tasks = fts ? db.selectObjects(`SELECT t.ID AS id, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
     WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 20`, [fts]) : [];
+  const journal = fts ? db.selectObjects(`SELECT j.ID AS id, j.Title AS title, j.EntryDate AS date, j.Status AS status, j.Body AS body FROM JournalSearch s
+    JOIN JournalEntries j ON j.ID = s.rowid WHERE JournalSearch MATCH ? AND j.TrashedAt IS NULL ORDER BY j.EntryDate DESC LIMIT 20`, [fts])
+    .map((/** @type {any} */ r) => ({ id: r.id, title: r.title, date: r.date, status: r.status, context: contextLine(r.body, [...q.phrases, ...q.words]) })) : [];
   // Your things whose names match, as chips.
   const name = [...q.phrases, ...q.words].join(' ').trim();
   const like = `%${name.replace(/[%_\\]/g, '\\$&')}%`;
@@ -100,5 +103,5 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
     ...db.selectObjects("SELECT 'Tag' AS kind, ID AS id, Name AS name, NULL AS section FROM Tags WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'View' AS kind, ID AS id, Name AS name, Section AS section FROM SavedViews WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
   ] : [];
-  return { query: q, counts, items, notes, tasks, things };
+  return { query: q, counts, items, notes, tasks, journal, things };
 }

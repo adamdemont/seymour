@@ -44,7 +44,7 @@ async function run(/** @type {number} */ seed, steps = 120) {
     }
     devices.push(Object.assign(d, { place }));
   }
-  const keys = { sources: /** @type {{ key: string, section: string }[]} */ ([]), items: /** @type {{ key: string, section: string, source: string }[]} */ ([]), tasks: /** @type {string[]} */ ([]) };
+  const keys = { sources: /** @type {{ key: string, section: string }[]} */ ([]), items: /** @type {{ key: string, section: string, source: string }[]} */ ([]), tasks: /** @type {string[]} */ ([]), journal: /** @type {string[]} */ ([]) };
   for (const s of SOURCES) keys.sources.push({ key: (await store.followSource({ ...s, name: s.section, now: NOW })).key, section: s.section });
   const cats = ['c1', 'c2'];
   let version = 0;
@@ -81,6 +81,10 @@ async function run(/** @type {number} */ seed, steps = 120) {
     () => { if (!keys.items.length) return []; const t = store.addTask({ title: 'A task', fromItemKey: pick(keys.items).key, now: NOW }); keys.tasks.push(t.key); return t.changes; },
     () => keys.tasks.length ? store.taskStatus(pick(keys.tasks), pick(['Open', 'Done', 'Waiting']), NOW) : [],
     () => keys.tasks.length > 1 ? (() => { const a = pick(keys.tasks); const b = pick(keys.tasks); return a === b ? [] : store.blockTask(a, b, r.next() < 0.7, NOW); })() : [],
+    () => { const e = store.addJournalEntry({ date: `2026-11-${10 + Math.floor(r.next() * 5)}`, body: 'Notes', links: keys.items.length ? [{ table: 'Items', key: pick(keys.items).key }] : [], now: NOW }); keys.journal.push(e.key); return e.changes; },
+    () => keys.journal.length ? store.editJournalEntry(pick(keys.journal), { body: `Edited ${version}`, status: pick(['Draft', 'Final']) }) : [],
+    () => keys.journal.length && keys.items.length ? store.linkJournal(pick(keys.journal), 'Items', pick(keys.items).key, r.next() < 0.6, NOW) : [],
+    () => keys.journal.length ? (r.next() < 0.5 ? store.trash('JournalEntries', pick(keys.journal), NOW) : store.restored({ JournalEntries: [pick(keys.journal)] })) : [],
   ];
   let seq = 0;
   for (let step = 0; step < steps; step += 1) {

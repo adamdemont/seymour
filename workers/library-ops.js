@@ -1284,6 +1284,9 @@ export function checkChange(c, SPEC = V1.spec) {
   if (!Array.isArray(keys) || keys.some((k) => typeof k !== 'string' || !k)) throw new DamagedFile(`a change to ${c.t} without a key`);
   if (c.v == null) return;
   if (typeof c.v !== 'object' || Array.isArray(c.v)) throw new DamagedFile(`a change to ${c.t} with broken values`);
+  // Switching a link row on or off is a set of its own: combined with other columns it can
+  // leave a device that had the row switched off with old values (db/v2/simulate.test.js).
+  if (c.o === 'set' && 'present' in c.v && Object.keys(c.v).length > 1) throw new DamagedFile(`a change to ${c.t} that switches it and sets more at once`);
   const columns = columnsOf(c.t, SPEC);
   for (const col of Object.keys(c.v)) {
     if (!columns.has(col)) throw new NewerVersion(`the column ${c.t}.${col}`);

@@ -13,6 +13,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 | [`db/v2/from-feed.js`](../db/v2/from-feed.js) | From what the feed reader parsed to what the write layer stores, per section |
 | [`db/v2/context.js`](../db/v2/context.js) | The Context panel's queries |
 | [`db/v2/opml.js`](../db/v2/opml.js) | OPML in and out: sources by category, each marked with its section |
+| [`db/v2/journal.js`](../db/v2/journal.js) | The journal's timeline and On this day |
 | [`db/v2/search.js`](../db/v2/search.js) | Searching your library: operators, sections with counts, context lines, notes, tasks and things |
 | [`db/v2/muted.js`](../db/v2/muted.js) | Which items in a list a muted word folds |
 | [`db/v2/occasions.js`](../db/v2/occasions.js) | Premieres, streams and favorites' anniversaries to offer as events |
@@ -201,6 +202,26 @@ A highlight, a timestamped bookmark, an item note, an event note, an account not
 "Why I saved it" are one record in `Moments` (0.9.4): one Notes table, one search
 (`MomentSearch`), one export, and a task can link to any of them (`Tasks.FromMomentID`).
 
+### Journal
+
+Added November 14 as the thirteenth section, after Projects and Tasks.
+
+- **Entries.** `JournalEntries` holds an entry: an optional title, the text
+  (`JournalEntries.Body`, Markdown), the day it's about (`JournalEntries.EntryDate`, as
+  written in your time zone, so it never moves with travel), Draft or Final, and a
+  category.
+- **Tags.** `JournalTags` holds the shared tags on entries.
+- **Links.** `JournalLinks` points at an item, a person, a task, a project or a source by
+  its key (`JournalLinks.TargetTable`, `JournalLinks.TargetKey`), so one table serves
+  them all and a link to something not yet on this device waits for it. Unlinking clears
+  `JournalLinks.LinkedAt`. An entry linked to an item shows in that item's Context under
+  Yours.
+- **Search.** `JournalSearch` covers titles and text.
+- **Reading.** `db/v2/journal.js` gives the timeline by day and "On this day" from past
+  years.
+- **"Write about this"** (`writeAbout` in `db/v2/store.js`) starts a draft entry for today,
+  linked to the item and quoting what you highlighted.
+
 ### Lists and rules
 
 - `UpNext` is the one queue the player plays from; each section's queue view is a slice of
@@ -262,6 +283,9 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `MutedWords` | phrase, scope, expiry, trash |
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |
 | `Tasks` | title, notes, status, dates, priority, estimate, project, parent, position, repeat, reminders, links, trash |
+| `JournalEntries` | title, body, date, status, filing, trash |
+| `JournalLinks` | linked |
+| `JournalTags` | switched on and off |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, the logs, the running totals, and the sync bookkeeping tables
@@ -340,8 +364,8 @@ a full recount.
 ## Search
 
 `ItemSearch` covers titles, authors, summaries, text and transcripts, ignoring accents; it
-holds only the words. `MomentSearch` covers notes and quotes, and `TaskSearch` covers task
-titles and notes. Search runs all three (`searchLibrary` in `db/v2/search.js`): items newest
+holds only the words. `MomentSearch` covers notes and quotes, `TaskSearch` task titles and
+notes, and `JournalSearch` journal entries. Search runs all four (`searchLibrary` in `db/v2/search.js`): items newest
 first with counts per section and a line of context, the operators `source:`, `tag:`,
 `in:`, `before:`, `after:`, `is:unread`, `is:saved` and quoted phrases, the last word
 matching as a prefix as you type, and your sources, categories, tags and views as chips.
