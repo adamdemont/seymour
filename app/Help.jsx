@@ -25,7 +25,7 @@ const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'brin
 
 /** A screen's own keys, shown before the frame's. */
 const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
-  reader: [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread']],
+  reader: [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen']],
 });
 
 /** Which help a route gets: a section's list by its name, an article by the reader's. @param {import('./router.js').Route} r */

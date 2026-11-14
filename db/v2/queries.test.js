@@ -243,3 +243,19 @@ test('a source’s page: what you set for it, how often it posts, its latest, an
   const back = d.ops.query('source.page', { key: plain.key, now: NOW });
   assert.deepEqual([back.options, back.rules, back.checkEvery], [null, null, null]);
 });
+
+test('reading extras: an article’s highlights and notes, and reading stats', async () => {
+  const { d, blog, a1, a2 } = await library();
+  const h = store.addMoment({ kind: 'Highlight', itemKey: a1.key, quote: 'the ring', anchor: { prefix: 'Seeing ', suffix: ' nebula' }, now: NOW });
+  const n = store.addMoment({ kind: 'Note', itemKey: a1.key, now: NOW + 1 });
+  d.change([...h.changes, ...n.changes, ...store.noteMoment(n.key, null, '  Look again in spring. '), ...store.markRead(a1.key, NOW), ...store.markRead(a2.key, NOW - 30 * DAY)]);
+  d.change([{ o: 'set', t: 'Items', k: a1.key, v: { 'ArticleDetails.WordCount': 460 } }]);
+  assert.deepEqual(d.ops.query('articles.moments', { key: a1.key }).map((m) => [m.kind, m.quote, m.note]), [['Highlight', 'the ring', null], ['Note', null, 'Look again in spring.']]);
+  d.change(store.trash('Moments', h.key, NOW));
+  assert.equal(d.ops.query('articles.moments', { key: a1.key }).length, 1, 'a removed one leaves the list');
+  assert.deepEqual(d.ops.query('articles.stats', { since: NOW - DAY }), { readSince: 1, wordsSince: 460, unread: 1, highlighted: 1 });
+  const bySource = d.ops.query('articles.statsBySource');
+  assert.deepEqual(bySource.find((s) => s.key === blog.key), { key: blog.key, name: 'Deep Sky Notes', items: 2, read: 2, lastRead: NOW });
+  assert.equal(bySource.find((s) => s.name === 'Plain Words').read, 0, 'never opened');
+  assert.equal(d.ops.query('articles.readTimes', { since: NOW - 60 * DAY }).length, 2);
+});

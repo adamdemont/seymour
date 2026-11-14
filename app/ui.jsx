@@ -2,7 +2,7 @@
 // a line under it and its actions; the empty state; a button that asks once more before
 // doing something that can't be undone.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 
 /** @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
@@ -43,4 +43,25 @@ export function ConfirmButton({ label, confirm, onConfirm, class: cls = '', disa
       <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setAsking(false)}>{t('frame.cancel')}</button>
     </span>
   );
+}
+
+/**
+ * A menu built on <details> closes as a menu does: Escape (focus back on its button) or a
+ * press anywhere else.
+ * @param {{ current: HTMLDetailsElement | null }} ref
+ */
+export function useMenuDismiss(ref) {
+  useEffect(() => {
+    const close = (/** @type {Event} */ e) => {
+      const d = ref.current;
+      if (!d?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !d.contains(/** @type {Node} */ (e.target))) {
+        d.open = false;
+        if (e instanceof KeyboardEvent) d.querySelector('summary')?.focus();
+      }
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+  }, []);
 }

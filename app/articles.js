@@ -34,6 +34,20 @@ export const setFilters = (/** @type {Partial<ArticleFilters>} */ v) => { filter
 
 /** The list's keys in order, as last shown, for the reader's next and previous. */
 export const listed = signal(/** @type {string[]} */ ([]));
+/** I have N minutes (6.3): the reading budget, in minutes; 0 when off. Kept for the session. */
+export const budget = signal(0);
+
+/** The unread articles that fit in a budget, shortest first, as many as fit. @param {any[]} rows @param {number} minutes */
+export function fitBudget(rows, minutes) {
+  let left = minutes;
+  const out = [];
+  for (const a of rows.filter((r) => !r.readAt && !r.mutedBy && r.words).sort((x, y) => x.words - y.words)) {
+    const m = readMinutes(a.words) ?? 0;
+    if (m <= left) { out.push(a); left -= m; }
+  }
+  return out;
+}
+
 /** Rows a muted word folded that you chose to see anyway, this session. */
 export const shownAnyway = signal(/** @type {string[]} */ ([]));
 /** The article showing beside the list in the Reader view. */

@@ -14,9 +14,11 @@ import { pref } from '../prefs.js';
 import { route, navigate, href } from '../router.js';
 import { listed, noteOpened, readMinutes, minutesWords, articlePath } from '../articles.js';
 import { ItemText } from '../components/ItemText.jsx';
-import { Empty } from '../ui.jsx';
+import { Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
+import { ArticleMoments } from '../ArticleMoments.jsx';
+import { exportArticle, download, fileName, speak } from '../reading.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -39,9 +41,11 @@ function depth(main, text) {
   return Math.max(0, Math.min(1000, Math.round((seen / Math.max(1, text.offsetHeight)) * 1000)));
 }
 
-/** The article's text, its progress kept as you scroll. @param {{ a: any, html: string | null, onDepth: (n: number) => void, scroller: () => HTMLElement | null }} props */
-function Body({ a, html, onDepth, scroller }) {
-  const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
+/**
+ * The article's text, its progress kept as you scroll.
+ * @param {{ a: any, html: string | null, onDepth: (n: number) => void, scroller: () => HTMLElement | null, textRef: { current: HTMLDivElement | null } }} props
+ */
+function Body({ a, html, onDepth, scroller, textRef: ref }) {
   useEffect(() => {
     const main = scroller();
     const text = ref.current;
@@ -76,6 +80,13 @@ function Body({ a, html, onDepth, scroller }) {
 }
 
 const mainArea = () => document.getElementById('fr-main');
+const canSpeak = typeof speechSynthesis !== 'undefined';
+
+/** Marks an article read, with any copy of the same story from another source. @param {any} a */
+function markReadNow(a) {
+  const copies = /** @type {string[]} */ (JSON.parse(a.alsoKeys ?? '[]'));
+  if (!a.readAt || copies.length) library.change(store.markRead([a.key, ...copies], a.readAt ?? Date.now()));
+}
 
 /** The reader as a screen of its own: /articles/item/:key. */
 export function ReaderScreen() {
@@ -94,7 +105,15 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const [fetching, setFetching] = useState(false);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(0);
+  const [focusNote, setFocusNote] = useState(/** @type {string | null} */ (null));
+  const [listening, setListening] = useState(false);
+  const stopListening = useRef(/** @type {(() => void) | null} */ (null));
+  const textRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const exportMenu = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  useMenuDismiss(exportMenu);
+  const moments = /** @type {any[]} */ (useQuery('articles.moments', { key }).result.value ?? []);
   const marked = useRef('');
+  const endRead = useRef('');
   const list = listed.value;
   const at = list.indexOf(key);
   const prev = at > 0 ? list[at - 1] : null;
@@ -120,12 +139,39 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
     // On its own screen, focus moves to the title for a screen reader, unless you're in the panel or the bar.
     if (!inline && !document.activeElement?.closest('.fr-panel, .fr-tabbar')) document.getElementById('fr-title')?.focus({ preventScroll: true });
     noteOpened(a.key);
+    // Read as the Reading setting says: when opened (the usual), at the end, or by hand.
     // The same story from another source is read with it (Also in, 6.4).
-    const copies = /** @type {string[]} */ (JSON.parse(a.alsoKeys ?? '[]'));
-    if (!a.readAt || copies.length) library.change(store.markRead([a.key, ...copies], a.readAt ?? Date.now()));
+    if (pref('reading.markRead') === 'open') markReadNow(a);
     if (wantsWhole(a) && !tried.has(a.key)) fetchWhole();
   }, [a?.key]);
 
+  // Reading on to the end counts, when that's the setting.
+  const onDepth = (/** @type {number} */ n) => {
+    setShown(n);
+    if (n >= 980 && a && endRead.current !== a.key && pref('reading.markRead') === 'end') { endRead.current = a.key; markReadNow(a); }
+  };
+  // Listening stops when you leave the article.
+  useEffect(() => () => { stopListening.current?.(); stopListening.current = null; setListening(false); }, [key]);
+  const listen = () => {
+    if (listening) { stopListening.current?.(); stopListening.current = null; setListening(false); return; }
+    const el = textRef.current;
+    if (!el) return;
+    setListening(true);
+    stopListening.current = speak(el, a?.language ?? null, () => setListening(false));
+  };
+  const save = (/** @type {'md' | 'txt'} */ as) => {
+    const el = textRef.current;
+    if (!el || !a) return;
+    const text = exportArticle({ title: a.title, url: a.url, author: a.author, sourceName: a.sourceName, published: exact(a.publishedAt) }, el, moments, as,
+      { highlights: t('frame.moments.title'), notes: t('frame.moments.title') });
+    download(fileName(a.title, as), text, as === 'md' ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8');
+    if (exportMenu.current) exportMenu.current.open = false;
+  };
+  const newNote = async () => {
+    const m = store.addMoment({ kind: 'Note', itemKey: a.key, now: Date.now() });
+    await library.change(m.changes);
+    setFocusNote(m.key);
+  };
   const favorite = () => library.change(store.favorite(a.key, a.favoritedAt ? null : Date.now()));
   const unread = () => { library.change(store.markRead(a.key, null)); say(t('frame.reader.markedUnread')); };
   const openSite = () => { if (a?.url) window.open(a.url, '_blank', 'noopener,noreferrer'); };
@@ -134,7 +180,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // listener for the reader's life, reading the latest of everything, so a key pressed
   // while the next article loads isn't lost.
   const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
-  latest.current = { j: () => go(next), k: () => go(prev), ...(a ? { o: openSite, s: favorite, m: unread } : {}) };
+  latest.current = { j: () => go(next), k: () => go(prev), ...(a ? { o: openSite, s: favorite, m: unread, l: listen } : {}) };
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
@@ -195,6 +241,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
         <div class="fr-toolbar">
           <button type="button" class={`fr-btn fr-btn--quiet ${a.favoritedAt ? 'is-on' : ''}`} aria-pressed={!!a.favoritedAt} onClick={favorite}><Icon name="saved" /><span class="fr-reader__label">{t('frame.reader.favorite')}</span></button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
+          {canSpeak && <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={listening} onClick={listen}><Icon name="speaker" /><span class="fr-reader__label">{listening ? t('frame.reader.stop') : t('frame.reader.listen')}</span></button>}
           {a.url && <a class="fr-btn fr-btn--quiet" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" /><span class="fr-reader__label">{t('frame.reader.open')}</span></a>}
         </div>
         <div class="fr-reader__progress" role="progressbar" aria-label={t('frame.reader.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(shown / 10)}>
@@ -215,7 +262,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
       </header>
       {a.paywalled ? <p class="fr-reader__note">{t('frame.reader.paywall')}</p> : null}
       {fetching && <p class="fr-reader__note" role="status">{t('frame.reader.fetching')}</p>}
-      <Body key={a.key} a={a} html={html} onDepth={setShown} scroller={scroller} />
+      <Body key={a.key} a={a} html={html} onDepth={onDepth} scroller={scroller} textRef={textRef} />
       {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}
       <div class="fr-reader__foot">
         {failed && <p class="fr-reader__note" role="status">{t('frame.reader.failed')}</p>}
@@ -224,8 +271,17 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           {a.fullContent && !original && <button type="button" class="fr-btn" onClick={() => showChoice('Summary')}>{t('frame.reader.showOriginal')}</button>}
           {!a.fullContent && a.url && !fetching && <button type="button" class="fr-btn" onClick={fetchWhole}>{failed ? t('frame.reader.tryAgain') : t('frame.reader.fetch')}</button>}
           {a.url && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
-          <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}>{t('frame.reader.unread')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={a.readAt ? unread : () => markReadNow(a)}>{a.readAt ? t('frame.reader.unread') : t('frame.articles.markRead')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={newNote}>{t('frame.moments.newNote')}</button>
+          <details class="fr-menu fr-menu--up" ref={exportMenu}>
+            <summary class="fr-btn fr-btn--quiet">{t('frame.reader.export')}</summary>
+            <div class="fr-menu__body">
+              <button type="button" class="fr-menu__item" onClick={() => save('md')}>{t('frame.reader.exportMd')}</button>
+              <button type="button" class="fr-menu__item" onClick={() => save('txt')}>{t('frame.reader.exportTxt')}</button>
+            </div>
+          </details>
         </div>
+        <ArticleMoments a={a} moments={moments} text={() => textRef.current} html={html} focusNote={focusNote} setFocusNote={setFocusNote} />
         {next && <a class="fr-btn fr-btn--primary fr-reader__next" href={href(articlePath(next))} onClick={(e) => { e.preventDefault(); go(next); }}>{t('frame.reader.nextArticle')}<Icon name="next" /></a>}
       </div>
     </article>

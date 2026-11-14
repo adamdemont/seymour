@@ -22,6 +22,7 @@ export const SETTINGS = [
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
+  { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

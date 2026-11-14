@@ -425,3 +425,24 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-source__skip { flex: 0 1 280px; }
 .fr-source__label { margin: 4px 0 8px; }
 .fr-btn--dangerText { color: var(--danger); }
+
+/* Reading extras (R3 step 7): the selection bar, highlights, notes, the stats sheet. */
+::highlight(seymour) { background-color: var(--accent-soft); color: inherit; }
+.fr-selbar { position: fixed; z-index: 40; display: flex; gap: 2px; padding: 4px; background: var(--ink); color: var(--canvas); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
+.fr-selbar button { padding: 7px 11px; border-radius: var(--radius-md); font-size: 0.88rem; font-weight: 600; color: var(--canvas); }
+.fr-selbar button:hover { background: color-mix(in srgb, var(--canvas) 18%, transparent); }
+.fr-moments { display: flex; flex-direction: column; gap: 6px; }
+.fr-moments .fr-label { margin: 6px 0 2px; }
+.fr-moments__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fr-moment { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.fr-moment__quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--accent); font: 1rem/1.55 var(--font-reading); }
+.fr-moment__note { width: 100%; resize: vertical; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); padding: 8px 10px; background: var(--canvas); color: var(--ink); font: inherit; }
+.fr-moment__tools { justify-content: flex-end; gap: 4px; }
+.fr-menu--up .fr-menu__body { top: auto; bottom: calc(100% + 6px); left: 0; right: auto; }
+.fr-menu__item { text-align: left; width: 100%; }
+.fr-menu__item[aria-pressed="true"] { color: var(--accent-text); font-weight: 600; }
+.fr-budget__off { margin-left: 10px; }
+.fr-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0; }
+.fr-stat { background: var(--surface-2); border-radius: var(--radius-lg); padding: 12px 14px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.fr-stat dt { font-size: 0.8rem; color: var(--muted); }
+.fr-stat dd { margin: 0; font: 600 1.35rem/1.2 var(--font-display); }
