@@ -10,6 +10,7 @@ import { readOpml, writeOpml } from '../../core/opml.js';
 import { keyFor } from '../keys.js';
 import { followSource, SECTIONS } from './store.js';
 
+/** @type {Record<string, string>} */
 const KIND = { Articles: 'Site', Events: 'Calendar', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' };
 
 /**

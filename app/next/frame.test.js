@@ -18,11 +18,32 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const dist = join(root, 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
 const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
+const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+
+// Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
+const site = { items: 3, broken: false };
+const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
+const SITE = {
+  '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
+  '/__pod.xml': () => rss('The Quiet Hour', '<item><guid>q1</guid><title>Episode one</title><enclosure url="http://example.org/e1.mp3" type="audio/mpeg" length="1000"/></item>'),
+  '/__other.xml': () => rss('Plain Words', '<item><guid>p1</guid><title>On short sentences</title></item>'),
+};
 
 function serveDist() {
   const app = headers(APP);
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
+    if (url.pathname in SITE) {
+      if (site.broken && url.pathname === '/__feed.xml') { res.writeHead(500); res.end(); return; }
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(SITE[/** @type {keyof typeof SITE} */ (url.pathname)]());
+      return;
+    }
+    if (url.pathname === '/__site') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" href="/__feed.xml"></head><body>Hello</body></html>');
+      return;
+    }
     let file = normalize(join(dist, decodeURIComponent(url.pathname)));
     if (!file.startsWith(dist)) { res.writeHead(403); res.end(); return; }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -301,12 +322,63 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   await context.close();
 });
 
-const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
+test('Add finds the feed a page names, follows it in its section and brings its items; checks keep it current and notice when it breaks', { skip, timeout: 90_000 }, async () => {
+  Object.assign(site, { items: 3, broken: false });
+  const { page, context, errors } = await open('/next/home');
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  const sheet = page.locator('dialog.fr-sheet');
+  await sheet.locator('input').fill(`${served.origin}/__site`);
+  await sheet.locator('button', { hasText: 'Find' }).click();
+  await sheet.locator('.fr-rows__row').waitFor();
+  assert.match(await sheet.locator('.fr-rows__row').innerText(), /Field Notes\s+3 items · newest/);
+
+  assert.equal(await sheet.locator('select').inputValue(), 'articles');
+  await sheet.locator('button', { hasText: 'Follow' }).click();
+  await sheet.locator('[role="status"]').waitFor();
+  assert.match(await sheet.locator('[role="status"]').innerText(), /Following Field Notes in Articles\.\s+3 items came in\./);
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("3")');
+  // The same address again: already followed.
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await sheet.locator('input').fill(`${served.origin}/__feed.xml`);
+  await sheet.locator('button', { hasText: 'Find' }).click();
+  await sheet.locator('.fr-badge:has-text("Already following")').waitFor();
+  await page.keyboard.press('Escape');
+  // A new entry comes in on the next check; three failures in a row and it needs attention.
+  site.items = 4;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count:has-text("4")');
+  site.broken = true;
+  for (let i = 0; i < 3; i += 1) await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  site.broken = false;
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Bring your stuff: an OPML file brings its sources into their sections and folders, then their items', { skip, timeout: 60_000 }, async () => {
+  Object.assign(site, { items: 3, broken: false });
+  const { page, context, errors } = await open('/next/bring');
+  const opml = `<?xml version="1.0"?><opml version="2.0"><head><title>Mine</title></head><body><outline text="Tech">
+    <outline type="rss" text="Plain Words" xmlUrl="${served.origin}/__other.xml"/>
+    <outline type="rss" text="The Quiet Hour podcast" xmlUrl="${served.origin}/__pod.xml"/></outline></body></opml>`;
+  await page.setInputFiles('.fr-file input', { name: 'subscriptions.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await page.waitForSelector('.fr-done');
+  assert.match(await page.locator('.fr-done').innerText(), /2 sources came in\.\s+1 in Articles, 1 in Podcasts/);
+  await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
+  await page.locator('a', { hasText: 'Finish' }).click();
+  assert.equal(new URL(page.url()).pathname, '/next/home');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/next/home'], [760, '/next/home'], [390, '/next/more'], [1280, '/next/following'], [390, '/next/following'], [1280, '/next/trash'], [1280, '/next/needs-attention'], [1280, '/next/settings/appearance'], [390, '/next/settings']]) {
+    for (const [width, path] of [[1280, '/next/home'], [760, '/next/home'], [390, '/next/more'], [1280, '/next/following'], [390, '/next/following'], [1280, '/next/trash'], [1280, '/next/needs-attention'], [1280, '/next/settings/appearance'], [390, '/next/settings'], [1280, '/next/bring']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -324,6 +396,13 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         const found = r.violations.map((/** @type {any} */ v) => `${scheme} ${width} ${path} ${tab}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
         assert.deepEqual(found, []);
         if (width === 760) break;
+      }
+      // The Add sheet, open over the frame.
+      if (path === '/next/home' && width !== 760) {
+        await page.locator('button[aria-label="Add"]:visible').first().click();
+        await page.waitForSelector('dialog[open]');
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
       }
       await context.close();
     }

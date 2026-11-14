@@ -1,0 +1,136 @@
+// Checking sources in the new frame (0.4.3; docs/r2-plan.md): the tab in charge reads each
+// source that's due through the fetch worker (workers/fetch.js: straight from the site when
+// it allows it, otherwise through the relay), maps what's new with the section's mapping
+// (db/v2/from-feed.js) and stores it through the write layer (db/v2/store.js). What a check
+// learns about the source itself (health, when, the site's caching headers) is this
+// device's own, written beside the merge. Each section's slice (R3 to R7) adds what its
+// own fetcher knows; this is what every feed-based source shares.
+
+import { effect } from '@preact/signals';
+import { scriptURL } from '@core/trusted.js';
+import { cleanForLibrary } from '@core/clean.js';
+import * as store from '@db/v2/store.js';
+import { FROM_FEED } from '@db/v2/from-feed.js';
+import workerUrl from '@workers/fetch.js?worker&url';
+import { library } from './library.js';
+
+const MINUTE = 60_000;
+const EVERY = 60 * MINUTE;
+const AT_ONCE = 4;
+const BATCH = 200;
+/** Failures in a row before a source shows in Needs attention. */
+export const BROKEN_AFTER = 3;
+
+/* ------------------------------------------------------------------ the fetch worker */
+
+/** @type {Worker | null} */ let worker = null;
+let seq = 0;
+/** @type {Map<number, (r: any) => void>} */ const calls = new Map();
+
+function fetcher() {
+  if (worker) return worker;
+  worker = new Worker(scriptURL(workerUrl), { type: 'module', name: 'fetch' });
+  worker.onmessage = ({ data }) => { const call = calls.get(data.id); if (call) { calls.delete(data.id); call(data); } };
+  return worker;
+}
+
+/** A feed, read and parsed off the page. @param {{ url: string, etag?: string | null, modified?: string | null, fresh?: boolean }} job @returns {Promise<any>} */
+export function fetchFeed(job) {
+  return new Promise((resolve) => {
+    const id = (seq += 1);
+    calls.set(id, resolve);
+    fetcher().postMessage({ ...job, id, op: 'feed', relay: '', device: library.info?.deviceId ?? '' });
+  });
+}
+
+/** A web page, to find the feeds it names. @param {{ url: string }} job @returns {Promise<any>} */
+export function fetchPage(job) {
+  return new Promise((resolve) => {
+    const id = (seq += 1);
+    calls.set(id, resolve);
+    fetcher().postMessage({ ...job, id, op: 'page', relay: '', device: library.info?.deviceId ?? '' });
+  });
+}
+
+/* ------------------------------------------------------------------ one source */
+
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string }} Due */
+
+const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
+
+/**
+ * Stores what a feed holds that the library doesn't have yet. Returns how many came in.
+ * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null }} source section as the frame names it (articles)
+ * @param {any} feed what the fetch worker parsed
+ */
+export async function storeNew(source, feed, now = Date.now()) {
+  const section = SECTION[/** @type {keyof typeof SECTION} */ (source.section)];
+  const from = /** @type {(p: any, o: any) => any} */ (FROM_FEED[/** @type {keyof typeof FROM_FEED} */ (section)]);
+  if (!from) return 0;
+  // What a section's mapping needs to know about the source: a forum's name, a video's
+  // platform, a post's network and account.
+  const about = { sourceKind: source.kind, forum: source.name ?? null, platform: source.platform ?? null,
+    network: source.platform ?? 'Web', account: source.platformId ?? source.name ?? source.address ?? '' };
+  const known = new Set(/** @type {{ id: string }[]} */ (await library.query('checker.known', { key: source.key })).map((r) => r.id));
+  const base = feed.link ?? undefined;
+  const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
+  /** @type {any[]} */ const changes = [];
+  for (const item of feed.items ?? []) {
+    if (!item.externalId || known.has(item.externalId)) continue;
+    known.add(item.externalId);
+    const f = from(item, { now, clean, ...about });
+    if (!f) continue;
+    try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped an item', e); }
+  }
+  for (let i = 0; i < changes.length; i += BATCH) await library.change(changes.slice(i, i + BATCH));
+  return changes.length;
+}
+
+/** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
+export async function checkSource(s) {
+  const now = Date.now();
+  const r = await fetchFeed({ url: s.address, etag: s.etag, modified: s.modified });
+  if (!r.ok) {
+    const errors = s.errors + 1;
+    // A source that keeps failing waits longer each time, up to a day.
+    const wait = Math.min(24 * 60, 15 * 2 ** Math.min(errors, 7)) * MINUTE;
+    await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + wait } }]);
+    return { ok: false, code: r.code, added: 0 };
+  }
+  const added = r.status === 304 ? 0 : await storeNew(s, r.feed, now);
+  await noteChecked(s.key, r, now, s);
+  return { ok: true, added };
+}
+
+/** A check that worked: fine, when, and the site's caching headers for next time. @param {string} key @param {any} r @param {Partial<Due>} [was] */
+export function noteChecked(key, r, now = Date.now(), was = {}) {
+  return library.deviceWrite([{ table: 'Sources', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + EVERY,
+    HttpETag: r.etag ?? was.etag ?? null, HttpLastModified: r.modified ?? was.modified ?? null } }]);
+}
+
+/* ------------------------------------------------------------------ every source that's due */
+
+let running = false;
+/** Checks the sources that are due, a few at once. Only the tab in charge does. */
+export async function checkDue({ all = false } = {}) {
+  if (running || library.state.value.role !== 'leader') return 0;
+  running = true;
+  try {
+    const due = /** @type {Due[]} */ (await library.query('checker.due', { now: all ? Number.MAX_SAFE_INTEGER : Date.now() }));
+    let i = 0;
+    const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
+    await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
+    return due.length;
+  } finally { running = false; }
+}
+
+/** Checks whenever this tab is in charge: at once, then every few minutes for what's due. */
+export function startChecking() {
+  let timer = 0;
+  effect(() => {
+    if (library.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
+    if (timer) return;
+    checkDue();
+    timer = window.setInterval(() => checkDue(), 5 * MINUTE);
+  });
+}

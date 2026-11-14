@@ -52,7 +52,7 @@ export function articleFrom(p, o) {
   return {
     ...f,
     kind: o.sourceKind === 'Newsletter' ? 'Newsletter issue' : /\blive ?blog\b|\blive:/i.test(p.name) ? 'Liveblog' : 'Post',
-    details: { WordCount: wordCount(text) || null, HasImages: /<img\b/i.test(text ?? '') || !!f.media?.length, CommentCount: comments },
+    details: { WordCount: wordCount(text ?? null) || null, HasImages: /<img\b/i.test(text ?? '') || !!f.media?.length, CommentCount: comments },
   };
 }
 
@@ -134,7 +134,7 @@ export function postFrom(p, o) {
     ...f,
     author: f.author ?? o.account,
     kind: media.length ? 'Photo' : /<a\b/i.test(text) ? 'Link' : 'Post',
-    details: { Network: o.network, Account: o.account, Hashtags: tags.size ? [...tags] : null, HasAltText: media.length > 0 && media.every((m) => m.alt) },
+    details: { Network: o.network, Account: o.account, Hashtags: tags.size ? [...tags] : null, HasAltText: media.length > 0 && media.every((/** @type {any} */ m) => m.alt) },
   };
 }
 

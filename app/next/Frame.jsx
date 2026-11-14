@@ -14,6 +14,8 @@ import { FollowingScreen } from './screens/Following.jsx';
 import { NeedsAttentionScreen } from './screens/NeedsAttention.jsx';
 import { TrashScreen } from './screens/Trash.jsx';
 import { SettingsScreen } from './screens/Settings.jsx';
+import { BringScreen } from './screens/Bring.jsx';
+import { AddSheet, addOpen } from './Add.jsx';
 
 /** The name of the screen showing, for the phone's header and the page's title. */
 export function screenName(/** @type {import('./router.js').Route} */ r) {
@@ -56,6 +58,7 @@ function Screen() {
     case 'needsAttention': return <NeedsAttentionScreen />;
     case 'trash': return <TrashScreen />;
     case 'settings': return <SettingsScreen />;
+    case 'bring': return <BringScreen />;
     default: return <Soon />;
   }
 }
@@ -103,11 +106,13 @@ export function Frame() {
           <button type="button" class="fr-iconbtn" aria-label={t('frame.back')} onClick={() => history.back()}><Icon name="back" /></button>
         )}
         <p class="fr-header__title" aria-hidden="true">{r.screen === 'more' ? t('frame.brand') : name}</p>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>
         <Screen />
       </main>
       <TabBar />
+      <AddSheet />
     </div>
   );
 }
