@@ -362,7 +362,7 @@ export function PanelTabs({ where }) {
 
 /** Sync state and Needs attention (screens.md, The status line). */
 export function StatusLine() {
-  const attention = useAttention().open.length;
+  const attention = useAttention().count;
   return (
     <div class="fr-status">
       <span class="fr-status__sync is-off" aria-hidden="true" />
@@ -379,7 +379,7 @@ export function StatusLine() {
 /** The panel beside the main area, on a tablet or a computer. */
 export function Panel() {
   const collapsed = !!pref('panel.collapsed');
-  const attention = useAttention().open.length;
+  const attention = useAttention().count;
   const startResize = (/** @type {PointerEvent} */ e) => {
     const handle = /** @type {HTMLElement} */ (e.currentTarget);
     handle.setPointerCapture(e.pointerId);

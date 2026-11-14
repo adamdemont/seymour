@@ -96,6 +96,9 @@ export function videoFrom(p, o) {
   return { ...common(p, o), kind, details: { Platform: v.platform, VideoID: v.id, DurationSeconds: p.duration } };
 }
 
+/** A meeting link in an event's words: Zoom, Google Meet, Teams, Webex, Jitsi. */
+const MEETING = /https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/j|meet\.google\.com|teams\.microsoft\.com\/l\/meetup-join|[\w-]+\.webex\.com\/[\w/-]*j|meet\.jit\.si)\/[^\s<>"')]+/i;
+
 /** An iCalendar DURATION ("PT1H30M", "P1D") in ms. @param {string} v */
 export function isoDurationMs(v) {
   const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(String(v).trim());
@@ -116,11 +119,20 @@ export function eventFrom(p, o) {
   const startsAt = (ical.start ? icalMoment(ical.start, zone)?.ms : null) ?? p.startTime;
   const endsAt = (ical.end ? icalMoment(ical.end, ical.endZone ?? zone)?.ms : null) ?? p.endTime
     ?? (ical.duration && isoDurationMs(ical.duration) ? startsAt + /** @type {number} */ (isoDurationMs(ical.duration)) : null);
+  // Where: a link as the location, or a meeting link the calendar adds, is where it's held online.
+  const place = p.location?.trim() || null;
+  const placeIsLink = Boolean(place && /^https?:\/\//i.test(place));
+  const meeting = ical.online ?? (placeIsLink ? place : null) ?? (`${f.summary ?? ''} ${f.content ?? ''}`.match(MEETING)?.[0] ?? null);
+  const [lat, lon] = String(ical.geo ?? '').split(/[;,]/).map(Number);
+  // iCalendar's STATUS is TENTATIVE, CONFIRMED or (spelled its own way) canceled.
+  const status = String(ical.status ?? '').startsWith('CANCEL') ? 'Canceled' : null;
   return {
     ...f,
     kind: 'Event',
     details: {
-      StartsAt: startsAt, EndsAt: endsAt, IsAllDay: p.allDay, TimeZone: knownZone(zone) ?? zone, Place: p.location,
+      StartsAt: startsAt, EndsAt: endsAt, IsAllDay: p.allDay, TimeZone: knownZone(zone) ?? zone, Place: placeIsLink ? null : place,
+      OnlineURL: meeting, Organizer: ical.organizer || null, Status: status,
+      Latitude: Number.isFinite(lat) && Math.abs(lat) <= 90 ? lat : null, Longitude: Number.isFinite(lon) && Math.abs(lon) <= 180 ? lon : null,
       Recurrence: ical.recurrence?.length ? ical.recurrence.join('\n') : null,
       // Only when the listing says so plainly: "free" as a word, not "free parking".
       Cost: /\bfree\b(?!\s+(parking|wi-?fi|coffee|snacks))/i.test(words) ? 'Free' : null,

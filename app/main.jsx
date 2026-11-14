@@ -13,6 +13,7 @@ import { startPrefs, pref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
 import { startChecking, checkDue } from './checker.js';
+import { startReminders } from './event-reminders.js';
 import { startKeys } from './keys.js';
 
 setCatalog('en-US', en);
@@ -35,6 +36,7 @@ effect(() => {
 });
 startTrashEmptying();
 startChecking();
+startReminders();
 startKeys();
 // The first build kept its library in a storage pool of its own ('seymour'); Seymour now
 // starts fresh on version 2, as decided, so that pool's files are let go once this tab is

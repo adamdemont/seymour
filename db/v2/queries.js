@@ -304,6 +304,16 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'rows',
   },
+  // A calendar's events as last stored, to see what changed when it's read again (7.2.4).
+  'checker.knownEvents': {
+    sql: `SELECT b.ExternalID AS id, e.StartsAt AS startsAt, e.EndsAt AS endsAt, e.Status AS status, e.PreviousStartsAt AS previousStartsAt,
+        e.Recurrence AS recurrence, e.Place AS place, e.OnlineURL AS onlineUrl, i.Title AS title, i.ChangedAt AS changedAt
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)`,
+    tables: ['Items', 'ItemBodies', 'EventDetails'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
   // Add: a source you already follow at this address.
   'frame.sourceByAddress': {
     sql: 'SELECT Key AS key, lower(Section) AS section FROM Sources WHERE Address = ? AND TrashedAt IS NULL',
@@ -423,6 +433,60 @@ export const QUERIES = {
     tables: ['EventDates', 'Items', 'EventDetails'],
     bind: (p) => [p.now ?? 0],
     shape: 'row',
+  },
+  // One event, with what its page shows.
+  'events.item': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.URL AS url, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.ChangedAt AS changedAt, i.InTrash AS inTrash,
+        b.Summary AS summary, b.Content AS content, b.ImageURL AS imageUrl,
+        e.StartsAt AS firstStartsAt, e.EndsAt AS firstEndsAt, e.IsAllDay AS allDay, e.TimeZone AS zone, e.Place AS place, e.Address AS address,
+        e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer, e.Status AS status,
+        e.PreviousStartsAt AS previousStartsAt, e.Recurrence AS recurrence, e.Going AS going, e.GoingNote AS goingNote, e.Ticket AS ticket,
+        e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category
+      FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
+      WHERE i.Key = ?1 AND i.Section = 'Events'`,
+    tables: ['Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // An event's dates from a moment on (a repeating event's next ones).
+  'events.dates': {
+    sql: `SELECT d.StartsAt AS startsAt, d.EndsAt AS endsAt FROM EventDates d JOIN Items i ON i.ID = d.ItemID
+      WHERE i.Key = ?1 AND coalesce(d.EndsAt, d.StartsAt) >= ?2 ORDER BY d.StartsAt LIMIT ?3`,
+    tables: ['EventDates', 'Items'],
+    bind: (p) => [p.key ?? '', p.from ?? 0, p.limit ?? 8],
+    shape: 'rows',
+  },
+  // Other events you're going to that overlap a date.
+  'events.overlapping': {
+    sql: `SELECT DISTINCT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.Key <> ?1 AND NOT i.InTrash AND e.Going = 'Going' AND e.Status <> 'Canceled' AND NOT e.IsAllDay
+        AND d.StartsAt < ?3 AND coalesce(d.EndsAt, d.StartsAt + 3600000) > ?2 ORDER BY d.StartsAt LIMIT 5`,
+    tables: ['EventDates', 'Items', 'EventDetails'],
+    bind: (p) => [p.key ?? '', p.start ?? 0, p.end ?? 0],
+    shape: 'rows',
+  },
+  // Events you're going to that their calendar moved, canceled or took online since you
+  // last looked (Needs attention; 7.2.4).
+  'events.changed': {
+    sql: `SELECT i.Key AS key, i.Title AS title, e.Status AS status, e.StartsAt AS startsAt, e.PreviousStartsAt AS previousStartsAt, e.IsAllDay AS allDay, i.ChangedAt AS changedAt
+      FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND e.Going IN ('Going', 'Maybe') AND e.Status IN ('Canceled', 'Rescheduled', 'Moved online')
+        AND i.ChangedAt IS NOT NULL AND (i.ReadAt IS NULL OR i.ReadAt < i.ChangedAt)
+        AND EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND coalesce(d.EndsAt, d.StartsAt) >= ?1)
+      ORDER BY e.StartsAt`,
+    tables: ['Items', 'EventDetails', 'EventDates'],
+    bind: (p) => [p.now ?? 0],
+    shape: 'rows',
+  },
+  // Dates with reminders set, coming up or just started (app/event-reminders.js).
+  'events.reminders': {
+    sql: `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, e.Reminders AS reminders
+      FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE e.Reminders IS NOT NULL AND NOT i.InTrash AND e.Status <> 'Canceled' AND d.StartsAt BETWEEN ?1 AND ?2`,
+    tables: ['EventDates', 'Items', 'EventDetails'],
+    bind: (p) => [p.from ?? 0, p.to ?? 0],
+    shape: 'rows',
   },
   'events.calendars': {
     sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Events' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",

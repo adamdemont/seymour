@@ -90,7 +90,15 @@ export async function storeNew(source, feed, now = Date.now()) {
   const base = feed.link ?? undefined;
   const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
   /** @type {any[]} */ const changes = [];
+  // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
+  const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
   for (const item of feed.items ?? []) {
+    const was = item.externalId ? events?.get(item.externalId) : null;
+    if (was) {
+      const f = eventChanged(was, from(item, { now, clean, ...about }), now);
+      if (f) try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped an event', e); }
+      continue;
+    }
     if (!item.externalId || known.has(item.externalId) || (yours.size && yours.has(urlKey(item.url ?? null) ?? ''))) continue;
     known.add(item.externalId);
     const f = from(item, { now, clean, ...about });
@@ -106,6 +114,34 @@ export async function storeNew(source, feed, now = Date.now()) {
   // New or changed events: their dates.
   if (section === 'Events' && fresh.length) await refreshEventDates(fresh.map((c) => /** @type {string} */ (c.k))).catch((e) => console.warn('Event dates', e));
   return fresh.length;
+}
+
+/**
+ * An event as the calendar sends it now, when that differs from what's stored: its new
+ * time keeps the old one (Rescheduled, from when), a cancellation or a move online says
+ * so, and what changed for you is dated now (Needs attention reads it). Null when nothing
+ * that matters changed.
+ * @param {any} was what's stored @param {any} f what the calendar sends now @param {number} now
+ */
+export function eventChanged(was, f, now) {
+  if (!f) return null;
+  const d = f.details ?? {};
+  const moved = d.StartsAt !== was.startsAt;
+  let status = d.Status ?? null;
+  let previous = was.previousStartsAt ?? null;
+  if (!status) {
+    if (moved) { status = 'Rescheduled'; previous = was.previousStartsAt ?? was.startsAt; }
+    else if (was.status === 'Rescheduled') status = 'Rescheduled';
+    else if (was.place && !d.Place && d.OnlineURL && !was.onlineUrl) status = 'Moved online';
+    else if (was.status === 'Moved online' && !d.Place) status = 'Moved online';
+  }
+  status = status ?? 'Confirmed';
+  if (status !== 'Rescheduled') previous = null;
+  const same = !moved && (d.EndsAt ?? null) === (was.endsAt ?? null) && status === was.status && (d.Recurrence ?? null) === (was.recurrence ?? null)
+    && (d.Place ?? null) === (was.place ?? null) && (d.OnlineURL ?? null) === (was.onlineUrl ?? null) && f.title === was.title;
+  if (same) return null;
+  const forYou = moved || status !== was.status;
+  return { ...f, changedAt: forYou ? now : (was.changedAt ?? f.changedAt ?? null), details: { ...d, Status: status, PreviousStartsAt: previous } };
 }
 
 /** A video this short with no live state is taken for a Short (YouTube's feeds don't say). */
