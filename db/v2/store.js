@@ -209,6 +209,34 @@ export async function answerPerson(a) {
 }
 export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => [{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }];
 
+/* ------------------------------------------------------------------ the taxonomy */
+
+/**
+ * A category, or a subcategory under one (0.5). Two levels only: the schema refuses a third.
+ * Position is a fractional index (core/position.js); empty sorts A to Z.
+ * @param {{ name: string, parentKey?: string | null, color?: string | null, position?: string, now: number }} c
+ */
+export function addCategory(c) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Categories', k: key, v: {
+    Name: c.name, ParentID: c.parentKey ?? null, Color: c.color ?? null, Position: c.position ?? '', CreatedAt: c.now,
+  } })] };
+}
+/** A tag (0.5.2), shared by items, sources, tasks, moments and journal entries. */
+export function addTag(/** @type {{ name: string, color?: string | null, position?: string, now: number }} */ g) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Tags', k: key, v: { Name: g.name, Color: g.color ?? null, Position: g.position ?? '', CreatedAt: g.now } })] };
+}
+/** Renaming, recoloring, re-nesting or dragging a category or tag into place. */
+export function editTaxonomy(/** @type {'Categories' | 'Tags'} */ table, /** @type {string} */ key, /** @type {{ name?: string, color?: string | null, parentKey?: string | null, position?: string }} */ v) {
+  /** @type {Record<string, any>} */ const out = {};
+  if (v.name !== undefined) out.Name = v.name;
+  if (v.color !== undefined) out.Color = v.color;
+  if (v.position !== undefined) out.Position = v.position;
+  if (v.parentKey !== undefined && table === 'Categories') out.ParentID = v.parentKey;
+  return [/** @type {Change} */ ({ o: 'set', t: table, k: key, v: out })];
+}
+
 /* ------------------------------------------------------------------ moments and tasks */
 
 /**

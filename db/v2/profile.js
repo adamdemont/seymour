@@ -5,6 +5,7 @@
 
 import { SPEC } from './sync-spec.js';
 import { rebuildTotals } from './totals.js';
+import { QUERIES } from './queries.js';
 
 const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
 // A snapshot leaves out this device's own tables: logs, offline copies, Undo, running
@@ -17,7 +18,7 @@ export const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineCopies', '
 export const V2 = {
   version: 2,
   spec: SPEC,
-  queries: {}, // written with the frame's screens in slice R2
+  queries: QUERIES, // the frame's (db/v2/queries.js); each screen adds its own as it's built
   itemTotals: ['TotalsSection', 'TotalsSource', 'TotalsCategory', 'TotalsTag'],
   rebuildTotals,
   localTotals: null, // no totals in local time
