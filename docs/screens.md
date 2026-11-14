@@ -14,10 +14,11 @@ document and the prototype disagree, the New direction tab wins and both are fix
 - **One frame for everything:** the navigation panel on the left, the main area, and the
   player bar at the foot. The panel has three tabs (Sections, Taxonomy, Sources); the
   main area shows one screen at a time; the player bar appears when anything is playing.
-- **Twelve sections, always present:** Home, Search, Saved, Projects, Tasks, Articles,
-  Events, Forums, Social, Podcasts, Videos, Settings. The six content sections (Articles
-  to Videos) are tables with their own columns, views and default filter; Home, Search and
-  Saved read from them; Projects and Tasks are yours; Settings holds everything else.
+- **Thirteen sections, always present:** Home, Search, Saved, Projects, Tasks, Journal,
+  Articles, Events, Forums, Social, Podcasts, Videos, Settings. The six content sections
+  (Articles to Videos) are tables with their own columns, views and default filter; Home,
+  Search and Saved read from them; Projects, Tasks and Journal are yours; Settings holds
+  everything else. Journal was added on November 14.
 - **One table pattern:** a header with the section's name, count, Views menu, filters,
   search, Add and a columns button; rows that drag onto categories, tags, Saved or Tasks;
   a right-click or long-press menu on every row and column header; an empty state that
@@ -37,8 +38,8 @@ Three tabs at the top of the panel; every list is A to Z unless you drag it into
 order (Back to A to Z on the menu); gray counts beside entries, with a setting to hide
 them; warning color only on Needs attention (0.5.4, 0.6.5, 0.15.1).
 
-- **Sections.** Home, Search, Saved, Projects, Tasks, Articles, Events, Forums, Social,
-  Podcasts, Videos, Settings, in that order until you drag them (Reset to default on the
+- **Sections.** Home, Search, Saved, Projects, Tasks, Journal, Articles, Events, Forums,
+  Social, Podcasts, Videos, Settings, in that order until you drag them (Reset to default on the
   menu). Articles through Videos are collapsible; inside each is the list of categories
   with items in that section, each with its count, opening that section's table filtered
   to the category.
@@ -86,6 +87,7 @@ same screen. The prototype uses hash routes; the app uses the same names as path
 | Saved; a tag's or category's favorites; Notes | `/saved`, `/saved/tag/<tag>`, `/saved/cat/<category>`, `/saved/notes` |
 | Projects; a project | `/projects`, `/projects/<id>` |
 | Tasks; a task | `/tasks`, `/tasks/<id>` |
+| Journal; an entry; a day | `/journal`, `/journal/<id>`, `/journal/day/<YYYY-MM-DD>` |
 | A section's table | `/articles`, `/events`, `/forums`, `/social`, `/podcasts`, `/videos` |
 | A section filtered to a category | `/<section>?cat=<category>` |
 | A saved view | `/<section>/view/<id>` |
@@ -167,6 +169,18 @@ back and the next five dates; reminders; Blocked by; checklist; notes; web addre
 attachments and links; the linked post; history; Duplicate, Convert to project, Delete.
 Right-click (5.5.3) and drag (5.5.2) as designed; Add Task on any post prefilled by kind
 (5.2.1). Panel count: due today or overdue.
+
+## Journal (group 14, added November 14)
+
+Entries you write, dated by the day they're about, newest first in a timeline by day, with
+Calendar and Table views and filters for status, tag, category, linked section and dates
+(14.1, 14.2). An entry: an optional title, the text with formatting, its day, Draft or
+Final, a category and tags; Link connects it to any item, person, task, project or source,
+and it then shows in that item's Context under Yours (14.1.1). Write about this on any item
+starts a draft linked to it, quoting what you highlighted (14.1.2). On this day sits at the
+top of the timeline (14.2.1). No panel count; Search, Home's optional Today's entry widget,
+Markdown export and the Trash cover it (14.3); its settings card holds the starting status,
+On this day and where the timeline opens (14.4). Spec: [modules/journal.md](modules/journal.md).
 
 ## Articles (group 6)
 
@@ -364,6 +378,7 @@ no v1 row is missing from this section.
 | Videos, the player, a channel's page | 11.1, 11.2, 11.2.1, 11.2.2, 11.3, 11.3.1, 11.3.2, 11.3.3, 11.3.4, 11.4, 11.5, 11.5.1, 11.5.2, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12 |
 | Settings, Following, Needs attention, Trash, Bring your stuff | 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.8.1, 12.9, 12.10, 12.11, 12.11.1, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17, 12.18, 12.19, 12.20 |
 | Settings → Sync and devices (the storage connectors) | 13.1, 13.2, 13.3, 13.4, 13.5 |
+| Journal, an entry, a day | 14.1, 14.1.1, 14.1.2, 14.2, 14.2.1, 14.3, 14.4 |
 
 Later rows (0.15.3, 0.17.1, 3.7, 13.6, 13.7, 13.8) land on the same screens when they
 ship.

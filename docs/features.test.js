@@ -1,4 +1,5 @@
-// docs/features.json is the Features tab as data (the New direction's 314 rows). Every v1
+// docs/features.json is the Features tab as data (the New direction's 314 rows, and Journal's
+// 7 added November 14). Every v1
 // row has a home on a screen (docs/screens.md, "Where each feature lives"), and every
 // group 0 row has a check in docs/modules/core.md, so neither can quietly fall out of the
 // plan. The Later rows are listed there too, by number, so a change to them is noticed.
@@ -15,12 +16,14 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? []);
 
-test('the Features tab is 314 rows in 14 groups: 308 v1 and 6 Later', () => {
-  assert.equal(features.length, 314);
-  assert.equal(v1.length, 308);
+test('the Features tab is 321 rows in 15 groups: 315 v1 and 6 Later', () => {
+  assert.equal(features.length, 321);
+  assert.equal(v1.length, 315);
   assert.equal(later.length, 6);
-  assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 14);
-  const sections = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
+  assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 15);
+  // Journal is group 14 (added November 14) though it sits after Tasks in the panel, so no
+  // existing row number changed.
+  const sections = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
   assert.deepEqual([...new Set(features.map((f) => f.id.split('.')[0]))], sections);
 });
 

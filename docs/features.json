@@ -1,2200 +1,2249 @@
 [
- {
-  "id": "0.1",
-  "name": "Library",
-  "description": "Your data on your device: one Items table shared by Search, Saved, the taxonomy, Tasks and Home, plus a detail table per section for that section's own columns, so each table grows on its own and cross-section features are joins, not special cases",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.1.1",
-  "name": "Local-first",
-  "description": "Everything is on the device first; the app opens, reads, plays and searches with no connection",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.1.2",
-  "name": "Undo for anything destructive",
-  "description": "Unfollow, delete, complete, bulk edits and Empty Trash can all be undone from the toast, for an adjustable duration",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.1.3",
-  "name": "Trash",
-  "description": "One Trash across every section and Tasks (see 12.16)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.1.4",
-  "name": "Export at any time",
-  "description": "OPML and a full backup of the whole library, from Settings (12.11)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.2",
-  "name": "Sync",
-  "description": "No Seymour accounts. Devices stay in step through your own cloud storage (13), connected in Settings",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.2.1",
-  "name": "What syncs",
-  "description": "Favorites, read and played states, positions, Up next, tasks, taxonomy, settings and layouts, each a switch",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.2.2",
-  "name": "Conflicts",
-  "description": "Latest change wins, with a Needs attention note when two devices disagree",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.2.3",
-  "name": "Sync rules",
-  "description": "On cellular: on, Wi-Fi only, or favorites and tasks only; device-only mode for a shared device; an optional passphrase",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.2.4",
-  "name": "Devices",
-  "description": "This device's name, the list of devices with Remove, last sync and status, Copy to my other devices for per-device settings and layouts",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.2.5",
-  "name": "Pick up on another device",
-  "description": "A position partway through an episode or video is offered on the next device, asked, not silent, through the relay",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.3",
-  "name": "Offline and storage",
-  "description": "Favorites are kept offline within each section's media rules; storage is shown and controlled by kind, section and source (12.10)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.3.1",
-  "name": "Saved means kept",
-  "description": "Favoriting keeps the item offline: an article's full text and images, a thread as read so far, a post and its media, an event with its address, audio where downloads are allowed, a video only where its platform allows",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.3.2",
-  "name": "Downloads",
-  "description": "Per show or channel: the newest N, Wi-Fi only, delete when finished, saved items kept; a Downloaded filter",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.3.3",
-  "name": "Low space",
-  "description": "Pause downloads, keep favorites, warn at a threshold; favorites sync first when storage is tight",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.3.4",
-  "name": "Works on an older phone",
-  "description": "Fast on a Pixel 3a, the floor for performance",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4",
-  "name": "Following and fetching",
-  "description": "Paste almost anything and Seymour works out what it is: a site, a feed, a YouTube handle, a podcast's name, a calendar link, a forum address, a social handle",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.4.1",
-  "name": "Feed formats",
-  "description": "RSS, Atom and JSON Feed, including podcast and private feeds with a token, calendar files (iCal and webcal), YouTube, PeerTube, Vimeo and Odysee feeds, forum board and thread feeds, Mastodon, Bluesky and the other networks Social supports",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.2",
-  "name": "Detection",
-  "description": "A pasted address is recognized and the matching section's Add sheet opens prefilled, with what Seymour found shown before you confirm",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.3",
-  "name": "Refresh schedule",
-  "description": "Every 15 minutes, hourly, a few times a day or only when opened; less often on cellular; never in quiet hours; per-source refresh rate shown and adjustable with a cadence hint",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.4",
-  "name": "The relay",
-  "description": "Seymour's relay fetches feeds so sites never see your address; feed addresses only, never what you read; your own relay address under Advanced",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.5",
-  "name": "Older than the feed file",
-  "description": "A source's back catalog fetched when you follow it (only new, or the latest N, or everything, chosen per source)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.6",
-  "name": "Feed moves and health",
-  "description": "A moved feed is followed and reported once; health (fine, slow, broken, paused, quiet, moved) on every source; a Fix flow for a broken feed",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.7",
-  "name": "Rules per source",
-  "description": "Mark read on arrival, skip by words, file under, make a task from each new post, and each section's own rules",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.4.8",
-  "name": "Remote service switches",
-  "description": "The relay publishes which outside services are down, closed or over their limit; every copy of Seymour pauses that service with a plain notice in Needs attention, with no app update and no user data",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.5",
-  "name": "Taxonomy",
-  "description": "One taxonomy, seen two ways: categories with subcategories, and tags. The panel's Taxonomy tab and File under are the same tree",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.5.1",
-  "name": "Categories and subcategories",
-  "description": "What something is about, inherited from its source and changeable per item; a source is filed by dragging it onto a category",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.5.2",
-  "name": "Tags",
-  "description": "Yours, shared with Tasks; a tag gathers favorites across sections (3.4). Hashtags are the source's metadata and are a separate column",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.5.3",
-  "name": "Cross-section tables",
-  "description": "Choosing a category or tag opens a table of everything filed under it across every section, with a section filter at the top",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.5.4",
-  "name": "Panel tree",
-  "description": "Categories collapse to subcategories, then to the sections that have items filed there, with counts; filter box, collapse and expand, drag to re-nest",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6",
-  "name": "Tables and views",
-  "description": "Each section has its own table with its own columns and views; every table searches, sorts and filters",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.6.1",
-  "name": "Columns",
-  "description": "Every column sortable, filterable, hideable and draggable, with a per-section default set",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.2",
-  "name": "Default filters",
-  "description": "Articles, Forums, Social, Podcasts and Videos open to unread (unplayed, unwatched); Events to upcoming; Tasks to not completed; Projects to open",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.3",
-  "name": "Views menu",
-  "description": "Saved searches, smart lists, an author, a series or a collection, each with its count; any view can be a Home widget; Open as a table",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.4",
-  "name": "Right-click and long-press",
-  "description": "A menu on every section, category, tag, source, row and column header, with the standard actions plus each section's own",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.5",
-  "name": "Drag everywhere",
-  "description": "Rows onto categories, tags, Saved or Tasks; sources onto categories; columns to reorder; sections and panel entries into your order",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.6",
-  "name": "Bulk actions",
-  "description": "Select many rows and act once, with undo",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.6.7",
-  "name": "Empty states",
-  "description": "An empty table shows that section's Add and a line on what the section is for",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.7",
-  "name": "Add",
-  "description": "Two levels: the Add in every header takes a link, a handle or a name and opens the right section's sheet; a section's own Add opens its sheet directly",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.7.1",
-  "name": "One sheet, two choices",
-  "description": "Follow a source, or add one item from a link, in the section's own words. No write-it-yourself option",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.7.2",
-  "name": "Added items",
-  "description": "Carry an Added badge and sit under their source, or under Added by you; the link path offers to follow the source too",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.7.3",
-  "name": "Share sheet",
-  "description": "Add to Seymour from the phone's share sheet favorites the item, adds it under its source or Added by you, and offers a tag",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8",
-  "name": "One player, one Up next",
-  "description": "Anything playable (an episode, a video, an article read aloud) goes into the same Up next; Podcasts' and Videos' queue views are slices of it",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.8.1",
-  "name": "Mini-player",
-  "description": "At the foot of every screen, above the phone's bottom bar: play, skip back and forward with your intervals, speed, the chapter name, progress, Up next",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8.2",
-  "name": "Up next",
-  "description": "Play all, add to top or bottom, drag to reorder, total time, per-source auto-queue (top, bottom, never), Continue first; autoplay moves down the list whatever the medium",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8.3",
-  "name": "I have N minutes",
-  "description": "One Home button and widget that assembles a mix across sections for the time you have; each section's Fits in is its slice",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8.4",
-  "name": "Continue",
-  "description": "Whatever is partway, with a progress bar and time left, on Home and in each section",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8.5",
-  "name": "Count as finished when…",
-  "description": "One name for the setting in every section: read at the end or on scroll; played at 95%; watched at 90%; a thread when you reach the last reply; each section's own default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.8.6",
-  "name": "Playback carries on",
-  "description": "Across screens and with Seymour closed, with headphone and lock-screen controls",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.9",
-  "name": "Favorites and Moments",
-  "description": "Favorite is the one verb for keeping anything; a Moment is a note attached to a place in anything",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.9.1",
-  "name": "Favorite everywhere",
-  "description": "On every row (the heart column), in every reader and player, on right-click, with the s key, by dragging onto Saved, from the share sheet; Unfavorite has undo",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.9.2",
-  "name": "Protected",
-  "description": "A favorite is never auto-archived, hidden by an Older-than rule, or deleted when its source is unfollowed or its feed drops it",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.9.3",
-  "name": "Done",
-  "description": "Any favorite can be marked Done; Done favorites leave the default Favorites filter but stay favorites",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.9.4",
-  "name": "Moments",
-  "description": "Highlights, timestamped bookmarks, item notes, event notes and account notes are one thing, with one Notes view (3.5), one search index and one Markdown export; a task can link to a moment in any medium",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.10",
-  "name": "People",
-  "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; their work surfaces in every section",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.11",
-  "name": "Also in, Also by them",
-  "description": "One mechanism for duplicates and cross-posts in every section, and one block of related sources on every source page",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.11.1",
-  "name": "Also in",
-  "description": "The same item from two sources, or cross-posted to two boards or networks, shows once with \"also in\"",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.11.2",
-  "name": "Also by them",
-  "description": "Related sources discovered from a source's links (a show's blog and channel, a channel's podcast, an account's site), with Also follow",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.12",
-  "name": "Muted words",
-  "description": "One list for the whole app, each word with a scope (everywhere, or chosen sections) and an optional expiry; matching items fold to one line rather than vanish",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.13",
-  "name": "Occasions",
-  "description": "Anything with a date can become an event: dates in posts, premieres and streams, podcast schedules, anniversaries of favorites. Events owns the switches",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.14",
-  "name": "Reader",
-  "description": "A clean reading view shared by every section that has text",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.14.1",
-  "name": "Typography and theme",
-  "description": "Font, size, line width, line height, justify; paper, sepia and dark reader themes",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.14.2",
-  "name": "Images",
-  "description": "Wi-Fi only, always or tap to load; alt text as caption; full-screen images",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.14.3",
-  "name": "Links",
-  "description": "Seymour's preview, the reader for articles, or the browser, with a per-domain list",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.14.4",
-  "name": "Listen",
-  "description": "Any text read aloud in the player bar with the voice and rate you choose; Listen later queues it",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.14.5",
-  "name": "Translate",
-  "description": "On request, with the device's translation; never through Seymour's servers",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.14.6",
-  "name": "Selection bar",
-  "description": "Highlight, Note, Copy quote, Search Seymour, Add Task from any selection, on phones too",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.15",
-  "name": "Keyboard",
-  "description": "Keyboard everywhere, with ? showing the current screen's keys first",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.15.1",
-  "name": "Panel and tables",
-  "description": "1 to 9 for the first nine entries, g then a letter, / for search, j and k for next and previous, Enter opens, r refreshes, s favorites, x selects",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.15.2",
-  "name": "Players",
-  "description": "The video player keeps j, k and l as YouTube uses them, plus space, arrows, f, t, p and c",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.15.3",
-  "name": "Rebinding",
-  "description": "Change any key from Settings",
-  "release": "Later",
-  "group": false
- },
- {
-  "id": "0.16",
-  "name": "Appearance and accessibility",
-  "description": "Calm by default, with every option in Settings (12.3, 12.14)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.16.1",
-  "name": "Themes",
-  "description": "Light, dark and system, an accent color, density, base text size, animations",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.16.2",
-  "name": "Accessibility",
-  "description": "WCAG 2.2 AA; reduced motion; high contrast; large controls; labels on icon buttons; focus ring always visible; tap target size; long-press duration; screen-reader hints; separate text sizes for the app, the reader and transcripts",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.17",
-  "name": "Language",
-  "description": "American English throughout, checked by an automated test; date, time and number formats follow the device or your choice",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.17.1",
-  "name": "More languages",
-  "description": "Interface translations as they are made",
-  "release": "Later",
-  "group": false
- },
- {
-  "id": "0.18",
-  "name": "Security and privacy",
-  "description": "The sanitizer, the page's security policy, tracker stripping and no telemetry",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "0.18.1",
-  "name": "Tracker stripping",
-  "description": "Tracking parameters removed from links and tracking pixels from items",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.18.2",
-  "name": "What leaves your device",
-  "description": "A plain summary in Settings, plus an optional requests log of the last 100 outside requests, off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "0.18.3",
-  "name": "Keys on the device",
-  "description": "Your own API keys and tokens stored encrypted on the device and shown masked; private feed tokens the same",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1",
-  "name": "Widgets",
-  "description": "Turn off, drag into your order, size one to three columns on desktop; one column on a phone, collapsing to a header with a count; every widget links to the table it summarizes",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "1.1.1",
-  "name": "Needs attention",
-  "description": "Only when something is wrong: one line each with Look or Fix",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.2",
-  "name": "Continue",
-  "description": "Episodes and videos partway through, with a progress bar, \"12 min left\" and a time total",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.3",
-  "name": "Up next",
-  "description": "The queue in order, with play-all, a count and a time total; hidden when empty; media badges",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.4",
-  "name": "Tasks",
-  "description": "Overdue, then due today, then the next few days; a checkbox to complete; the post each came from; Add Task; an optional Today planning widget",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.5",
-  "name": "Coming up",
-  "description": "Events in the next seven days by day, with conflicts, Going and Add to calendar",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.6",
-  "name": "Section counts",
-  "description": "A tile per section with its count and what it counts; tap opens the table at its default filter",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.7",
-  "name": "Newest",
-  "description": "The latest items across every section with section and source, and a \"since you last looked\" line",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.8",
-  "name": "Per section",
-  "description": "One widget per section in its natural form (thumbnails, play rows, agenda); off by default except Videos and Podcasts",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.9",
-  "name": "Recent favorites",
-  "description": "The last few favorites and how many are waiting; a By tag widget; an optional Notes widget",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.10",
-  "name": "By category",
-  "description": "Unread per top-level category as a small bar chart; off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.11",
-  "name": "Stats",
-  "description": "This week: arrived, read, listened, watched, time spent, busiest sources; Where did my time go; off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.12",
-  "name": "Quick add",
-  "description": "The paste-anything box on Home; off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.13",
-  "name": "I have N minutes",
-  "description": "The cross-section mix for the time you have (0.8.3)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.1.14",
-  "name": "Car mode",
-  "description": "Big controls for the player as a widget and a page",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2",
-  "name": "Behavior",
-  "description": "Refreshes on its own with \"Updated 2 min ago\" and pull-to-refresh on a phone; an offline marker; a Today line under the title",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "1.2.1",
-  "name": "Order by time of day",
-  "description": "Optional: Tasks and Coming up first in the morning, Continue and Up next in the evening",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2.2",
-  "name": "Catch up",
-  "description": "One button that marks everything new as read, with undo",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2.3",
-  "name": "Nothing new",
-  "description": "A pleasant empty state, and empty states on every widget that say what to do",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2.4",
-  "name": "Filtered and duplicated widgets",
-  "description": "A widget can take a category, tag or source and be duplicated; a right-click menu (size, move, filter, duplicate, hide)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2.5",
-  "name": "Layout per device",
-  "description": "Customize on Home and in Settings (switches, order, size, Reset); Copy to my other devices; an Opening screen setting (Home or any section)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "1.2.6",
-  "name": "Keyboard",
-  "description": "j and k, Enter and r on Home",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.1",
-  "name": "The box",
-  "description": "One field, large on the Search screen and in every header (/ focuses it), searching as you type, with recent searches under the empty box and suggestions for matching sources, categories and tags",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "2.2",
-  "name": "Results",
-  "description": "In groups, newest first",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "2.2.1",
-  "name": "In your library",
-  "description": "Every section, grouped by section with counts and filter chips, matching words highlighted with a line of context",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.2.2",
-  "name": "Your things",
-  "description": "Sources, categories, tags, views, Saved and Tasks that match, as chips",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.2.3",
-  "name": "Things you could add",
-  "description": "Feeds found by name through the relay, each with Follow and its section; a pasted link recognized at once; a link to one article or video saved without following its source; a feed already followed says so",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.2.4",
-  "name": "Make a task",
-  "description": "Add Task from the words typed (Shift+Enter too), parsed like Tasks' quick add",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.3",
-  "name": "Power",
-  "description": "The tables' filter toolbar and search operators",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "2.3.1",
-  "name": "Operators",
-  "description": "source:, tag:, in:videos, before:, after:, is:unread, is:saved and quotes, with a Help link; dates in words (yesterday, last week, in October)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.3.2",
-  "name": "Whole posts",
-  "description": "Text, show notes, descriptions, transcripts, captions, chapter titles and your notes, offline for what is on the device; hits in audio and video jump to the moment",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.3.3",
-  "name": "Typo tolerance",
-  "description": "Stems and Did you mean",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.3.4",
-  "name": "Save a search",
-  "description": "As a view in Search's Views menu; Open as a table is what saving does",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.3.5",
-  "name": "A table's own search",
-  "description": "Stays in that table, with Search everything for this beneath it; find in page inside an open post",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "2.4",
-  "name": "Behavior",
-  "description": "Enter opens the first result, arrows move, results open in place and Back returns to the spot; results are table rows, so drag and right-click work; an empty result offers the next step; recent searches kept on the device with a Privacy switch",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.1",
-  "name": "The Saved screen",
-  "description": "Header with the total, how many are Done and storage used; section tiles with count, newest favorite and unread among favorites; Recent favorites (the last ten, with section badges); By tag and By category tiles; Notes; a Dusty view",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.1.1",
-  "name": "Panel count",
-  "description": "Favorites not Done; a setting switches to all",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.1.2",
-  "name": "Dusty",
-  "description": "Off by default: favorites untouched for 90 days, with Done or Unfavorite in one tap",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.2",
-  "name": "Favorites per section",
-  "description": "Each section's table has a Favorite column and a Favorites filter with that table's columns and views; Articles' reading list is its Favorites filter",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.3",
-  "name": "Done",
-  "description": "Show done brings Done favorites back; a Done column and a Done on date; finishing something offers Done once, per section setting",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.4",
-  "name": "By tag and by category",
-  "description": "No Collections: a hand-picked set across sections is a tag on favorites, since tags are shared with Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.4.1",
-  "name": "Tag tiles",
-  "description": "Tags that have favorites, with count and section mix, opening that tag's favorites across sections",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.4.2",
-  "name": "Tags, lightly",
-  "description": "An optional note and date on a tag's page; drag order within a tag's favorites; Share and Export a tag's favorites as a unit; an optional clear-30-days-after-Done rule per tag",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.4.3",
-  "name": "Category tiles",
-  "description": "Favorites by category, inherited from the source",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.5",
-  "name": "Notes (Moments)",
-  "description": "Every highlight, timestamped bookmark, item note, event note and account note in one table: the note or quote, what it is on, section, kind, when, tags",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.5.1",
-  "name": "Acting on notes",
-  "description": "Tap jumps to the moment; Search covers them; Add Task from any note; Copy quote; a Why I saved it note on any favorite",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.5.2",
-  "name": "Export",
-  "description": "All or a selection as Markdown with links back",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "3.6",
-  "name": "Import and export",
-  "description": "Import a browser bookmarks file or a Pocket, Instapaper, Raindrop or Omnivore export, each link a favorite under Added by you with the section guessed; export favorites, a section's or a tag's as an HTML bookmarks file, Markdown, CSV or JSON; print a tag's favorites",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.7",
-  "name": "From outside",
-  "description": "The phone's share sheet (0.7.3); a browser extension and bookmarklet do the same on desktop",
-  "release": "Later",
-  "group": true
- },
- {
-  "id": "3.8",
-  "name": "Menus and drag",
-  "description": "Section tile: Open, Mark all done, Export. Tag tile: Open, Rename, Color, Set a date, Add a note, Share, Export. Any row: Favorite or Unfavorite, Done, Tag…, Add a note. Drag rows onto tag tiles and onto Saved",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "3.9",
-  "name": "Settings for Saved",
-  "description": "Keep offline rules per section; show Done by default or not; offer Done when finished, per section; what the badge counts; share-sheet default",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "4.1",
-  "name": "The Projects table",
-  "description": "Project, Area, Open, Progress, Due, Next task, Status; a Cards view; archived shown on request; nested projects with rolled-up progress",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "4.2",
-  "name": "A project's page",
-  "description": "Name, area (new areas inline), due, color, status, sections, notes, its tasks by section, Add Task, Save as a template, Archive, Delete (tasks kept)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "4.2.1",
-  "name": "Sections and nesting",
-  "description": "Sections inside a project; projects nest two deep; Areas (Home, Work, Hobbies) group projects, optional",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "4.2.2",
-  "name": "Project notes",
-  "description": "Hold links, favorites and files",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "4.2.3",
-  "name": "Health",
-  "description": "A completions sparkline and a stalled mark after two quiet weeks",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "4.2.4",
-  "name": "Task defaults per project",
-  "description": "Priority, tags, section and estimate for new tasks",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "4.3",
-  "name": "Templates",
-  "description": "A project or task saved and made again with relative dates; placeholders that ask a question",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "4.4",
-  "name": "Archive",
-  "description": "Done or archived projects keep their tasks; archive rules of 30, 90 or 365 days or never; archived stays searchable",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "4.5",
-  "name": "Labels",
-  "description": "Add Project everywhere; Convert to project on any task",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.1",
-  "name": "A task",
-  "description": "Title; notes; status (open, doing, waiting with a waiting-on note, done, dropped); due with or without a time, a start date that hides it until then, someday; priority (none to urgent); an estimate; project and section; tags; a checklist of subtasks; a repeat rule; reminders; links to the posts, sources or events it came from; attachments and web links; history. Every one is a column to show, sort, group and filter by",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.1.1",
-  "name": "The task form",
-  "description": "Title; Complete, Favorite, Start timer, Focus; every field above; Duplicate, Convert to project, Delete; natural-language edits in the title",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.1.2",
-  "name": "Blocked by",
-  "description": "A task that cannot start until another finishes dims, shows the blocker, is skipped by Focus and wakes when the blocker is done",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2",
-  "name": "Where tasks come from",
-  "description": "From a post, from quick add, from a checklist, from outside, from templates",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.2.1",
-  "name": "From a post",
-  "description": "Add Task on any post, prefilled by kind: Read (with the estimate from its length), Watch, Listen, Read the thread, Look at, Prepare for (due the day before an event); the link back is kept and the post shows the task's status with Add another",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.2",
-  "name": "Quick add",
-  "description": "Plain words at the top of Tasks and from Add everywhere: \"Order sharpening stones Friday 5pm !high #shop ~20m @Workshop every month\" sets due, time, priority, tag, estimate, project and repeat, shown as chips before Enter",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.3",
-  "name": "From a checklist",
-  "description": "Select lines in an article, Make tasks",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.4",
-  "name": "From a moment",
-  "description": "A task from a transcript line, a chapter, a timestamp or a highlight keeps the quote and the timestamp",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.5",
-  "name": "From outside",
-  "description": "The share sheet; pasting a list of lines; importing CSV, Todoist, Things, TickTick and Microsoft To Do exports, plain text and Markdown checklists",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.6",
-  "name": "By rule",
-  "description": "A task from each new post of a source, off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.2.7",
-  "name": "A live link",
-  "description": "The task's post stays live: updates and removals shown; event tasks move with the event",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.3",
-  "name": "Dates, repeats and reminders",
-  "description": "Relative dates in quick add; time zones follow the device unless a task is pinned to one",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.3.1",
-  "name": "Repeats",
-  "description": "Daily, weekdays, weekly, every two weeks, monthly, yearly, specific weekdays, the 2nd Tuesday, Custom (every N days, weeks with chosen weekdays, months on the same day or the nth weekday, years); from completion or from the date; ends never, after N or on a date; skip one; edit one or all future; a sentence reading the rule back and a preview of the next five dates",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.3.2",
-  "name": "Reminders",
-  "description": "At a time, before due, on start; several per task; snooze; opt-in notifications, one notice, no nagging; quiet hours",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.3.3",
-  "name": "Overdue and snooze",
-  "description": "Roll to today or leave marked (default); Snooze to tomorrow, next week or a date keeps the original due in history",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.4",
-  "name": "Views",
-  "description": "Table, List, Board (by status, project, priority or due day), Calendar (month and week beside Events, drag to reschedule), Timeline for dated projects, Focus (one task with its notes, checklist, linked post and a timer); remembered per device",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.4.1",
-  "name": "Grouping",
-  "description": "Project, due date, priority, tag, status, source section, none, in any view",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.4.2",
-  "name": "Smart lists",
-  "description": "Today, Overdue, Upcoming, Anytime, Someday, Waiting, Doing, Completed, From posts, in the Views menu; any filter saved as your own",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.4.3",
-  "name": "Today planning",
-  "description": "Build today's list by dragging, with the estimate total; time blocking from the Calendar's day view, the estimate setting the block",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.4.4",
-  "name": "Weekly review",
-  "description": "Off by default: stale tasks, no-date tasks, projects with nothing next",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.5",
-  "name": "Doing the work",
-  "description": "Timer and estimates with time logged against estimates and totals per project and week; batch editing with undo; completion flows back (finishing Read offers to mark the article read or favorite it)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.5.1",
-  "name": "Keyboard",
-  "description": "n, Enter, space, d, p, m, s, /, j, k, x, Delete, in the ? sheet",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.5.2",
-  "name": "Drag everywhere",
-  "description": "Between projects and sections, onto calendar dates, across Board columns, into subtasks, onto panel tags or categories, from any post",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.5.3",
-  "name": "Right-click",
-  "description": "Complete, Start timer, Edit, Set due (Today, Tomorrow, Next week, Pick), Set start, Priority, Move to project, Add tags, Make a subtask of, Add a dependency, Convert to project, Duplicate, Open the post, Delete",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.5.4",
-  "name": "Small celebrations",
-  "description": "Completion sounds and a small celebration, off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.6",
-  "name": "Keeping it tidy",
-  "description": "Completed tasks searchable; a Done log by day as a work journal, exportable; history of every change; Trash with undo",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.6.1",
-  "name": "Stats",
-  "description": "Completed per day and week, on-time rate, time logged, busiest projects, from posts versus typed, Where did my time go",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.6.2",
-  "name": "Export",
-  "description": "CSV, JSON, Markdown checklist, iCalendar for dated tasks and an iCalendar subscription URL; print-friendly day or project lists",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "5.7",
-  "name": "On the rest of Seymour",
-  "description": "Panel count: due today or overdue, split on hover; Home's Tasks widget; a Today widget for the phone's home screen when installed",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "5.8",
-  "name": "Settings for Tasks",
-  "description": "Default view, default due time, week start, overdue rule, reminder defaults, smart lists, quick-add help, templates, import and export",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.1",
-  "name": "The table",
-  "description": "Title, Source, Published, Read time, Author, Category, Tags, Favorite, Read state, Fetched, Updated, Word count, Has images, Comments, Kind (post, newsletter issue, liveblog, paywalled); row badges for newsletters, liveblogs and paywalls",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.1.1",
-  "name": "Views",
-  "description": "Table; Rows; Cards; Reader (list left, open article right); Magazine (lead story large, the rest in a grid); Digest (today's unread as headline and first paragraph, marking read as you scroll)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.1.2",
-  "name": "Filters",
-  "description": "The standard toolbar plus read time bands, author, has images, kind, updated since read",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.1.3",
-  "name": "Follow an author",
-  "description": "Across sources, with a view in the Views menu",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2",
-  "name": "Reading",
-  "description": "The reader (0.14) with the full article fetched when the feed gives a summary (Show original; a per-source full text or summary choice)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.2.1",
-  "name": "Progress",
-  "description": "Reading progress kept and shown; long articles reopen where you stopped on any device; archive by reading at 80 percent, optional",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.2",
-  "name": "Next and previous",
-  "description": "By key and swipe; mark read on open, at the end or by hand; Mark read on scroll",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.3",
-  "name": "Table of contents",
-  "description": "In the reader's margin for long articles",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.4",
-  "name": "Highlights and notes",
-  "description": "Moments (0.9.4), listed on Saved; Save as a note and Copy as quote from a selection",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.5",
-  "name": "Related",
-  "description": "Earlier articles from your own library at the end of an article, nothing from outside",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.6",
-  "name": "Actions",
-  "description": "Share, Add Task, Favorite, file, tag, open on the site, print-friendly, Comments when the feed links one, Listen",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.7",
-  "name": "Export",
-  "description": "An article or selection as PDF, Markdown or text with highlights",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.2.8",
-  "name": "Reader keys",
-  "description": "j, k, o, s, h, m, f, t, v, l",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.3",
-  "name": "A reading queue",
-  "description": "Fits in N minutes; Listen later; Favorites as the reading list",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.4",
-  "name": "Tracking and tidying",
-  "description": "Duplicates folded (also in); an Updated mark with a diff; liveblogs refresh in place; paywalled marked; Mark all read by source, day or above this row; an Older than rule hiding old unsaved articles from the default view; keep offline by setting",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.4.1",
-  "name": "Muted words",
-  "description": "Fold posts to one line (0.12)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.4.2",
-  "name": "Reading stats",
-  "description": "Per week, time, sources most and least read, streak, sources never opened with one-tap unfollow",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "6.5",
-  "name": "Sources",
-  "description": "Paste any address and pick among the feeds found; newsletters get a Seymour address with no mail server of Seymour's; a source page (latest, health, cadence, category, rename, mute, unfollow, refresh rate); rules per source",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "6.6",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Open in the reader, Favorite, Listen later, Highlight, Mark everything above read, Mute this source, Hide posts like this",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.1",
-  "name": "The table",
-  "description": "Title, When, Where, Source, Category, Ends, Duration, Tags, Favorite, Going, Reminder, Recurring, Cost, Organizer, Status (confirmed, canceled, rescheduled, moved online), Added to calendar, Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.1.1",
-  "name": "Views",
-  "description": "Table; Agenda by day (the phone default); Week; Month with dated tasks beside events; Map; Cards; a year grid and On this day; Free this weekend",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.1.2",
-  "name": "Filters",
-  "description": "Upcoming only (default), date range, time of day, weekday or weekend, where (place, distance, online), free only, going or maybe, recurring, status, kind, Past",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2",
-  "name": "An event's page",
-  "description": "Header with a map snippet, directions and a countdown; description, links, tickets, image, people named; share and .ics export",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.2.1",
-  "name": "Add to calendar",
-  "description": "The device calendar or .ics, with a setting for which, and auto-add for Going; Add to Google Calendar and Add to Outlook links",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.2",
-  "name": "Going, Maybe, No",
-  "description": "With a note; Going adds to Coming up, offers a reminder and a Prepare task; registered or ticket-bought tracking with the confirmation link and open or close reminders; invite others by text, link or .ics and note who is coming",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.3",
-  "name": "Reminders",
-  "description": "Opt-in; a leave-by reminder with travel time when you allow location; quiet hours",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.4",
-  "name": "Changes and conflicts",
-  "description": "Conflicts marked; changes marked and listed in Needs attention if you were going, old time kept",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.5",
-  "name": "Recurring",
-  "description": "Events with their rule, one or all, a series followable on its own; series intelligence (attendance, an offer to hide a series you never attend)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.6",
-  "name": "Tasks from events",
-  "description": "Prepare for, Travel when there is an address; Plan this day opens Tasks' Day view with the event blocked in",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.7",
-  "name": "Past events",
-  "description": "Kept with You went and notes; last year this week",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.2.8",
-  "name": "Weather",
-  "description": "A weather line for outdoor events, off by default, from a source you choose",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.3",
-  "name": "Sources",
-  "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.3.1",
-  "name": "A calendar's page",
-  "description": "Coming events, how far ahead it publishes, time zone, default category and reminder, color; rules per calendar (mark all Going, file under, skip by words, Prepare task from each)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.3.2",
-  "name": "Follow a place",
-  "description": "A venue or a town and the calendars it publishes",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.3.3",
-  "name": "Time zones",
-  "description": "Kept and shown in yours",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.3.4",
-  "name": "Occasions",
-  "description": "Podcast schedules, premieres and streams, dates in posts and anniversaries of favorites as events, each switchable (0.13)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.3.5",
-  "name": "Also in",
-  "description": "The same event from two calendars folded",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "7.4",
-  "name": "Offline and print",
-  "description": "The next three events kept offline with addresses; a printable agenda for a week or a trip",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.5",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Going, Maybe, Not going, Add to calendar, Remind me, Get directions, Prepare for, Open the source's page, Hide this series; drag onto a Month day to copy at a new time, onto Tasks for a Prepare task",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "7.6",
-  "name": "Counts and Home",
-  "description": "Next seven days in the panel; Coming up by day with conflicts and Going",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.1",
-  "name": "The table",
-  "description": "Title, Forum, Replies (total and new since you read, as 42 · 7 new), Last activity, Started by, Category, Board, Tags, Favorite, Following, Solved, You're in it, Activity (a seven-day sparkline), Muted, Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.1.1",
-  "name": "Views and sort",
-  "description": "Table; List (the phone default); By forum with unread totals and Mark all read inline; sort by last activity, most new replies, newest thread, most replies",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.1.2",
-  "name": "Filters",
-  "description": "Unread (default), followed, threads I'm in, solved or unsolved, forum, board, started by, category, tag, date range, muted, quiet threads hidden per forum",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.2",
-  "name": "A thread's page",
-  "description": "The first post at the top, replies in order, \"New replies start here\" at your last-read point, read replies folded into one bar; OP marked; quotes collapsed with a jump and a \"replied to by 3\" marker; nested replies as an indented tree with collapse per branch; the accepted answer copied to the top with Jump to solution; Reply on the forum opens the site at the right post",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.2.1",
-  "name": "Actions",
-  "description": "Follow, Favorite, Mute, Mark read, Add Task from the thread or from one reply (the task links to that post)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.2.2",
-  "name": "Summarize new replies",
-  "description": "Instead of listing them, per hot thread, on the device",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.3",
-  "name": "How threads stay current",
-  "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Reddit, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.3.1",
-  "name": "Platform detection",
-  "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Reddit, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.3.2",
-  "name": "Full history",
-  "description": "Whole threads from forums with an API (Hacker News through Algolia, Discourse, Lemmy, PieFed, Mbin, Lobsters) before downloading",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.3.3",
-  "name": "Board feeds only",
-  "description": "Posts grouped back into their thread by its link, and the page says \"Earlier replies are on the forum\"",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.3.4",
-  "name": "Also in",
-  "description": "A thread cross-posted to two boards or forums shows once",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.4",
-  "name": "Following and noise",
-  "description": "Follow a thread (new replies float it to the top and count first); auto-unfollow after N quiet days, off by default; mute a thread (kept, not counted); mute a member (replies fold to \"1 hidden reply\"); muted words; thread aging per forum; your member name per forum marks threads you're in",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.4.1",
-  "name": "Follow a member",
-  "description": "Across a forum: their posts surface in a People you follow filter, count as unread, and appear as a child row under the forum in Sources",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.4.2",
-  "name": "Mark read",
-  "description": "On scroll, with \"when I reach the last reply\" as the Forums default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "8.5",
-  "name": "Sources",
-  "description": "A forum's page with its boards and per-board follow toggles, your member name, an activity graph, the platform and what it exposes; follow a whole forum and filter by board as chips, or just one board; Search this forum runs the forum's own search where allowed, with results you can follow without following the forum",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.6",
-  "name": "Add",
-  "description": "Follow a forum: paste any address; Seymour detects the platform (\"Example Forum (Discourse) · 14 boards\") with all boards, pick boards, or a tag or flair, and a preview of the latest five threads. Add one thread: paste a link; it keeps tracking new replies without following the forum. A site with no feed gets \"Seymour can't follow this one\"",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.7",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Follow or Unfollow, Mark read or unread, Mute thread, Mute member, Favorite, Add Task, Reply on the forum, Open on the forum; forums get Mark everything here read and Hide quiet threads; drag onto Tasks, a category or a tag",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.8",
-  "name": "Counts and Home",
-  "description": "Unread threads, with a setting to count only followed threads; Newest and the per-section widget show new-reply counts",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "8.9",
-  "name": "Settings for Forums",
-  "description": "Default sort, mark-read behavior, auto-unfollow days, member name per forum, thread aging threshold, what the badge counts",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.1",
-  "name": "Networks",
-  "description": "Open: Mastodon and the fediverse (Pleroma, Misskey, Akkoma, Pixelfed, Bonfire, GoToSocial), Bluesky (profiles, custom feeds, lists, starter packs), Threads accounts with fediverse sharing on, Tumblr, Pinterest, Flickr, Micro.blog, Nostr. With your own key or login: your own Instagram or Facebook Page (your media only), X (paid API; listed, not promoted). Bring your own bridge (RSS-Bridge or similar, no promises). Not available: TikTok, LinkedIn, Snapchat, accounts you don't own on Instagram or Facebook, Substack Notes; Telegram channels only through a bridge. The empty state and the Add sheet say which work and why the others don't",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.2",
-  "name": "The table",
-  "description": "Post, Account, Network, When, Category, Kind (post, boost, reply, quote, poll, photo, video, link), Boosts, Likes, Replies, Tags, Favorite, Content warning, Language, Alt text, Hashtags, Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.2.1",
-  "name": "Views",
-  "description": "Table; Timeline (cards with media inline; the phone default); Media grid; By account; Conversations (replies folded into one row per thread)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "9.2.2",
-  "name": "Filters",
-  "description": "Unread, network, account, kind (posts only, no boosts, no replies, media only, links only, polls), content warning, language, hashtag, mentions you, date range",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "9.3",
-  "name": "A post's page",
-  "description": "Full text with the content warning collapsed (a setting opens them); media with alt text and a marker when missing; polls with results and a vote link; quote posts nested; the conversation as a tree where the network exposes it; boosts, likes and replies; who boosted it in; edit history; Open on the network",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.3.1",
-  "name": "Hand-offs",
-  "description": "A link card: Read in Seymour opens the Articles reader with Also add to Articles; a date in the post offers Add to Events; translate on request",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "9.4",
-  "name": "Acting on posts",
-  "description": "Read-only by default. Connect your account per network where the API is open (Mastodon, Bluesky): then Like, Boost or Repost, Bookmark on the network, Follow and Reply work from Seymour, and Import who you follow. Without a connection every action opens the network",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.5",
-  "name": "People across networks",
-  "description": "Link accounts into one person (suggested from bios, names and avatars); posts under one name with the network as a badge; cross-posts fold with \"also on\"",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.6",
-  "name": "Noise",
-  "description": "Per account: no boosts, no replies, a daily cap (\"and 14 more\" folded); mute words and hashtags with an optional expiry; mute an account for a day, a week or until a date; hide boosts of accounts you already follow; mark read on scroll; a catch-up line for a busy account with Mark them read",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.7",
-  "name": "Sources",
-  "description": "An account's page: avatar, bio, network and instance, posting rate, lists it is in, your notes, boosts and replies toggles, daily cap, other accounts of the same person, latest posts; hashtags, feeds and lists get the same page; a Threads account shows whether sharing is on",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.8",
-  "name": "Add",
-  "description": "Follow an account (a handle or profile address; network detected; profile, bio and posting rate shown first). Follow a hashtag, feed or list (Mastodon tags on an instance, Bluesky feeds, lists and starter packs, Tumblr tags, Pinterest boards, Flickr groups). Add one post from a link. More ways: connect your own Instagram or Facebook Page, add an X API key with the cost stated, add a bridge you host, import who you follow",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.9",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Open on the network, Mute for a day or a week, No boosts from this account, Add to Articles, Add to Events, Copy link, Translate; with a connected account, Like, Boost, Follow",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.10",
-  "name": "Counts and Home",
-  "description": "Unread posts, with a setting to count posts only; the per-section widget shows media cards; Newest shows the network badge",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "9.11",
-  "name": "Settings for Social",
-  "description": "Content warnings open or closed; boosts and replies defaults; daily cap default; autoplay video (off or Wi-Fi only); media quality; alt text reminder; mark read on scroll; connected accounts; language filter",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.1",
-  "name": "The table",
-  "description": "Episode, Show, Published, Length, Category, Progress, Played, Downloaded, Season and number, Kind (full, trailer, bonus), Chapters, Transcript, People, Tags, Favorite, Explicit, Size, Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.1.1",
-  "name": "Views",
-  "description": "Table; List (the phone default); By show with unplayed counts and Play newest; Queue (its slice of Up next); Grid of artwork tiles",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.1.2",
-  "name": "Filters",
-  "description": "Unplayed (default), in progress, downloaded, show, length bands, date, kind, has transcript, has chapters, season, favorites",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2",
-  "name": "The full player",
-  "description": "Artwork, tappable chapters, a synced transcript you can search and tap to jump, show notes with links, people, speed per show, skip silence, volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend), bookmark a moment with a note, Add Task from this moment, share with a timestamp, car mode",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.2.1",
-  "name": "Smart resume",
-  "description": "Rewinds a little, more after a long break; position remembered per episode",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2.2",
-  "name": "Headphone controls",
-  "description": "Lock-screen and headphone controls mapped; double-tap skips a chapter when there are chapters",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2.3",
-  "name": "Ad-skip memory",
-  "description": "Per show, opt-in, offered after you skip the same stretch repeatedly; skip intro and outro seconds per show",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2.4",
-  "name": "Even out the volume",
-  "description": "Per show",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2.5",
-  "name": "Clips",
-  "description": "Clip a moment to a shareable range",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.2.6",
-  "name": "Transcript view",
-  "description": "As a primary view with adjustable text size, chapter images with alt text, and a find box over the transcript",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.3",
-  "name": "Up next and downloads",
-  "description": "The shared queue (0.8.2) and downloads (0.3.2) with per-show rules; one picker per show for new episodes (Notify, Queue top, Queue bottom, Download, Appear)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.4",
-  "name": "Noise",
-  "description": "Skip trailers and bonus episodes per show, mute words, hide episodes longer than N hours, keep only the newest N unplayed per show (archived, never deleted; favorites and in-progress kept), mark played at 95% (adjustable)",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.4.1",
-  "name": "Quiet feeds",
-  "description": "Detected with an offer to archive; duplicate episodes folded with the position kept",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.5",
-  "name": "A show's page",
-  "description": "Artwork, description, host, website, cadence, episode and unplayed counts, seasons with Listen from the start, your rating and notes, per-show settings, people (hosts and regular guests; follow a person across shows), a video version on Videos (also on), a Listened tab, feed health details (chapters, transcripts, people, funding), a storage card, a plain Support this show link when the feed carries one (no payments through Seymour), Also follow the show's blog into Articles and its channel into Videos; private feeds show as locked",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.5.1",
-  "name": "Most-listened episodes",
-  "description": "From the open podcast index for a show you already follow, off by default and labeled: the one outside recommendation in Seymour",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "10.6",
-  "name": "Add",
-  "description": "Follow a show: paste a feed, Apple Podcasts, Spotify or Pocket Casts link, or type a name; Seymour searches the open podcast index and shows artwork, description, frequency and the latest episodes; choose whether past episodes arrive as unplayed; private feeds work the same. Add one episode from a link (an episode page or a direct audio file) with Also follow the show. More ways: import and export OPML",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.7",
-  "name": "Notes and search",
-  "description": "One note per episode plus timestamped bookmarks, exportable as Markdown; Search covers transcripts, show notes and chapter titles with hits that jump to the moment; a task from a transcript line keeps the quote and timestamp",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.8",
-  "name": "Stats and history",
-  "description": "Listening time this week and month, shows most listened to, time saved by speed and silence skipping, streak; Recently played in More",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.9",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Play, Play next, Add to Up next, Mark played or unplayed, Download or Remove download, Share at this moment, Open the episode page, Skip this show's trailers; drag onto Up next, Tasks, a category or a tag",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.10",
-  "name": "Counts and Home",
-  "description": "Unplayed episodes; Continue and Up next with time left; car mode as a widget",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "10.11",
-  "name": "Settings for Podcasts",
-  "description": "Default speed, skip intervals, skip silence, volume boost, sleep timer default, downloads, mark-played threshold, auto-queue default, notify on new episodes, headphone controls, car mode",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.1",
-  "name": "Platforms",
-  "description": "YouTube (channel and playlist feeds need no key; name search and full playlists use the API with the quota applied for), PeerTube, Vimeo (feeds per user, channel and showcase), Odysee, Twitch (live and VODs through its API), Kick (limited). Not available: TikTok, Instagram Reels, Nebula, streaming services. Playback uses each platform's embedded player and follows its rules",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.2",
-  "name": "The table",
-  "description": "Video, Channel, Published, Length, Category, Progress, Watched, Kind (video, short, live, premiere, upcoming), Platform, Views, Captions, Chapters, Playlist, Tags, Favorite, Quality, Downloaded (where allowed), Tasks",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.2.1",
-  "name": "Views",
-  "description": "Table; Grid (the phone default); List; By channel with unwatched counts and Play newest; Up next (its slice of the queue); Live and upcoming with Remind me; a Shorts strip, off by default",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.2.2",
-  "name": "Filters",
-  "description": "Unwatched (default), in progress, channel, length bands, kind (hide Shorts on by default; only Shorts; live; premieres), platform, has captions, has chapters, playlist, favorites",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.3",
-  "name": "The player",
-  "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where storyboards exist; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.3.1",
-  "name": "Resume",
-  "description": "Position remembered, smart resume, and the platform's own history too, taking the later position and saying which",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.3.2",
-  "name": "SponsorBlock",
-  "description": "Skip sponsor segments from the community list, opt-in, off by default, YouTube and PeerTube only",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.3.3",
-  "name": "Hover previews and data saver",
-  "description": "Hover previews on desktop on Wi-Fi (off with reduced motion); a data saver that forces 480p and stops previews and autoplay on cellular",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.3.4",
-  "name": "Blocks explained",
-  "description": "Region, age, embedding, members-only and paid content shown as locked rows or explained with Open on the platform, never fetched",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.4",
-  "name": "Live and upcoming",
-  "description": "Live streams get a Live badge and move to the top while on; premieres and scheduled streams show the start time with Remind me and Add to Events; when a stream ends its VOD replaces it in place with the position carried over; reminders as timed tasks if wanted; a Live now line on Home",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.5",
-  "name": "Noise",
-  "description": "Hide Shorts per channel or everywhere, skip premieres and trailers per channel, hide videos longer or shorter than N, mute words, keep only the newest N unwatched per channel (archived, never deleted), a daily cap per prolific channel, mark watched at 90%",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.5.1",
-  "name": "Imported history",
-  "description": "Mark watched from an imported YouTube watch history so a new channel doesn't flood in as unwatched",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.5.2",
-  "name": "Series and duplicates",
-  "description": "Series detection (Part 3, Episode 12) with Watch in order; duplicate uploads folded; related videos only from what you already follow",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "11.6",
-  "name": "A channel's page",
-  "description": "Banner, description, platform, upload rate and a learned upload schedule grid, video and unwatched counts, playlists (follow one on its own), live schedule, per-channel settings (speed, Shorts, premieres, auto-queue, quality, notifications, cap), people, Also follow (the channel's podcast or blog), notes and rating, a Watched tab, a Support link when the channel publishes one, feed health; Collections of channels as an Up next source",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.7",
-  "name": "Add",
-  "description": "Follow a channel or playlist: paste any YouTube, PeerTube, Vimeo, Odysee or Twitch link (a video link resolves to its channel) or type a name to search; the channel, upload rate and latest videos shown first, with Shorts and lives included or not and only new videos or the latest N. Add one video from a link with Also follow the channel. More ways: import YouTube subscriptions (OPML or Google Takeout), import and export OPML, connect Twitch for follows and live alerts",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.8",
-  "name": "Transcripts and notes",
-  "description": "Captions as a readable, searchable transcript with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.9",
-  "name": "Downloads",
-  "description": "Where allowed (PeerTube, Vimeo) with podcast-style rules; a plain Not downloadable here on YouTube rows; Wi-Fi only",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.10",
-  "name": "Menus and drag",
-  "description": "The standard menu plus Play, Play next, Add to Up next, Mark watched or unwatched, Picture in picture, Remind me, Share at this moment, Open on the platform, Hide this channel's Shorts; drag onto Up next, Tasks, a category or a tag",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.11",
-  "name": "Counts and Home",
-  "description": "Unwatched videos (Shorts excluded when hidden); Continue, Up next and Live now; comments count and link only, never loaded",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "11.12",
-  "name": "Settings for Videos",
-  "description": "Default quality (auto, data saver, highest), default speed, autoplay next, picture in picture on leaving, hide Shorts, mark watched at, keep newest N, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for live and premieres, Wi-Fi only for downloads, the shortcuts sheet",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.1",
-  "name": "Overrides",
-  "description": "A Playback or Reading default can be overridden per section and, where it makes sense, per source; a row shows Default (1.0×) when inherited, with Reset to default and a Where this applies line",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.2",
-  "name": "General",
-  "description": "Opening screen; language; date and time format; week starts on; confirmations; undo duration; refresh schedule; catch-up rules per section; badge rules (counts on the app icon and which sections count); Bring your stuff again",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.3",
-  "name": "Appearance",
-  "description": "Theme, accent, density, base text size, panel collapsed by default on desktop, labels on icons, animations",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.4",
-  "name": "Reading",
-  "description": "Reader typography and theme, images, link handling, text-to-speech voice and rate, Count-as-read default for Articles",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.5",
-  "name": "Playback",
-  "description": "Default speed, skip intervals, skip silence, volume boost, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, picture-in-picture on leaving, data saver on cellular, downloads on Wi-Fi only, captions language fallback order",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.6",
-  "name": "Sections",
-  "description": "One row per section opening its settings card, plus Defaults when adding per section (category, refresh rate, boosts and replies, Shorts and lives, past episodes, auto-queue, notifications) and where single items land",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.7",
-  "name": "Notifications",
-  "description": "One center listing everything Seymour could send, grouped by section, each on or off and how (badge, system notification, or the daily digest); per-source notifications listed here with one switch each; urgent now and the rest in a digest at a time you pick; quiet hours shared with Events; sounds; permission status; a log of recent notifications. Nothing on by default except reminders you set",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.8",
-  "name": "Connections",
-  "description": "Everything that talks to the outside, each with what it is for, status, granted scopes (with Reduce where the API allows) and Disconnect: the relay, Mastodon, Bluesky, Twitch, your Instagram or Facebook Page, an X key, bridges you host, the open podcast index, SponsorBlock, weather, location, translation on device; What leaves your device; the optional requests log",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.8.1",
-  "name": "Shared and personal keys",
-  "description": "Seymour's relay holds its own keys for the services on the Services tab, limited per device; your own key lifts the limits",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "12.9",
-  "name": "Sync and devices",
-  "description": "Local-first, no Seymour accounts; sync through your own cloud storage (13) with the optional passphrase; what syncs as switches; sync on cellular; device-only mode; last sync and status; conflicts; devices with Remove; disconnect with Clear on disconnect choices",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.10",
-  "name": "Storage",
-  "description": "Total by kind (article text, images, audio, video, transcripts index, thumbnails, the library) and by section and source; Keep offline rules; keep newest N downloaded per section as a ceiling; auto-clean (downloads of finished items after a day, a week or never; thumbnails older than a month); low-space behavior; Clear thumbnails, Clear transcripts index, Clear everything downloaded except favorites; a warning threshold",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.11",
-  "name": "Import and export",
-  "description": "OPML in and out by section; YouTube Takeout; podcast OPML; calendar links; task-app exports; bookmarks (browser file, Pocket, Instapaper, Raindrop, Omnivore); notes as Markdown; iCalendar feeds for dated tasks and Going events; the whole library as a backup and Restore; settings export and import",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.11.1",
-  "name": "Switcher imports",
-  "description": "One-step import from Feedly, Inoreader and NetNewsWire (OPML)",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "12.12",
-  "name": "Privacy",
-  "description": "Where things live; what the relay sees; recent searches switch; no telemetry; optional anonymous crash reports, off; Clear history per kind (searches, playback, watched, reading progress); Clear all data on this device; Disconnect the cloud and remove Seymour's folder there; links to the Privacy policy and Terms",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.13",
-  "name": "Keyboard",
-  "description": "The full map grouped by screen, as the ? sheet",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.14",
-  "name": "Accessibility",
-  "description": "Text sizes for the app, the reader and transcripts; reduced motion; high contrast; captions size and background; transcript as the primary view; large controls; labels on icon buttons; focus ring; long-press duration; tap target size; screen-reader hints",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.15",
-  "name": "Advanced and About",
-  "description": "Advanced (collapsed): relay address, request timeout, max items kept per source, developer log. About: version and what's new, licenses (AGPL-3.0), report a problem, Diagnostics (relay reachability, service worker version, storage quota), and the plain promise: no ads, nothing sold about you, and if a premium tier ever exists Seymour will say so plainly",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.16",
-  "name": "Housekeeping",
-  "description": "A Changed from default filter with Reset each; settings history (the last 20 changes, with undo); Export and Import settings; Copy to my other devices",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.17",
-  "name": "Following (its own screen)",
-  "description": "Every source in one table: name, section, category, health, last checked, last new item, items per week, unread, refresh rate, rules in force; filters by health and section; smart filters Quiet (90 days), Never opened, Broken; bulk pause, mute, file under, recolor, unfollow; Refresh all; Check now; the Fix flow (alternatives found on its site, mark as moved, pause, unfollow); export as OPML",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.18",
-  "name": "Needs attention (its own screen)",
-  "description": "One line per problem with Look or Fix: a feed that can't be read, a feed that moved, a paused service, an expired connection, a quota reached, sync stuck, two devices disagreeing, storage nearly full, a show or channel quiet for a year; Snooze a week; Resolved history. Home's widget and the status line read from here",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.19",
-  "name": "Trash (its own screen)",
-  "description": "Everything moved to Trash across every section and Tasks, with what it was and when; Restore; Empty; auto-empty after 30 days, adjustable. A feed item in Trash is hidden; an added item or a task is deleted on empty; a source in Trash is unfollowed but its favorites stay",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "12.20",
-  "name": "Bring your stuff (first run)",
-  "description": "A sheet on first launch and from General: plain cards saying what each brings and where it lands: a reader's OPML; YouTube Takeout; a podcast app's OPML; a calendar link; Mastodon or Bluesky follows; a task-app export; a bookmarks service export; a browser bookmarks file; or Start empty. A summary when done, then Home. No preloaded data",
-  "release": "v1",
-  "group": true
- },
- {
-  "id": "13.1",
-  "name": "Google Drive",
-  "description": "A Seymour folder you choose",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "13.2",
-  "name": "Dropbox",
-  "description": "The Apps/Seymour folder",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "13.3",
-  "name": "OneDrive",
-  "description": "The Apps/Seymour folder",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "13.4",
-  "name": "Box",
-  "description": "A Seymour folder",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "13.5",
-  "name": "A folder on your computer",
-  "description": "Any folder, carried to your other devices by your own sync app (Syncthing, Nextcloud's, iCloud for Windows, Box Drive and others); Chrome and Edge on computers",
-  "release": "v1",
-  "group": false
- },
- {
-  "id": "13.6",
-  "name": "Nextcloud and WebDAV",
-  "description": "Nextcloud, ownCloud, Synology, Koofr and other WebDAV servers, with an app password",
-  "release": "Later",
-  "group": false
- },
- {
-  "id": "13.7",
-  "name": "S3-compatible storage",
-  "description": "Your own Backblaze B2, Cloudflare R2, Wasabi or MinIO bucket",
-  "release": "Later",
-  "group": false
- },
- {
-  "id": "13.8",
-  "name": "iCloud",
-  "description": "Through Apple's CloudKit, made with the iPhone and iPad apps",
-  "release": "Later",
-  "group": false
- }
+  {
+    "id": "0.1",
+    "name": "Library",
+    "description": "Your data on your device: one Items table shared by Search, Saved, the taxonomy, Tasks and Home, plus a detail table per section for that section's own columns, so each table grows on its own and cross-section features are joins, not special cases",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.1.1",
+    "name": "Local-first",
+    "description": "Everything is on the device first; the app opens, reads, plays and searches with no connection",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.1.2",
+    "name": "Undo for anything destructive",
+    "description": "Unfollow, delete, complete, bulk edits and Empty Trash can all be undone from the toast, for an adjustable duration",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.1.3",
+    "name": "Trash",
+    "description": "One Trash across every section and Tasks (see 12.16)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.1.4",
+    "name": "Export at any time",
+    "description": "OPML and a full backup of the whole library, from Settings (12.11)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.2",
+    "name": "Sync",
+    "description": "No Seymour accounts. Devices stay in step through your own cloud storage (13), connected in Settings",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.2.1",
+    "name": "What syncs",
+    "description": "Favorites, read and played states, positions, Up next, tasks, taxonomy, settings and layouts, each a switch",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.2.2",
+    "name": "Conflicts",
+    "description": "Latest change wins, with a Needs attention note when two devices disagree",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.2.3",
+    "name": "Sync rules",
+    "description": "On cellular: on, Wi-Fi only, or favorites and tasks only; device-only mode for a shared device; an optional passphrase",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.2.4",
+    "name": "Devices",
+    "description": "This device's name, the list of devices with Remove, last sync and status, Copy to my other devices for per-device settings and layouts",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.2.5",
+    "name": "Pick up on another device",
+    "description": "A position partway through an episode or video is offered on the next device, asked, not silent, through the relay",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.3",
+    "name": "Offline and storage",
+    "description": "Favorites are kept offline within each section's media rules; storage is shown and controlled by kind, section and source (12.10)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.3.1",
+    "name": "Saved means kept",
+    "description": "Favoriting keeps the item offline: an article's full text and images, a thread as read so far, a post and its media, an event with its address, audio where downloads are allowed, a video only where its platform allows",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.3.2",
+    "name": "Downloads",
+    "description": "Per show or channel: the newest N, Wi-Fi only, delete when finished, saved items kept; a Downloaded filter",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.3.3",
+    "name": "Low space",
+    "description": "Pause downloads, keep favorites, warn at a threshold; favorites sync first when storage is tight",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.3.4",
+    "name": "Works on an older phone",
+    "description": "Fast on a Pixel 3a, the floor for performance",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4",
+    "name": "Following and fetching",
+    "description": "Paste almost anything and Seymour works out what it is: a site, a feed, a YouTube handle, a podcast's name, a calendar link, a forum address, a social handle",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.4.1",
+    "name": "Feed formats",
+    "description": "RSS, Atom and JSON Feed, including podcast and private feeds with a token, calendar files (iCal and webcal), YouTube, PeerTube, Vimeo and Odysee feeds, forum board and thread feeds, Mastodon, Bluesky and the other networks Social supports",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.2",
+    "name": "Detection",
+    "description": "A pasted address is recognized and the matching section's Add sheet opens prefilled, with what Seymour found shown before you confirm",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.3",
+    "name": "Refresh schedule",
+    "description": "Every 15 minutes, hourly, a few times a day or only when opened; less often on cellular; never in quiet hours; per-source refresh rate shown and adjustable with a cadence hint",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.4",
+    "name": "The relay",
+    "description": "Seymour's relay fetches feeds so sites never see your address; feed addresses only, never what you read; your own relay address under Advanced",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.5",
+    "name": "Older than the feed file",
+    "description": "A source's back catalog fetched when you follow it (only new, or the latest N, or everything, chosen per source)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.6",
+    "name": "Feed moves and health",
+    "description": "A moved feed is followed and reported once; health (fine, slow, broken, paused, quiet, moved) on every source; a Fix flow for a broken feed",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.7",
+    "name": "Rules per source",
+    "description": "Mark read on arrival, skip by words, file under, make a task from each new post, and each section's own rules",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.4.8",
+    "name": "Remote service switches",
+    "description": "The relay publishes which outside services are down, closed or over their limit; every copy of Seymour pauses that service with a plain notice in Needs attention, with no app update and no user data",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.5",
+    "name": "Taxonomy",
+    "description": "One taxonomy, seen two ways: categories with subcategories, and tags. The panel's Taxonomy tab and File under are the same tree",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.5.1",
+    "name": "Categories and subcategories",
+    "description": "What something is about, inherited from its source and changeable per item; a source is filed by dragging it onto a category",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.5.2",
+    "name": "Tags",
+    "description": "Yours, shared with Tasks; a tag gathers favorites across sections (3.4). Hashtags are the source's metadata and are a separate column",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.5.3",
+    "name": "Cross-section tables",
+    "description": "Choosing a category or tag opens a table of everything filed under it across every section, with a section filter at the top",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.5.4",
+    "name": "Panel tree",
+    "description": "Categories collapse to subcategories, then to the sections that have items filed there, with counts; filter box, collapse and expand, drag to re-nest",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6",
+    "name": "Tables and views",
+    "description": "Each section has its own table with its own columns and views; every table searches, sorts and filters",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.6.1",
+    "name": "Columns",
+    "description": "Every column sortable, filterable, hideable and draggable, with a per-section default set",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.2",
+    "name": "Default filters",
+    "description": "Articles, Forums, Social, Podcasts and Videos open to unread (unplayed, unwatched); Events to upcoming; Tasks to not completed; Projects to open",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.3",
+    "name": "Views menu",
+    "description": "Saved searches, smart lists, an author, a series or a collection, each with its count; any view can be a Home widget; Open as a table",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.4",
+    "name": "Right-click and long-press",
+    "description": "A menu on every section, category, tag, source, row and column header, with the standard actions plus each section's own",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.5",
+    "name": "Drag everywhere",
+    "description": "Rows onto categories, tags, Saved or Tasks; sources onto categories; columns to reorder; sections and panel entries into your order",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.6",
+    "name": "Bulk actions",
+    "description": "Select many rows and act once, with undo",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.6.7",
+    "name": "Empty states",
+    "description": "An empty table shows that section's Add and a line on what the section is for",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.7",
+    "name": "Add",
+    "description": "Two levels: the Add in every header takes a link, a handle or a name and opens the right section's sheet; a section's own Add opens its sheet directly",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.7.1",
+    "name": "One sheet, two choices",
+    "description": "Follow a source, or add one item from a link, in the section's own words. No write-it-yourself option",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.7.2",
+    "name": "Added items",
+    "description": "Carry an Added badge and sit under their source, or under Added by you; the link path offers to follow the source too",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.7.3",
+    "name": "Share sheet",
+    "description": "Add to Seymour from the phone's share sheet favorites the item, adds it under its source or Added by you, and offers a tag",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8",
+    "name": "One player, one Up next",
+    "description": "Anything playable (an episode, a video, an article read aloud) goes into the same Up next; Podcasts' and Videos' queue views are slices of it",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.8.1",
+    "name": "Mini-player",
+    "description": "At the foot of every screen, above the phone's bottom bar: play, skip back and forward with your intervals, speed, the chapter name, progress, Up next",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8.2",
+    "name": "Up next",
+    "description": "Play all, add to top or bottom, drag to reorder, total time, per-source auto-queue (top, bottom, never), Continue first; autoplay moves down the list whatever the medium",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8.3",
+    "name": "I have N minutes",
+    "description": "One Home button and widget that assembles a mix across sections for the time you have; each section's Fits in is its slice",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8.4",
+    "name": "Continue",
+    "description": "Whatever is partway, with a progress bar and time left, on Home and in each section",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8.5",
+    "name": "Count as finished when…",
+    "description": "One name for the setting in every section: read at the end or on scroll; played at 95%; watched at 90%; a thread when you reach the last reply; each section's own default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.8.6",
+    "name": "Playback carries on",
+    "description": "Across screens and with Seymour closed, with headphone and lock-screen controls",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.9",
+    "name": "Favorites and Moments",
+    "description": "Favorite is the one verb for keeping anything; a Moment is a note attached to a place in anything",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.9.1",
+    "name": "Favorite everywhere",
+    "description": "On every row (the heart column), in every reader and player, on right-click, with the s key, by dragging onto Saved, from the share sheet; Unfavorite has undo",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.9.2",
+    "name": "Protected",
+    "description": "A favorite is never auto-archived, hidden by an Older-than rule, or deleted when its source is unfollowed or its feed drops it",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.9.3",
+    "name": "Done",
+    "description": "Any favorite can be marked Done; Done favorites leave the default Favorites filter but stay favorites",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.9.4",
+    "name": "Moments",
+    "description": "Highlights, timestamped bookmarks, item notes, event notes and account notes are one thing, with one Notes view (3.5), one search index and one Markdown export; a task can link to a moment in any medium",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.10",
+    "name": "People",
+    "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; their work surfaces in every section",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.11",
+    "name": "Also in, Also by them",
+    "description": "One mechanism for duplicates and cross-posts in every section, and one block of related sources on every source page",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.11.1",
+    "name": "Also in",
+    "description": "The same item from two sources, or cross-posted to two boards or networks, shows once with \"also in\"",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.11.2",
+    "name": "Also by them",
+    "description": "Related sources discovered from a source's links (a show's blog and channel, a channel's podcast, an account's site), with Also follow",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.12",
+    "name": "Muted words",
+    "description": "One list for the whole app, each word with a scope (everywhere, or chosen sections) and an optional expiry; matching items fold to one line rather than vanish",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.13",
+    "name": "Occasions",
+    "description": "Anything with a date can become an event: dates in posts, premieres and streams, podcast schedules, anniversaries of favorites. Events owns the switches",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.14",
+    "name": "Reader",
+    "description": "A clean reading view shared by every section that has text",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.14.1",
+    "name": "Typography and theme",
+    "description": "Font, size, line width, line height, justify; paper, sepia and dark reader themes",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.14.2",
+    "name": "Images",
+    "description": "Wi-Fi only, always or tap to load; alt text as caption; full-screen images",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.14.3",
+    "name": "Links",
+    "description": "Seymour's preview, the reader for articles, or the browser, with a per-domain list",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.14.4",
+    "name": "Listen",
+    "description": "Any text read aloud in the player bar with the voice and rate you choose; Listen later queues it",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.14.5",
+    "name": "Translate",
+    "description": "On request, with the device's translation; never through Seymour's servers",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.14.6",
+    "name": "Selection bar",
+    "description": "Highlight, Note, Copy quote, Search Seymour, Add Task from any selection, on phones too",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.15",
+    "name": "Keyboard",
+    "description": "Keyboard everywhere, with ? showing the current screen's keys first",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.15.1",
+    "name": "Panel and tables",
+    "description": "1 to 9 for the first nine entries, g then a letter, / for search, j and k for next and previous, Enter opens, r refreshes, s favorites, x selects",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.15.2",
+    "name": "Players",
+    "description": "The video player keeps j, k and l as YouTube uses them, plus space, arrows, f, t, p and c",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.15.3",
+    "name": "Rebinding",
+    "description": "Change any key from Settings",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "0.16",
+    "name": "Appearance and accessibility",
+    "description": "Calm by default, with every option in Settings (12.3, 12.14)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.16.1",
+    "name": "Themes",
+    "description": "Light, dark and system, an accent color, density, base text size, animations",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.16.2",
+    "name": "Accessibility",
+    "description": "WCAG 2.2 AA; reduced motion; high contrast; large controls; labels on icon buttons; focus ring always visible; tap target size; long-press duration; screen-reader hints; separate text sizes for the app, the reader and transcripts",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.17",
+    "name": "Language",
+    "description": "American English throughout, checked by an automated test; date, time and number formats follow the device or your choice",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.17.1",
+    "name": "More languages",
+    "description": "Interface translations as they are made",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "0.18",
+    "name": "Security and privacy",
+    "description": "The sanitizer, the page's security policy, tracker stripping and no telemetry",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "0.18.1",
+    "name": "Tracker stripping",
+    "description": "Tracking parameters removed from links and tracking pixels from items",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.18.2",
+    "name": "What leaves your device",
+    "description": "A plain summary in Settings, plus an optional requests log of the last 100 outside requests, off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "0.18.3",
+    "name": "Keys on the device",
+    "description": "Your own API keys and tokens stored encrypted on the device and shown masked; private feed tokens the same",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1",
+    "name": "Widgets",
+    "description": "Turn off, drag into your order, size one to three columns on desktop; one column on a phone, collapsing to a header with a count; every widget links to the table it summarizes",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "1.1.1",
+    "name": "Needs attention",
+    "description": "Only when something is wrong: one line each with Look or Fix",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.2",
+    "name": "Continue",
+    "description": "Episodes and videos partway through, with a progress bar, \"12 min left\" and a time total",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.3",
+    "name": "Up next",
+    "description": "The queue in order, with play-all, a count and a time total; hidden when empty; media badges",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.4",
+    "name": "Tasks",
+    "description": "Overdue, then due today, then the next few days; a checkbox to complete; the post each came from; Add Task; an optional Today planning widget",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.5",
+    "name": "Coming up",
+    "description": "Events in the next seven days by day, with conflicts, Going and Add to calendar",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.6",
+    "name": "Section counts",
+    "description": "A tile per section with its count and what it counts; tap opens the table at its default filter",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.7",
+    "name": "Newest",
+    "description": "The latest items across every section with section and source, and a \"since you last looked\" line",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.8",
+    "name": "Per section",
+    "description": "One widget per section in its natural form (thumbnails, play rows, agenda); off by default except Videos and Podcasts",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.9",
+    "name": "Recent favorites",
+    "description": "The last few favorites and how many are waiting; a By tag widget; an optional Notes widget",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.10",
+    "name": "By category",
+    "description": "Unread per top-level category as a small bar chart; off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.11",
+    "name": "Stats",
+    "description": "This week: arrived, read, listened, watched, time spent, busiest sources; Where did my time go; off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.12",
+    "name": "Quick add",
+    "description": "The paste-anything box on Home; off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.13",
+    "name": "I have N minutes",
+    "description": "The cross-section mix for the time you have (0.8.3)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.1.14",
+    "name": "Car mode",
+    "description": "Big controls for the player as a widget and a page",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2",
+    "name": "Behavior",
+    "description": "Refreshes on its own with \"Updated 2 min ago\" and pull-to-refresh on a phone; an offline marker; a Today line under the title",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "1.2.1",
+    "name": "Order by time of day",
+    "description": "Optional: Tasks and Coming up first in the morning, Continue and Up next in the evening",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2.2",
+    "name": "Catch up",
+    "description": "One button that marks everything new as read, with undo",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2.3",
+    "name": "Nothing new",
+    "description": "A pleasant empty state, and empty states on every widget that say what to do",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2.4",
+    "name": "Filtered and duplicated widgets",
+    "description": "A widget can take a category, tag or source and be duplicated; a right-click menu (size, move, filter, duplicate, hide)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2.5",
+    "name": "Layout per device",
+    "description": "Customize on Home and in Settings (switches, order, size, Reset); Copy to my other devices; an Opening screen setting (Home or any section)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "1.2.6",
+    "name": "Keyboard",
+    "description": "j and k, Enter and r on Home",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.1",
+    "name": "The box",
+    "description": "One field, large on the Search screen and in every header (/ focuses it), searching as you type, with recent searches under the empty box and suggestions for matching sources, categories and tags",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "2.2",
+    "name": "Results",
+    "description": "In groups, newest first",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "2.2.1",
+    "name": "In your library",
+    "description": "Every section, grouped by section with counts and filter chips, matching words highlighted with a line of context",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.2.2",
+    "name": "Your things",
+    "description": "Sources, categories, tags, views, Saved and Tasks that match, as chips",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.2.3",
+    "name": "Things you could add",
+    "description": "Feeds found by name through the relay, each with Follow and its section; a pasted link recognized at once; a link to one article or video saved without following its source; a feed already followed says so",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.2.4",
+    "name": "Make a task",
+    "description": "Add Task from the words typed (Shift+Enter too), parsed like Tasks' quick add",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.3",
+    "name": "Power",
+    "description": "The tables' filter toolbar and search operators",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "2.3.1",
+    "name": "Operators",
+    "description": "source:, tag:, in:videos, before:, after:, is:unread, is:saved and quotes, with a Help link; dates in words (yesterday, last week, in October)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.3.2",
+    "name": "Whole posts",
+    "description": "Text, show notes, descriptions, transcripts, captions, chapter titles and your notes, offline for what is on the device; hits in audio and video jump to the moment",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.3.3",
+    "name": "Typo tolerance",
+    "description": "Stems and Did you mean",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.3.4",
+    "name": "Save a search",
+    "description": "As a view in Search's Views menu; Open as a table is what saving does",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.3.5",
+    "name": "A table's own search",
+    "description": "Stays in that table, with Search everything for this beneath it; find in page inside an open post",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "2.4",
+    "name": "Behavior",
+    "description": "Enter opens the first result, arrows move, results open in place and Back returns to the spot; results are table rows, so drag and right-click work; an empty result offers the next step; recent searches kept on the device with a Privacy switch",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.1",
+    "name": "The Saved screen",
+    "description": "Header with the total, how many are Done and storage used; section tiles with count, newest favorite and unread among favorites; Recent favorites (the last ten, with section badges); By tag and By category tiles; Notes; a Dusty view",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.1.1",
+    "name": "Panel count",
+    "description": "Favorites not Done; a setting switches to all",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.1.2",
+    "name": "Dusty",
+    "description": "Off by default: favorites untouched for 90 days, with Done or Unfavorite in one tap",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.2",
+    "name": "Favorites per section",
+    "description": "Each section's table has a Favorite column and a Favorites filter with that table's columns and views; Articles' reading list is its Favorites filter",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.3",
+    "name": "Done",
+    "description": "Show done brings Done favorites back; a Done column and a Done on date; finishing something offers Done once, per section setting",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.4",
+    "name": "By tag and by category",
+    "description": "No Collections: a hand-picked set across sections is a tag on favorites, since tags are shared with Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.4.1",
+    "name": "Tag tiles",
+    "description": "Tags that have favorites, with count and section mix, opening that tag's favorites across sections",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.4.2",
+    "name": "Tags, lightly",
+    "description": "An optional note and date on a tag's page; drag order within a tag's favorites; Share and Export a tag's favorites as a unit; an optional clear-30-days-after-Done rule per tag",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.4.3",
+    "name": "Category tiles",
+    "description": "Favorites by category, inherited from the source",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.5",
+    "name": "Notes (Moments)",
+    "description": "Every highlight, timestamped bookmark, item note, event note and account note in one table: the note or quote, what it is on, section, kind, when, tags",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.5.1",
+    "name": "Acting on notes",
+    "description": "Tap jumps to the moment; Search covers them; Add Task from any note; Copy quote; a Why I saved it note on any favorite",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.5.2",
+    "name": "Export",
+    "description": "All or a selection as Markdown with links back",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "3.6",
+    "name": "Import and export",
+    "description": "Import a browser bookmarks file or a Pocket, Instapaper, Raindrop or Omnivore export, each link a favorite under Added by you with the section guessed; export favorites, a section's or a tag's as an HTML bookmarks file, Markdown, CSV or JSON; print a tag's favorites",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.7",
+    "name": "From outside",
+    "description": "The phone's share sheet (0.7.3); a browser extension and bookmarklet do the same on desktop",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "3.8",
+    "name": "Menus and drag",
+    "description": "Section tile: Open, Mark all done, Export. Tag tile: Open, Rename, Color, Set a date, Add a note, Share, Export. Any row: Favorite or Unfavorite, Done, Tag…, Add a note. Drag rows onto tag tiles and onto Saved",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "3.9",
+    "name": "Settings for Saved",
+    "description": "Keep offline rules per section; show Done by default or not; offer Done when finished, per section; what the badge counts; share-sheet default",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "4.1",
+    "name": "The Projects table",
+    "description": "Project, Area, Open, Progress, Due, Next task, Status; a Cards view; archived shown on request; nested projects with rolled-up progress",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "4.2",
+    "name": "A project's page",
+    "description": "Name, area (new areas inline), due, color, status, sections, notes, its tasks by section, Add Task, Save as a template, Archive, Delete (tasks kept)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "4.2.1",
+    "name": "Sections and nesting",
+    "description": "Sections inside a project; projects nest two deep; Areas (Home, Work, Hobbies) group projects, optional",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "4.2.2",
+    "name": "Project notes",
+    "description": "Hold links, favorites and files",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "4.2.3",
+    "name": "Health",
+    "description": "A completions sparkline and a stalled mark after two quiet weeks",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "4.2.4",
+    "name": "Task defaults per project",
+    "description": "Priority, tags, section and estimate for new tasks",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "4.3",
+    "name": "Templates",
+    "description": "A project or task saved and made again with relative dates; placeholders that ask a question",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "4.4",
+    "name": "Archive",
+    "description": "Done or archived projects keep their tasks; archive rules of 30, 90 or 365 days or never; archived stays searchable",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "4.5",
+    "name": "Labels",
+    "description": "Add Project everywhere; Convert to project on any task",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.1",
+    "name": "A task",
+    "description": "Title; notes; status (open, doing, waiting with a waiting-on note, done, dropped); due with or without a time, a start date that hides it until then, someday; priority (none to urgent); an estimate; project and section; tags; a checklist of subtasks; a repeat rule; reminders; links to the posts, sources or events it came from; attachments and web links; history. Every one is a column to show, sort, group and filter by",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.1.1",
+    "name": "The task form",
+    "description": "Title; Complete, Favorite, Start timer, Focus; every field above; Duplicate, Convert to project, Delete; natural-language edits in the title",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.1.2",
+    "name": "Blocked by",
+    "description": "A task that cannot start until another finishes dims, shows the blocker, is skipped by Focus and wakes when the blocker is done",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2",
+    "name": "Where tasks come from",
+    "description": "From a post, from quick add, from a checklist, from outside, from templates",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.2.1",
+    "name": "From a post",
+    "description": "Add Task on any post, prefilled by kind: Read (with the estimate from its length), Watch, Listen, Read the thread, Look at, Prepare for (due the day before an event); the link back is kept and the post shows the task's status with Add another",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.2",
+    "name": "Quick add",
+    "description": "Plain words at the top of Tasks and from Add everywhere: \"Order sharpening stones Friday 5pm !high #shop ~20m @Workshop every month\" sets due, time, priority, tag, estimate, project and repeat, shown as chips before Enter",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.3",
+    "name": "From a checklist",
+    "description": "Select lines in an article, Make tasks",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.4",
+    "name": "From a moment",
+    "description": "A task from a transcript line, a chapter, a timestamp or a highlight keeps the quote and the timestamp",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.5",
+    "name": "From outside",
+    "description": "The share sheet; pasting a list of lines; importing CSV, Todoist, Things, TickTick and Microsoft To Do exports, plain text and Markdown checklists",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.6",
+    "name": "By rule",
+    "description": "A task from each new post of a source, off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.2.7",
+    "name": "A live link",
+    "description": "The task's post stays live: updates and removals shown; event tasks move with the event",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.3",
+    "name": "Dates, repeats and reminders",
+    "description": "Relative dates in quick add; time zones follow the device unless a task is pinned to one",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.3.1",
+    "name": "Repeats",
+    "description": "Daily, weekdays, weekly, every two weeks, monthly, yearly, specific weekdays, the 2nd Tuesday, Custom (every N days, weeks with chosen weekdays, months on the same day or the nth weekday, years); from completion or from the date; ends never, after N or on a date; skip one; edit one or all future; a sentence reading the rule back and a preview of the next five dates",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.3.2",
+    "name": "Reminders",
+    "description": "At a time, before due, on start; several per task; snooze; opt-in notifications, one notice, no nagging; quiet hours",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.3.3",
+    "name": "Overdue and snooze",
+    "description": "Roll to today or leave marked (default); Snooze to tomorrow, next week or a date keeps the original due in history",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.4",
+    "name": "Views",
+    "description": "Table, List, Board (by status, project, priority or due day), Calendar (month and week beside Events, drag to reschedule), Timeline for dated projects, Focus (one task with its notes, checklist, linked post and a timer); remembered per device",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.4.1",
+    "name": "Grouping",
+    "description": "Project, due date, priority, tag, status, source section, none, in any view",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.4.2",
+    "name": "Smart lists",
+    "description": "Today, Overdue, Upcoming, Anytime, Someday, Waiting, Doing, Completed, From posts, in the Views menu; any filter saved as your own",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.4.3",
+    "name": "Today planning",
+    "description": "Build today's list by dragging, with the estimate total; time blocking from the Calendar's day view, the estimate setting the block",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.4.4",
+    "name": "Weekly review",
+    "description": "Off by default: stale tasks, no-date tasks, projects with nothing next",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.5",
+    "name": "Doing the work",
+    "description": "Timer and estimates with time logged against estimates and totals per project and week; batch editing with undo; completion flows back (finishing Read offers to mark the article read or favorite it)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.5.1",
+    "name": "Keyboard",
+    "description": "n, Enter, space, d, p, m, s, /, j, k, x, Delete, in the ? sheet",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.5.2",
+    "name": "Drag everywhere",
+    "description": "Between projects and sections, onto calendar dates, across Board columns, into subtasks, onto panel tags or categories, from any post",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.5.3",
+    "name": "Right-click",
+    "description": "Complete, Start timer, Edit, Set due (Today, Tomorrow, Next week, Pick), Set start, Priority, Move to project, Add tags, Make a subtask of, Add a dependency, Convert to project, Duplicate, Open the post, Delete",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.5.4",
+    "name": "Small celebrations",
+    "description": "Completion sounds and a small celebration, off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.6",
+    "name": "Keeping it tidy",
+    "description": "Completed tasks searchable; a Done log by day as a work journal, exportable; history of every change; Trash with undo",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.6.1",
+    "name": "Stats",
+    "description": "Completed per day and week, on-time rate, time logged, busiest projects, from posts versus typed, Where did my time go",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.6.2",
+    "name": "Export",
+    "description": "CSV, JSON, Markdown checklist, iCalendar for dated tasks and an iCalendar subscription URL; print-friendly day or project lists",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.7",
+    "name": "On the rest of Seymour",
+    "description": "Panel count: due today or overdue, split on hover; Home's Tasks widget; a Today widget for the phone's home screen when installed",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "5.8",
+    "name": "Settings for Tasks",
+    "description": "Default view, default due time, week start, overdue rule, reminder defaults, smart lists, quick-add help, templates, import and export",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.1",
+    "name": "The table",
+    "description": "Title, Source, Published, Read time, Author, Category, Tags, Favorite, Read state, Fetched, Updated, Word count, Has images, Comments, Kind (post, newsletter issue, liveblog, paywalled); row badges for newsletters, liveblogs and paywalls",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.1.1",
+    "name": "Views",
+    "description": "Table; Rows; Cards; Reader (list left, open article right); Magazine (lead story large, the rest in a grid); Digest (today's unread as headline and first paragraph, marking read as you scroll)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.1.2",
+    "name": "Filters",
+    "description": "The standard toolbar plus read time bands, author, has images, kind, updated since read",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.1.3",
+    "name": "Follow an author",
+    "description": "Across sources, with a view in the Views menu",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2",
+    "name": "Reading",
+    "description": "The reader (0.14) with the full article fetched when the feed gives a summary (Show original; a per-source full text or summary choice)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.2.1",
+    "name": "Progress",
+    "description": "Reading progress kept and shown; long articles reopen where you stopped on any device; archive by reading at 80 percent, optional",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.2",
+    "name": "Next and previous",
+    "description": "By key and swipe; mark read on open, at the end or by hand; Mark read on scroll",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.3",
+    "name": "Table of contents",
+    "description": "In the reader's margin for long articles",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.4",
+    "name": "Highlights and notes",
+    "description": "Moments (0.9.4), listed on Saved; Save as a note and Copy as quote from a selection",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.5",
+    "name": "Related",
+    "description": "Earlier articles from your own library at the end of an article, nothing from outside",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.6",
+    "name": "Actions",
+    "description": "Share, Add Task, Favorite, file, tag, open on the site, print-friendly, Comments when the feed links one, Listen",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.7",
+    "name": "Export",
+    "description": "An article or selection as PDF, Markdown or text with highlights",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.2.8",
+    "name": "Reader keys",
+    "description": "j, k, o, s, h, m, f, t, v, l",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.3",
+    "name": "A reading queue",
+    "description": "Fits in N minutes; Listen later; Favorites as the reading list",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.4",
+    "name": "Tracking and tidying",
+    "description": "Duplicates folded (also in); an Updated mark with a diff; liveblogs refresh in place; paywalled marked; Mark all read by source, day or above this row; an Older than rule hiding old unsaved articles from the default view; keep offline by setting",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.4.1",
+    "name": "Muted words",
+    "description": "Fold posts to one line (0.12)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.4.2",
+    "name": "Reading stats",
+    "description": "Per week, time, sources most and least read, streak, sources never opened with one-tap unfollow",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "6.5",
+    "name": "Sources",
+    "description": "Paste any address and pick among the feeds found; newsletters get a Seymour address with no mail server of Seymour's; a source page (latest, health, cadence, category, rename, mute, unfollow, refresh rate); rules per source",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "6.6",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Open in the reader, Favorite, Listen later, Highlight, Mark everything above read, Mute this source, Hide posts like this",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.1",
+    "name": "The table",
+    "description": "Title, When, Where, Source, Category, Ends, Duration, Tags, Favorite, Going, Reminder, Recurring, Cost, Organizer, Status (confirmed, canceled, rescheduled, moved online), Added to calendar, Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.1.1",
+    "name": "Views",
+    "description": "Table; Agenda by day (the phone default); Week; Month with dated tasks beside events; Map; Cards; a year grid and On this day; Free this weekend",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.1.2",
+    "name": "Filters",
+    "description": "Upcoming only (default), date range, time of day, weekday or weekend, where (place, distance, online), free only, going or maybe, recurring, status, kind, Past",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2",
+    "name": "An event's page",
+    "description": "Header with a map snippet, directions and a countdown; description, links, tickets, image, people named; share and .ics export",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.2.1",
+    "name": "Add to calendar",
+    "description": "The device calendar or .ics, with a setting for which, and auto-add for Going; Add to Google Calendar and Add to Outlook links",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.2",
+    "name": "Going, Maybe, No",
+    "description": "With a note; Going adds to Coming up, offers a reminder and a Prepare task; registered or ticket-bought tracking with the confirmation link and open or close reminders; invite others by text, link or .ics and note who is coming",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.3",
+    "name": "Reminders",
+    "description": "Opt-in; a leave-by reminder with travel time when you allow location; quiet hours",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.4",
+    "name": "Changes and conflicts",
+    "description": "Conflicts marked; changes marked and listed in Needs attention if you were going, old time kept",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.5",
+    "name": "Recurring",
+    "description": "Events with their rule, one or all, a series followable on its own; series intelligence (attendance, an offer to hide a series you never attend)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.6",
+    "name": "Tasks from events",
+    "description": "Prepare for, Travel when there is an address; Plan this day opens Tasks' Day view with the event blocked in",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.7",
+    "name": "Past events",
+    "description": "Kept with You went and notes; last year this week",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.2.8",
+    "name": "Weather",
+    "description": "A weather line for outdoor events, off by default, from a source you choose",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.3",
+    "name": "Sources",
+    "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.3.1",
+    "name": "A calendar's page",
+    "description": "Coming events, how far ahead it publishes, time zone, default category and reminder, color; rules per calendar (mark all Going, file under, skip by words, Prepare task from each)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.3.2",
+    "name": "Follow a place",
+    "description": "A venue or a town and the calendars it publishes",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.3.3",
+    "name": "Time zones",
+    "description": "Kept and shown in yours",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.3.4",
+    "name": "Occasions",
+    "description": "Podcast schedules, premieres and streams, dates in posts and anniversaries of favorites as events, each switchable (0.13)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.3.5",
+    "name": "Also in",
+    "description": "The same event from two calendars folded",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "7.4",
+    "name": "Offline and print",
+    "description": "The next three events kept offline with addresses; a printable agenda for a week or a trip",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.5",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Going, Maybe, Not going, Add to calendar, Remind me, Get directions, Prepare for, Open the source's page, Hide this series; drag onto a Month day to copy at a new time, onto Tasks for a Prepare task",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "7.6",
+    "name": "Counts and Home",
+    "description": "Next seven days in the panel; Coming up by day with conflicts and Going",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.1",
+    "name": "The table",
+    "description": "Title, Forum, Replies (total and new since you read, as 42 · 7 new), Last activity, Started by, Category, Board, Tags, Favorite, Following, Solved, You're in it, Activity (a seven-day sparkline), Muted, Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.1.1",
+    "name": "Views and sort",
+    "description": "Table; List (the phone default); By forum with unread totals and Mark all read inline; sort by last activity, most new replies, newest thread, most replies",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.1.2",
+    "name": "Filters",
+    "description": "Unread (default), followed, threads I'm in, solved or unsolved, forum, board, started by, category, tag, date range, muted, quiet threads hidden per forum",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.2",
+    "name": "A thread's page",
+    "description": "The first post at the top, replies in order, \"New replies start here\" at your last-read point, read replies folded into one bar; OP marked; quotes collapsed with a jump and a \"replied to by 3\" marker; nested replies as an indented tree with collapse per branch; the accepted answer copied to the top with Jump to solution; Reply on the forum opens the site at the right post",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.2.1",
+    "name": "Actions",
+    "description": "Follow, Favorite, Mute, Mark read, Add Task from the thread or from one reply (the task links to that post)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.2.2",
+    "name": "Summarize new replies",
+    "description": "Instead of listing them, per hot thread, on the device",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.3",
+    "name": "How threads stay current",
+    "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Reddit, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.3.1",
+    "name": "Platform detection",
+    "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Reddit, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.3.2",
+    "name": "Full history",
+    "description": "Whole threads from forums with an API (Hacker News through Algolia, Discourse, Lemmy, PieFed, Mbin, Lobsters) before downloading",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.3.3",
+    "name": "Board feeds only",
+    "description": "Posts grouped back into their thread by its link, and the page says \"Earlier replies are on the forum\"",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.3.4",
+    "name": "Also in",
+    "description": "A thread cross-posted to two boards or forums shows once",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.4",
+    "name": "Following and noise",
+    "description": "Follow a thread (new replies float it to the top and count first); auto-unfollow after N quiet days, off by default; mute a thread (kept, not counted); mute a member (replies fold to \"1 hidden reply\"); muted words; thread aging per forum; your member name per forum marks threads you're in",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.4.1",
+    "name": "Follow a member",
+    "description": "Across a forum: their posts surface in a People you follow filter, count as unread, and appear as a child row under the forum in Sources",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.4.2",
+    "name": "Mark read",
+    "description": "On scroll, with \"when I reach the last reply\" as the Forums default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "8.5",
+    "name": "Sources",
+    "description": "A forum's page with its boards and per-board follow toggles, your member name, an activity graph, the platform and what it exposes; follow a whole forum and filter by board as chips, or just one board; Search this forum runs the forum's own search where allowed, with results you can follow without following the forum",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.6",
+    "name": "Add",
+    "description": "Follow a forum: paste any address; Seymour detects the platform (\"Example Forum (Discourse) · 14 boards\") with all boards, pick boards, or a tag or flair, and a preview of the latest five threads. Add one thread: paste a link; it keeps tracking new replies without following the forum. A site with no feed gets \"Seymour can't follow this one\"",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.7",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Follow or Unfollow, Mark read or unread, Mute thread, Mute member, Favorite, Add Task, Reply on the forum, Open on the forum; forums get Mark everything here read and Hide quiet threads; drag onto Tasks, a category or a tag",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.8",
+    "name": "Counts and Home",
+    "description": "Unread threads, with a setting to count only followed threads; Newest and the per-section widget show new-reply counts",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "8.9",
+    "name": "Settings for Forums",
+    "description": "Default sort, mark-read behavior, auto-unfollow days, member name per forum, thread aging threshold, what the badge counts",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.1",
+    "name": "Networks",
+    "description": "Open: Mastodon and the fediverse (Pleroma, Misskey, Akkoma, Pixelfed, Bonfire, GoToSocial), Bluesky (profiles, custom feeds, lists, starter packs), Threads accounts with fediverse sharing on, Tumblr, Pinterest, Flickr, Micro.blog, Nostr. With your own key or login: your own Instagram or Facebook Page (your media only), X (paid API; listed, not promoted). Bring your own bridge (RSS-Bridge or similar, no promises). Not available: TikTok, LinkedIn, Snapchat, accounts you don't own on Instagram or Facebook, Substack Notes; Telegram channels only through a bridge. The empty state and the Add sheet say which work and why the others don't",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.2",
+    "name": "The table",
+    "description": "Post, Account, Network, When, Category, Kind (post, boost, reply, quote, poll, photo, video, link), Boosts, Likes, Replies, Tags, Favorite, Content warning, Language, Alt text, Hashtags, Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.2.1",
+    "name": "Views",
+    "description": "Table; Timeline (cards with media inline; the phone default); Media grid; By account; Conversations (replies folded into one row per thread)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "9.2.2",
+    "name": "Filters",
+    "description": "Unread, network, account, kind (posts only, no boosts, no replies, media only, links only, polls), content warning, language, hashtag, mentions you, date range",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "9.3",
+    "name": "A post's page",
+    "description": "Full text with the content warning collapsed (a setting opens them); media with alt text and a marker when missing; polls with results and a vote link; quote posts nested; the conversation as a tree where the network exposes it; boosts, likes and replies; who boosted it in; edit history; Open on the network",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.3.1",
+    "name": "Hand-offs",
+    "description": "A link card: Read in Seymour opens the Articles reader with Also add to Articles; a date in the post offers Add to Events; translate on request",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "9.4",
+    "name": "Acting on posts",
+    "description": "Read-only by default. Connect your account per network where the API is open (Mastodon, Bluesky): then Like, Boost or Repost, Bookmark on the network, Follow and Reply work from Seymour, and Import who you follow. Without a connection every action opens the network",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.5",
+    "name": "People across networks",
+    "description": "Link accounts into one person (suggested from bios, names and avatars); posts under one name with the network as a badge; cross-posts fold with \"also on\"",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.6",
+    "name": "Noise",
+    "description": "Per account: no boosts, no replies, a daily cap (\"and 14 more\" folded); mute words and hashtags with an optional expiry; mute an account for a day, a week or until a date; hide boosts of accounts you already follow; mark read on scroll; a catch-up line for a busy account with Mark them read",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.7",
+    "name": "Sources",
+    "description": "An account's page: avatar, bio, network and instance, posting rate, lists it is in, your notes, boosts and replies toggles, daily cap, other accounts of the same person, latest posts; hashtags, feeds and lists get the same page; a Threads account shows whether sharing is on",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.8",
+    "name": "Add",
+    "description": "Follow an account (a handle or profile address; network detected; profile, bio and posting rate shown first). Follow a hashtag, feed or list (Mastodon tags on an instance, Bluesky feeds, lists and starter packs, Tumblr tags, Pinterest boards, Flickr groups). Add one post from a link. More ways: connect your own Instagram or Facebook Page, add an X API key with the cost stated, add a bridge you host, import who you follow",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.9",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Open on the network, Mute for a day or a week, No boosts from this account, Add to Articles, Add to Events, Copy link, Translate; with a connected account, Like, Boost, Follow",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.10",
+    "name": "Counts and Home",
+    "description": "Unread posts, with a setting to count posts only; the per-section widget shows media cards; Newest shows the network badge",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "9.11",
+    "name": "Settings for Social",
+    "description": "Content warnings open or closed; boosts and replies defaults; daily cap default; autoplay video (off or Wi-Fi only); media quality; alt text reminder; mark read on scroll; connected accounts; language filter",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.1",
+    "name": "The table",
+    "description": "Episode, Show, Published, Length, Category, Progress, Played, Downloaded, Season and number, Kind (full, trailer, bonus), Chapters, Transcript, People, Tags, Favorite, Explicit, Size, Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.1.1",
+    "name": "Views",
+    "description": "Table; List (the phone default); By show with unplayed counts and Play newest; Queue (its slice of Up next); Grid of artwork tiles",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.1.2",
+    "name": "Filters",
+    "description": "Unplayed (default), in progress, downloaded, show, length bands, date, kind, has transcript, has chapters, season, favorites",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2",
+    "name": "The full player",
+    "description": "Artwork, tappable chapters, a synced transcript you can search and tap to jump, show notes with links, people, speed per show, skip silence, volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend), bookmark a moment with a note, Add Task from this moment, share with a timestamp, car mode",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.2.1",
+    "name": "Smart resume",
+    "description": "Rewinds a little, more after a long break; position remembered per episode",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2.2",
+    "name": "Headphone controls",
+    "description": "Lock-screen and headphone controls mapped; double-tap skips a chapter when there are chapters",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2.3",
+    "name": "Ad-skip memory",
+    "description": "Per show, opt-in, offered after you skip the same stretch repeatedly; skip intro and outro seconds per show",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2.4",
+    "name": "Even out the volume",
+    "description": "Per show",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2.5",
+    "name": "Clips",
+    "description": "Clip a moment to a shareable range",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.2.6",
+    "name": "Transcript view",
+    "description": "As a primary view with adjustable text size, chapter images with alt text, and a find box over the transcript",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.3",
+    "name": "Up next and downloads",
+    "description": "The shared queue (0.8.2) and downloads (0.3.2) with per-show rules; one picker per show for new episodes (Notify, Queue top, Queue bottom, Download, Appear)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.4",
+    "name": "Noise",
+    "description": "Skip trailers and bonus episodes per show, mute words, hide episodes longer than N hours, keep only the newest N unplayed per show (archived, never deleted; favorites and in-progress kept), mark played at 95% (adjustable)",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.4.1",
+    "name": "Quiet feeds",
+    "description": "Detected with an offer to archive; duplicate episodes folded with the position kept",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.5",
+    "name": "A show's page",
+    "description": "Artwork, description, host, website, cadence, episode and unplayed counts, seasons with Listen from the start, your rating and notes, per-show settings, people (hosts and regular guests; follow a person across shows), a video version on Videos (also on), a Listened tab, feed health details (chapters, transcripts, people, funding), a storage card, a plain Support this show link when the feed carries one (no payments through Seymour), Also follow the show's blog into Articles and its channel into Videos; private feeds show as locked",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.5.1",
+    "name": "Most-listened episodes",
+    "description": "From the open podcast index for a show you already follow, off by default and labeled: the one outside recommendation in Seymour",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "10.6",
+    "name": "Add",
+    "description": "Follow a show: paste a feed, Apple Podcasts, Spotify or Pocket Casts link, or type a name; Seymour searches the open podcast index and shows artwork, description, frequency and the latest episodes; choose whether past episodes arrive as unplayed; private feeds work the same. Add one episode from a link (an episode page or a direct audio file) with Also follow the show. More ways: import and export OPML",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.7",
+    "name": "Notes and search",
+    "description": "One note per episode plus timestamped bookmarks, exportable as Markdown; Search covers transcripts, show notes and chapter titles with hits that jump to the moment; a task from a transcript line keeps the quote and timestamp",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.8",
+    "name": "Stats and history",
+    "description": "Listening time this week and month, shows most listened to, time saved by speed and silence skipping, streak; Recently played in More",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.9",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Play, Play next, Add to Up next, Mark played or unplayed, Download or Remove download, Share at this moment, Open the episode page, Skip this show's trailers; drag onto Up next, Tasks, a category or a tag",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.10",
+    "name": "Counts and Home",
+    "description": "Unplayed episodes; Continue and Up next with time left; car mode as a widget",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.11",
+    "name": "Settings for Podcasts",
+    "description": "Default speed, skip intervals, skip silence, volume boost, sleep timer default, downloads, mark-played threshold, auto-queue default, notify on new episodes, headphone controls, car mode",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.1",
+    "name": "Platforms",
+    "description": "YouTube (channel and playlist feeds need no key; name search and full playlists use the API with the quota applied for), PeerTube, Vimeo (feeds per user, channel and showcase), Odysee, Twitch (live and VODs through its API), Kick (limited). Not available: TikTok, Instagram Reels, Nebula, streaming services. Playback uses each platform's embedded player and follows its rules",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.2",
+    "name": "The table",
+    "description": "Video, Channel, Published, Length, Category, Progress, Watched, Kind (video, short, live, premiere, upcoming), Platform, Views, Captions, Chapters, Playlist, Tags, Favorite, Quality, Downloaded (where allowed), Tasks",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.2.1",
+    "name": "Views",
+    "description": "Table; Grid (the phone default); List; By channel with unwatched counts and Play newest; Up next (its slice of the queue); Live and upcoming with Remind me; a Shorts strip, off by default",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.2.2",
+    "name": "Filters",
+    "description": "Unwatched (default), in progress, channel, length bands, kind (hide Shorts on by default; only Shorts; live; premieres), platform, has captions, has chapters, playlist, favorites",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.3",
+    "name": "The player",
+    "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where storyboards exist; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.3.1",
+    "name": "Resume",
+    "description": "Position remembered, smart resume, and the platform's own history too, taking the later position and saying which",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.3.2",
+    "name": "SponsorBlock",
+    "description": "Skip sponsor segments from the community list, opt-in, off by default, YouTube and PeerTube only",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.3.3",
+    "name": "Hover previews and data saver",
+    "description": "Hover previews on desktop on Wi-Fi (off with reduced motion); a data saver that forces 480p and stops previews and autoplay on cellular",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.3.4",
+    "name": "Blocks explained",
+    "description": "Region, age, embedding, members-only and paid content shown as locked rows or explained with Open on the platform, never fetched",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.4",
+    "name": "Live and upcoming",
+    "description": "Live streams get a Live badge and move to the top while on; premieres and scheduled streams show the start time with Remind me and Add to Events; when a stream ends its VOD replaces it in place with the position carried over; reminders as timed tasks if wanted; a Live now line on Home",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.5",
+    "name": "Noise",
+    "description": "Hide Shorts per channel or everywhere, skip premieres and trailers per channel, hide videos longer or shorter than N, mute words, keep only the newest N unwatched per channel (archived, never deleted), a daily cap per prolific channel, mark watched at 90%",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.5.1",
+    "name": "Imported history",
+    "description": "Mark watched from an imported YouTube watch history so a new channel doesn't flood in as unwatched",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.5.2",
+    "name": "Series and duplicates",
+    "description": "Series detection (Part 3, Episode 12) with Watch in order; duplicate uploads folded; related videos only from what you already follow",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "11.6",
+    "name": "A channel's page",
+    "description": "Banner, description, platform, upload rate and a learned upload schedule grid, video and unwatched counts, playlists (follow one on its own), live schedule, per-channel settings (speed, Shorts, premieres, auto-queue, quality, notifications, cap), people, Also follow (the channel's podcast or blog), notes and rating, a Watched tab, a Support link when the channel publishes one, feed health; Collections of channels as an Up next source",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.7",
+    "name": "Add",
+    "description": "Follow a channel or playlist: paste any YouTube, PeerTube, Vimeo, Odysee or Twitch link (a video link resolves to its channel) or type a name to search; the channel, upload rate and latest videos shown first, with Shorts and lives included or not and only new videos or the latest N. Add one video from a link with Also follow the channel. More ways: import YouTube subscriptions (OPML or Google Takeout), import and export OPML, connect Twitch for follows and live alerts",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.8",
+    "name": "Transcripts and notes",
+    "description": "Captions as a readable, searchable transcript with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.9",
+    "name": "Downloads",
+    "description": "Where allowed (PeerTube, Vimeo) with podcast-style rules; a plain Not downloadable here on YouTube rows; Wi-Fi only",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.10",
+    "name": "Menus and drag",
+    "description": "The standard menu plus Play, Play next, Add to Up next, Mark watched or unwatched, Picture in picture, Remind me, Share at this moment, Open on the platform, Hide this channel's Shorts; drag onto Up next, Tasks, a category or a tag",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.11",
+    "name": "Counts and Home",
+    "description": "Unwatched videos (Shorts excluded when hidden); Continue, Up next and Live now; comments count and link only, never loaded",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.12",
+    "name": "Settings for Videos",
+    "description": "Default quality (auto, data saver, highest), default speed, autoplay next, picture in picture on leaving, hide Shorts, mark watched at, keep newest N, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for live and premieres, Wi-Fi only for downloads, the shortcuts sheet",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.1",
+    "name": "Overrides",
+    "description": "A Playback or Reading default can be overridden per section and, where it makes sense, per source; a row shows Default (1.0×) when inherited, with Reset to default and a Where this applies line",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.2",
+    "name": "General",
+    "description": "Opening screen; language; date and time format; week starts on; confirmations; undo duration; refresh schedule; catch-up rules per section; badge rules (counts on the app icon and which sections count); Bring your stuff again",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.3",
+    "name": "Appearance",
+    "description": "Theme, accent, density, base text size, panel collapsed by default on desktop, labels on icons, animations",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.4",
+    "name": "Reading",
+    "description": "Reader typography and theme, images, link handling, text-to-speech voice and rate, Count-as-read default for Articles",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.5",
+    "name": "Playback",
+    "description": "Default speed, skip intervals, skip silence, volume boost, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, picture-in-picture on leaving, data saver on cellular, downloads on Wi-Fi only, captions language fallback order",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.6",
+    "name": "Sections",
+    "description": "One row per section opening its settings card, plus Defaults when adding per section (category, refresh rate, boosts and replies, Shorts and lives, past episodes, auto-queue, notifications) and where single items land",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.7",
+    "name": "Notifications",
+    "description": "One center listing everything Seymour could send, grouped by section, each on or off and how (badge, system notification, or the daily digest); per-source notifications listed here with one switch each; urgent now and the rest in a digest at a time you pick; quiet hours shared with Events; sounds; permission status; a log of recent notifications. Nothing on by default except reminders you set",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.8",
+    "name": "Connections",
+    "description": "Everything that talks to the outside, each with what it is for, status, granted scopes (with Reduce where the API allows) and Disconnect: the relay, Mastodon, Bluesky, Twitch, your Instagram or Facebook Page, an X key, bridges you host, the open podcast index, SponsorBlock, weather, location, translation on device; What leaves your device; the optional requests log",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.8.1",
+    "name": "Shared and personal keys",
+    "description": "Seymour's relay holds its own keys for the services on the Services tab, limited per device; your own key lifts the limits",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "12.9",
+    "name": "Sync and devices",
+    "description": "Local-first, no Seymour accounts; sync through your own cloud storage (13) with the optional passphrase; what syncs as switches; sync on cellular; device-only mode; last sync and status; conflicts; devices with Remove; disconnect with Clear on disconnect choices",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.10",
+    "name": "Storage",
+    "description": "Total by kind (article text, images, audio, video, transcripts index, thumbnails, the library) and by section and source; Keep offline rules; keep newest N downloaded per section as a ceiling; auto-clean (downloads of finished items after a day, a week or never; thumbnails older than a month); low-space behavior; Clear thumbnails, Clear transcripts index, Clear everything downloaded except favorites; a warning threshold",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.11",
+    "name": "Import and export",
+    "description": "OPML in and out by section; YouTube Takeout; podcast OPML; calendar links; task-app exports; bookmarks (browser file, Pocket, Instapaper, Raindrop, Omnivore); notes as Markdown; iCalendar feeds for dated tasks and Going events; the whole library as a backup and Restore; settings export and import",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.11.1",
+    "name": "Switcher imports",
+    "description": "One-step import from Feedly, Inoreader and NetNewsWire (OPML)",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "12.12",
+    "name": "Privacy",
+    "description": "Where things live; what the relay sees; recent searches switch; no telemetry; optional anonymous crash reports, off; Clear history per kind (searches, playback, watched, reading progress); Clear all data on this device; Disconnect the cloud and remove Seymour's folder there; links to the Privacy policy and Terms",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.13",
+    "name": "Keyboard",
+    "description": "The full map grouped by screen, as the ? sheet",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.14",
+    "name": "Accessibility",
+    "description": "Text sizes for the app, the reader and transcripts; reduced motion; high contrast; captions size and background; transcript as the primary view; large controls; labels on icon buttons; focus ring; long-press duration; tap target size; screen-reader hints",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.15",
+    "name": "Advanced and About",
+    "description": "Advanced (collapsed): relay address, request timeout, max items kept per source, developer log. About: version and what's new, licenses (AGPL-3.0), report a problem, Diagnostics (relay reachability, service worker version, storage quota), and the plain promise: no ads, nothing sold about you, and if a premium tier ever exists Seymour will say so plainly",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.16",
+    "name": "Housekeeping",
+    "description": "A Changed from default filter with Reset each; settings history (the last 20 changes, with undo); Export and Import settings; Copy to my other devices",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.17",
+    "name": "Following (its own screen)",
+    "description": "Every source in one table: name, section, category, health, last checked, last new item, items per week, unread, refresh rate, rules in force; filters by health and section; smart filters Quiet (90 days), Never opened, Broken; bulk pause, mute, file under, recolor, unfollow; Refresh all; Check now; the Fix flow (alternatives found on its site, mark as moved, pause, unfollow); export as OPML",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.18",
+    "name": "Needs attention (its own screen)",
+    "description": "One line per problem with Look or Fix: a feed that can't be read, a feed that moved, a paused service, an expired connection, a quota reached, sync stuck, two devices disagreeing, storage nearly full, a show or channel quiet for a year; Snooze a week; Resolved history. Home's widget and the status line read from here",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.19",
+    "name": "Trash (its own screen)",
+    "description": "Everything moved to Trash across every section and Tasks, with what it was and when; Restore; Empty; auto-empty after 30 days, adjustable. A feed item in Trash is hidden; an added item or a task is deleted on empty; a source in Trash is unfollowed but its favorites stay",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "12.20",
+    "name": "Bring your stuff (first run)",
+    "description": "A sheet on first launch and from General: plain cards saying what each brings and where it lands: a reader's OPML; YouTube Takeout; a podcast app's OPML; a calendar link; Mastodon or Bluesky follows; a task-app export; a bookmarks service export; a browser bookmarks file; or Start empty. A summary when done, then Home. No preloaded data",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "13.1",
+    "name": "Google Drive",
+    "description": "A Seymour folder you choose",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "13.2",
+    "name": "Dropbox",
+    "description": "The Apps/Seymour folder",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "13.3",
+    "name": "OneDrive",
+    "description": "The Apps/Seymour folder",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "13.4",
+    "name": "Box",
+    "description": "A Seymour folder",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "13.5",
+    "name": "A folder on your computer",
+    "description": "Any folder, carried to your other devices by your own sync app (Syncthing, Nextcloud's, iCloud for Windows, Box Drive and others); Chrome and Edge on computers",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "13.6",
+    "name": "Nextcloud and WebDAV",
+    "description": "Nextcloud, ownCloud, Synology, Koofr and other WebDAV servers, with an app password",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "13.7",
+    "name": "S3-compatible storage",
+    "description": "Your own Backblaze B2, Cloudflare R2, Wasabi or MinIO bucket",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "13.8",
+    "name": "iCloud",
+    "description": "Through Apple's CloudKit, made with the iPhone and iPad apps",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "14.1",
+    "name": "Journal entries",
+    "description": "Write dated entries: an optional title, the text with formatting (Markdown), the day it's about (today unless you pick another, kept as written so travel never moves it), Draft or Final, a category and tags from the shared taxonomy",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "14.1.1",
+    "name": "Link anything",
+    "description": "Link an entry to an article, an event, a thread, a post, an episode, a video, a person, a task, a project or a source, inline as you type or with Link; the entry shows in that item's Context panel under Yours, so what you write sits beside what you captured",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "14.1.2",
+    "name": "Write about this",
+    "description": "On any item (the reader, the player, an event's page, the right-click menu): a draft entry for today, already linked to it, starting with the words you highlighted as a quote",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "14.2",
+    "name": "Journal views",
+    "description": "Timeline by day (the default, newest first), Calendar with dots on days you wrote, and Table; filters for Draft or Final, tag, category, linked section and date range; search inside the journal",
+    "release": "v1",
+    "group": true
+  },
+  {
+    "id": "14.2.1",
+    "name": "On this day",
+    "description": "Entries from the same day in earlier years at the top of the timeline and as an optional Home widget, each showing how many years ago",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "14.3",
+    "name": "The journal everywhere else",
+    "description": "Search covers entries; an optional Today's entry widget on Home; no unread count in the panel; export all or a selection as Markdown with links; entries go to the Trash like everything else",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "14.4",
+    "name": "Journal settings",
+    "description": "Settings → Sections → Journal: the status new entries start as, On this day on or off, and whether the timeline opens at today or at the newest entry",
+    "release": "v1",
+    "group": false
+  }
 ]
