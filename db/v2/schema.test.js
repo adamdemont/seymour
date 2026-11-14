@@ -358,7 +358,7 @@ test('docs/data-model.md names only tables and columns that exist, and describes
     return !tables.has(table) || !db.selectValues('SELECT name FROM pragma_table_xinfo(?)', [table]).includes(column);
   });
   assert.deepEqual(missing, []);
-  const undocumented = [...tables].filter((t) => !t.startsWith('sqlite') && !/^(Item|Moment|Task)Search_/.test(t) && !doc.includes(`\`${t}\``));
+  const undocumented = [...tables].filter((t) => !t.startsWith('sqlite') && !/^(Item|Moment|Task|Journal)Search_/.test(t) && !doc.includes(`\`${t}\``));
   assert.deepEqual(undocumented, []);
 });
 

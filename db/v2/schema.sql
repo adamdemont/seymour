@@ -703,6 +703,66 @@ CREATE TRIGGER IF NOT EXISTS TaskSearchDelete AFTER DELETE ON Tasks BEGIN
   INSERT INTO TaskSearch (TaskSearch, rowid, Title, Notes) VALUES ('delete', old.ID, old.Title, old.Notes);
 END;
 
+-------------------------------------------------------------------------------- Journal
+
+-- Journal entries (added November 14): what you write, dated by the day it's about, with
+-- links to anything in your library so the entry shows in that item's Context. Started
+-- from the JournalEntries template (title, text, entry date, Draft or Final).
+CREATE TABLE IF NOT EXISTS JournalEntries (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT,                      -- optional
+  Body TEXT NOT NULL DEFAULT '',   -- yours: plain text with Markdown
+  EntryDate TEXT NOT NULL CHECK (EntryDate GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- the day it's about, in your time zone, as written
+  Status TEXT NOT NULL DEFAULT 'Final', -- Draft, Final
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS JournalEntriesDate ON JournalEntries (EntryDate) WHERE TrashedAt IS NULL;
+CREATE INDEX IF NOT EXISTS JournalEntriesMonthDay ON JournalEntries (substr(EntryDate, 6)) WHERE TrashedAt IS NULL; -- On this day
+CREATE INDEX IF NOT EXISTS JournalEntriesCategory ON JournalEntries (CategoryID) WHERE CategoryID IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS JournalTags (
+  EntryID INTEGER NOT NULL REFERENCES JournalEntries (ID) ON DELETE CASCADE,
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (EntryID, TagID)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS JournalTagsTag ON JournalTags (TagID, EntryID);
+
+-- What an entry links to: an item, a person, a task, a project or a source, by its key, so
+-- one table serves them all and a link to something not yet on this device simply waits.
+-- Unlinking clears LinkedAt (links come and go; deletes are for good).
+CREATE TABLE IF NOT EXISTS JournalLinks (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<entry key> <table> <target key>"
+  EntryID INTEGER REFERENCES JournalEntries (ID) ON DELETE CASCADE,
+  TargetTable TEXT NOT NULL,       -- Items, People, Tasks, Projects, Sources
+  TargetKey TEXT NOT NULL,
+  LinkedAt INTEGER,                -- empty = unlinked
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS JournalLinksTarget ON JournalLinks (TargetTable, TargetKey) WHERE LinkedAt IS NOT NULL;
+CREATE INDEX IF NOT EXISTS JournalLinksEntry ON JournalLinks (EntryID);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS JournalSearch USING fts5 (
+  Title, Body,
+  content = 'JournalEntries', content_rowid = 'ID',
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS JournalSearchInsert AFTER INSERT ON JournalEntries BEGIN
+  INSERT INTO JournalSearch (rowid, Title, Body) VALUES (new.ID, new.Title, new.Body);
+END;
+CREATE TRIGGER IF NOT EXISTS JournalSearchUpdate AFTER UPDATE OF Title, Body ON JournalEntries BEGIN
+  INSERT INTO JournalSearch (JournalSearch, rowid, Title, Body) VALUES ('delete', old.ID, old.Title, old.Body);
+  INSERT INTO JournalSearch (rowid, Title, Body) VALUES (new.ID, new.Title, new.Body);
+END;
+CREATE TRIGGER IF NOT EXISTS JournalSearchDelete AFTER DELETE ON JournalEntries BEGIN
+  INSERT INTO JournalSearch (JournalSearch, rowid, Title, Body) VALUES ('delete', old.ID, old.Title, old.Body);
+END;
+
 -------------------------------------------------------------------------------- Offline and storage (this device only)
 
 -- What this device keeps: a favorite's text and images, a thread as read so far, a post's

@@ -151,7 +151,10 @@ export const followThread = (/** @type {string} */ key, /** @type {number | null
 
 /** Link rows (tags, Up next, blockers) are created once and switched on and off. */
 const toggle = (/** @type {string} */ t, /** @type {string} */ k, /** @type {boolean} */ on, /** @type {number} */ now, extra = {}) => /** @type {Change[]} */ (on
-  ? [{ o: 'put', t, k, v: { CreatedAt: now, ...extra } }, { o: 'set', t, k, v: { present: true, ...extra } }]
+  // As version 1 does (modules/3.5-podcasts/upnext.js): switching on is a set of its own,
+  // and other columns follow in a separate set. One set spanning both groups could leave a
+  // device that had the row switched off with the old values (the random runs found it).
+  ? [{ o: 'put', t, k, v: { CreatedAt: now, ...extra } }, { o: 'set', t, k, v: { present: true } }, ...(Object.keys(extra).length ? [{ o: 'set', t, k, v: extra }] : [])]
   : [{ o: 'set', t, k, v: { present: false } }]);
 export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('ItemTags', `${itemKey} ${tagKey}`, on, now);
 export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('SourceTags', `${sourceKey} ${tagKey}`, on, now);
@@ -243,3 +246,51 @@ export const blockTask = (/** @type {string} */ key, /** @type {string} */ block
   if (key === blockerKey) throw new Error('A task can\'t block itself');
   return toggle('TaskBlockers', `${key} ${blockerKey}`, on, now);
 };
+
+/* ------------------------------------------------------------------ journal */
+
+const JOURNAL_TARGETS = ['Items', 'People', 'Tasks', 'Projects', 'Sources'];
+const day = (/** @type {string} */ d) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`Not a day: ${d}`); return d; };
+
+/**
+ * A journal entry (added November 14): the day it's about (YYYY-MM-DD, your time zone),
+ * an optional title, the text, Draft or Final, and anything it links to.
+ * @param {{ date: string, title?: string | null, body?: string, status?: 'Draft' | 'Final', categoryKey?: string | null,
+ *   links?: { table: string, key: string }[], now: number }} e
+ */
+export function addJournalEntry(e) {
+  const key = randomKey();
+  /** @type {Change[]} */
+  const changes = [{ o: 'put', t: 'JournalEntries', k: key, v: {
+    Title: e.title ?? null, Body: e.body ?? '', EntryDate: day(e.date), Status: e.status ?? 'Final', CategoryID: e.categoryKey ?? null, CreatedAt: e.now,
+  } }];
+  for (const l of e.links ?? []) changes.push(...linkJournal(key, l.table, l.key, true, e.now));
+  return { key, changes };
+}
+/** Changing an entry: any of its title, text, day, status or category. */
+export function editJournalEntry(/** @type {string} */ key, /** @type {{ title?: string | null, body?: string, date?: string, status?: string, categoryKey?: string | null }} */ v) {
+  /** @type {Record<string, any>} */ const out = {};
+  if ('title' in v) out.Title = v.title;
+  if ('body' in v) out.Body = v.body;
+  if ('date' in v) out.EntryDate = day(/** @type {string} */ (v.date));
+  if ('status' in v) out.Status = v.status;
+  if ('categoryKey' in v) out.CategoryID = v.categoryKey;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'JournalEntries', k: key, v: out }]);
+}
+/** Linking an entry to an item, person, task, project or source, or unlinking it. */
+export function linkJournal(/** @type {string} */ entryKey, /** @type {string} */ table, /** @type {string} */ targetKey, on = true, now = Date.now()) {
+  if (!JOURNAL_TARGETS.includes(table)) throw new Error(`A journal entry can't link to ${table}`);
+  const k = `${entryKey} ${table} ${targetKey}`;
+  return /** @type {Change[]} */ (on
+    ? [{ o: 'put', t: 'JournalLinks', k, v: { EntryID: entryKey, TargetTable: table, TargetKey: targetKey, LinkedAt: now, CreatedAt: now } },
+      { o: 'set', t: 'JournalLinks', k, v: { LinkedAt: now } }]
+    : [{ o: 'set', t: 'JournalLinks', k, v: { LinkedAt: null } }]);
+}
+export const tagJournal = (/** @type {string} */ entryKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('JournalTags', `${entryKey} ${tagKey}`, on, now);
+/**
+ * "Write about this" on any item: a draft entry for today, linked to it, starting with the
+ * quote you highlighted, if any.
+ * @param {{ itemKey: string, title: string, quote?: string | null, date: string, now: number }} w
+ */
+export const writeAbout = (w) => addJournalEntry({ date: w.date, title: null, status: 'Draft', now: w.now,
+  body: w.quote ? `> ${w.quote.replace(/\n/g, '\n> ')}\n\n` : '', links: [{ table: 'Items', key: w.itemKey }] });
