@@ -299,8 +299,8 @@ async function api(request, env, ctx, url) {
     if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only fetches for Seymour.');
     if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");
     if (!(await withinLimits(request, env))) return slowDown();
-    if (url.pathname === '/api/fetch' && ['GET', 'HEAD', 'POST'].includes(request.method)) return fetchOne(request);
-    if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx);
+    if (url.pathname === '/api/fetch' && ['GET', 'HEAD', 'POST'].includes(request.method)) return fetchOne(request, env, ctx);
+    if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx, env);
     return fail(405, 'invalid_request', 'Wrong method.');
   }
   if (url.pathname === '/api/health') {
