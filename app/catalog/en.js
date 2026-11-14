@@ -700,5 +700,7 @@ export default {
   'frame.add.named.findFeeds': 'Find its feeds',
   'frame.add.named.credit': 'Results from Marginalia Search.',
   'frame.add.error.noNames': 'Nothing by that name. Try fewer words, or paste the site’s address.',
+  'frame.add.error.noHandle': 'No YouTube channel goes by that name as its handle. Paste the channel’s link, or its @handle as it shows under the channel’s name.',
+  'frame.add.error.youtube': 'YouTube doesn’t know that address, or isn’t answering. Check the link, or try the channel’s @handle.',
   'frame.add.error.searchDown': 'Search by name isn’t answering right now. Paste the site’s address instead.',
 };
