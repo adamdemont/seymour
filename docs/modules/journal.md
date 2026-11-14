@@ -1,0 +1,50 @@
+# Journal
+
+Entries you write, dated by the day they're about, linked to anything you've captured so
+each shows in the Context of what it's about (Features group 14, 7 v1 rows). Added on
+November 14, 2026, as the thirteenth section, after Projects and Tasks. Its data is in
+schema version 2 ([data-model.md](../data-model.md), "Journal"); its screens are built
+after Adam approves its prototype (round 4).
+
+## An entry (14.1)
+
+- An optional title; the text with formatting (Markdown, edited as you'd write it).
+- The day it's about: today unless you pick another, stored as the day you chose, so
+  traveling never moves it to another date.
+- Draft or Final (new entries start as the Journal setting says).
+- A category and tags from the shared taxonomy.
+- **Links (14.1.1).** Type to link inline, or use Link: an article, an event, a thread, a
+  post, an episode, a video, a person, a task, a project or a source. A linked entry shows
+  in that item's Context panel under Yours, newest day first.
+- **Write about this (14.1.2).** On any item (the reader, the player, an event's page, the
+  right-click menu), it starts a draft for today, linked to the item and opening with the
+  words you highlighted as a quote.
+
+## Views (14.2)
+
+Timeline by day (the default, newest first, each day a heading with its entries); Calendar
+with a dot on each day you wrote; Table with Title, Day, Status, Category, Tags, Links,
+Words. Filters: Draft or Final, tag, category, linked section, date range; a search box
+inside the journal. **On this day (14.2.1)** at the top of the timeline: entries from the
+same day in earlier years, each with how many years ago.
+
+## Everywhere else (14.3, 14.4)
+
+- **Search** covers entries.
+- **Home** gets an optional Today's entry widget (and On this day).
+- **No unread count** in the panel.
+- **Export** all entries or a selection as Markdown with their links.
+- **The Trash.** Entries go to the Trash and come back with their links.
+- **Settings → Sections → Journal:** the status new entries start as, On this day on or
+  off, and whether the timeline opens at today or at the newest entry.
+
+## Checks
+
+- An entry made on the phone appears on the computer with its links, and an edit on each
+  at once settles the same on both (14.1).
+- Linking an entry to an event shows it in the event's Context under Yours; unlinking
+  removes it there (14.1.1).
+- Write about this from the reader with text highlighted opens a draft dated today, linked
+  to the article, starting with the quote (14.1.2).
+- An entry dated a year ago today shows in On this day with "1 year ago" (14.2.1).
+- Searching a word from an entry finds it under Journal in Search's results (14.3).

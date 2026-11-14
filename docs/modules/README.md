@@ -13,6 +13,7 @@ they work. A spec is finished in the slice that builds its section (Plan tab, ro
 | [search.md](search.md) | Search's box, result groups, operators and behavior (group 2) | R10 |
 | [saved.md](saved.md) | The Saved front door, Favorites per section, Done, By tag and By category, Notes, import and export (group 3) | R9 |
 | [projects-tasks.md](projects-tasks.md) | Projects and Tasks (groups 4 and 5) | R8 |
+| [journal.md](journal.md) | Journal (group 14, added November 14) | With R8 |
 | [articles.md](articles.md) | Articles: the table, the reader, sources, the Add sheet (group 6) | R3 |
 | [events.md](events.md) | Events: the table and views, an event's page, calendars, Occasions, the Add sheet (group 7) | R5 |
 | [forums.md](forums.md) | Forums: threads as conversations, platforms, following and noise, the Add sheet (group 8) | R6 |
