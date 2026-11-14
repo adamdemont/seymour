@@ -1,8 +1,8 @@
 # R3: Articles, and the reader every section shares (plan)
 
-Written November 14, 2026, while device checkpoint 1 is out. R3 builds the Articles section
+Written November 14, 2026, while device checkpoint 1 was out. R3 builds the Articles section
 from the approved prototype (round 1) and [modules/articles.md](modules/articles.md), on
-schema version 2. Its pull requests stay unmerged until Adam reports on checkpoint 1.
+schema version 2. All seven steps merged November 14 (#145 to #151); device checkpoint 2 passed.
 
 ## Steps
 

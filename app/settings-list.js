@@ -23,6 +23,9 @@ export const SETTINGS = [
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
+  { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
+  { key: 'playback.back', group: 'playback', kind: 'select', fallback: 15, options: [5, 10, 15, 30] },
+  { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

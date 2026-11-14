@@ -1,0 +1,285 @@
+// Podcasts (/podcasts; modules/podcasts.md, Table; prototype round 1): episodes from the
+// shows you follow, unplayed and newest first, as a table, a list with artwork, or grouped
+// by show. Play from any row (the bar then follows you everywhere), add to Up next, search,
+// filter to in progress, a show or Favorites. An episode's page has its show notes.
+
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { t } from '@core/catalog.js';
+import { when, exact } from '@core/time.js';
+import { parseQuery, ftsQuery } from '@db/v2/search.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { pref, setPref } from '../prefs.js';
+import { route, href } from '../router.js';
+import { current, playing, play, enqueue, dequeue, clock } from '../player.js';
+import { ItemText } from '../components/ItemText.jsx';
+import { ScreenHead, Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { addOpen } from '../Add.jsx';
+import { say } from '../toast.jsx';
+
+const MORE = 200;
+const VIEWS = ['table', 'list', 'show'];
+const COLUMNS = /** @type {[string, boolean][]} */ ([['title', true], ['show', true], ['published', false], ['length', false]]);
+const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
+const START = { unplayed: true, inProgress: false, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: MORE };
+/** The filters showing, kept for the session. */
+const filters = signal(START);
+const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
+/** Episodes played from the list this session stay in it under Unplayed. */
+const kept = signal(/** @type {string[]} */ ([]));
+
+const episodePath = (/** @type {string} */ key) => `/podcasts/item/${encodeURIComponent(key)}`;
+const showPath = (/** @type {string} */ key) => `/podcasts/source/${encodeURIComponent(key)}`;
+/** Minutes, or hours and minutes, for a length in seconds. */
+const lengthWords = (/** @type {number | null} */ s) => (s ? (s >= 3600 ? t('frame.hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('frame.minutes', { n: Math.max(1, Math.round(s / 60)) })) : '');
+
+/** Play or pause this episode, from a row. @param {{ e: any }} props */
+function PlayButton({ e }) {
+  const on = current.value?.key === e.key && playing.value;
+  return (
+    <button type="button" class="fr-iconbtn fr-ep__play" aria-label={on ? t('frame.player.pauseThis', { title: e.title }) : t('frame.player.playThis', { title: e.title })}
+      onClick={() => { if (!kept.value.includes(e.key)) kept.value = [...kept.value, e.key]; play(e.key); }}>
+      <Icon name={on ? 'pause' : 'play'} />
+    </button>
+  );
+}
+
+/** Add to Up next, or take it off. @param {{ e: any }} props */
+function QueueButton({ e }) {
+  return (
+    <button type="button" class="fr-iconbtn" aria-pressed={!!e.queued} aria-label={e.queued ? t('frame.upnext.removeThis', { title: e.title }) : t('frame.upnext.add', { title: e.title })}
+      onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>
+      <Icon name={e.queued ? 'check' : 'plus'} />
+    </button>
+  );
+}
+
+/** How far through, while partway. @param {{ e: any }} props */
+function Left({ e }) {
+  if (!e.progress || e.readAt || !e.duration) return null;
+  return <span class="fr-muted fr-art__progress">{t('frame.podcasts.left', { time: lengthWords(Math.max(0, e.duration - e.progress)) })}</span>;
+}
+
+/** @param {{ e: any }} props */
+function Badges({ e }) {
+  if (e.kind === 'Trailer') return <span class="fr-badge">{t('frame.podcasts.badge.trailer')}</span>;
+  if (e.kind === 'Bonus') return <span class="fr-badge">{t('frame.podcasts.badge.bonus')}</span>;
+  return null;
+}
+
+/** The artwork, or a plain square. @param {{ e: any, size?: string }} props */
+function Art({ e, size = '' }) {
+  if (!e.imageUrl) return <span class={`fr-ep__art fr-ep__art--none ${size}`} />;
+  return <img class={`fr-ep__art ${size}`} src={e.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />;
+}
+
+/** @param {{ rows: any[], now: number }} props */
+function EpisodeTable({ rows, now }) {
+  const f = filters.value;
+  return (
+    <div class="fr-tablewrap">
+      <table class="fr-table fr-ep-table">
+        <caption class="sy-visually-hidden">{t('frame.section.podcasts')}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="fr-table__pick"><span class="sy-visually-hidden">{t('frame.player.play')}</span></th>
+            {COLUMNS.map(([id, up]) => (
+              <th key={id} scope="col" class={id === 'length' ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
+                <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
+                  {t(`frame.podcasts.col.${id}`)}
+                  {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}
+                </button>
+              </th>
+            ))}
+            <th scope="col" class="fr-table__pick"><span class="sy-visually-hidden">{t('frame.upnext.title')}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((e) => (
+            <tr key={e.key} class={e.readAt ? 'is-read' : 'is-unread'}>
+              <td><PlayButton e={e} /></td>
+              <th scope="row" class="fr-table__title fr-art__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a><Left e={e} /></th>
+              <td>{e.sourceKey ? <a class="fr-link fr-plain" href={href(showPath(e.sourceKey))}>{e.sourceName}</a> : null}</td>
+              <td class="fr-muted"><time dateTime={new Date(e.publishedAt).toISOString()} title={exact(e.publishedAt)}>{when(e.publishedAt, now)}</time></td>
+              <td class="fr-num fr-muted">{lengthWords(e.duration)}</td>
+              <td><QueueButton e={e} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** @param {{ rows: any[], now: number, show?: boolean }} props */
+function EpisodeList({ rows, now, show = true }) {
+  return (
+    <ul class="fr-rows fr-ep-list">
+      {rows.map((e) => (
+        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}`}>
+          <Art e={e} />
+          <div class="fr-rows__body">
+            <p class="fr-rows__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a></p>
+            <p class="fr-rows__meta">{[show ? e.sourceName : null, when(e.publishedAt, now), lengthWords(e.duration)].filter(Boolean).join(' · ')}<Left e={e} /></p>
+          </div>
+          <QueueButton e={e} />
+          <PlayButton e={e} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Each show with its unplayed, Play newest and Mark all played. @param {{ rows: any[], now: number }} props */
+function ByShow({ rows, now }) {
+  /** @type {Map<string, any[]>} */ const groups = new Map();
+  for (const e of rows) { const k = e.sourceKey ?? ''; if (!groups.has(k)) groups.set(k, []); groups.get(k)?.push(e); }
+  return (
+    <div class="fr-ep-shows">
+      {[...groups.entries()].map(([k, list]) => (
+        <section key={k} class="fr-ep-show" aria-labelledby={`show-${k}`}>
+          <div class="fr-ep-show__head">
+            <Art e={list[0]} size="fr-ep__art--big" />
+            <div class="fr-rows__body">
+              <h2 class="fr-ep-show__name" id={`show-${k}`}>{k ? <a href={href(showPath(k))}>{list[0].sourceName}</a> : t('frame.articles.yours')}</h2>
+              <p class="fr-rows__meta">{t('frame.podcasts.showSub', { n: list.length, time: lengthWords(list.reduce((n, e) => n + Math.max(0, (e.duration ?? 0) - (e.progress ?? 0)), 0)) })}</p>
+            </div>
+            <button type="button" class="fr-btn" onClick={() => play(list[0].key)}><Icon name="play" />{t('frame.podcasts.playNewest')}</button>
+          </div>
+          <EpisodeList rows={list} now={now} show={false} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function viewNow() {
+  const v = pref('podcasts.view');
+  if (VIEWS.includes(v)) return v;
+  return narrow?.matches ? 'list' : 'table';
+}
+
+export function PodcastsScreen() {
+  const now = Math.floor(Date.now() / 60_000) * 60_000;
+  const f = filters.value;
+  const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
+  const params = { unplayed: f.unplayed, inProgress: f.inProgress, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const got = /** @type {any[] | undefined} */ (useQuery('podcasts.list', params).result.value);
+  const last = useRef(/** @type {any[]} */ ([]));
+  if (got) last.current = got;
+  const rows = got ?? last.current;
+  const totals = /** @type {any} */ (useQuery('podcasts.totals').result.value);
+  const shows = /** @type {{ key: string, name: string }[]} */ (useQuery('podcasts.shows').result.value ?? []);
+  const [q, setQ] = useState(f.q);
+  useEffect(() => {
+    if (q === f.q) return undefined;
+    const timer = setTimeout(() => setFilters({ q, limit: MORE }), 200);
+    return () => clearTimeout(timer);
+  }, [q]);
+  const view = viewNow();
+  const shown = rows[0]?.shown ?? 0;
+  const more = Math.max(0, shown - rows.length);
+  const left = useMemo(() => rows.filter((e) => !e.readAt).reduce((n, e) => n + Math.max(0, (e.duration ?? 0) - (e.progress ?? 0)), 0), [rows]);
+  const narrowed = Boolean(f.q.trim() || f.source || f.favorites || f.inProgress);
+  const markAll = async () => {
+    const keys = /** @type {{ key: string }[]} */ (await library.query('podcasts.unplayedKeys', { source: f.source || null })).map((r) => r.key);
+    if (!keys.length) return;
+    await library.change(store.markRead(keys, Date.now()));
+    say(t('frame.podcasts.markedPlayed', { n: keys.length }), () => library.change(store.markRead(keys, null)));
+  };
+  const chip = (/** @type {'unplayed' | 'inProgress' | 'favorites'} */ id) => (
+    <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.podcasts.filter.${id}`)}</button>
+  );
+  const sub = totals ? [t('frame.podcasts.sub', { n: shown, of: totals.items }), left ? t('frame.podcasts.toListen', { time: lengthWords(left) }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
+  return (
+    <div class="fr-screen">
+      <ScreenHead title={t('frame.section.podcasts')} sub={sub} actions={<>
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
+        <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
+        <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+      </>} />
+      <div class="fr-toolbar" role="search">
+        <label class="fr-field">
+          <Icon name="search" />
+          <input type="search" value={q} placeholder={t('frame.podcasts.search')} aria-label={t('frame.podcasts.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </label>
+        {chip('unplayed')}
+        {chip('inProgress')}
+        {chip('favorites')}
+        <select class="fr-select" value={f.source} aria-label={t('frame.podcasts.show')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+          <option value="">{t('frame.podcasts.everyShow')}</option>
+          {shows.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
+        </select>
+        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+          {VIEWS.map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.podcasts.view.${v}`)} title={t(`frame.podcasts.view.${v}`)} onClick={() => setPref('podcasts.view', v)}>
+              <Icon name={v === 'show' ? 'podcasts' : v === 'list' ? 'rows' : 'table'} />
+              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.podcasts.view.${v}`)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {totals && totals.items === 0 && (
+        <Empty title={t('frame.podcasts.none')} text={t('frame.podcasts.noneText')}>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+        </Empty>
+      )}
+      {Boolean(totals?.items) && !rows.length && (f.unplayed && !narrowed
+        ? <Empty title={t('frame.podcasts.caughtUp')} text={t('frame.podcasts.caughtUpText')} />
+        : (
+          <Empty title={t('frame.articles.noMatch')}>
+            <button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = START; }}>{t('frame.articles.clear')}</button>
+          </Empty>
+        ))}
+      {Boolean(rows.length) && view === 'table' && <EpisodeTable rows={rows} now={now} />}
+      {Boolean(rows.length) && view === 'list' && <EpisodeList rows={rows} now={now} />}
+      {Boolean(rows.length) && view === 'show' && <ByShow rows={rows} now={now} />}
+      {Boolean(more) && <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>}
+    </div>
+  );
+}
+
+/** An episode's page (/podcasts/item/:key): what it is, Play or Resume, Up next, its show notes. */
+export function EpisodeScreen() {
+  const key = route.value.params.id;
+  const e = /** @type {any} */ (useQuery('player.item', { key }).result.value);
+  if (e === undefined) return <div class="fr-screen" aria-busy="true" />;
+  if (e === null || e.inTrash) {
+    return (
+      <div class="fr-screen">
+        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.podcasts.gone')}</h1>
+        <Empty title={t('frame.podcasts.gone')}><a class="fr-btn" href={href('/podcasts')}>{t('frame.section.podcasts')}</a></Empty>
+      </div>
+    );
+  }
+  const here = current.value?.key === e.key;
+  const label = here && playing.value ? t('frame.player.pause') : e.progress && !e.readAt ? t('frame.podcasts.resume', { at: clock(e.progress) }) : t('frame.player.play');
+  return (
+    <article class="fr-screen fr-reader fr-episode" aria-labelledby="fr-title">
+      <div class="fr-player__top">
+        <Art e={e} size="fr-player__art" />
+        <div class="fr-player__what">
+          {e.sourceKey ? <a class="fr-reader__kind" href={href(showPath(e.sourceKey))}>{e.sourceName}</a> : null}
+          <h1 class="fr-player__title" id="fr-title" tabIndex={-1}><Badges e={e} />{e.title}</h1>
+          <p class="fr-reader__byline">
+            <time dateTime={new Date(e.publishedAt).toISOString()}>{exact(e.publishedAt)}</time>
+            {e.duration ? <span>{lengthWords(e.duration)}</span> : null}
+            {e.season || e.number ? <span>{t('frame.podcasts.seasonNumber', { s: e.season ?? '–', n: e.number ?? '–' })}</span> : null}
+          </p>
+        </div>
+      </div>
+      <div class="fr-toolbar">
+        <button type="button" class="fr-btn fr-btn--primary" onClick={() => play(e.key)}><Icon name={here && playing.value ? 'pause' : 'play'} />{label}</button>
+        <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!e.favoritedAt} onClick={() => library.change(store.favorite(e.key, e.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(e.key, e.readAt ? null : Date.now()))}>{e.readAt ? t('frame.podcasts.markUnplayed') : t('frame.podcasts.markPlayed')}</button>
+        {e.url && <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.podcasts.page')}</a>}
+      </div>
+      <h2 class="fr-label">{t('frame.podcasts.notes')}</h2>
+      <div class="fr-reader__text fr-episode__notes"><ItemText html={e.content ?? e.summary} base={e.url} /></div>
+    </article>
+  );
+}
