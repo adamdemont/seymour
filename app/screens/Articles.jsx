@@ -39,7 +39,7 @@ function Badge({ a }) {
 
 /** How far into it you are, while you're partway. @param {any} a */
 function Progress({ a }) {
-  if (a.readAt || !a.progress || a.progress >= 1000) return null;
+  if (!a.progress || a.progress >= 1000) return null;
   return <span class="fr-muted fr-num fr-art__progress">{t('frame.articles.progress', { n: Math.round(a.progress / 10) })}</span>;
 }
 

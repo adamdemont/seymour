@@ -21,7 +21,15 @@ const SHORTCUTS = [
 ];
 
 /** Screens with words of their own in the sheet; the rest say they're still being built. */
-const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more']);
+const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader']);
+
+/** A screen's own keys, shown before the frame's. */
+const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
+  reader: [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread']],
+});
+
+/** Which help a route gets: a section's list by its name, an article by the reader's. @param {import('./router.js').Route} r */
+const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? 'reader' : r.screen);
 
 export function HelpSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
@@ -33,7 +41,8 @@ export function HelpSheet() {
     if (!open && d.open) d.close();
   }, [open]);
   const close = () => { helpOpen.value = false; };
-  const screen = route.value.screen;
+  const screen = helpFor(route.value);
+  const keys = [...(SCREEN_KEYS[screen] ?? []), ...SHORTCUTS];
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-help-title" onClose={close} onCancel={close}>
       <div class="fr-sheet__head">
@@ -48,8 +57,8 @@ export function HelpSheet() {
         <section aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>
           <dl class="fr-keys">
-            {SHORTCUTS.map(([keys, words]) => (
-              <div key={keys} class="fr-keys__row"><dt><kbd>{keys}</kbd></dt><dd>{t(words)}</dd></div>
+            {keys.map(([k, words]) => (
+              <div key={k} class="fr-keys__row"><dt><kbd>{k}</kbd></dt><dd>{t(words)}</dd></div>
             ))}
           </dl>
         </section>

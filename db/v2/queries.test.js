@@ -164,3 +164,19 @@ test('an article’s excerpt is its summary as plain text, and read time comes f
   assert.equal(row.words, 1200);
   assert.equal(row.images, 1);
 });
+
+test('the reader’s article: its text in three forms, the whole article and your choice kept, progress', async () => {
+  const { d, blog, a1 } = await library();
+  d.change([{ o: 'set', t: 'Sources', k: blog.key, v: { Options: JSON.stringify({ fullText: 'Summary' }) } }]);
+  let a = d.ops.query('articles.item', { key: a1.key });
+  assert.equal(a.title, 'Seeing the Ring Nebula');
+  assert.equal(a.sourceName, 'Deep Sky Notes');
+  assert.equal(a.sourceFullText, 'Summary', 'the source’s choice');
+  assert.equal(a.fullContent, null);
+  d.change([{ o: 'set', t: 'Items', k: a1.key, v: { 'ItemBodies.FullContent': '<p>The whole thing.</p>', 'ArticleDetails.WordCount': 3 } },
+    { o: 'set', t: 'Items', k: a1.key, v: { 'ArticleDetails.FullTextChoice': 'Full text' } }, ...store.progress(a1.key, 420, NOW)]);
+  a = d.ops.query('articles.item', { key: a1.key });
+  assert.deepEqual([a.fullContent, a.words, a.fullTextChoice, a.progress], ['<p>The whole thing.</p>', 3, 'Full text', 420]);
+  assert.ok(d.ops.query('articles.list', { unread: false, fts: '"whole"' }).some((r) => r.key === a1.key), 'the whole article is searchable');
+  assert.equal(d.ops.query('articles.item', { key: 'nothing' }), null);
+});

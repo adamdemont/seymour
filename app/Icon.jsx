@@ -35,6 +35,7 @@ const PATHS = {
   table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 10v10" /></>,
   rows: <path d="M4 6h16M4 12h16M4 18h10" />,
   ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  unread: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" fill="currentColor" /></>,
   next: <path d="M9 6l6 6-6 6" />,
   prev: <path d="M15 6l-6 6 6 6" />,
 };
