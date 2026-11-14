@@ -10,14 +10,7 @@ import { cleanForLibrary, wordCount } from '@core/clean.js';
 import { feedLinks } from '@core/addresses.js';
 import { library } from './library.js';
 import { fetchPage } from './checker.js';
-
-/** @type {{ createHTML: (s: string) => any } | null} */ let inert = null;
-function inertPolicy() {
-  if (inert) return inert;
-  const tt = /** @type {any} */ (globalThis).trustedTypes;
-  inert = tt?.createPolicy ? tt.createPolicy('seymour-inert', { createHTML: (/** @type {string} */ s) => s }) : { createHTML: (/** @type {string} */ s) => s };
-  return /** @type {{ createHTML: (s: string) => any }} */ (inert);
-}
+import { inertDocument } from './inert.js';
 
 /** Makes the page's own addresses whole, against where it came from. (A <base> would do it, but
  * Seymour's policy allows no base address, even in a document that's never shown.) */
@@ -43,7 +36,7 @@ const fold = (/** @type {string | null | undefined} */ s) => (s ?? '').replace(/
 /** The article without a first heading that only repeats its title (the reader shows the title already). */
 function withoutTitle(/** @type {string} */ html, /** @type {string | null | undefined} */ title) {
   if (!title) return html;
-  const doc = new DOMParser().parseFromString(inertPolicy().createHTML(html), 'text/html');
+  const doc = inertDocument(html);
   const first = doc.body.querySelector('h1, h2');
   const before = first ? doc.createRange() : null;
   if (!first || !before) return html;
@@ -56,7 +49,7 @@ function withoutTitle(/** @type {string} */ html, /** @type {string | null | und
 
 /** The article in a page's HTML, or null when the page has none. */
 export function extractArticle(/** @type {string} */ html, /** @type {string} */ url) {
-  const doc = new DOMParser().parseFromString(inertPolicy().createHTML(html), 'text/html');
+  const doc = inertDocument(html);
   absolutize(doc, url);
   if (!isProbablyReaderable(doc, { minContentLength: 140 })) return null;
   // The page's own picture for sharing, read before Readability takes the page apart.

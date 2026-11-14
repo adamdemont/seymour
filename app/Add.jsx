@@ -17,9 +17,16 @@ import { navigate } from './router.js';
 import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
+import { FollowShow, AddEpisode } from './AddPodcast.jsx';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
+
+/** The ways into a section's Add, when it has more than one: mode, icon, words. */
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode', string, string][]>} */ ({
+  articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article']],
+  podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
+});
 
 const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'Account', podcasts: 'Show', videos: 'Channel' };
 const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml', '/feed.json'];
@@ -72,9 +79,10 @@ export function AddSheet() {
   const [error, setError] = useState(/** @type {string | null} */ (null));
   const [found, setFound] = useState(/** @type {Found[]} */ ([]));
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string } | null} */ (null));
-  // Articles' Add asks first: follow a blog, or add one article from a link (prototype round 1).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article'} */ ('feed'));
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setMode(addOpen.value?.section === 'articles' ? 'pick' : 'feed'); };
+  // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
+  // one article from a link), Podcasts (a show, or one episode from a link).
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode'} */ ('feed'));
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -97,11 +105,23 @@ export function AddSheet() {
     setDone(await followFound(f));
     setPhase('done');
   };
-  const fromArticles = addOpen.value?.section === 'articles';
-  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading') : t('frame.add.title');
-  const back = (fromArticles && mode === 'feed' && phase !== 'done') || mode === 'article'
-    ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(fromArticles ? 'pick' : 'feed')}><Icon name="back" />{fromArticles ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
+  const section = addOpen.value?.section ?? '';
+  const picks = PICKS[section];
+  const fromArticles = section === 'articles';
+  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
+    : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading') : t('frame.add.title');
+  const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && mode === 'article')
+    ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
+  const followShow = async (/** @type {{ url: string, feed: any, result: any }} */ f, /** @type {boolean} */ played) => {
+    const d = await followFound({ ...f, section: 'podcasts', platform: null, following: null });
+    // Past episodes as played: only what comes later arrives unplayed.
+    if (played) {
+      const keys = /** @type {{ key: string }[]} */ (await library.query('source.unreadKeys', { key: d.key })).map((r) => r.key);
+      if (keys.length) await library.change(store.markRead(keys, Date.now()));
+    }
+    return d;
+  };
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-add-title" onClose={close} onCancel={close}>
       <div class="fr-sheet__head">
@@ -112,11 +132,11 @@ export function AddSheet() {
       {mode === 'pick' && (
         <div class="fr-sheet__body">
           <ul class="fr-options">
-            {(/** @type {const} */ (['feed', 'article'])).map((m) => (
+            {(picks ?? []).map(([m, icon, words]) => (
               <li key={m}>
                 <button type="button" class="fr-option" onClick={() => setMode(m)}>
-                  <Icon name={m === 'feed' ? 'articles' : 'ext'} />
-                  <span class="fr-option__text"><span class="fr-option__title">{t(`frame.addArticle.pick.${m}`)}</span><span class="fr-hint">{t(`frame.addArticle.pick.${m}.text`)}</span></span>
+                  <Icon name={icon} />
+                  <span class="fr-option__text"><span class="fr-option__title">{t(words)}</span><span class="fr-hint">{t(`${words}.text`)}</span></span>
                   <Icon name="chev" />
                 </button>
               </li>
@@ -124,6 +144,8 @@ export function AddSheet() {
           </ul>
         </div>
       )}
+      {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
+      {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">

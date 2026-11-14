@@ -43,5 +43,9 @@ Device checkpoint 3 comes after step 5.
   start, speaker and text), so it syncs and Search finds its words; chapters are read each
   time the episode is loaded.
 - The sleep timer offers 5 to 60 minutes or the end of the episode; it's this session's.
+- Podcasts' Add asks first, like Articles': follow a show, or add one episode from a link.
+  An episode added from a link goes in Up next unless you untick it. A show or blog you
+  already follow isn't offered again as Also follow.
+- Spotify links say plainly that Spotify doesn't share feeds, and point to search by name.
 - Plain-http audio plays through the relay only on the secure site; a host that refuses
   the page is tried once through the relay.

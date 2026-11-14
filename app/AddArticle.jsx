@@ -47,6 +47,11 @@ export function AddArticle({ start = '', onFollow, onClose }) {
     setPhase('fetching');
     const { articleAt } = await import('./full-text.js');
     const r = await articleAt(address);
+    // A blog you already follow isn't offered again.
+    if (r.ok && r.feeds.length) {
+      const known = await Promise.all(r.feeds.map((f) => library.query('frame.sourceByAddress', { address: f.url })));
+      r.feeds = r.feeds.filter((_, i) => !known[i]);
+    }
     setGot(r);
     setTitle(r.ok ? r.title ?? '' : '');
     setAuthor(r.ok ? r.byline ?? '' : '');
