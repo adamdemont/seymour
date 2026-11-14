@@ -16,6 +16,7 @@ import { fetchFeed, storeNew, noteChecked } from './checker.js';
 import { navigate } from './router.js';
 import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
+import { AddArticle } from './AddArticle.jsx';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -50,6 +51,19 @@ async function find(raw) {
   return { error: found.length ? null : 'none', found };
 }
 
+/** Follows a feed that was found, in the section chosen, and brings what it holds. @param {Found} f */
+export async function followFound(f) {
+  const now = Date.now();
+  const name = f.feed.title || new URL(f.url).hostname;
+  const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
+    kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
+    platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
+  await library.change(s.changes);
+  const added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
+  await noteChecked(s.key, f.result, now);
+  return { name, added, key: s.key, section: f.section };
+}
+
 export function AddSheet() {
   const open = addOpen.value;
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
@@ -58,7 +72,9 @@ export function AddSheet() {
   const [error, setError] = useState(/** @type {string | null} */ (null));
   const [found, setFound] = useState(/** @type {Found[]} */ ([]));
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string } | null} */ (null));
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); };
+  // Articles' Add asks first: follow a blog, or add one article from a link (prototype round 1).
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article'} */ ('feed'));
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setMode(addOpen.value?.section === 'articles' ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -78,24 +94,38 @@ export function AddSheet() {
     setPhase(r.found.length ? 'found' : 'idle');
   };
   const follow = async (/** @type {Found} */ f) => {
-    const now = Date.now();
-    const name = f.feed.title || new URL(f.url).hostname;
-    const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
-      kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
-      platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
-    await library.change(s.changes);
-    const added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
-    await noteChecked(s.key, f.result, now);
-    setDone({ name, added, key: s.key, section: f.section });
+    setDone(await followFound(f));
     setPhase('done');
   };
+  const fromArticles = addOpen.value?.section === 'articles';
+  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading') : t('frame.add.title');
+  const back = (fromArticles && mode === 'feed' && phase !== 'done') || mode === 'article'
+    ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(fromArticles ? 'pick' : 'feed')}><Icon name="back" />{fromArticles ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
+    : null;
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-add-title" onClose={close} onCancel={close}>
       <div class="fr-sheet__head">
-        <h2 class="fr-sheet__title" id="fr-add-title">{t('frame.add.title')}</h2>
+        <h2 class="fr-sheet__title" id="fr-add-title">{title}</h2>
         <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
       </div>
-      {phase === 'done' && done ? (
+      {back}
+      {mode === 'pick' && (
+        <div class="fr-sheet__body">
+          <ul class="fr-options">
+            {(/** @type {const} */ (['feed', 'article'])).map((m) => (
+              <li key={m}>
+                <button type="button" class="fr-option" onClick={() => setMode(m)}>
+                  <Icon name={m === 'feed' ? 'articles' : 'ext'} />
+                  <span class="fr-option__text"><span class="fr-option__title">{t(`frame.addArticle.pick.${m}`)}</span><span class="fr-hint">{t(`frame.addArticle.pick.${m}.text`)}</span></span>
+                  <Icon name="chev" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
+      {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">
           <p class="fr-sheet__lead">{t('frame.add.done', { name: done.name, section: t(`frame.section.${done.section}`) })}</p>
           <p class="fr-hint">{t('frame.add.came', { n: done.added })}</p>
@@ -115,6 +145,7 @@ export function AddSheet() {
             <button type="submit" class="fr-btn fr-btn--primary" disabled={phase === 'finding'}>{phase === 'finding' ? t('frame.add.finding') : t('frame.add.find')}</button>
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
+          {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>
               {found.map((f, i) => (

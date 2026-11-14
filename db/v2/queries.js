@@ -241,6 +241,15 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Articles you added by hand, among these page addresses: a blog you then follow doesn't
+  // bring the same article in a second time.
+  'checker.addedUrls': {
+    sql: "SELECT URLKey AS url FROM Items WHERE AddedBy = 'You' AND URLKey IN (SELECT value FROM json_each(?))",
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.urls ?? [])],
+    shape: 'rows',
+  },
+
   // ------------------------------------------------------------------ sync
   // Where this library syncs, when it last did, what stopped it, and what's waiting to go.
   'sync.status': {
@@ -293,6 +302,14 @@ export const QUERIES = {
       WHERE i.Key = ?1`,
     tables: ['Items', 'Sources', 'ArticleDetails', 'ItemBodies'],
     bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // An article already in your library at this page address (URLKey), so Add opens it
+  // instead of adding it twice.
+  'articles.byUrl': {
+    sql: "SELECT Key AS key, Title AS title FROM Items WHERE URLKey = ?1 AND Section = 'Articles' AND NOT InTrash ORDER BY AddedBy = 'You' DESC LIMIT 1",
+    tables: ['Items'],
+    bind: (p) => [p.url ?? ''],
     shape: 'row',
   },
   // How many articles there are at all, and unread, for the screen's line.

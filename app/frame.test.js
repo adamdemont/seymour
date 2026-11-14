@@ -43,10 +43,23 @@ function serveDist() {
     if (url.pathname.startsWith('/__article/')) {
       const paras = Array.from({ length: 40 }, (_, i) => `<p>Paragraph ${i + 1} of the whole article, long enough that Readability takes this page for an article and keeps every word of it in the text.</p>`).join('');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(`<!doctype html><html><head><title>Dark skies</title></head><body><nav><a href="/">Home</a></nav><article><h1>Dark skies</h1>${paras}</article><footer>Footer</footer><script>window.ran = true</script></body></html>`);
+      res.end(`<!doctype html><html><head><title>Dark skies</title></head><body><nav><a href="/">Home</a></nav><article><h1>Dark skies</h1>${paras}</article><footer>Footer</footer><script>window.ran = true</script><script src="/__nothing.js"></script></body></html>`);
       return;
     }
     if (url.pathname === '/__blocked') { res.writeHead(403); res.end(); return; }
+    // A blog post that names its blog's feed, and that feed, which lists the post too.
+    if (url.pathname === '/__post' || url.pathname === '/__blog.xml') {
+      const here = `http://${req.headers.host}`;
+      if (url.pathname === '/__blog.xml') {
+        res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+        res.end(rss('Night Walks', `<item><guid>nw-1</guid><title>Owls at dusk</title><link>${here}/__post</link><pubDate>${new Date(Date.now() - DAY).toUTCString()}</pubDate></item><item><guid>nw-2</guid><title>Frost on the gate</title><link>${here}/__frost</link><pubDate>${new Date(Date.now() - 2 * DAY).toUTCString()}</pubDate></item>`));
+        return;
+      }
+      const paras = Array.from({ length: 30 }, (_, i) => `<p>Owl paragraph ${i + 1}: the barn owl hunts along the hedge at dusk, quartering the field low and slow, and the whole walk is spent waiting for it.</p>`).join('');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
+      return;
+    }
     if (url.pathname === '/__site') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Field Notes</title><link rel="alternate" type="application/rss+xml" href="/__feed.xml"></head><body>Hello</body></html>');
@@ -522,6 +535,46 @@ test('The reader: opening marks read, the whole article fetched with Show origin
   await context.close();
 });
 
+test('Add one article from a link: fetched, a favorite, its blog followed too without bringing it twice; added again, it opens', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.waitForSelector('dialog[open] .fr-option');
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one article from a link' }).click();
+  assert.equal(await page.locator('#fr-add-title').innerText(), 'Add one article from a link');
+  await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
+  await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+  await page.waitForSelector('dialog[open] .fr-found');
+  assert.equal(await page.locator('dialog[open] .fr-found .fr-card__title').innerText(), 'Owls at dusk');
+  assert.match(await page.locator('dialog[open] .fr-found .fr-hint').innerText(), /^Night Walks · Kit Marsh · .*\d+ words$/);
+  assert.equal(await page.inputValue('dialog[open] label:has-text("Title") input'), 'Owls at dusk');
+  assert.equal(await page.isChecked('dialog[open] label:has-text("Favorite it") input'), true, 'a favorite, to read later');
+  const also = page.locator('dialog[open] label:has-text("Also follow Night Walks") input');
+  assert.equal(await also.isChecked(), false, 'Also follow starts unticked');
+  await also.check();
+  await page.locator('dialog[open] button', { hasText: 'Add the article' }).click();
+  await page.waitForSelector('dialog[open] :text("Added “Owls at dusk” to Articles.")');
+  await page.waitForSelector('dialog[open] :text("Its blog is followed too")');
+  await page.locator('dialog[open] button', { hasText: 'Read it now' }).click();
+  await page.waitForSelector('.fr-reader__text :text("Owl paragraph 30")');
+  assert.equal(await page.locator('.fr-reader__kind').innerText(), 'ADDED BY YOU');
+  assert.equal(await page.locator('.fr-reader__bar button[aria-pressed="true"]').count(), 1, 'a favorite');
+  // The blog's other post came in; this one didn't come in a second time.
+  await page.locator('.fr-reader__back').click();
+  await page.waitForSelector('.fr-art-table tbody tr:has-text("Frost on the gate")');
+  assert.equal(await page.locator('.fr-art-table tbody tr', { hasText: 'Owls at dusk' }).count(), 1);
+  assert.equal(await page.locator('.fr-art-table tbody tr', { hasText: 'Owls at dusk' }).locator('.fr-badge').innerText(), 'Added');
+  // Added again from the general Add, it's already there: it opens.
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one article from a link' }).click();
+  await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
+  await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+  await page.waitForSelector('dialog[open] :text("is already in your library")');
+  await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent === 'Owls at dusk');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -555,6 +608,22 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         await page.waitForSelector('dialog[open]');
         const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
         assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${width} Add: ${v.id}`), []);
+      }
+      // Articles' Add: its two ways in, then the one-article form.
+      if (path === '/articles' && width === 1280) {
+        const dialog = async (/** @type {string} */ what) => {
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${scheme} ${what}: ${v.id}`), []);
+        };
+        await page.locator('.fr-head button', { hasText: 'Add' }).click();
+        await page.waitForSelector('dialog[open] .fr-option');
+        await dialog('Add to Articles');
+        await page.locator('dialog[open] .fr-option', { hasText: 'Add one article' }).click();
+        await page.fill('input[aria-label="The article’s address"]', served.origin + '/__post');
+        await page.locator('dialog[open] button', { hasText: 'Fetch' }).click();
+        await page.waitForSelector('dialog[open] .fr-found');
+        await dialog('Add one article');
+        await page.keyboard.press('Escape');
       }
       await context.close();
     }

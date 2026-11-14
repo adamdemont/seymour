@@ -7,6 +7,7 @@
 
 import { Readability, isProbablyReaderable } from '@mozilla/readability';
 import { cleanForLibrary, wordCount } from '@core/clean.js';
+import { feedLinks } from '@core/addresses.js';
 import { library } from './library.js';
 import { fetchPage } from './checker.js';
 
@@ -22,6 +23,9 @@ function inertPolicy() {
  * Seymour's policy allows no base address, even in a document that's never shown.) */
 function absolutize(/** @type {Document} */ doc, /** @type {string} */ url) {
   const whole = (/** @type {string} */ v) => { try { return new URL(v.trim(), url).href; } catch { return v; } };
+  // Scripts and plugins go first: they're never shown, and under the policy their
+  // addresses can't be set anyway.
+  for (const el of doc.querySelectorAll('script, embed, object, applet')) el.remove();
   for (const el of doc.querySelectorAll('[href], [src], [poster]')) {
     for (const attr of ['href', 'src', 'poster']) {
       const v = el.getAttribute(attr);
@@ -55,15 +59,21 @@ export function extractArticle(/** @type {string} */ html, /** @type {string} */
   const doc = new DOMParser().parseFromString(inertPolicy().createHTML(html), 'text/html');
   absolutize(doc, url);
   if (!isProbablyReaderable(doc, { minContentLength: 140 })) return null;
+  // The page's own picture for sharing, read before Readability takes the page apart.
+  const meta = (/** @type {string} */ sel) => doc.querySelector(sel)?.getAttribute('content')?.trim() || null;
+  const image = meta('meta[property="og:image"]') ?? meta('meta[name="twitter:image"]');
   const article = new Readability(doc, { keepClasses: false }).parse();
   if (!article?.content) return null;
-  return { html: withoutTitle(article.content, article.title), title: article.title ?? null, byline: article.byline ?? null, excerpt: article.excerpt ?? null, length: article.length ?? 0 };
+  const published = article.publishedTime ? Date.parse(article.publishedTime) : NaN;
+  return { html: withoutTitle(article.content, article.title), title: article.title ?? null, byline: article.byline ?? null, excerpt: article.excerpt ?? null,
+    siteName: article.siteName ?? null, publishedAt: Number.isNaN(published) ? null : published, image: image && /^https:\/\//.test(image) ? image : null, length: article.length ?? 0 };
 }
 
 /**
  * Fetches a page and gives its article, cleaned, or why not.
  * @param {string} url
- * @returns {Promise<{ ok: true, html: string, text: string, words: number, title: string | null, byline: string | null, excerpt: string | null, finalUrl: string } | { ok: false, reason: string }>}
+ * @returns {Promise<{ ok: true, html: string, text: string, words: number, title: string | null, byline: string | null, excerpt: string | null, siteName: string | null,
+ *   publishedAt: number | null, image: string | null, feeds: { url: string, title?: string | null }[], finalUrl: string } | { ok: false, reason: string }>}
  */
 export async function articleAt(url) {
   const r = await fetchPage({ url });
@@ -73,7 +83,8 @@ export async function articleAt(url) {
   if (!article) return { ok: false, reason: 'no article in the page' };
   const clean = cleanForLibrary(article.html, finalUrl);
   if (!clean.html) return { ok: false, reason: 'nothing left once cleaned' };
-  return { ok: true, html: clean.html, text: clean.text, words: wordCount(clean.text), title: article.title, byline: article.byline, excerpt: article.excerpt, finalUrl };
+  return { ok: true, html: clean.html, text: clean.text, words: wordCount(clean.text), title: article.title, byline: article.byline, excerpt: article.excerpt,
+    siteName: article.siteName, publishedAt: article.publishedAt, image: article.image, feeds: feedLinks(r.html, finalUrl), finalUrl };
 }
 
 /**
