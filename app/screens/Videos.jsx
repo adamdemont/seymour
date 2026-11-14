@@ -1,0 +1,300 @@
+// Videos (/videos; modules/videos.md, Table; prototype round 1): videos from the channels
+// you follow, unwatched and newest first, Shorts left out until you ask for them; as a
+// grid of thumbnails (the phone's default), a table, a list or by channel. A video's page
+// plays it in the platform's own player, theater-wide on a computer, keeps where you are,
+// and goes on to the next video in Up next.
+
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { t } from '@core/catalog.js';
+import { when, exact } from '@core/time.js';
+import { parseQuery, ftsQuery } from '@db/v2/search.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { pref, setPref } from '../prefs.js';
+import { route, href } from '../router.js';
+import { enqueue, dequeue, clock } from '../player.js';
+import { ItemText } from '../components/ItemText.jsx';
+import { VideoPlayer, platformUrl } from '../VideoPlayer.jsx';
+import { ScreenHead, Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { addOpen } from '../Add.jsx';
+import { say } from '../toast.jsx';
+
+const MORE = 200;
+const VIEWS = ['grid', 'table', 'list', 'channel'];
+const COLUMNS = /** @type {[string, boolean][]} */ ([['title', true], ['channel', true], ['published', false], ['length', false]]);
+const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
+const START = { unwatched: true, shorts: false, inProgress: false, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: MORE };
+const filters = signal(START);
+const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
+/** The list's keys in order, as last shown: what plays after a video when Up next is empty. */
+const listed = signal(/** @type {string[]} */ ([]));
+/** Videos opened from the list this session stay in it under Unwatched. */
+const kept = signal(/** @type {string[]} */ ([]));
+
+const videoPath = (/** @type {string} */ key) => `/videos/item/${encodeURIComponent(key)}`;
+const channelPath = (/** @type {string} */ key) => `/videos/source/${encodeURIComponent(key)}`;
+const lengthWords = (/** @type {number | null} */ s) => (s ? clock(s) : '');
+
+/** The thumbnail: the feed's, or YouTube's own. @param {any} v */
+export function thumbOf(v) {
+  if (v.imageUrl && /^https:/.test(v.imageUrl)) return v.imageUrl;
+  if (v.platform === 'YouTube' && v.videoId) return `https://i.ytimg.com/vi/${encodeURIComponent(v.videoId)}/mqdefault.jpg`;
+  return null;
+}
+
+/** @param {{ v: any }} props */
+function Badge({ v }) {
+  if (v.kind === 'Short') return <span class="fr-badge">{t('frame.videos.badge.short')}</span>;
+  if (v.kind === 'Live') return <span class="fr-badge fr-badge--live">{t('frame.articles.badge.live')}</span>;
+  if (v.kind === 'Premiere' || v.kind === 'Upcoming') return <span class="fr-badge">{t('frame.videos.badge.premiere')}</span>;
+  return null;
+}
+
+/** @param {{ v: any }} props */
+function Thumb({ v }) {
+  const src = thumbOf(v);
+  const pct = v.progress && v.duration && !v.readAt ? Math.min(100, (v.progress / v.duration) * 100) : 0;
+  return (
+    <a class="fr-vthumb" href={href(videoPath(v.key))} tabIndex={-1} aria-hidden="true" onClick={() => keep(v.key)}>
+      {src ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
+      {v.duration ? <span class="fr-vthumb__len fr-num">{clock(v.duration)}</span> : null}
+      {pct ? <span class="fr-vthumb__bar"><i style={{ width: `${pct}%` }} /></span> : null}
+    </a>
+  );
+}
+
+const keep = (/** @type {string} */ key) => { if (!kept.value.includes(key)) kept.value = [...kept.value, key]; };
+
+/** @param {{ v: any }} props */
+function QueueButton({ v }) {
+  return (
+    <button type="button" class="fr-iconbtn" aria-pressed={!!v.queued} aria-label={v.queued ? t('frame.upnext.removeThis', { title: v.title }) : t('frame.upnext.add', { title: v.title })}
+      onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>
+      <Icon name={v.queued ? 'check' : 'plus'} />
+    </button>
+  );
+}
+
+/** @param {{ rows: any[], now: number }} props */
+function VideoGrid({ rows, now }) {
+  return (
+    <ul class="fr-vgrid">
+      {rows.map((v) => (
+        <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}`}>
+          <Thumb v={v} />
+          <div class="fr-vcard__body">
+            <p class="fr-vcard__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
+            <p class="fr-rows__meta">{[v.sourceName, when(v.publishedAt, now)].filter(Boolean).join(' · ')}</p>
+          </div>
+          <QueueButton v={v} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** @param {{ rows: any[], now: number }} props */
+function VideoTable({ rows, now }) {
+  const f = filters.value;
+  return (
+    <div class="fr-tablewrap">
+      <table class="fr-table fr-ep-table">
+        <caption class="sy-visually-hidden">{t('frame.section.videos')}</caption>
+        <thead>
+          <tr>
+            {COLUMNS.map(([id, up]) => (
+              <th key={id} scope="col" class={id === 'length' ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
+                <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
+                  {t(`frame.videos.col.${id}`)}
+                  {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}
+                </button>
+              </th>
+            ))}
+            <th scope="col" class="fr-table__pick"><span class="sy-visually-hidden">{t('frame.upnext.title')}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((v) => (
+            <tr key={v.key} class={v.readAt ? 'is-read' : 'is-unread'}>
+              <th scope="row" class="fr-table__title fr-art__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></th>
+              <td>{v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}</td>
+              <td class="fr-muted"><time dateTime={new Date(v.publishedAt).toISOString()} title={exact(v.publishedAt)}>{when(v.publishedAt, now)}</time></td>
+              <td class="fr-num fr-muted">{lengthWords(v.duration)}</td>
+              <td><QueueButton v={v} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** @param {{ rows: any[], now: number, channel?: boolean }} props */
+function VideoList({ rows, now, channel = true }) {
+  return (
+    <ul class="fr-rows fr-vlist">
+      {rows.map((v) => (
+        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}`}>
+          <Thumb v={v} />
+          <div class="fr-rows__body">
+            <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
+            <p class="fr-rows__meta">{[channel ? v.sourceName : null, when(v.publishedAt, now), lengthWords(v.duration)].filter(Boolean).join(' · ')}</p>
+          </div>
+          <QueueButton v={v} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** @param {{ rows: any[], now: number }} props */
+function ByChannel({ rows, now }) {
+  /** @type {Map<string, any[]>} */ const groups = new Map();
+  for (const v of rows) { const k = v.sourceKey ?? ''; if (!groups.has(k)) groups.set(k, []); groups.get(k)?.push(v); }
+  return (
+    <div class="fr-ep-shows">
+      {[...groups.entries()].map(([k, list]) => (
+        <section key={k} class="fr-ep-show" aria-labelledby={`ch-${k}`}>
+          <div class="fr-ep-show__head">
+            <h2 class="fr-ep-show__name" id={`ch-${k}`}>{k ? <a href={href(channelPath(k))}>{list[0].sourceName}</a> : t('frame.articles.yours')}</h2>
+            <span class="fr-muted">{t('frame.videos.channelSub', { n: list.length })}</span>
+            <a class="fr-btn" href={href(videoPath(list[0].key))}><Icon name="play" />{t('frame.videos.playNewest')}</a>
+          </div>
+          <VideoList rows={list} now={now} channel={false} />
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function viewNow() {
+  const v = pref('videos.view');
+  if (VIEWS.includes(v)) return v;
+  return 'grid';
+}
+
+export function VideosScreen() {
+  const now = Math.floor(Date.now() / 60_000) * 60_000;
+  const f = filters.value;
+  const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
+  const params = { unwatched: f.unwatched, shorts: f.shorts, inProgress: f.inProgress, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const got = /** @type {any[] | undefined} */ (useQuery('videos.list', params).result.value);
+  const last = useRef(/** @type {any[]} */ ([]));
+  if (got) last.current = got;
+  const rows = got ?? last.current;
+  const totals = /** @type {any} */ (useQuery('videos.totals').result.value);
+  const channels = /** @type {{ key: string, name: string }[]} */ (useQuery('videos.channels').result.value ?? []);
+  const [q, setQ] = useState(f.q);
+  useEffect(() => {
+    if (q === f.q) return undefined;
+    const timer = setTimeout(() => setFilters({ q, limit: MORE }), 200);
+    return () => clearTimeout(timer);
+  }, [q]);
+  useEffect(() => { listed.value = rows.map((r) => r.key); }, [rows]);
+  const view = viewNow();
+  const shown = rows[0]?.shown ?? 0;
+  const more = Math.max(0, shown - rows.length);
+  const left = useMemo(() => rows.filter((v) => !v.readAt).reduce((n, v) => n + Math.max(0, (v.duration ?? 0) - (v.progress ?? 0)), 0), [rows]);
+  const narrowed = Boolean(f.q.trim() || f.source || f.favorites || f.inProgress);
+  const markAll = async () => {
+    const keys = /** @type {{ key: string }[]} */ (await library.query('videos.unwatchedKeys', { source: f.source || null, shorts: f.shorts })).map((r) => r.key);
+    if (!keys.length) return;
+    await library.change(store.markRead(keys, Date.now()));
+    say(t('frame.videos.markedWatched', { n: keys.length }), () => library.change(store.markRead(keys, null)));
+  };
+  const chip = (/** @type {'unwatched' | 'shorts' | 'inProgress' | 'favorites'} */ id) => (
+    <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.videos.filter.${id}`)}</button>
+  );
+  const sub = totals ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t('frame.videos.toWatch', { time: clock(left) }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
+  return (
+    <div class="fr-screen fr-videos">
+      <ScreenHead title={t('frame.section.videos')} sub={sub} actions={<>
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
+        <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
+        <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+      </>} />
+      <div class="fr-toolbar" role="search">
+        <label class="fr-field">
+          <Icon name="search" />
+          <input type="search" value={q} placeholder={t('frame.videos.search')} aria-label={t('frame.videos.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        </label>
+        {chip('unwatched')}
+        {chip('shorts')}
+        {chip('inProgress')}
+        {chip('favorites')}
+        <select class="fr-select" value={f.source} aria-label={t('frame.videos.channel')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+          <option value="">{t('frame.videos.everyChannel')}</option>
+          {channels.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+        </select>
+        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+          {VIEWS.map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.videos.view.${v}`)} title={t(`frame.videos.view.${v}`)} onClick={() => setPref('videos.view', v)}>
+              <Icon name={v === 'grid' ? 'cards' : v === 'channel' ? 'videos' : v === 'list' ? 'rows' : 'table'} />
+              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.videos.view.${v}`)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {totals && totals.items === 0 && (
+        <Empty title={t('frame.videos.none')} text={t('frame.videos.noneText')}>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+        </Empty>
+      )}
+      {Boolean(totals?.items) && !rows.length && (f.unwatched && !narrowed
+        ? <Empty title={t('frame.videos.caughtUp')} text={t('frame.videos.caughtUpText')} />
+        : (
+          <Empty title={t('frame.articles.noMatch')}>
+            <button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = START; }}>{t('frame.articles.clear')}</button>
+          </Empty>
+        ))}
+      {Boolean(rows.length) && view === 'grid' && <VideoGrid rows={rows} now={now} />}
+      {Boolean(rows.length) && view === 'table' && <VideoTable rows={rows} now={now} />}
+      {Boolean(rows.length) && view === 'list' && <VideoList rows={rows} now={now} />}
+      {Boolean(rows.length) && view === 'channel' && <ByChannel rows={rows} now={now} />}
+      {Boolean(more) && <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>}
+    </div>
+  );
+}
+
+/** A video's page (/videos/item/:key): the player, then what it is and its description. */
+export function VideoScreen() {
+  const key = route.value.params.id;
+  const v = /** @type {any} */ (useQuery('player.item', { key }).result.value);
+  const queue = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
+  if (v === undefined) return <div class="fr-screen" aria-busy="true" />;
+  if (v === null || v.inTrash) {
+    return (
+      <div class="fr-screen">
+        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.videos.gone')}</h1>
+        <Empty title={t('frame.videos.gone')}><a class="fr-btn" href={href('/videos')}>{t('frame.section.videos')}</a></Empty>
+      </div>
+    );
+  }
+  // After it: the next video in Up next, else the next in the list you came from.
+  const nextInQueue = queue.find((x) => x.section === 'videos' && x.key !== v.key)?.key ?? null;
+  const at = listed.value.indexOf(v.key);
+  const nextKey = nextInQueue ?? (at >= 0 ? listed.value[at + 1] ?? null : null);
+  return (
+    <article class="fr-screen fr-videopage" aria-labelledby="fr-title">
+      <VideoPlayer v={v} nextKey={nextInQueue} />
+      <header class="fr-videopage__head">
+        <h1 class="fr-player__title" id="fr-title" tabIndex={-1}><Badge v={{ kind: v.kind }} />{v.title}</h1>
+        <p class="fr-reader__byline">
+          {v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}
+          <time dateTime={new Date(v.publishedAt).toISOString()}>{exact(v.publishedAt)}</time>
+          {v.videoDuration ? <span>{clock(v.videoDuration)}</span> : null}
+        </p>
+      </header>
+      <div class="fr-toolbar">
+        <button type="button" class="fr-btn" aria-pressed={!!v.queued} onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>{v.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!v.favoritedAt} onClick={() => library.change(store.favorite(v.key, v.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(v.key, v.readAt ? null : Date.now()))}>{v.readAt ? t('frame.videos.markUnwatched') : t('frame.videos.markWatched')}</button>
+        <a class="fr-btn fr-btn--quiet" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>
+        {nextKey && <a class="fr-btn fr-btn--quiet" href={href(videoPath(nextKey))}>{t('frame.videos.next')}<Icon name="next" /></a>}
+      </div>
+      {(v.content || v.summary) && <div class="fr-reader__text fr-episode__notes"><ItemText html={v.content ?? v.summary} base={v.url} /></div>}
+    </article>
+  );
+}

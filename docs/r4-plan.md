@@ -47,5 +47,13 @@ Device checkpoint 3 comes after step 5.
   An episode added from a link goes in Up next unless you untick it. A show or blog you
   already follow isn't offered again as Also follow.
 - Spotify links say plainly that Spotify doesn't share feeds, and point to search by name.
+- YouTube plays in its own embed from youtube-nocookie.com, driven by the messages the
+  embed understands; no YouTube script runs on Seymour's page. PeerTube, Vimeo and the
+  rest open on their site until step 5.
+- YouTube's feeds don't give a video's length or say which are Shorts; the checker asks the
+  relay (Seymour's key) as new videos arrive, and a video of 60 seconds or less with no
+  live state is taken for a Short.
+- The panel's Videos count still includes Shorts; it leaves them out when the totals learn
+  about kinds (later in R4).
 - Plain-http audio plays through the relay only on the secure site; a host that refuses
   the page is tried once through the relay.

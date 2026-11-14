@@ -86,6 +86,19 @@ function serveDist() {
       res.end(JSON.stringify({ feeds: url.searchParams.get('q')?.toLowerCase().includes('night') ? [{ id: 1, title: 'Night Sky Radio', url: `${here}/__show.xml`, author: 'Ana Ruiz', image: null, episodeCount: 3 }] : [] }));
       return;
     }
+    // A YouTube channel's feed, and the relay's answer about its videos' lengths.
+    if (url.pathname === '/__channel.xml') {
+      const entry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/watch?v=${id}"/><published>${new Date(Date.now() - ago).toISOString()}</published><media:group><media:description>About ${title}.</media:description></media:group></entry>`;
+      res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><title>Backyard Astronomy</title><link rel="alternate" href="https://www.youtube.com/channel/UCxyz"/>${entry('vid00000001', 'Finding Andromeda', 3600_000)}${entry('vid00000002', 'Cleaning a mirror', 2 * 3600_000)}${entry('vid00000003', 'Quick tip', 3 * 3600_000)}</feed>`);
+      return;
+    }
+    if (url.pathname === '/api/svc/youtube/videos') {
+      const lengths = /** @type {Record<string, number>} */ ({ vid00000001: 100, vid00000002: 600, vid00000003: 45 });
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ videos: (url.searchParams.get('ids') ?? '').split(',').filter((id) => lengths[id]).map((id) => ({ id, duration: lengths[id], kind: null })) }));
+      return;
+    }
     if (url.pathname === '/__chapters.json') {
       res.writeHead(200, { 'content-type': 'application/json+chapters', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ version: '1.2.0', chapters: [{ startTime: 0, title: 'Welcome' }, { startTime: 10, title: 'Owls at dusk' }, { startTime: 20, title: 'Your questions' }] }));
@@ -952,10 +965,70 @@ test('Add for Podcasts: a show found by name with its past episodes played, and 
   await context.close();
 });
 
+// YouTube's embed, played by a stand-in that talks the same messages: it says where it is,
+// fast, from where it was asked to start, and that it ended.
+const FAKE_EMBED = `<!doctype html><html><body style="background:#000;color:#fff">Video<script>
+  const start = Number(new URLSearchParams(location.search).get('start') || 0);
+  let time = start, duration = 100, state = 1, timer = 0;
+  addEventListener('message', (e) => {
+    const m = JSON.parse(e.data);
+    if (m.event !== 'listening' || timer) return;
+    window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: time, duration, playerState: state } }), '*');
+    timer = setInterval(() => {
+      time = Math.min(duration, time + 4);
+      if (time >= duration) { state = 0; clearInterval(timer); }
+      window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: time, duration, playerState: state } }), '*');
+    }, 150);
+  });
+</script></body></html>`;
+
+test('Videos: a channel followed with its lengths and a Short left out, a video played in its embed with where you are kept, watched at 90%, and Up next going on', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  /** @type {string[]} */ const embeds = [];
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => { embeds.push(route.request().url()); route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }); });
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  // Follow the channel from Videos' Add.
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__channel.xml');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Backyard Astronomy")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'videos');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Backyard Astronomy in Videos.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  // Two videos, with their lengths; the Short is left out until asked for.
+  await page.waitForSelector('.fr-vcard');
+  assert.deepEqual(await entries(page, '.fr-vcard__title a'), ['Finding Andromeda', 'Cleaning a mirror']);
+  assert.deepEqual(await entries(page, '.fr-vthumb__len'), ['1:40', '10:00']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /1 Short hidden/);
+  await page.locator('button', { hasText: 'Shorts' }).click();
+  await page.waitForSelector('.fr-vcard:has-text("Quick tip") .fr-badge:has-text("Short")');
+  await page.locator('button', { hasText: 'Shorts' }).click();
+  // Cleaning a mirror goes in Up next; Finding Andromeda plays, from where it was.
+  await page.locator('button[aria-label="Add Cleaning a mirror to Up next"]').click();
+  await page.waitForSelector('button[aria-label="Take Cleaning a mirror off Up next"]');
+  const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('videos.list', { unwatched: false, shorts: true }));
+  const andromeda = rows.find((/** @type {any} */ r) => r.title === 'Finding Andromeda').key;
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { Progress: 20, ProgressAt: Date.now() } }]), andromeda);
+  await page.locator('.fr-vcard__title a', { hasText: 'Finding Andromeda' }).click();
+  await page.waitForSelector('.fr-video iframe');
+  assert.match(embeds[0], /\/embed\/vid00000001\?.*start=17/, 'it starts a little before where you were');
+  const item = (/** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('player.item', { key }), k);
+  // At the end, watched, and Up next's video plays on, off Up next.
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent === 'Cleaning a mirror', null, { timeout: 20_000 });
+  const done = await item(andromeda);
+  assert.ok(done.readAt, 'watched');
+  assert.ok(done.progress >= 90, 'where it was is kept');
+  assert.equal((await item(rows.find((/** @type {any} */ r) => r.title === 'Cleaning a mirror').key)).queued, 0);
+  assert.match(embeds.at(-1) ?? '', /\/embed\/vid00000002\?/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -963,6 +1036,31 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
       await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
       if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+      if (path === '/videos') {
+        await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+        await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+        const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+        const vids = await Promise.all([['vid00000001', 'Finding Andromeda', 100], ['vid00000003', 'Quick tip', 45]].map(([id, title, d], n) => store.storeFetched({ key: ch.key, section: 'Videos' },
+          { externalId: `yt:video:${id}`, title: String(title), publishedAt: NOW - n * 3600_000, kind: n ? 'Short' : 'Video', summary: '<p>About it.</p>', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: d } }, NOW)));
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+        await page.waitForSelector('.fr-vcard');
+        if (width === 1280) {
+          await page.addScriptTag({ content: AXE });
+          for (const v of ['Table', 'List', 'By channel']) {
+            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+            await page.waitForTimeout(200);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Videos ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+          await page.waitForSelector('.fr-video iframe');
+          await page.addScriptTag({ content: AXE });
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a video: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
+          await page.waitForSelector('.fr-vcard, .fr-ep-table, .fr-vlist, .fr-ep-shows');
+        }
+      }
       if (path === '/podcasts') {
         // A show with an episode playing, so the bar is checked too.
         const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
@@ -988,7 +1086,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           await page.locator('dialog[open] button', { hasText: 'Find' }).click();
           await page.waitForSelector('dialog[open] .fr-rows__title');
           const b = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
-          assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}`), []);
+          assert.deepEqual(b.violations.map((/** @type {any} */ v) => `${scheme} Follow a show: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ') + ' ' + n.failureSummary).join(', ')}`), []);
           await page.keyboard.press('Escape');
         }
       }
