@@ -1,0 +1,25 @@
+// Settings (docs/screens.md, Settings; prototype round 1): the groups down the left, in
+// order, and every setting the frame has so far, each in its group. A setting is synced
+// (it follows you) unless it says device: true. Words are in the catalog under
+// frame.setting.<key>; a group's name under frame.settings.group.<id>. Each part of
+// Seymour adds its settings here as it's built; until then its group says so.
+
+import { SECTIONS } from './sections.js';
+
+export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections', 'notifications', 'connections', 'sync', 'storage', 'io',
+  'privacy', 'keyboard', 'accessibility', 'advanced', 'about'];
+
+/**
+ * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
+ * words: where its options' names are in the catalog, when not under frame.setting.<key>.
+ */
+
+/** @type {SettingDef[]} */
+export const SETTINGS = [
+  { key: 'general.opening', group: 'general', kind: 'select', fallback: 'home', device: true, words: 'frame.section', options: SECTIONS.filter((s) => s.id !== 'settings').map((s) => s.id) },
+  { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
+  { key: 'appearance.theme', group: 'appearance', kind: 'seg', fallback: 'system', device: true, options: ['system', 'light', 'dark'] },
+  { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
+  { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
+];
+export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

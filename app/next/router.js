@@ -8,6 +8,9 @@ import { CONTENT } from './sections.js';
 
 export const BASE = '/next';
 
+/** Whether this tab opened at the bare address, so the Opening screen setting decides where it lands. */
+export let openedBare = false;
+
 /** @typedef {{ screen: string, params: Record<string, string>, path: string, query: URLSearchParams }} Route */
 
 /** The screen patterns, first match wins. ":name" takes one path segment; ":section" a content section. */
@@ -86,8 +89,9 @@ export function navigate(/** @type {string} */ path, { replace = false } = {}) {
 }
 
 if (typeof addEventListener !== 'undefined') {
-  // The bare page opens Home, with an address of its own.
-  if (location.pathname.replace(/\/+$/, '') === BASE) history.replaceState(null, '', href('/home') + location.search);
+  // The bare page opens Home, with an address of its own, until the Opening screen setting
+  // is read (app/next/main.jsx).
+  if (location.pathname.replace(/\/+$/, '') === BASE) { openedBare = true; history.replaceState(null, '', href('/home') + location.search); }
   addEventListener('popstate', () => { route.value = read(); });
   // Links inside the frame navigate without a reload; outside links and modified clicks
   // behave as the browser does.

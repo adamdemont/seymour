@@ -5,20 +5,20 @@
 
 import { signal, computed } from '@preact/signals';
 import { library } from './library.js';
+import { SETTINGS } from './settings-list.js';
 
-/** Defaults: synced ones, then this device's. */
+/** Defaults: synced ones, then this device's; with them, every setting the Settings screen shows (settings-list.js). */
 export const DEFAULTS = {
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
-  'panel.showCounts': true,
   'panel.childOrder': {}, // your order for a list in the panel, by list: category keys, tag keys, source keys
-  'trash.emptyAfterDays': 30, // 0 = never on its own
+  ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
   'panel.tab': 'sections',
   'panel.width': 260,
-  'panel.collapsed': false,
   'panel.folds': {}, // what you folded or opened: a section, a category, a source group
   'attention.snoozed': {}, // Needs attention: a source's key → snoozed until; its health is this device's, so is this
+  ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
 
 /** @type {import('@preact/signals').Signal<Record<string, any>>} */

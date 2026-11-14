@@ -13,6 +13,7 @@ import { TAB_BAR, BY_ID } from './sections.js';
 import { FollowingScreen } from './screens/Following.jsx';
 import { NeedsAttentionScreen } from './screens/NeedsAttention.jsx';
 import { TrashScreen } from './screens/Trash.jsx';
+import { SettingsScreen } from './screens/Settings.jsx';
 
 /** The name of the screen showing, for the phone's header and the page's title. */
 export function screenName(/** @type {import('./router.js').Route} */ r) {
@@ -54,6 +55,7 @@ function Screen() {
     case 'following': return <FollowingScreen />;
     case 'needsAttention': return <NeedsAttentionScreen />;
     case 'trash': return <TrashScreen />;
+    case 'settings': return <SettingsScreen />;
     default: return <Soon />;
   }
 }
