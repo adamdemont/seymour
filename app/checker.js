@@ -11,6 +11,7 @@ import { scriptURL } from '@core/trusted.js';
 import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
 import { FROM_FEED } from '@db/v2/from-feed.js';
+import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
 
@@ -72,11 +73,14 @@ export async function storeNew(source, feed, now = Date.now()) {
   const about = { sourceKind: source.kind, forum: source.name ?? null, platform: source.platform ?? null,
     network: source.platform ?? 'Web', account: source.platformId ?? source.name ?? source.address ?? '' };
   const known = new Set(/** @type {{ id: string }[]} */ (await library.query('checker.known', { key: source.key })).map((r) => r.id));
+  // An article you already added by hand from its link isn't brought in again.
+  const pages = (feed.items ?? []).map((/** @type {any} */ i) => urlKey(i.url ?? null)).filter(Boolean);
+  const yours = new Set(pages.length ? /** @type {{ url: string }[]} */ (await library.query('checker.addedUrls', { urls: pages })).map((r) => r.url) : []);
   const base = feed.link ?? undefined;
   const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
   /** @type {any[]} */ const changes = [];
   for (const item of feed.items ?? []) {
-    if (!item.externalId || known.has(item.externalId)) continue;
+    if (!item.externalId || known.has(item.externalId) || (yours.size && yours.has(urlKey(item.url ?? null) ?? ''))) continue;
     known.add(item.externalId);
     const f = from(item, { now, clean, ...about });
     if (!f) continue;

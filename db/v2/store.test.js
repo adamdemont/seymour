@@ -161,3 +161,16 @@ test('an occasion links back to what it came from', async () => {
   assert.equal(b.db.selectValue('SELECT OriginItemID FROM Items WHERE Key = ?', [o.key]), idOf(b, 'Items', keys.video));
   assert.equal(b.db.selectValue("SELECT count(*) FROM Items WHERE Section = 'Events' AND AddedBy = 'Occasion'"), 1);
 });
+
+test('an article you add from a link: yours, with its text, a favorite or read as you chose, and found by its address', async () => {
+  const { syncDevice } = await import('./testing.js');
+  const d = await syncDevice(0, { now: () => 1_800_000_000_000 });
+  const now = 1_800_000_000_000;
+  const a = await store.addArticle({ url: 'https://walks.example/owls?utm_source=x', title: 'Owls at dusk', author: 'Kit Marsh', html: '<p>The barn owl hunts at dusk.</p>', excerpt: 'The barn owl', words: 6, favorite: true, now });
+  d.change(a.changes);
+  const row = d.ops.query('articles.item', { key: a.key });
+  assert.deepEqual([row.title, row.author, row.addedBy, row.sourceKey, row.content, row.words, row.readAt, row.favoritedAt], ['Owls at dusk', 'Kit Marsh', 'You', null, '<p>The barn owl hunts at dusk.</p>', 6, null, now]);
+  const { urlKey } = await import('./links.js');
+  assert.deepEqual(d.ops.query('checker.addedUrls', { urls: [urlKey('https://walks.example/owls')] }).length, 1, 'tracking left out, it matches');
+  assert.equal(d.ops.query('articles.byUrl', { url: urlKey('https://www.walks.example/owls') })?.key, a.key);
+});

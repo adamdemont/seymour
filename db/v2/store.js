@@ -118,6 +118,32 @@ export async function storeFetched(source, f, now) {
 }
 
 /**
+ * One article you added from a link (modules/articles.md, Add): no source, what Seymour
+ * fetched from its page as its text, and your choices (favorite, read, filed) as their own
+ * changes after the put, as you'd make them by hand.
+ * @param {{ url: string, title: string, author?: string | null, publishedAt?: number | null, html?: string | null, excerpt?: string | null,
+ *   imageUrl?: string | null, words?: number | null, favorite?: boolean, read?: boolean, categoryKey?: string | null, now: number }} a
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addArticle(a) {
+  const key = randomKey();
+  const page = urlKey(a.url);
+  const html = a.html ?? null;
+  /** @type {Change[]} */
+  const changes = [{ o: 'put', t: 'Items', k: key, v: {
+    SourceID: null, Section: 'Articles', Kind: 'Post', Title: a.title, Author: a.author ?? null, URL: a.url, URLKey: page,
+    PublishedAt: a.publishedAt ?? a.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: a.now,
+    'ItemBodies.ExternalID': a.url, 'ItemBodies.Summary': a.excerpt ?? null, 'ItemBodies.Content': html, 'ItemBodies.ImageURL': a.imageUrl ?? null,
+    'ItemBodies.Links': JSON.stringify(linksIn(html ?? '', a.url)),
+    'ArticleDetails.WordCount': a.words || null, 'ArticleDetails.HasImages': /<img\b/i.test(html ?? '') || !!a.imageUrl ? 1 : 0,
+  } }];
+  if (a.favorite) changes.push(...favorite(key, a.now));
+  if (a.read) changes.push(...markRead(key, a.now));
+  if (a.categoryKey) changes.push(...fileItems(key, a.categoryKey));
+  return { key, changes };
+}
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
  * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o

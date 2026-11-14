@@ -25,9 +25,13 @@ Each step is one pull request, built so the one before it is useful on its own.
    error. Show original is kept for the article and syncs; the source's own choice is
    read here and set on the source page (step 6); the Reading setting Whole articles is
    the default for everything else.
-3. **Add, for Articles.** Add one article from a link: the page is fetched, the article
-   extracted and stored as yours (`AddedBy` You, no source), with Also follow the site
-   offered and left unticked. Following a blog already works (R2).
+3. **Add, for Articles.** Articles' Add asks first: follow a blog or newsletter (R2's find
+   and follow), or add one article from a link. For one article the page is fetched, the
+   article extracted and stored as yours (`AddedBy` You, no source); you can change the
+   title and author, file it, keep it as a favorite or mark it read, and Also follow its
+   blog is offered, unticked, when the page names a feed. An article already in your
+   library opens instead of being added twice, and a blog you then follow doesn't bring it
+   in again. Anywhere in Add, a page with no feed offers Add this one article instead.
 
 Device checkpoint 2 comes after step 3: the list, the reader and Add on the three devices.
 
@@ -66,5 +70,7 @@ Device checkpoint 2 comes after step 3: the list, the reader and Add on the thre
   fetched without being asked; Fetch the whole article is always there for the rest.
 - The fetched article syncs (it's in the item's `fullText` part), so your other devices
   don't fetch it again.
+- An article you add from a link starts as a favorite (Read later is the Favorites
+  filter); untick it to keep it as an ordinary article. Tags come with the tag picker.
 - Opening an article marks it read at once, as the first build did; the Count as read when…
   setting comes with step 7's reading settings.

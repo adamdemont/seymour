@@ -343,3 +343,18 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
   .fr-reader__text { font-size: 1.06rem; }
 }
 @media (prefers-reduced-motion: reduce) { .fr-reader__progress i { transition: none; } }
+
+/* Add, for Articles: two ways in, then the one-article form. */
+.fr-back { align-self: flex-start; margin: 0 0 -6px 14px; }
+.fr-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fr-option { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 14px 16px; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--surface); }
+.fr-option:hover { background: var(--surface-2); }
+.fr-option > .fr-icon:first-child { color: var(--accent-text); }
+.fr-option__text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.fr-option__title { font-weight: 600; }
+.fr-found .fr-card__title { margin: 2px 0; }
+.fr-addarticle { display: flex; flex-direction: column; }
+.fr-addarticle .fr-setrow { justify-content: space-between; }
+.fr-addarticle .fr-setrow .fr-input, .fr-addarticle .fr-setrow .fr-select { flex: 0 1 340px; }
+.fr-addarticle .fr-toolbar { margin-top: 12px; }
+.fr-found .fr-label { margin: 0; }
