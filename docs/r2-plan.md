@@ -18,7 +18,10 @@ From the Plan tab's roadmap:
   stuff.
 - **The new type and colors.** Atkinson Hyperlegible Next, Literata and Fraunces, served
   from seymourfeeds.com (decided November 11). The Daylight and Midnight colors are
-  adjusted so every text color passes WCAG AA on every background.
+  adjusted so every text color passes WCAG AA on every background. The fonts are **done November 14**:
+  variable Latin files under the OFL in `app/public/fonts`, Fraunces for screen and section
+  titles (the Headings group in `design/tokens.json`), and the font settings' built-in
+  choices are the two new faces.
 
 The checks it must pass are in [modules/core.md](modules/core.md): the R2 parts of 0.3 to
 0.7 and 0.15 to 0.17.
