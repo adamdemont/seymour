@@ -19,7 +19,7 @@
 </header>
 <main id="policy">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated November 7, 2026</p>
+<p class="updated">Last updated November 14, 2026</p>
 
 <p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no analytics.</p>
 
@@ -67,6 +67,8 @@
     <tr><td>Podcast hosts</td><td data-label="When">When you play or download an episode</td><td data-label="What it sees">Your network address. With privacy-enhanced mode on (Settings → Podcasts, off by default), the measurement services some podcasts put in front of their host don't see you</td></tr>
     <tr><td>Apple Podcasts</td><td data-label="When">When you search podcasts by name</td><td data-label="What it sees">The words you searched, and your network address (Cloudflare's when the search goes through the relay)</td></tr>
     <tr><td>Podcast Index</td><td data-label="When">When you search podcasts by name</td><td data-label="What it sees">The words you searched, from Cloudflare. With your own key, your key too (never its secret), from your network address where Podcast Index lets a web page ask it directly</td></tr>
+    <tr><td>Marginalia Search</td><td data-label="When">When you search for a blog or site by name in Add</td><td data-label="What it sees">The words you searched, from Cloudflare</td></tr>
+    <tr><td>OpenStreetMap (its Nominatim search)</td><td data-label="When">When you search Events for a place by name in Add, to find its website and calendar</td><td data-label="What it sees">The words you searched, from Cloudflare</td></tr>
     <tr><td>YouTube</td><td data-label="When">When a video plays; when Seymour looks up a channel, its videos or their lengths</td><td data-label="What it sees">Playing: your network address and the video. Lookups: Cloudflare, and the channel or videos; with your own key (Settings → Connections), your network address and your key instead</td></tr>
     <tr><td>SponsorBlock and DeArrow</td><td data-label="When">When a video plays or shows in a list</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video</td></tr>
     <tr><td>GitHub, GitLab, Codeberg and other Forgejo or Gitea sites, PyPI, npm, ecosyste.ms</td><td data-label="When">When you follow a project's releases there: Seymour fetches its earlier releases, and asks GitHub or Forgejo which new ones are test versions. When you search for software by name and open that site's tab in Add (Settings → Connections turns each off)</td><td data-label="What it sees">Your network address, and the project or the words you searched (Cloudflare's address instead, for a site that doesn't let a web page ask it directly; GitHub always sees you). With your own GitHub token (Settings → Connections), GitHub sees the token too; it goes to GitHub alone</td></tr>

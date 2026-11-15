@@ -20,6 +20,8 @@ import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
 import { AddEvent } from './AddEvent.jsx';
+import { EventsByName } from './EventsByName.jsx';
+import { findCalendars } from './calendar-finder.js';
 import { refreshEventDates } from './event-dates.js';
 import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
@@ -39,8 +41,8 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null }} Found */
 
-/** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw */
-async function find(raw) {
+/** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
+async function find(raw, section = null) {
   // A YouTube handle on its own ("@name") is its channel's page.
   const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
   // A calendar as people paste it: webcal, Google Calendar, Meetup; Facebook and Eventbrite say why not.
@@ -61,6 +63,12 @@ async function find(raw) {
     const tries = named.length ? named.slice(0, 8) : WELL_KNOWN.map((p) => new URL(p, new URL(base).origin).href);
     const results = await Promise.all(tries.map(async (url) => ({ url, r: await fetchFeed({ url, fresh: true }) })));
     hits = results.filter((x) => x.r.ok && x.r.feed).map((x) => ({ url: x.r.finalUrl ?? x.url, r: x.r }));
+  }
+  // From Events, a site with no calendar on its first page: look on its events pages and
+  // where event plugins publish one.
+  if (section === 'events' && !hits.some((h) => h.r.feed?.format === 'iCal')) {
+    const cals = await findCalendars(first.finalUrl ?? address).catch(() => []);
+    hits.push(...cals.map((c) => ({ url: c.url, r: c.result })));
   }
   /** @type {Found[]} */ const found = [];
   for (const h of hits) {
@@ -153,7 +161,7 @@ export function AddSheet() {
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
   const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event'} */ ('feed'));
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -161,6 +169,7 @@ export function AddSheet() {
     if (!open && d.open) d.close();
   }, [open]);
   const close = () => { addOpen.value = null; };
+  const [eventQuery, setEventQuery] = useState('');
   const [named, setNamed] = useState(/** @type {Awaited<ReturnType<typeof searchByName>> | null} */ (null));
   const [busy, setBusy] = useState('');
   const submit = async (/** @type {Event} */ e) => {
@@ -170,10 +179,13 @@ export function AddSheet() {
     setError(null);
     setNamed(null);
     setFound([]);
+    setEventQuery('');
     try {
       // Words, not an address: search for it by name (a Google Calendar's ID is an address).
       if (isName(text) && !calendarAddress(text)) {
         const section = addOpen.value?.section ?? null;
+        // From Events: places and sites by that name, each looked on for its calendar.
+        if (section === 'events') { setEventQuery(text.trim()); setPhase('idle'); return; }
         const n = await searchByName(text, section);
         setNamed(n);
         const none = !n.sites.length && !n.shows.length && !n.channels.length;
@@ -193,8 +205,8 @@ export function AddSheet() {
   /** The feeds at an address, shown to follow. @param {string} address */
   const findAt = async (address) => {
     setPhase('finding');
-    const r = await find(address);
     const want = addOpen.value?.section;
+    const r = await find(address, want ?? null);
     setFound(r.found.map((f) => (want && CONTENT.includes(want) ? { ...f, section: want } : f)));
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
@@ -287,6 +299,11 @@ export function AddSheet() {
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
           {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
+          {Boolean(eventQuery) && !found.length && (
+            <EventsByName q={eventQuery} busy={busy}
+              following={async (url) => Boolean(await library.query('frame.sourceByAddress', { address: url }))}
+              onFollow={(c) => followNamed(c.url, 'events', null)} />
+          )}
           {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onFollow={followNamed} />}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>

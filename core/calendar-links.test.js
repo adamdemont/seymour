@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarAddress, calendarLinks } from './calendar-links.js';
+import { calendarAddress, calendarLinks, calendarCandidates, trumbaCalendars } from './calendar-links.js';
 
 const ICAL = 'https://calendar.google.com/calendar/ical/abc123%40group.calendar.google.com/public/basic.ics';
 
@@ -26,4 +26,15 @@ test('webcal, Google Calendar in each form, Meetup groups, and the sites that do
 test('a page\'s calendar file links', () => {
   const html = '<a href="/cal/events.ics">Subscribe</a> <a href=\'webcal://library.example/all.ics\'>All</a> <a href="/about">About</a> <a href="/cal/events.ics">Again</a>';
   assert.deepEqual(calendarLinks(html, 'https://library.example/events/'), ['https://library.example/cal/events.ics', 'https://library.example/all.ics']);
+});
+
+test('where a site\'s calendar might be: its links, an embedded Trumba calendar, its events pages, and the usual addresses', () => {
+  const html = `<html><body><a href="/events">Events</a> <a href="/about">About</a> <a href="https://other.example/events">Elsewhere</a>
+    <a href="/visit/calendar-of-programs">Programs</a> <a href="/files/x.ics">iCal</a>
+    <script>$Trumba.addSpud({ webName: "seattlegov-city-wide", spudType: "main" });</script></body></html>`;
+  const c = calendarCandidates(html, 'https://www.seattle.gov/');
+  assert.deepEqual(c.direct, ['https://www.seattle.gov/files/x.ics', 'https://www.trumba.com/calendars/seattlegov-city-wide.ics']);
+  assert.deepEqual(c.pages, ['https://www.seattle.gov/events', 'https://www.seattle.gov/visit/calendar-of-programs']);
+  assert.ok(c.guesses.includes('https://www.seattle.gov/events/?ical=1'));
+  assert.deepEqual(trumbaCalendars('<a href="https://www.trumba.com/calendars/spl-events.rss">RSS</a>'), ['https://www.trumba.com/calendars/spl-events.ics']);
 });
