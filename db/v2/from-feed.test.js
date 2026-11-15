@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFeed } from '../../core/feed-parse.js';
-import { articleFrom, episodeFrom, videoFrom, eventFrom, threadFrom, postFrom, videoIdOf } from './from-feed.js';
+import { articleFrom, episodeFrom, videoFrom, eventFrom, threadFrom, postFrom, videoIdOf, threadGrew } from './from-feed.js';
 import { makeDevice } from './testing.js';
 import * as store from './store.js';
 
@@ -101,4 +101,15 @@ test('mapped entries store and sync like any other', async () => {
   b.receive(a.make([...show.changes, stored.change]));
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
   assert.deepEqual(b.db.selectObject('SELECT NameKey, Role FROM EpisodePeople'), { NameKey: 'priya nair', Role: 'Guest' });
+});
+
+test('a thread read again: stored again when it has more replies or later activity, never with fewer replies', () => {
+  const was = { replies: 40, lastActivityAt: 1000, solved: 0, title: 'Backups' };
+  const f = (/** @type {any} */ d, title = 'Backups') => ({ externalId: 't1', title, publishedAt: 500, details: { Replies: 0, LastActivityAt: 1000, ...d } });
+  assert.equal(threadGrew(was, f({ Replies: 40 })), null);
+  assert.equal(threadGrew(was, f({ Replies: 0 })), null, 'a feed without the count changes nothing');
+  assert.equal(threadGrew(was, f({ Replies: 45 }))?.details.Replies, 45);
+  assert.deepEqual(threadGrew(was, f({ Replies: 12, LastActivityAt: 2000 }))?.details, { Replies: 40, LastActivityAt: 2000, IsSolved: 0 });
+  assert.equal(threadGrew(was, f({ Replies: 40, IsSolved: 1 }))?.details.IsSolved, 1);
+  assert.equal(threadGrew(was, f({ Replies: 40 }, 'Backups, solved'))?.title, 'Backups, solved');
 });

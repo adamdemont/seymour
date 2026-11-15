@@ -260,6 +260,14 @@ export const addedToCalendar = (/** @type {string} */ key, /** @type {number | n
 export const readThreadTo = (/** @type {string} */ key, /** @type {number} */ repliesRead, /** @type {string | null} */ lastPostId) =>
   setItems(key, { 'ThreadDetails.RepliesRead': repliesRead, 'ThreadDetails.LastReadPostID': lastPostId });
 /** Following a thread: new replies float it up (8.2.1). */
+/**
+ * Threads read to their last reply (Mark read, Mark all read): read now, every reply
+ * counted as read. Their new replies mark them unread again (app/checker.js).
+ * @param {{ key: string, replies: number, lastPostId?: string | null }[]} threads @param {number} at
+ */
+export const threadsRead = (threads, at) => threads.flatMap((x) => setItems(x.key, { ReadAt: at, 'ThreadDetails.RepliesRead': x.replies,
+  ...(x.lastPostId !== undefined ? { 'ThreadDetails.LastReadPostID': x.lastPostId } : {}) }));
+
 export const followThread = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'ThreadDetails.FollowedAt': at });
 
 /** Link rows (tags, Up next, blockers) are created once and switched on and off. */
