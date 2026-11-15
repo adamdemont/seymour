@@ -1305,8 +1305,7 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   assert.ok(await findsStory(), 'Month');
   assert.deepEqual(await axeFinds(page, 'Month'), []);
   await page.locator('button[aria-label="Cards"]').click();
-  await page.waitForSelector('.fr-evcard');
-  assert.equal(await page.locator('.fr-evcard').count(), 5);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-evcard').length === 5);
   assert.deepEqual(await axeFinds(page, 'Cards'), []);
   assert.match(await page.locator('.fr-evcard').first().innerText(), /TOMORROW[\s\S]*Story time/i);
   await page.locator('button[aria-label="Year"]').click();

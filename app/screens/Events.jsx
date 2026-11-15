@@ -211,9 +211,12 @@ export function EventsScreen() {
   const params = { lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
     sort: f.sort, asc: f.past && f.sort === 'when' ? !f.asc : f.asc, limit: f.limit };
   const got = /** @type {any[] | undefined} */ (useQuery('events.list', params).result.value);
-  const last = useRef(/** @type {any[]} */ ([]));
-  if (got) last.current = got;
-  const all = got ?? last.current;
+  // While a new answer comes, the last one stays, but only for the same view and period:
+  // another period's dates would show in the wrong place.
+  const shape = period ? `${view}:${period.start}` : 'list';
+  const last = useRef(/** @type {{ shape: string, rows: any[] }} */ ({ shape: '', rows: [] }));
+  if (got) last.current = { shape, rows: got };
+  const all = got ?? (last.current.shape === shape ? last.current.rows : []);
   const rows = useMemo(() => (f.tod ? all.filter((e) => partOfDay(e) === f.tod || partOfDay(e) === 'allDay') : all), [all, f.tod]);
   const totals = /** @type {any} */ (useQuery('events.totals', { now }).result.value);
   const calendars = /** @type {{ key: string, name: string }[]} */ (useQuery('events.calendars').result.value ?? []);
