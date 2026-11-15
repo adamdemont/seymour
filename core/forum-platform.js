@@ -94,7 +94,8 @@ export function forumFeedGuesses(address) {
   if (STACK_EXCHANGE.test(host)) return [`${u.origin}/feeds`];
   const community = /^\/c\/([\w.@-]+)\/?$/.exec(u.pathname);
   if (community) return [`${u.origin}/feeds/c/${community[1]}.xml?sort=New`, `${u.origin}/c/${community[1]}.rss`];
-  return ['/latest.rss', '/app.php/feed', '/feed.php', '/forums/-/index.rss', '/recent.rss', '/discussions/feed.rss', '/syndication.php', '/index.php?action=.xml;type=rss2', '/external.php?type=RSS2']
+  return ['/latest.rss', '/app.php/feed', '/feed.php', '/forums/-/index.rss', '/recent.rss', '/discussions/feed.rss', '/syndication.php', '/index.php?action=.xml;type=rss2', '/external.php?type=RSS2',
+    '/extern.php?action=feed&type=atom']
     .map((p) => u.origin + p);
 }
 
@@ -312,24 +313,27 @@ export const COMMUNITIES = [
     ['Blender Artists', 'https://blenderartists.org/', ['blender', '3d', 'animation']],
     ['Godot Forum', 'https://forum.godotengine.org/', ['godot', 'game development', 'gamedev']],
   ].map(([name, site, words]) => ({ name: String(name), site: String(site), feed: `${site}latest.rss`, platform: 'Discourse', words: /** @type {string[]} */ (words) })),
+  // Checked to publish a feed, November 2026: followed at once.
+  ...[
+    ['Kodi Forum', 'https://forum.kodi.tv/', 'https://forum.kodi.tv/syndication.php', 'MyBB', ['kodi', 'media center']],
+    ['Proxmox Support Forum', 'https://forum.proxmox.com/', 'https://forum.proxmox.com/forums/-/index.rss', 'XenForo', ['proxmox', 'virtualization', 'homelab']],
+    ['Raspberry Pi Forums', 'https://forums.raspberrypi.com/', 'https://forums.raspberrypi.com/app.php/feed', 'phpBB', ['raspberry pi', 'raspberry', 'pi']],
+    ['MacRumors Forums', 'https://forums.macrumors.com/', 'https://forums.macrumors.com/forums/-/index.rss', 'XenForo', ['macrumors', 'apple', 'mac', 'iphone', 'ipad']],
+    ['Head-Fi', 'https://www.head-fi.org/', 'https://www.head-fi.org/forums/-/index.rss', 'XenForo', ['head-fi', 'headphones', 'audio']],
+    ['Arch Linux Forums', 'https://bbs.archlinux.org/', 'https://bbs.archlinux.org/extern.php?action=feed&type=atom', 'FluxBB', ['arch linux', 'arch', 'linux']],
+  ].map(([name, site, feed, platform, words]) => ({ name: String(name), site: String(site), feed: String(feed), platform: String(platform), words: /** @type {string[]} */ (words) })),
+  // Not checked (they turn automated checks away), so looked on when chosen: one that
+  // turns Seymour away too says it can't be reached.
   ...[
     ['Spiceworks Community', 'https://community.spiceworks.com/', ['spiceworks', 'it', 'sysadmin', 'help desk']],
     ['Jellyfin Forum', 'https://forum.jellyfin.org/', ['jellyfin', 'media server']],
-    ['Kodi Forum', 'https://forum.kodi.tv/', ['kodi', 'media center']],
-    ['Proxmox Support Forum', 'https://forum.proxmox.com/', ['proxmox', 'virtualization', 'homelab']],
-    ['Raspberry Pi Forums', 'https://forums.raspberrypi.com/', ['raspberry pi', 'raspberry', 'pi']],
     ['ServeTheHome Forums', 'https://forums.servethehome.com/', ['servethehome', 'homelab', 'server', 'servers']],
     ["Tom's Hardware Forum", 'https://forums.tomshardware.com/', ["tom's hardware", 'toms hardware', 'pc', 'hardware', 'pc building']],
     ['Linus Tech Tips Forum', 'https://linustechtips.com/', ['linus tech tips', 'ltt', 'pc', 'pc building']],
     ['XDA Forums', 'https://xdaforums.com/', ['xda', 'android', 'phones']],
-    ['MacRumors Forums', 'https://forums.macrumors.com/', ['macrumors', 'apple', 'mac', 'iphone', 'ipad']],
-    ['Apple Support Communities', 'https://discussions.apple.com/', ['apple', 'iphone', 'mac', 'ipad', 'apple support']],
     ['Ars Technica OpenForum', 'https://arstechnica.com/civis/', ['ars technica', 'ars']],
-    ['Arch Linux Forums', 'https://bbs.archlinux.org/', ['arch linux', 'arch', 'linux']],
     ['Linux Mint Forums', 'https://forums.linuxmint.com/', ['linux mint', 'mint', 'linux']],
-    ['Ubiquiti Community', 'https://community.ui.com/', ['ubiquiti', 'unifi', 'networking', 'wifi']],
     ['Bogleheads', 'https://www.bogleheads.org/forum/', ['bogleheads', 'investing', 'personal finance', 'retirement']],
-    ['Head-Fi', 'https://www.head-fi.org/', ['head-fi', 'headphones', 'audio']],
   ].map(([name, site, words]) => ({ name: String(name), site: String(site), words: /** @type {string[]} */ (words) })),
 ];
 
