@@ -21,7 +21,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false };
+const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0 };
 const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
 const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
@@ -217,6 +217,17 @@ function serveDist() {
       const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
       res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Harbor Arena - ECPv6//NONSGML v1.0//EN\r\nX-WR-CALNAME:Harbor Arena\r\nBEGIN:VEVENT\r\nUID:77-arena\r\nDTSTART:${ymd}T030000Z\r\nSUMMARY:Harbor Lights Tour\r\nURL:http://example.org/event/lights/\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`);
+      return;
+    }
+    if (url.pathname === '/__forum/latest.rss') {
+      const here = `http://${req.headers.host}`;
+      // A Discourse forum's latest topics, each with its reply count and board.
+      const topic = (/** @type {number} */ id, /** @type {string} */ title, /** @type {string} */ board, /** @type {number} */ replies, /** @type {number} */ hoursAgo) => `<item><title>${title}</title>`
+        + `<link>${here}/__forum/t/topic/${id}</link><guid isPermaLink="false">forum.example-topic-${id}</guid><dc:creator>member${id}</dc:creator><category>${board}</category>`
+        + `<pubDate>${new Date(Date.now() - hoursAgo * 3_600_000).toUTCString()}</pubDate><slash:comments>${replies}</slash:comments><description>First post of ${title}</description></item>`;
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/"><channel><title>Self-Hosted Forum - Latest topics</title><link>${here}/__forum</link><generator>Discourse</generator>`
+        + `${topic(1, 'What are you backing up to?', 'Backups', 40 + site.forumMore, 1)}${topic(2, 'Is a UPS worth it?', 'Hardware', 12, 3)}${topic(3, 'Reverse proxy showdown', 'Networking', 7, 30)}</channel></rss>`);
       return;
     }
     if (url.pathname === '/__city') {
@@ -1642,10 +1653,59 @@ test('The main Add by name finds calendars too, with everything else, and a site
   await context.close();
 });
 
+test('Forums: a forum\'s threads as rows, unread by last activity; follow one and it floats up; the filters, By forum and Mark all read; new replies make a thread unread again', { skip, timeout: 90_000 }, async () => {
+  site.forumMore = 0;
+  const { page, context, errors } = await open('/forums');
+  await page.waitForSelector('.fr-empty__title:has-text("No forums yet")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__forum/latest.rss');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Self-Hosted Forum")');
+  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'forums');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-forums-table tbody tr:nth-child(3)');
+  assert.deepEqual(await entries(page, '.fr-forums-table tbody th a'), ['What are you backing up to?', 'Is a UPS worth it?', 'Reverse proxy showdown']);
+  assert.match(await page.locator('.fr-forums-table tbody tr').first().innerText(), /Self-Hosted Forum[\s\S]*Backups[\s\S]*40 · 40 new/);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /3 threads with new replies/);
+  // Following one floats it to the top.
+  await page.locator('.fr-seg button[aria-label="List"]').click();
+  await page.locator('.fr-thread-list .fr-rows__row', { hasText: 'Reverse proxy showdown' }).locator('button[aria-label^="Follow"]').click();
+  await page.waitForSelector('.fr-thread-list .fr-rows__row:first-child:has-text("Reverse proxy showdown"):has-text("Following")');
+  await page.locator('.fr-chips button', { hasText: 'Following' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 1);
+  await page.locator('.fr-chips button', { hasText: 'Following' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 3);
+  // A board.
+  await page.selectOption('.fr-chips select[aria-label="Board"]', 'Hardware');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 1);
+  assert.match(await page.locator('.fr-thread-list .fr-rows__row').innerText(), /Is a UPS worth it\?/);
+  await page.selectOption('.fr-chips select[aria-label="Board"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 3);
+  // By forum: its unread threads, and Mark all read.
+  await page.locator('.fr-seg button[aria-label="By forum"]').click();
+  await page.waitForSelector('.fr-ep-show__head:has-text("3 unread")');
+  await page.locator('.fr-ep-show__head button', { hasText: 'Mark all read' }).click();
+  await page.waitForSelector('.fr-empty__title:has-text("You’re caught up")');
+  await page.waitForSelector('[role="status"]:has-text("Marked 3 threads read")');
+  // New replies: the thread is unread again, with how many are new.
+  site.forumMore = 5;
+  await page.locator('.fr-empty button', { hasText: 'Show every thread' }).click();
+  await page.locator('.fr-ep-show__name a').click();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-forums .fr-chips button', { hasText: 'Unread' }).click();
+  await page.waitForSelector('.fr-thread-list .fr-rows__row:has-text("What are you backing up to?"):has-text("45 replies"):has-text("5 new")');
+  // Only the thread with new replies is unread.
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -1653,6 +1713,24 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
       await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
       if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+      if (path === '/forums') {
+        const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+        const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
+          { externalId: String(id), title: String(title), author: 'mara_k', publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
+        await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
+        if (width === 1280) {
+          await page.addScriptTag({ content: AXE });
+          for (const v of ['List', 'By forum']) {
+            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+            await page.waitForTimeout(200);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+          await page.waitForSelector('.fr-forums-table');
+        }
+      }
       if (path === '/videos') {
         await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
         await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));

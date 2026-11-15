@@ -65,6 +65,16 @@ export const EVENT_SORT = /** @type {Record<string, string>} */ ({
   duration: 'coalesce(d.EndsAt - d.StartsAt, 0)',
 });
 
+export const FORUM_SORT = /** @type {Record<string, string>} */ ({
+  activity: 'coalesce(t.LastActivityAt, i.PublishedAt)',
+  new: 'max(t.Replies - t.RepliesRead, 0)',
+  newest: 'i.PublishedAt',
+  replies: 't.Replies',
+  title: 'i.Title COLLATE NOCASE',
+  forum: "coalesce(t.Forum, s.Name, '') COLLATE NOCASE",
+  by: "coalesce(i.AuthorKey, '')",
+});
+
 /** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
 const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
@@ -546,6 +556,79 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // ------------------------------------------------------------------ Forums
+  // One row a thread, never a reply (modules/forums.md): unread first by last activity,
+  // followed threads above the rest when sorted by activity or new replies (8.1, 8.2.1).
+  'forums.list': {
+    sql: (p) => {
+      const dir = p.asc ? 'ASC' : 'DESC';
+      const followedFirst = !p.sort || p.sort === 'activity' || p.sort === 'new' ? '(t.FollowedAt IS NOT NULL) DESC, ' : '';
+      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+          i.FavoritedAt AS favoritedAt, i.MutedAt AS mutedAt, s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform,
+          coalesce(t.Forum, s.Name) AS forum, t.Board AS board, t.Replies AS replies, t.RepliesRead AS repliesRead,
+          CASE WHEN i.MutedAt IS NULL THEN max(t.Replies - t.RepliesRead, 0) ELSE 0 END AS newReplies,
+          coalesce(t.LastActivityAt, i.PublishedAt) AS lastActivityAt, t.IsSolved AS solved, t.FollowedAt AS followedAt, t.YoureIn AS youreIn,
+          c.Name AS category,
+          (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+          count(*) OVER () AS shown
+        FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        WHERE i.Section = 'Forums' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
+          AND (?7 = 0 OR t.FollowedAt IS NOT NULL) AND (?8 = 0 OR t.YoureIn) AND (?9 IS NULL OR t.IsSolved = ?9)
+          AND (?10 IS NULL OR t.Board = ?10)
+        ORDER BY ${followedFirst}${FORUM_SORT[p.sort] ?? FORUM_SORT.activity} ${dir}, i.ID ${dir} LIMIT ?5`;
+    },
+    tables: ['Items', 'ThreadDetails', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+      p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null],
+    shape: 'rows',
+  },
+  // The heading's counts: threads, those with new replies, followed, and the ones you're in.
+  'forums.totals': {
+    sql: `SELECT count(*) AS items, coalesce(sum(i.IsUnread), 0) AS unread, count(t.FollowedAt) AS following, coalesce(sum(t.YoureIn), 0) AS mine
+      FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID WHERE i.Section = 'Forums' AND NOT i.InTrash`,
+    tables: ['Items', 'ThreadDetails'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // The forums you follow, with their unread threads, for the Forum filter and By forum.
+  'forums.forums': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.Platform AS platform, s.SourceKind AS kind,
+        CASE WHEN s.Status = 'Muted' THEN 0 ELSE coalesce(x.Unread, 0) END AS unread
+      FROM Sources s LEFT JOIN TotalsSource x ON x.SourceID = s.ID
+      WHERE s.Section = 'Forums' AND s.TrashedAt IS NULL ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Sources', 'TotalsSource'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A forum's boards (or every forum's), for the Board filter.
+  'forums.boards': {
+    sql: `SELECT DISTINCT t.Board AS board FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Forums' AND NOT i.InTrash AND t.Board IS NOT NULL AND (?1 IS NULL OR s.Key = ?1) ORDER BY t.Board COLLATE NOCASE`,
+    tables: ['Items', 'ThreadDetails', 'Sources'],
+    bind: (p) => [p.source || null],
+    shape: 'rows',
+  },
+  // Threads with new replies, for Mark all read: each with how many replies it has.
+  'forums.unreadKeys': {
+    sql: `SELECT i.Key AS key, t.Replies AS replies FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Forums' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,
+    tables: ['Items', 'ThreadDetails', 'Sources'],
+    bind: (p) => [p.source || null],
+    shape: 'rows',
+  },
+  // A source's threads as last stored, to see what grew when it's read again (8.3).
+  'checker.knownThreads': {
+    sql: `SELECT b.ExternalID AS id, i.Key AS key, t.Replies AS replies, t.LastActivityAt AS lastActivityAt, t.RepliesRead AS repliesRead,
+        t.IsSolved AS solved, i.ReadAt AS readAt, i.Title AS title
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID JOIN ThreadDetails t ON t.ItemID = i.ID
+      WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)`,
+    tables: ['Items', 'ItemBodies', 'ThreadDetails'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
+
   'videos.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';

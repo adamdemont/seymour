@@ -164,6 +164,22 @@ export function threadFrom(p, o) {
   };
 }
 
+/**
+ * A thread as its feed sends it now, when it has more replies or later activity than
+ * what's stored; never fewer replies than were counted (a feed that doesn't give the
+ * count doesn't undo one the thread's page gave). Null when nothing grew.
+ * @param {any} was what's stored @param {any} f what the feed sends now
+ */
+export function threadGrew(was, f) {
+  if (!f) return null;
+  const d = f.details ?? {};
+  const replies = Math.max(was.replies ?? 0, d.Replies ?? 0);
+  const activity = Math.max(was.lastActivityAt ?? 0, d.LastActivityAt ?? 0) || null;
+  const solved = d.IsSolved ? 1 : was.solved ? 1 : 0;
+  if (replies === was.replies && activity === was.lastActivityAt && solved === (was.solved ? 1 : 0) && f.title === was.title) return null;
+  return { ...f, details: { ...d, Replies: replies, LastActivityAt: activity, IsSolved: solved } };
+}
+
 /** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, network: string, account: string }} o @returns {Fetched} */
 export function postFrom(p, o) {
   const f = common(p, o);

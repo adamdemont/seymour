@@ -259,3 +259,34 @@ test('reading extras: an article’s highlights and notes, and reading stats', a
   assert.equal(bySource.find((s) => s.name === 'Plain Words').read, 0, 'never opened');
   assert.equal(d.ops.query('articles.readTimes', { since: NOW - 60 * DAY }).length, 2);
 });
+
+test('Forums: one row a thread, unread by last activity, followed ones first; the filters; Mark read counts every reply read', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: 'https://forum.example/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+  d.change(forum.changes);
+  const thread = (/** @type {string} */ id, /** @type {string} */ title, /** @type {string} */ board, /** @type {number} */ replies, /** @type {number} */ ago) =>
+    store.storeFetched({ key: forum.key, section: 'Forums' }, { externalId: id, title, author: 'mara_k', publishedAt: NOW - ago - DAY, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: replies, LastActivityAt: NOW - ago } }, NOW);
+  const t1 = await thread('t1', 'What are you backing up to?', 'Backups', 40, 3600_000);
+  const t2 = await thread('t2', 'Is a UPS worth it?', 'Hardware', 12, 2 * 3600_000);
+  const t3 = await thread('t3', 'Reverse proxy showdown', 'Networking', 7, 3 * 3600_000);
+  d.change([t1.change, t2.change, t3.change]);
+  const list = (/** @type {any} */ p = {}) => d.ops.query('forums.list', p);
+  assert.deepEqual(list().map((r) => r.title), ['What are you backing up to?', 'Is a UPS worth it?', 'Reverse proxy showdown']);
+  assert.equal(list()[0].newReplies, 40, 'a thread never opened: every reply is new');
+  d.change(store.followThread(t3.key, NOW));
+  assert.equal(list()[0].title, 'Reverse proxy showdown', 'followed first');
+  assert.equal(list({ sort: 'title', asc: true })[0].title, 'Is a UPS worth it?', 'sorted by title, followed ones aren’t first');
+  assert.deepEqual(list({ following: true }).map((r) => r.title), ['Reverse proxy showdown']);
+  assert.deepEqual(list({ board: 'Hardware' }).map((r) => r.title), ['Is a UPS worth it?']);
+  assert.deepEqual(list({ sort: 'replies' }).map((r) => r.replies), [40, 12, 7], 'most replies first');
+  d.change(store.threadsRead([{ key: t1.key, replies: 40 }], NOW));
+  assert.deepEqual(list().map((r) => r.title), ['Reverse proxy showdown', 'Is a UPS worth it?']);
+  const all = list({ unread: false });
+  assert.equal(all.find((r) => r.key === t1.key).newReplies, 0);
+  d.change(store.mute(t2.key, NOW));
+  assert.equal(list({ unread: false }).find((r) => r.key === t2.key).newReplies, 0, 'a muted thread counts nothing');
+  assert.deepEqual(d.ops.query('forums.totals', {}), { items: 3, unread: 1, following: 1, mine: 0 });
+  assert.equal(counts(d).forums, 1, 'the panel counts unread threads');
+  assert.deepEqual(d.ops.query('forums.unreadKeys', {}).map((r) => r.key), [t3.key]);
+  assert.deepEqual(d.ops.query('forums.boards', {}).map((r) => r.board), ['Backups', 'Hardware', 'Networking']);
+});

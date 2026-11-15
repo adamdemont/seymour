@@ -24,6 +24,8 @@ export const DEVICE_DEFAULTS = {
   'articles.columns': ['source', 'published', 'time'], // Articles: the table's columns after Title, on this device
   'events.view': 'auto', // Events: table or agenda on this device; auto = a table on a wide screen, the agenda on a phone
   'events.columns': ['when', 'where', 'source'], // Events: the table's columns after Title, on this device
+  'forums.view': 'auto', // Forums: table, list or by forum on this device; auto = a table on a wide screen, the list on a phone
+  'forums.columns': ['forum', 'replies', 'activity'], // Forums: the table's columns after Title, on this device
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };

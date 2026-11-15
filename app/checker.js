@@ -10,7 +10,7 @@ import { effect } from '@preact/signals';
 import { scriptURL } from '@core/trusted.js';
 import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
-import { FROM_FEED, videoIdOf } from '@db/v2/from-feed.js';
+import { FROM_FEED, videoIdOf, threadGrew } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
@@ -93,7 +93,18 @@ export async function storeNew(source, feed, now = Date.now()) {
   /** @type {any[]} */ const changes = [];
   // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
   const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
+  // A thread with new replies or activity is stored again, and is unread again (8.3).
+  const threads = section === 'Forums' ? new Map(/** @type {any[]} */ (await library.query('checker.knownThreads', { key: source.key })).map((r) => [r.id, r])) : null;
   for (const item of feed.items ?? []) {
+    const thread = item.externalId ? threads?.get(item.externalId) : null;
+    if (thread) {
+      const f = threadGrew(thread, from(item, { now, clean, ...about }));
+      if (f) {
+        try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped a thread', e); }
+        if (thread.readAt && f.details.Replies > thread.repliesRead) changes.push(...store.markRead(thread.key, null));
+      }
+      continue;
+    }
     const was = item.externalId ? events?.get(item.externalId) : null;
     if (was) {
       const f = eventChanged(was, from(item, { now, clean, ...about }), now);

@@ -301,6 +301,11 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-badge--live { color: var(--danger); }
 .fr-badge--warn { color: var(--warn); }
 .fr-badge--going { color: var(--accent-text); }
+.fr-badge--solved { background: var(--ok-soft); color: var(--ink); }
+.fr-thread__new { color: var(--accent-text); font-weight: 700; }
+.fr-thread__board { display: block; }
+.fr-thread-list .fr-rows__row { flex-wrap: nowrap; }
+.fr-iconbtn.is-on { color: var(--accent-text); }
 .fr-more-btn { align-self: center; }
 
 /* The toast: above the phone's bottom bar, at the foot of the main area elsewhere. */
