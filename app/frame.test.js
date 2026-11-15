@@ -116,7 +116,9 @@ function serveDist() {
     if (url.pathname === '/api/svc/marginalia/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ results: url.searchParams.get('q')?.toLowerCase().includes('field') ? [{ url: `${here}/__site`, title: 'Field Notes', description: 'Notes from the field' }] : [] }));
+      const q = url.searchParams.get('q')?.toLowerCase() ?? '';
+      res.end(JSON.stringify({ results: q.includes('field') ? [{ url: `${here}/__site`, title: 'Field Notes', description: 'Notes from the field' }]
+        : q.includes('library') ? [{ url: `${here}/__library`, title: 'Parkside Library', description: 'Events at the library' }] : [] }));
       return;
     }
     if (url.pathname === '/api/svc/youtube/list') {
@@ -169,6 +171,19 @@ function serveDist() {
       const paras = Array.from({ length: 30 }, (_, i) => `<p>Owl paragraph ${i + 1}: the barn owl hunts along the hedge at dusk, quartering the field low and slow, and the whole walk is spent waiting for it.</p>`).join('');
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
+      return;
+    }
+    if (url.pathname === '/__library') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Parkside Library</title></head><body><h1>Events</h1><a href="/__calendar.ics">Subscribe (iCal)</a></body></html>');
+      return;
+    }
+    if (url.pathname === '/__events.rss') {
+      // A calendar as RSS, the way Trumba writes it: each item's date at the top of its words.
+      const d = new Date(Date.now() + 2 * 86_400_000);
+      const words = `${d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}, 8:45&amp;nbsp;&amp;ndash;&amp;nbsp;11am&lt;br/&gt;Green Lake Park`;
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0"><channel><title>City-Wide</title><link>http://example.org/</link><item><guid isPermaLink="false">t1</guid><title>Green Lake Litter Patrol</title><description>${words}</description><link>http://example.org/e/1</link></item></channel></rss>`);
       return;
     }
     if (url.pathname === '/__site') {
@@ -1444,6 +1459,31 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
   assert.equal(await page.locator('.fr-events-table').count(), 0);
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Events by name finds a site and the calendar it links to; an RSS calendar\'s dates are read from its words', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'parkside library');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-named :text("Parkside Library")');
+  await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("City-Wide")');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("1 item came in.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody tr:has-text("Green Lake Litter Patrol")');
+  assert.match(await page.locator('.fr-events-table tbody tr', { hasText: 'Green Lake Litter Patrol' }).innerText(), /8:45\sAM to 11:00\sAM/);
+  assert.deepEqual(errors, []);
   await context.close();
 });
 

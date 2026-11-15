@@ -1,0 +1,18 @@
+// Dates written in words, as RSS calendars write them.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { dateInText } from './event-text.js';
+
+const at = (/** @type {number} */ y, /** @type {number} */ mo, /** @type {number} */ d, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
+
+test('Trumba\'s way, and others', () => {
+  assert.deepEqual(dateInText('Sunday, November 15, 2026, 8:45&nbsp;&ndash;&nbsp;11am<br/>Green Lake'), { startsAt: at(2026, 11, 15, 8, 45), endsAt: at(2026, 11, 15, 11), allDay: false });
+  assert.deepEqual(dateInText('<p>Sunday, November 15, 2026, 9&nbsp;&ndash;&nbsp;11:30am</p>'), { startsAt: at(2026, 11, 15, 9), endsAt: at(2026, 11, 15, 11, 30), allDay: false });
+  assert.deepEqual(dateInText('Friday, November 20, 2026, 7 – 9pm'), { startsAt: at(2026, 11, 20, 19), endsAt: at(2026, 11, 20, 21), allDay: false });
+  assert.deepEqual(dateInText('Fri, Nov. 20, 2026 at 11am to 2pm'), { startsAt: at(2026, 11, 20, 11), endsAt: at(2026, 11, 20, 14), allDay: false });
+  assert.deepEqual(dateInText('December 31st, 2026, 10pm - 1am'), { startsAt: at(2026, 12, 31, 22), endsAt: at(2027, 1, 1, 1), allDay: false });
+  assert.deepEqual(dateInText('Saturday, November 21, 2026 (all day)'), { startsAt: Date.UTC(2026, 10, 21), endsAt: null, allDay: true });
+  assert.deepEqual(dateInText('Monday, November 16, 2026, noon'), { startsAt: at(2026, 11, 16, 12), endsAt: null, allDay: false });
+  assert.equal(dateInText('Posted by the city about the November budget'), null);
+});

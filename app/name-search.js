@@ -2,7 +2,7 @@
 // aren't an address are searched where each kind of source can be found, through the relay
 // with Seymour's keys. Blogs and sites from Marginalia Search (its results credited), shows
 // from the open podcast index, and a YouTube channel by its handle. Opened from a section,
-// only that section's search runs.
+// only that section's search runs; Events and Forums search sites, then look on them.
 
 import { looksLikeAddress } from '@core/addresses.js';
 
@@ -31,7 +31,9 @@ export async function searchByName(q, section) {
   const want = (/** @type {string} */ s) => !section || section === s;
   const handle = `@${words.replace(/\s+/g, '')}`;
   const [m, p, y] = await Promise.all([
-    want('articles') ? get(`/api/svc/marginalia/search?q=${encodeURIComponent(words)}`) : null,
+    // Sites, for every section that follows sites: Articles, and a venue's, library's or
+    // group's site in Events, whose calendar link Add then finds on it.
+    want('articles') || section === 'events' || section === 'forums' ? get(`/api/svc/marginalia/search?q=${encodeURIComponent(words)}`) : null,
     want('podcasts') ? get(`/api/svc/podcastIndex/search?q=${encodeURIComponent(words)}`) : null,
     want('videos') && /^[\w.\s-]{3,40}$/.test(words) ? get(`/api/svc/youtube/channel?handle=${encodeURIComponent(handle)}`) : null,
   ]);

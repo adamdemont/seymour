@@ -8,6 +8,7 @@
 // episode with no audio, an event with no date) gives null, and the caller logs it.
 
 import { icalMoment, knownZone } from '../../core/recurrence.js';
+import { dateInText } from '../../core/event-text.js';
 
 /** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
 /** @typedef {import('./store.js').Fetched} Fetched */
@@ -110,13 +111,18 @@ export function isoDurationMs(v) {
 
 /** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string }} o @returns {Fetched | null} */
 export function eventFrom(p, o) {
-  if (p.startTime == null) return null;
+  // An RSS calendar's item: its date is written at the top of its words.
+  if (p.startTime == null) {
+    const w = dateInText(`${p.summary ?? ''} ${p.content ?? ''}`);
+    if (!w) return null;
+    p = { ...p, startTime: w.startsAt, endTime: w.endsAt, allDay: w.allDay };
+  }
   const ical = /** @type {any} */ (p.extra.ical) ?? {};
   const f = common(p, o);
   const words = plain(`${f.summary ?? ''} ${f.content ?? ''}`);
   // Placed in the event's own zone (TZID), not the device's (core/recurrence.js).
   const zone = ical.zone ?? null;
-  const startsAt = (ical.start ? icalMoment(ical.start, zone)?.ms : null) ?? p.startTime;
+  const startsAt = /** @type {number} */ ((ical.start ? icalMoment(ical.start, zone)?.ms : null) ?? p.startTime);
   const endsAt = (ical.end ? icalMoment(ical.end, ical.endZone ?? zone)?.ms : null) ?? p.endTime
     ?? (ical.duration && isoDurationMs(ical.duration) ? startsAt + /** @type {number} */ (isoDurationMs(ical.duration)) : null);
   // Where: a link as the location, or a meeting link the calendar adds, is where it's held online.

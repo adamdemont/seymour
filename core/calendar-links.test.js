@@ -14,6 +14,8 @@ test('webcal, Google Calendar in each form, Meetup groups, and the sites that do
   assert.deepEqual(calendarAddress(ICAL), { url: ICAL });
   assert.deepEqual(calendarAddress('https://www.meetup.com/harbor-astronomy/events/'), { url: 'https://www.meetup.com/harbor-astronomy/events/ical/' });
   assert.deepEqual(calendarAddress('meetup.com/harbor-astronomy'), { url: 'https://www.meetup.com/harbor-astronomy/events/ical/' });
+  assert.deepEqual(calendarAddress('trumba.com/calendars/seattlegov-city-wide.rss'), { url: 'https://www.trumba.com/calendars/seattlegov-city-wide.ics' });
+  assert.deepEqual(calendarAddress('https://www.trumba.com/calendars/seattlegov-city-wide'), { url: 'https://www.trumba.com/calendars/seattlegov-city-wide.ics' });
   assert.deepEqual(calendarAddress('https://www.facebook.com/events/1234567890/'), { error: 'facebook' });
   assert.deepEqual(calendarAddress('https://www.eventbrite.com/e/star-party-tickets-1'), { error: 'eventbrite' });
   assert.equal(calendarAddress('https://www.facebook.com/someone'), null);
