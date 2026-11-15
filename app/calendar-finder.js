@@ -42,6 +42,13 @@ export async function findCalendars(site, { limit = 3 } = {}) {
   return found;
 }
 
+/** The place in words like "Seattle events" or "events in Portland": the words that aren't about events. @param {string} words */
+export function placeWords(words) {
+  const rest = words.replace(/\b(events?|calendars?|things to do|what'?s on|happenings|activities|near me|this (?:week|weekend|month)|today|tonight|in|at|of|the|upcoming|local)\b/gi, ' ')
+    .replace(/[,;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return rest.length >= 2 ? rest : null;
+}
+
 const get = async (/** @type {string} */ path) => {
   try {
     const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json' } });
@@ -57,9 +64,12 @@ const get = async (/** @type {string} */ path) => {
  */
 export async function sitesByName(q) {
   const words = q.trim();
-  const [places, marginalia] = await Promise.all([
+  // "Seattle events" means Seattle's events: the map is asked for the place itself too.
+  const place = placeWords(words);
+  const [places, marginalia, plain] = await Promise.all([
     get(`/api/svc/places/search?q=${encodeURIComponent(words)}`),
     get(`/api/svc/marginalia/search?q=${encodeURIComponent(words)}`),
+    place && place !== words ? get(`/api/svc/places/search?q=${encodeURIComponent(place)}`) : null,
   ]);
   /** @type {Site[]} */ const sites = [];
   const hosts = new Set();
@@ -70,7 +80,8 @@ export async function sitesByName(q) {
     hosts.add(host);
     sites.push({ name, url, where, from });
   };
-  for (const p of places?.results ?? []) add(p.name, p.url, p.where ?? null, 'places');
+  for (const p of [...(plain?.results ?? []), ...(places?.results ?? [])]) add(p.name, p.url, p.where ?? null, 'places');
   for (const s of marginalia?.results ?? []) add(s.title, s.url, null, 'sites');
-  return { sites: sites.slice(0, 8), credit: places?.results?.length ? places.credit ?? null : null, answered: Boolean(places || marginalia) };
+  const credit = places?.results?.length || plain?.results?.length ? places?.credit ?? plain?.credit ?? null : null;
+  return { sites: sites.slice(0, 8), credit, answered: Boolean(places || marginalia || plain) };
 }
