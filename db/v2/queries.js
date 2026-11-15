@@ -618,6 +618,44 @@ export const QUERIES = {
     bind: (p) => [p.source || null],
     shape: 'rows',
   },
+  // One thread, with what its page shows.
+  'forums.item': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+        i.FavoritedAt AS favoritedAt, i.MutedAt AS mutedAt, i.InTrash AS inTrash, b.Summary AS summary, b.Content AS content, b.CommentsURL AS commentsUrl,
+        s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, coalesce(t.Forum, s.Name) AS forum, t.Board AS board,
+        t.Replies AS replies, t.RepliesRead AS repliesRead, t.LastReadPostID AS lastReadPostId, t.LastActivityAt AS lastActivityAt,
+        t.IsSolved AS solved, t.AnswerPostID AS answerPostId, t.FollowedAt AS followedAt, t.YoureIn AS youreIn
+      FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Key = ? AND i.Section = 'Forums'`,
+    tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources'],
+    bind: (p) => [p.key],
+    shape: 'row',
+  },
+  // A thread as its source sent it, by schema name: what a put of it carries (store.threadCounted).
+  'forums.stored': {
+    sql: `SELECT i.Key AS Key, s.Key AS SourceID, i.Section AS Section, i.Kind AS Kind, i.Title AS Title, i.Author AS Author, i.URL AS URL, i.URLKey AS URLKey,
+        i.PublishedAt AS PublishedAt, i.ChangedAt AS ChangedAt, i.StoryHash AS StoryHash, i.IsSensitive AS IsSensitive, i.TrackersRemoved AS TrackersRemoved,
+        i.AddedBy AS AddedBy, o.Key AS OriginItemID, i.CreatedAt AS CreatedAt,
+        b.ExternalID AS "ItemBodies.ExternalID", b.Summary AS "ItemBodies.Summary", b.Content AS "ItemBodies.Content", b.ImageURL AS "ItemBodies.ImageURL",
+        b.Media AS "ItemBodies.Media", b.Links AS "ItemBodies.Links", b.Language AS "ItemBodies.Language", b.CommentsURL AS "ItemBodies.CommentsURL",
+        t.Forum AS "ThreadDetails.Forum", t.Board AS "ThreadDetails.Board", t.Replies AS "ThreadDetails.Replies", t.LastActivityAt AS "ThreadDetails.LastActivityAt",
+        t.IsSolved AS "ThreadDetails.IsSolved", t.AnswerPostID AS "ThreadDetails.AnswerPostID"
+      FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+        LEFT JOIN Items o ON o.ID = i.OriginItemID
+      WHERE i.Key = ? AND i.Section = 'Forums'`,
+    tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources'],
+    bind: (p) => [p.key],
+    shape: 'row',
+  },
+  // Its posts as this device read them from the forum, in order.
+  'forums.posts': {
+    sql: `SELECT p.PostID AS id, p.ParentPostID AS parent, p.Author AS author, p.PostedAt AS at, p.Body AS html, p.Likes AS likes,
+        p.IsOriginal AS original, p.Position AS position
+      FROM ThreadPosts p WHERE p.ItemID = (SELECT ID FROM Items WHERE Key = ?) ORDER BY p.Position`,
+    tables: ['ThreadPosts', 'Items'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
   // A source's threads as last stored, to see what grew when it's read again (8.3).
   'checker.knownThreads': {
     sql: `SELECT b.ExternalID AS id, i.Key AS key, t.Replies AS replies, t.LastActivityAt AS lastActivityAt, t.RepliesRead AS repliesRead,

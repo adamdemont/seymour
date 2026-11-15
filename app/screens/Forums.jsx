@@ -32,7 +32,7 @@ const filters = signal(START);
 const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
 /** Threads opened from the list this session stay in it under Unread. */
 const kept = signal(/** @type {string[]} */ ([]));
-const keep = (/** @type {string} */ key) => { if (!kept.value.includes(key)) kept.value = [...kept.value, key]; };
+export const keepThread = (/** @type {string} */ key) => { if (!kept.value.includes(key)) kept.value = [...kept.value, key]; };
 
 export const threadPath = (/** @type {string} */ key) => `/forums/item/${encodeURIComponent(key)}`;
 export const forumPath = (/** @type {string} */ key) => `/forums/source/${encodeURIComponent(key)}`;
@@ -65,7 +65,7 @@ export function FollowButton({ x }) {
 
 /** @param {{ x: any }} props */
 function TitleLink({ x }) {
-  return <a href={href(threadPath(x.key))} onClick={() => keep(x.key)}>{x.title}</a>;
+  return <a href={href(threadPath(x.key))} onClick={() => keepThread(x.key)}>{x.title}</a>;
 }
 
 /** @param {{ rows: any[], now: number }} props */

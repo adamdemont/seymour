@@ -231,3 +231,19 @@ test('event dates (4.1.1): each write replaces one event\'s dates, stays out of 
   assert.equal(ops.eventDates('d2', [{ item: 'i1', dates: [] }]).applied, false, 'a request sent twice applies once');
   assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
 });
+
+test('a thread\'s posts (8.2): each write replaces one thread\'s, stays out of the outbox, and passes over an item that isn\'t there', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => NOW });
+  ops.change('r1', [source('f1'), item('i1', 'f1', 1)]);
+  const outbox = db.selectValue('SELECT count(*) FROM SyncOutbox');
+  const post = (/** @type {string} */ id, /** @type {number} */ position, parent = null) => ({ id, parent, author: 'mara_k', at: 1000 + position, html: `<p>${id}</p>`, likes: null, original: position === 0 ? 1 : 0, position });
+  let r = ops.threadPosts('p1', [{ item: 'i1', posts: [post('a', 0), post('b', 1), post('c', 2, 'b')] }, { item: 'nobody', posts: [post('x', 0)] }]);
+  assert.deepEqual(r.tables, ['ThreadPosts']);
+  const rows = () => db.selectArrays('SELECT PostID, ParentPostID, IsOriginal, Position FROM ThreadPosts ORDER BY Position');
+  assert.deepEqual(rows(), [['a', null, 1, 0], ['b', null, 0, 1], ['c', 'b', 0, 2]]);
+  r = ops.threadPosts('p2', [{ item: 'i1', posts: [post('a', 0)] }]);
+  assert.deepEqual(rows(), [['a', null, 1, 0]]);
+  assert.equal(ops.threadPosts('p2', [{ item: 'i1', posts: [] }]).applied, false, 'a request sent twice applies once');
+  assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
+});

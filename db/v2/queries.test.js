@@ -289,4 +289,9 @@ test('Forums: one row a thread, unread by last activity, followed ones first; th
   assert.equal(counts(d).forums, 1, 'the panel counts unread threads');
   assert.deepEqual(d.ops.query('forums.unreadKeys', {}).map((r) => r.key), [t3.key]);
   assert.deepEqual(d.ops.query('forums.boards', {}).map((r) => r.board), ['Backups', 'Hardware', 'Networking']);
+  // Read whole from its forum: its count, solution and activity change by a put, and your choices stay.
+  d.change([store.threadCounted(d.ops.query('forums.stored', { key: t1.key }), { replies: 52, solution: 'p9', lastActivityAt: NOW })]);
+  const x = d.ops.query('forums.item', { key: t1.key });
+  assert.deepEqual([x.replies, x.solved, x.answerPostId, x.lastActivityAt, x.repliesRead, x.readAt, x.title, x.board], [52, 1, 'p9', NOW, 40, NOW, 'What are you backing up to?', 'Backups']);
+  assert.equal(list().find((r) => r.key === t1.key), undefined, 'still read until its new replies are counted unread (the reader does that)');
 });

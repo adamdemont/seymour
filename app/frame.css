@@ -598,3 +598,25 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-free__head { display: flex; justify-content: space-between; align-items: center; }
 .fr-event__also { margin-left: 6px; font-size: 0.8rem; }
 .fr-named__playlist { padding-left: 24px; }
+
+/* A thread's page (R6) */
+.fr-thread__head { margin-bottom: 8px; }
+.fr-post { border-top: 1px solid var(--rule); padding: 12px 0; }
+.fr-post.is-new { border-inline-start: 3px solid var(--accent-text); padding-inline-start: 10px; }
+.fr-post.is-solution { background: var(--ok-soft); padding-inline: 10px; border-radius: var(--radius-md); }
+.fr-post.is-solution .fr-muted { color: var(--ink-2); }
+.fr-post__head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.fr-post__head .fr-badge { margin-right: 0; }
+.fr-post__inreply { display: inline-block; font-size: 0.85rem; margin-bottom: 4px; }
+.fr-post__text { font-family: var(--font-reading); line-height: 1.55; overflow-wrap: anywhere; }
+.fr-post__text img { max-width: 100%; height: auto; }
+.fr-post__text pre { overflow-x: auto; }
+.fr-post__text details > summary { cursor: pointer; color: var(--muted); font-family: var(--font-ui); font-size: 0.85rem; }
+.fr-post__actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; font-size: 0.85rem; }
+.fr-thread__readbar { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink-2); text-align: start; }
+.fr-thread__newline { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--accent-text); font-weight: 700; font-size: 0.85rem; }
+.fr-thread__newline::before, .fr-thread__newline::after { content: ''; flex: 1; border-top: 1px solid currentColor; }
+.fr-thread__newline.is-quiet { color: var(--muted); }
+.fr-thread__solution { border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); padding: 10px 14px; margin: 8px 0 14px; }
+.fr-thread__solution-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fr-thread__end { padding: 18px 0 32px; border-top: 1px solid var(--rule); }
