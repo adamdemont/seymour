@@ -10,6 +10,8 @@
 //            full: each also with title, description, publishedAt, image and channel, as
 //            list gives them, for fetching a video's details again (core/platform-refresh.js).
 //            A video that's gone (deleted, or private now) isn't in the answer.
+//   playlists ?channel=UC…                         → { playlists: [{ id, title, count, image }] }  1 unit
+//            a channel's own playlists, the 25 most recent, empty ones left out.
 
 export const YOUTUBE_API = 'https://www.googleapis.com/youtube/v3';
 export const YOUTUBE_LIMITS = { perPage: 50, maxIds: 50, description: 5000 };
@@ -164,5 +166,16 @@ async function videos(call, q) {
   return { videos: [...found.values()] };
 }
 
-/** The three questions, by name. @type {Record<'channel' | 'list' | 'videos', (call: Call, q: URLSearchParams) => Promise<any>>} */
-export const YOUTUBE_QUESTIONS = { channel, list, videos };
+/** A channel's own playlists, to follow one on its own (11.7). @param {Call} call @param {URLSearchParams} q */
+async function playlists(call, q) {
+  const channel = q.get('channel') ?? '';
+  if (!/^UC[\w-]{20,40}$/.test(channel)) throw new Refused('invalid_request', 400);
+  const data = await call('playlists', { part: 'snippet,contentDetails', channelId: channel, maxResults: 25 });
+  const list = (Array.isArray(data?.items) ? data.items : [])
+    .filter((/** @type {any} */ p) => /^[\w-]{10,64}$/.test(p?.id ?? '') && Number(p?.contentDetails?.itemCount) > 0)
+    .map((/** @type {any} */ p) => ({ id: p.id, title: str(p.snippet?.title, 200) ?? p.id, count: Number(p.contentDetails.itemCount), image: thumb(p.snippet?.thumbnails) }));
+  return { playlists: list };
+}
+
+/** The questions, by name. @type {Record<'channel' | 'list' | 'videos' | 'playlists', (call: Call, q: URLSearchParams) => Promise<any>>} */
+export const YOUTUBE_QUESTIONS = { channel, list, videos, playlists };

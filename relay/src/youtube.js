@@ -5,6 +5,8 @@
 //   GET /api/svc/youtube/list?playlist=UU…|PL…[&page=token]
 //       → { videos: [{ id, title, description, publishedAt, image, channel, duration, kind }], next, total }
 //                                                                        2 units, kept 6 hours (the newest page 15 minutes)
+//   GET /api/svc/youtube/playlists?channel=UC…
+//       → { playlists: [{ id, title, count, image }] }                   1 unit, kept a day
 //   GET /api/svc/youtube/videos?ids=a,b,c (up to 50)[&full=1]
 //       → { videos: [{ id, duration, kind }] }                           1 unit, kept an hour
 //         full: each also with title, description, publishedAt, image and channel, as /list
@@ -32,7 +34,7 @@ export { isoSeconds, kindOf };
 export const YOUTUBE = {
   api: YOUTUBE_API,
   timeoutMs: 10_000,
-  cacheSeconds: { channel: 86_400, list: 6 * 3600, newest: 900, videos: 3600 },
+  cacheSeconds: { channel: 86_400, list: 6 * 3600, newest: 900, videos: 3600, playlists: 86_400 },
   perPage: YOUTUBE_LIMITS.perPage,
   maxIds: YOUTUBE_LIMITS.maxIds,
   perDeviceMinute: 30,
@@ -91,11 +93,12 @@ const callWith = (env) => async (path, params) => {
 const ROUTES = {
   channel: { run: YOUTUBE_QUESTIONS.channel, seconds: () => YOUTUBE.cacheSeconds.channel, key: (q) => ['handle', 'user', 'video'].map((k) => (q.has(k) ? `${k}=${encodeURIComponent(k === 'video' ? q.get(k) : q.get(k).toLowerCase().replace(/^@/, ''))}` : '')).join('') },
   list: { run: YOUTUBE_QUESTIONS.list, seconds: (q) => (q.get('page') ? YOUTUBE.cacheSeconds.list : YOUTUBE.cacheSeconds.newest), key: (q) => `playlist=${encodeURIComponent(q.get('playlist') ?? '')}&page=${encodeURIComponent(q.get('page') ?? '')}` },
+  playlists: { run: YOUTUBE_QUESTIONS.playlists, seconds: () => YOUTUBE.cacheSeconds.playlists, key: (q) => `channel=${encodeURIComponent(q.get('channel') ?? '')}` },
   videos: { run: YOUTUBE_QUESTIONS.videos, seconds: () => YOUTUBE.cacheSeconds.videos, key: (q) => `ids=${encodeURIComponent((q.get('ids') ?? '').split(',').map((s) => s.trim()).filter(Boolean).sort().join(','))}${q.get('full') === '1' ? '&full=1' : ''}` },
 };
 
 export const youtubeRoute = (pathname) => {
-  const m = /^\/api\/svc\/youtube\/(channel|list|videos)$/.exec(pathname);
+  const m = /^\/api\/svc\/youtube\/(channel|list|videos|playlists)$/.exec(pathname);
   return m ? m[1] : null;
 };
 

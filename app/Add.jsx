@@ -116,6 +116,13 @@ function NamedResults({ named, busy, onSite, onFollow }) {
                 <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(c.url, 'videos', 'YouTube')}>{busy === c.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
               </li>
             ))}
+            {named.channels.flatMap((c) => c.playlists.map((p) => (
+              <li key={p.url} class="fr-rows__row fr-named__playlist">
+                {p.image ? <img class="fr-ep__art" src={p.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-ep__art fr-ep__art--none" />}
+                <div class="fr-rows__body"><p class="fr-rows__title">{p.title}</p><p class="fr-rows__meta">{t('frame.add.named.playlist', { channel: c.title, n: p.count })}</p></div>
+                <button type="button" class="fr-btn" disabled={!!busy} onClick={() => onFollow(p.url, 'videos', 'YouTube')}>{busy === p.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
+              </li>
+            )))}
           </ul>
         </section>
       )}
