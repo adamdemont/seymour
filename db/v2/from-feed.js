@@ -182,6 +182,23 @@ export function threadGrew(was, f) {
   return { ...f, details: { ...d, Replies: replies, LastActivityAt: activity, IsSolved: solved } };
 }
 
+/** How long a post's counts are kept current: after that they're as they were then. */
+export const POST_COUNTS_FOR_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * A post its network sends again, when its counts or words moved while it's new enough to
+ * follow (POST_COUNTS_FOR_MS): stored again with its network's counts, or the ones it had when
+ * this answer has none (a feed's). Null otherwise.
+ * @param {{ title: string | null, at: number | null, boosts: number | null, likes: number | null, replies: number | null }} was @param {Fetched | null} f @param {number} now
+ */
+export function postMoved(was, f, now) {
+  if (!f || now - (was.at ?? 0) > POST_COUNTS_FOR_MS) return null;
+  const d = f.details ?? {};
+  const counts = { Boosts: d.Boosts ?? was.boosts, Likes: d.Likes ?? was.likes, Replies: d.Replies ?? was.replies };
+  if (counts.Boosts === was.boosts && counts.Likes === was.likes && counts.Replies === was.replies && f.title === was.title) return null;
+  return { ...f, details: { ...d, ...counts } };
+}
+
 /**
  * A social post (modules/social.md, 9.2): its words, pictures and the parts only posts have
  * (a link's card, a poll, the post it quotes or boosts, whom it replies to; core/social-post.js),

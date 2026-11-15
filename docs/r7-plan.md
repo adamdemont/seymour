@@ -71,3 +71,14 @@ Device checkpoint 6 comes after step 5.
   the "also on" fold for cross-posts. Translate on request waits for a translation
   service that fits decision 6 (free key, commercial use allowed).
 - Add Task from a post keeps its place, off, until Tasks (R8), as in Forums.
+- Nostr notes come from two public relays (Damus and nos.lol, Primal held in reserve)
+  over secure WebSockets, so the app's policy now allows `wss:` beside `https:`. Their
+  signatures aren't checked: a relay could pass off a note as someone's. Checking needs
+  a secp256k1 library, which can come later if Nostr is used much.
+- Threads has no reader of its own. An account that shares to the fediverse is read
+  through mastodon.social, which hears most of them; one that doesn't share is refused
+  with that reason.
+- A post's counts (boosts, likes, replies) follow its network's numbers for two days,
+  then stay as they were. Counting longer would sync a change for every post every check.
+- A Mastodon server that doesn't answer its API (or a Misskey one) is read by its feed
+  for the rest of the session.

@@ -2057,6 +2057,55 @@ test('Social: an account\'s posts as rows, a timeline of cards with their pictur
   await context.close();
 });
 
+test('Social: a Mastodon account read from its server, a Bluesky feed from its public reader, a Nostr key from a relay, counts kept current', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/social');
+  const json = (/** @type {any} */ body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const ago = (/** @type {number} */ h) => new Date(Date.now() - h * 3600_000).toISOString();
+  let likes = 4;
+  const status = () => ({ id: '9', url: 'https://masto.example/@cy/9', uri: 'https://masto.example/users/cy/statuses/9', created_at: ago(1), visibility: 'public', language: 'pt',
+    content: '<p>Bom dia from the river</p>', spoiler_text: '', sensitive: false, account: { id: '5', username: 'cy', acct: 'cy', display_name: 'Cy', url: 'https://masto.example/@cy' },
+    media_attachments: [], tags: [], mentions: [], reblogs_count: 1, favourites_count: likes, replies_count: 2, poll: null, card: null, in_reply_to_id: null, reblog: null });
+  await context.route('https://masto.example/api/v1/accounts/lookup**', (/** @type {any} */ route) => route.fulfill(json({ id: '5', username: 'cy', display_name: 'Cy', url: 'https://masto.example/@cy' })));
+  await context.route('https://masto.example/api/v1/accounts/5/statuses**', (/** @type {any} */ route) => route.fulfill(json([status()])));
+  await context.route('https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle**', (/** @type {any} */ route) => route.fulfill(json({ did: 'did:plc:feeds' })));
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.feed.getFeed**', (/** @type {any} */ route) => {
+    assert.match(route.request().url(), /feed=at%3A%2F%2Fdid%3Aplc%3Afeeds%2Fapp\.bsky\.feed\.generator%2Fbirds/);
+    return route.fulfill(json({ feed: [{ post: { uri: 'at://did:plc:dee/app.bsky.feed.post/3x', author: { did: 'did:plc:dee', handle: 'dee.bsky.social', displayName: 'Dee' },
+      record: { text: 'A heron on the pier', createdAt: ago(2), langs: ['en'] }, repostCount: 0, likeCount: 7, replyCount: 0, indexedAt: ago(2) } }] }));
+  });
+  // A Nostr account's notes from a public relay; the other relay asked has none.
+  const NPUB = 'npub1sg6plzptd64u62a878hep2kev88swjh3tw00gjsfl8f237lmu63q0uf63m';
+  const HEX = '82341f882b6eabcd2ba7f1ef90aad961cf074af15b9ef44a09f9d2a8fbfbe6a2';
+  await context.routeWebSocket(/^wss:\/\/relay\.damus\.io/, (/** @type {any} */ ws) => ws.onMessage((/** @type {string} */ m) => {
+    const [verb, sub, filter] = JSON.parse(m);
+    if (verb !== 'REQ') return;
+    assert.deepEqual(filter.authors, [HEX]);
+    if (sub === 'notes') ws.send(JSON.stringify(['EVENT', sub, { id: 'c'.repeat(64), pubkey: HEX, kind: 1, created_at: Math.floor(Date.now() / 1000) - 3 * 3600, content: 'Notes from the relay #nostr', tags: [['t', 'nostr']] }]));
+    else ws.send(JSON.stringify(['EVENT', sub, { id: 'd'.repeat(64), pubkey: HEX, kind: 0, created_at: 1, content: JSON.stringify({ name: 'jack' }), tags: [] }]));
+    ws.send(JSON.stringify(['EOSE', sub]));
+  }));
+  await context.routeWebSocket(/^wss:\/\/nos\.lol/, (/** @type {any} */ ws) => ws.close());
+  // Playwright answers a page's WebSockets only in pages loaded after it was asked to.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  const jack = await store.followSource({ section: 'Social', kind: 'Account', name: 'jack', address: `nostr:${NPUB}`, format: 'API', platform: 'Nostr', now: NOW });
+  const cy = await store.followSource({ section: 'Social', kind: 'Account', name: 'Cy', address: 'https://masto.example/@cy.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  const birds = await store.followSource({ section: 'Social', kind: 'Custom feed', name: 'Birds', address: 'https://bsky.app/profile/feeds.example/feed/birds', format: 'API', platform: 'Bluesky', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...jack.changes, ...cy.changes, ...birds.changes]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-social-table tbody tr:nth-child(3)');
+  assert.deepEqual(await entries(page, '.fr-social-table tbody th a'), ['Bom dia from the river', 'A heron on the pier', 'Notes from the relay #nostr']);
+  await page.locator('.fr-seg button[aria-label="Timeline"]').click();
+  await page.waitForSelector('.fr-post-cardrow .fr-post-counts:has-text("♥ 4")');
+  // Checked again: the network's new count replaces the old, and the post isn't brought twice.
+  likes = 9;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-post-cardrow .fr-post-counts:has-text("♥ 9")');
+  assert.equal(await page.locator('.fr-post-cardrow').count(), 3);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

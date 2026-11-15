@@ -52,7 +52,11 @@ const BASE = {
 // The Video module's overlay (3.10.5) frames YouTube's player: youtube-nocookie.com with
 // privacy-enhanced mode on (the default), youtube.com with it off. No other host, and
 // only as a frame: YouTube's script never runs in the page (docs/security.md).
-export const APP = { ...BASE, 'connect-src': ["'self'", 'https:'], 'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com'] };
+//
+// Social (R7): a Nostr account's notes come from public relays, which answer only over
+// secure WebSockets (wss:), any of many hosts as feeds are. Nothing they send runs: notes
+// are text, cleaned like any feed's (app/social-reader.js).
+export const APP = { ...BASE, 'connect-src': ["'self'", 'https:', 'wss:'], 'frame-src': ['https://www.youtube-nocookie.com', 'https://www.youtube.com'] };
 
 // Spike 5 runs the same policy, except that it fetches nothing from outside.
 export const SPIKE = { ...BASE, 'connect-src': ["'self'"] };

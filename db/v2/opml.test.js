@@ -11,6 +11,10 @@ test('addresses are placed in their section when a file doesn\'t say', () => {
   assert.equal(s('https://lib.example/events/calendar.ics'), 'Events');
   assert.equal(s('webcal://lib.example/cal'), 'Events');
   assert.equal(s('https://mastodon.social/@ada.rss'), 'Social');
+  for (const u of ['https://mastodon.social/tags/caturday.rss', 'https://staff.tumblr.com/rss', 'https://www.pinterest.com/ada/feed.rss', 'https://www.flickr.com/services/feeds/photos_public.gne?id=1&format=atom',
+    'https://www.threads.net/@ada', 'nostr:npub1sg6plzptd64u62a878hep2kev88swjh3tw00gjsfl8f237lmu63q0uf63m', 'https://bsky.app/profile/bsky.app/feed/whats-hot']) assert.equal(s(u), 'Social', u);
+  assert.equal(sectionOf('https://bsky.app/profile/bsky.app/feed/whats-hot').format, 'API', 'only its network reads a custom feed');
+  assert.equal(sectionOf('https://www.flickr.com/services/feeds/photos_public.gne?id=1&format=atom').platform, 'Flickr');
   assert.equal(s('https://forum.example/latest.rss'), 'Forums');
   assert.equal(s('https://www.reddit.com/r/selfhosted/.rss'), 'Forums');
   assert.equal(s('https://feeds.simplecast.com/abc'), 'Podcasts');

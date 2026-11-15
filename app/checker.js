@@ -10,7 +10,7 @@ import { effect } from '@preact/signals';
 import { scriptURL } from '@core/trusted.js';
 import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
-import { FROM_FEED, videoIdOf, threadGrew } from '@db/v2/from-feed.js';
+import { FROM_FEED, videoIdOf, threadGrew, postMoved } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
 import { postsByThread, threadTitle } from '@core/forum-platform.js';
 import workerUrl from '@workers/fetch.js?worker&url';
@@ -137,6 +137,8 @@ export async function storeNew(source, feed, now = Date.now()) {
   const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
   /** @type {any[]} */ const changes = [];
   // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
+  // A post whose counts or words moved while it's new (9.2).
+  const posts = section === 'Social' ? new Map(/** @type {any[]} */ (await library.query('checker.knownPosts', { key: source.key })).map((r) => [r.id, r])) : null;
   const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
   // A forum followed for some of its boards brings only their threads.
   const boards = section === 'Forums' ? boardsOf(source.boards) : null;
@@ -161,6 +163,12 @@ export async function storeNew(source, feed, now = Date.now()) {
         try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped a thread', e); }
         if (thread.readAt && f.details.Replies > thread.repliesRead) changes.push(...store.markRead(thread.key, null));
       }
+      continue;
+    }
+    const post = item.externalId ? posts?.get(item.externalId) : null;
+    if (post) {
+      const f = postMoved(post, from(item, { now, clean, ...about }), now);
+      if (f) try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped a post', e); }
       continue;
     }
     const was = item.externalId ? events?.get(item.externalId) : null;
@@ -248,7 +256,9 @@ export async function youtubeDetails(items, platform) {
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
 export async function checkSource(s) {
   const now = Date.now();
-  const r = await fetchFeed({ url: s.address, etag: s.etag, modified: s.modified });
+  // A social account read through its network where it can be, its feed where it can't (9.1).
+  const api = s.section === 'social' ? await import('./social-reader.js').then((m) => m.readSocial(s)).catch((e) => { console.warn('Social', e); return null; }) : null;
+  const r = api ?? await fetchFeed({ url: s.address, etag: s.etag, modified: s.modified });
   if (!r.ok) {
     const errors = s.errors + 1;
     // A source that keeps failing waits longer each time, up to a day.
