@@ -121,6 +121,11 @@ function serveDist() {
         : q.includes('library') ? [{ url: `${here}/__library`, title: 'Parkside Library', description: 'Events at the library' }] : [] }));
       return;
     }
+    if (url.pathname === '/api/svc/youtube/playlists') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ playlists: url.searchParams.get('channel') === 'UCbackyard0000000000000000' ? [{ id: 'PLbackyard00000001', title: 'Star parties', count: 3, image: null }] : [] }));
+      return;
+    }
     if (url.pathname === '/api/svc/youtube/list') {
       const at = (/** @type {number} */ h) => Date.now() - h * 3600_000;
       const v = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ hours, /** @type {number} */ duration) => ({ id, title, description: `About ${title}.`, publishedAt: at(hours), image: null, channel: 'Backyard Astronomy', duration, kind: null });
@@ -1241,7 +1246,9 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] #fr-named-channels');
   assert.match(await page.locator('dialog[open] .fr-named').innerText(), /YouTube · @BackyardAstronomy/);
-  await page.locator('dialog[open] .fr-named button', { hasText: 'Follow' }).click();
+  // Its playlists too, each to follow on its own.
+  await page.waitForSelector('dialog[open] .fr-named__playlist:has-text("Star parties"):has-text("Playlist from Backyard Astronomy · 3 videos")');
+  await page.locator('dialog[open] .fr-named .fr-rows__row', { hasText: '@BackyardAstronomy' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Backyard Astronomy in Videos.")');
   // It starts with the channel's newest 50 (here 5), not only the feed's 3.
   await page.locator('dialog[open] button', { hasText: 'Done' }).click();

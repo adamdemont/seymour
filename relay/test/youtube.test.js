@@ -236,3 +236,17 @@ test('lengths read from ISO durations, and live or premiere from the stream\'s d
   assert.equal(kindOf({ contentDetails: { duration: 'PT4M' }, liveStreamingDetails: { scheduledStartTime: 'x' } }), 'Premiere');
   assert.equal(kindOf({ contentDetails: { duration: 'P0D' }, liveStreamingDetails: { scheduledStartTime: 'x' } }), 'Live');
 });
+
+test('a channel\'s playlists for 1 unit: the empty ones left out, kept a day; a channel id is required', async () => {
+  override = (url) => (url.pathname.endsWith('/playlists') ? new Response(JSON.stringify({ items: [
+    { id: 'PLaaaaaaaaaaaaaa', snippet: { title: 'Star parties', thumbnails: { high: { url: 'https://i.ytimg.com/p1.jpg' } } }, contentDetails: { itemCount: 12 } },
+    { id: 'PLbbbbbbbbbbbbbb', snippet: { title: 'Nothing yet' }, contentDetails: { itemCount: 0 } },
+  ] }), { headers: { 'content-type': 'application/json' } }) : undefined);
+  const res = await ask(`playlists?channel=${UC}`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { playlists: [{ id: 'PLaaaaaaaaaaaaaa', title: 'Star parties', count: 12, image: 'https://i.ytimg.com/p1.jpg' }] });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url.searchParams.get('channelId'), UC);
+  assert.equal(seen[0].url.searchParams.get('part'), 'snippet,contentDetails');
+  assert.equal((await ask('playlists?channel=nope')).status, 400);
+});

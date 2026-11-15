@@ -909,6 +909,7 @@ export default {
   'frame.videos.addedToEvents': 'Added to Events',
   'frame.add.named.channels': 'YouTube channels',
   'frame.add.named.youtube': 'YouTube · {handle}',
+  'frame.add.named.playlist': { one: 'Playlist from {channel} · {n} video', other: 'Playlist from {channel} · {n} videos' },
   'frame.add.named.shows': 'Podcasts',
   'frame.add.named.sites': 'Blogs and sites',
   'frame.add.named.findFeeds': 'Find its feeds',

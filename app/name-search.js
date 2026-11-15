@@ -8,7 +8,8 @@ import { looksLikeAddress } from '@core/addresses.js';
 
 /** @typedef {{ url: string, title: string, description: string | null }} Site */
 /** @typedef {{ url: string, title: string, author: string | null, image: string | null, episodeCount: number | null }} Show */
-/** @typedef {{ url: string, title: string, image: string | null, handle: string }} Channel */
+/** @typedef {{ url: string, title: string, count: number, image: string | null }} Playlist */
+/** @typedef {{ url: string, title: string, image: string | null, handle: string, playlists: Playlist[] }} Channel */
 
 const get = async (/** @type {string} */ path) => {
   try {
@@ -39,7 +40,12 @@ export async function searchByName(q, section) {
   ]);
   const sites = /** @type {Site[]} */ ((m?.results ?? []).slice(0, 8));
   const shows = /** @type {Show[]} */ ((p?.feeds ?? []).slice(0, 8));
-  const channels = y?.channelId ? [{ url: `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(y.channelId)}`, title: y.title ?? handle, image: y.image ?? null, handle }] : [];
+  // A channel found brings its own playlists, each to follow on its own (1 unit more; a
+  // search across YouTube's playlists would cost 100).
+  const lists = y?.channelId ? await get(`/api/svc/youtube/playlists?channel=${encodeURIComponent(y.channelId)}`) : null;
+  /** @type {Playlist[]} */ const playlists = (lists?.playlists ?? []).slice(0, 12).map((/** @type {any} */ p) => ({
+    url: `https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(p.id)}`, title: p.title, count: p.count, image: p.image ?? null }));
+  const channels = y?.channelId ? [{ url: `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(y.channelId)}`, title: y.title ?? handle, image: y.image ?? null, handle, playlists }] : [];
   return { sites, shows, channels, answered: Boolean(m || p || y) };
 }
 
