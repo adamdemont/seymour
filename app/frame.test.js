@@ -88,8 +88,9 @@ function serveDist() {
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
     if (url.pathname === '/__calendar.ics') {
-      // Noon UTC on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
-      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setUTCHours(hour, 0, 0, 0); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      // Noon on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
+      // In this machine's own time (the browser's too), so "tomorrow" is tomorrow here.
+      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setHours(hour, 0, 0, 0); d.setDate(d.getDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
       const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
       res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
       // Once moved, the star party is a day later and the Tokyo event is canceled.
