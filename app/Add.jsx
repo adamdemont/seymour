@@ -66,7 +66,8 @@ async function find(raw, section = null) {
   }
   // From Events, a site with no calendar on its first page: look on its events pages and
   // where event plugins publish one.
-  if (section === 'events' && !hits.some((h) => h.r.feed?.format === 'iCal')) {
+  // From anywhere else, a page with no feed at all gets the same look for a calendar.
+  if ((section === 'events' && !hits.some((h) => h.r.feed?.format === 'iCal')) || (!section && !hits.length)) {
     const cals = await findCalendars(first.finalUrl ?? address).catch(() => []);
     hits.push(...cals.map((c) => ({ url: c.url, r: c.result })));
   }
@@ -305,6 +306,9 @@ export function AddSheet() {
               onFollow={(c) => followNamed(c.url, 'events', null)} />
           )}
           {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onFollow={followNamed} />}
+          {named && !found.length && !addOpen.value?.section && !eventQuery && (
+            <button type="button" class="fr-btn fr-more-btn" onClick={() => setEventQuery(text.trim())}><Icon name="events" />{t('frame.eventsByName.lookToo')}</button>
+          )}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>
               {found.map((f, i) => (

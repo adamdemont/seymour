@@ -1531,6 +1531,22 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await context.close();
 });
 
+test('The main Add by name offers to look for calendars too, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.fill('dialog[open] input.fr-input', 'parkside library');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-named :text("Parkside Library")');
+  await page.locator('dialog[open] button', { hasText: 'Look for calendars by this name too' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch")');
+  // Find its feeds on a site with no feed: its calendar is found and goes to Events.
+  await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).first().click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'events');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'the usual feed addresses a site doesn\'t have are plain 404s');
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

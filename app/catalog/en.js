@@ -293,6 +293,7 @@ export default {
   'frame.eventsByName.searching': 'Looking for places and sites by that name…',
   'frame.eventsByName.looking': { one: 'Looking for a calendar on {n} site…', other: 'Looking for calendars on {n} sites…' },
   'frame.eventsByName.calendars': 'Calendars',
+  'frame.eventsByName.lookToo': 'Look for calendars by this name too',
   'frame.eventsByName.events': { one: '{n} event', other: '{n} events' },
   'frame.eventsByName.from': 'from {name}',
   'frame.eventsByName.credit': 'Places from OpenStreetMap ({credit}); sites from Marginalia Search.',
