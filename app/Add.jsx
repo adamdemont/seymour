@@ -28,12 +28,15 @@ import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 import { forumOf, forumName, isReddit } from '@core/forum-platform.js';
 import { FollowForum, AddThread } from './AddForum.jsx';
 import { forumsByName, findForum } from './forum-finder.js';
+import { FollowSocial, AddSocialPost, ImportFollows } from './AddSocial.jsx';
+import { socialAddress } from './social-finder.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import', string, string][]>} */ ({
+  social: [['account', 'social', 'frame.addSocial.pick.account'], ['post', 'ext', 'frame.addSocial.pick.post'], ['import', 'people', 'frame.addSocial.pick.import']],
   forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
   articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article']],
@@ -199,9 +202,10 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
+  const [socialStart, setSocialStart] = useState('');
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -229,6 +233,14 @@ export function AddSheet() {
     setFound([]);
     setEventQuery('');
     try {
+      // A handle, a hashtag, a profile or a post on a social network: Social's own Add.
+      const social = calendarAddress(text) ? null : socialAddress(text);
+      if (social && !('error' in social)) {
+        setSocialStart('post' in social ? social.post : text.trim());
+        setPhase('idle');
+        setMode('post' in social ? 'post' : 'account');
+        return;
+      }
       // Words, not an address: search for it by name (a Google Calendar's ID is an address).
       if (isName(text) && !calendarAddress(text)) {
         const section = addOpen.value?.section ?? null;
@@ -306,9 +318,10 @@ export function AddSheet() {
   const fromArticles = section === 'articles';
   const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
+    : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
     : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
-  const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && mode === 'article')
+  const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post'].includes(mode))
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
   const followShow = async (/** @type {{ url: string, feed: any, result: any }} */ f, /** @type {boolean} */ played) => {
@@ -342,6 +355,9 @@ export function AddSheet() {
           </ul>
         </div>
       )}
+      {mode === 'account' && <FollowSocial onClose={close} start={socialStart} onPost={(url) => { setSocialStart(url); setMode('post'); }} />}
+      {mode === 'post' && <AddSocialPost onClose={close} start={socialStart} />}
+      {mode === 'import' && <ImportFollows onClose={close} />}
       {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}
       {mode === 'thread' && <AddThread onClose={close} start={threadStart} />}
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}

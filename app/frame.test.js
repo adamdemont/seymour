@@ -2027,10 +2027,11 @@ test('Social: an account\'s posts as rows, a timeline of cards with their pictur
   const { page, context, errors } = await open('/social');
   await page.waitForSelector('.fr-empty__title:has-text("No accounts yet")');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'An account, hashtag or feed' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/@ada.rss');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Ada")');
-  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] .fr-social-found button', { hasText: 'Follow' }).click();
   await page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await page.waitForSelector('.fr-social-table tbody tr:nth-child(3)');
   assert.deepEqual(await entries(page, '.fr-social-table tbody th a'), ['Tiles at dawn on the stairway #Lisbon', 'Story time is back on Saturdays at 10.', 'Sunlight through the tram window this morning.']);
@@ -2153,6 +2154,96 @@ test('Social: a post\'s page with its conversation, earlier versions, link card 
   assert.match(await page.locator('.fr-account__who').innerText(), /Cy[\s\S]*@cy@masto\.example[\s\S]*Mastodon · masto\.example · 1,200 followers/);
   await page.locator('.fr-setrow', { hasText: 'Show its boosts' }).locator('input').click();
   await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ s) => JSON.parse(s?.options ?? '{}').boosts === false), cy.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Social Add: a handle shown before following, a starter pack to tick, accounts by name, a refusal, one post, and a Mastodon export', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/social', { bypassCSP: true }); // for the accessibility checker's script
+  const json = (/** @type {any} */ body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const ago = (/** @type {number} */ h) => new Date(Date.now() - h * 3600_000).toISOString();
+  const cyAcct = { id: '5', username: 'cy', acct: 'cy', display_name: 'Cy', url: 'https://masto.example/@cy', note: '<p>Paddling and pictures</p>', followers_count: 40 };
+  const st = (/** @type {string} */ id, /** @type {number} */ h, over = {}) => ({ id, url: `https://masto.example/@cy/${id}`, uri: `https://masto.example/users/cy/statuses/${id}`, created_at: ago(h), visibility: 'public',
+    content: `<p>Post ${id}</p>`, spoiler_text: '', sensitive: false, account: cyAcct, media_attachments: [], tags: [], mentions: [], reblogs_count: 0, favourites_count: 0, replies_count: 0,
+    poll: null, card: null, in_reply_to_id: null, reblog: null, ...over });
+  await context.route('https://masto.example/api/v1/accounts/lookup**', (/** @type {any} */ route) => route.fulfill(json(cyAcct)));
+  await context.route('https://masto.example/api/v1/accounts/5/statuses**', (/** @type {any} */ route) => route.fulfill(json([st('3', 1), st('2', 48), st('1', 24 * 7 - 1)])));
+  await context.route('https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle**', (/** @type {any} */ route) => route.fulfill(json({ did: 'did:plc:packer' })));
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.graph.getStarterPack**', (/** @type {any} */ route) => route.fulfill(json({ starterPack: { record: { name: 'River folk' }, list: { uri: 'at://did:plc:packer/app.bsky.graph.list/l1' } } })));
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.graph.getList**', (/** @type {any} */ route) => route.fulfill(json({ items: [
+    { subject: { did: 'did:plc:a', handle: 'ann.bsky.social', displayName: 'Ann' } }, { subject: { did: 'did:plc:b', handle: 'ben.bsky.social', displayName: 'Ben' } }, { subject: { did: 'did:plc:c', handle: 'cat.bsky.social', displayName: 'Cat' } }] })));
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors**', (/** @type {any} */ route) => route.fulfill(json({ actors: [{ did: 'did:plc:r', handle: 'riverkeeper.bsky.social', displayName: 'River Keeper' }] })));
+  await context.route('https://mastodon.social/api/v2/search**', (/** @type {any} */ route) => route.fulfill(json({ accounts: [{ acct: 'rivers@hachyderm.io', display_name: 'Rivers', note: '<p>Water</p>' }] })));
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts**', (/** @type {any} */ route) => route.fulfill(json({ posts: [{ uri: 'at://did:plc:packer/app.bsky.feed.post/p1',
+    author: { did: 'did:plc:packer', handle: 'packer.bsky.social', displayName: 'Packer' }, record: { text: 'Kept on its own', createdAt: ago(5) }, likeCount: 3, repostCount: 0, replyCount: 0, indexedAt: ago(5) }] })));
+  const add = async (/** @type {string} */ way) => {
+    await page.locator('.fr-head button', { hasText: 'Add' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: way }).click();
+  };
+  // A handle: who it is and how often it posts, its boosts switched off, then followed.
+  await add('An account, hashtag or feed');
+  await page.fill('dialog[open] input.fr-input', '@cy@masto.example');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-social-found .fr-account__bio:has-text("Paddling and pictures")');
+  assert.match(await page.locator('dialog[open] .fr-social-found .fr-hint').first().innerText(), /@cy@masto\.example · Mastodon · Account · 40 followers · about 3 posts a week/);
+  await page.addScriptTag({ content: AXE });
+  const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
+  assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Social Add: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+  await page.locator('dialog[open] .fr-setrow', { hasText: 'Show its boosts' }).locator('input').click();
+  await page.locator('dialog[open] .fr-social-found button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Following Cy in Social.")');
+  const cyKey = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('frame.sourceByAddress', { address: 'https://masto.example/@cy.rss' }).then((/** @type {any} */ r) => r?.key));
+  assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ r) => JSON.parse(r.options).boosts), cyKey), false);
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-social-table tbody tr:nth-child(3)');
+  // From the main Add, a handle opens Social's own.
+  await page.locator('dialog[open] button[aria-label="Close"]').click().catch(() => 0);
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.evaluate(() => /** @type {any} */ (document.querySelector('button.fr-iconbtn[aria-label="Add"]'))?.click());
+  await page.fill('dialog[open] input.fr-input', '@cy@masto.example');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-sheet__title:has-text("Follow in Social")');
+  await page.waitForSelector('dialog[open] .fr-card:has-text("You already follow this.")');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.evaluate(() => { history.pushState(null, '', '/social'); dispatchEvent(new PopStateEvent('popstate')); });
+  // A starter pack: its accounts to tick.
+  await add('An account, hashtag or feed');
+  await page.fill('dialog[open] input.fr-input', 'https://bsky.app/starter-pack/packer.bsky.social/sp1');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Starter pack River folk: 3 accounts")');
+  await page.locator('dialog[open] .fr-social-tick', { hasText: 'Ben' }).locator('input').click();
+  await page.locator('dialog[open] button', { hasText: 'Follow 2 accounts' }).click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Following 2 accounts in Social.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  // Accounts by name, from both networks; and what can't be followed says why.
+  await add('An account, hashtag or feed');
+  await page.fill('dialog[open] input.fr-input', 'river');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] [aria-label="Accounts by that name"] li:nth-child(2)');
+  assert.deepEqual(await entries(page, 'dialog[open] [aria-label="Accounts by that name"] .fr-rows__title'), ['Rivers', 'River Keeper']);
+  await page.fill('dialog[open] input.fr-input', 'https://www.instagram.com/someone/');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("Instagram: only your own account")');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  // One post from its link.
+  await add('One post');
+  await page.fill('dialog[open] input.fr-input', 'https://bsky.app/profile/packer.bsky.social/post/p1');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-card:has-text("Kept on its own")');
+  await page.locator('dialog[open] button', { hasText: 'Keep this post' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
+  await page.waitForSelector('.fr-post-page h1:has-text("Packer")');
+  // Who you follow on Mastodon, from its export: those already followed are left out.
+  await page.goto(served.origin + '/social', { waitUntil: 'networkidle' });
+  await add('Who you follow elsewhere');
+  await page.setInputFiles('dialog[open] input[type="file"]', { name: 'following_accounts.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('Account address,Show boosts,Notify on new posts,Languages\ncy@masto.example,true,false,\ndee@other.example,false,false,\neli@other.example,true,false,\n') });
+  await page.waitForSelector('dialog[open] [aria-label="Accounts to follow"] li:nth-child(2)');
+  assert.deepEqual(await entries(page, 'dialog[open] [aria-label="Accounts to follow"] .fr-rows__title'), ['@dee@other.example', '@eli@other.example']);
+  await page.locator('dialog[open] button', { hasText: 'Follow 2 accounts' }).click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Following 2 accounts")');
+  const dee = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('frame.sourceByAddress', { address: 'https://other.example/@dee.rss' }).then((/** @type {any} */ r) => r?.key));
+  assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ r) => JSON.parse(r.options).boosts), dee), false, 'its boosts off, as on Mastodon');
   assert.deepEqual(errors, []);
   await context.close();
 });

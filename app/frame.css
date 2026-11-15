@@ -683,3 +683,9 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-account__name { margin: 0; overflow-wrap: anywhere; }
 .fr-account__bio { padding-bottom: 8px; }
 .fr-account__bio p { margin: 0 0 6px; }
+.fr-social-found { display: grid; gap: 4px; border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 10px 14px; margin-top: 10px; }
+.fr-social-tick { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+.fr-social-tick__pic { border-radius: 50%; object-fit: cover; background: var(--surface-2); flex: none; }
+.fr-social-ticks .fr-rows { max-height: 50vh; overflow: auto; }
+.fr-social-not { margin-top: 14px; }
+.fr-social-not ul { margin: 6px 0; padding-inline-start: 18px; }

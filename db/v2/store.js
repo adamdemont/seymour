@@ -160,6 +160,18 @@ export async function addArticle(a) {
 }
 
 /**
+ * One post you added from its link (modules/social.md, Add one post): no account followed,
+ * kept as its network sent it. Its key comes from its id, so adding it twice is one post.
+ * @param {Fetched} f @param {number} now
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addPost(f, now) {
+  const { key, change } = await storeFetched({ key: 'you:social', section: 'Social' }, f, now);
+  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, SourceID: null, AddedBy: 'You' };
+  return { key, changes: [change] };
+}
+
+/**
  * One thread you added from a link (modules/forums.md, Add one thread): no forum followed,
  * its first post as its text, followed so it keeps tracking new replies (8.6). Its id is its
  * address, so the same thread from a forum you follow later is the same thread.
