@@ -6,10 +6,11 @@
 // and a site with no feed, say why not.
 
 import { completeAddress, feedLinks } from '@core/addresses.js';
-import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread } from '@core/forum-platform.js';
+import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, communitiesNamed } from '@core/forum-platform.js';
 import { threadAt, PLATFORM_NAME } from '@core/forum-threads.js';
 import { fetchFeed, fetchPage, fetchText } from './checker.js';
 import { readThread } from './thread-reader.js';
+import { t } from '@core/catalog.js';
 
 /** @typedef {{ name: string, url: string, threads: number | null }} Board */
 /** @typedef {{ url: string, feed: any, result: any, platform: string | null, name: string, boards: Board[] }} FoundForum */
@@ -59,7 +60,7 @@ export async function findForum(raw) {
   }
   if (!hit) return { error: thread ? null : 'none', forum: null, thread };
   const platform = forumOf(hit.url, hit.feed);
-  return { error: null, forum: { ...hit, platform, name: forumName(hit.feed.title || new URL(hit.url).hostname), boards: await boardsOf(platform, hit.url).catch(() => []) }, thread };
+  return { error: null, forum: { ...hit, platform, name: forumName(hit.feed.title) || new URL(hit.url).hostname.replace(/^www\./, ''), boards: await boardsOf(platform, hit.url).catch(() => []) }, thread };
 }
 
 /**
@@ -79,31 +80,52 @@ export async function threadToAdd(address) {
     replies: c.replies, solution: c.solution, lastActivityAt: c.lastActivityAt };
 }
 
-/** @typedef {{ name: string, by: string, url: string, about: string | null, count: number | null }} NamedForum */
+/** @typedef {{ name: string, by: string, url: string, about: string | null, count: number | null, platform: string }} NamedForum */
 
 /** @type {any[] | null} */ let stackSites = null;
+const EACH = 3;
 
 /**
- * Forums by name (8.6): Stack Exchange's sites whose names match, and Lemmy's communities
- * (as lemmy.world knows them), each as the feed to follow.
+ * Forums by name (8.6), a few from each place so no one place fills the list: Stack
+ * Exchange's sites by name or audience; Stack Overflow's busiest tags with the words (each a
+ * feed of new questions); Hacker News's new stories that mention them (when it has some);
+ * and Lemmy's communities as lemmy.world knows them, the same community on several servers
+ * once (the one with the most members), and only those with some members.
  * @param {string} words
  * @returns {Promise<NamedForum[]>}
  */
 export async function forumsByName(words) {
   const q = words.trim().toLowerCase();
   if (q.length < 2) return [];
-  const [sites, lemmy] = await Promise.all([
+  const tag = q.replace(/\s+/g, '-');
+  const [sites, tags, hn, lemmy] = await Promise.all([
     stackSites ? Promise.resolve(stackSites) : json('https://api.stackexchange.com/2.3/sites?pagesize=500&filter=default').then((r) => { stackSites = r?.items ?? null; return stackSites; }),
-    json(`https://lemmy.world/api/v3/search?type_=Communities&sort=TopAll&limit=8&q=${encodeURIComponent(words.trim())}`),
+    json(`https://api.stackexchange.com/2.3/tags?order=desc&sort=popular&site=stackoverflow&pagesize=10&inname=${encodeURIComponent(tag)}`),
+    json(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=1&query=${encodeURIComponent(words.trim())}`),
+    json(`https://lemmy.world/api/v3/search?type_=Communities&sort=TopAll&limit=20&q=${encodeURIComponent(words.trim())}`),
   ]);
-  /** @type {NamedForum[]} */ const out = [];
-  for (const s of (sites ?? []).filter((/** @type {any} */ s) => s?.site_type === 'main_site' && (String(s.name).toLowerCase().includes(q) || String(s.audience ?? '').toLowerCase().includes(q))).slice(0, 5)) {
-    out.push({ name: String(s.name), by: 'Stack Exchange', url: `${s.site_url}/feeds`, about: s.audience ? String(s.audience) : null, count: null });
+  // Companies' own communities first: what a name like "Microsoft" most likely means.
+  /** @type {NamedForum[]} */ const out = communitiesNamed(words).map((c) => ({ name: c.name, by: c.by, url: c.url, about: null, count: null, platform: c.platform }));
+  for (const s of (sites ?? []).filter((/** @type {any} */ s) => s?.site_type === 'main_site' && (String(s.name).toLowerCase().includes(q) || String(s.audience ?? '').toLowerCase().includes(q))).slice(0, EACH)) {
+    out.push({ name: String(s.name), by: 'Stack Exchange', url: `${s.site_url}/feeds`, about: s.audience ? String(s.audience) : null, count: null, platform: 'Stack Exchange' });
   }
-  for (const c of (lemmy?.communities ?? []).filter((/** @type {any} */ c) => c?.community?.actor_id && !c.community.deleted && !c.community.removed).slice(0, 6)) {
+  for (const x of (tags?.items ?? []).filter((/** @type {any} */ x) => typeof x?.name === 'string' && (x.count ?? 0) >= 100).slice(0, EACH)) {
+    out.push({ name: t('frame.addForum.soTag', { tag: x.name }), by: 'Stack Overflow', url: `https://stackoverflow.com/feeds/tag/${encodeURIComponent(x.name)}`, about: t('frame.addForum.questions', { n: x.count }), count: null, platform: 'Stack Exchange' });
+  }
+  if (Number(hn?.nbHits) > 0) {
+    out.push({ name: t('frame.addForum.hnWords', { words: words.trim() }), by: 'Hacker News', url: `https://hnrss.org/newest?q=${encodeURIComponent(words.trim())}`, about: null, count: null, platform: 'Hacker News' });
+  }
+  /** @type {Map<string, any>} */ const communities = new Map();
+  for (const c of lemmy?.communities ?? []) {
+    if (!c?.community?.actor_id || c.community.deleted || c.community.removed || (Number(c.counts?.subscribers) || 0) < 25) continue;
+    const name = String(c.community.name).toLowerCase();
+    const had = communities.get(name);
+    if (!had || (Number(c.counts?.subscribers) || 0) > (Number(had.counts?.subscribers) || 0)) communities.set(name, c);
+  }
+  for (const c of [...communities.values()].sort((a, b) => (Number(b.counts?.subscribers) || 0) - (Number(a.counts?.subscribers) || 0)).slice(0, EACH)) {
     const actor = new URL(c.community.actor_id);
-    out.push({ name: c.community.title || c.community.name, by: `!${c.community.name}@${actor.host}`, url: `${actor.origin}/feeds/c/${c.community.name}.xml?sort=New`,
-      about: null, count: Number(c.counts?.subscribers) || null });
+    out.push({ name: c.community.title || c.community.name, by: `Lemmy · !${c.community.name}@${actor.host}`, url: `${actor.origin}/feeds/c/${c.community.name}.xml?sort=New`,
+      about: null, count: Number(c.counts?.subscribers) || null, platform: 'Lemmy' });
   }
   return out;
 }

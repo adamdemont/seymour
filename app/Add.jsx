@@ -27,6 +27,7 @@ import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 import { forumOf, forumName, isReddit } from '@core/forum-platform.js';
 import { FollowForum, AddThread } from './AddForum.jsx';
+import { forumsByName } from './forum-finder.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -42,7 +43,8 @@ const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode'
 const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'Account', podcasts: 'Show', videos: 'Channel' };
 const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml', '/feed.json'];
 
-/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null }} Found */
+/** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
+/** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[] }} Named */
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
 async function find(raw, section = null) {
@@ -98,7 +100,7 @@ async function find(raw, section = null) {
 /** Follows a feed that was found, in the section chosen, and brings what it holds. @param {Found} f */
 export async function followFound(f) {
   const now = Date.now();
-  const name = f.section === 'forums' ? forumName(f.feed.title || new URL(f.url).hostname) : f.feed.title || new URL(f.url).hostname;
+  const name = f.name ?? (f.section === 'forums' ? forumName(f.feed.title) || new URL(f.url).hostname.replace(/^www\./, '') : f.feed.title || new URL(f.url).hostname);
   const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
     kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
     platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
@@ -113,12 +115,25 @@ export async function followFound(f) {
 
 /**
  * What a search by name found, by kind: sites to look in for feeds, shows and channels to follow.
- * @param {{ named: Awaited<ReturnType<typeof searchByName>>, busy: string, onSite: (url: string) => void, onFollow: (url: string, section: string, platform: string | null) => void }} props
+ * @param {{ named: Named, busy: string, onSite: (url: string) => void, onFollow: (url: string, section: string, platform: string | null, name?: string) => void }} props
  */
 function NamedResults({ named, busy, onSite, onFollow }) {
   const host = (/** @type {string} */ u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   return (
     <div class="fr-named">
+      {named.forums.length > 0 && (
+        <section aria-labelledby="fr-named-forums-main">
+          <h3 class="fr-label" id="fr-named-forums-main">{t('frame.add.named.forums')}</h3>
+          <ul class="fr-rows">
+            {named.forums.map((f) => (
+              <li key={f.url} class="fr-rows__row">
+                <div class="fr-rows__body"><p class="fr-rows__title">{f.name}</p><p class="fr-rows__meta">{[f.by, f.about, f.count ? t('frame.addForum.members', { n: f.count }) : null].filter(Boolean).join(' · ')}</p></div>
+                <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(f.url, 'forums', f.platform, f.name)}>{busy === f.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {named.channels.length > 0 && (
         <section aria-labelledby="fr-named-channels">
           <h3 class="fr-label" id="fr-named-channels">{t('frame.add.named.channels')}</h3>
@@ -193,7 +208,14 @@ export function AddSheet() {
   }, [open]);
   const close = () => { addOpen.value = null; };
   const [eventQuery, setEventQuery] = useState('');
-  const [named, setNamed] = useState(/** @type {Awaited<ReturnType<typeof searchByName>> | null} */ (null));
+  const [named, setNamed] = useState(/** @type {Named | null} */ (null));
+  // From the main Add: how many calendars the search by name found, once it's done.
+  const [calendarsFound, setCalendarsFound] = useState(/** @type {number | null} */ (null));
+  // Nothing at all only when both searches are done, whichever finishes last.
+  useEffect(() => {
+    if (addOpen.value?.section || !named || calendarsFound !== 0) return;
+    if (!named.sites.length && !named.shows.length && !named.channels.length && !named.forums.length) setError(named.answered ? 'noNames' : 'searchDown');
+  }, [named, calendarsFound]);
   const [busy, setBusy] = useState('');
   const submit = async (/** @type {Event} */ e) => {
     e.preventDefault();
@@ -201,6 +223,7 @@ export function AddSheet() {
     setPhase('finding');
     setError(null);
     setNamed(null);
+    setCalendarsFound(null);
     setFound([]);
     setEventQuery('');
     try {
@@ -211,9 +234,11 @@ export function AddSheet() {
         if (section === 'events') { setEventQuery(text.trim()); setPhase('idle'); return; }
         // From the main Add, calendars by that name are looked for alongside everything else.
         if (!section) setEventQuery(text.trim());
-        const n = await searchByName(text, section);
+        // From the main Add, forums by that name too.
+        const [found_, forums] = await Promise.all([searchByName(text, section), section ? Promise.resolve([]) : forumsByName(text).catch(() => [])]);
+        const n = { ...found_, forums };
         setNamed(n);
-        const none = !n.sites.length && !n.shows.length && !n.channels.length;
+        const none = !n.sites.length && !n.shows.length && !n.channels.length && !n.forums.length;
         // Calendars may still turn up: whether there's nothing at all is said when they're done.
         if (!section && none) { setError(null); setPhase('idle'); return; }
         // From Videos, a name is tried as a channel's handle: say so when there's none.
@@ -238,14 +263,14 @@ export function AddSheet() {
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
   };
-  /** Follows a show or a channel found by name, straight from its feed. @param {string} url @param {string} section @param {string | null} platform */
-  const followNamed = async (url, section, platform) => {
+  /** Follows a show, a channel or a forum found by name, straight from its feed. @param {string} url @param {string} section @param {string | null} platform @param {string} [name] what it's called, when its feed doesn't say well */
+  const followNamed = async (url, section, platform, name = '') => {
     setBusy(url);
     setError(null);
     try {
       const r = await fetchFeed({ url, fresh: true });
       if (!r.ok || !r.feed) { console.error('Add', r.code, r.reason); setError('unreachable'); return; }
-      setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null }));
+      setDone(await followFound({ url: r.finalUrl ?? url, feed: r.feed, result: r, section, platform, following: null, ...(name ? { name } : {}) }));
       setPhase('done');
     } catch (err) {
       console.error('Add', err);
@@ -331,7 +356,7 @@ export function AddSheet() {
           {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
           {Boolean(eventQuery) && !found.length && (
             <EventsByName q={eventQuery} busy={busy} quiet={!addOpen.value?.section}
-              onDone={(n) => { if (!n && !addOpen.value?.section && named && !named.sites.length && !named.shows.length && !named.channels.length) setError(named.answered ? 'noNames' : 'searchDown'); }}
+              onDone={(n) => setCalendarsFound(n)}
               following={async (url) => Boolean(await library.query('frame.sourceByAddress', { address: url }))}
               onFollow={(c) => followNamed(c.url, 'events', null)} />
           )}

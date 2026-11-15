@@ -76,8 +76,11 @@ export function forumOf(url, feed) {
 /** A forum's name without what its feed calls the list: "Self-Hosted Forum - Latest topics" is "Self-Hosted Forum". @param {string} title */
 export function forumName(title) {
   const t = String(title ?? '').trim();
+  // Khoros names every feed by its template: no name at all.
+  if (/^rss\.livelink\./i.test(t)) return '';
   const bare = t.replace(/\s*[-–—|:»]\s*(latest|new|newest|recent|top|active)\s+(topics|posts|threads|discussions|questions)\s*$/i, '')
-    .replace(/^(latest|new|recent)\s+(topics|posts|threads)\s+(on|in|at)\s+/i, '');
+    .replace(/^(latest|new|recent)\s+(topics|posts|threads)\s+(on|in|at)\s+/i, '')
+    .replace(/^(recent|newest|active|hot|top)\s+(questions|topics|posts|threads)\s*[-–—|:]\s*/i, '');
   return bare || t;
 }
 
@@ -274,4 +277,31 @@ export function historyItems(platform, json, address) {
     return { items, more: items.length === 50 };
   }
   return { items: [], more: false };
+}
+
+/**
+ * Companies' own communities, found by name (8.6): the forums a search of Stack Exchange
+ * and Lemmy can't know, each with the feed of its newest threads and the words that find it.
+ */
+export const COMMUNITIES = [
+  { name: 'Microsoft Tech Community', by: 'techcommunity.microsoft.com', platform: 'Khoros', url: 'https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community',
+    words: ['microsoft', 'windows', 'office', 'microsoft 365', 'azure', 'teams', 'excel', 'sharepoint', 'intune', 'outlook', 'exchange', 'sql server', 'entra', 'defender', 'onedrive'] },
+];
+
+/** The companies' communities a name finds. @param {string} words */
+export function communitiesNamed(words) {
+  const q = words.trim().toLowerCase();
+  if (q.length < 2) return [];
+  return COMMUNITIES.filter((c) => c.name.toLowerCase().includes(q) || c.words.some((w) => w === q || q.includes(w) || (q.length >= 4 && w.startsWith(q))));
+}
+
+/**
+ * The board a Khoros community's thread is on, from its address (/t5/<board>/…), in words:
+ * "windows-11" is "Windows 11". Null for any other address.
+ * @param {string | null | undefined} url
+ */
+export function khorosBoard(url) {
+  const m = /^\/t5\/([^/]+)\/[^/]+\/(?:m-p|td-p|ba-p|ta-p|idi-p|qaq-p|ct-p)\//.exec(parse(url)?.pathname ?? '');
+  if (!m || m[1] === 's') return null;
+  return decodeURIComponent(m[1]).split('-').filter(Boolean).map((w) => (/^\d/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
 }
