@@ -173,6 +173,17 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
       return;
     }
+    if (url.pathname === '/__city') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><body><a href="/__city/event-calendar">City Event Calendar</a></body></html>');
+      return;
+    }
+    if (url.pathname === '/__city/event-calendar') {
+      // The calendar embedded the way Trumba's are, with no link to its file.
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><body><div id="cal"></div><script src="https://www.trumba.com/scripts/spuds.js"></script><script>$Trumba.addSpud({ webName: "harborcity-city-wide", spudType: "main" });</script></body></html>');
+      return;
+    }
     if (url.pathname === '/__branch') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Parkside Branch</title></head><body><a href="/__branch-events">What\'s on</a> <a href="/__about">About us</a></body></html>');
@@ -186,8 +197,10 @@ function serveDist() {
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: url.searchParams.get('q')?.toLowerCase().includes('library')
-        ? [{ name: 'Parkside Branch', url: `${here}/__branch`, kind: 'library', where: 'Harbor City' }] : [] }));
+      const q = url.searchParams.get('q')?.toLowerCase() ?? '';
+      res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: q.includes('library')
+        ? [{ name: 'Parkside Branch', url: `${here}/__branch`, kind: 'library', where: 'Harbor City' }]
+        : q === 'harbor city' ? [{ name: 'Harbor City', url: `${here}/__city`, kind: 'city', where: 'Washington, US' }] : [] }));
       return;
     }
     if (url.pathname === '/__library') {
@@ -1494,6 +1507,16 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   assert.match(await page.locator('dialog[open] .fr-named').innerText(), /OpenStreetMap/);
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
+  // "Harbor City events": the city on the map, its event calendar page, the Trumba calendar it embeds.
+  const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
+  await context.route('https://www.trumba.com/calendars/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: calendar.replace('Harbor Astronomy Club', 'Harbor City-Wide') }));
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Harbor City events');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor City-Wide"):has-text("from Harbor City")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor City-Wide' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Events.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
