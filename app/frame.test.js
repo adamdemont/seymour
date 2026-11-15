@@ -179,8 +179,8 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark' } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
   await context.route('**/*', (/** @type {any} */ route) => {
@@ -219,6 +219,13 @@ async function seedChanges() {
     changes: [...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library.changes,
       ...items.map((i) => i.change), ...store.tagItem(items[0].key, weekend.key, true, NOW)],
   };
+}
+
+/** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
+async function axeFinds(page, label) {
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  return r.violations.map((/** @type {any} */ v) => `${label}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
 }
 
 const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
@@ -1211,7 +1218,7 @@ test('Events: a calendar\'s dates soonest first, a weekly series on each of its 
 
 test('An event\'s page: where and when, Going with a note and a ticket, a reminder, a calendar file; then its calendar moves it and Needs attention says so', { skip, timeout: 120_000 }, async () => {
   site.calendarMoved = false;
-  const { page, context, errors } = await open('/events');
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
@@ -1222,6 +1229,7 @@ test('An event\'s page: where and when, Going with a note and a ticket, a remind
   assert.match(await page.locator('.fr-event-facts').innerText(), /Harbor Point[\s\S]*Harbor Astronomy Club/);
   assert.match(await page.locator('a', { hasText: 'Directions' }).getAttribute('href') ?? '', /maps.*Harbor%20Point/);
   // Going, a note and a ticket; a reminder.
+  assert.deepEqual(await axeFinds(page, 'Event page'), []);
   await page.getByRole('radio', { name: 'Going', exact: true }).click();
   await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'Going');
   await page.fill('input[placeholder="Who with, what to bring…"]', 'Bring the red flashlight');
@@ -1253,6 +1261,58 @@ test('An event\'s page: where and when, Going with a note and a ticket, a remind
   await page.waitForSelector('.fr-events-table tr.fr-event--off:has-text("Live from Tokyo")');
   assert.deepEqual(errors, []);
   site.calendarMoved = false;
+  await context.close();
+});
+
+test('Events\' calendar views: Week and Month move by period and find tomorrow\'s date, Cards, Year with On this day, and Free this weekend', { skip, timeout: 120_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody tr');
+  /** Whether tomorrow's Story time shows in this period or the next. */
+  const findsStory = async () => {
+    const seen = () => page.waitForSelector('.fr-calev:has-text("Story time")', { timeout: 4000 }).then(() => true, () => false);
+    if (await seen()) return true;
+    await page.locator('.fr-period button', { hasText: 'Next' }).click();
+    const next = await seen();
+    await page.locator('.fr-period button', { hasText: 'Today' }).click();
+    return next;
+  };
+  await page.locator('button[aria-label="Week"]').click();
+  await page.waitForSelector('.fr-week__day');
+  assert.equal(await page.locator('.fr-week__day').count(), 7);
+  assert.ok(await findsStory(), 'Week');
+  assert.deepEqual(await axeFinds(page, 'Week'), []);
+  await page.locator('button[aria-label="Month"]').click();
+  await page.waitForSelector('.fr-month__day');
+  assert.ok(await findsStory(), 'Month');
+  assert.deepEqual(await axeFinds(page, 'Month'), []);
+  await page.locator('button[aria-label="Cards"]').click();
+  await page.waitForSelector('.fr-evcard');
+  assert.equal(await page.locator('.fr-evcard').count(), 5);
+  assert.deepEqual(await axeFinds(page, 'Cards'), []);
+  assert.match(await page.locator('.fr-evcard').first().innerText(), /TOMORROW[\s\S]*Story time/i);
+  await page.locator('button[aria-label="Year"]').click();
+  await page.waitForSelector('.fr-year__month');
+  assert.equal(await page.locator('.fr-year__month').count(), 12);
+  assert.ok(await page.locator('.fr-year__dot.has').count() >= 1);
+  await page.waitForSelector('#ev-onthisday');
+  assert.deepEqual(await axeFinds(page, 'Year'), []);
+  // A month's name opens it in Month.
+  await page.locator('.fr-year__name').first().click();
+  await page.waitForSelector('.fr-month__day');
+  // Free this weekend: the weekend's dates, or that there's nothing.
+  await page.locator('.fr-head button', { hasText: 'Free this weekend?' }).click();
+  await page.waitForSelector('#ev-free');
+  assert.match(await page.locator('.fr-free').innerText(), /Free this weekend/);
+  assert.deepEqual(await axeFinds(page, 'Free'), []);
+  await page.locator('.fr-free button', { hasText: 'Close' }).click();
+  await page.locator('button[aria-label="Table"]').click();
+  assert.deepEqual(errors, []);
   await context.close();
 });
 
