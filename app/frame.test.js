@@ -21,7 +21,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false };
+const site = { items: 3, broken: false, calendarMoved: false };
 const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
 const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
@@ -92,7 +92,9 @@ function serveDist() {
       const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setUTCHours(hour, 0, 0, 0); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
       const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
       res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Harbor Astronomy Club\r\n${ev('story', 'Story time', `DTSTART:${day(1)}\r\nDTEND:${day(1, 13)}\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\n`)}${ev('party', 'Star party', `DTSTART:${day(3, 23)}\r\nDTEND:${day(4, 1)}\r\nLOCATION:Harbor Point\r\nDESCRIPTION:Free\\, bring a chair\r\n`)}${ev('tokyo', 'Live from Tokyo', `DTSTART;TZID=Asia/Tokyo:${day(5).slice(0, 8)}T090000\r\nLOCATION:Online\r\n`)}${ev('sale', 'Old book sale', `DTSTART:${day(-5)}\r\nDTEND:${day(-5, 14)}\r\nLOCATION:Parkside Library\r\n`)}END:VCALENDAR\r\n`);
+      // Once moved, the star party is a day later and the Tokyo event is canceled.
+      const moved = Boolean(site.calendarMoved);
+      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Harbor Astronomy Club\r\n${ev('story', 'Story time', `DTSTART:${day(1)}\r\nDTEND:${day(1, 13)}\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\n`)}${ev('party', 'Star party', `DTSTART:${day(moved ? 4 : 3, 23)}\r\nDTEND:${day(moved ? 5 : 4, 1)}\r\nLOCATION:Harbor Point\r\nORGANIZER;CN=Harbor Astronomy Club:mailto:club@example.org\r\nDESCRIPTION:Free\\, bring a chair\r\n`)}${ev('tokyo', 'Live from Tokyo', `DTSTART;TZID=Asia/Tokyo:${day(5).slice(0, 8)}T090000\r\nLOCATION:Online\r\n${moved ? 'STATUS:CANCEL\u004cED\r\n' : ''}`)}${ev('sale', 'Old book sale', `DTSTART:${day(-5)}\r\nDTEND:${day(-5, 14)}\r\nLOCATION:Parkside Library\r\n`)}END:VCALENDAR\r\n`);
       return;
     }
     if (url.pathname === '/__channel.xml') {
@@ -1204,6 +1206,53 @@ test('Events: a calendar\'s dates soonest first, a weekly series on each of its 
   assert.match(await page.locator('.fr-agenda__day').first().innerText(), /Story time/);
   // The panel counts the next seven days' events.
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('An event\'s page: where and when, Going with a note and a ticket, a reminder, a calendar file; then its calendar moves it and Needs attention says so', { skip, timeout: 120_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.locator('.fr-events-table tbody th a', { hasText: 'Star party' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Star party")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /Harbor Point[\s\S]*Harbor Astronomy Club/);
+  assert.match(await page.locator('a', { hasText: 'Directions' }).getAttribute('href') ?? '', /maps.*Harbor%20Point/);
+  // Going, a note and a ticket; a reminder.
+  await page.getByRole('radio', { name: 'Going', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'Going');
+  await page.fill('input[placeholder="Who with, what to bring…"]', 'Bring the red flashlight');
+  await page.locator('label:has-text("Tickets") select').selectOption('Registered');
+  await page.locator('label:has-text("Remind me") select').selectOption('1440');
+  const key = decodeURIComponent(new URL(page.url()).pathname.split('/').pop() ?? '');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('events.item', { key: k }).then((r) => r.goingNote === 'Bring the red flashlight' && r.ticket === 'Registered' && r.reminders === '[1440]'), key);
+  // The calendar file carries the event and the reminder as its alarm.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Calendar file' }).click()]);
+  const ics = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(ics, /SUMMARY:Star party/);
+  assert.match(ics, /LOCATION:Harbor Point/);
+  assert.match(ics, /TRIGGER:-PT1440M/);
+  assert.match(await page.locator('a', { hasText: 'Google Calendar' }).getAttribute('href') ?? '', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Star\+party/);
+  await page.waitForSelector(':text("It\'s in your calendar.")');
+  // The calendar moves it a day and cancels another: Check now on its page.
+  site.calendarMoved = true;
+  await page.locator('a', { hasText: 'From Harbor Astronomy Club' }).click();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.waitForSelector('.fr-attention');
+  await page.locator('.fr-attention').first().click();
+  await page.waitForSelector('.fr-rows__title:has-text("Star party moved to")');
+  await page.locator('.fr-rows__row:has-text("Star party") a', { hasText: 'Open' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Rescheduled. It was")');
+  // Opening it was seeing it; the Tokyo event shows canceled in the list.
+  await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty__title');
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-events-table tr.fr-event--off:has-text("Live from Tokyo")');
+  assert.deepEqual(errors, []);
+  site.calendarMoved = false;
   await context.close();
 });
 

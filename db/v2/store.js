@@ -222,8 +222,14 @@ export const progress = (/** @type {string} */ key, /** @type {number | null} */
 /** Filing by you, which comes before the source's. null = back to following the source. */
 export const fileItems = (/** @type {string | string[]} */ keys, /** @type {string | null} */ categoryKey) => setItems(keys, { CategoryID: categoryKey, FiledBy: categoryKey ? 'You' : null });
 /** Going, Maybe or No, with a note (7.2.2). */
-export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
+export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, /** @type {string | null} */ note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
 /** Where you've read a thread to: "42 · 7 new" and "New replies start here" (8.1, 8.2). */
+/** Registered or Ticket bought, or neither (7.2.2). */
+export const ticket = (/** @type {string} */ key, /** @type {string | null} */ value) => setItems(key, { 'EventDetails.Ticket': value });
+/** An event's reminders, as minutes before it starts (7.2.3); empty for none. */
+export const eventReminders = (/** @type {string} */ key, /** @type {number[] | null} */ minutes) => setItems(key, { 'EventDetails.Reminders': minutes?.length ? JSON.stringify(minutes) : null });
+/** When it went into your calendar (7.2.1). */
+export const addedToCalendar = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'EventDetails.AddedToCalendarAt': at });
 export const readThreadTo = (/** @type {string} */ key, /** @type {number} */ repliesRead, /** @type {string | null} */ lastPostId) =>
   setItems(key, { 'ThreadDetails.RepliesRead': repliesRead, 'ThreadDetails.LastReadPostID': lastPostId });
 /** Following a thread: new replies float it up (8.2.1). */

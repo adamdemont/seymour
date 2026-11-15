@@ -472,6 +472,10 @@ function ical(/** @type {string} */ src, /** @type {string | null} */ base) {
         case 'DTSTAMP': case 'CREATED': if (!cur.publishedAt) cur.publishedAt = icalDate(l.value, l.params).ms ?? 0; break;
         case 'LAST-MODIFIED': cur.updatedAt = icalDate(l.value, l.params).ms; break;
         case 'CATEGORIES': cur.categories = l.value.split(',').map((c) => unescapeIcal(c).trim()).filter(Boolean); break;
+        case 'STATUS': raw.status = l.value.trim().toUpperCase(); break;
+        case 'ORGANIZER': raw.organizer = unescapeIcal(l.params.CN ?? l.value.replace(/^mailto:/i, '')).trim(); break;
+        case 'GEO': raw.geo = l.value.trim(); break;
+        case 'X-GOOGLE-CONFERENCE': case 'X-MICROSOFT-SKYPETEAMSMEETINGURL': raw.online = l.value.trim(); break;
         case 'RRULE': case 'RDATE': case 'EXDATE': recurrence.push(`${l.name}${l.params.TZID ? `;TZID=${l.params.TZID}` : ''}${l.params.VALUE ? `;VALUE=${l.params.VALUE}` : ''}:${l.value}`); break;
         default: break;
       }

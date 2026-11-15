@@ -1,0 +1,201 @@
+// An event's page (/events/item/:key?at=<start>; modules/events.md, An event's page; 7.2):
+// when (and its own zone), where, with Directions or the link to join, cost and organizer;
+// what changed (canceled, moved from when, moved online) and clashes with what you're going
+// to; Going, Maybe or Not going with a note, and Registered or Ticket bought; Add to
+// calendar (a file, Google Calendar, Outlook); a reminder; favorite; its words; a repeating
+// event's next dates; and after it, You went with a note.
+
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { route, href } from '../router.js';
+import { ItemText } from '../components/ItemText.jsx';
+import { Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { say } from '../toast.jsx';
+import { pref } from '../prefs.js';
+import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown } from '../events.js';
+import { EventBadges, whereWords, eventPath, calendarPath } from './Events.jsx';
+import { askToNotify } from '../event-reminders.js';
+import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-export.js';
+
+/** Reminder choices, as minutes before it starts; -1 = none. */
+export const REMIND = [-1, 0, 15, 60, 1440];
+const parseList = (/** @type {string | null} */ v) => { try { const x = v ? JSON.parse(v) : []; return Array.isArray(x) ? x.filter(Number.isFinite) : []; } catch { return []; } };
+
+/** Saves a file the person downloads. @param {string} name @param {string} text @param {string} type */
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function EventScreen() {
+  const key = route.value.params.id;
+  const now = Math.floor(Date.now() / 60_000) * 60_000;
+  const e = /** @type {any} */ (useQuery('events.item', { key }).result.value);
+  const asked = Number(route.value.query.get('at'));
+  // The date it was opened at; otherwise its next one, or its first.
+  const upcoming = /** @type {{ startsAt: number, endsAt: number | null }[]} */ (useQuery('events.dates', { key, from: now, limit: 8 }).result.value ?? []);
+  const at = Number.isFinite(asked) && asked > 0 ? asked : upcoming[0]?.startsAt ?? e?.firstStartsAt ?? 0;
+  const length = e?.firstEndsAt && e.firstEndsAt > e.firstStartsAt ? e.firstEndsAt - e.firstStartsAt : null;
+  const date = e ? { ...e, startsAt: at, endsAt: length == null ? null : at + length } : null;
+  const overlapping = /** @type {{ key: string, title: string, startsAt: number }[]} */ (useQuery('events.overlapping', {
+    key, start: date?.startsAt ?? 0, end: date ? (date.endsAt ?? date.startsAt + 3_600_000) : 0 }).result.value ?? []);
+  const [note, setNote] = useState('');
+  useEffect(() => { setNote(e?.goingNote ?? ''); }, [e?.key, e?.goingNote]);
+  // Opening it is seeing it: a change Needs attention listed is taken as seen.
+  useEffect(() => { if (e && !e.inTrash && (!e.readAt || (e.changedAt && e.readAt < e.changedAt))) library.change(store.markRead(e.key, Date.now())); }, [e?.key, e?.changedAt]);
+
+  if (e === undefined) return <div class="fr-screen" aria-busy="true" />;
+  if (e === null || e.inTrash || !date) {
+    return (
+      <div class="fr-screen">
+        <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.event.gone')}</h1>
+        <Empty title={t('frame.event.gone')} text={t('frame.event.goneText')}><a class="fr-btn" href={href('/events')}>{t('frame.section.events')}</a></Empty>
+      </div>
+    );
+  }
+  const change = (/** @type {any[]} */ c) => library.change(c);
+  const past = (date.endsAt ?? date.startsAt + (date.allDay ? DAY : 0)) < now;
+  const reminders = parseList(e.reminders);
+  const going = e.going ?? null;
+  const answer = (/** @type {string | null} */ v) => {
+    const next = going === v ? null : v;
+    change(store.going(e.key, next, next ? (note.trim() || null) : null));
+    // Going adds the default reminder, and to your calendar when Settings says so.
+    if (next === 'Going' && !reminders.length) {
+      const def = Number(pref('events.defaultReminder'));
+      if (Number.isFinite(def) && def >= 0) change(store.eventReminders(e.key, [def]));
+    }
+  };
+  const exported = { key: e.key, title: e.title, startsAt: date.startsAt, endsAt: date.endsAt, allDay: e.allDay, place: e.place, address: e.address, onlineUrl: e.onlineUrl, url: e.url, summary: null, reminders };
+  const added = () => change(store.addedToCalendar(e.key, Date.now()));
+  const saveIcs = () => { download(`${e.title.replace(/[^\w -]+/g, '').trim().slice(0, 60) || 'event'}.ics`, icsFor(exported), 'text/calendar'); added(); say(t('frame.event.icsSaved')); };
+  const directions = e.place || e.address || e.lat != null ? directionsLink(e) : null;
+  const zoneNote = ownZoneWords(date);
+  const nextDates = upcoming.filter((d) => d.startsAt !== date.startsAt).slice(0, 5);
+  return (
+    <div class="fr-screen fr-event-page">
+      <div class="fr-head fr-event-page__head">
+        <div class="fr-datebox" aria-hidden="true">
+          <span class="fr-datebox__m">{new Date(dayOf(date)).toLocaleDateString(undefined, { month: 'short' })}</span>
+          <span class="fr-datebox__d fr-num">{new Date(dayOf(date)).getDate()}</span>
+        </div>
+        <div class="fr-event-page__title">
+          <h1 id="fr-title" tabIndex={-1}>{e.title}</h1>
+          <p class="fr-head__sub"><EventBadges e={{ ...e, repeats: Boolean(e.recurrence) }} clash={overlapping.length > 0 && going === 'Going'} />
+            {[countdown(date, now), e.sourceName].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      </div>
+      {e.status === 'Canceled' && <p class="fr-reader__note fr-event-note--warn" role="note">{going === 'Going' ? t('frame.event.canceledGoing') : t('frame.event.canceled')}</p>}
+      {e.status === 'Rescheduled' && e.previousStartsAt && <p class="fr-reader__note" role="note">{t('frame.event.rescheduled', { when: whenWords({ startsAt: e.previousStartsAt, allDay: e.allDay }, now) })}</p>}
+      {e.status === 'Moved online' && <p class="fr-reader__note" role="note">{t('frame.event.movedOnline')}</p>}
+      {going === 'Going' && overlapping.length > 0 && (
+        <p class="fr-reader__note fr-event-note--warn" role="note">
+          {t('frame.event.clashes')} {overlapping.map((o, i) => <span key={o.key}>{i ? ', ' : ''}<a href={href(eventPath(o.key, o.startsAt))}>{o.title}</a></span>)}
+        </p>
+      )}
+      <dl class="fr-event-facts">
+        <div><dt>{t('frame.events.col.when')}</dt><dd class={e.status === 'Canceled' ? 'fr-event__off' : undefined}>{dayWords(dayOf(date), now)}<br />{timeWords(date)}{zoneNote ? <span class="fr-hint fr-event-page__zone">{zoneNote}</span> : null}</dd></div>
+        <div>
+          <dt>{t('frame.events.col.where')}</dt>
+          <dd>
+            {whereWords(e) || t('frame.event.noPlace')}
+            {e.address && e.address !== e.place ? <><br /><span class="fr-hint">{e.address}</span></> : null}
+          </dd>
+        </div>
+        {e.cost ? <div><dt>{t('frame.events.col.cost')}</dt><dd>{e.cost}</dd></div> : null}
+        {e.organizer ? <div><dt>{t('frame.events.col.organizer')}</dt><dd>{e.organizer}</dd></div> : null}
+        {e.category ? <div><dt>{t('frame.events.col.category')}</dt><dd>{e.category}</dd></div> : null}
+      </dl>
+      <div class="fr-toolbar">
+        {directions ? <a class="fr-btn" href={directions} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.directions')}</a> : null}
+        {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
+        {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
+        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(e.favoritedAt)} onClick={() => change(store.favorite(e.key, e.favoritedAt ? null : Date.now()))}>
+          <Icon name="saved" />{e.favoritedAt ? t('frame.event.favorited') : t('frame.event.favorite')}
+        </button>
+      </div>
+      {!past && e.status !== 'Canceled' && (
+        <section class="fr-setcard" aria-labelledby="ev-you">
+          <h2 class="fr-setcard__title" id="ev-you">{t('frame.event.you')}</h2>
+          <div class="fr-seg" role="radiogroup" aria-label={t('frame.event.youGoing')}>
+            {['Going', 'Maybe', 'No'].map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={going === v} onClick={() => answer(v)}>{t(`frame.events.going.${v}`)}</button>
+            ))}
+          </div>
+          {Boolean(going) && (
+            <label class="fr-setrow">
+              <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.note')}</span></span>
+              <input class="fr-input" value={note} placeholder={t('frame.event.notePlaceholder')} onInput={(ev) => setNote(/** @type {HTMLInputElement} */ (ev.currentTarget).value)}
+                onBlur={() => { if ((note.trim() || null) !== (e.goingNote ?? null)) change(store.going(e.key, going, note.trim() || null)); }} />
+            </label>
+          )}
+          {going === 'Going' && (
+            <label class="fr-setrow">
+              <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.ticket')}</span></span>
+              <select class="fr-select" value={e.ticket ?? ''} onChange={(ev) => change(store.ticket(e.key, /** @type {HTMLSelectElement} */ (ev.currentTarget).value || null))}>
+                <option value="">{t('frame.event.ticket.none')}</option>
+                <option value="Registered">{t('frame.event.ticket.Registered')}</option>
+                <option value="Ticket bought">{t('frame.event.ticket.Ticket bought')}</option>
+              </select>
+            </label>
+          )}
+          <label class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.remind')}</span><span class="fr-setrow__help">{t('frame.event.remindHelp')}</span></span>
+            <select class="fr-select" value={String(reminders[0] ?? -1)} onChange={(ev) => { const m = Number(/** @type {HTMLSelectElement} */ (ev.currentTarget).value); change(store.eventReminders(e.key, m >= 0 ? [m] : null)); if (m >= 0) askToNotify(); }}>
+              {REMIND.map((m) => <option key={m} value={String(m)}>{t(`frame.event.remind.${m}`)}</option>)}
+            </select>
+          </label>
+          <div class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.addToCalendar')}</span><span class="fr-setrow__help">{e.addedToCalendarAt ? t('frame.event.inCalendar') : t('frame.event.addHelp')}</span></span>
+            <div class="fr-toolbar">
+              <button type="button" class="fr-btn" onClick={saveIcs}><Icon name="events" />{t('frame.event.ics')}</button>
+              <a class="fr-btn fr-btn--quiet" href={googleLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t('frame.event.google')}</a>
+              <a class="fr-btn fr-btn--quiet" href={outlookLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t('frame.event.outlook')}</a>
+            </div>
+          </div>
+        </section>
+      )}
+      {past && (
+        <section class="fr-setcard" aria-labelledby="ev-went">
+          <h2 class="fr-setcard__title" id="ev-went">{t('frame.event.afterwards')}</h2>
+          <label class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.went')}</span></span>
+            <input type="checkbox" role="switch" class="fr-switch" checked={going === 'Going'} onChange={(ev) => change(store.going(e.key, /** @type {HTMLInputElement} */ (ev.currentTarget).checked ? 'Going' : null, note.trim() || null))} />
+          </label>
+          {going === 'Going' && (
+            <label class="fr-setrow">
+              <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.wentNote')}</span></span>
+              <input class="fr-input" value={note} placeholder={t('frame.event.wentPlaceholder')} onInput={(ev) => setNote(/** @type {HTMLInputElement} */ (ev.currentTarget).value)}
+                onBlur={() => { if ((note.trim() || null) !== (e.goingNote ?? null)) change(store.going(e.key, 'Going', note.trim() || null)); }} />
+            </label>
+          )}
+        </section>
+      )}
+      {(e.content || e.summary) && <div class="fr-reader__text fr-event-page__text"><ItemText html={e.content ?? e.summary} base={e.url} /></div>}
+      {Boolean(e.recurrence) && (
+        <section aria-labelledby="ev-dates">
+          <h2 class="fr-label" id="ev-dates">{t('frame.event.otherDates')}</h2>
+          {nextDates.length ? (
+            <ul class="fr-rows">
+              {nextDates.map((d) => (
+                <li key={d.startsAt} class="fr-rows__row"><a href={href(eventPath(e.key, d.startsAt))}>{whenWords({ ...d, allDay: e.allDay }, now)}</a></li>
+              ))}
+            </ul>
+          ) : <p class="fr-hint">{t('frame.event.noMoreDates')}</p>}
+          <p class="fr-hint">{t('frame.event.seriesHelp')}</p>
+        </section>
+      )}
+      {e.sourceKey && <p class="fr-hint"><a class="fr-link" href={href(calendarPath(e.sourceKey))}>{t('frame.event.fromCalendar', { name: e.sourceName })}</a></p>}
+    </div>
+  );
+}

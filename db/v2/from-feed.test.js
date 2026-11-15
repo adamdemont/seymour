@@ -50,6 +50,12 @@ test('an event: start, end, time zone, place, repeats, and "free" only when it s
   assert.equal(e?.details?.Recurrence, 'RRULE:FREQ=WEEKLY;BYDAY=SA');
   assert.equal(e?.details?.Cost, 'Free');
   assert.equal(eventFrom(parseFeed(ics('Free parking behind the library')).items[0], { now: NOW })?.details?.Cost, null);
+  // Canceled, its organizer, where it is on a map, and a meeting link in its words.
+  const more = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u2\r\nSUMMARY:Talk\r\nDTSTART:20261120T190000Z\r\nSTATUS:CANCEL\u004cED\r\nORGANIZER;CN=Harbor Club:mailto:club@example.org\r\nGEO:37.8;-122.4\r\nDESCRIPTION:Join at https://us02web.zoom.us/j/123456 please\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  const c = /** @type {any} */ (eventFrom(parseFeed(more).items[0], { now: NOW })).details;
+  assert.deepEqual([c.Status, c.Organizer, c.Latitude, c.Longitude, c.OnlineURL], ['Canceled', 'Harbor Club', 37.8, -122.4, 'https://us02web.zoom.us/j/123456']);
+  const linkPlace = /** @type {any} */ (eventFrom(parseFeed(more.replace('GEO:37.8;-122.4\r\n', 'LOCATION:https://meet.example/abc\r\n')).items[0], { now: NOW })).details;
+  assert.deepEqual([linkPlace.Place, linkPlace.OnlineURL], [null, 'https://meet.example/abc']);
 });
 
 test('an article, a thread and a post', () => {

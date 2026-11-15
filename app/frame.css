@@ -546,3 +546,14 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-event__time { flex: 0 0 9.5em; color: var(--ink-2); font-size: 0.88rem; }
 @media (max-width: 599px) { .fr-event { flex-wrap: wrap; } .fr-event__time { flex-basis: 100%; } }
 .fr-events-table td { vertical-align: top; }
+.fr-event-page__head { align-items: center; gap: var(--space-4); justify-content: flex-start; }
+.fr-event-page__title h1 { margin: 0; }
+.fr-datebox { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 56px; height: 60px; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--surface); flex: none; }
+.fr-datebox__m { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); font-weight: 700; }
+.fr-datebox__d { font: 600 1.45rem/1 var(--font-display); }
+.fr-event-note--warn { color: var(--warn); border-color: var(--warn); }
+.fr-event-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3) var(--space-6); margin: 0; }
+.fr-event-facts dt { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fr-event-facts dd { margin: 2px 0 0; }
+.fr-event-page__zone { display: block; }
+.fr-event-page__text { max-width: var(--reading-width); }
