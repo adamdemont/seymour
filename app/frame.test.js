@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { launch, chromiumPath } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
 import * as store from '../db/v2/store.js';
+import { urlKey } from '../db/v2/links.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -2106,6 +2107,56 @@ test('Social: a Mastodon account read from its server, a Bluesky feed from its p
   await context.close();
 });
 
+test('Social: a post\'s page with its conversation, earlier versions, link card and date; an account\'s page with its profile and switches', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/social');
+  const json = (/** @type {any} */ body) => ({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  const ago = (/** @type {number} */ h) => new Date(Date.now() - h * 3600_000).toISOString();
+  const acct = (/** @type {string} */ name, id = '5') => ({ id, username: name, acct: name, display_name: name === 'cy' ? 'Cy' : 'Bo', url: `https://masto.example/@${name}` });
+  const st = (/** @type {string} */ id, /** @type {string} */ text, /** @type {any} */ over = {}) => ({ id, url: `https://masto.example/@cy/${id}`, uri: `https://masto.example/users/cy/statuses/${id}`, created_at: ago(Number(id) / 10),
+    visibility: 'public', language: 'en', content: `<p>${text}</p>`, spoiler_text: '', sensitive: false, account: acct('cy'), media_attachments: [], tags: [], mentions: [],
+    reblogs_count: 0, favourites_count: 0, replies_count: 1, poll: null, card: null, in_reply_to_id: null, in_reply_to_account_id: null, reblog: null, ...over });
+  const main = st('20', 'Picnic on Saturday, November 21, 2026 at 3pm by the river', { edited_at: ago(1), in_reply_to_id: '10', in_reply_to_account_id: '5',
+    card: { url: 'https://news.example/story', title: 'River park reopens', description: 'After two years', image: null } });
+  await context.route('https://masto.example/api/v1/accounts/lookup**', (/** @type {any} */ route) => route.fulfill(json({ ...acct('cy'), note: '<p>Paddling and pictures</p>', followers_count: 1200, avatar_static: `${served.origin}/__tile.png?cy` })));
+  await context.route('https://masto.example/api/v1/accounts/5/statuses**', (/** @type {any} */ route) => route.fulfill(json([main])));
+  await context.route('https://masto.example/api/v1/statuses/20', (/** @type {any} */ route) => route.fulfill(json(main)));
+  await context.route('https://masto.example/api/v1/statuses/20/context', (/** @type {any} */ route) => route.fulfill(json({
+    ancestors: [st('10', 'Anyone up for a picnic?')],
+    descendants: [st('30', 'I’ll bring bread', { account: acct('bo', '6'), in_reply_to_id: '20' }), st('40', 'And cheese', { in_reply_to_id: '30' })] })));
+  await context.route('https://masto.example/api/v1/statuses/20/history', (/** @type {any} */ route) => route.fulfill(json([{ created_at: ago(3), content: '<p>Picnic on Saturday</p>' }, { created_at: ago(1), content: main.content }])));
+  await context.route('https://news.example/story', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' },
+    body: `<html><head><title>River park reopens</title></head><body><article><h1>River park reopens</h1>${'<p>The river park opened again this week after two years of work on its paths and docks.</p>'.repeat(8)}</article></body></html>` }));
+  const cy = await store.followSource({ section: 'Social', kind: 'Account', name: 'Cy', address: 'https://masto.example/@cy.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), cy.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-social-table tbody tr:nth-child(1)');
+  await page.locator('.fr-social-table tbody th a').first().click();
+  // The post: its conversation as a tree, this post marked, a reply to a reply nested deeper.
+  await page.waitForSelector('.fr-post-page h1:has-text("Cy")');
+  await page.waitForSelector('.fr-post--said.is-here');
+  assert.deepEqual(await entries(page, '.fr-post--said .fr-post__text'), ['Anyone up for a picnic?', 'Picnic on Saturday, November 21, 2026 at 3pm by the river', 'I’ll bring bread', 'And cheese']);
+  const indent = await page.locator('.fr-post--said').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).style.marginInlineStart || '0'));
+  assert.deepEqual(indent, ['0', '18px', '36px', '54px']);
+  // Edited: its earlier versions.
+  await page.locator('button', { hasText: 'Show earlier versions' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-post-page__versions li').length === 2);
+  // A date in it, to Events.
+  await page.locator('.fr-reader__note button', { hasText: 'Add to Events' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added to Events")');
+  // Its link, to Articles.
+  await page.locator('button', { hasText: 'Also add to Articles' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added to Articles")');
+  assert.equal(await page.evaluate((u) => /** @type {any} */ (window).seymour.library.query('articles.byUrl', { url: u }).then((/** @type {any} */ r) => r?.title), urlKey('https://news.example/story')), 'River park reopens');
+  // The account's page: who it is, and its switches.
+  await page.locator('.fr-post-page a', { hasText: 'More from Cy' }).click();
+  await page.waitForSelector('.fr-account__bio:has-text("Paddling and pictures")');
+  assert.match(await page.locator('.fr-account__who').innerText(), /Cy[\s\S]*@cy@masto\.example[\s\S]*Mastodon · masto\.example · 1,200 followers/);
+  await page.locator('.fr-setrow', { hasText: 'Show its boosts' }).locator('input').click();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ s) => JSON.parse(s?.options ?? '{}').boosts === false), cy.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -2137,6 +2188,14 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
           }
           await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
           await page.waitForSelector('.fr-social-table');
+          // A post's page and its account's page.
+          for (const [where, wait] of [[`/social/item/${encodeURIComponent(posts[2].key)}`, '.fr-post-poll'], [`/social/source/${encodeURIComponent(ada.key)}`, '.fr-account']]) {
+            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+            await page.waitForSelector(wait);
+            await page.waitForTimeout(300);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
         }
       }
       if (path === '/forums') {

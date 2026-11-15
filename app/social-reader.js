@@ -7,7 +7,7 @@
 // site lets a page read it, else through the relay's single route (workers/fetch.js); a
 // Nostr relay is a WebSocket the page opens itself.
 
-import { BLUESKY, socialSource, blueskyItem, mastodonItem, nostrItem } from '@core/social-networks.js';
+import { BLUESKY, socialSource, blueskyItem, mastodonItem, nostrItem, blueskyHtml, blueskyPostUrl, mastodonHandle } from '@core/social-networks.js';
 import { fetchText } from './checker.js';
 
 /** How many posts one read asks for. */
@@ -158,4 +158,98 @@ export async function readSocial(s) {
 export function apiOnly(address) {
   const at = socialSource(address);
   return !!at && (at.network === 'Nostr' || at.network === 'Threads' || (at.network === 'Bluesky' && at.kind !== 'account'));
+}
+
+/* ------------------------------------------------------------------ a post's page, an account's page */
+
+/** @typedef {{ id: string, parent: string | null, author: string | null, handle: string | null, at: number, html: string, url: string | null, here?: boolean }} Said */
+
+const ms = (/** @type {unknown} */ v) => { const n = Date.parse(String(v ?? '')); return Number.isFinite(n) ? n : 0; };
+/** A Mastodon post's server and its id there, from its page's address. @param {string | null} url */
+export function mastodonStatusAt(url) {
+  try {
+    const u = new URL(String(url));
+    const m = /^\/(?:@[^/]+|users\/[^/]+\/statuses)\/(\d+)\/?$/.exec(u.pathname);
+    return m ? { host: u.hostname, id: m[1] } : null;
+  } catch { return null; }
+}
+/** @param {any} st @param {string} host @returns {Said} */
+const mastodonSaid = (st, host) => ({ id: String(st.id), parent: st.in_reply_to_id ? String(st.in_reply_to_id) : null, author: st.account?.display_name || st.account?.username || null,
+  handle: mastodonHandle(st.account, host), at: ms(st.created_at), html: String(st.content ?? ''), url: st.url ?? st.uri ?? null });
+/** @param {any} p @returns {Said} */
+const blueskySaid = (p) => ({ id: String(p.uri), parent: p.record?.reply?.parent?.uri ?? null, author: p.author?.displayName || p.author?.handle || null,
+  handle: p.author?.handle ? `@${p.author.handle}` : null, at: ms(p.record?.createdAt ?? p.indexedAt), html: blueskyHtml(p.record?.text ?? '', p.record?.facets),
+  url: p.author ? blueskyPostUrl(p.author.handle || p.author.did, p.uri) : null });
+
+/**
+ * A post's whole conversation where its network gives it (Mastodon's context, Bluesky's
+ * thread), in order with each post's parent, and when it was last edited; null where the
+ * network gives none (a feed's post, Nostr).
+ * @param {{ network: string, url: string | null, externalId: string | null }} x
+ * @returns {Promise<{ posts: Said[], editedAt: number | null, history: boolean } | null>}
+ */
+export async function conversationOf(x) {
+  if (x.network === 'Bluesky' && String(x.externalId ?? '').startsWith('at://') && !String(x.externalId).includes('app.bsky.feed.repost')) {
+    const r = await json(`${BLUESKY}/app.bsky.feed.getPostThread?uri=${encodeURIComponent(String(x.externalId))}&depth=8&parentHeight=20`);
+    if (r.error || !r.value?.thread?.post) return null;
+    /** @type {Said[]} */ const before = [];
+    for (let p = r.value.thread.parent; p?.post; p = p.parent) before.unshift(blueskySaid(p.post));
+    /** @type {Said[]} */ const after = [];
+    const walk = (/** @type {any[]} */ list) => { for (const n of list ?? []) { if (!n?.post) continue; after.push(blueskySaid(n.post)); walk(n.replies); } };
+    walk(r.value.thread.replies);
+    return { posts: [...before, { ...blueskySaid(r.value.thread.post), here: true }, ...after.sort((a, b) => a.at - b.at)], editedAt: null, history: false };
+  }
+  const at = mastodonStatusAt(x.url);
+  if (!at || NOT_FEDIVERSE.test(at.host)) return null;
+  const [one, ctx] = await Promise.all([json(`https://${at.host}/api/v1/statuses/${at.id}`), json(`https://${at.host}/api/v1/statuses/${at.id}/context`)]);
+  if (one.error || !one.value?.id || ctx.error) return null;
+  return {
+    posts: [...(ctx.value.ancestors ?? []).map((/** @type {any} */ s) => mastodonSaid(s, at.host)), { ...mastodonSaid(one.value, at.host), here: true },
+      ...(ctx.value.descendants ?? []).map((/** @type {any} */ s) => mastodonSaid(s, at.host))],
+    editedAt: ms(one.value.edited_at) || null, history: Boolean(one.value.edited_at),
+  };
+}
+
+/** A Mastodon post's earlier versions, oldest first. @param {string | null} url @returns {Promise<{ at: number, html: string }[]>} */
+export async function editsOf(url) {
+  const at = mastodonStatusAt(url);
+  if (!at) return [];
+  const r = await json(`https://${at.host}/api/v1/statuses/${at.id}/history`);
+  return Array.isArray(r.value) ? r.value.map((/** @type {any} */ v) => ({ at: ms(v.created_at), html: String(v.content ?? '') })) : [];
+}
+
+/**
+ * Who an account, hashtag, feed or list is, as its network says: name, handle, picture,
+ * bio, server, how many follow it. Null where the network says nothing more than its feed.
+ * @param {string} address
+ * @returns {Promise<{ name: string | null, handle: string | null, avatar: string | null, bio: string | null, server: string | null, followers: number | null, url: string | null } | null>}
+ */
+export async function profileOf(address) {
+  const at = socialSource(address);
+  if (!at) return null;
+  const n = (/** @type {unknown} */ v) => (typeof v === 'number' ? v : null);
+  if (at.network === 'Bluesky') {
+    if (at.kind === 'account') {
+      const r = await json(`${BLUESKY}/app.bsky.actor.getProfile?actor=${encodeURIComponent(at.actor)}`);
+      const p = r.value;
+      return p?.did ? { name: p.displayName || null, handle: `@${p.handle}`, avatar: p.avatar ?? null, bio: p.description ? blueskyHtml(p.description, []) : null, server: 'bsky.social', followers: n(p.followersCount), url: `https://bsky.app/profile/${p.handle}` } : null;
+    }
+    if (at.kind === 'pack') return null;
+    const who = await didOf(at.actor);
+    if (!who.did) return null;
+    const feed = at.kind === 'feed';
+    const uri = `at://${who.did}/${feed ? 'app.bsky.feed.generator' : 'app.bsky.graph.list'}/${at.rkey}`;
+    const r = await json(feed ? `${BLUESKY}/app.bsky.feed.getFeedGenerator?feed=${encodeURIComponent(uri)}` : `${BLUESKY}/app.bsky.graph.getList?list=${encodeURIComponent(uri)}&limit=1`);
+    const v = feed ? r.value?.view : r.value?.list;
+    return v ? { name: v.displayName ?? v.name ?? null, handle: v.creator?.handle ? `@${v.creator.handle}` : null, avatar: v.avatar ?? null, bio: v.description ? blueskyHtml(v.description, []) : null,
+      server: 'bsky.social', followers: n(v.likeCount), url: address } : null;
+  }
+  if (at.network === 'Mastodon' && at.kind === 'account' && !NOT_FEDIVERSE.test(at.host)) {
+    const r = await json(`https://${at.host}/api/v1/accounts/lookup?acct=${encodeURIComponent(at.name)}`);
+    const a = r.value;
+    return a?.id ? { name: a.display_name || a.username || null, handle: mastodonHandle(a, at.host), avatar: a.avatar_static ?? a.avatar ?? null, bio: a.note ? String(a.note) : null,
+      server: at.host, followers: n(a.followers_count), url: a.url ?? null } : null;
+  }
+  if (at.network === 'Mastodon' && at.kind === 'tag') return { name: `#${at.tag}`, handle: null, avatar: null, bio: null, server: at.host, followers: null, url: `https://${at.host}/tags/${at.tag}` };
+  return null;
 }

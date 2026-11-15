@@ -130,7 +130,7 @@ export function Quoted({ quote }) {
 }
 
 /** A content warning, closed until tapped (or open, by Settings). @param {{ p: any, children: any }} props */
-function Warned({ p, children }) {
+export function Warned({ p, children }) {
   const open = !p.cw || pref('social.cwOpen') === true || opened.value.includes(p.key);
   if (open) return children;
   return (

@@ -221,7 +221,7 @@ export function blueskyItem(fv) {
 /* ------------------------------------------------------------------ Mastodon */
 
 /** An account's handle, with its server: @name@server. */
-const mastodonHandle = (/** @type {any} */ a, /** @type {string} */ host) => {
+export const mastodonHandle = (/** @type {any} */ a, /** @type {string} */ host) => {
   const acct = String(a?.acct ?? a?.username ?? '');
   return acct ? `@${acct.includes('@') ? acct : `${acct}@${host}`}` : null;
 };
