@@ -163,3 +163,115 @@ export function searchResults(platform, json, address) {
   }
   return [];
 }
+
+/**
+ * The thread a post's address is in (8.3.3): a Discourse post's topic, phpBB's topic,
+ * XenForo's thread, Simple Machines', NodeBB's and Flarum's; any other address without the
+ * part that names the post. Null for an address that isn't one.
+ * @param {string | null | undefined} url
+ */
+export function threadOfPost(url) {
+  const u = parse(url);
+  if (!u) return null;
+  u.hash = '';
+  const p = u.pathname;
+  const discourse = /^(\/t\/[^/]+\/\d+)\/\d+\/?$/.exec(p);
+  if (discourse) return `${u.origin}${discourse[1]}`;
+  if (/\/viewtopic\.php$|\/showthread\.php$/i.test(p) && u.searchParams.get('t')) return `${u.origin}${p}?t=${u.searchParams.get('t')}`;
+  const xen = /^(.*\/threads\/[^/]+\.\d+)\/(post-\d+\/?|page-\d+\/?)?$/i.exec(p);
+  if (xen) return `${u.origin}${xen[1]}/`;
+  const topic = /^(\d+)\.(?:msg)?\d+$/.exec(u.searchParams.get('topic') ?? '');
+  if (topic) return `${u.origin}${p}?topic=${topic[1]}.0`;
+  const nodebb = /^(\/topic\/\d+\/[^/]+)\/\d+\/?$/.exec(p);
+  if (nodebb) return `${u.origin}${nodebb[1]}`;
+  const flarum = /^(\/d\/\d+[^/]*)\/\d+\/?$/.exec(p);
+  if (flarum) return `${u.origin}${flarum[1]}`;
+  return u.href;
+}
+
+const REPLY = /^\s*(re|aw|sv|antw)\s*:\s*/i;
+/** A post's title as its thread's: "Re: Is a UPS worth it?" is "Is a UPS worth it?". @param {string} title */
+export const threadTitle = (title) => String(title ?? '').replace(REPLY, '').trim();
+
+/**
+ * A feed of a forum's newest posts, from many threads, grouped back into the threads they're
+ * in (8.3.3): each with its title and its posts oldest first. Null when the feed is threads
+ * already (no two items in one thread, and none a reply).
+ * @param {string} url the feed's @param {{ items: any[] }} feed
+ * @returns {{ url: string, title: string, posts: any[] }[] | null}
+ */
+export function postsByThread(url, feed) {
+  const items = feed?.items ?? [];
+  /** @type {Map<string, any[]>} */ const groups = new Map();
+  for (const i of items) {
+    const at = threadOfPost(i.url ?? i.commentsUrl);
+    if (!at) continue;
+    if (!groups.has(at)) groups.set(at, []);
+    groups.get(at)?.push(i);
+  }
+  const posts = /\/posts\.rss$/.test(parse(url)?.pathname ?? '');
+  const shared = [...groups.values()].some((g) => g.length > 1);
+  const replies = items.some((i) => REPLY.test(String(i.name ?? '')));
+  if (!posts && !shared && !replies) return null;
+  return [...groups.entries()].map(([at, list]) => {
+    const sorted = [...list].sort((a, b) => (a.publishedAt || 0) - (b.publishedAt || 0));
+    const first = sorted.find((i) => !REPLY.test(String(i.name ?? ''))) ?? sorted[0];
+    return { url: at, title: threadTitle(first.name) || threadTitle(sorted[0].name) || at, posts: sorted };
+  });
+}
+
+/**
+ * A forum's whole history, a page at a time (8.3.2), where its platform gives one: the
+ * address of the page after `page`, or null.
+ *   Discourse  /latest.json?page=N (or a board's /c/<slug>/<id>.json?page=N)
+ *   Lemmy      /api/v3/post/list?community_name=…&sort=New, 50 a page
+ * @param {string | null} platform @param {string} address the forum's feed @param {number} page
+ */
+export function historyAddress(platform, address, page) {
+  const u = parse(address);
+  if (!u) return null;
+  if (platform === 'Discourse') {
+    const board = /^(\/c\/[\w/-]+)\.rss$/.exec(u.pathname)?.[1];
+    return `${u.origin}${board ?? '/latest'}.json?page=${page}`;
+  }
+  if (platform === 'Lemmy' || platform === 'PieFed') {
+    const c = /^\/feeds\/c\/([\w.@-]+)\.xml$/.exec(u.pathname)?.[1] ?? /^\/community\/([\w.@-]+)\/feed/.exec(u.pathname)?.[1];
+    return c ? `${u.origin}/api/v3/post/list?community_name=${encodeURIComponent(c)}&sort=New&type_=All&limit=50&page=${page + 1}` : null;
+  }
+  return null;
+}
+
+/**
+ * One page of a forum's history as feed items, named the way its feed names them, so the
+ * two are one: a Discourse topic's id in its feed is <host>-topic-<id>; a Lemmy post's is
+ * its page. With whether there's a page after it.
+ * @param {string | null} platform @param {any} json @param {string} address
+ * @returns {{ items: any[], more: boolean }}
+ */
+export function historyItems(platform, json, address) {
+  const origin = parse(address)?.origin ?? '';
+  const when = (/** @type {unknown} */ v) => { const ms = Date.parse(String(v ?? '')); return Number.isFinite(ms) ? ms : 0; };
+  const item = (/** @type {Record<string, any>} */ v) => ({ url: null, author: null, updatedAt: null, summary: null, content: null, image: null, enclosure: null,
+    categories: [], startTime: null, endTime: null, allDay: false, location: null, duration: null, commentsUrl: null, transcriptUrl: null, chaptersUrl: null, extra: {}, ...v });
+  if (platform === 'Discourse') {
+    const host = parse(address)?.host ?? '';
+    const users = new Map((json?.users ?? []).map((/** @type {any} */ u) => [u.id, u.name || u.username]));
+    const items = (json?.topic_list?.topics ?? []).filter((/** @type {any} */ x) => x?.id && x.title && x.visible !== false && !String(x.archetype ?? '').startsWith('private')).map((/** @type {any} */ x) => {
+      const url = `${origin}/t/${encodeURIComponent(x.slug ?? 'topic')}/${x.id}`;
+      const op = x.posters?.find((/** @type {any} */ p) => /original poster/i.test(p.description ?? ''))?.user_id;
+      return item({ externalId: `${host}-topic-${x.id}`, url, commentsUrl: url, name: String(x.title), author: op != null ? users.get(op) ?? null : null,
+        publishedAt: when(x.created_at), updatedAt: when(x.last_posted_at) || null, summary: x.excerpt ? `<p>${String(x.excerpt)}</p>` : null,
+        extra: { 'slash:comments': String(Math.max(0, (x.posts_count ?? 1) - 1)) } });
+    });
+    return { items, more: Boolean(items.length && json?.topic_list?.more_topics_url) };
+  }
+  if (platform === 'Lemmy' || platform === 'PieFed') {
+    const items = (json?.posts ?? []).filter((/** @type {any} */ v) => v?.post?.id && !v.post.deleted && !v.post.removed).map((/** @type {any} */ v) => {
+      const page = `${origin}/post/${v.post.id}`;
+      return item({ externalId: page, url: v.post.url || page, commentsUrl: page, name: String(v.post.name ?? ''), author: v.creator?.display_name || v.creator?.name || null,
+        publishedAt: when(v.post.published), extra: { 'slash:comments': String(v.counts?.comments ?? 0) } });
+    });
+    return { items, more: items.length === 50 };
+  }
+  return { items: [], more: false };
+}

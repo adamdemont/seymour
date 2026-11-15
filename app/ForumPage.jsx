@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
-import { discourseBoards, searchAddress, searchResults, givesOf } from '@core/forum-platform.js';
+import { discourseBoards, searchAddress, searchResults, givesOf, historyAddress } from '@core/forum-platform.js';
 import { urlKey } from '@db/v2/links.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
@@ -16,6 +16,8 @@ import { givesWords, addThreadFrom } from './AddForum.jsx';
 import { threadToAdd } from './forum-finder.js';
 import { threadPath } from './screens/Forums.jsx';
 import { say } from './toast.jsx';
+import { loadOlderThreads } from './forum-history.js';
+import { END } from './youtube-history.js';
 
 const json = async (/** @type {string} */ url) => {
   const r = await fetchText({ url });
@@ -60,6 +62,7 @@ export function ForumFacts({ s, options, change }) {
           </fieldset>
         )}
       </section>
+      {Boolean(historyAddress(platform, s.address, 1)) && <ForumHistory s={s} options={options} />}
       {givesOf(platform).search && <ForumSearch s={s} platform={platform} />}
     </>
   );
@@ -114,6 +117,29 @@ function ForumSearch({ s, platform }) {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** A forum's older threads, a page at a time (8.3.2). @param {{ s: any, options: any }} props */
+function ForumHistory({ s, options }) {
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState('');
+  const load = async () => {
+    setBusy(true);
+    try {
+      const r = await loadOlderThreads({ key: s.key, name: s.name, address: s.address, platform: s.platform ?? null, cursor: s.cursor, boards: options.boards ?? null });
+      setSaid(!r.ok ? t('frame.forumPage.olderError') : [r.added ? t('frame.forumPage.olderAdded', { n: r.added }) : '', r.more ? '' : t('frame.forumPage.olderAll')].filter(Boolean).join(' ') || t('frame.forumPage.olderNone'));
+    } finally { setBusy(false); }
+  };
+  return (
+    <section class="fr-source__older" aria-labelledby="src-forum-older">
+      <p class="fr-hint" id="src-forum-older">{t('frame.forumPage.olderHelp')}</p>
+      <div class="fr-toolbar">
+        {s.cursor !== END && <button type="button" class="fr-btn" disabled={busy} onClick={load}>{busy ? t('frame.forumPage.olderBusy') : t('frame.forumPage.older')}</button>}
+        {Boolean(said) && <p class="fr-hint" role="status">{said}</p>}
+        {s.cursor === END && !said && <p class="fr-hint">{t('frame.forumPage.olderAll')}</p>}
+      </div>
     </section>
   );
 }

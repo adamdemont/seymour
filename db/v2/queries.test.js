@@ -306,3 +306,20 @@ test('Forums: one thread you added from its link is followed, with no forum, and
   assert.equal(d.ops.query('forums.byUrl', { urlKey: urlKey('https://news.ycombinator.com/item?id=101') })?.key, a.key);
   assert.equal(d.ops.query('forums.stored', { key: a.key }).AddedBy, 'You', 'a recount keeps it yours');
 });
+
+test('Forums: the panel counts unread threads, or only followed ones; quiet threads leave the list unless followed', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Woodworkers', address: 'https://wood.example/app.php/feed', format: 'RSS', now: NOW });
+  d.change(forum.changes);
+  const a = await store.storeFetched({ key: forum.key, section: 'Forums' }, { externalId: 'a', title: 'Shop lighting', publishedAt: NOW - 60 * DAY, details: { Replies: 4, LastActivityAt: NOW - 45 * DAY } }, NOW);
+  const b = await store.storeFetched({ key: forum.key, section: 'Forums' }, { externalId: 'b', title: 'A $40 workbench', publishedAt: NOW - DAY, details: { Replies: 2, LastActivityAt: NOW - 3600_000 } }, NOW);
+  d.change([a.change, b.change, ...store.followThread(b.key, NOW)]);
+  assert.equal(counts(d).forums, 2);
+  d.change([{ o: 'put', t: 'Settings', k: 'forums.badge', v: { SettingValue: JSON.stringify('followed'), CreatedAt: NOW } }]);
+  assert.equal(counts(d).forums, 1, 'followed threads only');
+  const quiet = (/** @type {any} */ p) => d.ops.query('forums.list', { quietBefore: NOW - 30 * DAY, ...p }).map((r) => r.title);
+  assert.deepEqual(quiet({}), ['A $40 workbench']);
+  d.change(store.followThread(b.key, null));
+  d.change(store.followThread(a.key, NOW));
+  assert.deepEqual(quiet({}), ['Shop lighting', 'A $40 workbench'], 'a followed thread stays, however quiet');
+});

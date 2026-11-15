@@ -125,7 +125,12 @@ export const QUERIES = {
   // journal isn't something to catch up on.
   'panel.sectionCounts': {
     sql: `SELECT lower(Section) AS section, Unread - CASE WHEN Section = 'Videos' THEN (SELECT count(*) FROM Items WHERE Section = 'Videos' AND Kind = 'Short' AND IsUnread) ELSE 0 END AS count
-        FROM TotalsSection WHERE Section <> 'Events'
+        FROM TotalsSection WHERE Section NOT IN ('Events', 'Forums')
+      -- Forums: unread threads, or only the ones you follow (Settings, Sections, Forums).
+      UNION ALL SELECT 'forums', count(*) FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID
+        WHERE i.Section = 'Forums' AND i.IsUnread AND (t.FollowedAt IS NOT NULL
+          OR coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'forums.badge'), 'unread') <> 'followed')
+        HAVING count(*) > 0
       UNION ALL SELECT 'events', count(*) FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
         WHERE NOT i.InTrash AND e.Status <> 'Canceled' AND (
           (e.Recurrence IS NULL AND e.StartsAt >= ?1 AND e.StartsAt < ?1 + ${7 * DAY})
@@ -134,7 +139,7 @@ export const QUERIES = {
       UNION ALL SELECT 'tasks', count(*) FROM Tasks WHERE ${OPEN_TASK} AND NOT IsSomeday AND DueAt < ?2
       UNION ALL SELECT 'projects', count(*) FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status IN ('Active', 'On hold')
         AND EXISTS (SELECT 1 FROM Tasks t WHERE t.ProjectID = p.ID AND t.${OPEN_TASK.replaceAll(' AND ', ' AND t.')} AND t.DueAt < ?1 + ${7 * DAY})`,
-    tables: ['TotalsSection', 'Items', 'EventDetails', 'EventDates', 'Tasks', 'Projects'],
+    tables: ['TotalsSection', 'Items', 'EventDetails', 'EventDates', 'Tasks', 'Projects', 'ThreadDetails', 'Settings'],
     bind: (p) => [p.now, p.todayEnd],
     shape: 'rows',
   },
@@ -311,6 +316,14 @@ export const QUERIES = {
   'checker.known': {
     sql: 'SELECT b.ExternalID AS id FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)',
     tables: ['Items', 'ItemBodies'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
+  // The posts this device kept of a source's threads, by thread: what a feed of posts already brought (8.3.3).
+  'checker.threadPostIds': {
+    sql: `SELECT b.ExternalID AS thread, p.PostID AS id FROM ThreadPosts p JOIN Items i ON i.ID = p.ItemID JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)`,
+    tables: ['ThreadPosts', 'Items', 'ItemBodies'],
     bind: (p) => [p.key],
     shape: 'rows',
   },
@@ -577,11 +590,13 @@ export const QUERIES = {
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
           AND (?7 = 0 OR t.FollowedAt IS NOT NULL) AND (?8 = 0 OR t.YoureIn) AND (?9 IS NULL OR t.IsSolved = ?9)
           AND (?10 IS NULL OR t.Board = ?10)
+          -- Quiet threads (no activity for the days chosen) leave the list, unless followed or asked for by name (8.1.2).
+          AND (?11 IS NULL OR t.FollowedAt IS NOT NULL OR coalesce(t.LastActivityAt, i.PublishedAt) >= ?11 OR i.Key IN (SELECT value FROM json_each(?6)))
         ORDER BY ${followedFirst}${FORUM_SORT[p.sort] ?? FORUM_SORT.activity} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'ThreadDetails', 'Sources', 'Categories', 'ItemTags', 'Tags'],
     bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
-      p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null],
+      p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null, p.quietBefore ?? null],
     shape: 'rows',
   },
   // The heading's counts: threads, those with new replies, followed, and the ones you're in.
@@ -630,6 +645,17 @@ export const QUERIES = {
     tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources'],
     bind: (p) => [p.key],
     shape: 'row',
+  },
+  // The threads you follow, to keep them current (8.3): not muted, busiest first.
+  'forums.tracked': {
+    sql: `SELECT i.Key AS key, i.URL AS url, b.CommentsURL AS commentsUrl, s.Platform AS platform, t.Replies AS replies, t.RepliesRead AS repliesRead,
+        i.ReadAt AS readAt, t.IsSolved AS solved, coalesce(t.LastActivityAt, i.PublishedAt) AS lastActivityAt
+      FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Forums' AND NOT i.InTrash AND t.FollowedAt IS NOT NULL AND i.MutedAt IS NULL
+      ORDER BY coalesce(t.LastActivityAt, i.PublishedAt) DESC LIMIT 200`,
+    tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
   },
   // A thread already here, by its address (Search this forum follows it rather than adding it twice).
   'forums.byUrl': {

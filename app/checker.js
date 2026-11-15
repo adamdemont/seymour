@@ -12,6 +12,7 @@ import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
 import { FROM_FEED, videoIdOf, threadGrew } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
+import { postsByThread, threadTitle } from '@core/forum-platform.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
 import { refreshEventDates } from './event-dates.js';
@@ -70,6 +71,43 @@ export function fetchText(job) {
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
+/**
+ * A thread made of the posts a forum's feed sent (8.3.3): its first post when the feed has
+ * it, and its replies counted on from what was stored: the posts this device hasn't kept
+ * yet, or, with none kept, those after its last activity.
+ * @param {{ url: string, title: string, posts: any[] }} g @param {any} was what's stored of it, if anything @param {Set<string> | null} [kept] its posts' ids on this device
+ */
+export function threadFromPosts(g, was, kept = null) {
+  const first = g.posts.find((p) => p.name && threadTitle(p.name) === p.name.trim()) ?? null;
+  const last = g.posts[g.posts.length - 1];
+  const fresh = !was ? g.posts : kept?.size ? g.posts.filter((p) => !kept.has(String(p.externalId || p.url))) : g.posts.filter((p) => (p.publishedAt || 0) > (was.lastActivityAt || 0));
+  const replies = (was?.replies ?? 0) + fresh.filter((p) => p !== first).length;
+  return { ...(first ?? g.posts[0]), externalId: g.url, url: g.url, commentsUrl: g.url, name: g.title, author: first?.author ?? null,
+    publishedAt: (first ?? g.posts[0]).publishedAt, updatedAt: last.publishedAt || null, summary: first?.summary ?? null, content: first?.content ?? null,
+    extra: { 'slash:comments': String(replies) } };
+}
+
+/** Keeps the posts a grouped feed brought on this device, with each thread's it had already. @param {string} sourceKey @param {{ url: string, posts: any[] }[]} groups @param {(html: string) => string} clean */
+async function keepFeedPosts(sourceKey, groups, clean) {
+  const keys = /** @type {any[]} */ (await library.query('checker.knownThreads', { key: sourceKey }));
+  const byId = new Map(keys.map((r) => [r.id, r.key]));
+  /** @type {any[]} */ const writes = [];
+  for (const g of groups) {
+    const key = byId.get(g.url);
+    if (!key) continue;
+    const had = /** @type {any[]} */ (await library.query('forums.posts', { key }));
+    /** @type {Map<string, any>} */ const posts = new Map(had.map((p) => [p.id, p]));
+    for (const p of g.posts) {
+      const id = String(p.externalId || p.url);
+      if (posts.has(id)) continue;
+      posts.set(id, { id, parent: null, author: p.author ?? null, at: p.publishedAt || 0, html: clean(p.content ?? p.summary ?? ''), likes: null, original: threadTitle(p.name ?? '') === String(p.name ?? '').trim() ? 1 : 0 });
+    }
+    const list = [...posts.values()].sort((a, b) => (b.original - a.original) || (a.at - b.at));
+    writes.push({ item: key, posts: list.map((p, i) => ({ ...p, original: i === 0 && p.original ? 1 : 0, position: i })) });
+  }
+  if (writes.length) await library.threadPosts(writes);
+}
+
 /** The boards a forum is followed for, from its options (a list, or its JSON); null for all of them. @param {unknown} v */
 function boardsOf(v) {
   let list = v;
@@ -104,7 +142,17 @@ export async function storeNew(source, feed, now = Date.now()) {
   const boards = section === 'Forums' ? boardsOf(source.boards) : null;
   // A thread with new replies or activity is stored again, and is unread again (8.3).
   const threads = section === 'Forums' ? new Map(/** @type {any[]} */ (await library.query('checker.knownThreads', { key: source.key })).map((r) => [r.id, r])) : null;
-  for (const item of feed.items ?? []) {
+  // A feed of a forum's newest posts from many threads: grouped back into its threads (8.3.3).
+  const grouped = section === 'Forums' ? postsByThread(source.address ?? '', feed) : null;
+  /** @type {Map<string, Set<string>>} */ const seen = new Map();
+  if (grouped) {
+    for (const r of /** @type {{ thread: string, id: string }[]} */ (await library.query('checker.threadPostIds', { key: source.key }))) {
+      if (!seen.has(r.thread)) seen.set(r.thread, new Set());
+      seen.get(r.thread)?.add(r.id);
+    }
+  }
+  const items = grouped ? grouped.map((g) => threadFromPosts(g, threads?.get(g.url) ?? null, seen.get(g.url) ?? null)) : feed.items ?? [];
+  for (const item of items) {
     if (boards && item.categories?.[0] && !boards.includes(item.categories[0])) continue;
     const thread = item.externalId ? threads?.get(item.externalId) : null;
     if (thread) {
@@ -133,6 +181,8 @@ export async function storeNew(source, feed, now = Date.now()) {
   // Its rule: what arrives is already read (6.5).
   if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
+  // The posts a grouped feed brought, kept with what this device already had of each thread.
+  if (grouped) await keepFeedPosts(source.key, grouped, clean).catch((e) => console.warn('Thread posts', e));
   // New or changed events: their dates.
   if (section === 'Events' && fresh.length) await refreshEventDates(fresh.map((c) => /** @type {string} */ (c.k))).catch((e) => console.warn('Event dates', e));
   return fresh.length;
@@ -231,6 +281,8 @@ export async function checkDue({ all = false } = {}) {
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
     // New premieres and streams become events, when that switch is on.
     if (due.some((d) => d.section === 'videos')) await syncOccasions().catch((e) => console.warn('Occasions', e));
+    // The threads you follow, read whole where their platform allows (8.3).
+    await import('./thread-reader.js').then((m) => m.keepThreadsCurrent()).catch((e) => console.warn('Threads', e));
     return due.length;
   } finally { running = false; }
 }

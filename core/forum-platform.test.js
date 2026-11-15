@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, searchAddress, searchResults, givesOf } from './forum-platform.js';
+import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, searchAddress, searchResults, givesOf, threadOfPost, threadTitle, postsByThread, historyAddress, historyItems } from './forum-platform.js';
 
 test('a forum by its feed\'s address, by what made it, or by its items being threads', () => {
   const none = { items: [] };
@@ -57,4 +57,40 @@ test('Search this forum: the forum\'s own search, and the threads it found', () 
   assert.deepEqual(searchResults('Hacker News', { hits: [{ objectID: '101', title: 'Tiny server', author: 'ada', num_comments: 3, created_at_i: 100 }] }, 'https://news.ycombinator.com/rss'),
     [{ title: 'Tiny server', url: 'https://news.ycombinator.com/item?id=101', author: 'ada', replies: 3, at: 100_000 }]);
   assert.equal(searchResults('Stack Exchange', { items: [{ link: 'https://serverfault.com/q/1', title: 'Why isn&#39;t cron running?' }] }, 'https://serverfault.com/feeds')[0].title, 'Why isn\'t cron running?');
+});
+
+test('a feed of posts from many threads, grouped back into its threads', () => {
+  assert.equal(threadOfPost('https://forum.example/t/is-a-ups-worth-it/2/14'), 'https://forum.example/t/is-a-ups-worth-it/2');
+  assert.equal(threadOfPost('https://board.example/viewtopic.php?f=3&t=77&p=901#p901'), 'https://board.example/viewtopic.php?t=77');
+  assert.equal(threadOfPost('https://xf.example/threads/sharpening-stones.123/post-456'), 'https://xf.example/threads/sharpening-stones.123/');
+  assert.equal(threadOfPost('https://smf.example/index.php?topic=55.msg300#msg300'), 'https://smf.example/index.php?topic=55.0');
+  assert.equal(threadOfPost('https://blog.example/post#comments'), 'https://blog.example/post');
+  assert.equal(threadTitle('Re: Finish for a kitchen table?'), 'Finish for a kitchen table?');
+  const item = (/** @type {string} */ name, /** @type {string} */ url, /** @type {number} */ at) => ({ name, url, publishedAt: at });
+  const g = postsByThread('https://board.example/app.php/feed', { items: [
+    item('Re: Finish for a kitchen table?', 'https://board.example/viewtopic.php?t=1&p=3#p3', 300),
+    item('Shop lighting', 'https://board.example/viewtopic.php?t=2&p=4#p4', 250),
+    item('Finish for a kitchen table?', 'https://board.example/viewtopic.php?t=1&p=1#p1', 100),
+    item('Re: Finish for a kitchen table?', 'https://board.example/viewtopic.php?t=1&p=2#p2', 200),
+  ] });
+  assert.deepEqual(g?.map((x) => [x.url, x.title, x.posts.map((p) => p.publishedAt)]), [
+    ['https://board.example/viewtopic.php?t=1', 'Finish for a kitchen table?', [100, 200, 300]],
+    ['https://board.example/viewtopic.php?t=2', 'Shop lighting', [250]],
+  ]);
+  assert.equal(postsByThread('https://forum.example/latest.rss', { items: [item('A', 'https://forum.example/t/a/1', 1), item('B', 'https://forum.example/t/b/2', 2)] }), null, 'a feed of threads stays as it is');
+});
+
+test('a forum\'s history a page at a time, named as its feed names its threads', () => {
+  assert.equal(historyAddress('Discourse', 'https://forum.example/latest.rss', 1), 'https://forum.example/latest.json?page=1');
+  assert.equal(historyAddress('Discourse', 'https://forum.example/c/backups/5.rss', 2), 'https://forum.example/c/backups/5.json?page=2');
+  assert.equal(historyAddress('Lemmy', 'https://lemmy.world/feeds/c/selfhosted.xml?sort=New', 1), 'https://lemmy.world/api/v3/post/list?community_name=selfhosted&sort=New&type_=All&limit=50&page=2');
+  assert.equal(historyAddress('phpBB', 'https://board.example/app.php/feed', 1), null);
+  const d = historyItems('Discourse', { users: [{ id: 7, username: 'mara' }], topic_list: { more_topics_url: '/latest?page=2', topics: [
+    { id: 4, title: 'Old thread', slug: 'old-thread', posts_count: 6, created_at: '2026-01-01T00:00:00Z', last_posted_at: '2026-02-01T00:00:00Z', posters: [{ user_id: 7, description: 'Original Poster' }] },
+    { id: 5, title: 'A message', archetype: 'private_message' }] } }, 'https://forum.example/latest.rss');
+  assert.deepEqual(d.items.map((i) => [i.externalId, i.url, i.name, i.author, i.extra['slash:comments']]), [['forum.example-topic-4', 'https://forum.example/t/old-thread/4', 'Old thread', 'mara', '5']]);
+  assert.equal(d.more, true);
+  const l = historyItems('Lemmy', { posts: [{ post: { id: 9, name: 'Older', published: '2026-01-01T00:00:00Z' }, creator: { name: 'kit' }, counts: { comments: 4 } }] }, 'https://lemmy.world/feeds/c/selfhosted.xml');
+  assert.deepEqual(l.items.map((i) => [i.externalId, i.extra['slash:comments']]), [['https://lemmy.world/post/9', '4']]);
+  assert.equal(l.more, false);
 });

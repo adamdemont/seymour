@@ -27,7 +27,8 @@ const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
   ['board', null, true], ['tags', null, true], ['favorite', null, true], ['following', null, true], ['solved', null, true], ['mine', null, true], ['muted', null, true],
 ]);
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
-const START = { unread: true, favorites: false, following: false, mine: false, solved: '', source: '', board: '', q: '', sort: 'activity', asc: false, limit: MORE };
+const START = { unread: true, favorites: false, following: false, mine: false, quiet: true, solved: '', source: '', board: '', q: '', sort: 'activity', asc: false, limit: MORE };
+const DAY = 86_400_000;
 const filters = signal(START);
 const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
 /** Threads opened from the list this session stay in it under Unread. */
@@ -212,8 +213,9 @@ export function ForumsScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
+  const quietDays = Number(pref('forums.quietAfter')) || 0;
   const params = { unread: f.unread, favorites: f.favorites, following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
-    fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+    fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value, quietBefore: f.quiet && quietDays && !fts ? now - quietDays * DAY : null };
   const got = /** @type {any[] | undefined} */ (useQuery('forums.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -236,9 +238,9 @@ export function ForumsScreen() {
     totals.following ? t('frame.forums.followingCount', { n: totals.following }) : '',
     totals.mine ? t('frame.forums.mineCount', { n: totals.mine }) : '',
   ].filter(Boolean).join(' · ') : '';
-  const chip = (/** @type {'unread' | 'favorites' | 'following' | 'mine'} */ id) => (
+  const chip = (/** @type {'unread' | 'favorites' | 'following' | 'mine' | 'quiet'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>
-      {f[id] && <Icon name="check" />}{t(`frame.forums.filter.${id}`)}
+      {f[id] && <Icon name="check" />}{t(`frame.forums.filter.${id}`, { n: quietDays })}
     </button>
   );
   const select = (/** @type {'solved' | 'source' | 'board' | 'sort'} */ id, /** @type {string} */ label, /** @type {[string, string][]} */ options) => (
@@ -277,6 +279,7 @@ export function ForumsScreen() {
         {chip('mine')}
         {select('solved', t('frame.forums.col.solved'), [['', t('frame.forums.solvedAny')], ['solved', t('frame.forums.solved')], ['open', t('frame.forums.stillOpen')]])}
         {forums.length > 1 && select('source', t('frame.forums.forum'), [['', t('frame.forums.everyForum')], ...forums.map((s) => /** @type {[string, string]} */ ([s.key, s.name]))])}
+        {quietDays > 0 && chip('quiet')}
         {boards.length > 1 && select('board', t('frame.forums.col.board'), [['', t('frame.forums.everyBoard')], ...boards.map((b) => /** @type {[string, string]} */ ([b.board, b.board]))])}
       </div>
       {totals && totals.items === 0 && (
