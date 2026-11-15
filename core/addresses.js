@@ -1,7 +1,7 @@
 // Addresses as people type them, and the feed links a page carries (0.4.1). Pure
 // functions, no DOM, so they run in a worker and in Node.
 
-const FEED_TYPES = /rss|atom|feed\+json|json/i;
+const FEED_TYPES = /rss|atom|feed\+json|json|calendar/i;
 
 /** A typed address, made whole: "example.com" → "https://example.com/". */
 export function completeAddress(/** @type {string} */ raw) {

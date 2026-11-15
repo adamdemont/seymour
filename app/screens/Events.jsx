@@ -62,7 +62,12 @@ export const whereWords = (e) => (e.place || (e.onlineUrl ? t('frame.events.onli
 
 /** @param {{ e: any }} props */
 function TitleLink({ e }) {
-  return <a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a>;
+  return (
+    <>
+      <a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a>
+      {e.alsoIn ? <span class="fr-hint fr-event__also">{t('frame.events.alsoIn', { names: e.alsoIn })}</span> : null}
+    </>
+  );
 }
 
 /** @param {{ rows: any[], now: number, clashes: Set<string> }} props */

@@ -191,6 +191,29 @@ export async function addEpisode(e) {
 }
 
 /**
+ * One event you added (modules/events.md, Add one event from a link): from its page or a
+ * calendar file, with no calendar to follow. Its id is the file's UID or the page's address,
+ * so the same event from a calendar you follow later shows once, "also in" (7.3.5).
+ * @param {{ title: string, startsAt: number, endsAt?: number | null, allDay?: boolean, zone?: string | null, place?: string | null, address?: string | null,
+ *   onlineUrl?: string | null, organizer?: string | null, cost?: string | null, summary?: string | null, url?: string | null, imageUrl?: string | null,
+ *   status?: string | null, recurrence?: string | null, uid?: string | null, now: number }} e
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addEvent(e) {
+  const key = randomKey();
+  const page = urlKey(e.url ?? null);
+  /** @type {Record<string, any>} */ const v = {
+    SourceID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: e.url ?? null, URLKey: page, PublishedAt: e.now,
+    StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
+    'ItemBodies.ExternalID': e.uid ?? e.url ?? `event:${key}`, 'ItemBodies.Summary': e.summary ?? null, 'ItemBodies.ImageURL': e.imageUrl ?? null,
+    'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt ?? null, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
+  };
+  const optional = { TimeZone: e.zone, Place: e.place, Address: e.address, OnlineURL: e.onlineUrl, Organizer: e.organizer, Cost: e.cost, Status: e.status, Recurrence: e.recurrence };
+  for (const [col, value] of Object.entries(optional)) if (value != null) v[`EventDetails.${col}`] = value;
+  return { key, changes: [{ o: 'put', t: 'Items', k: key, v }] };
+}
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
  * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o

@@ -238,6 +238,8 @@ CREATE TABLE IF NOT EXISTS ItemBodies (
   CommentsURL TEXT
 ) STRICT;
 CREATE INDEX IF NOT EXISTS ItemBodiesFull ON ItemBodies (ItemID) WHERE FullContent IS NOT NULL;
+-- The same event from two calendars shows once (7.3.5).
+CREATE INDEX IF NOT EXISTS ItemBodiesExternal ON ItemBodies (ExternalID);
 
 -- Full-text search over titles, authors, text and transcripts. Accents are ignored. The
 -- index holds only the words; the text itself stays in Items and ItemBodies.
