@@ -20,6 +20,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
 | Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; sign-in built November 3 (its return address is to add, below) |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
+| OpenStreetMap Nominatim | Finding a library, venue, park or city by name in Events, for its website and then its calendar | No key; its usage policy asks for a named app, light use (at most one request a second) and cached answers, credited "© OpenStreetMap contributors" | Nothing to do; the relay names Seymour, caches each search for a week and limits each device |
 
 Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
 Wayback Machine, oEmbed, SponsorBlock, DeArrow, MET Norway, the National Weather Service,

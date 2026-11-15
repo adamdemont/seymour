@@ -3,6 +3,7 @@ import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-i
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
+import { placesSearch } from './places.js';
 import { pausedServices } from './paused.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
@@ -102,6 +103,8 @@ function publicConfig(env) {
     // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
     podcastIndex: { ready: podcastIndexReady(env) },
     marginalia: { ready: marginaliaReady(env) },
+    // OpenStreetMap's place search needs no key.
+    places: { ready: true },
     youtube: { ready: youtubeReady(env) },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
@@ -275,6 +278,13 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'marginalia'))) return slowDown();
       return marginaliaSearch(request, env, ctx, url);
+    }
+    if (url.pathname === '/api/svc/places/search') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesSearch(request, env, ctx, url);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {

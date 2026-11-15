@@ -61,3 +61,37 @@ export function calendarLinks(html, base) {
   }
   return out.slice(0, 8);
 }
+
+/** Trumba calendars a page embeds (its "spuds") or links to, as their iCal addresses. @param {string} html */
+export function trumbaCalendars(html) {
+  /** @type {Set<string>} */ const names = new Set();
+  for (const m of html.matchAll(/webName\s*[:=]\s*["']([\w.-]+)["']/g)) names.add(m[1]);
+  for (const m of html.matchAll(/trumba\.com\/calendars\/([\w-]+(?:\.[\w-]+)*?)(?:\.(?:rss|ics|xml|json|csv))?(?=["'?#/\s<])/gi)) names.add(m[1]);
+  return [...names].slice(0, 4).map((n) => `https://www.trumba.com/calendars/${n}.ics`);
+}
+
+/**
+ * Where a site's calendar might be (modules/events.md, Follow a place): calendar files and
+ * Trumba calendars the page names, its own pages about events to look on next, and the
+ * addresses the common event plugins and site builders publish iCal at.
+ * @param {string} html the page @param {string} base its address
+ * @returns {{ direct: string[], pages: string[], guesses: string[] }}
+ */
+export function calendarCandidates(html, base) {
+  const origin = new URL(base).origin;
+  const direct = [...calendarLinks(html, base), ...trumbaCalendars(html)];
+  /** @type {string[]} */ const pages = [];
+  for (const m of html.slice(0, 400_000).matchAll(/<a\s[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)')[^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+    const href = (m[1] ?? m[2] ?? '').replace(/&amp;/g, '&').trim();
+    const words = `${href} ${m[3].replace(/<[^>]+>/g, ' ')}`;
+    if (!/\b(events?|calendars?|what'?s on|happenings)\b/i.test(words)) continue;
+    try {
+      const u = new URL(href, base);
+      if (u.origin !== origin || u.href === base || /\.(ics|pdf|jpg|png)(\?|$)/i.test(u.pathname)) continue;
+      u.hash = '';
+      if (!pages.includes(u.href)) pages.push(u.href);
+    } catch { /* a broken link */ }
+  }
+  const guesses = ['/events/?ical=1', '/events?format=ical', '/calendar?format=ical', '/calendar.ics', '/events.ics'].map((p) => origin + p);
+  return { direct: [...new Set(direct)], pages: pages.slice(0, 3), guesses };
+}

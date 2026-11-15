@@ -173,6 +173,23 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
       return;
     }
+    if (url.pathname === '/__branch') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Parkside Branch</title></head><body><a href="/__branch-events">What\'s on</a> <a href="/__about">About us</a></body></html>');
+      return;
+    }
+    if (url.pathname === '/__branch-events') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><body><h1>Events</h1><a href="/__calendar.ics?branch=1">Subscribe in your calendar</a></body></html>');
+      return;
+    }
+    if (url.pathname === '/api/svc/places/search') {
+      const here = `http://${req.headers.host}`;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: url.searchParams.get('q')?.toLowerCase().includes('library')
+        ? [{ name: 'Parkside Branch', url: `${here}/__branch`, kind: 'library', where: 'Harbor City' }] : [] }));
+      return;
+    }
     if (url.pathname === '/__library') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><head><title>Parkside Library</title></head><body><h1>Events</h1><a href="/__calendar.ics">Subscribe (iCal)</a></body></html>');
@@ -1466,13 +1483,17 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   const { page, context, errors } = await open('/events');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  // A name with nothing to find says how to find a calendar by hand.
+  await page.fill('dialog[open] input.fr-input', 'nothing here');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("No calendar found")');
+  // A place from the map, its calendar found on its events page (a site by the same name on the same host is the same site).
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-  await page.waitForSelector('dialog[open] .fr-named :text("Parkside Library")');
-  await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).click();
-  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
-  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
-  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch · Harbor City")');
+  assert.match(await page.locator('dialog[open] .fr-named').innerText(), /OpenStreetMap/);
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');

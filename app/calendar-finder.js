@@ -1,0 +1,76 @@
+// Finding a place's calendar (modules/events.md, Follow a place; 7.3.2): from a site's
+// address, the calendar files it names, a Trumba calendar it embeds, its own events pages
+// and the addresses the common event plugins and site builders publish iCal at, each read
+// to see that it's a calendar with events. And from a name: the places OpenStreetMap knows
+// by it (with the website their map entry lists) and the sites Marginalia finds, each
+// looked on in turn.
+
+import { calendarCandidates } from '@core/calendar-links.js';
+import { fetchFeed, fetchPage } from './checker.js';
+
+/** @typedef {{ url: string, feed: any, result: any }} FoundCalendar */
+/** @typedef {{ name: string, url: string, where: string | null, from: 'places' | 'sites' }} Site */
+
+/**
+ * The calendars a site publishes, at most `limit`.
+ * @param {string} site @param {{ limit?: number }} [o]
+ * @returns {Promise<FoundCalendar[]>}
+ */
+export async function findCalendars(site, { limit = 3 } = {}) {
+  /** @type {Set<string>} */ const tried = new Set();
+  /** @type {FoundCalendar[]} */ const found = [];
+  const tryFeed = async (/** @type {string} */ url) => {
+    if (tried.has(url) || found.length >= limit) return;
+    tried.add(url);
+    const r = await fetchFeed({ url });
+    const at = r.finalUrl ?? url;
+    if (r.ok && r.feed?.format === 'iCal' && (r.feed.items?.length ?? 0) > 0 && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
+  };
+  const page = await fetchPage({ url: site });
+  const base = page.finalUrl ?? site;
+  const first = page.ok && page.html ? calendarCandidates(page.html, base) : { direct: [], pages: [], guesses: [] };
+  await Promise.all(first.direct.slice(0, 4).map(tryFeed));
+  // Its events pages, then the usual addresses.
+  for (const next of first.pages) {
+    if (found.length) break;
+    const p = await fetchPage({ url: next });
+    if (p.ok && p.html) await Promise.all(calendarCandidates(p.html, p.finalUrl ?? next).direct.slice(0, 4).map(tryFeed));
+  }
+  if (!found.length) {
+    try { await Promise.all(calendarCandidates('', base).guesses.map(tryFeed)); } catch { /* not a web address */ }
+  }
+  return found;
+}
+
+const get = async (/** @type {string} */ path) => {
+  try {
+    const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json' } });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+};
+
+/**
+ * The sites to look on for a name: places first (OpenStreetMap), then sites (Marginalia),
+ * one per site.
+ * @param {string} q
+ * @returns {Promise<{ sites: Site[], credit: string | null, answered: boolean }>}
+ */
+export async function sitesByName(q) {
+  const words = q.trim();
+  const [places, marginalia] = await Promise.all([
+    get(`/api/svc/places/search?q=${encodeURIComponent(words)}`),
+    get(`/api/svc/marginalia/search?q=${encodeURIComponent(words)}`),
+  ]);
+  /** @type {Site[]} */ const sites = [];
+  const hosts = new Set();
+  const add = (/** @type {string} */ name, /** @type {string} */ url, /** @type {string | null} */ where, /** @type {'places' | 'sites'} */ from) => {
+    let host;
+    try { host = new URL(url).hostname.replace(/^www\./, ''); } catch { return; }
+    if (hosts.has(host)) return;
+    hosts.add(host);
+    sites.push({ name, url, where, from });
+  };
+  for (const p of places?.results ?? []) add(p.name, p.url, p.where ?? null, 'places');
+  for (const s of marginalia?.results ?? []) add(s.title, s.url, null, 'sites');
+  return { sites: sites.slice(0, 8), credit: places?.results?.length ? places.credit ?? null : null, answered: Boolean(places || marginalia) };
+}
