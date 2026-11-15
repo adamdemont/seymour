@@ -61,6 +61,11 @@ test('an event: start, end, time zone, place, repeats, and "free" only when it s
   assert.equal(fromRss.StartsAt, new Date(2026, 10, 15, 8, 45).getTime());
   assert.equal(fromRss.EndsAt, new Date(2026, 10, 15, 11).getTime());
   assert.equal(eventFrom(items[1], { now: NOW }), null);
+  // CivicPlus' calendar RSS: its dates and times in their own elements.
+  const civic = '<?xml version="1.0"?><rss version="2.0" xmlns:calendarEvent="https://www.civicplus.com/Calendar"><channel><title>City</title><item><guid>c1</guid><title>Council meeting</title><description>Agenda</description><calendarEvent:EventDates>November 17, 2026</calendarEvent:EventDates><calendarEvent:EventTimes>7:00 PM - 9:00 PM</calendarEvent:EventTimes></item></channel></rss>';
+  const council = /** @type {any} */ (eventFrom(parseFeed(civic).items[0], { now: NOW })).details;
+  assert.equal(council.StartsAt, new Date(2026, 10, 17, 19).getTime());
+  assert.equal(council.EndsAt, new Date(2026, 10, 17, 21).getTime());
   const linkPlace = /** @type {any} */ (eventFrom(parseFeed(more.replace('GEO:37.8;-122.4\r\n', 'LOCATION:https://meet.example/abc\r\n')).items[0], { now: NOW })).details;
   assert.deepEqual([linkPlace.Place, linkPlace.OnlineURL], [null, 'https://meet.example/abc']);
 });

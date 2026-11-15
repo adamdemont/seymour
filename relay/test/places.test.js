@@ -15,6 +15,15 @@ beforeEach(() => {
   delete globalThis.caches;
   globalThis.fetch = async (url, init) => {
     seen.push({ url: String(url), h: new Headers(init?.headers) });
+    const u = new URL(String(url));
+    if (u.hostname === 'www.wikidata.org') {
+      if (u.searchParams.get('action') === 'wbsearchentities') return Response.json({ search: [{ id: 'Q1' }, { id: 'Q2' }, { id: 'Q3' }] });
+      return Response.json({ entities: {
+        Q1: { labels: { en: { value: 'Redmond' } }, descriptions: { en: { value: 'city in King County, Washington, United States' } }, claims: { P856: [{ rank: 'normal', mainsnak: { datavalue: { value: 'https://www.redmond.gov/' } } }] } },
+        Q2: { labels: { en: { value: 'Redmond' } }, descriptions: { en: { value: 'a surname' } }, claims: {} },
+        Q3: { labels: { en: { value: 'Seattle' } }, claims: { P856: [{ rank: 'normal', mainsnak: { datavalue: { value: 'https://www.seattle.gov/' } } }] } },
+      } });
+    }
     return new Response(JSON.stringify([
       { name: 'Seattle Public Library - Central Library', type: 'library', extratags: { website: 'https://www.spl.org/hours-and-locations/central-library' }, address: { city: 'Seattle', state: 'Washington', country_code: 'us' } },
       { name: 'Seattle Public Library - Ballard Branch', type: 'library', extratags: { 'contact:website': 'spl.org/ballard' }, address: { city: 'Seattle', country_code: 'us' } },
@@ -30,15 +39,17 @@ const ask = (q, headers = { 'sec-fetch-site': 'same-origin', 'x-seymour-device':
 test('a search names Seymour, asks for each place\'s website, and keeps one place per site, credited', async () => {
   const res = await ask('Seattle Public Library');
   assert.equal(res.status, 200);
+  // Wikidata's official sites first, then the map's, one per site.
   assert.deepEqual(await res.json(), { credit: OSM_CREDIT, results: [
+    { name: 'Redmond', url: 'https://www.redmond.gov/', kind: null, where: 'city in King County, Washington, United States' },
+    { name: 'Seattle', url: 'https://www.seattle.gov/', kind: null, where: null },
     { name: 'Seattle Public Library - Central Library', url: 'https://www.spl.org/hours-and-locations/central-library', kind: 'library', where: 'Seattle, Washington, US' },
-    { name: 'Seattle', url: 'https://www.seattle.gov/', kind: 'city', where: 'Washington, US' },
   ] });
-  const call = new URL(seen[0].url);
+  const call = new URL(seen.find((x) => x.url.startsWith(PLACES.api))?.url ?? '');
   assert.equal(call.origin + call.pathname, PLACES.api);
   assert.equal(call.searchParams.get('q'), 'Seattle Public Library');
   assert.equal(call.searchParams.get('extratags'), '1');
-  assert.match(seen[0].h.get('user-agent'), /^Seymour\//);
+  assert.ok(seen.every((x) => /^Seymour\//.test(x.h.get('user-agent') ?? '')), 'every request names Seymour');
 });
 
 test('only Seymour may ask, and /api/config says it\'s ready', async () => {

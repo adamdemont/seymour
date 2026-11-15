@@ -7,9 +7,18 @@
 
 import { calendarCandidates } from '@core/calendar-links.js';
 import { fetchFeed, fetchPage } from './checker.js';
+import { eventFrom } from '@db/v2/from-feed.js';
 
 /** @typedef {{ url: string, feed: any, result: any }} FoundCalendar */
 /** @typedef {{ name: string, url: string, where: string | null, from: 'places' | 'sites' }} Site */
+
+/** A calendar with events: iCal, or a feed whose items say when they happen. @param {any} feed */
+export function isCalendar(feed) {
+  const items = feed?.items ?? [];
+  if (!items.length) return false;
+  if (feed.format === 'iCal') return true;
+  return items.slice(0, 10).some((/** @type {any} */ i) => eventFrom(i, { now: Date.now() }) !== null);
+}
 
 /**
  * The calendars a site publishes, at most `limit`.
@@ -24,20 +33,20 @@ export async function findCalendars(site, { limit = 3 } = {}) {
     tried.add(url);
     const r = await fetchFeed({ url });
     const at = r.finalUrl ?? url;
-    if (r.ok && r.feed?.format === 'iCal' && (r.feed.items?.length ?? 0) > 0 && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
+    if (r.ok && isCalendar(r.feed) && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
   };
   const page = await fetchPage({ url: site });
   const base = page.finalUrl ?? site;
   const first = page.ok && page.html ? calendarCandidates(page.html, base) : { direct: [], pages: [], guesses: [] };
-  await Promise.all(first.direct.slice(0, 4).map(tryFeed));
-  // Its events pages, then the usual addresses.
+  // What the page names and the usual addresses, together; then its events pages.
+  /** @type {string[]} */ let guesses = [];
+  try { guesses = calendarCandidates('', base).guesses; } catch { /* not a web address */ }
+  await Promise.all([...first.direct.slice(0, 4), ...guesses].map(tryFeed));
+  // Its events pages too, even when a usual address answered: the calendar they name is its own.
   for (const next of first.pages) {
-    if (found.length) break;
+    if (found.length >= limit) break;
     const p = await fetchPage({ url: next });
     if (p.ok && p.html) await Promise.all(calendarCandidates(p.html, p.finalUrl ?? next).direct.slice(0, 4).map(tryFeed));
-  }
-  if (!found.length) {
-    try { await Promise.all(calendarCandidates('', base).guesses.map(tryFeed)); } catch { /* not a web address */ }
   }
   return found;
 }
@@ -82,6 +91,6 @@ export async function sitesByName(q) {
   };
   for (const p of [...(plain?.results ?? []), ...(places?.results ?? [])]) add(p.name, p.url, p.where ?? null, 'places');
   for (const s of marginalia?.results ?? []) add(s.title, s.url, null, 'sites');
-  const credit = places?.results?.length || plain?.results?.length ? places?.credit ?? plain?.credit ?? null : null;
+  const credit = sites.some((x) => x.from === 'places') ? 'places' : null;
   return { sites: sites.slice(0, 8), credit, answered: Boolean(places || marginalia || plain) };
 }

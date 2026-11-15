@@ -66,7 +66,8 @@ async function find(raw, section = null) {
   }
   // From Events, a site with no calendar on its first page: look on its events pages and
   // where event plugins publish one.
-  if (section === 'events' && !hits.some((h) => h.r.feed?.format === 'iCal')) {
+  // From anywhere else, a page with no feed at all gets the same look for a calendar.
+  if ((section === 'events' && !hits.some((h) => h.r.feed?.format === 'iCal')) || (!section && !hits.length)) {
     const cals = await findCalendars(first.finalUrl ?? address).catch(() => []);
     hits.push(...cals.map((c) => ({ url: c.url, r: c.result })));
   }
@@ -186,9 +187,13 @@ export function AddSheet() {
         const section = addOpen.value?.section ?? null;
         // From Events: places and sites by that name, each looked on for its calendar.
         if (section === 'events') { setEventQuery(text.trim()); setPhase('idle'); return; }
+        // From the main Add, calendars by that name are looked for alongside everything else.
+        if (!section) setEventQuery(text.trim());
         const n = await searchByName(text, section);
         setNamed(n);
         const none = !n.sites.length && !n.shows.length && !n.channels.length;
+        // Calendars may still turn up: whether there's nothing at all is said when they're done.
+        if (!section && none) { setError(null); setPhase('idle'); return; }
         // From Videos, a name is tried as a channel's handle: say so when there's none.
         setError(!none ? null : section === 'videos' ? 'noHandle' : !n.answered ? 'searchDown' : 'noNames');
         setPhase('idle');
@@ -300,7 +305,8 @@ export function AddSheet() {
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
           {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
           {Boolean(eventQuery) && !found.length && (
-            <EventsByName q={eventQuery} busy={busy}
+            <EventsByName q={eventQuery} busy={busy} quiet={!addOpen.value?.section}
+              onDone={(n) => { if (!n && !addOpen.value?.section && named && !named.sites.length && !named.shows.length && !named.channels.length) setError(named.answered ? 'noNames' : 'searchDown'); }}
               following={async (url) => Boolean(await library.query('frame.sourceByAddress', { address: url }))}
               onFollow={(c) => followNamed(c.url, 'events', null)} />
           )}

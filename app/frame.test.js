@@ -173,6 +173,19 @@ function serveDist() {
       res.end(`<!doctype html><html><head><title>Owls at dusk</title><meta property="og:site_name" content="Night Walks"><meta name="author" content="Kit Marsh"><link rel="alternate" type="application/rss+xml" title="Night Walks" href="/__blog.xml"></head><body><article><h1>Owls at dusk</h1>${paras}</article></body></html>`);
       return;
     }
+    if (url.pathname === '/__civic') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Redmond, WA - Official Website</title></head><body><a href="/__civic/news">News</a></body></html>');
+      return;
+    }
+    if (url.pathname === '/RSSFeed.aspx' && url.searchParams.get('ModID') === '58') {
+      // A CivicPlus city's calendar RSS: its dates and times in its own elements.
+      const d = new Date(Date.now() + 3 * 86_400_000);
+      const day = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:calendarEvent="https://www.civicplus.com/Calendar"><channel><title>Redmond, WA - Calendar</title><link>http://example.org/Calendar.aspx</link><item><title>Committee of the Whole</title><link>http://example.org/Calendar.aspx?EID=1</link><guid isPermaLink="false">c-1</guid><description>&lt;strong&gt;Event date:&lt;/strong&gt; ${day}</description><calendarEvent:EventDates> ${day} </calendarEvent:EventDates><calendarEvent:EventTimes>04:30 PM - 05:30 PM</calendarEvent:EventTimes><calendarEvent:Location>Redmond, WA 98052</calendarEvent:Location></item></channel></rss>`);
+      return;
+    }
     if (url.pathname === '/__city') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><body><a href="/__city/event-calendar">City Event Calendar</a></body></html>');
@@ -200,7 +213,8 @@ function serveDist() {
       const q = url.searchParams.get('q')?.toLowerCase() ?? '';
       res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: q.includes('library')
         ? [{ name: 'Parkside Branch', url: `${here}/__branch`, kind: 'library', where: 'Harbor City' }]
-        : q === 'harbor city' ? [{ name: 'Harbor City', url: `${here}/__city`, kind: 'city', where: 'Washington, US' }] : [] }));
+        : q === 'harbor city' ? [{ name: 'Harbor City', url: `${here}/__city`, kind: 'city', where: 'Washington, US' }]
+        : q === 'redmond' ? [{ name: 'Redmond', url: `${here}/__civic`, kind: 'city', where: 'Washington, US' }] : [] }));
       return;
     }
     if (url.pathname === '/__library') {
@@ -1504,8 +1518,8 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch · Harbor City")');
-  assert.match(await page.locator('dialog[open] .fr-named').innerText(), /OpenStreetMap/);
-  await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).locator('button', { hasText: 'Follow' }).click();
+  assert.match(await page.locator('dialog[open] .fr-named-cal').innerText(), /OpenStreetMap/);
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).filter({ hasText: 'Harbor Astronomy Club' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
   // "Harbor City events": the city on the map, its event calendar page, the Trumba calendar it embeds.
   const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
@@ -1517,6 +1531,14 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor City-Wide"):has-text("from Harbor City")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor City-Wide' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Harbor City-Wide in Events.")');
+  // A CivicPlus city: no calendar link on its first page, but its calendar RSS where CivicPlus keeps it.
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Redmond');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Redmond, WA - Calendar"):has-text("from Redmond")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'Redmond, WA - Calendar' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Events.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
@@ -1528,6 +1550,22 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.waitForSelector('.fr-events-table tbody tr:has-text("Green Lake Litter Patrol")');
   assert.match(await page.locator('.fr-events-table tbody tr', { hasText: 'Green Lake Litter Patrol' }).innerText(), /8:45\sAM to 11:00\sAM/);
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('The main Add by name finds calendars too, with everything else, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.fill('dialog[open] input.fr-input', 'parkside library');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  // Sites, and the calendars found by that name, together.
+  await page.waitForSelector('dialog[open] .fr-named :text("Parkside Library")');
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch")');
+  // Find its feeds on a site with no feed: its calendar is found and goes to Events.
+  await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).first().click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'events');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'the usual feed addresses a site doesn\'t have are plain 404s');
   await context.close();
 });
 

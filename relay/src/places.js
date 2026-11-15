@@ -4,13 +4,15 @@
 // usage policy asks for an application that says who it is, light use and cached answers:
 // the same words are answered from Cloudflare's cache for a week, a device may search 30
 // times a minute (LIMIT_SERVICE), and each search is one request. OpenStreetMap's data is
-// © OpenStreetMap contributors (ODbL), and Add credits it beside the results.
+// © OpenStreetMap contributors (ODbL), and Add credits it beside the results. Wikidata is
+// asked too, for the official website it records for a city, library or venue (CC0; the
+// map often has no website for a city): one search and one look-up of its top matches.
 //
 //   GET /api/svc/places/search?q=words  →  { results: [{ name, url, kind, where }], credit }
 
 import { USER_AGENT } from './fetcher.js';
 
-export const PLACES = { api: 'https://nominatim.openstreetmap.org/search', limit: 15, keep: 8, cacheSeconds: 7 * 86_400, timeoutMs: 10_000 };
+export const PLACES = { api: 'https://nominatim.openstreetmap.org/search', wikidata: 'https://www.wikidata.org/w/api.php', limit: 15, keep: 8, cacheSeconds: 7 * 86_400, timeoutMs: 10_000 };
 export const OSM_CREDIT = '© OpenStreetMap contributors';
 
 const answer = (body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
@@ -46,6 +48,32 @@ export function trimmedPlaces(data) {
   return { results: results.slice(0, PLACES.keep), credit: OSM_CREDIT };
 }
 
+/** Wikidata's matches for a name with the official website each records (P856). @param {string} q */
+export async function wikidataPlaces(q) {
+  const headers = { 'user-agent': USER_AGENT, accept: 'application/json' };
+  const ask = async (/** @type {Record<string, string>} */ params) => {
+    const u = new URL(PLACES.wikidata);
+    for (const [k, v] of Object.entries({ format: 'json', origin: '*', ...params })) u.searchParams.set(k, v);
+    const r = await fetch(u.href, { headers, signal: AbortSignal.timeout(PLACES.timeoutMs) });
+    return r.ok ? r.json() : null;
+  };
+  try {
+    const found = await ask({ action: 'wbsearchentities', search: q, language: 'en', uselang: 'en', type: 'item', limit: '8' });
+    const ids = (found?.search ?? []).map((x) => x.id).filter((id) => /^Q\d+$/.test(id));
+    if (!ids.length) return [];
+    const got = await ask({ action: 'wbgetentities', ids: ids.join('|'), props: 'labels|descriptions|claims', languages: 'en' });
+    const out = [];
+    for (const id of ids) {
+      const e = got?.entities?.[id];
+      const site = e?.claims?.P856?.find((c) => c?.rank !== 'deprecated')?.mainsnak?.datavalue?.value;
+      const url = websiteOf({ website: site });
+      if (!url) continue;
+      out.push({ name: str(e.labels?.en?.value, 200) ?? id, url, kind: null, where: str(e.descriptions?.en?.value, 120) });
+    }
+    return out;
+  } catch { return []; }
+}
+
 export async function placesSearch(request, env, ctx, url) {
   const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!q) return answer({ error: 'invalid_request', error_description: 'Send the words to search for as q.' }, 400);
@@ -53,22 +81,29 @@ export async function placesSearch(request, env, ctx, url) {
   const key = new Request(`${url.origin}/api/svc/places/search?v=1&q=${encodeURIComponent(q.toLowerCase())}`);
   const kept = cache ? await cache.match(key) : null;
   if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
-  let r;
-  try {
-    r = await fetch(`${PLACES.api}?q=${encodeURIComponent(q)}&format=jsonv2&extratags=1&addressdetails=1&limit=${PLACES.limit}`, {
-      headers: { 'user-agent': USER_AGENT, accept: 'application/json', 'accept-language': 'en', referer: 'https://seymourfeeds.com/' },
-      signal: AbortSignal.timeout(PLACES.timeoutMs),
-    });
-  } catch {
-    return answer({ error: 'unavailable', error_description: "OpenStreetMap's search didn't answer." }, 502);
+  const map = (async () => {
+    try {
+      const r = await fetch(`${PLACES.api}?q=${encodeURIComponent(q)}&format=jsonv2&extratags=1&addressdetails=1&limit=${PLACES.limit}`, {
+        headers: { 'user-agent': USER_AGENT, accept: 'application/json', 'accept-language': 'en', referer: 'https://seymourfeeds.com/' },
+        signal: AbortSignal.timeout(PLACES.timeoutMs),
+      });
+      if (!r.ok) { r.body?.cancel(); return null; }
+      return await r.json();
+    } catch { return null; }
+  })();
+  const [data, wiki] = await Promise.all([map, wikidataPlaces(q)]);
+  if (data === null && !wiki.length) return answer({ error: 'unavailable', error_description: "Neither OpenStreetMap's search nor Wikidata answered." }, 502);
+  // Wikidata's first (a city's or a library's official site), then the map's, one per site.
+  const fromMap = trimmedPlaces(data ?? []).results;
+  const seen = new Set();
+  const results = [];
+  for (const p of [...wiki, ...fromMap]) {
+    const host = new URL(p.url).hostname.replace(/^www\./, '');
+    if (seen.has(host)) continue;
+    seen.add(host);
+    results.push(p);
   }
-  if (!r.ok) {
-    r.body?.cancel();
-    return answer({ error: r.status === 429 ? 'slow_down' : 'unavailable', error_description: `OpenStreetMap's search answered ${r.status}.` }, r.status === 429 ? 429 : 502);
-  }
-  let data;
-  try { data = await r.json(); } catch { return answer({ error: 'unavailable', error_description: 'OpenStreetMap sent an unreadable answer.' }, 502); }
-  const body = trimmedPlaces(data);
+  const body = { results: results.slice(0, PLACES.keep), credit: fromMap.length ? OSM_CREDIT : null };
   if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${PLACES.cacheSeconds}`)));
   return answer(body);
 }
