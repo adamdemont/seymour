@@ -97,11 +97,10 @@ export function calendarCandidates(html, base) {
   }
   // Where the common builders publish one: The Events Calendar (WordPress), Squarespace,
   // plain files, and CivicPlus (many US city and county sites).
-  const guesses = ['/events/?ical=1', '/events?format=ical', '/calendar?format=ical', '/calendar.ics', '/events.ics',
-    '/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', '/common/modules/iCalendar/iCalendar.aspx?feed=calendar'].map((p) => origin + p);
+  const guesses = ['/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', '/events/?ical=1', '/events?format=ical', '/calendar.ics'].map((p) => origin + p);
   // A library on BiblioCommons: its events feed.
   for (const m of html.matchAll(/https?:\/\/([a-z0-9-]+)\.bibliocommons\.com/gi)) {
     if (!['gateway', 'www', 'static', 'cdn'].includes(m[1].toLowerCase())) { direct.push(`https://gateway.bibliocommons.com/v2/libraries/${m[1].toLowerCase()}/rss/events`); break; }
   }
-  return { direct: [...new Set(direct)], pages: pages.slice(0, 4), guesses };
+  return { direct: [...new Set(direct)], pages: pages.slice(0, 2), guesses };
 }

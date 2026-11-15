@@ -293,6 +293,7 @@ export default {
   'frame.eventsByName.searching': 'Looking for places and sites by that name…',
   'frame.eventsByName.looking': { one: 'Looking for a calendar on {n} site…', other: 'Looking for calendars on {n} sites…' },
   'frame.eventsByName.calendars': 'Calendars',
+  'frame.eventsByName.slow': "Seymour's server asked this device to slow down, so some sites weren't looked on. Search again in a minute.",
   'frame.eventsByName.events': { one: '{n} event', other: '{n} events' },
   'frame.eventsByName.from': 'from {name}',
   'frame.eventsByName.credit': 'Places from Wikidata and OpenStreetMap (© OpenStreetMap contributors); blogs and sites from Marginalia Search.',

@@ -21,32 +21,40 @@ export function isCalendar(feed) {
 }
 
 /**
- * The calendars a site publishes, at most `limit`.
- * @param {string} site @param {{ limit?: number }} [o]
+ * The calendars a site publishes, at most `limit`. onSlow is called when the relay asks
+ * this device to slow down, so some of what it would have looked at wasn't.
+ * @param {string} site @param {{ limit?: number, onSlow?: () => void }} [o]
  * @returns {Promise<FoundCalendar[]>}
  */
-export async function findCalendars(site, { limit = 3 } = {}) {
+export async function findCalendars(site, { limit = 3, onSlow } = {}) {
+  const slowed = (/** @type {any} */ r) => { if (r?.status === 429 || /too many requests/i.test(String(r?.reason ?? ''))) onSlow?.(); };
   /** @type {Set<string>} */ const tried = new Set();
   /** @type {FoundCalendar[]} */ const found = [];
   const tryFeed = async (/** @type {string} */ url) => {
     if (tried.has(url) || found.length >= limit) return;
     tried.add(url);
     const r = await fetchFeed({ url });
+    slowed(r);
     const at = r.finalUrl ?? url;
     if (r.ok && isCalendar(r.feed) && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
   };
   const page = await fetchPage({ url: site });
+  slowed(page);
   const base = page.finalUrl ?? site;
   const first = page.ok && page.html ? calendarCandidates(page.html, base) : { direct: [], pages: [], guesses: [] };
-  // What the page names and the usual addresses, together; then its events pages.
-  /** @type {string[]} */ let guesses = [];
-  try { guesses = calendarCandidates('', base).guesses; } catch { /* not a web address */ }
-  await Promise.all([...first.direct.slice(0, 4), ...guesses].map(tryFeed));
+  // What the page names first; the usual addresses only when it names none (each request
+  // counts against this device's allowance on the relay).
+  await Promise.all(first.direct.slice(0, 3).map(tryFeed));
+  if (!found.length && page.ok) {
+    /** @type {string[]} */ let guesses = [];
+    try { guesses = calendarCandidates('', base).guesses; } catch { /* not a web address */ }
+    await Promise.all(guesses.map(tryFeed));
+  }
   // Its events pages too, even when a usual address answered: the calendar they name is its own.
   for (const next of first.pages) {
     if (found.length >= limit) break;
     const p = await fetchPage({ url: next });
-    if (p.ok && p.html) await Promise.all(calendarCandidates(p.html, p.finalUrl ?? next).direct.slice(0, 4).map(tryFeed));
+    if (p.ok && p.html) await Promise.all(calendarCandidates(p.html, p.finalUrl ?? next).direct.slice(0, 3).map(tryFeed));
   }
   return found;
 }
@@ -92,5 +100,5 @@ export async function sitesByName(q) {
   for (const p of [...(plain?.results ?? []), ...(places?.results ?? [])]) add(p.name, p.url, p.where ?? null, 'places');
   for (const s of marginalia?.results ?? []) add(s.title, s.url, null, 'sites');
   const credit = sites.some((x) => x.from === 'places') ? 'places' : null;
-  return { sites: sites.slice(0, 8), credit, answered: Boolean(places || marginalia || plain) };
+  return { sites: sites.slice(0, 6), credit, answered: Boolean(places || marginalia || plain) };
 }
