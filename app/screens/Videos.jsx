@@ -21,6 +21,7 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
+import { refreshEventDates } from '../event-dates.js';
 
 const MORE = 200;
 const VIEWS = ['grid', 'table', 'list', 'channel'];
@@ -321,7 +322,13 @@ export function VideoScreen() {
       {upcoming && (
         <p class="fr-reader__note">
           {t('frame.videos.starts', { when: exact(v.startsAt) })}
-          <button type="button" class="fr-link fr-budget__off" onClick={async () => { await library.change([store.occasion({ originKey: v.key, title: v.title, startsAt: v.startsAt, onlineUrl: platformUrl(v), now: Date.now() }).change]); say(t('frame.videos.addedToEvents')); }}>{t('frame.videos.addToEvents')}</button>
+          <button type="button" class="fr-link fr-budget__off" onClick={async () => {
+            // The same event the premieres switch makes, so it's never there twice.
+            const key = await store.occasionKey('premiere', v.key);
+            await library.change([store.occasion({ key, originKey: v.key, title: v.title, startsAt: v.startsAt, onlineUrl: platformUrl(v), now: Date.now() }).change]);
+            await refreshEventDates([key]).catch(() => 0);
+            say(t('frame.videos.addedToEvents'));
+          }}>{t('frame.videos.addToEvents')}</button>
         </p>
       )}
       <VideoChapters v={v} />

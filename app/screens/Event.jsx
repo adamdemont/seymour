@@ -24,6 +24,9 @@ import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-exp
 export const REMIND = [-1, 0, 15, 60, 1440];
 const parseList = (/** @type {string | null} */ v) => { try { const x = v ? JSON.parse(v) : []; return Array.isArray(x) ? x.filter(Number.isFinite) : []; } catch { return []; } };
 
+/** The ways to add it, the one Settings chose first. @param {string} first */
+const calendarsInOrder = (first) => [first, ...['file', 'google', 'outlook'].filter((w) => w !== first)];
+
 /** Saves a file the person downloads. @param {string} name @param {string} text @param {string} type */
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -69,6 +72,8 @@ export function EventScreen() {
   const answer = (/** @type {string | null} */ v) => {
     const next = going === v ? null : v;
     change(store.going(e.key, next, next ? (note.trim() || null) : null));
+    // Settings can add everything you're going to, to your calendar.
+    if (next === 'Going' && pref('events.autoAdd') && !e.addedToCalendarAt) addTo(String(pref('events.addTo') ?? 'file'));
     // Going adds the default reminder, and to your calendar when Settings says so.
     if (next === 'Going' && !reminders.length) {
       const own = (() => { try { return JSON.parse(e.sourceOptions ?? '{}').remind; } catch { return undefined; } })();
@@ -78,6 +83,10 @@ export function EventScreen() {
   };
   const exported = { key: e.key, title: e.title, startsAt: date.startsAt, endsAt: date.endsAt, allDay: e.allDay, place: e.place, address: e.address, onlineUrl: e.onlineUrl, url: e.url, summary: null, reminders };
   const added = () => change(store.addedToCalendar(e.key, Date.now()));
+  /** Adds it to the calendar chosen: a file, or Google's or Outlook's page in a new tab. @param {string} where */
+  const addTo = (where) => {
+    if (where === 'google' || where === 'outlook') { window.open(where === 'google' ? googleLink(exported) : outlookLink(exported), '_blank', 'noopener,noreferrer'); added(); } else saveIcs();
+  };
   const saveIcs = () => { download(`${e.title.replace(/[^\w -]+/g, '').trim().slice(0, 60) || 'event'}.ics`, icsFor(exported), 'text/calendar'); added(); say(t('frame.event.icsSaved')); };
   const directions = e.place || e.address || e.lat != null ? directionsLink(e) : null;
   const zoneNote = ownZoneWords(date);
@@ -159,9 +168,9 @@ export function EventScreen() {
           <div class="fr-setrow">
             <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.event.addToCalendar')}</span><span class="fr-setrow__help">{e.addedToCalendarAt ? t('frame.event.inCalendar') : t('frame.event.addHelp')}</span></span>
             <div class="fr-toolbar">
-              <button type="button" class="fr-btn" onClick={saveIcs}><Icon name="events" />{t('frame.event.ics')}</button>
-              <a class="fr-btn fr-btn--quiet" href={googleLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t('frame.event.google')}</a>
-              <a class="fr-btn fr-btn--quiet" href={outlookLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t('frame.event.outlook')}</a>
+              {calendarsInOrder(String(pref('events.addTo') ?? 'file')).map((where, i) => (where === 'file'
+                ? <button key={where} type="button" class={`fr-btn ${i ? 'fr-btn--quiet' : ''}`} onClick={saveIcs}><Icon name="events" />{t('frame.event.ics')}</button>
+                : <a key={where} class={`fr-btn ${i ? 'fr-btn--quiet' : ''}`} href={where === 'google' ? googleLink(exported) : outlookLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t(`frame.event.${where}`)}</a>))}
             </div>
           </div>
         </section>

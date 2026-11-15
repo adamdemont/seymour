@@ -6,6 +6,7 @@ import { t } from '@core/catalog.js';
 import { formatDate, timeOfDay } from '@core/time.js';
 import { getFormatLocale } from '@core/catalog.js';
 import { knownZone } from '@core/recurrence.js';
+import { pref } from './prefs.js';
 
 export const DAY = 86_400_000;
 
@@ -47,7 +48,7 @@ export const whenWords = (e, now = Date.now()) => `${dayWords(dayOf(e), now)} ·
  */
 export function ownZoneWords(e) {
   const zone = knownZone(e.zone);
-  if (e.allDay || !zone || zone === hereZone()) return '';
+  if (e.allDay || !zone || zone === hereZone() || pref('events.ownZone') === false) return '';
   const theirs = new Intl.DateTimeFormat(getFormatLocale(), { hour: 'numeric', minute: '2-digit', timeZone: zone, timeZoneName: 'short' }).format(e.startsAt);
   const yours = new Intl.DateTimeFormat(getFormatLocale(), { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(e.startsAt);
   return theirs === yours ? '' : t('frame.events.theirTime', { time: theirs });
@@ -142,4 +143,17 @@ export function freeThisWeekend(rows, going) {
   const overlaps = (/** @type {any} */ a, /** @type {any} */ b) => a.startsAt < (b.endsAt ?? b.startsAt + 3_600_000) && (a.endsAt ?? a.startsAt + 3_600_000) > b.startsAt;
   return rows.filter((e) => e.status !== 'Canceled' && e.going !== 'Going' && e.going !== 'No' && (e.allDay || !mine.some((g) => !g.allDay && g.key !== e.key && overlaps(e, g))))
     .sort((a, b) => a.startsAt - b.startsAt);
+}
+
+/**
+ * Whether a moment falls in the quiet hours chosen ("22-07": 10 PM to 7 AM), here.
+ * @param {string | null | undefined} hours @param {number} ms
+ */
+export function inQuietHours(hours, ms) {
+  const m = /^(\d{2})-(\d{2})$/.exec(String(hours ?? ''));
+  if (!m) return false;
+  const from = Number(m[1]);
+  const to = Number(m[2]);
+  const h = new Date(ms).getHours();
+  return from > to ? h >= from || h < to : h >= from && h < to;
 }

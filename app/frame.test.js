@@ -88,8 +88,9 @@ function serveDist() {
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
     if (url.pathname === '/__calendar.ics') {
-      // Noon UTC on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
-      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setUTCHours(hour, 0, 0, 0); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      // Noon on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
+      // In this machine's own time (the browser's too), so "tomorrow" is tomorrow here.
+      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setHours(hour, 0, 0, 0); d.setDate(d.getDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
       const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
       res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
       // Once moved, the star party is a day later and the Tokyo event is canceled.
@@ -1304,8 +1305,7 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   assert.ok(await findsStory(), 'Month');
   assert.deepEqual(await axeFinds(page, 'Month'), []);
   await page.locator('button[aria-label="Cards"]').click();
-  await page.waitForSelector('.fr-evcard');
-  assert.equal(await page.locator('.fr-evcard').count(), 5);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-evcard').length === 5);
   assert.deepEqual(await axeFinds(page, 'Cards'), []);
   assert.match(await page.locator('.fr-evcard').first().innerText(), /TOMORROW[\s\S]*Story time/i);
   await page.locator('button[aria-label="Year"]').click();
@@ -1388,6 +1388,38 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   assert.match(await page.locator('#src-calendar').locator('..').innerText(), /dates coming up · publishes through/);
   assert.ok((await entries(page, '#src-coming ~ ul .fr-rows__title')).includes('Star party'));
   assert.deepEqual(await axeFinds(page, 'Calendar page'), []);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Events\' depth: Settings, Sections has Events\' settings; the occasion switches bring premieres and anniversaries in and take them out again', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const premiere = await store.storeFetched({ key: ch.key, section: 'Videos' }, { externalId: 'yt:video:vidpremiere9', title: 'Comet watch live', kind: 'Premiere', publishedAt: NOW,
+    details: { Platform: 'YouTube', VideoID: 'vidpremiere9', StartsAt: NOW + 2 * 86_400_000 } }, NOW);
+  const blog = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Deep Sky Notes', address: 'https://deepsky.example/feed', format: 'RSS', now: NOW });
+  const saved = new Date(NOW + 2 * 86_400_000);
+  saved.setFullYear(saved.getFullYear() - 2);
+  const old = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'old1', title: 'My first telescope', publishedAt: saved.getTime() }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, premiere.change, ...blog.changes, old.change, ...store.favorite(old.key, saved.getTime())]);
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  for (const name of ['Events: Add to calendar uses', 'Events: remind me', 'Events: quiet hours']) await page.waitForSelector(`label:has-text("${name}")`);
+  const premieres = page.getByRole('switch', { name: 'Events: premieres and streams' });
+  const anniversaries = page.getByRole('switch', { name: 'Events: anniversaries of favorites' });
+  assert.equal(await premieres.isChecked(), true);
+  assert.equal(await anniversaries.isChecked(), false);
+  // Anniversaries on: both kinds come in.
+  await anniversaries.check();
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("Comet watch live")');
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("2 years since you saved “My first telescope”")');
+  // Both off: both go again.
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  await page.getByRole('switch', { name: 'Events: premieres and streams' }).uncheck();
+  await page.getByRole('switch', { name: 'Events: anniversaries of favorites' }).uncheck();
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
+  assert.equal(await page.locator('.fr-events-table').count(), 0);
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });

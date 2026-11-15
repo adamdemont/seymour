@@ -15,6 +15,7 @@ import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
 import { refreshEventDates } from './event-dates.js';
+import { syncOccasions } from './occasions.js';
 
 const MINUTE = 60_000;
 const EVERY = 60 * MINUTE;
@@ -206,6 +207,8 @@ export async function checkDue({ all = false } = {}) {
     let i = 0;
     const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
+    // New premieres and streams become events, when that switch is on.
+    if (due.some((d) => d.section === 'videos')) await syncOccasions().catch((e) => console.warn('Occasions', e));
     return due.length;
   } finally { running = false; }
 }
