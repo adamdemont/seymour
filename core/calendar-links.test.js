@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarAddress, calendarLinks, calendarCandidates, trumbaCalendars } from './calendar-links.js';
+import { calendarAddress, calendarLinks, calendarCandidates, trumbaCalendars, siteOf, eventsCalendarIcal } from './calendar-links.js';
 
 const ICAL = 'https://calendar.google.com/calendar/ical/abc123%40group.calendar.google.com/public/basic.ics';
 
@@ -46,4 +46,22 @@ test('the subscribe links calendar services write, and a BiblioCommons library\'
   assert.deepEqual(c.direct, ['https://lib.libcal.com/ical_subscribe.php?cid=1234', 'https://www.redmond.gov/common/modules/iCalendar/iCalendar.aspx?catID=14&feed=calendar',
     'https://www.redmond.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', 'https://gateway.bibliocommons.com/v2/libraries/kcls/rss/events']);
   assert.ok(c.guesses.includes('https://www.redmond.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml'));
+});
+
+test('a venue\'s events feed, its events on another part of the site, and The Events Calendar\'s iCal', () => {
+  const html = '<link rel="alternate" type="application/rss+xml" title="LA Coliseum &raquo; Feed" href="https://www.lacoliseum.com/feed/">'
+    + '<link rel="alternate" type="application/rss+xml" title="LA Coliseum &raquo; Events Feed" href="https://www.lacoliseum.com/events/feed/">'
+    + '<a href="https://events.occc.net/">Event calendar</a> <a href="https://shop.example/events">Elsewhere</a>';
+  const c = calendarCandidates(html, 'https://www.lacoliseum.com/');
+  assert.deepEqual(c.direct, ['https://www.lacoliseum.com/events/feed/']);
+  assert.deepEqual(c.pages, []); // another site's events aren't this one's
+  assert.ok(c.guesses.includes('https://www.lacoliseum.com/events/feed/'));
+  assert.ok(c.guesses.includes('https://events.lacoliseum.com/event/rss/'));
+  const occc = calendarCandidates('<a href="https://events.occc.net/event/">Calendar of events</a>', 'https://www.occc.net/');
+  assert.deepEqual(occc.pages, ['https://events.occc.net/event/']);
+  assert.equal(siteOf('https://events.occc.net/event/rss/'), 'occc.net');
+  assert.equal(siteOf('https://www.bbc.co.uk/'), 'bbc.co.uk');
+  const tribe = { items: [{ externalId: 'https://thekiaforum.com/?post_type=tribe_events&p=1234' }] };
+  assert.equal(eventsCalendarIcal('https://thekiaforum.com/events/feed/', tribe), 'https://thekiaforum.com/events/?ical=1');
+  assert.equal(eventsCalendarIcal('https://www.lacoliseum.com/events/feed/', { items: [{ externalId: 'https://www.lacoliseum.com/?post_type=event&p=9' }] }), null);
 });

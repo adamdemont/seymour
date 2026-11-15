@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { completeAddress, feedLinks } from '@core/addresses.js';
-import { calendarAddress, calendarLinks } from '@core/calendar-links.js';
+import { calendarAddress, calendarLinks, eventsCalendarIcal } from '@core/calendar-links.js';
 import { sectionOf } from '@db/v2/opml.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
@@ -64,6 +64,13 @@ async function find(raw, section = null) {
     const results = await Promise.all(tries.map(async (url) => ({ url, r: await fetchFeed({ url, fresh: true }) })));
     hits = results.filter((x) => x.r.ok && x.r.feed).map((x) => ({ url: x.r.finalUrl ?? x.url, r: x.r }));
   }
+  // The Events Calendar's RSS has no dates in it: the same events as iCal instead.
+  hits = await Promise.all(hits.map(async (h) => {
+    const ical = eventsCalendarIcal(h.url, h.r.feed);
+    if (!ical) return h;
+    const c = await fetchFeed({ url: ical, fresh: true });
+    return c.ok && c.feed?.format === 'iCal' && c.feed.items?.length ? { url: c.finalUrl ?? ical, r: c } : h;
+  }));
   // From Events, a site with no calendar on its first page: look on its events pages and
   // where event plugins publish one.
   // From anywhere else, a page with no feed at all gets the same look for a calendar.
@@ -74,7 +81,7 @@ async function find(raw, section = null) {
   /** @type {Found[]} */ const found = [];
   for (const h of hits) {
     if (found.some((f) => f.url === h.url)) continue;
-    const guess = sectionOf(h.url, h.r.feed.title ?? '');
+    const guess = h.r.feed.format === 'iCal' ? { section: 'Events', platform: null } : sectionOf(h.url, h.r.feed.title ?? '');
     const following = /** @type {any} */ (await library.query('frame.sourceByAddress', { address: h.url }));
     found.push({ url: h.url, feed: h.r.feed, result: h.r, section: guess.section.toLowerCase(), platform: guess.platform, following });
   }

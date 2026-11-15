@@ -191,6 +191,34 @@ function serveDist() {
       res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:calendarEvent="https://www.civicplus.com/Calendar"><channel><title>Redmond, WA - Calendar</title><link>http://example.org/Calendar.aspx</link><item><title>Committee of the Whole</title><link>http://example.org/Calendar.aspx?EID=1</link><guid isPermaLink="false">c-1</guid><description>&lt;strong&gt;Event date:&lt;/strong&gt; ${day}</description><calendarEvent:EventDates> ${day} </calendarEvent:EventDates><calendarEvent:EventTimes>04:30 PM - 05:30 PM</calendarEvent:EventTimes><calendarEvent:Location>Redmond, WA 98052</calendarEvent:Location></item></channel></rss>`);
       return;
     }
+    if (url.pathname === '/__venue' || url.pathname === '/__arena' || url.pathname === '/__hall') {
+      // A stadium whose events feed its page names, and an arena and a hall on The Events Calendar (WordPress).
+      const arena = url.pathname !== '/__venue';
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>${({ '/__venue': 'Harbor Coliseum', '/__arena': 'Harbor Arena', '/__hall': 'Harbor Hall' })[url.pathname]}</title><link rel="alternate" type="application/rss+xml" title="Feed" href="${url.pathname}/feed/"><link rel="alternate" type="application/rss+xml" title="Events Feed" href="${url.pathname}/events/feed/"></head><body><a href="/__about">About</a></body></html>`);
+      return;
+    }
+    if (['/__venue/events/feed/', '/__arena/events/feed/', '/__hall/events/feed/'].includes(url.pathname)) {
+      // The stadium writes each game's day without its year; the arena's and hall's items only in their dates
+      // (the hall has no iCal).
+      const hall = url.pathname.startsWith('/__hall');
+      const arena = !url.pathname.startsWith('/__venue');
+      const d = new Date(Date.now() + 10 * 86_400_000);
+      const day = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).replace(/^(\w+), (\w+) /, '$1, $2. ');
+      const item = arena
+        ? `<item><title>${hall ? 'Harbor Hall Quartet' : 'Harbor Lights Tour'}</title><link>http://example.org/event/lights/</link><guid isPermaLink="false">http://example.org/?post_type=tribe_events&amp;p=${hall ? 78 : 77}</guid><pubDate>${new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 8)).toUTCString()}</pubDate><description>An evening of songs.</description></item>`
+        : `<item><title>Harbor Gulls vs. Bay Herons</title><link>http://example.org/event/gulls/</link><guid isPermaLink="false">http://example.org/?post_type=event&amp;p=12</guid><pubDate>${new Date(Date.now() - 7 * 86_400_000).toUTCString()}</pubDate><description>&lt;p&gt;The Gulls host the Herons on ${day}. Kickoff at 3:15 p.m.&lt;/p&gt;</description></item>`;
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0"><channel><title>${hall ? 'Harbor Hall Events' : arena ? 'Harbor Arena Events' : 'Harbor Coliseum Events'}</title><link>http://example.org/</link>${item}</channel></rss>`);
+      return;
+    }
+    if (url.pathname === '/__arena/events/' && url.searchParams.get('ical') === '1') {
+      const d = new Date(Date.now() + 12 * 86_400_000);
+      const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+      res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Harbor Arena - ECPv6//NONSGML v1.0//EN\r\nX-WR-CALNAME:Harbor Arena\r\nBEGIN:VEVENT\r\nUID:77-arena\r\nDTSTART:${ymd}T030000Z\r\nSUMMARY:Harbor Lights Tour\r\nURL:http://example.org/event/lights/\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`);
+      return;
+    }
     if (url.pathname === '/__city') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       res.end('<!doctype html><html><body><a href="/__city/event-calendar">City Event Calendar</a></body></html>');
@@ -219,7 +247,10 @@ function serveDist() {
       res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: q.includes('library')
         ? [{ name: 'Parkside Branch', url: `${here}/__branch`, kind: 'library', where: 'Harbor City' }]
         : q === 'harbor city' ? [{ name: 'Harbor City', url: `${here}/__city`, kind: 'city', where: 'Washington, US' }]
-        : q === 'redmond' ? [{ name: 'Redmond', url: `${here}/__civic`, kind: 'city', where: 'Washington, US' }] : [] }));
+        : q === 'redmond' ? [{ name: 'Redmond', url: `${here}/__civic`, kind: 'city', where: 'Washington, US' }]
+        : q.includes('coliseum') ? [{ name: 'Harbor Coliseum', url: `${here}/__venue`, kind: 'stadium', where: 'Harbor City' }]
+        : q.includes('arena') ? [{ name: 'Harbor Arena', url: `${here}/__arena`, kind: 'arena', where: 'Harbor City' }]
+        : q.includes('hall') ? [{ name: 'Harbor Hall', url: `${here}/__hall`, kind: 'theatre', where: 'Harbor City' }] : [] }));
       return;
     }
     if (url.pathname === '/__library') {
@@ -1546,6 +1577,28 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Redmond, WA - Calendar"):has-text("from Redmond")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Redmond, WA - Calendar' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Redmond, WA - Calendar in Events.")');
+  // Venues: a stadium's events feed, its days written without a year; an arena's iCal in place of its dateless RSS.
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Harbor Coliseum');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Coliseum Events"):has-text("from Harbor Coliseum")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Coliseum Events' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Harbor Coliseum Events in Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Harbor Arena');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Arena"):has-text("from Harbor Arena")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Harbor Arena' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Harbor Arena in Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'Harbor Hall');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Harbor Hall Events"):has-text("from Harbor Hall")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'Harbor Hall Events' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Harbor Hall Events in Events.")');
   await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__events.rss');
@@ -1556,6 +1609,10 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await page.waitForSelector('.fr-events-table tbody tr:has-text("Green Lake Litter Patrol")');
   assert.match(await page.locator('.fr-events-table tbody tr', { hasText: 'Green Lake Litter Patrol' }).innerText(), /8:45\sAM to 11:00\sAM/);
+  await page.waitForSelector('.fr-events-table tbody tr:has-text("Harbor Gulls vs. Bay Herons")');
+  assert.match(await page.locator('.fr-events-table tbody tr', { hasText: 'Harbor Gulls vs. Bay Herons' }).innerText(), /3:15\sPM/);
+  await page.waitForSelector('.fr-events-table tbody tr:has-text("Harbor Lights Tour")');
+  await page.waitForSelector('.fr-events-table tbody tr:has-text("Harbor Hall Quartet")');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1571,6 +1628,15 @@ test('The main Add by name finds calendars too, with everything else, and a site
   // Find its feeds on a site with no feed: its calendar is found and goes to Events.
   await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).first().click();
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'events');
+  // A venue's events feed pasted: the stadium's goes to Events; the arena's dateless one becomes its iCal.
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__venue/events/feed/');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Coliseum Events")');
+  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'events');
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__arena/events/feed/');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:text-is("Harbor Arena")');
   assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'events');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), [], 'the usual feed addresses a site doesn\'t have are plain 404s');
   await context.close();

@@ -22,3 +22,16 @@ test('Trumba\'s way, and others', () => {
   assert.deepEqual(dateInText('November 12, 2026 - November 15, 2026, 10:00 AM - 06:00 PM'), { startsAt: at(2026, 11, 12, 10), endsAt: at(2026, 11, 15, 18), allDay: false });
   assert.deepEqual(dateInText('December 26, 2026 – January 2, 2027'), { startsAt: Date.UTC(2026, 11, 26), endsAt: Date.UTC(2027, 0, 3), allDay: true });
 });
+
+test('venues\' event feeds: US numeric dates, and days without a year', () => {
+  // The Orange County Convention Center: "11/17/2026 to 11/20/2026 - IAAPA Expo".
+  assert.deepEqual(dateInText('11/17/2026 to 11/20/2026 - IAAPA Expo'), { startsAt: Date.UTC(2026, 10, 17), endsAt: Date.UTC(2026, 10, 21), allDay: true });
+  assert.deepEqual(dateInText('12/5/2026 - Holiday Market, doors 6pm'), { startsAt: at(2026, 12, 5, 18), endsAt: null, allDay: false });
+  // The LA Coliseum: a weekday and a day, the year left out; the post's date says which year.
+  const posted = at(2026, 10, 2);
+  assert.deepEqual(dateInText('<p>USC vs. UCLA on Saturday, Nov. 21. Kickoff at 3:15 p.m.</p>', { ref: posted }), { startsAt: at(2026, 11, 21, 15, 15), endsAt: null, allDay: false });
+  assert.deepEqual(dateInText('Friday, January 8 — gates open at 1 p.m.', { ref: posted }), { startsAt: at(2027, 1, 8, 13), endsAt: null, allDay: false });
+  assert.deepEqual(dateInText('Monday, Dec. 7', { ref: posted }), { startsAt: Date.UTC(2026, 11, 7), endsAt: null, allDay: true });
+  // Without the post's date, a day without a year isn't a date.
+  assert.equal(dateInText('Saturday, Nov. 21. Kickoff at 3:15 p.m.'), null);
+});

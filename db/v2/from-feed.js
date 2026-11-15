@@ -115,7 +115,13 @@ export function eventFrom(p, o) {
   if (p.startTime == null) {
     // Some put it in their own elements (CivicPlus: EventDates, then EventTimes).
     const own = Object.values(p.extra ?? {}).map((v) => (typeof v === 'string' ? v : typeof v === 'object' && v ? String(/** @type {any} */ (v)['#text'] ?? '') : '')).filter(Boolean).join(', ');
-    const w = dateInText(`${own} ${p.summary ?? ''} ${p.content ?? ''}`);
+    let w = dateInText(`${own} ${p.summary ?? ''} ${p.content ?? ''}`, { ref: p.publishedAt || null });
+    // The Events Calendar (WordPress) puts the event's day in the item's date; its time
+    // isn't one to trust, so the day alone (a site's iCal, when it has one, is followed instead).
+    if (!w && p.publishedAt && /[?&]post_type=tribe_events\b/.test(p.externalId ?? '')) {
+      const d = new Date(p.publishedAt);
+      w = { startsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), endsAt: null, allDay: true };
+    }
     if (!w) return null;
     p = { ...p, startTime: w.startsAt, endTime: w.endsAt, allDay: w.allDay };
   }

@@ -15,6 +15,9 @@ test('addresses are placed in their section when a file doesn\'t say', () => {
   assert.equal(s('https://www.reddit.com/r/selfhosted/.rss'), 'Forums');
   assert.equal(s('https://feeds.simplecast.com/abc'), 'Podcasts');
   assert.equal(s('https://example.com/feed', 'The Quiet Hour Podcast'), 'Podcasts');
+  assert.equal(s('https://www.lacoliseum.com/events/feed/'), 'Events');
+  assert.equal(s('https://events.occc.net/event/rss/'), 'Events');
+  assert.equal(s('https://thekiaforum.com/events/?ical=1'), 'Events');
   assert.equal(s('https://blog.example/feed.xml'), 'Articles');
 });
 

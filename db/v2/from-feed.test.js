@@ -68,6 +68,12 @@ test('an event: start, end, time zone, place, repeats, and "free" only when it s
   assert.equal(council.EndsAt, new Date(2026, 10, 17, 21).getTime());
   const linkPlace = /** @type {any} */ (eventFrom(parseFeed(more.replace('GEO:37.8;-122.4\r\n', 'LOCATION:https://meet.example/abc\r\n')).items[0], { now: NOW })).details;
   assert.deepEqual([linkPlace.Place, linkPlace.OnlineURL], [null, 'https://meet.example/abc']);
+  // The Events Calendar's RSS: no date in its words, the event's day in the item's date.
+  const tribe = parseFeed('<?xml version="1.0"?><rss version="2.0"><channel><title>Arena</title><item><title>Lights Tour</title><guid isPermaLink="false">https://arena.example/?post_type=tribe_events&amp;p=77</guid><pubDate>Sat, 21 Nov 2026 08:00:00 +0000</pubDate><description>An evening of songs.</description></item><item><title>A news post</title><guid>https://arena.example/?p=5</guid><pubDate>Sat, 21 Nov 2026 08:00:00 +0000</pubDate><description>Parking news.</description></item></channel></rss>').items;
+  const lights = /** @type {any} */ (eventFrom(tribe[0], { now: NOW })).details;
+  assert.equal(lights.StartsAt, Date.UTC(2026, 10, 21));
+  assert.equal(lights.IsAllDay, true);
+  assert.equal(eventFrom(tribe[1], { now: NOW }), null);
 });
 
 test('an article, a thread and a post', () => {
