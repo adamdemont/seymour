@@ -29,7 +29,7 @@ import { forumOf, forumName, isReddit } from '@core/forum-platform.js';
 import { FollowForum, AddThread } from './AddForum.jsx';
 import { forumsByName, findForum } from './forum-finder.js';
 import { FollowSocial, AddSocialPost, ImportFollows } from './AddSocial.jsx';
-import { socialAddress } from './social-finder.js';
+import { socialAddress, accountsNamed } from './social-finder.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -47,7 +47,7 @@ const KIND = { articles: 'Site', events: 'Calendar', forums: 'Forum', social: 'A
 const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/index.xml', '/feed.json'];
 
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
-/** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[] }} Named */
+/** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
 async function find(raw, section = null) {
@@ -118,12 +118,27 @@ export async function followFound(f) {
 
 /**
  * What a search by name found, by kind: sites to look in for feeds, shows and channels to follow.
- * @param {{ named: Named, busy: string, onSite: (url: string) => void, onForum: (url: string) => void, onFollow: (url: string, section: string, platform: string | null, name?: string) => void }} props
+ * @param {{ named: Named, busy: string, onSite: (url: string) => void, onForum: (url: string) => void, onFollow: (url: string, section: string, platform: string | null, name?: string) => void,
+ *   onAccount: (address: string) => void }} props
  */
-function NamedResults({ named, busy, onSite, onForum, onFollow }) {
+function NamedResults({ named, busy, onSite, onForum, onFollow, onAccount }) {
   const host = (/** @type {string} */ u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   return (
     <div class="fr-named">
+      {named.people.length > 0 && (
+        <section aria-labelledby="fr-named-people">
+          <h3 class="fr-label" id="fr-named-people">{t('frame.add.named.people')}</h3>
+          <ul class="fr-rows">
+            {named.people.map((p) => (
+              <li key={p.address} class="fr-rows__row">
+                {p.avatar ? <img class="fr-social-tick__pic" src={p.avatar} alt="" width={28} height={28} loading="lazy" referrerPolicy="no-referrer" /> : null}
+                <div class="fr-rows__body"><p class="fr-rows__title">{p.name || p.handle}</p><p class="fr-rows__meta">{[p.handle, p.network, p.bio].filter(Boolean).join(' · ')}</p></div>
+                <button type="button" class="fr-btn" disabled={!!busy} onClick={() => onAccount(p.address)}>{t('frame.addSocial.see')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {named.forums.length > 0 && (
         <section aria-labelledby="fr-named-forums-main">
           <h3 class="fr-label" id="fr-named-forums-main">{t('frame.add.named.forums')}</h3>
@@ -220,7 +235,7 @@ export function AddSheet() {
   // Nothing at all only when both searches are done, whichever finishes last.
   useEffect(() => {
     if (addOpen.value?.section || !named || calendarsFound !== 0) return;
-    if (!named.sites.length && !named.shows.length && !named.channels.length && !named.forums.length) setError(named.answered ? 'noNames' : 'searchDown');
+    if (!named.sites.length && !named.shows.length && !named.channels.length && !named.forums.length && !named.people.length) setError(named.answered ? 'noNames' : 'searchDown');
   }, [named, calendarsFound]);
   const [busy, setBusy] = useState('');
   const submit = async (/** @type {Event} */ e) => {
@@ -248,11 +263,12 @@ export function AddSheet() {
         if (section === 'events') { setEventQuery(text.trim()); setPhase('idle'); return; }
         // From the main Add, calendars by that name are looked for alongside everything else.
         if (!section) setEventQuery(text.trim());
-        // From the main Add, forums by that name too.
-        const [found_, forums] = await Promise.all([searchByName(text, section), section ? Promise.resolve([]) : forumsByName(text).catch(() => [])]);
-        const n = { ...found_, forums };
+        // From the main Add, forums and social accounts by that name too.
+        const [found_, forums, people] = await Promise.all([searchByName(text, section), section ? Promise.resolve([]) : forumsByName(text).catch(() => []),
+          section ? Promise.resolve([]) : accountsNamed(text.trim()).catch(() => [])]);
+        const n = { ...found_, forums, people };
         setNamed(n);
-        const none = !n.sites.length && !n.shows.length && !n.channels.length && !n.forums.length;
+        const none = !n.sites.length && !n.shows.length && !n.channels.length && !n.forums.length && !n.people.length;
         // Calendars may still turn up: whether there's nothing at all is said when they're done.
         if (!section && none) { setError(null); setPhase('idle'); return; }
         // From Videos, a name is tried as a channel's handle: say so when there's none.
@@ -391,7 +407,8 @@ export function AddSheet() {
               following={async (url) => Boolean(await library.query('frame.sourceByAddress', { address: url }))}
               onFollow={(c) => followNamed(c.url, 'events', null)} />
           )}
-          {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onForum={lookForForum} onFollow={followNamed} />}
+          {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onForum={lookForForum} onFollow={followNamed}
+            onAccount={(address) => { setSocialStart(address); setMode('account'); }} />}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>
               {found.map((f, i) => (

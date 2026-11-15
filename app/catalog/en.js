@@ -1011,6 +1011,7 @@ export default {
   'frame.addForum.soTag': 'Stack Overflow questions tagged {tag}',
   'frame.addForum.questions': { one: '{n} question', other: '{n} questions' },
   'frame.addForum.hnWords': 'Hacker News stories about {words}',
+  'frame.add.named.people': 'Social accounts',
   'frame.add.named.forums': 'Forums',
   'frame.addForum.justThread': 'Add only this thread',
   'frame.addForum.came': { one: '{n} thread came in.', other: '{n} threads came in.' },
