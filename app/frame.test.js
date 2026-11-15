@@ -2205,6 +2205,17 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.waitForSelector('dialog[open] .fr-sheet__title:has-text("Follow in Social")');
   await page.waitForSelector('dialog[open] .fr-card:has-text("You already follow this.")');
   await page.locator('dialog[open] button[aria-label="Close"]').click();
+  // From the main Add, a name finds social accounts too, each opened in Social's own Add.
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await page.evaluate(() => /** @type {any} */ (document.querySelector('button.fr-iconbtn[aria-label="Add"]'))?.click());
+  await page.fill('dialog[open] input.fr-input', 'river');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] section:has(h3:has-text("Social accounts")) li:nth-child(2)');
+  assert.deepEqual(await entries(page, 'dialog[open] section:has(h3:has-text("Social accounts")) .fr-rows__title'), ['Rivers', 'River Keeper']);
+  await page.locator('dialog[open] section:has(h3:has-text("Social accounts")) li', { hasText: 'River Keeper' }).locator('button', { hasText: 'See' }).click();
+  await page.waitForSelector('dialog[open] .fr-sheet__title:has-text("Follow in Social")');
+  assert.equal(await page.inputValue('dialog[open] input.fr-input'), 'https://bsky.app/profile/riverkeeper.bsky.social/rss');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
   await page.evaluate(() => { history.pushState(null, '', '/social'); dispatchEvent(new PopStateEvent('popstate')); });
   // A starter pack: its accounts to tick.
   await add('An account, hashtag or feed');
@@ -2244,7 +2255,8 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.waitForSelector('dialog[open] [role="status"]:has-text("Following 2 accounts")');
   const dee = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('frame.sourceByAddress', { address: 'https://other.example/@dee.rss' }).then((/** @type {any} */ r) => r?.key));
   assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ r) => JSON.parse(r.options).boosts), dee), false, 'its boosts off, as on Mastodon');
-  assert.deepEqual(errors, []);
+  // The name search asks YouTube for a channel by that handle too; its "no such channel" is a 404 the browser logs.
+  assert.deepEqual(errors.filter((e) => !/status of 404/.test(e)), []);
   await context.close();
 });
 
