@@ -7,7 +7,7 @@
 // site lets a page read it, else through the relay's single route (workers/fetch.js); a
 // Nostr relay is a WebSocket the page opens itself.
 
-import { BLUESKY, socialSource, blueskyItem, mastodonItem, nostrItem, blueskyHtml, blueskyPostUrl, mastodonHandle } from '@core/social-networks.js';
+import { BLUESKY, NOT_FEDIVERSE, socialSource, blueskyItem, mastodonItem, nostrItem, blueskyHtml, blueskyPostUrl, mastodonHandle } from '@core/social-networks.js';
 import { fetchText } from './checker.js';
 
 /** How many posts one read asks for. */
@@ -30,8 +30,6 @@ const feedOf = (/** @type {string | null} */ title, /** @type {string | null} */
 
 /* ------------------------------------------------------------------ Mastodon */
 
-// Servers whose @name pages aren't a fediverse account: their feeds are read as feeds.
-const NOT_FEDIVERSE = /(^|\.)(medium\.com|youtube\.com|tiktok\.com|threads\.(net|com)|substack\.com|instagram\.com|x\.com|twitter\.com)$/;
 /** Servers that didn't answer Mastodon's API this session: read by their feeds. @type {Set<string>} */ const noApi = new Set();
 /** An account's id on its server, once looked up. @type {Map<string, string>} */ const ids = new Map();
 

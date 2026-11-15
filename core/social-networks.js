@@ -18,6 +18,8 @@ const hostOf = (/** @type {URL} */ u) => u.hostname.toLowerCase().replace(/^www\
 function parse(/** @type {string} */ url) {
   try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; }
 }
+// Sites whose /@name pages aren't a fediverse account (their own feeds are read as feeds).
+export const NOT_FEDIVERSE = /(^|\.)(medium\.com|youtube\.com|youtu\.be|tiktok\.com|threads\.(net|com)|substack\.com|instagram\.com|x\.com|twitter\.com|vimeo\.com|github\.com)$/;
 const ACTOR = /^(did:(plc|web):[a-z0-9.:%-]+|[a-z0-9-]+(\.[a-z0-9-]+)+)$/i;
 // A handle or DID as it goes in an address: its colons as they are, as Bluesky writes them.
 const inPath = (/** @type {string} */ actor) => String(actor).replace(/[^\w.:%-]/g, encodeURIComponent);
@@ -56,6 +58,7 @@ export function socialSource(address) {
   }
   // A Threads account, read through the fediverse when it shares there (app/social-reader.js).
   if (/^threads\.(net|com)$/.test(host)) { const m = /^\/@([\w.]+)\/?$/.exec(u.pathname); return m ? { network: 'Threads', kind: 'account', name: m[1].toLowerCase() } : null; }
+  if (NOT_FEDIVERSE.test(host)) return null;
   const tag = /^\/tags\/([\p{L}\p{N}_]+)(?:\.rss)?\/?$/u.exec(decodeURIComponent(u.pathname));
   if (tag) return { network: 'Mastodon', kind: 'tag', host, tag: tag[1] };
   const acct = /^\/(?:@([\w.-]+?)(?:\.rss|\/with_replies\.rss|\/feed\.rss)?|users\/([\w.-]+?)\.rss)\/?$/.exec(u.pathname);
