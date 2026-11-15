@@ -64,4 +64,14 @@ Device checkpoint 4 comes after step 5.
   waits with them.
 - Dragging an event onto a Month day or onto Tasks waits for dragging (after R11), and a
   Prepare task waits for Tasks (R8).
-- Eventbrite stays off the Add sheet: it needs each person's own key.
+- Eventbrite stays off the Add sheet: it needs each person's own key. Its event pages
+  describe their event, so Add one event reads them; the sheet says so.
+- Occasions made by a switch have a key from where they came from, so every device makes
+  the same one, and turning a switch off takes back only the ones you haven't answered,
+  favorited or set a reminder on. Premieres and streams are on by default; anniversaries
+  are off. Dates written inside posts and a show's expected next episode wait.
+- Home's Coming up comes with Home (R10). The next events are readable offline already:
+  the library is on the device.
+- Built: #162 (list), #163 (an event's page), #164 (views), #165 (Add and a calendar's
+  page), #166 (settings and occasions), each stacked on the one before; YouTube's newest
+  50 and Load older videos (#161) are stacked on top, for the same checkpoint.
