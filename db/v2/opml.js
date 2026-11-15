@@ -25,7 +25,9 @@ export function sectionOf(url, title = '') {
   if (/youtube\.com\/feeds\/|youtube\.com\/(channel|@|playlist)/.test(u)) return { section: 'Videos', platform: 'YouTube', format: 'Atom' };
   if (/vimeo\.com\//.test(u)) return { section: 'Videos', platform: 'Vimeo', format: 'RSS' };
   if (/\/feeds\/videos\.(xml|atom)|\/video-channels\/|peertube/.test(u)) return { section: 'Videos', platform: 'PeerTube', format: 'Atom' };
-  if (/^webcal:|\.ics(\?|$)|\/ical\/|calendar/.test(u)) return { section: 'Events', platform: null, format: 'iCal' };
+  if (/^webcal:|\.ics(\?|$)|\/ical\/|[?&](ical=|format=ical)|calendar/.test(u)) return { section: 'Events', platform: null, format: 'iCal' };
+  // A venue's events feed (WordPress's /events/feed/, a venue system's /event/rss/).
+  if (/\/events?\/(feed|rss)\/?(\?|$)/.test(u)) return { section: 'Events', platform: null, format: 'RSS' };
   if (/bsky\.app\/profile\//.test(u)) return { section: 'Social', platform: 'Bluesky', format: 'RSS' };
   if (/\/@[\w.-]+\.rss$|\/users\/[\w.-]+\.rss$|\/@[\w.-]+\/feed\.rss$/.test(u)) return { section: 'Social', platform: 'Mastodon', format: 'RSS' };
   if (/micro\.blog\//.test(u)) return { section: 'Social', platform: 'Micro.blog', format: 'RSS' };

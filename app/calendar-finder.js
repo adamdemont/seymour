@@ -5,7 +5,7 @@
 // by it (with the website their map entry lists) and the sites Marginalia finds, each
 // looked on in turn.
 
-import { calendarCandidates } from '@core/calendar-links.js';
+import { calendarCandidates, eventsCalendarIcal } from '@core/calendar-links.js';
 import { fetchFeed, fetchPage } from './checker.js';
 import { eventFrom } from '@db/v2/from-feed.js';
 
@@ -36,7 +36,13 @@ export async function findCalendars(site, { limit = 3, onSlow } = {}) {
     const r = await fetchFeed({ url });
     slowed(r);
     const at = r.finalUrl ?? url;
-    if (r.ok && isCalendar(r.feed) && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
+    if (!r.ok) return;
+    // The Events Calendar's RSS gives only each event's day; its iCal, when the site has it, gives the times.
+    const ical = eventsCalendarIcal(at, r.feed);
+    const before = found.length;
+    if (ical) await tryFeed(ical);
+    if (found.length > before) return;
+    if (isCalendar(r.feed) && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
   };
   const page = await fetchPage({ url: site });
   slowed(page);
