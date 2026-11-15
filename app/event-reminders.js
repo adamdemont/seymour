@@ -10,6 +10,7 @@ import { timeOfDay } from '@core/time.js';
 import { library } from './library.js';
 import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
+import { inQuietHours } from './events.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -44,7 +45,9 @@ async function check() {
   const now = Date.now();
   const rows = /** @type {any[]} */ (await library.query('events.reminders', { from: now - HOUR, to: now + 2 * DAY }));
   const shown = /** @type {Record<string, number>} */ ({ ...(pref('events.reminded') ?? {}) });
-  const due = dueReminders(rows, shown, now);
+  // In quiet hours, only an event starting within half an hour gets through.
+  const quiet = inQuietHours(pref('events.quietHours'), now);
+  const due = dueReminders(rows, shown, now).filter((r) => !quiet || r.startsAt - now <= 30 * MINUTE);
   if (!due.length) return;
   for (const r of due) {
     shown[r.id] = now;

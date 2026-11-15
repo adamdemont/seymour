@@ -28,5 +28,12 @@ export const SETTINGS = [
   { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },
   { key: 'videos.sponsorBlock', group: 'sections', kind: 'switch', fallback: false },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
+  { key: 'events.addTo', group: 'sections', kind: 'select', fallback: 'file', options: ['file', 'google', 'outlook'] },
+  { key: 'events.autoAdd', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'events.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 15, 60, 1440], words: 'frame.event.remind' },
+  { key: 'events.quietHours', group: 'sections', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
+  { key: 'events.ownZone', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'events.occasions.anniversaries', group: 'sections', kind: 'switch', fallback: false },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

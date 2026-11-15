@@ -1,0 +1,81 @@
+// Occasions (7.3.4; db/v2/occasions.js): things in other sections that happen on a date,
+// brought into Events while their switch in Settings, Sections is on and taken out again
+// when it's off (those you answered or favorited stay). Premieres and streams from Videos,
+// and the anniversaries of favorites. Each has a key from where it came from, so every
+// device makes the same one. Run by the tab in charge after it checks sources, and when a
+// switch changes.
+
+import { effect } from '@preact/signals';
+import { t } from '@core/catalog.js';
+import * as store from '@db/v2/store.js';
+import { library } from './library.js';
+import { pref } from './prefs.js';
+import { refreshEventDates } from './event-dates.js';
+import { DAY, startOfDay } from './events.js';
+
+/**
+ * A favorite's next anniversary, within the coming week: a whole day (kept as midnight
+ * UTC), and how many years.
+ * @param {number} favoritedAt @param {number} now
+ */
+export function anniversaryOf(favoritedAt, now) {
+  const saved = new Date(favoritedAt);
+  const today = startOfDay(now);
+  for (const y of [new Date(now).getFullYear(), new Date(now).getFullYear() + 1]) {
+    const local = new Date(y, saved.getMonth(), saved.getDate()).getTime();
+    if (local >= today && local < today + 7 * DAY && y > saved.getFullYear()) return { day: Date.UTC(y, saved.getMonth(), saved.getDate()), years: y - saved.getFullYear() };
+  }
+  return null;
+}
+
+let running = false;
+
+/** Brings occasions in, or takes them out, as the switches say. Returns how many changed. */
+export async function syncOccasions(now = Date.now()) {
+  if (running) return 0;
+  running = true;
+  try {
+    const made = /** @type {any[]} */ (await library.query('occasions.made'));
+    const have = new Set(made.map((m) => m.key));
+    /** @type {any[]} */ const changes = [];
+    /** @type {string[]} */ const added = [];
+    const kept = (/** @type {any} */ m) => Boolean(m.going || m.favoritedAt || m.reminders);
+    // Premieres and streams.
+    if (pref('events.occasions.premieres') !== false) {
+      for (const p of /** @type {any[]} */ (await library.query('occasions.premieres', { now }))) {
+        const key = await store.occasionKey('premiere', p.key);
+        if (have.has(key)) continue;
+        changes.push(store.occasion({ key, originKey: p.key, title: p.title, startsAt: p.startsAt, onlineUrl: p.url, now }).change);
+        added.push(key);
+      }
+    } else {
+      for (const m of made) if (m.originSection === 'Videos' && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    }
+    // Anniversaries of favorites.
+    if (pref('events.occasions.anniversaries')) {
+      for (const f of /** @type {any[]} */ (await library.query('occasions.favorites', { now }))) {
+        const a = anniversaryOf(f.favoritedAt, now);
+        if (!a) continue;
+        const key = await store.occasionKey(`anniversary-${a.years}`, f.key);
+        if (have.has(key)) continue;
+        changes.push(store.occasion({ key, originKey: f.key, title: t('frame.events.anniversary', { n: a.years, title: f.title }), startsAt: a.day, allDay: true, now }).change);
+        added.push(key);
+      }
+    } else {
+      for (const m of made) if (m.originSection && m.originSection !== 'Videos' && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    }
+    if (changes.length) await library.change(changes);
+    if (added.length) await refreshEventDates(added);
+    return changes.length;
+  } finally { running = false; }
+}
+
+/** Runs when the tab in charge starts and whenever a switch changes. */
+export function startOccasions() {
+  effect(() => {
+    const leader = library.state.value.role === 'leader';
+    // Read the switches so a change runs it again.
+    const on = [pref('events.occasions.premieres'), pref('events.occasions.anniversaries')];
+    if (leader && on) syncOccasions().catch((e) => console.warn('Occasions', e));
+  });
+}

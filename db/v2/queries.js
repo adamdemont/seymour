@@ -516,6 +516,30 @@ export const QUERIES = {
     bind: (p) => [p.key ?? '', p.now ?? 0],
     shape: 'row',
   },
+  // Occasions (7.3.4): premieres and streams coming up in Videos, favorites old enough to
+  // have an anniversary, and the occasions already made from them.
+  'occasions.premieres': {
+    sql: `SELECT i.Key AS key, i.Title AS title, v.StartsAt AS startsAt, i.URL AS url FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE i.Section = 'Videos' AND NOT i.InTrash AND i.Kind IN ('Premiere', 'Live', 'Upcoming') AND v.StartsAt BETWEEN ?1 AND ?1 + ${14 * DAY}`,
+    tables: ['Items', 'VideoDetails'],
+    bind: (p) => [p.now ?? 0],
+    shape: 'rows',
+  },
+  'occasions.favorites': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.FavoritedAt AS favoritedAt FROM Items i
+      WHERE i.IsFavorite AND NOT i.InTrash AND i.Section <> 'Events' AND i.FavoritedAt < ?1 - ${300 * DAY}`,
+    tables: ['Items'],
+    bind: (p) => [p.now ?? 0],
+    shape: 'rows',
+  },
+  'occasions.made': {
+    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, e.Going AS going, i.FavoritedAt AS favoritedAt, e.Reminders AS reminders
+      FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN Items o ON o.ID = i.OriginItemID
+      WHERE i.Section = 'Events' AND i.AddedBy = 'Occasion' AND NOT i.InTrash`,
+    tables: ['Items', 'EventDetails'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'events.calendars': {
     sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Events' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
     tables: ['Sources'],

@@ -216,16 +216,20 @@ export async function addEvent(e) {
 /**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
- * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o
+ * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, allDay?: boolean, place?: string | null, onlineUrl?: string | null, key?: string, now: number }} o
  */
 export function occasion(o) {
-  const key = randomKey();
+  // One made for you by a switch has a key from where it came from, so every device makes the same one.
+  const key = o.key ?? randomKey();
   return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Items', k: key, v: {
     SourceID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
     'ItemBodies.ExternalID': `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
-    'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
+    'EventDetails.IsAllDay': o.allDay ? 1 : 0, 'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
   } }) };
 }
+
+/** The key of the occasion a switch makes from an item, the same on every device. @param {string} kind @param {string} originKey */
+export const occasionKey = (kind, originKey) => keyFor.item(`occasion:${kind}`, originKey);
 
 /* ------------------------------------------------------------------ what you do with items */
 
