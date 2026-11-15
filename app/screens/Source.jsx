@@ -20,6 +20,7 @@ import { checkSource } from '../checker.js';
 import { SPEEDS } from '../player.js';
 import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { ForumFacts } from '../ForumPage.jsx';
+import { AccountFacts } from '../AccountPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
@@ -81,7 +82,7 @@ export function SourceScreen() {
   };
   const checkNow = async () => {
     setChecking(true);
-    await checkSource({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: null, platformId: null, etag: null, modified: null,
+    await checkSource({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
       errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, boards: options.boards ?? null }).catch(() => null);
     setChecking(false);
   };
@@ -170,6 +171,7 @@ export function SourceScreen() {
         </label>
       </section>
       {section === 'events' && <CalendarFacts s={s} options={options} now={now} change={change} />}
+      {section === 'social' && <AccountFacts s={s} options={options} change={(o) => change(store.editSource(s.key, { options: o }))} />}
       {section === 'forums' && <ForumFacts s={s} options={options} change={(o) => change(store.editSource(s.key, { options: o }))} />}
       <section class="fr-setcard" aria-labelledby="src-rules">
         <h2 class="fr-setcard__title" id="src-rules">{t('frame.source.rules')}</h2>

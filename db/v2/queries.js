@@ -796,6 +796,19 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A source's threads as last stored, to see what grew when it's read again (8.3).
+  // One post, for its page (9.3).
+  'social.item': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
+        i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, i.IsSensitive AS sensitive, b.ExternalID AS externalId, b.Content AS content, b.Summary AS summary,
+        b.Media AS media, b.Language AS language, s.Key AS sourceKey, s.Name AS sourceName, s.Address AS sourceAddress, s.Platform AS platform,
+        d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
+        d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags
+      FROM Items i JOIN PostDetails d ON d.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Key = ?`,
+    tables: ['Items', 'PostDetails', 'ItemBodies', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   // A source's posts as last stored, to see whose counts or words moved (9.2).
   'checker.knownPosts': {
     sql: `SELECT b.ExternalID AS id, i.Title AS title, i.PublishedAt AS at, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies
@@ -906,7 +919,7 @@ export const QUERIES = {
   'source.page': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Address AS address, s.WebsiteURL AS website,
         s.Status AS status, s.Health AS health, s.CheckEveryMinutes AS checkEvery, s.LastFetchedAt AS lastFetchedAt, s.LastSuccessAt AS lastSuccessAt,
-        s.ErrorCount AS errors, s.Platform AS platform, s.BackCatalogCursor AS cursor, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
+        s.ErrorCount AS errors, s.Platform AS platform, s.PlatformID AS platformId, s.BackCatalogCursor AS cursor, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
         coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
         (SELECT max(i.PublishedAt) FROM Items i WHERE i.SourceID = s.ID) AS lastItemAt,
         (SELECT count(*) FROM Items i WHERE i.SourceID = s.ID AND i.PublishedAt >= ?2 - ${8 * 7 * DAY}) AS lastEightWeeks

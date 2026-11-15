@@ -25,6 +25,7 @@ import { EventsScreen } from './screens/Events.jsx';
 import { EventScreen } from './screens/Event.jsx';
 import { ForumsScreen } from './screens/Forums.jsx';
 import { ThreadScreen } from './screens/Thread.jsx';
+import { PostScreen } from './screens/Post.jsx';
 import { SocialScreen } from './screens/Social.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
@@ -82,7 +83,7 @@ function Screen() {
     case 'source': return <SourceScreen />;
     case 'item': {
       const sec = route.value.params.section;
-      return sec === 'articles' ? <ReaderScreen /> : sec === 'podcasts' ? <EpisodeScreen /> : sec === 'videos' ? <VideoScreen /> : sec === 'events' ? <EventScreen /> : sec === 'forums' ? <ThreadScreen /> : <Soon />;
+      return sec === 'articles' ? <ReaderScreen /> : sec === 'podcasts' ? <EpisodeScreen /> : sec === 'videos' ? <VideoScreen /> : sec === 'events' ? <EventScreen /> : sec === 'forums' ? <ThreadScreen /> : sec === 'social' ? <PostScreen /> : <Soon />;
     }
     default: return <Soon />;
   }
