@@ -628,3 +628,46 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-spark i { flex: 1; background: var(--accent-text); border-radius: 1px; }
 .fr-spark i.is-none { background: var(--rule-strong); }
 .fr-thread__also { display: block; }
+
+/* Social (R7) */
+.fr-badge--net { background: var(--accent-soft); color: var(--ink); }
+.fr-chip--small { padding: 0 8px; font-size: 0.75rem; min-height: 0; }
+.fr-warn-text { color: var(--warn); }
+.fr-post__handle { display: block; }
+.fr-timeline { display: grid; gap: 0; max-width: var(--reading-width); }
+.fr-timeline__fold { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 10px 12px; margin: 6px 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink-2); font-size: 0.9rem; }
+.fr-post-cardrow { border-bottom: 1px solid var(--rule); padding: 12px 0; display: grid; gap: 6px; }
+.fr-post-cardrow.is-read { opacity: 0.85; }
+.fr-post-boostline { margin: 0; }
+.fr-post-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fr-post-head__who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fr-post-head .fr-badge { margin-right: 0; }
+.fr-post-text { display: block; color: var(--ink); }
+.fr-post-text .sy-item-text p { margin: 0 0 6px; }
+.fr-post-cw { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-md); background: var(--warn-soft); color: var(--ink); text-align: start; }
+.fr-post-media { display: grid; gap: 4px; grid-template-columns: repeat(2, 1fr); max-width: 520px; }
+.fr-post-media.n1 { grid-template-columns: 1fr; }
+.fr-post-media.is-full { max-width: none; }
+.fr-post-media__item { position: relative; margin: 0; }
+.fr-post-media__item img { width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-2); display: block; }
+.fr-post-media.is-full .fr-post-media__item img { max-height: none; object-fit: contain; }
+.fr-post-media__alt { position: absolute; left: 6px; bottom: 6px; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.75); color: #fff; }
+.fr-post-media__alt.is-missing { background: rgba(0, 0, 0, 0.8); color: #ffd166; }
+.fr-post-media__play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
+.fr-post-poll { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-width: 420px; }
+.fr-post-poll__option { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: var(--radius-md); overflow: hidden; }
+.fr-post-poll__option i { position: absolute; inset: 0 auto 0 0; background: var(--accent-soft); z-index: 0; }
+.fr-post-poll__option span { position: relative; z-index: 1; }
+.fr-post-card { display: flex; gap: 10px; border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 8px; max-width: 520px; color: var(--ink); text-decoration: none; }
+.fr-post-card img { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius-sm); flex: none; }
+.fr-post-card__body { display: grid; gap: 2px; min-width: 0; }
+.fr-post-card__desc { color: var(--ink-2); font-size: 0.85rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fr-post-quote { margin: 0; border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 8px 12px; max-width: 520px; }
+.fr-post-quote p { margin: 0 0 4px; }
+.fr-post-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.fr-post-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.fr-post-counts { display: inline-flex; gap: 10px; font-size: 0.85rem; }
+.fr-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.fr-media-grid a { position: relative; display: block; aspect-ratio: 1; }
+.fr-media-grid img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md); background: var(--surface-2); }
+.fr-media-grid .fr-badge { position: absolute; top: 6px; left: 6px; }
