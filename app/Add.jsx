@@ -22,6 +22,7 @@ import { FollowShow, AddEpisode } from './AddPodcast.jsx';
 import { AddEvent } from './AddEvent.jsx';
 import { refreshEventDates } from './event-dates.js';
 import { isName, searchByName, youtubeFeedFor } from './name-search.js';
+import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -79,9 +80,11 @@ export async function followFound(f) {
     kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
     platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
   await library.change(s.changes);
-  const added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
+  let added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
   await noteChecked(s.key, f.result, now);
   if (f.section === 'events') await refreshEventDates().catch(() => 0);
+  // A YouTube channel starts with its newest 50, not only the feed's 15 (best effort).
+  if (f.section === 'videos' && youtubePlaylistOf(f.url)) added += (await loadYouTubeVideos({ key: s.key, name, address: f.url }, { now }).catch(() => ({ added: 0 }))).added;
   return { name, added, key: s.key, section: f.section };
 }
 

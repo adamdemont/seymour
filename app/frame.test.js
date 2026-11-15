@@ -119,6 +119,17 @@ function serveDist() {
       res.end(JSON.stringify({ results: url.searchParams.get('q')?.toLowerCase().includes('field') ? [{ url: `${here}/__site`, title: 'Field Notes', description: 'Notes from the field' }] : [] }));
       return;
     }
+    if (url.pathname === '/api/svc/youtube/list') {
+      const at = (/** @type {number} */ h) => Date.now() - h * 3600_000;
+      const v = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ hours, /** @type {number} */ duration) => ({ id, title, description: `About ${title}.`, publishedAt: at(hours), image: null, channel: 'Backyard Astronomy', duration, kind: null });
+      const known = url.searchParams.get('playlist') === 'UUbackyard0000000000000000';
+      const older = url.searchParams.get('page') === 'P2';
+      res.writeHead(known ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(!known ? '{"error":"not_found"}' : JSON.stringify(older
+        ? { videos: [v('vid00000006', 'My first telescope', 400, 300)], next: null, total: 6 }
+        : { videos: [v('vid00000001', 'Finding Andromeda', 1, 100), v('vid00000002', 'Cleaning a mirror', 2, 600), v('vid00000003', 'Quick tip', 3, 45), v('vid00000004', 'Saturn tonight', 50, 900), v('vid00000005', 'Comet season', 90, 1200)], next: 'P2', total: 6 }));
+      return;
+    }
     if (url.pathname === '/api/svc/youtube/channel') {
       const known = url.searchParams.get('handle')?.toLowerCase() === '@backyardastronomy' || url.searchParams.get('video') === 'vid00000001';
       res.writeHead(known ? 200 : 404, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -1157,7 +1168,7 @@ test('A playing video keeps its embed: saving where you are never reloads it (it
   await context.close();
 });
 
-test('YouTube in Add: a channel by its name from Videos, a name that isn’t a handle says so, and a video’s link finds its channel', { skip, timeout: 90_000 }, async () => {
+test('YouTube in Add: a channel by its name from Videos starts with its newest 50, its page loads older ones, a name that isn’t a handle says so, and a video’s link finds its channel', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/videos');
   // YouTube's own channel feed, answered as YouTube would (with CORS, so the fetch worker reads it directly).
   const channelFeed = await (await fetch(served.origin + '/__channel.xml')).text();
@@ -1173,8 +1184,20 @@ test('YouTube in Add: a channel by its name from Videos, a name that isn’t a h
   assert.match(await page.locator('dialog[open] .fr-named').innerText(), /YouTube · @BackyardAstronomy/);
   await page.locator('dialog[open] .fr-named button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Backyard Astronomy in Videos.")');
+  // It starts with the channel's newest 50 (here 5), not only the feed's 3.
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-vcard__title a:has-text("Comet season")');
+  assert.deepEqual(await entries(page, '.fr-vcard__title a'), ['Finding Andromeda', 'Cleaning a mirror', 'Saturn tonight', 'Comet season']);
+  // Its page loads older videos, then says every video is here.
+  await page.locator('.fr-vcard__title a', { hasText: 'Finding Andromeda' }).click();
+  await page.locator('a[href^="/videos/source/"]').first().click();
+  await page.locator('button', { hasText: 'Load older videos' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added 1 older video. Every video is here now.")');
+  assert.equal(await page.locator('button', { hasText: 'Load older videos' }).count(), 0);
+  await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-vcard__title a:has-text("My first telescope")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
   // A video's link: its channel is found, and it's already followed.
-  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
   await page.fill('dialog[open] input.fr-input', 'https://www.youtube.com/watch?v=vid00000001');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Backyard Astronomy") :text("Already following")');

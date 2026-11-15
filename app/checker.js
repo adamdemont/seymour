@@ -156,7 +156,8 @@ export const SHORT_SECONDS = 60;
  * @param {string | null} platform
  */
 export async function youtubeDetails(items, platform) {
-  const ids = items.map((i) => ({ i, v: videoIdOf(i, platform) })).filter((x) => x.v?.platform === 'YouTube');
+  // Entries that already know their length (from the list route) need no lookup.
+  const ids = items.filter((i) => !Number.isFinite(i.duration)).map((i) => ({ i, v: videoIdOf(i, platform) })).filter((x) => x.v?.platform === 'YouTube');
   for (let n = 0; n < ids.length; n += 50) {
     const batch = ids.slice(n, n + 50);
     try {

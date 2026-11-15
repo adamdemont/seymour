@@ -637,7 +637,7 @@ export const QUERIES = {
   'source.page': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Address AS address, s.WebsiteURL AS website,
         s.Status AS status, s.Health AS health, s.CheckEveryMinutes AS checkEvery, s.LastFetchedAt AS lastFetchedAt, s.LastSuccessAt AS lastSuccessAt,
-        s.ErrorCount AS errors, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
+        s.ErrorCount AS errors, s.Platform AS platform, s.BackCatalogCursor AS cursor, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
         coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
         (SELECT max(i.PublishedAt) FROM Items i WHERE i.SourceID = s.ID) AS lastItemAt,
         (SELECT count(*) FROM Items i WHERE i.SourceID = s.ID AND i.PublishedAt >= ?2 - ${8 * 7 * DAY}) AS lastEightWeeks
