@@ -82,3 +82,13 @@ Device checkpoint 6 comes after step 5.
   then stay as they were. Counting longer would sync a change for every post every check.
 - A Mastodon server that doesn't answer its API (or a Misskey one) is read by its feed
   for the rest of the session.
+- Connecting Mastodon registers Seymour with your server once (its app id kept on this
+  device with the sign-in) and signs in with PKCE. Bluesky takes an app password, swapped
+  at once for a session; the password itself is never kept. Every action goes straight
+  from the page to your server, never through Seymour's relay.
+- Bluesky has no bookmarks Seymour can use, so a Bluesky post offers Like, Repost and Reply;
+  Favorite stays Seymour's own on every network.
+- "Languages to show" is every language or this device's languages for now; a list you
+  pick can come later if you want it.
+- Add's name search asks Bluesky and mastodon.social. Other servers' directories wait,
+  since most of them answer only signed-in searches.

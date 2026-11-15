@@ -2248,6 +2248,105 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await context.close();
 });
 
+test('Social accounts: Mastodon signed in on its server, Bluesky with an app password; like, boost, reply and follow from Seymour; Disconnect; Social\'s settings', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/connections', { bypassCSP: true }); // for the accessibility checker's script
+  const json = (/** @type {any} */ body, status = 200) => ({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'link' }, body: JSON.stringify(body) });
+  /** @type {string[]} */ const did = [];
+  // A Mastodon server: Seymour registers, you sign in on its page, it sends you back with a code.
+  await context.route('https://home.example/**', async (/** @type {any} */ route) => {
+    const req = route.request();
+    const u = new URL(req.url());
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
+    if (u.pathname === '/api/v1/apps') { assert.equal(JSON.parse(req.postData()).redirect_uris, `${served.origin}/connect/social`); return route.fulfill(json({ client_id: 'cid', client_secret: 'csecret' })); }
+    if (u.pathname === '/oauth/authorize') {
+      assert.equal(u.searchParams.get('code_challenge_method'), 'S256');
+      return route.fulfill({ status: 302, headers: { location: `${u.searchParams.get('redirect_uri')}?code=thecode&state=${u.searchParams.get('state')}` } });
+    }
+    if (u.pathname === '/oauth/token') { const b = JSON.parse(req.postData()); assert.equal(b.code, 'thecode'); assert.ok(b.code_verifier); return route.fulfill(json({ access_token: 'mtoken' })); }
+    assert.equal(req.headers().authorization, 'Bearer mtoken', u.pathname);
+    if (u.pathname === '/api/v1/accounts/verify_credentials') return route.fulfill(json({ id: '77', acct: 'me', display_name: 'Me' }));
+    if (u.pathname === '/api/v2/search' && u.searchParams.get('type') === 'statuses') return route.fulfill(json({ statuses: [{ id: '900' }] }));
+    if (u.pathname === '/api/v2/search' && u.searchParams.get('type') === 'accounts') return route.fulfill(json({ accounts: [{ id: '55' }] }));
+    if (u.pathname === '/api/v1/accounts/77/following') return route.fulfill(json([{ acct: 'fern@other.example', display_name: 'Fern' }]));
+    if (u.pathname === '/oauth/revoke') return route.fulfill(json({}));
+    did.push(`${req.method()} ${u.pathname}${req.postData() ? ` ${req.postData()}` : ''}`);
+    return route.fulfill(json({ id: '1' }));
+  });
+  // Bluesky: the handle's account, where it's kept, a session for the app password.
+  await context.route('https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle**', (/** @type {any} */ route) => route.fulfill(json({ did: 'did:plc:me' })));
+  await context.route('https://plc.directory/did:plc:me', (/** @type {any} */ route) => route.fulfill(json({ service: [{ id: '#atproto_pds', type: 'AtprotoPersonalDataServer', serviceEndpoint: 'https://pds.example' }] })));
+  await context.route('https://pds.example/xrpc/**', (/** @type {any} */ route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
+    const m = new URL(req.url()).pathname.replace('/xrpc/', '');
+    if (m === 'com.atproto.server.createSession') { assert.equal(JSON.parse(req.postData()).password, 'abcd-efgh-ijkl-mnop'); return route.fulfill(json({ did: 'did:plc:me', handle: 'me.bsky.social', accessJwt: 'a1', refreshJwt: 'r1' })); }
+    did.push(`${m} ${JSON.parse(req.postData() ?? '{}').record?.$type ?? ''}`);
+    return route.fulfill(json({ uri: 'at://did:plc:me/x/1', cid: 'c' }));
+  });
+  await context.route('https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts**', (/** @type {any} */ route) => route.fulfill(json({ posts: [{ uri: 'at://did:plc:dee/app.bsky.feed.post/3x', cid: 'cid3x', record: { text: 'A heron' } }] })));
+  // Connect both.
+  await page.waitForSelector('h2:has-text("Your social accounts")');
+  await page.addScriptTag({ content: AXE });
+  const axe = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-settings__content'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
+  assert.deepEqual(axe.violations.map((/** @type {any} */ x) => `Connections: ${x.id}`), []);
+  await page.fill('input[aria-label="Your Mastodon server"]', '@me@home.example');
+  await page.locator('form.fr-connect button', { hasText: 'Sign in there' }).click();
+  await page.waitForURL(/\/settings\/connections$/);
+  await page.waitForSelector('[aria-label="Connected accounts"] .fr-rows__title:has-text("@me@home.example")');
+  await page.fill('input[aria-label="Your Bluesky handle"]', 'me.bsky.social');
+  await page.fill('input[aria-label="An app password"]', 'my-real-password');
+  await page.locator('form.fr-connect button', { hasText: 'Connect' }).click();
+  await page.waitForSelector('[role="alert"]:has-text("Use an app password")');
+  await page.fill('input[aria-label="An app password"]', 'abcd-efgh-ijkl-mnop');
+  await page.locator('form.fr-connect button', { hasText: 'Connect' }).click();
+  await page.waitForSelector('[aria-label="Connected accounts"] .fr-rows__title:has-text("@me.bsky.social")');
+  // Nothing of either sign-in is in the library.
+  const dump = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r)));
+  assert.ok(!/mtoken|a1|r1|abcd-efgh/.test(dump));
+  // Import who you follow on Mastodon.
+  await page.locator('[aria-label="Connected accounts"] li', { hasText: '@me@home.example' }).locator('button', { hasText: 'Import who you follow' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Following 1 account in Social.")');
+  // A post from each network: like, boost, bookmark and reply from Seymour.
+  const masto = await store.followSource({ section: 'Social', kind: 'Account', name: 'Cy', address: 'https://masto.example/@cy.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  const sky = await store.followSource({ section: 'Social', kind: 'Account', name: 'Dee', address: 'https://bsky.app/profile/dee.bsky.social/rss', format: 'RSS', platform: 'Bluesky', now: NOW });
+  const m1 = await store.storeFetched({ key: masto.key, section: 'Social' }, { externalId: 'https://masto.example/@cy/9', url: 'https://masto.example/@cy/9', title: 'Bom dia', content: '<p>Bom dia</p>', publishedAt: NOW, details: { Network: 'Mastodon', Account: '@cy@masto.example' } }, NOW);
+  const b1 = await store.storeFetched({ key: sky.key, section: 'Social' }, { externalId: 'at://did:plc:dee/app.bsky.feed.post/3x', url: 'https://bsky.app/profile/dee.bsky.social/post/3x', title: 'A heron', content: '<p>A heron</p>', publishedAt: NOW, details: { Network: 'Bluesky', Account: '@dee.bsky.social' } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...masto.changes, ...sky.changes, m1.change, b1.change]);
+  // Keep the network readers out of it: nothing's due.
+  await page.evaluate((ks) => /** @type {any} */ (window).seymour.library.deviceWrite(ks.map((k) => ({ table: 'Sources', key: k, values: { NextFetchAt: Date.now() + 86_400_000 } }))), [masto.key, sky.key]);
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/social/item/${encodeURIComponent(m1.key)}`);
+  await page.waitForSelector('.fr-post-page button:has-text("Bookmark")');
+  for (const a of ['Like', 'Boost', 'Bookmark']) {
+    await page.locator('.fr-post-page .fr-toolbar button', { hasText: a }).first().click();
+    await page.waitForSelector(`.fr-post-page .fr-toolbar button[aria-pressed="true"]:has-text("${a}")`);
+  }
+  await page.locator('.fr-post-page .fr-toolbar button', { hasText: 'Reply' }).click();
+  await page.fill('.fr-post-reply textarea', 'Bom dia!');
+  await page.locator('.fr-post-reply button', { hasText: 'Post reply' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Replied on Mastodon")');
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/social/item/${encodeURIComponent(b1.key)}`);
+  await page.waitForSelector('.fr-post-page h1:has-text("dee")');
+  assert.equal(await page.locator('.fr-post-page .fr-toolbar button', { hasText: 'Bookmark' }).count(), 0, 'Bluesky has no bookmarks for Seymour to use');
+  await page.locator('.fr-post-page .fr-toolbar button', { hasText: 'Like' }).click();
+  await page.waitForSelector('.fr-post-page .fr-toolbar button[aria-pressed="true"]:has-text("Like")');
+  // Follow an account there too, from its page.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/social/source/${encodeURIComponent(masto.key)}`);
+  await page.locator('button', { hasText: 'Follow on Mastodon too' }).click();
+  await page.waitForSelector('button:has-text("Following on Mastodon")');
+  assert.deepEqual(did, ['POST /api/v1/statuses/900/favourite', 'POST /api/v1/statuses/900/reblog', 'POST /api/v1/statuses/900/bookmark', // Mastodon's paths (its API's spelling)
+    'POST /api/v1/statuses {"status":"Bom dia!","in_reply_to_id":"900"}', 'com.atproto.repo.createRecord app.bsky.feed.like', 'POST /api/v1/accounts/55/follow']);
+  // Disconnect: gone from here.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/connections'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('[aria-label="Connected accounts"] li', { hasText: '@me.bsky.social' }).locator('button', { hasText: 'Disconnect' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('[aria-label="Connected accounts"] li').length === 1);
+  // Social's settings: the count beside it counts posts only, and the missing-alt marker goes.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, '/settings/sections');
+  await page.waitForSelector('.fr-setrow:has-text("Social: the count beside it")');
+  assert.equal(await page.locator('.fr-setrow', { hasText: 'Social:' }).count(), 7);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

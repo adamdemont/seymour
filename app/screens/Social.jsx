@@ -44,6 +44,9 @@ const opened = signal(/** @type {string[]} */ ([]));
 const shownAnyway = signal(/** @type {string[]} */ ([]));
 const uncapped = signal(/** @type {string[]} */ ([]));
 
+/** This device's languages, as two-letter codes: the ones Social shows when Settings says so. */
+const deviceLanguages = () => [...new Set((typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : ['en']).map((l) => String(l).slice(0, 2).toLowerCase()))];
+
 export const postPath = (/** @type {string} */ key) => `/social/item/${encodeURIComponent(key)}`;
 export const accountPath = (/** @type {string} */ key) => `/social/source/${encodeURIComponent(key)}`;
 const hashtagsOf = (/** @type {any} */ p) => { try { return /** @type {string[]} */ (JSON.parse(p.hashtags ?? '[]')) ?? []; } catch { return []; } };
@@ -74,13 +77,16 @@ export function Counts({ p }) {
 /** A post's pictures, each with its description, or a marker when it has none. @param {{ pictures: any[], full?: boolean }} props */
 export function Pictures({ pictures, full = false }) {
   if (!pictures.length) return null;
+  // The marker on a picture without a description, unless Settings turns it off.
+  const remind = pref('social.altReminder') !== false;
   return (
     <div class={`fr-post-media ${full ? 'is-full' : ''} n${Math.min(pictures.length, 4)}`}>
       {pictures.slice(0, full ? 20 : 4).map((m, i) => (
         <figure key={i} class="fr-post-media__item">
           <img src={m.url} alt={m.alt ?? ''} loading="lazy" referrerPolicy="no-referrer" />
           {m.video && <span class="fr-post-media__play" aria-hidden="true"><Icon name="play" /></span>}
-          {m.alt ? <span class="fr-post-media__alt" title={m.alt}>{t('frame.social.alt')}</span> : <span class="fr-post-media__alt is-missing">{t('frame.social.noAlt')}</span>}
+          {Boolean(m.alt) && <span class="fr-post-media__alt" title={m.alt}>{t('frame.social.alt')}</span>}
+          {!m.alt && remind && <span class="fr-post-media__alt is-missing">{t('frame.social.noAlt')}</span>}
         </figure>
       ))}
     </div>
@@ -433,7 +439,7 @@ export function SocialScreen() {
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const params = { unread: f.unread, favorites: f.favorites, mentions: f.mentions, network: f.network || null, source: f.source || null, kind: f.kind || null, cw: f.cw || null,
     lang: f.lang || null, hashtag: f.hashtag || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value,
-    boosts: pref('social.boosts') !== false, replies: pref('social.replies') !== false };
+    boosts: pref('social.boosts') !== false, replies: pref('social.replies') !== false, langs: pref('social.languages') === 'device' ? deviceLanguages() : null };
   const got = /** @type {any[] | undefined} */ (useQuery('social.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;

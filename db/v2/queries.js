@@ -143,7 +143,11 @@ export const QUERIES = {
   // journal isn't something to catch up on.
   'panel.sectionCounts': {
     sql: `SELECT lower(Section) AS section, Unread - CASE WHEN Section = 'Videos' THEN (SELECT count(*) FROM Items WHERE Section = 'Videos' AND Kind = 'Short' AND IsUnread) ELSE 0 END AS count
-        FROM TotalsSection WHERE Section NOT IN ('Events', 'Forums')
+        FROM TotalsSection WHERE Section NOT IN ('Events', 'Forums', 'Social')
+      -- Social: unread posts, or only posts (no boosts or replies; Settings, Sections, Social).
+      UNION ALL SELECT 'social', count(*) FROM Items i WHERE i.Section = 'Social' AND i.IsUnread
+        AND (coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'social.badge'), 'unread') <> 'posts' OR i.Kind NOT IN ('Boost', 'Reply'))
+        HAVING count(*) > 0
       -- Forums: unread threads, or only the ones you follow (Settings, Sections, Forums).
       UNION ALL SELECT 'forums', count(*) FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID
         WHERE i.Section = 'Forums' AND i.IsUnread AND (t.FollowedAt IS NOT NULL
@@ -614,6 +618,8 @@ export const QUERIES = {
           AND (?9 IS NULL OR b.Language = ?9 OR b.Language LIKE ?9 || '-%')
           AND (?10 IS NULL OR EXISTS (SELECT 1 FROM json_each(d.Hashtags) h WHERE h.value = ?10))
           AND (?11 = 0 OR d.MentionsYou)
+          -- Settings' languages to show: a post with none is shown.
+          AND (?14 IS NULL OR b.Language IS NULL OR lower(substr(b.Language, 1, 2)) IN (SELECT value FROM json_each(?14)))
           -- An account's switches: its boosts, its replies (Settings' defaults when it has none).
           AND (i.Kind <> 'Boost' OR coalesce(json_extract(s.Options, '$.boosts'), ?12) = 1)
           AND (i.Kind <> 'Reply' OR coalesce(json_extract(s.Options, '$.replies'), ?13) = 1)
@@ -625,7 +631,7 @@ export const QUERIES = {
     tables: ['Items', 'PostDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
     bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
       p.network || null, p.cw || null, p.lang || null, p.hashtag ? String(p.hashtag).replace(/^#/, '').toLowerCase() : null, p.mentions ? 1 : 0,
-      p.boosts === false ? 0 : 1, p.replies === false ? 0 : 1],
+      p.boosts === false ? 0 : 1, p.replies === false ? 0 : 1, Array.isArray(p.langs) && p.langs.length ? JSON.stringify(p.langs) : null],
     shape: 'rows',
   },
   // The heading's counts.
