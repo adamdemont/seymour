@@ -79,14 +79,14 @@ export function FollowForum({ onClose, onThread }) {
       if (!forums.length && !sites.length) setError('noNames');
     } finally { setBusy(false); }
   };
-  const followNamed = async (/** @type {string} */ url) => {
+  const followNamed = async (/** @type {string} */ url, /** @type {string} */ name) => {
     setBusy(true);
     try {
       const r = await fetchFeed({ url, fresh: true });
       if (!r.ok || !r.feed) { setError('unreachable'); return; }
       const at_ = r.finalUrl ?? url;
       const platform = forumOf(at_, r.feed);
-      setDone(await followForum({ url: at_, feed: r.feed, result: r, platform, name: forumName(r.feed.title || new URL(at_).hostname), boards: [] }, null));
+      setDone(await followForum({ url: at_, feed: r.feed, result: r, platform: platform ?? null, name: name || forumName(r.feed.title) || new URL(at_).hostname, boards: [] }, null));
     } catch (e) { console.error('Add a forum', e); setError('unreachable'); } finally { setBusy(false); }
   };
   if (done) {
@@ -168,7 +168,7 @@ export function FollowForum({ onClose, onThread }) {
                   <p class="fr-rows__title">{f.name}</p>
                   <p class="fr-rows__meta">{[f.by, f.about, f.count ? t('frame.addForum.members', { n: f.count }) : null].filter(Boolean).join(' · ')}</p>
                 </div>
-                <button type="button" class="fr-btn fr-btn--primary" disabled={busy} onClick={() => followNamed(f.url)}>{t('frame.add.follow')}</button>
+                <button type="button" class="fr-btn fr-btn--primary" disabled={busy} onClick={() => followNamed(f.url, f.name)}>{t('frame.add.follow')}</button>
               </li>
             ))}
           </ul>

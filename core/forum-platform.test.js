@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, searchAddress, searchResults, givesOf, threadOfPost, threadTitle, postsByThread, historyAddress, historyItems } from './forum-platform.js';
+import { forumOf, forumName, forumFeedGuesses, discourseBoards, isReddit, looksLikeThread, searchAddress, searchResults, givesOf, communitiesNamed, khorosBoard, threadOfPost, threadTitle, postsByThread, historyAddress, historyItems } from './forum-platform.js';
 
 test('a forum by its feed\'s address, by what made it, or by its items being threads', () => {
   const none = { items: [] };
@@ -29,6 +29,7 @@ test('Reddit is refused; a forum\'s name leaves out what its feed calls the list
   assert.equal(forumName('Woodworkers | Recent threads'), 'Woodworkers');
   assert.equal(forumName('Latest topics'), 'Latest topics', 'a name that is only that stays');
   assert.equal(forumName('Hacker News: Front Page'), 'Hacker News: Front Page');
+  assert.equal(forumName('Recent Questions - Server Fault'), 'Server Fault', 'Stack Exchange’s way');
 });
 
 test('where forum software keeps its feed, from any address on the site', () => {
@@ -93,4 +94,16 @@ test('a forum\'s history a page at a time, named as its feed names its threads',
   const l = historyItems('Lemmy', { posts: [{ post: { id: 9, name: 'Older', published: '2026-01-01T00:00:00Z' }, creator: { name: 'kit' }, counts: { comments: 4 } }] }, 'https://lemmy.world/feeds/c/selfhosted.xml');
   assert.deepEqual(l.items.map((i) => [i.externalId, i.extra['slash:comments']]), [['https://lemmy.world/post/9', '4']]);
   assert.equal(l.more, false);
+});
+
+test('companies\' own communities by name, and a Khoros community\'s boards from its addresses', () => {
+  assert.deepEqual(communitiesNamed('Microsoft').map((c) => c.name), ['Microsoft Tech Community']);
+  assert.deepEqual(communitiesNamed('excel').map((c) => c.name), ['Microsoft Tech Community']);
+  assert.deepEqual(communitiesNamed('micro').map((c) => c.name), ['Microsoft Tech Community']);
+  assert.deepEqual(communitiesNamed('server'), []);
+  assert.equal(forumOf('https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', { items: [] }), 'Khoros');
+  assert.equal(forumName('rss.livelink.threads-in-node'), '', 'a template name is no name');
+  assert.equal(khorosBoard('https://techcommunity.microsoft.com/t5/windows-11/quot-something-went-wrong-quot/m-p/4567443#M52361'), 'Windows 11');
+  assert.equal(khorosBoard('https://techcommunity.microsoft.com/t5/azure-database-support-blog/lessons-learned-562/ba-p/4567476'), 'Azure Database Support Blog');
+  assert.equal(khorosBoard('https://forum.example/t/a/1'), null);
 });

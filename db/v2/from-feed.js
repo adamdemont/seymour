@@ -9,6 +9,7 @@
 
 import { icalMoment, knownZone } from '../../core/recurrence.js';
 import { dateInText } from '../../core/event-text.js';
+import { khorosBoard } from '../../core/forum-platform.js';
 
 /** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
 /** @typedef {import('./store.js').Fetched} Fetched */
@@ -160,7 +161,7 @@ export function threadFrom(p, o) {
   return {
     ...common(p, o),
     kind: 'Thread',
-    details: { Forum: o.forum ?? null, Board: p.categories[0] ?? null, Replies: replies, LastActivityAt: p.updatedAt ?? (p.publishedAt || o.now) },
+    details: { Forum: o.forum ?? null, Board: p.categories[0] ?? khorosBoard(p.url) ?? null, Replies: replies, LastActivityAt: p.updatedAt ?? (p.publishedAt || o.now) },
   };
 }
 

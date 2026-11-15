@@ -1302,6 +1302,10 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
 
 test('Add by name: a blog found by its name then its feed, a show by its name followed straight away, and a name with nothing', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
+  // The forum searches the main Add asks too, answering that they have nothing.
+  for (const host of ['https://api.stackexchange.com/**', 'https://hn.algolia.com/**', 'https://lemmy.world/**']) {
+    await context.route(host, (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"items":[],"communities":[],"nbHits":0}' }));
+  }
   await page.locator('.fr-panel button[aria-label="Add"]').click();
   await page.fill('dialog[open] input.fr-input', 'nothing like it');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
@@ -1843,7 +1847,22 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await context.route('https://api.stackexchange.com/2.3/sites**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
     items: [{ name: 'Server Fault', site_url: 'https://serverfault.com', audience: 'system and network administrators', site_type: 'main_site' }, { name: 'Meta Server Fault', site_url: 'https://meta.serverfault.com', site_type: 'meta_site' }] }) }));
   await context.route('https://lemmy.world/api/v3/search**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
-    communities: [{ community: { name: 'selfhosted', title: 'Selfhosted', actor_id: 'https://lemmy.world/c/selfhosted' }, counts: { subscribers: 50000 } }] }) }));
+    communities: [
+      { community: { name: 'selfhosted', title: 'Selfhosted', actor_id: 'https://lemmy.world/c/selfhosted' }, counts: { subscribers: 50000 } },
+      { community: { name: 'selfhosted', title: 'Selfhosted', actor_id: 'https://lemmy.ml/c/selfhosted' }, counts: { subscribers: 900 } },
+      { community: { name: 'servers', title: 'Servers', actor_id: 'https://lemmy.world/c/servers' }, counts: { subscribers: 400 } },
+      { community: { name: 'serverhumor', title: 'Server humor', actor_id: 'https://lemmy.world/c/serverhumor' }, counts: { subscribers: 300 } },
+      { community: { name: 'serverless', title: 'Serverless', actor_id: 'https://lemmy.world/c/serverless' }, counts: { subscribers: 200 } },
+      { community: { name: 'tinyserver', title: 'Tiny server', actor_id: 'https://lemmy.world/c/tinyserver' }, counts: { subscribers: 3 } },
+    ] }) }));
+  await context.route('https://api.stackexchange.com/2.3/tags**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+    items: [{ name: 'sql-server', count: 330000 }, { name: 'server-rarely', count: 12 }] }) }));
+  await context.route('https://serverfault.com/feeds', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: { 'access-control-allow-origin': '*' },
+    body: `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Recent Questions - Server Fault</title><id>https://serverfault.com/feeds</id><entry><id>https://serverfault.com/q/1</id><title>Why isn't cron running?</title><link href="https://serverfault.com/questions/1/why"/><updated>${new Date().toISOString()}</updated></entry></feed>` }));
+  await context.route('https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' },
+    body: `<?xml version="1.0"?><rss version="2.0"><channel><title>rss.livelink.threads-in-node</title><link>https://techcommunity.microsoft.com/</link><item><title>Something went wrong on Windows 11 update</title>`
+      + `<link>https://techcommunity.microsoft.com/t5/windows-11/something-went-wrong-on-windows-11-update/m-p/4567443#M52361</link><guid>https://techcommunity.microsoft.com/t5/windows-11/something-went-wrong-on-windows-11-update/m-p/4567443#M52361</guid><pubDate>${new Date().toUTCString()}</pubDate><description>It fails.</description></item></channel></rss>` }));
+  await context.route('https://hn.algolia.com/api/v1/search_by_date**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ nbHits: 1200, hits: [] }) }));
   // From its home page: the feed it names, the platform, its boards (not the staff-only one) and its latest threads.
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
@@ -1904,8 +1923,29 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.fill('dialog[open] input.fr-input', 'server');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Server Fault"):has-text("Stack Exchange · system and network administrators")');
-  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Selfhosted"):has-text("!selfhosted@lemmy.world · 50,000 members")');
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Selfhosted"):has-text("Lemmy · !selfhosted@lemmy.world · 50,000 members")');
   assert.equal(await page.locator('dialog[open] .fr-rows__row', { hasText: 'Meta Server Fault' }).count(), 0, 'not a site’s meta site');
+  // A few from each place, in order; Lemmy's same community on another server once, three at most, none nearly empty.
+  assert.deepEqual(await entries(page, 'dialog[open] [aria-labelledby="fr-named-forums"] .fr-rows__title'),
+    ['Server Fault', 'Stack Overflow questions tagged sql-server', 'Hacker News stories about server', 'Selfhosted', 'Servers', 'Server humor']);
+  // A company's own community: a name like Microsoft finds Microsoft Tech Community first.
+  await page.fill('dialog[open] input.fr-input', 'Microsoft');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] [aria-labelledby="fr-named-forums"] .fr-rows__row:first-child:has-text("Microsoft Tech Community"):has-text("techcommunity.microsoft.com")');
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'Microsoft Tech Community' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Microsoft Tech Community in Forums.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-forums-table tbody tr:has-text("Something went wrong on Windows 11 update"):has-text("Windows 11")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
+  // The main Add finds forums by name too.
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.fill('dialog[open] input.fr-input', 'server');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] #fr-named-forums-main');
+  await page.locator('dialog[open] [aria-labelledby="fr-named-forums-main"] .fr-rows__row', { hasText: 'Server Fault' }).locator('button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("Following Server Fault in Forums.")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
