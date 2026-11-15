@@ -103,7 +103,8 @@ test('companies\' own communities by name, and a Khoros community\'s boards from
   assert.deepEqual(communitiesNamed('server').map((c) => c.name), ['ServeTheHome Forums']);
   assert.deepEqual(communitiesNamed('Home Assistant').map((c) => c.name), ['Home Assistant Community']);
   assert.equal(communitiesNamed('linux').length, 5, 'five at most');
-  assert.equal(communitiesNamed('apple')[0].name, 'Apple Support Communities', 'its own name first');
+  assert.equal(communitiesNamed('arch linux')[0].name, 'Arch Linux Forums', 'its own name first');
+  assert.equal(communitiesNamed('apple')[0].feed, 'https://forums.macrumors.com/forums/-/index.rss', 'checked: followed at once');
   assert.equal(communitiesNamed('jellyfin')[0].feed, undefined, 'looked on when chosen');
   assert.equal(communitiesNamed('plex')[0].feed, 'https://forums.plex.tv/latest.rss', 'Discourse: its feed at once');
   assert.equal(forumOf('https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', { items: [] }), 'Khoros');
