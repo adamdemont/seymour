@@ -350,3 +350,36 @@ test('Forums: a thread in two feeds, or cross-posted on one platform, shows once
   const ups = d.ops.query('forums.list', { now: NOW }).find((r) => r.key === one.key);
   assert.deepEqual(JSON.parse(ups.activity), [0, 0, 0, 1, 0, 0, 2]);
 });
+
+test('Social: one row a post, newest first; an account\'s boosts and replies by its switches; kinds, warnings, hashtags; a cross-post once, also on the other network', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: 'https://social.example/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  const sky = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada on Bluesky', address: 'https://bsky.app/profile/ada.example/rss', format: 'RSS', platform: 'Bluesky', now: NOW });
+  d.change([...ada.changes, ...sky.changes]);
+  const post = (/** @type {any} */ src, /** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago, /** @type {any} */ more = {}) =>
+    store.storeFetched({ key: src.key, section: 'Social' }, { externalId: id, title, publishedAt: NOW - ago, kind: more.kind ?? 'Post', url: more.url ?? null,
+      details: { Network: src === ada ? 'Mastodon' : 'Bluesky', Account: '@ada', ContentWarning: more.cw ?? null, Hashtags: more.tags ?? null, BoostedBy: more.boostedBy ?? null } }, NOW);
+  const all = await Promise.all([
+    post(ada, 'p1', 'Tiles at dawn', 1000, { kind: 'Photo', tags: ['lisbon'] }),
+    post(ada, 'p2', 'A boost of Kit', 2000, { kind: 'Boost', boostedBy: '@ada' }),
+    post(ada, 'p3', 'Replying to Kit', 3000, { kind: 'Reply' }),
+    post(ada, 'p4', 'Election talk', 4000, { cw: 'Politics' }),
+    post(ada, 'p5', 'New blog post', 5000, { kind: 'Link', url: 'https://ada.example/post' }),
+    post(sky, 'b1', 'New blog post', 4500, { kind: 'Link', url: 'https://ada.example/post' }),
+  ]);
+  d.change(all.map((x) => x.change));
+  const list = (/** @type {any} */ p = {}) => d.ops.query('social.list', p).map((r) => r.title);
+  assert.deepEqual(list(), ['Tiles at dawn', 'A boost of Kit', 'Replying to Kit', 'Election talk', 'New blog post']);
+  assert.equal(d.ops.query('social.list', {}).find((r) => r.title === 'New blog post').alsoOn, 'Ada on Bluesky', 'the same link on two networks: once');
+  assert.deepEqual(list({ kind: 'posts' }), ['Tiles at dawn', 'Election talk', 'New blog post']);
+  assert.deepEqual(list({ kind: 'media' }), ['Tiles at dawn']);
+  assert.deepEqual(list({ cw: 'only' }), ['Election talk']);
+  assert.deepEqual(list({ hashtag: '#Lisbon' }), ['Tiles at dawn']);
+  assert.deepEqual(list({ network: 'Bluesky' }), [], 'the Bluesky copy folded into the first');
+  d.change(store.editSource(ada.key, { options: { boosts: false } }));
+  assert.deepEqual(list(), ['Tiles at dawn', 'Replying to Kit', 'Election talk', 'New blog post'], 'its boosts switched off');
+  assert.deepEqual(list({ replies: false }), ['Tiles at dawn', 'Election talk', 'New blog post'], 'replies off by default (Settings)');
+  assert.deepEqual(d.ops.query('social.totals', {}), { items: 6, unread: 6, accounts: 2, networks: 2 });
+  assert.deepEqual(d.ops.query('social.facets', {}).filter((r) => r.facet === 'hashtag').map((r) => r.value), ['lisbon']);
+  assert.equal(d.ops.query('social.unreadKeys', { source: sky.key }).length, 1);
+});

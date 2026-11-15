@@ -65,6 +65,24 @@ export const EVENT_SORT = /** @type {Record<string, string>} */ ({
   duration: 'coalesce(d.EndsAt - d.StartsAt, 0)',
 });
 
+export const SOCIAL_SORT = /** @type {Record<string, string>} */ ({
+  when: 'i.PublishedAt',
+  account: "coalesce(s.Name, d.Account) COLLATE NOCASE",
+  network: 'd.Network',
+  likes: 'coalesce(d.Likes, 0)',
+  boosts: 'coalesce(d.Boosts, 0)',
+  replies: 'coalesce(d.Replies, 0)',
+});
+/** What each Kind filter keeps, as SQL on PostDetails' row and the item's Kind. */
+const SOCIAL_KIND = /** @type {Record<string, string>} */ ({
+  posts: "i.Kind NOT IN ('Boost', 'Reply')",
+  noboosts: "i.Kind <> 'Boost'",
+  noreplies: "i.Kind <> 'Reply'",
+  media: "i.Kind IN ('Photo', 'Video')",
+  links: "i.Kind = 'Link'",
+  polls: "i.Kind = 'Poll'",
+});
+
 export const FORUM_SORT = /** @type {Record<string, string>} */ ({
   activity: 'coalesce(t.LastActivityAt, i.PublishedAt)',
   new: 'max(t.Replies - t.RepliesRead, 0)',
@@ -569,6 +587,81 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // ------------------------------------------------------------------ Social
+  // One row a post (modules/social.md, 9.2): unread and newest first; an account's boosts
+  // or replies left out when its switches say so (its options).
+  'social.list': {
+    sql: (p) => {
+      const dir = p.asc ? 'ASC' : 'DESC';
+      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
+          i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
+          s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, json_extract(s.Options, '$.cap') AS cap,
+          d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
+          d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags, d.MentionsYou AS mentionsYou, c.Name AS category,
+          (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+          (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN PostDetails od ON od.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
+            WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID > i.ID AND o.StoryHash = i.StoryHash AND i.StoryHash IS NOT NULL AND od.Network <> d.Network) AS alsoOn,
+          count(*) OVER () AS shown
+        FROM Items i JOIN PostDetails d ON d.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+          LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        WHERE i.Section = 'Social' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
+          AND (?7 IS NULL OR d.Network = ?7) AND ${SOCIAL_KIND[p.kind] ?? '1'}
+          AND (?8 IS NULL OR (?8 = 'only' AND d.ContentWarning IS NOT NULL) OR (?8 = 'none' AND d.ContentWarning IS NULL))
+          AND (?9 IS NULL OR b.Language = ?9 OR b.Language LIKE ?9 || '-%')
+          AND (?10 IS NULL OR EXISTS (SELECT 1 FROM json_each(d.Hashtags) h WHERE h.value = ?10))
+          AND (?11 = 0 OR d.MentionsYou)
+          -- An account's switches: its boosts, its replies (Settings' defaults when it has none).
+          AND (i.Kind <> 'Boost' OR coalesce(json_extract(s.Options, '$.boosts'), ?12) = 1)
+          AND (i.Kind <> 'Reply' OR coalesce(json_extract(s.Options, '$.replies'), ?13) = 1)
+          -- The same post on two networks you follow shows once, from the first, "also on" the other.
+          AND NOT EXISTS (SELECT 1 FROM Items o JOIN PostDetails od ON od.ItemID = o.ID WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID < i.ID
+            AND i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND od.Network <> d.Network)
+        ORDER BY ${SOCIAL_SORT[p.sort] ?? SOCIAL_SORT.when} ${dir}, i.ID ${dir} LIMIT ?5`;
+    },
+    tables: ['Items', 'PostDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+      p.network || null, p.cw || null, p.lang || null, p.hashtag ? String(p.hashtag).replace(/^#/, '').toLowerCase() : null, p.mentions ? 1 : 0,
+      p.boosts === false ? 0 : 1, p.replies === false ? 0 : 1],
+    shape: 'rows',
+  },
+  // The heading's counts.
+  'social.totals': {
+    sql: `SELECT count(*) AS items, coalesce(sum(i.IsUnread), 0) AS unread, count(DISTINCT i.SourceID) AS accounts, count(DISTINCT d.Network) AS networks
+      FROM Items i JOIN PostDetails d ON d.ItemID = i.ID WHERE i.Section = 'Social' AND NOT i.InTrash`,
+    tables: ['Items', 'PostDetails'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // The accounts, hashtags, feeds and lists you follow, with their networks and unread posts.
+  'social.accounts': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.Platform AS platform, s.SourceKind AS kind, s.PlatformID AS handle,
+        CASE WHEN s.Status = 'Muted' THEN 0 ELSE coalesce(x.Unread, 0) END AS unread
+      FROM Sources s LEFT JOIN TotalsSource x ON x.SourceID = s.ID
+      WHERE s.Section = 'Social' AND s.TrashedAt IS NULL ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Sources', 'TotalsSource'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // The networks, languages and most used hashtags among your posts, for the filters.
+  'social.facets': {
+    sql: `SELECT 'network' AS facet, d.Network AS value, count(*) AS n FROM Items i JOIN PostDetails d ON d.ItemID = i.ID WHERE i.Section = 'Social' AND NOT i.InTrash GROUP BY d.Network
+      UNION ALL SELECT 'language', b.Language, count(*) FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.Section = 'Social' AND NOT i.InTrash AND b.Language IS NOT NULL GROUP BY b.Language
+      UNION ALL SELECT * FROM (SELECT 'hashtag', h.value, count(*) AS n FROM Items i JOIN PostDetails d ON d.ItemID = i.ID, json_each(d.Hashtags) h
+        WHERE i.Section = 'Social' AND NOT i.InTrash GROUP BY h.value ORDER BY n DESC LIMIT 40)`,
+    tables: ['Items', 'PostDetails', 'ItemBodies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Unread posts, for Mark all read: in one account or all.
+  'social.unreadKeys': {
+    sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID WHERE i.Section = 'Social' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.source || null],
+    shape: 'rows',
+  },
+
   // ------------------------------------------------------------------ Forums
   // One row a thread, never a reply (modules/forums.md): unread first by last activity,
   // followed threads above the rest when sorted by activity or new replies (8.1, 8.2.1).

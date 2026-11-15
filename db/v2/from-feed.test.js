@@ -87,8 +87,29 @@ test('an article, a thread and a post', () => {
   assert.deepEqual(threadFrom(t, { now: NOW, forum: 'Self-Hosted Forum' }).details, { Forum: 'Self-Hosted Forum', Board: 'Show and tell', Replies: 19, LastActivityAt: NOW });
   const s = parseFeed(rss('<item><guid>p1</guid><link>https://social.example/@ada/1</link><category>lisbon</category><description>&lt;p&gt;Tiles at dawn #Azulejos&lt;/p&gt;</description></item>')).items[0];
   const post = postFrom(s, { now: NOW, network: 'Mastodon', account: '@ada@social.example' });
-  assert.deepEqual(post.details, { Network: 'Mastodon', Account: '@ada@social.example', Hashtags: ['lisbon', 'azulejos'], HasAltText: false });
+  assert.deepEqual(post.details, { Network: 'Mastodon', Account: '@ada@social.example', BoostedBy: null, Conversation: null, Boosts: null, Likes: null, Replies: null,
+    ContentWarning: null, Hashtags: ['lisbon', 'azulejos'], HasAltText: false, MentionsYou: false });
   assert.equal(post.author, '@ada@social.example');
+  assert.equal(post.kind, 'Post');
+});
+
+test('a post\'s parts from a network\'s own answer: a boost under its author, a reply, a quote, a poll, a link card, counts and a content warning', () => {
+  const o = { now: NOW, network: 'Mastodon', account: '@ada@social.example' };
+  const base = (/** @type {any} */ v) => ({ externalId: 'x', url: 'https://social.example/@kit/9', name: 'Hello', author: 'Ada', publishedAt: NOW, updatedAt: null, summary: null, content: '<p>Hello</p>',
+    image: null, enclosure: null, categories: [], startTime: null, endTime: null, allDay: false, location: null, duration: null, commentsUrl: null, transcriptUrl: null, chaptersUrl: null, extra: {}, ...v });
+  const boost = /** @type {any} */ (postFrom(base({ repostOf: { kind: 'boost', author: 'Kit', handle: '@kit@other.example', url: 'https://other.example/@kit/9', at: NOW - 1000 },
+    details: { post: { handle: '@ada@social.example', counts: { boosts: 3, likes: 12, replies: 2 } } } }), o));
+  assert.deepEqual([boost.kind, boost.author, boost.details.Account, boost.details.BoostedBy, boost.details.Likes], ['Boost', 'Kit', '@kit@other.example', '@ada@social.example', 12]);
+  const reply = /** @type {any} */ (postFrom(base({ thread: 'root-1', details: { post: { handle: '@ada@social.example', replyTo: { handle: '@kit@other.example', url: 'https://other.example/@kit/1' } } } }), o));
+  assert.deepEqual([reply.kind, reply.details.Conversation, reply.media], ['Reply', 'root-1', [{ kind: 'reply', handle: '@kit@other.example', url: 'https://other.example/@kit/1', text: null }]]);
+  const self = /** @type {any} */ (postFrom(base({ details: { post: { replyTo: { handle: '@ada@social.example', self: true } } } }), o));
+  assert.equal(self.kind, 'Post', 'a thread of your own is posts, not replies');
+  const quote = /** @type {any} */ (postFrom(base({ repostOf: { kind: 'quote', author: 'Kit', handle: '@kit', url: 'https://q.example/1', at: null, text: 'Quoted' } }), o));
+  assert.equal(quote.kind, 'Quote');
+  const poll = /** @type {any} */ (postFrom(base({ details: { post: { cw: 'Politics', poll: { options: ['Yes', 'No'], closes: NOW + 1000 } } } }), o));
+  assert.deepEqual([poll.kind, poll.details.ContentWarning, poll.media[0].options], ['Poll', 'Politics', [{ title: 'Yes', votes: null }, { title: 'No', votes: null }]]);
+  const card = /** @type {any} */ (postFrom(base({ media: [{ url: 'https://img.example/1.jpg', alt: 'Tiles' }], details: { post: { lang: 'pt', card: { url: 'https://news.example/a', title: 'A story' } } } }), o));
+  assert.deepEqual([card.kind, card.language, card.details.HasAltText, card.media.length], ['Photo', 'pt', true, 2]);
 });
 
 test('mapped entries store and sync like any other', async () => {

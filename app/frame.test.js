@@ -290,6 +290,25 @@ function serveDist() {
       res.end(rss('Hacker News: Front Page', `<item><title>A tiny web server in C</title><link>https://tinyserver.example/</link><guid isPermaLink="false">https://news.ycombinator.com/item?id=101</guid><pubDate>${new Date(Date.now() - 3_600_000).toUTCString()}</pubDate><comments>https://news.ycombinator.com/item?id=101</comments><description>&lt;a href="https://news.ycombinator.com/item?id=101"&gt;Comments&lt;/a&gt;</description></item>`));
       return;
     }
+    if (url.pathname === '/__tile.png') {
+      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
+      res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
+      return;
+    }
+    if (url.pathname === '/@ada.rss') {
+      // A Mastodon account's feed: its posts with their pictures, descriptions and hashtags.
+      const here = `http://${req.headers.host}`;
+      const pic = (/** @type {string} */ alt) => `<media:content url="${here}/__tile.png?${encodeURIComponent(alt || 'none')}" type="image/png" medium="image">${alt ? `<media:description type="plain">${alt}</media:description>` : ''}</media:content>`;
+      const item = (/** @type {number} */ n, /** @type {string} */ words, /** @type {number} */ hoursAgo, /** @type {string} */ extra) => `<item><guid isPermaLink="true">https://social.example/@ada/${n}</guid>`
+        + `<link>https://social.example/@ada/${n}</link><pubDate>${new Date(Date.now() - hoursAgo * 3_600_000).toUTCString()}</pubDate><description>&lt;p&gt;${words}&lt;/p&gt;</description>${extra}</item>`;
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Ada</title><link>https://social.example/@ada</link><description>Public posts from @ada@social.example</description>`
+        + item(3, 'Tiles at dawn on the stairway #Lisbon', 1, `${pic('Blue and white tiles on a stairway')}${pic('')}<category>lisbon</category>`)
+        + item(2, 'Story time is back on Saturdays at 10.', 3, '')
+        + item(1, 'Sunlight through the tram window this morning.', 26, `${pic('A yellow tram in low sun')}`)
+        + '</channel></rss>');
+      return;
+    }
     if (url.pathname === '/__forum/latest.rss') {
       const here = `http://${req.headers.host}`;
       // A Discourse forum's latest topics, each with its reply count and board.
@@ -2003,10 +2022,45 @@ test('Keeping threads current: a board\'s feed of posts grouped back into its th
   await context.close();
 });
 
+test('Social: an account\'s posts as rows, a timeline of cards with their pictures and descriptions, hashtags to filter by, the media grid, a muted hashtag folded, Mark all read', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/social');
+  await page.waitForSelector('.fr-empty__title:has-text("No accounts yet")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/@ada.rss');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Ada")');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-social-table tbody tr:nth-child(3)');
+  assert.deepEqual(await entries(page, '.fr-social-table tbody th a'), ['Tiles at dawn on the stairway #Lisbon', 'Story time is back on Saturdays at 10.', 'Sunlight through the tram window this morning.']);
+  assert.match(await page.locator('.fr-social-table tbody tr').first().innerText(), /Masto[\s\S]*Mastodon/);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /3 unread · 1 account on 1 networks/);
+  // The timeline: each picture with its description, or a marker when it has none.
+  await page.locator('.fr-seg button[aria-label="Timeline"]').click();
+  await page.waitForSelector('.fr-post-cardrow:first-child img[alt="Blue and white tiles on a stairway"]');
+  assert.equal(await page.locator('.fr-post-cardrow').first().locator('.fr-post-media__alt.is-missing').count(), 1);
+  await page.locator('.fr-post-cardrow').first().locator('.fr-post-tags button', { hasText: '#lisbon' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-post-cardrow').length === 1);
+  await page.selectOption('.fr-chips select[aria-label="Hashtags"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-post-cardrow').length === 3);
+  // Media: the posts with pictures.
+  await page.locator('.fr-seg button[aria-label="Media"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-media-grid li').length === 2);
+  // A muted hashtag folds its posts to one line.
+  await page.locator('.fr-seg button[aria-label="Timeline"]').click();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addMutedWord({ phrase: '#lisbon', now: Date.now() }).changes);
+  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “#lisbon” · Ada")');
+  await page.locator('.fr-head button', { hasText: 'Mark all read' }).click();
+  await page.waitForSelector('.fr-empty__title:has-text("You’re caught up")');
+  await page.waitForSelector('[role="status"]:has-text("Marked 3 posts read")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2014,6 +2068,28 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
       await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
       if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
+      if (path === '/social') {
+        const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+        const posts = await Promise.all([
+          ['s1', 'Tiles at dawn #lisbon', 'Photo', null, [{ url: `${served.origin}/__tile.png?a`, alt: 'Blue tiles' }, { url: `${served.origin}/__tile.png?b`, alt: null }]],
+          ['s2', 'Election talk', 'Post', 'Politics', null],
+          ['s3', 'Which day?', 'Poll', null, [{ kind: 'poll', options: [{ title: 'Saturday', votes: 3 }, { title: 'Sunday', votes: 1 }], votes: 4, closes: NOW + 86_400_000 }]],
+        ].map(([id, title, kind, cw, media], i) => store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: String(id), title: String(title), kind: String(kind), content: `<p>${title}</p>`,
+          media, publishedAt: NOW - i * 3600_000, details: { Network: 'Mastodon', Account: '@ada@social.example', ContentWarning: cw, Hashtags: i ? null : ['lisbon'], Boosts: 2, Likes: 5, Replies: 1 } }, NOW)));
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, ...posts.map((x) => x.change)]);
+        await page.waitForSelector(width === 1280 ? '.fr-social-table' : '.fr-post-cardrow');
+        if (width === 1280) {
+          await page.addScriptTag({ content: AXE });
+          for (const v of ['Timeline', 'Media', 'By account', 'Conversations']) {
+            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+            await page.waitForTimeout(200);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Social ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+          await page.waitForSelector('.fr-social-table');
+        }
+      }
       if (path === '/forums') {
         const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
         const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },

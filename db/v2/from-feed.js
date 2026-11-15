@@ -10,6 +10,7 @@
 import { icalMoment, knownZone } from '../../core/recurrence.js';
 import { dateInText } from '../../core/event-text.js';
 import { khorosBoard } from '../../core/forum-platform.js';
+import { mediaOf, postKind } from '../../core/social-post.js';
 
 /** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
 /** @typedef {import('./store.js').Fetched} Fetched */
@@ -181,19 +182,47 @@ export function threadGrew(was, f) {
   return { ...f, details: { ...d, Replies: replies, LastActivityAt: activity, IsSolved: solved } };
 }
 
-/** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, network: string, account: string }} o @returns {Fetched} */
+/**
+ * A social post (modules/social.md, 9.2): its words, pictures and the parts only posts have
+ * (a link's card, a poll, the post it quotes or boosts, whom it replies to; core/social-post.js),
+ * its kind, counts, content warning, hashtags and conversation. A boost is listed under the
+ * account that wrote the post, "boosted by" the one you follow.
+ * @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string, network: string, account: string }} o @returns {Fetched}
+ */
 export function postFrom(p, o) {
   const f = common(p, o);
+  const post = /** @type {any} */ (p.details?.post ?? {});
   const text = `${f.summary ?? ''}${f.content ?? ''}`;
   // Mastodon's and others' feeds list hashtags as categories; the text carries the rest.
-  const tags = new Set(p.categories.map((c) => c.replace(/^#/, '').toLowerCase()));
+  const tags = new Set(p.categories.map((c) => c.replace(/^#/, '').toLowerCase()).filter(Boolean));
   for (const m of plain(text).matchAll(/(?:^|\s)#([\p{L}\p{N}_]{2,64})/gu)) tags.add(m[1].toLowerCase());
-  const media = f.media ?? [];
+  const pictures = /** @type {any[]} */ (f.media ?? []).filter((m) => !m.kind);
+  const repost = /** @type {any} */ (p.repostOf ?? null);
+  const poll = post.poll && Array.isArray(post.poll.options) ? { kind: 'poll', options: post.poll.options.map((/** @type {any} */ x) => (typeof x === 'string' ? { title: x, votes: null } : { title: String(x?.title ?? ''), votes: Number.isFinite(x?.votes) ? x.votes : null })).filter((/** @type {any} */ x) => x.title),
+    votes: Number.isFinite(post.poll.votes) ? post.poll.votes : null, closes: post.poll.closes ?? null } : null;
+  const x = /** @type {import('../../core/social-post.js').Extras} */ ({
+    pictures,
+    card: post.card?.url ? { kind: 'card', url: post.card.url, title: post.card.title ?? null, description: post.card.description ?? null, image: post.card.image ?? null } : null,
+    poll: /** @type {any} */ (poll),
+    quote: repost?.kind === 'quote' ? { ...repost, kind: 'quote' } : null,
+    boost: repost?.kind === 'boost' ? { ...repost, kind: 'boost' } : null,
+    replyTo: post.replyTo && !post.replyTo.self ? { kind: 'reply', handle: post.replyTo.handle ?? null, url: post.replyTo.url ?? null, text: post.replyTo.text ?? null } : null,
+  });
+  const boost = x.boost;
+  const counts = post.counts ?? {};
+  const n = (/** @type {unknown} */ v) => (Number.isFinite(v) ? /** @type {number} */ (v) : null);
+  const media = mediaOf(x);
   return {
     ...f,
-    author: f.author ?? o.account,
-    kind: media.length ? 'Photo' : /<a\b/i.test(text) ? 'Link' : 'Post',
-    details: { Network: o.network, Account: o.account, Hashtags: tags.size ? [...tags] : null, HasAltText: media.length > 0 && media.every((/** @type {any} */ m) => m.alt) },
+    author: boost ? boost.author ?? f.author ?? o.account : f.author ?? o.account,
+    kind: postKind(x),
+    media: media.length ? media : null,
+    language: post.lang ?? null,
+    details: {
+      Network: o.network, Account: boost ? boost.handle ?? o.account : post.handle ?? o.account, BoostedBy: boost ? post.handle ?? f.author ?? o.account : null,
+      Conversation: p.thread ?? null, Boosts: n(counts.boosts), Likes: n(counts.likes), Replies: n(counts.replies), ContentWarning: post.cw ?? null,
+      Hashtags: tags.size ? [...tags] : null, HasAltText: pictures.length > 0 && pictures.every((m) => m.alt), MentionsYou: false,
+    },
   };
 }
 
