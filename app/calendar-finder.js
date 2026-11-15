@@ -38,15 +38,15 @@ export async function findCalendars(site, { limit = 3 } = {}) {
   const page = await fetchPage({ url: site });
   const base = page.finalUrl ?? site;
   const first = page.ok && page.html ? calendarCandidates(page.html, base) : { direct: [], pages: [], guesses: [] };
-  await Promise.all(first.direct.slice(0, 4).map(tryFeed));
-  // Its events pages, then the usual addresses.
+  // What the page names and the usual addresses, together; then its events pages.
+  /** @type {string[]} */ let guesses = [];
+  try { guesses = calendarCandidates('', base).guesses; } catch { /* not a web address */ }
+  await Promise.all([...first.direct.slice(0, 4), ...guesses].map(tryFeed));
+  // Its events pages too, even when a usual address answered: the calendar they name is its own.
   for (const next of first.pages) {
-    if (found.length) break;
+    if (found.length >= limit) break;
     const p = await fetchPage({ url: next });
     if (p.ok && p.html) await Promise.all(calendarCandidates(p.html, p.finalUrl ?? next).direct.slice(0, 4).map(tryFeed));
-  }
-  if (!found.length) {
-    try { await Promise.all(calendarCandidates('', base).guesses.map(tryFeed)); } catch { /* not a web address */ }
   }
   return found;
 }
@@ -91,6 +91,6 @@ export async function sitesByName(q) {
   };
   for (const p of [...(plain?.results ?? []), ...(places?.results ?? [])]) add(p.name, p.url, p.where ?? null, 'places');
   for (const s of marginalia?.results ?? []) add(s.title, s.url, null, 'sites');
-  const credit = places?.results?.length || plain?.results?.length ? places?.credit ?? plain?.credit ?? null : null;
+  const credit = sites.some((x) => x.from === 'places') ? 'places' : null;
   return { sites: sites.slice(0, 8), credit, answered: Boolean(places || marginalia || plain) };
 }

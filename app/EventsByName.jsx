@@ -77,7 +77,7 @@ export function EventsByName({ q, busy, quiet = false, following, onFollow, onDo
         </section>
       )}
       {phase === 'done' && !found.length && !quiet && <p class="fr-error" role="alert">{down ? t('frame.add.error.searchDown') : t('frame.eventsByName.none')}</p>}
-      {credit && <p class="fr-hint fr-named__credit">{t('frame.eventsByName.credit', { credit })}</p>}
+      {credit && <p class="fr-hint fr-named__credit">{t('frame.eventsByName.credit')}</p>}
     </div>
   );
 }

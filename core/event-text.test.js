@@ -15,4 +15,10 @@ test('Trumba\'s way, and others', () => {
   assert.deepEqual(dateInText('Saturday, November 21, 2026 (all day)'), { startsAt: Date.UTC(2026, 10, 21), endsAt: null, allDay: true });
   assert.deepEqual(dateInText('Monday, November 16, 2026, noon'), { startsAt: at(2026, 11, 16, 12), endsAt: null, allDay: false });
   assert.equal(dateInText('Posted by the city about the November budget'), null);
+  // CivicPlus: its own elements joined, and its description's "Event date: … Event Time: …".
+  assert.deepEqual(dateInText(' November 17, 2026 , 04:30 PM - 05:30 PM, Redmond, WA 98052'), { startsAt: at(2026, 11, 17, 16, 30), endsAt: at(2026, 11, 17, 17, 30), allDay: false });
+  assert.deepEqual(dateInText('<strong>Event date:</strong> November 17, 2026 <br><strong>Event Time: </strong>04:30 PM - 05:30 PM<br>'), { startsAt: at(2026, 11, 17, 16, 30), endsAt: at(2026, 11, 17, 17, 30), allDay: false });
+  // Several days, each with the same hours; several whole days.
+  assert.deepEqual(dateInText('November 12, 2026 - November 15, 2026, 10:00 AM - 06:00 PM'), { startsAt: at(2026, 11, 12, 10), endsAt: at(2026, 11, 15, 18), allDay: false });
+  assert.deepEqual(dateInText('December 26, 2026 – January 2, 2027'), { startsAt: Date.UTC(2026, 11, 26), endsAt: Date.UTC(2027, 0, 3), allDay: true });
 });
