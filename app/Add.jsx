@@ -85,7 +85,7 @@ export async function followFound(f) {
   if (f.section === 'events') await refreshEventDates().catch(() => 0);
   // A YouTube channel starts with its newest 50, not only the feed's 15 (best effort).
   if (f.section === 'videos' && youtubePlaylistOf(f.url)) added += (await loadYouTubeVideos({ key: s.key, name, address: f.url }, { now }).catch(() => ({ added: 0 }))).added;
-  return { name, added, key: s.key, section: f.section };
+  return { name, added, key: s.key, section: f.section, items: f.feed.items?.length ?? 0 };
 }
 
 /**
@@ -149,7 +149,7 @@ export function AddSheet() {
   const [phase, setPhase] = useState(/** @type {'idle' | 'finding' | 'found' | 'done'} */ ('idle'));
   const [error, setError] = useState(/** @type {string | null} */ (null));
   const [found, setFound] = useState(/** @type {Found[]} */ ([]));
-  const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string } | null} */ (null));
+  const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
   const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event'} */ ('feed'));
@@ -269,7 +269,7 @@ export function AddSheet() {
       {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">
           <p class="fr-sheet__lead">{t('frame.add.done', { name: done.name, section: t(`frame.section.${done.section}`) })}</p>
-          <p class="fr-hint">{t('frame.add.came', { n: done.added })}</p>
+          <p class="fr-hint">{done.section === 'events' && !done.added && done.items ? t('frame.add.noDates') : t('frame.add.came', { n: done.added })}</p>
           <div class="fr-toolbar">
             <button type="button" class="fr-btn fr-btn--primary" onClick={close}>{t('frame.add.close')}</button>
             <button type="button" class="fr-btn" onClick={reset}>{t('frame.add.another')}</button>

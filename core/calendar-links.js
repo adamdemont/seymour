@@ -30,6 +30,11 @@ export function calendarAddress(raw) {
     }
     return null;
   }
+  // Trumba publishes each calendar as RSS and as iCal; iCal carries the times and places.
+  if (host === 'trumba.com') {
+    const name = /^\/calendars\/([\w.-]+?)(?:\.(?:rss|xml|json|ics|csv))?$/i.exec(u.pathname)?.[1];
+    if (name) return { url: `https://www.trumba.com/calendars/${name}.ics` };
+  }
   if (host === 'meetup.com') {
     const group = u.pathname.split('/').filter(Boolean)[0];
     if (group && !['find', 'topics', 'cities', 'apps', 'help', 'login', 'register', 'lp', 'pro'].includes(group.toLowerCase())) return { url: `https://www.meetup.com/${group}/events/ical/` };

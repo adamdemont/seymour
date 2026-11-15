@@ -54,6 +54,13 @@ test('an event: start, end, time zone, place, repeats, and "free" only when it s
   const more = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:u2\r\nSUMMARY:Talk\r\nDTSTART:20261120T190000Z\r\nSTATUS:CANCEL\u004cED\r\nORGANIZER;CN=Harbor Club:mailto:club@example.org\r\nGEO:37.8;-122.4\r\nDESCRIPTION:Join at https://us02web.zoom.us/j/123456 please\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
   const c = /** @type {any} */ (eventFrom(parseFeed(more).items[0], { now: NOW })).details;
   assert.deepEqual([c.Status, c.Organizer, c.Latitude, c.Longitude, c.OnlineURL], ['Canceled', 'Harbor Club', 37.8, -122.4, 'https://us02web.zoom.us/j/123456']);
+  // An RSS calendar's item, its date in its words.
+  const rss = '<?xml version="1.0"?><rss version="2.0"><channel><title>City</title><item><guid>t1</guid><title>Litter patrol</title><description>Sunday, November 15, 2026, 8:45&amp;nbsp;&amp;ndash;&amp;nbsp;11am&lt;br/&gt;Green Lake</description></item><item><guid>t2</guid><title>No date</title><description>Ask us</description></item></channel></rss>';
+  const items = parseFeed(rss).items;
+  const fromRss = /** @type {any} */ (eventFrom(items[0], { now: NOW })).details;
+  assert.equal(fromRss.StartsAt, new Date(2026, 10, 15, 8, 45).getTime());
+  assert.equal(fromRss.EndsAt, new Date(2026, 10, 15, 11).getTime());
+  assert.equal(eventFrom(items[1], { now: NOW }), null);
   const linkPlace = /** @type {any} */ (eventFrom(parseFeed(more.replace('GEO:37.8;-122.4\r\n', 'LOCATION:https://meet.example/abc\r\n')).items[0], { now: NOW })).details;
   assert.deepEqual([linkPlace.Place, linkPlace.OnlineURL], [null, 'https://meet.example/abc']);
 });
