@@ -9,6 +9,7 @@ import { t } from '@core/catalog.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { GROUPS, SETTINGS } from '../settings-list.js';
+import { SocialAccounts } from '../SocialAccounts.jsx';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { MutedWords } from '../MutedWords.jsx';
@@ -93,7 +94,7 @@ export function SettingsScreen() {
   } else {
     content = (
       <>
-        <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />
+        {group === 'connections' ? <SocialAccounts /> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
       </>
     );

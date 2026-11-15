@@ -38,5 +38,12 @@ export const SETTINGS = [
   { key: 'forums.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'followed'] },
   { key: 'forums.markRead', group: 'sections', kind: 'select', fallback: 'last', options: ['last', 'open'] },
   { key: 'forums.quietAfter', group: 'sections', kind: 'select', fallback: 30, options: [0, 7, 14, 30, 90] },
+  { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'social.replies', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'social.cap', group: 'sections', kind: 'select', fallback: 0, options: [0, 3, 5, 10, 20] },
+  { key: 'social.altReminder', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'social.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'posts'] },
+  { key: 'social.languages', group: 'sections', kind: 'select', fallback: 'all', options: ['all', 'device'] },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

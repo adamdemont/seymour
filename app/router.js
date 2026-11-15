@@ -19,6 +19,7 @@ export let openedBare = false;
 /** The screen patterns, first match wins. ":name" takes one path segment; ":section" a content section. */
 const PATTERNS = [
   ['/home', 'home'],
+  ['/connect/social', 'connectSocial'],
   ['/search', 'search'],
   ['/saved', 'saved'],
   ['/saved/notes', 'savedNotes'],

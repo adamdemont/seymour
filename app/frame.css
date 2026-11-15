@@ -689,3 +689,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-social-ticks .fr-rows { max-height: 50vh; overflow: auto; }
 .fr-social-not { margin-top: 14px; }
 .fr-social-not ul { margin: 6px 0; padding-inline-start: 18px; }
+.fr-connect { flex-wrap: wrap; }
+.fr-connect__fields { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fr-connect__fields .fr-input { width: 13rem; max-width: 100%; }
+.fr-post-reply { display: grid; gap: 6px; max-width: 620px; }
+.fr-post-reply textarea { width: 100%; resize: vertical; font: inherit; }

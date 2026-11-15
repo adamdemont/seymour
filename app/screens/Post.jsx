@@ -22,6 +22,7 @@ import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { conversationOf, editsOf } from '../social-reader.js';
+import { connectedNetworks, actOn, ACTS, SocialRefused } from '../social-accounts.js';
 import { PostBadges, Counts, Pictures, Poll, LinkCard, Quoted, Warned, keepPost, accountPath } from './Social.jsx';
 
 const hashtagsOf = (/** @type {any} */ x) => { try { return /** @type {string[]} */ (JSON.parse(x.hashtags ?? '[]')) ?? []; } catch { return []; } };
@@ -83,6 +84,12 @@ export function PostScreen() {
   const x = /** @type {any} */ (useQuery('social.item', { key }).result.value);
   const [convo, setConvo] = useState(/** @type {{ posts: any[], editedAt: number | null, history: boolean } | null | undefined} */ (undefined));
   const [versions, setVersions] = useState(/** @type {{ at: number, html: string }[] | null} */ (null));
+  const [nets, setNets] = useState(/** @type {Set<string>} */ (new Set()));
+  const [done, setDone] = useState(/** @type {Set<string>} */ (new Set()));
+  const [replying, setReplying] = useState(false);
+  const [reply, setReply] = useState('');
+  const [acting, setActing] = useState('');
+  useEffect(() => { connectedNetworks().then(setNets).catch(() => 0); }, []);
 
   // Opening a post reads it; it stays in the list it came from under Unread.
   useEffect(() => { if (x?.key) { keepPost(x.key); if (!x.readAt) library.change(store.markRead(x.key, Date.now())); } }, [x?.key]);
@@ -91,6 +98,8 @@ export function PostScreen() {
     let gone = false;
     setConvo(undefined);
     setVersions(null);
+    setDone(new Set());
+    setReplying(false);
     conversationOf({ network: x.network, url: x.url, externalId: x.externalId }).then((c) => { if (!gone) setConvo(c); }).catch(() => { if (!gone) setConvo(null); });
     return () => { gone = true; };
   }, [x?.key]);
@@ -117,6 +126,17 @@ export function PostScreen() {
     say(t('frame.post.addedEvent', { when: exact(date.startsAt) }));
   };
   const network = x.network ?? '';
+  // With your account on its network connected, Like, Boost, Bookmark and Reply happen from here.
+  const mine = nets.has(network) ? ACTS[network] ?? [] : [];
+  const act = async (/** @type {'like' | 'boost' | 'bookmark' | 'reply'} */ a, text = '') => {
+    setActing(a);
+    try {
+      await actOn({ network, url: x.url, externalId: x.externalId }, a, text);
+      setDone(new Set([...done, a]));
+      if (a === 'reply') { setReplying(false); setReply(''); }
+      say(t(`frame.post.did.${a}`, { network }));
+    } catch (e) { say(t(`frame.connect.error.${e instanceof SocialRefused ? e.code : 'unreachable'}`)); } finally { setActing(''); }
+  };
   return (
     <article class="fr-screen fr-post-page" aria-labelledby="fr-title">
       {x.boostedBy && <p class="fr-hint fr-post-boostline">{`↻ ${t('frame.social.boostedBy', { who: x.boostedBy })}`}</p>}
@@ -131,8 +151,14 @@ export function PostScreen() {
         </p>
       </header>
       <div class="fr-toolbar">
-        {x.url && (/** @type {const} */ (['like', 'boost', 'reply'])).map((a) => (
+        {!mine.length && x.url && (/** @type {const} */ (['like', 'boost', 'reply'])).map((a) => (
           <a key={a} class="fr-btn fr-btn--quiet" href={x.url} {...out} title={t('frame.post.onNetwork', { network })}><Icon name={a === 'reply' ? 'forums' : a === 'boost' ? 'social' : 'saved'} />{t(`frame.post.${a}`)}</a>
+        ))}
+        {mine.map((a) => (
+          <button key={a} type="button" class="fr-btn fr-btn--quiet" aria-pressed={a === 'reply' ? replying : done.has(a)} disabled={Boolean(acting) || (a !== 'reply' && done.has(a))}
+            onClick={() => (a === 'reply' ? setReplying(!replying) : act(/** @type {any} */ (a)))}>
+            <Icon name={a === 'reply' ? 'forums' : a === 'boost' ? 'social' : a === 'bookmark' ? 'saved' : 'check'} />{t(`frame.post.${a}`)}
+          </button>
         ))}
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favoritedAt)} onClick={() => library.change(store.favorite(x.key, x.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { library.change(store.markRead(x.key, x.readAt ? null : Date.now())); if (x.readAt) navigate('/social'); }}>
@@ -142,7 +168,17 @@ export function PostScreen() {
         {x.url && <a class="fr-btn fr-btn--quiet" href={x.url} {...out}><Icon name="ext" />{t('frame.post.openOn', { network })}</a>}
       </div>
       <p class="sy-visually-hidden" id="fr-post-task-soon">{t('frame.thread.addTaskSoon')}</p>
-      <p class="sy-visually-hidden">{t('frame.post.actsHelp', { network })}</p>
+      {!mine.length && <p class="sy-visually-hidden">{t('frame.post.actsHelp', { network })}</p>}
+      {replying && (
+        <form class="fr-post-reply" onSubmit={(e) => { e.preventDefault(); if (reply.trim()) act('reply', reply.trim()); }}>
+          <textarea class="fr-input" rows={3} value={reply} aria-label={t('frame.post.replyAs', { network })} placeholder={t('frame.post.replyPlaceholder', { who: x.account ?? '' })}
+            onInput={(e) => setReply(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} />
+          <div class="fr-toolbar">
+            <button type="submit" class="fr-btn fr-btn--primary" disabled={acting === 'reply' || !reply.trim()}>{t('frame.post.send')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setReplying(false)}>{t('frame.post.cancel')}</button>
+          </div>
+        </form>
+      )}
       {extras.replyTo && <p class="fr-hint">{extras.replyTo.url ? <a class="fr-link" href={extras.replyTo.url} {...out}>{t('frame.social.replyingTo', { who: extras.replyTo.handle ?? '' })}</a> : t('frame.social.replyingTo', { who: extras.replyTo.handle ?? '' })}</p>}
       <div class="fr-post-page__body">
         <Warned p={x}>

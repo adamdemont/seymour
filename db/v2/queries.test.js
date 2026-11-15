@@ -382,4 +382,14 @@ test('Social: one row a post, newest first; an account\'s boosts and replies by 
   assert.deepEqual(d.ops.query('social.totals', {}), { items: 6, unread: 6, accounts: 2, networks: 2 });
   assert.deepEqual(d.ops.query('social.facets', {}).filter((r) => r.facet === 'hashtag').map((r) => r.value), ['lisbon']);
   assert.equal(d.ops.query('social.unreadKeys', { source: sky.key }).length, 1);
+  // Settings' languages: a post in another language leaves; one that doesn't say stays.
+  const pt = await store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: 'p6', title: 'Bom dia', publishedAt: NOW - 500, language: 'pt-BR', details: { Network: 'Mastodon', Account: '@ada' } }, NOW);
+  d.change([pt.change]);
+  assert.deepEqual(list({ langs: ['en'] }), ['Tiles at dawn', 'Replying to Kit', 'Election talk', 'New blog post']);
+  assert.deepEqual(list({ langs: ['en', 'pt'] })[0], 'Bom dia');
+  // The count beside Social: unread posts, or posts only.
+  const count = () => d.ops.query('panel.sectionCounts', { now: NOW, todayEnd: NOW }).find((r) => r.section === 'social')?.count;
+  assert.equal(count(), 7);
+  d.change([{ o: 'put', t: 'Settings', k: 'social.badge', v: { SettingValue: JSON.stringify('posts'), CreatedAt: NOW } }]);
+  assert.equal(count(), 5, 'no boosts or replies');
 });

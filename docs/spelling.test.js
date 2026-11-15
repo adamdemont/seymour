@@ -31,6 +31,8 @@ test('the repository uses American spelling', () => {
     const rel = relative(root, path);
     if (IGNORE_FILES.has(rel)) continue;
     readFileSync(path, 'utf8').split('\n').forEach((line, i) => {
+      // An outside API's own name for something (Mastodon's "favourite"), marked as such.
+      if (/\(its API's spelling\)/.test(line)) return;
       const m = line.match(BRITISH);
       if (m) found.push(`${rel}:${i + 1}: ${m[0]}`);
     });
