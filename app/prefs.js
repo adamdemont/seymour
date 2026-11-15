@@ -22,6 +22,8 @@ export const DEVICE_DEFAULTS = {
   'videos.view': 'grid', // Videos: grid, table, list or by channel on this device
   'podcasts.view': 'auto', // Podcasts: table, list or by show on this device
   'articles.columns': ['source', 'published', 'time'], // Articles: the table's columns after Title, on this device
+  'events.view': 'auto', // Events: table or agenda on this device; auto = a table on a wide screen, the agenda on a phone
+  'events.columns': ['when', 'where', 'source'], // Events: the table's columns after Title, on this device
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
 

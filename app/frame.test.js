@@ -87,6 +87,14 @@ function serveDist() {
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
+    if (url.pathname === '/__calendar.ics') {
+      // Noon UTC on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
+      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setUTCHours(hour, 0, 0, 0); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
+      res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Harbor Astronomy Club\r\n${ev('story', 'Story time', `DTSTART:${day(1)}\r\nDTEND:${day(1, 13)}\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\n`)}${ev('party', 'Star party', `DTSTART:${day(3, 23)}\r\nDTEND:${day(4, 1)}\r\nLOCATION:Harbor Point\r\nDESCRIPTION:Free\\, bring a chair\r\n`)}${ev('tokyo', 'Live from Tokyo', `DTSTART;TZID=Asia/Tokyo:${day(5).slice(0, 8)}T090000\r\nLOCATION:Online\r\n`)}${ev('sale', 'Old book sale', `DTSTART:${day(-5)}\r\nDTEND:${day(-5, 14)}\r\nLOCATION:Parkside Library\r\n`)}END:VCALENDAR\r\n`);
+      return;
+    }
     if (url.pathname === '/__channel.xml') {
       const entry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/watch?v=${id}"/><published>${new Date(Date.now() - ago).toISOString()}</published><media:group><media:description>About ${title}.</media:description></media:group></entry>`;
       res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
@@ -1159,10 +1167,50 @@ test('YouTube in Add: a channel by its name from Videos, a name that isn’t a h
   await context.close();
 });
 
+test('Events: a calendar\'s dates soonest first, a weekly series on each of its dates, the filters, Past, and the agenda by day', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  await page.waitForSelector('.fr-empty__title:has-text("No events yet")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody tr:nth-child(5)');
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Story time', 'Star party', 'Live from Tokyo', 'Story time', 'Story time']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /5 coming up/);
+  assert.match(await page.locator('.fr-events-table tbody tr').nth(1).innerText(), /Harbor Point/);
+  assert.match(await page.locator('.fr-events-table tbody tr').first().innerText(), /Tomorrow/);
+  assert.equal(await page.locator('.fr-events-table tbody tr').first().locator('[aria-label="Repeats"]').count(), 1);
+  // Free only; search; then everything again.
+  await page.locator('button', { hasText: 'Free only' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Star party']);
+  await page.locator('button', { hasText: 'Free only' }).click();
+  await page.fill('input[aria-label="Search events, places, organizers"]', 'tokyo');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  await page.fill('input[aria-label="Search events, places, organizers"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 5);
+  // Past: what's already happened, latest first.
+  await page.locator('button', { hasText: 'Past' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Old book sale']);
+  await page.locator('button', { hasText: 'Upcoming only' }).click();
+  // The agenda: a heading for each day.
+  await page.locator('button[aria-label="Agenda"]').click();
+  await page.waitForSelector('.fr-agenda__day');
+  assert.equal(await page.locator('.fr-agenda__day').count(), 5);
+  assert.match(await page.locator('.fr-agenda__day').first().innerText(), /Story time/);
+  // The panel counts the next seven days' events.
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

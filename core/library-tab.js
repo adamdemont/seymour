@@ -369,6 +369,8 @@ export class Library {
   change(/** @type {LocalChange[]} */ changes) { return this.request('change', { changes }, { write: true }); }
   /** Columns that stay on this device. */
   deviceWrite(/** @type {{ table: string, key: string, values: Record<string, unknown> }[]} */ writes) { return this.request('deviceWrite', { writes }, { write: true }); }
+  /** The dates events happen on, worked out on this device (EventDates). */
+  eventDates(/** @type {{ item: string, dates: [number, number | null][] }[]} */ writes) { return this.request('eventDates', { writes }, { write: true }); }
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logEvent', { code, params, extra }, { write: true }); }
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logProblem', { code, params, extra }, { write: true }); }
   logClear(/** @type {string} */ signal, /** @type {any} */ extra) { return this.request('logClear', { signal, extra }, { write: true }); }
