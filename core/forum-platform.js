@@ -280,19 +280,71 @@ export function historyItems(platform, json, address) {
 }
 
 /**
- * Companies' own communities, found by name (8.6): the forums a search of Stack Exchange
- * and Lemmy can't know, each with the feed of its newest threads and the words that find it.
+ * Communities found by name (8.6): the big forums a search of Stack Exchange and Lemmy can't
+ * know, companies' own and the busiest independent ones, with the words that find each. A
+ * Discourse forum's feed is always at /latest.rss, so it's followed at once; any other is
+ * looked on when chosen (its page names its feed, or its software keeps one where Seymour
+ * looks), so one that has stopped publishing a feed says so rather than failing silently.
+ * @type {{ name: string, site: string, feed?: string, platform?: string, words: string[] }[]}
  */
 export const COMMUNITIES = [
-  { name: 'Microsoft Tech Community', by: 'techcommunity.microsoft.com', platform: 'Khoros', url: 'https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community',
+  { name: 'Microsoft Tech Community', site: 'https://techcommunity.microsoft.com/', feed: 'https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', platform: 'Khoros',
     words: ['microsoft', 'windows', 'office', 'microsoft 365', 'azure', 'teams', 'excel', 'sharepoint', 'intune', 'outlook', 'exchange', 'sql server', 'entra', 'defender', 'onedrive'] },
+  ...[
+    ['Home Assistant Community', 'https://community.home-assistant.io/', ['home assistant', 'smart home', 'home automation']],
+    ['SmartThings Community', 'https://community.smartthings.com/', ['smartthings', 'smart home', 'samsung']],
+    ['Obsidian Forum', 'https://forum.obsidian.md/', ['obsidian', 'notes', 'note taking']],
+    ['Python Discourse', 'https://discuss.python.org/', ['python', 'programming']],
+    ['Rust Users Forum', 'https://users.rust-lang.org/', ['rust', 'programming']],
+    ['OpenAI Developer Community', 'https://community.openai.com/', ['openai', 'chatgpt', 'gpt', 'ai']],
+    ['Cloudflare Community', 'https://community.cloudflare.com/', ['cloudflare', 'dns', 'web hosting']],
+    ['Docker Community Forums', 'https://forums.docker.com/', ['docker', 'containers']],
+    ['Pi-hole Discourse', 'https://discourse.pi-hole.net/', ['pi-hole', 'pihole', 'ad blocking', 'dns']],
+    ['Plex Forum', 'https://forums.plex.tv/', ['plex', 'media server']],
+    ['TrueNAS Community', 'https://forums.truenas.com/', ['truenas', 'nas', 'zfs', 'storage']],
+    ['Level1Techs Forum', 'https://forum.level1techs.com/', ['level1techs', 'level1', 'homelab', 'linux', 'pc']],
+    ['Ubuntu Discourse', 'https://discourse.ubuntu.com/', ['ubuntu', 'linux']],
+    ['Fedora Discussion', 'https://discussion.fedoraproject.org/', ['fedora', 'linux']],
+    ['NixOS Discourse', 'https://discourse.nixos.org/', ['nixos', 'nix', 'linux']],
+    ['Mozilla Discourse', 'https://discourse.mozilla.org/', ['mozilla', 'firefox', 'thunderbird']],
+    ["Let's Encrypt Community", 'https://community.letsencrypt.org/', ["let's encrypt", 'letsencrypt', 'ssl', 'certificates']],
+    ['Bitwarden Community', 'https://community.bitwarden.com/', ['bitwarden', 'passwords', 'password manager']],
+    ['Blender Artists', 'https://blenderartists.org/', ['blender', '3d', 'animation']],
+    ['Godot Forum', 'https://forum.godotengine.org/', ['godot', 'game development', 'gamedev']],
+  ].map(([name, site, words]) => ({ name: String(name), site: String(site), feed: `${site}latest.rss`, platform: 'Discourse', words: /** @type {string[]} */ (words) })),
+  ...[
+    ['Spiceworks Community', 'https://community.spiceworks.com/', ['spiceworks', 'it', 'sysadmin', 'help desk']],
+    ['Jellyfin Forum', 'https://forum.jellyfin.org/', ['jellyfin', 'media server']],
+    ['Kodi Forum', 'https://forum.kodi.tv/', ['kodi', 'media center']],
+    ['Proxmox Support Forum', 'https://forum.proxmox.com/', ['proxmox', 'virtualization', 'homelab']],
+    ['Raspberry Pi Forums', 'https://forums.raspberrypi.com/', ['raspberry pi', 'raspberry', 'pi']],
+    ['ServeTheHome Forums', 'https://forums.servethehome.com/', ['servethehome', 'homelab', 'server', 'servers']],
+    ["Tom's Hardware Forum", 'https://forums.tomshardware.com/', ["tom's hardware", 'toms hardware', 'pc', 'hardware', 'pc building']],
+    ['Linus Tech Tips Forum', 'https://linustechtips.com/', ['linus tech tips', 'ltt', 'pc', 'pc building']],
+    ['XDA Forums', 'https://xdaforums.com/', ['xda', 'android', 'phones']],
+    ['MacRumors Forums', 'https://forums.macrumors.com/', ['macrumors', 'apple', 'mac', 'iphone', 'ipad']],
+    ['Apple Support Communities', 'https://discussions.apple.com/', ['apple', 'iphone', 'mac', 'ipad', 'apple support']],
+    ['Ars Technica OpenForum', 'https://arstechnica.com/civis/', ['ars technica', 'ars']],
+    ['Arch Linux Forums', 'https://bbs.archlinux.org/', ['arch linux', 'arch', 'linux']],
+    ['Linux Mint Forums', 'https://forums.linuxmint.com/', ['linux mint', 'mint', 'linux']],
+    ['Ubiquiti Community', 'https://community.ui.com/', ['ubiquiti', 'unifi', 'networking', 'wifi']],
+    ['Bogleheads', 'https://www.bogleheads.org/forum/', ['bogleheads', 'investing', 'personal finance', 'retirement']],
+    ['Head-Fi', 'https://www.head-fi.org/', ['head-fi', 'headphones', 'audio']],
+  ].map(([name, site, words]) => ({ name: String(name), site: String(site), words: /** @type {string[]} */ (words) })),
 ];
 
-/** The companies' communities a name finds. @param {string} words */
+/** The communities a name finds, the closest first, five at most. @param {string} words */
 export function communitiesNamed(words) {
   const q = words.trim().toLowerCase();
   if (q.length < 2) return [];
-  return COMMUNITIES.filter((c) => c.name.toLowerCase().includes(q) || c.words.some((w) => w === q || q.includes(w) || (q.length >= 4 && w.startsWith(q))));
+  const score = (/** @type {typeof COMMUNITIES[number]} */ c) => {
+    const name = c.name.toLowerCase();
+    if (name === q || name.startsWith(`${q} `) || c.words[0] === q) return 3;
+    if (name.includes(q)) return 2;
+    if (c.words.some((w) => w === q || (q.length >= 4 && w.startsWith(q)) || (w.length >= 4 && q.includes(w)))) return 1;
+    return 0;
+  };
+  return COMMUNITIES.map((c) => ({ c, s: score(c) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 5).map((x) => x.c);
 }
 
 /**

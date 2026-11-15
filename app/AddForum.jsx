@@ -168,7 +168,9 @@ export function FollowForum({ onClose, onThread }) {
                   <p class="fr-rows__title">{f.name}</p>
                   <p class="fr-rows__meta">{[f.by, f.about, f.count ? t('frame.addForum.members', { n: f.count }) : null].filter(Boolean).join(' · ')}</p>
                 </div>
-                <button type="button" class="fr-btn fr-btn--primary" disabled={busy} onClick={() => followNamed(f.url, f.name)}>{t('frame.add.follow')}</button>
+                {f.look
+                  ? <button type="button" class="fr-btn" disabled={busy} onClick={() => { setNamed(null); at(f.url); }}>{t('frame.addForum.findForum')}</button>
+                  : <button type="button" class="fr-btn fr-btn--primary" disabled={busy} onClick={() => followNamed(f.url, f.name)}>{t('frame.add.follow')}</button>}
               </li>
             ))}
           </ul>

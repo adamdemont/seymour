@@ -100,7 +100,12 @@ test('companies\' own communities by name, and a Khoros community\'s boards from
   assert.deepEqual(communitiesNamed('Microsoft').map((c) => c.name), ['Microsoft Tech Community']);
   assert.deepEqual(communitiesNamed('excel').map((c) => c.name), ['Microsoft Tech Community']);
   assert.deepEqual(communitiesNamed('micro').map((c) => c.name), ['Microsoft Tech Community']);
-  assert.deepEqual(communitiesNamed('server'), []);
+  assert.deepEqual(communitiesNamed('server').map((c) => c.name), ['ServeTheHome Forums']);
+  assert.deepEqual(communitiesNamed('Home Assistant').map((c) => c.name), ['Home Assistant Community']);
+  assert.equal(communitiesNamed('linux').length, 5, 'five at most');
+  assert.equal(communitiesNamed('apple')[0].name, 'Apple Support Communities', 'its own name first');
+  assert.equal(communitiesNamed('jellyfin')[0].feed, undefined, 'looked on when chosen');
+  assert.equal(communitiesNamed('plex')[0].feed, 'https://forums.plex.tv/latest.rss', 'Discourse: its feed at once');
   assert.equal(forumOf('https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', { items: [] }), 'Khoros');
   assert.equal(forumName('rss.livelink.threads-in-node'), '', 'a template name is no name');
   assert.equal(khorosBoard('https://techcommunity.microsoft.com/t5/windows-11/quot-something-went-wrong-quot/m-p/4567443#M52361'), 'Windows 11');
