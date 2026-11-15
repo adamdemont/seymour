@@ -113,7 +113,9 @@ export function isoDurationMs(v) {
 export function eventFrom(p, o) {
   // An RSS calendar's item: its date is written at the top of its words.
   if (p.startTime == null) {
-    const w = dateInText(`${p.summary ?? ''} ${p.content ?? ''}`);
+    // Some put it in their own elements (CivicPlus: EventDates, then EventTimes).
+    const own = Object.values(p.extra ?? {}).map((v) => (typeof v === 'string' ? v : typeof v === 'object' && v ? String(/** @type {any} */ (v)['#text'] ?? '') : '')).filter(Boolean).join(', ');
+    const w = dateInText(`${own} ${p.summary ?? ''} ${p.content ?? ''}`);
     if (!w) return null;
     p = { ...p, startTime: w.startsAt, endTime: w.endsAt, allDay: w.allDay };
   }

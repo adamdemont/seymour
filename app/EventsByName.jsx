@@ -2,7 +2,7 @@
 // finds, each looked on for the calendar it publishes; only the calendars found are shown,
 // as they're found, each to follow. When none turns up, how to find one by hand.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { sitesByName, findCalendars } from './calendar-finder.js';
 
@@ -10,18 +10,24 @@ import { sitesByName, findCalendars } from './calendar-finder.js';
 const AT_ONCE = 3;
 
 /**
- * @param {{ q: string, busy: string, following: (url: string) => unknown, onFollow: (c: { url: string, feed: any, result: any }) => unknown }} props
+ * quiet: from the main Add, where other results show too: no message of its own when nothing's found, only onDone.
+ * @param {{ q: string, busy: string, quiet?: boolean, following: (url: string) => unknown, onFollow: (c: { url: string, feed: any, result: any }) => unknown, onDone?: (found: number) => void }} props
  */
-export function EventsByName({ q, busy, following, onFollow }) {
+export function EventsByName({ q, busy, quiet = false, following, onFollow, onDone }) {
   const [phase, setPhase] = useState(/** @type {'sites' | 'looking' | 'done'} */ ('sites'));
   const [found, setFound] = useState(/** @type {{ site: import('./calendar-finder.js').Site, url: string, feed: any, result: any, already: boolean }[]} */ ([]));
   const [count, setCount] = useState(0);
   const [credit, setCredit] = useState(/** @type {string | null} */ (null));
   const [down, setDown] = useState(false);
+  const total = useRef(0);
+  // The latest onDone, since the search outlives the render that started it.
+  const done = useRef(onDone);
+  done.current = onDone;
   useEffect(() => {
     let live = true;
     setPhase('sites');
     setFound([]);
+    total.current = 0;
     (async () => {
       const r = await sitesByName(q);
       if (!live) return;
@@ -33,20 +39,22 @@ export function EventsByName({ q, busy, following, onFollow }) {
       const lane = async () => {
         while (live && next < r.sites.length) {
           const site = r.sites[(next += 1) - 1];
-          const cals = await findCalendars(site.url).catch(() => []);
-          for (const c of cals) {
+          // A slow site is given up on after 20 seconds.
+          const cals = await Promise.race([findCalendars(site.url).catch(() => []), new Promise((done) => { setTimeout(() => done([]), 20_000); })]);
+          for (const c of /** @type {import('./calendar-finder.js').FoundCalendar[]} */ (cals)) {
             const already = Boolean(await following(c.url));
             if (live) setFound((list) => (list.some((x) => x.url === c.url) ? list : [...list, { site, ...c, already }]));
+            total.current += 1;
           }
         }
       };
       await Promise.all(Array.from({ length: AT_ONCE }, lane));
-      if (live) setPhase('done');
+      if (live) { setPhase('done'); done.current?.(total.current); }
     })();
     return () => { live = false; };
   }, [q]);
   return (
-    <div class="fr-named" aria-busy={phase !== 'done'}>
+    <div class="fr-named-cal" aria-busy={phase !== 'done'}>
       <p class="fr-hint" role="status">
         {phase === 'sites' ? t('frame.eventsByName.searching') : phase === 'looking' ? t('frame.eventsByName.looking', { n: count }) : ''}
       </p>
@@ -68,7 +76,7 @@ export function EventsByName({ q, busy, following, onFollow }) {
           </ul>
         </section>
       )}
-      {phase === 'done' && !found.length && <p class="fr-error" role="alert">{down ? t('frame.add.error.searchDown') : t('frame.eventsByName.none')}</p>}
+      {phase === 'done' && !found.length && !quiet && <p class="fr-error" role="alert">{down ? t('frame.add.error.searchDown') : t('frame.eventsByName.none')}</p>}
       {credit && <p class="fr-hint fr-named__credit">{t('frame.eventsByName.credit', { credit })}</p>}
     </div>
   );

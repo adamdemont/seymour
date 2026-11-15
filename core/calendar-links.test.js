@@ -38,3 +38,12 @@ test('where a site\'s calendar might be: its links, an embedded Trumba calendar,
   assert.ok(c.guesses.includes('https://www.seattle.gov/events/?ical=1'));
   assert.deepEqual(trumbaCalendars('<a href="https://www.trumba.com/calendars/spl-events.rss">RSS</a>'), ['https://www.trumba.com/calendars/spl-events.ics']);
 });
+
+test('the subscribe links calendar services write, and a BiblioCommons library\'s events feed', () => {
+  const html = '<a href="https://lib.libcal.com/ical_subscribe.php?cid=1234">iCal</a> <a href="/common/modules/iCalendar/iCalendar.aspx?catID=14&amp;feed=calendar">Subscribe</a> <a href="/RSSFeed.aspx?ModID=58&CID=All-calendar.xml">RSS</a> <a href="/ideas">Ideas</a>'
+    + ' <a href="https://kcls.bibliocommons.com/v2/events">Library events</a>';
+  const c = calendarCandidates(html, 'https://www.redmond.gov/');
+  assert.deepEqual(c.direct, ['https://lib.libcal.com/ical_subscribe.php?cid=1234', 'https://www.redmond.gov/common/modules/iCalendar/iCalendar.aspx?catID=14&feed=calendar',
+    'https://www.redmond.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', 'https://gateway.bibliocommons.com/v2/libraries/kcls/rss/events']);
+  assert.ok(c.guesses.includes('https://www.redmond.gov/RSSFeed.aspx?ModID=58&CID=All-calendar.xml'));
+});

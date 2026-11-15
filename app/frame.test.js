@@ -1504,7 +1504,7 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch · Harbor City")');
-  assert.match(await page.locator('dialog[open] .fr-named').innerText(), /OpenStreetMap/);
+  assert.match(await page.locator('dialog[open] .fr-named-cal').innerText(), /OpenStreetMap/);
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'from Parkside Branch' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Harbor Astronomy Club in Events.")');
   // "Harbor City events": the city on the map, its event calendar page, the Trumba calendar it embeds.
@@ -1531,13 +1531,13 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await context.close();
 });
 
-test('The main Add by name offers to look for calendars too, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
+test('The main Add by name finds calendars too, with everything else, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('button[aria-label="Add"]:visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'parkside library');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  // Sites, and the calendars found by that name, together.
   await page.waitForSelector('dialog[open] .fr-named :text("Parkside Library")');
-  await page.locator('dialog[open] button', { hasText: 'Look for calendars by this name too' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch")');
   // Find its feeds on a site with no feed: its calendar is found and goes to Events.
   await page.locator('dialog[open] .fr-named button', { hasText: 'Find its feeds' }).first().click();

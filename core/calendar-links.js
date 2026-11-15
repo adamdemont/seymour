@@ -53,7 +53,10 @@ export function calendarLinks(html, base) {
   /** @type {string[]} */ const out = [];
   for (const m of html.slice(0, 400_000).matchAll(/<a\s[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) {
     const href = (m[1] ?? m[2] ?? '').replace(/&amp;/g, '&').trim();
-    if (!/^webcals?:\/\//i.test(href) && !/\.ics(\?|#|$)/i.test(href)) continue;
+    // A calendar file, a webcal link, or the subscribe links calendar services write:
+    // LibCal's ical_subscribe, CivicPlus' iCalendar.aspx, The Events Calendar's ?ical=1,
+    // Squarespace's format=ical, and their RSS kin (CivicPlus' calendar RSS).
+    if (!/^webcals?:\/\//i.test(href) && !/\.ics(\?|#|$)/i.test(href) && !/ical(_subscribe|endar\.aspx|=1|\b)|format=ical|calendar\.xml/i.test(href)) continue;
     try {
       const url = new URL(href.replace(/^webcals?:\/\//i, 'https://'), base).href;
       if (!out.includes(url)) out.push(url);
@@ -92,6 +95,13 @@ export function calendarCandidates(html, base) {
       if (!pages.includes(u.href)) pages.push(u.href);
     } catch { /* a broken link */ }
   }
-  const guesses = ['/events/?ical=1', '/events?format=ical', '/calendar?format=ical', '/calendar.ics', '/events.ics'].map((p) => origin + p);
-  return { direct: [...new Set(direct)], pages: pages.slice(0, 3), guesses };
+  // Where the common builders publish one: The Events Calendar (WordPress), Squarespace,
+  // plain files, and CivicPlus (many US city and county sites).
+  const guesses = ['/events/?ical=1', '/events?format=ical', '/calendar?format=ical', '/calendar.ics', '/events.ics',
+    '/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', '/common/modules/iCalendar/iCalendar.aspx?feed=calendar'].map((p) => origin + p);
+  // A library on BiblioCommons: its events feed.
+  for (const m of html.matchAll(/https?:\/\/([a-z0-9-]+)\.bibliocommons\.com/gi)) {
+    if (!['gateway', 'www', 'static', 'cdn'].includes(m[1].toLowerCase())) { direct.push(`https://gateway.bibliocommons.com/v2/libraries/${m[1].toLowerCase()}/rss/events`); break; }
+  }
+  return { direct: [...new Set(direct)], pages: pages.slice(0, 4), guesses };
 }

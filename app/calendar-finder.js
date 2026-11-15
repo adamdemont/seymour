@@ -7,9 +7,18 @@
 
 import { calendarCandidates } from '@core/calendar-links.js';
 import { fetchFeed, fetchPage } from './checker.js';
+import { eventFrom } from '@db/v2/from-feed.js';
 
 /** @typedef {{ url: string, feed: any, result: any }} FoundCalendar */
 /** @typedef {{ name: string, url: string, where: string | null, from: 'places' | 'sites' }} Site */
+
+/** A calendar with events: iCal, or a feed whose items say when they happen. @param {any} feed */
+export function isCalendar(feed) {
+  const items = feed?.items ?? [];
+  if (!items.length) return false;
+  if (feed.format === 'iCal') return true;
+  return items.slice(0, 10).some((/** @type {any} */ i) => eventFrom(i, { now: Date.now() }) !== null);
+}
 
 /**
  * The calendars a site publishes, at most `limit`.
@@ -24,7 +33,7 @@ export async function findCalendars(site, { limit = 3 } = {}) {
     tried.add(url);
     const r = await fetchFeed({ url });
     const at = r.finalUrl ?? url;
-    if (r.ok && r.feed?.format === 'iCal' && (r.feed.items?.length ?? 0) > 0 && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
+    if (r.ok && isCalendar(r.feed) && !found.some((f) => f.url === at)) found.push({ url: at, feed: r.feed, result: r });
   };
   const page = await fetchPage({ url: site });
   const base = page.finalUrl ?? site;
