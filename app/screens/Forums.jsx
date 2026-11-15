@@ -3,11 +3,12 @@
 // by last activity, followed threads above the rest. A table (on a computer), a list (the
 // phone's default) or by forum, each forum with its unread threads and Mark all read.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
+import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
@@ -24,13 +25,16 @@ const SORTS = ['activity', 'new', 'newest', 'replies'];
 /** The table's columns after Title, and the sort each header gives (null: none). */
 const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
   ['forum', 'forum', true], ['replies', 'replies', false], ['activity', 'activity', false], ['startedBy', 'by', true], ['category', null, true],
-  ['board', null, true], ['tags', null, true], ['favorite', null, true], ['following', null, true], ['solved', null, true], ['mine', null, true], ['muted', null, true],
+  ['board', null, true], ['tags', null, true], ['favorite', null, true], ['following', null, true], ['solved', null, true], ['mine', null, true], ['activity7', null, true],
+  ['muted', null, true],
 ]);
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
 const START = { unread: true, favorites: false, following: false, mine: false, quiet: true, solved: '', source: '', board: '', q: '', sort: 'activity', asc: false, limit: MORE };
 const DAY = 86_400_000;
 const filters = signal(START);
 const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
+/** Threads a muted word folded that you chose to see anyway, this session. */
+const shownAnyway = signal(/** @type {string[]} */ ([]));
 /** Threads opened from the list this session stay in it under Unread. */
 const kept = signal(/** @type {string[]} */ ([]));
 export const keepThread = (/** @type {string} */ key) => { if (!kept.value.includes(key)) kept.value = [...kept.value, key]; };
@@ -66,7 +70,37 @@ export function FollowButton({ x }) {
 
 /** @param {{ x: any }} props */
 function TitleLink({ x }) {
-  return <a href={href(threadPath(x.key))} onClick={() => keepThread(x.key)}>{x.title}</a>;
+  return (
+    <>
+      <a href={href(threadPath(x.key))} onClick={() => keepThread(x.key)}>{x.title}</a>
+      {x.alsoIn ? <span class="fr-hint fr-thread__also">{t('frame.forums.alsoIn', { names: x.alsoIn })}</span> : null}
+    </>
+  );
+}
+
+/** Replies on each of the last seven days, as bars. @param {{ x: any }} props */
+export function Activity({ x }) {
+  /** @type {number[]} */ let days = [];
+  try { days = x.activity ? JSON.parse(x.activity) : []; } catch { days = []; }
+  if (!days.length || !days.some(Boolean)) return null;
+  const most = Math.max(1, ...days);
+  const words = t('frame.forums.activityWords', { list: days.join(', ') });
+  return (
+    <span class="fr-spark" role="img" aria-label={words} title={words}>
+      {days.map((n, i) => <i key={i} style={{ height: `${Math.max(10, Math.round((n / most) * 100))}%` }} class={n ? undefined : 'is-none'} />)}
+    </span>
+  );
+}
+
+/** A row a muted word folded: one line naming the word, and Show anyway. @param {{ x: any, as?: 'li' | 'div' }} props */
+function Folded({ x, as = 'li' }) {
+  const Tag = as;
+  return (
+    <Tag class="fr-rows__row fr-art-folded">
+      <span class="fr-muted">{t('frame.articles.folded', { word: x.mutedBy, source: x.forum ?? t('frame.articles.yours') })}</span>
+      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { shownAnyway.value = [...shownAnyway.value, x.key]; }}>{t('frame.articles.showAnyway')}</button>
+    </Tag>
+  );
 }
 
 /** @param {{ rows: any[], now: number }} props */
@@ -94,6 +128,7 @@ function ThreadTable({ rows, now }) {
       case 'following': return <td><FollowButton x={x} /></td>;
       case 'solved': return <td>{yes(x.solved, t('frame.forums.col.solved'))}</td>;
       case 'mine': return <td>{yes(x.youreIn, t('frame.forums.col.mine'))}</td>;
+      case 'activity7': return <td><Activity x={x} /></td>;
       case 'muted': return <td>{yes(x.mutedAt, t('frame.forums.col.muted'))}</td>;
       default: return <td />;
     }
@@ -113,12 +148,15 @@ function ThreadTable({ rows, now }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((x) => (
+          {rows.map((x) => {
+            if (x.mutedBy) return <tr key={x.key} class="fr-art-folded-row"><td colSpan={shown.length + 1}><Folded x={x} as="div" /></td></tr>;
+            return (
             <tr key={x.key} class={x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}>
               <th scope="row" class="fr-table__title"><ThreadBadges x={x} /><TitleLink x={x} /></th>
               {shown.map(([id]) => <Cell key={id}>{cell(x, id)}</Cell>)}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -132,7 +170,9 @@ function Cell({ children }) { return children; }
 function ThreadList({ rows, now, forum = true }) {
   return (
     <ul class="fr-rows fr-thread-list">
-      {rows.map((x) => (
+      {rows.map((x) => {
+        if (x.mutedBy) return <Folded key={x.key} x={x} />;
+        return (
         <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}`}>
           <div class="fr-rows__body">
             <p class="fr-rows__title"><ThreadBadges x={x} /><TitleLink x={x} /></p>
@@ -142,9 +182,11 @@ function ThreadList({ rows, now, forum = true }) {
               {' · '}<time dateTime={new Date(x.lastActivityAt).toISOString()} title={exact(x.lastActivityAt)}>{when(x.lastActivityAt, now)}</time>
             </p>
           </div>
+          <Activity x={x} />
           <FollowButton x={x} />
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -215,11 +257,19 @@ export function ForumsScreen() {
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const quietDays = Number(pref('forums.quietAfter')) || 0;
   const params = { unread: f.unread, favorites: f.favorites, following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
-    fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value, quietBefore: f.quiet && quietDays && !fts ? now - quietDays * DAY : null };
+    fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value, now, quietBefore: f.quiet && quietDays && !fts ? now - quietDays * DAY : null };
   const got = /** @type {any[] | undefined} */ (useQuery('forums.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
-  const rows = got ?? last.current;
+  const words = /** @type {any[]} */ (useQuery('muted.active', { now: Math.floor(now / 3_600_000) * 3_600_000 }).result.value ?? []);
+  const mutes = useMemo(() => compileMutes(words), [words]);
+  // Muted words fold a thread to one line, as in Articles (0.12).
+  const rows = useMemo(() => {
+    const base = got ?? last.current;
+    const hits = mutedFor(mutes, base.map((x) => ({ id: x.id, section: 'Forums', title: x.title, author: x.author })));
+    const anyway = shownAnyway.value;
+    return hits.size ? base.map((x) => (hits.has(x.id) && !anyway.includes(x.key) ? { ...x, mutedBy: hits.get(x.id) } : x)) : base;
+  }, [got, mutes, shownAnyway.value]);
   const totals = /** @type {any} */ (useQuery('forums.totals').result.value);
   const forums = /** @type {any[]} */ (useQuery('forums.forums').result.value ?? []);
   const boards = /** @type {{ board: string }[]} */ (useQuery('forums.boards', { source: f.source || null }).result.value ?? []);

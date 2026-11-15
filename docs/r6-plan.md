@@ -56,3 +56,27 @@ Device checkpoint 5 comes after step 5.
   doesn't carry yet. The setting isn't shown until it works.
 - People you follow across a forum (8.4.1) come with People; right-click menus (8.7) with
   the rest of them, after R11.
+
+## Decided while building (Adam reviews later)
+
+- Picking boards keeps one source for the forum with the boards chosen in its options;
+  its feed's threads from other boards don't come in. A forum's page turns boards on and
+  off the same way. (Not one source a board: one forum stays one row in Following.)
+- A thread you add from a link is followed, so it floats up and is kept current; it has
+  no forum source, and a forum you follow later doesn't bring it in a second time.
+- What a forum says when a thread is read whole (its reply count, accepted answer, last
+  activity) is stored with a put of the thread, because those are the columns its source
+  sends; a set can't change them.
+- Followed threads are read whole every 15 minutes while busy, hourly once quiet for a
+  day, every six hours once quiet for a week, at most ten a round; an open thread every
+  two minutes. Threads you don't follow keep up through their forum's feed.
+- A feed of a forum's newest posts is grouped back into threads by address; new posts are
+  counted by the posts this device already has, not by date.
+- Hide quiet threads defaults to a month. Followed threads always stay, and search finds
+  quiet ones.
+- Cross-posts: the same thread in two feeds (the same id), or the same link posted in two
+  communities on one platform, shows once, "also in" the others. The same link on two
+  platforms (Hacker News and Lobsters) is two conversations and stays two rows.
+- Add Task on a thread is shown, turned off, until Tasks (R8).
+- Activity counts replies by day from the posts this device read, so a thread you haven't
+  opened (or whose forum gives no posts) shows no bars.

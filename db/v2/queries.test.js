@@ -323,3 +323,30 @@ test('Forums: the panel counts unread threads, or only followed ones; quiet thre
   d.change(store.followThread(a.key, NOW));
   assert.deepEqual(quiet({}), ['Shop lighting', 'A $40 workbench'], 'a followed thread stays, however quiet');
 });
+
+test('Forums: a thread in two feeds, or cross-posted on one platform, shows once, also in the other; its replies on each of the last seven days', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const latest = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: 'https://forum.example/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+  const board = await store.followSource({ section: 'Forums', kind: 'Board', name: 'Self-Hosted Forum › Hardware', address: 'https://forum.example/c/hardware/6.rss', format: 'RSS', platform: 'Discourse', now: NOW });
+  const lemmyA = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'selfhosted', address: 'https://lemmy.example/feeds/c/selfhosted.xml', format: 'RSS', platform: 'Lemmy', now: NOW });
+  const lemmyB = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'homelab', address: 'https://lemmy.example/feeds/c/homelab.xml', format: 'RSS', platform: 'Lemmy', now: NOW });
+  d.change([...latest.changes, ...board.changes, ...lemmyA.changes, ...lemmyB.changes]);
+  const put = (/** @type {any} */ src, /** @type {string} */ id, /** @type {string} */ title, /** @type {string} */ url) =>
+    store.storeFetched({ key: src.key, section: 'Forums' }, { externalId: id, title, url, publishedAt: NOW - DAY, details: { Replies: 3, LastActivityAt: NOW - 3600_000 } }, NOW);
+  const one = await put(latest, 'forum.example-topic-2', 'Is a UPS worth it?', 'https://forum.example/t/ups/2');
+  const two = await put(board, 'forum.example-topic-2', 'Is a UPS worth it?', 'https://forum.example/t/ups/2');
+  const a = await put(lemmyA, 'https://lemmy.example/post/7', 'A cheap NAS build', 'https://nas.example/build');
+  const b = await put(lemmyB, 'https://lemmy.example/post/8', 'A cheap NAS build', 'https://nas.example/build');
+  d.change([one.change, two.change, a.change, b.change]);
+  const rows = d.ops.query('forums.list', { now: NOW });
+  assert.deepEqual(rows.map((r) => [r.title, r.alsoIn]).sort(), [['A cheap NAS build', 'homelab'], ['Is a UPS worth it?', 'Self-Hosted Forum › Hardware']]);
+  // Its replies by day, from the posts this device read.
+  d.ops.threadPosts('tp1', [{ item: one.key, posts: [
+    { id: 'p0', parent: null, author: 'mara', at: NOW - DAY, html: '', likes: null, original: 1, position: 0 },
+    { id: 'p1', parent: null, author: 'kit', at: NOW - 3 * 3600_000, html: '', likes: null, original: 0, position: 1 },
+    { id: 'p2', parent: 'p1', author: 'sam', at: NOW - 3600_000, html: '', likes: null, original: 0, position: 2 },
+    { id: 'p3', parent: null, author: 'ada', at: NOW - 3 * DAY - 3600_000, html: '', likes: null, original: 0, position: 3 },
+  ] }]);
+  const ups = d.ops.query('forums.list', { now: NOW }).find((r) => r.key === one.key);
+  assert.deepEqual(JSON.parse(ups.activity), [0, 0, 0, 1, 0, 0, 2]);
+});

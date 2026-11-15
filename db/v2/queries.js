@@ -576,16 +576,27 @@ export const QUERIES = {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
       const followedFirst = !p.sort || p.sort === 'activity' || p.sort === 'new' ? '(t.FollowedAt IS NOT NULL) DESC, ' : '';
-      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+      // Replies on each of the last seven days, oldest first, from the posts this device read (the Activity column).
+      const days = Array.from({ length: 7 }, (_, n) => `count(CASE WHEN p.PostedAt >= ?12 - ${(7 - n) * DAY} AND p.PostedAt < ?12 - ${(6 - n) * DAY} THEN 1 END)`).join(', ');
+      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
           i.FavoritedAt AS favoritedAt, i.MutedAt AS mutedAt, s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform,
+          (SELECT json_array(${days}) FROM ThreadPosts p WHERE p.ItemID = i.ID AND NOT p.IsOriginal AND p.PostedAt >= ?12 - ${7 * DAY}) AS activity,
+          (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN ItemBodies ob ON ob.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
+            WHERE o.Section = 'Forums' AND NOT o.InTrash AND o.ID > i.ID
+              AND (ob.ExternalID = b.ExternalID OR (o.URLKey = i.URLKey AND coalesce(os.Platform, '') = coalesce(s.Platform, '')))) AS alsoIn,
           coalesce(t.Forum, s.Name) AS forum, t.Board AS board, t.Replies AS replies, t.RepliesRead AS repliesRead,
           CASE WHEN i.MutedAt IS NULL THEN max(t.Replies - t.RepliesRead, 0) ELSE 0 END AS newReplies,
           coalesce(t.LastActivityAt, i.PublishedAt) AS lastActivityAt, t.IsSolved AS solved, t.FollowedAt AS followedAt, t.YoureIn AS youreIn,
           c.Name AS category,
           (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
           count(*) OVER () AS shown
-        FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        FROM Items i JOIN ThreadDetails t ON t.ItemID = i.ID JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+          LEFT JOIN Categories c ON c.ID = i.CategoryShown
         WHERE i.Section = 'Forums' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          -- A thread cross-posted, or in two feeds you follow, shows once, from the first, "also in" the others (8.3.4).
+          AND NOT EXISTS (SELECT 1 FROM Items o JOIN ItemBodies ob ON ob.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
+            WHERE o.Section = 'Forums' AND NOT o.InTrash AND o.ID < i.ID
+              AND (ob.ExternalID = b.ExternalID OR (o.URLKey = i.URLKey AND coalesce(os.Platform, '') = coalesce(s.Platform, ''))))
           AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
           AND (?7 = 0 OR t.FollowedAt IS NOT NULL) AND (?8 = 0 OR t.YoureIn) AND (?9 IS NULL OR t.IsSolved = ?9)
@@ -594,9 +605,9 @@ export const QUERIES = {
           AND (?11 IS NULL OR t.FollowedAt IS NOT NULL OR coalesce(t.LastActivityAt, i.PublishedAt) >= ?11 OR i.Key IN (SELECT value FROM json_each(?6)))
         ORDER BY ${followedFirst}${FORUM_SORT[p.sort] ?? FORUM_SORT.activity} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
-    tables: ['Items', 'ThreadDetails', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags', 'ThreadPosts'],
     bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
-      p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null, p.quietBefore ?? null],
+      p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null, p.quietBefore ?? null, p.now ?? Date.now()],
     shape: 'rows',
   },
   // The heading's counts: threads, those with new replies, followed, and the ones you're in.

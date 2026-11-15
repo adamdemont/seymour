@@ -624,3 +624,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-forumfound__boards { border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }
 .fr-forumfound__boards .fr-hint { margin-inline-start: 8px; }
 .fr-forumpage__boards { border: 0; padding: 0; margin: 8px 0 0; }
+.fr-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; width: 44px; flex: none; }
+.fr-spark i { flex: 1; background: var(--accent-text); border-radius: 1px; }
+.fr-spark i.is-none { background: var(--rule-strong); }
+.fr-thread__also { display: block; }
