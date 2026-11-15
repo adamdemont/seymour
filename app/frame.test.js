@@ -1393,7 +1393,7 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   await page.locator('button[aria-label="Year"]').click();
   await page.waitForSelector('.fr-year__month');
   assert.equal(await page.locator('.fr-year__month').count(), 12);
-  assert.ok(await page.locator('.fr-year__dot.has').count() >= 1);
+  await page.waitForSelector('.fr-year__dot.has');
   await page.waitForSelector('#ev-onthisday');
   assert.deepEqual(await axeFinds(page, 'Year'), []);
   // A month's name opens it in Month.
