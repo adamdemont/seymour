@@ -1747,6 +1747,11 @@ test('Forums: a forum\'s threads as rows, unread by last activity; follow one an
   assert.match(await page.locator('.fr-thread-list .fr-rows__row').innerText(), /Is a UPS worth it\?/);
   await page.selectOption('.fr-chips select[aria-label="Board"]', '');
   await page.waitForFunction(() => document.querySelectorAll('.fr-thread-list .fr-rows__row').length === 3);
+  // A muted word folds a thread to one line, with Show anyway.
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addMutedWord({ phrase: 'proxy', now: Date.now() }).changes);
+  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “proxy” · Self-Hosted Forum")');
+  await page.locator('.fr-art-folded button', { hasText: 'Show anyway' }).click();
+  await page.waitForSelector('.fr-thread-list .fr-rows__row:has-text("Reverse proxy showdown")');
   // By forum: its unread threads, and Mark all read.
   await page.locator('.fr-seg button[aria-label="By forum"]').click();
   await page.waitForSelector('.fr-ep-show__head:has-text("3 unread")');
@@ -1788,13 +1793,18 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('.fr-thread__solution:has-text("Accepted answer · replier6") a:has-text("Jump to solution")');
   await page.waitForSelector('#post-2003 .fr-post__inreply:has-text("In reply to replier2")');
   await page.waitForSelector('#post-2005 details summary:has-text("Quote")');
-  assert.match(await page.locator('#post-2002').innerText(), /4 likes/);
+  assert.match(await page.locator('#post-2002').innerText(), /4 likes[\s\S]*Replied to by 1/);
+  assert.equal(await page.locator('.fr-thread .fr-toolbar button', { hasText: 'Add Task' }).isDisabled(), true, 'its place kept until Tasks');
   // Reaching the end marks it read.
   await page.locator('.fr-thread__end').scrollIntoViewIfNeeded();
   await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
   await page.locator('a[href="/forums"]').first().click();
-  // Opened from the list, it stays in it this time, read.
+  // Opened from the list, it stays in it this time, read; its replies by day under Activity.
   await page.waitForSelector('.fr-forums-table tbody tr.is-read:has-text("Is a UPS worth it?")');
+  await page.locator('.fr-menu summary', { hasText: 'Columns' }).click();
+  await page.getByRole('checkbox', { name: 'Activity', exact: true }).check();
+  await page.waitForSelector('.fr-forums-table tbody tr:has-text("Is a UPS worth it?") .fr-spark[aria-label^="Replies in the last seven days: 0, 0, 0, 0, 0, 0, 12"]');
+  await page.keyboard.press('Escape');
   assert.doesNotMatch(await page.locator('.fr-forums-table tbody tr', { hasText: 'Is a UPS worth it?' }).innerText(), /new/);
   // Two new replies: the twelve read fold into a bar, and new replies start after them.
   site.upsMore = 2;

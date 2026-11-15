@@ -23,9 +23,9 @@ import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx'
 
 /**
  * One post: who, when, its words, and what to do with it.
- * @param {{ p: Shown, op: string | null, where: any, base: string | null, isNew?: boolean, depth?: number, under?: number, folded?: boolean, onFold?: () => void, parentAuthor?: string | null, solution?: boolean }} props
+ * @param {{ p: Shown, op: string | null, where: any, base: string | null, isNew?: boolean, depth?: number, under?: number, folded?: boolean, onFold?: () => void, parentAuthor?: string | null, solution?: boolean, answers?: number }} props
  */
-function Post({ p, op, where, base, isNew = false, depth = 0, under = 0, folded = false, onFold, parentAuthor = null, solution = false }) {
+function Post({ p, op, where, base, isNew = false, depth = 0, under = 0, folded = false, onFold, parentAuthor = null, solution = false, answers = 0 }) {
   const html = useMemo(() => foldQuotes(p.html, t('frame.thread.quote')), [p.html]);
   return (
     <article id={`post-${p.id}`} class={`fr-post ${isNew ? 'is-new' : ''} ${solution ? 'is-solution' : ''}`} style={depth ? { marginInlineStart: `${Math.min(depth, 8) * 18}px` } : undefined}
@@ -41,6 +41,7 @@ function Post({ p, op, where, base, isNew = false, depth = 0, under = 0, folded 
       {parentAuthor && <a class="fr-post__inreply fr-link" href={`#post-${p.parent}`}>{t('frame.thread.inReplyTo', { author: parentAuthor })}</a>}
       <ItemText html={html} base={base} class="fr-post__text" />
       <div class="fr-post__actions">
+        {Boolean(answers) && !onFold && <span class="fr-muted">{t('frame.thread.repliedBy', { n: answers })}</span>}
         {where && <a class="fr-link fr-muted" href={postUrl(where, p.original ? null : p.id)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.replyThere')}</a>}
         {Boolean(under) && onFold && (
           <button type="button" class="fr-link" aria-expanded={!folded} onClick={onFold}>{folded ? t('frame.thread.showBranch', { n: under }) : t('frame.thread.foldBranch')}</button>
@@ -123,12 +124,15 @@ export function ThreadScreen() {
   const newIds = new Set(newOnes.map((p) => p.id));
   const nested = where ? NESTED.has(where.kind) : false;
   const byId = new Map(posts.map((p) => [p.id, p]));
+  /** How many replies answer each post ("replied to by 3"). */
+  const answered = new Map();
+  for (const p of replies) if (p.parent) answered.set(p.parent, (answered.get(p.parent) ?? 0) + 1);
   const solution = x.answerPostId ? byId.get(String(x.answerPostId)) ?? null : null;
   const unread = !x.readAt || (x.replies ?? 0) > (x.repliesRead ?? 0);
   const base = x.url ?? null;
   const fold = (/** @type {string} */ id) => setFolded((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const post = (/** @type {Shown} */ p, /** @type {Partial<Parameters<typeof Post>[0]>} */ more = {}) => (
-    <Post key={p.id} p={p} op={op} where={where} base={base} isNew={newIds.has(p.id)} solution={solution?.id === p.id}
+    <Post key={p.id} p={p} op={op} where={where} base={base} isNew={newIds.has(p.id)} solution={solution?.id === p.id} answers={answered.get(p.id) ?? 0}
       parentAuthor={!nested && p.parent ? byId.get(p.parent)?.author ?? null : null} {...more} />
   );
   /** The tree, with each folded branch's replies left out. */
@@ -168,8 +172,10 @@ export function ThreadScreen() {
           onClick={() => library.change(unread ? store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()) : store.markRead(x.key, null))}>
           <Icon name="check" />{unread ? t('frame.thread.markRead') : t('frame.thread.markUnread')}
         </button>
+        <button type="button" class="fr-btn fr-btn--quiet" disabled aria-describedby="fr-thread-task-soon"><Icon name="tasks" />{t('frame.thread.addTask')}</button>
         {x.url && <a class="fr-btn fr-btn--quiet" href={where ? postUrl(where, null) : x.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.openThere')}</a>}
       </div>
+      <p class="sy-visually-hidden" id="fr-thread-task-soon">{t('frame.thread.addTaskSoon')}</p>
       <p class="fr-hint" role="status" aria-live="polite">
         {reading ? t('frame.thread.reading', { site: site ?? '' }) : problem ? null : !where && stored.length < 2 ? t('frame.thread.feedOnly') : ''}
       </p>
