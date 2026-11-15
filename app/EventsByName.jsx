@@ -7,7 +7,9 @@ import { t } from '@core/catalog.js';
 import { sitesByName, findCalendars } from './calendar-finder.js';
 
 /** At most this many sites looked on at once. */
-const AT_ONCE = 3;
+const AT_ONCE = 2;
+/** Enough calendars to choose from: the rest of the sites aren't looked on. */
+const ENOUGH = 6;
 
 /**
  * quiet: from the main Add, where other results show too: no message of its own when nothing's found, only onDone.
@@ -19,6 +21,7 @@ export function EventsByName({ q, busy, quiet = false, following, onFollow, onDo
   const [count, setCount] = useState(0);
   const [credit, setCredit] = useState(/** @type {string | null} */ (null));
   const [down, setDown] = useState(false);
+  const [slow, setSlow] = useState(false);
   const total = useRef(0);
   // The latest onDone, since the search outlives the render that started it.
   const done = useRef(onDone);
@@ -27,6 +30,7 @@ export function EventsByName({ q, busy, quiet = false, following, onFollow, onDo
     let live = true;
     setPhase('sites');
     setFound([]);
+    setSlow(false);
     total.current = 0;
     (async () => {
       const r = await sitesByName(q);
@@ -37,10 +41,10 @@ export function EventsByName({ q, busy, quiet = false, following, onFollow, onDo
       setPhase('looking');
       let next = 0;
       const lane = async () => {
-        while (live && next < r.sites.length) {
+        while (live && next < r.sites.length && total.current < ENOUGH) {
           const site = r.sites[(next += 1) - 1];
           // A slow site is given up on after 20 seconds.
-          const cals = await Promise.race([findCalendars(site.url).catch(() => []), new Promise((done) => { setTimeout(() => done([]), 20_000); })]);
+          const cals = await Promise.race([findCalendars(site.url, { onSlow: () => { if (live) setSlow(true); } }).catch(() => []), new Promise((done) => { setTimeout(() => done([]), 20_000); })]);
           for (const c of /** @type {import('./calendar-finder.js').FoundCalendar[]} */ (cals)) {
             const already = Boolean(await following(c.url));
             if (live) setFound((list) => (list.some((x) => x.url === c.url) ? list : [...list, { site, ...c, already }]));
@@ -77,6 +81,7 @@ export function EventsByName({ q, busy, quiet = false, following, onFollow, onDo
         </section>
       )}
       {phase === 'done' && !found.length && !quiet && <p class="fr-error" role="alert">{down ? t('frame.add.error.searchDown') : t('frame.eventsByName.none')}</p>}
+      {slow && phase === 'done' && <p class="fr-hint" role="note">{t('frame.eventsByName.slow')}</p>}
       {credit && <p class="fr-hint fr-named__credit">{t('frame.eventsByName.credit')}</p>}
     </div>
   );
