@@ -82,7 +82,19 @@ export function trumbaCalendars(html) {
  */
 export function calendarCandidates(html, base) {
   const origin = new URL(base).origin;
-  const direct = [...calendarLinks(html, base), ...trumbaCalendars(html)];
+  const site = siteOf(base);
+  // A venue's events feed: an RSS or Atom feed the page names whose address or title is about events.
+  /** @type {string[]} */ const eventFeeds = [];
+  for (const m of html.slice(0, 200_000).matchAll(/<link\s([^>]*?)\/?>/gi)) {
+    const a = m[1];
+    if (!/rel\s*=\s*["']?alternate/i.test(a) || !/type\s*=\s*["']?application\/(rss|atom)\+xml/i.test(a)) continue;
+    const href = /href\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(a);
+    const title = /title\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(a);
+    const words = `${href?.[1] ?? href?.[2] ?? ''} ${title?.[1] ?? title?.[2] ?? ''}`;
+    if (!href || !/\b(events?|calendars?|shows?|concerts?)\b/i.test(words)) continue;
+    try { eventFeeds.push(new URL((href[1] ?? href[2]).replace(/&amp;/g, '&'), base).href); } catch { /* a broken href */ }
+  }
+  const direct = [...calendarLinks(html, base), ...trumbaCalendars(html), ...eventFeeds];
   /** @type {string[]} */ const pages = [];
   for (const m of html.slice(0, 400_000).matchAll(/<a\s[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)')[^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
     const href = (m[1] ?? m[2] ?? '').replace(/&amp;/g, '&').trim();
@@ -90,17 +102,44 @@ export function calendarCandidates(html, base) {
     if (!/\b(events?|calendars?|what'?s on|happenings)\b/i.test(words)) continue;
     try {
       const u = new URL(href, base);
-      if (u.origin !== origin || u.href === base || /\.(ics|pdf|jpg|png)(\?|$)/i.test(u.pathname)) continue;
+      // The same site, or another part of it (events.example.com from example.com).
+      if (siteOf(u.href) !== site || u.href === base || /\.(ics|pdf|jpg|png)(\?|$)/i.test(u.pathname)) continue;
       u.hash = '';
       if (!pages.includes(u.href)) pages.push(u.href);
     } catch { /* a broken link */ }
   }
   // Where the common builders publish one: The Events Calendar (WordPress), Squarespace,
   // plain files, and CivicPlus (many US city and county sites).
-  const guesses = ['/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', '/events/?ical=1', '/events?format=ical', '/calendar.ics'].map((p) => origin + p);
+  const guesses = ['/RSSFeed.aspx?ModID=58&CID=All-calendar.xml', '/events/?ical=1', '/events?format=ical', '/calendar.ics', '/events/feed/', '/event/rss/'].map((p) => origin + p);
+  // A venue whose events live on their own part of the site (events.example.com).
+  if (site.includes('.') && !/^[\d.]+$/.test(site) && !/^events\./i.test(new URL(base).hostname)) guesses.push(`https://events.${site}/event/rss/`);
   // A library on BiblioCommons: its events feed.
   for (const m of html.matchAll(/https?:\/\/([a-z0-9-]+)\.bibliocommons\.com/gi)) {
     if (!['gateway', 'www', 'static', 'cdn'].includes(m[1].toLowerCase())) { direct.push(`https://gateway.bibliocommons.com/v2/libraries/${m[1].toLowerCase()}/rss/events`); break; }
   }
   return { direct: [...new Set(direct)], pages: pages.slice(0, 2), guesses };
+}
+
+/** A site's name without its subdomains: example.com for events.example.com. @param {string} url */
+export function siteOf(url) {
+  const host = new URL(url).hostname.toLowerCase();
+  if (!host.includes('.') || /^[\d.]+$|^\[/.test(host)) return host;
+  const parts = host.split('.');
+  // Two-part endings (example.co.uk, example.com.au) keep three.
+  const keep = parts.length > 2 && /^(co|com|org|net|gov|ac|edu)$/.test(parts[parts.length - 2]) && parts[parts.length - 1].length === 2 ? 3 : 2;
+  return parts.slice(-keep).join('.');
+}
+
+/**
+ * The Events Calendar (WordPress) publishes RSS whose items have no date in them, and the
+ * same events as iCal: its address, for a feed of that plugin's events.
+ * @param {string} url the feed's address @param {any} feed
+ */
+export function eventsCalendarIcal(url, feed) {
+  const tribe = (feed?.items ?? []).some((/** @type {any} */ i) => /post_type=tribe_events/.test(String(i.externalId ?? '')));
+  if (!tribe) return null;
+  const u = new URL(url);
+  u.pathname = u.pathname.replace(/\/feed\/?$/, '/');
+  u.search = '?ical=1';
+  return u.href;
 }
