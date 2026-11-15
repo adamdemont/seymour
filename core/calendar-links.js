@@ -1,0 +1,58 @@
+// Calendar addresses as people paste them (modules/events.md, Add; 7.3): a webcal link, a
+// public Google Calendar's page, link or ID, a Meetup group, and the places that don't
+// share calendars, each turned into the address Seymour reads, or a reason it can't.
+
+/**
+ * What to read for a pasted calendar link: { url }, { error } for a site that doesn't
+ * share its events, or null when it's none of these (read it as any other address).
+ * @param {string} raw
+ * @returns {{ url: string } | { error: 'facebook' | 'eventbrite' } | null}
+ */
+export function calendarAddress(raw) {
+  const s = raw.trim();
+  // A Google Calendar's ID on its own: name@group.calendar.google.com, or a person's address.
+  if (/^[\w.+-]+@(group\.calendar\.google\.com|import\.calendar\.google\.com|gmail\.com)$/i.test(s)) return { url: googleIcal(s) };
+  if (/^webcals?:\/\//i.test(s)) return { url: s.replace(/^webcals?:\/\//i, 'https://') };
+  let u;
+  try { u = new URL(/^[a-z]+:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  if (host === 'facebook.com' || host === 'fb.me' || host === 'fb.com') return /\/events\//.test(u.pathname) || host !== 'facebook.com' ? { error: 'facebook' } : null;
+  if (/(^|\.)eventbrite\.[a-z.]+$/.test(host)) return { error: 'eventbrite' };
+  if (host === 'calendar.google.com') {
+    if (/\/calendar\/ical\//.test(u.pathname)) return { url: u.href };
+    const src = u.searchParams.get('src');
+    if (src) return { url: googleIcal(src) };
+    const cid = u.searchParams.get('cid');
+    if (cid) {
+      let id = cid;
+      try { const decoded = atob(cid.replace(/-/g, '+').replace(/_/g, '/')); if (decoded.includes('@')) id = decoded; } catch { /* already an ID */ }
+      return { url: googleIcal(id) };
+    }
+    return null;
+  }
+  if (host === 'meetup.com') {
+    const group = u.pathname.split('/').filter(Boolean)[0];
+    if (group && !['find', 'topics', 'cities', 'apps', 'help', 'login', 'register', 'lp', 'pro'].includes(group.toLowerCase())) return { url: `https://www.meetup.com/${group}/events/ical/` };
+  }
+  return null;
+}
+
+/** A Google Calendar's public calendar file. @param {string} id */
+export const googleIcal = (id) => `https://calendar.google.com/calendar/ical/${encodeURIComponent(decodeURIComponent(id))}/public/basic.ics`;
+
+/**
+ * The calendar files a page links to: <a href> to an .ics file or a webcal link, in order.
+ * @param {string} html @param {string} base
+ */
+export function calendarLinks(html, base) {
+  /** @type {string[]} */ const out = [];
+  for (const m of html.slice(0, 400_000).matchAll(/<a\s[^>]*href\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) {
+    const href = (m[1] ?? m[2] ?? '').replace(/&amp;/g, '&').trim();
+    if (!/^webcals?:\/\//i.test(href) && !/\.ics(\?|#|$)/i.test(href)) continue;
+    try {
+      const url = new URL(href.replace(/^webcals?:\/\//i, 'https://'), base).href;
+      if (!out.includes(url)) out.push(url);
+    } catch { /* a broken link */ }
+  }
+  return out.slice(0, 8);
+}

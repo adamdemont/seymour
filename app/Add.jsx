@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { completeAddress, feedLinks } from '@core/addresses.js';
+import { calendarAddress, calendarLinks } from '@core/calendar-links.js';
 import { sectionOf } from '@db/v2/opml.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
@@ -18,6 +19,8 @@ import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
+import { AddEvent } from './AddEvent.jsx';
+import { refreshEventDates } from './event-dates.js';
 import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 
@@ -25,7 +28,8 @@ import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event', string, string][]>} */ ({
+  events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
   articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
 });
@@ -39,7 +43,10 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 async function find(raw) {
   // A YouTube handle on its own ("@name") is its channel's page.
   const handle = /^@[\w.-]{3,}$/.test(raw.trim()) ? `https://www.youtube.com/${raw.trim()}` : null;
-  const address = handle ?? completeAddress(raw);
+  // A calendar as people paste it: webcal, Google Calendar, Meetup; Facebook and Eventbrite say why not.
+  const cal = calendarAddress(raw);
+  if (cal && 'error' in cal) return { error: cal.error, found: [] };
+  const address = cal?.url ?? handle ?? completeAddress(raw);
   if (!address) return { error: 'invalid', found: [] };
   // YouTube: its channel's feed, looked up, rather than its page read.
   const yt = await youtubeFeedFor(address);
@@ -50,7 +57,7 @@ async function find(raw) {
   else if (first.code !== 'feed.not-a-feed') return { error: 'unreachable', found: [] };
   else {
     const base = first.finalUrl ?? address;
-    const named = first.html ? feedLinks(first.html, base).map((l) => l.url) : [];
+    const named = first.html ? [...feedLinks(first.html, base).map((l) => l.url), ...calendarLinks(first.html, base)] : [];
     const tries = named.length ? named.slice(0, 8) : WELL_KNOWN.map((p) => new URL(p, new URL(base).origin).href);
     const results = await Promise.all(tries.map(async (url) => ({ url, r: await fetchFeed({ url, fresh: true }) })));
     hits = results.filter((x) => x.r.ok && x.r.feed).map((x) => ({ url: x.r.finalUrl ?? x.url, r: x.r }));
@@ -75,6 +82,7 @@ export async function followFound(f) {
   await library.change(s.changes);
   let added = await storeNew({ key: s.key, section: f.section, kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, platform: f.platform }, f.feed, now);
   await noteChecked(s.key, f.result, now);
+  if (f.section === 'events') await refreshEventDates().catch(() => 0);
   // A YouTube channel starts with its newest 50, not only the feed's 15 (best effort).
   if (f.section === 'videos' && youtubePlaylistOf(f.url)) added += (await loadYouTubeVideos({ key: s.key, name, address: f.url }, { now }).catch(() => ({ added: 0 }))).added;
   return { name, added, key: s.key, section: f.section };
@@ -144,7 +152,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event'} */ ('feed'));
   const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
@@ -163,8 +171,8 @@ export function AddSheet() {
     setNamed(null);
     setFound([]);
     try {
-      // Words, not an address: search for it by name.
-      if (isName(text)) {
+      // Words, not an address: search for it by name (a Google Calendar's ID is an address).
+      if (isName(text) && !calendarAddress(text)) {
         const section = addOpen.value?.section ?? null;
         const n = await searchByName(text, section);
         setNamed(n);
@@ -218,7 +226,8 @@ export function AddSheet() {
   const picks = PICKS[section];
   const fromArticles = section === 'articles';
   const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
-    : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading') : t('frame.add.title');
+    : mode === 'event' ? t('frame.addEvent.heading') : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
+    : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
   const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && mode === 'article')
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
@@ -255,6 +264,7 @@ export function AddSheet() {
       )}
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
+      {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">

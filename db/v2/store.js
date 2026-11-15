@@ -191,18 +191,45 @@ export async function addEpisode(e) {
 }
 
 /**
+ * One event you added (modules/events.md, Add one event from a link): from its page or a
+ * calendar file, with no calendar to follow. Its id is the file's UID or the page's address,
+ * so the same event from a calendar you follow later shows once, "also in" (7.3.5).
+ * @param {{ title: string, startsAt: number, endsAt?: number | null, allDay?: boolean, zone?: string | null, place?: string | null, address?: string | null,
+ *   onlineUrl?: string | null, organizer?: string | null, cost?: string | null, summary?: string | null, url?: string | null, imageUrl?: string | null,
+ *   status?: string | null, recurrence?: string | null, uid?: string | null, now: number }} e
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addEvent(e) {
+  const key = randomKey();
+  const page = urlKey(e.url ?? null);
+  /** @type {Record<string, any>} */ const v = {
+    SourceID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: e.url ?? null, URLKey: page, PublishedAt: e.now,
+    StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
+    'ItemBodies.ExternalID': e.uid ?? e.url ?? `event:${key}`, 'ItemBodies.Summary': e.summary ?? null, 'ItemBodies.ImageURL': e.imageUrl ?? null,
+    'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt ?? null, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
+  };
+  const optional = { TimeZone: e.zone, Place: e.place, Address: e.address, OnlineURL: e.onlineUrl, Organizer: e.organizer, Cost: e.cost, Status: e.status, Recurrence: e.recurrence };
+  for (const [col, value] of Object.entries(optional)) if (value != null) v[`EventDetails.${col}`] = value;
+  return { key, changes: [{ o: 'put', t: 'Items', k: key, v }] };
+}
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from.
- * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, place?: string | null, onlineUrl?: string | null, now: number }} o
+ * @param {{ originKey: string, title: string, startsAt: number, endsAt?: number | null, allDay?: boolean, place?: string | null, onlineUrl?: string | null, key?: string, now: number }} o
  */
 export function occasion(o) {
-  const key = randomKey();
+  // One made for you by a switch has a key from where it came from, so every device makes the same one.
+  const key = o.key ?? randomKey();
   return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Items', k: key, v: {
     SourceID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
     'ItemBodies.ExternalID': `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
-    'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
+    'EventDetails.IsAllDay': o.allDay ? 1 : 0, 'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
   } }) };
 }
+
+/** The key of the occasion a switch makes from an item, the same on every device. @param {string} kind @param {string} originKey */
+export const occasionKey = (kind, originKey) => keyFor.item(`occasion:${kind}`, originKey);
 
 /* ------------------------------------------------------------------ what you do with items */
 
@@ -222,8 +249,14 @@ export const progress = (/** @type {string} */ key, /** @type {number | null} */
 /** Filing by you, which comes before the source's. null = back to following the source. */
 export const fileItems = (/** @type {string | string[]} */ keys, /** @type {string | null} */ categoryKey) => setItems(keys, { CategoryID: categoryKey, FiledBy: categoryKey ? 'You' : null });
 /** Going, Maybe or No, with a note (7.2.2). */
-export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
+export const going = (/** @type {string} */ key, /** @type {string | null} */ answer, /** @type {string | null} */ note = null) => setItems(key, { 'EventDetails.Going': answer, 'EventDetails.GoingNote': note });
 /** Where you've read a thread to: "42 · 7 new" and "New replies start here" (8.1, 8.2). */
+/** Registered or Ticket bought, or neither (7.2.2). */
+export const ticket = (/** @type {string} */ key, /** @type {string | null} */ value) => setItems(key, { 'EventDetails.Ticket': value });
+/** An event's reminders, as minutes before it starts (7.2.3); empty for none. */
+export const eventReminders = (/** @type {string} */ key, /** @type {number[] | null} */ minutes) => setItems(key, { 'EventDetails.Reminders': minutes?.length ? JSON.stringify(minutes) : null });
+/** When it went into your calendar (7.2.1). */
+export const addedToCalendar = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'EventDetails.AddedToCalendarAt': at });
 export const readThreadTo = (/** @type {string} */ key, /** @type {number} */ repliesRead, /** @type {string | null} */ lastPostId) =>
   setItems(key, { 'ThreadDetails.RepliesRead': repliesRead, 'ThreadDetails.LastReadPostID': lastPostId });
 /** Following a thread: new replies float it up (8.2.1). */

@@ -21,7 +21,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false };
+const site = { items: 3, broken: false, calendarMoved: false };
 const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
 const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
@@ -87,6 +87,26 @@ function serveDist() {
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
+    if (url.pathname === '/__calendar.ics') {
+      // Noon on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
+      // In this machine's own time (the browser's too), so "tomorrow" is tomorrow here.
+      const day = (/** @type {number} */ n, /** @type {number} */ hour = 12) => { const d = new Date(); d.setHours(hour, 0, 0, 0); d.setDate(d.getDate() + n); return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+      const ev = (/** @type {string} */ uid, /** @type {string} */ title, /** @type {string} */ lines) => `BEGIN:VEVENT\r\nUID:${uid}\r\nSUMMARY:${title}\r\n${lines}END:VEVENT\r\n`;
+      res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store' });
+      // Once moved, the star party is a day later and the Tokyo event is canceled.
+      const moved = Boolean(site.calendarMoved);
+      res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nX-WR-CALNAME:Harbor Astronomy Club\r\n${ev('story', 'Story time', `DTSTART:${day(1)}\r\nDTEND:${day(1, 13)}\r\nLOCATION:Parkside Library\r\nRRULE:FREQ=WEEKLY;COUNT=3\r\n`)}${ev('party', 'Star party', `DTSTART:${day(moved ? 4 : 3, 23)}\r\nDTEND:${day(moved ? 5 : 4, 1)}\r\nLOCATION:Harbor Point\r\nORGANIZER;CN=Harbor Astronomy Club:mailto:club@example.org\r\nDESCRIPTION:Free\\, bring a chair\r\n`)}${ev('tokyo', 'Live from Tokyo', `DTSTART;TZID=Asia/Tokyo:${day(5).slice(0, 8)}T090000\r\nLOCATION:Online\r\n${moved ? 'STATUS:CANCEL\u004cED\r\n' : ''}`)}${ev('sale', 'Old book sale', `DTSTART:${day(-5)}\r\nDTEND:${day(-5, 14)}\r\nLOCATION:Parkside Library\r\n`)}END:VCALENDAR\r\n`);
+      return;
+    }
+    if (url.pathname === '/__event-page') {
+      const start = new Date(Date.now() + 86_400_000);
+      start.setUTCHours(23, 30, 0, 0);
+      const ld = { '@context': 'https://schema.org', '@type': 'MusicEvent', name: 'Harbor Jazz Night', startDate: start.toISOString(), endDate: new Date(start.getTime() + 2.5 * 3600_000).toISOString(),
+        location: { '@type': 'Place', name: 'The Pier Hall', address: '1 Pier Rd, Harbor City' }, offers: { price: '15', priceCurrency: 'USD' }, organizer: { name: 'Harbor Arts' }, description: 'Live jazz by the water.' };
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Jazz</title><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><h1>Harbor Jazz Night</h1><a href="/__calendar.ics">Subscribe to our calendar</a></body></html>`);
+      return;
+    }
     if (url.pathname === '/__channel.xml') {
       const entry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/watch?v=${id}"/><published>${new Date(Date.now() - ago).toISOString()}</published><media:group><media:description>About ${title}.</media:description></media:group></entry>`;
       res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
@@ -180,8 +200,8 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark' } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
   await context.route('**/*', (/** @type {any} */ route) => {
@@ -220,6 +240,13 @@ async function seedChanges() {
     changes: [...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library.changes,
       ...items.map((i) => i.change), ...store.tagItem(items[0].key, weekend.key, true, NOW)],
   };
+}
+
+/** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
+async function axeFinds(page, label) {
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  return r.violations.map((/** @type {any} */ v) => `${label}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
 }
 
 const entries = (/** @type {any} */ page, /** @type {string} */ sel) => page.locator(sel).evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).innerText.replace(/\s+/g, ' ').trim()));
@@ -1182,10 +1209,249 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await context.close();
 });
 
+test('Events: a calendar\'s dates soonest first, a weekly series on each of its dates, the filters, Past, and the agenda by day', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  await page.waitForSelector('.fr-empty__title:has-text("No events yet")');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Astronomy Club")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody tr:nth-child(5)');
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Story time', 'Star party', 'Live from Tokyo', 'Story time', 'Story time']);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /5 coming up/);
+  assert.match(await page.locator('.fr-events-table tbody tr').nth(1).innerText(), /Harbor Point/);
+  assert.match(await page.locator('.fr-events-table tbody tr').first().innerText(), /Tomorrow/);
+  assert.equal(await page.locator('.fr-events-table tbody tr').first().locator('[aria-label="Repeats"]').count(), 1);
+  // Free only; search; then everything again.
+  await page.locator('button', { hasText: 'Free only' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Star party']);
+  await page.locator('button', { hasText: 'Free only' }).click();
+  await page.fill('input[aria-label="Search events, places, organizers"]', 'tokyo');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  await page.fill('input[aria-label="Search events, places, organizers"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 5);
+  // Past: what's already happened, latest first.
+  await page.locator('button', { hasText: 'Past' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-events-table tbody tr').length === 1);
+  assert.deepEqual(await entries(page, '.fr-events-table tbody th a'), ['Old book sale']);
+  await page.locator('button', { hasText: 'Upcoming only' }).click();
+  // The agenda: a heading for each day.
+  await page.locator('button[aria-label="Agenda"]').click();
+  await page.waitForSelector('.fr-agenda__day');
+  assert.equal(await page.locator('.fr-agenda__day').count(), 5);
+  assert.match(await page.locator('.fr-agenda__day').first().innerText(), /Story time/);
+  // The panel counts the next seven days' events.
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('An event\'s page: where and when, Going with a note and a ticket, a reminder, a calendar file; then its calendar moves it and Needs attention says so', { skip, timeout: 120_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.locator('.fr-events-table tbody th a', { hasText: 'Star party' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Star party")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /Harbor Point[\s\S]*Harbor Astronomy Club/);
+  assert.match(await page.locator('a', { hasText: 'Directions' }).getAttribute('href') ?? '', /maps.*Harbor%20Point/);
+  // Going, a note and a ticket; a reminder.
+  assert.deepEqual(await axeFinds(page, 'Event page'), []);
+  await page.getByRole('radio', { name: 'Going', exact: true }).click();
+  await page.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'Going');
+  await page.fill('input[placeholder="Who with, what to bring…"]', 'Bring the red flashlight');
+  await page.locator('label:has-text("Tickets") select').selectOption('Registered');
+  await page.locator('label:has-text("Remind me") select').selectOption('1440');
+  const key = decodeURIComponent(new URL(page.url()).pathname.split('/').pop() ?? '');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('events.item', { key: k }).then((r) => r.goingNote === 'Bring the red flashlight' && r.ticket === 'Registered' && r.reminders === '[1440]'), key);
+  // The calendar file carries the event and the reminder as its alarm.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Calendar file' }).click()]);
+  const ics = await (await import('node:fs/promises')).readFile(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(ics, /SUMMARY:Star party/);
+  assert.match(ics, /LOCATION:Harbor Point/);
+  assert.match(ics, /TRIGGER:-PT1440M/);
+  assert.match(await page.locator('a', { hasText: 'Google Calendar' }).getAttribute('href') ?? '', /^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Star\+party/);
+  await page.waitForSelector(':text("It\'s in your calendar.")');
+  // The calendar moves it a day and cancels another: Check now on its page.
+  site.calendarMoved = true;
+  await page.locator('a', { hasText: 'From Harbor Astronomy Club' }).click();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.waitForSelector('.fr-attention');
+  await page.locator('.fr-attention').first().click();
+  await page.waitForSelector('.fr-rows__title:has-text("Star party moved to")');
+  await page.locator('.fr-rows__row:has-text("Star party") a', { hasText: 'Open' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Rescheduled. It was")');
+  // Opening it was seeing it; the Tokyo event shows canceled in the list.
+  await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty__title');
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-events-table tr.fr-event--off:has-text("Live from Tokyo")');
+  assert.deepEqual(errors, []);
+  site.calendarMoved = false;
+  await context.close();
+});
+
+test('Events\' calendar views: Week and Month move by period and find tomorrow\'s date, Cards, Year with On this day, and Free this weekend', { skip, timeout: 120_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody tr');
+  /** Whether tomorrow's Story time shows in this period or the next. */
+  const findsStory = async () => {
+    const seen = () => page.waitForSelector('.fr-calev:has-text("Story time")', { timeout: 4000 }).then(() => true, () => false);
+    if (await seen()) return true;
+    await page.locator('.fr-period button', { hasText: 'Next' }).click();
+    const next = await seen();
+    await page.locator('.fr-period button', { hasText: 'Today' }).click();
+    return next;
+  };
+  await page.locator('button[aria-label="Week"]').click();
+  await page.waitForSelector('.fr-week__day');
+  assert.equal(await page.locator('.fr-week__day').count(), 7);
+  assert.ok(await findsStory(), 'Week');
+  assert.deepEqual(await axeFinds(page, 'Week'), []);
+  await page.locator('button[aria-label="Month"]').click();
+  await page.waitForSelector('.fr-month__day');
+  assert.ok(await findsStory(), 'Month');
+  assert.deepEqual(await axeFinds(page, 'Month'), []);
+  await page.locator('button[aria-label="Cards"]').click();
+  await page.waitForSelector('.fr-evcard');
+  assert.equal(await page.locator('.fr-evcard').count(), 5);
+  assert.deepEqual(await axeFinds(page, 'Cards'), []);
+  assert.match(await page.locator('.fr-evcard').first().innerText(), /TOMORROW[\s\S]*Story time/i);
+  await page.locator('button[aria-label="Year"]').click();
+  await page.waitForSelector('.fr-year__month');
+  assert.equal(await page.locator('.fr-year__month').count(), 12);
+  assert.ok(await page.locator('.fr-year__dot.has').count() >= 1);
+  await page.waitForSelector('#ev-onthisday');
+  assert.deepEqual(await axeFinds(page, 'Year'), []);
+  // A month's name opens it in Month.
+  await page.locator('.fr-year__name').first().click();
+  await page.waitForSelector('.fr-month__day');
+  // Free this weekend: the weekend's dates, or that there's nothing.
+  await page.locator('.fr-head button', { hasText: 'Free this weekend?' }).click();
+  await page.waitForSelector('#ev-free');
+  assert.match(await page.locator('.fr-free').innerText(), /Free this weekend/);
+  assert.deepEqual(await axeFinds(page, 'Free'), []);
+  await page.locator('.fr-free button', { hasText: 'Close' }).click();
+  await page.locator('button[aria-label="Table"]').click();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Add for Events: a public Google Calendar by its ID, the same events from two calendars shown once, Facebook says why not, one event from its page with its calendar, a calendar file, and a calendar\'s page', { skip, timeout: 150_000 }, async () => {
+  site.calendarMoved = false;
+  const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
+  const calendar = await (await fetch(served.origin + '/__calendar.ics')).text();
+  await context.route('https://calendar.google.com/calendar/ical/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/calendar', headers: { 'access-control-allow-origin': '*' }, body: calendar }));
+  const add = async () => { await page.locator('.fr-head button', { hasText: 'Add' }).click(); await page.waitForSelector('dialog[open] .fr-option'); };
+  // Follow the club's own calendar, then the same events through a Google Calendar's ID.
+  await add();
+  assert.deepEqual(await entries(page, 'dialog[open] .fr-option__title'), ['Follow a calendar', 'Add one event']);
+  assert.deepEqual(await axeFinds(page, 'Add for Events'), []);
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__calendar.ics');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Add another' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a calendar' }).click();
+  await page.fill('dialog[open] input.fr-input', 'https://www.facebook.com/events/1234567890/');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("Facebook doesn’t share events"), dialog[open] .fr-error:has-text("Facebook doesn\'t share events")');
+  await page.fill('dialog[open] input.fr-input', 'harbor-club@group.calendar.google.com');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("calendar.google.com/calendar/ical/harbor-club%40group.calendar.google.com/public/basic.ics")');
+  assert.equal(await page.locator('dialog[open] select').inputValue(), 'events');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  // Five dates, not ten: each once, also in the other calendar.
+  await page.waitForSelector('.fr-events-table tbody tr:nth-child(5)');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.fr-events-table tbody tr').count(), 5);
+  assert.match(await page.locator('.fr-events-table tbody tr').first().innerText(), /also in /);
+  // One event from its page, and the calendar it links to.
+  await add();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__event-page');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Harbor Jazz Night")');
+  assert.match(await page.locator('dialog[open] .fr-rows__meta').innerText(), /The Pier Hall · \$15/);
+  assert.match(await page.locator('dialog[open] .fr-setrow').innerText(), /Also follow Harbor Astronomy Club/);
+  await page.locator('dialog[open] button', { hasText: 'Add to Events' }).click();
+  await page.waitForSelector('dialog[open] :text("Added Harbor Jazz Night to Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Open it' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Harbor Jazz Night")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /The Pier Hall[\s\S]*1 Pier Rd[\s\S]*\$15[\s\S]*Harbor Arts/);
+  // A calendar file you saved: its two events.
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await add();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  const day = (/** @type {number} */ n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10).replace(/-/g, '');
+  const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:fb-1\r\nSUMMARY:Pottery night\r\nDTSTART:${day(6)}T230000Z\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:fb-2\r\nSUMMARY:Garden swap\r\nDTSTART;VALUE=DATE:${day(9)}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  await page.locator('dialog[open] input[type="file"]').setInputFiles({ name: 'event.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) });
+  await page.locator('dialog[open] button', { hasText: 'Add 2 events' }).click();
+  await page.waitForSelector('dialog[open] :text("Added 2 events to Events.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("Garden swap")');
+  // A calendar's page: what it publishes and its coming dates.
+  await page.locator('.fr-events-table tbody tr', { hasText: 'Star party' }).locator('td a').first().click();
+  await page.waitForSelector('#src-calendar');
+  assert.match(await page.locator('#src-calendar').locator('..').innerText(), /dates coming up · publishes through/);
+  assert.ok((await entries(page, '#src-coming ~ ul .fr-rows__title')).includes('Star party'));
+  assert.deepEqual(await axeFinds(page, 'Calendar page'), []);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Events\' depth: Settings, Sections has Events\' settings; the occasion switches bring premieres and anniversaries in and take them out again', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const premiere = await store.storeFetched({ key: ch.key, section: 'Videos' }, { externalId: 'yt:video:vidpremiere9', title: 'Comet watch live', kind: 'Premiere', publishedAt: NOW,
+    details: { Platform: 'YouTube', VideoID: 'vidpremiere9', StartsAt: NOW + 2 * 86_400_000 } }, NOW);
+  const blog = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Deep Sky Notes', address: 'https://deepsky.example/feed', format: 'RSS', now: NOW });
+  const saved = new Date(NOW + 2 * 86_400_000);
+  saved.setFullYear(saved.getFullYear() - 2);
+  const old = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'old1', title: 'My first telescope', publishedAt: saved.getTime() }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, premiere.change, ...blog.changes, old.change, ...store.favorite(old.key, saved.getTime())]);
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  for (const name of ['Events: Add to calendar uses', 'Events: remind me', 'Events: quiet hours']) await page.waitForSelector(`label:has-text("${name}")`);
+  const premieres = page.getByRole('switch', { name: 'Events: premieres and streams' });
+  const anniversaries = page.getByRole('switch', { name: 'Events: anniversaries of favorites' });
+  assert.equal(await premieres.isChecked(), true);
+  assert.equal(await anniversaries.isChecked(), false);
+  // Anniversaries on: both kinds come in.
+  await anniversaries.check();
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("Comet watch live")');
+  await page.waitForSelector('.fr-events-table tbody th a:has-text("2 years since you saved “My first telescope”")');
+  // Both off: both go again.
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  await page.getByRole('switch', { name: 'Events: premieres and streams' }).uncheck();
+  await page.getByRole('switch', { name: 'Events: anniversaries of favorites' }).uncheck();
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
+  assert.equal(await page.locator('.fr-events-table').count(), 0);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

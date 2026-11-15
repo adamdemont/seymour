@@ -14,6 +14,8 @@ import { FROM_FEED, videoIdOf } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
+import { refreshEventDates } from './event-dates.js';
+import { syncOccasions } from './occasions.js';
 
 const MINUTE = 60_000;
 const EVERY = 60 * MINUTE;
@@ -89,7 +91,15 @@ export async function storeNew(source, feed, now = Date.now()) {
   const base = feed.link ?? undefined;
   const clean = (/** @type {string} */ html) => cleanForLibrary(html, base).html ?? '';
   /** @type {any[]} */ const changes = [];
+  // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
+  const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
   for (const item of feed.items ?? []) {
+    const was = item.externalId ? events?.get(item.externalId) : null;
+    if (was) {
+      const f = eventChanged(was, from(item, { now, clean, ...about }), now);
+      if (f) try { changes.push((await store.storeFetched({ key: source.key, section }, f, now)).change); } catch (e) { console.warn('Skipped an event', e); }
+      continue;
+    }
     if (!item.externalId || known.has(item.externalId) || (yours.size && yours.has(urlKey(item.url ?? null) ?? ''))) continue;
     known.add(item.externalId);
     const f = from(item, { now, clean, ...about });
@@ -102,7 +112,37 @@ export async function storeNew(source, feed, now = Date.now()) {
   // Its rule: what arrives is already read (6.5).
   if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
+  // New or changed events: their dates.
+  if (section === 'Events' && fresh.length) await refreshEventDates(fresh.map((c) => /** @type {string} */ (c.k))).catch((e) => console.warn('Event dates', e));
   return fresh.length;
+}
+
+/**
+ * An event as the calendar sends it now, when that differs from what's stored: its new
+ * time keeps the old one (Rescheduled, from when), a cancellation or a move online says
+ * so, and what changed for you is dated now (Needs attention reads it). Null when nothing
+ * that matters changed.
+ * @param {any} was what's stored @param {any} f what the calendar sends now @param {number} now
+ */
+export function eventChanged(was, f, now) {
+  if (!f) return null;
+  const d = f.details ?? {};
+  const moved = d.StartsAt !== was.startsAt;
+  let status = d.Status ?? null;
+  let previous = was.previousStartsAt ?? null;
+  if (!status) {
+    if (moved) { status = 'Rescheduled'; previous = was.previousStartsAt ?? was.startsAt; }
+    else if (was.status === 'Rescheduled') status = 'Rescheduled';
+    else if (was.place && !d.Place && d.OnlineURL && !was.onlineUrl) status = 'Moved online';
+    else if (was.status === 'Moved online' && !d.Place) status = 'Moved online';
+  }
+  status = status ?? 'Confirmed';
+  if (status !== 'Rescheduled') previous = null;
+  const same = !moved && (d.EndsAt ?? null) === (was.endsAt ?? null) && status === was.status && (d.Recurrence ?? null) === (was.recurrence ?? null)
+    && (d.Place ?? null) === (was.place ?? null) && (d.OnlineURL ?? null) === (was.onlineUrl ?? null) && f.title === was.title;
+  if (same) return null;
+  const forYou = moved || status !== was.status;
+  return { ...f, changedAt: forYou ? now : (was.changedAt ?? f.changedAt ?? null), details: { ...d, Status: status, PreviousStartsAt: previous } };
 }
 
 /** A video this short with no live state is taken for a Short (YouTube's feeds don't say). */
@@ -168,6 +208,8 @@ export async function checkDue({ all = false } = {}) {
     let i = 0;
     const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
+    // New premieres and streams become events, when that switch is on.
+    if (due.some((d) => d.section === 'videos')) await syncOccasions().catch((e) => console.warn('Occasions', e));
     return due.length;
   } finally { running = false; }
 }
@@ -178,7 +220,8 @@ export function startChecking() {
   effect(() => {
     if (library.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
     if (timer) return;
-    checkDue();
+    // Every event's dates, for the year around today (they move on as days pass), then checks.
+    refreshEventDates().catch((e) => console.warn('Event dates', e)).finally(() => checkDue());
     timer = window.setInterval(() => checkDue(), 5 * MINUTE);
   });
 }

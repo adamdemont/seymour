@@ -7,6 +7,8 @@
 // stored; the default here leaves it as it is, for tests. An entry a section can't use (an
 // episode with no audio, an event with no date) gives null, and the caller logs it.
 
+import { icalMoment, knownZone } from '../../core/recurrence.js';
+
 /** @typedef {import('../../core/feed-parse.js').ParsedItem} ParsedItem */
 /** @typedef {import('./store.js').Fetched} Fetched */
 
@@ -94,17 +96,43 @@ export function videoFrom(p, o) {
   return { ...common(p, o), kind, details: { Platform: v.platform, VideoID: v.id, DurationSeconds: p.duration } };
 }
 
+/** A meeting link in an event's words: Zoom, Google Meet, Teams, Webex, Jitsi. */
+const MEETING = /https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/j|meet\.google\.com|teams\.microsoft\.com\/l\/meetup-join|[\w-]+\.webex\.com\/[\w/-]*j|meet\.jit\.si)\/[^\s<>"')]+/i;
+
+/** An iCalendar DURATION ("PT1H30M", "P1D") in ms. @param {string} v */
+export function isoDurationMs(v) {
+  const m = /^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(String(v).trim());
+  if (!m) return null;
+  const [, sign, w, d, h, mi, sec] = m;
+  const ms = ((+(w ?? 0) * 7 + +(d ?? 0)) * 86_400 + +(h ?? 0) * 3600 + +(mi ?? 0) * 60 + +(sec ?? 0)) * 1000;
+  return sign === '-' ? -ms : ms;
+}
+
 /** @param {ParsedItem} p @param {{ now: number, clean?: (html: string) => string }} o @returns {Fetched | null} */
 export function eventFrom(p, o) {
   if (p.startTime == null) return null;
   const ical = /** @type {any} */ (p.extra.ical) ?? {};
   const f = common(p, o);
   const words = plain(`${f.summary ?? ''} ${f.content ?? ''}`);
+  // Placed in the event's own zone (TZID), not the device's (core/recurrence.js).
+  const zone = ical.zone ?? null;
+  const startsAt = (ical.start ? icalMoment(ical.start, zone)?.ms : null) ?? p.startTime;
+  const endsAt = (ical.end ? icalMoment(ical.end, ical.endZone ?? zone)?.ms : null) ?? p.endTime
+    ?? (ical.duration && isoDurationMs(ical.duration) ? startsAt + /** @type {number} */ (isoDurationMs(ical.duration)) : null);
+  // Where: a link as the location, or a meeting link the calendar adds, is where it's held online.
+  const place = p.location?.trim() || null;
+  const placeIsLink = Boolean(place && /^https?:\/\//i.test(place));
+  const meeting = ical.online ?? (placeIsLink ? place : null) ?? (`${f.summary ?? ''} ${f.content ?? ''}`.match(MEETING)?.[0] ?? null);
+  const [lat, lon] = String(ical.geo ?? '').split(/[;,]/).map(Number);
+  // iCalendar's STATUS is TENTATIVE, CONFIRMED or (spelled its own way) canceled.
+  const status = String(ical.status ?? '').startsWith('CANCEL') ? 'Canceled' : null;
   return {
     ...f,
     kind: 'Event',
     details: {
-      StartsAt: p.startTime, EndsAt: p.endTime, IsAllDay: p.allDay, TimeZone: ical.zone ?? null, Place: p.location,
+      StartsAt: startsAt, EndsAt: endsAt, IsAllDay: p.allDay, TimeZone: knownZone(zone) ?? zone, Place: placeIsLink ? null : place,
+      OnlineURL: meeting, Organizer: ical.organizer || null, Status: status,
+      Latitude: Number.isFinite(lat) && Math.abs(lat) <= 90 ? lat : null, Longitude: Number.isFinite(lon) && Math.abs(lon) <= 180 ? lon : null,
       Recurrence: ical.recurrence?.length ? ical.recurrence.join('\n') : null,
       // Only when the listing says so plainly: "free" as a word, not "free parking".
       Cost: /\bfree\b(?!\s+(parking|wi-?fi|coffee|snacks))/i.test(words) ? 'Free' : null,

@@ -18,6 +18,7 @@ import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { checkSource } from '../checker.js';
 import { SPEEDS } from '../player.js';
+import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
@@ -167,6 +168,7 @@ export function SourceScreen() {
           </select>
         </label>
       </section>
+      {section === 'events' && <CalendarFacts s={s} options={options} now={now} change={change} />}
       <section class="fr-setcard" aria-labelledby="src-rules">
         <h2 class="fr-setcard__title" id="src-rules">{t('frame.source.rules')}</h2>
         <label class="fr-setrow">
@@ -179,7 +181,8 @@ export function SourceScreen() {
             onKeyDown={(e) => { if (e.key === 'Enter') saveSkip(); }} />
         </label>
       </section>
-      <section aria-labelledby="src-latest">
+      {section === 'events' && <ComingUp sourceKey={s.key} now={now} />}
+      {section !== 'events' && <section aria-labelledby="src-latest">
         <h2 class="fr-label fr-source__label" id="src-latest">{t('frame.source.latest')}</h2>
         {latest.length ? (
           <ul class="fr-rows">
@@ -196,7 +199,7 @@ export function SourceScreen() {
             })}
           </ul>
         ) : <p class="fr-hint">{t('frame.source.nothingYet')}</p>}
-      </section>
+      </section>}
       {youtube && (
         <section class="fr-source__older" aria-labelledby="src-older">
           <p class="fr-hint" id="src-older">{t('frame.source.olderHelp')}</p>
