@@ -80,7 +80,7 @@ export async function threadToAdd(address) {
     replies: c.replies, solution: c.solution, lastActivityAt: c.lastActivityAt };
 }
 
-/** @typedef {{ name: string, by: string, url: string, about: string | null, count: number | null, platform: string }} NamedForum */
+/** @typedef {{ name: string, by: string, url: string, about: string | null, count: number | null, platform: string | null, look?: boolean }} NamedForum */
 
 /** @type {any[] | null} */ let stackSites = null;
 const EACH = 3;
@@ -105,7 +105,9 @@ export async function forumsByName(words) {
     json(`https://lemmy.world/api/v3/search?type_=Communities&sort=TopAll&limit=20&q=${encodeURIComponent(words.trim())}`),
   ]);
   // Companies' own communities first: what a name like "Microsoft" most likely means.
-  /** @type {NamedForum[]} */ const out = communitiesNamed(words).map((c) => ({ name: c.name, by: c.by, url: c.url, about: null, count: null, platform: c.platform }));
+  // A community with no feed of its own known is looked on when chosen (look).
+  /** @type {NamedForum[]} */ const out = communitiesNamed(words).map((c) => ({ name: c.name, by: new URL(c.site).hostname.replace(/^www\./, ''), url: c.feed ?? c.site,
+    about: null, count: null, platform: c.platform ?? null, look: !c.feed }));
   for (const s of (sites ?? []).filter((/** @type {any} */ s) => s?.site_type === 'main_site' && (String(s.name).toLowerCase().includes(q) || String(s.audience ?? '').toLowerCase().includes(q))).slice(0, EACH)) {
     out.push({ name: String(s.name), by: 'Stack Exchange', url: `${s.site_url}/feeds`, about: s.audience ? String(s.audience) : null, count: null, platform: 'Stack Exchange' });
   }

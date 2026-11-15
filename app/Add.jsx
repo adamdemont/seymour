@@ -27,7 +27,7 @@ import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
 import { forumOf, forumName, isReddit } from '@core/forum-platform.js';
 import { FollowForum, AddThread } from './AddForum.jsx';
-import { forumsByName } from './forum-finder.js';
+import { forumsByName, findForum } from './forum-finder.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
@@ -115,9 +115,9 @@ export async function followFound(f) {
 
 /**
  * What a search by name found, by kind: sites to look in for feeds, shows and channels to follow.
- * @param {{ named: Named, busy: string, onSite: (url: string) => void, onFollow: (url: string, section: string, platform: string | null, name?: string) => void }} props
+ * @param {{ named: Named, busy: string, onSite: (url: string) => void, onForum: (url: string) => void, onFollow: (url: string, section: string, platform: string | null, name?: string) => void }} props
  */
-function NamedResults({ named, busy, onSite, onFollow }) {
+function NamedResults({ named, busy, onSite, onForum, onFollow }) {
   const host = (/** @type {string} */ u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
   return (
     <div class="fr-named">
@@ -128,7 +128,9 @@ function NamedResults({ named, busy, onSite, onFollow }) {
             {named.forums.map((f) => (
               <li key={f.url} class="fr-rows__row">
                 <div class="fr-rows__body"><p class="fr-rows__title">{f.name}</p><p class="fr-rows__meta">{[f.by, f.about, f.count ? t('frame.addForum.members', { n: f.count }) : null].filter(Boolean).join(' · ')}</p></div>
-                <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(f.url, 'forums', f.platform, f.name)}>{busy === f.url ? t('frame.add.finding') : t('frame.add.follow')}</button>
+                {f.look
+                  ? <button type="button" class="fr-btn" disabled={!!busy} onClick={() => onForum(f.url)}>{busy === f.url ? t('frame.add.finding') : t('frame.addForum.findForum')}</button>
+                  : <button type="button" class="fr-btn fr-btn--primary" disabled={!!busy} onClick={() => onFollow(f.url, 'forums', f.platform, f.name)}>{busy === f.url ? t('frame.add.finding') : t('frame.add.follow')}</button>}
               </li>
             ))}
           </ul>
@@ -263,6 +265,19 @@ export function AddSheet() {
     setError(r.error);
     setPhase(r.found.length ? 'found' : 'idle');
   };
+  /** A community found by name, looked on for its forum's feed: shown to follow, or why not. @param {string} site */
+  const lookForForum = async (site) => {
+    setBusy(site);
+    setError(null);
+    try {
+      const r = await findForum(site);
+      if (!r.forum) { setError(r.error === 'unreachable' ? 'unreachable' : 'forumNone'); return; }
+      const following = /** @type {any} */ (await library.query('frame.sourceByAddress', { address: r.forum.url }));
+      setNamed(null);
+      setFound([{ url: r.forum.url, feed: r.forum.feed, result: r.forum.result, section: 'forums', platform: r.forum.platform, following, name: r.forum.name }]);
+      setPhase('found');
+    } catch (err) { console.error('Add', err); setError('unreachable'); } finally { setBusy(''); }
+  };
   /** Follows a show, a channel or a forum found by name, straight from its feed. @param {string} url @param {string} section @param {string | null} platform @param {string} [name] what it's called, when its feed doesn't say well */
   const followNamed = async (url, section, platform, name = '') => {
     setBusy(url);
@@ -360,13 +375,13 @@ export function AddSheet() {
               following={async (url) => Boolean(await library.query('frame.sourceByAddress', { address: url }))}
               onFollow={(c) => followNamed(c.url, 'events', null)} />
           )}
-          {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onFollow={followNamed} />}
+          {named && !found.length && <NamedResults named={named} busy={busy} onSite={(url) => { setNamed(null); findAt(url); }} onForum={lookForForum} onFollow={followNamed} />}
           {found.length > 0 && (
             <ul class="fr-rows" aria-label={t('frame.add.foundLabel')}>
               {found.map((f, i) => (
                 <li key={f.url} class="fr-rows__row">
                   <div class="fr-rows__body">
-                    <p class="fr-rows__title">{f.feed.title || f.url}</p>
+                    <p class="fr-rows__title">{f.name || f.feed.title || f.url}</p>
                     <p class="fr-rows__meta">{t('frame.add.items', { n: f.feed.items?.length ?? 0 })}{f.feed.items?.[0]?.publishedAt ? ` · ${t('frame.add.newest', { when: when(Math.max(...f.feed.items.map((/** @type {any} */ x) => x.publishedAt || 0))) })}` : ''} · {f.url}</p>
                   </div>
                   {f.following ? (

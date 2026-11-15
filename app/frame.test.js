@@ -1862,12 +1862,16 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await context.route('https://techcommunity.microsoft.com/t5/s/gxcuf89792/rss/Community', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' },
     body: `<?xml version="1.0"?><rss version="2.0"><channel><title>rss.livelink.threads-in-node</title><link>https://techcommunity.microsoft.com/</link><item><title>Something went wrong on Windows 11 update</title>`
       + `<link>https://techcommunity.microsoft.com/t5/windows-11/something-went-wrong-on-windows-11-update/m-p/4567443#M52361</link><guid>https://techcommunity.microsoft.com/t5/windows-11/something-went-wrong-on-windows-11-update/m-p/4567443#M52361</guid><pubDate>${new Date().toUTCString()}</pubDate><description>It fails.</description></item></channel></rss>` }));
+  await context.route('https://forums.servethehome.com/', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' },
+    body: '<!doctype html><html><head><title>ServeTheHome Forums</title><link rel="alternate" type="application/rss+xml" title="RSS" href="/forums/-/index.rss"></head><body></body></html>' }));
+  await context.route('https://forums.servethehome.com/forums/-/index.rss', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' },
+    body: `<?xml version="1.0"?><rss version="2.0"><channel><title>ServeTheHome Forums</title><link>https://forums.servethehome.com/</link><generator>XenForo</generator><item><title>Quiet 1U servers?</title><link>https://forums.servethehome.com/threads/quiet-1u-servers.123/</link><guid>https://forums.servethehome.com/threads/quiet-1u-servers.123/</guid><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>` }));
   await context.route('https://hn.algolia.com/api/v1/search_by_date**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ nbHits: 1200, hits: [] }) }));
   // From its home page: the feed it names, the platform, its boards (not the staff-only one) and its latest threads.
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__forum');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-forumfound :text("Self-Hosted Forum (Discourse) · 3 boards")');
   assert.match(await page.locator('dialog[open] .fr-forumfound').innerText(), /reads each thread whole · solutions marked · searchable here/);
   assert.equal(await page.locator('dialog[open] .fr-forumfound .fr-rows__row').count(), 3, 'the latest threads, up to five');
@@ -1902,7 +1906,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Add one thread' }).click();
   await page.fill('dialog[open] input.fr-input', 'https://news.ycombinator.com/item?id=101');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("A tiny web server in C"):has-text("Hacker News · 2 replies")');
   await page.locator('dialog[open] button', { hasText: 'Add thread' }).click();
   await page.waitForSelector('dialog[open] :text("Tracking A tiny web server in C in Forums.")');
@@ -1914,23 +1918,29 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
   await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
   await page.fill('dialog[open] input.fr-input', 'https://www.reddit.com/r/selfhosted/');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("Seymour can’t follow Reddit")');
   await page.fill('dialog[open] input.fr-input', served.origin + '/__nofeed');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("the site publishes no feed Seymour can read")');
   // By name: Stack Exchange's sites and Lemmy's communities.
   await page.fill('dialog[open] input.fr-input', 'server');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Server Fault"):has-text("Stack Exchange · system and network administrators")');
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Selfhosted"):has-text("Lemmy · !selfhosted@lemmy.world · 50,000 members")');
   assert.equal(await page.locator('dialog[open] .fr-rows__row', { hasText: 'Meta Server Fault' }).count(), 0, 'not a site’s meta site');
   // A few from each place, in order; Lemmy's same community on another server once, three at most, none nearly empty.
   assert.deepEqual(await entries(page, 'dialog[open] [aria-labelledby="fr-named-forums"] .fr-rows__title'),
-    ['Server Fault', 'Stack Overflow questions tagged sql-server', 'Hacker News stories about server', 'Selfhosted', 'Servers', 'Server humor']);
+    ['ServeTheHome Forums', 'Server Fault', 'Stack Overflow questions tagged sql-server', 'Hacker News stories about server', 'Selfhosted', 'Servers', 'Server humor']);
+  // A community from the list, looked on when chosen: the feed its page names, its software found.
+  await page.locator('dialog[open] .fr-rows__row', { hasText: 'ServeTheHome Forums' }).locator('button', { hasText: 'Find its forum' }).click();
+  await page.waitForSelector('dialog[open] .fr-forumfound :text("ServeTheHome Forums (XenForo)")');
+  await page.fill('dialog[open] input.fr-input', 'server');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Server Fault")');
   // A company's own community: a name like Microsoft finds Microsoft Tech Community first.
   await page.fill('dialog[open] input.fr-input', 'Microsoft');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] [aria-labelledby="fr-named-forums"] .fr-rows__row:first-child:has-text("Microsoft Tech Community"):has-text("techcommunity.microsoft.com")');
   await page.locator('dialog[open] .fr-rows__row', { hasText: 'Microsoft Tech Community' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Microsoft Tech Community in Forums.")');
@@ -1942,7 +1952,7 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   await page.locator('button[aria-label="Add"]:visible').first().click();
   await page.fill('dialog[open] input.fr-input', 'server');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] #fr-named-forums-main');
   await page.locator('dialog[open] [aria-labelledby="fr-named-forums-main"] .fr-rows__row', { hasText: 'Server Fault' }).locator('button', { hasText: 'Follow' }).click();
   await page.waitForSelector('dialog[open] :text("Following Server Fault in Forums.")');

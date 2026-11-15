@@ -1033,6 +1033,7 @@ export default {
   'frame.addForum.error.noNames': 'Nothing by that name. Try fewer words, or paste the forum’s address.',
   'frame.addForum.error.notThread': 'Seymour can read a thread whole on Discourse, Lemmy, Hacker News, Lobsters and Stack Exchange. For another forum, follow the forum and its threads come in.',
   'frame.addForum.error.threadGone': 'That thread isn’t there any more, or its forum didn’t answer.',
+  'frame.add.error.forumNone': 'Seymour can’t follow this one: the site publishes no feed Seymour can read.',
   'frame.add.error.reddit': 'Seymour can’t follow Reddit: it has closed itself to apps like Seymour, which read without an account. Lemmy, Hacker News and Stack Exchange are in Forums instead.',
   'frame.forumPage.title': 'This forum',
   'frame.forumPage.runs': 'It runs {platform}.',
