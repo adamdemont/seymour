@@ -21,7 +21,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0 };
+const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0 };
 const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
 const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
@@ -219,15 +219,35 @@ function serveDist() {
       res.end(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Harbor Arena - ECPv6//NONSGML v1.0//EN\r\nX-WR-CALNAME:Harbor Arena\r\nBEGIN:VEVENT\r\nUID:77-arena\r\nDTSTART:${ymd}T030000Z\r\nSUMMARY:Harbor Lights Tour\r\nURL:http://example.org/event/lights/\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`);
       return;
     }
+    if (/^\/t\/\d+\.json$/.test(url.pathname)) {
+      // A Discourse topic, whole: the first post, then its replies; one answers another, one quotes at length, one is the accepted answer.
+      const id = Number(url.pathname.match(/\d+/)?.[0]);
+      const n = id === 2 ? 12 + site.upsMore : id === 1 ? 40 + site.forumMore : 7;
+      const quote = '<aside class="quote"><blockquote><p>' + 'A UPS buys you minutes, not hours, and the battery wears out in three years or so. '.repeat(5) + '</p></blockquote></aside>';
+      const posts = Array.from({ length: n + 1 }, (_, i) => ({
+        id: id * 1000 + i, post_number: i + 1, username: i % 4 === 0 ? `member${id}` : `replier${i}`, name: '', post_type: 1,
+        created_at: new Date(Date.now() - (n + 2 - i) * 600_000).toISOString(), reply_to_post_number: i === 3 ? 3 : null,
+        cooked: i === 0 ? '<p>Is a UPS worth it for a small home server?</p>' : i === 5 ? `${quote}<p>Reply ${i}: agreed.</p>` : `<p>Reply ${i} about power.</p>`,
+        like_count: i === 2 ? 4 : 0, accepted_answer: id === 2 && i === 6,
+      }));
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ id, title: 'Topic', posts_count: n + 1, last_posted_at: posts[n].created_at, post_stream: { posts } }));
+      return;
+    }
+    if (url.pathname === '/__hn.rss') {
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(rss('Hacker News: Front Page', `<item><title>A tiny web server in C</title><link>https://tinyserver.example/</link><guid isPermaLink="false">https://news.ycombinator.com/item?id=101</guid><pubDate>${new Date(Date.now() - 3_600_000).toUTCString()}</pubDate><comments>https://news.ycombinator.com/item?id=101</comments><description>&lt;a href="https://news.ycombinator.com/item?id=101"&gt;Comments&lt;/a&gt;</description></item>`));
+      return;
+    }
     if (url.pathname === '/__forum/latest.rss') {
       const here = `http://${req.headers.host}`;
       // A Discourse forum's latest topics, each with its reply count and board.
       const topic = (/** @type {number} */ id, /** @type {string} */ title, /** @type {string} */ board, /** @type {number} */ replies, /** @type {number} */ hoursAgo) => `<item><title>${title}</title>`
-        + `<link>${here}/__forum/t/topic/${id}</link><guid isPermaLink="false">forum.example-topic-${id}</guid><dc:creator>member${id}</dc:creator><category>${board}</category>`
+        + `<link>${here}/t/topic-${id}/${id}</link><guid isPermaLink="false">forum.example-topic-${id}</guid><dc:creator>member${id}</dc:creator><category>${board}</category>`
         + `<pubDate>${new Date(Date.now() - hoursAgo * 3_600_000).toUTCString()}</pubDate><slash:comments>${replies}</slash:comments><description>First post of ${title}</description></item>`;
       res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/"><channel><title>Self-Hosted Forum - Latest topics</title><link>${here}/__forum</link><generator>Discourse</generator>`
-        + `${topic(1, 'What are you backing up to?', 'Backups', 40 + site.forumMore, 1)}${topic(2, 'Is a UPS worth it?', 'Hardware', 12, 3)}${topic(3, 'Reverse proxy showdown', 'Networking', 7, 30)}</channel></rss>`);
+        + `${topic(1, 'What are you backing up to?', 'Backups', 40 + site.forumMore, 1)}${topic(2, 'Is a UPS worth it?', 'Hardware', 12 + site.upsMore, 3)}${topic(3, 'Reverse proxy showdown', 'Networking', 7, 30)}</channel></rss>`);
       return;
     }
     if (url.pathname === '/__city') {
@@ -1702,6 +1722,70 @@ test('Forums: a forum\'s threads as rows, unread by last activity; follow one an
   await context.close();
 });
 
+test('A thread\'s page: the whole conversation from Discourse, OP marked, an accepted answer at the top, a long quote folded, read at the end; new replies start where you left off; Hacker News as a tree that folds', { skip, timeout: 90_000 }, async () => {
+  site.forumMore = 0;
+  site.upsMore = 0;
+  const { page, context, errors } = await open('/forums');
+  const now = Math.floor(Date.now() / 1000);
+  await context.route('https://hn.algolia.com/api/v1/items/101', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+    id: 101, type: 'story', author: 'ada', title: 'A tiny web server in C', url: 'https://tinyserver.example/', text: null, points: 50, created_at_i: now - 3600,
+    children: [
+      { id: 102, type: 'comment', author: 'kit', text: '<p>Lovely and small.</p>', created_at_i: now - 3000, children: [
+        { id: 103, type: 'comment', author: 'ada', text: '<p>Thanks, it was fun.</p>', created_at_i: now - 2900, children: [] }] },
+      { id: 104, type: 'comment', author: 'sam', text: '<p>Does it do keep-alive?</p>', created_at_i: now - 2000, children: [] },
+    ] }) }));
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__forum/latest.rss');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.locator('.fr-forums-table a', { hasText: 'Is a UPS worth it?' }).click();
+  // Read whole from the forum: the first post and its 12 replies, every one new.
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post').length === 13);
+  assert.match(await page.locator('.fr-post').first().innerText(), /member2[\s\S]*OP[\s\S]*Is a UPS worth it for a small home server\?/);
+  await page.waitForSelector('.fr-thread__newline:has-text("New replies start here")');
+  await page.waitForSelector('.fr-thread__solution:has-text("Accepted answer · replier6") a:has-text("Jump to solution")');
+  await page.waitForSelector('#post-2003 .fr-post__inreply:has-text("In reply to replier2")');
+  await page.waitForSelector('#post-2005 details summary:has-text("Quote")');
+  assert.match(await page.locator('#post-2002').innerText(), /4 likes/);
+  // Reaching the end marks it read.
+  await page.locator('.fr-thread__end').scrollIntoViewIfNeeded();
+  await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
+  await page.locator('a[href="/forums"]').first().click();
+  // Opened from the list, it stays in it this time, read.
+  await page.waitForSelector('.fr-forums-table tbody tr.is-read:has-text("Is a UPS worth it?")');
+  assert.doesNotMatch(await page.locator('.fr-forums-table tbody tr', { hasText: 'Is a UPS worth it?' }).innerText(), /new/);
+  // Two new replies: the twelve read fold into a bar, and new replies start after them.
+  site.upsMore = 2;
+  await page.locator('.fr-forums-table a', { hasText: 'Is a UPS worth it?' }).click();
+  await page.waitForSelector('.fr-thread__readbar:has-text("12 replies you’ve read")');
+  await page.waitForSelector('.fr-thread__newline:has-text("New replies start here")');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post.is-new').length === 2);
+  await page.waitForSelector('.fr-reader__byline:has-text("14 replies · 2 new")');
+  await page.locator('.fr-thread__readbar').click();
+  await page.waitForSelector('#post-2001');
+  // Hacker News: replies that answer one another nest, and a branch folds.
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__hn.rss');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Hacker News")');
+  await page.locator('dialog[open] select').first().selectOption('forums');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.locator('.fr-forums-table a', { hasText: 'A tiny web server in C' }).click();
+  await page.waitForSelector('#post-103');
+  assert.match(await page.locator('#post-103').getAttribute('style') ?? '', /margin-inline-start: 18px/);
+  assert.match(await page.locator('#post-103').innerText(), /ada[\s\S]*OP/);
+  await page.locator('#post-102 button', { hasText: 'Fold this branch' }).click();
+  await page.waitForSelector('#post-103', { state: 'detached' });
+  await page.locator('#post-102 button', { hasText: 'Show 1 reply' }).click();
+  await page.waitForSelector('#post-103');
+  assert.equal(await page.locator('#post-104 a', { hasText: 'Reply on the forum' }).getAttribute('href'), 'https://news.ycombinator.com/item?id=104');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 120_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -1716,7 +1800,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       if (path === '/forums') {
         const forum = await store.followSource({ section: 'Forums', kind: 'Forum', name: 'Self-Hosted Forum', address: served.origin + '/__forum/latest.rss', format: 'RSS', platform: 'Discourse', now: NOW });
         const threads = await Promise.all([['t1', 'What are you backing up to?', 'Backups', 40], ['t2', 'Is a UPS worth it?', 'Hardware', 12]].map(([id, title, board, n], i) => store.storeFetched({ key: forum.key, section: 'Forums' },
-          { externalId: String(id), title: String(title), author: 'mara_k', publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
+          { externalId: String(id), title: String(title), author: 'mara_k', url: `${served.origin}/t/topic-${i + 1}/${i + 1}`, publishedAt: NOW - (i + 1) * 3600_000, details: { Forum: 'Self-Hosted Forum', Board: board, Replies: n, LastActivityAt: NOW - i * 3600_000 } }, NOW)));
         await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...forum.changes, ...threads.map((x) => x.change), ...store.followThread(threads[1].key, NOW), ...store.threadsRead([{ key: threads[0].key, replies: 35 }], NOW)]);
         await page.waitForSelector(width === 1280 ? '.fr-forums-table' : '.fr-thread-list');
         if (width === 1280) {
@@ -1727,8 +1811,15 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Forums ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
-          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
-          await page.waitForSelector('.fr-forums-table');
+          // A thread's page, read from the forum: new replies, an accepted answer, a folded quote.
+          site.upsMore = 0;
+          await page.goto(served.origin + `/forums/item/${encodeURIComponent(threads[1].key)}`, { waitUntil: 'networkidle' });
+          await page.waitForSelector('.fr-thread__solution');
+          await page.addScriptTag({ content: AXE });
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a thread: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          await page.goto(served.origin + '/forums', { waitUntil: 'networkidle' });
+          await page.waitForSelector('.fr-forums');
         }
       }
       if (path === '/videos') {

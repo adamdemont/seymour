@@ -372,6 +372,34 @@ export class LibraryOps {
     });
   }
 
+  /* ------------------------------------------------------------------ a thread's posts (8.2) */
+
+  /**
+   * Writes a thread's posts as this device read them from its forum (ThreadPosts), which
+   * never sync, so never go through the merge. Each write replaces one thread's posts; an
+   * item that isn't in the library is passed over.
+   * @param {string} requestId
+   * @param {{ item: string, posts: { id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: number, position: number }[] }[]} writes
+   */
+  threadPosts(requestId, writes) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [] };
+      for (const w of writes) {
+        const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+        if (itemId == null) continue;
+        this.db.exec({ sql: 'DELETE FROM ThreadPosts WHERE ItemID = ?', bind: [itemId] });
+        for (const p of w.posts.slice(0, 1500)) {
+          if (!p?.id) continue;
+          this.db.exec({ sql: `INSERT INTO ThreadPosts (ItemID, PostID, ParentPostID, Author, PostedAt, Body, Likes, IsOriginal, Position)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+          bind: [itemId, String(p.id), p.parent ?? null, p.author ?? null, Math.round(Number(p.at) || 0), p.html ?? null, Number.isFinite(p.likes) ? p.likes : null, p.original ? 1 : 0, Math.round(Number(p.position) || 0)] });
+        }
+      }
+      return { applied: true, tables: ['ThreadPosts'] };
+    });
+  }
+
   /* ------------------------------------------------------------------ offline copies (0.3) */
 
   /**

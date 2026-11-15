@@ -268,6 +268,21 @@ export const readThreadTo = (/** @type {string} */ key, /** @type {number} */ re
 export const threadsRead = (threads, at) => threads.flatMap((x) => setItems(x.key, { ReadAt: at, 'ThreadDetails.RepliesRead': x.replies,
   ...(x.lastPostId !== undefined ? { 'ThreadDetails.LastReadPostID': x.lastPostId } : {}) }));
 
+/**
+ * What a thread's forum says of it when it's read whole: how many replies, the accepted
+ * answer, the last activity. These are what its source sends, so they change by a put of
+ * the thread as stored with them changed, the same on every device that reads it.
+ * @param {Record<string, any>} stored the thread's sent columns by schema name, Key included ('forums.stored')
+ * @param {{ replies: number, solution: string | null, lastActivityAt: number | null }} c
+ * @returns {Change}
+ */
+export function threadCounted(stored, c) {
+  const { Key: key, ...v } = stored;
+  for (const k of Object.keys(v)) if (v[k] === null) delete v[k];
+  return { o: 'put', t: 'Items', k: key, v: { ...v, 'ThreadDetails.Replies': c.replies, 'ThreadDetails.IsSolved': c.solution ? 1 : 0,
+    ...(c.solution ? { 'ThreadDetails.AnswerPostID': c.solution } : {}), ...(c.lastActivityAt ? { 'ThreadDetails.LastActivityAt': c.lastActivityAt } : {}) } };
+}
+
 export const followThread = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'ThreadDetails.FollowedAt': at });
 
 /** Link rows (tags, Up next, blockers) are created once and switched on and off. */

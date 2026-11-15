@@ -371,6 +371,8 @@ export class Library {
   deviceWrite(/** @type {{ table: string, key: string, values: Record<string, unknown> }[]} */ writes) { return this.request('deviceWrite', { writes }, { write: true }); }
   /** The dates events happen on, worked out on this device (EventDates). */
   eventDates(/** @type {{ item: string, dates: [number, number | null][] }[]} */ writes) { return this.request('eventDates', { writes }, { write: true }); }
+  /** A thread's posts as this device read them (ThreadPosts; never synced), each write replacing one thread's. */
+  threadPosts(/** @type {{ item: string, posts: { id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: number, position: number }[] }[]} */ writes) { return this.request('threadPosts', { writes }, { write: true }); }
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logEvent', { code, params, extra }, { write: true }); }
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logProblem', { code, params, extra }, { write: true }); }
   logClear(/** @type {string} */ signal, /** @type {any} */ extra) { return this.request('logClear', { signal, extra }, { write: true }); }
