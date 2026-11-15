@@ -15,7 +15,8 @@ import { route, href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
-import { refreshThread } from '../thread-reader.js';
+import { refreshThread, readNow } from '../thread-reader.js';
+import { pref } from '../prefs.js';
 import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx';
 
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: any, position?: number }} Shown */
@@ -71,9 +72,16 @@ export function ThreadScreen() {
     let gone = false;
     setReading(true);
     setProblem(null);
+    readNow(key);
     refreshThread(key, where, x).catch((e) => { if (!gone) setProblem(String(e?.message ?? e)); }).finally(() => { if (!gone) setReading(false); });
     return () => { gone = true; };
   }, [key, Boolean(x), where?.kind, where?.id, tries]);
+  // An open thread keeps up: read again every two minutes while it's on screen.
+  useEffect(() => {
+    if (!where) return undefined;
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') setTries((n) => n + 1); }, 2 * 60_000);
+    return () => clearInterval(timer);
+  }, [key, where?.kind, where?.id]);
 
   const posts = stored.length ? stored : x ? [{ id: 'first', parent: null, author: x.author, at: x.publishedAt, html: x.content ?? x.summary ?? '', likes: null, original: 1, position: 0 }] : [];
   const first = posts.find((p) => p.original) ?? posts[0];
@@ -85,6 +93,11 @@ export function ThreadScreen() {
     if (!el || !x || reading || typeof IntersectionObserver === 'undefined') return undefined;
     const unread = !x.readAt || (x.replies ?? 0) > (x.repliesRead ?? 0);
     if (!unread || x.mutedAt) return undefined;
+    // Read on opening, when Settings says so.
+    if (pref('forums.markRead') === 'open') {
+      library.change(store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()));
+      return undefined;
+    }
     const seen = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       seen.disconnect();
@@ -130,6 +143,9 @@ export function ThreadScreen() {
     return out;
   };
   const site = where ? PLATFORM_NAME[where.kind] : null;
+  // Read from a feed of its forum's newest posts: its first post isn't here, or fewer replies than it has.
+  const firstHere = stored.some((p) => Boolean(p.original));
+  const partial = !where && Boolean(stored.length) && (!firstHere || (x.replies ?? 0) >= stored.length);
   return (
     <article class="fr-screen fr-thread" aria-labelledby="fr-title">
       <header class="fr-thread__head">
@@ -155,12 +171,13 @@ export function ThreadScreen() {
         {x.url && <a class="fr-btn fr-btn--quiet" href={where ? postUrl(where, null) : x.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.openThere')}</a>}
       </div>
       <p class="fr-hint" role="status" aria-live="polite">
-        {reading ? t('frame.thread.reading', { site: site ?? '' }) : problem ? null : !where ? t('frame.thread.feedOnly') : ''}
+        {reading ? t('frame.thread.reading', { site: site ?? '' }) : problem ? null : !where && stored.length < 2 ? t('frame.thread.feedOnly') : ''}
       </p>
       {problem && (
         <p class="fr-reader__note">{t('frame.thread.couldNot', { reason: problem })} <button type="button" class="fr-link" onClick={() => setTries((n) => n + 1)}>{t('frame.thread.tryAgain')}</button></p>
       )}
       {Boolean(x.mutedAt) && <p class="fr-reader__note">{t('frame.thread.mutedNote')}</p>}
+      {partial && <p class="fr-reader__note">{t('frame.thread.earlier')}</p>}
       {solution && (
         <section class="fr-thread__solution" aria-labelledby="fr-solution-title">
           <div class="fr-thread__solution-head">

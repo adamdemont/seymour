@@ -21,7 +21,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0 };
+const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -244,6 +244,23 @@ function serveDist() {
       const titles = /** @type {Record<number, string>} */ ({ 1: 'What are you backing up to?', 2: 'Is a UPS worth it?', 3: 'Reverse proxy showdown', 9: 'UPS batteries, a year on' });
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ id, title: titles[id] ?? 'Topic', posts_count: n + 1, last_posted_at: posts[n].created_at, post_stream: { posts } }));
+      return;
+    }
+    if (url.pathname === '/latest.json') {
+      // A Discourse forum's history: one older page, then no more.
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(url.searchParams.get('page') === '1' ? { users: [{ id: 3, username: 'oldgrowth' }], topic_list: { topics: [
+        { id: 4, title: 'An old backup story', slug: 'old-backup', posts_count: 3, created_at: new Date(Date.now() - 400 * 86_400_000).toISOString(), last_posted_at: new Date(Date.now() - 300 * 86_400_000).toISOString(), posters: [{ user_id: 3, description: 'Original Poster' }] }] } } : { topic_list: { topics: [] } }));
+      return;
+    }
+    if (url.pathname === '/__board/app.php/feed') {
+      // A phpBB board's feed of its newest posts, from several threads.
+      const here = `http://${req.headers.host}`;
+      const post = (/** @type {number} */ t, /** @type {number} */ p, /** @type {string} */ title, /** @type {number} */ hoursAgo) => `<item><title>${title}</title><link>${here}/__board/viewtopic.php?f=3&amp;t=${t}&amp;p=${p}#p${p}</link>`
+        + `<guid isPermaLink="false">${here}/__board/viewtopic.php?t=${t}&amp;p=${p}</guid><dc:creator>member${p}</dc:creator><category>Finishing</category><pubDate>${new Date(Date.now() - hoursAgo * 3_600_000).toUTCString()}</pubDate><description>Post ${p} of ${title}</description></item>`;
+      res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<?xml version="1.0"?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>Woodworkers’ Board</title><link>${here}/__board</link><generator>phpBB</generator>`
+        + `${site.boardMore ? post(1, 5, 'Re: Finish for a kitchen table?', 1) : ''}${post(1, 3, 'Re: Finish for a kitchen table?', 5)}${post(2, 4, 'Re: Shop lighting', 6)}${post(1, 2, 'Re: Finish for a kitchen table?', 20)}${post(1, 1, 'Finish for a kitchen table?', 30)}</channel></rss>`);
       return;
     }
     if (url.pathname === '/categories.json') {
@@ -1879,6 +1896,49 @@ test('Add for Forums: a forum from its home page, named and its platform found, 
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Server Fault"):has-text("Stack Exchange · system and network administrators")');
   await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Selfhosted"):has-text("!selfhosted@lemmy.world · 50,000 members")');
   assert.equal(await page.locator('dialog[open] .fr-rows__row', { hasText: 'Meta Server Fault' }).count(), 0, 'not a site’s meta site');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Keeping threads current: a board\'s feed of posts grouped back into its threads, "earlier replies are on the forum", new posts counted; a forum\'s older threads; quiet ones hidden; read on opening when Settings says so', { skip, timeout: 120_000 }, async () => {
+  site.boardMore = 0;
+  site.forumMore = 0;
+  site.upsMore = 0;
+  const { page, context, errors } = await open('/forums');
+  await followForumFromAdd(page, served.origin + '/__board/app.php/feed');
+  await page.waitForSelector('.fr-forums-table tbody tr:has-text("Finish for a kitchen table?"):has-text("2 · 2 new")');
+  assert.deepEqual(await entries(page, '.fr-forums-table tbody th a'), ['Finish for a kitchen table?', 'Shop lighting'], 'one row a thread, not a post');
+  await page.locator('.fr-forums-table a', { hasText: 'Shop lighting' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Earlier replies are on the forum")');
+  await page.waitForSelector('.fr-post:has-text("Post 4 of Re: Shop lighting")');
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-forums-table a', { hasText: 'Finish for a kitchen table?' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post').length === 3);
+  assert.match(await page.locator('.fr-post').first().innerText(), /member1[\s\S]*OP[\s\S]*Post 1 of Finish/);
+  assert.equal(await page.locator('.fr-reader__note', { hasText: 'Earlier replies' }).count(), 0, 'its first post is here');
+  await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
+  // A new post: counted on the thread at the next check, unread again with one new.
+  site.boardMore = 1;
+  await page.locator('.fr-reader__byline a', { hasText: 'Woodworkers’ Board' }).click();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.locator('a[href="/forums"]').first().click();
+  await page.waitForSelector('.fr-forums-table tbody tr.is-unread:has-text("Finish for a kitchen table?"):has-text("3 · 1 new")');
+  // A Discourse forum's older threads, a page at a time; an old one is quiet, so hidden until asked for.
+  await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
+  await page.locator('.fr-forums-table a', { hasText: 'Self-Hosted Forum' }).first().click();
+  await page.locator('button', { hasText: 'Load older threads' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added 1 older thread. Every thread is here now.")');
+  await page.locator('a[href="/forums"]').first().click();
+  await page.waitForSelector('.fr-forums-table tbody tr:nth-child(5)');
+  assert.equal(await page.locator('.fr-forums-table tbody tr', { hasText: 'An old backup story' }).count(), 0, 'quiet for 300 days');
+  await page.locator('.fr-forums .fr-chips button', { hasText: 'Hide quiet (30+ days)' }).click();
+  await page.waitForSelector('.fr-forums-table tbody tr:has-text("An old backup story")');
+  // Read on opening.
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-forums-markRead', 'open');
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-forums-table a', { hasText: 'Reverse proxy showdown' }).click();
+  await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });

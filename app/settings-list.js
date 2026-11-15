@@ -35,5 +35,8 @@ export const SETTINGS = [
   { key: 'events.ownZone', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.anniversaries', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'forums.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'followed'] },
+  { key: 'forums.markRead', group: 'sections', kind: 'select', fallback: 'last', options: ['last', 'open'] },
+  { key: 'forums.quietAfter', group: 'sections', kind: 'select', fallback: 30, options: [0, 7, 14, 30, 90] },
 ];
 export const BY_KEY = Object.fromEntries(SETTINGS.map((s) => [s.key, s]));

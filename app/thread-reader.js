@@ -6,7 +6,7 @@
 
 import { t } from '@core/catalog.js';
 import { cleanForLibrary } from '@core/clean.js';
-import { fromDiscourse, fromAlgolia, fromLobsters, fromLemmy, fromStackExchange, MAX_POSTS, PLATFORM_NAME } from '@core/forum-threads.js';
+import { fromDiscourse, fromAlgolia, fromLobsters, fromLemmy, fromStackExchange, threadAt, MAX_POSTS, PLATFORM_NAME } from '@core/forum-threads.js';
 import * as store from '@db/v2/store.js';
 import { fetchText } from './checker.js';
 import { library } from './library.js';
@@ -87,4 +87,35 @@ export async function refreshThread(key, where, was) {
       ...(was.readAt && c.replies > was.repliesRead ? store.markRead(key, null) : [])]);
   }
   return c;
+}
+
+const MINUTE = 60_000;
+const DAY = 86_400_000;
+/** When each thread was last read whole on this device, this session. */
+const lastRead = new Map();
+/** Notes that a thread was just read whole (its page does this when it opens). @param {string} key */
+export const readNow = (key) => { lastRead.set(key, Date.now()); };
+
+/**
+ * Keeps the threads you follow current (8.3): each read whole where its platform allows,
+ * a busy one every 15 minutes, one quiet for a day every hour, one quiet for a week every
+ * six hours; at most ten a round. A thread you don't follow keeps up through its forum's feed.
+ * @param {number} [now]
+ */
+export async function keepThreadsCurrent(now = Date.now()) {
+  const rows = /** @type {any[]} */ (await library.query('forums.tracked', {}));
+  let n = 0;
+  for (const r of rows) {
+    if (n >= 10) break;
+    const where = threadAt({ url: r.url, commentsUrl: r.commentsUrl }, r.platform);
+    if (!where) continue;
+    const quiet = now - (r.lastActivityAt ?? 0);
+    const every = quiet < DAY ? 15 * MINUTE : quiet < 7 * DAY ? 60 * MINUTE : 6 * 60 * MINUTE;
+    if (now - (lastRead.get(r.key) ?? 0) < every) continue;
+    lastRead.set(r.key, now);
+    n += 1;
+    // eslint-disable-next-line no-await-in-loop
+    await refreshThread(r.key, where, r).catch((e) => console.warn('Keeping a thread current', e));
+  }
+  return n;
 }
