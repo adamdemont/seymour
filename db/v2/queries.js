@@ -324,7 +324,9 @@ export const QUERIES = {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
         HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
         json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Options, '$.boards') AS boards
-      FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND Format NOT IN ('API', 'Web page') AND coalesce(NextFetchAt, 0) <= ?
+      FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
+        -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too.
+        AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND Section = 'Social'))
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Sources'],
     bind: (p) => [p.now],
@@ -794,6 +796,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A source's threads as last stored, to see what grew when it's read again (8.3).
+  // A source's posts as last stored, to see whose counts or words moved (9.2).
+  'checker.knownPosts': {
+    sql: `SELECT b.ExternalID AS id, i.Title AS title, i.PublishedAt AS at, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID JOIN PostDetails d ON d.ItemID = i.ID
+      WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)`,
+    tables: ['Items', 'ItemBodies', 'PostDetails'],
+    bind: (p) => [p.key],
+    shape: 'rows',
+  },
   'checker.knownThreads': {
     sql: `SELECT b.ExternalID AS id, i.Key AS key, t.Replies AS replies, t.LastActivityAt AS lastActivityAt, t.RepliesRead AS repliesRead,
         t.IsSolved AS solved, i.ReadAt AS readAt, i.Title AS title

@@ -28,7 +28,15 @@ export function sectionOf(url, title = '') {
   if (/^webcal:|\.ics(\?|$)|\/ical\/|[?&](ical=|format=ical)|calendar/.test(u)) return { section: 'Events', platform: null, format: 'iCal' };
   // A venue's events feed (WordPress's /events/feed/, a venue system's /event/rss/).
   if (/\/events?\/(feed|rss)\/?(\?|$)/.test(u)) return { section: 'Events', platform: null, format: 'RSS' };
+  if (/^https?:\/\/(www\.)?threads\.(net|com)\/@/.test(u)) return { section: 'Social', platform: 'Threads', format: 'API' };
+  if (/^nostr:npub1/.test(u)) return { section: 'Social', platform: 'Nostr', format: 'API' };
+  // A Bluesky custom feed or list has no feed of its own: only its network reads it.
+  if (/bsky\.app\/profile\/[^/]+\/(feed|lists)\/|bsky\.app\/starter-pack\//.test(u)) return { section: 'Social', platform: 'Bluesky', format: 'API' };
   if (/bsky\.app\/profile\//.test(u)) return { section: 'Social', platform: 'Bluesky', format: 'RSS' };
+  if (/\/tags\/[\p{L}\p{N}_]+\.rss$/u.test(u)) return { section: 'Social', platform: 'Mastodon', format: 'RSS' };
+  if (/\.tumblr\.com\/(rss|tagged\/[^/]+\/rss)$|tumblr\.com\/[\w-]+\/rss$/.test(u)) return { section: 'Social', platform: 'Tumblr', format: 'RSS' };
+  if (/pinterest\.[a-z.]+\/[\w.-]+(\/[\w.-]+)?\.rss$|pinterest\.[a-z.]+\/[\w.-]+\/feed\.rss$/.test(u)) return { section: 'Social', platform: 'Pinterest', format: 'RSS' };
+  if (/flickr\.com\/services\/feeds\//.test(u)) return { section: 'Social', platform: 'Flickr', format: /format=atom|atom/.test(u) ? 'Atom' : 'RSS' };
   if (/\/@[\w.-]+\.rss$|\/users\/[\w.-]+\.rss$|\/@[\w.-]+\/feed\.rss$/.test(u)) return { section: 'Social', platform: 'Mastodon', format: 'RSS' };
   if (/micro\.blog\//.test(u)) return { section: 'Social', platform: 'Micro.blog', format: 'RSS' };
   if (/\/latest\.rss$|\/c\/[\w/-]+\.rss$|\/t\/[\w-]+\/\d+\.rss$|reddit\.com\/r\/|\/feeds\/c\/|lemmy|\/forums?\//.test(u)) return { section: 'Forums', platform: null, format: 'RSS' };

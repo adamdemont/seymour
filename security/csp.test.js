@@ -30,7 +30,7 @@ test('the app\'s policy is exactly this', () => {
     'require-trusted-types-for': ["'script'"],
     'trusted-types': ['seymour-item', 'seymour-url', 'seymour-inert'],
     'upgrade-insecure-requests': [],
-    'connect-src': ["'self'", 'https:'],
+    'connect-src': ["'self'", 'https:', 'wss:'],
   });
   assert.deepEqual(SPIKE['connect-src'], ["'self'"]);
   assert.deepEqual(SPIKE['frame-src'], ['https://www.youtube-nocookie.com'], 'spike 5 frames the privacy-enhanced player alone');
