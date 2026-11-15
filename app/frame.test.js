@@ -22,6 +22,17 @@ const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8')
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
 const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0 };
+/** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
+async function followForumFromAdd(page, address) {
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
+  await page.fill('dialog[open] input.fr-input', address);
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-forumfound');
+  await page.locator('dialog[open] .fr-forumfound button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] .fr-sheet__lead:has-text("Following")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+}
 const rss = (/** @type {string} */ title, /** @type {string} */ items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>http://example.org/</link>${items}</channel></rss>`;
 const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
@@ -230,8 +241,31 @@ function serveDist() {
         cooked: i === 0 ? '<p>Is a UPS worth it for a small home server?</p>' : i === 5 ? `${quote}<p>Reply ${i}: agreed.</p>` : `<p>Reply ${i} about power.</p>`,
         like_count: i === 2 ? 4 : 0, accepted_answer: id === 2 && i === 6,
       }));
+      const titles = /** @type {Record<number, string>} */ ({ 1: 'What are you backing up to?', 2: 'Is a UPS worth it?', 3: 'Reverse proxy showdown', 9: 'UPS batteries, a year on' });
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ id, title: 'Topic', posts_count: n + 1, last_posted_at: posts[n].created_at, post_stream: { posts } }));
+      res.end(JSON.stringify({ id, title: titles[id] ?? 'Topic', posts_count: n + 1, last_posted_at: posts[n].created_at, post_stream: { posts } }));
+      return;
+    }
+    if (url.pathname === '/categories.json') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ category_list: { categories: [{ id: 5, name: 'Backups', slug: 'backups', topic_count: 31 }, { id: 6, name: 'Hardware', slug: 'hardware', topic_count: 12 },
+        { id: 7, name: 'Networking', slug: 'networking', topic_count: 8 }, { id: 8, name: 'Staff', slug: 'staff', read_restricted: true }] } }));
+      return;
+    }
+    if (url.pathname === '/search.json') {
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ topics: [{ id: 2, title: 'Is a UPS worth it?', slug: 'topic-2', posts_count: 13, created_at: new Date(Date.now() - 3 * 3_600_000).toISOString() },
+        { id: 9, title: 'UPS batteries, a year on', slug: 'topic-9', posts_count: 8, created_at: new Date(Date.now() - 40 * 86_400_000).toISOString() }] }));
+      return;
+    }
+    if (url.pathname === '/__forum') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Self-Hosted Forum</title><link rel="alternate" type="application/rss+xml" title="Latest topics" href="/__forum/latest.rss"></head><body><h1>Self-Hosted Forum</h1></body></html>');
+      return;
+    }
+    if (url.pathname === '/__nofeed') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>A plain page</title></head><body><p>Nothing to follow here.</p></body></html>');
       return;
     }
     if (url.pathname === '/__hn.rss') {
@@ -1677,13 +1711,7 @@ test('Forums: a forum\'s threads as rows, unread by last activity; follow one an
   site.forumMore = 0;
   const { page, context, errors } = await open('/forums');
   await page.waitForSelector('.fr-empty__title:has-text("No forums yet")');
-  await page.locator('.fr-head button', { hasText: 'Add' }).click();
-  await page.fill('dialog[open] input.fr-input', served.origin + '/__forum/latest.rss');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Self-Hosted Forum")');
-  assert.equal(await page.locator('dialog[open] select').first().inputValue(), 'forums');
-  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
-  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
   await page.waitForSelector('.fr-forums-table tbody tr:nth-child(3)');
   assert.deepEqual(await entries(page, '.fr-forums-table tbody th a'), ['What are you backing up to?', 'Is a UPS worth it?', 'Reverse proxy showdown']);
   assert.match(await page.locator('.fr-forums-table tbody tr').first().innerText(), /Self-Hosted Forum[\s\S]*Backups[\s\S]*40 · 40 new/);
@@ -1734,11 +1762,7 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
         { id: 103, type: 'comment', author: 'ada', text: '<p>Thanks, it was fun.</p>', created_at_i: now - 2900, children: [] }] },
       { id: 104, type: 'comment', author: 'sam', text: '<p>Does it do keep-alive?</p>', created_at_i: now - 2000, children: [] },
     ] }) }));
-  await page.locator('.fr-head button', { hasText: 'Add' }).click();
-  await page.fill('dialog[open] input.fr-input', served.origin + '/__forum/latest.rss');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
-  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
   await page.locator('.fr-forums-table a', { hasText: 'Is a UPS worth it?' }).click();
   // Read whole from the forum: the first post and its 12 replies, every one new.
   await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post').length === 13);
@@ -1766,13 +1790,7 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('#post-2001');
   // Hacker News: replies that answer one another nest, and a branch folds.
   await page.locator('a[href="/forums"]').first().click();
-  await page.locator('.fr-head button', { hasText: 'Add' }).click();
-  await page.fill('dialog[open] input.fr-input', served.origin + '/__hn.rss');
-  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
-  await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Hacker News")');
-  await page.locator('dialog[open] select').first().selectOption('forums');
-  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
-  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await followForumFromAdd(page, served.origin + '/__hn.rss');
   await page.locator('.fr-forums-table a', { hasText: 'A tiny web server in C' }).click();
   await page.waitForSelector('#post-103');
   assert.match(await page.locator('#post-103').getAttribute('style') ?? '', /margin-inline-start: 18px/);
@@ -1783,6 +1801,85 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('#post-103');
   assert.equal(await page.locator('#post-104 a', { hasText: 'Reply on the forum' }).getAttribute('href'), 'https://news.ycombinator.com/item?id=104');
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Add for Forums: a forum from its home page, named and its platform found, with its boards to pick and a preview; its page turns a board on, and searches the forum; one thread from its link; Reddit and a site with no feed say why; forums by name', { skip, timeout: 120_000 }, async () => {
+  site.forumMore = 0;
+  site.upsMore = 0;
+  const { page, context, errors } = await open('/forums');
+  const now = Math.floor(Date.now() / 1000);
+  await context.route('https://hn.algolia.com/api/v1/items/101', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+    id: 101, type: 'story', author: 'ada', title: 'A tiny web server in C', url: 'https://tinyserver.example/', created_at_i: now - 3600, children: [
+      { id: 102, type: 'comment', author: 'kit', text: '<p>Lovely.</p>', created_at_i: now - 3000, children: [] },
+      { id: 104, type: 'comment', author: 'sam', text: '<p>Keep-alive?</p>', created_at_i: now - 2000, children: [] }] }) }));
+  await context.route('https://api.stackexchange.com/2.3/sites**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+    items: [{ name: 'Server Fault', site_url: 'https://serverfault.com', audience: 'system and network administrators', site_type: 'main_site' }, { name: 'Meta Server Fault', site_url: 'https://meta.serverfault.com', site_type: 'meta_site' }] }) }));
+  await context.route('https://lemmy.world/api/v3/search**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({
+    communities: [{ community: { name: 'selfhosted', title: 'Selfhosted', actor_id: 'https://lemmy.world/c/selfhosted' }, counts: { subscribers: 50000 } }] }) }));
+  // From its home page: the feed it names, the platform, its boards (not the staff-only one) and its latest threads.
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__forum');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-forumfound :text("Self-Hosted Forum (Discourse) · 3 boards")');
+  assert.match(await page.locator('dialog[open] .fr-forumfound').innerText(), /reads each thread whole · solutions marked · searchable here/);
+  assert.equal(await page.locator('dialog[open] .fr-forumfound .fr-rows__row').count(), 3, 'the latest threads, up to five');
+  await page.locator('dialog[open] [role="radio"]', { hasText: 'Pick boards' }).click();
+  await page.locator('dialog[open] .fr-forumfound__boards label', { hasText: 'Networking' }).locator('input').uncheck();
+  await page.locator('dialog[open] .fr-forumfound button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] :text("2 threads came in.")');
+  await page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-forums-table tbody tr').length === 2);
+  // Its page: Networking turned on brings its thread at the next check.
+  await page.locator('.fr-forums-table a', { hasText: 'Self-Hosted Forum' }).first().click();
+  await page.waitForSelector('.fr-setcard:has-text("It runs Discourse.")');
+  const networking = page.locator('.fr-forumpage__boards label', { hasText: 'Networking' }).locator('input');
+  assert.equal(await networking.isChecked(), false);
+  await networking.check();
+  await page.locator('button', { hasText: 'Check now' }).click();
+  await page.waitForSelector('.fr-rows__title a:has-text("Reverse proxy showdown")');
+  // Search this forum: a thread already here is followed; one that isn't is read and added.
+  await page.fill('input[aria-label="Search Self-Hosted Forum"]', 'ups');
+  await page.locator('button', { hasText: 'Search' }).click();
+  await page.waitForSelector('[aria-label="Threads found"] .fr-rows__row:has-text("UPS batteries, a year on")');
+  for (const title of ['Is a UPS worth it?', 'UPS batteries, a year on']) {
+    await page.locator('[aria-label="Threads found"] .fr-rows__row', { hasText: title }).locator('button', { hasText: 'Follow' }).click();
+    await page.waitForSelector(`[aria-label="Threads found"] .fr-rows__row:has-text("${title}") .fr-badge:has-text("Following")`);
+  }
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-forums .fr-chips button', { hasText: 'Following' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-forums-table tbody tr').length === 2);
+  assert.deepEqual((await entries(page, '.fr-forums-table tbody th a')).sort(), ['Is a UPS worth it?', 'UPS batteries, a year on']);
+  await page.locator('.fr-forums .fr-chips button', { hasText: 'Following' }).click();
+  // One thread from its link, tracked without following its forum.
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one thread' }).click();
+  await page.fill('dialog[open] input.fr-input', 'https://news.ycombinator.com/item?id=101');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("A tiny web server in C"):has-text("Hacker News · 2 replies")');
+  await page.locator('dialog[open] button', { hasText: 'Add thread' }).click();
+  await page.waitForSelector('dialog[open] :text("Tracking A tiny web server in C in Forums.")');
+  await page.locator('dialog[open] a', { hasText: 'Open the thread' }).click();
+  await page.waitForSelector('#post-104');
+  await page.waitForSelector('.fr-reader__byline:has-text("Following")');
+  // Reddit, and a site with no feed, say why not.
+  await page.locator('a[href="/forums"]').first().click();
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a forum' }).click();
+  await page.fill('dialog[open] input.fr-input', 'https://www.reddit.com/r/selfhosted/');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("Seymour can’t follow Reddit")');
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__nofeed');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("the site publishes no feed Seymour can read")');
+  // By name: Stack Exchange's sites and Lemmy's communities.
+  await page.fill('dialog[open] input.fr-input', 'server');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Server Fault"):has-text("Stack Exchange · system and network administrators")');
+  await page.waitForSelector('dialog[open] .fr-rows__row:has-text("Selfhosted"):has-text("!selfhosted@lemmy.world · 50,000 members")');
+  assert.equal(await page.locator('dialog[open] .fr-rows__row', { hasText: 'Meta Server Fault' }).count(), 0, 'not a site’s meta site');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
 

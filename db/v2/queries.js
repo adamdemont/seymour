@@ -300,7 +300,7 @@ export const QUERIES = {
   'checker.due': {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
         HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
-        json_extract(Rules, '$.readOnArrival') AS readOnArrival
+        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Options, '$.boards') AS boards
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND Format NOT IN ('API', 'Web page') AND coalesce(NextFetchAt, 0) <= ?
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Sources'],
@@ -629,6 +629,13 @@ export const QUERIES = {
       WHERE i.Key = ? AND i.Section = 'Forums'`,
     tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources'],
     bind: (p) => [p.key],
+    shape: 'row',
+  },
+  // A thread already here, by its address (Search this forum follows it rather than adding it twice).
+  'forums.byUrl': {
+    sql: "SELECT Key AS key FROM Items WHERE Section = 'Forums' AND URLKey = ? AND NOT InTrash LIMIT 1",
+    tables: ['Items'],
+    bind: (p) => [p.urlKey ?? null],
     shape: 'row',
   },
   // A thread as its source sent it, by schema name: what a put of it carries (store.threadCounted).

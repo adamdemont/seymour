@@ -620,3 +620,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-thread__solution { border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); padding: 10px 14px; margin: 8px 0 14px; }
 .fr-thread__solution-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .fr-thread__end { padding: 18px 0 32px; border-top: 1px solid var(--rule); }
+.fr-forumfound { border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 12px 14px; margin-top: 12px; display: grid; gap: 8px; }
+.fr-forumfound__boards { border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }
+.fr-forumfound__boards .fr-hint { margin-inline-start: 8px; }
+.fr-forumpage__boards { border: 0; padding: 0; margin: 8px 0 0; }

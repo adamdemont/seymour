@@ -25,12 +25,15 @@ import { findCalendars } from './calendar-finder.js';
 import { refreshEventDates } from './event-dates.js';
 import { isName, searchByName, youtubeFeedFor } from './name-search.js';
 import { youtubePlaylistOf, loadYouTubeVideos } from './youtube-history.js';
+import { forumOf, forumName, isReddit } from '@core/forum-platform.js';
+import { FollowForum, AddThread } from './AddForum.jsx';
 
 /** Open with the section it was opened from, if any; null when closed. */
 export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread', string, string][]>} */ ({
+  forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
   articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
@@ -50,6 +53,8 @@ async function find(raw, section = null) {
   if (cal && 'error' in cal) return { error: cal.error, found: [] };
   const address = cal?.url ?? handle ?? completeAddress(raw);
   if (!address) return { error: 'invalid', found: [] };
+  // Reddit has closed itself to apps like Seymour (decision 6).
+  if (isReddit(address)) return { error: 'reddit', found: [] };
   // YouTube: its channel's feed, looked up, rather than its page read.
   const yt = await youtubeFeedFor(address);
   if (/^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(address) && !/\/feeds\/videos\.xml/.test(address) && !yt) return { error: 'youtube', found: [] };
@@ -81,7 +86,9 @@ async function find(raw, section = null) {
   /** @type {Found[]} */ const found = [];
   for (const h of hits) {
     if (found.some((f) => f.url === h.url)) continue;
-    const guess = h.r.feed.format === 'iCal' ? { section: 'Events', platform: null } : sectionOf(h.url, h.r.feed.title ?? '');
+    const forum = h.r.feed.format === 'iCal' ? null : forumOf(h.url, h.r.feed);
+    const guess = h.r.feed.format === 'iCal' ? { section: 'Events', platform: null }
+      : forum && forum !== 'Forum' ? { section: 'Forums', platform: forum } : forum ? { section: 'Forums', platform: null } : sectionOf(h.url, h.r.feed.title ?? '');
     const following = /** @type {any} */ (await library.query('frame.sourceByAddress', { address: h.url }));
     found.push({ url: h.url, feed: h.r.feed, result: h.r, section: guess.section.toLowerCase(), platform: guess.platform, following });
   }
@@ -91,7 +98,7 @@ async function find(raw, section = null) {
 /** Follows a feed that was found, in the section chosen, and brings what it holds. @param {Found} f */
 export async function followFound(f) {
   const now = Date.now();
-  const name = f.feed.title || new URL(f.url).hostname;
+  const name = f.section === 'forums' ? forumName(f.feed.title || new URL(f.url).hostname) : f.feed.title || new URL(f.url).hostname;
   const s = await store.followSource({ section: /** @type {any} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' })[f.section],
     kind: /** @type {any} */ (KIND)[f.section], name, address: f.url, format: f.feed.format === 'RSS 1.0' ? 'RSS' : f.feed.format, website: f.feed.link ?? undefined,
     platform: f.platform ?? undefined, imageUrl: f.feed.image ?? undefined, now });
@@ -175,7 +182,8 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread'} */ ('feed'));
+  const [threadStart, setThreadStart] = useState('');
   const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setMode(PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed'); };
   useEffect(() => {
     const d = ref.current;
@@ -257,7 +265,8 @@ export function AddSheet() {
   const picks = PICKS[section];
   const fromArticles = section === 'articles';
   const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
-    : mode === 'event' ? t('frame.addEvent.heading') : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
+    : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
+    : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
     : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
   const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && mode === 'article')
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
@@ -293,6 +302,8 @@ export function AddSheet() {
           </ul>
         </div>
       )}
+      {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}
+      {mode === 'thread' && <AddThread onClose={close} start={threadStart} />}
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}

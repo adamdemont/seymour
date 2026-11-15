@@ -13,7 +13,7 @@ import { markdownToHtml } from './markdown.js';
 /** @typedef {'discourse' | 'hackerNews' | 'lobsters' | 'lemmy' | 'stackExchange'} ThreadKind */
 /** @typedef {{ kind: ThreadKind, origin: string, id: string, site?: string }} ThreadAt where a thread is, and its id there */
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: boolean }} Post */
-/** @typedef {{ posts: Post[], replies: number, solution: string | null, lastActivityAt: number | null, nested: boolean }} Conversation */
+/** @typedef {{ posts: Post[], replies: number, solution: string | null, lastActivityAt: number | null, nested: boolean, title?: string | null }} Conversation */
 
 export const MAX_POSTS = 1500;
 /** A quote this long (in characters of text) folds. */
@@ -80,6 +80,13 @@ export function postUrl(where, postId) {
 const when = (/** @type {unknown} */ v) => { const ms = typeof v === 'number' ? v * 1000 : Date.parse(String(v ?? '')); return Number.isFinite(ms) && ms > 0 ? ms : 0; };
 const num = (/** @type {unknown} */ v) => (Number.isFinite(Number(v)) && v != null ? Number(v) : null);
 const esc = (/** @type {string} */ s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+/** A title as plain words: Stack Exchange sends its titles with HTML's character references. @param {unknown} s */
+export const plainTitle = (s) => (s == null ? null : String(s).replace(/&(#\d+|#x[\da-f]+|amp|lt|gt|quot|apos|#39);/gi, (m, c) => {
+  const named = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[c.toLowerCase()];
+  if (named) return named;
+  const n = c[1].toLowerCase() === 'x' ? Number.parseInt(c.slice(2), 16) : Number.parseInt(c.slice(1), 10);
+  return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+}).trim() || null);
 
 /** Oldest first, the first post first, and at most MAX_POSTS. @param {Post[]} posts @returns {Post[]} */
 function inOrder(posts) {
@@ -106,7 +113,8 @@ export function fromDiscourse(topic) {
   }));
   const accepted = all.find((p) => p.accepted_answer)?.id ?? (topic?.accepted_answer?.post_number ? byNumber.get(topic.accepted_answer.post_number) : null);
   const total = num(topic?.posts_count);
-  return conversation(posts, { solution: accepted != null ? String(accepted) : null, ...(total ? { replies: Math.max(0, total - 1) } : {}), lastActivityAt: when(topic?.last_posted_at) || null });
+  return conversation(posts, { solution: accepted != null ? String(accepted) : null, ...(total ? { replies: Math.max(0, total - 1) } : {}), lastActivityAt: when(topic?.last_posted_at) || null,
+    title: plainTitle(topic?.title) });
 }
 
 /** Hacker News, through Algolia: the story (its text, or its link), then its comments. @param {any} story @returns {Conversation} */
@@ -123,7 +131,7 @@ export function fromAlgolia(story) {
     }
   };
   walk(story, null);
-  return conversation(posts, { nested: true });
+  return conversation(posts, { nested: true, title: plainTitle(story?.title) });
 }
 
 /** Lobsters: the story, then its comments, each with its parent. @param {any} story @returns {Conversation} */
@@ -135,7 +143,7 @@ export function fromLobsters(story) {
     if (!c?.short_id || c.is_deleted || c.is_moderated) continue;
     posts.push({ id: String(c.short_id), parent: c.parent_comment ? String(c.parent_comment) : null, author: user(c.commenting_user), at: when(c.created_at), html: String(c.comment ?? ''), likes: num(c.score), original: false });
   }
-  return conversation(posts, { nested: true });
+  return conversation(posts, { nested: true, title: plainTitle(story?.title) });
 }
 
 /** Lemmy: the post, then its comments, each with its parent from its path (0.12.34: 34 answers 12). @param {any} post @param {any[]} comments @param {string} origin @returns {Conversation} */
@@ -150,7 +158,7 @@ export function fromLemmy(post, comments, origin) {
     posts.push({ id: String(v.comment.id), parent: path.length > 2 ? path[path.length - 2] : null, author: v.creator?.display_name || v.creator?.name || null,
       at: when(v.comment.published), html: markdownToHtml(String(v.comment.content ?? ''), origin), likes: num(v.counts?.score), original: false });
   }
-  return conversation(posts, { nested: true });
+  return conversation(posts, { nested: true, title: plainTitle(p?.post?.name) });
 }
 
 /** Stack Exchange: the question, then its answers; the accepted one is the solution. @param {any} question @param {any} answers @returns {Conversation} */
@@ -162,7 +170,7 @@ export function fromStackExchange(question, answers) {
     posts.push({ id: String(a.answer_id), parent: null, author: a.owner?.display_name ?? null, at: when(a.creation_date), html: String(a.body ?? ''), likes: num(a.score), original: false });
   }
   const accepted = q?.accepted_answer_id ?? (answers?.items ?? []).find((/** @type {any} */ a) => a.is_accepted)?.answer_id;
-  return conversation(posts, { solution: accepted != null ? String(accepted) : null, lastActivityAt: when(q?.last_activity_date) || null });
+  return conversation(posts, { solution: accepted != null ? String(accepted) : null, lastActivityAt: when(q?.last_activity_date) || null, title: plainTitle(q?.title) });
 }
 
 /**

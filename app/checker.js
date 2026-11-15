@@ -66,13 +66,20 @@ export function fetchText(job) {
 
 /* ------------------------------------------------------------------ one source */
 
-/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null }} Due */
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, boards?: string | string[] | null }} Due */
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
+/** The boards a forum is followed for, from its options (a list, or its JSON); null for all of them. @param {unknown} v */
+function boardsOf(v) {
+  let list = v;
+  if (typeof v === 'string') { try { list = JSON.parse(v); } catch { list = null; } }
+  return Array.isArray(list) && list.length ? list.map(String) : null;
+}
+
 /**
  * Stores what a feed holds that the library doesn't have yet. Returns how many came in.
- * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null, readOnArrival?: number | null }} source section as the frame names it (articles)
+ * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null, readOnArrival?: number | null, boards?: string | string[] | null }} source section as the frame names it (articles)
  * @param {any} feed what the fetch worker parsed
  */
 export async function storeNew(source, feed, now = Date.now()) {
@@ -93,9 +100,12 @@ export async function storeNew(source, feed, now = Date.now()) {
   /** @type {any[]} */ const changes = [];
   // An event the calendar changed is stored again: moved, canceled or moved online (7.2.4).
   const events = section === 'Events' ? new Map(/** @type {any[]} */ (await library.query('checker.knownEvents', { key: source.key })).map((r) => [r.id, r])) : null;
+  // A forum followed for some of its boards brings only their threads.
+  const boards = section === 'Forums' ? boardsOf(source.boards) : null;
   // A thread with new replies or activity is stored again, and is unread again (8.3).
   const threads = section === 'Forums' ? new Map(/** @type {any[]} */ (await library.query('checker.knownThreads', { key: source.key })).map((r) => [r.id, r])) : null;
   for (const item of feed.items ?? []) {
+    if (boards && item.categories?.[0] && !boards.includes(item.categories[0])) continue;
     const thread = item.externalId ? threads?.get(item.externalId) : null;
     if (thread) {
       const f = threadGrew(thread, from(item, { now, clean, ...about }));

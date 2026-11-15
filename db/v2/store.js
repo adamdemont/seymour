@@ -160,6 +160,31 @@ export async function addArticle(a) {
 }
 
 /**
+ * One thread you added from a link (modules/forums.md, Add one thread): no forum followed,
+ * its first post as its text, followed so it keeps tracking new replies (8.6). Its id is its
+ * address, so the same thread from a forum you follow later is the same thread.
+ * @param {{ url: string, title: string, author?: string | null, publishedAt?: number | null, html?: string | null, forum?: string | null, board?: string | null,
+ *   replies?: number, solution?: string | null, lastActivityAt?: number | null, now: number }} x
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addThread(x) {
+  const key = randomKey();
+  const page = urlKey(x.url);
+  const html = x.html ?? null;
+  /** @type {Change[]} */
+  const changes = [{ o: 'put', t: 'Items', k: key, v: {
+    SourceID: null, Section: 'Forums', Kind: 'Thread', Title: x.title, Author: x.author ?? null, URL: x.url, URLKey: page,
+    PublishedAt: x.publishedAt ?? x.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: x.now,
+    'ItemBodies.ExternalID': x.url, 'ItemBodies.Content': html, 'ItemBodies.Links': JSON.stringify(linksIn(html ?? '', x.url)),
+    'ThreadDetails.Forum': x.forum ?? null, 'ThreadDetails.Board': x.board ?? null, 'ThreadDetails.Replies': x.replies ?? 0,
+    'ThreadDetails.LastActivityAt': x.lastActivityAt ?? x.publishedAt ?? x.now, 'ThreadDetails.IsSolved': x.solution ? 1 : 0,
+    ...(x.solution ? { 'ThreadDetails.AnswerPostID': x.solution } : {}),
+  } }];
+  changes.push(...followThread(key, x.now));
+  return { key, changes };
+}
+
+/**
  * A muted word (0.12): a phrase that folds matching items to one line, everywhere or in some
  * sections, for good or until a date. Removing one deletes it.
  * @param {{ phrase: string, wholeWord?: boolean, sections?: string[] | null, expiresAt?: number | null, now: number }} m
