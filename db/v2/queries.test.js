@@ -295,3 +295,14 @@ test('Forums: one row a thread, unread by last activity, followed ones first; th
   assert.deepEqual([x.replies, x.solved, x.answerPostId, x.lastActivityAt, x.repliesRead, x.readAt, x.title, x.board], [52, 1, 'p9', NOW, 40, NOW, 'What are you backing up to?', 'Backups']);
   assert.equal(list().find((r) => r.key === t1.key), undefined, 'still read until its new replies are counted unread (the reader does that)');
 });
+
+test('Forums: one thread you added from its link is followed, with no forum, and found again by its address', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const a = await store.addThread({ url: 'https://news.ycombinator.com/item?id=101', title: 'A tiny web server in C', author: 'ada', publishedAt: NOW - DAY, html: '<p>Link</p>', forum: 'Hacker News', replies: 3, now: NOW });
+  d.change(a.changes);
+  const [row] = d.ops.query('forums.list', {});
+  assert.deepEqual([row.key, row.title, row.forum, row.replies, row.newReplies, Boolean(row.followedAt), row.sourceKey], [a.key, 'A tiny web server in C', 'Hacker News', 3, 3, true, null]);
+  const { urlKey } = await import('./links.js');
+  assert.equal(d.ops.query('forums.byUrl', { urlKey: urlKey('https://news.ycombinator.com/item?id=101') })?.key, a.key);
+  assert.equal(d.ops.query('forums.stored', { key: a.key }).AddedBy, 'You', 'a recount keeps it yours');
+});
