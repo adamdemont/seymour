@@ -3,7 +3,7 @@
 Written November 14, 2026, after device checkpoint 2. R4 builds one player and one Up next
 for everything playable, then Podcasts and Videos on it, from the approved prototype
 (round 1) and [modules/podcasts.md](modules/podcasts.md) and [modules/videos.md](modules/videos.md).
-Each step is one pull request; nothing merges until device checkpoint 3.
+Each step was one pull request, merged at your go-ahead after device checkpoint 2; device checkpoint 3 passed November 14, after two fixes (#158, #159).
 
 ## Steps
 
