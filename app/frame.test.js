@@ -1626,7 +1626,7 @@ test('Add for Events: a public Google Calendar by its ID, the same events from t
   await page.locator('.fr-events-table tbody tr', { hasText: 'Star party' }).locator('td a').first().click();
   await page.waitForSelector('#src-calendar');
   assert.match(await page.locator('#src-calendar').locator('..').innerText(), /dates coming up · publishes through/);
-  assert.ok((await entries(page, '#src-coming ~ ul .fr-rows__title')).includes('Star party'));
+  await page.waitForSelector('#src-coming ~ ul .fr-rows__title:has-text("Star party")');
   assert.deepEqual(await axeFinds(page, 'Calendar page'), []);
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
