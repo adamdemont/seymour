@@ -6,6 +6,7 @@
 import { SPEC } from './sync-spec.js';
 import { rebuildTotals } from './totals.js';
 import { QUERIES } from './queries.js';
+import { searchLibrary } from './search.js';
 
 const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
 // A snapshot leaves out this device's own tables: logs, offline copies, Undo, running
@@ -19,6 +20,11 @@ export const V2 = {
   version: 2,
   spec: SPEC,
   queries: QUERIES, // the frame's (db/v2/queries.js); each screen adds its own as it's built
+  // Reads that take more than one statement, run in the worker by name (library.call):
+  // Search's (db/v2/search.js) and the Context panel's (db/v2/context.js).
+  calls: {
+    search: (/** @type {any} */ db, /** @type {any} */ p) => searchLibrary(db, String(p.text ?? ''), { limit: p.limit ?? 50, section: p.section ?? null }),
+  },
   itemTotals: ['TotalsSection', 'TotalsSource', 'TotalsCategory', 'TotalsTag'],
   rebuildTotals,
   localTotals: null, // no totals in local time

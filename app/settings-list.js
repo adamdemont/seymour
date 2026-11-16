@@ -51,6 +51,7 @@ export const SETTINGS = [
   { key: 'tasks.overdue', group: 'sections', kind: 'select', fallback: 'stay', options: ['stay', 'today'] },
   { key: 'tasks.sounds', group: 'sections', kind: 'switch', fallback: false },
   { key: 'tasks.weeklyReview', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },
   { key: 'social.replies', group: 'sections', kind: 'switch', fallback: true },

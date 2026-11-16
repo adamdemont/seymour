@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openLibrary } from './testing.js';
-import { parseQuery, searchLibrary, contextLine } from './search.js';
+import { parseQuery, searchLibrary, contextLine, dateWord } from './search.js';
 
 const NOW = Date.UTC(2026, 10, 11);
 
@@ -22,7 +22,7 @@ function item(/** @type {any} */ db, /** @type {string} */ section, /** @type {R
 test('the box: words, phrases, operators', () => {
   const q = parseQuery('tag:#backups source:"Self-Hosted Forum" in:podcasts "restore test" is:unread is:saved after:2026-11-01 drill');
   assert.deepEqual([q.tag, q.source, q.section, q.phrases, q.unread, q.saved, q.after, q.words],
-    ['backups', 'Self-Hosted Forum', 'Podcasts', ['restore test'], true, true, Date.parse('2026-11-01'), ['drill']]);
+    ['backups', 'Self-Hosted Forum', 'Podcasts', ['restore test'], true, true, new Date(2026, 10, 1).getTime(), ['drill']], 'a date is from the start of that day, here');
   assert.equal(contextLine('A long text about the monthly restore drill that we keep doing', ['restore']).includes('restore drill'), true);
 });
 
@@ -55,4 +55,28 @@ test('library search: grouped by section, newest first, context, filters, and yo
   assert.deepEqual(searchLibrary(db, '"restore drill"').items.map((x) => x.id), [a]);
   assert.deepEqual(searchLibrary(db, 'in:podcasts restore').items.map((x) => x.id), [p]);
   assert.deepEqual(searchLibrary(db, '').items, [], 'nothing typed, nothing found');
+});
+
+test('dates in words: today, last week, a month by name, and in the box', () => {
+  const now = new Date(2026, 10, 16, 15).getTime(); // a Monday afternoon
+  const at = (/** @type {number} */ y, /** @type {number} */ m, /** @type {number} */ d) => new Date(y, m, d).getTime();
+  assert.deepEqual(dateWord('today', now), { after: at(2026, 10, 16), before: at(2026, 10, 17) });
+  assert.deepEqual(dateWord('last week', now), { after: at(2026, 10, 9), before: at(2026, 10, 16) });
+  assert.deepEqual(dateWord('October', now), { after: at(2026, 9, 1), before: at(2026, 10, 1) });
+  assert.deepEqual(dateWord('december', now), { after: at(2025, 11, 1), before: at(2026, 0, 1) }, 'the most recent December');
+  assert.deepEqual(dateWord('2026-03', now), { after: at(2026, 2, 1), before: at(2026, 3, 1) });
+  const q = parseQuery('restore drill in October', now, true);
+  assert.deepEqual([q.words, q.after, q.before], [['restore', 'drill'], at(2026, 9, 1), at(2026, 10, 1)]);
+  assert.deepEqual(parseQuery('backups last week', now, true).after, at(2026, 10, 9));
+  assert.deepEqual(parseQuery('backups last week', now).words, ['backups', 'last', 'week'], 'a section\'s own search keeps them as words');
+  assert.equal(parseQuery('after:yesterday', now).after, at(2026, 10, 15));
+});
+
+test('a hit in a transcript: the line it\'s in, and its time', async () => {
+  const db = await openLibrary();
+  item(db, 'Podcasts', { Title: 'Episode 12' }, { Transcript: '0|Ana|Welcome back\n74.6|Ana|we tested the restore last night\n90|Ben|and it worked' });
+  const r = searchLibrary(db, 'restore');
+  assert.equal(r.items[0].at, 74);
+  assert.equal(r.items[0].context, 'we tested the restore last night');
+  assert.ok(r.items[0].key);
 });

@@ -31,6 +31,7 @@ export const DEVICE_DEFAULTS = {
   'tasks.view': 'auto', // Tasks: table or list on this device; auto = a table on a wide screen, the list on a phone
   'tasks.columns': ['due', 'project', 'priority'], // Tasks: the table's columns after Task, on this device
   'projects.view': 'table', // Projects: table or cards on this device
+  'search.recent': [], // Search: recent searches, newest first, on this device only (Settings, Privacy turns them off)
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
