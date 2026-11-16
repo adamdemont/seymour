@@ -15,7 +15,7 @@ import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
-import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, DUE_GROUPS } from '../tasks.js';
+import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, snoozeChanges, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
@@ -190,7 +190,8 @@ function NewTask({ at }) {
   const projects = /** @type {any[]} */ (useQuery('tasks.projects').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const f = filters.value;
-  const q = text.trim() ? parseQuick(text, Date.now()) : null;
+  const ws = Number(pref('tasks.weekStart')) || 0;
+  const q = text.trim() ? parseQuick(text, Date.now(), { weekStart: ws || 1 }) : null;
   const add = async (/** @type {Event} */ e) => {
     e.preventDefault();
     if (!q?.title) return;
@@ -207,6 +208,7 @@ function NewTask({ at }) {
       status: f.list === 'doing' ? 'Doing' : 'Open', projectKey });
     changes.push(...a.changes);
     if (q.repeat) changes.push(...store.editTask(a.key, { repeatRule: q.repeat }, now).filter((c) => c.t === 'Tasks'));
+    if (dueAt != null && defaultReminders()) changes.push(...store.editTask(a.key, { reminders: defaultReminders() }, now));
     const tagKeys = new Set(f.tag ? [f.tag] : []);
     for (const name of q.tags) {
       const known = tags.find((g) => g.name.toLowerCase() === name.toLowerCase());
@@ -222,10 +224,11 @@ function NewTask({ at }) {
     const now = Date.now();
     /** @type {any[]} */ const changes = [];
     for (const line of lines) {
-      const p = parseQuick(line, now);
+      const p = parseQuick(line, now, { weekStart: ws || 1 });
       if (!p.title) continue;
       const a = store.addTask({ title: p.title, now, dueAt: p.dueAt, dueHasTime: p.dueHasTime, someday: p.someday, priority: p.priority, estimateMinutes: p.estimate, projectKey: f.project || null });
-      changes.push(...a.changes, ...(p.repeat ? store.editTask(a.key, { repeatRule: p.repeat }, now).filter((c) => c.t === 'Tasks') : []));
+      changes.push(...a.changes, ...(p.repeat ? store.editTask(a.key, { repeatRule: p.repeat }, now).filter((c) => c.t === 'Tasks') : []),
+        ...(p.dueAt != null && defaultReminders() ? store.editTask(a.key, { reminders: defaultReminders() }, now) : []));
     }
     await library.change(changes);
     say(t('frame.tasks.pasted', { n: lines.length }));
@@ -273,6 +276,16 @@ export function TasksScreen() {
   const at = days();
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
+  // The overdue rule (Settings): moved to today, their first due date kept.
+  useEffect(() => {
+    if (pref('tasks.overdue') !== 'today') return;
+    library.query('tasks.list', { ...at, list: 'overdue', limit: 500 }).then((r) => {
+      const late = /** @type {any[]} */ (r);
+      if (late.length) library.change(late.flatMap((x) => snoozeChanges(x, at.today + (x.dueHasTime ? x.dueAt - new Date(x.dueAt).setHours(0, 0, 0, 0) : 0))));
+    }).catch(() => 0);
+  }, [at.today, pref('tasks.overdue')]);
+  // Weekly review (Settings): on the week's first day, Tasks opens with it.
+  const reviewDay = pref('tasks.weeklyReview') === true && new Date(at.today).getDay() === (Number(pref('tasks.weekStart')) || 0);
   const view = viewNow();
   // The Board shows every status, the Calendar every dated task: their own lists.
   const list = view === 'board' ? 'board' : view === 'calendar' || view === 'timeline' ? 'dated' : f.list;
@@ -318,7 +331,7 @@ export function TasksScreen() {
           ))}
         </div>
         {view === 'table' && <ColumnsMenu />}
-        <TasksMore />
+        <TasksMore review={reviewDay} />
       </div>
       {(view === 'table' || view === 'list' || view === 'focus') && <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
         {LISTS.map((id) => (

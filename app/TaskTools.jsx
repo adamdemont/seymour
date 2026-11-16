@@ -171,11 +171,11 @@ async function importTasks(tasks) {
   return tasks.length;
 }
 
-/** More: Export, Import, Weekly review. */
-export function TasksMore() {
+/** More: Export, Import, Weekly review (shown at once on the review's day). @param {{ review?: boolean }} props */
+export function TasksMore({ review: reviewDay = false }) {
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState(reviewDay);
   const [found, setFound] = useState(/** @type {{ from: string, tasks: any[], name: string } | null} */ (null));
   const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   const exportAs = async (/** @type {'csv' | 'json' | 'md' | 'ics'} */ kind) => {

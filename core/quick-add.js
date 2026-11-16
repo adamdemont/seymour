@@ -30,10 +30,10 @@ const addDays = (/** @type {number} */ ms, /** @type {number} */ n) => { const d
 
 /**
  * A task in plain words: its title and what the rest of the words said.
- * @param {string} text @param {number} now
+ * @param {string} text @param {number} now @param {{ weekStart?: number }} [o] the first day of the week (0 Sunday, 1 Monday), for "next week"
  * @returns {Quick}
  */
-export function parseQuick(text, now) {
+export function parseQuick(text, now, o = {}) {
   let rest = ` ${String(text ?? '')} `;
   /** @type {Quick['found']} */ const found = [];
   /** Takes the first match of a pattern out of the words. @param {RegExp} re */
@@ -112,7 +112,7 @@ export function parseQuick(text, now) {
     day = addDays(today, ahead);
     dueWords.unshift(m[0].trim());
   } else if ((m = take(/\snext\s+(week|month)(?=\s)/i))) {
-    if (/week/i.test(m[1])) day = addDays(today, ((1 - new Date(today).getDay() + 7) % 7) || 7); // next Monday
+    if (/week/i.test(m[1])) { const ws = o.weekStart ?? 1; day = addDays(today, ((ws - new Date(today).getDay() + 7) % 7) || 7); } // the next week's first day
     else { const d = new Date(today); d.setMonth(d.getMonth() + 1, 1); day = d.getTime(); }
     dueWords.unshift(m[0].trim());
   } else if ((m = take(/\sin\s+(\d+|a|an|one|two|three)\s+(days?|weeks?)(?=\s)/i))) {

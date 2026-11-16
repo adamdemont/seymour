@@ -11,7 +11,7 @@ import { library, useQuery } from './library.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
-import { taskPath, isDone, taskFor } from './tasks.js';
+import { taskPath, isDone, taskFor, defaultReminders } from './tasks.js';
 
 /** A time in an episode or a video: 12:30, 1:02:05. @param {number} s */
 export const clockOf = (s) => { const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = Math.floor(s % 60); return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(r).padStart(2, '0')}`; };
@@ -21,7 +21,7 @@ export async function addTaskFrom(item, more = {}) {
   const base = taskFor(item);
   const made = store.addTask({ title: more.title ?? base.title, estimateMinutes: more.momentKey ? null : base.estimateMinutes, dueAt: base.dueAt,
     fromItemKey: item.key, fromMomentKey: more.momentKey ?? null, now: Date.now() });
-  await library.change(made.changes);
+  await library.change([...made.changes, ...(base.dueAt != null && defaultReminders() ? store.editTask(made.key, { reminders: defaultReminders() }) : [])]);
   say(t('frame.addTask.added', { title: more.title ?? base.title }), () => library.change(store.trash('Tasks', made.key, Date.now())));
   return made.key;
 }

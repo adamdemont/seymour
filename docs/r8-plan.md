@@ -102,6 +102,12 @@ checkpoint 7 comes after step 5, and nothing else merges while he tests.
 Device checkpoint 7 comes after step 5. If round 4 isn't approved by the time step 4
 merges, the checkpoint covers steps 1 to 4, and the Journal gets its own checkpoint.
 
+As built (November 15): round 4 wasn't approved by step 4, so step 5's pull request holds
+the settings (the count beside Tasks, the week's first day, a default reminder, the
+overdue rule, a sound when done, the weekly review). Quiet hours stay Events' setting,
+which task reminders already keep. Device checkpoint 7 covers steps 1 to 5 as built; the
+Journal is built after Adam approves round 4, with a checkpoint of its own.
+
 ## Decided here (Adam reviews later)
 
 - **People move to R10** (Home and Search). R10 reads from every section anyway; one

@@ -9,6 +9,7 @@ import { t } from '@core/catalog.js';
 import { formatDate, timeOfDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
+import { pref } from './prefs.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
 import { isDone, taskPath, dueWords, dayValue, dayStart, days } from './tasks.js';
@@ -69,10 +70,11 @@ export function TaskBoard({ rows, sections = null }) {
   );
 }
 
-/** The month's grid: Sunday first, six weeks. @param {number} month the first of the month */
+/** The month's grid: six weeks from the week's first day (Settings). @param {number} month the first of the month */
 function grid(month) {
+  const ws = Number(pref('tasks.weekStart')) || 0;
   const first = new Date(month);
-  first.setDate(1 - first.getDay());
+  first.setDate(1 - ((first.getDay() - ws + 7) % 7));
   return Array.from({ length: 42 }, (_, i) => { const d = new Date(first); d.setDate(first.getDate() + i); return d.getTime(); });
 }
 
