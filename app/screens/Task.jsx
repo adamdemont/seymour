@@ -15,7 +15,8 @@ import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
-import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, PRIORITIES, STATUSES } from '../tasks.js';
+import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, snoozeChanges, PRIORITIES, STATUSES } from '../tasks.js';
+import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -198,6 +199,25 @@ export function TaskScreen() {
             onChange={(e) => setDue(dayValue(x.dueAt), /** @type {HTMLInputElement} */ (e.currentTarget).value)} />
           <label class="fr-task-inline"><input type="checkbox" checked={Boolean(x.someday)} onChange={(e) => edit((/** @type {HTMLInputElement} */ (e.currentTarget)).checked ? { someday: true, dueAt: null, dueHasTime: false } : { someday: false })} />{t('frame.tasks.someday')}</label>
         </Row>
+        {x.dueAt != null && !isDone(x) && (
+          <Row label={t('frame.tasks.snooze')} id="fr-task-snooze">
+            <select class="fr-select" value="" aria-labelledby="fr-task-snooze" onChange={(e) => {
+              const v = /** @type {HTMLSelectElement} */ (e.currentTarget).value;
+              if (!v) return;
+              const keep = x.dueHasTime ? x.dueAt - (dayStart(dayValue(x.dueAt)) ?? x.dueAt) : 0;
+              const to = v === 'hour' ? Math.max(Date.now(), x.dueAt) + 3600_000 : (v === 'tomorrow' ? at.tomorrow : at.today + 7 * 86_400_000) + keep;
+              library.change(snoozeChanges(x, to));
+            }}>
+              <option value="">{t('frame.tasks.snoozeTo')}</option>
+              {Boolean(x.dueHasTime) && <option value="hour">{t('frame.tasks.snoozeHour')}</option>}
+              <option value="tomorrow">{t('frame.tasks.due.tomorrow')}</option>
+              <option value="week">{t('frame.tasks.snoozeWeek')}</option>
+            </select>
+            {x.snoozedFrom != null && <span class="fr-hint">{t('frame.tasks.firstDue', { when: dueWords({ dueAt: x.snoozedFrom, dueHasTime: x.dueHasTime }, at) })}</span>}
+          </Row>
+        )}
+        <RepeatRow x={x} />
+        <RemindersRow x={x} />
         <Row label={t('frame.tasks.col.start')} id="fr-task-start">
           <input class="fr-input" type="date" value={dayValue(x.startAt)} aria-labelledby="fr-task-start" onChange={(e) => { const v = /** @type {HTMLInputElement} */ (e.currentTarget).value; edit({ startAt: v ? dayStart(v) : null }); }} />
           <span class="fr-hint">{t('frame.tasks.startHelp')}</span>

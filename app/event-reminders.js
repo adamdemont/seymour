@@ -11,6 +11,7 @@ import { library } from './library.js';
 import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
 import { inQuietHours } from './events.js';
+import * as store from '@db/v2/store.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -48,7 +49,23 @@ async function check() {
   // In quiet hours, only an event starting within half an hour gets through.
   const quiet = inQuietHours(pref('events.quietHours'), now);
   const due = dueReminders(rows, shown, now).filter((r) => !quiet || r.startsAt - now <= 30 * MINUTE);
-  if (!due.length) return;
+  // Tasks' reminders (5.3.2), the same way: once each, quiet hours kept. A task due on a day
+  // with no time is due at the day's start, so its reminders count from 9 AM.
+  const tasks = /** @type {any[]} */ (await library.query('tasks.reminders', { from: now - DAY, to: now + 2 * DAY }))
+    .map((r) => ({ ...r, key: `task:${r.key}`, taskKey: r.key, startsAt: r.dueHasTime ? r.startsAt : r.startsAt + 9 * HOUR }));
+  const taskDue = dueReminders(tasks, shown, now).filter((r) => !quiet || r.startsAt - now <= 30 * MINUTE);
+  for (const r of taskDue) {
+    shown[r.id] = now;
+    const key = r.key.slice(5);
+    const text = r.startsAt <= now ? t('frame.tasks.reminderNow', { title: r.title }) : t('frame.tasks.reminderAt', { title: r.title, time: timeOfDay(r.startsAt) });
+    // Snooze an hour: a new due time, the first one kept (5.3.3).
+    say(text, () => library.query('tasks.item', { key }).then((x) => { const v = /** @type {any} */ (x); if (v) library.change(store.editTask(key, { dueAt: Math.max(Date.now(), v.dueAt) + HOUR, dueHasTime: true, ...(v.snoozedFrom == null ? { snoozedFrom: v.dueAt } : {}) })); }),
+      t('frame.tasks.snoozeHour'));
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification(t('frame.section.tasks'), { body: text, tag: r.id }); } catch { /* the notice on the page is enough */ }
+    }
+  }
+  if (!due.length) { if (taskDue.length) await setPref('events.reminded', shown); return; }
   for (const r of due) {
     shown[r.id] = now;
     const text = r.startsAt <= now ? t('frame.event.reminderNow', { title: r.title }) : t('frame.event.reminderAt', { title: r.title, time: timeOfDay(r.startsAt) });

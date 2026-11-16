@@ -84,9 +84,9 @@ export function icalMoment(value, zone = null) {
 
 /* ------------------------------------------------------------------ dates as day numbers */
 
-const dayNo = (/** @type {number} */ y, /** @type {number} */ mo, /** @type {number} */ d) => Math.floor(Date.UTC(y, mo - 1, d) / DAY);
-const fromDayNo = (/** @type {number} */ n) => { const t = new Date(n * DAY); return { y: t.getUTCFullYear(), mo: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
-const weekdayOf = (/** @type {number} */ n) => (n + 4) % 7; // day 0 (1970-01-01) was a Thursday
+export const dayNo = (/** @type {number} */ y, /** @type {number} */ mo, /** @type {number} */ d) => Math.floor(Date.UTC(y, mo - 1, d) / DAY);
+export const fromDayNo = (/** @type {number} */ n) => { const t = new Date(n * DAY); return { y: t.getUTCFullYear(), mo: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+export const weekdayOf = (/** @type {number} */ n) => (n + 4) % 7; // day 0 (1970-01-01) was a Thursday
 const daysIn = (/** @type {number} */ y, /** @type {number} */ mo) => new Date(Date.UTC(y, mo, 0)).getUTCDate();
 
 /** @typedef {{ freq: string, interval: number, count: number | null, until: string | null, byDay: { n: number, wd: number }[], byMonthDay: number[], byMonth: number[], bySetPos: number[], wkst: number }} Rule */

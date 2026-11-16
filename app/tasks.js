@@ -7,6 +7,7 @@ import { formatDate, timeOfDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { say } from './toast.jsx';
+import { nextRepeat } from '@core/task-repeat.js';
 
 const DAY = 86_400_000;
 
@@ -75,10 +76,36 @@ export const STATUSES = ['Open', 'Doing', 'Waiting', 'Done', 'Dropped'];
 export const isDone = (/** @type {any} */ x) => x.status === 'Done' || x.status === 'Dropped';
 export const taskPath = (/** @type {string} */ key) => `/tasks/${encodeURIComponent(key)}`;
 
-/** Completes a task, or opens it again, with Undo. @param {{ key: string, title: string, status: string, waitingOn?: string | null }} x */
+/**
+ * Completes a task, or opens it again, with Undo. A repeating one done makes its next
+ * (db/v2/store.js, repeatTask); Undo takes that one away again.
+ * @param {{ key: string, title: string, status: string, waitingOn?: string | null, repeat?: string | null, dueAt?: number | null }} x
+ */
 export async function toggleDone(x) {
   const now = Date.now();
   const to = isDone(x) ? 'Open' : 'Done';
-  await library.change(store.taskStatus(x.key, to, now, null, x.status));
-  say(t(to === 'Done' ? 'frame.tasks.completed' : 'frame.tasks.reopened', { title: x.title }), () => library.change(store.taskStatus(x.key, x.status, Date.now(), x.waitingOn ?? null, to)));
+  /** @type {any[]} */ const changes = store.taskStatus(x.key, to, now, null, x.status);
+  /** @type {{ key: string, subs: string[] } | null} */ let made = null;
+  if (to === 'Done' && x.repeat && x.dueAt != null) {
+    const next = nextRepeat(x.repeat, x.dueAt, now);
+    if (next) {
+      const [full, subs, tags] = await Promise.all([library.query('tasks.item', { key: x.key }), library.query('tasks.subtasks', { key: x.key }), library.query('tasks.tagsOf', { key: x.key })]);
+      const r = store.repeatTask(/** @type {any} */ (full), next, { subtasks: /** @type {any[]} */ (subs).map((s) => s.title), tags: /** @type {any[]} */ (tags).map((g) => g.key),
+        favorite: Boolean(/** @type {any} */ (full)?.favorite), now });
+      changes.push(...r.changes);
+      const kids = /** @type {any[]} */ (r.changes).filter((c) => c.o === 'put' && c.t === 'Tasks' && c.v.ParentTaskID === r.key).map((c) => c.k);
+      made = { key: r.key, subs: kids };
+    }
+  }
+  await library.change(changes);
+  const undo = () => library.change([
+    ...store.taskStatus(x.key, x.status, Date.now(), x.waitingOn ?? null, to),
+    ...(made ? [/** @type {any} */ ({ o: 'set', t: 'Tasks', k: x.key, v: { RepeatRule: x.repeat } }), ...store.trash('Tasks', made.key, Date.now(), { Tasks: made.subs })] : []),
+  ]);
+  const said = made && x.dueAt != null ? t('frame.tasks.completedNext', { title: x.title, when: dueWords({ dueAt: /** @type {any} */ (changes.find((c) => c.k === made?.key && c.o === 'put'))?.v.DueAt }, days()) })
+    : t(to === 'Done' ? 'frame.tasks.completed' : 'frame.tasks.reopened', { title: x.title });
+  say(said, undo);
 }
+
+/** Snoozing a task: a new due date, the first one kept (5.3.3). @param {{ key: string, dueAt: number | null, snoozedFrom?: number | null }} x @param {number} to */
+export const snoozeChanges = (x, to) => store.editTask(x.key, { dueAt: to, ...(x.snoozedFrom == null && x.dueAt != null ? { snoozedFrom: x.dueAt } : {}) });

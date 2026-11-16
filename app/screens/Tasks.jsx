@@ -15,6 +15,10 @@ import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, DUE_GROUPS } from '../tasks.js';
+import { parseQuick } from '@core/quick-add.js';
+import { repeatSentence } from '@core/task-repeat.js';
+
+/** @typedef {import('@core/quick-add.js').Quick} Quick */
 
 const MORE = 300;
 const VIEWS = ['table', 'list'];
@@ -172,27 +176,67 @@ function ColumnsMenu() {
   );
 }
 
-/** A task typed in: its title, in the list you're looking at (Today makes it due today). @param {{ at: ReturnType<typeof days> }} props */
+/**
+ * Quick add (5.2.2): a task in plain words, each part found shown as a chip before Enter.
+ * It lands in the list you're looking at: Today makes it due today, a tag or project
+ * chosen goes with it. A project named that isn't there yet is made.
+ * @param {{ at: ReturnType<typeof days> }} props
+ */
 function NewTask({ at }) {
-  const [title, setTitle] = useState('');
-  const list = filters.value.list;
+  const [text, setText] = useState('');
+  const projects = /** @type {any[]} */ (useQuery('tasks.projects').result.value ?? []);
+  const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const f = filters.value;
+  const q = text.trim() ? parseQuick(text, Date.now()) : null;
   const add = async (/** @type {Event} */ e) => {
     e.preventDefault();
-    const words = title.trim();
-    if (!words) return;
+    if (!q?.title) return;
     const now = Date.now();
-    const a = store.addTask({ title: words, now, dueAt: list === 'today' ? at.today : null, someday: list === 'someday',
-      status: list === 'doing' ? 'Doing' : 'Open', projectKey: filters.value.project || null });
-    const more = [...(filters.value.tag ? store.tagTask(a.key, filters.value.tag, true, now) : []), ...(list === 'favorites' ? store.favoriteTask(a.key, true, now) : [])];
-    await library.change([...a.changes, ...more]);
-    setTitle('');
+    /** @type {any[]} */ const changes = [];
+    let projectKey = f.project || null;
+    if (q.project) {
+      const known = projects.find((p) => p.name.toLowerCase() === q.project?.toLowerCase());
+      if (known) projectKey = known.key;
+      else { const made = store.addProject({ name: q.project, now }); changes.push(...made.changes); projectKey = made.key; }
+    }
+    const dueAt = q.dueAt ?? (f.list === 'today' && !q.someday ? at.today : null);
+    const a = store.addTask({ title: q.title, now, dueAt, dueHasTime: q.dueHasTime, someday: q.someday || f.list === 'someday', priority: q.priority, estimateMinutes: q.estimate,
+      status: f.list === 'doing' ? 'Doing' : 'Open', projectKey });
+    changes.push(...a.changes);
+    if (q.repeat) changes.push(...store.editTask(a.key, { repeatRule: q.repeat }, now).filter((c) => c.t === 'Tasks'));
+    const tagKeys = new Set(f.tag ? [f.tag] : []);
+    for (const name of q.tags) {
+      const known = tags.find((g) => g.name.toLowerCase() === name.toLowerCase());
+      if (known) tagKeys.add(known.key);
+      else { const made = store.addTag({ name, now }); changes.push(...made.changes); tagKeys.add(made.key); }
+    }
+    for (const k of tagKeys) changes.push(...store.tagTask(a.key, k, true, now));
+    if (f.list === 'favorites') changes.push(...store.favoriteTask(a.key, true, now));
+    await library.change(changes);
+    setText('');
+  };
+  /** A found part, in words. @param {Quick['found'][number]} part */
+  const chip = (part) => {
+    if (!q) return '';
+    if (part.kind === 'due') return q.dueAt != null ? dueWords(q, at) : part.text;
+    if (part.kind === 'repeat') return q.repeat ? repeatSentence(q.repeat) : part.text;
+    if (part.kind === 'priority') return t(`frame.tasks.priority.${q.priority}`);
+    if (part.kind === 'estimate') return minutesWords(q.estimate);
+    if (part.kind === 'someday') return t('frame.tasks.someday');
+    return part.text;
   };
   return (
-    <form class="fr-addform fr-task-new" onSubmit={add}>
-      <Icon name="plus" />
-      <input class="fr-input" type="text" value={title} placeholder={t('frame.tasks.newPlaceholder')} aria-label={t('frame.tasks.new')} autoComplete="off"
-        onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-      <button type="submit" class="fr-btn fr-btn--primary" disabled={!title.trim()}>{t('frame.tasks.add')}</button>
+    <form class="fr-task-new" onSubmit={add}>
+      <div class="fr-addform">
+        <Icon name="plus" />
+        <input class="fr-input" type="text" value={text} placeholder={t('frame.tasks.newPlaceholder')} aria-label={t('frame.tasks.new')} autoComplete="off"
+          aria-describedby="fr-task-new-found" onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        <button type="submit" class="fr-btn fr-btn--primary" disabled={!q?.title}>{t('frame.tasks.add')}</button>
+      </div>
+      <p class="fr-task-new__found" id="fr-task-new-found" aria-live="polite">
+        {q && q.found.length > 0 && q.found.map((part, i) => <span key={i} class={`fr-chip fr-chip--small fr-chip--${part.kind}`}>{chip(part)}</span>)}
+        {q && q.found.length > 0 && <span class="sy-visually-hidden">{t('frame.tasks.foundTitle', { title: q.title })}</span>}
+      </p>
     </form>
   );
 }

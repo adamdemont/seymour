@@ -478,6 +478,41 @@ export function editTask(key, v, now = Date.now()) {
   if ('DueAt' in out) changes.push(...taskEvent(key, 'Due', now, { due: out.DueAt }));
   return changes;
 }
+/**
+ * A project (4.1): its name, and what else is known when it's made (Add Project, or quick
+ * add's @Name for a project that isn't there yet).
+ * @param {{ name: string, area?: string | null, notes?: string | null, dueAt?: number | null, color?: string | null, position?: string, now: number }} p
+ */
+export function addProject(p) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Projects', k: key, v: { Name: p.name.trim(), Area: p.area ?? null, Notes: p.notes ?? null, Status: 'Active',
+    DueAt: p.dueAt ?? null, Color: p.color ?? null, Position: p.position ?? '', CreatedAt: p.now } })] };
+}
+
+/**
+ * A repeating task done (5.3.1): the next one, made with what this one had (its checklist
+ * open again, its tags, its reminders), due on the rule's next date; this one's history
+ * says so. The repeat moves to the new task, so the done one no longer repeats.
+ * @param {{ key: string, title: string, notes?: string | null, dueAt: number, dueHasTime?: boolean | number, startAt?: number | null, priority?: number,
+ *   estimate?: number | null, projectKey?: string | null, section?: string | null, reminders?: string | null, webLinks?: string | null }} x
+ * @param {{ dueAt: number, rule: string }} next
+ * @param {{ subtasks: string[], tags: string[], favorite?: boolean, now: number }} more
+ */
+export function repeatTask(x, next, more) {
+  const made = addTask({ title: x.title, notes: x.notes ?? null, dueAt: next.dueAt, dueHasTime: Boolean(x.dueHasTime), priority: x.priority ?? 0, estimateMinutes: x.estimate ?? null,
+    startAt: x.startAt != null ? next.dueAt - (x.dueAt - x.startAt) : null, projectKey: x.projectKey ?? null, now: more.now });
+  /** @type {Record<string, any>} */ const v = { RepeatRule: next.rule };
+  if (x.section) v.ProjectSection = x.section;
+  if (x.reminders) v.Reminders = x.reminders;
+  if (x.webLinks) v.WebLinks = x.webLinks;
+  /** @type {Change[]} */ const changes = [...made.changes, { o: 'set', t: 'Tasks', k: made.key, v }];
+  more.subtasks.forEach((title, i) => changes.push(...addTask({ title, parentKey: made.key, position: String.fromCharCode(66 + Math.min(i, 60)), projectKey: x.projectKey ?? null, now: more.now }).changes));
+  for (const tag of more.tags) changes.push(...tagTask(made.key, tag, true, more.now));
+  if (more.favorite) changes.push(...favoriteTask(made.key, true, more.now));
+  changes.push({ o: 'set', t: 'Tasks', k: x.key, v: { RepeatRule: null } }, ...taskEvent(x.key, 'Repeated', more.now, { next: made.key, due: next.dueAt }));
+  return { key: made.key, changes };
+}
+
 /** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
 export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */

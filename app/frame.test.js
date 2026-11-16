@@ -2431,6 +2431,63 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await context.close();
 });
 
+test('Tasks quick add, repeats and reminders: plain words to chips, a custom repeat read back, the next made when one is done, a reminder with Snooze', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  // The New direction tab's example, each part a chip before Enter.
+  await page.fill('.fr-task-new input', 'Order sharpening stones Friday 5pm !high #shop ~20m @Workshop every month');
+  await page.waitForSelector('.fr-task-new__found .fr-chip--project');
+  assert.deepEqual(await entries(page, '.fr-task-new__found .fr-chip'), [`${await page.evaluate(() => { const d = new Date(); const ahead = (5 - d.getDay() + 7) % 7; d.setDate(d.getDate() + ahead); return ahead === 0 ? 'Today' : ahead === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(d); })} 5:00 PM`,
+    'Every month', 'High', '#shop', '20 min', '@Workshop']);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.fr-tasks-table a:has-text("Order sharpening stones")');
+  const row = await page.locator('.fr-tasks-table tr', { hasText: 'Order sharpening stones' }).innerText();
+  assert.match(row, /Workshop/);
+  assert.match(row, /High/);
+  // Its page: the repeat read back with its next dates; made custom (every 2 weeks on Monday and Friday), then from completion.
+  await page.locator('.fr-tasks-table a', { hasText: 'Order sharpening stones' }).click();
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every month")');
+  assert.match(await page.locator('.fr-task-repeat .fr-setrow__help').innerText(), /Every month\. Next: \w{3}, \w{3} \d+, /);
+  assert.equal(await page.inputValue('input[aria-labelledby="fr-task-tags"]'), 'shop');
+  await page.selectOption('select[aria-labelledby="fr-task-repeat"]', 'custom');
+  // Each change read back before the next, as a person would see it (CI's slower runners).
+  await page.selectOption('select[aria-label="How often"]', 'WEEKLY');
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every week on Friday")');
+  await page.fill('.fr-task-custom input[type="number"]', '2');
+  await page.locator('.fr-task-custom input[type="number"]').blur();
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every 2 weeks on Friday")');
+  await page.locator('[aria-label="On these days"] button', { hasText: 'Mon' }).click();
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every 2 weeks on Monday and Friday")');
+  await page.locator('.fr-task-repeat label', { hasText: 'From when it’s done' }).locator('input').check();
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("counted from when it’s done")');
+  await page.selectOption('select[aria-labelledby="fr-task-repeat"]', 'weekly');
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every week, counted from when it’s done")');
+  // A checklist item, so the next one has it open again.
+  await page.fill('input[aria-label="A new item on the checklist"]', 'Check the grit');
+  await page.keyboard.press('Enter');
+  await page.locator('.fr-task-subs li', { hasText: 'Check the grit' }).locator('input').check();
+  // Done: the next is made a week on, with its tag and its checklist open.
+  await page.locator('.fr-task-page button', { hasText: 'Complete' }).first().click();
+  await page.waitForSelector('[role="status"]:has-text("Completed Order sharpening stones; the next is due")');
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-tasks-table a:has-text("Order sharpening stones")');
+  assert.match(await page.locator('.fr-tasks-table tr', { hasText: 'Order sharpening stones' }).innerText(), /0\/1/);
+  await page.locator('.fr-chips button', { hasText: 'Completed' }).click();
+  await page.waitForSelector('.fr-tasks-table tr:has-text("Order sharpening stones")');
+  await page.locator('.fr-chips button', { hasText: 'All open' }).click();
+  // A reminder: due in five minutes, reminded ten minutes before; Snooze moves it an hour and keeps the first due time.
+  await page.fill('.fr-task-new input', `Call the plumber at ${await page.evaluate(() => { const d = new Date(Date.now() + 5 * 60_000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; })}`);
+  await page.keyboard.press('Enter');
+  await page.locator('.fr-tasks-table a', { hasText: 'Call the plumber' }).click();
+  await page.selectOption('select[aria-labelledby="fr-task-remind"]', '10');
+  await page.waitForSelector('.fr-chip:has-text("10 minutes before")');
+  await page.waitForSelector('[role="status"]:has-text("Due at")', { timeout: 45_000 });
+  await page.locator('[role="status"] button', { hasText: 'An hour later' }).click();
+  await page.waitForSelector('.fr-hint:has-text("First due")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

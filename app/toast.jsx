@@ -7,15 +7,15 @@ import { useEffect } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 
-/** @typedef {{ text: string, undo?: () => unknown, id: number }} Note */
+/** @typedef {{ text: string, undo?: () => unknown, label?: string, id: number }} Note */
 
 /** The note showing, or null. */
 export const note = signal(/** @type {Note | null} */ (null));
 let next = 1;
 
-/** Says what just happened; with undo, offers to take it back. @param {string} text @param {() => unknown} [undo] */
-export function say(text, undo) {
-  note.value = { text, undo, id: next++ };
+/** Says what just happened; with undo, offers to take it back (or, named, to do something else: Snooze). @param {string} text @param {() => unknown} [undo] @param {string} [label] */
+export function say(text, undo, label) {
+  note.value = { text, undo, label, id: next++ };
 }
 
 export function Toast() {
@@ -30,7 +30,7 @@ export function Toast() {
       {n && (
         <div class="fr-toast">
           <span>{n.text}</span>
-          {n.undo && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { note.value = null; n.undo?.(); }}>{t('frame.undo')}</button>}
+          {n.undo && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { note.value = null; n.undo?.(); }}>{n.label ?? t('frame.undo')}</button>}
           <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={() => { note.value = null; }}><Icon name="close" /></button>
         </div>
       )}
