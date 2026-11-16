@@ -19,6 +19,7 @@ import { parseChapters, parseTranscript, transcriptLines, readTranscript } from 
 import { library } from './library.js';
 import { pref } from './prefs.js';
 import { fetchText } from './checker.js';
+import { offerDone } from './favorites.jsx';
 
 /** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null, chaptersUrl: string | null, transcriptUrl: string | null, transcript: string | null }} Playing */
 /** @typedef {{ at: number, title: string, url: string | null, image: string | null }} Chapter */
@@ -121,7 +122,7 @@ function element() {
     if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); }
   });
   a.addEventListener('seeked', () => { time.value = a.currentTime; save(true); positionState(); });
-  a.addEventListener('ended', () => { save(true); played(); if (sleep.value === 'end') { sleep.value = null; return; } next(); });
+  a.addEventListener('ended', () => { save(true); played(); if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } next(); });
   a.addEventListener('error', () => {
     const p = current.value;
     // Some hosts refuse a page's request but not the relay's: try once through it.

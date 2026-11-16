@@ -15,6 +15,7 @@ import { route, href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone } from '../favorites.jsx';
 import { refreshThread, readNow } from '../thread-reader.js';
 import { pref } from '../prefs.js';
 import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx';
@@ -167,7 +168,7 @@ export function ThreadScreen() {
         <button type="button" class={`fr-btn ${x.followedAt ? '' : 'fr-btn--primary'}`} aria-pressed={Boolean(x.followedAt)} onClick={() => library.change(store.followThread(x.key, x.followedAt ? null : Date.now()))}>
           <Icon name="eye" />{x.followedAt ? t('frame.forums.following') : t('frame.thread.follow')}
         </button>
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favoritedAt)} onClick={() => library.change(store.favorite(x.key, x.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <FavoriteBar x={x} />
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.mutedAt)} onClick={() => library.change(store.mute(x.key, x.mutedAt ? null : Date.now()))}>{x.mutedAt ? t('frame.thread.unmute') : t('frame.thread.mute')}</button>
         <button type="button" class="fr-btn fr-btn--quiet"
           onClick={() => library.change(unread ? store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()) : store.markRead(x.key, null))}>

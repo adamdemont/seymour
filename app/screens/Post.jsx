@@ -19,6 +19,7 @@ import { route, href, navigate } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone } from '../favorites.jsx';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { conversationOf, editsOf } from '../social-reader.js';
@@ -161,7 +162,7 @@ export function PostScreen() {
             <Icon name={a === 'reply' ? 'forums' : a === 'boost' ? 'social' : a === 'bookmark' ? 'saved' : 'check'} />{t(`frame.post.${a}`)}
           </button>
         ))}
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favoritedAt)} onClick={() => library.change(store.favorite(x.key, x.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <FavoriteBar x={x} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { library.change(store.markRead(x.key, x.readAt ? null : Date.now())); if (x.readAt) navigate('/social'); }}>
           <Icon name="check" />{x.readAt ? t('frame.thread.markUnread') : t('frame.thread.markRead')}
         </button>

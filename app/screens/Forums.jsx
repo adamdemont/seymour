@@ -15,6 +15,7 @@ import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 
@@ -124,7 +125,7 @@ function ThreadTable({ rows, now }) {
       case 'category': return <td class="fr-muted">{x.category ?? ''}</td>;
       case 'board': return <td class="fr-muted">{x.board ?? ''}</td>;
       case 'tags': return <td class="fr-muted">{x.tags ?? ''}</td>;
-      case 'favorite': return <td>{x.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span></> : null}</td>;
+      case 'favorite': return <td>{x.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span><DoneMark x={x} /></> : null}</td>;
       case 'following': return <td><FollowButton x={x} /></td>;
       case 'solved': return <td>{yes(x.solved, t('frame.forums.col.solved'))}</td>;
       case 'mine': return <td>{yes(x.youreIn, t('frame.forums.col.mine'))}</td>;
@@ -252,11 +253,12 @@ function viewNow() {
 }
 
 export function ForumsScreen() {
+  useFromSaved(setFilters, { unread: false, quiet: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const quietDays = Number(pref('forums.quietAfter')) || 0;
-  const params = { unread: f.unread, favorites: f.favorites, following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
+  const params = { unread: f.unread, favorites: f.favorites, done: doneOf(f), following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
     fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value, now, quietBefore: f.quiet && quietDays && !fts ? now - quietDays * DAY : null };
   const got = /** @type {any[] | undefined} */ (useQuery('forums.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
@@ -325,6 +327,7 @@ export function ForumsScreen() {
       <div class="fr-toolbar fr-chips">
         {chip('unread')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         {chip('following')}
         {chip('mine')}
         {select('solved', t('frame.forums.col.solved'), [['', t('frame.forums.solvedAny')], ['solved', t('frame.forums.solved')], ['open', t('frame.forums.stillOpen')]])}

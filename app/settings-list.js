@@ -38,6 +38,8 @@ export const SETTINGS = [
   { key: 'forums.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'followed'] },
   { key: 'forums.markRead', group: 'sections', kind: 'select', fallback: 'last', options: ['last', 'open'] },
   { key: 'forums.quietAfter', group: 'sections', kind: 'select', fallback: 30, options: [0, 7, 14, 30, 90] },
+  { key: 'saved.showDone', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'saved.offerDone', group: 'sections', kind: 'switch', fallback: true },
   { key: 'tasks.badge', group: 'sections', kind: 'select', fallback: 'today', options: ['today', 'overdue', 'none'] },
   { key: 'tasks.weekStart', group: 'sections', kind: 'select', fallback: 0, options: [0, 1, 6] },
   { key: 'tasks.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 10, 60, 1440] },

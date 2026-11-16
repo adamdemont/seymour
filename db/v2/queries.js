@@ -29,6 +29,7 @@ export const ARTICLE_SORT = /** @type {Record<string, string>} */ ({
   category: 'coalesce(c.Name, \'\') COLLATE NOCASE',
   tags: 'i.ID',
   favorite: 'coalesce(i.FavoritedAt, 0)',
+  done: 'coalesce(i.DoneAt, 0)',
   state: 'coalesce(i.ReadAt, 0)',
   fetched: 'i.CreatedAt',
   updated: 'coalesce(i.ChangedAt, 0)',
@@ -93,6 +94,9 @@ export const FORUM_SORT = /** @type {Record<string, string>} */ ({
   by: "coalesce(i.AuthorKey, '')",
 });
 
+/** The Favorites filter's place: 0 off, 1 open favorites (the default), 2 with the Done ones too (Show done, R9). @param {any} p */
+const favoritesBind = (p) => (p.favorites ? (p.done ? 2 : 1) : 0);
+
 /** About how many words a minute; the read time bands are 5 and 15 minutes (modules/articles.md, 6.1.2). */
 const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
@@ -107,14 +111,14 @@ function articlesShown(p) {
   const dir = p.asc ? 'ASC' : 'DESC';
   return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
       i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.CreatedAt AS fetchedAt, i.ReadAt AS readAt, i.Progress AS progress,
-      i.FavoritedAt AS favoritedAt, i.StoryHash AS storyHash, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
+      i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.StoryHash AS storyHash, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
       json_extract(s.Rules, '$.skip') AS sourceSkip,
       a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
       count(*) OVER () AS shown
     FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
       LEFT JOIN Categories c ON c.ID = i.CategoryShown
     WHERE i.Section = 'Articles' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
-      AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+      AND (?2 = 0 OR i.IsOpenFavorite OR (?2 = 2 AND i.IsFavorite)) AND (?3 IS NULL OR s.Key = ?3)
       AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
       AND (?7 IS NULL OR i.AuthorKey = ?7)
       AND (?8 IS NULL OR (?8 = 'You' AND i.AddedBy = 'You') OR (?8 = 'Paywalled' AND (i.Kind = 'Paywalled' OR a.IsPaywalled)) OR (?8 NOT IN ('You', 'Paywalled') AND i.Kind = ?8))
@@ -129,7 +133,7 @@ function articlesShown(p) {
 /** The values articlesShown's numbered places take. keep: articles opened from the list, kept in it under Unread only so it doesn't jump. @param {any} p */
 function articleBind(p) {
   const [min, max] = BANDS[p.time] ?? [null, null];
-  return [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+  return [p.unread === false ? 0 : 1, favoritesBind(p), p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
     p.author ? String(p.author).trim().toLowerCase() : null, p.kind || null, min, max, p.images ? 1 : 0, p.updated ? 1 : 0, p.olderThan ?? null];
 }
 
@@ -445,18 +449,18 @@ export const QUERIES = {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
       return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
-          i.Progress AS progress, i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName,
+          i.Progress AS progress, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, s.Key AS sourceKey, s.Name AS sourceName,
           coalesce(b.ImageURL, s.ImageURL) AS imageUrl, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
           e.ChaptersURL IS NOT NULL AS hasChapters, e.TranscriptURL IS NOT NULL AS hasTranscript, e.IsExplicit AS explicit,
           EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
         FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         WHERE i.Section = 'Podcasts' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
           AND (?2 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL)) AND (?3 IS NULL OR s.Key = ?3)
-          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))
         ORDER BY ${PODCAST_SORT[p.sort] ?? PODCAST_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'EpisodeDetails', 'Sources', 'ItemBodies', 'UpNext'],
-    bind: (p) => [p.unplayed === false ? 0 : 1, p.inProgress ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), p.favorites ? 1 : 0],
+    bind: (p) => [p.unplayed === false ? 0 : 1, p.inProgress ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), favoritesBind(p)],
     shape: 'rows',
   },
   'podcasts.totals': {
@@ -493,7 +497,7 @@ export const QUERIES = {
       return `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
           e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
           e.Status AS status, e.PreviousStartsAt AS previousStartsAt, e.Recurrence IS NOT NULL AS repeats, e.Going AS going, e.Ticket AS ticket,
-          e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt,
+          e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
           s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category,
           (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
           (SELECT group_concat(coalesce(s2.Name, 'you'), ', ') FROM ItemBodies b2 JOIN Items i2 ON i2.ID = b2.ItemID LEFT JOIN Sources s2 ON s2.ID = i2.SourceID
@@ -506,13 +510,13 @@ export const QUERIES = {
           AND NOT EXISTS (SELECT 1 FROM ItemBodies b2 JOIN Items i2 ON i2.ID = b2.ItemID WHERE b2.ExternalID = b.ExternalID AND i2.ID < i.ID AND i2.Section = 'Events' AND NOT i2.InTrash)
           AND (?1 IS NULL OR coalesce(d.EndsAt, d.StartsAt) >= ?1) AND (?2 IS NULL OR d.StartsAt < ?2)
           AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
-          AND (?4 = 0 OR i.IsOpenFavorite) AND (?5 = 0 OR e.Going IN ('Going', 'Maybe')) AND (?6 = 0 OR e.IsFree)
+          AND (?4 = 0 OR i.IsOpenFavorite OR (?4 = 2 AND i.IsFavorite)) AND (?5 = 0 OR e.Going IN ('Going', 'Maybe')) AND (?6 = 0 OR e.IsFree)
           AND (?7 = 0 OR e.OnlineURL IS NOT NULL OR lower(coalesce(e.Place, '')) IN ('online', 'virtual', 'zoom'))
           AND (?8 IS NULL OR e.Status = ?8) AND (?9 IS NULL OR s.Key = ?9)
         ORDER BY ${EVENT_SORT[p.sort] ?? EVENT_SORT.when} ${dir}, d.StartsAt ${dir}, i.ID LIMIT ?10`;
     },
     tables: ['EventDates', 'Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
-    bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, p.favorites ? 1 : 0, p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
+    bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, favoritesBind(p), p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
     shape: 'rows',
   },
   // The heading's counts: events still to come, and how many of them you're going to.
@@ -527,7 +531,7 @@ export const QUERIES = {
   },
   // One event, with what its page shows.
   'events.item': {
-    sql: `SELECT i.Key AS key, i.Title AS title, i.URL AS url, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.ChangedAt AS changedAt, i.InTrash AS inTrash,
+    sql: `SELECT i.Key AS key, i.Title AS title, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt, i.ChangedAt AS changedAt, i.InTrash AS inTrash,
         b.Summary AS summary, b.Content AS content, b.ImageURL AS imageUrl,
         e.StartsAt AS firstStartsAt, e.EndsAt AS firstEndsAt, e.IsAllDay AS allDay, e.TimeZone AS zone, e.Place AS place, e.Address AS address,
         e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer, e.Status AS status,
@@ -613,14 +617,14 @@ export const QUERIES = {
     shape: 'rows',
   },
   'occasions.favorites': {
-    sql: `SELECT i.Key AS key, i.Title AS title, i.FavoritedAt AS favoritedAt FROM Items i
+    sql: `SELECT i.Key AS key, i.Title AS title, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt FROM Items i
       WHERE i.IsFavorite AND NOT i.InTrash AND i.Section <> 'Events' AND i.FavoritedAt < ?1 - ${300 * DAY}`,
     tables: ['Items'],
     bind: (p) => [p.now ?? 0],
     shape: 'rows',
   },
   'occasions.made': {
-    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, e.Going AS going, i.FavoritedAt AS favoritedAt, e.Reminders AS reminders
+    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, e.Going AS going, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, e.Reminders AS reminders
       FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN Items o ON o.ID = i.OriginItemID
       WHERE i.Section = 'Events' AND i.AddedBy = 'Occasion' AND NOT i.InTrash`,
     tables: ['Items', 'EventDetails'],
@@ -640,7 +644,7 @@ export const QUERIES = {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
       return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
-          i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
+          i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
           s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, json_extract(s.Options, '$.cap') AS cap,
           d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
           d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags, d.MentionsYou AS mentionsYou, c.Name AS category,
@@ -651,7 +655,7 @@ export const QUERIES = {
         FROM Items i JOIN PostDetails d ON d.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
           LEFT JOIN Categories c ON c.ID = i.CategoryShown
         WHERE i.Section = 'Social' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
-          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?2 = 0 OR i.IsOpenFavorite OR (?2 = 2 AND i.IsFavorite)) AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
           AND (?7 IS NULL OR d.Network = ?7) AND ${SOCIAL_KIND[p.kind] ?? '1'}
           AND (?8 IS NULL OR (?8 = 'only' AND d.ContentWarning IS NOT NULL) OR (?8 = 'none' AND d.ContentWarning IS NULL))
@@ -669,7 +673,7 @@ export const QUERIES = {
         ORDER BY ${SOCIAL_SORT[p.sort] ?? SOCIAL_SORT.when} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'PostDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
-    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+    bind: (p) => [p.unread === false ? 0 : 1, favoritesBind(p), p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
       p.network || null, p.cw || null, p.lang || null, p.hashtag ? String(p.hashtag).replace(/^#/, '').toLowerCase() : null, p.mentions ? 1 : 0,
       p.boosts === false ? 0 : 1, p.replies === false ? 0 : 1, Array.isArray(p.langs) && p.langs.length ? JSON.stringify(p.langs) : null],
     shape: 'rows',
@@ -720,7 +724,7 @@ export const QUERIES = {
       // Replies on each of the last seven days, oldest first, from the posts this device read (the Activity column).
       const days = Array.from({ length: 7 }, (_, n) => `count(CASE WHEN p.PostedAt >= ?12 - ${(7 - n) * DAY} AND p.PostedAt < ?12 - ${(6 - n) * DAY} THEN 1 END)`).join(', ');
       return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
-          i.FavoritedAt AS favoritedAt, i.MutedAt AS mutedAt, s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform,
+          i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.MutedAt AS mutedAt, s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform,
           (SELECT json_array(${days}) FROM ThreadPosts p WHERE p.ItemID = i.ID AND NOT p.IsOriginal AND p.PostedAt >= ?12 - ${7 * DAY}) AS activity,
           (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN ItemBodies ob ON ob.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
             WHERE o.Section = 'Forums' AND NOT o.InTrash AND o.ID > i.ID
@@ -738,7 +742,7 @@ export const QUERIES = {
           AND NOT EXISTS (SELECT 1 FROM Items o JOIN ItemBodies ob ON ob.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
             WHERE o.Section = 'Forums' AND NOT o.InTrash AND o.ID < i.ID
               AND (ob.ExternalID = b.ExternalID OR (o.URLKey = i.URLKey AND coalesce(os.Platform, '') = coalesce(s.Platform, ''))))
-          AND (?2 = 0 OR i.IsOpenFavorite) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?2 = 0 OR i.IsOpenFavorite OR (?2 = 2 AND i.IsFavorite)) AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4))
           AND (?7 = 0 OR t.FollowedAt IS NOT NULL) AND (?8 = 0 OR t.YoureIn) AND (?9 IS NULL OR t.IsSolved = ?9)
           AND (?10 IS NULL OR t.Board = ?10)
@@ -747,7 +751,7 @@ export const QUERIES = {
         ORDER BY ${followedFirst}${FORUM_SORT[p.sort] ?? FORUM_SORT.activity} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'ThreadDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags', 'ThreadPosts'],
-    bind: (p) => [p.unread === false ? 0 : 1, p.favorites ? 1 : 0, p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
+    bind: (p) => [p.unread === false ? 0 : 1, favoritesBind(p), p.source || null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []),
       p.following ? 1 : 0, p.mine ? 1 : 0, p.solved === 'solved' ? 1 : p.solved === 'open' ? 0 : null, p.board || null, p.quietBefore ?? null, p.now ?? Date.now()],
     shape: 'rows',
   },
@@ -788,7 +792,7 @@ export const QUERIES = {
   // One thread, with what its page shows.
   'forums.item': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
-        i.FavoritedAt AS favoritedAt, i.MutedAt AS mutedAt, i.InTrash AS inTrash, b.Summary AS summary, b.Content AS content, b.CommentsURL AS commentsUrl,
+        i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.MutedAt AS mutedAt, i.InTrash AS inTrash, b.Summary AS summary, b.Content AS content, b.CommentsURL AS commentsUrl,
         s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, coalesce(t.Forum, s.Name) AS forum, t.Board AS board,
         t.Replies AS replies, t.RepliesRead AS repliesRead, t.LastReadPostID AS lastReadPostId, t.LastActivityAt AS lastActivityAt,
         t.IsSolved AS solved, t.AnswerPostID AS answerPostId, t.FollowedAt AS followedAt, t.YoureIn AS youreIn
@@ -906,6 +910,28 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A task's tags.
+  // ------------------------------------------------------------------ favorites (R9)
+  // An item's tags (the Tags and note fields on its page), its Why I saved it, and what
+  // Offer Done needs to know.
+  'items.tagsOf': {
+    sql: `SELECT g.Key AS key, g.Name AS name FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = (SELECT ID FROM Items WHERE Key = ?) AND g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['ItemTags', 'Tags', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  'items.why': {
+    sql: `SELECT m.Key AS key, m.Note AS note FROM Moments m WHERE m.ItemID = (SELECT ID FROM Items WHERE Key = ?) AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL
+      ORDER BY m.CreatedAt DESC LIMIT 1`,
+    tables: ['Moments', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'items.favoriteState': {
+    sql: 'SELECT Key AS key, Title AS title, FavoritedAt AS favoritedAt, DoneAt AS doneAt FROM Items WHERE Key = ?',
+    tables: ['Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   'tasks.tagsOf': {
     sql: `SELECT g.Key AS key, g.Name AS name FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = (SELECT ID FROM Tasks WHERE Key = ?) AND g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
     tables: ['TaskTags', 'Tags', 'Tasks'],
@@ -1037,7 +1063,7 @@ export const QUERIES = {
   // One post, for its page (9.3).
   'social.item': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
-        i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, i.IsSensitive AS sensitive, b.ExternalID AS externalId, b.Content AS content, b.Summary AS summary,
+        i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, i.IsSensitive AS sensitive, b.ExternalID AS externalId, b.Content AS content, b.Summary AS summary,
         b.Media AS media, b.Language AS language, s.Key AS sourceKey, s.Name AS sourceName, s.Address AS sourceAddress, s.Platform AS platform,
         d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
         d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags
@@ -1070,18 +1096,18 @@ export const QUERIES = {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
       return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
-          i.Progress AS progress, i.FavoritedAt AS favoritedAt, s.Key AS sourceKey, s.Name AS sourceName,
+          i.Progress AS progress, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, s.Key AS sourceKey, s.Name AS sourceName,
           b.ImageURL AS imageUrl, v.Platform AS platform, v.VideoID AS videoId, v.DurationSeconds AS duration, v.StartsAt AS startsAt,
           EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
         FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         WHERE i.Section = 'Videos' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
           AND (?2 = 1 OR i.Kind <> 'Short') AND (?3 IS NULL OR s.Key = ?3)
-          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))
           AND (?8 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL))
         ORDER BY (i.Kind = 'Live') DESC, ${VIDEO_SORT[p.sort] ?? VIDEO_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies', 'UpNext'],
-    bind: (p) => [p.unwatched === false ? 0 : 1, p.shorts ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), p.favorites ? 1 : 0, p.inProgress ? 1 : 0],
+    bind: (p) => [p.unwatched === false ? 0 : 1, p.shorts ? 1 : 0, p.source ?? null, p.fts || null, p.limit ?? 200, JSON.stringify(p.keep ?? []), favoritesBind(p), p.inProgress ? 1 : 0],
     shape: 'rows',
   },
   'videos.totals': {
@@ -1109,7 +1135,7 @@ export const QUERIES = {
   // What the player needs to play one item, and what the episode page shows.
   'player.item': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt,
-        i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt, i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash,
+        i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.InTrash AS inTrash,
         s.Key AS sourceKey, s.Name AS sourceName, s.Options AS sourceOptions, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
         b.Summary AS summary, b.Content AS content, b.Transcript AS transcript,
         e.AudioURL AS audioUrl, e.AudioType AS audioType, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
@@ -1169,7 +1195,7 @@ export const QUERIES = {
   },
   // A source's latest items, newest first.
   'source.latest': {
-    sql: `SELECT i.Key AS key, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, a.WordCount AS words
+    sql: `SELECT i.Key AS key, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, a.WordCount AS words
       FROM Items i JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
       WHERE s.Key = ?1 AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?2`,
     tables: ['Items', 'Sources', 'ArticleDetails'],
@@ -1204,7 +1230,7 @@ export const QUERIES = {
   'articles.item': {
     sql: `SELECT i.Key AS key, i.Section AS section, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.AddedBy AS addedBy,
         i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt, i.ReadAt AS readAt, i.Progress AS progress, i.ProgressAt AS progressAt,
-        i.FavoritedAt AS favoritedAt, i.InTrash AS inTrash, s.Key AS sourceKey, s.Name AS sourceName, s.WebsiteURL AS website,
+        i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, s.Key AS sourceKey, s.Name AS sourceName, s.WebsiteURL AS website,
         json_extract(s.Options, '$.fullText') AS sourceFullText, a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments,
         a.IsPaywalled AS paywalled, a.FullTextChoice AS fullTextChoice, b.Summary AS summary, b.Content AS content, b.FullContent AS fullContent,
         b.ImageURL AS imageUrl, b.CommentsURL AS commentsUrl, b.Language AS language,

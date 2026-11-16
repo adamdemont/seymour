@@ -18,6 +18,7 @@ import { href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 
@@ -276,7 +277,7 @@ function PostTable({ rows, now }) {
       case 'replies': return <td class="fr-num">{p.replies ?? ''}</td>;
       case 'hashtags': return <td class="fr-muted">{hashtagsOf(p).map((h) => `#${h}`).join(' ')}</td>;
       case 'tags': return <td class="fr-muted">{p.tags ?? ''}</td>;
-      case 'favorite': return <td>{p.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span></> : null}</td>;
+      case 'favorite': return <td>{p.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span><DoneMark x={p} /></> : null}</td>;
       case 'cw': return <td class="fr-muted">{p.cw ?? ''}</td>;
       case 'language': return <td class="fr-muted">{(p.language ?? '').toUpperCase()}</td>;
       case 'alt': {
@@ -434,10 +435,11 @@ function viewNow() {
 }
 
 export function SocialScreen() {
+  useFromSaved(setFilters, { unread: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { unread: f.unread, favorites: f.favorites, mentions: f.mentions, network: f.network || null, source: f.source || null, kind: f.kind || null, cw: f.cw || null,
+  const params = { unread: f.unread, favorites: f.favorites, done: doneOf(f), mentions: f.mentions, network: f.network || null, source: f.source || null, kind: f.kind || null, cw: f.cw || null,
     lang: f.lang || null, hashtag: f.hashtag || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value,
     boosts: pref('social.boosts') !== false, replies: pref('social.replies') !== false, langs: pref('social.languages') === 'device' ? deviceLanguages() : null };
   const got = /** @type {any[] | undefined} */ (useQuery('social.list', params).result.value);
@@ -507,6 +509,7 @@ export function SocialScreen() {
       <div class="fr-toolbar fr-chips">
         {chip('unread')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         {networks.length > 1 && select('network', t('frame.social.col.network'), [['', t('frame.social.everyNetwork')], ...networks.map((n) => /** @type {[string, string]} */ ([n.value, n.value]))])}
         {accounts.length > 1 && select('source', t('frame.social.col.account'), [['', t('frame.social.everyAccount')], ...accounts.map((a) => /** @type {[string, string]} */ ([a.key, a.name]))])}
         {select('kind', t('frame.social.col.kind'), [['', t('frame.social.everyKind')], ...KINDS.map((k) => /** @type {[string, string]} */ ([k, t(`frame.social.kindFilter.${k}`)]))])}

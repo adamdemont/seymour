@@ -14,6 +14,7 @@ import { route, href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone } from '../favorites.jsx';
 import { say } from '../toast.jsx';
 import { pref } from '../prefs.js';
 import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown } from '../events.js';
@@ -132,9 +133,7 @@ export function EventScreen() {
         {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
         {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(e.favoritedAt)} onClick={() => change(store.favorite(e.key, e.favoritedAt ? null : Date.now()))}>
-          <Icon name="saved" />{e.favoritedAt ? t('frame.event.favorited') : t('frame.event.favorite')}
-        </button>
+        <FavoriteBar x={e} change={change} words={[t('frame.event.favorite'), t('frame.event.favorited')]} />
       </div>
       {!past && e.status !== 'Canceled' && (
         <section class="fr-setcard" aria-labelledby="ev-you">

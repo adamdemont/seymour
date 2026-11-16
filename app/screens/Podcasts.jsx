@@ -17,6 +17,7 @@ import { current, playing, play, enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 
@@ -163,10 +164,11 @@ function viewNow() {
 }
 
 export function PodcastsScreen() {
+  useFromSaved(setFilters, { unplayed: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { unplayed: f.unplayed, inProgress: f.inProgress, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const params = { unplayed: f.unplayed, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
   const got = /** @type {any[] | undefined} */ (useQuery('podcasts.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -209,6 +211,7 @@ export function PodcastsScreen() {
         {chip('unplayed')}
         {chip('inProgress')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         <select class="fr-select" value={f.source} aria-label={t('frame.podcasts.show')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
           <option value="">{t('frame.podcasts.everyShow')}</option>
           {shows.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
@@ -276,7 +279,7 @@ export function EpisodeScreen() {
         <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'podcasts', seconds: e.duration ?? null }} />
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!e.favoritedAt} onClick={() => library.change(store.favorite(e.key, e.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <FavoriteBar x={e} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(e.key, e.readAt ? null : Date.now()))}>{e.readAt ? t('frame.podcasts.markUnplayed') : t('frame.podcasts.markPlayed')}</button>
         {e.url && <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.podcasts.page')}</a>}
       </div>

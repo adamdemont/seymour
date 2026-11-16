@@ -433,7 +433,7 @@ async function seedChanges() {
     store.storeFetched({ key: library.key, section: 'Events' }, { externalId: 'e1', title: 'Star party', publishedAt: NOW - DAY, details: { StartsAt: NOW + 2 * DAY } }, NOW),
   ]);
   return {
-    keys: { plain: plain.key, blog: blog.key, a1: items[0].key },
+    keys: { plain: plain.key, blog: blog.key, a1: items[0].key, a2: items[1].key, a3: items[2].key, e1: items[3].key },
     changes: [...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library.changes,
       ...items.map((i) => i.change), ...store.tagItem(items[0].key, weekend.key, true, NOW)],
   };
@@ -2694,6 +2694,56 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   await page.evaluate(() => { history.pushState(null, '', '/settings'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('#fr-review');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Favorites and Done: a section opened from Saved at its Favorites, Show done, Done on an item\'s page with its tags and Why I saved it, Done offered at the end', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await lib('change', [...seed.changes, ...store.favorite([seed.keys.a1, seed.keys.a2, seed.keys.a3], NOW - DAY), ...store.done(seed.keys.a3, NOW)]);
+  // From Saved: Favorites on, read ones too; the Done one waits for Show done.
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await go('/articles?favorites=1');
+  await page.waitForSelector('.fr-chip[aria-pressed="true"]:has-text("Favorites")');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 2);
+  assert.deepEqual(await entries(page, '.fr-art-table tbody th a'), ['Seeing the Ring Nebula', 'Choosing an eyepiece']);
+  await page.locator('.fr-chip', { hasText: 'Show done' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 3);
+  assert.match(await page.locator('.fr-art-table tr', { hasText: 'On short sentences' }).innerText(), /Done/);
+  // Its Done on column.
+  await page.locator('summary', { hasText: 'Columns' }).click();
+  await page.locator('label', { hasText: 'Done on' }).locator('input').check();
+  await page.waitForSelector('.fr-art-table th:has-text("Done on")');
+  await page.keyboard.press('Escape');
+  // An article's page: Done, then its tags and Why I saved it.
+  await go(`/articles/item/${encodeURIComponent(seed.keys.a1)}`);
+  await page.locator('.fr-reader button[aria-pressed="false"]', { hasText: 'Done' }).click();
+  await page.waitForSelector('.fr-reader button[aria-pressed="true"]:has-text("Done")');
+  await page.locator('.fr-reader button', { hasText: 'Tags and note' }).click();
+  await page.fill(`input[aria-labelledby="fr-tags-${seed.keys.a1}"]`, 'weekend, trip');
+  await page.keyboard.press('Enter');
+  await page.fill(`input[aria-labelledby="fr-why-${seed.keys.a1}"]`, 'For the March trip');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 2, seed.keys.a1);
+  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.why', { key: k }))?.note === 'For the March trip', seed.keys.a1);
+  // Unfavorited, Done goes with it; favorited again, it starts open.
+  await page.locator('.fr-reader button[aria-pressed="true"]', { hasText: 'Favorite' }).click();
+  await page.waitForSelector('.fr-reader button[aria-pressed="false"]:has-text("Favorite")');
+  assert.equal(await page.locator('.fr-reader button', { hasText: 'Tags and note' }).count(), 0);
+  assert.equal((await lib('query', 'items.favoriteState', { key: seed.keys.a1 })).doneAt, null);
+  // A favorite read to the end: Done is offered, once.
+  await go(`/articles/item/${encodeURIComponent(seed.keys.a2)}`);
+  await page.waitForSelector('[role="status"]:has-text("Done with “Choosing an eyepiece”? It stays a favorite.")');
+  await page.locator('[role="status"] button', { hasText: 'Done' }).click();
+  await page.waitForFunction(async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.doneAt), seed.keys.a2);
+  // The other sections open at their Favorites from Saved too.
+  for (const [path, label] of [['/podcasts', 'Favorites'], ['/videos', 'Favorites'], ['/events', 'Favorites'], ['/forums', 'Favorites'], ['/social', 'Favorites']]) {
+    await go(`${path}?favorites=1`);
+    await page.waitForSelector(`.fr-chip[aria-pressed="true"]:has-text("${label}")`);
+    await page.waitForSelector('.fr-chip:has-text("Show done")');
+  }
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -18,6 +18,7 @@ import { restoreRow } from '../trash.js';
 import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, snoozeChanges, PRIORITIES, STATUSES } from '../tasks.js';
 import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
 import { clockOf } from '../AddTask.jsx';
+import { TagsField } from '../favorites.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -94,28 +95,9 @@ function Blockers({ x }) {
 
 /** Its tags, typed as names: new names become tags. @param {{ x: any }} props */
 function Tags({ x }) {
-  const mine = /** @type {any[]} */ (useQuery('tasks.tagsOf', { key: x.key }).result.value ?? []);
-  const all = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
-  const [text, setText] = useState('');
-  useEffect(() => { setText(mine.map((g) => g.name).join(', ')); }, [x.key, mine.map((g) => g.key).join()]);
-  const save = async () => {
-    const names = [...new Set(text.split(',').map((n) => n.trim().replace(/^#/, '')).filter(Boolean))];
-    const now = Date.now();
-    /** @type {any[]} */ const changes = [];
-    const want = new Set();
-    for (const name of names) {
-      let tag = all.find((g) => g.name.toLowerCase() === name.toLowerCase());
-      if (!tag) { const made = store.addTag({ name, now }); changes.push(...made.changes); tag = { key: made.key }; }
-      want.add(tag.key);
-      if (!mine.some((g) => g.key === tag.key)) changes.push(...store.tagTask(x.key, tag.key, true, now));
-    }
-    for (const g of mine) if (!want.has(g.key)) changes.push(...store.tagTask(x.key, g.key, false, now));
-    if (changes.length) await library.change(changes);
-  };
   return (
     <Row label={t('frame.tasks.col.tags')} id="fr-task-tags">
-      <input class="fr-input" type="text" value={text} placeholder={t('frame.tasks.tagsPlaceholder')} aria-labelledby="fr-task-tags"
-        onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+      <TagsField query="tasks.tagsOf" itemKey={x.key} tag={store.tagTask} id="fr-task-tags" placeholder={t('frame.tasks.tagsPlaceholder')} />
     </Row>
   );
 }

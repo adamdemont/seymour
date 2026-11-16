@@ -6,6 +6,7 @@
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
+import { doneOf } from './favorites.jsx';
 
 /** About how many words a minute, for read time (modules/articles.md). */
 export const WORDS_A_MINUTE = 230;
@@ -21,7 +22,7 @@ export function minutesWords(m) {
 
 /**
  * @typedef {{ unread: boolean, favorites: boolean, source: string, q: string, sort: string, asc: boolean, limit: number,
- *   author: string, kind: string, time: string, images: boolean, updated: boolean }} ArticleFilters
+ *   author: string, kind: string, time: string, images: boolean, updated: boolean, done?: boolean }} ArticleFilters
  */
 
 /** @type {ArticleFilters} */
@@ -66,7 +67,7 @@ const DAY = 86_400_000;
 export function listParams(f, olderThanDays = 0) {
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
-  return { unread: f.unread, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: opened.value,
+  return { unread: f.unread, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: opened.value,
     author: f.author || null, kind: f.kind || null, time: f.time || null, images: f.images, updated: f.updated,
     olderThan: olderThanDays && !fts ? hour - olderThanDays * DAY : null };
 }
