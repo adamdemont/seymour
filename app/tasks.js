@@ -8,6 +8,7 @@ import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { say } from './toast.jsx';
 import { nextRepeat } from '@core/task-repeat.js';
+import { pref } from './prefs.js';
 
 const DAY = 86_400_000;
 
@@ -88,6 +89,29 @@ export function taskFor(item) {
   return { title: t(`frame.addTask.verb.${verb}`, { title: item.title }), estimateMinutes: minutes, dueAt, verb };
 }
 
+/** The reminders a new task with a due date starts with (Settings, Sections, Tasks), or null. */
+export function defaultReminders() {
+  const m = Number(pref('tasks.defaultReminder'));
+  return Number.isFinite(m) && m >= 0 ? [m] : null;
+}
+
+/** A short, quiet tone when a task is done, when Settings asks for one. */
+export function doneSound() {
+  if (pref('tasks.sounds') !== true || typeof AudioContext === 'undefined') return;
+  try {
+    const ctx = new AudioContext();
+    const tone = ctx.createOscillator();
+    const level = ctx.createGain();
+    tone.frequency.value = 880;
+    level.gain.setValueAtTime(0.05, ctx.currentTime);
+    level.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+    tone.connect(level).connect(ctx.destination);
+    tone.start();
+    tone.stop(ctx.currentTime + 0.25);
+    tone.onended = () => ctx.close();
+  } catch { /* no sound here */ }
+}
+
 export const PRIORITIES = [0, 1, 2, 3, 4];
 export const STATUSES = ['Open', 'Doing', 'Waiting', 'Done', 'Dropped'];
 export const isDone = (/** @type {any} */ x) => x.status === 'Done' || x.status === 'Dropped';
@@ -115,6 +139,7 @@ export async function toggleDone(x) {
     }
   }
   await library.change(changes);
+  if (to === 'Done') doneSound();
   const undo = () => library.change([
     ...store.taskStatus(x.key, x.status, Date.now(), x.waitingOn ?? null, to),
     ...(made ? [/** @type {any} */ ({ o: 'set', t: 'Tasks', k: x.key, v: { RepeatRule: x.repeat } }), ...store.trash('Tasks', made.key, Date.now(), { Tasks: made.subs })] : []),

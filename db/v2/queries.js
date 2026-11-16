@@ -195,7 +195,10 @@ export const QUERIES = {
           (e.Recurrence IS NULL AND e.StartsAt >= ?1 AND e.StartsAt < ?1 + ${7 * DAY})
           OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?1 + ${7 * DAY}))
       UNION ALL SELECT 'saved', coalesce(sum(OpenFavorites), 0) FROM TotalsSection
-      UNION ALL SELECT 'tasks', count(*) FROM Tasks WHERE ${OPEN_TASK} AND NOT IsSomeday AND DueAt < ?2
+      -- Tasks: due today or overdue, only overdue, or no count (Settings, Sections, Tasks).
+      UNION ALL SELECT 'tasks', count(*) FROM Tasks WHERE ${OPEN_TASK} AND NOT IsSomeday AND ParentTaskID IS NULL
+        AND DueAt < CASE coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'tasks.badge'), 'today')
+          WHEN 'overdue' THEN ?2 - ${DAY} WHEN 'none' THEN -1 ELSE ?2 END
       UNION ALL SELECT 'projects', count(*) FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status IN ('Active', 'On hold')
         AND EXISTS (SELECT 1 FROM Tasks t WHERE t.ProjectID = p.ID AND t.${OPEN_TASK.replaceAll(' AND ', ' AND t.')} AND t.DueAt < ?1 + ${7 * DAY})`,
     tables: ['TotalsSection', 'Items', 'EventDetails', 'EventDates', 'Tasks', 'Projects', 'ThreadDetails', 'Settings'],

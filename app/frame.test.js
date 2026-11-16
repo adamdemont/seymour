@@ -2657,6 +2657,47 @@ test('Tasks from everything: Add Task on an article, an event and a highlight; a
   await context.close();
 });
 
+test('Tasks settings: the count beside it, the week\'s first day, a default reminder, overdue moved to today, the weekly review', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  const set = (/** @type {string} */ k, /** @type {any} */ v) => page.evaluate(([key, value]) => /** @type {any} */ (window).seymour.library.change([
+    { o: 'put', t: 'Settings', k: key, v: { SettingValue: JSON.stringify(value), CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k: key, v: { SettingValue: JSON.stringify(value) } }]), [k, v]);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const late = store.addTask({ title: 'Return the library books', dueAt: today.getTime() - 2 * 86_400_000 + 15 * 3600_000, dueHasTime: true, now: NOW });
+  const due = store.addTask({ title: 'Call the plumber', dueAt: today.getTime() + 3600_000, now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...late.changes, ...due.changes]);
+  const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: new Date().setHours(24, 0, 0, 0) }).then((/** @type {any[]} */ r) => r.find((x) => x.section === 'tasks')?.count ?? 0));
+  assert.equal(await count(), 2);
+  await set('tasks.badge', 'overdue');
+  assert.equal(await count(), 1);
+  await set('tasks.badge', 'none');
+  assert.equal(await count(), 0);
+  // The week starts on Monday: the Calendar's first column.
+  await set('tasks.weekStart', 1);
+  await page.locator('.fr-seg button[aria-label="Calendar"]').click();
+  await page.waitForFunction(() => /^Mon/.test(document.querySelector('.fr-cal__dow')?.textContent ?? ''));
+  await page.locator('.fr-seg button[aria-label="Table"]').click();
+  // A default reminder on each new task with a due date.
+  await set('tasks.defaultReminder', 60);
+  await page.fill('.fr-task-new input', 'Pay rent tomorrow 9am');
+  await page.keyboard.press('Enter');
+  await page.locator('.fr-tasks-table a', { hasText: 'Pay rent' }).click();
+  await page.waitForSelector('.fr-chip:has-text("An hour before")');
+  // Overdue moves to today, its first due date kept.
+  await set('tasks.overdue', 'today');
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForFunction(() => /Today 3:00 PM/.test(document.querySelector('.fr-tasks-table tr:has(a[href*="tasks/"])')?.textContent ?? '') || [...document.querySelectorAll('.fr-tasks-table tr')].some((r) => /Return the library books[\s\S]*Today 3:00 PM/.test(r.textContent ?? '')));
+  await page.locator('.fr-tasks-table a', { hasText: 'Return the library books' }).click();
+  await page.waitForSelector('.fr-hint:has-text("First due")');
+  // The weekly review opens Tasks on the week's first day.
+  await set('tasks.weekStart', new Date().getDay());
+  await set('tasks.weeklyReview', true);
+  await page.evaluate(() => { history.pushState(null, '', '/settings'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('#fr-review');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
