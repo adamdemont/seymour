@@ -26,6 +26,8 @@ import { EventScreen } from './screens/Event.jsx';
 import { ForumsScreen } from './screens/Forums.jsx';
 import { ThreadScreen } from './screens/Thread.jsx';
 import { PostScreen } from './screens/Post.jsx';
+import { TasksScreen } from './screens/Tasks.jsx';
+import { TaskScreen } from './screens/Task.jsx';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
 import { SocialScreen } from './screens/Social.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
@@ -77,6 +79,8 @@ function Screen() {
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
     case 'connectSocial': return <ConnectSocialScreen />;
+    case 'tasks': return <TasksScreen />;
+    case 'task': return <TaskScreen />;
     case 'section': {
       const sec = route.value.params.section;
       return sec === 'articles' ? <ArticlesScreen /> : sec === 'podcasts' ? <PodcastsScreen /> : sec === 'videos' ? <VideosScreen /> : sec === 'events' ? <EventsScreen /> : sec === 'forums' ? <ForumsScreen /> : sec === 'social' ? <SocialScreen /> : <Soon />;

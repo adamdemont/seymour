@@ -133,6 +133,39 @@ function articleBind(p) {
     p.author ? String(p.author).trim().toLowerCase() : null, p.kind || null, min, max, p.images ? 1 : 0, p.updated ? 1 : 0, p.olderThan ?? null];
 }
 
+/** The Tasks smart lists (R8 step 1; the prototype's): ?1 the start of today, ?2 the start of tomorrow, ?3 now. */
+const OPEN_T = "t.Status NOT IN ('Done', 'Dropped')";
+const STARTED = '(t.StartAt IS NULL OR t.StartAt <= ?3)';
+export const TASK_LISTS = /** @type {Record<string, string>} */ ({
+  open: OPEN_T,
+  today: `${OPEN_T} AND NOT t.IsSomeday AND t.DueAt < ?2 AND ${STARTED}`,
+  overdue: `${OPEN_T} AND NOT t.IsSomeday AND t.DueAt < ?1`,
+  upcoming: `${OPEN_T} AND NOT t.IsSomeday AND t.DueAt >= ?1 AND t.DueAt < ?1 + ${7 * DAY}`,
+  anytime: `${OPEN_T} AND t.DueAt IS NULL AND NOT t.IsSomeday AND ${STARTED}`,
+  someday: `${OPEN_T} AND t.IsSomeday`,
+  waiting: "t.Status = 'Waiting'",
+  doing: "t.Status = 'Doing'",
+  fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
+  favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
+  done: "t.Status IN ('Done', 'Dropped')",
+});
+/** What each Tasks column sorts by. */
+const TASK_SORT = /** @type {Record<string, string>} */ ({
+  due: `t.IsSomeday, coalesce(t.DueAt, ${9e15})`, priority: 't.Priority', title: 't.Title COLLATE NOCASE', project: "coalesce(p.Name, '~') COLLATE NOCASE",
+  estimate: 'coalesce(t.EstimateMinutes, 0)', status: "CASE t.Status WHEN 'Doing' THEN 0 WHEN 'Open' THEN 1 WHEN 'Waiting' THEN 2 WHEN 'Done' THEN 3 ELSE 4 END",
+  created: 't.CreatedAt', completed: 'coalesce(t.CompletedAt, 0)', start: 'coalesce(t.StartAt, 0)',
+});
+const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingOn AS waitingOn, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.StartAt AS startAt,
+    t.IsSomeday AS someday, t.Priority AS priority, t.EstimateMinutes AS estimate, t.RepeatRule AS repeat, t.CreatedAt AS createdAt, t.CompletedAt AS completedAt,
+    p.Key AS projectKey, p.Name AS project, p.Color AS projectColor, t.ProjectSection AS section,
+    (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL) AS subs,
+    (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL AND s.Status = 'Done') AS subsDone,
+    EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID) AS favorite,
+    EXISTS (SELECT 1 FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
+    i.Key AS fromKey, i.Title AS fromTitle, lower(i.Section) AS fromSection,
+    (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
+const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers'];
+
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
 export const QUERIES = {
   // ------------------------------------------------------------------ the Sections tab
@@ -802,6 +835,92 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A source's threads as last stored, to see what grew when it's read again (8.3).
+  // Tasks (R8 step 1): the top-level tasks of a smart list, a project, a tag, a priority or a status, searched.
+  'tasks.list': {
+    sql: (p) => {
+      // Due, title, project and start read earliest or A to Z first; the rest highest or newest first.
+      const dir = (p.asc ?? ['due', 'title', 'project', 'start', undefined].includes(p.sort)) ? 'ASC' : 'DESC';
+      return `SELECT ${TASK_ROW}, count(*) OVER () AS shown
+        FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID
+        WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND ${TASK_LISTS[p.list] ?? TASK_LISTS.open}
+          AND (?4 IS NULL OR p.Key = ?4)
+          AND (?5 IS NULL OR EXISTS (SELECT 1 FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.Key = ?5))
+          AND (?6 IS NULL OR t.Priority = ?6)
+          AND (?7 IS NULL OR t.ID IN (SELECT rowid FROM TaskSearch WHERE TaskSearch MATCH ?7))
+        ORDER BY ${TASK_SORT[p.sort] ?? TASK_SORT.due} ${dir}, t.Priority DESC, t.CreatedAt LIMIT ?8`;
+    },
+    tables: [...TASK_TABLES, 'TaskSearch'],
+    bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now(), p.project || null, p.tag || null, p.priority == null || p.priority === '' ? null : Number(p.priority),
+      p.fts || null, p.limit ?? 300],
+    shape: 'rows',
+  },
+  // How many tasks each smart list holds, for its chip and the screen's line.
+  'tasks.counts': {
+    sql: () => `SELECT ${Object.entries(TASK_LISTS).map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
+      FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
+    tables: ['Tasks', 'TaskFavorites'],
+    bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
+    shape: 'row',
+  },
+  // One task, for its page.
+  'tasks.item': {
+    sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt, t.SnoozedFrom AS snoozedFrom,
+        par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, src.Key AS sourceKey, src.Name AS sourceName
+      FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID LEFT JOIN Tasks par ON par.ID = t.ParentTaskID
+        LEFT JOIN Moments m ON m.ID = t.FromMomentID LEFT JOIN Sources src ON src.ID = t.FromSourceID
+      WHERE t.Key = ?`,
+    tables: [...TASK_TABLES, 'Moments', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // A task's checklist: its subtasks, in their order.
+  'tasks.subtasks': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.Status AS status, t.Position AS position FROM Tasks t
+      WHERE t.ParentTaskID = (SELECT ID FROM Tasks WHERE Key = ?) AND t.TrashedAt IS NULL ORDER BY t.Position = '', t.Position, t.CreatedAt`,
+    tables: ['Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // What a task waits on (Blocked by, 5.1.2), and what waits on it.
+  'tasks.blockers': {
+    sql: `SELECT 'by' AS way, x.Key AS key, x.Title AS title, x.Status AS status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID
+        WHERE b.TaskID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL
+      UNION ALL SELECT 'of', x.Key, x.Title, x.Status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.TaskID
+        WHERE b.BlockedByID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL`,
+    tables: ['TaskBlockers', 'Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // A task's history, newest first.
+  'tasks.events': {
+    sql: `SELECT e.Kind AS kind, e.At AS at, e.Detail AS detail FROM TaskEvents e WHERE e.TaskID = (SELECT ID FROM Tasks WHERE Key = ?) ORDER BY e.At DESC, e.ID DESC LIMIT 100`,
+    tables: ['TaskEvents', 'Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // A task's tags.
+  'tasks.tagsOf': {
+    sql: `SELECT g.Key AS key, g.Name AS name FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = (SELECT ID FROM Tasks WHERE Key = ?) AND g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['TaskTags', 'Tags', 'Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // Open tasks to choose from (Blocked by), all but this one.
+  'tasks.pick': {
+    sql: `SELECT t.Key AS key, t.Title AS title FROM Tasks t WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND t.Key <> ?
+      ORDER BY t.Title COLLATE NOCASE LIMIT 300`,
+    tables: ['Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // The projects a task can be in: not done, archived or in the Trash.
+  'tasks.projects': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Color AS color, (SELECT count(*) FROM Tasks t WHERE t.ProjectID = p.ID AND ${OPEN_TASK.replaceAll(' AND ', ' AND t.').replace(/^/, 't.')}) AS open
+      FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Archived') ORDER BY p.Position = '', p.Position, p.Name COLLATE NOCASE`,
+    tables: ['Projects', 'Tasks'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // One post, for its page (9.3).
   'social.item': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,

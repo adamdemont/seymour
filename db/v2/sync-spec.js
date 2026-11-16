@@ -224,6 +224,22 @@ export const SPEC = {
     refs: { EntryID: 'JournalEntries' },
     parents: ['EntryID'],
   },
+  TaskFavorites: {
+    key: 'Key', // "<task key>"
+    linkKey: ['TaskID'],
+    fixed: ['CreatedAt'],
+    groups: {},
+    refs: { TaskID: 'Tasks' },
+    parents: ['TaskID'],
+    toggle: true,
+  },
+  TaskEvents: {
+    key: 'Key',
+    fixed: ['TaskID', 'Kind', 'At', 'Detail', 'CreatedAt'],
+    groups: {},
+    refs: { TaskID: 'Tasks' },
+    parents: ['TaskID'],
+  },
   TaskBlockers: {
     key: 'Key', // "<task key> <blocking task key>"
     linkKey: ['TaskID', 'BlockedByID'],
@@ -238,5 +254,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'SourceTags',
-  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'Tasks', 'TaskTags', 'TaskBlockers',
+  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks'];

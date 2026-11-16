@@ -694,3 +694,31 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-connect__fields .fr-input { width: 13rem; max-width: 100%; }
 .fr-post-reply { display: grid; gap: 6px; max-width: 620px; }
 .fr-post-reply textarea { width: 100%; resize: vertical; font: inherit; }
+
+/* ------------------------------------------------------------------ Tasks (R8) */
+.fr-task-new { margin: 4px 0 10px; }
+.fr-task-new > .fr-input { flex: 1; }
+.fr-task__check { width: 18px; height: 18px; accent-color: var(--accent); flex: none; margin: 0; }
+.fr-task__checkcol { width: 32px; }
+.fr-task .fr-rows__body { flex: 1; min-width: 0; }
+.fr-task.is-done .fr-rows__title a, .fr-tasks-table tr.is-done .fr-table__title a { text-decoration: line-through; color: var(--muted); }
+.fr-task.is-blocked .fr-rows__title a, .fr-tasks-table tr.is-blocked .fr-table__title a { color: var(--muted); }
+.fr-rows__meta.is-late { color: var(--warn); }
+.fr-prio { color: var(--warn); font-weight: 700; margin-inline-end: 4px; }
+.fr-prio--1, .fr-prio--2 { color: var(--muted); }
+.fr-task__fav { margin-inline-start: 6px; color: var(--accent-text); display: inline-flex; vertical-align: middle; }
+.fr-task-list section { margin-bottom: 8px; }
+.fr-task-page { display: grid; gap: 12px; max-width: 820px; }
+.fr-task-page__title { font: 600 clamp(1.35rem, 1.1rem + 1vw, 1.7rem)/1.2 var(--font-display); background: transparent; color: var(--ink); border: 1px solid transparent;
+  border-radius: var(--radius-md); padding: 4px 6px; margin-inline-start: -6px; width: 100%; }
+.fr-task-page__title:hover, .fr-task-page__title:focus { border-color: var(--rule-strong); }
+.fr-task-field__value { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.fr-task-inline { display: inline-flex; gap: 6px; align-items: center; }
+.fr-task-subs, .fr-task-links { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; }
+.fr-task-subs li, .fr-task-links li { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-bottom: 1px solid var(--rule); padding: 4px 0; }
+.fr-task-sub { display: flex; gap: 8px; align-items: center; flex: 1; cursor: pointer; }
+.fr-task-subs li.is-done span { text-decoration: line-through; color: var(--muted); }
+.fr-task-notes { width: 100%; resize: vertical; font: inherit; }
+.fr-task-history ul { margin: 6px 0; padding-inline-start: 18px; }
+.fr-chip.is-done a { text-decoration: line-through; }
+@media (max-width: 599px) { .fr-task-field__value { justify-content: flex-start; } }

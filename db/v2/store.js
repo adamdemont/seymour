@@ -430,22 +430,56 @@ export const noteMoment = (/** @type {string} */ key, /** @type {string | null} 
   /** @type {Change[]} */ ([{ o: 'set', t: 'Moments', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
 
 /**
- * A task, from scratch or from an item, a moment or a source's rule (5.2), linked back.
- * @param {{ title: string, notes?: string | null, dueAt?: number | null, dueHasTime?: boolean, priority?: number, estimateMinutes?: number | null,
- *   projectKey?: string | null, parentKey?: string | null, fromItemKey?: string | null, fromMomentKey?: string | null, fromSourceKey?: string | null,
- *   position?: string, now: number }} t
+ * A task (5.1): typed, or made from a post, a moment or a source's rule. Its history starts
+ * with Created (TaskEvents, added in R8).
+ * @param {{ title: string, notes?: string | null, status?: string, dueAt?: number | null, dueHasTime?: boolean, startAt?: number | null, someday?: boolean,
+ *   priority?: number, estimateMinutes?: number | null, projectKey?: string | null, parentKey?: string | null, position?: string,
+ *   fromItemKey?: string | null, fromMomentKey?: string | null, fromSourceKey?: string | null, now: number }} t
  */
 export function addTask(t) {
   const key = randomKey();
   return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Tasks', k: key, v: {
-    Title: t.title, Notes: t.notes ?? null, DueAt: t.dueAt ?? null, DueHasTime: bool(t.dueHasTime), Priority: t.priority ?? 0,
+    Title: t.title, Notes: t.notes ?? null, Status: t.status ?? 'Open', DueAt: t.dueAt ?? null, DueHasTime: bool(t.dueHasTime), StartAt: t.startAt ?? null,
+    IsSomeday: bool(t.someday), Priority: t.priority ?? 0,
     EstimateMinutes: t.estimateMinutes ?? null, ProjectID: t.projectKey ?? null, ParentTaskID: t.parentKey ?? null, Position: t.position ?? '',
     FromItemID: t.fromItemKey ?? null, FromMomentID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
-  } })] };
+  } }), ...taskEvent(key, 'Created', t.now)] };
 }
-/** Done, dropped, waiting or back to open; completing stamps CompletedAt. */
-export const taskStatus = (/** @type {string} */ key, /** @type {string} */ status, /** @type {number} */ now, waitingOn = null) =>
-  [/** @type {Change} */ ({ o: 'set', t: 'Tasks', k: key, v: { Status: status, WaitingOn: status === 'Waiting' ? waitingOn : null, CompletedAt: status === 'Done' ? now : null } })];
+/**
+ * One line of a task's history (TaskEvents): written once, never changed.
+ * @param {string} taskKey @param {string} kind Created, Done, Reopened, Dropped, Waiting, Doing, Repeated, Time @param {number} at @param {any} [detail]
+ */
+export const taskEvent = (taskKey, kind, at, detail = null) =>
+  [/** @type {Change} */ ({ o: 'put', t: 'TaskEvents', k: randomKey(), v: { TaskID: taskKey, Kind: kind, At: at, Detail: detail == null ? null : JSON.stringify(detail), CreatedAt: at } })];
+/** Done, dropped, waiting, doing or back to open; completing stamps CompletedAt, and the history says so. */
+export const taskStatus = (/** @type {string} */ key, /** @type {string} */ status, /** @type {number} */ now, waitingOn = /** @type {string | null} */ (null), was = /** @type {string | null} */ (null)) =>
+  [/** @type {Change} */ ({ o: 'set', t: 'Tasks', k: key, v: { Status: status, WaitingOn: status === 'Waiting' ? waitingOn : null, CompletedAt: status === 'Done' ? now : null } }),
+    ...taskEvent(key, status === 'Open' ? (was === 'Done' || was === 'Dropped' ? 'Reopened' : 'Open') : status, now, status === 'Waiting' && waitingOn ? { on: waitingOn } : null)];
+/** The columns of a task you change by hand, each in its own group (db/v2/sync-spec.js). */
+const TASK_FIELDS = /** @type {Record<string, string>} */ ({
+  title: 'Title', notes: 'Notes', dueAt: 'DueAt', dueHasTime: 'DueHasTime', startAt: 'StartAt', someday: 'IsSomeday', priority: 'Priority',
+  estimateMinutes: 'EstimateMinutes', projectKey: 'ProjectID', projectSection: 'ProjectSection', parentKey: 'ParentTaskID', position: 'Position',
+  repeatRule: 'RepeatRule', reminders: 'Reminders', webLinks: 'WebLinks', snoozedFrom: 'SnoozedFrom',
+});
+const TASK_JSON = new Set(['Reminders', 'WebLinks']);
+const TASK_FLAGS = new Set(['DueHasTime', 'IsSomeday']);
+/**
+ * Changing a task by hand: only what's given. A new due date is noted in its history.
+ * @param {string} key @param {Partial<Record<keyof typeof TASK_FIELDS, any>>} v @param {number} [now]
+ */
+export function editTask(key, v, now = Date.now()) {
+  /** @type {Record<string, any>} */ const out = {};
+  for (const [k, value] of Object.entries(v)) {
+    const col = TASK_FIELDS[k];
+    if (!col) throw new Error(`Not a task field: ${k}`);
+    out[col] = TASK_JSON.has(col) ? (value == null ? null : JSON.stringify(value)) : TASK_FLAGS.has(col) ? bool(value) : col === 'Title' ? String(value).trim() : value;
+  }
+  /** @type {Change[]} */ const changes = [{ o: 'set', t: 'Tasks', k: key, v: out }];
+  if ('DueAt' in out) changes.push(...taskEvent(key, 'Due', now, { due: out.DueAt }));
+  return changes;
+}
+/** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
+export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */
 export const blockTask = (/** @type {string} */ key, /** @type {string} */ blockerKey, on = true, now = Date.now()) => {
   if (key === blockerKey) throw new Error('A task can\'t block itself');
