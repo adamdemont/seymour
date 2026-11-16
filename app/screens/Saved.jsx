@@ -15,7 +15,7 @@ import { contentOrder } from '../sections.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
-import { TagsField } from '../favorites.jsx';
+import { TagsField, dropProps } from '../favorites.jsx';
 import { NoteRow } from '../notes.jsx';
 
 const DAY = 86_400_000;
@@ -55,8 +55,12 @@ function Tile({ id, n, newest, unread = 0 }) {
 /** A tag's or a category's tile, with its mix of sections. @param {{ to: string, name: string, n: number, sections: string | null, date?: number | null, color?: string | null, tag?: boolean }} props */
 function GroupTile({ to, name, n, sections, date, color, tag = false }) {
   const mix = (sections ?? '').split(',').filter(Boolean);
+  const [lit, setLit] = useState(false);
+  const tagKey = decodeURIComponent(to.split('/').pop() ?? '');
+  // A row dropped on a tag's tile is tagged with it (3.8).
+  const drop = tag ? dropProps((key) => { library.change(store.tagItem(key, tagKey, true)); say(t('frame.saved.droppedTag', { tag: name })); }, setLit) : {};
   return (
-    <a class="fr-tile" href={href(to)} data-tag-tile={tag ? to.split('/').pop() : undefined} style={color ? { borderTopColor: color } : undefined}>
+    <a class={`fr-tile ${lit ? 'is-drop' : ''}`} href={href(to)} data-tag-tile={tag ? tagKey : undefined} style={color ? { borderTopColor: color } : undefined} {...drop}>
       <span class="fr-tile__name">{tag ? `#${name}` : name}</span>
       <span class="fr-tile__big fr-num">{n}</span>
       <span class="fr-tile__sub">{mix.map((s) => t(`frame.section.${s}`)).join(', ')}{date ? ` · ${t('frame.saved.byDate', { date: formatDate({ month: 'short', day: 'numeric', year: 'numeric' }, new Date(date)) })}` : ''}</span>
@@ -155,7 +159,7 @@ export function SavedScreen() {
   const order = contentOrder(pref('panel.sectionOrder'));
   const open = summary?.open ?? 0;
   const doneCount = (summary?.favorites ?? 0) - open;
-  const sub = summary ? [t('frame.saved.sub', { n: open, sections: summary.sections }), t('frame.saved.subDone', { n: doneCount }), used ? t('frame.saved.subStored', { size: sizeWords(used) }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = summary ? [`${t('frame.saved.sub', { n: open })} ${t('frame.saved.across', { n: summary.sections })}`, t('frame.saved.subDone', { n: doneCount }), used ? t('frame.saved.subStored', { size: sizeWords(used) }) : ''].filter(Boolean).join(' · ') : '';
   if (summary && !summary.favorites && !(tasks?.n) && !notes.length) {
     return (
       <div class="fr-screen">

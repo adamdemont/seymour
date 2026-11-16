@@ -12,6 +12,7 @@ import { effect } from '@preact/signals';
 import { startPrefs, pref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
+import { startTagClearing } from './favorites.jsx';
 import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startOccasions } from './occasions.js';
@@ -36,6 +37,7 @@ effect(() => {
   if (openedBare && route.value.path === '/home' && to !== '/home') navigate(to, { replace: true });
 });
 startTrashEmptying();
+startTagClearing();
 startChecking();
 startReminders();
 startOccasions();

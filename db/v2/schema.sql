@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS Tags (
   Color TEXT,                      -- #rrggbb
   Note TEXT,                       -- the tag page's optional note (3.4.2)
   NoteDate INTEGER,                -- the tag page's optional date (3.4.2)
-  ClearAfterDoneDays INTEGER,      -- unfavorite its favorites this many days after Done (3.4.2); empty = never
+  ClearAfterDoneDays INTEGER,      -- take the tag off its favorites this many days after Done, keeping them favorites (3.4.2); empty = never
   Position TEXT NOT NULL DEFAULT '',
   TrashedAt INTEGER,               -- in the Trash since; its rows keep it until the Trash is emptied
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
@@ -299,6 +299,16 @@ CREATE TABLE IF NOT EXISTS ItemTags (
   PRIMARY KEY (ItemID, TagID)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS ItemTagsTag ON ItemTags (TagID, ItemID);
+
+-- Your order for a tag's favorites, when its page shows them Mixed (3.4.2; R9, docs/r9-plan.md).
+-- Added in R9: ItemTags' columns can't change once it's on devices.
+CREATE TABLE IF NOT EXISTS TagItemOrder (
+  TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  Position TEXT NOT NULL DEFAULT '', -- a fractional index (db/v2/position.js)
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  PRIMARY KEY (TagID, ItemID)
+) STRICT, WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS SourceTags (
   SourceID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,

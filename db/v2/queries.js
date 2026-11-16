@@ -175,11 +175,11 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
 const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers'];
 
 /** A favorite as Saved's lists show it (R9): its section, source, tags and Why I saved it. */
-const SAVED_ROW = `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
+const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
     s.Name AS sourceName,
     (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
-    (SELECT m.Note FROM Moments m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why
-  FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
+    (SELECT m.Note FROM Moments m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why`;
+const SAVED_ROW = `SELECT ${SAVED_COLS} FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
 const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments'];
 
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
@@ -977,6 +977,53 @@ export const QUERIES = {
       GROUP BY top.ID ORDER BY top.Position, top.Name COLLATE NOCASE`,
     tables: ['Items', 'Categories'],
     bind: (p) => [p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  // A tag's page (3.4.2): the tag, its favorites (with your order for Mixed), its open tasks.
+  'saved.tag': {
+    sql: `SELECT Key AS key, Name AS name, Color AS color, Note AS note, NoteDate AS date, ClearAfterDoneDays AS clearAfterDays FROM Tags WHERE Key = ? AND TrashedAt IS NULL`,
+    tables: ['Tags'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'saved.tagItems': {
+    sql: `SELECT ${SAVED_COLS}, o.Position AS position, o.TagID IS NOT NULL AS placed
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID JOIN ItemTags it0 ON it0.ItemID = i.ID JOIN Tags tg ON tg.ID = it0.TagID
+        LEFT JOIN TagItemOrder o ON o.TagID = tg.ID AND o.ItemID = i.ID
+      WHERE tg.Key = ?1 AND i.IsFavorite AND NOT i.InTrash AND (?2 OR i.DoneAt IS NULL)
+      ORDER BY o.TagID IS NULL, o.Position, i.FavoritedAt DESC, i.ID DESC`,
+    tables: [...SAVED_TABLES, 'TagItemOrder'],
+    bind: (p) => [p.key ?? '', p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  'saved.tagTasks': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID JOIN Tasks t ON t.ID = tt.TaskID
+      WHERE g.Key = ? AND t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') ORDER BY t.DueAt IS NULL, t.DueAt, t.Title COLLATE NOCASE`,
+    tables: ['TaskTags', 'Tags', 'Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // A category's favorites: filed under it or under one of its subcategories.
+  'saved.category': {
+    sql: 'SELECT Key AS key, Name AS name, Color AS color FROM Categories WHERE Key = ? AND TrashedAt IS NULL',
+    tables: ['Categories'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'saved.categoryItems': {
+    sql: `${SAVED_ROW} JOIN CategoryTree ct ON ct.ID = i.CategoryShown JOIN Categories c ON c.ID = ct.ID
+      WHERE (c.Key = ?1 OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = ?1)) AND i.IsFavorite AND NOT i.InTrash AND (?2 OR i.DoneAt IS NULL)
+      ORDER BY i.FavoritedAt DESC, i.ID DESC`,
+    tables: [...SAVED_TABLES, 'Categories'],
+    bind: (p) => [p.key ?? '', p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  // A tag's clear-after-Done rule (3.4.2): its favorites Done that long ago lose the tag.
+  'saved.tagsToClear': {
+    sql: `SELECT i.Key AS itemKey, g.Key AS tagKey FROM ItemTags it JOIN Tags g ON g.ID = it.TagID JOIN Items i ON i.ID = it.ItemID
+      WHERE g.ClearAfterDoneDays > 0 AND g.TrashedAt IS NULL AND i.DoneAt IS NOT NULL AND i.DoneAt < ?1 - g.ClearAfterDoneDays * ${DAY}`,
+    tables: ['ItemTags', 'Tags', 'Items'],
+    bind: (p) => [p.now ?? 0],
     shape: 'rows',
   },
   // ------------------------------------------------------------------ Notes (3.5)

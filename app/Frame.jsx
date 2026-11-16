@@ -30,6 +30,7 @@ import { TasksScreen } from './screens/Tasks.jsx';
 import { TaskScreen } from './screens/Task.jsx';
 import { ProjectsScreen } from './screens/Projects.jsx';
 import { SavedScreen } from './screens/Saved.jsx';
+import { SavedGroupScreen } from './screens/SavedGroup.jsx';
 import { ProjectScreen } from './screens/Project.jsx';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
 import { SocialScreen } from './screens/Social.jsx';
@@ -85,7 +86,7 @@ function Screen() {
     case 'tasks': return <TasksScreen />;
     case 'task': return <TaskScreen />;
     case 'projects': return <ProjectsScreen />;
-    case 'saved': return <SavedScreen />;
+    case 'saved': return route.value.params.tag || route.value.params.cat ? <SavedGroupScreen /> : <SavedScreen />;
     case 'project': return <ProjectScreen />;
     case 'section': {
       const sec = route.value.params.section;
