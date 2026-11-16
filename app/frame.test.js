@@ -2462,7 +2462,7 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
   await page.locator('.fr-tasks-table a', { hasText: 'Order sharpening stones' }).click();
   await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every month")');
   assert.match(await page.locator('.fr-task-repeat .fr-setrow__help').innerText(), /Every month\. Next: \w{3}, \w{3} \d+, /);
-  assert.equal(await page.inputValue('input[aria-labelledby="fr-task-tags"]'), 'shop');
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('input[aria-labelledby="fr-task-tags"]'))?.value === 'shop');
   await page.selectOption('select[aria-labelledby="fr-task-repeat"]', 'custom');
   // Each change read back before the next, as a person would see it (CI's slower runners).
   await page.selectOption('select[aria-label="How often"]', 'WEEKLY');
@@ -2693,7 +2693,9 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   // A default reminder on each new task with a due date.
   await set('tasks.defaultReminder', 60);
   await page.fill('.fr-task-new input', 'Pay rent tomorrow 9am');
+  await page.waitForSelector('.fr-task-new__found .fr-chip');
   await page.keyboard.press('Enter');
+  await page.waitForSelector('.fr-tasks-table a:has-text("Pay rent")', { timeout: 30_000 });
   await page.locator('.fr-tasks-table a', { hasText: 'Pay rent' }).click();
   await page.waitForSelector('.fr-chip:has-text("An hour before")');
   // Overdue moves to today, its first due date kept.
