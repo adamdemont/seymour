@@ -15,7 +15,7 @@ import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { current, playing, play, playFrom, enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
-import { ScreenHead, Empty } from '../ui.jsx';
+import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
@@ -208,6 +208,7 @@ export function PodcastsScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.podcasts.search')} aria-label={t('frame.podcasts.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         {chip('unplayed')}
         {chip('inProgress')}
         {chip('favorites')}

@@ -16,7 +16,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
-import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
+import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
@@ -496,6 +496,7 @@ export function SocialScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.social.search')} aria-label={t('frame.social.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.social.view.${v}`)} title={t(`frame.social.view.${v}`)} onClick={() => setPref('social.view', v)}>

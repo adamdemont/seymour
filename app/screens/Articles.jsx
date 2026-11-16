@@ -14,7 +14,7 @@ import { href } from '../router.js';
 import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, shownAnyway, MORE_FILTERS, FILTERS_START, budget, fitBudget } from '../articles.js';
 import { ArticleView } from './Reader.jsx';
 import { compileMutes, mutedFor } from '@db/v2/muted.js';
-import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
+import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
@@ -452,6 +452,7 @@ export function ArticlesScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.articles.search')} aria-label={t('frame.articles.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         {chip('unread')}
         {chip('favorites')}
         <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />

@@ -3076,6 +3076,52 @@ test('Search: as you type, grouped by section with words marked, your things as 
   await context.close();
 });
 
+test('Search, more: Did you mean, a search saved as a view and opened as a table, Shift+Enter makes a task, things you could add with Follow, a section\'s Search everything', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/search');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const site = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: `${served.origin}/__site/feed`, format: 'RSS', now: NOW });
+  await lib('change', [...seed.changes, ...site.changes, { o: 'set', t: 'Sources', k: site.key, v: { WebsiteURL: `${served.origin}/__site` } }]);
+  // A word mistyped: the nearest one the library holds.
+  await page.fill('.fr-bigsearch input', 'nebual');
+  await page.locator('button', { hasText: 'Did you mean “nebula”?' }).click();
+  await page.waitForSelector('.fr-sres__row:has-text("Seeing the Ring Nebula")');
+  // Saved as a view, with its count; opened as a table.
+  await page.locator('summary', { hasText: 'Views' }).click();
+  await page.locator('details[open] .fr-menu__item', { hasText: 'Save this search' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Saved the search “nebula” in Views")');
+  await page.fill('.fr-bigsearch input', '');
+  await page.locator('summary', { hasText: 'Views' }).click();
+  await page.waitForSelector('details[open] .fr-menu__item:has-text("nebula 1")');
+  await page.locator('details[open] .fr-menu__item', { hasText: 'nebula' }).click();
+  await page.waitForSelector('.fr-sres__row');
+  await page.locator('button', { hasText: 'Open as a table' }).click();
+  await page.waitForSelector('.fr-sres-table th a:has-text("Seeing the Ring Nebula")');
+  // Shift+Enter: the words as a task, read as quick add reads them.
+  await page.fill('.fr-bigsearch input', 'Buy a nebula filter #astro');
+  await page.waitForSelector('.fr-task-words:has-text("Buy a nebula filter")');
+  await page.keyboard.press('Shift+Enter');
+  await page.waitForSelector('[role="status"]:has-text("Added the task Buy a nebula filter")');
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('tasks.list', { list: 'open', sort: 'due', limit: 10 })).some((/** @type {any} */ x) => x.title === 'Buy a nebula filter' && /astro/.test(x.tags ?? '')));
+  // Things you could add, found by name: one followed already says so; Follow opens Add on it.
+  await page.fill('.fr-bigsearch input', 'field notes');
+  await page.waitForSelector('.fr-could .fr-rows__row:has-text("Field Notes")', { timeout: 20_000 });
+  await page.waitForSelector('.fr-could .fr-chip:has-text("Following")');
+  await page.fill('.fr-bigsearch input', 'parkside library');
+  await page.waitForSelector('.fr-could .fr-rows__row:has-text("Parkside Library")', { timeout: 20_000 });
+  await page.locator('.fr-could .fr-rows__row', { hasText: 'Parkside Library' }).locator('button', { hasText: 'Follow…' }).click();
+  await page.waitForSelector('dialog[open]');
+  await page.waitForFunction((u) => /** @type {HTMLInputElement | null} */ (document.querySelector('dialog[open] input.fr-input'))?.value === u, `${served.origin}/__library`);
+  await page.keyboard.press('Escape');
+  // A section's own search: Search everything for the same words.
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.fill('input[aria-label="Search articles"]', 'eyepiece');
+  await page.locator('a', { hasText: 'Search everything for “eyepiece”' }).click();
+  await page.waitForSelector('.fr-sres__row:has-text("Choosing an eyepiece")');
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

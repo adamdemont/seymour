@@ -15,6 +15,11 @@ import { pref, setPref } from '../prefs.js';
 import { contentOrder } from '../sections.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import * as store from '@db/v2/store.js';
+import { useQuery } from '../library.js';
+import { useMenuDismiss } from '../ui.jsx';
+import { say } from '../toast.jsx';
+import { CouldAdd, TaskFromWords, addTaskFromWords } from '../SearchAdd.jsx';
 
 const MORE = 50;
 
@@ -63,6 +68,44 @@ export function remember(text) {
   setPref('search.recent', [q, ...list].slice(0, 10));
 }
 
+/** Search's Views: your saved searches with their counts, and Save this search. @param {{ typed: string, onPick: (q: string) => void }} props */
+function ViewsMenu({ typed, onPick }) {
+  const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  useMenuDismiss(ref);
+  const views = /** @type {any[]} */ (useQuery('views.list', { section: 'Search' }).result.value ?? []);
+  const [counts, setCounts] = useState(/** @type {Record<string, number>} */ ({}));
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    for (const v of views) {
+      const q = JSON.parse(v.definition).q ?? '';
+      library.call('search', { text: q, limit: 1 }).then((r) => setCounts((c) => ({ ...c, [v.key]: Object.values(/** @type {Record<string, number>} */ (r.counts)).reduce((a, b) => a + b, 0) }))).catch(() => {});
+    }
+  }, [open, views.length]);
+  const close = () => { if (ref.current) ref.current.open = false; };
+  const save = async () => {
+    const name = typed.trim();
+    if (!name) return;
+    await library.change(store.addView({ section: 'Search', name, definition: { q: name }, now: Date.now() }).changes);
+    close();
+    say(t('frame.search.saved', { name }));
+  };
+  return (
+    <details class="fr-menu" ref={ref} onToggle={(e) => setOpen(/** @type {HTMLDetailsElement} */ (e.currentTarget).open)}>
+      <summary class="fr-btn">{t('frame.search.views')}</summary>
+      <div class="fr-menu__body" role="group" aria-label={t('frame.search.views')}>
+        {views.map((v) => (
+          <button key={v.key} type="button" class="fr-menu__item" onClick={() => { close(); onPick(JSON.parse(v.definition).q ?? ''); }}>
+            {v.name}{counts[v.key] != null ? <span class="fr-muted fr-num">{` ${counts[v.key]}`}</span> : null}
+          </button>
+        ))}
+        {!views.length && <p class="fr-muted fr-menu__note">{t('frame.search.noViews')}</p>}
+        <button type="button" class="fr-menu__item" disabled={!typed.trim()} onClick={save}>{t('frame.search.saveView')}</button>
+      </div>
+    </details>
+  );
+}
+
 const OPERATORS = ['source', 'tag', 'in', 'unread', 'saved', 'dates', 'phrase'];
 
 export function SearchScreen() {
@@ -72,6 +115,7 @@ export function SearchScreen() {
   const [limit, setLimit] = useState(MORE);
   const [r, setR] = useState(/** @type {any} */ (null));
   const [busy, setBusy] = useState(false);
+  const [table, setTable] = useState(false);
   const box = useRef(/** @type {HTMLInputElement | null} */ (null));
   const listRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   useEffect(() => { box.current?.focus(); }, []);
@@ -110,6 +154,7 @@ export function SearchScreen() {
   useEffect(() => { if (!keepRecent && recent.length) setPref('search.recent', []); }, [keepRecent]);
   // Enter opens the first result; the arrow keys move through them.
   const onKey = (/** @type {KeyboardEvent} */ e) => {
+    if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); if (typed.trim()) addTaskFromWords(typed); return; }
     if (e.key === 'Enter') {
       e.preventDefault();
       opened();
@@ -131,7 +176,12 @@ export function SearchScreen() {
   };
   return (
     <div class="fr-screen fr-search">
-      <ScreenHead title={t('frame.section.search')} />
+      <ScreenHead title={t('frame.section.search')} actions={(
+        <>
+          <ViewsMenu typed={typed} onPick={(q) => { setTyped(q); setLimit(MORE); }} />
+          <button type="button" class={`fr-btn ${table ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={table} onClick={() => setTable(!table)}><Icon name="table" />{t('frame.search.asTable')}</button>
+        </>
+      )} />
       <form class="fr-bigsearch" role="search" onSubmit={(e) => { e.preventDefault(); remember(typed); }}>
         <Icon name="search" />
         <input ref={box} type="search" value={typed} placeholder={t('frame.search.placeholder')} aria-label={t('frame.search.label')} autoComplete="off"
@@ -175,7 +225,28 @@ export function SearchScreen() {
               return <button key={s} type="button" class={`fr-chip ${section === id ? 'is-on' : ''}`} aria-pressed={section === id} onClick={() => setSection(section === id ? null : id)}>{t(`frame.section.${s}`)} <b class="fr-num">{counts[id]}</b></button>;
             })}
           </div>
-          {r.items.length ? (
+          {r.didYouMean && (
+            <p class="fr-didyoumean">{t('frame.search.noExact')} <button type="button" class="fr-link" onClick={() => setTyped(r.didYouMean)}>{t('frame.search.didYouMean', { words: r.didYouMean })}</button></p>
+          )}
+          {table && r.items.length > 0 && (
+            <div class="fr-tablewrap">
+              <table class="fr-table fr-sres-table">
+                <caption class="sy-visually-hidden">{t('frame.search.label')}</caption>
+                <thead><tr>{['title', 'section', 'source', 'date'].map((c) => <th key={c} scope="col">{t(`frame.search.col.${c}`)}</th>)}</tr></thead>
+                <tbody>
+                  {r.items.map((/** @type {any} */ x) => (
+                    <tr key={x.key} class={x.readAt ? 'is-read' : 'is-unread'}>
+                      <th scope="row" class="fr-table__title"><a class="fr-sres__link" href={href(itemPath(x))} onClick={opened}><Marked text={x.title} terms={terms} /></a></th>
+                      <td class="fr-muted">{t(`frame.section.${sectionOf(x.section)}`)}</td>
+                      <td class="fr-muted">{x.sourceName ?? ''}</td>
+                      <td class="fr-muted"><time dateTime={new Date(x.publishedAt).toISOString()} title={exact(x.publishedAt)}>{when(x.publishedAt, now)}</time></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!table && r.items.length > 0 && (
             <ul class="fr-rows fr-sres">
               {r.items.map((/** @type {any} */ x) => (
                 <li key={x.key} class={`fr-rows__row fr-sres__row ${x.readAt ? 'is-read' : ''}`}>
@@ -191,7 +262,8 @@ export function SearchScreen() {
                 </li>
               ))}
             </ul>
-          ) : (
+          )}
+          {!r.items.length && (
             <Empty title={t('frame.search.none')} text={r.query.unread ? t('frame.search.noneUnread') : r.query.after != null || r.query.before != null ? t('frame.search.noneDates') : t('frame.search.noneText')} />
           )}
           {limit <= r.items.length && <button type="button" class="fr-btn" onClick={() => setLimit(limit + MORE)}>{t('frame.search.more')}</button>}
@@ -222,6 +294,8 @@ export function SearchScreen() {
           )}
         </div>
       )}
+      {typed.trim() && <TaskFromWords text={typed} />}
+      {typed.trim() && <CouldAdd text={typed} />}
       <p class="fr-hint">{t('frame.search.keys')}</p>
     </div>
   );

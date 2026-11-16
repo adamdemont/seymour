@@ -380,7 +380,8 @@ a full recount.
 ## Search
 
 `ItemSearch` covers titles, authors, summaries, text and transcripts, ignoring accents; it
-holds only the words. `MomentSearch` covers notes and quotes, `TaskSearch` task titles and
+holds only the words. `ItemSearchVocab` (added in R10) lists those words, for Search's Did
+you mean. `MomentSearch` covers notes and quotes, `TaskSearch` task titles and
 notes, and `JournalSearch` journal entries. Search runs all four (`searchLibrary` in `db/v2/search.js`): items newest
 first with counts per section and a line of context, the operators `source:`, `tag:`,
 `in:`, `before:`, `after:`, `is:unread`, `is:saved` and quoted phrases, the last word

@@ -164,5 +164,47 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
     ...db.selectObjects("SELECT 'Tag' AS kind, ID AS id, Key AS key, Name AS name, NULL AS section FROM Tags WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'View' AS kind, ID AS id, Key AS key, Name AS name, Section AS section FROM SavedViews WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
   ] : [];
-  return { query: q, counts, items, notes, tasks, journal, things };
+  // Nothing at all for words typed: the nearest words the library holds (2.3.3).
+  const didYouMean = !items.length && !notes.length && !tasks.length && q.words.length ? nearestWords(db, q.words) : null;
+  return { query: q, counts, items, notes, tasks, journal, things, didYouMean };
+}
+
+/** Edits from one word to another (insert, delete, change, swap two neighbors). @param {string} a @param {string} b */
+function distance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/**
+ * The words typed, each swapped for the closest word in the library when it isn't there
+ * (one edit for short words, two for longer), the most used winning a tie; null when
+ * nothing would change. Read from ItemSearchVocab, starting with the same letter.
+ * @param {any} db @param {string[]} words
+ */
+export function nearestWords(db, words) {
+  let changed = false;
+  const out = words.map((w) => {
+    const word = fold(w);
+    if (word.length < 3 || db.selectValue('SELECT 1 FROM ItemSearchVocab WHERE term = ?', [word])) return w;
+    const most = word.length > 5 ? 2 : 1;
+    let best = null;
+    let bestScore = Infinity;
+    for (const [term, docs] of db.selectArrays('SELECT term, doc FROM ItemSearchVocab WHERE term >= ? AND term < ? AND length(term) BETWEEN ? AND ?',
+      [word[0], String.fromCharCode(word.charCodeAt(0) + 1), word.length - most, word.length + most])) {
+      const d = distance(word, term);
+      if (d > most) continue;
+      const score = d * 1e6 - docs;
+      if (score < bestScore) { bestScore = score; best = term; }
+    }
+    if (best) { changed = true; return best; }
+    return w;
+  });
+  return changed ? out.join(' ') : null;
 }

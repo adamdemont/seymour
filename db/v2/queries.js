@@ -1087,6 +1087,22 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
+  // ------------------------------------------------------------------ Search (R10)
+  // Which of these addresses you follow already (Search's You could add says Following).
+  'search.followed': {
+    sql: `SELECT Address AS address FROM Sources WHERE TrashedAt IS NULL AND Address IN (SELECT value FROM json_each(?1))
+      UNION SELECT WebsiteURL FROM Sources WHERE TrashedAt IS NULL AND WebsiteURL IN (SELECT value FROM json_each(?1))`,
+    tables: ['Sources'],
+    bind: (p) => [JSON.stringify(p.addresses ?? [])],
+    shape: 'rows',
+  },
+  // A section's saved views (Search's are searches), in your order.
+  'views.list': {
+    sql: `SELECT Key AS key, Name AS name, Definition AS definition FROM SavedViews WHERE TrashedAt IS NULL AND Section = ?1 ORDER BY Position, Name COLLATE NOCASE`,
+    tables: ['SavedViews'],
+    bind: (p) => [p.section ?? ''],
+    shape: 'rows',
+  },
   // ------------------------------------------------------------------ Notes (3.5)
   // Every Moment: a highlight, a bookmark, a note, Why I saved it, an account note; what
   // it's on, to jump back. ?1 a section, ?2 a kind, ?3 words, ?4 how many.
