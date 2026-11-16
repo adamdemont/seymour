@@ -2359,10 +2359,82 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   await context.close();
 });
 
+test('Tasks: typed in, smart lists with counts, the table and the list, completed with Undo; a task\'s page with its fields, checklist, Blocked by, tags and history', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  const add = async (/** @type {string} */ title) => {
+    await page.fill('.fr-task-new input', title);
+    await page.locator('.fr-task-new button', { hasText: 'Add' }).click();
+    await page.waitForSelector(`.fr-tasks-table a:has-text("${title}")`);
+  };
+  await add('Order sharpening stones');
+  await add('Return the library books');
+  await add('Plan the trip');
+  // Today's chip makes what's typed due today.
+  await page.locator('.fr-chips button', { hasText: 'Today' }).click();
+  await page.fill('.fr-task-new input', 'Call the plumber');
+  await page.locator('.fr-task-new button', { hasText: 'Add' }).click();
+  await page.waitForSelector('.fr-tasks-table a:has-text("Call the plumber")');
+  await page.waitForFunction(() => /Today\s*1/.test(document.querySelector('.fr-chips button[aria-pressed="true"]')?.textContent ?? ''));
+  assert.match(await page.locator('.fr-head__sub').innerText(), /4 open · 1 due today/);
+  // Its page: a date, a time, priority, an estimate, a tag, a checklist, a blocker.
+  await page.locator('.fr-chips button', { hasText: 'All open' }).click();
+  await page.locator('.fr-tasks-table a', { hasText: 'Order sharpening stones' }).click();
+  await page.waitForSelector('.fr-task-page__title');
+  const tomorrow = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  await page.fill('input[type="date"][aria-labelledby="fr-task-due"]', tomorrow);
+  await page.waitForSelector('.fr-reader__byline:has-text("Tomorrow")');
+  await page.fill('input[aria-label="Due time"]', '17:00');
+  await page.waitForFunction(() => /Tomorrow \d/.test(document.querySelector('.fr-reader__byline')?.textContent ?? ''));
+  await page.locator('[aria-labelledby="fr-task-priority"] button', { hasText: 'High' }).click();
+  await page.locator('[aria-labelledby="fr-task-estimate"] button', { hasText: '30 min' }).click();
+  await page.fill('input[aria-labelledby="fr-task-tags"]', 'shop, workshop');
+  await page.keyboard.press('Enter');
+  await page.fill('input[aria-label="A new item on the checklist"]', 'Measure the bench');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.fr-task-subs li:has-text("Measure the bench")');
+  await page.fill('input[aria-label="A new item on the checklist"]', 'Pick a grit');
+  await page.keyboard.press('Enter');
+  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check();
+  await page.selectOption('select[aria-labelledby="fr-task-blocked"]', { label: 'Plan the trip' });
+  await page.waitForSelector('.fr-reader__byline .fr-badge:has-text("Blocked")');
+  await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
+  await page.locator('.fr-task-page__title').click();
+  await page.fill('.fr-task-page__title', 'Order whetstones');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('h1:has-text("Order whetstones")');
+  await page.locator('.fr-task-history summary').click();
+  assert.match(await page.locator('.fr-task-history').innerText(), /Due date set[\s\S]*Made/);
+  // Back in the list: its marks; the blocker done wakes it.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-tasks-table tr:has-text("Order whetstones") .fr-badge:has-text("Blocked")');
+  assert.match(await page.locator('.fr-tasks-table tr', { hasText: 'Order whetstones' }).innerText(), /!!![\s\S]*Order whetstones 1\/2[\s\S]*Tomorrow \d+:00 [AP]M[\s\S]*High/);
+  await page.locator('.fr-tasks-table tr', { hasText: 'Plan the trip' }).locator('input[type="checkbox"]').check();
+  await page.waitForSelector('[role="status"]:has-text("Completed Plan the trip")');
+  await page.waitForFunction(() => !document.querySelector('.fr-tasks-table tr .fr-badge'));
+  await page.waitForFunction(() => document.querySelectorAll('.fr-tasks-table tbody tr').length === 3, null, { timeout: 5000 });
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-tasks-table tbody tr').length === 4);
+  // The list, grouped by when they're due; a tag to filter by.
+  await page.locator('.fr-seg button[aria-label="List"]').click();
+  await page.waitForSelector('.fr-task-list h2:has-text("Today")');
+  assert.deepEqual((await entries(page, '.fr-task-list h2')).map((s) => s.toLowerCase()), ['today 1', 'tomorrow 1', 'no date 2']);
+  await page.selectOption('select[aria-label="Tags"]', { label: '#shop' });
+  await page.waitForFunction(() => document.querySelectorAll('.fr-task-list .fr-rows__row').length === 1);
+  // Delete, with Undo.
+  await page.locator('.fr-task-list a', { hasText: 'Order whetstones' }).click();
+  await page.locator('button', { hasText: 'Delete' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Moved Order whetstones to the Trash")');
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-task-list .fr-rows__row').length === 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2398,6 +2470,29 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
+        }
+      }
+      if (path === '/tasks') {
+        const made = [store.addTask({ title: 'Order whetstones', dueAt: NOW - 86_400_000, priority: 3, estimateMinutes: 30, now: NOW }), store.addTask({ title: 'Plan the trip', now: NOW }),
+          store.addTask({ title: 'Call the plumber', dueAt: NOW + 3600_000, dueHasTime: true, now: NOW })];
+        const sub = store.addTask({ title: 'Measure the bench', parentKey: made[0].key, now: NOW });
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.flatMap((m) => m.changes), ...sub.changes, ...store.blockTask(made[0].key, made[1].key, true, NOW), ...store.favoriteTask(made[1].key, true, NOW)]);
+        await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
+        if (width === 1280) {
+          await page.addScriptTag({ content: AXE });
+          for (const v of ['List', 'Table']) {
+            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+            await page.waitForTimeout(200);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Tasks ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/tasks/${encodeURIComponent(made[0].key)}`);
+          await page.waitForSelector('.fr-task-subs li');
+          await page.locator('.fr-task-history summary').click();
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} a task's page: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+          await page.waitForSelector('.fr-tasks-table');
         }
       }
       if (path === '/forums') {

@@ -393,3 +393,47 @@ test('Social: one row a post, newest first; an account\'s boosts and replies by 
   d.change([{ o: 'put', t: 'Settings', k: 'social.badge', v: { SettingValue: JSON.stringify('posts'), CreatedAt: NOW } }]);
   assert.equal(count(), 5, 'no boosts or replies');
 });
+
+test('Tasks: smart lists, a blocked task, favorites, subtasks counted, tags, search, history', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const today = Math.floor(NOW / DAY) * DAY;
+  const at = { today, tomorrow: today + DAY, now: NOW };
+  const shop = store.addTag({ name: 'shop', now: NOW });
+  const late = store.addTask({ title: 'Return the library books', dueAt: today - DAY, now: NOW });
+  const now_ = store.addTask({ title: 'Order sharpening stones', dueAt: today + 3600_000, priority: 3, now: NOW });
+  const soon = store.addTask({ title: 'Plan the trip', dueAt: today + 3 * DAY, now: NOW });
+  const free = store.addTask({ title: 'Read about glazes', now: NOW });
+  const later = store.addTask({ title: 'Learn to weld', someday: true, now: NOW });
+  const hidden = store.addTask({ title: 'Renew the passport', startAt: NOW + 10 * DAY, now: NOW });
+  const sub = store.addTask({ title: 'Measure the bench', parentKey: now_.key, now: NOW });
+  d.change([...shop.changes, ...late.changes, ...now_.changes, ...soon.changes, ...free.changes, ...later.changes, ...hidden.changes, ...sub.changes]);
+  d.change([...store.tagTask(now_.key, shop.key, true, NOW), ...store.blockTask(soon.key, free.key, true, NOW), ...store.favoriteTask(free.key, true, NOW),
+    ...store.taskStatus(sub.key, 'Done', NOW + 1, null, 'Open')]);
+  const list = (/** @type {any} */ p = {}) => d.ops.query('tasks.list', { ...at, ...p }).map((r) => r.title);
+  assert.deepEqual(list({ list: 'today' }), ['Return the library books', 'Order sharpening stones'], 'today takes in the overdue');
+  assert.deepEqual(list({ list: 'overdue' }), ['Return the library books']);
+  assert.deepEqual(list({ list: 'upcoming' }), ['Order sharpening stones', 'Plan the trip']);
+  assert.deepEqual(list({ list: 'anytime' }), ['Read about glazes'], 'a start date hides one until then; someday stays out');
+  assert.deepEqual(list({ list: 'someday' }), ['Learn to weld']);
+  assert.deepEqual(list({ list: 'favorites' }), ['Read about glazes']);
+  assert.deepEqual(list({ tag: shop.key }), ['Order sharpening stones']);
+  assert.deepEqual(list({ fts: 'trip' }), ['Plan the trip']);
+  assert.deepEqual(list({ sort: 'priority' }).slice(0, 1), ['Order sharpening stones']);
+  const rows = d.ops.query('tasks.list', at);
+  assert.equal(rows.length, 6, 'subtasks sit inside their task');
+  const stones = rows.find((r) => r.title === 'Order sharpening stones');
+  assert.deepEqual([stones.subs, stones.subsDone, stones.tags], [1, 1, 'shop']);
+  assert.equal(rows.find((r) => r.title === 'Plan the trip').blocked, 1, 'blocked while its blocker is open');
+  d.change(store.taskStatus(free.key, 'Done', NOW + 2, null, 'Open'));
+  assert.equal(d.ops.query('tasks.list', at).find((r) => r.title === 'Plan the trip').blocked, 0, 'and wakes when it completes');
+  assert.deepEqual(d.ops.query('tasks.counts', at), { open: 5, today: 2, overdue: 1, upcoming: 2, anytime: 0, someday: 1, waiting: 0, doing: 0, fromposts: 0, favorites: 0, done: 1 });
+  assert.deepEqual(d.ops.query('tasks.events', { key: free.key }).map((e) => e.kind), ['Done', 'Created']);
+  d.change(store.taskStatus(free.key, 'Open', NOW + 3, null, 'Done'));
+  assert.equal(d.ops.query('tasks.events', { key: free.key })[0].kind, 'Reopened');
+  d.change(store.editTask(soon.key, { title: '  Plan the canoe trip ', dueAt: today + 2 * DAY }, NOW + 4));
+  const x = d.ops.query('tasks.item', { key: soon.key });
+  assert.deepEqual([x.title, x.dueAt], ['Plan the canoe trip', today + 2 * DAY]);
+  assert.equal(d.ops.query('tasks.events', { key: soon.key })[0].kind, 'Due');
+  assert.deepEqual(d.ops.query('tasks.subtasks', { key: now_.key }).map((r) => [r.title, r.status]), [['Measure the bench', 'Done']]);
+  assert.deepEqual(d.ops.query('tasks.blockers', { key: soon.key }).map((r) => [r.way, r.title]), [['by', 'Read about glazes']]);
+});

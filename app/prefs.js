@@ -28,6 +28,8 @@ export const DEVICE_DEFAULTS = {
   'forums.columns': ['forum', 'replies', 'activity'], // Forums: the table's columns after Title, on this device
   'social.view': 'auto', // Social: table, timeline, media, by account or conversations on this device; auto = a table on a wide screen, the timeline on a phone
   'social.columns': ['account', 'network', 'when'], // Social: the table's columns after Post, on this device
+  'tasks.view': 'auto', // Tasks: table or list on this device; auto = a table on a wide screen, the list on a phone
+  'tasks.columns': ['due', 'project', 'priority'], // Tasks: the table's columns after Task, on this device
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };

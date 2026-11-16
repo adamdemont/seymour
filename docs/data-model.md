@@ -250,6 +250,10 @@ Added November 14 as the thirteenth section, after Projects and Tasks.
   so the post can show the task's status (5.2.1).
 - **Blocked by.** `TaskBlockers` holds which tasks block which (5.1.2).
 - **Search.** `TaskSearch` covers titles and notes.
+- **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
+  `TaskEvents` records what happened to each task (made, done, reopened, dropped,
+  waiting, doing, a repeat completed, time logged), each event written once, for its
+  history and the Done log.
 
 ### This device only
 
@@ -277,7 +281,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Tags` | name, color, note, clear after Done, position, trash |
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
-| `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers` | switched on and off |
+| `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
 | `UpNext` | position, switched on and off |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
@@ -289,6 +293,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `JournalEntries` | title, body, date, status, filing, trash |
 | `JournalLinks` | linked |
 | `JournalTags` | switched on and off |
+| `TaskEvents` | none: each event is written once |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, the logs, the running totals, and the sync bookkeeping tables

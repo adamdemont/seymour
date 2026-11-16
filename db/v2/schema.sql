@@ -685,6 +685,29 @@ CREATE TABLE IF NOT EXISTS TaskBlockers (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS TaskBlockersBy ON TaskBlockers (BlockedByID);
 
+-- A task you favorited (R8, docs/r8-plan.md): Favorite is Seymour's one verb, so the
+-- prototype's Starred list is Favorites. Added in R8: a table's columns can't change once
+-- it's on devices, so what Tasks doesn't hold comes in tables of its own.
+CREATE TABLE IF NOT EXISTS TaskFavorites (
+  TaskID INTEGER PRIMARY KEY REFERENCES Tasks (ID) ON DELETE CASCADE,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
+-- What happened to a task, for its history (5.6) and the Done log: made, done, reopened,
+-- dropped, waiting, doing, a repeat completed (its next made), time logged (5.5). Each
+-- event is written once and never changed. Added in R8.
+CREATE TABLE IF NOT EXISTS TaskEvents (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  TaskID INTEGER REFERENCES Tasks (ID) ON DELETE CASCADE,
+  Kind TEXT NOT NULL,              -- Created, Done, Reopened, Dropped, Waiting, Doing, Repeated, Time
+  At INTEGER NOT NULL,
+  Detail TEXT CHECK (Detail IS NULL OR json_valid(Detail)), -- what it was about: a note, minutes, the next due
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS TaskEventsTask ON TaskEvents (TaskID, At);
+CREATE INDEX IF NOT EXISTS TaskEventsDone ON TaskEvents (At) WHERE Kind IN ('Done', 'Repeated');
+
 CREATE VIRTUAL TABLE IF NOT EXISTS TaskSearch USING fts5 (
   Title, Notes,
   content = 'Tasks', content_rowid = 'ID',
