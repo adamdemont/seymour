@@ -685,6 +685,29 @@ CREATE TABLE IF NOT EXISTS TaskBlockers (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS TaskBlockersBy ON TaskBlockers (BlockedByID);
 
+-- What a project holds that Projects doesn't (R8, docs/r8-plan.md; the table's columns can't
+-- change once it's on devices): the project it sits inside (4.1), and the defaults its new
+-- tasks start with (4.2.4): a priority, an estimate, tags.
+CREATE TABLE IF NOT EXISTS ProjectOptions (
+  ProjectID INTEGER PRIMARY KEY REFERENCES Projects (ID) ON DELETE CASCADE,
+  ParentID INTEGER REFERENCES Projects (ID) ON DELETE SET NULL,
+  Defaults TEXT CHECK (Defaults IS NULL OR json_valid(Defaults)), -- {priority, estimate, tags: [tag keys]}
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ProjectOptionsParent ON ProjectOptions (ParentID) WHERE ParentID IS NOT NULL;
+
+-- A project's template (4.3): its tasks, each a day before or after the day it's used, with
+-- {placeholders} asked for when it's used ("Trip to {where}"). Added in R8.
+CREATE TABLE IF NOT EXISTS ProjectTemplates (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Body TEXT NOT NULL CHECK (json_valid(Body)), -- {sections: [...], tasks: [{title, days, priority, section}]}
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -- A task you favorited (R8, docs/r8-plan.md): Favorite is Seymour's one verb, so the
 -- prototype's Starred list is Favorites. Added in R8: a table's columns can't change once
 -- it's on devices, so what Tasks doesn't hold comes in tables of its own.

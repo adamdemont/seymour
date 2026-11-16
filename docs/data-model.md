@@ -250,6 +250,9 @@ Added November 14 as the thirteenth section, after Projects and Tasks.
   so the post can show the task's status (5.2.1).
 - **Blocked by.** `TaskBlockers` holds which tasks block which (5.1.2).
 - **Search.** `TaskSearch` covers titles and notes.
+- **Projects inside projects, defaults and templates (added in R8).** `ProjectOptions` holds
+  the project a project sits inside and the defaults its new tasks start with;
+  `ProjectTemplates` holds templates, their tasks dated from the day one is used.
 - **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
@@ -294,6 +297,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `JournalLinks` | linked |
 | `JournalTags` | switched on and off |
 | `TaskEvents` | none: each event is written once |
+| `ProjectOptions` | parent, defaults, switched on and off |
+| `ProjectTemplates` | name, body, trash |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, the logs, the running totals, and the sync bookkeeping tables
