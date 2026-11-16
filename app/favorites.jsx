@@ -8,7 +8,8 @@ import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
 import { route } from './router.js';
-import { pref } from './prefs.js';
+import { effect } from '@preact/signals';
+import { pref, loaded } from './prefs.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
 
@@ -153,4 +154,58 @@ export async function offerDone(key) {
   const x = /** @type {any} */ (await library.query('items.favoriteState', { key }).catch(() => null));
   if (!x?.favoritedAt || x.doneAt) return;
   say(t('frame.saved.offerDone', { title: x.title ?? '' }), () => library.change(store.done(key, Date.now())), t('frame.saved.done'));
+}
+
+/**
+ * A tag's Clear Done items after 30 days (3.4.2): its favorites Done that long ago lose the
+ * tag and stay favorites. Now, and every six hours.
+ */
+export function startTagClearing() {
+  let timer = 0;
+  const run = async () => {
+    const rows = /** @type {{ itemKey: string, tagKey: string }[]} */ (await library.query('saved.tagsToClear', { now: Date.now() }).catch(() => []));
+    if (rows.length) await library.change(rows.flatMap((r) => store.tagItem(r.itemKey, r.tagKey, false))).catch((e) => console.error('Clearing Done favorites from tags', e));
+  };
+  let started = false;
+  const stop = effect(() => {
+    if (!loaded.value || started) return;
+    started = true;
+    run();
+    timer = window.setInterval(run, 6 * 3600_000);
+  });
+  return () => { stop(); clearInterval(timer); };
+}
+
+const ITEM_LINK = /\/(articles|events|forums|social|podcasts|videos)\/item\/([^/?#]+)/;
+/**
+ * The item a drop carries: one of Seymour's own item links (a row's title, dragged), as a
+ * key; else null.
+ * @param {DragEvent} e
+ */
+export function droppedItem(e) {
+  const text = e.dataTransfer?.getData('text/uri-list') || e.dataTransfer?.getData('text/plain') || '';
+  for (const line of text.split(/\r?\n/)) {
+    try {
+      const u = new URL(line.trim(), location.href);
+      if (u.origin !== location.origin) continue;
+      const m = ITEM_LINK.exec(u.pathname);
+      if (m) return decodeURIComponent(m[2]);
+    } catch { /* not a link */ }
+  }
+  return null;
+}
+/** Whether a drag over carries a link (so a drop target lights up). @param {DragEvent} e */
+export const carriesLink = (e) => Boolean(e.dataTransfer?.types?.includes('text/uri-list') || e.dataTransfer?.types?.includes('text/plain'));
+
+/**
+ * What makes a drop target of an element: it lights up while a row is over it, and gets the
+ * item's key on the drop.
+ * @param {(key: string) => void} onItem @param {(on: boolean) => void} light
+ */
+export function dropProps(onItem, light) {
+  return {
+    onDragOver: (/** @type {DragEvent} */ e) => { if (carriesLink(e)) { e.preventDefault(); light(true); } },
+    onDragLeave: () => light(false),
+    onDrop: (/** @type {DragEvent} */ e) => { const key = droppedItem(e); light(false); if (key) { e.preventDefault(); onItem(key); } },
+  };
 }

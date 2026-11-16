@@ -331,6 +331,18 @@ const toggle = (/** @type {string} */ t, /** @type {string} */ k, /** @type {boo
   : [{ o: 'set', t, k, v: { present: false } }]);
 export const tagItem = (/** @type {string} */ itemKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('ItemTags', `${itemKey} ${tagKey}`, on, now);
 export const tagSource = (/** @type {string} */ sourceKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('SourceTags', `${sourceKey} ${tagKey}`, on, now);
+/** A favorite's place in your order for a tag (its page's Mixed view). @param {string} tagKey @param {string} itemKey @param {string} position @param {boolean} exists */
+export const orderInTag = (tagKey, itemKey, position, exists, now = Date.now()) => (exists
+  ? /** @type {Change[]} */ ([{ o: 'set', t: 'TagItemOrder', k: `${tagKey} ${itemKey}`, v: { Position: position } }])
+  : toggle('TagItemOrder', `${tagKey} ${itemKey}`, true, now, { Position: position }));
+/** A tag's page: its note and date, and its clear-after-Done rule. */
+export function tagPage(/** @type {string} */ key, /** @type {{ note?: string | null, date?: number | null, clearAfterDays?: number | null }} */ v) {
+  /** @type {Record<string, any>} */ const out = {};
+  if (v.note !== undefined) out.Note = v.note?.trim() || null;
+  if (v.date !== undefined) out.NoteDate = v.date;
+  if (v.clearAfterDays !== undefined) out.ClearAfterDoneDays = v.clearAfterDays;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Tags', k: key, v: out }]);
+}
 export const tagTask = (/** @type {string} */ taskKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('TaskTags', `${taskKey} ${tagKey}`, on, now);
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>

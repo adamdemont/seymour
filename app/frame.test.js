@@ -433,7 +433,7 @@ async function seedChanges() {
     store.storeFetched({ key: library.key, section: 'Events' }, { externalId: 'e1', title: 'Star party', publishedAt: NOW - DAY, details: { StartsAt: NOW + 2 * DAY } }, NOW),
   ]);
   return {
-    keys: { plain: plain.key, blog: blog.key, a1: items[0].key, a2: items[1].key, a3: items[2].key, e1: items[3].key },
+    keys: { plain: plain.key, blog: blog.key, a1: items[0].key, a2: items[1].key, a3: items[2].key, e1: items[3].key, weekend: weekend.key, hobbies: hobbies.key },
     changes: [...hobbies.changes, ...astronomy.changes, ...local.changes, ...weekend.changes, ...blog.changes, ...plain.changes, ...library.changes,
       ...items.map((i) => i.change), ...store.tagItem(items[0].key, weekend.key, true, NOW)],
   };
@@ -2762,6 +2762,13 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
     ...store.favorite(seed.keys.a1, NOW - 3600_000), ...store.favorite(seed.keys.a3, NOW - 7200_000), ...store.favorite(seed.keys.e1, NOW - 60_000),
     ...store.favorite(seed.keys.a2, NOW - 100 * DAY)]);
   await page.waitForSelector('.fr-saved .fr-tile');
+  // Each part reads on its own: wait for all of them to have the seeded rows.
+  await page.waitForSelector('.fr-head__sub:has-text("4 favorites across 2 sections")');
+  await page.waitForSelector('.fr-tile:has-text("Star party")');
+  await page.waitForSelector('.fr-tile:has-text("Clean the telescope")');
+  await page.waitForSelector('[data-tag-tile]');
+  await page.waitForSelector('.fr-note');
+  await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 4);
   const tile = (/** @type {string} */ name) => page.locator('.fr-tile', { hasText: name }).first().innerText();
   assert.match(await tile('Articles'), /3/);
   assert.match(await tile('Events'), /1\s*Star party/);
@@ -2781,7 +2788,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 3);
   await page.locator('.fr-head button', { hasText: 'Show done' }).click();
   await page.waitForSelector('.fr-saved-row.is-done:has-text("On short sentences")');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /3 favorites across 2 sections · 1 done/);
+  await page.waitForSelector('.fr-head__sub:has-text("3 favorites across 2 sections · 1 done")');
   // The count beside Saved: favorites not done, then all.
   const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: new Date().setHours(24, 0, 0, 0) }).then((/** @type {any[]} */ r) => r.find((x) => x.section === 'saved')?.count ?? 0));
   assert.equal(await count(), 3);
@@ -2809,10 +2816,76 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   await context.close();
 });
 
+test('A tag\'s favorites: by section and Mixed in your order, its note, date, open tasks and clear rule, Export; a category\'s; rows dropped on a tag tile and on Saved', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/saved');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const task = store.addTask({ title: 'Pack the red flashlight', now: NOW });
+  await lib('change', [...seed.changes, ...task.changes, ...store.tagTask(task.key, seed.keys.weekend, true, NOW), ...store.tagItem(seed.keys.e1, seed.keys.weekend, true, NOW),
+    ...store.tagItem(seed.keys.a3, seed.keys.weekend, true, NOW), ...store.favorite(seed.keys.a1, NOW - 3000), ...store.favorite(seed.keys.a3, NOW - 2000), ...store.favorite(seed.keys.e1, NOW - 1000)]);
+  await go(`/saved/tag/${encodeURIComponent(seed.keys.weekend)}`);
+  await page.waitForSelector('h1:has-text("#weekend")');
+  await page.waitForSelector('.fr-head__sub:has-text("3 favorites across 2 sections · 1 open task with this tag")');
+  await page.waitForSelector('#fr-tag-tasks');
+  // By section: Articles, then Events.
+  assert.deepEqual(await entries(page, '.fr-saved-group h2.fr-label'), ['ARTICLES 2', 'EVENTS 1', 'TASKS TAGGED #WEEKEND']);
+  assert.match(await page.locator('#fr-tag-tasks + .fr-rows').innerText(), /Pack the red flashlight/);
+  // Its note and date, kept.
+  await page.fill('.fr-tagcard textarea', 'Camping, first week of March');
+  await page.locator('.fr-tagcard input[type="date"]').focus();
+  await page.fill('.fr-tagcard input[type="date"]', '2027-03-05');
+  await page.waitForFunction(async (k) => { const g = await /** @type {any} */ (window).seymour.library.query('saved.tag', { key: k }); return g?.note === 'Camping, first week of March' && g?.date; }, seed.keys.weekend);
+  await page.waitForSelector('.fr-head__sub:has-text("by Mar 5, 2027")');
+  // Mixed, newest first, then your order with Move up.
+  await page.locator('[role="radio"]', { hasText: 'Mixed, your order' }).click();
+  const order = () => entries(page, '.fr-saved-mixed .fr-saved-row__title');
+  assert.deepEqual(await order(), ['Star party', 'On short sentences', 'Seeing the Ring Nebula']);
+  await page.locator('button[aria-label="Move up: Seeing the Ring Nebula"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-saved-mixed .fr-saved-row__title')[1]?.textContent === 'Seeing the Ring Nebula');
+  await page.locator('button[aria-label="Move up: Seeing the Ring Nebula"]').click();
+  await page.waitForFunction(() => document.querySelector('.fr-saved-mixed .fr-saved-row__title')?.textContent === 'Seeing the Ring Nebula');
+  assert.deepEqual(await order(), ['Seeing the Ring Nebula', 'Star party', 'On short sentences']);
+  // Export as Markdown: a heading per section, its links.
+  const [file] = await Promise.all([page.waitForEvent('download'), (async () => { await page.locator('summary', { hasText: 'Export' }).click(); await page.locator('details[open] .fr-menu__item', { hasText: 'As Markdown' }).click(); })()]);
+  const md = await new Promise((resolve) => { file.createReadStream().then((/** @type {any} */ st) => { let out = ''; st.on('data', (/** @type {any} */ c) => { out += c; }); st.on('end', () => resolve(out)); }); });
+  assert.match(String(md), /^# #weekend\n\n## Articles\n\n- Seeing the Ring Nebula — Deep Sky Notes · favorited \d{4}-\d\d-\d\d · #weekend/m);
+  assert.match(String(md), /## Events\n\n- Star party/);
+  // Clear Done items after 30 days: a favorite Done long ago loses the tag, stays a favorite.
+  await page.locator('.fr-tagcard label', { hasText: 'Clear Done items after 30 days' }).locator('input').check();
+  await lib('change', store.done(seed.keys.a3, NOW - 40 * DAY));
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelectorAll('.fr-saved-row').length === 2);
+  assert.ok((await lib('query', 'items.favoriteState', { key: seed.keys.a3 })).favoritedAt);
+  assert.deepEqual(await lib('query', 'items.tagsOf', { key: seed.keys.a3 }), []);
+  // A category's favorites: filed under Hobbies or below it.
+  await go(`/saved/cat/${encodeURIComponent(seed.keys.hobbies)}`);
+  await page.waitForSelector('h1:has-text("Hobbies")');
+  await page.waitForSelector('.fr-head__sub:has-text("1 favorite filed here")');
+  // On Saved: a row dropped on a tag's tile is tagged; dropped on Saved in the panel, favorited.
+  await go('/saved');
+  await page.waitForSelector('[data-tag-tile]');
+  const drop = (/** @type {string} */ target, /** @type {string} */ key) => page.evaluate(([sel, k]) => {
+    const dt = new DataTransfer();
+    dt.setData('text/uri-list', `${location.origin}/articles/item/${encodeURIComponent(k)}`);
+    const el = /** @type {Element} */ (document.querySelector(sel));
+    el.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  }, [target, key]);
+  await drop('[data-tag-tile]', seed.keys.a3);
+  await page.waitForSelector('[role="status"]:has-text("Tagged #weekend")');
+  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 1, seed.keys.a3);
+  await drop('.fr-panel a[data-section="saved"]', seed.keys.a2);
+  await page.waitForSelector('[role="status"]:has-text("Added to your favorites")');
+  await page.waitForFunction(async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.favoritedAt), seed.keys.a2);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

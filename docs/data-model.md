@@ -105,7 +105,9 @@ when a refusing trigger stopped the sync). The view `CategoryTree` reads the tre
 way on every device: a category shows under its parent only when that parent has none of
 its own, and otherwise at the top. `Tags` are shared by items, sources, tasks and moments
 (`ItemTags`, `SourceTags`, `TaskTags`, `MomentTags`); a tag can carry a note and a date for
-its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`). Hashtags are not tags:
+its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`, which takes the tag off
+favorites Done that long ago and keeps them favorites). `TagItemOrder` (added in R9) holds
+your own order for a tag's favorites, for its page's Mixed view. Hashtags are not tags:
 they stay in `PostDetails.Hashtags` with their own column and filter (0.5.2).
 
 ### Sources
@@ -285,6 +287,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
 | `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
+| `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |

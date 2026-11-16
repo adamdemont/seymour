@@ -8,7 +8,10 @@ import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
-import { useQuery } from './library.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from './library.js';
+import { say } from './toast.jsx';
+import { dropProps } from './favorites.jsx';
 import { pref, setPref } from './prefs.js';
 import { useAttention } from './attention.js';
 import { addOpen } from './Add.jsx';
@@ -89,14 +92,17 @@ function Twisty({ open, name, onToggle }) {
  */
 function SectionEntry({ id, counts, fold = null, drag = {} }) {
   const to = `/${id}`;
+  const [lit, setLit] = useState(false);
+  // Saved takes a row dropped on it: the item becomes a favorite (modules/saved.md 3.8).
+  const drop = id === 'saved' ? dropProps((key) => { library.change(store.favorite(key, Date.now())); say(t('frame.saved.droppedFavorite')); }, setLit) : {};
   const name = t(`frame.section.${id}`);
   const n = counts[id] ?? 0;
   const what = n ? t(`frame.count.${id}`) : '';
   const { class: dragClass = '', ...dragProps } = drag;
   return (
-    <div class={`fr-row ${dragClass}`}>
+    <div class={`fr-row ${dragClass} ${lit ? 'is-drop' : ''}`}>
       <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id}
-        title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps}>
+        title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps} {...drop}>
         <Icon name={id} />
         <span class="fr-entry__name">{name}</span>
         <Count n={n} what={what} />

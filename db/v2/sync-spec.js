@@ -108,6 +108,15 @@ export const SPEC = {
     parents: ['ItemID', 'TagID'],
     toggle: true,
   },
+  TagItemOrder: {
+    key: 'Key', // "<tag key> <item key>"
+    linkKey: ['TagID', 'ItemID'],
+    fixed: ['CreatedAt'],
+    groups: { position: g('Position') },
+    refs: { TagID: 'Tags', ItemID: 'Items' },
+    parents: ['TagID', 'ItemID'],
+    toggle: true,
+  },
   SourceTags: {
     key: 'Key', // "<source key> <tag key>"
     linkKey: ['SourceID', 'TagID'],
@@ -267,6 +276,6 @@ export const SPEC = {
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
-export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'SourceTags',
+export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
   'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'ProjectOptions', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks'];
