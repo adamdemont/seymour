@@ -20,6 +20,7 @@ import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.j
 import { descriptionChapters, atTime } from '@core/media-text.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
@@ -179,10 +180,11 @@ function viewNow() {
 }
 
 export function VideosScreen() {
+  useFromSaved(setFilters, { unwatched: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { unwatched: f.unwatched, shorts: f.shorts, inProgress: f.inProgress, favorites: f.favorites, source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const params = { unwatched: f.unwatched, shorts: f.shorts, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
   const got = /** @type {any[] | undefined} */ (useQuery('videos.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -227,6 +229,7 @@ export function VideosScreen() {
         {chip('shorts')}
         {chip('inProgress')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         <select class="fr-select" value={f.source} aria-label={t('frame.videos.channel')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
           <option value="">{t('frame.videos.everyChannel')}</option>
           {channels.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
@@ -315,7 +318,7 @@ export function VideoScreen() {
       </header>
       <div class="fr-toolbar">
         <button type="button" class="fr-btn" aria-pressed={!!v.queued} onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>{v.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!v.favoritedAt} onClick={() => library.change(store.favorite(v.key, v.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <FavoriteBar x={v} />
         <AddTaskButton item={{ key: v.key, title: v.title, section: 'videos', seconds: v.videoDuration ?? null }} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(v.key, v.readAt ? null : Date.now()))}>{v.readAt ? t('frame.videos.markUnwatched') : t('frame.videos.markWatched')}</button>
         <a class="fr-btn fr-btn--quiet" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>

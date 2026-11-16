@@ -1,0 +1,156 @@
+// Favorites and Done everywhere (R9 step 1; modules/saved.md 3.2, 3.3, 3.5.1). Favorite is
+// the one verb; a favorite you finished is Done, which takes it out of the default
+// Favorites filter and keeps it a favorite. On an item's own page, beside Favorite: Done,
+// its tags, and Why I saved it (a Moment, so it shows under Notes and in Search).
+
+import { useEffect, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from './library.js';
+import { route } from './router.js';
+import { pref } from './prefs.js';
+import { say } from './toast.jsx';
+import { Icon } from './Icon.jsx';
+
+const WHY = 'Why I saved it';
+
+/** Whether a list's Favorites filter shows the Done ones too: as chosen, or the setting. @param {any} f */
+export const doneOf = (f) => f.done ?? Boolean(pref('saved.showDone'));
+
+/** Show done: beside the Favorites chip, while it's on. @param {{ f: any, set: (v: any) => void }} props */
+export function ShowDone({ f, set }) {
+  if (!f.favorites) return null;
+  const on = doneOf(f);
+  return (
+    <button type="button" class={`fr-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => set({ done: !on })}>
+      {on && <Icon name="check" />}
+      {t('frame.saved.showDone')}
+    </button>
+  );
+}
+
+/** A Done favorite's mark in a list. @param {{ x: any }} props */
+export function DoneMark({ x }) {
+  return x?.favoritedAt && x?.doneAt ? <span class="fr-badge">{t('frame.saved.doneMark')}</span> : null;
+}
+
+/**
+ * Arriving from Saved (`?favorites=1`): the list opens at its Favorites filter, with what
+ * would hide a favorite turned off (Unread only, Upcoming only).
+ * @param {(v: any) => void} set @param {Record<string, any>} [also]
+ */
+export function useFromSaved(set, also = {}) {
+  const q = route.value.query;
+  const asked = q?.get('favorites') === '1';
+  useEffect(() => { if (asked) set({ favorites: true, ...also }); }, [route.value.path, asked]);
+}
+
+/**
+ * Tags typed as names, comma between: a new name becomes a tag. Shared by tasks and items;
+ * the label is the caller's, named by id.
+ * @param {{ query: string, itemKey: string, tag: (item: string, tag: string, on: boolean, now: number) => any[], id: string, placeholder: string }} props
+ */
+export function TagsField({ query, itemKey, tag, id, placeholder }) {
+  const mine = /** @type {any[]} */ (useQuery(query, { key: itemKey }).result.value ?? []);
+  const all = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const [text, setText] = useState('');
+  useEffect(() => { setText(mine.map((g) => g.name).join(', ')); }, [itemKey, mine.map((g) => g.key).join()]);
+  const save = async () => {
+    const names = [...new Set(text.split(',').map((n) => n.trim().replace(/^#/, '')).filter(Boolean))];
+    const now = Date.now();
+    /** @type {any[]} */ const changes = [];
+    const want = new Set();
+    for (const name of names) {
+      let found = all.find((g) => g.name.toLowerCase() === name.toLowerCase());
+      if (!found) { const made = store.addTag({ name, now }); changes.push(...made.changes); found = { key: made.key }; }
+      want.add(found.key);
+      if (!mine.some((g) => g.key === found.key)) changes.push(...tag(itemKey, found.key, true, now));
+    }
+    for (const g of mine) if (!want.has(g.key)) changes.push(...tag(itemKey, g.key, false, now));
+    if (changes.length) await library.change(changes);
+  };
+  return (
+    <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id}
+      onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+  );
+}
+
+/** Why I saved it: one line, kept as a Moment. @param {{ itemKey: string }} props */
+function WhyNote({ itemKey }) {
+  const why = /** @type {any} */ (useQuery('items.why', { key: itemKey }).result.value);
+  const [text, setText] = useState('');
+  useEffect(() => { setText(why?.note ?? ''); }, [itemKey, why?.key, why?.note]);
+  const save = () => {
+    const note = text.trim();
+    if (note === (why?.note ?? '')) return;
+    const now = Date.now();
+    if (!note && why) library.change(store.trash('Moments', why.key, now));
+    else if (why) library.change(store.noteMoment(why.key, null, note));
+    else if (note) library.change(store.addMoment({ kind: WHY, itemKey, note, now }).changes);
+  };
+  return (
+    <span class="fr-tagsfield">
+      <span class="fr-tagsfield__label" id={`fr-why-${itemKey}`}>{t('frame.saved.why')}</span>
+      <input class="fr-input" type="text" value={text} placeholder={t('frame.saved.whyPlaceholder')} aria-labelledby={`fr-why-${itemKey}`}
+        onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+    </span>
+  );
+}
+
+/**
+ * Favorite on an item's page, and once it's a favorite: Done, and Tags and note (its tags
+ * and Why I saved it, opened below the buttons).
+ * reader: the reader's toolbar, whose labels fold away on a phone. words: Favorite's own
+ * words, off and on, where a section has them (an event's Favorited).
+ * @param {{ x: any, change?: (c: any[]) => any, reader?: boolean, words?: [string, string], onFavorite?: () => void }} props
+ */
+export function FavoriteBar({ x, change = (c) => library.change(c), reader = false, words, onFavorite }) {
+  const [open, setOpen] = useState(false);
+  const fav = Boolean(x.favoritedAt);
+  /** @param {string} text */
+  function label(text) {
+    if (!reader) return text;
+    return <span class="fr-reader__label">{text}</span>;
+  }
+  const cls = (/** @type {boolean} */ on) => `fr-btn fr-btn--quiet ${reader && on ? 'is-on' : ''}`;
+  return (
+    <>
+      <button type="button" class={cls(fav)} aria-pressed={fav} onClick={onFavorite ?? (() => change(store.favorite(x.key, fav ? null : Date.now())))}>
+        <Icon name="saved" />{label(words ? words[fav ? 1 : 0] : t('frame.reader.favorite'))}
+      </button>
+      {fav && (
+        <button type="button" class={cls(Boolean(x.doneAt))} aria-pressed={Boolean(x.doneAt)} onClick={() => change(store.done(x.key, x.doneAt ? null : Date.now()))}>
+          <Icon name="check" />{label(t('frame.saved.done'))}
+        </button>
+      )}
+      {fav && (
+        <button type="button" class={cls(open)} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Icon name="tag" />{label(t('frame.saved.tagsAndNote'))}
+        </button>
+      )}
+      {fav && open && (
+        <div class="fr-favmore">
+          <span class="fr-tagsfield">
+            <span class="fr-tagsfield__label" id={`fr-tags-${x.key}`}>{t('frame.saved.tags')}</span>
+            <TagsField query="items.tagsOf" itemKey={x.key} tag={store.tagItem} id={`fr-tags-${x.key}`} placeholder={t('frame.tasks.tagsPlaceholder')} />
+          </span>
+          <WhyNote itemKey={x.key} />
+        </div>
+      )}
+    </>
+  );
+}
+
+const offered = new Set();
+/**
+ * Finishing a favorite (read to the end, played or watched through) offers Done, once,
+ * when Settings, Sections, Saved says to.
+ * @param {string} key
+ */
+export async function offerDone(key) {
+  if (offered.has(key) || !pref('saved.offerDone')) return;
+  offered.add(key);
+  const x = /** @type {any} */ (await library.query('items.favoriteState', { key }).catch(() => null));
+  if (!x?.favoritedAt || x.doneAt) return;
+  say(t('frame.saved.offerDone', { title: x.title ?? '' }), () => library.change(store.done(key, Date.now())), t('frame.saved.done'));
+}

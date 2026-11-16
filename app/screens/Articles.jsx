@@ -16,6 +16,7 @@ import { ArticleView } from './Reader.jsx';
 import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { ShowDone, DoneMark, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
@@ -23,7 +24,7 @@ import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 const MORE = 200;
 /** Every column the table can show after Title (modules/articles.md, Table), in order, and which way each sorts first. */
 const COLUMNS = /** @type {[string, boolean][]} */ ([['source', true], ['published', false], ['time', true], ['author', true], ['category', true], ['tags', true],
-  ['favorite', false], ['state', true], ['fetched', false], ['updated', false], ['words', false], ['images', false], ['comments', false], ['kind', true]]);
+  ['favorite', false], ['done', false], ['state', true], ['fetched', false], ['updated', false], ['words', false], ['images', false], ['comments', false], ['kind', true]]);
 const NUMERIC = new Set(['time', 'words', 'comments']);
 /** The kinds the Kind filter offers. */
 const KINDS = ['Post', 'Newsletter issue', 'Liveblog', 'Paywalled', 'You'];
@@ -48,7 +49,7 @@ function Progress({ a }) {
 /** A favorite's mark. @param {any} a */
 function Fav({ a }) {
   if (!a.favoritedAt) return null;
-  return <span class="fr-art__fav"><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.favorite')}</span></span>;
+  return <span class="fr-art__fav"><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.favorite')}</span><DoneMark x={a} /></span>;
 }
 
 /** The source's name, which opens its page. @param {{ a: any }} props */
@@ -85,6 +86,7 @@ function Cell({ a, col, now }) {
     case 'category': return <td class="fr-muted">{a.categoryName ?? ''}</td>;
     case 'tags': return <td class="fr-muted">{a.tags ?? ''}</td>;
     case 'favorite': return <td>{a.favoritedAt ? <Fav a={a} /> : null}</td>;
+    case 'done': return <td class="fr-muted">{a.favoritedAt && a.doneAt ? <time dateTime={new Date(a.doneAt).toISOString()} title={exact(a.doneAt)}>{when(a.doneAt, now)}</time> : ''}</td>;
     case 'state': return <td class="fr-muted">{a.readAt ? t('frame.articles.state.read') : a.progress ? t('frame.articles.progress', { n: Math.round(a.progress / 10) }) : t('frame.articles.state.unread')}</td>;
     case 'fetched': return <td class="fr-muted">{when(a.fetchedAt, now)}</td>;
     case 'updated': return <td class="fr-muted">{a.changedAt ? when(a.changedAt, now) : ''}</td>;
@@ -369,6 +371,7 @@ function View({ view, rows, now }) {
 }
 
 export function ArticlesScreen() {
+  useFromSaved(setFilters, { unread: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const params = listParams(f, Number(pref('articles.olderThan')) || 0);
@@ -451,6 +454,7 @@ export function ArticlesScreen() {
         </label>
         {chip('unread')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         <select class="fr-select" value={f.source} aria-label={t('frame.articles.source')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
           <option value="">{t('frame.articles.everySource')}</option>
           {sources.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}

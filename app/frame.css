@@ -786,3 +786,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-menu__head { margin: 4px 8px 2px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .fr-task-import { margin-top: 8px; }
 @media (max-width: 599px) { .fr-addtask__short { display: none; } }
+
+/* Favorites (R9): Done, tags and Why I saved it beside Favorite on an item's page. */
+.fr-favmore { flex-basis: 100%; order: 99; display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 8px 0 2px; }
+.fr-tagsfield { display: inline-flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; }
+.fr-tagsfield__label { font-size: 0.8rem; color: var(--ink-2); font-weight: 600; }

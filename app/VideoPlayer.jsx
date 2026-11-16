@@ -17,6 +17,7 @@ import { current as audioCurrent, playing as audioPlaying, toggle as audioToggle
 import { Icon } from './Icon.jsx';
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
+import { offerDone } from './favorites.jsx';
 
 /** Where the video showing is, in seconds, for its chapters. */
 export const videoTime = signal(0);
@@ -112,6 +113,7 @@ export function VideoPlayer({ v, nextKey }) {
         if (info.playerState === 1 && audioCurrent.value && audioPlaying.value) audioToggle();
         if (info.playerState === 0) {
           save(true);
+          offerDone(v.key);
           if (!watched) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
           if (nextKey) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
         }

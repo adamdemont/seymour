@@ -13,6 +13,7 @@ import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown, rangeOf, partOfDay, dateKey, clashesIn, periodOf, freeThisWeekend } from '../events.js';
 import { WeekView, MonthView, CardsView, YearView, FreeWeekend } from '../EventViews.jsx';
@@ -90,7 +91,7 @@ function EventTable({ rows, now, clashes }) {
       case 'ends': return <td class="fr-muted">{e.endsAt && !e.allDay ? timeWords({ startsAt: e.endsAt }) : ''}</td>;
       case 'duration': return <td class="fr-num fr-muted">{e.allDay ? t('frame.events.allDay') : e.endsAt && e.endsAt > e.startsAt ? clock((e.endsAt - e.startsAt) / 1000) : ''}</td>;
       case 'tags': return <td class="fr-muted">{e.tags ?? ''}</td>;
-      case 'favorite': return <td>{e.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span></> : null}</td>;
+      case 'favorite': return <td>{e.favoritedAt ? <><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.articles.col.favorite')}</span><DoneMark x={e} /></> : null}</td>;
       case 'going': return <td>{e.going ? t(`frame.events.going.${e.going}`) : ''}</td>;
       case 'recurring': return <td class="fr-muted">{e.repeats ? t('frame.events.repeats') : ''}</td>;
       case 'cost': return <td>{e.cost ?? ''}</td>;
@@ -200,6 +201,7 @@ function viewNow() {
 }
 
 export function EventsScreen() {
+  useFromSaved(setFilters, { upcoming: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
@@ -208,7 +210,7 @@ export function EventsScreen() {
   const firstDay = firstDayOfWeek();
   const period = calendarView ? periodOf(/** @type {'week' | 'month' | 'year'} */ (view), periods.value[/** @type {'week' | 'month' | 'year'} */ (view)], now, firstDay) : null;
   const range = period ? { lo: period.start, hi: period.end } : f.day ? { lo: f.day, hi: f.day + DAY } : f.past ? { lo: null, hi: now } : f.upcoming ? rangeOf(f.range, now) : { lo: null, hi: f.range ? rangeOf(f.range, now).hi : null };
-  const params = { lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
+  const params = { lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, done: doneOf(f), going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
     sort: f.sort, asc: f.past && f.sort === 'when' ? !f.asc : f.asc, limit: f.limit };
   const got = /** @type {any[] | undefined} */ (useQuery('events.list', params).result.value);
   // While a new answer comes, the last one stays, but only for the same view and period:
@@ -278,6 +280,7 @@ export function EventsScreen() {
         )}
         {!calendarView && !f.day && chip('upcoming')}
         {chip('favorites')}
+        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
         {!calendarView && !f.day && select('range', t('frame.events.when'), [['', t('frame.events.range.any')], ['today', t('frame.events.range.today')], ['weekend', t('frame.events.range.weekend')], ['week', t('frame.events.range.week')], ['month', t('frame.events.range.month')]])}
         {select('tod', t('frame.events.timeOfDay'), [['', t('frame.events.tod.any')], ['morning', t('frame.events.tod.morning')], ['afternoon', t('frame.events.tod.afternoon')], ['evening', t('frame.events.tod.evening')]])}
         {chip('online')}

@@ -16,6 +16,7 @@ import { listed, noteOpened, readMinutes, minutesWords, articlePath } from '../a
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { FavoriteBar, offerDone } from '../favorites.jsx';
 import { say } from '../toast.jsx';
 import { ArticleMoments } from '../ArticleMoments.jsx';
 import { AddTaskButton } from '../AddTask.jsx';
@@ -150,6 +151,8 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const onDepth = (/** @type {number} */ n) => {
     setShown(n);
     if (n >= 980 && a && endRead.current !== a.key && pref('reading.markRead') === 'end') { endRead.current = a.key; markReadNow(a); }
+    // A favorite read to the end: Done? (once; Settings, Sections, Saved).
+    if (n >= 980 && a?.favoritedAt && !a.doneAt) offerDone(a.key);
   };
   // Listening stops when you leave the article.
   useEffect(() => () => { stopListening.current?.(); stopListening.current = null; setListening(false); }, [key]);
@@ -240,7 +243,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           )}
         </div>
         <div class="fr-toolbar">
-          <button type="button" class={`fr-btn fr-btn--quiet ${a.favoritedAt ? 'is-on' : ''}`} aria-pressed={!!a.favoritedAt} onClick={favorite}><Icon name="saved" /><span class="fr-reader__label">{t('frame.reader.favorite')}</span></button>
+          <FavoriteBar x={a} reader onFavorite={favorite} />
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
           <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} />
           {canSpeak && <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={listening} onClick={listen}><Icon name="speaker" /><span class="fr-reader__label">{listening ? t('frame.reader.stop') : t('frame.reader.listen')}</span></button>}
