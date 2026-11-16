@@ -2762,6 +2762,13 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
     ...store.favorite(seed.keys.a1, NOW - 3600_000), ...store.favorite(seed.keys.a3, NOW - 7200_000), ...store.favorite(seed.keys.e1, NOW - 60_000),
     ...store.favorite(seed.keys.a2, NOW - 100 * DAY)]);
   await page.waitForSelector('.fr-saved .fr-tile');
+  // Each part reads on its own: wait for all of them to have the seeded rows.
+  await page.waitForSelector('.fr-head__sub:has-text("4 favorites across 2 sections")');
+  await page.waitForSelector('.fr-tile:has-text("Star party")');
+  await page.waitForSelector('.fr-tile:has-text("Clean the telescope")');
+  await page.waitForSelector('[data-tag-tile]');
+  await page.waitForSelector('.fr-note');
+  await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 4);
   const tile = (/** @type {string} */ name) => page.locator('.fr-tile', { hasText: name }).first().innerText();
   assert.match(await tile('Articles'), /3/);
   assert.match(await tile('Events'), /1\s*Star party/);
@@ -2781,7 +2788,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 3);
   await page.locator('.fr-head button', { hasText: 'Show done' }).click();
   await page.waitForSelector('.fr-saved-row.is-done:has-text("On short sentences")');
-  assert.match(await page.locator('.fr-head__sub').innerText(), /3 favorites across 2 sections · 1 done/);
+  await page.waitForSelector('.fr-head__sub:has-text("3 favorites across 2 sections · 1 done")');
   // The count beside Saved: favorites not done, then all.
   const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: new Date().setHours(24, 0, 0, 0) }).then((/** @type {any[]} */ r) => r.find((x) => x.section === 'saved')?.count ?? 0));
   assert.equal(await count(), 3);
