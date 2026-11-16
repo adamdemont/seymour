@@ -1,7 +1,8 @@
 # Quality and hardening (plan)
 
 Written November 16, 2026, after R11 completed the rebuild's slices and while the Journal
-(R12) is built. This slice changes little you can see; it makes Seymour dependable on
+(R12) is built. It starts after R13, Movies and shows (decided the same day), so it covers
+them too. This slice changes little you can see; it makes Seymour dependable on
 every device before beta: it opens without a connection, keeps its promises with two
 devices and a large library, meets WCAG 2.2 AA, passes a security review, and becomes an
 Android app in a closed test. Each step is one pull request, merged at Adam's go-ahead,
