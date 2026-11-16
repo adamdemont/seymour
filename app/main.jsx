@@ -14,6 +14,7 @@ import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
 import { startTagClearing } from './favorites.jsx';
 import { startKeeping } from './offline.js';
+import { preloadScreens } from './lazy.js';
 import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startOccasions } from './occasions.js';
@@ -40,6 +41,7 @@ effect(() => {
 startTrashEmptying();
 startTagClearing();
 startKeeping();
+preloadScreens();
 startChecking();
 startReminders();
 startOccasions();
