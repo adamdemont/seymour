@@ -59,7 +59,15 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
   const saved = useRef('');
   // What you're typing isn't overwritten by the tags arriving from the library.
   const typing = useRef(false);
-  useEffect(() => { const now = mine.map((g) => g.name).join(', '); saved.current = now; if (!typing.current) setText(now); }, [itemKey, mine.map((g) => g.key).join()]);
+  // Enabled only once its tags are in the box: typed into before then, the tags would land after the caret.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (got === undefined) return;
+    const now = mine.map((g) => g.name).join(', ');
+    saved.current = now;
+    if (!typing.current) setText(now);
+    setReady(true);
+  }, [itemKey, got === undefined, mine.map((g) => g.key).join()]);
   const save = async () => {
     typing.current = false;
     if (text.trim() === saved.current.trim()) return;
@@ -81,7 +89,7 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
     if (changes.length) await library.change(changes);
   };
   return (
-    <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id} disabled={got === undefined}
+    <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id} disabled={!ready}
       onInput={(e) => { typing.current = true; setText(/** @type {HTMLInputElement} */ (e.currentTarget).value); }} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
   );
 }
