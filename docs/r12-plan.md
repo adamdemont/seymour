@@ -40,3 +40,17 @@ Each step is one pull request, merged at Adam's go-ahead; device checkpoint 10 f
   when saved, so the text stays yours.
 - **On this day compares the month and day** of the day an entry is about, so February 29
   shows only in leap years.
+
+## As built
+
+- **Step 1**: the Journal screen (app/screens/Journal.jsx) and an entry's page
+  (app/screens/JournalEntry.jsx), read through `journal.*` queries; the view is kept per
+  device (`journal.view`). Journal's three settings came with this step, since New entry
+  reads one. New entries start as Final unless the setting says Draft (the prototype's
+  New entry made a draft; Write about this always does). A new entry left with nothing in
+  it is removed when you leave it, so a stray tap doesn't leave an empty day.
+- **Step 2**: Write about this sits beside Add Task on every item's page (the reader's
+  toolbar, an episode, a video, an event, a thread, a post) and at the end of the Context
+  panel; the full player's own button waits for the player's next pass, since its
+  episode's page has one. Export is Markdown, oldest day first, each link as an address
+  on seymourfeeds.com (core/journal-io.js).

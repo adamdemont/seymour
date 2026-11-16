@@ -20,6 +20,7 @@ import { refreshThread, readNow } from '../thread-reader.js';
 import { pref } from '../prefs.js';
 import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx';
 import { AddTaskButton } from '../AddTask.jsx';
+import { WriteAboutButton } from '../WriteAbout.jsx';
 
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: any, position?: number }} Shown */
 
@@ -175,6 +176,7 @@ export function ThreadScreen() {
           <Icon name="check" />{unread ? t('frame.thread.markRead') : t('frame.thread.markUnread')}
         </button>
         <AddTaskButton item={{ key: x.key, title: x.title, section: 'forums' }} />
+        <WriteAboutButton item={{ key: x.key, title: x.title }} />
         {x.url && <a class="fr-btn fr-btn--quiet" href={where ? postUrl(where, null) : x.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.openThere')}</a>}
       </div>
       <p class="fr-hint" role="status" aria-live="polite">

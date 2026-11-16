@@ -19,6 +19,7 @@ import { clock as nowClock } from '../Panel.jsx';
 import { useAttention } from '../attention.js';
 import { addOpen } from '../Add.jsx';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
+import { today, entryTitle, entryPath, excerptOf, newEntry } from '../journal.js';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 
 const DAY = 86_400_000;
@@ -39,6 +40,7 @@ export const WIDGETS = [
   { type: 'newest', on: true, size: 2, filterable: true },
   { type: 'saved', on: true, size: 1 },
   { type: 'people', on: true, size: 1 },
+  { type: 'onthisday', on: true, size: 1 },
   { type: 'section-videos', on: true, size: 3, filterable: true },
   { type: 'section-podcasts', on: true, size: 2, filterable: true },
   { type: 'minutes', on: true, size: 1 },
@@ -52,6 +54,7 @@ export const WIDGETS = [
   { type: 'stats', on: false, size: 2 },
   { type: 'quickadd', on: false, size: 1 },
   { type: 'car', on: false, size: 1 },
+  { type: 'journal', on: false, size: 1 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 
@@ -73,7 +76,7 @@ export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
     attention: '/needs-attention', continue: '/podcasts', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
-    saved: '/saved', bytag: '/saved', people: '/people', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
+    saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
   })[w.type] ?? '/home';
 }
 
@@ -288,6 +291,46 @@ function People() {
   return <ul class="fr-wlist">{rows.map((x) => <Row key={x.key} x={x} now={now} />)}</ul>;
 }
 
+/** On this day: journal entries about this day in earlier years. */
+function OnThisDayWidget() {
+  const rows = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: today() }).result.value ?? []);
+  return (
+    <ul class="fr-wlist">
+      {rows.map((e) => (
+        <li key={e.key} class="fr-wrow">
+          <a href={href(entryPath(e.key))}>
+            <span class="fr-wrow__title">{entryTitle(e)}</span>
+            <span class="fr-rows__meta">{t('frame.journal.yearsAgo', { n: e.yearsAgo })}{excerptOf(e.excerpt ?? '') ? ` · ${excerptOf(e.excerpt ?? '').slice(0, 80)}` : ''}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Today's entry: what you've written today, or a start. */
+function TodayEntry() {
+  const day = today();
+  const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []);
+  return (
+    <>
+      {rows.length > 0 && (
+        <ul class="fr-wlist">
+          {rows.map((e) => (
+            <li key={e.key} class="fr-wrow">
+              <a href={href(entryPath(e.key))}>
+                <span class="fr-wrow__title">{entryTitle(e)}</span>
+                <span class="fr-rows__meta">{t('frame.journal.words', { n: e.words ?? 0 })}{e.status === 'Draft' ? ` · ${t('frame.journal.draft')}` : ''}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" class="fr-btn" onClick={() => newEntry(day)}><Icon name="plus" />{rows.length ? t('frame.home.journalMore') : t('frame.home.journalStart')}</button>
+    </>
+  );
+}
+
 function Saved() {
   const rows = /** @type {any[]} */ (useQuery('saved.recent', { done: false, limit: 5 }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.saved.empty')}</p>;
@@ -411,6 +454,8 @@ export function WidgetBody({ w, lastLooked }) {
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
     case 'saved': return <Saved />;
     case 'people': return <People />;
+    case 'onthisday': return <OnThisDayWidget />;
+    case 'journal': return <TodayEntry />;
     case 'bytag': return <ByTag />;
     case 'notes': return <Notes />;
     case 'bycat': return <ByCategory />;
@@ -433,7 +478,10 @@ function useHidden() {
   const a = useAttention();
   // From people you follow: only once you follow someone whose work is here.
   const people = /** @type {any[]} */ (useQuery('home.people').result.value ?? []);
-  return (/** @type {Placed} */ w) => (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length);
+  // On this day: only when you wrote about this day in an earlier year, and the setting is on.
+  const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: today() }).result.value ?? []);
+  return (/** @type {Placed} */ w) => (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
+    || (w.type === 'onthisday' && (!otd.length || pref('journal.onThisDay') === false));
 }
 
 /** Saves this device's layout. @param {Placed[]} next */

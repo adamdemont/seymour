@@ -118,7 +118,8 @@ export function contextFor(db, itemId, { perGroup = 3 } = {}) {
 
   const count = people.reduce((/** @type {number} */ k, /** @type {any} */ p) => k + p.items.length, 0) + suggested.reduce((/** @type {number} */ k, /** @type {any} */ s) => k + s.items.length, 0)
     + linksOut.length + linksIn.length + alsoIn.length + sameSubject.length + tasks.length + (moments ? 1 : 0) + journal.length;
-  return { count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments, journal } };
+  const title = db.selectValue('SELECT Title FROM Items WHERE ID = ?', [itemId]);
+  return { title, count, people, suggested, mentions: { out: linksOut, in: linksIn }, alsoIn, sameSubject, yours: { tasks, moments, journal } };
 }
 
 /**

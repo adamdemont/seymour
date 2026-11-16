@@ -20,6 +20,7 @@ import { useQuery } from '../library.js';
 import { useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { CouldAdd, TaskFromWords, addTaskFromWords } from '../SearchAdd.jsx';
+import { dayWords, entryTitle, entryPath, excerptOf } from '../journal.js';
 
 const MORE = 50;
 
@@ -263,7 +264,7 @@ export function SearchScreen() {
               ))}
             </ul>
           )}
-          {!r.items.length && (
+          {!r.items.length && !r.notes.length && !r.tasks.length && !(r.journal ?? []).length && (
             <Empty title={t('frame.search.none')} text={r.query.unread ? t('frame.search.noneUnread') : r.query.after != null || r.query.before != null ? t('frame.search.noneDates') : t('frame.search.noneText')} />
           )}
           {limit <= r.items.length && <button type="button" class="fr-btn" onClick={() => setLimit(limit + MORE)}>{t('frame.search.more')}</button>}
@@ -288,6 +289,22 @@ export function SearchScreen() {
               <ul class="fr-rows">
                 {r.tasks.map((/** @type {any} */ x) => (
                   <li key={x.key} class="fr-rows__row"><a class="fr-sres__link" href={href(`/tasks/${encodeURIComponent(x.key)}`)}><span class="fr-sres__title"><Marked text={x.title} terms={terms} /></span></a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(r.journal ?? []).length > 0 && (
+            <section class="fr-saved__part" aria-labelledby="fr-search-journal">
+              <h2 class="fr-label" id="fr-search-journal">{t('frame.section.journal')} <span class="fr-muted">{r.journal.length}</span></h2>
+              <ul class="fr-rows">
+                {r.journal.map((/** @type {any} */ e) => (
+                  <li key={e.key} class="fr-rows__row">
+                    <a class="fr-sres__link" href={href(entryPath(e.key))}>
+                      <span class="fr-sres__title"><Marked text={entryTitle(e)} terms={terms} /></span>
+                      <span class="fr-sres__context"><Marked text={excerptOf(e.body ?? '').slice(0, 200)} terms={terms} /></span>
+                      <span class="fr-rows__meta"><Icon name="journal" /> {dayWords(e.date)}{e.status === 'Draft' ? ` · ${t('frame.journal.draft')}` : ''}</span>
+                    </a>
+                  </li>
                 ))}
               </ul>
             </section>
