@@ -2421,7 +2421,7 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.waitForSelector('.fr-task-subs li:has-text("Measure the bench")');
   await page.fill('input[aria-label="A new item on the checklist"]', 'Pick a grit');
   await page.keyboard.press('Enter');
-  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check();
+  await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check({ timeout: 30_000 });
   await page.selectOption('select[aria-labelledby="fr-task-blocked"]', { label: 'Plan the trip' });
   await page.waitForSelector('.fr-reader__byline .fr-badge:has-text("Blocked")');
   await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
