@@ -9,7 +9,7 @@ to them is reviewed like any other.
 | File | What it is |
 | --- | --- |
 | [`tokens.json`](tokens.json) | The design system's tokens, exactly as the artifact holds them: 8 themes, 44 colors, 13 type styles in 4 groups, spacing, corners, the shadow and sizes, each with a note on where it's used |
-| [`themes.py`](themes.py) | The source: each theme's grounds and text colors, the accent, and the 14 feed types' colors (the 6 you chose and the hue and strength of the 8 new ones) |
+| [`themes.py`](themes.py) | The source: each theme's grounds and text colors, the accent, and the colors of the six section types (Articles, Social, Forums, Podcasts, Videos and Events) |
 | [`build_tokens.py`](build_tokens.py) | Works out every tone that has to change to stay legible, writes `tokens.json`, and fails if any pair falls short |
 | [`colorlib.py`](colorlib.py) | Contrast, OKLCH and the tone step: the nearest tone of a color's own hue that clears a floor |
 | [`usercolors.py`](usercolors.py) | The same tone step for colors people choose (categories, tags, log levels) |
