@@ -9,7 +9,7 @@ import { t } from '@core/catalog.js';
 import { TaskFromMoment } from './AddTask.jsx';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
-import { paintHighlights, selectionIn } from './reading.js';
+import { paintHighlights, selectionIn, rangeOf } from './reading.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 
@@ -31,6 +31,14 @@ export function ArticleMoments({ a, moments, text, html, focusNote, setFocusNote
   // Painted again whenever the highlights or the text change.
   useEffect(() => { paintHighlights(text(), moments); }, [moments, html]);
   useEffect(() => () => { paintHighlights(null, []); }, []);
+  // From Notes (#moment-<key>): the highlight brought into view, once its words are there.
+  useEffect(() => {
+    const want = /^#moment-(.+)$/.exec(location.hash)?.[1];
+    const m = want ? moments.find((x) => x.key === decodeURIComponent(want)) : null;
+    const r = m ? rangeOf(text(), m) : null;
+    const el = r?.startContainer.parentElement;
+    if (el) el.scrollIntoView({ block: 'center' });
+  }, [moments, html]);
 
   // The bar follows the selection.
   useEffect(() => {

@@ -64,6 +64,14 @@ export function paintHighlights(root, moments) {
   return ranges.length;
 }
 
+/** Where a highlight is in the text, as a range; null when its words aren't found. @param {Element | null} root @param {{ quote: string | null, anchor?: string | null }} m */
+export function rangeOf(root, m) {
+  if (!root || !m.quote) return null;
+  const { text, nodes } = flatten(root);
+  const i = find(text, { quote: m.quote, anchor: m.anchor ? JSON.parse(m.anchor) : null });
+  return i < 0 ? null : rangeOver(nodes, i, i + m.quote.length);
+}
+
 /** The words selected inside root, with a little before and after to find them again. @param {Element | null} root */
 export function selectionIn(root) {
   const sel = getSelection();

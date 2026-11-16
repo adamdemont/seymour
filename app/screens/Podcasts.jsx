@@ -13,7 +13,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
-import { current, playing, play, enqueue, dequeue, clock } from '../player.js';
+import { current, playing, play, playFrom, enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -259,6 +259,9 @@ export function EpisodeScreen() {
     );
   }
   const here = current.value?.key === e.key;
+  // From a bookmark in Notes, or a task made at a moment: ?t=<seconds>.
+  const asked = route.value.query.get('t');
+  const from = asked != null && Number.isFinite(Number(asked)) ? Math.max(0, Number(asked)) : null;
   const label = here && playing.value ? t('frame.player.pause') : e.progress && !e.readAt ? t('frame.podcasts.resume', { at: clock(e.progress) }) : t('frame.player.play');
   return (
     <article class="fr-screen fr-reader fr-episode" aria-labelledby="fr-title">
@@ -275,7 +278,8 @@ export function EpisodeScreen() {
         </div>
       </div>
       <div class="fr-toolbar">
-        <button type="button" class="fr-btn fr-btn--primary" onClick={() => play(e.key)}><Icon name={here && playing.value ? 'pause' : 'play'} />{label}</button>
+        {from != null && <button type="button" class="fr-btn fr-btn--primary" onClick={() => playFrom(e.key, from)}><Icon name="play" />{t('frame.notes.playFrom', { time: clock(from) })}</button>}
+        <button type="button" class={`fr-btn ${from == null ? 'fr-btn--primary' : ''}`} onClick={() => play(e.key)}><Icon name={here && playing.value ? 'pause' : 'play'} />{label}</button>
         <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'podcasts', seconds: e.duration ?? null }} />

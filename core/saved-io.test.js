@@ -29,3 +29,12 @@ test('CSV quotes what needs it; JSON reads back', () => {
   assert.equal(json.format, 'seymour-favorites');
   assert.deepEqual(json.favorites[0].tags, ['weekend', 'trip']);
 });
+
+test('notes as Markdown: a heading per thing, links back, quotes quoted, a bookmark at its time', async () => {
+  const { notesMarkdown } = await import('./saved-io.js');
+  const md = notesMarkdown([
+    { kind: 'Highlight', quote: 'The ring is a shell of gas', note: 'Look for it in June', createdAt: AT, itemTitle: 'Seeing the Ring Nebula', url: 'https://deepsky.example/ring', section: 'articles', sourceName: 'Deep Sky Notes', link: 'https://seymourfeeds.com/articles/item/a1#moment-m1' },
+    { kind: 'Bookmark', quote: null, note: null, atSeconds: 754, createdAt: AT, itemTitle: 'Episode 12', url: null, section: 'podcasts', sourceName: 'Night Sky', link: 'https://seymourfeeds.com/podcasts/item/p1?t=754' },
+  ]);
+  assert.equal(md, '# Notes from Seymour\n\n## Seeing the Ring Nebula\nArticles · Deep Sky Notes · [Original](https://deepsky.example/ring) · [In Seymour](https://seymourfeeds.com/articles/item/a1)\n\n> The ring is a shell of gas\nLook for it in June\n— Highlight, 2026-11-16\n\n## Episode 12\nPodcasts · Night Sky · [In Seymour](https://seymourfeeds.com/podcasts/item/p1)\n\n— Bookmark at [12:34](https://seymourfeeds.com/podcasts/item/p1?t=754), 2026-11-16\n');
+});

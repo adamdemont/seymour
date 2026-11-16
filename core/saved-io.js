@@ -92,3 +92,44 @@ function groupBySection(rows) {
   }
   return m;
 }
+
+/**
+ * @typedef {{ kind: string, quote?: string | null, note?: string | null, atSeconds?: number | null, createdAt: number, itemTitle?: string | null,
+ *   url?: string | null, section?: string | null, sourceName?: string | null, link: string }} Moment
+ * link: the moment in Seymour, as an absolute address.
+ */
+
+const clockOf = (/** @type {number} */ s) => {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = String(Math.floor(s % 60)).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+};
+
+/**
+ * Notes as Markdown (3.5.2): a heading per thing they're on, with links back to it and to
+ * Seymour; each quote as a quote, each note under it, its kind and date.
+ * @param {Moment[]} rows
+ */
+export function notesMarkdown(rows) {
+  const out = ['# Notes from Seymour', ''];
+  /** @type {Map<string, Moment[]>} */ const on = new Map();
+  for (const m of rows) {
+    const k = `${m.itemTitle ?? m.sourceName ?? ''}\u0000${m.url ?? ''}`;
+    on.set(k, [...(on.get(k) ?? []), m]);
+  }
+  for (const list of on.values()) {
+    const first = list[0];
+    out.push(`## ${first.itemTitle ?? first.sourceName ?? 'Notes'}`);
+    const about = [first.section ? (SECTION_NAMES[first.section] ?? first.section) : '', first.itemTitle ? first.sourceName : '', first.url ? `[Original](${first.url})` : '',
+      `[In Seymour](${first.link.replace(/#.*$/, '').replace(/\?t=\d+$/, '')})`].filter(Boolean).join(' · ');
+    out.push(about, '');
+    for (const m of list) {
+      if (m.quote) out.push(...m.quote.split('\n').map((l) => `> ${l}`));
+      if (m.note) out.push(m.note);
+      const at = m.atSeconds != null ? ` at [${clockOf(m.atSeconds)}](${m.link})` : '';
+      out.push(`— ${m.kind}${at}, ${day(m.createdAt)}`, '');
+    }
+  }
+  return out.join('\n');
+}

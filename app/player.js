@@ -52,6 +52,8 @@ let savedAt = 0;
 let lastSaved = -1;
 let markedPlayed = false;
 let resumeAt = 0;
+/** Where the next play starts, when it was asked for (a bookmark in Notes). */
+let startFrom = /** @type {number | null} */ (null);
 let viaRelay = false;
 
 // One tab plays at a time (0.1.4).
@@ -169,7 +171,8 @@ export async function play(key) {
   markedPlayed = !!p.readAt;
   lastSaved = -1;
   viaRelay = false;
-  time.value = resumeAt = startAt(p) || Number(showOptions(p).skipIntro) || 0;
+  time.value = resumeAt = startFrom ?? (startAt(p) || Number(showOptions(p).skipIntro) || 0);
+  startFrom = null;
   length.value = p.duration ?? 0;
   speed.value = speedFor(p);
   a.src = playable(p.audioUrl);
@@ -218,6 +221,13 @@ export async function bookmark(note = null) {
 export function toggle() {
   if (!audio || !current.value) return;
   if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+}
+
+/** Plays an episode from a time (a bookmark, a moment): the one playing goes there. @param {string} key @param {number} s */
+export async function playFrom(key, s) {
+  if (current.value?.key === key) { seek(s); if (!playing.value) toggle(); return; }
+  startFrom = s;
+  await play(key);
 }
 
 export function seek(/** @type {number} */ to) {
