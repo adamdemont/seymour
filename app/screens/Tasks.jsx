@@ -15,6 +15,7 @@ import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
+import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, snoozeChanges, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { repeatSentence } from '@core/task-repeat.js';
@@ -273,6 +274,7 @@ function viewNow() {
 }
 
 export function TasksScreen() {
+  useFromSaved((v) => { if (v.favorites) setTaskFilters({ list: 'favorites' }); });
   const at = days();
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';

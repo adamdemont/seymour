@@ -2748,10 +2748,71 @@ test('Favorites and Done: a section opened from Saved at its Favorites, Show don
   await context.close();
 });
 
+test('Saved: a tile per section opening its Favorites, Recent favorites with Done and Unfavorite, By tag and By category, the latest notes, Dusty, and the count', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/saved');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const set = (/** @type {string} */ k, /** @type {any} */ v) => lib('change', [
+    { o: 'put', t: 'Settings', k, v: { SettingValue: JSON.stringify(v), CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k, v: { SettingValue: JSON.stringify(v) } }]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-empty:has-text("Nothing saved yet")');
+  const task = store.addTask({ title: 'Clean the telescope', now: NOW });
+  const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
+  await lib('change', [...seed.changes, ...task.changes, ...store.favoriteTask(task.key, true, NOW), ...mark.changes,
+    ...store.favorite(seed.keys.a1, NOW - 3600_000), ...store.favorite(seed.keys.a3, NOW - 7200_000), ...store.favorite(seed.keys.e1, NOW - 60_000),
+    ...store.favorite(seed.keys.a2, NOW - 100 * DAY)]);
+  await page.waitForSelector('.fr-saved .fr-tile');
+  const tile = (/** @type {string} */ name) => page.locator('.fr-tile', { hasText: name }).first().innerText();
+  assert.match(await tile('Articles'), /3/);
+  assert.match(await tile('Events'), /1\s*Star party/);
+  assert.match(await tile('Tasks'), /1\s*Clean the telescope/);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^4 favorites across 2 sections · 0 done/);
+  // Recent favorites, newest first.
+  assert.deepEqual(await entries(page, '#fr-saved-recent + .fr-rows .fr-saved-row__title'), ['Star party', 'Seeing the Ring Nebula', 'On short sentences', 'Choosing an eyepiece']);
+  assert.match(await page.locator('.fr-saved-row', { hasText: 'Seeing the Ring Nebula' }).innerText(), /Articles\s+Deep Sky Notes · favorited .* · #weekend/);
+  // By tag, with its mix of sections; By category, rolled up to the top.
+  assert.match(await page.locator('[data-tag-tile]').innerText(), /#weekend\s*1\s*Articles/);
+  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Hobbies\s*2\s*Articles/);
+  assert.match(await page.locator('#fr-saved-cats + .fr-tiles').innerText(), /Local\s*1\s*Events/);
+  // The latest notes.
+  assert.match(await page.locator('.fr-note').innerText(), /The ring is a shell of gas\s*Highlight on Seeing the Ring Nebula · Articles/);
+  // Done in one tap: out of the list until Show done.
+  await page.locator('.fr-saved-row button[aria-label="Done: On short sentences"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#fr-saved-recent + .fr-rows li').length === 3);
+  await page.locator('.fr-head button', { hasText: 'Show done' }).click();
+  await page.waitForSelector('.fr-saved-row.is-done:has-text("On short sentences")');
+  assert.match(await page.locator('.fr-head__sub').innerText(), /3 favorites across 2 sections · 1 done/);
+  // The count beside Saved: favorites not done, then all.
+  const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sectionCounts', { now: Date.now(), todayEnd: new Date().setHours(24, 0, 0, 0) }).then((/** @type {any[]} */ r) => r.find((x) => x.section === 'saved')?.count ?? 0));
+  assert.equal(await count(), 3);
+  await set('saved.badge', 'all');
+  assert.equal(await count(), 4);
+  // Unfavorite from the menu, and Undo.
+  await page.locator('summary[aria-label="More for Star party"]').click();
+  await page.locator('details[open] .fr-menu__item', { hasText: 'Unfavorite' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Unfavorited “Star party”")');
+  await page.waitForFunction(() => !document.querySelector('.fr-saved-row[data-item] .fr-saved-row__title')?.textContent?.includes('Star party'));
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-saved-row:has-text("Star party")');
+  // Dusty, when it's on: favorited 100 days ago and not touched since.
+  assert.equal(await page.locator('#fr-saved-dusty').count(), 0);
+  await set('saved.dusty', true);
+  await page.waitForSelector('#fr-saved-dusty');
+  assert.deepEqual(await entries(page, '#fr-saved-dusty ~ .fr-rows .fr-saved-row__title'), ['Choosing an eyepiece']);
+  // A tile opens its section at Favorites; Tasks at its Favorites list.
+  await page.locator('.fr-tile', { hasText: 'Articles' }).first().click();
+  await page.waitForSelector('.fr-chip[aria-pressed="true"]:has-text("Favorites")');
+  await go('/saved');
+  await page.locator('.fr-tile', { hasText: 'Tasks' }).first().click();
+  await page.waitForSelector('.fr-tasks-table a:has-text("Clean the telescope")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2788,6 +2849,11 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
         }
+      }
+      if (path === '/saved') {
+        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
+        await page.waitForSelector('.fr-saved-row');
       }
       if (path === '/projects') {
         const lab = store.addProject({ name: 'Home lab', now: NOW });
