@@ -174,6 +174,14 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
 const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers'];
 
+/** A favorite as Saved's lists show it (R9): its section, source, tags and Why I saved it. */
+const SAVED_ROW = `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
+    s.Name AS sourceName,
+    (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+    (SELECT m.Note FROM Moments m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why
+  FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
+const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments'];
+
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
 export const QUERIES = {
   // ------------------------------------------------------------------ the Sections tab
@@ -198,7 +206,9 @@ export const QUERIES = {
         WHERE NOT i.InTrash AND e.Status <> 'Canceled' AND (
           (e.Recurrence IS NULL AND e.StartsAt >= ?1 AND e.StartsAt < ?1 + ${7 * DAY})
           OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?1 + ${7 * DAY}))
-      UNION ALL SELECT 'saved', coalesce(sum(OpenFavorites), 0) FROM TotalsSection
+      -- Saved: favorites not Done, or all of them (Settings, Sections, Saved).
+      UNION ALL SELECT 'saved', coalesce(sum(CASE coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'saved.badge'), 'notdone')
+        WHEN 'all' THEN Favorites ELSE OpenFavorites END), 0) FROM TotalsSection
       -- Tasks: due today or overdue, only overdue, or no count (Settings, Sections, Tasks).
       UNION ALL SELECT 'tasks', count(*) FROM Tasks WHERE ${OPEN_TASK} AND NOT IsSomeday AND ParentTaskID IS NULL
         AND DueAt < CASE coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'tasks.badge'), 'today')
@@ -910,6 +920,83 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A task's tags.
+  // ------------------------------------------------------------------ Saved (R9 step 2)
+  // The front door to your favorites (modules/saved.md 3.1): ?1 = the Done ones too.
+  'saved.summary': {
+    sql: `SELECT coalesce(sum(Favorites), 0) AS favorites, coalesce(sum(OpenFavorites), 0) AS open,
+        (SELECT count(*) FROM (SELECT DISTINCT Section FROM Items WHERE IsFavorite AND NOT InTrash)) AS sections
+      FROM TotalsSection`,
+    tables: ['TotalsSection', 'Items'],
+    bind: () => [],
+    shape: 'row',
+  },
+  'saved.sections': {
+    sql: `SELECT lower(i.Section) AS section, count(*) AS n, sum(i.ReadAt IS NULL) AS unread,
+        (SELECT j.Title FROM Items j WHERE j.Section = i.Section AND j.IsFavorite AND NOT j.InTrash AND (?1 OR j.DoneAt IS NULL) ORDER BY j.FavoritedAt DESC LIMIT 1) AS newest
+      FROM Items i WHERE i.IsFavorite AND NOT i.InTrash AND (?1 OR i.DoneAt IS NULL) GROUP BY i.Section`,
+    tables: ['Items'],
+    bind: (p) => [p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  'saved.tasks': {
+    sql: `SELECT count(*) AS n, (SELECT t2.Title FROM TaskFavorites f2 JOIN Tasks t2 ON t2.ID = f2.TaskID WHERE t2.TrashedAt IS NULL AND t2.Status NOT IN ('Done', 'Dropped')
+        ORDER BY f2.CreatedAt DESC LIMIT 1) AS newest
+      FROM TaskFavorites f JOIN Tasks t ON t.ID = f.TaskID WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')`,
+    tables: ['TaskFavorites', 'Tasks'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // A favorite as Saved's lists show it: Recent favorites, Dusty, a tag's or a category's.
+  'saved.recent': {
+    sql: `${SAVED_ROW} WHERE i.IsFavorite AND NOT i.InTrash AND (?1 OR i.DoneAt IS NULL) ORDER BY i.FavoritedAt DESC, i.ID DESC LIMIT ?2`,
+    tables: SAVED_TABLES,
+    bind: (p) => [p.done ? 1 : 0, p.limit ?? 10],
+    shape: 'rows',
+  },
+  // Untouched for 90 days (3.1.2): not favorited, read or played since ?1.
+  'saved.dusty': {
+    sql: `${SAVED_ROW} WHERE i.IsOpenFavorite AND NOT i.InTrash AND max(i.FavoritedAt, coalesce(i.ReadAt, 0), coalesce(i.ProgressAt, 0)) < ?1
+      ORDER BY i.FavoritedAt LIMIT 50`,
+    tables: SAVED_TABLES,
+    bind: (p) => [p.before ?? 0],
+    shape: 'rows',
+  },
+  'saved.tags': {
+    sql: `SELECT g.Key AS key, g.Name AS name, g.Color AS color, g.NoteDate AS date, count(*) AS n, group_concat(DISTINCT lower(i.Section)) AS sections
+      FROM ItemTags it JOIN Tags g ON g.ID = it.TagID JOIN Items i ON i.ID = it.ItemID
+      WHERE g.TrashedAt IS NULL AND i.IsFavorite AND NOT i.InTrash AND (?1 OR i.DoneAt IS NULL)
+      GROUP BY g.ID ORDER BY g.Position, g.Name COLLATE NOCASE`,
+    tables: ['ItemTags', 'Tags', 'Items'],
+    bind: (p) => [p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  'saved.categories': {
+    sql: `SELECT top.Key AS key, top.Name AS name, top.Color AS color, count(*) AS n, group_concat(DISTINCT lower(i.Section)) AS sections
+      FROM Items i JOIN CategoryTree ct ON ct.ID = i.CategoryShown JOIN Categories top ON top.ID = coalesce(ct.ShownParentID, ct.ID)
+      WHERE i.IsFavorite AND NOT i.InTrash AND (?1 OR i.DoneAt IS NULL) AND top.TrashedAt IS NULL
+      GROUP BY top.ID ORDER BY top.Position, top.Name COLLATE NOCASE`,
+    tables: ['Items', 'Categories'],
+    bind: (p) => [p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  // ------------------------------------------------------------------ Notes (3.5)
+  // Every Moment: a highlight, a bookmark, a note, Why I saved it, an account note; what
+  // it's on, to jump back. ?1 a section, ?2 a kind, ?3 words, ?4 how many.
+  'notes.list': {
+    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section, i.URL AS url,
+        s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName,
+        (SELECT group_concat(g.Name, ', ') FROM MomentTags mt JOIN Tags g ON g.ID = mt.TagID WHERE mt.MomentID = m.ID AND g.TrashedAt IS NULL) AS tags,
+        count(*) OVER () AS shown
+      FROM Moments m LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)
+        AND (?1 IS NULL OR lower(coalesce(i.Section, s.Section)) = ?1) AND (?2 IS NULL OR m.Kind = ?2)
+        AND (?3 IS NULL OR m.ID IN (SELECT rowid FROM MomentSearch WHERE MomentSearch MATCH ?3) OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
+      ORDER BY m.CreatedAt DESC, m.ID DESC LIMIT ?4`,
+    tables: ['Moments', 'Items', 'Sources', 'MomentTags', 'Tags'],
+    bind: (p) => [p.section || null, p.kind || null, p.fts || null, p.limit ?? 200],
+    shape: 'rows',
+  },
   // ------------------------------------------------------------------ favorites (R9)
   // An item's tags (the Tags and note fields on its page), its Why I saved it, and what
   // Offer Done needs to know.

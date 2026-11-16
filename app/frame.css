@@ -791,3 +791,22 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-favmore { flex-basis: 100%; order: 99; display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 8px 0 2px; }
 .fr-tagsfield { display: inline-flex; flex-direction: column; gap: 4px; flex: 1 1 220px; min-width: 0; }
 .fr-tagsfield__label { font-size: 0.8rem; color: var(--ink-2); font-weight: 600; }
+
+/* Saved (R9 step 2): tiles per section, tag and category; favorites as rows. */
+.fr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.fr-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: var(--radius-lg); color: var(--ink); text-decoration: none; min-width: 0; }
+.fr-tile:hover { border-color: var(--rule-strong); background: var(--surface-2); }
+.fr-tile.is-drop { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fr-tile__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.fr-tile__big { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+.fr-tile__sub { font-size: 0.8rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fr-saved__part { margin-top: 22px; }
+.fr-saved__parthead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fr-saved-row { flex-wrap: wrap; }
+.fr-saved-row__body, .fr-note__body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; }
+.fr-saved-row__title { font-weight: 600; display: inline-flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.fr-saved-row.is-done .fr-saved-row__title { font-weight: 400; color: var(--ink-2); }
+.fr-badge--section { margin-right: 2px; }
+.fr-note__text { overflow-wrap: anywhere; }
+.fr-note__text.is-quote { background: var(--accent-soft); color: var(--ink); padding: 0 3px; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.fr-note__pick { flex: none; width: 18px; height: 18px; }
