@@ -38,6 +38,7 @@ export const WIDGETS = [
   { type: 'counts', on: true, size: 3 },
   { type: 'newest', on: true, size: 2, filterable: true },
   { type: 'saved', on: true, size: 1 },
+  { type: 'people', on: true, size: 1 },
   { type: 'section-videos', on: true, size: 3, filterable: true },
   { type: 'section-podcasts', on: true, size: 2, filterable: true },
   { type: 'minutes', on: true, size: 1 },
@@ -72,7 +73,7 @@ export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
     attention: '/needs-attention', continue: '/podcasts', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
-    saved: '/saved', bytag: '/saved', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
+    saved: '/saved', bytag: '/saved', people: '/people', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
   })[w.type] ?? '/home';
 }
 
@@ -281,6 +282,12 @@ function Section({ w }) {
   return <ul class="fr-wlist">{rows.map((x) => <Row key={x.key} x={x} now={now} />)}</ul>;
 }
 
+function People() {
+  const rows = /** @type {any[]} */ (useQuery('home.people').result.value ?? []);
+  const now = Date.now();
+  return <ul class="fr-wlist">{rows.map((x) => <Row key={x.key} x={x} now={now} />)}</ul>;
+}
+
 function Saved() {
   const rows = /** @type {any[]} */ (useQuery('saved.recent', { done: false, limit: 5 }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.saved.empty')}</p>;
@@ -403,6 +410,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'counts': return <Counts />;
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
     case 'saved': return <Saved />;
+    case 'people': return <People />;
     case 'bytag': return <ByTag />;
     case 'notes': return <Notes />;
     case 'bycat': return <ByCategory />;
@@ -423,7 +431,9 @@ export function widgetName(w, filterName) {
 /** Needs attention shows only when something's wrong (1.1.1). */
 function useHidden() {
   const a = useAttention();
-  return (/** @type {Placed} */ w) => w.type === 'attention' && !a.count;
+  // From people you follow: only once you follow someone whose work is here.
+  const people = /** @type {any[]} */ (useQuery('home.people').result.value ?? []);
+  return (/** @type {Placed} */ w) => (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length);
 }
 
 /** Saves this device's layout. @param {Placed[]} next */

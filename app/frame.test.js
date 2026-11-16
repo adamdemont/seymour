@@ -3238,10 +3238,80 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   await context.close();
 });
 
+test('People and Context: Same person? for a name in two places, a person\'s page with a note and where they appear, Follow to Home, the Context panel beside an item and behind a button on a phone', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/people');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const site = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: 'https://field.example/feed', format: 'RSS', now: NOW });
+  const other = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Sky Weekly', address: 'https://weekly.example/feed', format: 'RSS', now: NOW });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
+  const essay = await store.storeFetched({ key: site.key, section: 'Articles' }, { externalId: 'f1', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - 3 * DAY }, NOW);
+  const staff = await store.storeFetched({ key: site.key, section: 'Articles' }, { externalId: 'f2', title: 'From the desk', author: 'Staff', publishedAt: NOW - 2 * DAY }, NOW);
+  const staff2 = await store.storeFetched({ key: other.key, section: 'Articles' }, { externalId: 'w0', title: 'This week', author: 'Staff', publishedAt: NOW - 2 * DAY }, NOW);
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
+    details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
+  const task = store.addTask({ title: 'Find the marsh trail', fromItemKey: essay.key, now: NOW });
+  await lib('change', [...site.changes, ...other.changes, ...show.changes, essay.change, staff.change, staff2.change, ep.change, ...task.changes]);
+
+  // A name in two places, a byline and a podcast guest: asked once; Staff never is.
+  await page.waitForSelector('.fr-people__ask:has-text("Is Priya Nair one person in these places?")');
+  assert.match(await page.locator('.fr-people__ask .fr-rows__meta').first().innerText(), /byline at Field Notes/);
+  assert.match(await page.locator('.fr-people__ask .fr-rows__meta').first().innerText(), /guest on Night Sky/);
+  assert.equal(await page.locator('.fr-people__ask').count(), 1, 'a generic byline is never asked about');
+  await page.locator('.fr-people__ask button', { hasText: 'Yes, the same person' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Linked Priya Nair")');
+  await page.waitForSelector('.fr-person-card:has-text("2 things in your library")');
+  assert.equal(await page.locator('.fr-people__ask').count(), 0);
+
+  // Follow: their work comes to Home.
+  await page.locator('.fr-person-card button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('.fr-person-card button[aria-pressed="true"]:has-text("Following")');
+  await go('/home');
+  await page.waitForSelector('.fr-widget:has(h2:has-text("From people you follow")) .fr-wrow__title:has-text("Listening for owls")');
+
+  // A person's page: where they appear, their things, a note kept.
+  await go('/people');
+  await page.locator('.fr-person-card__head', { hasText: 'Priya Nair' }).click();
+  await page.waitForSelector('h1:has-text("Priya Nair")');
+  await page.waitForSelector('.fr-person .fr-rows__row:has-text("byline at Field Notes")');
+  await page.waitForSelector('.fr-person .fr-rows__row:has-text("Podcast guest")');
+  await page.waitForSelector('.fr-person .fr-sres__title:has-text("Owls of the marsh")');
+  await page.locator('.fr-person__note textarea').fill('Writes about marsh birds');
+  await page.locator('.fr-person__note textarea').blur();
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('people.list', {}))?.length === 1 && (await /** @type {any} */ (window).seymour.library.query('people.item', { key: (await /** @type {any} */ (window).seymour.library.query('people.list', {}))[0].key }))?.note === 'Writes about marsh birds');
+
+  // Her byline turns up at another site: Maybe by, on the item's Context panel.
+  const later = await store.storeFetched({ key: other.key, section: 'Articles' }, { externalId: 'w1', title: 'Herons at first light', author: 'Priya Nair', publishedAt: NOW - 3600_000 }, NOW);
+  await lib('change', [later.change]);
+  await go(`/articles/item/${encodeURIComponent(later.key)}`);
+  await page.waitForSelector('aside.fr-ctx:has-text("Maybe by")');
+  await page.locator('aside.fr-ctx .fr-ctx__person:has-text("Is this Priya Nair?") button', { hasText: 'Yes' }).click();
+  await page.waitForSelector('aside.fr-ctx #fr-ctx-people');
+  await page.waitForSelector('aside.fr-ctx .fr-ctx__title:has-text("Listening for owls")');
+  assert.equal(await page.locator('aside.fr-ctx:has-text("Maybe by")').count(), 0);
+
+  // The first essay's panel: Also by them, and Yours (the task made from it); a person's name opens their page.
+  await go(`/articles/item/${encodeURIComponent(essay.key)}`);
+  await page.waitForSelector('aside.fr-ctx #fr-ctx-yours');
+  await page.waitForSelector('aside.fr-ctx .fr-ctx__title:has-text("Find the marsh trail")');
+  await page.waitForSelector('aside.fr-ctx .fr-ctx__title:has-text("Herons at first light")');
+  await page.locator('aside.fr-ctx a.fr-link', { hasText: 'Priya Nair' }).click();
+  await page.waitForSelector('h1:has-text("Priya Nair")');
+
+  // On a phone: a Context button with its count, opening a sheet.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await go(`/articles/item/${encodeURIComponent(essay.key)}`);
+  await page.locator('button.fr-ctx__open').click();
+  await page.waitForSelector('dialog.fr-sheet[open] .fr-ctx__title:has-text("Find the marsh trail")');
+  assert.equal(await page.locator('aside.fr-ctx').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -3278,6 +3348,17 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
         }
+      }
+      if (path === '/people') {
+        // A person you have, and a name in two places to ask about.
+        const person = await store.answerPerson({ newPersonName: 'Rowan Hale', kind: 'Byline', value: 'Rowan Hale', answer: 'Yes', now: NOW });
+        const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: 'https://night.example/rss', format: 'RSS', now: NOW });
+        const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Listening for owls', publishedAt: NOW - DAY,
+          details: { AudioURL: 'https://night.example/1.mp3', People: [{ name: 'Priya Nair', role: 'guest' }] } }, NOW);
+        const essay = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pn', title: 'Owls of the marsh', author: 'Priya Nair', publishedAt: NOW - DAY }, NOW);
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...person.changes, ...show.changes, ep.change, essay.change]);
+        await page.waitForSelector('.fr-people__ask');
+        await page.waitForSelector('.fr-person-card');
       }
       if (path === '/saved/notes') {
         const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });

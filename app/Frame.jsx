@@ -45,6 +45,9 @@ const NotesScreen = lazyScreen(() => import('./screens/Notes.jsx').then((m) => m
 const ShareScreen = lazyScreen(() => import('./screens/Share.jsx').then((m) => m.ShareScreen));
 const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.HomeScreen));
 const CarScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.CarScreen));
+const PeopleScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PeopleScreen));
+const PersonScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PersonScreen));
+const ContextPanel = lazyScreen(() => import('./Context.jsx').then((m) => m.ContextPanel));
 const SearchScreen = lazyScreen(() => import('./screens/Search.jsx').then((m) => m.SearchScreen));
 const ProjectScreen = lazyScreen(() => import('./screens/Project.jsx').then((m) => m.ProjectScreen));
 const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen));
@@ -98,6 +101,8 @@ function Screen() {
     case 'projects': return <ProjectsScreen />;
     case 'savedNotes': return <NotesScreen />;
     case 'search': return <SearchScreen />;
+    case 'people': return <PeopleScreen />;
+    case 'person': return <PersonScreen />;
     case 'home': return <HomeScreen />;
     case 'car': return <CarScreen />;
     case 'share': return <ShareScreen key={route.value.query.toString()} />;
@@ -111,7 +116,9 @@ function Screen() {
     case 'source': return <SourceScreen />;
     case 'item': {
       const sec = route.value.params.section;
-      return sec === 'articles' ? <ReaderScreen /> : sec === 'podcasts' ? <EpisodeScreen /> : sec === 'videos' ? <VideoScreen /> : sec === 'events' ? <EventScreen /> : sec === 'forums' ? <ThreadScreen /> : sec === 'social' ? <PostScreen /> : <Soon />;
+      const page = sec === 'articles' ? <ReaderScreen /> : sec === 'podcasts' ? <EpisodeScreen /> : sec === 'videos' ? <VideoScreen /> : sec === 'events' ? <EventScreen /> : sec === 'forums' ? <ThreadScreen /> : sec === 'social' ? <PostScreen /> : <Soon />;
+      // Every item has its Context: beside it on a wide screen, behind a button otherwise.
+      return <div class="fr-withctx"><ContextPanel key={route.value.params.id} itemKey={route.value.params.id} />{page}</div>;
     }
     default: return <Soon />;
   }

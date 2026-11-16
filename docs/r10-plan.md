@@ -70,3 +70,30 @@ step 5, and nothing else merges while he tests.
 
 - The Journal (after Adam approves prototype round 4), with its own checkpoint.
 - The phone's home-screen widgets need the Android app (Prove).
+
+## As built
+
+- **Step 0** (#208): every screen is loaded on first use through `lazyScreen` (app/lazy.js),
+  and all of them a few seconds after the app opens. The first download went from 246 KB
+  to about 191 KB, and is about 193 KB with all of R10.
+- **Step 1** (#209): Search reads your library in the worker (db/v2/search.js, one
+  `search` call); dates in words come from `parseQuery`, a transcript hit carries its
+  second. Recent searches are a device preference (`search.recent`); Settings, Privacy has
+  the switch.
+- **Step 2** (#210): Did you mean comes from the library's own words (`ItemSearchVocab`,
+  an fts5vocab table) by edit distance. Shift+Enter makes a task through Tasks' quick add.
+  A section's search offers Search everything; a search is saved as a view.
+- **Step 3** (#211): Home's widgets read small queries (`home.*`), each opening its table;
+  Car mode is `/car`.
+- **Step 4** (#212): the layout is per device (`home.layout`); Copy to my other devices
+  writes a synced copy that each device offers once. The phone folds widgets to their
+  headers (`home.collapsed`).
+- **Step 5**: People (`/people`) lists everyone you've linked, with Same person? at the
+  top: a person you have whose name turns up somewhere new, and a name that turns up in
+  two places (a byline at two sites, a byline and a podcast guest), never a generic byline
+  such as Staff. Saying yes to a name makes the person and links both places; no remembers
+  both answers. A person's page has a note, where they appear (each place unlinkable),
+  and their things in your library. Follow brings their work to Home's From people you
+  follow, which shows only once there is some. The Context panel sits beside every item at
+  1280 pixels and wider, and behind a Context button with its count on anything narrower;
+  it reads one `context` call, and answers to Maybe by are given right there.
