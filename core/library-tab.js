@@ -369,6 +369,8 @@ export class Library {
   change(/** @type {LocalChange[]} */ changes) { return this.request('change', { changes }, { write: true }); }
   /** Columns that stay on this device. */
   deviceWrite(/** @type {{ table: string, key: string, values: Record<string, unknown> }[]} */ writes) { return this.request('deviceWrite', { writes }, { write: true }); }
+  /** This device's offline copies (OfflineCopies; never synced): put, set and del, as workers/library-ops.js takes them. */
+  offline(/** @type {any[]} */ writes) { return this.request('offline', { writes }, { write: true }); }
   /** The dates events happen on, worked out on this device (EventDates). */
   eventDates(/** @type {{ item: string, dates: [number, number | null][] }[]} */ writes) { return this.request('eventDates', { writes }, { write: true }); }
   /** A thread's posts as this device read them (ThreadPosts; never synced), each write replacing one thread's. */

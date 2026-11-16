@@ -1,7 +1,10 @@
-// Favorites out of Seymour (R9; modules/saved.md 3.4.2, 3.6): all of them, a section's or
-// a tag's, as a browser bookmarks file, Markdown, CSV or JSON. Each format opens in the
-// app it's for: a bookmarks file in any browser's Import bookmarks, Markdown in a notes app,
-// CSV in a spreadsheet, JSON back into Seymour or anything else.
+// Favorites in and out of Seymour (R9; modules/saved.md 3.4.2, 3.6). Out: all of them, a
+// section's or a tag's, as a browser bookmarks file, Markdown, CSV or JSON, each opening in
+// the app it's for. In: a browser's bookmarks file, or a Pocket, Instapaper, Raindrop or
+// Omnivore export (or Seymour's own JSON), read from the file alone, each link with its
+// title, date, tags and note; and a guess at each link's section, as the main Add guesses.
+
+import { readCsv } from './task-io.js';
 
 /**
  * @typedef {{ title: string, url?: string | null, section: string, sourceName?: string | null, favoritedAt: number, doneAt?: number | null,
@@ -132,4 +135,131 @@ export function notesMarkdown(rows) {
     }
   }
   return out.join('\n');
+}
+
+/** @typedef {{ url: string, title: string, savedAt: number | null, tags: string[], note: string | null }} ImportedLink */
+
+/** Folders every browser has, which aren't tags. */
+const ROOT_FOLDERS = new Set(['bookmarks bar', 'bookmarks toolbar', 'bookmarks menu', 'other bookmarks', 'mobile bookmarks', 'favorites bar', 'favorites', 'bookmarks', 'imported',
+  'articles', 'events', 'forums', 'social', 'podcasts', 'videos', 'unread', 'archive', 'starred', 'unsorted']);
+const unescape = (/** @type {string} */ s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+const isLink = (/** @type {string} */ u) => /^https?:\/\//i.test(u);
+/** A date from seconds, milliseconds or text. @param {unknown} v */
+function dateOf(v) {
+  if (v == null || v === '') return null;
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 0) return n < 1e11 ? n * 1000 : n;
+  const d = Date.parse(String(v));
+  return Number.isFinite(d) ? d : null;
+}
+const tagsIn = (/** @type {string | null | undefined} */ s, /** @type {RegExp} */ sep) => [...new Set((s ?? '').split(sep).map((g) => g.trim().replace(/^#/, '')).filter(Boolean))];
+
+/**
+ * A browser's bookmarks file (and Pocket's old HTML export): each link, its date, its TAGS,
+ * and the folder it's in as a tag (but not the browser's own folders).
+ * @param {string} html @returns {ImportedLink[]}
+ */
+export function readBookmarksHtml(html) {
+  /** @type {ImportedLink[]} */ const out = [];
+  /** @type {string[]} */ const folders = [];
+  const re = /<H3[^>]*>([\s\S]*?)<\/H3>|<\/DL>|<A\s([^>]*)>([\s\S]*?)<\/A>(?:\s*<DD>([^<]*))?/gi;
+  let pending = /** @type {string | null} */ (null);
+  for (const m of html.matchAll(re)) {
+    if (m[1] != null) { pending = unescape(m[1]); continue; }
+    if (m[0].toUpperCase() === '</DL>') { folders.pop(); continue; }
+    if (pending != null) { folders.push(pending); pending = null; }
+    const attrs = m[2];
+    const attr = (/** @type {string} */ name) => new RegExp(`\\b${name}="([^"]*)"`, 'i').exec(attrs)?.[1] ?? null;
+    const url = unescape(attr('HREF') ?? '');
+    if (!isLink(url)) continue;
+    const folder = folders.at(-1);
+    const tags = tagsIn(unescape(attr('TAGS') ?? ''), /,/);
+    if (folder && !ROOT_FOLDERS.has(folder.toLowerCase()) && !tags.includes(folder)) tags.push(folder);
+    out.push({ url, title: unescape(m[3].replace(/<[^>]+>/g, '')) || url, savedAt: dateOf(attr('ADD_DATE') ?? attr('time_added')), tags, note: m[4] ? unescape(m[4]) || null : null });
+  }
+  return out;
+}
+
+/** CSV rows as objects by lowercased header. @param {string} text */
+function csvObjects(text) {
+  const [head, ...rows] = readCsv(text);
+  const names = (head ?? []).map((h) => h.trim().toLowerCase());
+  return rows.filter((r) => r.some((c) => c.trim())).map((r) => Object.fromEntries(names.map((n, i) => [n, r[i] ?? ''])));
+}
+
+/**
+ * Which app an export file came from, and its links. Pocket (CSV: title, url, time_added,
+ * tags with |), Instapaper (CSV: URL, Title, Selection, Folder, Timestamp, Tags), Raindrop
+ * (CSV: title, note, excerpt, url, folder, tags, created), Omnivore (JSON: labels,
+ * savedAt), Seymour's own JSON, a browser's bookmarks file, or any CSV with a URL column.
+ * @param {string} text @returns {{ app: 'bookmarks' | 'pocket' | 'instapaper' | 'raindrop' | 'omnivore' | 'seymour' | 'csv', links: ImportedLink[] } | null}
+ */
+export function readSavedExport(text) {
+  const t = text.replace(/^\uFEFF/, '').trim();
+  if (/^<!DOCTYPE NETSCAPE-Bookmark-file/i.test(t) || /<DT>\s*<A\s/i.test(t) || /<a\s[^>]*time_added=/i.test(t)) return { app: /time_added=/i.test(t) ? 'pocket' : 'bookmarks', links: readBookmarksHtml(t) };
+  if (t.startsWith('{') || t.startsWith('[')) {
+    let data;
+    try { data = JSON.parse(t); } catch { return null; }
+    if (data?.format === 'seymour-favorites') {
+      return { app: 'seymour', links: (data.favorites ?? []).filter((/** @type {any} */ f) => isLink(f.url ?? '')).map((/** @type {any} */ f) => ({ url: f.url, title: f.title || f.url, savedAt: dateOf(f.favoritedAt), tags: Array.isArray(f.tags) ? f.tags : [], note: f.why ?? null })) };
+    }
+    const list = Array.isArray(data) ? data : null;
+    if (list && list.some((x) => x && typeof x === 'object' && 'url' in x)) {
+      return { app: 'omnivore', links: list.filter((x) => isLink(x?.url ?? '')).map((x) => ({ url: x.url, title: x.title || x.url, savedAt: dateOf(x.savedAt ?? x.createdAt),
+        tags: (x.labels ?? []).map((/** @type {any} */ l) => (typeof l === 'string' ? l : l?.name)).filter(Boolean), note: x.note ?? null })) };
+    }
+    return null;
+  }
+  const rows = csvObjects(t);
+  const has = (/** @type {string} */ c) => rows.length > 0 && c in rows[0];
+  if (!rows.length) return null;
+  if (has('time_added')) return { app: 'pocket', links: rows.filter((r) => isLink(r.url)).map((r) => ({ url: r.url, title: r.title || r.url, savedAt: dateOf(r.time_added), tags: tagsIn(r.tags, /\|/), note: null })) };
+  if (has('selection') && has('folder') && has('timestamp')) {
+    return { app: 'instapaper', links: rows.filter((r) => isLink(r.url)).map((r) => {
+      const tags = tagsIn((r.tags ?? '').replace(/^\[|\]$/g, '').replace(/"/g, ''), /,/);
+      if (r.folder && !ROOT_FOLDERS.has(r.folder.toLowerCase()) && !tags.includes(r.folder)) tags.push(r.folder);
+      return { url: r.url, title: r.title || r.url, savedAt: dateOf(r.timestamp), tags, note: r.selection || null };
+    }) };
+  }
+  if (has('excerpt') && has('folder') && has('created')) {
+    return { app: 'raindrop', links: rows.filter((r) => isLink(r.url)).map((r) => {
+      const tags = tagsIn(r.tags, /,/);
+      if (r.folder && !ROOT_FOLDERS.has(r.folder.toLowerCase()) && !tags.includes(r.folder)) tags.push(r.folder);
+      return { url: r.url, title: r.title || r.url, savedAt: dateOf(r.created), tags, note: r.note || null };
+    }) };
+  }
+  const col = ['url', 'link', 'address', 'href'].find(has);
+  if (!col) return null;
+  return { app: 'csv', links: rows.filter((r) => isLink(r[col])).map((r) => ({ url: r[col], title: r.title || r.name || r[col], savedAt: dateOf(r.created ?? r.date ?? r.added ?? r.favorited),
+    tags: tagsIn(r.tags, /[,;|]/), note: r.note || r['why i saved it'] || null })) };
+}
+
+/**
+ * Which section a link belongs in, from the link alone, as the main Add would put it: a
+ * video's page, a thread, a post on an open network; anything else an article.
+ * @param {string} address
+ * @returns {{ section: 'videos', platform: string, id: string } | { section: 'forums' } | { section: 'social', network: string, account: string } | { section: 'articles' }}
+ */
+export function guessSection(address) {
+  let u;
+  try { u = new URL(address); } catch { return { section: 'articles' }; }
+  const host = u.hostname.replace(/^(www|m|mobile)\./, '');
+  const path = u.pathname;
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const id = u.searchParams.get('v') ?? /^\/(?:shorts|live|embed)\/([\w-]{11})/.exec(path)?.[1];
+    if (id) return { section: 'videos', platform: 'YouTube', id };
+  }
+  if (host === 'youtu.be' && /^\/[\w-]{11}/.test(path)) return { section: 'videos', platform: 'YouTube', id: path.slice(1, 12) };
+  if (host === 'vimeo.com' && /^\/\d+/.test(path)) return { section: 'videos', platform: 'Vimeo', id: /^\/(\d+)/.exec(path)?.[1] ?? '' };
+  if (host === 'news.ycombinator.com' && path === '/item' && u.searchParams.get('id')) return { section: 'forums' };
+  if (host === 'lobste.rs' && /^\/s\/\w+/.test(path)) return { section: 'forums' };
+  if (/\/t\/[^/]+\/\d+/.test(path)) return { section: 'forums' }; // Discourse
+  if (/^\/questions\/\d+/.test(path) && /(stackoverflow\.com|stackexchange\.com|superuser\.com|serverfault\.com|askubuntu\.com)$/.test(host)) return { section: 'forums' };
+  if (host === 'bsky.app') {
+    const m = /^\/profile\/([^/]+)\/post\/\w+/.exec(path);
+    if (m) return { section: 'social', network: 'Bluesky', account: `@${m[1]}` };
+  }
+  const masto = /^\/@([\w.-]+)(?:@([\w.-]+))?\/(\d{6,})\/?$/.exec(path);
+  if (masto) return { section: 'social', network: 'Mastodon', account: `@${masto[1]}@${masto[2] ?? u.hostname}` };
+  return { section: 'articles' };
 }

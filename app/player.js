@@ -20,6 +20,7 @@ import { library } from './library.js';
 import { pref } from './prefs.js';
 import { fetchText } from './checker.js';
 import { offerDone } from './favorites.jsx';
+import { keptAudio } from './offline.js';
 
 /** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null, chaptersUrl: string | null, transcriptUrl: string | null, transcript: string | null }} Playing */
 /** @typedef {{ at: number, title: string, url: string | null, image: string | null }} Chapter */
@@ -175,7 +176,11 @@ export async function play(key) {
   startFrom = null;
   length.value = p.duration ?? 0;
   speed.value = speedFor(p);
-  a.src = playable(p.audioUrl);
+  // An episode kept on this device plays from there (Saved, Kept offline).
+  const kept = await keptAudio(key);
+  if (current.value?.key !== key) return;
+  a.src = kept ?? playable(p.audioUrl);
+  viaRelay = Boolean(kept);
   a.playbackRate = speed.value;
   waiting.value = true;
   metadata(p);

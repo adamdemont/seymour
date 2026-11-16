@@ -57,6 +57,24 @@ while he tests.
    - **Settings, Sections, Saved:** Show done by default, Offer Done when finished, Dusty,
      what the panel counts, the share sheet's default, and Kept offline.
 
+As built (November 16):
+
+- **Saved's settings came with the steps that use them** (Show done and Offer Done in step
+  1, Dusty and the count in step 2, the share sheet and Kept offline in step 5), all in
+  Settings, Sections.
+- **Kept offline is two switches:** a favorite article's whole text, and a favorite
+  episode's audio (both on). Pictures and a post's media aren't copied yet: Seymour doesn't
+  open without a connection until the Quality slice's service worker, and until then a
+  cached picture has nothing to show it. Threads keep the posts you read, as they always
+  have. Saved's Bring and take lists what each section keeps and how much.
+- **An episode kept plays from the device**, from the browser's cache, so it skips around
+  without the connection; a host that won't let the browser download it is read through
+  the relay.
+- **Bring and take** is on Saved (its header's Bring and take, and the empty Saved): import,
+  and Export of all favorites or one section's.
+- **Tags and Why I saved it save once.** Enter and then leaving the field saved twice,
+  making a new tag twice; a task's tags field (the same one) had it too.
+
 ## Decided here (Adam reviews later)
 
 - **The 30-day rule removes the tag, never the favorite** (modules/saved.md's check). The

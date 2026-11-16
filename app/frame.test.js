@@ -439,6 +439,20 @@ async function seedChanges() {
   };
 }
 
+/**
+ * Waits until an async check in the page is true. page.waitForFunction doesn't wait for a
+ * promise: it counts the promise itself as true.
+ * @param {any} page @param {(arg: any) => Promise<unknown>} fn @param {any} [arg] @param {{ timeout?: number }} [opts]
+ */
+async function until(page, fn, arg = null, { timeout = 15_000 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(fn, arg)) return;
+    if (Date.now() > end) throw new Error(`Timed out waiting for ${String(fn).slice(0, 160)}`);
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
 /** The page's accessibility problems, if any, named for where they were found. @param {any} page @param {string} label */
 async function axeFinds(page, label) {
   await page.addScriptTag({ content: AXE });
@@ -2726,8 +2740,10 @@ test('Favorites and Done: a section opened from Saved at its Favorites, Show don
   await page.keyboard.press('Enter');
   await page.fill(`input[aria-labelledby="fr-why-${seed.keys.a1}"]`, 'For the March trip');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 2, seed.keys.a1);
-  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.why', { key: k }))?.note === 'For the March trip', seed.keys.a1);
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 2, seed.keys.a1);
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.why', { key: k }))?.note === 'For the March trip', seed.keys.a1);
+  await page.waitForTimeout(300);
+  assert.equal((await lib('query', 'notes.list', { kind: 'Why I saved it' })).length, 1, 'Enter, then leaving the field, saves it once');
   // Unfavorited, Done goes with it; favorited again, it starts open.
   await page.locator('.fr-reader button[aria-pressed="true"]', { hasText: 'Favorite' }).click();
   await page.waitForSelector('.fr-reader button[aria-pressed="false"]:has-text("Favorite")');
@@ -2737,7 +2753,7 @@ test('Favorites and Done: a section opened from Saved at its Favorites, Show don
   await go(`/articles/item/${encodeURIComponent(seed.keys.a2)}`);
   await page.waitForSelector('[role="status"]:has-text("Done with “Choosing an eyepiece”? It stays a favorite.")');
   await page.locator('[role="status"] button', { hasText: 'Done' }).click();
-  await page.waitForFunction(async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.doneAt), seed.keys.a2);
+  await until(page, async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.doneAt), seed.keys.a2);
   // The other sections open at their Favorites from Saved too.
   for (const [path, label] of [['/podcasts', 'Favorites'], ['/videos', 'Favorites'], ['/events', 'Favorites'], ['/forums', 'Favorites'], ['/social', 'Favorites']]) {
     await go(`${path}?favorites=1`);
@@ -2835,7 +2851,7 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await page.fill('.fr-tagcard textarea', 'Camping, first week of March');
   await page.locator('.fr-tagcard input[type="date"]').focus();
   await page.fill('.fr-tagcard input[type="date"]', '2027-03-05');
-  await page.waitForFunction(async (k) => { const g = await /** @type {any} */ (window).seymour.library.query('saved.tag', { key: k }); return g?.note === 'Camping, first week of March' && g?.date; }, seed.keys.weekend);
+  await until(page, async (k) => { const g = await /** @type {any} */ (window).seymour.library.query('saved.tag', { key: k }); return g?.note === 'Camping, first week of March' && g?.date; }, seed.keys.weekend);
   await page.waitForSelector('.fr-head__sub:has-text("by Mar 5, 2027")');
   // Mixed, newest first, then your order with Move up.
   await page.locator('[role="radio"]', { hasText: 'Mixed, your order' }).click();
@@ -2874,10 +2890,10 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   }, [target, key]);
   await drop('[data-tag-tile]', seed.keys.a3);
   await page.waitForSelector('[role="status"]:has-text("Tagged #weekend")');
-  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 1, seed.keys.a3);
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 1, seed.keys.a3);
   await drop('.fr-panel a[data-section="saved"]', seed.keys.a2);
   await page.waitForSelector('[role="status"]:has-text("Added to your favorites")');
-  await page.waitForFunction(async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.favoritedAt), seed.keys.a2);
+  await until(page, async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.favoritedAt), seed.keys.a2);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -2937,10 +2953,71 @@ test('Notes: every moment in one list, searched and narrowed by section and kind
   await context.close();
 });
 
+test('Bring and take: a bookmarks file and a Pocket export become favorites in their sections, with tags and notes, once each; Export; the share sheet; an episode kept on the device', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/saved');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const set = (/** @type {string} */ k, /** @type {any} */ v) => lib('change', [
+    { o: 'put', t: 'Settings', k, v: { SettingValue: JSON.stringify(v), CreatedAt: Date.now() } }, { o: 'set', t: 'Settings', k, v: { SettingValue: JSON.stringify(v) } }]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-empty:has-text("Nothing saved yet")');
+  // A browser's bookmarks file: an article, a video, a thread and a post, in a folder that becomes a tag.
+  const html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p>\n<DT><H3>Bookmarks bar</H3>\n<DL><p>\n<DT><H3>Astronomy</H3>\n<DL><p>
+<DT><A HREF="https://deepsky.example/ring" ADD_DATE="1763294400">Seeing the Ring Nebula</A>\n<DD>For March
+<DT><A HREF="https://www.youtube.com/watch?v=abcdefghijk" ADD_DATE="1763294400">Night sky in 4K</A>
+<DT><A HREF="https://news.ycombinator.com/item?id=4242" ADD_DATE="1763294400">Ask HN: Telescopes?</A>
+<DT><A HREF="https://bsky.app/profile/ada.bsky.social/post/3kabc" ADD_DATE="1763294400">Ada on Bluesky</A>
+</DL><p>\n</DL><p>\n</DL><p>`;
+  await page.setInputFiles('.fr-saved-more input[type="file"]', { name: 'bookmarks.html', mimeType: 'text/html', buffer: Buffer.from(html) });
+  await page.waitForSelector('[role="status"]:has-text("Added 4 favorites from a bookmarks file.")');
+  await page.waitForSelector('.fr-saved .fr-tile:has-text("Videos")');
+  for (const [name, n] of [['Articles', 1], ['Videos', 1], ['Forums', 1], ['Social', 1]]) {
+    await page.waitForFunction(([nm, k]) => [...document.querySelectorAll('.fr-tile')].some((el) => el.textContent?.startsWith(String(nm)) && el.querySelector('.fr-tile__big')?.textContent === String(k)), [name, n]);
+  }
+  await page.waitForSelector('[data-tag-tile]:has-text("#Astronomy")');
+  assert.match(await page.locator('.fr-saved-row', { hasText: 'Seeing the Ring Nebula' }).innerText(), /#Astronomy · For March/);
+  // Pocket's export: the same article once, a new one added.
+  await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
+  const csv = 'title,url,time_added,tags,status\nRing,https://deepsky.example/ring,1763294400,space,unread\nComets,https://deepsky.example/comets,1763294400,space|weekend,unread\n';
+  await page.setInputFiles('.fr-saved-more input[type="file"]', { name: 'pocket.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.waitForSelector('[role="status"]:has-text("Added 1 favorite from Pocket. 1 was here already and is a favorite now.")');
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-tile')].some((el) => el.textContent?.startsWith('Articles') && el.querySelector('.fr-tile__big')?.textContent === '2'));
+  // Export them all as JSON.
+  const [file] = await Promise.all([page.waitForEvent('download'), (async () => { await page.locator('.fr-saved-more summary', { hasText: 'Export' }).click(); await page.locator('details[open] .fr-menu__item', { hasText: 'As JSON' }).click(); })()]);
+  const json = await new Promise((resolve) => { file.createReadStream().then((/** @type {any} */ st) => { let out = ''; st.on('data', (/** @type {any} */ c) => { out += c; }); st.on('end', () => resolve(out)); }); });
+  const got = JSON.parse(String(json));
+  assert.equal(got.favorites.length, 5);
+  assert.deepEqual(got.favorites.find((/** @type {any} */ f) => f.title === 'Comets').tags.sort(), ['space', 'weekend']);
+  // The share sheet: a link in the text, favorited and guessed.
+  await go('/share?title=Ring%20again&text=look%20at%20this%20https%3A%2F%2Fdeepsky.example%2Fcarina');
+  await page.waitForSelector('.fr-share :text("Kept as a favorite in Articles.")');
+  // Ask each time: a video's link, where it goes.
+  await set('saved.share', 'ask');
+  await go('/share?url=https%3A%2F%2Fyoutu.be%2Fzyxwvutsrqp&title=Comet%20timelapse');
+  await page.locator('.fr-share button', { hasText: 'Favorite in Videos' }).click();
+  await page.waitForSelector('.fr-share :text("Kept as a favorite in Videos.")');
+  await page.locator('.fr-share button', { hasText: 'Open it' }).click();
+  await page.waitForSelector('.fr-videopage h1:has-text("Comet timelapse")');
+  // An episode favorited is kept on this device, and let go when unfavorited.
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'k1', title: 'Owls at dusk', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await lib('change', [...show.changes, ep.change, ...store.favorite(ep.key, NOW)]);
+
+  await until(page, async () => ((await /** @type {any} */ (window).seymour.library.query('offline.summary')) ?? []).some((/** @type {any} */ r) => r.section === 'podcasts' && r.n === 1 && r.bytes > 1000), null, { timeout: 30_000 });
+  assert.ok((await lib('query', 'offline.audio', { key: ep.key }))?.path);
+  assert.ok((await lib('query', 'offline.audio', { key: ep.key }))?.path);
+  await go('/saved');
+  await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
+  await page.waitForSelector('.fr-saved-more li:has-text("Podcasts"):has-text("1 kept")');
+  await lib('change', store.favorite(ep.key, null));
+  await until(page, async () => !((await /** @type {any} */ (window).seymour.library.query('offline.summary')) ?? []).some((/** @type {any} */ r) => r.section === 'podcasts'), null, { timeout: 30_000 });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2983,10 +3060,13 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
         await page.waitForSelector('.fr-note');
       }
+      if (path.startsWith('/share')) await page.waitForSelector('.fr-share .fr-setcard');
       if (path === '/saved') {
         const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
         await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...store.favorite([seed.keys.a1, seed.keys.e1], NOW), ...store.done(seed.keys.e1, NOW), ...mark.changes]);
         await page.waitForSelector('.fr-saved-row');
+        await page.locator('.fr-head button', { hasText: 'Bring and take' }).click();
+        await page.waitForSelector('.fr-saved-more');
       }
       if (path === '/projects') {
         const lab = store.addProject({ name: 'Home lab', now: NOW });
