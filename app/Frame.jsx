@@ -43,6 +43,8 @@ const SavedScreen = lazyScreen(() => import('./screens/Saved.jsx').then((m) => m
 const SavedGroupScreen = lazyScreen(() => import('./screens/SavedGroup.jsx').then((m) => m.SavedGroupScreen));
 const NotesScreen = lazyScreen(() => import('./screens/Notes.jsx').then((m) => m.NotesScreen));
 const ShareScreen = lazyScreen(() => import('./screens/Share.jsx').then((m) => m.ShareScreen));
+const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.HomeScreen));
+const CarScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.CarScreen));
 const SearchScreen = lazyScreen(() => import('./screens/Search.jsx').then((m) => m.SearchScreen));
 const ProjectScreen = lazyScreen(() => import('./screens/Project.jsx').then((m) => m.ProjectScreen));
 const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen));
@@ -96,6 +98,8 @@ function Screen() {
     case 'projects': return <ProjectsScreen />;
     case 'savedNotes': return <NotesScreen />;
     case 'search': return <SearchScreen />;
+    case 'home': return <HomeScreen />;
+    case 'car': return <CarScreen />;
     case 'share': return <ShareScreen key={route.value.query.toString()} />;
     case 'saved': return route.value.params.tag || route.value.params.cat ? <SavedGroupScreen /> : <SavedScreen />;
     case 'project': return <ProjectScreen />;

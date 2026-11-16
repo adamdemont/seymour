@@ -3122,6 +3122,60 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await context.close();
 });
 
+test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const eps = await Promise.all([['h1', 'Owls at dusk', 1800], ['h2', 'Comets', 600]].map(([id, title, secs], i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: String(id), title: String(title), publishedAt: NOW - i * 3600_000, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: Number(secs) } }, NOW)));
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const late = store.addTask({ title: 'Return the library books', dueAt: today.getTime() - DAY, now: NOW });
+  const soon = store.addTask({ title: 'Clean the telescope', dueAt: today.getTime() + DAY, now: NOW });
+  const words = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'w5', title: 'A five-minute read', publishedAt: NOW - 600_000, details: { WordCount: 1100 } }, NOW);
+  await lib('change', [...seed.changes, ...show.changes, ...eps.map((e) => e.change), ...late.changes, ...soon.changes, words.change,
+    ...store.progress(eps[0].key, 600, NOW), ...store.queue(eps[1].key, 'a0', NOW)]);
+  // Its dates, as the checker writes them for a calendar's events.
+  await lib('eventDates', [{ item: seed.keys.e1, dates: [[NOW + 2 * DAY, NOW + 2 * DAY + 3600_000]] }]);
+  await page.waitForSelector('.fr-widget');
+  const widgets = () => entries(page, '.fr-widget__head h2');
+  // Needs attention isn't there: nothing's wrong.
+  await page.waitForSelector('.fr-widget h2:has-text("Continue")');
+  assert.ok(!(await widgets()).includes('Needs attention'));
+  // Continue: partway through, with the time left; Up next with its total.
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("20 min left in all")');
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Up next")) .fr-wsub:has-text("1 queued · about 10 min")');
+  // Tasks: overdue first, then the next few days; ticking one completes it.
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-widget:has(h2 a[href$="/tasks"]) .fr-wrow__title')].map((x) => x.textContent).join('|') === 'Return the library books|Clean the telescope');
+  await page.locator('input[aria-label="Complete Return the library books"]').check();
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-wrow__title')].some((x) => x.textContent === 'Return the library books'));
+  // Coming up: the star party, in two days.
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Coming up")) .fr-wrow__title:has-text("Star party")');
+  // I have N minutes: what fits in 10, then in 30.
+  const fits = () => entries(page, '.fr-widget:has(h2:has-text("I have")) .fr-wrow__title');
+  await page.locator('.fr-widget:has(h2:has-text("I have")) [role="radio"]', { hasText: '10 min' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-widget:has(h2) .fr-wrow__title')].some((x) => x.textContent === 'A five-minute read'));
+  assert.ok(!(await fits()).includes('Comets'), 'ten minutes: the five-minute read, and no room left for a ten-minute episode');
+  await page.locator('.fr-widget:has(h2:has-text("I have")) [role="radio"]', { hasText: '30 min' }).click();
+  await page.waitForSelector('.fr-widget:has(h2:has-text("I have")) .fr-wrow__title:text-is("Comets")');
+  // Section counts, and a widget's header opens its table.
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Section counts")) .fr-tile:has-text("Articles")');
+  await page.locator('.fr-widget__head a', { hasText: 'Up next' }).click();
+  await page.waitForSelector('.fr-upnext');
+  // Car mode: the player large.
+  await page.evaluate(() => { history.pushState(null, '', '/car'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-car__big', { hasText: 'Play Comets' }).click();
+  await page.waitForSelector('.fr-car__title:has-text("Comets")');
+  await page.waitForSelector('.fr-car__btn--main[aria-label="Pause"]');
+  // Something wrong: Needs attention comes first.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-widget h2:has-text("Needs attention")');
+  assert.equal((await widgets())[0], 'Needs attention');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

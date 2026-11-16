@@ -174,6 +174,13 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
 const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers'];
 
+/** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
+const WIDGET_FILTER = `(?1 IS NULL
+  OR (?1 LIKE 'cat:%' AND i.CategoryShown IN (SELECT c.ID FROM Categories c JOIN CategoryTree ct ON ct.ID = c.ID
+    WHERE c.Key = substr(?1, 5) OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = substr(?1, 5))))
+  OR (?1 LIKE 'tag:%' AND i.ID IN (SELECT it.ItemID FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE g.Key = substr(?1, 5)))
+  OR (?1 LIKE 'src:%' AND i.SourceID = (SELECT ID FROM Sources WHERE Key = substr(?1, 5))))`;
+
 /** A favorite as Saved's lists show it (R9): its section, source, tags and Why I saved it. */
 const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
     s.Name AS sourceName,
@@ -1086,6 +1093,89 @@ export const QUERIES = {
     tables: ['OfflineCopies', 'Items'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
+  },
+  // ------------------------------------------------------------------ Home (R10 step 3)
+  // Continue (1.1.2): episodes and videos you're partway through, with the time left.
+  'home.continue': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
+        coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.ReadAt IS NULL AND i.Progress > 0
+      ORDER BY coalesce(i.ProgressAt, 0) DESC LIMIT 8`,
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Newest (1.1.7): the latest from everything you follow but Events; ?1 a category, tag or
+  // source to keep to (a widget's filter: cat:key, tag:key, src:key).
+  'home.newest': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section <> 'Events' AND NOT i.InTrash AND ${WIDGET_FILTER}
+      ORDER BY i.PublishedAt DESC LIMIT ?2`,
+    tables: ['Items', 'Sources', 'ItemTags', 'Tags', 'Categories'],
+    bind: (p) => [p.filter || null, p.limit ?? 10],
+    shape: 'rows',
+  },
+  // A section's own widget (1.1.8): what's unread there, newest first (Events: what's next).
+  'home.section': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
+        coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress, ev.StartsAt AS startsAt
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN EventDetails ev ON ev.ItemID = i.ID
+      WHERE i.Section = ?3 AND NOT i.InTrash AND ${WIDGET_FILTER}
+        AND (CASE WHEN ?3 = 'Events' THEN ev.StartsAt >= ?4 AND ev.Status <> 'Canceled' ELSE i.IsUnread AND (?3 <> 'Videos' OR i.Kind <> 'Short') END)
+      ORDER BY CASE WHEN ?3 = 'Events' THEN ev.StartsAt ELSE -i.PublishedAt END LIMIT ?2`,
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'EventDetails', 'ItemTags', 'Tags', 'Categories'],
+    bind: (p) => [p.filter || null, p.limit ?? 5, p.section ?? 'Articles', p.now ?? 0],
+    shape: 'rows',
+  },
+  // Tasks (1.1.4): overdue, then today, then the next few days.
+  'home.tasks': {
+    sql: `SELECT ${TASK_ROW} FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID
+      WHERE t.TrashedAt IS NULL AND ${OPEN_T} AND t.ParentTaskID IS NULL AND NOT t.IsSomeday AND t.DueAt < ?1 AND (t.StartAt IS NULL OR t.StartAt <= ?2)
+      ORDER BY t.DueAt, t.Priority DESC LIMIT 8`,
+    tables: TASK_TABLES,
+    bind: (p) => [p.until ?? 0, p.now ?? 0],
+    shape: 'rows',
+  },
+  // By category (1.1.10): unread in each top category, everywhere.
+  'home.byCategory': {
+    sql: `SELECT top.Key AS key, top.Name AS name, top.Color AS color, sum(t.Unread) AS unread
+      FROM TotalsCategory t JOIN CategoryTree ct ON ct.ID = t.CategoryID JOIN Categories top ON top.ID = coalesce(ct.ShownParentID, ct.ID)
+      WHERE top.TrashedAt IS NULL GROUP BY top.ID HAVING sum(t.Unread) > 0 ORDER BY sum(t.Unread) DESC LIMIT 8`,
+    tables: ['TotalsCategory', 'Categories'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Stats (1.1.11): this week, arrived, read, listened and watched, and the time it took.
+  'home.stats': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE CreatedAt >= ?1 AND Section <> 'Events') AS arrived,
+        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section IN ('Articles', 'Forums', 'Social')) AS read,
+        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section = 'Podcasts') AS listened,
+        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section = 'Videos') AS watched,
+        (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.ReadAt >= ?1) / ${WPM} * 60
+          + (SELECT coalesce(sum(coalesce(e.DurationSeconds, v.DurationSeconds, 0)), 0) FROM Items i LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+             WHERE i.ReadAt >= ?1 AND i.Section IN ('Podcasts', 'Videos')) AS seconds,
+        (SELECT s.Name FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE i.CreatedAt >= ?1 GROUP BY s.ID ORDER BY count(*) DESC LIMIT 1) AS busiest`,
+    tables: ['Items', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails', 'Sources'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'row',
+  },
+  // I have N minutes (1.1.13): unread things that fit, each with its time (articles by
+  // their words, episodes and videos by what's left), shortest first.
+  'home.fits': {
+    sql: `SELECT * FROM (SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName,
+          CASE i.Section WHEN 'Articles' THEN (a.WordCount + ${WPM} - 1) / ${WPM} * 60
+            ELSE coalesce(e.DurationSeconds, v.DurationSeconds) - coalesce(i.Progress, 0) END AS seconds
+        FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+          LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+        WHERE i.IsUnread AND i.Section IN ('Articles', 'Podcasts', 'Videos') AND (i.Section <> 'Videos' OR i.Kind NOT IN ('Short', 'Upcoming', 'Live', 'Premiere')))
+      WHERE seconds > 0 AND seconds <= ?1 ORDER BY seconds LIMIT 40`,
+    tables: ['Items', 'Sources', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails'],
+    bind: (p) => [(p.minutes ?? 20) * 60],
+    shape: 'rows',
   },
   // ------------------------------------------------------------------ Search (R10)
   // Which of these addresses you follow already (Search's You could add says Following).
