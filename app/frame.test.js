@@ -3308,10 +3308,85 @@ test('People and Context: Same person? for a name in two places, a person\'s pag
   await context.close();
 });
 
+test('Journal: a first entry written, linked and tagged, in the timeline with On this day, searched, Drafts, the Calendar to a day, the Table; an empty entry goes; Trash and Undo', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/journal');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await lib('change', seed.changes);
+  // Empty: the first entry.
+  await page.waitForSelector('.fr-empty:has-text("Nothing written yet")');
+  await page.locator('.fr-empty button', { hasText: 'Write your first entry' }).click();
+  await page.waitForSelector('.fr-jpage');
+  await page.locator('input[aria-label="Title (optional)"]').fill('Seed swap');
+  await page.locator('.fr-jpage input[aria-label="Title (optional)"]').press('Enter');
+  await page.locator('textarea[aria-labelledby="fr-jentry-text"]').fill('The kids loved the **puppets**.\n\n- seeds\n- soup');
+  await page.locator('.fr-jpage [role="radio"]', { hasText: 'Draft' }).click();
+  await page.locator('.fr-jpage [role="radio"]', { hasText: 'Preview' }).click();
+  await page.waitForSelector('.fr-jbody__preview strong:has-text("puppets")');
+  await page.locator('.fr-jpage [role="radio"]', { hasText: 'Write' }).click();
+  // Link to…: the star party.
+  await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
+  await page.locator('dialog.fr-sheet[open] input[type="search"]').fill('star');
+  await page.locator('dialog.fr-sheet[open] .fr-jpick__row', { hasText: 'Star party' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Linked Star party")');
+  await page.waitForSelector('.fr-jpage .fr-jlink:has-text("Star party")');
+  await page.fill('input[aria-labelledby="fr-jentry-tags"]', 'family');
+  await page.keyboard.press('Enter');
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.tags', {})).length === 1);
+  // A year ago today, for On this day.
+  const d = new Date(); const ago = `${d.getFullYear() - 1}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const old = store.addJournalEntry({ date: ago, title: 'Star party at the point', body: 'Cold, worth it.', now: NOW });
+  await lib('change', old.changes);
+  // The timeline: today's heading, the entry with Draft, its link and tag; On this day above.
+  await go('/journal');
+  await page.waitForSelector('.fr-jday__head:has-text("Today")');
+  const card = page.locator('.fr-jday .fr-jentry', { hasText: 'Seed swap' });
+  await card.locator('.fr-badge:has-text("Draft")').waitFor();
+  await card.locator('.fr-jlink:has-text("Star party")').waitFor();
+  await card.locator('.fr-chip:has-text("#family")').waitFor();
+  await page.waitForSelector('.fr-jotd .fr-chip:has-text("1 year ago")');
+  await page.waitForSelector('.fr-jotd .fr-jentry__title:has-text("Star party at the point")');
+  assert.match(await page.locator('.fr-head__sub, .fr-screen__sub').first().innerText(), /2 entries · 1 draft/);
+  // Searched, and Drafts.
+  await page.locator('input[aria-label="Search the journal"]').fill('puppets');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-jday .fr-jentry').length === 1 && !document.querySelector('.fr-jotd'));
+  await page.locator('input[aria-label="Search the journal"]').fill('');
+  await page.locator('[role="radio"]', { hasText: 'Drafts' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-jday .fr-jentry__title')].map((x) => x.textContent).join('|') === 'Seed swap');
+  await page.locator('[role="radio"]', { hasText: 'All' }).click();
+  // The Calendar: today has a dot and opens the day.
+  await page.locator('[role="radio"]', { hasText: 'Calendar' }).click();
+  await page.locator('a.fr-jcal__day.has.is-today').click();
+  await page.waitForSelector('.fr-jday .fr-jentry__title:has-text("Seed swap")');
+  await page.waitForSelector('h1:has-text("' + new Date().toLocaleDateString(undefined, { weekday: 'long' }) + '")');
+  // The Table, by Words.
+  await go('/journal');
+  await page.locator('[role="radio"]', { hasText: 'Table' }).click();
+  await page.waitForSelector('.fr-jtable tbody tr');
+  await page.locator('.fr-jtable th button', { hasText: 'Words' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-jtable tbody tr th')?.textContent === 'Seed swap');
+  await page.locator('[role="radio"]', { hasText: 'Timeline' }).click();
+  // A new entry left empty goes.
+  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  await page.waitForSelector('.fr-jpage');
+  await go('/journal');
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.counts', {})).total === 2);
+  // Move to Trash, and Undo.
+  await page.locator('.fr-jentry__open', { hasText: 'Seed swap' }).click();
+  await page.locator('.fr-jpage button', { hasText: 'Move to Trash' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Entry moved to the Trash")');
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-jentry__title')].some((x) => x.textContent === 'Seed swap'));
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-jentry__title:has-text("Seed swap")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people']]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -3347,6 +3422,25 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
+        }
+      }
+      if (path === '/journal') {
+        // An entry today, linked and tagged, and one a year ago for On this day.
+        const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Items', key: seed.keys.a1 }], now: NOW });
+        const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
+        await page.waitForSelector('.fr-jotd');
+        if (width === 1280) {
+          // An entry's page, and Link to….
+          await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/journal/${encodeURIComponent(a.key)}`);
+          await page.waitForSelector('.fr-jpage .fr-jlink');
+          await page.locator('.fr-jpage button', { hasText: 'Link' }).click();
+          await page.waitForSelector('dialog.fr-sheet[open] .fr-jpick__row');
+          await page.addScriptTag({ content: AXE });
+          const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+          assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} journal entry: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          await page.keyboard.press('Escape');
         }
       }
       if (path === '/people') {

@@ -189,7 +189,30 @@ const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section,
 const SAVED_ROW = `SELECT ${SAVED_COLS} FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
 const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments'];
 
+// ------------------------------------------------------------------ the Journal (R12)
+// What an entry links to, as JSON: the table, the key, its name and section where it's on
+// this device (a link to something not here yet waits, nameless).
+const JOURNAL_LINK = `json_object('table', l.TargetTable, 'key', l.TargetKey,
+    'name', CASE l.TargetTable
+      WHEN 'Items' THEN (SELECT Title FROM Items WHERE Key = l.TargetKey)
+      WHEN 'People' THEN (SELECT Name FROM People WHERE Key = l.TargetKey AND TrashedAt IS NULL)
+      WHEN 'Tasks' THEN (SELECT Title FROM Tasks WHERE Key = l.TargetKey AND TrashedAt IS NULL)
+      WHEN 'Projects' THEN (SELECT Name FROM Projects WHERE Key = l.TargetKey AND TrashedAt IS NULL)
+      WHEN 'Sources' THEN (SELECT Name FROM Sources WHERE Key = l.TargetKey) END,
+    'section', CASE l.TargetTable
+      WHEN 'Items' THEN (SELECT lower(Section) FROM Items WHERE Key = l.TargetKey)
+      WHEN 'Sources' THEN (SELECT lower(Section) FROM Sources WHERE Key = l.TargetKey) END)`;
+// An entry as the timeline, On this day and the table show it.
+const JOURNAL_ROW = `j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, substr(j.Body, 1, 600) AS excerpt, length(j.Body) AS length,
+    CASE WHEN trim(j.Body) = '' THEN 0 ELSE length(trim(j.Body)) - length(replace(replace(replace(trim(j.Body), char(10), ' '), char(9), ' '), ' ', '')) + 1 END AS words,
+    c.Key AS categoryKey, c.Name AS category,
+    (SELECT group_concat(g.Name, ', ') FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID WHERE jt.EntryID = j.ID AND g.TrashedAt IS NULL) AS tags,
+    (SELECT json_group_array(${JOURNAL_LINK}) FROM JournalLinks l WHERE l.EntryID = j.ID AND l.LinkedAt IS NOT NULL) AS links`;
+const JOURNAL_TABLES = ['JournalEntries', 'JournalLinks', 'JournalTags', 'Tags', 'Categories', 'Items', 'People', 'Tasks', 'Projects', 'Sources'];
+
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
+
+
 export const QUERIES = {
   // ------------------------------------------------------------------ the Sections tab
   // The gray count beside each section (screens.md): unread in five content sections; in
@@ -1710,6 +1733,85 @@ export const QUERIES = {
       WHERE TrashedAt IS NULL AND (ExpiresAt IS NULL OR ExpiresAt > ?1) ORDER BY Phrase COLLATE NOCASE`,
     tables: ['MutedWords'],
     bind: (p) => [p.now ?? Date.now()],
+    shape: 'rows',
+  },
+
+  // ------------------------------------------------------------------ the Journal (R12)
+  // Entries newest day first: searched (JournalSearch), by status, one day, a tag, or a span of days.
+  'journal.list': {
+    sql: `SELECT ${JOURNAL_ROW}, count(*) OVER () AS shown
+      FROM JournalEntries j LEFT JOIN Categories c ON c.ID = j.CategoryID AND c.TrashedAt IS NULL
+      WHERE j.TrashedAt IS NULL AND (?1 IS NULL OR j.Status = ?1)
+        AND (?2 IS NULL OR j.ID IN (SELECT rowid FROM JournalSearch WHERE JournalSearch MATCH ?2))
+        AND (?3 IS NULL OR j.EntryDate = ?3)
+        AND (?4 IS NULL OR j.ID IN (SELECT jt.EntryID FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID WHERE g.Key = ?4))
+        AND (?6 IS NULL OR j.EntryDate >= ?6) AND (?7 IS NULL OR j.EntryDate <= ?7)
+      ORDER BY j.EntryDate DESC, j.CreatedAt DESC LIMIT ?5`,
+    tables: JOURNAL_TABLES,
+    bind: (p) => [p.status || null, p.fts || null, p.day || null, p.tag || null, p.limit ?? 200, p.from || null, p.to || null],
+    shape: 'rows',
+  },
+  // How many entries, and how many are drafts.
+  'journal.counts': {
+    sql: `SELECT count(*) AS total, coalesce(sum(Status = 'Draft'), 0) AS drafts FROM JournalEntries WHERE TrashedAt IS NULL`,
+    tables: ['JournalEntries'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // On this day (14.2.1): entries about the same month and day in earlier years, newest first.
+  'journal.onThisDay': {
+    sql: `SELECT ${JOURNAL_ROW}, CAST(substr(?1, 1, 4) AS INTEGER) - CAST(substr(j.EntryDate, 1, 4) AS INTEGER) AS yearsAgo
+      FROM JournalEntries j LEFT JOIN Categories c ON c.ID = j.CategoryID AND c.TrashedAt IS NULL
+      WHERE j.TrashedAt IS NULL AND substr(j.EntryDate, 6) = substr(?1, 6) AND j.EntryDate < ?1 ORDER BY j.EntryDate DESC LIMIT 10`,
+    tables: JOURNAL_TABLES,
+    bind: (p) => [p.today ?? ''],
+    shape: 'rows',
+  },
+  // The Calendar's month: each day you wrote, with how many entries.
+  'journal.days': {
+    sql: `SELECT EntryDate AS date, count(*) AS n FROM JournalEntries WHERE TrashedAt IS NULL AND EntryDate BETWEEN ?1 AND ?2 GROUP BY EntryDate`,
+    tables: ['JournalEntries'],
+    bind: (p) => [p.from ?? '', p.to ?? ''],
+    shape: 'rows',
+  },
+  'journal.item': {
+    sql: `SELECT j.Key AS key, j.Title AS title, j.Body AS body, j.EntryDate AS date, j.Status AS status, c.Key AS categoryKey,
+        j.TrashedAt AS trashedAt, j.CreatedAt AS createdAt, j.UpdatedAt AS updatedAt
+      FROM JournalEntries j LEFT JOIN Categories c ON c.ID = j.CategoryID WHERE j.Key = ?`,
+    tables: ['JournalEntries', 'Categories'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'journal.links': {
+    sql: `SELECT ${JOURNAL_LINK} AS link FROM JournalLinks l WHERE l.EntryID = (SELECT ID FROM JournalEntries WHERE Key = ?) AND l.LinkedAt IS NOT NULL ORDER BY l.CreatedAt`,
+    tables: ['JournalLinks', 'JournalEntries', 'Items', 'People', 'Tasks', 'Projects', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  'journal.tagsOf': {
+    sql: `SELECT g.Key AS key, g.Name AS name FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID WHERE jt.EntryID = (SELECT ID FROM JournalEntries WHERE Key = ?) AND g.TrashedAt IS NULL ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['JournalTags', 'Tags', 'JournalEntries'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // The tags on any entry, for the filter.
+  'journal.tags': {
+    sql: `SELECT g.Key AS key, g.Name AS name, count(*) AS n FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID JOIN JournalEntries j ON j.ID = jt.EntryID
+      WHERE g.TrashedAt IS NULL AND j.TrashedAt IS NULL GROUP BY g.ID ORDER BY g.Name COLLATE NOCASE`,
+    tables: ['JournalTags', 'Tags', 'JournalEntries'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  'journal.pick': {
+    sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i
+          WHERE NOT i.InTrash AND (?1 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?1)) ORDER BY i.PublishedAt DESC LIMIT 8)
+      UNION ALL SELECT * FROM (SELECT 'People', p.Key, p.Name, NULL, p.CreatedAt FROM People p WHERE p.TrashedAt IS NULL AND (?2 IS NULL OR p.Name LIKE ?2) ORDER BY p.Name LIMIT 4)
+      UNION ALL SELECT * FROM (SELECT 'Tasks', t.Key, t.Title, NULL, t.CreatedAt FROM Tasks t WHERE t.TrashedAt IS NULL AND (?2 IS NULL OR t.Title LIKE ?2) ORDER BY t.CreatedAt DESC LIMIT 4)
+      UNION ALL SELECT * FROM (SELECT 'Projects', p.Key, p.Name, NULL, p.CreatedAt FROM Projects p WHERE p.TrashedAt IS NULL AND (?2 IS NULL OR p.Name LIKE ?2) ORDER BY p.CreatedAt DESC LIMIT 3)
+      UNION ALL SELECT * FROM (SELECT 'Sources', s.Key, s.Name, lower(s.Section), s.CreatedAt FROM Sources s WHERE s.TrashedAt IS NULL AND (?2 IS NULL OR s.Name LIKE ?2) ORDER BY s.Name LIMIT 3)`,
+    tables: ['Items', 'People', 'Tasks', 'Projects', 'Sources'],
+    bind: (p) => [p.fts || null, p.like || null],
     shape: 'rows',
   },
 

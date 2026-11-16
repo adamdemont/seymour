@@ -37,6 +37,7 @@ export const DEVICE_DEFAULTS = {
   'home.timeOfDay': false, // Home: mornings Tasks and Coming up first, evenings Continue and Up next
   'home.collapsed': {}, // Home on a phone: the widgets folded to their header
   'home.sharedSeen': 0, // Home: the offered layout this device said yes or no to // Home: when you last left it, for Newest's "since you last looked"
+  'journal.view': 'timeline', // Journal: timeline, calendar or table on this device
   'search.recent': [], // Search: recent searches, newest first, on this device only (Settings, Privacy turns them off)
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
