@@ -1737,6 +1737,18 @@ test('Events by name finds a site and the calendar it links to; an RSS calendar\
   await context.close();
 });
 
+test('The main Add by name says so when blogs, shows and channels aren\'t answering, and still shows the calendars it found', { skip, timeout: 90_000 }, async () => {
+  const { page, context } = await open('/home');
+  // Seymour's server refusing the searches that use its keys (a pause, a limit, a missing key).
+  await context.route(/\/api\/svc\/(marginalia|podcastIndex|youtube)\//, (/** @type {any} */ route) => route.fulfill({ status: 429, contentType: 'application/json', body: '{"error":"slow_down"}' }));
+  await page.locator('button[aria-label="Add"]:visible').first().click();
+  await page.fill('dialog[open] input.fr-input', 'parkside library');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("Blogs, shows and channels by name aren’t answering right now")');
+  await page.waitForSelector('dialog[open] .fr-rows__meta:has-text("from Parkside Branch")');
+  await context.close();
+});
+
 test('The main Add by name finds calendars too, with everything else, and a site with no feed is looked on for one', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('button[aria-label="Add"]:visible').first().click();

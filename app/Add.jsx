@@ -270,7 +270,10 @@ export function AddSheet() {
         setNamed(n);
         const none = !n.sites.length && !n.shows.length && !n.channels.length && !n.forums.length && !n.people.length;
         // Calendars may still turn up: whether there's nothing at all is said when they're done.
-        if (!section && none) { setError(null); setPhase('idle'); return; }
+        // But when the searches through Seymour's server didn't answer, say so now, so only
+        // calendars coming back isn't taken for nothing else being there.
+        if (!section && none) { setError(n.answered ? null : 'searchPartDown'); setPhase('idle'); return; }
+        if (!section && !n.answered) { setError('searchPartDown'); setPhase('idle'); return; }
         // From Videos, a name is tried as a channel's handle: say so when there's none.
         setError(!none ? null : section === 'videos' ? 'noHandle' : !n.answered ? 'searchDown' : 'noNames');
         setPhase('idle');

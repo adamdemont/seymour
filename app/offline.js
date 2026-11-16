@@ -67,7 +67,7 @@ export async function keepFavorites(now = Date.now()) {
       for (const c of free) if (c.path) await cache.delete(c.path);
       await library.offline([{ o: 'del', ids: free.map((c) => c.id) }]);
     }
-    const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes }));
+    const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY }));
     for (const x of wanted) await keep(x);
   } catch (e) {
     console.error('Keeping favorites offline', e);
@@ -90,7 +90,9 @@ export function startKeeping() {
   let timer = 0;
   let soon = 0;
   let started = false;
-  const later = () => { clearTimeout(soon); soon = window.setTimeout(() => keepFavorites(), 3000); };
+  // At most every 20 seconds, however much changes (an import changes a lot at once).
+  let last = 0;
+  const later = () => { clearTimeout(soon); soon = window.setTimeout(() => { last = Date.now(); keepFavorites(); }, Math.max(3000, last + 20_000 - Date.now())); };
   const stop = effect(() => {
     if (!loaded.value || started) return;
     started = true;

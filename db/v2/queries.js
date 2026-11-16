@@ -1049,12 +1049,13 @@ export const QUERIES = {
         b.FullContent IS NOT NULL AS whole, length(coalesce(b.FullContent, b.Content, '')) AS textBytes
       FROM Items i LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID
       WHERE i.IsFavorite AND NOT i.InTrash AND (i.DoneAt IS NULL OR i.DoneAt >= ?1)
-        AND ((i.Section = 'Articles' AND ?3) OR (i.Section = 'Podcasts' AND e.AudioURL IS NOT NULL AND ?4))
+        -- An article favorited in the last 30 days (?5): an import of years of bookmarks isn't fetched all at once.
+        AND ((i.Section = 'Articles' AND ?3 AND i.FavoritedAt >= ?5) OR (i.Section = 'Podcasts' AND e.AudioURL IS NOT NULL AND ?4))
         AND NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = CASE i.Section WHEN 'Podcasts' THEN 'Audio' ELSE 'Text' END
           AND (o.Status = 'Done' OR o.UpdatedAt > ?2))
-      ORDER BY i.FavoritedAt DESC LIMIT 10`,
+      ORDER BY i.FavoritedAt DESC LIMIT 5`,
     tables: ['Items', 'ItemBodies', 'EpisodeDetails', 'OfflineCopies'],
-    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0],
+    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0, p.since ?? 0],
     shape: 'rows',
   },
   // Copies kept for a favorite that's no longer one, or Done more than 30 days ago (?1), or
