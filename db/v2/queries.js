@@ -1190,6 +1190,80 @@ export const QUERIES = {
     bind: (p) => [(p.minutes ?? 20) * 60],
     shape: 'rows',
   },
+  // ------------------------------------------------------------------ People (R10 step 5)
+  // Everyone you've linked: where they appear, and how much of theirs is in your library.
+  'people.list': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt,
+        (SELECT count(DISTINCT ip.ItemID) FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID WHERE ip.PersonID = p.ID AND NOT i.InTrash) AS items,
+        (SELECT group_concat(DISTINCT lower(i.Section)) FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID WHERE ip.PersonID = p.ID AND NOT i.InTrash) AS sections,
+        (SELECT group_concat(x.Kind, ',') FROM PersonIdentities x WHERE x.PersonID = p.ID AND x.Answer = 'Yes') AS kinds
+      FROM People p WHERE p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Same person? About someone you have: a place their name turns up that you haven't answered.
+  'people.questions': {
+    sql: `SELECT DISTINCT p.Key AS personKey, p.Name AS name, s.Kind AS kind, s.Value AS value, src.Key AS sourceKey, src.Name AS sourceName, lower(src.Section) AS section
+      FROM PersonSuggestions s JOIN People p ON p.ID = s.PersonID LEFT JOIN Sources src ON src.ID = s.SourceID
+      ORDER BY p.Name COLLATE NOCASE LIMIT 30`,
+    tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Same person? About no one yet: a name that turns up in two places (a byline at two
+  // sources, a byline and a podcast guest), never answered, never a generic byline.
+  'people.candidates': {
+    sql: `WITH places AS (
+        SELECT 'Byline' AS kind, i.AuthorKey AS value, i.Author AS name, i.SourceID AS sourceId, lower(i.Section) AS section
+          FROM Items i WHERE i.Author IS NOT NULL AND length(i.AuthorKey) > 4 AND instr(i.AuthorKey, ' ') > 0 AND NOT i.InTrash
+        UNION SELECT e.Role, e.NameKey, coalesce((SELECT j.value ->> 'name' FROM EpisodeDetails d, json_each(d.People) j
+            WHERE d.ItemID = e.ItemID AND lower(trim(j.value ->> 'name')) = e.NameKey LIMIT 1), e.NameKey), i.SourceID, 'podcasts'
+          FROM EpisodePeople e JOIN Items i ON i.ID = e.ItemID WHERE instr(e.NameKey, ' ') > 0
+      )
+      SELECT value, min(name) AS name, group_concat(DISTINCT section) AS sections, count(DISTINCT kind || '|' || coalesce(sourceId, 0)) AS places,
+        json_group_array(DISTINCT json_object('kind', kind, 'sourceKey', (SELECT s.Key FROM Sources s WHERE s.ID = places.sourceId),
+          'sourceName', (SELECT s.Name FROM Sources s WHERE s.ID = places.sourceId))) AS seen
+      FROM places
+      WHERE value NOT IN ('staff', 'admin', 'editor', 'editors', 'the editors', 'guest author', 'anonymous', 'unknown', 'team')
+        AND NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.Value = places.value)
+        AND NOT EXISTS (SELECT 1 FROM People p WHERE lower(trim(p.Name)) = places.value AND p.TrashedAt IS NULL)
+      GROUP BY value HAVING count(DISTINCT kind || '|' || coalesce(sourceId, 0)) >= 2
+      ORDER BY places DESC, value LIMIT 20`,
+    tables: ['Items', 'EpisodePeople', 'EpisodeDetails', 'PersonIdentities', 'People', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'people.item': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Note AS note, p.FollowedAt AS followedAt FROM People p WHERE p.Key = ? AND p.TrashedAt IS NULL`,
+    tables: ['People'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'people.identities': {
+    sql: `SELECT x.Key AS key, x.Kind AS kind, x.Value AS value, x.Answer AS answer, s.Key AS sourceKey, s.Name AS sourceName, lower(s.Section) AS section
+      FROM PersonIdentities x LEFT JOIN Sources s ON s.ID = x.SourceID WHERE x.PersonID = (SELECT ID FROM People WHERE Key = ?) ORDER BY x.Answer DESC, x.Kind, x.Value`,
+    tables: ['PersonIdentities', 'People', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  'people.items': {
+    sql: `SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
+      FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE ip.PersonID = (SELECT ID FROM People WHERE Key = ?1) AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?2`,
+    tables: ['PersonIdentities', 'People', 'Items', 'EpisodePeople', 'PostDetails', 'Sources'],
+    bind: (p) => [p.key ?? '', p.limit ?? 30],
+    shape: 'rows',
+  },
+  // Home's From people you follow: their newest, wherever it appeared.
+  'home.people': {
+    sql: `SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, p.Name AS sourceName
+      FROM People p JOIN ItemPeople ip ON ip.PersonID = p.ID JOIN Items i ON i.ID = ip.ItemID
+      WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 8`,
+    tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // ------------------------------------------------------------------ Search (R10)
   // Which of these addresses you follow already (Search's You could add says Following).
   'search.followed': {

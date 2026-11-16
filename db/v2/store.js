@@ -385,13 +385,15 @@ export const emptied = (/** @type {Record<string, string[]>} */ byTable) => Obje
  * person can be made in the same answer.
  * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel', value: string,
  *   sourceKey?: string | null, answer: 'Yes' | 'No', now: number }} a
- * @returns {Promise<{ personKey: string, changes: Change[] }>}
+ * @returns {Promise<{ personKey: string | null, changes: Change[] }>}
  */
 export async function answerPerson(a) {
   /** @type {Change[]} */
   const changes = [];
-  let personKey = a.personKey;
-  if (!personKey) {
+  let personKey = a.personKey ?? null;
+  // No about a name with no person yet (two places with the same name aren't one person): remembered, never asked again.
+  if (!personKey && a.answer === 'No') personKey = null;
+  else if (!personKey) {
     if (!a.newPersonName) throw new Error('An answer needs a person');
     personKey = randomKey();
     changes.push({ o: 'put', t: 'People', k: personKey, v: { Name: a.newPersonName.trim(), CreatedAt: a.now } });
@@ -404,7 +406,7 @@ export async function answerPerson(a) {
     { o: 'set', t: 'PersonIdentities', k, v: { PersonID: personKey, Answer: a.answer } });
   return { personKey, changes };
 }
-export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => [{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }];
+export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }]);
 
 /* ------------------------------------------------------------------ the taxonomy */
 

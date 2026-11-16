@@ -7,6 +7,7 @@ import { SPEC } from './sync-spec.js';
 import { rebuildTotals } from './totals.js';
 import { QUERIES } from './queries.js';
 import { searchLibrary } from './search.js';
+import { contextFor } from './context.js';
 
 const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
 // A snapshot leaves out this device's own tables: logs, offline copies, Undo, running
@@ -24,6 +25,10 @@ export const V2 = {
   // Search's (db/v2/search.js) and the Context panel's (db/v2/context.js).
   calls: {
     search: (/** @type {any} */ db, /** @type {any} */ p) => searchLibrary(db, String(p.text ?? ''), { limit: p.limit ?? 50, section: p.section ?? null }),
+    context: (/** @type {any} */ db, /** @type {any} */ p) => {
+      const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
+      return id == null ? null : contextFor(db, id, { perGroup: p.perGroup ?? 3 });
+    },
   },
   itemTotals: ['TotalsSection', 'TotalsSource', 'TotalsCategory', 'TotalsTag'],
   rebuildTotals,
