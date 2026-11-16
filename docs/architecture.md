@@ -538,8 +538,12 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 | Spelling | The spelling test over code, catalog and docs | US English |
 | Lists, search, changes | The measurement scripts at 100,000 items | Inside the Requirements' targets |
 
-Pull requests run these with GitHub Actions (`.github/workflows/ci.yml`, since Phase 3
-slice 0); each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
+Pull requests into main and pushes to main run these with GitHub Actions
+(`.github/workflows/ci.yml`, since Phase 3 slice 0). To keep inside the plan's included
+minutes, a slice's stacked pull requests don't each run them: the whole suite runs on the
+developer's side before every push, and once on GitHub on the stack's top branch (run by
+hand) before the slice merges; a newer push cancels a run still going, and a change that
+touches only Markdown runs nothing. Each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
 full device matrix. The code rules are `scripts/rules.test.js`; the budget is checked by
 `scripts/build.mjs`; the app's smoke test runs the build in Chromium under the real
 headers (`app/app.test.js`).

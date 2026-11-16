@@ -1,11 +1,21 @@
-# Every pull request and every push to main: the tests (including the browser ones in
+# Pull requests into main and pushes to main: the tests (including the browser ones in
 # Chromium), the types, the code rules, and the build with its 250 KB budget
-# (docs/architecture.md, "Checks on every change").
+# (docs/architecture.md, "Checks on every change"). A slice's stacked pull requests run
+# nothing on their own; the stack's top branch is run once by hand (Run workflow) before
+# the slice merges. A newer push cancels a run still going on the same branch, and a
+# change to Markdown alone runs nothing.
 name: Checks
 on:
   pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+concurrency:
+  group: checks-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-latest
