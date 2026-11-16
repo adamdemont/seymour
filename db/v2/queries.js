@@ -1802,6 +1802,16 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  // Export (14.3): entries with their whole text, all or the ones named.
+  'journal.export': {
+    sql: `SELECT j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, j.Body AS body,
+        (SELECT json_group_array(g.Name) FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID WHERE jt.EntryID = j.ID AND g.TrashedAt IS NULL) AS tags,
+        (SELECT json_group_array(${JOURNAL_LINK}) FROM JournalLinks l WHERE l.EntryID = j.ID AND l.LinkedAt IS NOT NULL) AS links
+      FROM JournalEntries j WHERE j.TrashedAt IS NULL AND (?1 IS NULL OR j.Key IN (SELECT value FROM json_each(?1))) ORDER BY j.EntryDate, j.CreatedAt`,
+    tables: JOURNAL_TABLES,
+    bind: (p) => [p.keys ? JSON.stringify(p.keys) : null],
+    shape: 'rows',
+  },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
   'journal.pick': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i

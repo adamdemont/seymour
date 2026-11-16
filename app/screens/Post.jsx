@@ -24,6 +24,7 @@ import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { conversationOf, editsOf } from '../social-reader.js';
 import { AddTaskButton } from '../AddTask.jsx';
+import { WriteAboutButton } from '../WriteAbout.jsx';
 import { connectedNetworks, actOn, ACTS, SocialRefused } from '../social-accounts.js';
 import { PostBadges, Counts, Pictures, Poll, LinkCard, Quoted, Warned, keepPost, accountPath } from './Social.jsx';
 
@@ -167,6 +168,7 @@ export function PostScreen() {
           <Icon name="check" />{x.readAt ? t('frame.thread.markUnread') : t('frame.thread.markRead')}
         </button>
         <AddTaskButton item={{ key: x.key, title: x.title, section: 'social' }} />
+        <WriteAboutButton item={{ key: x.key, title: x.title }} />
         {x.url && <a class="fr-btn fr-btn--quiet" href={x.url} {...out}><Icon name="ext" />{t('frame.post.openOn', { network })}</a>}
       </div>
       {!mine.length && <p class="sy-visually-hidden">{t('frame.post.actsHelp', { network })}</p>}

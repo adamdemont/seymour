@@ -12,6 +12,8 @@ import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
+import { WriteAboutButton } from './WriteAbout.jsx';
+import { dayWords, entryTitle, entryPath } from './journal.js';
 
 const wide = typeof matchMedia === 'function' ? matchMedia('(min-width: 1280px)') : null;
 
@@ -24,7 +26,7 @@ function useContext(key) {
     run();
     let soon = 0;
     const off = library.onChange((tables) => {
-      if (['People', 'PersonIdentities', 'Tasks', 'Moments', 'ItemTags', 'Items'].some((x) => tables.includes(x))) { clearTimeout(soon); soon = window.setTimeout(run, 400); }
+      if (['People', 'PersonIdentities', 'Tasks', 'Moments', 'ItemTags', 'Items', 'JournalEntries', 'JournalLinks'].some((x) => tables.includes(x))) { clearTimeout(soon); soon = window.setTimeout(run, 400); }
     });
     return () => { alive = false; off(); clearTimeout(soon); };
   }, [key]);
@@ -55,14 +57,15 @@ function Group({ id, title, children, n }) {
   );
 }
 
-/** The panel's groups. @param {{ c: any }} props */
-function Groups({ c }) {
+/** The panel's groups. @param {{ c: any, itemKey: string }} props */
+function Groups({ c, itemKey }) {
   const answer = async (/** @type {any} */ s, /** @type {'Yes' | 'No'} */ yes) => {
     const r = await store.answerPerson({ personKey: s.key, kind: s.kind, value: s.value, sourceKey: s.sourceKey ?? null, answer: yes, now: Date.now() });
     await library.change(r.changes);
   };
   const why = (/** @type {any} */ x) => (x.why === 'tag' && x.tag ? t('frame.context.tagged', { tag: x.tag }) : x.why === 'parent' ? t('frame.context.sameCategory') : x.why === 'category' ? t('frame.context.sameSub') : '');
-  if (!c.count) return <p class="fr-muted fr-ctx__none">{t('frame.context.none')}</p>;
+  const write = <div class="fr-toolbar fr-ctx__write"><WriteAboutButton item={{ key: itemKey, title: c.title ?? '' }} /></div>;
+  if (!c.count) return <><p class="fr-muted fr-ctx__none">{t('frame.context.none')}</p>{write}</>;
   return (
     <>
       <Group id="people" title={t('frame.context.people')} n={c.people.length}>
@@ -97,14 +100,18 @@ function Groups({ c }) {
       <Group id="subject" title={t('frame.context.subject')} n={c.sameSubject.length}>
         <ul class="fr-ctx__list">{c.sameSubject.map((/** @type {any} */ x) => <Row key={x.key} x={x} why={why(x)} />)}</ul>
       </Group>
-      <Group id="yours" title={t('frame.context.yours')} n={c.yours.tasks.length + (c.yours.moments ? 1 : 0)}>
+      <Group id="yours" title={t('frame.context.yours')} n={c.yours.tasks.length + (c.yours.moments ? 1 : 0) + c.yours.journal.length}>
         <ul class="fr-ctx__list">
+          {c.yours.journal.map((/** @type {any} */ e) => (
+            <li key={e.key} class="fr-ctx__row"><a href={href(entryPath(e.key))}><span class="fr-ctx__title"><Icon name="journal" /> {entryTitle({ title: e.title, excerpt: e.excerpt })}</span><span class="fr-rows__meta">{dayWords(e.date)}{e.status === 'Draft' ? ` · ${t('frame.journal.draft')}` : ''}</span></a></li>
+          ))}
           {c.yours.tasks.map((/** @type {any} */ x) => (
             <li key={x.key} class="fr-ctx__row"><a href={href(`/tasks/${encodeURIComponent(x.key)}`)}><span class="fr-ctx__title"><Icon name="tasks" /> {x.title}</span><span class="fr-rows__meta">{t(`frame.tasks.status.${x.status}`)}</span></a></li>
           ))}
           {c.yours.moments > 0 && <li class="fr-ctx__row"><a href={href(`/saved/notes`)}><span class="fr-ctx__title"><Icon name="articles" /> {t('frame.context.notes', { n: c.yours.moments })}</span></a></li>}
         </ul>
       </Group>
+      {write}
       <p class="fr-hint fr-ctx__foot">{t('frame.context.from')} <a class="fr-link" href={href('/people')}>{t('frame.people.title')}</a></p>
     </>
   );
@@ -128,7 +135,7 @@ export function ContextPanel({ itemKey }) {
     return (
       <aside class="fr-ctx" aria-labelledby="fr-ctx-title">
         <h2 class="fr-ctx__head" id="fr-ctx-title">{t('frame.context.title')} {c.count ? <span class="fr-muted fr-num">{c.count}</span> : null}</h2>
-        <Groups c={c} />
+        <Groups c={c} itemKey={itemKey} />
       </aside>
     );
   }
@@ -140,7 +147,7 @@ export function ContextPanel({ itemKey }) {
           <h2 class="fr-sheet__title" id="fr-ctx-sheet">{t('frame.context.title')}</h2>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={() => setOpen(false)}><Icon name="close" /></button>
         </div>
-        <div class="fr-sheet__body"><Groups c={c} /></div>
+        <div class="fr-sheet__body"><Groups c={c} itemKey={itemKey} /></div>
       </dialog>
     </>
   );

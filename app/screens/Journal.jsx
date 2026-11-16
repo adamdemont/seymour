@@ -6,7 +6,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
-import { useQuery } from '../library.js';
+import { journalMarkdown } from '@core/journal-io.js';
+import { library, useQuery } from '../library.js';
+import { download } from '../reading.js';
+import { useMenuDismiss } from '../ui.jsx';
 import { route, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
@@ -14,6 +17,33 @@ import { Icon } from '../Icon.jsx';
 import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath, newEntry } from '../journal.js';
 
 const VIEWS = ['timeline', 'calendar', 'table'];
+
+/** Entries as a Markdown file, all or the ones shown. @param {string[] | null} keys */
+async function exportEntries(keys) {
+  const rows = /** @type {any[]} */ (await library.query('journal.export', { keys }));
+  const md = journalMarkdown(rows.map((e) => ({
+    title: e.title, date: e.date, status: e.status, body: e.body,
+    tags: JSON.parse(e.tags ?? '[]'),
+    links: linksOf(e.links).map((l) => ({ name: l.name, url: new URL(linkPath(l), location.origin).href })),
+  })));
+  download(`seymour-journal-${today()}.md`, md, 'text/markdown');
+}
+
+/** Export: every entry, or the ones shown. @param {{ shown: string[] | null }} props */
+function ExportMenu({ shown }) {
+  const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  useMenuDismiss(ref);
+  const go = (/** @type {string[] | null} */ keys) => { if (ref.current) ref.current.open = false; exportEntries(keys); };
+  return (
+    <details class="fr-menu" ref={ref}>
+      <summary class="fr-btn">{t('frame.journal.export')}</summary>
+      <div class="fr-menu__body">
+        <button type="button" class="fr-menu__item" onClick={() => go(null)}>{t('frame.journal.exportAll')}</button>
+        {shown && <button type="button" class="fr-menu__item" onClick={() => go(shown)}>{t('frame.journal.exportShown', { n: shown.length })}</button>}
+      </div>
+    </details>
+  );
+}
 const STATUSES = ['', 'Draft', 'Final'];
 
 /** Its links as chips that open what they link to. @param {{ links: any[] }} props */
@@ -192,7 +222,10 @@ export function JournalScreen() {
   return (
     <div class="fr-screen fr-journal">
       <ScreenHead title={day ? dayWords(day) : t('frame.section.journal')} sub={sub} actions={(
-        <button type="button" class="fr-btn fr-btn--primary" onClick={() => newEntry(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>
+        <>
+          {0 < total && <ExportMenu shown={narrowed && rows.length ? rows.map((e) => e.key) : null} />}
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => newEntry(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>
+        </>
       )} />
       {day && <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>}
       {(0 < total || day) && (

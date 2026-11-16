@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { AddTaskButton } from '../AddTask.jsx';
+import { WriteAboutButton } from '../WriteAbout.jsx';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href } from '../router.js';
@@ -133,6 +134,7 @@ export function EventScreen() {
         {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
         {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
+        <WriteAboutButton item={{ key: e.key, title: e.title }} />
         <FavoriteBar x={e} change={change} words={[t('frame.event.favorite'), t('frame.event.favorited')]} />
       </div>
       {!past && e.status !== 'Canceled' && (

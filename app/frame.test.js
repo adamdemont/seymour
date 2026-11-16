@@ -3383,6 +3383,59 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await context.close();
 });
 
+test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const essay = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'jw', title: 'The Ring Nebula up close', publishedAt: NOW - 600_000,
+    content: '<p>The ring is a shell of gas thrown off by a dying star.</p><p>It glows for a few thousand years.</p>' }, NOW);
+  const d = new Date(); const ago = `${d.getFullYear() - 2}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const old = store.addJournalEntry({ date: ago, title: 'First light', body: 'The scope arrived.', now: NOW });
+  await lib('change', [...seed.changes, essay.change, ...old.changes]);
+  // Home: On this day, two years ago.
+  await page.waitForSelector('.fr-widget:has(h2:has-text("On this day")) .fr-wrow__title:has-text("First light")');
+  assert.match(await page.locator('.fr-widget:has(h2:has-text("On this day")) .fr-rows__meta').first().innerText(), /2 years ago/);
+  // The reader: select a sentence, then Write.
+  await go(`/articles/item/${encodeURIComponent(essay.key)}`);
+  await page.waitForSelector('.sy-item-text p');
+  await page.evaluate(() => {
+    const p = /** @type {Element} */ (document.querySelector('.sy-item-text p'));
+    const r = document.createRange(); r.selectNodeContents(p);
+    const sel = /** @type {Selection} */ (getSelection()); sel.removeAllRanges(); sel.addRange(r);
+  });
+  await page.locator('.fr-reader__bar button', { hasText: 'Write' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Draft started, linked to “The Ring Nebula up close”")');
+  await page.waitForSelector('.fr-jpage .fr-jlink:has-text("The Ring Nebula up close")');
+  assert.match(await page.locator('textarea[aria-labelledby="fr-jentry-text"]').inputValue(), /^> The ring is a shell of gas thrown off by a dying star\.\n\n$/);
+  await page.locator('textarea[aria-labelledby="fr-jentry-text"]').press('End');
+  await page.keyboard.type('Planetary nebulae are short-lived.');
+  await page.locator('input[aria-label="Title (optional)"]').fill('Nebula notes');
+  await page.locator('input[aria-label="Title (optional)"]').press('Enter');
+  // The article's Context: Yours lists the entry; Write about this is there too.
+  await go(`/articles/item/${encodeURIComponent(essay.key)}`);
+  await page.waitForSelector('aside.fr-ctx #fr-ctx-yours');
+  await page.waitForSelector('aside.fr-ctx .fr-ctx__title:has-text("Nebula notes")');
+  await page.waitForSelector('aside.fr-ctx button:has-text("Write about this")');
+  // Search: the Journal group.
+  await go('/search?q=planetary');
+  await page.waitForSelector('#fr-search-journal');
+  await page.waitForSelector('.fr-sres__title:has-text("Nebula notes")');
+  // Export every entry as Markdown.
+  await go('/journal');
+  await page.waitForSelector('.fr-jentry');
+  await page.locator('summary', { hasText: 'Export' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.fr-menu__item', { hasText: 'Every entry' }).click()]);
+  assert.match(file.suggestedFilename(), /^seymour-journal-\d{4}-\d{2}-\d{2}\.md$/);
+  const text = readFileSync(/** @type {string} */ (await file.path()), 'utf8');
+  assert.match(text, /## \d{4}-\d{2}-\d{2} · Nebula notes/);
+  assert.match(text, /> The ring is a shell of gas/);
+  assert.match(text, /- \[The Ring Nebula up close\]\(http/);
+  assert.ok(text.indexOf('First light') < text.indexOf('Nebula notes'), 'oldest first');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {

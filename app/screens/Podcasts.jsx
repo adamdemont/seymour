@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { AddTaskButton } from '../AddTask.jsx';
+import { WriteAboutButton } from '../WriteAbout.jsx';
 import { when, exact } from '@core/time.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
@@ -284,6 +285,7 @@ export function EpisodeScreen() {
         <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'podcasts', seconds: e.duration ?? null }} />
+        <WriteAboutButton item={{ key: e.key, title: e.title }} />
         <FavoriteBar x={e} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(e.key, e.readAt ? null : Date.now()))}>{e.readAt ? t('frame.podcasts.markUnplayed') : t('frame.podcasts.markPlayed')}</button>
         {e.url && <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.podcasts.page')}</a>}
