@@ -905,6 +905,14 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
+  // Task reminders (5.3.2): open tasks due in a window, with the minutes before their due time to remind.
+  'tasks.reminders': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.DueAt AS startsAt, t.Reminders AS reminders, t.DueHasTime AS dueHasTime FROM Tasks t
+      WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND t.Reminders IS NOT NULL AND t.DueAt BETWEEN ?1 AND ?2`,
+    tables: ['Tasks'],
+    bind: (p) => [p.from ?? 0, p.to ?? 0],
+    shape: 'rows',
+  },
   // Open tasks to choose from (Blocked by), all but this one.
   'tasks.pick': {
     sql: `SELECT t.Key AS key, t.Title AS title FROM Tasks t WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND t.Key <> ?

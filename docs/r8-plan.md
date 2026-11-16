@@ -121,9 +121,16 @@ merges, the checkpoint covers steps 1 to 4, and the Journal gets its own checkpo
   Favorites, and in Saved only when Saved gets its Tasks group (R9).
 - **A task is not an event.** The Calendar view shows tasks beside events, but a task
   never becomes an event or an occasion, and Add to calendar isn't offered on tasks.
-- **Reminders are this device's.** They fire on the device that's open, as Events'
-  reminders do. A reminder shown on one device isn't shown again on another, because the
-  notice it gave syncs.
+- **Reminders are this device's.** They fire on whichever device has Seymour open, as
+  Events' reminders do, and each device reminds once: what a device has shown is its own,
+  so a phone and a computer both open may each show it. A task due on a day with no time
+  counts its reminders from 9 AM. A reminder's notice offers Snooze (an hour later); the
+  first due date is kept and shown.
+- **A repeating task done makes the next one**, due on the rule's next date with its
+  checklist open again, its tags, reminders and favorite; the repeat moves to the new
+  task. From its due date, a task done late comes due after today, not in the past. From
+  completion is Seymour's own addition to the rule (X-FROM=COMPLETION), which other apps
+  reading an export ignore.
 - **The iCalendar subscription address waits.** A link a calendar app polls needs
   something always running to answer it, and Seymour runs nothing that holds your data.
   The iCalendar file export comes now. A subscription through your own cloud folder can
