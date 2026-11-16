@@ -17,6 +17,7 @@ import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, snoozeChanges, PRIORITIES, STATUSES } from '../tasks.js';
 import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
+import { clockOf } from '../AddTask.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -284,7 +285,9 @@ export function TaskScreen() {
       {(x.fromKey || x.sourceKey) && (
         <section class="fr-setcard" aria-labelledby="fr-task-from">
           <h2 class="fr-setcard__title" id="fr-task-from">{t('frame.tasks.from')}</h2>
-          {x.fromKey && <p><a class="fr-link" href={href(`/${x.fromSection}/item/${encodeURIComponent(x.fromKey)}`)}>{`${t(`frame.section.${x.fromSection}`)}: ${x.fromTitle}`}</a></p>}
+          {x.fromKey && <p><a class="fr-link" href={href(`/${x.fromSection}/item/${encodeURIComponent(x.fromKey)}${x.momentAt != null ? `?t=${Math.floor(x.momentAt)}` : ''}`)}>{`${t(`frame.section.${x.fromSection}`)}: ${x.fromTitle}`}</a>
+            {x.momentAt != null && <span class="fr-hint">{` · ${t('frame.addTask.at', { time: clockOf(x.momentAt) })}`}</span>}</p>}
+          {x.momentQuote && <blockquote class="fr-moment__quote">{x.momentQuote}</blockquote>}
           {x.sourceKey && <p class="fr-hint">{t('frame.tasks.fromRule', { name: x.sourceName })}</p>}
         </section>
       )}

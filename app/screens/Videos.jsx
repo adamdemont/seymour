@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { AddTaskButton } from '../AddTask.jsx';
 import { when, exact } from '@core/time.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
@@ -315,6 +316,7 @@ export function VideoScreen() {
       <div class="fr-toolbar">
         <button type="button" class="fr-btn" aria-pressed={!!v.queued} onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>{v.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={!!v.favoritedAt} onClick={() => library.change(store.favorite(v.key, v.favoritedAt ? null : Date.now()))}><Icon name="saved" />{t('frame.reader.favorite')}</button>
+        <AddTaskButton item={{ key: v.key, title: v.title, section: 'videos', seconds: v.videoDuration ?? null }} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(v.key, v.readAt ? null : Date.now()))}>{v.readAt ? t('frame.videos.markUnwatched') : t('frame.videos.markWatched')}</button>
         <a class="fr-btn fr-btn--quiet" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>
         {nextKey && <a class="fr-btn fr-btn--quiet" href={href(videoPath(nextKey))}>{t('frame.videos.next')}<Icon name="next" /></a>}

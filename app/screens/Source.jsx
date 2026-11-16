@@ -83,7 +83,7 @@ export function SourceScreen() {
   const checkNow = async () => {
     setChecking(true);
     await checkSource({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
-      errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, boards: options.boards ?? null }).catch(() => null);
+      errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0, boards: options.boards ?? null }).catch(() => null);
     setChecking(false);
   };
   const loadOlder = async () => {
@@ -178,6 +178,10 @@ export function SourceScreen() {
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.readOnArrival')}</span><span class="fr-setrow__help">{t('frame.source.readOnArrivalHelp')}</span></span>
           <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.readOnArrival} onChange={(e) => setRule('readOnArrival', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+        </label>
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.taskEach')}</span><span class="fr-setrow__help">{t('frame.source.taskEachHelp')}</span></span>
+          <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.taskEach} onChange={(e) => setRule('taskEach', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
         </label>
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.skip')}</span><span class="fr-setrow__help">{t('frame.source.skipHelp')}</span></span>

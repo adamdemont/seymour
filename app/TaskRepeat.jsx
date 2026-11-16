@@ -92,7 +92,7 @@ export function RepeatRow({ x }) {
         {which === 'custom' && (
           <span class="fr-task-custom">
             <label class="fr-task-inline">{t('frame.tasks.every')}
-              <input class="fr-input fr-task-num" type="number" min={1} max={99} value={p.interval} onChange={(e) => change({ interval: Math.max(1, Number(/** @type {HTMLInputElement} */ (e.currentTarget).value) || 1) })} />
+              <input class="fr-input fr-task-num" type="number" min={1} max={99} value={p.interval} onInput={(e) => { const n = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value); if (n >= 1) change({ interval: Math.min(99, Math.round(n)) }); }} />
             </label>
             <select class="fr-select" value={p.freq} aria-label={t('frame.tasks.unit')} onChange={(e) => change({ freq: /** @type {HTMLSelectElement} */ (e.currentTarget).value })}>
               {FREQS.map((f) => <option key={f} value={f}>{t(`frame.tasks.unit.${f}`, { n: p.interval })}</option>)}
@@ -117,7 +117,7 @@ export function RepeatRow({ x }) {
               <option value="count">{t('frame.tasks.ends.count')}</option>
               <option value="date">{t('frame.tasks.ends.date')}</option>
             </select>
-            {p.ends === 'count' && <input class="fr-input fr-task-num" type="number" min={1} max={999} value={p.count} aria-label={t('frame.tasks.times')} onChange={(e) => change({ count: Number(/** @type {HTMLInputElement} */ (e.currentTarget).value) || 1 })} />}
+            {p.ends === 'count' && <input class="fr-input fr-task-num" type="number" min={1} max={999} value={p.count} aria-label={t('frame.tasks.times')} onInput={(e) => { const n = Number(/** @type {HTMLInputElement} */ (e.currentTarget).value); if (n >= 1) change({ count: Math.round(n) }); }} />}
             {p.ends === 'date' && <input class="fr-input" type="date" value={p.until} aria-label={t('frame.tasks.endsOn')} onChange={(e) => change({ until: /** @type {HTMLInputElement} */ (e.currentTarget).value })} />}
           </span>
         )}

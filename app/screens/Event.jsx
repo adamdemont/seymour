@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { AddTaskButton } from '../AddTask.jsx';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href } from '../router.js';
@@ -130,6 +131,7 @@ export function EventScreen() {
         {directions ? <a class="fr-btn" href={directions} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.directions')}</a> : null}
         {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
         {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
+        <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(e.favoritedAt)} onClick={() => change(store.favorite(e.key, e.favoritedAt ? null : Date.now()))}>
           <Icon name="saved" />{e.favoritedAt ? t('frame.event.favorited') : t('frame.event.favorite')}
         </button>

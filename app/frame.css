@@ -771,3 +771,18 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-colors__one { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
 .fr-colors__one[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--canvas) inset; }
 .fr-project-tasks__head { justify-content: space-between; }
+/* Tasks from everything, Focus, Timeline (R8 step 4) */
+.fr-addtask { display: inline-flex; gap: 2px; flex-wrap: wrap; }
+.fr-focus { display: grid; gap: 10px; justify-items: start; padding: 28px 0; max-width: 640px; }
+.fr-focus__title { margin: 0; font: 600 clamp(1.4rem, 1.1rem + 1.4vw, 2rem)/1.2 var(--font-display); }
+.fr-timeline__weeks { display: grid; grid-template-columns: repeat(4, 1fr); margin-inline-start: 34%; font-size: 0.75rem; color: var(--muted); }
+.fr-timeline__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.fr-timeline__row { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 8px; }
+.fr-timeline__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.fr-timeline__track { position: relative; height: 12px; background: var(--surface-2); border-radius: 6px; display: block; }
+.fr-timeline__track i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.fr-timeline__track i.is-late { background: var(--warn); }
+.fr-today-plan { margin: 4px 0 8px; }
+.fr-menu__head { margin: 4px 8px 2px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fr-task-import { margin-top: 8px; }
+@media (max-width: 599px) { .fr-addtask__short { display: none; } }

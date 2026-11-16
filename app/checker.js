@@ -67,7 +67,7 @@ export function fetchText(job) {
 
 /* ------------------------------------------------------------------ one source */
 
-/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, boards?: string | string[] | null }} Due */
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, taskEach?: number | null, boards?: string | string[] | null }} Due */
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
@@ -189,6 +189,17 @@ export async function storeNew(source, feed, now = Date.now()) {
   // Its rule: what arrives is already read (6.5).
   if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
+  // Its rule: a task from each new item (5.2.6), off unless you turn it on.
+  if (/** @type {any} */ (source).taskEach && fresh.length) {
+    const { taskFor } = await import('./tasks.js');
+    const made = fresh.filter((c) => c.o === 'put' && c.t === 'Items').flatMap((c) => {
+      const v = /** @type {any} */ (c.v);
+      const base = taskFor({ title: v.Title, section: String(v.Section).toLowerCase(), words: v['ArticleDetails.WordCount'] ?? null,
+        seconds: v['EpisodeDetails.DurationSeconds'] ?? v['VideoDetails.DurationSeconds'] ?? null, startsAt: v['EventDetails.StartsAt'] ?? null });
+      return store.addTask({ title: base.title, estimateMinutes: base.estimateMinutes, dueAt: base.dueAt, fromItemKey: /** @type {string} */ (c.k), fromSourceKey: source.key, now }).changes;
+    });
+    for (let i = 0; i < made.length; i += BATCH) await library.change(made.slice(i, i + BATCH));
+  }
   // The posts a grouped feed brought, kept with what this device already had of each thread.
   if (grouped) await keepFeedPosts(source.key, grouped, clean).catch((e) => console.warn('Thread posts', e));
   // New or changed events: their dates.

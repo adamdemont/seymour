@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { TaskFromMoment } from '../AddTask.jsx';
 import { atTime } from '@core/media-text.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -125,8 +126,8 @@ function Transcript() {
   );
 }
 
-/** Bookmarks on what's playing: a time and a note; tap one to go there. @param {{ itemKey: string }} props */
-function Bookmarks({ itemKey }) {
+/** Bookmarks on what's playing: a time and a note; tap one to go there, or make it a task. @param {{ itemKey: string, title: string, section: string }} props */
+function Bookmarks({ itemKey, title, section }) {
   const list = /** @type {any[]} */ (useQuery('player.bookmarks', { key: itemKey }).result.value ?? []);
   if (!list.length) return null;
   return (
@@ -138,6 +139,7 @@ function Bookmarks({ itemKey }) {
             <button type="button" class="fr-btn fr-btn--quiet fr-num" onClick={() => seek(b.at)}>{clock(b.at)}</button>
             <input class="fr-input fr-bookmark__note" value={b.note ?? ''} placeholder={t('frame.player.bookmarkNote')} aria-label={t('frame.player.bookmarkNoteAt', { at: clock(b.at) })}
               onBlur={(e) => { const v = /** @type {HTMLInputElement} */ (e.currentTarget).value; if ((v.trim() || null) !== (b.note ?? null)) library.change(store.noteMoment(b.key, b.quote, v)); }} />
+            <TaskFromMoment item={{ key: itemKey, title, section }} moment={{ key: b.key, quote: b.quote, note: b.note, at: b.at }} label={t('frame.addTask.fromBookmark', { at: clock(b.at) })} />
             <button type="button" class="fr-iconbtn" aria-label={t('frame.player.removeBookmark', { at: clock(b.at) })} onClick={() => library.change(store.trash('Moments', b.key, Date.now()))}><Icon name="close" /></button>
           </li>
         ))}
@@ -218,7 +220,7 @@ export function PlayerScreen() {
         <a class="fr-btn fr-btn--quiet" href={href(`/${p.section}/item/${encodeURIComponent(p.key)}`)}>{t('frame.player.episodePage')}</a>
       </div>
       <Chapters />
-      <Bookmarks itemKey={p.key} />
+      <Bookmarks itemKey={p.key} title={p.title} section={p.section} />
       <Transcript />
       <UpNextList />
     </div>

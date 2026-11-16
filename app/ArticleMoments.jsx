@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { TaskFromMoment } from './AddTask.jsx';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { paintHighlights, selectionIn } from './reading.js';
@@ -99,6 +100,7 @@ function MomentRow({ m, a, focus, onFocused }) {
         onInput={(e) => setNote(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} onBlur={save} />
       <div class="fr-toolbar fr-moment__tools">
         {m.quote && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => copyQuote(m.quote, a)}>{t('frame.moments.copy')}</button>}
+        <TaskFromMoment item={{ key: a.key, title: a.title, section: 'articles' }} moment={m} label={t('frame.addTask.fromHighlight')} />
         <button type="button" class="fr-iconbtn" aria-label={t('frame.moments.remove')} onClick={remove}><Icon name="close" /></button>
       </div>
     </li>

@@ -18,6 +18,7 @@ import { Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { ArticleMoments } from '../ArticleMoments.jsx';
+import { AddTaskButton } from '../AddTask.jsx';
 import { exportArticle, download, fileName, speak } from '../reading.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
@@ -241,6 +242,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
         <div class="fr-toolbar">
           <button type="button" class={`fr-btn fr-btn--quiet ${a.favoritedAt ? 'is-on' : ''}`} aria-pressed={!!a.favoritedAt} onClick={favorite}><Icon name="saved" /><span class="fr-reader__label">{t('frame.reader.favorite')}</span></button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
+          <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} />
           {canSpeak && <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={listening} onClick={listen}><Icon name="speaker" /><span class="fr-reader__label">{listening ? t('frame.reader.stop') : t('frame.reader.listen')}</span></button>}
           {a.url && <a class="fr-btn fr-btn--quiet" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" /><span class="fr-reader__label">{t('frame.reader.open')}</span></a>}
         </div>
