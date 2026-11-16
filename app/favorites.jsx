@@ -52,8 +52,8 @@ export function useFromSaved(set, also = {}) {
  * @param {{ query: string, itemKey: string, tag: (item: string, tag: string, on: boolean, now: number) => any[], id: string, placeholder: string }} props
  */
 export function TagsField({ query, itemKey, tag, id, placeholder }) {
-  const mine = /** @type {any[]} */ (useQuery(query, { key: itemKey }).result.value ?? []);
-  const all = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const got = /** @type {any[] | undefined} */ (useQuery(query, { key: itemKey }).result.value);
+  const mine = got ?? [];
   const [text, setText] = useState('');
   // What was last saved: Enter then leaving the field would otherwise save twice, making a new tag twice.
   const saved = useRef('');
@@ -66,6 +66,9 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
     saved.current = text;
     const names = [...new Set(text.split(',').map((n) => n.trim().replace(/^#/, '')).filter(Boolean))];
     const now = Date.now();
+    // Read fresh: typed before the lists arrived, a tag that exists would otherwise be made again.
+    const all = /** @type {any[]} */ (await library.query('panel.tags'));
+    const mine = /** @type {any[]} */ (await library.query(query, { key: itemKey }));
     /** @type {any[]} */ const changes = [];
     const want = new Set();
     for (const name of names) {
@@ -78,7 +81,7 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
     if (changes.length) await library.change(changes);
   };
   return (
-    <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id}
+    <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id} disabled={got === undefined}
       onInput={(e) => { typing.current = true; setText(/** @type {HTMLInputElement} */ (e.currentTarget).value); }} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
   );
 }
