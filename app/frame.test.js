@@ -2741,6 +2741,7 @@ test('Favorites and Done: a section opened from Saved at its Favorites, Show don
   await page.fill(`input[aria-labelledby="fr-why-${seed.keys.a1}"]`, 'For the March trip');
   await page.keyboard.press('Enter');
   await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.tagsOf', { key: k })).length === 2, seed.keys.a1);
+  assert.deepEqual((await lib('query', 'panel.tags')).map((/** @type {any} */ g) => g.name).sort(), ['trip', 'weekend'], 'weekend is the one tag, not made again');
   await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('items.why', { key: k }))?.note === 'For the March trip', seed.keys.a1);
   await page.waitForTimeout(300);
   assert.equal((await lib('query', 'notes.list', { kind: 'Why I saved it' })).length, 1, 'Enter, then leaving the field, saves it once');
@@ -2820,7 +2821,7 @@ test('Saved: a tile per section opening its Favorites, Recent favorites with Don
   // Dusty, when it's on: favorited 100 days ago and not touched since.
   assert.equal(await page.locator('#fr-saved-dusty').count(), 0);
   await set('saved.dusty', true);
-  await page.waitForSelector('#fr-saved-dusty');
+  await page.waitForSelector('#fr-saved-dusty ~ .fr-rows .fr-saved-row__title');
   assert.deepEqual(await entries(page, '#fr-saved-dusty ~ .fr-rows .fr-saved-row__title'), ['Choosing an eyepiece']);
   // A tile opens its section at Favorites; Tasks at its Favorites list.
   await page.locator('.fr-tile', { hasText: 'Articles' }).first().click();
