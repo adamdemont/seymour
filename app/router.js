@@ -106,6 +106,6 @@ if (typeof addEventListener !== 'undefined') {
     if (!to.startsWith(BASE + '/') || to.startsWith('//') || PAGES.test(to.slice(BASE.length)) || a.getAttribute('target') === '_blank' || a.hasAttribute('download')) return;
     e.preventDefault();
     const url = new URL(to, location.href);
-    navigate(url.pathname.slice(BASE.length) + url.search);
+    navigate(url.pathname.slice(BASE.length) + url.search + url.hash);
   });
 }

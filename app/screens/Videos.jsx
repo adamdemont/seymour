@@ -302,6 +302,8 @@ export function VideoScreen() {
   }
   // After it: the next video in Up next, else the next in the list you came from.
   const upcoming = Boolean(v.startsAt) && Date.now() < v.startsAt;
+  const asked = route.value.query.get('t');
+  const from = asked != null && Number.isFinite(Number(asked)) ? Math.max(0, Number(asked)) : null;
   const nextInQueue = queue.find((x) => x.section === 'videos' && x.key !== v.key)?.key ?? null;
   const at = listed.value.indexOf(v.key);
   const nextKey = nextInQueue ?? (at >= 0 ? listed.value[at + 1] ?? null : null);
@@ -317,6 +319,7 @@ export function VideoScreen() {
         </p>
       </header>
       <div class="fr-toolbar">
+        {from != null && <button type="button" class="fr-btn fr-btn--primary" onClick={() => videoSeek(from)}><Icon name="play" />{t('frame.notes.playFrom', { time: clock(from) })}</button>}
         <button type="button" class="fr-btn" aria-pressed={!!v.queued} onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>{v.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <FavoriteBar x={v} />
         <AddTaskButton item={{ key: v.key, title: v.title, section: 'videos', seconds: v.videoDuration ?? null }} />

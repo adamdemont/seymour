@@ -2882,10 +2882,65 @@ test('A tag\'s favorites: by section and Mixed in your order, its note, date, op
   await context.close();
 });
 
+test('Notes: every moment in one list, searched and narrowed by section and kind; a tap goes back to it (a highlight, a time in an episode); Export as Markdown, all or ticked', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/saved/notes');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await page.waitForSelector('.fr-empty:has-text("No notes yet")');
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Owls at dusk', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  const marks = [
+    store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW - 3000 }),
+    store.addMoment({ kind: 'Bookmark', itemKey: ep.key, atSeconds: 12, now: NOW - 2000 }),
+    store.addMoment({ kind: 'Why I saved it', itemKey: seed.keys.a3, note: 'Short sentences for the newsletter', now: NOW - 1000 }),
+  ];
+  await lib('change', [...seed.changes, ...show.changes, ep.change, ...marks.flatMap((m) => m.changes)]);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 3);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /^3 moments/);
+  assert.deepEqual(await entries(page, '.fr-note__text'), ['Short sentences for the newsletter', 'Bookmark at 0:12', 'The ring is a shell of gas']);
+  assert.match(await page.locator('.fr-note', { hasText: 'shell of gas' }).innerText(), /Highlight on Seeing the Ring Nebula · Articles · .* · Look for it in June/);
+  // Search covers the quote, the note and what it's on.
+  await page.fill('input[aria-label="Search your notes and quotes"]', 'june');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 1);
+  await page.fill('input[aria-label="Search your notes and quotes"]', 'owls');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 1 && document.querySelector('.fr-note__text')?.textContent === 'Bookmark at 0:12');
+  await page.fill('input[aria-label="Search your notes and quotes"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 3);
+  // By section, then by kind.
+  await page.selectOption('select[aria-label="Section"]', 'articles');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 2);
+  await page.selectOption('select[aria-label="Kind"]', 'Why I saved it');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 1);
+  await page.selectOption('select[aria-label="Kind"]', '');
+  await page.selectOption('select[aria-label="Section"]', '');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 3);
+  // Export: the two ticked, as Markdown with links back.
+  await page.locator('.fr-note', { hasText: 'shell of gas' }).locator('input[type="checkbox"]').check();
+  await page.locator('.fr-note', { hasText: 'Bookmark at 0:12' }).locator('input[type="checkbox"]').check();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('button', { hasText: 'Export 2 ticked as Markdown' }).click()]);
+  const md = await new Promise((resolve) => { file.createReadStream().then((/** @type {any} */ st) => { let out = ''; st.on('data', (/** @type {any} */ c) => { out += c; }); st.on('end', () => resolve(out)); }); });
+  assert.match(String(md), /## Seeing the Ring Nebula\nArticles · Deep Sky Notes · \[In Seymour\]\(http:\/\/127\.0\.0\.1:\d+\/articles\/item\/[^)]+\)\n\n> The ring is a shell of gas\nLook for it in June/);
+  assert.match(String(md), /— Bookmark at \[0:12\]\(http:\/\/127\.0\.0\.1:\d+\/podcasts\/item\/[^?]+\?t=12\)/);
+  assert.doesNotMatch(String(md), /newsletter/);
+  // A bookmark goes back to its time: Play from 0:12.
+  await page.locator('.fr-note a', { hasText: 'Bookmark at 0:12' }).click();
+  await page.waitForSelector('button:has-text("Play from 0:12")');
+  await page.locator('button', { hasText: 'Play from 0:12' }).click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Owls at dusk")');
+  await page.waitForFunction(() => /\b0:1[2-9]\b/.test(document.querySelector('.fr-pbar__meta')?.textContent ?? ''));
+  // A highlight goes back to its paragraph in the article.
+  await page.evaluate(() => { history.pushState(null, '', '/saved/notes'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-note a', { hasText: 'The ring is a shell of gas' }).click();
+  await page.waitForFunction(() => /^#moment-/.test(location.hash) && location.pathname.startsWith('/articles/item/'));
+  await page.waitForSelector('.fr-reader');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2922,6 +2977,11 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
         }
+      }
+      if (path === '/saved/notes') {
+        const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', note: 'Look for it in June', now: NOW });
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
+        await page.waitForSelector('.fr-note');
       }
       if (path === '/saved') {
         const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: NOW });
