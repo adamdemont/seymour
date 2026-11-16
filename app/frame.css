@@ -823,3 +823,9 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
   .fr-panel, .fr-tabbar, .fr-status, .fr-player, .fr-saved-group .fr-toolbar, .fr-saved-group .fr-seg, .fr-saved-group .fr-iconbtn, .fr-saved-group .fr-menu, .fr-tagcard__side, .fr-hint { display: none !important; }
   .fr-main { overflow: visible; }
 }
+
+/* Bring and take, and the share sheet (R9 step 5). */
+.fr-saved-more { margin: 8px 0 16px; gap: 6px; }
+.fr-saved-more label.fr-btn { cursor: pointer; }
+.fr-saved-more label.fr-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fr-share__what { font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }

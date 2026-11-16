@@ -3,7 +3,7 @@
 // Favorites filter and keeps it a favorite. On an item's own page, beside Favorite: Done,
 // its tags, and Why I saved it (a Moment, so it shows under Notes and in Search).
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
@@ -55,8 +55,15 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
   const mine = /** @type {any[]} */ (useQuery(query, { key: itemKey }).result.value ?? []);
   const all = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const [text, setText] = useState('');
-  useEffect(() => { setText(mine.map((g) => g.name).join(', ')); }, [itemKey, mine.map((g) => g.key).join()]);
+  // What was last saved: Enter then leaving the field would otherwise save twice, making a new tag twice.
+  const saved = useRef('');
+  // What you're typing isn't overwritten by the tags arriving from the library.
+  const typing = useRef(false);
+  useEffect(() => { const now = mine.map((g) => g.name).join(', '); saved.current = now; if (!typing.current) setText(now); }, [itemKey, mine.map((g) => g.key).join()]);
   const save = async () => {
+    typing.current = false;
+    if (text.trim() === saved.current.trim()) return;
+    saved.current = text;
     const names = [...new Set(text.split(',').map((n) => n.trim().replace(/^#/, '')).filter(Boolean))];
     const now = Date.now();
     /** @type {any[]} */ const changes = [];
@@ -72,7 +79,7 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
   };
   return (
     <input class="fr-input" type="text" value={text} placeholder={placeholder} aria-labelledby={id}
-      onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+      onInput={(e) => { typing.current = true; setText(/** @type {HTMLInputElement} */ (e.currentTarget).value); }} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
   );
 }
 
@@ -80,10 +87,14 @@ export function TagsField({ query, itemKey, tag, id, placeholder }) {
 function WhyNote({ itemKey }) {
   const why = /** @type {any} */ (useQuery('items.why', { key: itemKey }).result.value);
   const [text, setText] = useState('');
-  useEffect(() => { setText(why?.note ?? ''); }, [itemKey, why?.key, why?.note]);
+  const saved = useRef('');
+  const typing = useRef(false);
+  useEffect(() => { saved.current = why?.note ?? ''; if (!typing.current) setText(saved.current); }, [itemKey, why?.key, why?.note]);
   const save = () => {
+    typing.current = false;
     const note = text.trim();
-    if (note === (why?.note ?? '')) return;
+    if (note === saved.current) return;
+    saved.current = note;
     const now = Date.now();
     if (!note && why) library.change(store.trash('Moments', why.key, now));
     else if (why) library.change(store.noteMoment(why.key, null, note));
@@ -93,7 +104,7 @@ function WhyNote({ itemKey }) {
     <span class="fr-tagsfield">
       <span class="fr-tagsfield__label" id={`fr-why-${itemKey}`}>{t('frame.saved.why')}</span>
       <input class="fr-input" type="text" value={text} placeholder={t('frame.saved.whyPlaceholder')} aria-labelledby={`fr-why-${itemKey}`}
-        onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+        onInput={(e) => { typing.current = true; setText(/** @type {HTMLInputElement} */ (e.currentTarget).value); }} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
     </span>
   );
 }

@@ -979,6 +979,21 @@ export const QUERIES = {
     bind: (p) => [p.done ? 1 : 0],
     shape: 'rows',
   },
+  // Every favorite, or a section's, for Export (3.6).
+  'saved.all': {
+    sql: `${SAVED_ROW} WHERE i.IsFavorite AND NOT i.InTrash AND (?1 IS NULL OR lower(i.Section) = ?1) ORDER BY i.FavoritedAt DESC, i.ID DESC`,
+    tables: SAVED_TABLES,
+    bind: (p) => [p.section || null],
+    shape: 'rows',
+  },
+  // Items already here at these addresses (an import keeps them rather than adding them twice).
+  'saved.byUrl': {
+    sql: `SELECT i.Key AS key, i.URLKey AS urlKey, i.FavoritedAt AS favoritedAt, lower(i.Section) AS section FROM Items i
+      WHERE i.URLKey IN (SELECT value FROM json_each(?1)) AND NOT i.InTrash`,
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.urlKeys ?? [])],
+    shape: 'rows',
+  },
   // A tag's page (3.4.2): the tag, its favorites (with your order for Mixed), its open tasks.
   'saved.tag': {
     sql: `SELECT Key AS key, Name AS name, Color AS color, Note AS note, NoteDate AS date, ClearAfterDoneDays AS clearAfterDays FROM Tags WHERE Key = ? AND TrashedAt IS NULL`,
@@ -1025,6 +1040,51 @@ export const QUERIES = {
     tables: ['ItemTags', 'Tags', 'Items'],
     bind: (p) => [p.now ?? 0],
     shape: 'rows',
+  },
+  // ------------------------------------------------------------------ kept offline (R9 step 5)
+  // Favorites that should have a copy on this device and don't yet: an article's whole text,
+  // an episode's audio. ?1 Done before this has let its copy go; ?2 a try since this waits.
+  'offline.wanted': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.URL AS url, e.AudioURL AS audioUrl, e.AudioType AS audioType,
+        b.FullContent IS NOT NULL AS whole, length(coalesce(b.FullContent, b.Content, '')) AS textBytes
+      FROM Items i LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID
+      WHERE i.IsFavorite AND NOT i.InTrash AND (i.DoneAt IS NULL OR i.DoneAt >= ?1)
+        AND ((i.Section = 'Articles' AND ?3) OR (i.Section = 'Podcasts' AND e.AudioURL IS NOT NULL AND ?4))
+        AND NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = CASE i.Section WHEN 'Podcasts' THEN 'Audio' ELSE 'Text' END
+          AND (o.Status = 'Done' OR o.UpdatedAt > ?2))
+      ORDER BY i.FavoritedAt DESC LIMIT 10`,
+    tables: ['Items', 'ItemBodies', 'EpisodeDetails', 'OfflineCopies'],
+    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0],
+    shape: 'rows',
+  },
+  // Copies kept for a favorite that's no longer one, or Done more than 30 days ago (?1), or
+  // whose section's setting is off (?2 articles, ?3 episodes).
+  'offline.toFree': {
+    sql: `SELECT o.ID AS id, o.Kind AS kind, o.Path AS path FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
+      WHERE o.Reason = 'Favorite' AND (NOT i.IsFavorite OR i.InTrash OR i.DoneAt < ?1 OR (o.Kind = 'Text' AND NOT ?2) OR (o.Kind = 'Audio' AND NOT ?3))`,
+    tables: ['OfflineCopies', 'Items'],
+    bind: (p) => [p.doneBefore ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0],
+    shape: 'rows',
+  },
+  // What favorites keep on this device, per section, for Saved's Kept offline.
+  'offline.summary': {
+    sql: `SELECT lower(i.Section) AS section, count(*) AS n, coalesce(sum(o.Bytes), 0) AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
+      WHERE o.Reason = 'Favorite' AND o.Status = 'Done' GROUP BY i.Section`,
+    tables: ['OfflineCopies', 'Items'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'offline.textBytes': {
+    sql: `SELECT length(coalesce(b.FullContent, b.Content, '')) FROM ItemBodies b WHERE b.ItemID = (SELECT ID FROM Items WHERE Key = ?)`,
+    tables: ['ItemBodies', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'value',
+  },
+  'offline.audio': {
+    sql: `SELECT o.Path AS path, o.ContentType AS type FROM OfflineCopies o WHERE o.ItemID = (SELECT ID FROM Items WHERE Key = ?) AND o.Kind = 'Audio' AND o.Status = 'Done'`,
+    tables: ['OfflineCopies', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
   },
   // ------------------------------------------------------------------ Notes (3.5)
   // Every Moment: a highlight, a bookmark, a note, Why I saved it, an account note; what

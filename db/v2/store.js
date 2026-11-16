@@ -172,6 +172,18 @@ export async function addPost(f, now) {
 }
 
 /**
+ * A link you kept (Saved's import, the share sheet; R9) as a video or a post: no source, as
+ * the link says. Its key comes from its address, so keeping it twice is one item.
+ * @param {'Videos' | 'Social'} section @param {Fetched} f @param {number} now
+ * @returns {Promise<{ key: string, changes: Change[] }>}
+ */
+export async function addKept(section, f, now) {
+  const { key, change } = await storeFetched({ key: `you:${section.toLowerCase()}`, section }, f, now);
+  /** @type {any} */ (change).v = { .../** @type {any} */ (change).v, SourceID: null, AddedBy: 'You' };
+  return { key, changes: [change] };
+}
+
+/**
  * One thread you added from a link (modules/forums.md, Add one thread): no forum followed,
  * its first post as its text, followed so it keeps tracking new replies (8.6). Its id is its
  * address, so the same thread from a forum you follow later is the same thread.

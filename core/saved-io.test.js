@@ -38,3 +38,40 @@ test('notes as Markdown: a heading per thing, links back, quotes quoted, a bookm
   ]);
   assert.equal(md, '# Notes from Seymour\n\n## Seeing the Ring Nebula\nArticles · Deep Sky Notes · [Original](https://deepsky.example/ring) · [In Seymour](https://seymourfeeds.com/articles/item/a1)\n\n> The ring is a shell of gas\nLook for it in June\n— Highlight, 2026-11-16\n\n## Episode 12\nPodcasts · Night Sky · [In Seymour](https://seymourfeeds.com/podcasts/item/p1)\n\n— Bookmark at [12:34](https://seymourfeeds.com/podcasts/item/p1?t=754), 2026-11-16\n');
 });
+
+test('imports: a bookmarks file with folders as tags, Pocket, Instapaper, Raindrop, Omnivore, Seymour\'s own and any CSV', async () => {
+  const { readSavedExport, bookmarksHtml: out } = await import('./saved-io.js');
+  const html = '<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<DL><p>\n<DT><H3>Bookmarks bar</H3>\n<DL><p>\n<DT><H3>Astronomy</H3>\n<DL><p>\n<DT><A HREF="https://deepsky.example/ring" ADD_DATE="1763294400" TAGS="weekend">Seeing &amp; the Ring</A>\n<DD>For March\n</DL><p>\n<DT><A HREF="https://plain.example/a">Plain</A>\n<DT><A HREF="javascript:void(0)">A bookmarklet</A>\n</DL><p>\n</DL><p>';
+  const b = readSavedExport(html);
+  assert.equal(b?.app, 'bookmarks');
+  assert.deepEqual(b?.links, [
+    { url: 'https://deepsky.example/ring', title: 'Seeing & the Ring', savedAt: 1763294400000, tags: ['weekend', 'Astronomy'], note: 'For March' },
+    { url: 'https://plain.example/a', title: 'Plain', savedAt: null, tags: [], note: null },
+  ]);
+  // Seymour's own bookmarks file reads back without its section folders as tags.
+  assert.deepEqual(readSavedExport(out([{ title: 'X', url: 'https://x.example/', section: 'articles', favoritedAt: AT, tags: 'trip' }], 'Saved'))?.links[0].tags, ['trip']);
+  const pocket = readSavedExport('title,url,time_added,tags,status\nRing,https://deepsky.example/ring,1763294400,space|weekend,unread\n');
+  assert.deepEqual(pocket, { app: 'pocket', links: [{ url: 'https://deepsky.example/ring', title: 'Ring', savedAt: 1763294400000, tags: ['space', 'weekend'], note: null }] });
+  const insta = readSavedExport('URL,Title,Selection,Folder,Timestamp,Tags\nhttps://a.example/1,One,A quote,Reading,1763294400,"[""space""]"\nhttps://a.example/2,Two,,Unread,1763294400,\n');
+  assert.equal(insta?.app, 'instapaper');
+  assert.deepEqual(insta?.links.map((l) => [l.tags, l.note]), [[['space', 'Reading'], 'A quote'], [[], null]]);
+  const rain = readSavedExport('id,title,note,excerpt,url,folder,tags,created,cover,highlights,favorite\n1,Ring,Look in June,,https://deepsky.example/ring,Space,"night, sky",2025-11-16T12:00:00.000Z,,,false\n');
+  assert.deepEqual(rain?.links[0], { url: 'https://deepsky.example/ring', title: 'Ring', savedAt: Date.parse('2025-11-16T12:00:00.000Z'), tags: ['night', 'sky', 'Space'], note: 'Look in June' });
+  const omni = readSavedExport(JSON.stringify([{ id: '1', title: 'Ring', url: 'https://deepsky.example/ring', labels: ['space', { name: 'night' }], savedAt: '2024-05-01T00:00:00Z' }]));
+  assert.deepEqual(omni?.links[0].tags, ['space', 'night']);
+  assert.equal(omni?.app, 'omnivore');
+  assert.equal(readSavedExport(JSON.stringify({ format: 'seymour-favorites', favorites: [{ title: 'X', url: 'https://x.example/', tags: ['a'], why: 'w', favoritedAt: '2026-01-01T00:00:00Z' }] }))?.links[0].note, 'w');
+  assert.equal(readSavedExport('Name,Link\nA,https://a.example/\n')?.links[0].title, 'A');
+  assert.equal(readSavedExport('nothing here'), null);
+});
+
+test('a link\'s section, guessed from the link alone', async () => {
+  const { guessSection } = await import('./saved-io.js');
+  assert.deepEqual(guessSection('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10'), { section: 'videos', platform: 'YouTube', id: 'dQw4w9WgXcQ' });
+  assert.deepEqual(guessSection('https://youtu.be/dQw4w9WgXcQ'), { section: 'videos', platform: 'YouTube', id: 'dQw4w9WgXcQ' });
+  assert.deepEqual(guessSection('https://news.ycombinator.com/item?id=1'), { section: 'forums' });
+  assert.deepEqual(guessSection('https://meta.discourse.org/t/a-topic/123'), { section: 'forums' });
+  assert.deepEqual(guessSection('https://bsky.app/profile/ada.bsky.social/post/3k2a'), { section: 'social', network: 'Bluesky', account: '@ada.bsky.social' });
+  assert.deepEqual(guessSection('https://mastodon.social/@ada/111222333444'), { section: 'social', network: 'Mastodon', account: '@ada@mastodon.social' });
+  assert.deepEqual(guessSection('https://deepsky.example/ring'), { section: 'articles' });
+});

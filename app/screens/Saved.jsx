@@ -17,6 +17,9 @@ import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { TagsField, dropProps } from '../favorites.jsx';
 import { NoteRow } from '../notes.jsx';
+import { ExportMenu } from './SavedGroup.jsx';
+import { readSavedExport } from '@core/saved-io.js';
+import { keepLinks } from '../saved-import.js';
 
 const DAY = 86_400_000;
 /** Show done on Saved, for the session; until pressed, the setting. */
@@ -144,6 +147,61 @@ function Dusty({ now }) {
   );
 }
 
+const APP_NAMES = /** @type {Record<string, string>} */ ({ bookmarks: 'a bookmarks file', pocket: 'Pocket', instapaper: 'Instapaper', raindrop: 'Raindrop', omnivore: 'Omnivore', seymour: 'Seymour', csv: 'a CSV file' });
+
+/** Bring links in, take favorites out, and what's kept on this device (3.6). */
+function SavedMore() {
+  const [section, setSection] = useState('');
+  const [busy, setBusy] = useState(false);
+  const rows = /** @type {any[]} */ (useQuery('saved.all', { section: section || null }).result.value ?? []);
+  const kept = /** @type {any[]} */ (useQuery('offline.summary').result.value ?? []);
+  const order = contentOrder(pref('panel.sectionOrder'));
+  const bring = async (/** @type {Event} */ e) => {
+    const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    setBusy(true);
+    try {
+      const got = readSavedExport(await file.text());
+      if (!got || !got.links.length) { say(t('frame.saved.importNothing')); return; }
+      const r = await keepLinks(got.links);
+      say(t('frame.saved.imported', { n: r.added, from: APP_NAMES[got.app] ?? got.app }) + (r.already ? ` ${t('frame.saved.importedAlready', { n: r.already })}` : ''));
+    } catch (err) {
+      console.error('Importing favorites', err);
+      say(t('frame.saved.importFailed'));
+    } finally { setBusy(false); }
+  };
+  const title = section ? `${t('frame.section.saved')}: ${t(`frame.section.${section}`)}` : t('frame.section.saved');
+  return (
+    <section class="fr-setcard fr-saved-more" aria-labelledby="fr-saved-more">
+      <h2 class="fr-label" id="fr-saved-more">{t('frame.saved.bringTake')}</h2>
+      <div class="fr-toolbar">
+        <label class={`fr-btn ${busy ? 'is-busy' : ''}`}>
+          {t('frame.saved.import')}
+          <input type="file" class="sy-visually-hidden" accept=".html,.htm,.csv,.json,text/html,text/csv,application/json" disabled={busy} onChange={bring} />
+        </label>
+      </div>
+      <p class="fr-hint">{t('frame.saved.importHint')}</p>
+      <div class="fr-toolbar">
+        <select class="fr-select" value={section} aria-label={t('frame.saved.exportWhich')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+          <option value="">{t('frame.saved.exportAll')}</option>
+          {order.map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
+        </select>
+        <ExportMenu rows={rows} title={title} file={`seymour-favorites${section ? `-${section}` : ''}`} />
+      </div>
+      <h3 class="fr-label">{t('frame.saved.keptOffline')}</h3>
+      <ul class="fr-rows">
+        {order.map((id) => {
+          const k = kept.find((x) => x.section === id);
+          return <li key={id} class="fr-rows__row"><span>{t(`frame.section.${id}`)}</span><span class="fr-muted">{t(`frame.saved.keeps.${id}`)}{k ? ` · ${t('frame.saved.keptCount', { n: k.n })}${k.bytes ? `, ${sizeWords(k.bytes)}` : ''}` : ''}</span></li>;
+        })}
+      </ul>
+      <p class="fr-hint">{t('frame.saved.keptHint')} <a class="fr-link" href={href('/settings/sections')}>{t('frame.saved.keptSettings')}</a></p>
+    </section>
+  );
+}
+
 export function SavedScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const done = savedDone();
@@ -155,6 +213,7 @@ export function SavedScreen() {
   const cats = /** @type {any[]} */ (useQuery('saved.categories', { done }).result.value ?? []);
   const notes = /** @type {any[]} */ (useQuery('notes.list', { limit: 4 }).result.value ?? []);
   const used = useStorage();
+  const [more, setMore] = useState(false);
   const bySection = Object.fromEntries(sections.map((s) => [s.section, s]));
   const order = contentOrder(pref('panel.sectionOrder'));
   const open = summary?.open ?? 0;
@@ -165,6 +224,7 @@ export function SavedScreen() {
       <div class="fr-screen">
         <ScreenHead title={t('frame.section.saved')} />
         <Empty title={t('frame.saved.empty.title')} text={t('frame.saved.empty.text')} />
+        <SavedMore />
       </div>
     );
   }
@@ -174,8 +234,10 @@ export function SavedScreen() {
         <>
           <button type="button" class={`fr-btn ${done ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={done} onClick={() => { showDone.value = !done; }}><Icon name="check" />{t('frame.saved.showDone')}</button>
           <a class="fr-btn" href={href('/saved/notes')}><Icon name="articles" />{t('frame.saved.notes')}</a>
+          <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={more} onClick={() => setMore(!more)}><Icon name="more" />{t('frame.saved.more')}</button>
         </>
       )} />
+      {more && <SavedMore />}
       <p class="fr-hint">{t('frame.saved.intro')}</p>
       <div class="fr-tiles">
         <Tile id="tasks" n={tasks?.n ?? 0} newest={tasks?.newest} />

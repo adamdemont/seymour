@@ -22,6 +22,7 @@ const PATTERNS = [
   ['/connect/social', 'connectSocial'],
   ['/search', 'search'],
   ['/saved', 'saved'],
+  ['/share', 'share'],
   ['/saved/notes', 'savedNotes'],
   ['/saved/tag/:tag', 'saved'],
   ['/saved/cat/:cat', 'saved'],
