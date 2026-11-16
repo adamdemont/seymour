@@ -71,6 +71,23 @@ export function minutesWords(m) {
   return h ? (r ? t('frame.tasks.hoursMinutes', { h, m: r }) : t('frame.tasks.hours', { n: h })) : t('frame.tasks.minutes', { n: r });
 }
 
+/** Each section's verb for a task made from one of its items (5.2.1). */
+const VERB = /** @type {Record<string, string>} */ ({ articles: 'read', podcasts: 'listen', videos: 'watch', forums: 'thread', social: 'look', events: 'prepare' });
+
+/**
+ * What a task made from an item starts as: its title, estimate and due date.
+ * @param {{ title: string, section: string, words?: number | null, seconds?: number | null, startsAt?: number | null }} item
+ */
+export function taskFor(item) {
+  const verb = VERB[item.section] ?? 'look';
+  const minutes = item.section === 'articles' && item.words ? Math.max(1, Math.round(item.words / 230))
+    : item.seconds ? Math.max(1, Math.round(item.seconds / 60)) : null;
+  // Prepare for: due the day before, at the start of that day.
+  let dueAt = null;
+  if (verb === 'prepare' && item.startsAt) { const d = new Date(item.startsAt); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 1); dueAt = Math.max(d.getTime(), days().today); }
+  return { title: t(`frame.addTask.verb.${verb}`, { title: item.title }), estimateMinutes: minutes, dueAt, verb };
+}
+
 export const PRIORITIES = [0, 1, 2, 3, 4];
 export const STATUSES = ['Open', 'Doing', 'Waiting', 'Done', 'Dropped'];
 export const isDone = (/** @type {any} */ x) => x.status === 'Done' || x.status === 'Dropped';
@@ -79,7 +96,7 @@ export const taskPath = (/** @type {string} */ key) => `/tasks/${encodeURICompon
 /**
  * Completes a task, or opens it again, with Undo. A repeating one done makes its next
  * (db/v2/store.js, repeatTask); Undo takes that one away again.
- * @param {{ key: string, title: string, status: string, waitingOn?: string | null, repeat?: string | null, dueAt?: number | null }} x
+ * @param {{ key: string, title: string, status: string, waitingOn?: string | null, repeat?: string | null, dueAt?: number | null, fromKey?: string | null, fromSection?: string | null }} x
  */
 export async function toggleDone(x) {
   const now = Date.now();
@@ -102,6 +119,12 @@ export async function toggleDone(x) {
     ...store.taskStatus(x.key, x.status, Date.now(), x.waitingOn ?? null, to),
     ...(made ? [/** @type {any} */ ({ o: 'set', t: 'Tasks', k: x.key, v: { RepeatRule: x.repeat } }), ...store.trash('Tasks', made.key, Date.now(), { Tasks: made.subs })] : []),
   ]);
+  // A Read task done offers to mark its article read too (5.5).
+  if (to === 'Done' && !made && /** @type {any} */ (x).fromSection === 'articles' && /** @type {any} */ (x).fromKey) {
+    const article = /** @type {any} */ (x).fromKey;
+    say(t('frame.tasks.completed', { title: x.title }), () => library.change(store.markRead(article, Date.now())), t('frame.addTask.markArticleRead'));
+    return;
+  }
   const said = made && x.dueAt != null ? t('frame.tasks.completedNext', { title: x.title, when: dueWords({ dueAt: /** @type {any} */ (changes.find((c) => c.k === made?.key && c.o === 'put'))?.v.DueAt }, days()) })
     : t(to === 'Done' ? 'frame.tasks.completed' : 'frame.tasks.reopened', { title: x.title });
   say(said, undo);

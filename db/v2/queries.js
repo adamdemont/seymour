@@ -364,7 +364,7 @@ export const QUERIES = {
   'checker.due': {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
         HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
-        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Options, '$.boards') AS boards
+        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Options, '$.boards') AS boards
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
         -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too.
         AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND Section = 'Social'))
@@ -869,7 +869,7 @@ export const QUERIES = {
   // One task, for its page.
   'tasks.item': {
     sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt, t.SnoozedFrom AS snoozedFrom,
-        par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, src.Key AS sourceKey, src.Name AS sourceName
+        par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, m.Quote AS momentQuote, m.AtSeconds AS momentAt, src.Key AS sourceKey, src.Name AS sourceName
       FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID LEFT JOIN Tasks par ON par.ID = t.ParentTaskID
         LEFT JOIN Moments m ON m.ID = t.FromMomentID LEFT JOIN Sources src ON src.ID = t.FromSourceID
       WHERE t.Key = ?`,
@@ -915,6 +915,39 @@ export const QUERIES = {
       WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND t.Reminders IS NOT NULL AND t.DueAt BETWEEN ?1 AND ?2`,
     tables: ['Tasks'],
     bind: (p) => [p.from ?? 0, p.to ?? 0],
+    shape: 'rows',
+  },
+  // Every task, for an export (5.6.2): subtasks with the key of their task.
+  'tasks.export': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.Notes AS notes, t.Status AS status, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.Priority AS priority,
+        t.EstimateMinutes AS estimate, p.Name AS project, t.ProjectSection AS section, t.RepeatRule AS repeat, t.CompletedAt AS completedAt, t.CreatedAt AS createdAt,
+        par.Key AS parentKey,
+        (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags
+      FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Tasks par ON par.ID = t.ParentTaskID
+      WHERE t.TrashedAt IS NULL AND (?1 = 1 OR t.Status NOT IN ('Done', 'Dropped'))
+      ORDER BY t.ParentTaskID IS NOT NULL, p.Name, t.DueAt IS NULL, t.DueAt, t.CreatedAt`,
+    tables: ['Tasks', 'Projects', 'TaskTags', 'Tags'],
+    bind: (p) => [p.done === false ? 0 : 1],
+    shape: 'rows',
+  },
+  // Weekly review (5.4.4): open tasks two weeks old with no date, and projects with nothing next.
+  'tasks.review': {
+    sql: `SELECT 'stale' AS kind, t.Key AS key, t.Title AS title FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND t.Status NOT IN ('Done', 'Dropped')
+        AND t.DueAt IS NULL AND NOT t.IsSomeday AND t.CreatedAt < ?1
+      UNION ALL SELECT 'idle', p.Key, p.Name FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status = 'Active'
+        AND NOT EXISTS (SELECT 1 FROM Tasks t WHERE t.ProjectID = p.ID AND t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND t.DueAt IS NOT NULL)
+      UNION ALL SELECT 'waiting', t.Key, t.Title FROM Tasks t WHERE t.TrashedAt IS NULL AND t.Status = 'Waiting'`,
+    tables: ['Tasks', 'Projects'],
+    bind: (p) => [p.before ?? 0],
+    shape: 'rows',
+  },
+  // The tasks made from one item, for its Add Task button (5.2.1).
+  'tasks.fromItem': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.Status AS status FROM Tasks t
+      WHERE t.FromItemID = (SELECT ID FROM Items WHERE Key = ?) AND t.TrashedAt IS NULL
+      ORDER BY t.Status IN ('Done', 'Dropped'), t.CreatedAt DESC`,
+    tables: ['Tasks', 'Items'],
+    bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
   // Open tasks to choose from (Blocked by), all but this one.

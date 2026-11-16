@@ -22,6 +22,7 @@ import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { conversationOf, editsOf } from '../social-reader.js';
+import { AddTaskButton } from '../AddTask.jsx';
 import { connectedNetworks, actOn, ACTS, SocialRefused } from '../social-accounts.js';
 import { PostBadges, Counts, Pictures, Poll, LinkCard, Quoted, Warned, keepPost, accountPath } from './Social.jsx';
 
@@ -164,10 +165,9 @@ export function PostScreen() {
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { library.change(store.markRead(x.key, x.readAt ? null : Date.now())); if (x.readAt) navigate('/social'); }}>
           <Icon name="check" />{x.readAt ? t('frame.thread.markUnread') : t('frame.thread.markRead')}
         </button>
-        <button type="button" class="fr-btn fr-btn--quiet" disabled aria-describedby="fr-post-task-soon"><Icon name="tasks" />{t('frame.thread.addTask')}</button>
+        <AddTaskButton item={{ key: x.key, title: x.title, section: 'social' }} />
         {x.url && <a class="fr-btn fr-btn--quiet" href={x.url} {...out}><Icon name="ext" />{t('frame.post.openOn', { network })}</a>}
       </div>
-      <p class="sy-visually-hidden" id="fr-post-task-soon">{t('frame.thread.addTaskSoon')}</p>
       {!mine.length && <p class="sy-visually-hidden">{t('frame.post.actsHelp', { network })}</p>}
       {replying && (
         <form class="fr-post-reply" onSubmit={(e) => { e.preventDefault(); if (reply.trim()) act('reply', reply.trim()); }}>

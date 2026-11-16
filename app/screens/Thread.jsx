@@ -18,6 +18,7 @@ import { Icon } from '../Icon.jsx';
 import { refreshThread, readNow } from '../thread-reader.js';
 import { pref } from '../prefs.js';
 import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx';
+import { AddTaskButton } from '../AddTask.jsx';
 
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: any, position?: number }} Shown */
 
@@ -172,10 +173,9 @@ export function ThreadScreen() {
           onClick={() => library.change(unread ? store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()) : store.markRead(x.key, null))}>
           <Icon name="check" />{unread ? t('frame.thread.markRead') : t('frame.thread.markUnread')}
         </button>
-        <button type="button" class="fr-btn fr-btn--quiet" disabled aria-describedby="fr-thread-task-soon"><Icon name="tasks" />{t('frame.thread.addTask')}</button>
+        <AddTaskButton item={{ key: x.key, title: x.title, section: 'forums' }} />
         {x.url && <a class="fr-btn fr-btn--quiet" href={where ? postUrl(where, null) : x.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.openThere')}</a>}
       </div>
-      <p class="sy-visually-hidden" id="fr-thread-task-soon">{t('frame.thread.addTaskSoon')}</p>
       <p class="fr-hint" role="status" aria-live="polite">
         {reading ? t('frame.thread.reading', { site: site ?? '' }) : problem ? null : !where && stored.length < 2 ? t('frame.thread.feedOnly') : ''}
       </p>

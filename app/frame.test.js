@@ -1818,7 +1818,7 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('#post-2003 .fr-post__inreply:has-text("In reply to replier2")');
   await page.waitForSelector('#post-2005 details summary:has-text("Quote")');
   assert.match(await page.locator('#post-2002').innerText(), /4 likes[\s\S]*Replied to by 1/);
-  assert.equal(await page.locator('.fr-thread .fr-toolbar button', { hasText: 'Add Task' }).isDisabled(), true, 'its place kept until Tasks');
+  assert.equal(await page.locator('.fr-thread .fr-toolbar button', { hasText: 'Add Task' }).isDisabled(), false, 'Add Task works since Tasks (R8)');
   // Reaching the end marks it read.
   await page.locator('.fr-thread__end').scrollIntoViewIfNeeded();
   await page.waitForSelector('.fr-thread .fr-toolbar button:has-text("Mark unread")');
@@ -2574,6 +2574,89 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await context.close();
 });
 
+test('Tasks from everything: Add Task on an article, an event and a highlight; a source\'s rule; pasted lines; Focus, Timeline and Today planning; export and import; Weekly review', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const club = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Astronomy club', address: 'https://club.example/cal.ics', format: 'iCal', now: NOW });
+  const night = await store.storeFetched({ key: club.key, section: 'Events' }, { externalId: 'e9', title: 'Star party', publishedAt: NOW, details: { StartsAt: NOW + 3 * 86_400_000 } }, NOW);
+  const mark = store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'Bring a red flashlight', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...club.changes, night.change, ...mark.changes]);
+  // An article: Add Task, then its status with Add another.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
+  await page.locator('.fr-reader button', { hasText: 'Add Task' }).first().click();
+  await page.waitForSelector('[role="status"]:has-text("Added the task Read: Seeing the Ring Nebula")');
+  await page.waitForSelector('.fr-reader a:has-text("Task: To do")');
+  // A highlight: a task keeping its words.
+  await page.locator('button[aria-label="Make a task of this highlight"]').click();
+  await page.waitForSelector('[role="status"]:has-text("Added the task Bring a red flashlight")');
+  // An event: Prepare for, due the day before.
+  await page.evaluate((k) => { history.pushState(null, '', `/events/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, night.key);
+  await page.locator('button', { hasText: 'Add Task' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Added the task Prepare for Star party")');
+  // Tasks: what they were made from; Read done offers to mark the article read.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-chips button', { hasText: 'From posts' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-tasks-table tbody tr').length === 3);
+  const prepare = await page.locator('.fr-tasks-table tr', { hasText: 'Prepare for Star party' }).innerText();
+  assert.match(prepare, new RegExp(await page.evaluate(() => { const d = new Date(Date.now() + 2 * 86_400_000); return d.getDate(); }).then(String)));
+  await page.locator('.fr-tasks-table a', { hasText: 'Bring a red flashlight' }).click();
+  await page.waitForSelector('.fr-moment__quote:has-text("Bring a red flashlight")');
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-tasks-table tr', { hasText: 'Read: Seeing the Ring Nebula' }).locator('input[type="checkbox"]').check();
+  await page.locator('[role="status"] button', { hasText: 'Mark the article read' }).click();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }).then((/** @type {any} */ a) => Boolean(a?.readAt)), seed.keys.a1);
+  // Lines pasted in at once: a task each.
+  await page.locator('.fr-chips button', { hasText: 'All open' }).click();
+  await page.focus('.fr-task-new input');
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '- Sweep the shop\n- Oil the saw tomorrow\n- Sharpen chisels ~30m');
+    document.querySelector('.fr-task-new input')?.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  await page.waitForSelector('[role="status"]:has-text("Added 3 tasks, one for each line")');
+  await page.waitForSelector('.fr-tasks-table a:has-text("Oil the saw")');
+  // Today planning: pull one in; the time it adds up to.
+  await page.locator('.fr-chips button', { hasText: 'Today' }).click();
+  await page.locator('.fr-today-plan button', { hasText: 'Plan today' }).click();
+  await page.locator('[aria-label="Tasks to do today too"] li', { hasText: 'Sharpen chisels' }).locator('button').click();
+  await page.waitForSelector('.fr-today-plan:has-text("30 min planned")');
+  // Focus and Timeline.
+  await page.locator('.fr-seg button[aria-label="Focus"]').click();
+  await page.waitForSelector('.fr-focus__title');
+  const first = await page.locator('.fr-focus__title').innerText();
+  await page.locator('.fr-focus button', { hasText: 'Skip for now' }).click();
+  await page.waitForFunction((f) => document.querySelector('.fr-focus__title')?.textContent !== f, first);
+  await page.locator('.fr-seg button[aria-label="Timeline"]').click();
+  await page.waitForSelector('.fr-timeline__row:has-text("Oil the saw")');
+  // Export as Markdown; import a Todoist file.
+  await page.locator('.fr-seg button[aria-label="Table"]').click();
+  await page.locator('.fr-menu summary', { hasText: 'More' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.fr-menu__item', { hasText: 'As Markdown' }).click()]);
+  const md = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'));
+  assert.match(md, /^# Tasks\n\n## No project\n\n- \[ \] /);
+  assert.match(md, /- \[x\] Read: Seeing the Ring Nebula/);
+  await page.locator('.fr-menu summary', { hasText: 'More' }).click();
+  await page.setInputFiles('.fr-menu input[type="file"]', { name: 'Weekend_project.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Buy lumber @shop,,4,1,Me,,,en,\ntask,Cut to size,,1,2,Me,,,en,\n') });
+  await page.waitForSelector('.fr-task-import h2:has-text("2 tasks in Weekend_project.csv (Todoist)")');
+  await page.locator('.fr-task-import button', { hasText: 'Import 2 tasks' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Imported 2 tasks")');
+  await page.locator('.fr-chips button', { hasText: 'All open' }).click();
+  await page.waitForSelector('.fr-tasks-table tr:has-text("Buy lumber"):has-text("Weekend project")');
+  assert.match(await page.locator('.fr-tasks-table tr', { hasText: 'Buy lumber' }).innerText(), /0\/1/);
+  // Weekly review.
+  await page.locator('.fr-menu summary', { hasText: 'More' }).click();
+  await page.locator('.fr-menu__item', { hasText: 'Weekly review' }).click();
+  await page.waitForSelector('#fr-review-idle:has-text("1 project with nothing scheduled next")');
+  // A source's rule: a task of each new post.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.blog);
+  await page.locator('.fr-setrow', { hasText: 'Make a task of each new post' }).locator('input').check();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ s) => JSON.parse(s?.rules ?? '{}').taskEach === true), seed.keys.blog);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
@@ -2651,7 +2734,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         await page.waitForSelector(width === 1280 ? '.fr-tasks-table tbody tr:nth-child(3)' : '.fr-task-list .fr-rows__row');
         if (width === 1280) {
           await page.addScriptTag({ content: AXE });
-          for (const v of ['List', 'Table']) {
+          for (const v of ['List', 'Timeline', 'Focus', 'Table']) {
             await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
             await page.waitForTimeout(200);
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
