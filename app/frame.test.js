@@ -2450,9 +2450,12 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
   assert.match(await page.locator('.fr-task-repeat .fr-setrow__help').innerText(), /Every month\. Next: \w{3}, \w{3} \d+, /);
   assert.equal(await page.inputValue('input[aria-labelledby="fr-task-tags"]'), 'shop');
   await page.selectOption('select[aria-labelledby="fr-task-repeat"]', 'custom');
+  // Each change read back before the next, as a person would see it (CI's slower runners).
   await page.selectOption('select[aria-label="How often"]', 'WEEKLY');
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every week on Friday")');
   await page.fill('.fr-task-custom input[type="number"]', '2');
   await page.locator('.fr-task-custom input[type="number"]').blur();
+  await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every 2 weeks on Friday")');
   await page.locator('[aria-label="On these days"] button', { hasText: 'Mon' }).click();
   await page.waitForSelector('.fr-task-repeat .fr-setrow__help:has-text("Every 2 weeks on Monday and Friday")');
   await page.locator('.fr-task-repeat label', { hasText: 'From when it’s done' }).locator('input').check();
