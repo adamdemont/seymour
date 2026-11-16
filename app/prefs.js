@@ -10,7 +10,8 @@ import { SETTINGS } from './settings-list.js';
 /** Defaults: synced ones, then this device's; with them, every setting the Settings screen shows (settings-list.js). */
 export const DEFAULTS = {
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
-  'panel.childOrder': {}, // your order for a list in the panel, by list: category keys, tag keys, source keys
+  'panel.childOrder': {},
+  'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
@@ -32,7 +33,10 @@ export const DEVICE_DEFAULTS = {
   'tasks.columns': ['due', 'project', 'priority'], // Tasks: the table's columns after Task, on this device
   'projects.view': 'table', // Projects: table or cards on this device
   'home.layout': null, // Home: this device's widgets, on or off, in order, sized; null = the first layout (app/screens/Home.jsx)
-  'home.lastLooked': 0, // Home: when you last left it, for Newest's "since you last looked"
+  'home.lastLooked': 0,
+  'home.timeOfDay': false, // Home: mornings Tasks and Coming up first, evenings Continue and Up next
+  'home.collapsed': {}, // Home on a phone: the widgets folded to their header
+  'home.sharedSeen': 0, // Home: the offered layout this device said yes or no to // Home: when you last left it, for Newest's "since you last looked"
   'search.recent': [], // Search: recent searches, newest first, on this device only (Settings, Privacy turns them off)
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),

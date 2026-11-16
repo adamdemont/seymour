@@ -676,7 +676,7 @@ test('Add finds the feed a page names, follows it in its section and brings its 
   Object.assign(site, { items: 3, broken: false });
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-panel button[aria-label="Add"]').click();
-  const sheet = page.locator('dialog.fr-sheet');
+  const sheet = page.locator('dialog.fr-sheet[open]');
   await sheet.locator('input').fill(`${served.origin}/__site`);
   await sheet.locator('button', { hasText: 'Find' }).click();
   await sheet.locator('.fr-rows__row').waitFor();
@@ -3172,6 +3172,68 @@ test('Home: its widgets from every section, each opening its table; Needs attent
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-widget h2:has-text("Needs attention")');
   assert.equal((await widgets())[0], 'Needs attention');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Catch up with Undo, j and k, a layout offered to another device; folded on a phone', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await lib('change', seed.changes);
+  await page.waitForSelector('.fr-widget h2:has-text("Newest")');
+  const names = () => entries(page, '.fr-widget__head h2');
+  // The Today line, and Catch up with Undo.
+  await page.waitForSelector('.fr-head__sub:has-text("3 new items")');
+  await page.locator('.fr-head button', { hasText: 'Catch up' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Marked 3 new things read")');
+  await page.waitForSelector('.fr-head__sub:has-text("0 new items")');
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-head__sub:has-text("3 new items")');
+  // Customize: one off, one wider, one moved up, Newest kept to a tag.
+  await page.locator('.fr-head button', { hasText: 'Customize' }).click();
+  await page.locator('dialog[open] .fr-custom__row', { hasText: 'Recent favorites' }).locator('input[type="checkbox"]').uncheck();
+  await page.locator('dialog[open] [aria-label="How wide Up next is"] [role="radio"]', { hasText: '2' }).click();
+  await page.locator('dialog[open] button[aria-label="Move up: Tasks"]').click();
+  await page.selectOption('dialog[open] select[aria-label="What Newest shows"]', `tag:${seed.keys.weekend}`);
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.waitForSelector('.fr-widget h2:has-text("Newest: #weekend")');
+  assert.ok(!(await names()).includes('Recent favorites'));
+  assert.equal(await page.locator('.fr-wslot', { has: page.locator('h2:has-text("Up next")') }).getAttribute('style'), '--w-size: 2;');
+  const order = await names();
+  assert.ok(order.indexOf('Tasks') < order.indexOf('Up next'), 'Tasks moved up');
+  assert.deepEqual(await entries(page, '.fr-widget:has(h2:has-text("Newest")) .fr-wrow__title'), ['Seeing the Ring Nebula']);
+  // A duplicate from a widget's menu, with its own filter.
+  await page.locator('summary[aria-label="More for Newest: #weekend"]').click();
+  await page.locator('details[open] .fr-menu__item', { hasText: 'Duplicate' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-widget h2').length > 0 && [...document.querySelectorAll('.fr-widget h2')].filter((h) => h.textContent?.startsWith('Newest')).length === 2);
+  // Hide, with Undo.
+  await page.locator('summary[aria-label="More for Coming up"]').click();
+  await page.locator('details[open] .fr-menu__item', { hasText: 'Hide' }).click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-widget h2')].some((h) => h.textContent === 'Coming up'));
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-widget h2:has-text("Coming up")');
+  // j moves to the first widget.
+  await page.locator('body').click({ position: { x: 5, y: 790 } });
+  await page.keyboard.press('j');
+  await page.waitForFunction(() => document.activeElement?.classList.contains('fr-widget'));
+  // Copy to my other devices: another device is asked first.
+  await page.locator('.fr-head button', { hasText: 'Customize' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Copy this layout to my other devices' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Offered to your other devices")');
+  await page.keyboard.press('Escape');
+  // As another device would see it: its own layout, and the offer.
+  await lib('deviceWrite', [{ table: 'DeviceSettings', key: 'home.layout', values: { value: null } }, { table: 'DeviceSettings', key: 'home.sharedSeen', values: { value: 0 } }]);
+  await page.waitForSelector('.fr-home__offer:has-text("has a Home layout to share")');
+  await page.locator('.fr-home__offer button', { hasText: 'Use it here' }).click();
+  await page.waitForSelector('.fr-widget h2:has-text("Newest: #weekend")');
+  await page.waitForFunction(() => !document.querySelector('.fr-home__offer'));
+  // On a phone: one column, each widget folds to its header.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('button[aria-label="Fold Tasks"]').click();
+  await page.waitForFunction(() => !document.querySelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body'));
+  await page.locator('button[aria-label="Open Tasks"]').click();
+  await page.waitForSelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body');
   assert.deepEqual(errors, []);
   await context.close();
 });
