@@ -437,3 +437,35 @@ test('Tasks: smart lists, a blocked task, favorites, subtasks counted, tags, sea
   assert.deepEqual(d.ops.query('tasks.subtasks', { key: now_.key }).map((r) => [r.title, r.status]), [['Measure the bench', 'Done']]);
   assert.deepEqual(d.ops.query('tasks.blockers', { key: soon.key }).map((r) => [r.way, r.title]), [['by', 'Read about glazes']]);
 });
+
+test('the Journal: the timeline searched and filtered, links named, On this day, the month, tags, and Link to…', async () => {
+  const d = await syncDevice(0, { now: () => NOW });
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Library', address: 'https://lib.example/cal.ics', format: 'iCal', now: NOW });
+  const ev = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'u1', title: 'Story time', publishedAt: NOW, details: { StartsAt: NOW + 3600_000 } }, NOW);
+  const task = store.addTask({ title: 'Bring the kids', now: NOW });
+  const family = store.addTag({ name: 'family', now: NOW });
+  const today = store.writeAbout({ itemKey: ev.key, title: 'Story time', quote: 'Free, all ages', date: '2026-11-14', now: NOW });
+  const other = store.addJournalEntry({ date: '2026-11-10', title: 'Backup plan', body: 'A monthly restore test, not just backups.', links: [{ table: 'Tasks', key: task.key }], now: NOW });
+  const old = store.addJournalEntry({ date: '2025-11-14', title: 'Star party', body: 'Cold, worth it.', now: NOW });
+  d.change([...cal.changes, ev.change, ...task.changes, ...family.changes, ...today.changes, ...other.changes, ...old.changes]);
+  d.change(store.tagJournal(today.key, family.key, true, NOW));
+  const list = (/** @type {any} */ p = {}) => d.ops.query('journal.list', p).map((r) => r.title ?? r.date);
+  assert.deepEqual(list(), ['2026-11-14', 'Backup plan', 'Star party'], 'newest day first');
+  assert.deepEqual(list({ status: 'Draft' }), ['2026-11-14']);
+  assert.deepEqual(list({ fts: 'restore' }), ['Backup plan']);
+  assert.deepEqual(list({ tag: family.key }), ['2026-11-14']);
+  assert.deepEqual(list({ day: '2025-11-14' }), ['Star party']);
+  assert.deepEqual(list({ from: '2026-11-01', to: '2026-11-12' }), ['Backup plan']);
+  const row = d.ops.query('journal.list', { fts: 'restore' })[0];
+  assert.equal(row.words, 7);
+  assert.deepEqual(JSON.parse(row.links), [{ table: 'Tasks', key: task.key, name: 'Bring the kids', section: null }]);
+  assert.deepEqual(JSON.parse(d.ops.query('journal.list', { tag: family.key })[0].links), [{ table: 'Items', key: ev.key, name: 'Story time', section: 'events' }]);
+  assert.equal(d.ops.query('journal.list', { tag: family.key })[0].tags, 'family');
+  assert.deepEqual(d.ops.query('journal.counts', {}), { total: 3, drafts: 1 });
+  assert.deepEqual(d.ops.query('journal.onThisDay', { today: '2026-11-14' }).map((r) => [r.title, r.yearsAgo]), [['Star party', 1]]);
+  assert.deepEqual(d.ops.query('journal.days', { from: '2026-11-01', to: '2026-11-30' }).map((r) => [r.date, r.n]).sort(), [['2026-11-10', 1], ['2026-11-14', 1]]);
+  assert.deepEqual(d.ops.query('journal.tags', {}).map((r) => [r.name, r.n]), [['family', 1]]);
+  const pick = d.ops.query('journal.pick', { fts: 'story*', like: '%story%' });
+  assert.deepEqual(pick.map((r) => [r.tbl, r.name]), [['Items', 'Story time']]);
+  assert.ok(d.ops.query('journal.pick', {}).some((r) => r.tbl === 'Tasks' && r.name === 'Bring the kids'), 'nothing typed: the latest of each');
+});

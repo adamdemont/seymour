@@ -45,6 +45,8 @@ const NotesScreen = lazyScreen(() => import('./screens/Notes.jsx').then((m) => m
 const ShareScreen = lazyScreen(() => import('./screens/Share.jsx').then((m) => m.ShareScreen));
 const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.HomeScreen));
 const CarScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.CarScreen));
+const JournalScreen = lazyScreen(() => import('./screens/Journal.jsx').then((m) => m.JournalScreen));
+const JournalEntryScreen = lazyScreen(() => import('./screens/JournalEntry.jsx').then((m) => m.JournalEntryScreen));
 const PeopleScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PeopleScreen));
 const PersonScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PersonScreen));
 const ContextPanel = lazyScreen(() => import('./Context.jsx').then((m) => m.ContextPanel));
@@ -101,6 +103,8 @@ function Screen() {
     case 'projects': return <ProjectsScreen />;
     case 'savedNotes': return <NotesScreen />;
     case 'search': return <SearchScreen />;
+    case 'journal': case 'journalDay': return <JournalScreen key={route.value.params.day ?? ''} />;
+    case 'journalEntry': return <JournalEntryScreen key={route.value.params.id} />;
     case 'people': return <PeopleScreen />;
     case 'person': return <PersonScreen />;
     case 'home': return <HomeScreen />;
