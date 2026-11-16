@@ -113,7 +113,7 @@ merges, the checkpoint covers steps 1 to 4, and the Journal gets its own checkpo
   R8 adds that the tables don't hold goes in new tables, each syncing like the rest:
   - `TaskEvents`: a task's history, each completion of a repeating task, and time logged
     with the timer;
-  - `ProjectParents`: a project inside another;
+  - `ProjectOptions`: the project a project sits inside, and its defaults for new tasks;
   - `ProjectTemplates`;
   - `TaskFavorites`: Favorite is the one verb, so the prototype's Starred list is called
     Favorites.

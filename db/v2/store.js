@@ -489,6 +489,63 @@ export function addProject(p) {
     DueAt: p.dueAt ?? null, Color: p.color ?? null, Position: p.position ?? '', CreatedAt: p.now } })] };
 }
 
+/** The columns of a project you change by hand, each in its own group. */
+const PROJECT_FIELDS = /** @type {Record<string, string>} */ ({ name: 'Name', area: 'Area', notes: 'Notes', status: 'Status', dueAt: 'DueAt', color: 'Color', sections: 'ProjectSections', position: 'Position' });
+/** Changing a project by hand: only what's given. @param {string} key @param {Partial<Record<keyof typeof PROJECT_FIELDS, any>>} v */
+export function editProject(key, v) {
+  /** @type {Record<string, any>} */ const out = {};
+  for (const [k, value] of Object.entries(v)) {
+    const col = PROJECT_FIELDS[k];
+    if (!col) throw new Error(`Not a project field: ${k}`);
+    out[col] = col === 'ProjectSections' ? (value?.length ? JSON.stringify(value) : null) : col === 'Name' ? String(value).trim() : value;
+  }
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Projects', k: key, v: out }]);
+}
+/**
+ * A project's options (ProjectOptions, added in R8): the project it sits inside, its defaults
+ * for new tasks. The first time, its row is made.
+ * @param {string} key @param {{ parentKey?: string | null, defaults?: { priority?: number, estimate?: number | null, tags?: string[] } | null }} v
+ * @param {boolean} exists whether it has options already @param {number} now
+ */
+export function projectOptions(key, v, exists, now) {
+  if (v.parentKey === key) throw new Error('A project can\'t sit inside itself');
+  /** @type {Record<string, any>} */ const out = {};
+  if (v.parentKey !== undefined) out.ParentID = v.parentKey;
+  if (v.defaults !== undefined) out.Defaults = v.defaults && Object.keys(v.defaults).length ? JSON.stringify(v.defaults) : null;
+  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ProjectOptions', k: key, v: out }]) : toggle('ProjectOptions', key, true, now, out);
+}
+/** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
+export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
+/** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */
+export function addTemplate(p, today, now) {
+  const key = randomKey();
+  const body = { sections: p.sections, tasks: p.tasks.map((x) => ({ title: x.title, days: x.dueAt != null ? Math.round((x.dueAt - today) / 86_400_000) : null, priority: x.priority ?? 0, section: x.section ?? null })) };
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'ProjectTemplates', k: key, v: { Name: p.name, Body: JSON.stringify(body), CreatedAt: now } })] };
+}
+/**
+ * A project from a template (4.3): its placeholders filled ("Trip to {where}"), each task
+ * due that many days from the day chosen.
+ * @param {{ name: string, body: string }} tpl @param {Record<string, string>} answers @param {number} start the local day it starts @param {number} now
+ */
+export function useTemplate(tpl, answers, start, now) {
+  const fill = (/** @type {string} */ s) => s.replace(/\{([^{}]+)\}/g, (m, k) => answers[k] ?? m);
+  /** @type {{ sections?: string[], tasks?: { title: string, days?: number | null, priority?: number, section?: string | null }[] }} */ let body = {};
+  try { body = JSON.parse(tpl.body) ?? {}; } catch { body = {}; }
+  const project = addProject({ name: fill(tpl.name), now });
+  /** @type {Change[]} */ const changes = [...project.changes];
+  if (body.sections?.length) changes.push(...editProject(project.key, { sections: body.sections.map(fill) }));
+  (body.tasks ?? []).forEach((x, i) => {
+    const t = addTask({ title: fill(x.title), dueAt: x.days == null ? null : new Date(start).setDate(new Date(start).getDate() + x.days), priority: x.priority ?? 0,
+      projectKey: project.key, position: String.fromCharCode(66 + Math.min(i, 60)), now });
+    changes.push(...t.changes, ...(x.section ? editTask(t.key, { projectSection: fill(x.section) }) : []));
+  });
+  return { key: project.key, changes };
+}
+/** The placeholders a template asks for, in order. @param {{ name: string, body: string }} tpl */
+export function placeholdersOf(tpl) {
+  return [...new Set([...`${tpl.name} ${tpl.body}`.matchAll(/\{([^{}"]+)\}/g)].map((m) => m[1]))];
+}
+
 /**
  * A repeating task done (5.3.1): the next one, made with what this one had (its checklist
  * open again, its tags, its reminders), due on the rule's next date; this one's history

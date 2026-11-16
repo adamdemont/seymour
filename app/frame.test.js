@@ -2488,10 +2488,96 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
   await context.close();
 });
 
+test('Projects: added, its page with sections, defaults, a parent, progress rolled up; the Board and Calendar; a template with its question; Convert to project; Delete with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/projects');
+  await page.waitForSelector('.fr-empty__title:has-text("No projects yet")');
+  await page.fill('.fr-project-add input[aria-label="The project’s name"]', 'Home lab');
+  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.waitForSelector('.fr-project-page .fr-task-page__title');
+  // Sections, a default tag and priority, then tasks into them.
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTag({ name: 'nas', now: NOW }).changes);
+  for (const name of ['Backups', 'Network']) {
+    await page.fill('input[aria-label="A new section"]', name);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector(`.fr-chip:has-text("${name}")`);
+  }
+  await page.selectOption('select[aria-label="Their priority"]', { label: 'Medium' });
+  await page.selectOption('select[aria-label="Their tag"]', { label: '#nas' });
+  await page.locator('.fr-colors button').nth(5).click();
+  for (const [title, section] of [['Test a restore', 'Backups'], ['Label the cables', 'Network'], ['Buy a UPS', '']]) {
+    await page.fill('input[aria-label="A new task in this project"]', title);
+    await page.selectOption('select[aria-label="In the section"]', section ? { label: section } : { value: '' });
+    await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+    await page.waitForSelector(`.fr-project-page .fr-rows a:has-text("${title}")`);
+  }
+  assert.deepEqual((await entries(page, '.fr-project-page h3')).map((s) => s.toLowerCase()), ['backups 1', 'network 1', 'no section 1']);
+  await page.locator('.fr-project-page .fr-rows li', { hasText: 'Test a restore' }).locator('input[type="checkbox"]').check();
+  await page.waitForSelector('.fr-reader__byline:has-text("1 of 3 done")');
+  // Its Board, by section: moved with the card's own control.
+  await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
+  await page.selectOption('select[aria-label="Move Buy a UPS to"]', { label: 'Network' });
+  await page.waitForFunction(() => /Network\s*2/i.test(document.querySelector('#fr-board-Network')?.textContent ?? ''));
+  // A project inside it: its progress rolls up.
+  const homeLab = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
+  await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.fill('.fr-project-add input[aria-label="The project’s name"]', 'NAS rebuild');
+  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.waitForSelector('.fr-project-page input[value="NAS rebuild"], .fr-project-page .fr-task-page__title');
+  await page.selectOption('select[aria-labelledby="fr-project-parent"]', { label: 'Home lab' });
+  await page.waitForSelector('a:has-text("Part of Home lab")');
+  await page.fill('input[aria-label="A new task in this project"]', 'Order drives');
+  await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+  await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Order drives")');
+  await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-projects-table tr.is-inner:has-text("NAS rebuild")');
+  assert.match(await page.locator('.fr-projects-table tr', { hasText: 'Home lab' }).innerText(), /Home lab[\s\S]*2[\s\S]*25%[\s\S]*Active/);
+  // Save Home lab as a template, then make a project from it, its question asked.
+  await page.locator('.fr-projects-table a', { hasText: 'Home lab' }).click();
+  await page.waitForSelector('.fr-project-page');
+  assert.match(await page.locator('.fr-project-page .fr-rows li', { hasText: 'Label the cables' }).innerText(), /Label the cables/);
+  const label = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('projects.tasks', { key: k }).then((/** @type {any[]} */ r) => r.find((x) => x.title === 'Label the cables')), homeLab);
+  assert.deepEqual([label.priority, label.tags], [2, 'nas'], 'its defaults: Medium, #nas');
+  await page.fill('.fr-task-page__title', 'Lab at {place}');
+  await page.keyboard.press('Enter');
+  await page.locator('button', { hasText: 'Save as a template' }).click();
+  await page.waitForSelector('[role="status"]:has-text("as a template")');
+  await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.selectOption('select[aria-label="From a template"]', { label: 'From the template Lab at {place}' });
+  await page.fill('.fr-project-asks input[type="text"]', 'the cabin');
+  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Label the cables")');
+  assert.equal(await page.inputValue('.fr-task-page__title'), 'Lab at the cabin');
+  assert.deepEqual(await entries(page, '.fr-project-page .fr-chip'), ['Backups', 'Network']);
+  // Tasks' Board and Calendar.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-seg button[aria-label="Board"]').click();
+  await page.waitForSelector('#fr-board-Done');
+  await page.locator('.fr-board__card', { hasText: 'Order drives' }).locator('select').selectOption('Doing');
+  await page.waitForFunction(() => /Doing\s*1/.test(document.querySelector('#fr-board-Doing')?.textContent ?? ''));
+  assert.match(await page.locator('#fr-board-Done').innerText(), /Done\s*1/i);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Renew the domain', dueAt: Date.now(), now: NOW }).changes);
+  await page.locator('.fr-seg button[aria-label="Calendar"]').click();
+  await page.waitForSelector('.fr-cal__day.is-today .fr-cal__task:has-text("Renew the domain")');
+  // Convert to project: a task with a checklist becomes a project of its name.
+  await page.locator('.fr-cal__task', { hasText: 'Renew the domain' }).click();
+  await page.fill('input[aria-label="A new item on the checklist"]', 'Check the registrar');
+  await page.keyboard.press('Enter');
+  await page.locator('button', { hasText: 'Convert to project' }).click();
+  await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Check the registrar")');
+  assert.equal(await page.inputValue('.fr-task-page__title'), 'Renew the domain');
+  // Delete, with Undo: its tasks go and come back with it.
+  await page.locator('.fr-project-page button', { hasText: 'Delete' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Moved Renew the domain and its tasks to the Trash")');
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-projects-table a:has-text("Renew the domain")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -2527,6 +2613,34 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
             const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
             assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
           }
+        }
+      }
+      if (path === '/projects') {
+        const lab = store.addProject({ name: 'Home lab', now: NOW });
+        const nas = store.addProject({ name: 'NAS rebuild', now: NOW });
+        const tasks = [store.addTask({ title: 'Test a restore', projectKey: lab.key, dueAt: NOW - 86_400_000, now: NOW }), store.addTask({ title: 'Order drives', projectKey: nas.key, now: NOW })];
+        await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...lab.changes, ...nas.changes, ...store.editProject(lab.key, { sections: ['Backups'], color: '#3b7dd8' }),
+          ...store.projectOptions(nas.key, { parentKey: lab.key }, false, NOW), ...tasks.flatMap((x) => x.changes)]);
+        await page.waitForSelector(width === 1280 ? '.fr-projects-table tr.is-inner' : '.fr-projects-table, .fr-project-cards');
+        if (width === 1280) {
+          await page.addScriptTag({ content: AXE });
+          for (const v of ['Cards', 'Table']) {
+            await page.locator(`.fr-art-views [role="radio"][aria-label="${v}"]`).click();
+            await page.waitForTimeout(200);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} Projects ${v}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          for (const [where, board] of [[`/projects/${encodeURIComponent(lab.key)}`, false], [`/projects/${encodeURIComponent(lab.key)}`, true], ['/tasks', 'board'], ['/tasks', 'calendar']]) {
+            await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, where);
+            if (board === true) await page.locator('.fr-project-page button', { hasText: 'Board' }).click();
+            if (board === 'board' || board === 'calendar') await page.locator(`.fr-art-views [role="radio"][aria-label="${board === 'board' ? 'Board' : 'Calendar'}"]`).click();
+            await page.waitForTimeout(300);
+            const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+            assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${scheme} ${where} ${board}: ${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+          }
+          await page.locator('.fr-art-views [role="radio"][aria-label="Table"]').click();
+          await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
+          await page.waitForSelector('.fr-projects-table');
         }
       }
       if (path === '/tasks') {

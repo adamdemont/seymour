@@ -155,6 +155,15 @@ export function TaskScreen() {
     say(t('frame.tasks.deleted', { title: x.title }), () => restoreRow('Tasks', x.key));
     navigate(x.parentKey ? taskPath(x.parentKey) : '/tasks');
   };
+  // Convert to project (4.5): a project of its name, its checklist its tasks; the task itself goes.
+  const convert = async () => {
+    const now = Date.now();
+    const subs = /** @type {any[]} */ (await library.query('tasks.subtasks', { key: x.key }));
+    const made = store.addProject({ name: x.title, notes: x.notes ?? null, dueAt: x.dueAt ?? null, now });
+    await library.change([...made.changes, ...subs.flatMap((s) => store.editTask(s.key, { parentKey: null, projectKey: made.key }, now)), ...store.trash('Tasks', x.key, now)]);
+    say(t('frame.tasks.converted', { title: x.title }));
+    navigate(`/projects/${encodeURIComponent(made.key)}`);
+  };
   const late = !isDone(x) && x.dueAt != null && x.dueAt < at.today;
   // A project no longer offered (done or archived) still shows as this task's.
   const gone = Boolean(x.projectKey) && !projects.some((p) => p.key === x.projectKey);
@@ -179,6 +188,7 @@ export function TaskScreen() {
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favorite)} onClick={() => library.change(store.favoriteTask(x.key, !x.favorite, Date.now()))}>
           <Icon name="saved" />{t('frame.reader.favorite')}
         </button>
+        {Boolean(x.subs) && !x.parentKey && <button type="button" class="fr-btn fr-btn--quiet" onClick={convert}>{t('frame.tasks.convert')}</button>}
         <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={remove}><Icon name="trash" />{t('frame.tasks.delete')}</button>
       </div>
       <section class="fr-setcard" aria-label={t('frame.tasks.details')}>

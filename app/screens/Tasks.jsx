@@ -17,12 +17,13 @@ import { Icon } from '../Icon.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { repeatSentence } from '@core/task-repeat.js';
+import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
 
 const MORE = 300;
-const VIEWS = ['table', 'list'];
-const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', list: 'rows' });
+const VIEWS = ['table', 'list', 'board', 'calendar'];
+const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', list: 'rows', board: 'cards', calendar: 'events' });
 export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'done'];
 /** The table's columns after Task, and the sort each header gives (null: none). */
 const COLUMNS = /** @type {[string, string | null][]} */ ([
@@ -251,7 +252,10 @@ export function TasksScreen() {
   const at = days();
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { ...at, list: f.list, project: f.project || null, tag: f.tag || null, priority: f.priority, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit };
+  const view = viewNow();
+  // The Board shows every status, the Calendar every dated task: their own lists.
+  const list = view === 'board' ? 'board' : view === 'calendar' ? 'dated' : f.list;
+  const params = { ...at, list, project: f.project || null, tag: f.tag || null, priority: f.priority, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit };
   const got = /** @type {any[] | undefined} */ (useQuery('tasks.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -265,7 +269,6 @@ export function TasksScreen() {
     const timer = setTimeout(() => setTaskFilters({ q, limit: MORE }), 200);
     return () => clearTimeout(timer);
   }, [q]);
-  const view = viewNow();
   const shownAll = rows[0]?.shown ?? 0;
   const more = Math.max(0, shownAll - rows.length);
   const total = counts ? counts.open + counts.done : 0;
@@ -295,25 +298,27 @@ export function TasksScreen() {
         </div>
         {view === 'table' && <ColumnsMenu />}
       </div>
-      <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
+      {(view === 'table' || view === 'list') && <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
         {LISTS.map((id) => (
           <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''}`} aria-pressed={f.list === id}
             onClick={() => setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) })}>
             {t(`frame.tasks.list.${id}`)}{counts ? <span class="fr-num fr-muted">{` ${counts[id] ?? 0}`}</span> : null}
           </button>
         ))}
-      </div>
+      </div>}
       <div class="fr-toolbar fr-chips">
         {projects.length > 0 && select('project', t('frame.tasks.col.project'), [['', t('frame.tasks.everyProject')], ...projects.map((p) => /** @type {[string, string]} */ ([p.key, p.name]))])}
         {tags.length > 0 && select('tag', t('frame.tasks.col.tags'), [['', t('frame.tasks.everyTag')], ...tags.map((g) => /** @type {[string, string]} */ ([g.key, `#${g.name}`]))])}
         {select('priority', t('frame.tasks.col.priority'), [['', t('frame.tasks.everyPriority')], ...[4, 3, 2, 1, 0].map((p) => /** @type {[string, string]} */ ([String(p), t(`frame.tasks.priority.${p}`)]))])}
       </div>
       {counts && total === 0 && <Empty title={t('frame.tasks.none')} text={t('frame.tasks.noneText')} />}
-      {counts && total > 0 && !rows.length && (narrowed
+      {counts && total > 0 && !rows.length && (view === 'table' || view === 'list') && (narrowed
         ? <Empty title={t('frame.articles.noMatch')}><button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = { ...START, list: f.list }; }}>{t('frame.articles.clear')}</button></Empty>
         : <Empty title={t(`frame.tasks.empty.${f.list}`)}>{f.list !== 'open' && <button type="button" class="fr-btn" onClick={() => setTaskFilters({ list: 'open' })}>{t('frame.tasks.list.open')}</button>}</Empty>)}
       {Boolean(rows.length) && view === 'table' && <TaskTable rows={rows} at={at} />}
       {Boolean(rows.length) && view === 'list' && <TaskList rows={rows} at={at} />}
+      {counts && total > 0 && view === 'board' && <TaskBoard rows={rows} />}
+      {counts && total > 0 && view === 'calendar' && <TaskCalendar rows={rows} />}
       {Boolean(more) && <button type="button" class="fr-btn fr-more-btn" onClick={() => setTaskFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>}
     </div>
   );

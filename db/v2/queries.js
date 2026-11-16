@@ -148,6 +148,10 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
   favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
   done: "t.Status IN ('Done', 'Dropped')",
+  // The Board: everything but dropped, with what was done this past week.
+  board: `t.Status <> 'Dropped' AND (t.Status <> 'Done' OR t.CompletedAt >= ?1 - ${7 * DAY})`,
+  // The Calendar: open tasks with a due date.
+  dated: `${OPEN_T} AND t.DueAt IS NOT NULL`,
 });
 /** What each Tasks column sorts by. */
 const TASK_SORT = /** @type {Record<string, string>} */ ({
@@ -856,7 +860,7 @@ export const QUERIES = {
   },
   // How many tasks each smart list holds, for its chip and the screen's line.
   'tasks.counts': {
-    sql: () => `SELECT ${Object.entries(TASK_LISTS).map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
+    sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
     tables: ['Tasks', 'TaskFavorites'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
@@ -927,6 +931,71 @@ export const QUERIES = {
       FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status NOT IN ('Done', 'Archived') ORDER BY p.Position = '', p.Position, p.Name COLLATE NOCASE`,
     tables: ['Projects', 'Tasks'],
     bind: () => [],
+    shape: 'rows',
+  },
+  // Projects (R8 step 3): each with its tasks counted, its next task, how it's doing, and the project it sits inside.
+  'projects.list': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Area AS area, p.Status AS status, p.DueAt AS dueAt, p.Color AS color, p.Position AS position, par.Key AS parentKey,
+        count(t.ID) AS total, coalesce(sum(t.Status IN ('Done', 'Dropped')), 0) AS done, coalesce(sum(t.Status NOT IN ('Done', 'Dropped')), 0) AS open,
+        coalesce(sum(t.Status NOT IN ('Done', 'Dropped') AND t.DueAt < ?1), 0) AS overdue,
+        coalesce(sum(CASE WHEN t.Status NOT IN ('Done', 'Dropped') THEN coalesce(t.EstimateMinutes, 0) END), 0) AS estimate,
+        max(t.CompletedAt) AS lastDone,
+        (SELECT x.Title FROM Tasks x WHERE x.ProjectID = p.ID AND x.TrashedAt IS NULL AND x.ParentTaskID IS NULL AND x.Status NOT IN ('Done', 'Dropped')
+          ORDER BY x.DueAt IS NULL, x.DueAt, x.Position, x.CreatedAt LIMIT 1) AS next,
+        (SELECT x.DueAt FROM Tasks x WHERE x.ProjectID = p.ID AND x.TrashedAt IS NULL AND x.ParentTaskID IS NULL AND x.Status NOT IN ('Done', 'Dropped')
+          ORDER BY x.DueAt IS NULL, x.DueAt, x.Position, x.CreatedAt LIMIT 1) AS nextDue
+      FROM Projects p LEFT JOIN ProjectOptions o ON o.ProjectID = p.ID LEFT JOIN Projects par ON par.ID = o.ParentID AND par.TrashedAt IS NULL
+        LEFT JOIN Tasks t ON t.ProjectID = p.ID AND t.TrashedAt IS NULL AND t.ParentTaskID IS NULL
+      WHERE p.TrashedAt IS NULL AND (?2 = 1 OR p.Status <> 'Archived') AND (?3 IS NULL OR p.Name LIKE '%' || ?3 || '%' OR coalesce(p.Notes, '') LIKE '%' || ?3 || '%')
+      GROUP BY p.ID ORDER BY p.Position = '', p.Position, p.Name COLLATE NOCASE`,
+    tables: ['Projects', 'ProjectOptions', 'Tasks'],
+    bind: (p) => [p.today ?? 0, p.archived ? 1 : 0, p.q?.trim() || null],
+    shape: 'rows',
+  },
+  // One project, for its page.
+  'projects.item': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.Area AS area, p.Notes AS notes, p.Status AS status, p.DueAt AS dueAt, p.Color AS color, p.ProjectSections AS sections,
+        p.TrashedAt AS trashedAt, p.CreatedAt AS createdAt, o.ProjectID IS NOT NULL AS hasOptions, o.Defaults AS defaults, par.Key AS parentKey, par.Name AS parentName
+      FROM Projects p LEFT JOIN ProjectOptions o ON o.ProjectID = p.ID LEFT JOIN Projects par ON par.ID = o.ParentID AND par.TrashedAt IS NULL WHERE p.Key = ?`,
+    tables: ['Projects', 'ProjectOptions'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // A project's tasks, by section, then in order.
+  'projects.tasks': {
+    sql: `SELECT ${TASK_ROW} FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID
+      WHERE t.ProjectID = (SELECT ID FROM Projects WHERE Key = ?1) AND t.TrashedAt IS NULL AND t.ParentTaskID IS NULL AND t.Status <> 'Dropped'
+      ORDER BY t.Status IN ('Done', 'Dropped'), t.Position = '', t.Position, t.DueAt IS NULL, t.DueAt, t.CreatedAt`,
+    tables: TASK_TABLES,
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // The projects inside one, and the areas projects are grouped by.
+  'projects.children': {
+    sql: `SELECT p.Key AS key, p.Name AS name FROM ProjectOptions o JOIN Projects p ON p.ID = o.ProjectID
+      WHERE o.ParentID = (SELECT ID FROM Projects WHERE Key = ?) AND p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['ProjectOptions', 'Projects'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  'projects.areas': {
+    sql: "SELECT DISTINCT Area AS area FROM Projects WHERE TrashedAt IS NULL AND Area IS NOT NULL AND Area <> '' ORDER BY Area COLLATE NOCASE",
+    tables: ['Projects'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'projects.templates': {
+    sql: 'SELECT Key AS key, Name AS name, Body AS body FROM ProjectTemplates WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE',
+    tables: ['ProjectTemplates'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Archive rules (4.4): projects done this long ago, by their last completed task (or when made, with none).
+  'projects.toArchive': {
+    sql: `SELECT p.Key AS key FROM Projects p WHERE p.TrashedAt IS NULL AND p.Status = 'Done'
+        AND coalesce((SELECT max(t.CompletedAt) FROM Tasks t WHERE t.ProjectID = p.ID), p.CreatedAt) < ?`,
+    tables: ['Projects', 'Tasks'],
+    bind: (p) => [p.before ?? 0],
     shape: 'rows',
   },
   // One post, for its page (9.3).

@@ -4,7 +4,7 @@
 // a date; from its due date or from when it's done. Read back as a sentence, with its next
 // five dates. Reminders at the due time or before it, several to a task.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { formatDate } from '@core/time.js';
 import { parseRule } from '@core/recurrence.js';
@@ -59,18 +59,21 @@ export function RepeatRow({ x }) {
   const [custom, setCustom] = useState(named(rule) === 'custom');
   useEffect(() => setCustom(named(rule) === 'custom'), [x.key]);
   const which = custom && rule ? 'custom' : named(rule);
+  // While Custom is being set, what's on screen is what was chosen last, not the rule read
+  // back from the library a moment later (two quick changes would otherwise undo each other).
   const [p, setP] = useState(() => partsOf(rule, x.dueAt));
-  useEffect(() => setP(partsOf(rule, x.dueAt)), [x.key, rule]);
+  const latest = useRef(p);
+  useEffect(() => { latest.current = partsOf(rule, x.dueAt); setP(latest.current); }, [x.key]);
   const save = (/** @type {string | null} */ next) => library.change(store.editTask(x.key, {
     repeatRule: next, ...(next && x.dueAt == null && !x.someday ? { dueAt: dayStart(dayValue(Date.now())), dueHasTime: false } : {}),
   }));
   const pick = (/** @type {string} */ v) => {
     setCustom(v === 'custom');
     if (!v) return save(null);
-    if (v === 'custom') return save(withFromCompletion(ruleOf(p, x.dueAt), fromCompletion(rule)));
+    if (v === 'custom') { latest.current = partsOf(rule, x.dueAt); setP(latest.current); return save(withFromCompletion(ruleOf(latest.current, x.dueAt), fromCompletion(rule))); }
     return save(withFromCompletion(REPEATS[v], fromCompletion(rule)));
   };
-  const change = (/** @type {Partial<typeof p>} */ v) => { const n = { ...p, ...v }; setP(n); save(withFromCompletion(ruleOf(n, x.dueAt), fromCompletion(rule))); };
+  const change = (/** @type {Partial<typeof p>} */ v) => { const n = { ...latest.current, ...v }; latest.current = n; setP(n); save(withFromCompletion(ruleOf(n, x.dueAt), fromCompletion(rule))); };
   const coming = rule && x.dueAt != null ? nextDates(rule, x.dueAt, x.dueAt, 5) : [];
   return (
     <div class="fr-setrow fr-task-field fr-task-repeat">
@@ -97,7 +100,7 @@ export function RepeatRow({ x }) {
             {p.freq === 'WEEKLY' && (
               <span class="fr-seg" role="group" aria-label={t('frame.tasks.onDays')}>
                 {MONDAY_FIRST.map((d) => (
-                  <button key={d} type="button" aria-pressed={p.days.includes(d)} onClick={() => change({ days: p.days.includes(d) ? p.days.filter((x) => x !== d) : [...p.days, d] })}>
+                  <button key={d} type="button" aria-pressed={p.days.includes(d)} onClick={() => { const ds = latest.current.days; change({ days: ds.includes(d) ? ds.filter((y) => y !== d) : [...ds, d] }); }}>
                     {formatDate({ weekday: 'short' }, new Date(2026, 0, 4 + d))}
                   </button>
                 ))}
