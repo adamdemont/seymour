@@ -248,6 +248,9 @@ CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearch USING fts5 (
   content = '', contentless_delete = 1,
   tokenize = 'unicode61 remove_diacritics 2'
 );
+-- The words ItemSearch holds, for Search's Did you mean (2.3.3; R10): a view over its index,
+-- nothing stored twice. Added in R10.
+CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearchVocab USING fts5vocab('ItemSearch', 'row');
 CREATE TRIGGER IF NOT EXISTS ItemSearchInsert AFTER INSERT ON ItemBodies BEGIN
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
     SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript

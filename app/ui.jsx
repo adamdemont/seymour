@@ -4,6 +4,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { href } from './router.js';
 
 /** @param {{ title: string, sub?: string, actions?: import('preact').ComponentChildren }} props */
 export function ScreenHead({ title, sub, actions }) {
@@ -64,4 +65,10 @@ export function useMenuDismiss(ref) {
     document.addEventListener('pointerdown', close);
     return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
   }, []);
+}
+
+/** Under a section's own search: the same words in Search, across everything (2.3.5). @param {{ q: string }} props */
+export function SearchEverything({ q }) {
+  if (!q.trim()) return null;
+  return <a class="fr-link fr-search-all" href={href(`/search?q=${encodeURIComponent(q.trim())}`)}>{t('frame.search.everything', { q: q.trim() })}</a>;
 }

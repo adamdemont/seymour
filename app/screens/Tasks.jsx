@@ -12,7 +12,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
-import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
+import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
 import { useFromSaved } from '../favorites.jsx';
@@ -324,6 +324,7 @@ export function TasksScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.tasks.search')} aria-label={t('frame.tasks.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.tasks.view.${v}`)} title={t(`frame.tasks.view.${v}`)} onClick={() => setPref('tasks.view', v)}>

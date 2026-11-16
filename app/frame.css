@@ -846,3 +846,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-sres__row.is-read .fr-sres__title { font-weight: 400; color: var(--ink-2); }
 .fr-sres__context { color: var(--ink-2); font-size: 0.9rem; overflow-wrap: anywhere; }
 .fr-search mark, .fr-sres mark { background: var(--accent-soft); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+
+.fr-could { margin-top: 18px; }
+.fr-task-words { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.fr-didyoumean { margin: 6px 0; }
+.fr-menu__note { margin: 4px 8px; font-size: 0.85rem; }

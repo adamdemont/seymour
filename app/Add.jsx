@@ -32,7 +32,8 @@ import { FollowSocial, AddSocialPost, ImportFollows } from './AddSocial.jsx';
 import { socialAddress, accountsNamed } from './social-finder.js';
 
 /** Open with the section it was opened from, if any; null when closed. */
-export const addOpen = signal(/** @type {null | { section?: string }} */ (null));
+/** Add open: from a section, and with words or an address to find at once (Search's Follow). */
+export const addOpen = signal(/** @type {null | { section?: string, text?: string }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
 const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import', string, string][]>} */ ({
@@ -210,6 +211,7 @@ function NamedResults({ named, busy, onSite, onForum, onFollow, onAccount }) {
 export function AddSheet() {
   const open = addOpen.value;
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const formRef = useRef(/** @type {HTMLFormElement | null} */ (null));
   const [text, setText] = useState('');
   const [phase, setPhase] = useState(/** @type {'idle' | 'finding' | 'found' | 'done'} */ ('idle'));
   const [error, setError] = useState(/** @type {string | null} */ (null));
@@ -224,7 +226,12 @@ export function AddSheet() {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) { reset(); d.showModal(); }
+    if (open && !d.open) {
+      reset();
+      d.showModal();
+      // Opened with something to find (Search's Follow): it's typed in and found at once.
+      if (open.text) { setText(open.text); setTimeout(() => formRef.current?.requestSubmit(), 60); }
+    }
     if (!open && d.open) d.close();
   }, [open]);
   const close = () => { addOpen.value = null; };
@@ -396,7 +403,7 @@ export function AddSheet() {
       ) : (
         <div class="fr-sheet__body">
           <p class="fr-hint">{addOpen.value?.section ? t('frame.add.leadIn', { section: t(`frame.section.${addOpen.value.section}`) }) : t('frame.add.lead')}</p>
-          <form class="fr-addform" onSubmit={submit}>
+          <form class="fr-addform" ref={formRef} onSubmit={submit}>
             <input class="fr-input" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellcheck={false} value={text}
               placeholder={t('frame.add.placeholder')} aria-label={t('frame.add.what')} aria-describedby={error ? 'fr-add-error' : undefined}
               onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />

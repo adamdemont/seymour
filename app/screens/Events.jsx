@@ -11,7 +11,7 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
-import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
+import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
@@ -264,6 +264,7 @@ export function EventsScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.events.search')} aria-label={t('frame.events.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.events.view.${v}`)} title={t(`frame.events.view.${v}`)} onClick={() => setPref('events.view', v)}>

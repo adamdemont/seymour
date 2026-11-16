@@ -18,7 +18,7 @@ import { enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.jsx';
 import { descriptionChapters, atTime } from '@core/media-text.js';
-import { ScreenHead, Empty } from '../ui.jsx';
+import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
@@ -225,6 +225,7 @@ export function VideosScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.videos.search')} aria-label={t('frame.videos.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        <SearchEverything q={q} />
         {chip('unwatched')}
         {chip('shorts')}
         {chip('inProgress')}

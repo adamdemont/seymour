@@ -80,3 +80,14 @@ test('a hit in a transcript: the line it\'s in, and its time', async () => {
   assert.equal(r.items[0].context, 'we tested the restore last night');
   assert.ok(r.items[0].key);
 });
+
+test('did you mean: the nearest words the library holds', async () => {
+  const db = await openLibrary();
+  item(db, 'Articles', { Title: 'Seeing the Ring Nebula' }, { Content: '<p>The nebula is a shell of gas around a dying star.</p>' });
+  item(db, 'Articles', { Title: 'Telescopes for beginners' }, { Content: '<p>A small telescope shows the nebula too.</p>' });
+  const r = searchLibrary(db, 'nebual telscope');
+  assert.equal(r.items.length, 0);
+  assert.equal(r.didYouMean, 'nebula telescope');
+  assert.equal(searchLibrary(db, 'nebula').didYouMean, null, 'found: nothing to suggest');
+  assert.equal(searchLibrary(db, 'zzzzzz').didYouMean, null, 'nothing near');
+});
