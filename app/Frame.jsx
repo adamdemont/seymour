@@ -43,6 +43,7 @@ const SavedScreen = lazyScreen(() => import('./screens/Saved.jsx').then((m) => m
 const SavedGroupScreen = lazyScreen(() => import('./screens/SavedGroup.jsx').then((m) => m.SavedGroupScreen));
 const NotesScreen = lazyScreen(() => import('./screens/Notes.jsx').then((m) => m.NotesScreen));
 const ShareScreen = lazyScreen(() => import('./screens/Share.jsx').then((m) => m.ShareScreen));
+const SearchScreen = lazyScreen(() => import('./screens/Search.jsx').then((m) => m.SearchScreen));
 const ProjectScreen = lazyScreen(() => import('./screens/Project.jsx').then((m) => m.ProjectScreen));
 const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen));
 
@@ -94,6 +95,7 @@ function Screen() {
     case 'task': return <TaskScreen />;
     case 'projects': return <ProjectsScreen />;
     case 'savedNotes': return <NotesScreen />;
+    case 'search': return <SearchScreen />;
     case 'share': return <ShareScreen key={route.value.query.toString()} />;
     case 'saved': return route.value.params.tag || route.value.params.cat ? <SavedGroupScreen /> : <SavedScreen />;
     case 'project': return <ProjectScreen />;
@@ -154,6 +156,7 @@ export function Frame() {
           <button type="button" class="fr-iconbtn" aria-label={t('frame.back')} onClick={() => history.back()}><Icon name="back" /></button>
         )}
         <p class="fr-header__title" aria-hidden="true">{r.screen === 'more' ? t('frame.brand') : name}</p>
+        {r.screen !== 'search' && <a class="fr-iconbtn" href={href('/search')} aria-label={t('frame.section.search')}><Icon name="search" /></a>}
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>

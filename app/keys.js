@@ -3,7 +3,7 @@
 // your sources now. Keys never fire while you type in a field. Each screen's own keys (j,
 // k, Enter, s, x on a table) come with its slice and join the sheet.
 
-import { navigate } from './router.js';
+import { navigate, route } from './router.js';
 import { SECTIONS, FIXED, contentOrder } from './sections.js';
 import { pref } from './prefs.js';
 import { helpOpen } from './Help.jsx';
@@ -30,7 +30,7 @@ export function startKeys() {
       if (id) { e.preventDefault(); navigate(`/${id}`); }
       return;
     }
-    if (k === '/') { e.preventDefault(); navigate('/search'); return; }
+    if (k === '/') { e.preventDefault(); if (route.value.screen === 'search') /** @type {HTMLElement | null} */ (document.querySelector('.fr-bigsearch input'))?.focus(); else navigate('/search'); return; }
     if (k === '?') { e.preventDefault(); helpOpen.value = true; return; }
     if (k === 'a') { e.preventDefault(); addOpen.value = {}; return; }
     if (k === 'r') { e.preventDefault(); checkDue({ all: true }); }

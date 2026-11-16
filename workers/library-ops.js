@@ -57,6 +57,7 @@ function touches(/** @type {SchemaProfile} */ profile) {
  * @property {number} version PRAGMA user_version
  * @property {Record<string, any>} spec the sync rules
  * @property {Record<string, any>} queries the named queries
+ * @property {Record<string, (db: any, params: any) => any>} [calls] reads of more than one statement, by name
  * @property {string[]} itemTotals the totals a change to an item can move
  * @property {(db: any) => void} rebuildTotals
  * @property {string | null} localTotals SQL counting again the totals kept in local time; null if there are none
@@ -175,6 +176,13 @@ export class LibraryOps {
   }
 
   /* ------------------------------------------------------------------ queries */
+
+  /** A read that takes more than one statement (the profile's calls: Search, the Context panel). @param {string} name @param {any} params @returns {any} */
+  call(name, params = {}) {
+    const fn = this.profile.calls?.[name];
+    if (!fn) throw new Error(`No call named ${name}`);
+    return fn(this.db, params);
+  }
 
   /**
    * Runs a named query (db/v2/queries.js). A query's SQL can depend on its values (one

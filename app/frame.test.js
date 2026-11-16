@@ -3029,10 +3029,57 @@ test('Bring and take: a bookmarks file and a Pocket export become favorites in t
   await context.close();
 });
 
+test('Search: as you type, grouped by section with words marked, your things as chips, operators and dates in words, a transcript hit at its moment, recent searches on this device', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 's1', title: 'Owls at dusk', publishedAt: NOW - 2 * DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  const old = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'old', title: 'Nebula notes from last year', publishedAt: NOW - 400 * DAY }, NOW);
+  const task = store.addTask({ title: 'Buy a nebula filter', now: NOW });
+  await lib('change', [...seed.changes, ...show.changes, ep.change, old.change, ...task.changes, ...store.favorite(seed.keys.a1, NOW)]);
+  await lib('change', [{ o: 'set', t: 'Items', k: ep.key, v: { 'ItemBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
+  // The / key goes to Search, its box ready.
+  await page.keyboard.press('/');
+  await page.waitForSelector('.fr-bigsearch input:focus');
+  await page.keyboard.type('nebula');
+  await page.waitForSelector('.fr-sres__row');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-sres__row').length === 3);
+  assert.deepEqual(await entries(page, '.fr-sres__title'), ['Seeing the Ring Nebula', 'Owls at dusk', 'Nebula notes from last year', 'Buy a nebula filter']);
+  assert.equal(await page.locator('.fr-sres__row').first().locator('mark').first().innerText(), 'Nebula');
+  assert.match(await page.locator('.fr-sres__row', { hasText: 'Owls at dusk' }).innerText(), /said at 0:12\s+tonight the ring nebula is high/);
+  assert.match(await page.locator('.fr-chips[role="group"]').innerText(), /In your library\s+3\s+Articles\s+2\s+Podcasts\s+1/);
+  // A section chip; then an operator, and dates in words.
+  await page.locator('.fr-chips[role="group"] button', { hasText: 'Podcasts' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-sres .fr-sres__row').length === 1);
+  await page.locator('.fr-chips[role="group"] button', { hasText: 'In your library' }).click();
+  await page.fill('.fr-bigsearch input', 'nebula is:saved');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-sres .fr-sres__row').length === 1 && document.querySelector('.fr-sres__title')?.textContent === 'Seeing the Ring Nebula');
+  await page.fill('.fr-bigsearch input', 'nebula last year');
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-sres .fr-sres__title')].map((x) => x.textContent).join() === 'Nebula notes from last year');
+  // Your things as chips: a source by its name.
+  await page.fill('.fr-bigsearch input', 'deep sky');
+  await page.waitForSelector('.fr-chips a.fr-chip:has-text("Deep Sky Notes")');
+  // A transcript hit opens the episode at its moment.
+  await page.fill('.fr-bigsearch input', 'south');
+  await page.waitForSelector('.fr-sres__row:has-text("Owls at dusk")');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('button:has-text("Play from 0:12")');
+  // Back to the same results; the search is remembered on this device.
+  await page.goBack();
+  await page.waitForSelector('.fr-sres__row:has-text("Owls at dusk")');
+  await page.fill('.fr-bigsearch input', '');
+  await page.waitForSelector('.fr-search__recent:has-text("south")');
+  await page.locator('button[aria-label="Forget “south”"]').click();
+  await page.waitForSelector('.fr-muted:has-text("Your searches show here")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`]]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });

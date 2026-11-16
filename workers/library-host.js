@@ -129,6 +129,7 @@ const OPS = {
   close,
   info: () => ops?.info(),
   query: ({ name, params }) => ops?.query(name, params),
+  call: ({ name, params }) => ops?.call(name, params),
   change: ({ requestId, changes }) => ops?.change(requestId, changes),
   deviceWrite: ({ requestId, writes }) => ops?.deviceWrite(requestId, writes),
   offline: ({ requestId, writes }) => ops?.offline(requestId, writes),
