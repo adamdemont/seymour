@@ -1,0 +1,62 @@
+# Quality and hardening (plan)
+
+Written November 16, 2026, after R11 completed the rebuild's slices and while the Journal
+(R12) is built. This slice changes little you can see; it makes Seymour dependable on
+every device before beta: it opens without a connection, keeps its promises with two
+devices and a large library, meets WCAG 2.2 AA, passes a security review, and becomes an
+Android app in a closed test. Each step is one pull request, merged at Adam's go-ahead,
+with device checks where a step changes how Seymour behaves on a phone. The iPhone and
+iPad checks wait until Adam has one to borrow; everything else goes ahead.
+
+## Steps
+
+1. **Opening without a connection.** A service worker that keeps the app's files, so
+   Seymour opens offline on every device (today it needs a connection to start); an
+   update waits until you choose Reload, never mid-task; favorites' pictures and a kept
+   post's media are kept with the text and episodes already kept (R9 waited on this). A
+   banner says when you're offline and what still works.
+2. **Two devices and a big library.**
+   - The randomized two-device tests run against every section's writes added since R2
+     (Projects and Tasks, Saved, Home's layouts, People, the Journal), with the same
+     edits on two devices at once settling the same on both.
+   - The full-size speed check again at 100,000 items with every section filled, on the
+     Pixel 3a: each list, Search as you type, Home and the Context panel against their
+     budgets, and the first download (now about 197 of 250 KB).
+   - Storage: what the browser allows, a warning before it runs out, and Settings,
+     Storage showing what each section uses.
+3. **Accessibility, WCAG 2.2 AA.** The axe checks already run on every screen; this adds
+   what they can't see: a keyboard-only pass through every screen and dialog (focus
+   order, focus kept visible and not hidden under the bottom bar, Escape and Back),
+   screen readers (TalkBack on the phones, NVDA on Windows) on the main tasks, 200% text
+   and 320-pixel reflow, reduced motion, target sizes, and Lighthouse's accessibility,
+   best practices and performance scores on the phones.
+4. **Security review.** The content security policy and Trusted Types on every screen;
+   the sanitizer against hostile feeds, posts and Markdown; the relay's limits, allowed
+   origins and cache rules; secrets only in Cloudflare; dependencies and GitHub Actions
+   pinned; what each outside service sees, checked against the privacy policy line by
+   line; written up in docs/security.md.
+5. **The Android app.** Seymour wrapped with Capacitor (docs/architecture.md, "The
+   Android app"): feeds fetched directly, refreshing with the app closed, notifications
+   for reminders and events, the share sheet, its origin allowed by the relay; signed and
+   uploaded to Google Play's closed test, with Adam and a few testers.
+6. **The device matrix.** Edge on Windows, Chrome and Samsung Internet on the S21, Chrome
+   on the Pixel 3a, and the Android app on both phones, each through a written checklist
+   of every section; iPhone and iPad (Safari, and the home-screen app) when one is at hand.
+7. **Documents caught up.** The release notes for R2 to R12 in plain words;
+   docs/architecture.md's module interface rewritten for the sections as built; the help
+   pages' outline for beta.
+
+## Decided here (Adam reviews later)
+
+- **Offline first, Android after:** the Android app reuses the service worker's caching
+  and the same storage, so it's built on top of step 1.
+- **Updates wait for Reload** rather than arriving on their own, so nothing changes under
+  you while you read or write.
+- **No new features in this slice.** Anything found that needs one goes to the plan's
+  list, for after beta.
+
+## Waiting on Adam
+
+- Google Play: a developer account for Seymour if there isn't one yet (a one-time fee),
+  and the store listing approved before the closed test can open.
+- An iPhone to borrow for step 6.
