@@ -2225,7 +2225,9 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   // From the main Add, a handle opens Social's own.
   await page.locator('dialog[open] button[aria-label="Close"]').click().catch(() => 0);
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.evaluate(() => /** @type {any} */ (document.querySelector('button.fr-iconbtn[aria-label="Add"]'))?.click());
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', '@cy@masto.example');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] .fr-sheet__title:has-text("Follow in Social")');
@@ -2233,7 +2235,8 @@ test('Social Add: a handle shown before following, a starter pack to tick, accou
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   // From the main Add, a name finds social accounts too, each opened in Social's own Add.
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
-  await page.evaluate(() => /** @type {any} */ (document.querySelector('button.fr-iconbtn[aria-label="Add"]'))?.click());
+  await page.locator('button.fr-iconbtn[aria-label="Add"]').first().click();
+  await page.waitForSelector('dialog[open] input.fr-input');
   await page.fill('dialog[open] input.fr-input', 'river');
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('dialog[open] section:has(h3:has-text("Social accounts")) li:nth-child(2)');
