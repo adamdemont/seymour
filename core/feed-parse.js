@@ -34,13 +34,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
  * @property {string[]} [authors] every author, when the feed names more than one (dc:creator or Atom's author, repeated)
  * @property {MediaPicture[]} [media] the pictures it carries in Media RSS or as image enclosures, when it has any (ItemBodies.Media)
- * @property {Record<string, unknown>} [details] what only one type has (ItemBodies.Details): a paper's authors, DOI and PDF, filled in by a module
- * @property {string | null} [severity] alerts: Extreme, Severe, Moderate, Minor or Unknown (Items.Severity), filled in by a module
- * @property {string | null} [area] alerts: the area or service affected (ItemBodies.AreaText), the same way
- * @property {boolean} [refresh] already in the library, it's updated when the feed changes it (an incident's new updates)
- * @property {string[]} [replaces] the ids of earlier items this one updates (an alert's references): it's sent as that item, again
- * @property {string | null} [version] releases: the version number (ItemBodies.Version), filled in by a module
- * @property {boolean} [prerelease] releases: a pre-release (Items.IsPrerelease), the same way
+ * @property {Record<string, unknown>} [details] what only one type has (an episode's or a video's details), filled in by a module
  * @property {boolean} [untitled] it had no title, so its name is the start of its text (a social post)
  * @property {boolean} [sensitive] marked sensitive by its author (Items.IsSensitive, 0.7.13): its pictures are blurred until tapped
  * @property {string | null} [parent] posts: the id of the post it replies to (ItemBodies.ParentExternalID)
@@ -322,7 +316,7 @@ function rdf(/** @type {any} */ root, /** @type {string | null} */ base) {
     it.content = nonEmpty(text(i['content:encoded']));
     it.summary = nonEmpty(text(i.description));
     it.categories = categoriesOf(i);
-    // Journals' RSS 1.0 feeds carry a paper's DOI and journal in PRISM's elements.
+    // Other namespaced elements, kept small, for a module to read.
     it.extra = extrasOf(i);
     return finish(it, problems);
   });

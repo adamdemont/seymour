@@ -39,8 +39,6 @@ export const keyFor = {
   // new key, the same on every device, while the old key stays deleted (feedKeyToAdd,
   // itemKeyToFetch).
   next: (deletedKey) => derivedKey(`next\n${deletedKey}`),
-  // A title in the Entertainment tab: the source it was found in and its id there.
-  title: (source, sourceId) => derivedKey(`title\n${source}\n${sourceId}`),
   // A category, subcategory or topic: its parent's key (none for a category) and its
   // name, ignoring case, so two devices that make "Networking" under the same
   // subcategory get one. If that key was deleted, or a renamed row already has it, the
