@@ -114,7 +114,7 @@ yellow is used only as a dot with an outline, since it's unreadable as text on a
 background.
 
 The areas are the Requirements' list: Feeds, Items, Organize, Offline and storage, Sync,
-Downloads, Connections, Data and App, with Entertainment (v0.15) after Organize.
+Downloads, Connections, Data and App.
 
 ## How a problem lives
 
@@ -193,7 +193,7 @@ code there.
 | `items.deleted` | Normal | Moved 120 items to the Trash | Join one entry within 10 minutes |
 | `items.cleaned-up` | Normal | Deleted 1,200 items older than 2 years for good, as set in Storage settings | Each its own entry |
 | `items.refreshed` | Normal | Fetched YouTube's details again for 412 items, as its rules ask every 30 days; 3 items no longer on YouTube kept only your own marks and notes | Each its own entry |
-| `items.type-changed` | Normal | Changed 12 items to Recipe | Join one entry within 10 minutes |
+| `items.type-changed` | Normal | Changed 12 items to Video | Join one entry within 10 minutes |
 | `trash.restored` | Normal | Restored 3 things from the Trash | Join one entry within 10 minutes |
 | `trash.deleted` | Normal | Deleted 3 things from the Trash for good | Join one entry within 10 minutes |
 | `trash.emptied` | Normal | Emptied the Trash: 412 things deleted for good, freeing 1.4 GB | Each its own entry |
@@ -202,7 +202,7 @@ code there.
 
 | Problem | Level | Message, for example | Tip | Buttons |
 | --- | --- | --- | --- | --- |
-| `rule.broken` | Error | Rule "Recipes" couldn't run: it files items under Gadgets, which was deleted | It names a category, tag or feed that no longer exists, or its pattern isn't valid. | Edit the rule |
+| `rule.broken` | Error | Rule "Deals" couldn't run: it files items under Gadgets, which was deleted | It names a category, tag or feed that no longer exists, or its pattern isn't valid. | Edit the rule |
 | `organize.duplicate-name` | Warning | Two topics are called Home lab under Technology › Networking | They were made on two devices at once, or one was renamed to match the other. Merging moves everything into one. | Merge them, Rename one |
 | `organize.lost-parent` | Warning | Home lab lost its subcategory when that was deleted on another device | Its items are kept. Choose where it belongs now. | Choose where it goes |
 
@@ -211,17 +211,7 @@ code there.
 | `organize.renamed` | Normal | Renamed subcategory Tech to Technology | Each its own entry |
 | `organize.moved` | Normal | Moved 86 items to Technology › Networking | Each its own entry |
 | `organize.deleted` | Normal | Moved subcategory Gadgets to the Trash with 40 items | Each its own entry |
-| `rule.applied` | Normal | Rule "Recipes" changed 14 items | Join one entry within 60 minutes |
-
-### Entertainment
-
-Titles you follow in the Entertainment tab (3.0). Changing a title's list, rating or notes
-isn't logged: it shows on the title itself.
-
-| Event | Level | Message, for example | Repeats |
-| --- | --- | --- | --- |
-| `title.added` | Normal | Added Dune to Want to Read | Each its own entry |
-| `title.deleted` | Normal | Moved Dune to the Trash | Each its own entry |
+| `rule.applied` | Normal | Rule "Deals" changed 14 items | Join one entry within 60 minutes |
 
 ### Offline and storage
 

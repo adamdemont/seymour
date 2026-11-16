@@ -31,7 +31,7 @@
 
 export const LEVELS = ['Normal', 'Debug', 'Warning', 'Error'];
 export const LEVEL_COLORS = { Normal: '#2F9E44', Debug: '#FCFF42', Warning: '#E17F0E', Error: '#D11515' };
-export const AREAS = ['Feeds', 'Items', 'Organize', 'Entertainment', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
+export const AREAS = ['Feeds', 'Items', 'Organize', 'Offline and storage', 'Sync', 'Downloads', 'Connections', 'Data', 'App'];
 
 const DAY = 24 * 60;
 
@@ -199,10 +199,6 @@ export const CATALOG = {
     fixes: [['refile-category', 'Choose where it goes']],
     resolved: '{name} has a place again',
   },
-
-  /* ------------------------------------------------------------ Entertainment (3.0) */
-  'title.added': { area: 'Entertainment', level: 'Normal', message: 'Added {title} to {list}' },
-  'title.deleted': { area: 'Entertainment', level: 'Normal', message: 'Moved {title} to the Trash' },
 
   /* ------------------------------------------------------------ Offline and storage */
   'offline.kept': { area: 'Offline and storage', level: 'Normal', fold: 10, adds: ['count', 'size'], message: 'Kept {count:item} offline ({size:size})' },

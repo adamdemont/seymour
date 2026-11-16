@@ -1,5 +1,5 @@
-// Markdown turned into HTML for the reader: release notes as Forgejo and Gitea give them
-// (5.1.3), a Lemmy thread's comments (2.2.6). Only what those use: headings, paragraphs, lists (nested by their
+// Markdown turned into HTML for the reader: a Lemmy thread's comments (2.2.6). Only what
+// they use: headings, paragraphs, lists (nested by their
 // indent), code blocks and code, quotes, rules, links, bold and italics. Everything is
 // escaped first, and the result goes through the sanitizer like any feed's HTML.
 
