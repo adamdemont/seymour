@@ -3,14 +3,18 @@
 // recommended: everything comes from what you follow, your tasks and your taxonomy.
 
 import { Fragment } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { when, exact, formatDate } from '@core/time.js';
-import { useQuery } from '../library.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
 import { contentOrder } from '../sections.js';
 import { Icon } from '../Icon.jsx';
+import { useMenuDismiss } from '../ui.jsx';
+import { say } from '../toast.jsx';
 import { clock as nowClock } from '../Panel.jsx';
 import { useAttention } from '../attention.js';
 import { addOpen } from '../Add.jsx';
@@ -422,25 +426,210 @@ function useHidden() {
   return (/** @type {Placed} */ w) => w.type === 'attention' && !a.count;
 }
 
+/** Saves this device's layout. @param {Placed[]} next */
+const saveLayout = (next) => setPref('home.layout', next);
+
+/** Mornings Tasks and Coming up first; evenings Continue and Up next (1.2.1). @param {Placed[]} list @param {number} hour */
+function byTimeOfDay(list, hour) {
+  const first = hour < 12 ? ['attention', 'tasks', 'coming'] : hour >= 18 ? ['attention', 'continue', 'upnext'] : null;
+  if (!first) return list;
+  const rank = (/** @type {Placed} */ w) => (first.includes(w.type) ? first.indexOf(w.type) : first.length);
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
+/** A widget's filter, in words: a category's or tag's name, a source's. @param {any[]} cats @param {any[]} tags @param {any[]} srcs */
+const namer = (cats, tags, srcs) => (/** @type {string} */ f) => {
+  const [kind, key] = [f.slice(0, 3), f.slice(4)];
+  const list = kind === 'cat' ? cats : kind === 'tag' ? tags : srcs;
+  const name = list.find((x) => x.key === key)?.name ?? key;
+  return kind === 'tag' ? `#${name}` : name;
+};
+
+/** One widget, with its header: its name and count, Open, fold on a phone, and its menu. @param {{ w: Placed, list: Placed[], count: number | null, lastLooked: number, name: string, index: number, phone: boolean }} props */
+function Widget({ w, list, count, lastLooked, name, index, phone }) {
+  const folded = phone && Boolean(/** @type {Record<string, boolean>} */ (pref('home.collapsed'))?.[w.id]);
+  const menu = useRef(/** @type {HTMLDetailsElement | null} */ (null));
+  useMenuDismiss(menu);
+  const change = (/** @type {Partial<Placed> | null} */ v) => saveLayout(list.map((x) => (x.id === w.id ? (v ? { ...x, ...v } : null) : x)).filter((x) => x !== null));
+  const close = () => { if (menu.current) menu.current.open = false; };
+  const fold = () => setPref('home.collapsed', { .../** @type {any} */ (pref('home.collapsed')), [w.id]: !folded });
+  const duplicate = () => { const i = list.findIndex((x) => x.id === w.id); const copy = { ...w, id: `${w.type}-${Date.now().toString(36)}` }; saveLayout([...list.slice(0, i + 1), copy, ...list.slice(i + 1)]); close(); };
+  return (
+    <section class="fr-widget" style={{ '--w-size': String(w.size) }} aria-labelledby={`fr-w-${w.id}`} data-widget={w.id} data-index={index} tabIndex={-1}>
+      <header class="fr-widget__head">
+        <h2 id={`fr-w-${w.id}`}><a href={href(widgetPath(w))}>{name}</a></h2>
+        {count ? <span class="fr-count fr-num" aria-label={t('frame.home.countOf', { n: count })}>{count}</span> : null}
+        {phone && <button type="button" class="fr-iconbtn" aria-expanded={!folded} aria-label={folded ? t('frame.home.unfold', { name }) : t('frame.home.fold', { name })} onClick={fold}><Icon name={folded ? 'expand' : 'collapse'} /></button>}
+        <details class="fr-menu" ref={menu}>
+          <summary class="fr-iconbtn" aria-label={t('frame.home.menu', { name })}><Icon name="more" /></summary>
+          <div class="fr-menu__body" role="group" aria-label={t('frame.home.menu', { name })}>
+            {!phone && [1, 2, 3].map((n) => <button key={n} type="button" class="fr-menu__item" aria-pressed={w.size === n} onClick={() => { change({ size: n }); close(); }}>{t('frame.home.size', { n })}</button>)}
+            {WIDGET[w.type]?.filterable && <button type="button" class="fr-menu__item" onClick={() => { close(); customizing.value = w.id; }}>{t('frame.home.filter')}</button>}
+            {WIDGET[w.type]?.filterable && <button type="button" class="fr-menu__item" onClick={duplicate}>{t('frame.home.duplicate')}</button>}
+            <button type="button" class="fr-menu__item" onClick={() => { close(); change(w.id === w.type ? { on: false } : null); say(t('frame.home.hidden', { name }), () => saveLayout(list), t('frame.undo')); }}>{t('frame.home.hide')}</button>
+          </div>
+        </details>
+      </header>
+      {!folded && <div class="fr-widget__body"><WidgetBody w={w} lastLooked={lastLooked} /></div>}
+    </section>
+  );
+}
+
+/** Customize Home: what's on, in what order, how wide, and with what filter; this device's. @param {{ list: Placed[], filterName: (f: string) => string, cats: any[], tags: any[], srcs: any[] }} props */
+function Customize({ list, filterName, cats, tags, srcs }) {
+  const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const open = customizing.value;
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  const close = () => { customizing.value = null; };
+  const set = (/** @type {string} */ id, /** @type {Partial<Placed>} */ v) => saveLayout(list.map((x) => (x.id === id ? { ...x, ...v } : x)));
+  const move = (/** @type {number} */ i, /** @type {number} */ by) => { const next = [...list]; const [x] = next.splice(i, 1); next.splice(i + by, 0, x); saveLayout(next); };
+  const copy = async () => {
+    await setPref('home.sharedLayout', { layout: list, from: navigator.userAgent.includes('Mobile') ? 'phone' : 'computer', at: Date.now() });
+    await setPref('home.sharedSeen', Date.now());
+    say(t('frame.home.copied'));
+  };
+  return (
+    <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-home-custom" onClose={close} onCancel={close}>
+      <div class="fr-sheet__head">
+        <h2 class="fr-sheet__title" id="fr-home-custom">{t('frame.home.customize')}</h2>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
+      </div>
+      <div class="fr-sheet__body">
+        <p class="fr-hint">{t('frame.home.thisDevice')}</p>
+        <ul class="fr-rows fr-custom">
+          {list.map((w, i) => (
+            <li key={w.id} class={`fr-rows__row fr-custom__row ${open === w.id ? 'is-picked' : ''}`}>
+              <label class="fr-task-inline fr-custom__on">
+                <input type="checkbox" checked={w.on} onChange={(e) => set(w.id, { on: /** @type {HTMLInputElement} */ (e.currentTarget).checked })} />
+                {widgetName(w, filterName)}
+              </label>
+              {WIDGET[w.type]?.filterable && (
+                <select class="fr-select" value={w.filter ?? ''} aria-label={t('frame.home.filterOf', { name: widgetName(w) })} onChange={(e) => set(w.id, { filter: /** @type {HTMLSelectElement} */ (e.currentTarget).value || null })}>
+                  <option value="">{t('frame.home.everything')}</option>
+                  {cats.length > 0 && <optgroup label={t('frame.home.categories')}>{cats.map((c) => <option key={c.key} value={`cat:${c.key}`}>{c.name}</option>)}</optgroup>}
+                  {tags.length > 0 && <optgroup label={t('frame.home.tags')}>{tags.map((g) => <option key={g.key} value={`tag:${g.key}`}>#{g.name}</option>)}</optgroup>}
+                  {srcs.length > 0 && <optgroup label={t('frame.home.sources')}>{srcs.map((x) => <option key={x.key} value={`src:${x.key}`}>{x.name}</option>)}</optgroup>}
+                </select>
+              )}
+              <span class="fr-seg" role="radiogroup" aria-label={t('frame.home.sizeOf', { name: widgetName(w) })}>
+                {[1, 2, 3].map((n) => <button key={n} type="button" role="radio" aria-checked={w.size === n} onClick={() => set(w.id, { size: n })}>{n}</button>)}
+              </span>
+              <button type="button" class="fr-iconbtn" disabled={i === 0} aria-label={t('frame.saved.moveUp', { title: widgetName(w) })} onClick={() => move(i, -1)}><Icon name="up" /></button>
+              <button type="button" class="fr-iconbtn" disabled={i === list.length - 1} aria-label={t('frame.saved.moveDown', { title: widgetName(w) })} onClick={() => move(i, 1)}><Icon name="down" /></button>
+            </li>
+          ))}
+        </ul>
+        <label class="fr-task-inline"><input type="checkbox" checked={Boolean(pref('home.timeOfDay'))} onChange={(e) => setPref('home.timeOfDay', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />{t('frame.home.timeOfDay')}</label>
+        <p class="fr-hint">{t('frame.home.timeOfDayHelp')}</p>
+        <div class="fr-toolbar">
+          <button type="button" class="fr-btn" onClick={copy}>{t('frame.home.copy')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPref('home.layout', null)}>{t('frame.home.reset')}</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/** Which widget the Customize sheet is open on (an id), true for the whole sheet, or closed. */
+const customizing = signal(/** @type {string | boolean | null} */ (null));
+
+const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 899px)') : null;
+
 export function HomeScreen() {
   const [lastLooked] = useState(() => Number(pref('home.lastLooked')) || 0);
+  const [phone, setPhone] = useState(Boolean(narrow?.matches));
+  useEffect(() => { const on = () => setPhone(Boolean(narrow?.matches)); narrow?.addEventListener('change', on); return () => narrow?.removeEventListener('change', on); }, []);
   // Leaving Home: what was new is what came after now.
   useEffect(() => () => { setPref('home.lastLooked', Date.now()); }, []);
   const hidden = useHidden();
-  const shown = layout().filter((w) => w.on && !hidden(w));
+  const { now, todayEnd } = nowClock();
+  const counts = Object.fromEntries(/** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []).map((r) => [r.section, r.count]));
+  const queue = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
+  const fresh = /** @type {any[]} */ (useQuery('home.new', { since: lastLooked }).result.value ?? []);
+  const updated = /** @type {number | null} */ (useQuery('home.updated').result.value ?? null);
+  const cats = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
+  const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
+  const shared = /** @type {any} */ (pref('home.sharedLayout'));
+  const list = layout();
+  const hour = new Date().getHours();
+  const shown = (pref('home.timeOfDay') ? byTimeOfDay(list, hour) : list).filter((w) => w.on && !hidden(w));
+  const filterName = namer(cats, tags, srcs);
+  const countOf = (/** @type {Placed} */ w) => (w.type.startsWith('section-') ? counts[w.type.slice(8)] ?? 0 : w.type === 'tasks' ? counts.tasks ?? 0 : w.type === 'upnext' ? queue.length : null);
+  // Drag a widget to move it, on a computer.
+  const dragged = useRef(/** @type {string | null} */ (null));
+  const drop = (/** @type {string} */ onto) => {
+    const from = dragged.current;
+    dragged.current = null;
+    if (!from || from === onto) return;
+    const next = list.filter((w) => w.id !== from);
+    next.splice(next.findIndex((w) => w.id === onto), 0, /** @type {Placed} */ (list.find((w) => w.id === from)));
+    saveLayout(next);
+  };
+  // j and k move between widgets, Enter opens one, r reads your sources now (1.2.6).
+  useEffect(() => {
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || document.querySelector('dialog[open]')) return;
+      const all = [...document.querySelectorAll('.fr-widget')];
+      const at = all.indexOf(/** @type {Element} */ (document.activeElement?.closest('.fr-widget')));
+      if (e.key === 'j' || e.key === 'k') { e.preventDefault(); /** @type {HTMLElement | undefined} */ (all[Math.max(0, Math.min(all.length - 1, at + (e.key === 'j' ? 1 : -1)))])?.focus(); }
+      else if (e.key === 'Enter' && at >= 0 && document.activeElement?.classList.contains('fr-widget')) { e.preventDefault(); /** @type {HTMLElement | null} */ (all[at].querySelector('.fr-widget__head h2 a'))?.click(); }
+      else if (e.key === 'r') { e.preventDefault(); /** @type {any} */ (window).seymour?.checkDue?.({ all: true }); say(t('frame.home.refreshing')); }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+  const catchUp = async () => {
+    const keys = fresh.map((x) => x.key);
+    if (!keys.length) return;
+    await library.change(store.markRead(keys, Date.now()));
+    say(t('frame.home.caughtUp', { n: keys.length }), () => library.change(store.markRead(keys, null)), t('frame.undo'));
+  };
+  const today = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date());
+  const greet = hour < 12 ? t('frame.home.morning') : hour < 18 ? t('frame.home.afternoon') : t('frame.home.evening');
+  const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
+    queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftOf(x.duration, x.progress), 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const quiet = ['tasks', ...CONTENT].every((id) => !counts[id]);
+  const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
   return (
     <div class="fr-screen fr-home">
-      <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{t('frame.section.home')}</h1>
+      <div class="fr-head">
+        <div>
+          <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.hello', { greet, today })}</h1>
+          <p class="fr-head__sub">{line}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>
+        </div>
+        <div class="fr-toolbar">
+          {fresh.length > 0 && <button type="button" class="fr-btn" onClick={catchUp}><Icon name="check" />{t('frame.home.catchUp')}</button>}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { customizing.value = true; }}><Icon name="settings" />{t('frame.home.customize')}</button>
+        </div>
+      </div>
+      {offer && (
+        <div class="fr-setcard fr-home__offer" role="note">
+          <span>{t('frame.home.offered', { from: t(`frame.home.from.${shared.from}`) })}</span>
+          <span class="fr-toolbar">
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { saveLayout(shared.layout); setPref('home.sharedSeen', Date.now()); }}>{t('frame.home.useIt')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPref('home.sharedSeen', Date.now())}>{t('frame.home.keepMine')}</button>
+          </span>
+        </div>
+      )}
+      {quiet && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
       <div class="fr-wgrid">
-        {shown.map((w) => (
-          <section key={w.id} class="fr-widget" style={{ '--w-size': String(w.size) }} aria-labelledby={`fr-w-${w.id}`}>
-            <header class="fr-widget__head">
-              <h2 id={`fr-w-${w.id}`}><a href={href(widgetPath(w))}>{widgetName(w)}</a></h2>
-            </header>
-            <div class="fr-widget__body"><WidgetBody w={w} lastLooked={lastLooked} /></div>
-          </section>
+        {shown.map((w, i) => (
+          <div key={w.id} class="fr-wslot" style={{ '--w-size': String(w.size) }} draggable={!phone}
+            onDragStart={(e) => { dragged.current = w.id; e.dataTransfer?.setData('text/x-seymour-widget', w.id); }}
+            onDragOver={(e) => { if (dragged.current) e.preventDefault(); }} onDrop={(e) => { e.preventDefault(); drop(w.id); }}>
+            <Widget w={w} list={list} count={countOf(w)} lastLooked={lastLooked} name={widgetName(w, filterName)} index={i} phone={phone} />
+          </div>
         ))}
       </div>
+      <p class="fr-hint">{t('frame.home.hint')}</p>
+      <Customize list={list} filterName={filterName} cats={cats} tags={tags} srcs={srcs} />
     </div>
   );
 }

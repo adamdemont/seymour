@@ -1095,6 +1095,19 @@ export const QUERIES = {
     shape: 'row',
   },
   // ------------------------------------------------------------------ Home (R10 step 3)
+  // The Today line (1.2): when your sources were last read, and what's new since you last looked.
+  'home.updated': {
+    sql: `SELECT max(LastSuccessAt) FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following'`,
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'value',
+  },
+  'home.new': {
+    sql: `SELECT Key AS key FROM Items WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1`,
+    tables: ['Items'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
   // Continue (1.1.2): episodes and videos you're partway through, with the time left.
   'home.continue': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
