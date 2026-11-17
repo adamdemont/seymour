@@ -610,6 +610,68 @@ export const blockTask = (/** @type {string} */ key, /** @type {string} */ block
   return toggle('TaskBlockers', `${key} ${blockerKey}`, on, now);
 };
 
+/* ------------------------------------------------------------------ movies and shows (R13) */
+
+// A show you follow is a source (kind Series); its episodes, movies and stand-up specials
+// are items in Videos, told apart by their kind. TMDB's numbers make their keys, so two
+// devices following or adding the same one make one.
+export const SCREEN_KINDS = ['Episode', 'Movie', 'Special'];
+const tmdbPage = (/** @type {string} */ path) => `https://www.themoviedb.org/${path}`;
+
+/** A day TMDB writes (YYYY-MM-DD) as a time: its noon, UTC, plus minutes to keep a day's episodes in order. @param {string | null | undefined} day @param {number} [order] */
+export function airTime(day, order = 0) {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const [y, m, d] = day.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, 12) + order * 60_000;
+}
+
+/**
+ * Following a show: a source in Videos, checked twice a day for new episodes.
+ * @param {{ id: number, name: string, imageUrl?: string | null, overview?: string | null, now: number }} t
+ */
+export async function followShow(t) {
+  const f = await followSource({ section: 'Videos', kind: 'Series', name: t.name, address: tmdbPage(`tv/${t.id}`), website: tmdbPage(`tv/${t.id}`), format: 'API',
+    platform: 'TMDB', platformId: `tv/${t.id}`, imageUrl: t.imageUrl ?? null, now: t.now });
+  Object.assign(/** @type {any} */ (f.changes[0]).v, { Description: t.overview ?? null, CheckEveryMinutes: 720 });
+  return f;
+}
+
+/**
+ * One episode of a show you follow, once it has aired.
+ * @param {{ key: string, id: number, name: string }} show
+ * @param {{ season: number, n: number, title?: string | null, airDate: string, runtime?: number | null, overview?: string | null, still?: string | null }} e
+ * @param {number} now
+ */
+export function storeEpisode(show, e, now) {
+  return storeFetched({ key: show.key, section: 'Videos' }, {
+    externalId: `s${e.season}e${e.n}`, kind: 'Episode', title: e.title || `Episode ${e.n}`, author: show.name,
+    url: tmdbPage(`tv/${show.id}/season/${e.season}/episode/${e.n}`), publishedAt: /** @type {number} */ (airTime(e.airDate, e.n)),
+    summary: e.overview ?? null, imageUrl: e.still ?? null,
+    details: { Platform: 'TMDB', VideoID: `tv/${show.id}/${e.season}/${e.n}`, DurationSeconds: e.runtime ? e.runtime * 60 : null, Playlist: `Season ${e.season}` },
+  }, now);
+}
+
+/**
+ * A movie or a stand-up special you added: on your watchlist (a favorite), watched (read,
+ * and Done when it was a favorite), or neither. Its key comes from TMDB's number.
+ * @param {{ id: number, name: string, special?: boolean, runtime?: number | null, overview?: string | null, poster?: string | null, releaseDay?: string | null,
+ *   watchlist?: boolean, watchedAt?: number | null, now: number }} t
+ */
+export async function addTitle(t) {
+  const release = airTime(t.releaseDay ?? null);
+  const { key, changes } = await addKept('Videos', {
+    externalId: `tmdb:movie/${t.id}`, kind: t.special ? 'Special' : 'Movie', title: t.name, url: tmdbPage(`movie/${t.id}`),
+    publishedAt: release ?? t.now, summary: t.overview ?? null, imageUrl: t.poster ?? null,
+    details: { Platform: 'TMDB', VideoID: `movie/${t.id}`, DurationSeconds: t.runtime ? t.runtime * 60 : null, StartsAt: release && release > t.now ? release : null },
+  }, t.now);
+  if (t.watchlist) changes.push(...favorite(key, t.now));
+  if (t.watchedAt) changes.push(...watched(key, t.watchedAt, Boolean(t.watchlist)));
+  return { key, changes };
+}
+
+/** Watched (or not): read, and Done when it's on your watchlist. @param {string | string[]} keys @param {number | null} at @param {boolean} [listed] */
+export const watched = (keys, at, listed = true) => [...markRead(keys, at), ...(listed ? done(keys, at) : [])];
+
 /* ------------------------------------------------------------------ journal */
 
 const JOURNAL_TARGETS = ['Items', 'People', 'Tasks', 'Projects', 'Sources'];

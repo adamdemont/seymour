@@ -267,6 +267,18 @@ export async function youtubeDetails(items, platform) {
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
 export async function checkSource(s) {
   const now = Date.now();
+  // A show you follow (R13): TMDB's details and the episodes aired since (app/screen-reader.js).
+  if (s.platform === 'TMDB') {
+    const m = await import('./screen-reader.js');
+    const r = /** @type {any} */ (s.kind === 'Series' ? await m.checkShow(s) : { ok: true, added: 0 });
+    if (!r.ok) {
+      const errors = s.errors + 1;
+      await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 30 * 2 ** Math.min(errors, 5)) * MINUTE } }]);
+      return { ok: false, code: r.code, added: 0 };
+    }
+    await noteChecked(s.key, {}, now, s, (s.checkEvery ?? 720) * MINUTE);
+    return { ok: true, added: r.added };
+  }
   // A social account read through its network where it can be, its feed where it can't (9.1).
   const api = s.section === 'social' ? await import('./social-reader.js').then((m) => m.readSocial(s)).catch((e) => { console.warn('Social', e); return null; }) : null;
   const r = api ?? await fetchFeed({ url: s.address, etag: s.etag, modified: s.modified });

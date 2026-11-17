@@ -414,7 +414,7 @@ export const QUERIES = {
         json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Options, '$.boards') AS boards
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
         -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too.
-        AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND Section = 'Social'))
+        AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND (Section = 'Social' OR Platform = 'TMDB')))
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Sources'],
     bind: (p) => [p.now],
@@ -1512,7 +1512,7 @@ export const QUERIES = {
           EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
         FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         WHERE i.Section = 'Videos' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
-          AND (?2 = 1 OR i.Kind <> 'Short') AND (?3 IS NULL OR s.Key = ?3)
+          AND (?2 = 1 OR i.Kind <> 'Short') AND i.Kind NOT IN ('Episode', 'Movie', 'Special') AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))
           AND (?8 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL))
         ORDER BY (i.Kind = 'Live') DESC, ${VIDEO_SORT[p.sort] ?? VIDEO_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
@@ -1530,7 +1530,7 @@ export const QUERIES = {
     shape: 'row',
   },
   'videos.channels': {
-    sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Videos' AND TrashedAt IS NULL ORDER BY Name COLLATE NOCASE",
+    sql: "SELECT Key AS key, Name AS name FROM Sources WHERE Section = 'Videos' AND TrashedAt IS NULL AND coalesce(Platform, '') <> 'TMDB' ORDER BY Name COLLATE NOCASE",
     tables: ['Sources'],
     bind: () => [],
     shape: 'rows',
@@ -1538,7 +1538,7 @@ export const QUERIES = {
   // A channel's unwatched videos, for Mark all watched.
   'videos.unwatchedKeys': {
     sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
-      WHERE i.Section = 'Videos' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1) AND (?2 = 1 OR i.Kind <> 'Short')`,
+      WHERE i.Section = 'Videos' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1) AND (?2 = 1 OR i.Kind <> 'Short') AND i.Kind NOT IN ('Episode', 'Movie', 'Special')`,
     tables: ['Items', 'Sources'],
     bind: (p) => [p.source ?? null, p.shorts ? 1 : 0],
     shape: 'rows',
@@ -1822,6 +1822,90 @@ export const QUERIES = {
       UNION ALL SELECT * FROM (SELECT 'Sources', s.Key, s.Name, lower(s.Section), s.CreatedAt FROM Sources s WHERE s.TrashedAt IS NULL AND (?2 IS NULL OR s.Name LIKE ?2) ORDER BY s.Name LIMIT 3)`,
     tables: ['Items', 'People', 'Tasks', 'Projects', 'Sources'],
     bind: (p) => [p.fts || null, p.like || null],
+    shape: 'rows',
+  },
+
+  // ------------------------------------------------------------------ Movies and shows (R13)
+  // The shows you follow, each with its next episode to watch (the oldest unwatched that has
+  // aired), how many are left, and when you last watched one; the most recently watched first.
+  'screen.shows': {
+    sql: `WITH eps AS (SELECT i.ID, i.Key, i.SourceID, i.Title, i.ReadAt, i.PublishedAt, v.VideoID, v.DurationSeconds FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID
+        WHERE i.Kind = 'Episode' AND NOT i.InTrash)
+      SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview,
+        (SELECT count(*) FROM eps WHERE eps.SourceID = s.ID AND eps.ReadAt IS NULL) AS left,
+        (SELECT count(*) FROM eps WHERE eps.SourceID = s.ID) AS episodes,
+        (SELECT max(ReadAt) FROM eps WHERE eps.SourceID = s.ID) AS lastWatchedAt,
+        n.Key AS nextKey, n.Title AS nextTitle, n.VideoID AS nextVideoId, n.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
+      FROM Sources s LEFT JOIN eps n ON n.ID = (SELECT e.ID FROM eps e WHERE e.SourceID = s.ID AND e.ReadAt IS NULL ORDER BY e.PublishedAt LIMIT 1)
+      WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL
+      ORDER BY n.Key IS NULL, coalesce((SELECT max(ReadAt) FROM eps WHERE eps.SourceID = s.ID), s.CreatedAt) DESC`,
+    tables: ['Items', 'VideoDetails', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // One show you follow, by its source's key.
+  'screen.show': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.TrashedAt AS trashedAt,
+        s.CategoryID AS categoryId FROM Sources s WHERE s.Key = ?1 AND s.Platform = 'TMDB'`,
+    tables: ['Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // A show's episodes you have, in order, watched or not.
+  'screen.episodes': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.ReadAt AS readAt, i.PublishedAt AS airedAt, i.FavoritedAt AS favoritedAt, v.VideoID AS videoId, v.DurationSeconds AS duration
+      FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?1) AND i.Kind = 'Episode' AND NOT i.InTrash ORDER BY i.PublishedAt`,
+    tables: ['Items', 'VideoDetails', 'Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  // Movies and specials: your watchlist (favorites not watched), watched, or all.
+  'screen.titles': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, v.VideoID AS videoId, v.DurationSeconds AS duration,
+        v.StartsAt AS releaseAt, i.PublishedAt AS publishedAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.CreatedAt AS createdAt
+      FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.Kind IN ('Movie', 'Special') AND NOT i.InTrash
+        AND (?1 = 'all' OR (?1 = 'watchlist' AND i.FavoritedAt IS NOT NULL AND i.ReadAt IS NULL) OR (?1 = 'watched' AND i.ReadAt IS NOT NULL))
+      ORDER BY CASE WHEN ?1 = 'watched' THEN -i.ReadAt WHEN ?1 = 'watchlist' THEN -i.FavoritedAt ELSE -i.CreatedAt END LIMIT ?2`,
+    tables: ['Items', 'VideoDetails', 'ItemBodies'],
+    bind: (p) => [p.which ?? 'all', p.limit ?? 300],
+    shape: 'rows',
+  },
+  // One movie or special, by its item's key or by TMDB's number.
+  'screen.title': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, b.Summary AS overview, v.VideoID AS videoId, v.DurationSeconds AS duration,
+        v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash
+      FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.Kind IN ('Movie', 'Special') AND (i.Key = ?1 OR v.VideoID = ?2)`,
+    tables: ['Items', 'VideoDetails', 'ItemBodies'],
+    bind: (p) => [p.key ?? '', p.videoId ?? ''],
+    shape: 'row',
+  },
+  // Watched lately: episodes and movies, newest first.
+  'screen.watched': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, i.ReadAt AS readAt, v.VideoID AS videoId, s.Key AS sourceKey, s.Name AS show, b.ImageURL AS imageUrl
+      FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND i.ReadAt IS NOT NULL AND NOT i.InTrash ORDER BY i.ReadAt DESC LIMIT ?1`,
+    tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies'],
+    bind: (p) => [p.limit ?? 100],
+    shape: 'rows',
+  },
+  // Coming soon: the next episode of each show you follow, as TMDB told this device, and the
+  // movies on your watchlist still to come out.
+  'screen.coming': {
+    sql: `SELECT 'episode' AS what, s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, json_extract(c.Body, '$.next.season') AS season,
+          json_extract(c.Body, '$.next.episode') AS episode, json_extract(c.Body, '$.next.title') AS title, json_extract(c.Body, '$.next.airDate') AS day,
+          json_extract(c.Body, '$.network') AS network, json_extract(c.Body, '$.providers.stream[0]') AS provider
+        FROM Sources s JOIN TitleCache c ON c.Kind = 'tv' AND c.TmdbID = substr(s.PlatformID, 4) AND c.Country = ?1
+        WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL AND json_extract(c.Body, '$.next.airDate') >= ?2
+      UNION ALL
+      SELECT i.Kind, i.Key, i.Title, b.ImageURL, NULL, NULL, NULL, strftime('%Y-%m-%d', v.StartsAt / 1000, 'unixepoch'), NULL, NULL
+        FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        WHERE i.Kind IN ('Movie', 'Special') AND NOT i.InTrash AND i.ReadAt IS NULL AND v.StartsAt >= ?3
+      ORDER BY day, name`,
+    tables: ['Sources', 'TitleCache', 'Items', 'VideoDetails', 'ItemBodies'],
+    bind: (p) => [p.country ?? 'US', p.today ?? '', p.now ?? 0],
     shape: 'rows',
   },
 
