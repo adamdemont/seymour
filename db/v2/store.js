@@ -64,7 +64,7 @@ export const sourceStatus = (/** @type {string | string[]} */ keys, /** @type {'
   [/** @type {Change} */ ({ o: 'set', t: 'Sources', ...many(keys), v: { Status: status } })];
 
 /** Unfollowing: the source goes to the Trash with its items, except favorites (0.9.2). */
-export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => [{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }];
+export const unfollow = (/** @type {string} */ sourceKey, /** @type {number} */ now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Sources', k: sourceKey, v: { TrashedAt: now, TrashedWith: null } }]);
 
 /** Filing a source files its items, except those you filed yourself (a trigger on each device). */
 /**

@@ -14,7 +14,8 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
-import { route, href } from '../router.js';
+import { route, href, navigate } from '../router.js';
+import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.jsx';
@@ -221,6 +222,7 @@ export function VideosScreen() {
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
+      <WatchSwitch on="channels" />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
@@ -293,7 +295,12 @@ export function VideoScreen() {
   const key = route.value.params.id;
   const v = /** @type {any} */ (useQuery('player.item', { key }).result.value);
   const queue = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
-  if (v === undefined) return <div class="fr-screen" aria-busy="true" />;
+  // An episode of a show you follow, a movie or a special (R13) has its own page.
+  useEffect(() => {
+    if (v?.platform !== 'TMDB') return;
+    navigate(v.kind === 'Episode' ? `/videos/show/${encodeURIComponent(v.sourceKey)}` : `/videos/title/${encodeURIComponent(v.key)}`, { replace: true });
+  }, [v?.key, v?.platform]);
+  if (v === undefined || v?.platform === 'TMDB') return <div class="fr-screen" aria-busy="true" />;
   if (v === null || v.inTrash) {
     return (
       <div class="fr-screen">
