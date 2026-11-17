@@ -1825,6 +1825,15 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // ------------------------------------------------------------------ what TMDB knows (R13)
+  // One entry this device keeps (TitleCache): a movie, a show, a season or a person.
+  'tmdb.cached': {
+    sql: `SELECT Body AS body, FetchedAt AS fetchedAt FROM TitleCache WHERE Kind = ?1 AND TmdbID = ?2 AND Country = ?3`,
+    tables: ['TitleCache'],
+    bind: (p) => [p.kind ?? '', String(p.id ?? ''), p.country ?? ''],
+    shape: 'row',
+  },
+
   // ------------------------------------------------------------------ settings
   // Every setting you changed: the library's, then this device's own (device 1).
   'settings.all': {

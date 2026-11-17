@@ -4,6 +4,7 @@ import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtub
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { placesSearch } from './places.js';
+import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
 import { headers as appHeaders } from '../../security/csp.js';
 
@@ -106,6 +107,7 @@ function publicConfig(env) {
     // OpenStreetMap's place search needs no key.
     places: { ready: true },
     youtube: { ready: youtubeReady(env) },
+    tmdb: { ready: tmdbReady(env) },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
@@ -285,6 +287,15 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesSearch(request, env, ctx, url);
+    }
+    // Movies and shows (R13): Seymour's TMDB token, each device's own allowance.
+    const tm = tmdbRoute(url.pathname);
+    if (tm) {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'tmdb', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'tmdb'))) return slowDown();
+      return tmdb(request, env, ctx, url, tm);
     }
     const yt = youtubeRoute(url.pathname);
     if (yt) {
