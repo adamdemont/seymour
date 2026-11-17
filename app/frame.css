@@ -223,6 +223,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-settings__content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .fr-setcard { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; }
 .fr-setcard__title { margin: 0 0 4px; font: 600 1.1rem/1.2 var(--font-display); }
+.fr-setcard__sub { margin: 12px 0 2px; font-size: 0.95rem; }
+.fr-setcard > .fr-setrow__help + .fr-setrow__help { margin-top: 6px; }
 .fr-setrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .fr-setrow:last-child { border-bottom: 0; }
 .fr-setrow__text { flex: 1 1 260px; min-width: 0; }

@@ -22,6 +22,7 @@ import { WriteAboutButton } from '../WriteAbout.jsx';
 import { details, country } from '../tmdb.js';
 import { tmdbNumber, followShowFrom, addMovie, seasonAndNumber, checkShow } from '../screen-reader.js';
 import { today } from '../journal.js';
+import { codeOf, dayOf } from '@core/screen.js';
 
 const VIEWS = ['next', 'watchlist', 'coming', 'watched', 'all'];
 
@@ -38,10 +39,6 @@ export function useTmdb(kind, id) {
   return got;
 }
 
-/** "S2 E4". @param {{ season: number, episode: number }} e */
-export const codeOf = (e) => t('frame.watch.code', { s: e.season, e: e.episode });
-/** A day TMDB writes, in words. @param {string | null | undefined} day */
-export const dayOf = (day) => { if (!day) return ''; const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
 /** A moment, as the day it falls on here. @param {number} at */
 const dayAt = (at) => { const d = new Date(at); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
 const minutes = (/** @type {number | null | undefined} */ s) => (s ? t('frame.watch.minutes', { n: Math.round(s / 60) }) : '');

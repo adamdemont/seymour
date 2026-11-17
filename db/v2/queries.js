@@ -664,7 +664,8 @@ export const QUERIES = {
     shape: 'rows',
   },
   'occasions.made': {
-    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, e.Going AS going, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, e.Reminders AS reminders
+    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, o.Kind AS originKind, e.Going AS going, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt,
+        e.Reminders AS reminders, e.StartsAt AS startsAt
       FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN Items o ON o.ID = i.OriginItemID
       WHERE i.Section = 'Events' AND i.AddedBy = 'Occasion' AND NOT i.InTrash`,
     tables: ['Items', 'EventDetails'],

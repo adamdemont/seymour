@@ -1,7 +1,8 @@
 // Occasions (7.3.4; db/v2/occasions.js): things in other sections that happen on a date,
 // brought into Events while their switch in Settings, Sections is on and taken out again
 // when it's off (those you answered or favorited stay). Premieres and streams from Videos,
-// and the anniversaries of favorites. Each has a key from where it came from, so every
+// the anniversaries of favorites, and (R13) the air dates of the shows you follow and the
+// release days of movies on your watchlist: whole days, moved when TMDB's date moves. Each has a key from where it came from, so every
 // device makes the same one. Run by the tab in charge after it checks sources, and when a
 // switch changes.
 
@@ -12,6 +13,14 @@ import { library } from './library.js';
 import { pref } from './prefs.js';
 import { refreshEventDates } from './event-dates.js';
 import { DAY, startOfDay } from './events.js';
+import { country } from './tmdb.js';
+
+/** Movies and shows look this far ahead. */
+const AHEAD = 30 * DAY;
+/** A day (YYYY-MM-DD) as an all-day event keeps it: midnight UTC. @param {string} day */
+const utcDay = (day) => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+/** Made from Movies and shows: a show's episode (from no item) or a movie's release. @param {any} m */
+const fromScreen = (m) => m.originKey == null || m.originKind === 'Movie' || m.originKind === 'Special';
 
 /**
  * A favorite's next anniversary, within the coming week: a whole day (kept as midnight
@@ -49,7 +58,32 @@ export async function syncOccasions(now = Date.now()) {
         added.push(key);
       }
     } else {
-      for (const m of made) if (m.originSection === 'Videos' && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+      for (const m of made) if (m.originSection === 'Videos' && !fromScreen(m) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    }
+    // Air dates and releases from Movies and shows.
+    const screen = made.filter(fromScreen);
+    if (pref('movies.inEvents') !== false) {
+      const today = new Date(now).toISOString().slice(0, 10);
+      const coming = /** @type {any[]} */ (await library.query('screen.coming', { country: country(), today, now: utcDay(today) }));
+      /** @type {Set<string>} */ const wanted = new Set();
+      for (const c of coming) {
+        if (!c.day || utcDay(c.day) > now + AHEAD) continue;
+        const episode = c.what === 'episode';
+        const key = await store.occasionKey(episode ? `airs-s${c.season}e${c.episode}` : 'release', c.key);
+        wanted.add(key);
+        const startsAt = utcDay(c.day);
+        const was = made.find((m) => m.key === key);
+        if (was && (was.startsAt === startsAt || kept(was))) continue;
+        const title = !episode ? t('frame.watch.event.out', { name: c.name })
+          : c.episode === 1 ? t('frame.watch.event.premieres', { name: c.name, s: c.season })
+            : t('frame.watch.event.airs', { name: c.name, code: `S${c.season} E${c.episode}` });
+        changes.push(store.occasion({ key, originKey: episode ? null : c.key, title, startsAt, allDay: true, now }).change);
+        added.push(key);
+      }
+      // One no longer coming (a show unfollowed, a movie watched) leaves, unless you answered it.
+      for (const m of screen) if (!wanted.has(m.key) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    } else {
+      for (const m of screen) if (!kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
     }
     // Anniversaries of favorites.
     if (pref('events.occasions.anniversaries')) {
@@ -75,7 +109,7 @@ export function startOccasions() {
   effect(() => {
     const leader = library.state.value.role === 'leader';
     // Read the switches so a change runs it again.
-    const on = [pref('events.occasions.premieres'), pref('events.occasions.anniversaries')];
+    const on = [pref('events.occasions.premieres'), pref('events.occasions.anniversaries'), pref('movies.inEvents'), pref('movies.country')];
     if (leader && on) syncOccasions().catch((e) => console.warn('Occasions', e));
   });
 }

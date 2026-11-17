@@ -3496,6 +3496,13 @@ test('Movies and shows: a show found as you type and followed from where you are
   await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
   await page.locator('[role="radio"]', { hasText: 'Coming soon' }).click();
   await page.waitForSelector('.fr-watch-row:has-text("S2 E3 airs")');
+  // Home has both, and Events has the air date as an all-day occasion.
+  await go('/home');
+  await page.waitForSelector('.fr-widget:has-text("Next to watch") .fr-wrow:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
+  await page.waitForSelector('.fr-widget:has-text("Coming soon") .fr-wrow:has-text("S2 E3 airs")');
+  await go('/events');
+  await page.waitForSelector('text=The Lighthouse Keepers: S2 E3');
+  await go('/videos/watch/coming');
   // A movie: on the watchlist from Add, then watched on its page.
   await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
   await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('quiet');

@@ -5,7 +5,11 @@
 
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
+import { t } from '@core/catalog.js';
 import { details } from './tmdb.js';
+import { pref } from './prefs.js';
+import { say } from './toast.jsx';
+import { syncOccasions } from './occasions.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -28,6 +32,7 @@ export async function checkShow(s, { fresh = true } = {}) {
   const now = Date.now();
   const day = today();
   /** @type {any[]} */ const changes = [];
+  /** @type {Set<number>} */ const seasons = new Set();
   for (const season of show.seasons ?? []) {
     if (!season.airDate || season.airDate > day) continue;
     if (known.size && season.n < newest) continue;
@@ -36,9 +41,19 @@ export async function checkShow(s, { fresh = true } = {}) {
     for (const e of got.episodes ?? []) {
       if (!e.airDate || e.airDate > day || known.has(`s${season.n}e${e.n}`)) continue;
       changes.push((await store.storeEpisode({ key: s.key, id, name: show.name ?? s.name }, { ...e, season: season.n }, now)).change);
+      seasons.add(season.n);
     }
   }
   if (changes.length) await library.change(changes);
+  // A new season's first episode, for a show you already had: told, unless you'd rather not.
+  const started = known.size ? [...seasons].filter((n) => n > newest) : [];
+  if (started.length && pref('movies.newSeasons') !== 'appear') {
+    const text = t('frame.watch.newSeason', { name: show.name ?? s.name, s: Math.max(...started) });
+    say(text);
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification(t('frame.section.videos'), { body: text, tag: `season:${s.key}:${Math.max(...started)}` }); } catch { /* the notice on the page is enough */ }
+    }
+  }
   return { ok: true, added: changes.length, show };
 }
 
@@ -65,6 +80,8 @@ export async function followShowFrom(t, where) {
     if (keys.length) await library.change(store.markRead(keys, now));
   }
   await library.deviceWrite([{ table: 'Sources', key: f.key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + 12 * 3600_000 } }]);
+  // Its next air date, in Events.
+  syncOccasions().catch((e) => console.warn('Occasions', e));
   return f.key;
 }
 
@@ -78,6 +95,7 @@ export async function addMovie(m, how) {
   const r = await store.addTitle({ id: m.id, name: m.name, special: Boolean(m.special), runtime: m.runtime ?? null, overview: m.overview ?? null, poster: m.poster ?? null,
     releaseDay: m.releaseDay ?? null, watchlist: Boolean(how.watchlist), watchedAt: how.watched ? now : null, now });
   await library.change(r.changes);
+  syncOccasions().catch((e) => console.warn('Occasions', e));
   return r.key;
 }
 
