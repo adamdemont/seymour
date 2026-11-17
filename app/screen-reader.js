@@ -7,6 +7,9 @@ import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { t } from '@core/catalog.js';
 import { details } from './tmdb.js';
+import { seasonAndNumber } from '@core/screen.js';
+
+export { seasonAndNumber };
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
 import { syncOccasions } from './occasions.js';
@@ -99,8 +102,10 @@ export async function addMovie(m, how) {
   return r.key;
 }
 
-/** An episode's season and number from its VideoID ("tv/7/2/4"). @param {string | null | undefined} videoId */
-export function seasonAndNumber(videoId) {
-  const [, , s, n] = String(videoId ?? '').split('/').map(Number);
-  return { season: s || 0, episode: n || 0 };
+
+/** Keeps what TMDB knows about the people you follow there current (once a day), for Coming soon and Events. */
+export async function refreshPeople() {
+  const people = /** @type {{ id: string }[]} */ (await library.query('people.tmdbFollowed'));
+  for (const p of people) await details('person', p.id);
+  return people.length;
 }

@@ -150,7 +150,11 @@ export function PersonScreen() {
         <ul class="fr-rows">
           {ids.map((x) => (
             <li key={x.key} class="fr-rows__row">
-              <span class="fr-saved-row__body"><span class={x.answer === 'Yes' ? '' : 'fr-muted'}>{placeWords(x)}</span></span>
+              <span class="fr-saved-row__body">
+                {x.kind === 'TMDB' && x.answer === 'Yes'
+                  ? <a href={href(`/videos/person/${encodeURIComponent(x.value)}`)}>{placeWords(x)}</a>
+                  : <span class={x.answer === 'Yes' ? '' : 'fr-muted'}>{placeWords(x)}</span>}
+              </span>
               <button type="button" class="fr-btn fr-btn--quiet" onClick={() => flip(x)}>{x.answer === 'Yes' ? t('frame.people.unlink') : t('frame.people.link')}</button>
             </li>
           ))}

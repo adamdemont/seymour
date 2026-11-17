@@ -21,8 +21,7 @@ import { addOpen } from '../Add.jsx';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
 import { today, entryTitle, entryPath, excerptOf, newEntry } from '../journal.js';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
-import { codeOf, dayOf } from '@core/screen.js';
-import { seasonAndNumber } from '../screen-reader.js';
+import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { country } from '../tmdb.js';
 
 const DAY = 86_400_000;
@@ -198,9 +197,9 @@ function ComingSoon() {
     <ul class="fr-wlist">
       {rows.slice(0, 6).map((c) => (
         <li key={`${c.what}-${c.key}`} class="fr-wrow">
-          <a href={href(c.what === 'episode' ? `/videos/show/${encodeURIComponent(c.key)}` : `/videos/title/${encodeURIComponent(c.key)}`)}>
+          <a href={href(comingPath(c))}>
             <span class="fr-wrow__title">{c.name}</span>
-            <span class="fr-rows__meta">{[c.what === 'episode' ? (c.episode === 1 ? t('frame.watch.premieres', { s: c.season }) : t('frame.watch.airs', { code: codeOf({ season: c.season, episode: c.episode }) })) : t('frame.watch.releases'), dayOf(c.day)].join(' · ')}</span>
+            <span class="fr-rows__meta">{comingWords(c)}</span>
           </a>
         </li>
       ))}

@@ -193,7 +193,9 @@ say yes (decided November 11):
 - `People` is the person: a name, your note, and Follow (`People.FollowedAt`).
 - `PersonIdentities` stores your answers only: Yes (the same person) or No (not them,
   never suggested again), for a byline at one source or anywhere, an account, a guest or
-  host, or a channel. Its key is derived from what the answer is about
+  host, a channel, or a person on TMDB (Movies and shows, R13: Kind TMDB, Value their
+  number there; following one keeps their credits in this device's TitleCache, and their
+  new titles come up in Coming soon and Events). Its key is derived from what the answer is about
   (`db/v2/people.js`), so two devices answering about the same byline write one row.
 - `ItemPeople` is a view: the items by or with each person, from the identities you
   confirmed.

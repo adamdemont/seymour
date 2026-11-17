@@ -3523,6 +3523,18 @@ test('Movies and shows: a show found as you type and followed from where you are
   await page.waitForSelector('h1:has-text("Mae Okafor")');
   await page.waitForSelector('.fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
   await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers") .fr-badge:has-text("In your library")');
+  // Following her: someone in People already has her name, so Same person? first.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'People', k: 'maeokaforpeoplekey0001', v: { Name: 'Mae Okafor', CreatedAt: Date.now() } }]));
+  await page.locator('.fr-watch-page button', { hasText: /^Follow$/ }).click();
+  await page.locator('.fr-watch-same button', { hasText: 'Same person' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Following Mae Okafor")');
+  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Following")');
+  await page.locator('.fr-watch-page a', { hasText: 'In People' }).click();
+  await page.waitForFunction(() => location.pathname === '/people/maeokaforpeoplekey0001');
+  await page.waitForSelector('.fr-person a:has-text("Movies and shows")');
+  // Her special, still to come out, is in Coming soon.
+  await go('/videos/watch/coming');
+  await page.waitForSelector('.fr-watch-row:has-text("Mae Okafor: Small Talk"):has-text("with Mae Okafor")');
   // Watched: the movie and the episodes.
   await go('/videos/watch/watched');
   await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');

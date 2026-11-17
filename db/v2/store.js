@@ -383,7 +383,7 @@ export const emptied = (/** @type {Record<string, string[]>} */ byTable) => Obje
  * Your answer to "Is this the same person?" (decided November 11). Yes links the byline,
  * account or guest to the person; No is remembered so it's never suggested again. A new
  * person can be made in the same answer.
- * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel', value: string,
+ * @param {{ personKey?: string, newPersonName?: string, kind: 'Byline' | 'Account' | 'Guest' | 'Host' | 'Channel' | 'TMDB', value: string,
  *   sourceKey?: string | null, answer: 'Yes' | 'No', now: number }} a
  * @returns {Promise<{ personKey: string | null, changes: Change[] }>}
  */

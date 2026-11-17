@@ -69,7 +69,7 @@ export async function syncOccasions(now = Date.now()) {
       for (const c of coming) {
         if (!c.day || utcDay(c.day) > now + AHEAD) continue;
         const episode = c.what === 'episode';
-        const key = await store.occasionKey(episode ? `airs-s${c.season}e${c.episode}` : 'release', c.key);
+        const key = await store.occasionKey(episode ? `airs-s${c.season}e${c.episode}` : c.what === 'credit' ? 'credit' : 'release', c.key);
         wanted.add(key);
         const startsAt = utcDay(c.day);
         const was = made.find((m) => m.key === key);
@@ -77,7 +77,7 @@ export async function syncOccasions(now = Date.now()) {
         const title = !episode ? t('frame.watch.event.out', { name: c.name })
           : c.episode === 1 ? t('frame.watch.event.premieres', { name: c.name, s: c.season })
             : t('frame.watch.event.airs', { name: c.name, code: `S${c.season} E${c.episode}` });
-        changes.push(store.occasion({ key, originKey: episode ? null : c.key, title, startsAt, allDay: true, now }).change);
+        changes.push(store.occasion({ key, originKey: episode || c.what === 'credit' ? null : c.key, title, startsAt, allDay: true, now }).change);
         added.push(key);
       }
       // One no longer coming (a show unfollowed, a movie watched) leaves, unless you answered it.

@@ -313,7 +313,10 @@ export async function checkDue({ all = false } = {}) {
     const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));
     // New premieres and streams become events, when that switch is on.
-    if (due.some((d) => d.section === 'videos')) await syncOccasions().catch((e) => console.warn('Occasions', e));
+    if (due.some((d) => d.section === 'videos')) {
+      await import('./screen-reader.js').then((m) => m.refreshPeople()).catch((e) => console.warn('TMDB people', e));
+      await syncOccasions().catch((e) => console.warn('Occasions', e));
+    }
     // The threads you follow, read whole where their platform allows (8.3).
     await import('./thread-reader.js').then((m) => m.keepThreadsCurrent()).catch((e) => console.warn('Threads', e));
     return due.length;
