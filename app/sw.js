@@ -40,7 +40,20 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // A picture from elsewhere: from this device when a favorite kept it, else as usual.
   if (req.destination === 'image' && url.origin !== self.location.origin) {
-    event.respondWith((async () => (await (await caches.open(PICTURES)).match(req.url, { ignoreVary: true })) ?? fetch(req))());
+    event.respondWith((async () => {
+      const pictures = await caches.open(PICTURES);
+      const hit = await pictures.match(req.url, { ignoreVary: true });
+      if (hit) return hit;
+      try {
+        return await fetch(req);
+      } catch (e) {
+        // Offline, a kept picture asked for at another size answers with the size kept.
+        const aliases = await pictures.match('/offline/picture-aliases').then((r) => r?.json()).catch(() => null);
+        const kept = aliases?.[req.url] ? await pictures.match(aliases[req.url], { ignoreVary: true }) : null;
+        if (kept) return kept;
+        throw e;
+      }
+    })());
     return;
   }
   if (url.origin !== self.location.origin) return;

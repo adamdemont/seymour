@@ -1104,6 +1104,13 @@ export const QUERIES = {
     bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.since ?? 0],
     shape: 'rows',
   },
+  // Every favorite's kept pictures, to keep again when how they're kept changes.
+  'offline.allPictures': {
+    sql: `SELECT ID AS id, Path AS path FROM OfflineCopies WHERE Kind = 'Images'`,
+    tables: ['OfflineCopies'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // Copies kept for a favorite that's no longer one, or Done more than 30 days ago (?1), or
   // whose section's setting is off (?2 articles, ?3 episodes).
   'offline.toFree': {

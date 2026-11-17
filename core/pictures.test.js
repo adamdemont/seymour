@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { picturesIn } from './pictures.js';
+import { picturesIn, pictureAliases } from './pictures.js';
 
 test('a favorite\'s pictures: its own, a post\'s and its card\'s, those in its text; web addresses only, each once, a dozen at most', () => {
   assert.deepEqual(picturesIn({
@@ -11,4 +11,16 @@ test('a favorite\'s pictures: its own, a post\'s and its card\'s, those in its t
   const many = Array.from({ length: 20 }, (_, i) => `<img src="https://p.example/${i}.jpg">`).join('');
   assert.equal(picturesIn({ html: many }).length, 12);
   assert.deepEqual(picturesIn({ media: 'not json', html: null }), []);
+});
+
+test('a kept picture\'s other sizes point at the one kept: srcset, and a <picture>\'s sources', () => {
+  const html = '<img src="https://w.example/a-1024.jpg" srcset="https://w.example/a-300.jpg 300w, https://w.example/a-768.jpg 768w, https://w.example/a-1024.jpg 1024w" sizes="100vw">'
+    + '<picture><source type="image/webp" srcset="https://w.example/b.webp 1x, https://w.example/b@2x.webp 2x"><img src="https://w.example/b.jpg"></picture>'
+    + '<img src="https://w.example/not-kept.jpg" srcset="https://w.example/n-2.jpg 2x">';
+  assert.deepEqual(pictureAliases(html, ['https://w.example/a-1024.jpg', 'https://w.example/b.jpg']), {
+    'https://w.example/a-300.jpg': 'https://w.example/a-1024.jpg',
+    'https://w.example/a-768.jpg': 'https://w.example/a-1024.jpg',
+    'https://w.example/b.webp': 'https://w.example/b.jpg',
+    'https://w.example/b@2x.webp': 'https://w.example/b.jpg',
+  });
 });
