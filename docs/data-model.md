@@ -262,6 +262,11 @@ Added November 14 as the thirteenth section, after Projects and Tasks.
 
 ### This device only
 
+`TitleCache` keeps what TMDB sent this device about a movie, a show, one of its seasons or
+a person (R13, Movies and shows): its details, cast and crew, and where to watch it in one
+country, as the relay trimmed them. Each device asks for itself and asks again when an
+entry is old; nothing is kept longer than six months, as TMDB's terms ask.
+
 `OfflineCopies` lists what this device keeps: a favorite's text and images, a thread as
 read so far, a post's media, audio, and video where the platform allows (0.3). `Problems`,
 `Logs` and `Requests` are the logs as [logs.md](logs.md) designs them, with sources in
@@ -304,7 +309,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ProjectTemplates` | name, body, trash |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
-`OfflineCopies`, the logs, the running totals, and the sync bookkeeping tables
+`OfflineCopies`, `TitleCache`, the logs, the running totals, and the sync bookkeeping tables
 (`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncOutbox`, `SyncState`), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
 either has a rule or is listed as the device's own, so a new column can't be forgotten.

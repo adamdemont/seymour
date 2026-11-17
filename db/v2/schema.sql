@@ -820,6 +820,21 @@ CREATE TRIGGER IF NOT EXISTS JournalSearchDelete AFTER DELETE ON JournalEntries 
   INSERT INTO JournalSearch (JournalSearch, rowid, Title, Body) VALUES ('delete', old.ID, old.Title, old.Body);
 END;
 
+-------------------------------------------------------------------------------- What TMDB knows (this device only)
+
+-- Movies and shows (R13): what TMDB sent about a movie, a show, a season or a person, as
+-- the relay trimmed it, kept on this device and fetched again when it's old. Never synced:
+-- each device asks for itself, and nothing from TMDB is kept longer than its terms allow.
+CREATE TABLE IF NOT EXISTS TitleCache (
+  Kind TEXT NOT NULL,              -- movie, tv, season, person
+  TmdbID TEXT NOT NULL,            -- TMDB's number; a season is "<show>/<season>"
+  Country TEXT NOT NULL DEFAULT '', -- where to watch is for one country; '' when it doesn't matter
+  Body TEXT NOT NULL CHECK (json_valid(Body)),
+  FetchedAt INTEGER NOT NULL,
+  PRIMARY KEY (Kind, TmdbID, Country)
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS TitleCacheFetched ON TitleCache (FetchedAt);
+
 -------------------------------------------------------------------------------- Offline and storage (this device only)
 
 -- What this device keeps: a favorite's text and images, a thread as read so far, a post's

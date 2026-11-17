@@ -380,6 +380,31 @@ export class LibraryOps {
     });
   }
 
+  /* ------------------------------------------------------------------ what TMDB knows (R13) */
+
+  /**
+   * Keeps what TMDB sent about a movie, show, season or person on this device (TitleCache),
+   * which never syncs. Each write replaces one entry; entries older than six months go, as
+   * TMDB's terms ask.
+   * @param {string} requestId
+   * @param {{ kind: string, id: string, country?: string, body: unknown }[]} writes
+   */
+  titleCache(requestId, writes) {
+    return this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [] };
+      const now = this.now();
+      for (const w of writes.slice(0, 200)) {
+        if (!['movie', 'tv', 'season', 'person'].includes(w.kind) || !/^\d{1,10}(\/\d{1,3})?$/.test(String(w.id))) continue;
+        this.db.exec({ sql: `INSERT INTO TitleCache (Kind, TmdbID, Country, Body, FetchedAt) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT (Kind, TmdbID, Country) DO UPDATE SET Body = excluded.Body, FetchedAt = excluded.FetchedAt`,
+        bind: [w.kind, String(w.id), w.country ?? '', JSON.stringify(w.body ?? null), now] });
+      }
+      this.db.exec({ sql: 'DELETE FROM TitleCache WHERE FetchedAt < ?', bind: [now - 182 * 86_400_000] });
+      return { applied: true, tables: ['TitleCache'] };
+    });
+  }
+
   /* ------------------------------------------------------------------ a thread's posts (8.2) */
 
   /**

@@ -135,6 +135,7 @@ const OPS = {
   offline: ({ requestId, writes }) => ops?.offline(requestId, writes),
   eventDates: ({ requestId, writes }) => ops?.eventDates(requestId, writes),
   threadPosts: ({ requestId, writes }) => ops?.threadPosts(requestId, writes),
+  titleCache: ({ requestId, writes }) => ops?.titleCache(requestId, writes),
   offlineCache: ({ requestId, limit }) => ops?.offlineCache(requestId, { limit }),
   logEvent: ({ code, params, extra }) => ops?.logEvent(code, params, extra),
   logProblem: ({ code, params, extra }) => ops?.logProblem(code, params, extra),

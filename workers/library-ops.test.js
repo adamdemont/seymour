@@ -247,3 +247,20 @@ test('a thread\'s posts (8.2): each write replaces one thread\'s, stays out of t
   assert.equal(ops.threadPosts('p2', [{ item: 'i1', posts: [] }]).applied, false, 'a request sent twice applies once');
   assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
 });
+
+test('what TMDB knows (R13): kept on this device, replaced when asked again, never synced, gone after six months', async () => {
+  const db = await openLibrary();
+  let now = NOW;
+  const ops = new LibraryOps(db, { now: () => now });
+  const outbox = db.selectValue('SELECT count(*) FROM SyncOutbox');
+  const r = ops.titleCache('t1', [{ kind: 'tv', id: '7', country: 'US', body: { name: 'Keepers' } }, { kind: 'season', id: '7/2', body: { n: 2 } }, { kind: 'book', id: '1', body: {} }, { kind: 'movie', id: '../x', body: {} }]);
+  assert.deepEqual(r.tables, ['TitleCache']);
+  assert.deepEqual(db.selectArrays('SELECT Kind, TmdbID, Country FROM TitleCache ORDER BY Kind'), [['season', '7/2', ''], ['tv', '7', 'US']], 'only movies, shows, seasons and people, by number');
+  now += 1000;
+  ops.titleCache('t2', [{ kind: 'tv', id: '7', country: 'US', body: { name: 'The Keepers' } }]);
+  assert.equal(JSON.parse(db.selectValue("SELECT Body FROM TitleCache WHERE Kind = 'tv'")).name, 'The Keepers');
+  assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), outbox, 'nothing to sync');
+  now += 200 * 86_400_000;
+  ops.titleCache('t3', [{ kind: 'person', id: '3', body: { name: 'Mae' } }]);
+  assert.deepEqual(db.selectValues('SELECT Kind FROM TitleCache'), ['person'], 'older than six months, gone');
+});
