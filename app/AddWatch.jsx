@@ -56,7 +56,7 @@ export function AddWatch({ onClose, start = '' }) {
       {busy && !got && <p class="fr-hint" role="status">{t('frame.watch.asking')}</p>}
       {got?.error && <p class="fr-error" role="alert">{t(`frame.watch.error.${got.error === 'not_configured' || got.error === 'offline' ? got.error : 'unavailable'}`)}</p>}
       {got && !got.error && !results.length && <p class="fr-muted">{t('frame.watch.noResults')}</p>}
-      <ul class="fr-watch-list" aria-label={t('frame.watch.results')}>
+      {results.length > 0 && <ul class="fr-watch-list" aria-label={t('frame.watch.results')}>
         {results.map((r) => {
           const mine = have(r);
           const path = r.type === 'person' ? `/videos/person/${r.id}` : mine ? (r.type === 'tv' ? `/videos/show/${encodeURIComponent(mine.key)}` : `/videos/title/${encodeURIComponent(mine.key)}`) : `/videos/tmdb/${r.type}/${r.id}`;
@@ -80,7 +80,7 @@ export function AddWatch({ onClose, start = '' }) {
             </li>
           );
         })}
-      </ul>
+      </ul>}
       {!text.trim() && <BringHistory />}
       <p class="fr-hint fr-watch-credit">{t('frame.watch.credit')}</p>
     </div>

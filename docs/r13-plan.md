@@ -17,9 +17,11 @@ Done, the Trash, categories, tags, Context, Search and sync already work.
 - **A movie or a stand-up special** is an item in Videos you added (kind Movie or
   Special), keyed by its TMDB id so two devices adding it make one. The watchlist is
   Favorites; Watched is read, and Done when it was a favorite.
-- **A person you follow** (an actor, a director, a comedian) is a source in Videos (kind
-  Person): their new titles arrive as items, under their name, which People can link to
-  the same person's byline or podcast guest spot.
+- **A person you follow** (an actor, a director, a comedian) is a person in People with a
+  TMDB identity (step 4b changed this from a source in Videos: People already links one
+  person across bylines, podcasts and accounts, and Follow is already there). Their
+  titles still to come out are in Coming soon and Events, from this device's cache of
+  their credits.
 - **What TMDB knows** (seasons, cast and crew, posters, where to watch) is kept on each
   device in a cache it fetches again (`TitleCache`, this device only), so nothing TMDB
   sends is synced or kept longer than its terms allow.
@@ -52,3 +54,18 @@ Done, the Trash, categories, tags, Context, Search and sync already work.
   episode still to air doesn't.
 - **TMDB's key is for development** until TMDB answers about a free public app; beta waits
   on that answer (docs/api-access.md).
+- **People from TMDB join People** (above): following one whose name someone in People
+  already has asks Same person? first, as People does everywhere else.
+- **A new season: Tell me or Just let it appear.** The prototype's third choice, its first
+  episode in Up next, is left out: Up next plays things, and Seymour can't play a TMDB
+  episode.
+- **Air dates and releases in Events** are all-day occasions, 30 days ahead, like
+  premieres: moved when TMDB's date moves, gone when no longer coming unless you answered
+  them.
+- **Imports**: a rated IMDb series is followed as caught up; one on the IMDb watchlist
+  from the start; a Trakt show from the start with the episodes you watched ticked. IMDb's
+  episodes, games and the like are left out (and counted). Watched wins over the watchlist,
+  as in the apps themselves. Titles are looked up at the relay's pace (30 a minute).
+- **TMDB's logo**: TMDB asks apps to show it with the credit (Settings, About). It's left
+  for the beta list with TMDB's answer, as its files come from TMDB's site.
+

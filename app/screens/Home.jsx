@@ -22,6 +22,7 @@ import { play, clock, current, playing, toggle, skip, next, time, length } from 
 import { today, entryTitle, entryPath, excerptOf, newEntry } from '../journal.js';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
+import { dayOf as eventDay } from '../events.js';
 import { country } from '../tmdb.js';
 
 const DAY = 86_400_000;
@@ -235,9 +236,10 @@ function Coming() {
   const rows = /** @type {any[]} */ (useQuery('events.list', { lo: Math.floor(Date.now() / 600_000) * 600_000, hi: today + 7 * DAY, limit: 30 }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.coming.empty')}</p>;
   /** @type {Map<number, any[]>} */ const byDay = new Map();
+  // An all-day date is kept as midnight UTC: its own day, wherever you are.
   for (const e of rows) {
-    const d = new Date(e.startsAt); d.setHours(0, 0, 0, 0);
-    byDay.set(d.getTime(), [...(byDay.get(d.getTime()) ?? []), e]);
+    const d = eventDay(e);
+    byDay.set(d, [...(byDay.get(d) ?? []), e]);
   }
   // Two events at once on the same day: each marked.
   /** @param {any} e @param {any[]} list */

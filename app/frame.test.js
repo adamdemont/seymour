@@ -1287,6 +1287,7 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   // Follow the channel from Videos' Add.
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__channel.xml');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Backyard Astronomy")');
@@ -1417,6 +1418,7 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   await context.route('https://www.youtube.com/feeds/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: { 'access-control-allow-origin': '*' }, body: channelFeed }));
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   await page.fill('dialog[open] input.fr-input', 'Nobody Here');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("No YouTube channel goes by that name")');
@@ -1441,6 +1443,7 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-vcard__title a:has-text("My first telescope")');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   // A video's link: its channel is found, and it's already followed.
   await page.fill('dialog[open] input.fr-input', 'https://www.youtube.com/watch?v=vid00000001');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
