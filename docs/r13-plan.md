@@ -1,0 +1,54 @@
+# R13: Movies and shows (plan)
+
+Written November 16, 2026, after Adam approved prototype round 5 and decided that movies
+and shows come before beta, inside Videos (the plan's New direction tab, November 16).
+Data comes from TMDB through the relay, credited; where to watch from JustWatch through
+TMDB. Each step is one pull request, merged at Adam's go-ahead; device checkpoint 11
+follows the last.
+
+## How it fits the library
+
+Nothing new for sync to learn: a show is a source and a movie is an item, so favorites,
+Done, the Trash, categories, tags, Context, Search and sync already work.
+
+- **A show you follow** is a source in Videos (kind Series, platform TMDB). Its episodes
+  arrive as items (kind Episode) once they've aired; the next one to air is in Coming soon
+  until then. Watched is read, as for any video.
+- **A movie or a stand-up special** is an item in Videos you added (kind Movie or
+  Special), keyed by its TMDB id so two devices adding it make one. The watchlist is
+  Favorites; Watched is read, and Done when it was a favorite.
+- **A person you follow** (an actor, a director, a comedian) is a source in Videos (kind
+  Person): their new titles arrive as items, under their name, which People can link to
+  the same person's byline or podcast guest spot.
+- **What TMDB knows** (seasons, cast and crew, posters, where to watch) is kept on each
+  device in a cache it fetches again (`TitleCache`, this device only), so nothing TMDB
+  sends is synced or kept longer than its terms allow.
+- Videos' own lists (Channels) leave these kinds out; Movies and shows lists only them.
+
+## Steps
+
+1. **TMDB through the relay.** `/api/svc/tmdb/` search (as you type), find (an IMDb id),
+   title (a movie's or show's details, credits, where to watch for a country), season
+   and person, with Seymour's key, cached, trimmed to what Seymour shows; `/api/config`
+   says whether it's set. The device's TitleCache and the calls that fill it.
+2. **Following and adding.** Follow a show (where you are: from the start, caught up, or
+   an episode you pick), its episodes kept current by the checker; add a movie or a
+   special; Watched, a whole season, the watchlist; the queries behind every view.
+3. **The screens.** Videos' Channels and Movies and shows; Next to watch, Watchlist,
+   Coming soon, Watched, Everything; a show's page (seasons, what's next and coming,
+   where to watch, cast and crew, Context); a movie's page; Add, as you type or from a
+   link.
+4. **Everywhere else.** People (follow a person, their credits, Same person?); air dates
+   and releases in Events; Home's Next to watch and Coming soon; the settings (your
+   country, air dates in Events, hiding what's ahead, a new season); imports from
+   Letterboxd, IMDb and Trakt; TMDB's credit and the privacy policy's row.
+
+## Decided here (Adam reviews later)
+
+- **Following a show asks where you are**, so a long show doesn't arrive as hundreds of
+  unwatched episodes: from the start, caught up (everything aired counts as watched), or
+  an episode you pick.
+- **Episodes count as unwatched in Videos** once they've aired, like any video; an
+  episode still to air doesn't.
+- **TMDB's key is for development** until TMDB answers about a free public app; beta waits
+  on that answer (docs/api-access.md).
