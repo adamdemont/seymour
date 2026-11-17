@@ -54,6 +54,11 @@ export const SETTINGS = [
   { key: 'journal.newStatus', group: 'sections', kind: 'select', fallback: 'Final', options: ['Final', 'Draft'] },
   { key: 'journal.onThisDay', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
+  // Movies and shows (R13): where to watch is for this country; 'auto' is your browser's region.
+  { key: 'movies.country', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'ES', 'IT', 'NL', 'MX', 'BR', 'IN', 'JP'] },
+  { key: 'movies.inEvents', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'movies.spoilers', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'movies.newSeasons', group: 'sections', kind: 'select', fallback: 'notify', options: ['notify', 'appear'] },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },

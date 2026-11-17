@@ -497,7 +497,7 @@ CREATE TABLE IF NOT EXISTS PersonIdentities (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
-  Kind TEXT NOT NULL,              -- Byline (Items.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source)
+  Kind TEXT NOT NULL,              -- Byline (Items.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source), TMDB (a person's number there)
   Value TEXT NOT NULL,             -- lowercase and trimmed, as Items.AuthorKey and the others are matched
   SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- a byline at one source; empty = anywhere
   Answer TEXT NOT NULL,            -- Yes (the same person), No (not them: never suggested again)

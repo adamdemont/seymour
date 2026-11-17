@@ -223,6 +223,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-settings__content { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .fr-setcard { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; }
 .fr-setcard__title { margin: 0 0 4px; font: 600 1.1rem/1.2 var(--font-display); }
+.fr-setcard__sub { margin: 12px 0 2px; font-size: 0.95rem; }
+.fr-setcard > .fr-setrow__help + .fr-setrow__help { margin-top: 6px; }
 .fr-setrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .fr-setrow:last-child { border-bottom: 0; }
 .fr-setrow__text { flex: 1 1 260px; min-width: 0; }
@@ -1029,6 +1031,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-watch-choice { display: flex; gap: 8px; align-items: center; min-height: 32px; }
 .fr-watch-credit { margin-top: 16px; }
 .fr-sheet__body > .fr-input { flex: none; }
+.fr-watch-bring { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fr-watch-bring .fr-done { align-self: stretch; }
 .fr-watch-row .fr-badge { white-space: nowrap; }
 /* On a phone a title's page keeps its name in view (its poster may not show it) and its poster small beside it. */
 @media (max-width: 599px) {

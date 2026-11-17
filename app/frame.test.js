@@ -1287,6 +1287,7 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   // Follow the channel from Videos' Add.
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   await page.fill('dialog[open] input.fr-input', served.origin + '/__channel.xml');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-rows__title:has-text("Backyard Astronomy")');
@@ -1417,6 +1418,7 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   await context.route('https://www.youtube.com/feeds/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'application/atom+xml', headers: { 'access-control-allow-origin': '*' }, body: channelFeed }));
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   await page.fill('dialog[open] input.fr-input', 'Nobody Here');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
   await page.waitForSelector('dialog[open] .fr-error:has-text("No YouTube channel goes by that name")');
@@ -1441,6 +1443,7 @@ test('YouTube in Add: a channel by its name from Videos starts with its newest 5
   await page.goto(served.origin + '/videos', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-vcard__title a:has-text("My first telescope")');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a channel or playlist' }).click();
   // A video's link: its channel is found, and it's already followed.
   await page.fill('dialog[open] input.fr-input', 'https://www.youtube.com/watch?v=vid00000001');
   await page.locator('dialog[open] button', { hasText: 'Find' }).click();
@@ -3496,6 +3499,13 @@ test('Movies and shows: a show found as you type and followed from where you are
   await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
   await page.locator('[role="radio"]', { hasText: 'Coming soon' }).click();
   await page.waitForSelector('.fr-watch-row:has-text("S2 E3 airs")');
+  // Home has both, and Events has the air date as an all-day occasion.
+  await go('/home');
+  await page.waitForSelector('.fr-widget:has-text("Next to watch") .fr-wrow:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
+  await page.waitForSelector('.fr-widget:has-text("Coming soon") .fr-wrow:has-text("S2 E3 airs")');
+  await go('/events');
+  await page.waitForSelector('text=The Lighthouse Keepers: S2 E3');
+  await go('/videos/watch/coming');
   // A movie: on the watchlist from Add, then watched on its page.
   await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
   await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('quiet');
@@ -3516,6 +3526,18 @@ test('Movies and shows: a show found as you type and followed from where you are
   await page.waitForSelector('h1:has-text("Mae Okafor")');
   await page.waitForSelector('.fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
   await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers") .fr-badge:has-text("In your library")');
+  // Following her: someone in People already has her name, so Same person? first.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'People', k: 'maeokaforpeoplekey0001', v: { Name: 'Mae Okafor', CreatedAt: Date.now() } }]));
+  await page.locator('.fr-watch-page button', { hasText: /^Follow$/ }).click();
+  await page.locator('.fr-watch-same button', { hasText: 'Same person' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Following Mae Okafor")');
+  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Following")');
+  await page.locator('.fr-watch-page a', { hasText: 'In People' }).click();
+  await page.waitForFunction(() => location.pathname === '/people/maeokaforpeoplekey0001');
+  await page.waitForSelector('.fr-person a:has-text("Movies and shows")');
+  // Her special, still to come out, is in Coming soon.
+  await go('/videos/watch/coming');
+  await page.waitForSelector('.fr-watch-row:has-text("Mae Okafor: Small Talk"):has-text("with Mae Okafor")');
   // Watched: the movie and the episodes.
   await go('/videos/watch/watched');
   await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
@@ -3526,6 +3548,26 @@ test('Movies and shows: a show found as you type and followed from where you are
   const key = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.shows', {}))[0].nextKey);
   await go(`/videos/item/${encodeURIComponent(key)}`);
   await page.waitForSelector('h1:has-text("The Lighthouse Keepers")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Movies and shows: a Letterboxd history brought in, watched films with their days and the watchlist', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/videos/watch');
+  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
+  await page.locator('dialog[open] .fr-watch-bring input[type="file"]').setInputFiles([
+    { name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-06-02,Quiet Water,2024,https://boxd.it/a,4,,,2024-06-01\n') },
+    { name: 'watchlist.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI\n2024-06-03,The Lighthouse Keepers,2023,https://boxd.it/b\n') },
+  ]);
+  await page.waitForSelector('dialog[open] .fr-watch-bring .fr-done:has-text("From Letterboxd: 1 movie watched, 1 on your watchlist")');
+  await page.locator('dialog[open] .fr-watch-bring button', { hasText: 'Bring them in' }).click();
+  // The second is a show by that name, not a movie: not found as one.
+  await page.waitForSelector('.fr-toast:has-text("History brought in: 1 added, 0 already here, 1 not found on TMDB")');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.locator('[role="radio"]', { hasText: 'Watched' }).click();
+  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
+  const at = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.titles', { which: 'watched' }))[0].readAt);
+  assert.equal(new Date(at).toISOString().slice(0, 10), '2024-06-01');
   assert.deepEqual(errors, []);
   await context.close();
 });

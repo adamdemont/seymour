@@ -22,6 +22,8 @@ import { WriteAboutButton } from '../WriteAbout.jsx';
 import { details, country } from '../tmdb.js';
 import { tmdbNumber, followShowFrom, addMovie, seasonAndNumber, checkShow } from '../screen-reader.js';
 import { today } from '../journal.js';
+import { codeOf, dayOf, comingWords, comingPath } from '@core/screen.js';
+import { syncOccasions } from '../occasions.js';
 
 const VIEWS = ['next', 'watchlist', 'coming', 'watched', 'all'];
 
@@ -38,10 +40,6 @@ export function useTmdb(kind, id) {
   return got;
 }
 
-/** "S2 E4". @param {{ season: number, episode: number }} e */
-export const codeOf = (e) => t('frame.watch.code', { s: e.season, e: e.episode });
-/** A day TMDB writes, in words. @param {string | null | undefined} day */
-export const dayOf = (day) => { if (!day) return ''; const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
 /** A moment, as the day it falls on here. @param {number} at */
 const dayAt = (at) => { const d = new Date(at); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
 const minutes = (/** @type {number | null | undefined} */ s) => (s ? t('frame.watch.minutes', { n: Math.round(s / 60) }) : '');
@@ -142,7 +140,7 @@ export function WatchScreen() {
   const go = (/** @type {string} */ v) => { setPref('watch.view', v); navigate(`/videos/watch/${v}`, { replace: true }); };
   const counts = /** @type {Record<string, number>} */ ({ next: next.length, watchlist: list.length, coming: coming.length });
   const add = () => { addOpen.value = { section: 'videos', mode: 'movie' }; };
-  const empty = !shows.length && !all.length;
+  const empty = !shows.length && !all.length && !coming.length;
   return (
     <div class="fr-screen fr-watch">
       <ScreenHead title={t('frame.section.videos')} sub={t('frame.watch.sub', { n: shows.length, next: next.length, list: list.length, coming: coming.length })}
@@ -169,11 +167,11 @@ export function WatchScreen() {
           <ul class="fr-watch-list">
             {coming.map((c) => (
               <li key={`${c.what}-${c.key}`} class="fr-watch-row">
-                <a class="fr-watch-row__open" href={href(c.what === 'episode' ? showPath(c.key) : titlePath(c.key))}>
+                <a class="fr-watch-row__open" href={href(comingPath(c))}>
                   <Poster src={c.imageUrl} name={c.name} size="fr-poster--small" />
                   <span class="fr-watch-row__body">
                     <span class="fr-watch-row__title">{c.name}</span>
-                    <span class="fr-rows__meta">{[c.what === 'episode' ? (c.episode === 1 ? t('frame.watch.premieres', { s: c.season }) : t('frame.watch.airs', { code: codeOf({ season: c.season, episode: c.episode }) })) : t('frame.watch.releases'), dayOf(c.day), c.provider ?? c.network ?? ''].filter(Boolean).join(' · ')}</span>
+                    <span class="fr-rows__meta">{[comingWords(c), c.provider ?? c.network ?? ''].filter(Boolean).join(' · ')}</span>
                   </span>
                 </a>
               </li>
@@ -468,6 +466,53 @@ export function TmdbScreen() {
 }
 
 /** A person from TMDB: their movies and shows, those in your library marked. */
+/**
+ * Follow a person from TMDB: they join People (or the person there with their name, if
+ * you say it's the same one), and their new titles come up in Coming soon and Events.
+ * @param {{ d: any }} props
+ */
+function FollowTmdbPerson({ d }) {
+  const linked = /** @type {any} */ (useQuery('people.byTmdb', { id: d.id }).result.value);
+  const named = /** @type {any} */ (useQuery('people.byName', { name: d.name }).result.value);
+  const [asking, setAsking] = useState(false);
+  const follow = async (/** @type {string | null} */ personKey) => {
+    const now = Date.now();
+    const r = await store.answerPerson({ ...(personKey ? { personKey } : { newPersonName: d.name }), kind: 'TMDB', value: String(d.id), answer: 'Yes', now });
+    await library.change([...r.changes, ...store.followPerson(/** @type {string} */ (r.personKey), now)]);
+    setAsking(false);
+    say(t('frame.watch.followedPerson', { name: d.name }));
+    syncOccasions().catch((e) => console.warn('Occasions', e));
+  };
+  if (linked === undefined) return null;
+  if (linked) {
+    const on = Boolean(linked.followedAt);
+    return (
+      <div class="fr-toolbar">
+        <button type="button" class={`fr-btn ${on ? '' : 'fr-btn--primary'}`} aria-pressed={on} onClick={() => library.change(store.followPerson(linked.key, on ? null : Date.now()))}>
+          {on ? <><Icon name="check" />{t('frame.watch.followingPerson')}</> : t('frame.watch.followPerson')}
+        </button>
+        <a class="fr-btn fr-btn--quiet" href={href(`/people/${encodeURIComponent(linked.key)}`)}>{t('frame.watch.inPeople')}</a>
+      </div>
+    );
+  }
+  if (asking && named) {
+    return (
+      <div class="fr-setcard fr-watch-same" role="group" aria-label={t('frame.watch.samePerson', { name: named.name })}>
+        <p>{t('frame.watch.samePerson', { name: named.name })}</p>
+        <div class="fr-toolbar">
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => follow(named.key)}>{t('frame.watch.samePersonYes')}</button>
+          <button type="button" class="fr-btn" onClick={() => follow(null)}>{t('frame.watch.samePersonNo')}</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div class="fr-toolbar">
+      <button type="button" class="fr-btn fr-btn--primary" onClick={() => (named ? setAsking(true) : follow(null))}>{t('frame.watch.followPerson')}</button>
+    </div>
+  );
+}
+
 export function TmdbPersonScreen() {
   const id = Number(route.value.params.id);
   const d = useTmdb('person', id);
@@ -484,6 +529,8 @@ export function TmdbPersonScreen() {
         <div class="fr-watch-head__info">
           <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{d.name}</h1>
           <p class="fr-rows__meta">{d.known ? t(`frame.watch.dept.${['Acting', 'Directing', 'Writing', 'Production'].includes(d.known) ? d.known : 'Other'}`) : ''}</p>
+          <FollowTmdbPerson d={d} />
+          <p class="fr-hint">{t('frame.watch.followPersonHint')}</p>
         </div>
       </div>
       <h2 class="fr-label">{t('frame.watch.credits')}</h2>

@@ -664,7 +664,8 @@ export const QUERIES = {
     shape: 'rows',
   },
   'occasions.made': {
-    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, e.Going AS going, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, e.Reminders AS reminders
+    sql: `SELECT i.Key AS key, o.Key AS originKey, o.Section AS originSection, o.Kind AS originKind, e.Going AS going, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt,
+        e.Reminders AS reminders, e.StartsAt AS startsAt
       FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN Items o ON o.ID = i.OriginItemID
       WHERE i.Section = 'Events' AND i.AddedBy = 'Occasion' AND NOT i.InTrash`,
     tables: ['Items', 'EventDetails'],
@@ -1903,8 +1904,16 @@ export const QUERIES = {
       SELECT i.Kind, i.Key, i.Title, b.ImageURL, NULL, NULL, NULL, strftime('%Y-%m-%d', v.StartsAt / 1000, 'unixepoch'), NULL, NULL
         FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         WHERE i.Kind IN ('Movie', 'Special') AND NOT i.InTrash AND i.ReadAt IS NULL AND v.StartsAt >= ?3
+      UNION ALL
+      SELECT 'credit', (j.value ->> 'type') || '/' || (j.value ->> 'id'), j.value ->> 'name', j.value ->> 'poster', NULL, NULL, min(p.Name), j.value ->> 'day', NULL, NULL
+        FROM People p JOIN PersonIdentities x ON x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes'
+          JOIN TitleCache c ON c.Kind = 'person' AND c.TmdbID = x.Value AND c.Country = '', json_each(c.Body, '$.credits') j
+        WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND j.value ->> 'day' >= ?2
+          AND NOT EXISTS (SELECT 1 FROM VideoDetails v JOIN Items i ON i.ID = v.ItemID WHERE v.VideoID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND NOT i.InTrash)
+          AND NOT EXISTS (SELECT 1 FROM Sources s WHERE s.Platform = 'TMDB' AND s.PlatformID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND s.TrashedAt IS NULL)
+        GROUP BY j.value ->> 'type', j.value ->> 'id'
       ORDER BY day, name`,
-    tables: ['Sources', 'TitleCache', 'Items', 'VideoDetails', 'ItemBodies'],
+    tables: ['Sources', 'TitleCache', 'Items', 'VideoDetails', 'ItemBodies', 'People', 'PersonIdentities'],
     bind: (p) => [p.country ?? 'US', p.today ?? '', p.now ?? 0],
     shape: 'rows',
   },
@@ -1916,6 +1925,31 @@ export const QUERIES = {
     tables: ['TitleCache'],
     bind: (p) => [p.kind ?? '', String(p.id ?? ''), p.country ?? ''],
     shape: 'row',
+  },
+
+  // The person in People who is this TMDB person, if you've said so.
+  'people.byTmdb': {
+    sql: `SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
+      WHERE x.Kind = 'TMDB' AND x.Value = ?1 AND x.Answer = 'Yes' AND p.TrashedAt IS NULL LIMIT 1`,
+    tables: ['People', 'PersonIdentities'],
+    bind: (p) => [String(p.id ?? '')],
+    shape: 'row',
+  },
+  // Someone in People with this name and no TMDB person yet: Same person?
+  'people.byName': {
+    sql: `SELECT p.Key AS key, p.Name AS name FROM People p WHERE lower(trim(p.Name)) = lower(trim(?1)) AND p.TrashedAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes') LIMIT 1`,
+    tables: ['People', 'PersonIdentities'],
+    bind: (p) => [p.name ?? ''],
+    shape: 'row',
+  },
+  // TMDB's people you follow, whose credits this device keeps current.
+  'people.tmdbFollowed': {
+    sql: `SELECT DISTINCT x.Value AS id FROM PersonIdentities x JOIN People p ON p.ID = x.PersonID
+      WHERE x.Kind = 'TMDB' AND x.Answer = 'Yes' AND p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL`,
+    tables: ['People', 'PersonIdentities'],
+    bind: () => [],
+    shape: 'rows',
   },
 
   // ------------------------------------------------------------------ settings

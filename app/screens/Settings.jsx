@@ -70,6 +70,20 @@ function Card({ group, defs, searching }) {
   );
 }
 
+/** About: what Seymour is, its license and policies, and whose data it shows. */
+function About() {
+  return (
+    <section class="fr-setcard" aria-labelledby="group-about">
+      <h2 class="fr-setcard__title" id="group-about">{t('frame.settings.group.about')}</h2>
+      <p class="fr-setrow__help">{t('frame.about.what')}</p>
+      <p class="fr-setrow__help">{t('frame.about.license')}</p>
+      <p class="fr-setrow__help"><a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
+      <h3 class="fr-setcard__sub">{t('frame.about.credits')}</h3>
+      <p class="fr-setrow__help">{t('frame.watch.credit')}</p>
+    </section>
+  );
+}
+
 export function SettingsScreen() {
   const [q, setQ] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
@@ -94,7 +108,7 @@ export function SettingsScreen() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
       </>
     );
