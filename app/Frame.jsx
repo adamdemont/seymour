@@ -47,6 +47,11 @@ const HomeScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.H
 const CarScreen = lazyScreen(() => import('./screens/Home.jsx').then((m) => m.CarScreen));
 const JournalScreen = lazyScreen(() => import('./screens/Journal.jsx').then((m) => m.JournalScreen));
 const JournalEntryScreen = lazyScreen(() => import('./screens/JournalEntry.jsx').then((m) => m.JournalEntryScreen));
+const WatchScreen = lazyScreen(() => import('./screens/Watch.jsx').then((m) => m.WatchScreen));
+const ShowScreen = lazyScreen(() => import('./screens/Watch.jsx').then((m) => m.ShowScreen));
+const TitleScreen = lazyScreen(() => import('./screens/Watch.jsx').then((m) => m.TitleScreen));
+const TmdbScreen = lazyScreen(() => import('./screens/Watch.jsx').then((m) => m.TmdbScreen));
+const TmdbPersonScreen = lazyScreen(() => import('./screens/Watch.jsx').then((m) => m.TmdbPersonScreen));
 const PeopleScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PeopleScreen));
 const PersonScreen = lazyScreen(() => import('./screens/People.jsx').then((m) => m.PersonScreen));
 const ContextPanel = lazyScreen(() => import('./Context.jsx').then((m) => m.ContextPanel));
@@ -63,7 +68,7 @@ export function screenName(/** @type {import('./router.js').Route} */ r) {
 }
 
 /** The screens that are a level down from one in the bottom bar or More, so the header offers Back. */
-const NESTED = new Set(['project', 'task', 'journalEntry', 'journalDay', 'savedNotes', 'source', 'item', 'person', 'player', 'queue']);
+const NESTED = new Set(['show', 'title', 'tmdb', 'tmdbPerson', 'project', 'task', 'journalEntry', 'journalDay', 'savedNotes', 'source', 'item', 'person', 'player', 'queue']);
 
 /** A screen not built yet: its name and where it will come from. */
 function Soon() {
@@ -105,6 +110,11 @@ function Screen() {
     case 'search': return <SearchScreen />;
     case 'journal': case 'journalDay': return <JournalScreen key={route.value.params.day ?? ''} />;
     case 'journalEntry': return <JournalEntryScreen key={route.value.params.id} />;
+    case 'watch': return <WatchScreen />;
+    case 'show': return <ShowScreen key={route.value.params.id} />;
+    case 'title': return <TitleScreen key={route.value.params.id} />;
+    case 'tmdb': return <TmdbScreen key={`${route.value.params.type}/${route.value.params.id}`} />;
+    case 'tmdbPerson': return <TmdbPersonScreen key={route.value.params.id} />;
     case 'people': return <PeopleScreen />;
     case 'person': return <PersonScreen />;
     case 'home': return <HomeScreen />;

@@ -22,7 +22,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0 };
+const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -96,6 +96,33 @@ function serveDist() {
       }
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ feeds: url.searchParams.get('q')?.toLowerCase().includes('night') ? [{ id: 1, title: 'Night Sky Radio', url: `${here}/__show.xml`, author: 'Ana Ruiz', image: null, episodeCount: 3 }] : [] }));
+      return;
+    }
+    // Movies and shows (R13): TMDB's answers, as the relay trims them, around today.
+    if (url.pathname.startsWith('/api/svc/tmdb/')) {
+      const q = url.pathname.slice('/api/svc/tmdb/'.length);
+      const day = (/** @type {number} */ n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+      const ep = (/** @type {number} */ n, /** @type {string} */ title, /** @type {number} */ ago) => ({ n, title, airDate: day(-ago), runtime: 50, overview: `${title}, the episode.`, still: null });
+      const keepers = { type: 'tv', id: 7, imdb: 'tt0000007', name: 'The Lighthouse Keepers', year: '2023', lastYear: null, network: 'PBS', status: 'Returning Series', genres: ['Drama'], runtime: 50,
+        overview: 'Three families keep one light on a rock.', poster: null, seasons: [{ n: 1, episodes: 3, airDate: day(-400) }, { n: 2, episodes: 3, airDate: day(-14) }],
+        next: { season: 2, episode: 3, title: 'Fog Signal', airDate: day(3), runtime: 50 }, last: { season: 2, episode: 2, title: 'Salt', airDate: day(-7) },
+        crew: [{ id: 11, name: 'Ruth Calloway', role: 'Creator' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'June' }],
+        providers: { link: 'https://tmdb.example/w', stream: ['PBS Passport', 'Prime Video'], free: [], ads: [], rent: [], buy: ['Apple TV'] } };
+      const quiet = { type: 'movie', id: 603, imdb: 'tt0000603', name: 'Quiet Water', year: '2024', runtime: 104, genres: ['Drama'], overview: 'A ferry pilot’s last season.', poster: null, special: false,
+        releaseDay: '2024-05-02', crew: [{ id: 31, name: 'Ana Ruiz', role: 'Director' }], cast: [{ id: 21, name: 'Mae Okafor', role: 'Rosa' }], providers: { stream: ['Max'], free: [], ads: [], rent: [], buy: [] } };
+      const talk = { ...quiet, id: 606, imdb: 'tt0000606', name: 'Mae Okafor: Small Talk', year: String(new Date().getFullYear()), runtime: 62, genres: ['Comedy'], special: true, releaseDay: day(10), overview: 'An hour on ferries.', providers: null };
+      const answers = /** @type {Record<string, any>} */ ({
+        search: { results: /keep/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'tv', id: 7, name: 'The Lighthouse Keepers', year: '2023', overview: keepers.overview, poster: null }]
+          : /quiet/i.test(url.searchParams.get('q') ?? '') ? [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }, { type: 'person', id: 21, name: 'Mae Okafor', known: ['Quiet Water'] }] : [] },
+        find: { results: [{ type: 'movie', id: 603, name: 'Quiet Water', year: '2024', overview: quiet.overview, poster: null }] },
+        title: url.searchParams.get('type') === 'tv' ? keepers : url.searchParams.get('id') === '606' ? talk : quiet,
+        season: url.searchParams.get('n') === '1' ? { n: 1, episodes: [ep(1, 'The Long Night', 400), ep(2, 'Low Tide', 393), ep(3, 'What the Keeper Saw', 386)] }
+          : { n: 2, episodes: [ep(1, 'Northbound', 14), ep(2, 'Salt', 7), { n: 3, title: 'Fog Signal', airDate: day(3), runtime: 50, overview: null, still: null }] },
+        person: { id: 21, name: 'Mae Okafor', known: 'Acting', image: null, credits: [{ type: 'movie', id: 606, name: 'Mae Okafor: Small Talk', day: day(10), poster: null, roles: ['Herself'] }, { type: 'tv', id: 7, name: 'The Lighthouse Keepers', day: '2023-01-04', poster: null, roles: ['June'] }, { type: 'movie', id: 603, name: 'Quiet Water', day: '2024-05-02', poster: null, roles: ['Rosa'] }] },
+      });
+      site.tmdbAsked = (site.tmdbAsked ?? 0) + 1;
+      res.writeHead(site.tmdbDown ? 503 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(site.tmdbDown ? { error: 'not_configured' } : answers[q] ?? {}));
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
@@ -3439,10 +3466,92 @@ test('Journal everywhere: Write about this from the reader with a quote, the ent
   await context.close();
 });
 
+test('Movies and shows: a show found as you type and followed from where you are, Next to watch, its seasons, Coming soon; a movie on the watchlist and watched; an IMDb link; a person; Channels without them', { skip, timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/videos/watch');
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-empty:has-text("No movies or shows yet")');
+  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
+  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
+  await page.locator('dialog[open] .fr-watch-row', { hasText: 'The Lighthouse Keepers' }).locator('button', { hasText: 'Follow' }).click();
+  // Where you are: watched up to season 1, episode 3.
+  await page.waitForSelector('.fr-watch-follow');
+  await page.locator('.fr-watch-choice', { hasText: 'Watched up to an episode' }).locator('input').check();
+  await page.selectOption('select[aria-label="Season"]', '1');
+  await page.selectOption('select[aria-label="Episode"]', '3');
+  await page.locator('.fr-watch-follow button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Following The Lighthouse Keepers")');
+  // The show's page: next is S2 E1, where to watch, the season still airing, cast and crew.
+  await page.waitForSelector('.fr-watch-next:has-text("S2 E1 · Northbound")');
+  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("PBS Passport")');
+  await page.waitForSelector('.fr-watch-coming:has-text("S2 E3 airs")');
+  await page.waitForSelector('.fr-watch-season[open] .fr-watch-ep.is-future:has-text("Airs")');
+  await page.waitForSelector('.fr-watch-people a:has-text("Mae Okafor")');
+  assert.equal(await page.locator('.fr-watch-season:has-text("Season 1") input:checked').count(), 3, 'season 1 counted as watched');
+  // Later episodes' titles stay hidden until you get there.
+  assert.equal(await page.locator('.fr-watch-season[open] .fr-watch-ep__title').nth(1).innerText(), 'Episode 2');
+  await page.locator('.fr-watch-next button', { hasText: 'Watched' }).click();
+  await page.waitForSelector('.fr-watch-next:has-text("S2 E2 · Salt")');
+  // Movies and shows: Next to watch, and Coming soon.
+  await go('/videos/watch/next');
+  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');
+  await page.locator('[role="radio"]', { hasText: 'Coming soon' }).click();
+  await page.waitForSelector('.fr-watch-row:has-text("S2 E3 airs")');
+  // A movie: on the watchlist from Add, then watched on its page.
+  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
+  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('quiet');
+  await page.locator('dialog[open] button[aria-label="Add Quiet Water to your watchlist"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Quiet Water is on your watchlist")');
+  await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('https://www.imdb.com/title/tt0000603/');
+  await page.waitForSelector('dialog[open] .fr-hint:has-text("Found by its IMDb link.")');
+  await page.waitForSelector('dialog[open] .fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.locator('[role="radio"]', { hasText: 'Watchlist' }).click();
+  await page.locator('.fr-watch-card a', { hasText: 'Quiet Water' }).click();
+  await page.waitForSelector('h1:has-text("Quiet Water")');
+  await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("Max")');
+  await page.locator('.fr-watch-page button', { hasText: /^Watched$/ }).click();
+  await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Watched")');
+  // A person: their movies and shows, those here marked.
+  await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
+  await page.waitForSelector('h1:has-text("Mae Okafor")');
+  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water") .fr-badge:has-text("In your library")');
+  await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers") .fr-badge:has-text("In your library")');
+  // Watched: the movie and the episodes.
+  await go('/videos/watch/watched');
+  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
+  // Channels leave them out; an episode's item page opens its show.
+  await go('/videos');
+  await page.waitForSelector('.fr-watch-switch a[aria-current="page"]:has-text("Channels")');
+  assert.ok(!(await page.content()).includes('Northbound'));
+  const key = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.shows', {}))[0].nextKey);
+  await go(`/videos/item/${encodeURIComponent(key)}`);
+  await page.waitForSelector('h1:has-text("The Lighthouse Keepers")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Movies and shows when the relay has no TMDB key: Add and a preview say so, and nothing breaks', { skip, timeout: 90_000 }, async () => {
+  site.tmdbDown = true;
+  try {
+    const { page, context, errors } = await open('/videos/watch');
+    await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
+    await page.locator('dialog[open] input[aria-label="Search movies and shows"]').fill('keepers');
+    await page.waitForSelector('dialog[open] [role="alert"]:has-text("aren’t set up on Seymour’s relay yet")');
+    await page.locator('dialog[open] button[aria-label="Close"]').click();
+    await page.evaluate(() => { history.pushState(null, '', '/videos/tmdb/movie/603'); dispatchEvent(new PopStateEvent('popstate')); });
+    await page.waitForSelector('.fr-empty:has-text("aren’t set up on Seymour’s relay yet")');
+    // The browser notes each 503 itself; nothing else may go wrong.
+    assert.deepEqual(errors.filter((e) => !/status of 503/.test(e)), []);
+    await context.close();
+  } finally {
+    site.tmdbDown = false;
+  }
+});
+
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal']]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
