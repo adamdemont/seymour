@@ -42,12 +42,8 @@ test('the contrast check covers every feed type the tokens have', () => {
   assert.deepEqual([...types].sort(), [...TYPES].sort());
 });
 
-test('each of the fourteen feed types has a color', () => {
-  assert.deepEqual(types.sort(), [
-    'type-alerts', 'type-blogs', 'type-books', 'type-calendars', 'type-collections', 'type-forums',
-    'type-images', 'type-papers', 'type-podcasts', 'type-recipes', 'type-social', 'type-software',
-    'type-status', 'type-video',
-  ]);
+test('each of the six section types has a color', () => {
+  assert.deepEqual(types.sort(), ['type-blogs', 'type-calendars', 'type-forums', 'type-podcasts', 'type-social', 'type-video']);
 });
 
 test('the default accent is #267937 wherever it can be', () => {

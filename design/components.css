@@ -116,17 +116,9 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var
 [data-type="blogs"] { --type: var(--type-blogs); }
 [data-type="social"] { --type: var(--type-social); }
 [data-type="forums"] { --type: var(--type-forums); }
-[data-type="images"] { --type: var(--type-images); }
-[data-type="books"] { --type: var(--type-books); }
 [data-type="podcasts"] { --type: var(--type-podcasts); }
 [data-type="video"] { --type: var(--type-video); }
 [data-type="calendars"] { --type: var(--type-calendars); }
-[data-type="alerts"] { --type: var(--type-alerts); }
-[data-type="software"] { --type: var(--type-software); }
-[data-type="status"] { --type: var(--type-status); }
-[data-type="papers"] { --type: var(--type-papers); }
-[data-type="collections"] { --type: var(--type-collections); }
-[data-type="recipes"] { --type: var(--type-recipes); }
 [data-type] .sy-type-icon, .sy-type-icon[data-type] { color: var(--type); }
 
 /* Rating: 1 to 10, as five stars in halves */

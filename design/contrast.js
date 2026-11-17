@@ -34,7 +34,7 @@ export const isDark = (/** @type {string} */ ground) => contrast('#ffffff', grou
 
 export const GROUNDS = ['canvas', 'surface', 'surface-2'];
 export const STATUS = ['danger', 'warn', 'ok'];
-export const TYPES = ['blogs', 'social', 'forums', 'images', 'books', 'podcasts', 'video', 'calendars', 'alerts', 'software', 'status', 'papers', 'collections', 'recipes'].map((x) => `type-${x}`);
+export const TYPES = ['blogs', 'social', 'forums', 'podcasts', 'video', 'calendars'].map((x) => `type-${x}`);
 
 /**
  * @typedef {{ fg: string, bg: string, ratio: number, floor: number }} Shortfall
