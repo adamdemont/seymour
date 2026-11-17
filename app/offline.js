@@ -10,7 +10,7 @@
 import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { pref, loaded } from './prefs.js';
-import { picturesIn } from '@core/pictures.js';
+import { picturesIn, pictureAliases } from '@core/pictures.js';
 
 const CACHE = 'seymour-offline';
 const DAY = 86_400_000;
@@ -18,8 +18,13 @@ const HOUR = 3_600_000;
 
 /** Favorites' pictures, by their own address, where the service worker looks for them. */
 const PICTURES = 'seymour-pictures';
+/** How pictures are kept; a change keeps them all again. */
+const PICTURES_WAY = '2';
 /** The biggest picture kept. */
 const MAX_PICTURE = 8 * 1024 * 1024;
+
+/** Every kept picture's other names (its other sizes), for the service worker. */
+const ALIASES = '/offline/picture-aliases';
 
 /** Where the list of a favorite's kept pictures is. @param {string} key */
 const picturesPath = (key) => `/offline/pictures/${encodeURIComponent(key)}`;
@@ -91,16 +96,33 @@ async function keepPictures(x) {
     kept.push(url);
     bytes += got.blob.size;
   }
-  await cache.put(picturesPath(x.key), new Response(JSON.stringify(kept), { headers: { 'Content-Type': 'application/json' } }));
+  const aliases = pictureAliases(x.html, kept);
+  await cache.put(picturesPath(x.key), new Response(JSON.stringify({ urls: kept, aliases: Object.keys(aliases) }), { headers: { 'Content-Type': 'application/json' } }));
+  if (Object.keys(aliases).length) await updateAliases(cache, (all) => Object.assign(all, aliases));
   await library.offline([{ o: 'set', ids: [id], v: { Status: 'Done', Path: picturesPath(x.key), Bytes: bytes, TotalBytes: bytes, CompletedAt: Date.now(), Error: null } }]);
+}
+
+/** Changes the index of pictures' other names. @param {Cache} cache @param {(all: Record<string, string>) => void} change */
+async function updateAliases(cache, change) {
+  const all = /** @type {Record<string, string>} */ (await cache.match(ALIASES).then((r) => r?.json()).catch(() => null) ?? {});
+  change(all);
+  await cache.put(ALIASES, new Response(JSON.stringify(all), { headers: { 'Content-Type': 'application/json' } }));
 }
 
 /** Lets a favorite's pictures go. @param {string} path */
 async function freePictures(path) {
   const cache = await caches.open(PICTURES);
   const list = await cache.match(path).then((r) => r?.json()).catch(() => null);
-  for (const url of Array.isArray(list) ? list : []) await cache.delete(url);
+  const urls = Array.isArray(list) ? list : Array.isArray(list?.urls) ? list.urls : [];
+  for (const url of urls) await cache.delete(url);
+  if (Array.isArray(list?.aliases) && list.aliases.length) await updateAliases(cache, (all) => { for (const a of list.aliases) delete all[a]; });
   await cache.delete(path);
+}
+
+/** This device's note of something, read or (with a value) written; storage can be refused. @param {string} k @param {string} [v] */
+function stored(k, v) {
+  try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* asked again next time */ }
+  return null;
 }
 
 let running = false;
@@ -120,6 +142,13 @@ export async function keepFavorites(now = Date.now()) {
     }
     const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY }));
     for (const x of wanted) await keep(x);
+    // Pictures kept before their other sizes were listed are kept again, once.
+    if (stored('seymour.picturesKept') !== PICTURES_WAY) {
+      const all = /** @type {any[]} */ (await library.query('offline.allPictures'));
+      for (const c of all) if (c.path) await freePictures(c.path);
+      if (all.length) await library.offline([{ o: 'del', ids: all.map((c) => c.id) }]);
+      stored('seymour.picturesKept', PICTURES_WAY);
+    }
     const pictures = /** @type {any[]} */ (await library.query('offline.picturesWanted', { doneBefore, retryAfter: now - HOUR, articles, since: now - 30 * DAY }));
     for (const x of pictures) await keepPictures(x).catch(() => {});
   } catch (e) {
