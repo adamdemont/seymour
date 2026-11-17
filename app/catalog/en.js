@@ -5,6 +5,9 @@
 export default {
   'frame.brand': 'Seymour',
   'frame.pageTitle': '{name} · Seymour',
+  'frame.app.offline': 'You’re offline. Everything on this device works; new posts, searches and lookups wait until you’re back.',
+  'frame.app.update': 'A new version of Seymour is ready.',
+  'frame.app.reload': 'Reload',
   'frame.skip': 'Skip to the main area',
   'frame.back': 'Back',
   'frame.soon': 'This screen is still being built.',

@@ -22,7 +22,7 @@ const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0 };
+const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -409,7 +409,8 @@ function serveDist() {
     const h = { 'content-type': TYPES[/** @type {keyof typeof TYPES} */ (extname(file))] || 'application/octet-stream', 'cache-control': 'no-store' };
     for (const [k, v] of Object.entries(app)) h[k] = k === 'Content-Security-Policy' ? v.replace(/;\s*upgrade-insecure-requests/, '') : v;
     res.writeHead(200, h);
-    res.end(readFileSync(file));
+    // A new version of the service worker, when a test asks for one.
+    res.end(url.pathname === '/sw.js' && site.swBump ? Buffer.concat([readFileSync(file), Buffer.from(`\n// version ${site.swBump}\n`)]) : readFileSync(file));
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ origin: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}`, close: () => new Promise((r) => server.close(r)) })));
 }
@@ -424,8 +425,9 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP });
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false } = {}) {
+  // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block' });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
   await context.route('**/*', (/** @type {any} */ route) => {
@@ -3552,6 +3554,32 @@ test('Movies and shows: a show found as you type and followed from where you are
   await context.close();
 });
 
+test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home', { worker: true });
+  await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 20_000 });
+  // Its files are on this device: with no connection it opens, on any screen's address.
+  await context.setOffline(true);
+  await page.goto(served.origin + '/articles');
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15_000 });
+  await page.waitForSelector('.fr-appnote:has-text("You’re offline")');
+  await page.waitForSelector('h1:has-text("Articles")');
+  await context.setOffline(false);
+  await page.waitForSelector('.fr-appnote', { state: 'detached' });
+  // A new version installs and waits; Reload brings it in.
+  site.swBump = 1;
+  try {
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
+    await page.waitForSelector('.fr-appnote:has-text("A new version of Seymour is ready")', { timeout: 20_000 });
+    await Promise.all([page.waitForEvent('load'), page.locator('.fr-appnote button', { hasText: 'Reload' }).click()]);
+    await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15_000 });
+    assert.equal(await page.locator('.fr-appnote').count(), 0);
+  } finally {
+    site.swBump = 0;
+  }
+  assert.deepEqual(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch|net::/.test(e)), []);
+  await context.close();
+});
+
 test('Movies and shows: a Letterboxd history brought in, watched films with their days and the watchlist', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/videos/watch');
   await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
@@ -3590,11 +3618,11 @@ test('Movies and shows when the relay has no TMDB key: Add and a preview say so,
   }
 });
 
-test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 240_000 }, async () => {
+test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 420_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
     for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
-      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true });
+      const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
       await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });

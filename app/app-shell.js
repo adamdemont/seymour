@@ -1,0 +1,57 @@
+// Seymour opening without a connection (Quality step 1): the service worker (app/sw.js)
+// keeps the app's own files on this device. A new version waits, and a notice offers
+// Reload, so nothing changes under you while you read or write; another notice says when
+// you're offline and what still works. Seymour looks for a new version when it opens,
+// when you come back to it, and every hour.
+
+import { signal } from '@preact/signals';
+import { scriptURL } from '@core/trusted.js';
+
+const HOUR = 3_600_000;
+
+/** Whether this device has a connection, as the browser knows it. */
+export const online = signal(typeof navigator === 'undefined' || navigator.onLine !== false);
+/** A new version of Seymour is ready, waiting for Reload. */
+export const updateReady = signal(false);
+
+/** @type {ServiceWorker | null} */ let waiting = null;
+let asked = false;
+
+/** Starts the worker, and watches the connection and for new versions. */
+export function startAppShell() {
+  addEventListener('online', () => { online.value = true; });
+  addEventListener('offline', () => { online.value = false; });
+  if (!('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
+  // Only Reload, chosen here or in another tab, swaps the version this tab runs. The very
+  // first worker taking charge of a page it didn't load isn't a new version.
+  const had = Boolean(sw.controller);
+  sw.addEventListener('controllerchange', () => {
+    if (asked) location.reload();
+    else if (had) updateReady.value = true;
+  });
+  sw.register(scriptURL('/sw.js')).then((reg) => {
+    /** @param {ServiceWorker | null} w */
+    const watch = (w) => {
+      if (!w) return;
+      const ready = () => {
+        // A first install has nothing to replace: it just starts keeping the files.
+        if (w.state === 'installed' && sw.controller) { waiting = w; updateReady.value = true; }
+      };
+      w.addEventListener('statechange', ready);
+      ready();
+    };
+    watch(reg.waiting);
+    reg.addEventListener('updatefound', () => watch(reg.installing));
+    const look = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+    setInterval(look, HOUR);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
+  }).catch((e) => console.warn('The service worker', e));
+}
+
+/** Reload into the new version. */
+export function reloadNow() {
+  asked = true;
+  if (waiting) waiting.postMessage('skip-waiting');
+  else location.reload();
+}

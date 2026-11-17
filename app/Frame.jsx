@@ -16,6 +16,7 @@ import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
+import { online, updateReady, reloadNow } from './app-shell.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -160,6 +161,21 @@ function TabBar() {
   );
 }
 
+
+/** Offline, or a new version waiting for Reload: one line above every screen. */
+function AppNotice() {
+  if (updateReady.value) {
+    return (
+      <div class="fr-appnote" role="status">
+        <span>{t('frame.app.update')}</span>
+        <button type="button" class="fr-btn fr-btn--primary" onClick={reloadNow}>{t('frame.app.reload')}</button>
+      </div>
+    );
+  }
+  if (!online.value) return <div class="fr-appnote fr-appnote--off" role="status"><Icon name="warn" /><span>{t('frame.app.offline')}</span></div>;
+  return null;
+}
+
 export function Frame() {
   const r = route.value;
   const name = screenName(r);
@@ -185,6 +201,7 @@ export function Frame() {
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>
+        <AppNotice />
         <Screen />
       </main>
       <PlayerBar />

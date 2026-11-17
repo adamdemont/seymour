@@ -23,6 +23,7 @@ import { today, entryTitle, entryPath, excerptOf, newEntry } from '../journal.js
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { dayOf as eventDay } from '../events.js';
+import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
 
 const DAY = 86_400_000;
@@ -711,7 +712,7 @@ export function HomeScreen() {
   const greet = hour < 12 ? t('frame.home.morning') : hour < 18 ? t('frame.home.afternoon') : t('frame.home.evening');
   const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
     queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftOf(x.duration, x.progress), 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
-  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const offline = !online.value;
   const quiet = ['tasks', ...CONTENT].every((id) => !counts[id]);
   const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
   return (
