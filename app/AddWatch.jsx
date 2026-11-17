@@ -1,6 +1,7 @@
 // Adding a movie or show (R13 step 3), in Videos' Add: results come as you type, from TMDB;
 // an IMDb or TMDB link finds its title at once. A show opens its page to follow it (with
 // where you are); a movie or special goes on your watchlist, or in as watched, from here.
+// Bring your history: Letterboxd, IMDb or Trakt export files (app/watch-import.js).
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -11,6 +12,7 @@ import { say } from './toast.jsx';
 import { search, findImdb, linkIn, details } from './tmdb.js';
 import { addMovie } from './screen-reader.js';
 import { Poster } from './Poster.jsx';
+import { readFiles, bringHistory, bringing } from './watch-import.js';
 
 /** @param {{ onClose: () => void, start?: string }} props */
 export function AddWatch({ onClose, start = '' }) {
@@ -79,7 +81,59 @@ export function AddWatch({ onClose, start = '' }) {
           );
         })}
       </ul>
+      {!text.trim() && <BringHistory />}
       <p class="fr-hint fr-watch-credit">{t('frame.watch.credit')}</p>
     </div>
+  );
+}
+
+/** Your history from another app: the files, what's in them, then in it comes. */
+function BringHistory() {
+  const [found, setFound] = useState(/** @type {import('@core/watch-import.js').Found | null} */ (null));
+  const [bad, setBad] = useState(false);
+  const read = async (/** @type {Event} */ e) => {
+    const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    if (!files.length) return;
+    try {
+      const f = await readFiles(files);
+      setFound(f);
+      setBad(!f);
+    } catch { setFound(null); setBad(true); }
+  };
+  const go = async () => {
+    if (!found) return;
+    const titles = found.titles;
+    setFound(null);
+    const r = await bringHistory(titles);
+    say(r.failed ? t(`frame.watch.error.${r.failed}`) : t('frame.watch.import.done', { added: r.added, already: r.already, missed: r.missed.length }));
+  };
+  const movies = found?.titles.filter((x) => x.kind === 'movie') ?? [];
+  const shows = found?.titles.filter((x) => x.kind === 'show') ?? [];
+  const now = bringing.value;
+  return (
+    <section class="fr-watch-bring" aria-labelledby="fr-watch-bring">
+      <h3 class="fr-label" id="fr-watch-bring">{t('frame.watch.import.title')}</h3>
+      {now ? <p class="fr-hint" role="status">{t('frame.watch.import.going', { done: now.done, total: now.total })}</p> : (
+        <>
+          <p class="fr-hint">{t('frame.watch.import.lead')}</p>
+          <label class="fr-btn fr-file">{t('frame.watch.import.choose')}<input type="file" multiple accept=".zip,.csv,.json,application/zip,text/csv,application/json" onChange={read} /></label>
+        </>
+      )}
+      {bad && <p class="fr-error" role="alert">{t('frame.watch.import.notHistory')}</p>}
+      {found && (
+        <div class="fr-done" role="status">
+          <p>{t(`frame.watch.import.from.${found.app}`)}: {[
+            movies.some((x) => x.watchedAt) ? t('frame.watch.import.watched', { n: movies.filter((x) => x.watchedAt).length }) : '',
+            movies.some((x) => x.watchlist) ? t('frame.watch.import.listed', { n: movies.filter((x) => x.watchlist).length }) : '',
+            shows.length ? t('frame.watch.import.shows', { n: shows.length }) : '',
+          ].filter(Boolean).join(', ')}</p>
+          {found.skipped > 0 && <p class="fr-hint">{t('frame.watch.import.skipped', { n: found.skipped })}</p>}
+          <p class="fr-hint">{t('frame.watch.import.pace')}</p>
+          <div class="fr-toolbar"><button type="button" class="fr-btn fr-btn--primary" onClick={go}>{t('frame.watch.import.go')}</button></div>
+        </div>
+      )}
+    </section>
   );
 }

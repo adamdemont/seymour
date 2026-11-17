@@ -3549,6 +3549,26 @@ test('Movies and shows: a show found as you type and followed from where you are
   await context.close();
 });
 
+test('Movies and shows: a Letterboxd history brought in, watched films with their days and the watchlist', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/videos/watch');
+  await page.locator('.fr-empty button', { hasText: 'Add a movie or show' }).click();
+  await page.locator('dialog[open] .fr-watch-bring input[type="file"]').setInputFiles([
+    { name: 'diary.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-06-02,Quiet Water,2024,https://boxd.it/a,4,,,2024-06-01\n') },
+    { name: 'watchlist.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Name,Year,Letterboxd URI\n2024-06-03,The Lighthouse Keepers,2023,https://boxd.it/b\n') },
+  ]);
+  await page.waitForSelector('dialog[open] .fr-watch-bring .fr-done:has-text("From Letterboxd: 1 movie watched, 1 on your watchlist")');
+  await page.locator('dialog[open] .fr-watch-bring button', { hasText: 'Bring them in' }).click();
+  // The second is a show by that name, not a movie: not found as one.
+  await page.waitForSelector('.fr-toast:has-text("History brought in: 1 added, 0 already here, 1 not found on TMDB")');
+  await page.locator('dialog[open] button[aria-label="Close"]').click();
+  await page.locator('[role="radio"]', { hasText: 'Watched' }).click();
+  await page.waitForSelector('.fr-watch-row:has-text("Quiet Water")');
+  const at = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.titles', { which: 'watched' }))[0].readAt);
+  assert.equal(new Date(at).toISOString().slice(0, 10), '2024-06-01');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Movies and shows when the relay has no TMDB key: Add and a preview say so, and nothing breaks', { skip, timeout: 90_000 }, async () => {
   site.tmdbDown = true;
   try {

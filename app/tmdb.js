@@ -22,16 +22,28 @@ export function country() {
 
 /** Why the last ask failed, for the screens: not set up, paused, or down. @typedef {{ error: string }} Failed */
 
+/**
+ * Whether to wait out the relay's per-minute allowance instead of failing: on while a
+ * history is brought in (app/watch-import.js), so a long one goes at the pace allowed.
+ */
+export const pace = { patient: false };
+
 /** One question to the relay. @param {string} q @param {Record<string, string | number>} params @returns {Promise<any>} */
 export async function ask(q, params) {
   const qs = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
-  try {
-    const r = await fetch(`/api/svc/tmdb/${q}?${qs}`, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
-    const body = await r.json().catch(() => null);
-    if (!r.ok) return { error: body?.error ?? 'unavailable' };
-    return body;
-  } catch {
-    return { error: 'offline' };
+  for (let tries = 0; ; tries += 1) {
+    try {
+      const r = await fetch(`/api/svc/tmdb/${q}?${qs}`, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
+      const body = await r.json().catch(() => null);
+      if (r.status === 429 && pace.patient && tries < 4) {
+        await new Promise((ok) => setTimeout(ok, (Number(r.headers.get('retry-after')) || 60) * 1000));
+        continue;
+      }
+      if (!r.ok) return { error: body?.error ?? 'unavailable' };
+      return body;
+    } catch {
+      return { error: 'offline' };
+    }
   }
 }
 

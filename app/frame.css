@@ -1031,6 +1031,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-watch-choice { display: flex; gap: 8px; align-items: center; min-height: 32px; }
 .fr-watch-credit { margin-top: 16px; }
 .fr-sheet__body > .fr-input { flex: none; }
+.fr-watch-bring { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px solid var(--rule); padding-top: 12px; }
+.fr-watch-bring .fr-done { align-self: stretch; }
 .fr-watch-row .fr-badge { white-space: nowrap; }
 /* On a phone a title's page keeps its name in view (its poster may not show it) and its poster small beside it. */
 @media (max-width: 599px) {

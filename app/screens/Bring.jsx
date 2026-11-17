@@ -1,6 +1,7 @@
 // Bring your stuff (/bring; screens.md 12.20; prototype round 1): Seymour starts empty on
 // purpose. An OPML file from a reader or a podcast app brings its sources in, each into its
-// section and folders into categories (db/v2/opml.js); a calendar link opens Add in Events.
+// section and folders into categories (db/v2/opml.js); a calendar link opens Add in Events;
+// movie and show history (Letterboxd, IMDb, Trakt) opens Add's Movie or show.
 // The other cards (YouTube Takeout, social follows, a task app, bookmarks) come with the
 // slices that read them, and say so.
 
@@ -47,6 +48,11 @@ export function BringScreen() {
           <h2 class="fr-card__title">{t('frame.bring.calendar')}</h2>
           <p class="fr-card__text">{t('frame.bring.calendarText')}</p>
           <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'events' }; }}>{t('frame.bring.paste')}</button>
+        </li>
+        <li class="fr-card">
+          <h2 class="fr-card__title">{t('frame.bring.movies')}</h2>
+          <p class="fr-card__text">{t('frame.bring.moviesText')}</p>
+          <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'movie' }; }}>{t('frame.bring.moviesGo')}</button>
         </li>
         {LATER.map((id) => (
           <li key={id} class="fr-card is-later">
