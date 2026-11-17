@@ -3,15 +3,26 @@
 // copy is an OfflineCopies row (this device's, never synced); an episode's audio is in the
 // browser's cache, and played from there. Unfavorited, or Done for 30 days, a copy is let go.
 // Threads keep the posts you read and posts their row, as they always do; a video keeps its
-// page, since the platforms don't allow saving the file.
+// page, since the platforms don't allow saving the file. An article's pictures and a
+// favorited post's are kept too (Quality step 1), and the service worker (app/sw.js) shows
+// them from here when there's no connection.
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { pref, loaded } from './prefs.js';
+import { picturesIn } from '@core/pictures.js';
 
 const CACHE = 'seymour-offline';
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
+
+/** Favorites' pictures, by their own address, where the service worker looks for them. */
+const PICTURES = 'seymour-pictures';
+/** The biggest picture kept. */
+const MAX_PICTURE = 8 * 1024 * 1024;
+
+/** Where the list of a favorite's kept pictures is. @param {string} key */
+const picturesPath = (key) => `/offline/pictures/${encodeURIComponent(key)}`;
 
 /** Where an episode's audio is kept in the cache. @param {string} key */
 export const audioPath = (key) => `/offline/audio/${encodeURIComponent(key)}`;
@@ -52,6 +63,46 @@ async function keep(x) {
   }
 }
 
+/** One picture, from its site, else through the relay when the site won't let a page read it. @param {string} url */
+async function fetchPicture(url) {
+  for (const ask of [() => fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }), () => fetch(`/api/fetch?url=${encodeURIComponent(url)}`)]) {
+    try {
+      const r = await ask();
+      const type = r.headers.get('content-type') ?? '';
+      if (!r.ok || !type.startsWith('image/')) continue;
+      const blob = await r.blob();
+      if (blob.size && blob.size <= MAX_PICTURE) return { blob, type };
+    } catch { /* the next way */ }
+  }
+  return null;
+}
+
+/** A favorite's pictures, kept beside its text. @param {any} x */
+async function keepPictures(x) {
+  const [id] = /** @type {{ ids: (number | null)[] }} */ (await library.offline([{ o: 'put', item: x.key, kind: 'Images', v: { Reason: 'Favorite', Status: 'Downloading' } }])).ids;
+  if (id == null) return;
+  const cache = await caches.open(PICTURES);
+  /** @type {string[]} */ const kept = [];
+  let bytes = 0;
+  for (const url of picturesIn(x)) {
+    const got = await fetchPicture(url);
+    if (!got) continue;
+    await cache.put(new Request(url), new Response(got.blob, { headers: { 'Content-Type': got.type, 'Content-Length': String(got.blob.size) } }));
+    kept.push(url);
+    bytes += got.blob.size;
+  }
+  await cache.put(picturesPath(x.key), new Response(JSON.stringify(kept), { headers: { 'Content-Type': 'application/json' } }));
+  await library.offline([{ o: 'set', ids: [id], v: { Status: 'Done', Path: picturesPath(x.key), Bytes: bytes, TotalBytes: bytes, CompletedAt: Date.now(), Error: null } }]);
+}
+
+/** Lets a favorite's pictures go. @param {string} path */
+async function freePictures(path) {
+  const cache = await caches.open(PICTURES);
+  const list = await cache.match(path).then((r) => r?.json()).catch(() => null);
+  for (const url of Array.isArray(list) ? list : []) await cache.delete(url);
+  await cache.delete(path);
+}
+
 let running = false;
 /** Keeps what favorites should have, and lets go of what they no longer need. */
 export async function keepFavorites(now = Date.now()) {
@@ -64,11 +115,13 @@ export async function keepFavorites(now = Date.now()) {
     const free = /** @type {any[]} */ (await library.query('offline.toFree', { doneBefore, articles, episodes }));
     if (free.length) {
       const cache = await caches.open(CACHE);
-      for (const c of free) if (c.path) await cache.delete(c.path);
+      for (const c of free) if (c.path) await (c.kind === 'Images' ? freePictures(c.path) : cache.delete(c.path));
       await library.offline([{ o: 'del', ids: free.map((c) => c.id) }]);
     }
     const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY }));
     for (const x of wanted) await keep(x);
+    const pictures = /** @type {any[]} */ (await library.query('offline.picturesWanted', { doneBefore, retryAfter: now - HOUR, articles, since: now - 30 * DAY }));
+    for (const x of pictures) await keepPictures(x).catch(() => {});
   } catch (e) {
     console.error('Keeping favorites offline', e);
   } finally {

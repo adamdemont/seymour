@@ -195,12 +195,18 @@ holds up the library.
   It keeps the page as `/`, where Cloudflare serves it: Cloudflare answers `/index.html`
   with a redirect, and a browser won't open a page a service worker answers with one
   (v0.17.2). The relay answers a screen's address with the page from `/` too.
-  Saved media plays, and saved images show, from the private file storage through the
-  page itself (blob: addresses, spike 4's first way), so the service worker plays no part
-  in that.
-- **Updates:** a new version waits until every tab can take it, then asks to reload. The
-  exception is replacing a version from before v0.17.2, which kept the redirect: that one
-  is replaced as soon as the new version has installed.
+  A favorite's kept episode plays from the page itself (a blob: address from the cache
+  `seymour-offline`). A favorite's pictures (an article's, once its text is kept, and a
+  post's) are kept by the page in the cache `seymour-pictures`, under their own
+  addresses, and the service worker answers a picture from there before asking its site
+  (Quality step 1; `app/offline.js`, `core/pictures.js`).
+- **Updates:** a new version installs beside the old one and waits; every screen shows
+  "A new version of Seymour is ready" with Reload, and only Reload (in any tab) swaps it,
+  so nothing changes mid-task (`app/app-shell.js`). Seymour looks for one when it opens,
+  when you come back to it, and every hour. The app's cache is `seymour-app-<version>`;
+  older versions' caches go once the new one takes over, and the first build's
+  (`seymour-<version>`) with them.
+- **Offline notice:** with no connection, every screen says so and what still works.
 - **Downloads with the app closed:** Background Fetch, given the file's final address,
   and the finished file moved into the private file storage (spike 4). Not built yet: it
   comes with the Android app's work, and the download worker covers Keep offline while

@@ -1,20 +1,70 @@
-// The service worker, for now a retiring one (R2, device checkpoint 1): the new frame
-// doesn't register a service worker yet, so a copy of the first build installed on a phone
-// or computer that never saw the holding page finds this one, clears the first build's
-// caches, removes itself and reloads into the new app. Opening offline comes back with its
-// own slice, with an update that offers Reload.
+// The service worker (Quality step 1; docs/quality-plan.md): Seymour opens without a
+// connection. The app's own files are kept when the worker installs, so the page and its
+// scripts come from this device; the library is the offline store for everything else.
+// A new version installs beside the old one and waits until you choose Reload
+// (app/app-shell.js), so nothing changes under you mid-task. Favorites' pictures, kept by
+// app/offline.js, are answered from this device when a page shows them.
 //
-// scripts/build.mjs fills in a version from the build, so each build is a new worker.
+// scripts/build.mjs fills in the file list and the version from the build.
 // @ts-nocheck: the service worker's globals aren't the page's.
 
 const VERSION = '__VERSION__';
-const FILES = '__FILES__'; // the file list the build writes; unused while this only retires
+const FILES = /** @type {string[]} */ (/** @type {unknown} */ ('__FILES__'));
+const APP = `seymour-app-${VERSION}`;
+/** Favorites' pictures (app/offline.js): kept until the favorite no longer needs them. */
+const PICTURES = 'seymour-pictures';
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil((async () => {
-  for (const key of await caches.keys()) if (key.startsWith('seymour-')) await caches.delete(key);
-  await self.registration.unregister();
-  for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url);
-})()));
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(APP).then((cache) => cache.addAll(FILES)));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    // The app's earlier versions go; favorites' pictures and episodes stay. The first build
+    // named its caches seymour-<version>.
+    for (const name of await caches.keys()) {
+      if ((name.startsWith('seymour-app-') && name !== APP) || /^seymour-[0-9a-f]{12}$/.test(name)) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+
+// Reload, chosen on the page: the waiting version takes over.
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // A picture from elsewhere: from this device when a favorite kept it, else as usual.
+  if (req.destination === 'image' && url.origin !== self.location.origin) {
+    event.respondWith((async () => (await (await caches.open(PICTURES)).match(req.url, { ignoreVary: true })) ?? fetch(req))());
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  // The relay, the spikes, the policies and kept audio are not the app's own files.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/offline/') || /^\/(0\d-[a-z-]+|spikes)(\/|$)/.test(url.pathname)) return;
+  if (/^\/(privacy|terms)(\.html)?\/?$/.test(url.pathname) || url.pathname === '/legal.css') return;
+  // Every screen's address is the one page; its own files by their path.
+  const isPage = req.mode === 'navigate' || req.destination === 'document';
+  const path = isPage ? '/' : url.pathname;
+  event.respondWith((async () => {
+    const cache = await caches.open(APP);
+    const hit = await cache.match(path, { ignoreSearch: true });
+    // A page must never be answered with a redirect, which the browser refuses to open.
+    if (hit && !(isPage && hit.redirected)) return hit;
+    try {
+      const fresh = await fetch(req);
+      // Files named by their contents never change, so any loaded later are kept too.
+      if (fresh.ok && /^\/(assets|fonts)\//.test(url.pathname)) cache.put(path, fresh.clone());
+      return fresh;
+    } catch (e) {
+      if (isPage && hit) return new Response(await hit.blob(), { status: hit.status, statusText: hit.statusText, headers: hit.headers });
+      throw e;
+    }
+  })());
+});
+
 void VERSION;
-void FILES;

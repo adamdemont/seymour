@@ -19,6 +19,7 @@ import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
+import { startAppShell } from './app-shell.js';
 
 setCatalog('en-US', en);
 // Daylight or Midnight: as the device is set, or as Appearance says.
@@ -46,6 +47,7 @@ startChecking();
 startReminders();
 startOccasions();
 startKeys();
+startAppShell();
 // The first build kept its library in a storage pool of its own ('seymour'); Seymour now
 // starts fresh on version 2, as decided, so that pool's files are let go once this tab is
 // in charge of the new library (no tab of the first build can be open any more).

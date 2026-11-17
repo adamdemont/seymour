@@ -1089,18 +1089,34 @@ export const QUERIES = {
     bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0, p.since ?? 0],
     shape: 'rows',
   },
+  // Favorites whose pictures this device should keep (Quality step 1): an article once its
+  // text is kept, a post you favorited (both in the last 30 days, ?4), five at a time; one
+  // that failed is tried again after an hour (?2).
+  'offline.picturesWanted': {
+    sql: `SELECT i.Key AS key, b.ImageURL AS imageUrl, coalesce(b.FullContent, b.Content) AS html, b.Media AS media
+      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE i.IsFavorite AND NOT i.InTrash AND (i.DoneAt IS NULL OR i.DoneAt >= ?1) AND i.FavoritedAt >= ?4
+        AND ((i.Section = 'Articles' AND ?3 AND EXISTS (SELECT 1 FROM OfflineCopies t WHERE t.ItemID = i.ID AND t.Kind = 'Text' AND t.Status = 'Done'))
+          OR i.Section = 'Social')
+        AND NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = 'Images' AND (o.Status = 'Done' OR o.UpdatedAt > ?2))
+      ORDER BY i.FavoritedAt DESC LIMIT 5`,
+    tables: ['Items', 'ItemBodies', 'OfflineCopies'],
+    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.since ?? 0],
+    shape: 'rows',
+  },
   // Copies kept for a favorite that's no longer one, or Done more than 30 days ago (?1), or
   // whose section's setting is off (?2 articles, ?3 episodes).
   'offline.toFree': {
     sql: `SELECT o.ID AS id, o.Kind AS kind, o.Path AS path FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
-      WHERE o.Reason = 'Favorite' AND (NOT i.IsFavorite OR i.InTrash OR i.DoneAt < ?1 OR (o.Kind = 'Text' AND NOT ?2) OR (o.Kind = 'Audio' AND NOT ?3))`,
+      WHERE o.Reason = 'Favorite' AND (NOT i.IsFavorite OR i.InTrash OR i.DoneAt < ?1 OR (o.Kind = 'Text' AND NOT ?2) OR (o.Kind = 'Audio' AND NOT ?3)
+        OR (o.Kind = 'Images' AND i.Section = 'Articles' AND NOT ?2))`,
     tables: ['OfflineCopies', 'Items'],
     bind: (p) => [p.doneBefore ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0],
     shape: 'rows',
   },
   // What favorites keep on this device, per section, for Saved's Kept offline.
   'offline.summary': {
-    sql: `SELECT lower(i.Section) AS section, count(*) AS n, coalesce(sum(o.Bytes), 0) AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
+    sql: `SELECT lower(i.Section) AS section, count(DISTINCT o.ItemID) AS n, coalesce(sum(o.Bytes), 0) AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
       WHERE o.Reason = 'Favorite' AND o.Status = 'Done' GROUP BY i.Section`,
     tables: ['OfflineCopies', 'Items'],
     bind: () => [],
