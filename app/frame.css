@@ -183,7 +183,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Tables */
-.fr-tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); }
+.fr-tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); scroll-padding-inline: 40px; }
 .fr-table { border-collapse: collapse; width: 100%; min-width: 640px; }
 .fr-table th, .fr-table td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
 .fr-table thead th { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 700; background: var(--surface-2); white-space: nowrap; }
@@ -194,7 +194,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-table__title { font-weight: 600; max-width: 360px; }
 .fr-table__title a:hover { text-decoration: underline; }
 .fr-table__pick { width: 36px; }
-.fr-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.fr-table input[type="checkbox"], table input[type="checkbox"] { width: 20px; height: 20px; margin: 2px; accent-color: var(--accent); }
 
 /* Lists of rows (Needs attention, the Trash) */
 .fr-rows { list-style: none; margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 2px 12px; }
@@ -238,6 +238,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-setrow__help { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
 .fr-badge { display: inline-block; font-size: 0.72rem; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: var(--radius-full); padding: 1px 8px; margin-right: 8px; vertical-align: 1px; }
 .fr-link { color: var(--accent-text); font-size: 0.85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.15em; }
+/* A link-styled button is a target of its own: at least 24 pixels tall (WCAG 2.5.8). */
+button.fr-link { min-height: 24px; }
 .fr-btn.is-on { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
 .fr-btn .fr-count { margin-left: 2px; }
 .fr-switch { appearance: none; width: 44px; height: 26px; border-radius: var(--radius-full); background: var(--surface-2); border: 1px solid var(--rule-strong); position: relative; cursor: pointer; flex: none; margin: 0; }
@@ -291,12 +293,14 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-sheet__body p { margin: 0; }
 
 /* Articles (R3): the table and rows; unread in full ink, read in the muted color. */
-.fr-sort { display: inline-flex; align-items: center; gap: 4px; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; color: inherit; }
+.fr-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; color: inherit; }
 .fr-sort .fr-icon { width: 14px; height: 14px; }
 .fr-seg .fr-icon { width: 18px; height: 18px; }
 .fr-table th[aria-sort] { color: var(--ink); }
 .fr-art-table .fr-art__title { max-width: 520px; }
 .fr-art-table .fr-art__title a, .fr-art-rows .fr-rows__title a { overflow-wrap: anywhere; }
+/* A title in a table is a target of its own: at least 24 pixels tall (WCAG 2.5.8). */
+.fr-table__title a { display: inline-block; padding: 2px 0; }
 .fr-art-table .fr-art__title a:hover, .fr-art-rows .fr-rows__title a:hover { text-decoration: underline; }
 .fr-art-table tr.is-read .fr-art__title, .fr-art-rows .is-read .fr-rows__title { font-weight: 400; color: var(--ink-2); }
 .fr-art-table td .fr-link, .fr-art-rows .fr-link { font-weight: 400; color: var(--ink-2); text-decoration: none; font-size: inherit; text-align: left; }

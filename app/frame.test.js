@@ -2456,6 +2456,8 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.waitForSelector('.fr-task-subs li:has-text("Measure the bench")');
   await page.fill('input[aria-label="A new item on the checklist"]', 'Pick a grit');
   await page.keyboard.press('Enter');
+  // Both in the list before one is ticked (a busy machine redraws it as the second arrives).
+  await page.waitForSelector('.fr-task-subs li:has-text("Pick a grit")');
   await page.locator('.fr-task-subs li', { hasText: 'Measure the bench' }).locator('input').check({ timeout: 30_000 });
   await page.selectOption('select[aria-labelledby="fr-task-blocked"]', { label: 'Plan the trip' });
   await page.waitForSelector('.fr-reader__byline .fr-badge:has-text("Blocked")');
@@ -3638,6 +3640,148 @@ test('Movies and shows when the relay has no TMDB key: Add and a preview say so,
   } finally {
     site.tmdbDown = false;
   }
+});
+
+/**
+ * What axe can't see (Quality step 3, WCAG 2.2 AA): a page's problems, by kind. Reflow:
+ * nothing wider than the screen. Focus: each of the first stops Tab reaches shows a focus
+ * ring and isn't hidden under the header, the player or the bottom bar. Targets: every
+ * control at least 24 by 24 pixels (a link inside a sentence aside). Motion: with reduced
+ * motion asked for, nothing animates.
+ * @param {any} page @param {{ tabs?: number }} [o]
+ */
+async function auditPage(page, { tabs = 40 } = {}) {
+  const out = /** @type {string[]} */ ([]);
+  const wide = await page.evaluate(() => {
+    if (document.documentElement.scrollWidth <= innerWidth + 1) return [];
+    return [...document.querySelectorAll('body *')].filter((el) => { const r = el.getBoundingClientRect(); return r.right > innerWidth + 1 && r.width > 0 && getComputedStyle(el).position !== 'fixed'; })
+      .slice(0, 4).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} ${Math.round(el.getBoundingClientRect().right)}px`);
+  });
+  if (wide.length) out.push(`reflow: wider than the screen: ${wide.join(', ')}`);
+  const small = await page.evaluate(() => {
+    const controls = document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="radio"], [role="tab"], [role="switch"], [role="checkbox"]');
+    const bad = [];
+    const shown = [...controls].filter((el) => { const r = el.getBoundingClientRect(); return r.width && r.height && getComputedStyle(el).visibility !== 'hidden' && !el.closest('.sy-visually-hidden, [inert], [aria-hidden="true"]'); });
+    // A box inside its label is as big as the label: clicking either works.
+    const rects = shown.map((el) => (el.tagName === 'INPUT' && el.closest('label') ? /** @type {Element} */ (el.closest('label')) : el).getBoundingClientRect());
+    shown.forEach((el, i) => {
+      const r = rects[i];
+      const box = el.tagName === 'INPUT' && el.closest('label');
+      // A link inside running text is exempt (WCAG 2.5.8's inline exception).
+      if (el.tagName === 'A' && el.closest('p, li, td, .fr-reader__text, .fr-hint, .fr-setrow__help') && getComputedStyle(el).display === 'inline') return;
+      if (r.width >= 24 && r.height >= 24) return;
+      // The spacing exception: a 24-pixel circle on its middle touches no other target.
+      const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
+      const near = rects.some((o, j) => j !== i && !el.contains(shown[j]) && !shown[j].contains(el) && !(box && box.contains(shown[j]))
+        && Math.hypot(Math.max(o.left - cx, 0, cx - o.right), Math.max(o.top - cy, 0, cy - o.bottom)) < 12);
+      if (near) bad.push(`${el.parentElement?.className ?? ""} > ${el.tagName.toLowerCase()}[${el.getAttribute("type") ?? ""}]${el.className ? `.${String(el.className).split(' ')[0]}` : ''}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ` "${(el.textContent ?? '').trim().slice(0, 20)}"`} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    });
+    return [...new Set(bad)].slice(0, 6);
+  });
+  if (small.length) out.push(`targets under 24px: ${small.join(', ')}`);
+  const moving = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => {
+    const c = getComputedStyle(el);
+    const secs = (/** @type {string} */ v) => Math.max(...v.split(',').map((x) => parseFloat(x) * (x.trim().endsWith('ms') ? 0.001 : 1)));
+    return (c.animationName !== 'none' && secs(c.animationDuration) > 0.01 && c.animationIterationCount !== '0') || secs(c.transitionDuration) > 0.01;
+  }).slice(0, 4).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`));
+  if (moving.length) out.push(`moves with reduced motion: ${moving.join(', ')}`);
+  await page.evaluate(() => { /** @type {HTMLElement | null} */ (document.activeElement)?.blur?.(); window.scrollTo(0, 0); });
+  /** @type {string[]} */ const unseen = [];
+  /** @type {string[]} */ const hidden = [];
+  for (let n = 0; n < tabs; n += 1) {
+    await page.keyboard.press('Tab');
+    const f = await page.evaluate(() => {
+      const el = /** @type {HTMLElement | null} */ (document.activeElement);
+      if (!el || el === document.body) return null;
+      const c = getComputedStyle(el);
+      const shows = (/** @type {Element} */ x) => { const k = getComputedStyle(x); return (k.outlineStyle !== 'none' && parseFloat(k.outlineWidth) > 0) || (k.boxShadow && k.boxShadow !== 'none'); };
+      // Its own ring, a line drawn for it (the panel's resizer), or its field's (focus-within).
+      const ring = shows(el) || c.backgroundImage !== 'none' || [el.parentElement, el.parentElement?.parentElement].some((x) => x && x.matches(':focus-within') && shows(x));
+      const r = el.getBoundingClientRect();
+      const name = `${el.tagName.toLowerCase()}${el.className ? `.${String(el.className).split(' ')[0]}` : ''}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}`;
+      if (!r.width || !r.height) return { name, ring, covered: false };
+      // WCAG 2.4.11 (AA): not entirely hidden. Its start, middle and end are each looked at;
+      // hidden means a bar is over all three.
+      const y = Math.min(innerHeight - 1, Math.max(0, r.top + Math.min(r.height / 2, 12)));
+      const onScreen = r.bottom > 0 && r.top < innerHeight;
+      const covers = [r.left + 2, r.left + r.width / 2, r.right - 2].map((x) => {
+        const at = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, x)), y);
+        return at && !el.contains(at) && !at.contains(el) ? at.closest('.fr-header, .fr-tabbar, .fr-playerbar, .fr-toast-wrap, .fr-panel, thead') : null;
+      });
+      const bar = onScreen && covers.every(Boolean) ? covers[1] : null;
+      return { name: bar ? `${name} "${(el.textContent ?? '').trim().slice(0, 20)}" under ${bar.className || bar.tagName}` : name, ring, covered: Boolean(bar) };
+    });
+    if (!f) continue;
+    if (!f.ring) unseen.push(f.name);
+    if (f.covered) hidden.push(f.name);
+  }
+  if (unseen.length) out.push(`no focus ring: ${[...new Set(unseen)].slice(0, 6).join(', ')}`);
+  if (hidden.length) out.push(`focus hidden under a bar: ${[...new Set(hidden)].slice(0, 6).join(', ')}`);
+  return out;
+}
+
+test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and menus, and focus goes back where it was', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const focused = () => page.evaluate(() => { const el = document.activeElement; return el ? `${el.tagName.toLowerCase()}${el.getAttribute('aria-label') ? `[${el.getAttribute('aria-label')}]` : ''}` : ''; });
+  // Add and Help, from the panel: focus moves in, stays in, and comes back on Escape.
+  for (const label of ['Add', 'Help']) {
+    await page.locator(`.fr-panel button[aria-label="${label}"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open]');
+    for (let n = 0; n < 25; n += 1) {
+      await page.keyboard.press('Tab');
+      // Past the last control the browser's own controls get a turn (the page's body here), then the dialog again; nothing behind it.
+      assert.ok(await page.evaluate(() => Boolean(document.activeElement?.closest('dialog[open]')) || document.activeElement === document.body), `${label}: focus stays in the dialog (Tab ${n + 1}): ${await focused()}`);
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog[open]', { state: 'detached', timeout: 5000 }).catch(() => {});
+    assert.equal(await page.locator('dialog[open]').count(), 0, `${label} closes on Escape`);
+    assert.equal(await focused(), `button[${label}]`, `focus is back on ${label}`);
+  }
+  // A widget's menu: opens from the keyboard, Escape closes it and focus is back on its button.
+  const summary = page.locator('.fr-widget .fr-menu summary').first();
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.fr-widget .fr-menu[open]');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.fr-widget .fr-menu[open]', { state: 'detached' });
+  assert.ok(await page.evaluate(() => document.activeElement?.tagName === 'SUMMARY'), 'focus is back on the menu button');
+  // Articles: the Columns menu the same way, and a row's page opens with Enter and its heading takes focus.
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-art-table');
+  const link = page.locator('.fr-art-table .fr-art__title a').first();
+  await link.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname.startsWith('/articles/item/'));
+  await page.waitForFunction(() => document.activeElement?.id === 'fr-title' || Boolean(document.activeElement?.closest('main')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 420_000 }, async () => {
+  const seed = await seedChanges();
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+    '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
+  /** @type {string[]} */ const found = [];
+  // A phone at 320 pixels (400% zoom on a computer), and a computer at 200% (a 640-pixel window).
+  for (const [width, zoom] of [[320, 'phone, 320 px'], [640, 'computer at 200%'], [1280, 'computer']]) {
+    const context = await browser.newContext({ viewport: { width: Number(width), height: 740 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    const page = await context.newPage();
+    await page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+    for (const path of paths) {
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.waitForTimeout(500);
+      for (const problem of await auditPage(page)) found.push(`${zoom} ${path}: ${problem}`);
+    }
+    await context.close();
+  }
+  if (process.env.AUDIT) console.log(found.join('\n'));
+  assert.deepEqual(found, []);
 });
 
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 420_000 }, async () => {
