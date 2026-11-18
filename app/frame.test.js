@@ -190,7 +190,11 @@ function serveDist() {
     if (url.pathname === '/api/svc/youtube/videos') {
       const lengths = /** @type {Record<string, number>} */ ({ vid00000001: 100, vid00000002: 600, vid00000003: 45 });
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ videos: (url.searchParams.get('ids') ?? '').split(',').filter((id) => lengths[id]).map((id) => ({ id, duration: lengths[id], kind: null })) }));
+      // full=1 (the 30-day refresh, app/platform-refresh.js): every video is still there, and
+      // the one marked gone isn't.
+      const full = url.searchParams.get('full') === '1';
+      res.end(JSON.stringify({ videos: (url.searchParams.get('ids') ?? '').split(',').filter((id) => (full ? id !== 'vidgone0001' : lengths[id]))
+        .map((id) => ({ id, ...(lengths[id] ? { duration: lengths[id] } : {}), kind: null })) }));
       return;
     }
     if (url.pathname === '/__chapters.json') {
@@ -1322,6 +1326,34 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   assert.ok(done.progress >= 90, 'where it was is kept');
   assert.equal((await item(rows.find((/** @type {any} */ r) => r.title === 'Cleaning a mirror').key)).queued, 0);
   assert.match(embeds.at(-1) ?? '', /\/embed\/vid00000002\?/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('YouTube’s details are fetched again within 30 days: a length brought up to date, a video YouTube no longer has keeps only its title, once a day', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const channel = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const video = (/** @type {string} */ id, /** @type {number} */ seconds) => store.storeFetched({ key: channel.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title: `Video ${id}`, url: `https://www.youtube.com/watch?v=${id}`, summary: '<p>Words</p>', imageUrl: 'https://i.ytimg.com/x.jpg', publishedAt: NOW - 40 * DAY, details: { Platform: 'YouTube', VideoID: id, DurationSeconds: seconds } }, NOW - 40 * DAY);
+  const kept = await video('vid00000001', 99);
+  const gone = await video('vidgone0001', 50);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...channel.changes, kept.change, gone.change]);
+  // As on a device that hasn't refreshed yet (the first check, at start, found nothing).
+  await page.evaluate(() => localStorage.removeItem('seymour-refreshed-day'));
+  // A check still going from the start says 0 at once; asked again until one runs.
+  await until(page, async () => { if (!localStorage.getItem('seymour-refreshed-day')) await /** @type {any} */ (window).seymour.checkDue(); return localStorage.getItem('seymour-refreshed-day'); });
+  const all = Array.from({ length: 30 }, (_, i) => i);
+  const rows = async () => Object.fromEntries((/** @type {any[]} */ (await page.evaluate((groups) => /** @type {any} */ (window).seymour.library.query('checker.refreshDue', { groups }), all))).map((r) => [r.id, r]));
+  const after = await rows();
+  assert.equal(after.vid00000001.duration, 100, 'its length, as YouTube has it now');
+  assert.equal(after.vid00000001.summary, '<p>Words</p>', 'what the answer left out is left as it was');
+  assert.deepEqual({ ...after.vidgone0001, key: undefined }, { key: undefined, id: 'vidgone0001', title: 'Video vidgone0001', summary: null, image: null, duration: null });
+  // The same day again asks nothing.
+  const asked = [];
+  page.on('request', (/** @type {any} */ r) => { if (r.url().includes('full=1')) asked.push(r.url()); });
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue());
+  assert.deepEqual(asked, []);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -3719,6 +3751,36 @@ async function auditPage(page, { tabs = 40 } = {}) {
   if (hidden.length) out.push(`focus hidden under a bar: ${[...new Set(hidden)].slice(0, 6).join(', ')}`);
   return out;
 }
+
+test('Security: every main screen runs under the content security policy and Trusted Types with nothing refused', { skip, timeout: 180_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.evaluate(() => {
+    /** @type {any} */ (window).__refused = [];
+    document.addEventListener('securitypolicyviolation', (e) => /** @type {any} */ (window).__refused.push(`${e.violatedDirective} ${e.blockedURI}`));
+  });
+  const head = await page.evaluate(async () => (await fetch('/')).headers.get('content-security-policy') ?? '');
+  assert.match(head, /require-trusted-types-for 'script'/);
+  assert.match(head, /script-src 'self'/);
+  assert.ok(await page.evaluate(() => Boolean(/** @type {any} */ (window).trustedTypes?.getPolicyNames?.().length ?? true)), 'Trusted Types are in force');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
+    '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/settings/about', '/bring'];
+  for (const path of paths) {
+    await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+    await page.waitForTimeout(400);
+  }
+  // Add and Help too, where most of the outside lookups start.
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  await page.waitForSelector('dialog[open]');
+  await page.keyboard.press('Escape');
+  await page.locator('.fr-panel button[aria-label="Help"]').click();
+  await page.waitForSelector('dialog[open]');
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__refused), []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
 
 test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and menus, and focus goes back where it was', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');

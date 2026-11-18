@@ -9,7 +9,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { APP, SPIKE, headers } from './csp.js';
+import { APP, SPIKE, headers, HTTPS_ONLY } from './csp.js';
 import { CLOUDS } from '../sync/cloud/signin.js';
 
 test('the app\'s policy is exactly this', () => {
@@ -37,6 +37,8 @@ test('the app\'s policy is exactly this', () => {
   const h = headers();
   assert.equal(h['Cross-Origin-Opener-Policy'], 'same-origin');
   assert.equal(h['Referrer-Policy'], 'no-referrer');
+  assert.equal(h['Strict-Transport-Security'], undefined, 'added by the relay, over https alone');
+  assert.deepEqual(HTTPS_ONLY, { 'Strict-Transport-Security': 'max-age=63072000' }, 'HTTPS only, without subdomains or preloading');
 });
 
 /** Whether a source list allows a URL (the parts of CSP's matching the policy uses). @param {string[]} sources @param {string} url */

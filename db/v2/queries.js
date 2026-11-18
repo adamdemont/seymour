@@ -439,6 +439,16 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'rows',
   },
+  // YouTube's videos in the day's groups (by row number), to fetch their details again
+  // within 30 days (core/platform-refresh.js). Once a day, in the background.
+  'checker.refreshDue': {
+    sql: `SELECT i.Key AS key, v.VideoID AS id, i.Title AS title, b.Summary AS summary, b.ImageURL AS image, v.DurationSeconds AS duration
+      FROM VideoDetails v JOIN Items i ON i.ID = v.ItemID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      WHERE v.Platform = 'YouTube' AND v.ItemID % 30 IN (SELECT value FROM json_each(?))`,
+    tables: ['VideoDetails', 'Items', 'ItemBodies'],
+    bind: (p) => [JSON.stringify(p.groups ?? [])],
+    shape: 'rows',
+  },
   // The posts this device kept of a source's threads, by thread: what a feed of posts already brought (8.3.3).
   'checker.threadPostIds': {
     sql: `SELECT b.ExternalID AS thread, p.PostID AS id FROM ThreadPosts p JOIN Items i ON i.ID = p.ItemID JOIN ItemBodies b ON b.ItemID = i.ID

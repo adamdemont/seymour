@@ -14,7 +14,10 @@ import { looksLikeAddress } from '@core/addresses.js';
 const get = async (/** @type {string} */ path) => {
   try {
     const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json' } });
-    return r.ok ? await r.json() : null;
+    // A refusal's body is let go at once: left unread, the request stays open until the
+    // answer is collected as garbage.
+    if (!r.ok) { r.body?.cancel().catch(() => {}); return null; }
+    return await r.json();
   } catch { return null; }
 };
 
