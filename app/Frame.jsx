@@ -16,7 +16,7 @@ import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
-import { online, updateReady, reloadNow } from './app-shell.js';
+import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -173,6 +173,15 @@ function AppNotice() {
     );
   }
   if (!online.value) return <div class="fr-appnote fr-appnote--off" role="status"><Icon name="warn" /><span>{t('frame.app.offline')}</span></div>;
+  const full = storageFull.value;
+  if (full != null && full >= STORAGE_WARN) {
+    return (
+      <div class="fr-appnote fr-appnote--off" role="status">
+        <Icon name="warn" /><span>{t('frame.app.storageLow', { n: Math.round(full * 100) })}</span>
+        <a class="fr-btn" href={href('/settings/storage')}>{t('frame.app.storageLook')}</a>
+      </div>
+    );
+  }
   return null;
 }
 

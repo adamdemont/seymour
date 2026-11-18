@@ -102,6 +102,12 @@ const WPM = 230;
 const BANDS = /** @type {Record<string, [number | null, number | null]>} */ ({ short: [null, 5 * WPM], mid: [5 * WPM, 15 * WPM], long: [15 * WPM, null] });
 
 /**
+ * A list counts what it shows up to here, then says "1,000+" (Quality step 2): counting
+ * every row of a 16,000-article list took most of its time, on every change.
+ */
+export const LIST_CAP = 1000;
+
+/**
  * The articles a list shows, before the excerpt and the rest are added: every filter, the
  * Older than rule, and the same story from two sources folded to one row (Also in, 6.4) —
  * the earliest copy, unless it's read and a later one isn't.
@@ -114,8 +120,14 @@ function articlesShown(p) {
       i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.StoryHash AS storyHash, s.Key AS sourceKey, s.Name AS sourceName, c.Name AS categoryName,
       json_extract(s.Rules, '$.skip') AS sourceSkip,
       a.WordCount AS words, a.HasImages AS images, a.CommentCount AS comments, a.IsPaywalled AS paywalled,
-      count(*) OVER () AS shown
-    FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+      (SELECT count(*) FROM (SELECT 1 ${articlesWhere()} LIMIT ${LIST_CAP + 1})) AS shown
+    ${articlesWhere()}
+    ORDER BY ${ARTICLE_SORT[p.sort] ?? ARTICLE_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+}
+
+/** The articles a list shows (?1 to ?13, as articleBind gives them), without their order. */
+function articlesWhere() {
+  return `FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
       LEFT JOIN Categories c ON c.ID = i.CategoryShown
     WHERE i.Section = 'Articles' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
       AND (?2 = 0 OR i.IsOpenFavorite OR (?2 = 2 AND i.IsFavorite)) AND (?3 IS NULL OR s.Key = ?3)
@@ -126,8 +138,7 @@ function articlesShown(p) {
       AND (?11 = 0 OR a.HasImages) AND (?12 = 0 OR (i.ReadAt IS NOT NULL AND i.ChangedAt > i.ReadAt))
       AND (?13 IS NULL OR i.PublishedAt >= ?13 OR i.FavoritedAt IS NOT NULL)
       AND NOT EXISTS (SELECT 1 FROM Items o WHERE i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND o.ID < i.ID
-        AND o.Section = 'Articles' AND NOT o.InTrash AND (i.ReadAt IS NOT NULL OR o.ReadAt IS NULL))
-    ORDER BY ${ARTICLE_SORT[p.sort] ?? ARTICLE_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
+        AND o.Section = 'Articles' AND NOT o.InTrash AND (i.ReadAt IS NOT NULL OR o.ReadAt IS NULL))`;
 }
 
 /** The values articlesShown's numbered places take. keep: articles opened from the list, kept in it under Unread only so it doesn't jump. @param {any} p */
@@ -232,10 +243,11 @@ export const QUERIES = {
         WHERE i.Section = 'Forums' AND i.IsUnread AND (t.FollowedAt IS NOT NULL
           OR coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'forums.badge'), 'unread') <> 'followed')
         HAVING count(*) > 0
+      -- Events: the next seven days, from the events with a date in them (not every item).
       UNION ALL SELECT 'events', count(*) FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
-        WHERE NOT i.InTrash AND e.Status <> 'Canceled' AND (
-          (e.Recurrence IS NULL AND e.StartsAt >= ?1 AND e.StartsAt < ?1 + ${7 * DAY})
-          OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?1 + ${7 * DAY}))
+        WHERE i.ID IN (SELECT ItemID FROM EventDetails WHERE Recurrence IS NULL AND StartsAt >= ?1 AND StartsAt < ?1 + ${7 * DAY}
+            UNION SELECT ItemID FROM EventDates WHERE StartsAt >= ?1 AND StartsAt < ?1 + ${7 * DAY})
+          AND NOT i.InTrash AND e.Status <> 'Canceled'
       -- Saved: favorites not Done, or all of them (Settings, Sections, Saved).
       UNION ALL SELECT 'saved', coalesce(sum(CASE coalesce((SELECT json_extract(SettingValue, '$') FROM Settings WHERE SettingKey = 'saved.badge'), 'notdone')
         WHEN 'all' THEN Favorites ELSE OpenFavorites END), 0) FROM TotalsSection
@@ -488,15 +500,17 @@ export const QUERIES = {
   'podcasts.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
+      // What the list shows, without its order: counted (up to LIST_CAP), then listed.
+      const where = `FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        WHERE i.Section = 'Podcasts' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
+          AND (?2 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL)) AND (?3 IS NULL OR s.Key = ?3)
+          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))`;
       return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
           i.Progress AS progress, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, s.Key AS sourceKey, s.Name AS sourceName,
           coalesce(b.ImageURL, s.ImageURL) AS imageUrl, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
           e.ChaptersURL IS NOT NULL AS hasChapters, e.TranscriptURL IS NOT NULL AS hasTranscript, e.IsExplicit AS explicit,
-          EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown
-        FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-        WHERE i.Section = 'Podcasts' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
-          AND (?2 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL)) AND (?3 IS NULL OR s.Key = ?3)
-          AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))
+          EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, (SELECT count(*) FROM (SELECT 1 ${where} LIMIT ${LIST_CAP + 1})) AS shown
+        ${where}
         ORDER BY ${PODCAST_SORT[p.sort] ?? PODCAST_SORT.published} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'EpisodeDetails', 'Sources', 'ItemBodies', 'UpNext'],
@@ -684,16 +698,8 @@ export const QUERIES = {
   'social.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
-      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
-          i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
-          s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, json_extract(s.Options, '$.cap') AS cap,
-          d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
-          d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags, d.MentionsYou AS mentionsYou, c.Name AS category,
-          (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
-          (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN PostDetails od ON od.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
-            WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID > i.ID AND o.StoryHash = i.StoryHash AND i.StoryHash IS NOT NULL AND od.Network <> d.Network) AS alsoOn,
-          count(*) OVER () AS shown
-        FROM Items i JOIN PostDetails d ON d.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      // What the list shows, without its order: counted (up to LIST_CAP), then listed.
+      const where = `FROM Items i JOIN PostDetails d ON d.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
           LEFT JOIN Categories c ON c.ID = i.CategoryShown
         WHERE i.Section = 'Social' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
           AND (?2 = 0 OR i.IsOpenFavorite OR (?2 = 2 AND i.IsFavorite)) AND (?3 IS NULL OR s.Key = ?3)
@@ -710,7 +716,17 @@ export const QUERIES = {
           AND (i.Kind <> 'Reply' OR coalesce(json_extract(s.Options, '$.replies'), ?13) = 1)
           -- The same post on two networks you follow shows once, from the first, "also on" the other.
           AND NOT EXISTS (SELECT 1 FROM Items o JOIN PostDetails od ON od.ItemID = o.ID WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID < i.ID
-            AND i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND od.Network <> d.Network)
+            AND i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND od.Network <> d.Network)`;
+      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
+          i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
+          s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, json_extract(s.Options, '$.cap') AS cap,
+          d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
+          d.ContentWarning AS cw, d.HasAltText AS hasAlt, d.Hashtags AS hashtags, d.MentionsYou AS mentionsYou, c.Name AS category,
+          (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
+          (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN PostDetails od ON od.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
+            WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID > i.ID AND o.StoryHash = i.StoryHash AND i.StoryHash IS NOT NULL AND od.Network <> d.Network) AS alsoOn,
+          (SELECT count(*) FROM (SELECT 1 ${where} LIMIT ${LIST_CAP + 1})) AS shown
+        ${where}
         ORDER BY ${SOCIAL_SORT[p.sort] ?? SOCIAL_SORT.when} ${dir}, i.ID ${dir} LIMIT ?5`;
     },
     tables: ['Items', 'PostDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
@@ -721,9 +737,12 @@ export const QUERIES = {
   },
   // The heading's counts.
   'social.totals': {
-    sql: `SELECT count(*) AS items, coalesce(sum(i.IsUnread), 0) AS unread, count(DISTINCT i.SourceID) AS accounts, count(DISTINCT d.Network) AS networks
-      FROM Items i JOIN PostDetails d ON d.ItemID = i.ID WHERE i.Section = 'Social' AND NOT i.InTrash`,
-    tables: ['Items', 'PostDetails'],
+    // From the running totals, not by counting every post (Quality step 2).
+    sql: `SELECT coalesce(sum(t.Items), 0) AS items, coalesce(sum(t.Unread), 0) AS unread,
+        (SELECT count(*) FROM TotalsSource x JOIN Sources s ON s.ID = x.SourceID WHERE s.Section = 'Social' AND x.Items > 0) AS accounts,
+        (SELECT count(DISTINCT s.Platform) FROM TotalsSource x JOIN Sources s ON s.ID = x.SourceID WHERE s.Section = 'Social' AND x.Items > 0) AS networks
+      FROM TotalsSection t WHERE t.Section = 'Social'`,
+    tables: ['TotalsSection', 'TotalsSource', 'Sources'],
     bind: () => [],
     shape: 'row',
   },
@@ -1122,6 +1141,23 @@ export const QUERIES = {
     shape: 'rows',
   },
   // What favorites keep on this device, per section, for Saved's Kept offline.
+  // Settings, Storage (Quality step 2): the library file's parts, by what they hold.
+  'storage.parts': {
+    sql: `SELECT CASE WHEN name = 'ItemBodies' THEN 'text' WHEN name LIKE 'ItemSearch%' OR name LIKE '%Search%' THEN 'search'
+          WHEN name = 'TitleCache' THEN 'tmdb' WHEN name LIKE 'Sync%' OR name IN ('Logs', 'Problems') THEN 'sync' ELSE 'lists' END AS part,
+        sum(pgsize) AS bytes
+      FROM dbstat WHERE aggregate = 1 GROUP BY part ORDER BY bytes DESC`,
+    tables: [],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Each section's items, for Settings, Storage.
+  'storage.sections': {
+    sql: `SELECT lower(Section) AS section, sum(Items) AS items FROM TotalsSection GROUP BY Section ORDER BY Section`,
+    tables: ['TotalsSection'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'offline.summary': {
     sql: `SELECT lower(i.Section) AS section, count(DISTINCT o.ItemID) AS n, coalesce(sum(o.Bytes), 0) AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
       WHERE o.Reason = 'Favorite' AND o.Status = 'Done' GROUP BY i.Section`,
@@ -1159,9 +1195,9 @@ export const QUERIES = {
   'home.continue': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
         coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
-      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      FROM Items i INDEXED BY ItemsInProgress LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-      WHERE i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.ReadAt IS NULL AND i.Progress > 0
+      WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.Progress > 0
       ORDER BY coalesce(i.ProgressAt, 0) DESC LIMIT 8`,
     tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails'],
     bind: () => [],
@@ -1179,14 +1215,16 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A section's own widget (1.1.8): what's unread there, newest first (Events: what's next).
+  // Two forms, so each reads its own index in order and stops at the limit.
   'home.section': {
-    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
+    sql: (p) => `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
         coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress, ev.StartsAt AS startsAt
-      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN EventDetails ev ON ev.ItemID = i.ID
+      FROM ${p.section === 'Events' ? 'EventDetails ev CROSS JOIN Items i ON i.ID = ev.ItemID' : 'Items i LEFT JOIN EventDetails ev ON ev.ItemID = i.ID'}
+        LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
       WHERE i.Section = ?3 AND NOT i.InTrash AND ${WIDGET_FILTER}
-        AND (CASE WHEN ?3 = 'Events' THEN ev.StartsAt >= ?4 AND ev.Status <> 'Canceled' ELSE i.IsUnread AND (?3 <> 'Videos' OR i.Kind <> 'Short') END)
-      ORDER BY CASE WHEN ?3 = 'Events' THEN ev.StartsAt ELSE -i.PublishedAt END LIMIT ?2`,
+        AND ${p.section === 'Events' ? "ev.StartsAt >= ?4 AND ev.Status <> 'Canceled'" : "i.IsUnread AND (?3 <> 'Videos' OR i.Kind <> 'Short') AND ?4 IS NOT NULL"}
+      ORDER BY ${p.section === 'Events' ? 'ev.StartsAt' : 'i.PublishedAt DESC'} LIMIT ?2`,
     tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'EventDetails', 'ItemTags', 'Tags', 'Categories'],
     bind: (p) => [p.filter || null, p.limit ?? 5, p.section ?? 'Articles', p.now ?? 0],
     shape: 'rows',
@@ -1212,12 +1250,12 @@ export const QUERIES = {
   // Stats (1.1.11): this week, arrived, read, listened and watched, and the time it took.
   'home.stats': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE CreatedAt >= ?1 AND Section <> 'Events') AS arrived,
-        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section IN ('Articles', 'Forums', 'Social')) AS read,
-        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section = 'Podcasts') AS listened,
-        (SELECT count(*) FROM Items WHERE ReadAt >= ?1 AND Section = 'Videos') AS watched,
-        (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.ReadAt >= ?1) / ${WPM} * 60
+        (SELECT count(*) FROM Items WHERE ReadAt IS NOT NULL AND ReadAt >= ?1 AND Section IN ('Articles', 'Forums', 'Social')) AS read,
+        (SELECT count(*) FROM Items WHERE ReadAt IS NOT NULL AND ReadAt >= ?1 AND Section = 'Podcasts') AS listened,
+        (SELECT count(*) FROM Items WHERE ReadAt IS NOT NULL AND ReadAt >= ?1 AND Section = 'Videos') AS watched,
+        (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.ReadAt IS NOT NULL AND i.ReadAt >= ?1) / ${WPM} * 60
           + (SELECT coalesce(sum(coalesce(e.DurationSeconds, v.DurationSeconds, 0)), 0) FROM Items i LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-             WHERE i.ReadAt >= ?1 AND i.Section IN ('Podcasts', 'Videos')) AS seconds,
+             WHERE i.ReadAt IS NOT NULL AND i.ReadAt >= ?1 AND i.Section IN ('Podcasts', 'Videos')) AS seconds,
         (SELECT s.Name FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE i.CreatedAt >= ?1 GROUP BY s.ID ORDER BY count(*) DESC LIMIT 1) AS busiest`,
     tables: ['Items', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails', 'Sources'],
     bind: (p) => [p.since ?? 0],
@@ -1240,11 +1278,19 @@ export const QUERIES = {
   // ------------------------------------------------------------------ People (R10 step 5)
   // Everyone you've linked: where they appear, and how much of theirs is in your library.
   'people.list': {
-    sql: `SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt,
-        (SELECT count(DISTINCT ip.ItemID) FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID WHERE ip.PersonID = p.ID AND NOT i.InTrash) AS items,
-        (SELECT group_concat(DISTINCT lower(i.Section)) FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID WHERE ip.PersonID = p.ID AND NOT i.InTrash) AS sections,
+    // Each person's items found from their identities outward, once for everyone (Quality
+    // step 2), rather than the whole library through ItemPeople per person.
+    sql: `WITH ids AS (SELECT x.PersonID AS person, x.Kind AS kind, x.Value AS value, x.SourceID AS sourceId FROM PersonIdentities x
+          WHERE x.Answer = 'Yes' AND x.PersonID IS NOT NULL),
+        hits AS (SELECT ids.person, i.ID AS id FROM ids JOIN Items i ON i.AuthorKey = ids.value AND i.Author IS NOT NULL
+            WHERE ids.kind IN ('Byline', 'Channel') AND (ids.sourceId IS NULL OR i.SourceID = ids.sourceId)
+          UNION SELECT ids.person, d.ItemID FROM ids CROSS JOIN PostDetails d ON lower(d.Account) = ids.value WHERE ids.kind = 'Account'
+          UNION SELECT ids.person, e.ItemID FROM ids JOIN EpisodePeople e ON e.NameKey = ids.value WHERE ids.kind IN ('Guest', 'Host')),
+        per AS (SELECT hits.person, count(*) AS items, group_concat(DISTINCT lower(i.Section)) AS sections FROM hits JOIN Items i ON i.ID = hits.id
+          WHERE NOT i.InTrash GROUP BY hits.person)
+      SELECT p.Key AS key, p.Name AS name, p.FollowedAt AS followedAt, coalesce(per.items, 0) AS items, per.sections AS sections,
         (SELECT group_concat(x.Kind, ',') FROM PersonIdentities x WHERE x.PersonID = p.ID AND x.Answer = 'Yes') AS kinds
-      FROM People p WHERE p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
+      FROM People p LEFT JOIN per ON per.person = p.ID WHERE p.TrashedAt IS NULL ORDER BY p.Name COLLATE NOCASE`,
     tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails'],
     bind: () => [],
     shape: 'rows',
@@ -1294,19 +1340,33 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
+  // From the person's identities outward, as Home's From people you follow does.
   'people.items': {
-    sql: `SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
-      FROM ItemPeople ip JOIN Items i ON i.ID = ip.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID
-      WHERE ip.PersonID = (SELECT ID FROM People WHERE Key = ?1) AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?2`,
+    sql: `WITH ids AS (SELECT x.Kind AS kind, x.Value AS value, x.SourceID AS sourceId FROM PersonIdentities x
+          WHERE x.PersonID = (SELECT ID FROM People WHERE Key = ?1) AND x.Answer = 'Yes'),
+        hits AS (SELECT i.ID AS id FROM ids JOIN Items i ON i.AuthorKey = ids.value AND i.Author IS NOT NULL
+            WHERE ids.kind IN ('Byline', 'Channel') AND (ids.sourceId IS NULL OR i.SourceID = ids.sourceId)
+          UNION SELECT d.ItemID FROM ids CROSS JOIN PostDetails d ON lower(d.Account) = ids.value WHERE ids.kind = 'Account'
+          UNION SELECT e.ItemID FROM ids JOIN EpisodePeople e ON e.NameKey = ids.value WHERE ids.kind IN ('Guest', 'Host'))
+      SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
+      FROM hits JOIN Items i ON i.ID = hits.id LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?2`,
     tables: ['PersonIdentities', 'People', 'Items', 'EpisodePeople', 'PostDetails', 'Sources'],
     bind: (p) => [p.key ?? '', p.limit ?? 30],
     shape: 'rows',
   },
   // Home's From people you follow: their newest, wherever it appeared.
   'home.people': {
-    sql: `SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, p.Name AS sourceName
-      FROM People p JOIN ItemPeople ip ON ip.PersonID = p.ID JOIN Items i ON i.ID = ip.ItemID
-      WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 8`,
+    // From the people you follow outward (ItemPeople's three ways, for them alone), not
+    // every item in the library through the view.
+    sql: `WITH ids AS (SELECT x.Kind AS kind, x.Value AS value, x.SourceID AS sourceId, p.Name AS name FROM People p JOIN PersonIdentities x ON x.PersonID = p.ID
+          WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND x.Answer = 'Yes'),
+        hits AS (SELECT i.ID AS id, ids.name FROM ids JOIN Items i ON i.AuthorKey = ids.value AND i.Author IS NOT NULL
+            WHERE ids.kind IN ('Byline', 'Channel') AND (ids.sourceId IS NULL OR i.SourceID = ids.sourceId)
+          UNION SELECT d.ItemID, ids.name FROM ids CROSS JOIN PostDetails d ON lower(d.Account) = ids.value WHERE ids.kind = 'Account'
+          UNION SELECT e.ItemID, ids.name FROM ids JOIN EpisodePeople e ON e.NameKey = ids.value WHERE ids.kind IN ('Guest', 'Host'))
+      SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, hits.name AS sourceName
+      FROM hits JOIN Items i ON i.ID = hits.id WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 8`,
     tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails'],
     bind: () => [],
     shape: 'rows',
@@ -1596,7 +1656,7 @@ export const QUERIES = {
   'upnext.list': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, u.Position AS position, s.Name AS sourceName,
         coalesce(b.ImageURL, s.ImageURL) AS imageUrl, coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
-      FROM UpNext u JOIN Items i ON i.ID = u.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      FROM UpNext u CROSS JOIN Items i ON i.ID = u.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
       WHERE NOT i.InTrash ORDER BY u.Position, u.CreatedAt`,
     tables: ['UpNext', 'Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails'],
@@ -1853,16 +1913,18 @@ export const QUERIES = {
   // The shows you follow, each with its next episode to watch (the oldest unwatched that has
   // aired), how many are left, and when you last watched one; the most recently watched first.
   'screen.shows': {
-    sql: `WITH eps AS (SELECT i.ID, i.Key, i.SourceID, i.Title, i.ReadAt, i.PublishedAt, v.VideoID, v.DurationSeconds FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID
-        WHERE i.Kind = 'Episode' AND NOT i.InTrash)
+    // Each show's episodes counted once, and its next one by a window, rather than a search per show.
+    sql: `WITH eps AS (SELECT i.ID, i.SourceID, i.ReadAt, i.PublishedAt FROM Items i
+        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind = 'Episode'),
+      per AS (SELECT SourceID, sum(ReadAt IS NULL) AS left, count(*) AS episodes, max(ReadAt) AS lastWatchedAt FROM eps GROUP BY SourceID),
+      nxt AS (SELECT SourceID, ID FROM (SELECT SourceID, ID, row_number() OVER (PARTITION BY SourceID ORDER BY PublishedAt, ID) AS r FROM eps WHERE ReadAt IS NULL) WHERE r = 1)
       SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview,
-        (SELECT count(*) FROM eps WHERE eps.SourceID = s.ID AND eps.ReadAt IS NULL) AS left,
-        (SELECT count(*) FROM eps WHERE eps.SourceID = s.ID) AS episodes,
-        (SELECT max(ReadAt) FROM eps WHERE eps.SourceID = s.ID) AS lastWatchedAt,
-        n.Key AS nextKey, n.Title AS nextTitle, n.VideoID AS nextVideoId, n.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
-      FROM Sources s LEFT JOIN eps n ON n.ID = (SELECT e.ID FROM eps e WHERE e.SourceID = s.ID AND e.ReadAt IS NULL ORDER BY e.PublishedAt LIMIT 1)
+        coalesce(per.left, 0) AS left, coalesce(per.episodes, 0) AS episodes, per.lastWatchedAt AS lastWatchedAt,
+        n.Key AS nextKey, n.Title AS nextTitle, v.VideoID AS nextVideoId, v.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
+      FROM Sources s LEFT JOIN per ON per.SourceID = s.ID LEFT JOIN nxt ON nxt.SourceID = s.ID
+        LEFT JOIN Items n ON n.ID = nxt.ID LEFT JOIN VideoDetails v ON v.ItemID = n.ID
       WHERE s.Platform = 'TMDB' AND s.SourceKind = 'Series' AND s.TrashedAt IS NULL
-      ORDER BY n.Key IS NULL, coalesce((SELECT max(ReadAt) FROM eps WHERE eps.SourceID = s.ID), s.CreatedAt) DESC`,
+      ORDER BY n.Key IS NULL, coalesce(per.lastWatchedAt, s.CreatedAt) DESC`,
     tables: ['Items', 'VideoDetails', 'Sources'],
     bind: () => [],
     shape: 'rows',
@@ -1889,7 +1951,7 @@ export const QUERIES = {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, v.VideoID AS videoId, v.DurationSeconds AS duration,
         v.StartsAt AS releaseAt, i.PublishedAt AS publishedAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.CreatedAt AS createdAt
       FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-      WHERE i.Kind IN ('Movie', 'Special') AND NOT i.InTrash
+      WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special')
         AND (?1 = 'all' OR (?1 = 'watchlist' AND i.FavoritedAt IS NOT NULL AND i.ReadAt IS NULL) OR (?1 = 'watched' AND i.ReadAt IS NOT NULL))
       ORDER BY CASE WHEN ?1 = 'watched' THEN -i.ReadAt WHEN ?1 = 'watchlist' THEN -i.FavoritedAt ELSE -i.CreatedAt END LIMIT ?2`,
     tables: ['Items', 'VideoDetails', 'ItemBodies'],
@@ -1901,7 +1963,7 @@ export const QUERIES = {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, b.Summary AS overview, v.VideoID AS videoId, v.DurationSeconds AS duration,
         v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash
       FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-      WHERE i.Kind IN ('Movie', 'Special') AND (i.Key = ?1 OR v.VideoID = ?2)`,
+      WHERE i.ID = coalesce((SELECT ID FROM Items WHERE Key = ?1), (SELECT ItemID FROM VideoDetails WHERE Platform = 'TMDB' AND VideoID = ?2)) AND i.Kind IN ('Movie', 'Special')`,
     tables: ['Items', 'VideoDetails', 'ItemBodies'],
     bind: (p) => [p.key ?? '', p.videoId ?? ''],
     shape: 'row',
@@ -1926,13 +1988,13 @@ export const QUERIES = {
       UNION ALL
       SELECT i.Kind, i.Key, i.Title, b.ImageURL, NULL, NULL, NULL, strftime('%Y-%m-%d', v.StartsAt / 1000, 'unixepoch'), NULL, NULL
         FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-        WHERE i.Kind IN ('Movie', 'Special') AND NOT i.InTrash AND i.ReadAt IS NULL AND v.StartsAt >= ?3
+        WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special') AND i.ReadAt IS NULL AND v.StartsAt >= ?3
       UNION ALL
       SELECT 'credit', (j.value ->> 'type') || '/' || (j.value ->> 'id'), j.value ->> 'name', j.value ->> 'poster', NULL, NULL, min(p.Name), j.value ->> 'day', NULL, NULL
         FROM People p JOIN PersonIdentities x ON x.PersonID = p.ID AND x.Kind = 'TMDB' AND x.Answer = 'Yes'
           JOIN TitleCache c ON c.Kind = 'person' AND c.TmdbID = x.Value AND c.Country = '', json_each(c.Body, '$.credits') j
         WHERE p.FollowedAt IS NOT NULL AND p.TrashedAt IS NULL AND j.value ->> 'day' >= ?2
-          AND NOT EXISTS (SELECT 1 FROM VideoDetails v JOIN Items i ON i.ID = v.ItemID WHERE v.VideoID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND NOT i.InTrash)
+          AND NOT EXISTS (SELECT 1 FROM VideoDetails v JOIN Items i ON i.ID = v.ItemID WHERE v.Platform = 'TMDB' AND v.VideoID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND NOT i.InTrash)
           AND NOT EXISTS (SELECT 1 FROM Sources s WHERE s.Platform = 'TMDB' AND s.PlatformID = (j.value ->> 'type') || '/' || (j.value ->> 'id') AND s.TrashedAt IS NULL)
         GROUP BY j.value ->> 'type', j.value ->> 'id'
       ORDER BY day, name`,

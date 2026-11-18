@@ -13,6 +13,7 @@ import { SocialAccounts } from '../SocialAccounts.jsx';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { MutedWords } from '../MutedWords.jsx';
+import { StorageCard } from '../StorageCard.jsx';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
 
@@ -108,7 +109,7 @@ export function SettingsScreen() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
       </>
     );

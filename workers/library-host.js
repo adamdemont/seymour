@@ -66,6 +66,9 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   // The schema is all CREATE IF NOT EXISTS, so running it brings any older library up to
   // date; numbered migrations go here as they're needed (docs/data-model.md).
   db.transaction(() => { db.exec(SCHEMA); });
+  // The planner's statistics (Quality step 2): without them it can read every item for a
+  // list an index answers in a moment. Brief, and only where they've gone stale.
+  try { db.exec('PRAGMA analysis_limit = 1000; PRAGMA optimize = 0x10002'); } catch { /* the library still works, only slower */ }
   ops = new LibraryOps(db, { record, version: __APP_VERSION__, files: poolFiles(library), keys: KEYS, profile: PROFILE });
   return { ms: Math.round(performance.now() - t0), attempts, ...ops.info(), sqlite: sqlite3.version.libVersion };
 }

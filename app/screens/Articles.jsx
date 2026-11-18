@@ -5,7 +5,8 @@
 // A title opens the reader.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, countWords } from '@core/catalog.js';
+import { LIST_CAP } from '@db/v2/queries.js';
 import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -370,6 +371,24 @@ function View({ view, rows, now }) {
   }
 }
 
+/**
+ * Who wrote them: the commonest bylines, counted only while More filters is open (counting
+ * every article's byline on every change cost the list its speed; Quality step 2).
+ * @param {{ author: string }} props
+ */
+function AuthorPick({ author }) {
+  const authors = /** @type {{ name: string }[]} */ (useQuery('articles.authors').result.value ?? []);
+  // An author picked from a row who isn't among the commonest bylines still shows as picked.
+  const elsewhere = Boolean(author) && !authors.some((a) => a.name.trim().toLowerCase() === author.trim().toLowerCase());
+  return (
+    <select class="fr-select" value={author} aria-label={t('frame.articles.author')} onChange={(e) => setFilters({ author: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+      <option value="">{t('frame.articles.anyAuthor')}</option>
+      {elsewhere && <option value={author}>{author}</option>}
+      {authors.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
+    </select>
+  );
+}
+
 export function ArticlesScreen() {
   useFromSaved(setFilters, { unread: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
@@ -377,7 +396,6 @@ export function ArticlesScreen() {
   const params = listParams(f, Number(pref('articles.olderThan')) || 0);
   const hour = Math.floor(now / 3_600_000) * 3_600_000;
   const words = /** @type {any[]} */ (useQuery('muted.active', { now: hour }).result.value ?? []);
-  const authors = /** @type {{ name: string }[]} */ (useQuery('articles.authors').result.value ?? []);
   const [moreOpen, setMoreOpen] = useState(MORE_FILTERS.some((k) => f[k]));
   // While new filters run, the list you were looking at stays (nothing flashes empty or
   // loses its place).
@@ -417,8 +435,6 @@ export function ArticlesScreen() {
   const reading = rows.filter((a) => !a.readAt).reduce((n, a) => n + (readMinutes(a.words) ?? 0), 0);
   const anyUnread = rows.some((a) => !a.readAt);
   const more = Math.max(0, shown - rows.length);
-  // An author picked from a row who isn't among the commonest bylines still shows as picked.
-  const authorElsewhere = Boolean(f.author) && !authors.some((a) => a.name.trim().toLowerCase() === f.author.trim().toLowerCase());
   const activeMore = MORE_FILTERS.filter((k) => f[k]).length;
   const narrowed = Boolean(f.q.trim() || f.source || f.favorites || activeMore);
   const markAll = async () => {
@@ -433,7 +449,7 @@ export function ArticlesScreen() {
       {t(`frame.articles.filter.${id}`)}
     </button>
   );
-  const sub = totals ? [t('frame.articles.sub', { n: shown, of: totals.items }), reading ? t('frame.articles.reading', { time: minutesWords(reading) }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = totals ? [t('frame.articles.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), reading ? t('frame.articles.reading', { time: minutesWords(reading) }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
       <ArticleStats />
@@ -477,11 +493,7 @@ export function ArticlesScreen() {
       </div>
       {moreOpen && (
         <div class="fr-toolbar fr-art-more" id="fr-art-more" role="group" aria-label={t('frame.articles.moreFilters')}>
-          <select class="fr-select" value={f.author} aria-label={t('frame.articles.author')} onChange={(e) => setFilters({ author: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
-            <option value="">{t('frame.articles.anyAuthor')}</option>
-            {authorElsewhere && <option value={f.author}>{f.author}</option>}
-            {authors.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
-          </select>
+          <AuthorPick author={f.author} />
           <select class="fr-select" value={f.kind} aria-label={t('frame.articles.kind')} onChange={(e) => setFilters({ kind: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
             <option value="">{t('frame.articles.anyKind')}</option>
             {KINDS.map((k) => <option key={k} value={k}>{t(`frame.articles.kinds.${k}`)}</option>)}

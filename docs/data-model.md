@@ -441,6 +441,51 @@ Known and accepted: marking a whole section read at once (25,000 items) takes ab
 here, an estimated 2.5 s on the phone. It runs in the library worker with the totals
 paused and recounted, so the screen and Undo respond at once.
 
+### Every screen's queries (Quality step 2)
+
+`npm run measure:screens` fills every section built since (projects and tasks, a
+journal of three years, followed people, 30 shows of 40 episodes, 500 movies) beside the
+100,000 items, gathers the planner's statistics as the library does when it opens, and
+times all 165 named queries the way the page runs them. Budgets on the Pixel 3a: 100 ms
+for a screen's list, count or search; 300 ms for one opened now and then (statistics,
+People, Following, the Trash); 1,500 ms in the background, for a file or for Mark all read.
+Measured November 17, 2026: every screen query is within budget; the slowest are below.
+
+| Query | Here | Pixel 3a, estimated | Budget |
+| --- | ---: | ---: | ---: |
+| Same person? suggestions for People (background) | 341 ms | 1.7 s | 1.5 s |
+| Mark all read's keys at 16,000 unread articles | 102 ms | 0.5 s | 1.5 s |
+| Articles' statistics by source | 56 ms | 280 ms | 300 ms |
+| Social's network and account filters | 52 ms | 262 ms | 300 ms |
+| Following, every source with its counts | 31 ms | 155 ms | 300 ms |
+| Events, the list | 16 ms | 82 ms | 100 ms |
+| Forums, the list | 14 ms | 70 ms | 100 ms |
+| Social, the list | 12 ms | 58 ms | 100 ms |
+
+What it found, and what changed:
+
+- **No statistics for the planner.** Without them SQLite read every item for lists an
+  index answers at once (Saved, Movies and shows, Home). The library now runs
+  `PRAGMA optimize` when it opens (7 ms at 100,000 items), and keeps them current.
+- **Counting every row a list shows** took most of Articles', Social's and Podcasts'
+  time (a 16,000-article list: 106 ms of 120 here). They count up to 1,000 and say
+  "1,000+" past it (`LIST_CAP`).
+- **Indexes for what was read whole:** Movies and shows' few items (`ItemsScreen`), TMDB's
+  numbers (`VideoDetailsTmdb`), Newest across sections (`ItemsWhen`), what arrived and
+  what you read lately (`ItemsArrived`, `ItemsReadWhen`).
+- **People from their identities outward:** Home's From people you follow, a person's
+  items and the People list ran the whole library through `ItemPeople` (a view); they now
+  start from the people's identities, as the Context panel does.
+- **Smaller things:** the week's events counted from their dates; Up next and Continue
+  from their own few items; Home's section widgets in index order; Social's header counts
+  from the running totals; the shows' list counted once, not per show; Articles' bylines
+  counted only while More filters is open.
+
+Known: Same person? suggestions (People) read every byline in the library: 1.7 s on the
+phone, estimated, at 100,000 items, past their background budget. People shows its other
+parts first; keeping the suggestions as they change, rather than finding them each time,
+is the next step if the real phone agrees.
+
 ## Changing the schema later
 
 Version 2 is created fresh. Once libraries exist on it, a change adds a numbered migration

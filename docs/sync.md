@@ -404,6 +404,19 @@ requests and listed files late, with clocks up to two hours wrong. Every device 
   - no deleted item or feed came back, an item came back under a new key only after its
     old one was deleted, and no item outlived its feed
 
+**On the version 2 library, with every section** (`db/v2/simulate.test.js`, Quality step
+2, November 17): four devices through a folder that loses requests and lists late,
+snapshots, cleaning up and a device joining late, now making the writes of every section
+built since R2 (projects, task edits, repeats, tags and favorites; Saved's tag pages and
+order; highlights and their notes; saved views; muted words; settings, Home's shared
+layout among them; people's notes, follows and TMDB numbers; shows, episodes and movies;
+the Journal's tags and Write about this). 400 runs of 260 steps: every device identical.
+The longer runs found one way to fall behind: a device whose first device file hadn't
+reached the folder yet was unknown to the others, so one of them removed log files it
+still needed. That's what healing is for (below, "Cleaning up"): it reloads from a
+snapshot once the gap has lasted three syncs and an hour, and the test now lets the hour
+pass at once so the runs show it does.
+
 **Result** (`STEPS=1500 npm run simulate:sync`, October 27, with the Trash, item types,
 resubscribing and titles): 300 runs and 284,972 changes; nothing failed. Along the way:
 

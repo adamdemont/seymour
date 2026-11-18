@@ -20,6 +20,7 @@ import { NoteRow } from '../notes.jsx';
 import { ExportMenu } from './SavedGroup.jsx';
 import { readSavedExport } from '@core/saved-io.js';
 import { keepLinks } from '../saved-import.js';
+import { sizeWords } from '../sizes.js';
 
 const DAY = 86_400_000;
 /** Show done on Saved, for the session; until pressed, the setting. */
@@ -36,11 +37,6 @@ function useStorage() {
     navigator.storage?.estimate?.().then((e) => setUsed(e.usage ?? null)).catch(() => {});
   }, []);
   return used;
-}
-/** A size in MB or GB. @param {number} bytes */
-export function sizeWords(bytes) {
-  const mb = bytes / 1_048_576;
-  return mb >= 1024 ? t('frame.saved.gb', { n: (mb / 1024).toFixed(1) }) : t('frame.saved.mb', { n: Math.max(1, Math.round(mb)) });
 }
 
 /** A section's tile: its favorites, the newest, and the unread among them. @param {{ id: string, n: number, newest?: string | null, unread?: number }} props */

@@ -2600,6 +2600,8 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   assert.deepEqual([label.priority, label.tags], [2, 'nas'], 'its defaults: Medium, #nas');
   await page.fill('.fr-task-page__title', 'Lab at {place}');
   await page.keyboard.press('Enter');
+  // The new name in the library before the template is made from it (a busy machine is slow to save).
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('projects.item', { key: k }).then((/** @type {any} */ x) => x?.name === 'Lab at {place}'), homeLab);
   await page.locator('button', { hasText: 'Save as a template' }).click();
   await page.waitForSelector('[role="status"]:has-text("as a template")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -3550,6 +3552,26 @@ test('Movies and shows: a show found as you type and followed from where you are
   const key = await page.evaluate(async () => (await /** @type {any} */ (window).seymour.library.query('screen.shows', {}))[0].nextKey);
   await go(`/videos/item/${encodeURIComponent(key)}`);
   await page.waitForSelector('h1:has-text("The Lighthouse Keepers")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Settings, Storage: the room used, the library\'s parts and sections, Keep it; nearly full warns on every screen', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/storage');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-storage:has-text("Seymour uses")');
+  await page.waitForSelector('.fr-storage:has-text("Your library on this device")');
+  await page.waitForSelector('.fr-storage .fr-rows__row:has-text("The search index")');
+  await page.waitForSelector('.fr-storage .fr-rows__row:has-text("Articles")');
+  await page.waitForSelector('.fr-storage:has-text("Keep Seymour’s storage")');
+  assert.equal(await page.locator('.fr-appnote').count(), 0);
+  // A device nearly out of room: every screen says so, and the card does too.
+  await context.addInitScript(() => { /** @type {any} */ (navigator.storage).estimate = async () => ({ usage: 92, quota: 100 }); });
+  await page.goto(served.origin + '/home');
+  await page.waitForSelector('.fr-appnote:has-text("running out of room for Seymour (92% used)")');
+  await page.locator('.fr-appnote a', { hasText: 'See what uses it' }).click();
+  await page.waitForSelector('.fr-storage [role="alert"]:has-text("Nearly full")');
   assert.deepEqual(errors, []);
   await context.close();
 });

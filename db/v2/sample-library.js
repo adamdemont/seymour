@@ -1,7 +1,10 @@
 // A sample library on schema version 2, for measurements and tests: categories and
 // subcategories, tags, people, sources in every section, and items with their text,
 // details, links, tags, notes and tasks, written straight into the tables (the triggers
-// keep totals and search as they go). Seeded, so every build is the same.
+// keep totals and search as they go). Seeded, so every build is the same. With
+// everything (Quality step 2), the sections built since are filled too: projects with
+// their tasks, a journal with links, followed people, shows with their episodes, and
+// movies on a watchlist.
 
 import { urlKey } from './links.js';
 
@@ -18,10 +21,10 @@ const WORDS = ('backup restore server network router storage library garden brea
 
 /**
  * @param {any} db an open version 2 library
- * @param {{ items?: number, sources?: number }} [options]
+ * @param {{ items?: number, sources?: number, everything?: boolean }} [options]
  * @returns {{ sources: { section: string, cat: number | null, id: number }[], cats: { id: number, subs: number[] }[], allSubs: number[], tags: number[], people: number[], urls: string[] }}
  */
-export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.max(10, Math.min(1000, Math.round(ITEMS / 100))) } = {}) {
+export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.max(10, Math.min(1000, Math.round(ITEMS / 100))), everything = false } = {}) {
   let seed = 42;
   const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
   const pick = (/** @type {any[]} */ xs) => xs[Math.floor(rand() * xs.length)];
@@ -51,7 +54,8 @@ export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.
     db.exec({ sql: "INSERT INTO PersonIdentities (Key, PersonID, Kind, Value, SourceID, Answer) VALUES (?, ?, 'Byline', ?, ?, 'Yes')",
       bind: [`id${n}`, people[n], `person ${n}`, pick(sources).id] });
   }
-  const itemSql = 'INSERT INTO Items (Key, SourceID, Section, Kind, Title, Author, URL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  // Fetched an hour after it was published, as a feed checked hourly would be.
+  const itemSql = 'INSERT INTO Items (Key, SourceID, Section, Kind, Title, Author, URL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt, CreatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?9 + 3600000)';
   const urls = [];
   for (let n = 0; n < ITEMS; n += 1) {
     const src = pick(sources);
@@ -74,6 +78,39 @@ export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.
     if (rand() < 0.03) db.exec({ sql: 'INSERT INTO Moments (Key, Kind, ItemID, Quote) VALUES (?, ?, ?, ?)', bind: [`m${n}`, 'Highlight', id, words(12)] });
     if (rand() < 0.02) db.exec({ sql: 'INSERT INTO Tasks (Key, Title, FromItemID, DueAt) VALUES (?, ?, ?, ?)', bind: [`t${n}`, words(4), id, NOW + Math.floor(rand() * 30) * DAY] });
     if (n % 50 === 0) urls.push(url);
+  }
+  if (everything) {
+    // Projects, each with some of the tasks.
+    const projects = Array.from({ length: 40 }, (_, n) => ins('INSERT INTO Projects (Key, Name, Status, DueAt) VALUES (?, ?, ?, ?)', [`pr${n}`, `Project ${n}`, n % 5 ? 'Active' : 'Done', NOW + n * DAY]));
+    db.exec({ sql: `UPDATE Tasks SET ProjectID = (SELECT ID FROM Projects WHERE Key = 'pr' || (Tasks.ID % 40)) WHERE ID % 3 = 0` });
+    // A journal: an entry most days for three years, some linked to items.
+    for (let n = 0; n < Math.min(2000, ITEMS / 20); n += 1) {
+      const day = new Date(NOW - n * DAY).toISOString().slice(0, 10);
+      const e = ins('INSERT INTO JournalEntries (Key, Title, Body, EntryDate, Status) VALUES (?, ?, ?, ?, ?)', [`j${n}`, rand() < 0.5 ? words(4) : null, words(80), day, rand() < 0.1 ? 'Draft' : 'Final']);
+      if (rand() < 0.3) db.exec({ sql: "INSERT OR IGNORE INTO JournalLinks (Key, EntryID, TargetTable, TargetKey) VALUES (?, ?, 'Items', ?)", bind: [`jl${n}`, e, `i${Math.floor(rand() * ITEMS)}`] });
+    }
+    // People you follow.
+    db.exec({ sql: `UPDATE People SET FollowedAt = ${NOW} WHERE ID % 10 = 0` });
+    // Shows you follow, with their episodes; movies on the watchlist, some watched.
+    for (let n = 0; n < 30; n += 1) {
+      const show = ins("INSERT INTO Sources (Key, Section, SourceKind, Name, Address, Format, Platform, PlatformID) VALUES (?, 'Videos', 'Series', ?, ?, 'API', 'TMDB', ?)",
+        [`show${n}`, `Show ${n}`, `https://www.themoviedb.org/tv/${n + 1}`, `tv/${n + 1}`]);
+      for (let e = 1; e <= 40; e += 1) {
+        const season = Math.ceil(e / 10);
+        const id = ins(itemSql, [`ep${n}-${e}`, show, 'Videos', 'Episode', `Episode ${e}`, `Show ${n}`, `https://www.themoviedb.org/tv/${n + 1}/season/${season}/episode/${e}`, null,
+          NOW - (40 - e) * 7 * DAY, e < 30 ? NOW : null, null, null, null, null]);
+        db.exec({ sql: "INSERT INTO ItemBodies (ItemID, ExternalID) VALUES (?, ?)", bind: [id, `s${season}e${e}`] });
+        db.exec({ sql: "INSERT INTO VideoDetails (ItemID, Platform, VideoID, DurationSeconds, Playlist) VALUES (?, 'TMDB', ?, 2700, ?)", bind: [id, `tv/${n + 1}/${season}/${e}`, `Season ${season}`] });
+      }
+    }
+    for (let n = 0; n < 500; n += 1) {
+      const listed = rand() < 0.6;
+      const id = ins(itemSql, [`mv${n}`, null, 'Videos', n % 20 ? 'Movie' : 'Special', `Movie ${n}`, null, `https://www.themoviedb.org/movie/${n + 1}`, null,
+        NOW - Math.floor(rand() * 3000) * DAY, listed ? null : NOW, listed ? NOW : null, null, null, null]);
+      db.exec({ sql: 'INSERT INTO ItemBodies (ItemID, ExternalID) VALUES (?, ?)', bind: [id, `tmdb:movie/${n + 1}`] });
+      db.exec({ sql: "INSERT INTO VideoDetails (ItemID, Platform, VideoID, DurationSeconds) VALUES (?, 'TMDB', ?, 6000)", bind: [id, `movie/${n + 1}`] });
+    }
+    void projects;
   }
   db.exec('COMMIT');
   return { sources, cats, allSubs, tags, people, urls };
