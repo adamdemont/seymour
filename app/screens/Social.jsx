@@ -6,7 +6,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { t } from '@core/catalog.js';
+import { t, countWords } from '@core/catalog.js';
+import { LIST_CAP } from '@db/v2/queries.js';
 import { when, exact } from '@core/time.js';
 import { extrasOf, networkShort } from '@core/social-post.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
@@ -471,7 +472,7 @@ export function SocialScreen() {
   const tags = facets.filter((x) => x.facet === 'hashtag');
   const narrowed = Boolean(f.q.trim() || f.favorites || f.mentions || f.network || f.source || f.kind || f.cw || f.lang || f.hashtag);
   const sub = totals ? [
-    f.unread ? t('frame.social.subUnread', { n: shownAll }) : t('frame.social.sub', { n: shownAll }),
+    f.unread ? t('frame.social.subUnread', { n: countWords(shownAll, LIST_CAP) }) : t('frame.social.sub', { n: countWords(shownAll, LIST_CAP) }),
     t('frame.social.accountsOn', { n: totals.accounts, networks: totals.networks }),
   ].join(' · ') : '';
   const chip = (/** @type {'unread' | 'favorites' | 'mentions'} */ id) => (

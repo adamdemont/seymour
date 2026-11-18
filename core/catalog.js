@@ -107,3 +107,6 @@ export function t(key, values = {}) {
 
 /** Every key the catalog holds, for the test that each one the app uses exists. */
 export const keys = () => Object.keys(entries);
+
+/** A list's count as words: past the cap a list counts to (db/v2/queries.js, LIST_CAP), "1,000+". @param {number} n @param {number} cap */
+export const countWords = (n, cap) => (n > cap ? `${numbers.format(cap)}+` : n);

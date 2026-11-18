@@ -227,6 +227,9 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-setcard { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; flex-direction: column; }
 .fr-setcard__title { margin: 0 0 4px; font: 600 1.1rem/1.2 var(--font-display); }
 .fr-setcard__sub { margin: 12px 0 2px; font-size: 0.95rem; }
+.fr-storage__bar { height: 10px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; margin: 6px 0 4px; }
+.fr-storage__bar span { display: block; height: 100%; background: var(--accent-text); }
+.fr-storage__bar.is-full span { background: var(--danger); }
 .fr-setcard > .fr-setrow__help + .fr-setrow__help { margin-top: 6px; }
 .fr-setrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .fr-setrow:last-child { border-bottom: 0; }

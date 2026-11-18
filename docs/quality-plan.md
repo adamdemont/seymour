@@ -47,6 +47,15 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
    docs/architecture.md's module interface rewritten for the sections as built; the help
    pages' outline for beta.
 
+## Done
+
+- **Step 1** (pull requests #227 and #228, November 17): opens offline, updates wait for
+  Reload, favorites' pictures kept; offline checks passed on the phones.
+- **Step 2** (November 17): the random two-device runs cover every section's writes (400
+  runs, docs/sync.md); every screen's query timed at 100,000 items with every section
+  filled, and the slow ones fixed (docs/data-model.md, "Every screen's queries");
+  Settings, Storage, and a warning on every screen before the browser runs out of room.
+
 ## Decided here (Adam reviews later)
 
 - **Offline first, Android after:** the Android app reuses the service worker's caching
@@ -55,6 +64,13 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   you while you read or write.
 - **No new features in this slice.** Anything found that needs one goes to the plan's
   list, for after beta.
+- **Speed budgets on the Pixel 3a:** 100 ms for a screen's list, count or search, 300 ms
+  for one opened now and then, 1,500 ms in the background. A list counts what it shows up
+  to 1,000, then says "1,000+": an exact count of a 16,000-item list cost most of its time
+  on every change.
+- **Storage warns at 85%** of what the browser allows, on every screen, linking to
+  Settings, Storage; there you can ask the browser to keep Seymour's storage (persistent
+  storage), which it otherwise may clear when the device runs low.
 
 ## Waiting on Adam
 

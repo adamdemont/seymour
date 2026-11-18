@@ -5,7 +5,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { t } from '@core/catalog.js';
+import { t, countWords } from '@core/catalog.js';
+import { LIST_CAP } from '@db/v2/queries.js';
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { when, exact } from '@core/time.js';
@@ -196,7 +197,7 @@ export function PodcastsScreen() {
   const chip = (/** @type {'unplayed' | 'inProgress' | 'favorites'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.podcasts.filter.${id}`)}</button>
   );
-  const sub = totals ? [t('frame.podcasts.sub', { n: shown, of: totals.items }), left ? t('frame.podcasts.toListen', { time: lengthWords(left) }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t('frame.podcasts.toListen', { time: lengthWords(left) }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.section.podcasts')} sub={sub} actions={<>

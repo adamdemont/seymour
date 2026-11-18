@@ -186,6 +186,11 @@ CREATE TABLE IF NOT EXISTS Items (
 -- ItemsCategory hold every item: links need them, and the Trash lists a source's items.
 CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Items (Section, PublishedAt) WHERE NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Items (Section, PublishedAt) WHERE IsUnread;
+-- Home's Newest across sections; what arrived and what you read lately (what's new since
+-- you last looked, the Stats widget) (Quality step 2).
+CREATE INDEX IF NOT EXISTS ItemsWhen ON Items (PublishedAt) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsArrived ON Items (CreatedAt);
+CREATE INDEX IF NOT EXISTS ItemsReadWhen ON Items (ReadAt) WHERE ReadAt IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsSource ON Items (SourceID, PublishedAt);
 CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryShown, Section, PublishedAt);
 CREATE INDEX IF NOT EXISTS ItemsFiled ON Items (CategoryID) WHERE CategoryID IS NOT NULL;
@@ -196,6 +201,8 @@ CREATE INDEX IF NOT EXISTS ItemsURL ON Items (URLKey) WHERE URLKey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorKey) WHERE Author IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
+-- Movies and shows (R13; Quality step 2): their own few items, without reading the rest.
+CREATE INDEX IF NOT EXISTS ItemsScreen ON Items (Kind, ReadAt) WHERE Kind IN ('Episode', 'Movie', 'Special') AND NOT InTrash;
 
 -- An item knows its source's filing and whether its source is in the Trash: worked out on
 -- each device from the synced Sources row, so every device agrees whatever order changes
@@ -471,6 +478,7 @@ CREATE TABLE IF NOT EXISTS VideoDetails (
   CanDownload INTEGER NOT NULL DEFAULT 0 CHECK (CanDownload IN (0, 1)) -- the platform and uploader allow it
 ) STRICT;
 CREATE INDEX IF NOT EXISTS VideoDetailsStarts ON VideoDetails (StartsAt) WHERE StartsAt IS NOT NULL;
+CREATE INDEX IF NOT EXISTS VideoDetailsTmdb ON VideoDetails (VideoID) WHERE Platform = 'TMDB';
 
 -------------------------------------------------------------------------------- People
 

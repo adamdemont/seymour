@@ -13,12 +13,27 @@ const HOUR = 3_600_000;
 export const online = signal(typeof navigator === 'undefined' || navigator.onLine !== false);
 /** A new version of Seymour is ready, waiting for Reload. */
 export const updateReady = signal(false);
+/** How full this device's storage for Seymour is, 0 to 1; null while unknown. */
+export const storageFull = signal(/** @type {number | null} */ (null));
+/** Past this, every screen warns before the browser runs out of room (Settings, Storage says more). */
+export const STORAGE_WARN = 0.85;
+
+/** What the browser says Seymour uses of what it allows. */
+export async function checkStorage() {
+  try {
+    const e = await navigator.storage?.estimate?.();
+    if (e?.quota) storageFull.value = (e.usage ?? 0) / e.quota;
+    return e ?? null;
+  } catch { return null; }
+}
 
 /** @type {ServiceWorker | null} */ let waiting = null;
 let asked = false;
 
 /** Starts the worker, and watches the connection and for new versions. */
 export function startAppShell() {
+  checkStorage();
+  setInterval(checkStorage, HOUR);
   addEventListener('online', () => { online.value = true; });
   addEventListener('offline', () => { online.value = false; });
   if (!('serviceWorker' in navigator)) return;
