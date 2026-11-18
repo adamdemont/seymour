@@ -17,6 +17,7 @@ import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
 import { refreshEventDates } from './event-dates.js';
 import { syncOccasions } from './occasions.js';
+import { keepStorage } from './app-shell.js';
 
 const MINUTE = 60_000;
 const EVERY = 60 * MINUTE;
@@ -290,6 +291,7 @@ export async function checkSource(s) {
     return { ok: false, code: r.code, added: 0 };
   }
   const added = r.status === 304 ? 0 : await storeNew(s, r.feed, now);
+  if (added) keepStorage();
   await noteChecked(s.key, r, now, s, s.checkEvery ? s.checkEvery * MINUTE : EVERY);
   return { ok: true, added };
 }
@@ -319,6 +321,8 @@ export async function checkDue({ all = false } = {}) {
     }
     // The threads you follow, read whole where their platform allows (8.3).
     await import('./thread-reader.js').then((m) => m.keepThreadsCurrent()).catch((e) => console.warn('Threads', e));
+    // YouTube's details fetched again within 30 days, as its rules ask (core/platform-refresh.js).
+    await import('./platform-refresh.js').then((m) => m.refreshPlatforms()).catch((e) => console.warn('Refresh', e));
     return due.length;
   } finally { running = false; }
 }

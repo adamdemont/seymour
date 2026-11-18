@@ -68,6 +68,18 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   84 for performance (about 3 s to first paint; later visits open from the device).
   TalkBack and NVDA: Adam's checkpoint.
 
+- **Step 4** (November 18): every main screen and dialog runs under the security policy
+  and Trusted Types with nothing refused (a browser test); hostile Markdown comes out
+  harmless (a test); the relay's tests pass with its key list cut to what the rebuild
+  uses, and the Google API key and project number removed; dependencies pinned exactly
+  with nothing in `npm audit` for what's deployed; GitHub Actions pinned to commits and
+  read-only; `Strict-Transport-Security`, `SECURITY.md` and `security.txt` added. The
+  privacy policy and terms, read line by line against the code, described the first
+  build in places (an image proxy, your own keys, fonts, privacy-enhanced modes, backups,
+  sync) and are corrected. Two promises weren't kept, and now are: YouTube's details are
+  fetched again within 30 days, and Seymour asks the browser to keep its storage once the
+  library holds something. Written up in docs/security.md, "The rebuild".
+
 ## Decided here (Adam reviews later)
 
 - **Offline first, Android after:** the Android app reuses the service worker's caching
@@ -82,7 +94,25 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   on every change.
 - **Storage warns at 85%** of what the browser allows, on every screen, linking to
   Settings, Storage; there you can ask the browser to keep Seymour's storage (persistent
-  storage), which it otherwise may clear when the device runs low.
+  storage), which it otherwise may clear when the device runs low. Since step 4 Seymour
+  also asks once by itself, the first time a check brings items in.
+- **YouTube's 30 days** (step 4): each video is in one of 30 groups by its row number, and
+  each device fetches one group's details again a day, catching up days it missed; a
+  video YouTube no longer has keeps its title beside your marks and notes, and loses its
+  description, picture and length.
+- **HTTPS only, not preloaded** (step 4): two years, without subdomains; the preload list
+  waits until it's clearly wanted, since it's hard to undo.
+- **The policy describes what runs now** (step 4): where the rebuild doesn't have
+  something yet (sync, backups, the image proxy), the privacy policy and terms say so,
+  rather than describing the design.
+
+## Found, for the plan's list
+
+- **Sync and backups have no screen in the rebuild.** The engine is built and tested
+  (sync/, the two-device runs), but nothing connects a cloud provider, sets a passphrase
+  or makes a backup, so a library lives only in the browser it was made in. Proposed: a
+  "Sync and devices" slice before beta (connect a provider, passphrase, this device and
+  the others, stop syncing, make and restore a backup), from the first build's design.
 
 ## Waiting on Adam
 

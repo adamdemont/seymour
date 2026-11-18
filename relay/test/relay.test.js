@@ -236,8 +236,7 @@ test('health says which outside-service keys are set, never their values', async
   const res = await worker.fetch(new Request(`${O}/api/health`), withKeys, {});
   const text = await res.text();
   assert.deepEqual(JSON.parse(text).keys, {
-    youtube: true, podcastIndex: false, ticketmaster: true, seatgeek: false, stackExchange: false, marginalia: false,
-    tmdb: true, igdb: true, box: false,
+    youtube: true, podcastIndex: false, stackExchange: false, marginalia: false, tmdb: true, box: false,
   });
   assert.ok(!/secret|pk"|-id"/.test(text));
 });
@@ -386,4 +385,13 @@ test('a batch gives up on a feed that stalls partway', async () => {
   } finally {
     LIMITS.timeoutMs = saved;
   }
+});
+
+test('an app page is HTTPS-only over https, and never over plain http (a local server)', async () => {
+  const page = { ASSETS: { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) } };
+  const secure = await worker.fetch(new Request(`${O}/settings`), { ...env, ...page }, {});
+  assert.equal(secure.headers.get('strict-transport-security'), 'max-age=63072000');
+  assert.match(secure.headers.get('content-security-policy') ?? '', /require-trusted-types-for/);
+  const local = await worker.fetch(new Request('http://localhost:8787/settings'), { ...env, ...page }, {});
+  assert.equal(local.headers.get('strict-transport-security'), null);
 });

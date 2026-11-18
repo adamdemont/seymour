@@ -27,6 +27,19 @@ export async function checkStorage() {
   } catch { return null; }
 }
 
+let keeping = false;
+/**
+ * Asks the browser to keep Seymour's storage even when the device runs short of space or
+ * Seymour goes unused for a while (Safari otherwise clears a site's storage after 7 days
+ * without a visit), once the library holds something: the first time a check brings
+ * items in. Chrome and Safari decide by themselves; Firefox asks you.
+ */
+export async function keepStorage() {
+  if (keeping) return;
+  keeping = true;
+  try { if (!(await navigator.storage?.persisted?.())) await navigator.storage?.persist?.(); } catch { /* the browser decides */ }
+}
+
 /** @type {ServiceWorker | null} */ let waiting = null;
 let asked = false;
 
@@ -46,6 +59,7 @@ export function startAppShell() {
     else if (had) updateReady.value = true;
   });
   sw.register(scriptURL('/sw.js')).then((reg) => {
+    if (!reg) return; // a test browser that blocks workers answers with nothing
     /** @param {ServiceWorker | null} w */
     const watch = (w) => {
       if (!w) return;

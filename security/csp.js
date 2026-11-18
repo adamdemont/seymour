@@ -83,4 +83,10 @@ export const headers = (policy = APP) => {
   };
 };
 
+// HTTPS only, for two years once a browser has seen it: added by the relay to pages it
+// serves over https alone, since Chromium also keeps it for a plain-http test or local
+// server and then can't reach that server (docs/security.md). Not for subdomains, and not
+// on the browsers' preload list, which is hard to undo (docs/security.md, Before launch).
+export const HTTPS_ONLY = { 'Strict-Transport-Security': 'max-age=63072000' };
+
 export const policyText = join;

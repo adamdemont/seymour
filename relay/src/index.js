@@ -6,7 +6,7 @@ import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { placesSearch } from './places.js';
 import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
-import { headers as appHeaders } from '../../security/csp.js';
+import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
 //
@@ -75,12 +75,9 @@ function allowedOrigins(env, url) {
 const KEYS = {
   youtube: ['YOUTUBE_API_KEY'],
   podcastIndex: ['PODCASTINDEX_KEY', 'PODCASTINDEX_SECRET'],
-  ticketmaster: ['TICKETMASTER_API_KEY'],
-  seatgeek: ['SEATGEEK_CLIENT_ID'],
   stackExchange: ['STACKEXCHANGE_KEY'],
   marginalia: ['MARGINALIA_API_KEY'],
   tmdb: ['TMDB_READ_TOKEN'],
-  igdb: ['IGDB_CLIENT_ID', 'IGDB_CLIENT_SECRET'],
   // Box's sign-in (PROVIDERS above); /api/config says the same as ready.
   box: ['BOX_CLIENT_ID', 'BOX_CLIENT_SECRET'],
 };
@@ -88,10 +85,10 @@ const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, var
 
 function publicConfig(env) {
   return {
+    // The client id alone: the Drive folder picker (and the API key and project number it
+    // needed) was dropped (docs/security.md).
     google: env.GOOGLE_CLIENT_ID ? {
       clientId: env.GOOGLE_CLIENT_ID,
-      apiKey: env.GOOGLE_API_KEY || null,
-      appId: env.GOOGLE_PROJECT_NUMBER || null,
       ready: Boolean(env.GOOGLE_CLIENT_SECRET),
     } : null,
     microsoft: env.MICROSOFT_CLIENT_ID ? {
@@ -356,9 +353,10 @@ async function app(request, env, url) {
   return new Response(page.body, { status: 200, headers: page.headers });
 }
 
-function withAppHeaders(response) {
+function withAppHeaders(response, url) {
   const h = new Headers(response.headers);
   for (const [k, v] of Object.entries(appHeaders())) h.set(k, v);
+  if (url.protocol === 'https:') for (const [k, v] of Object.entries(HTTPS_ONLY)) h.set(k, v);
   h.set('Cache-Control', h.get('Cache-Control') || 'public, max-age=0, must-revalidate, no-transform');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers: h });
 }
@@ -368,6 +366,6 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return secured(await api(request, env, ctx, url));
     if (SPIKES.test(url.pathname)) return env.ASSETS.fetch(request);
-    return withAppHeaders(await app(request, env, url));
+    return withAppHeaders(await app(request, env, url), url);
   },
 };

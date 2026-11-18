@@ -13,6 +13,10 @@ on:
     branches: [main]
     paths-ignore: ['**/*.md']
   workflow_dispatch:
+# Read-only: the checks only read the code. Actions are pinned to commits, with the
+# version beside each (docs/security.md).
+permissions:
+  contents: read
 concurrency:
   group: checks-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
@@ -22,8 +26,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm

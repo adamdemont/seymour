@@ -141,9 +141,10 @@ used-up day is added by the relay without any of this.
 - **Where each key goes:** Cloudflare dashboard → **Workers & Pages** → **seymour** →
   **Settings** → **Variables and Secrets** → **Add**. Type **Secret**, the name exactly
   as given below, the key as the value, then **Deploy**. Never paste a key into a chat.
-- **Public ids aren't added there:** `DROPBOX_APP_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_API_KEY`,
-  `GOOGLE_PROJECT_NUMBER` and `MICROSOFT_CLIENT_ID` are public, so they live in
-  `wrangler.jsonc` and every deploy sets them.
+- **Public ids aren't added there:** `DROPBOX_APP_KEY`, `GOOGLE_CLIENT_ID` and
+  `MICROSOFT_CLIENT_ID` are public, so they live in `wrangler.jsonc` and every deploy sets
+  them. (`GOOGLE_API_KEY` and `GOOGLE_PROJECT_NUMBER` were only for Google's folder
+  picker, which was dropped; Quality step 4 removed them.)
 - **To check:** open https://seymourfeeds.com/api/health. Under `keys`, each service you've
   set up shows `true`. It shows only whether a key is there, never the key. For the cloud
   storage sign-ins, https://seymourfeeds.com/api/config shows `"ready": true` under
