@@ -56,6 +56,18 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   filled, and the slow ones fixed (docs/data-model.md, "Every screen's queries");
   Settings, Storage, and a warning on every screen before the browser runs out of room.
 
+- **Step 3** (November 18): beyond axe, two browser tests check every main screen on a
+  phone at 320 pixels, a computer at 200% and a computer: nothing wider than the screen;
+  every control at least 24 pixels or spaced as WCAG 2.5.8 allows; the first 40 stops Tab
+  reaches each show a focus ring and none is hidden under a bar; nothing animates with
+  reduced motion; dialogs keep focus inside, Escape closes them and menus, and focus goes
+  back to what opened them. Fixed: link-styled buttons, table sort buttons, checkboxes and
+  titles in tables were under 24 pixels; a table scrolled sideways now keeps the focused
+  row's title in view. Lighthouse on a phone (slow 4G, first visit, compressed as
+  Cloudflare serves it): Home and Articles 100 for accessibility, 100 for best practices,
+  84 for performance (about 3 s to first paint; later visits open from the device).
+  TalkBack and NVDA: Adam's checkpoint.
+
 ## Decided here (Adam reviews later)
 
 - **Offline first, Android after:** the Android app reuses the service worker's caching
