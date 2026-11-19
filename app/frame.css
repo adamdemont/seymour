@@ -1071,3 +1071,5 @@ button.fr-link { min-height: 24px; }
 .fr-steps li.is-now .fr-steps__dot { border-color: var(--accent); }
 .fr-status__sync.is-busy { background: var(--accent); }
 .fr-status__sync.is-trouble { background: var(--warn); }
+.fr-catfilter { margin: 0 0 12px; }
+.fr-catfilter .fr-icon { width: 14px; height: 14px; }

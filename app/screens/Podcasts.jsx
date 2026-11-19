@@ -22,6 +22,7 @@ import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
+import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 
 const MORE = 200;
 const VIEWS = ['table', 'list', 'show'];
@@ -170,7 +171,8 @@ export function PodcastsScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { unplayed: f.unplayed, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const cat = useCategoryFilter();
+  const params = { cat: cat.key, unplayed: f.unplayed, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
   const got = /** @type {any[] | undefined} */ (useQuery('podcasts.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -200,11 +202,12 @@ export function PodcastsScreen() {
   const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t('frame.podcasts.toListen', { time: lengthWords(left) }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
-      <ScreenHead title={t('frame.section.podcasts')} sub={sub} actions={<>
+      <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
+      <CategoryChip section="podcasts" name={cat.name} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

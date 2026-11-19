@@ -96,7 +96,8 @@ export const route = signal(typeof location === 'undefined'
 
 /** Goes to a frame path, adding it to the browser's history unless replace is set. */
 export function navigate(/** @type {string} */ path, { replace = false } = {}) {
-  if (path === route.value.path) return;
+  // Already there, query included (a section's ?cat= and the same section without it are two places).
+  if (href(path) === location.pathname + location.search + location.hash || (path === route.value.path && !location.search && !location.hash)) return;
   history[replace ? 'replaceState' : 'pushState'](null, '', href(path));
   route.value = read();
 }

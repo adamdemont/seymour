@@ -22,6 +22,7 @@ import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
+import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 
 const MORE = 200;
 const DAY = 86_400_000;
@@ -191,8 +192,8 @@ function Folded({ p, as = 'div' }) {
 }
 
 /** Marks posts read: one account's, or every unread one, with Undo. @param {string | null} source */
-async function markAllRead(source) {
-  const keys = /** @type {{ key: string }[]} */ (await library.query('social.unreadKeys', { source })).map((r) => r.key);
+async function markAllRead(source, /** @type {string | null} */ cat = null) {
+  const keys = /** @type {{ key: string }[]} */ (await library.query('social.unreadKeys', { source, cat })).map((r) => r.key);
   if (!keys.length) return;
   await library.change(store.markRead(keys, Date.now()));
   say(t('frame.social.markedRead', { n: keys.length }), () => library.change(store.markRead(keys, null)));
@@ -440,7 +441,8 @@ export function SocialScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
-  const params = { unread: f.unread, favorites: f.favorites, done: doneOf(f), mentions: f.mentions, network: f.network || null, source: f.source || null, kind: f.kind || null, cw: f.cw || null,
+  const cat = useCategoryFilter();
+  const params = { cat: cat.key, unread: f.unread, favorites: f.favorites, done: doneOf(f), mentions: f.mentions, network: f.network || null, source: f.source || null, kind: f.kind || null, cw: f.cw || null,
     lang: f.lang || null, hashtag: f.hashtag || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value,
     boosts: pref('social.boosts') !== false, replies: pref('social.replies') !== false, langs: pref('social.languages') === 'device' ? deviceLanguages() : null };
   const got = /** @type {any[] | undefined} */ (useQuery('social.list', params).result.value);
@@ -488,10 +490,11 @@ export function SocialScreen() {
   const add = () => { addOpen.value = { section: 'social' }; };
   return (
     <div class="fr-screen fr-social">
-      <ScreenHead title={t('frame.section.social')} sub={sub} actions={<>
-        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null)}>{t('frame.forums.markAll')}</button>}
+      <ScreenHead title={titleWith('social', cat.name)} sub={sub} actions={<>
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
+      <CategoryChip section="social" name={cat.name} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

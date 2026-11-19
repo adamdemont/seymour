@@ -21,6 +21,7 @@ import { ShowDone, DoneMark, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
+import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 
 const MORE = 200;
 /** Every column the table can show after Title (modules/articles.md, Table), in order, and which way each sorts first. */
@@ -393,7 +394,8 @@ export function ArticlesScreen() {
   useFromSaved(setFilters, { unread: false });
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
-  const params = listParams(f, Number(pref('articles.olderThan')) || 0);
+  const cat = useCategoryFilter();
+  const params = { ...listParams(f, Number(pref('articles.olderThan')) || 0), cat: cat.key };
   const hour = Math.floor(now / 3_600_000) * 3_600_000;
   const words = /** @type {any[]} */ (useQuery('muted.active', { now: hour }).result.value ?? []);
   const [moreOpen, setMoreOpen] = useState(MORE_FILTERS.some((k) => f[k]));
@@ -454,7 +456,7 @@ export function ArticlesScreen() {
     <div class="fr-screen">
       <ArticleStats />
       <ScreenHead
-        title={t('frame.section.articles')}
+        title={titleWith('articles', cat.name)}
         sub={sub}
         actions={<>
           <BudgetMenu />
@@ -463,6 +465,7 @@ export function ArticlesScreen() {
           <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>
         </>}
       />
+      <CategoryChip section="articles" name={cat.name} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
