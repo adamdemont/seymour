@@ -59,6 +59,8 @@ export const SETTINGS = [
   { key: 'movies.inEvents', group: 'sections', kind: 'switch', fallback: true },
   { key: 'movies.spoilers', group: 'sections', kind: 'switch', fallback: true },
   { key: 'movies.newSeasons', group: 'sections', kind: 'select', fallback: 'notify', options: ['notify', 'appear'] },
+  // Sync and devices (R14): this device never syncs, even with a cloud connected.
+  { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },

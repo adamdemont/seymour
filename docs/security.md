@@ -64,9 +64,8 @@ What was checked in November 2026, on the rebuilt app as it runs at seymourfeeds
 
 **Not in the rebuild yet** (the sections below describe them as designed):
 
-- **Sync and backups.** The sync engine is built and tested, but no screen connects a
-  cloud provider or makes a backup, so a library lives only in the browser it was made
-  in. The privacy policy and terms say so.
+- **Backups.** No screen makes a backup yet (R14 step 4). Sync is back since R14 step 1
+  (Settings, Sync and devices), which keeps a copy in your own cloud.
 - **The image proxy.** Pictures load straight from their sites with no referrer (see
   [Images](#images-the-image-proxy)).
 - **Your own API keys, chosen fonts, Podcasts' privacy-enhanced mode, crash reports,**
@@ -394,8 +393,8 @@ only non-extractable library keys are accepted.
 
 ## Signing in to cloud storage
 
-**Not in the rebuild yet:** the sign-in code ([`sync/cloud/`](../sync/cloud/)) is built and
-tested, but no screen uses it. As designed:
+**In the rebuild since R14 step 1** (Settings, Sync and devices; app/sync.js), with the
+sign-in code below ([`sync/cloud/`](../sync/cloud/)) as designed:
 
 All four providers use OAuth with a one-time `state` value, and PKCE (S256) wherever the
 provider takes it, as spike 2 built ([`sync/cloud/signin.js`](../sync/cloud/signin.js)):
@@ -411,7 +410,7 @@ provider takes it, as spike 2 built ([`sync/cloud/signin.js`](../sync/cloud/sign
   changes nothing.
 - **The code leaves the address bar** as Seymour starts, before anything else runs or
   draws, so it isn't left in the browser's history or on screen.
-- **Where to go afterwards** is always Settings → Sync and data, never read from the
+- **Where to go afterwards** is always Settings → Sync and devices, never read from the
   address.
 - **The swap.** Google, Microsoft and Box only give lasting sign-ins to apps that hold a
   secret, so their code is swapped through the relay, which adds Seymour's secret,

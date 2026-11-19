@@ -1,0 +1,158 @@
+// Sync and devices (R14; docs/r14-plan.md, prototype round 6): the page's side of the
+// engine in sync/ and workers/library-ops.js. Connecting a cloud signs in on the
+// provider's own page and comes back to /connect/done (sync/cloud/signin.js); a folder on
+// this computer is picked here and remembered for the library worker (sync/folder.js).
+// Then the place is looked at (what libraries it holds, locked or not), and the library
+// connects: a new one, named, with or without a passphrase, or the one already there.
+//
+// When it syncs (docs/sync.md, "When devices sync"): as Seymour opens, about 2 seconds
+// after a change, every minute while it's open, when the connection comes back and when
+// you come back to it; never in Device-only mode. Only the tab in charge of the library
+// syncs, one sync at a time (the worker queues them).
+
+import { signal, effect } from '@preact/signals';
+import { t } from '@core/catalog.js';
+import { library, useQuery } from './library.js';
+import { pref } from './prefs.js';
+import { online } from './app-shell.js';
+
+/** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
+export const LIBRARY = 'default';
+/** In the order Connect a cloud offers them (decided with round 6). */
+export const PLACES = ['google', 'dropbox', 'microsoft', 'box', 'folder'];
+/** A sign-in or folder chosen, waiting for its library to connect (this tab's session storage). */
+const PENDING = 'seymour-sync-pending';
+const MINUTE = 60_000;
+
+/** Whether a sync is running now, for the status line. */
+export const syncing = signal(false);
+/** The Connect a cloud sheet: closed (null), or where it's got to. */
+export const connectSheet = signal(/** @type {null | { step: string, provider: string, libraries?: any[] | null, error?: string }} */ (null));
+
+/** A name for this device until you give it one: its browser and system. */
+export function deviceNameGuess(ua = navigator.userAgent) {
+  const browser = /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'A browser';
+  const system = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone or iPad' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'a Mac' : /Linux/.test(ua) ? 'Linux' : 'this device';
+  return `${browser} on ${system}`;
+}
+
+/** The relay's settings: which clouds are set up. */
+async function relayConfig() {
+  try { const r = await fetch('/api/config', { credentials: 'omit', headers: { accept: 'application/json' } }); return r.ok ? await r.json() : {}; } catch { return {}; }
+}
+
+/** The clouds the relay is set up for, and whether this browser can use a folder. */
+export async function availablePlaces() {
+  const [cfg, folder] = await Promise.all([relayConfig(), import('@sync/folder.js')]);
+  return PLACES.filter((p) => (p === 'folder' ? folder.folderSupported() : Boolean(cfg?.[p]?.ready)));
+}
+
+/** Starts signing in to a cloud: off to its own sign-in page, back at /connect/done. @param {string} kind */
+export async function signInTo(kind) {
+  const [{ startSignIn }, config] = await Promise.all([import('@sync/cloud/signin.js'), relayConfig()]);
+  const url = await startSignIn(kind, { library: LIBRARY, config });
+  try { sessionStorage.setItem(PENDING, JSON.stringify({ provider: kind, at: Date.now() })); } catch { /* the return still works */ }
+  location.assign(url);
+}
+
+/**
+ * The return from a cloud's sign-in page: the code taken out of the address at once,
+ * swapped for tokens, and kept (encrypted) for the library worker. Then Connect a cloud
+ * carries on, in Settings, Sync and devices.
+ */
+export async function finishCloudReturn() {
+  const { takeReturn, finishSignIn, saveSignIn } = await import('@sync/cloud/signin.js');
+  const search = takeReturn();
+  const { kind, signIn } = await finishSignIn(search);
+  const account = await import('@sync/cloud/places.js').then((m) => m.accountOf(kind, /** @type {string} */ (signIn.access_token))).catch(() => null);
+  await saveSignIn(LIBRARY, { ...signIn, account: account ?? null });
+  try { sessionStorage.setItem(PENDING, JSON.stringify({ provider: kind, at: Date.now() })); } catch { /* opened below anyway */ }
+  return kind;
+}
+
+/** Picks a folder on this computer (Chrome and Edge) and keeps it for the library worker; false if none was picked. */
+export async function pickLocalFolder() {
+  const { pickFolder, rememberFolder } = await import('@sync/folder.js');
+  const handle = await pickFolder();
+  if (!handle) return false;
+  await rememberFolder(LIBRARY, handle);
+  return true;
+}
+
+/** A sign-in or folder chosen and not yet connected, from this tab's session storage. */
+export function pendingPlace() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(PENDING) ?? 'null');
+    return p && Date.now() - p.at < 30 * MINUTE ? /** @type {{ provider: string }} */ (p) : null;
+  } catch { return null; }
+}
+export function forgetPending() { try { sessionStorage.removeItem(PENDING); } catch { /* nothing kept */ } }
+
+/** Looks at the place chosen and opens Connect a cloud at the right step: a new library, or the one there. @param {string} provider */
+export async function lookAt(provider) {
+  connectSheet.value = { step: 'looking', provider };
+  const r = await library.syncPeek().catch((e) => ({ libraries: null, error: { code: 'unreachable', detail: String(e) } }));
+  if (!r?.libraries) { connectSheet.value = { step: 'problem', provider, error: r?.error?.code ?? 'unreachable' }; return; }
+  connectSheet.value = { step: r.libraries.length ? 'join' : 'new', provider, libraries: r.libraries };
+}
+
+/**
+ * Connects the library: a new one in the place, or the one there (with its passphrase).
+ * Returns null when it connected, or the problem's code (wrong-passphrase, locked, ...).
+ * @param {{ provider: string, deviceName: string, passphrase?: string, name?: string }} how
+ */
+export async function connect(how) {
+  const r = await library.syncConnect(how).catch((e) => ({ connected: false, error: { code: 'unreachable', detail: String(e) } }));
+  if (!r?.connected) return r?.error?.code ?? 'unreachable';
+  forgetPending();
+  syncNow();
+  return null;
+}
+
+/** Stops syncing on this device; it keeps its library. The sign-in is ended where the cloud allows, the folder forgotten. */
+export async function disconnect() {
+  await library.syncDisconnect();
+  const [{ forgetSignIn }, { forgetFolder }] = await Promise.all([import('@sync/cloud/signin.js'), import('@sync/folder.js')]);
+  await Promise.all([forgetSignIn(LIBRARY).catch(() => {}), forgetFolder(LIBRARY).catch(() => {})]);
+  forgetPending();
+}
+
+/** Syncs now, unless this device is in Device-only mode or offline. */
+export async function syncNow() {
+  if (pref('sync.deviceOnly') || !online.value || library?.state.value.role !== 'leader') return null;
+  syncing.value = true;
+  try { return await library.sync(); } catch { return null; } finally { syncing.value = false; }
+}
+
+/** Syncs whenever this tab is in charge: at once, after changes, every minute, back online and back in view. */
+export function startSyncing() {
+  let timer = 0;
+  let soon = 0;
+  effect(() => {
+    if (library?.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
+    if (timer) return;
+    syncNow();
+    timer = window.setInterval(syncNow, MINUTE);
+  });
+  library?.onChange((_tables, op) => {
+    if (op !== 'change') return; // what you changed goes out about 2 seconds later, gathered
+    clearTimeout(soon);
+    soon = window.setTimeout(syncNow, 2000);
+  });
+  effect(() => { if (online.value) syncNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+}
+
+/** The engine's sync.status, read: connected or not, and how. */
+export function useSync() {
+  const s = /** @type {any} */ (useQuery('sync.status').result.value);
+  /** @type {any} */ let folder = null;
+  /** @type {any} */ let error = null;
+  try { folder = s?.folder ? JSON.parse(s.folder) : null; } catch { /* unreadable: as not connected */ }
+  try { error = s?.error ? JSON.parse(s.error) : null; } catch { /* none */ }
+  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase) };
+}
+
+/** A cloud's or the folder's name. @param {string} p */
+export const placeName = (p) => t(`frame.sync.place.${p}`);
+

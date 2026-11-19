@@ -345,9 +345,10 @@ As proven in spike 2:
 ## When devices sync
 
 - **When Seymour opens,** about 2 seconds after any change, every 60 seconds while it's
-  open (Settings → Sync and data, "Sync every": 30 seconds to 5 minutes, kept on each
-  device), when the connection returns, and in the background where the device allows it
-  (the installed app on Android).
+  open, when the connection returns and when you come back to it (app/sync.js, R14), and
+  in the background where the device allows it (the installed app on Android, later). The
+  first build's "Sync every" setting isn't in the rebuild; Device-only mode (Settings →
+  Sync and devices) stops it on one device.
 - **One sync at a time,** queued in the database worker: send first, then receive.
 - **On real devices** (spike 2), sending a change took 1.4 to 3.3 seconds, and a routine
   check with nothing new took 0.2 to 1.1 seconds, inside the Requirements' 60 seconds.

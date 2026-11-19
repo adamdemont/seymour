@@ -14,6 +14,7 @@ import { launch, chromiumPath } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
 import * as store from '../db/v2/store.js';
 import { urlKey } from '../db/v2/links.js';
+import { fakeClouds } from '../sync/cloud/fakes.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -150,6 +151,12 @@ function serveDist() {
       const entry = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => `<entry><id>yt:video:${id}</id><yt:videoId>${id}</yt:videoId><title>${title}</title><link rel="alternate" href="https://www.youtube.com/watch?v=${id}"/><published>${new Date(Date.now() - ago).toISOString()}</published><media:group><media:description>About ${title}.</media:description></media:group></entry>`;
       res.writeHead(200, { 'content-type': 'application/atom+xml; charset=utf-8', 'cache-control': 'no-store' });
       res.end(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/"><title>Backyard Astronomy</title><link rel="alternate" href="https://www.youtube.com/channel/UCxyz"/>${entry('vid00000001', 'Finding Andromeda', 3600_000)}${entry('vid00000002', 'Cleaning a mirror', 2 * 3600_000)}${entry('vid00000003', 'Quick tip', 3 * 3600_000)}</feed>`);
+      return;
+    }
+    // The relay's settings: Dropbox is set up (R14's tests sign in to a stand-in for it).
+    if (url.pathname === '/api/config') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ dropbox: { appKey: 'dbx-test', ready: true }, google: null, microsoft: null, box: null }));
       return;
     }
     if (url.pathname === '/api/svc/marginalia/search') {
@@ -3849,7 +3856,7 @@ test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen 
 test('the frame passes the accessibility checks, light and dark, on a computer and a phone', { skip, timeout: 420_000 }, async () => {
   const seed = await seedChanges();
   for (const scheme of ['light', 'dark']) {
-    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
+    for (const [width, path] of [[1280, '/home'], [760, '/home'], [390, '/more'], [1280, '/following'], [390, '/following'], [1280, '/trash'], [1280, '/needs-attention'], [1280, '/settings/appearance'], [1280, '/settings/reading'], [1280, '/settings/sync'], [390, '/settings/sync'], [390, '/settings'], [1280, '/bring'], [1280, '/articles'], [390, '/articles'], [1280, '/podcasts'], [390, '/podcasts'], [1280, '/queue'], [1280, '/videos'], [390, '/videos'], [1280, '/events'], [390, '/events'], [1280, '/forums'], [390, '/forums'], [1280, '/social'], [390, '/social'], [1280, '/tasks'], [390, '/tasks'], [1280, '/projects'], [390, '/projects'], [1280, '/saved'], [390, '/saved'], [1280, `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`], [1280, '/saved/notes'], [390, '/saved/notes'], [1280, '/search?q=nebula'], [390, '/search?q=nebula'], [390, '/share?url=https%3A%2F%2Fdeepsky.example%2Fcarina&title=Carina'], [1280, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [390, `/articles/source/${encodeURIComponent(seed.keys.plain)}`], [1280, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [390, `/articles/item/${encodeURIComponent(seed.keys.a1)}`], [1280, '/people'], [390, '/people'], [1280, '/journal'], [390, '/journal'], [1280, '/videos/watch'], [390, '/videos/watch'], [1280, '/videos/tmdb/movie/603'], [390, '/videos/tmdb/tv/7']]) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, bypassCSP: true, serviceWorkers: 'block' });
       const page = await context.newPage();
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
@@ -4124,4 +4131,71 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await context.close();
     }
   }
+});
+
+/**
+ * A page that signs in to the tests' stand-in for Dropbox (sync/cloud/fakes.js): its
+ * sign-in page answers at once with a code for the state and challenge asked, and its API
+ * answers from the stand-in's files, shared by every device in the test.
+ * @param {any} page @param {ReturnType<typeof fakeClouds>} clouds
+ */
+async function withDropbox(page, clouds) {
+  await page.route('https://www.dropbox.com/oauth2/authorize**', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    const code = clouds.server.issue('dropbox', u.searchParams.get('code_challenge'));
+    route.fulfill({ status: 302, headers: { location: `${u.searchParams.get('redirect_uri')}?code=${code}&state=${u.searchParams.get('state')}` } });
+  });
+  for (const host of ['api.dropboxapi.com', 'content.dropboxapi.com']) {
+    await page.route(`https://${host}/**`, async (/** @type {any} */ route) => {
+      const req = route.request();
+      const res = await clouds.fetch(req.url(), { method: req.method(), headers: req.headers(), body: req.postDataBuffer() ?? undefined });
+      route.fulfill({ status: res.status, headers: { ...Object.fromEntries(res.headers), 'access-control-allow-origin': '*' }, body: Buffer.from(await res.arrayBuffer()) });
+    });
+  }
+}
+
+test('Sync: a first device connects Dropbox and makes a library; a second joins it and gets what the first follows; Disconnect keeps everything (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const first = await open('/settings/sync');
+  await withDropbox(first.page, clouds);
+  assert.match(await first.page.locator('.fr-status__text').innerText(), /On this device/);
+  await first.page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await first.page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  // Signed in at Dropbox's page and back: an empty place, so a new library.
+  await first.page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await first.page.fill('dialog[open] label:has-text("This device’s name") input', 'The computer');
+  await first.page.fill('dialog[open] label:has-text("Passphrase (four") input', 'short');
+  await first.page.fill('dialog[open] label:has-text("The same again") input', 'short');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('dialog[open] [role="alert"]:has-text("That’s short")');
+  await first.page.fill('dialog[open] label:has-text("Passphrase (four") input', '');
+  await first.page.fill('dialog[open] label:has-text("The same again") input', '');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")');
+  const seed = await seedChanges();
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await until(first.page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0 && Number(s.syncedAt) > 0));
+  assert.ok(clouds.dropbox.file('Personal/library.json'), 'the library is in Apps/Seymour/Personal');
+  await first.page.waitForSelector('.fr-status__text:has-text("Synced")');
+
+  const second = await open('/settings/sync', { width: 390, height: 800 });
+  await withDropbox(second.page, clouds);
+  await second.page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await second.page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await second.page.waitForSelector('dialog[open] h2:has-text("Join your library")', { timeout: 30_000 });
+  assert.match(await second.page.locator('dialog[open] .fr-sync-there').innerText(), /Personal[\s\S]*on The computer · 1 device/);
+  await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await until(second.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+
+  // Disconnect on the second: it keeps what it has, and says so.
+  await second.page.locator('button', { hasText: 'Disconnect…' }).click();
+  await second.page.locator('.fr-sync-ask button', { hasText: 'Disconnect' }).click();
+  await second.page.waitForSelector('button:has-text("Connect a cloud")');
+  assert.ok(await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), seed.keys.a1), 'kept');
+  assert.deepEqual(first.errors, []);
+  assert.deepEqual(second.errors, []);
+  await first.context.close();
+  await second.context.close();
 });

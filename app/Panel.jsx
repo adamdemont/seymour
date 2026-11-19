@@ -14,6 +14,9 @@ import { say } from './toast.jsx';
 import { dropProps } from './favorites.jsx';
 import { pref, setPref } from './prefs.js';
 import { useAttention } from './attention.js';
+import { useSync, placeName, syncing } from './sync.js';
+import { online } from './app-shell.js';
+import { when } from '@core/time.js';
 import { addOpen } from './Add.jsx';
 import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
@@ -366,13 +369,29 @@ export function PanelTabs({ where }) {
   );
 }
 
+/**
+ * The sync line's words and dot (R14; prototype round 6): on this device, Device-only,
+ * syncing, offline with changes kept, a problem in a word, or when it last synced.
+ * @param {ReturnType<typeof useSync>} s
+ */
+export function syncLine(s) {
+  if (!s.connected) return { dot: 'is-off', text: t('frame.status.local') };
+  const place = placeName(s.folder.provider);
+  if (pref('sync.deviceOnly')) return { dot: 'is-off', text: t('frame.status.deviceOnly') };
+  if (syncing.value) return { dot: 'is-busy', text: t('frame.sync.syncing') };
+  if (!online.value) return { dot: 'is-off', text: s.outbox ? t('frame.status.offlineKept', { n: s.outbox }) : t('frame.status.offline') };
+  if (s.error) return { dot: 'is-trouble', text: t(`frame.status.trouble.${['permission', 'full', 'no-folder', 'locked'].includes(s.error.code) ? s.error.code : 'other'}`, { place }) };
+  return { dot: '', text: s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet') };
+}
+
 /** Sync state and Needs attention (screens.md, The status line). */
 export function StatusLine() {
   const attention = useAttention().count;
+  const line = syncLine(useSync());
   return (
     <div class="fr-status">
-      <span class="fr-status__sync is-off" aria-hidden="true" />
-      <span class="fr-status__text">{t('frame.status.local')}</span>
+      <span class={`fr-status__sync ${line.dot}`} aria-hidden="true" />
+      <a class="fr-status__text" href={href('/settings/sync')}>{line.text}</a>
       {attention > 0 && (
         <a class="fr-attention" href={href('/needs-attention')} aria-current={isCurrent('/needs-attention') ? 'page' : undefined}>
           <Icon name="warn" />{t('frame.status.attention', { n: attention })}
