@@ -14,6 +14,7 @@ import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { useMenuDismiss } from './ui.jsx';
 import { download } from './reading.js';
+import { importTasks } from './imports.js';
 import { days, dueWords, minutesWords, toggleDone, isDone, taskPath } from './tasks.js';
 
 const DAY = 86_400_000;
@@ -136,41 +137,6 @@ function WeeklyReview() {
   );
 }
 
-/**
- * Bringing another app's tasks in: a project for each list named (one there already is
- * used), tags by name, subtasks under their task.
- * @param {ReturnType<typeof readTaskExport>['tasks']} tasks
- */
-async function importTasks(tasks) {
-  const now = Date.now();
-  const projects = /** @type {any[]} */ (await library.query('projects.list', { today: 0, archived: true }));
-  const tags = /** @type {any[]} */ (await library.query('panel.tags'));
-  /** @type {Map<string, string>} */ const projectKey = new Map(projects.map((p) => [p.name.toLowerCase(), p.key]));
-  /** @type {Map<string, string>} */ const tagKey = new Map(tags.map((g) => [g.name.toLowerCase(), g.key]));
-  /** @type {any[]} */ const changes = [];
-  /** @type {string[]} */ const keys = [];
-  tasks.forEach((x, i) => {
-    let pk = null;
-    if (x.project) {
-      pk = projectKey.get(x.project.toLowerCase()) ?? null;
-      if (!pk) { const made = store.addProject({ name: x.project, now }); changes.push(...made.changes); pk = made.key; projectKey.set(x.project.toLowerCase(), pk); }
-    }
-    const made = store.addTask({ title: x.title, notes: x.notes ?? null, dueAt: x.dueAt ?? null, dueHasTime: x.dueHasTime, priority: x.priority ?? 0, estimateMinutes: x.estimate ?? null,
-      projectKey: pk, parentKey: x.parent != null ? keys[x.parent] ?? null : null, status: x.done ? 'Done' : 'Open', now });
-    keys[i] = made.key;
-    changes.push(...made.changes);
-    if (x.done) changes.push({ o: 'set', t: 'Tasks', k: made.key, v: { CompletedAt: now } });
-    if (x.repeat) changes.push(...store.editTask(made.key, { repeatRule: x.repeat }, now).filter((c) => c.t === 'Tasks'));
-    for (const name of x.tags ?? []) {
-      let g = tagKey.get(name.toLowerCase());
-      if (!g) { const madeTag = store.addTag({ name, now }); changes.push(...madeTag.changes); g = madeTag.key; tagKey.set(name.toLowerCase(), g); }
-      changes.push(...store.tagTask(made.key, g, true, now));
-    }
-  });
-  for (let i = 0; i < changes.length; i += 500) await library.change(changes.slice(i, i + 500));
-  return tasks.length;
-}
-
 /** More: Export, Import, Weekly review (shown at once on the review's day). @param {{ review?: boolean }} props */
 export function TasksMore({ review: reviewDay = false }) {
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
@@ -214,7 +180,7 @@ export function TasksMore({ review: reviewDay = false }) {
           <ul class="fr-task-links">{found.tasks.slice(0, 8).map((x, i) => <li key={i}>{x.title}{x.project ? <span class="fr-hint">{` · ${x.project}`}</span> : null}</li>)}</ul>
           {found.tasks.length > 8 && <p class="fr-hint">{t('frame.tasks.io.andMore', { n: found.tasks.length - 8 })}</p>}
           <div class="fr-toolbar">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={async () => { const n = await importTasks(found.tasks); setFound(null); say(t('frame.tasks.io.imported', { n })); }}>{t('frame.tasks.io.importN', { n: found.tasks.length })}</button>
+            <button type="button" class="fr-btn fr-btn--primary" onClick={async () => { const r = await importTasks(found.tasks); setFound(null); const n = r.tasks; say(t('frame.tasks.io.imported', { n })); }}>{t('frame.tasks.io.importN', { n: found.tasks.length })}</button>
             <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setFound(null)}>{t('frame.post.cancel')}</button>
           </div>
         </section>

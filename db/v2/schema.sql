@@ -938,6 +938,19 @@ CREATE TABLE IF NOT EXISTS UndoRows (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS UndoRowsAction ON UndoRows (ActionID);
 
+-- What each import brought in (R15 step 1, Settings → Import and export → Recent imports):
+-- the rows it made, by table, so Undo can put exactly those in the Trash. Kept on this
+-- device for 30 days; the rows themselves sync as ever.
+CREATE TABLE IF NOT EXISTS Imports (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  App TEXT NOT NULL,               -- which app's export: Todoist, Pocket, an OPML file...
+  What TEXT NOT NULL,              -- what it brought, in words, as it was said then
+  FileName TEXT,
+  MadeAt INTEGER NOT NULL,
+  Made TEXT NOT NULL CHECK (json_valid(Made)), -- { "Tasks": ["key", ...], ... }: rows it made
+  UndoneAt INTEGER
+) STRICT;
+
 -- Each write request the library worker applied, so one sent twice applies once (spike 6).
 CREATE TABLE IF NOT EXISTS AppliedRequests (
   RequestID TEXT PRIMARY KEY,

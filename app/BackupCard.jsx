@@ -12,6 +12,7 @@ import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { library, useQuery } from './library.js';
 import { useSync, syncNow } from './sync.js';
+import { restoreWith } from './ImportSheet.jsx';
 import { sizeWords } from './sizes.js';
 
 /** "Seymour backup 2026-11-19.seymour" @param {number} ms */
@@ -36,6 +37,8 @@ export function BackupCard() {
   const status = /** @type {any} */ (useQuery('backup.status').result.value);
   const last = Number(status?.lastBackup) || 0;
   const [sheet, setSheet] = useState(/** @type {'backup' | 'restore' | null} */ (null));
+  // A backup dropped in Bring things in comes here, to Restore.
+  useEffect(() => { if (restoreWith.value) setSheet('restore'); }, [restoreWith.value]);
   return (
     <section class="fr-setcard" aria-labelledby="group-backup">
       <h2 class="fr-setcard__title" id="group-backup">{t('frame.backup.title')}</h2>
@@ -121,17 +124,22 @@ function RestoreSheet({ open, onClose }) {
   const [peek, setPeek] = useState(/** @type {{ made: number, device: string, counts: any } | null} */ (null));
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setFile(null); setPeek(null); setProblem(''); }, [open]);
-  const choose = async (/** @type {Event} */ e) => {
-    const input = /** @type {HTMLInputElement} */ (e.currentTarget);
-    const f = input.files?.[0] ?? null;
-    input.value = '';
-    if (!f) return;
+  const look = async (/** @type {File} */ f) => {
     setProblem(''); setPeek(null);
     const r = await library.backupPeek(f).catch(() => ({ backup: null, error: { code: 'not-backup' } }));
     if (!r?.backup) { setProblem(t(`frame.backup.error.${r?.error?.code ?? 'not-backup'}`)); return; }
     setFile(f);
     setPeek(r.backup);
+  };
+  useEffect(() => {
+    setFile(null); setPeek(null); setProblem('');
+    if (open && restoreWith.value) { const f = restoreWith.value; restoreWith.value = null; look(f); }
+  }, [open]);
+  const choose = async (/** @type {Event} */ e) => {
+    const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+    const f = input.files?.[0] ?? null;
+    input.value = '';
+    if (f) await look(f);
   };
   const go = async () => {
     if (!file) return;
