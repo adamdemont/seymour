@@ -4202,7 +4202,8 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
 
   // Disconnect on the second: it keeps what it has, and says so.
   await second.page.locator('button', { hasText: 'Disconnect…' }).click();
-  await second.page.locator('.fr-sync-ask button', { hasText: 'Disconnect' }).click();
+  await second.page.waitForSelector('dialog[open] h2:has-text("Disconnect Dropbox")');
+  await second.page.locator('dialog[open] .fr-toolbar button', { hasText: 'Disconnect' }).click();
   await second.page.waitForSelector('button:has-text("Connect a cloud")');
   assert.ok(await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), seed.keys.a1), 'kept');
   assert.deepEqual(first.errors, []);
@@ -4396,6 +4397,20 @@ test('The passphrase: set on one device with the short and mismatch checks, the 
   await synced(second.page);
   assert.match(await tags(second.page), /after the change/);
   assert.equal(await second.page.locator('text=Locked on another device').count(), 0);
+
+  // Removed on the first, with the current one; the second carries on, and says Off.
+  await first.page.locator('#group-sync-pass ~ .fr-setrow button', { hasText: 'Remove…' }).click();
+  await first.page.waitForSelector('dialog[open] h2:has-text("Remove the passphrase")');
+  await fill(first.page, 'The current passphrase', 'a whole new passphrase here');
+  await first.page.locator('dialog[open] button', { hasText: 'Remove it' }).click();
+  await first.page.waitForSelector('text=Passphrase removed; files are being written again without it');
+  await first.page.waitForSelector('#group-sync-pass ~ .fr-setrow .fr-setrow__label:has-text("Off")');
+  await synced(first.page);
+  await second.page.evaluate(async () => { for (let n = 0; n < 11; n += 1) await /** @type {any} */ (window).seymour.library.sync(); });
+  await second.page.waitForSelector('#group-sync-pass ~ .fr-setrow .fr-setrow__label:has-text("Off")');
+  assert.equal(await second.page.locator('text=Locked on another device').count(), 0);
+  const plainNow = [...clouds.dropbox.files.values()].filter((f) => f.bytes && !/library\.json$/.test(f.display)).filter((f) => Buffer.from(f.bytes).subarray(0, 4096).toString('latin1').includes('aes-256-gcm')).map((f) => f.display);
+  assert.deepEqual(plainNow, [], 'every file written again without encryption');
   assert.deepEqual(await axeFinds(first.page, 'the Passphrase card'), []);
   assert.deepEqual(first.errors, []);
   assert.deepEqual(second.errors, []);
@@ -4465,6 +4480,66 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   assert.deepEqual(await axeFinds(first.page, 'the Devices card'), []);
   assert.deepEqual(first.errors, []);
   assert.deepEqual(second.errors, []);
+  await first.context.close();
+  await second.context.close();
+});
+
+
+test('Disconnect\'s choices: clear what came from other devices keeps what was made here; clear everything, with the folder deleted, asks once more and starts afresh (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading) => {
+    await page.locator('button', { hasText: 'Connect a cloud' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+    await page.waitForSelector(`dialog[open] h2:has-text("${heading}")`, { timeout: 30_000 });
+  };
+  const item = (/** @type {any} */ page, /** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('player.item', { key }), k);
+  const first = await open('/settings/sync', { bypassCSP: true });
+  await withDropbox(first.page, clouds);
+  await connectTo(first.page, 'A new library');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('#group-sync-devices');
+  const seed = await seedChanges();
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await until(first.page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0 && Number(s.syncedAt) > 0));
+  const second = await open('/settings/sync');
+  await withDropbox(second.page, clouds);
+  await connectTo(second.page, 'Join your library');
+  await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  assert.ok(await item(second.page, seed.keys.a1));
+
+  // On the second: something made here and not synced (offline, so it waits), then Clear what came from other devices.
+  await second.context.setOffline(true);
+  const mine = store.addTag({ name: 'made on the second', now: NOW });
+  await second.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mine.changes);
+  await until(second.page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox > 0));
+  await second.page.locator('button', { hasText: 'Disconnect…' }).click();
+  await second.page.waitForSelector('dialog[open] h2:has-text("Disconnect Dropbox")');
+  await second.page.locator('dialog[open] .fr-option', { hasText: 'Clear what came from other devices' }).click();
+  assert.equal(await second.page.locator('dialog[open] .fr-option[aria-pressed="true"]').innerText().then((x) => /Clear what came/.test(x)), true);
+  await second.page.locator('dialog[open] .fr-toolbar button', { hasText: 'Disconnect' }).click();
+  await second.page.waitForSelector('text=what came from other devices is cleared here');
+  await until(second.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
+  assert.match(await second.page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.tags').then((/** @type {any} */ r) => JSON.stringify(r))), /made on the second/);
+
+  // On the first: Clear everything and delete the folder; asked once more, then it starts afresh.
+  await first.page.locator('button', { hasText: 'Disconnect…' }).click();
+  await first.page.locator('dialog[open] .fr-option', { hasText: 'Clear everything on this device' }).click();
+  await first.page.locator('dialog[open] label', { hasText: 'Also delete Seymour’s folder in Dropbox' }).locator('input').check();
+  assert.deepEqual(await axeFinds(first.page, 'the Disconnect sheet'), []);
+  await first.page.locator('dialog[open] .fr-toolbar button', { hasText: 'Disconnect' }).click();
+  await first.page.waitForSelector('dialog[open] [role="alert"]:has-text("Everything Seymour keeps on this device goes")');
+  assert.ok(await item(first.page, seed.keys.a1), 'nothing gone yet');
+  await first.page.locator('dialog[open] .fr-toolbar button', { hasText: 'Clear everything' }).click();
+  // Seymour starts again at the bare address (a navigation the test can't hold on to: it's replaced).
+  for (let t = 0; t < 300 && !/\/(home)?$/.test(new URL(first.page.url()).pathname); t += 1) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(clouds.dropbox.file('Personal/library.json'), undefined, 'the library is gone from Dropbox');
+  await new Promise((r) => setTimeout(r, 1000));
+  await first.page.goto(`${served.origin}/settings/sync`);
+  await first.page.waitForSelector('button:has-text("Connect a cloud")', { timeout: 30_000 });
+  await until(first.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
+  assert.deepEqual(second.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), [], 'only what being offline makes');
   await first.context.close();
   await second.context.close();
 });

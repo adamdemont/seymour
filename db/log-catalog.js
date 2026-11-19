@@ -270,6 +270,9 @@ export const CATALOG = {
     fixes: [['sync-settings', 'Sync settings']],
     resolved: 'Syncing again',
   },
+  'sync.passphrase-removed': { area: 'Sync', level: 'Normal', message: 'The library\'s passphrase was removed; its files are written again without encryption' },
+  'sync.folder-deleted': { area: 'Sync', level: 'Normal', message: 'Deleted the library from the cloud: {files:file}' },
+  'sync.cleared': { area: 'Sync', level: 'Normal', message: 'Cleared what came from other devices[; kept the {kept:change} made here and not yet synced]' },
   'sync.passphrase-changed': { area: 'Sync', level: 'Normal', message: 'Changed the library\'s passphrase; other devices keep syncing without asking' },
   'sync.signed-out': {
     area: 'Sync', level: 'Error', subject: 'sync', clears: 'sync-ok',

@@ -246,6 +246,9 @@ code there.
 | `sync.reloaded` | Normal | This device was away for 45 days, so it reloaded the library and kept its 23 changes | Each its own entry |
 | `sync.started` | Normal | Started from a copy of the library in Dropbox and kept the 12 changes made on this device | Each its own entry |
 | `sync.device-removed` | Normal | Removed Galaxy S21 from the library; it stops syncing the next time it opens | Each its own entry |
+| `sync.passphrase-removed` | Normal | The library's passphrase was removed; its files are written again without encryption | Each its own entry |
+| `sync.folder-deleted` | Normal | Deleted the library from the cloud: 214 files | Each its own entry |
+| `sync.cleared` | Normal | Cleared what came from other devices; kept the 3 changes made here and not yet synced | Each its own entry |
 | `sync.passphrase-changed` | Normal | Changed the library's passphrase; other devices keep syncing without asking | Each its own entry |
 
 ### Downloads

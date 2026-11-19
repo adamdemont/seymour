@@ -14,7 +14,7 @@ import { V2 } from '../db/v2/profile.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
-import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile } from '../sync/codec.js';
+import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 
@@ -1071,12 +1071,28 @@ export class LibraryOps {
    * library this device holds no key for (or an older key for) is refused as locked: the
    * Sync settings ask for the passphrase. A key kept for a library whose library.json no
    * longer says it's locked is still used, so a file changed by someone with access to the
-   * folder can't make this device accept files anyone could have written.
+   * folder can't make this device accept files anyone could have written; unless
+   * library.json carries the proof, made with that key, that a device holding it removed
+   * the passphrase (sync/codec.js removalProof). Then the key is kept only to open the
+   * files written before (oldLibraryKey).
    * @param {any} info library.json
    */
   async libraryKey(info) {
     const key = await this.keys.get(info.id);
-    if (!info.encryption) return key && this.state('keyId') ? key : null;
+    if (!info.encryption) {
+      const keyId = this.state('keyId');
+      if (!key || !keyId) return null;
+      if (info.unlocked?.keyId !== keyId || !(await checkRemovalProof(key, info.id, info.unlocked))) return key;
+      this.ensureOpen();
+      const config = this.syncConfig();
+      this.tx(() => {
+        this.setState('unlockedFrom', keyId);
+        this.db.exec("DELETE FROM SyncState WHERE Key = 'keyId'");
+        if (config) this.setState('syncFolder', JSON.stringify({ ...config, locked: false }));
+        this.log.event('sync.passphrase-removed', {});
+      });
+      return null;
+    }
     if (!key || this.state('keyId') !== info.encryption.keyId) throw new LibraryRefused('locked', 'the library is locked with a passphrase');
     return key;
   }
@@ -1117,7 +1133,7 @@ export class LibraryOps {
         this.setState('syncLibrary', info.id);
         this.setState('syncFolder', JSON.stringify(config));
         if (unlocked) this.setState('keyId', unlocked.keyId);
-        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked', 'removedBy')");
+        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked', 'removedBy', 'unlockedFrom')");
         this.log.event('sync.connected', { provider, library: name });
       });
       this.syncer = null;
@@ -1135,6 +1151,12 @@ export class LibraryOps {
     }
   }
 
+  /** The key a library was locked with before a device removed its passphrase, for its files from then. @param {any} info library.json */
+  async oldLibraryKey(info) {
+    if (info.encryption || !this.state('unlockedFrom')) return null;
+    return (await this.keys.get(info.id)) ?? null;
+  }
+
   /** Stops syncing; this device keeps its library, the folder keeps its files. The library's key goes. */
   syncDisconnect() {
     const config = this.syncConfig();
@@ -1145,12 +1167,55 @@ export class LibraryOps {
     }
     this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.event('sync.disconnected', { provider: config.provider, kept: 'kept' });
     });
     this.syncer = null;
     return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
+  }
+
+  /* ------------------------------------------------------------------ Disconnect's choices (prototype round 6) */
+
+  /**
+   * Deletes the library's files from the place it syncs with (Disconnect, "Also delete
+   * Seymour's folder"): library.json first, so every other device stops at its next sync
+   * instead of reading a library half gone, then every other file. This device stays
+   * connected until syncDisconnect, which comes next.
+   * @param {import('../sync/folder.js').Place | null} place
+   */
+  syncDeleteFolder(place) {
+    return this.withLibrary(place, async (folder) => {
+      await folder.remove('library.json');
+      let removed = 1;
+      for (const f of await folder.list()) {
+        if (f.path === 'library.json') continue;
+        try { await folder.remove(f.path); removed += 1; } catch (e) { if (/** @type {any} */ (e)?.status !== 404 && /** @type {any} */ (e)?.name !== 'NotFound') throw e; }
+      }
+      this.ensureOpen();
+      this.log.event('sync.folder-deleted', { files: removed });
+      return { applied: true, tables: ['Logs'], removed };
+    });
+  }
+
+  /**
+   * Clears what this library holds from syncing, keeping what was made here and not yet
+   * sent (Disconnect, "Clear what came from other devices"): the library is replaced with
+   * an empty one, and what's this device's alone is carried over as when a snapshot loads
+   * (replaceLibrary): its unsent changes applied again on top, its settings, Logs and
+   * offline copies of what's still there. Only once it isn't connected.
+   */
+  clearSynced() {
+    if (this.syncConfig()) return { applied: false, tables: [], error: { code: 'connected', detail: '' } };
+    const files = /** @type {LibraryFiles} */ (this.files);
+    const name = `cleared-${this.now()}`;
+    const empty = files.open(name);
+    try { empty.exec(files.schema); } finally { empty.close(); }
+    const { kept } = this.replaceLibrary(name);
+    this.buildSearchSoon();
+    this.log.event('sync.cleared', { kept });
+    const tables = this.db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'").map(String);
+    return { applied: true, tables, kept };
   }
 
   /* ------------------------------------------------------------------ devices (docs/sync.md, "Removing a device") */
@@ -1184,7 +1249,7 @@ export class LibraryOps {
   removedHere(config, by) {
     this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.problem('sync.removed', { device: by || 'Another device' }, { detail: config.where });
       this.setState('removedBy', JSON.stringify({ by, at: this.now(), provider: config.provider }));
@@ -1226,6 +1291,7 @@ export class LibraryOps {
     this.tx(() => {
       this.setState('syncFolder', JSON.stringify({ ...config, locked }));
       this.setState('keyId', keyId);
+      this.db.exec("DELETE FROM SyncState WHERE Key = 'unlockedFrom'");
       this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
       this.log.clear('sync-unlocked');
     });
@@ -1277,6 +1343,34 @@ export class LibraryOps {
       this.ensureOpen();
       this.log.event('sync.passphrase-changed', {});
       return { applied: true, tables: ['Logs'], locked: true };
+    });
+  }
+
+  /**
+   * Removes the passphrase: asks for the current one, then writes library.json without the
+   * wrapped key and with the proof, made with the key, that a device holding it did this
+   * (sync/codec.js removalProof). From the next sync this device writes its files without
+   * encryption, writes its encrypted ones again without it and a fresh snapshot; each
+   * other device checks the proof with the key it holds and does the same, without asking.
+   * @param {import('../sync/folder.js').Place | null} place @param {string} current
+   */
+  syncRemovePassphrase(place, current) {
+    return this.withLibrary(place, async (folder, info, config) => {
+      if (!info.encryption) throw new LibraryRefused('not-locked', 'the library has no passphrase');
+      const key = await unlockLibrary(current, info.id, info.encryption);
+      const { encryption, ...rest } = info;
+      await writeLibraryFile(folder, { ...rest, unlocked: await removalProof(key, info.id, encryption.keyId) });
+      await this.keys.set(info.id, key);
+      this.ensureOpen();
+      this.tx(() => {
+        this.setState('syncFolder', JSON.stringify({ ...config, locked: false }));
+        this.setState('unlockedFrom', encryption.keyId);
+        this.setState('snapshotWanted', 1);
+        this.db.exec("DELETE FROM SyncState WHERE Key IN ('keyId', 'syncError')");
+        this.log.event('sync.passphrase-removed', {});
+      });
+      this.syncer = null;
+      return { applied: true, tables: ['SyncState', 'Logs'], locked: false };
     });
   }
 

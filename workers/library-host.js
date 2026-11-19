@@ -169,7 +169,23 @@ const OPS = {
   syncLock: async ({ passphrase }) => ops?.syncLock(await place(), passphrase),
   syncUnlock: async ({ passphrase }) => ops?.syncUnlock(await place(), passphrase),
   syncChangePassphrase: async ({ current, next }) => ops?.syncChangePassphrase(await place(), current, next),
+  syncRemovePassphrase: async ({ current }) => ops?.syncRemovePassphrase(await place(), current),
+  // Disconnect's choices: delete the library from the cloud first, clear what came from
+  // syncing after, or clear everything this device keeps (the page clears the rest and reloads).
+  syncDeleteFolder: async () => ops?.syncDeleteFolder(await place()),
+  clearSynced: () => ops?.clearSynced(),
+  wipe,
 };
+
+/** Clear everything: the library and every file beside it in the pool go; the page reloads after. */
+async function wipe() {
+  ops?.close();
+  ops = null;
+  db?.close();
+  db = null;
+  await pool?.wipeFiles?.();
+  return { applied: false, tables: [], wiped: true };
+}
 
 /**
  * Runs this worker for one schema: its SQL, the storage pool its files live in, and the

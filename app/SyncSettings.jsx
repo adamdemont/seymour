@@ -5,7 +5,8 @@
 // setting under it (app/settings-list.js). The Passphrase card (R14 step 2): set or
 // change it, or unlock this device when another one set it. The Devices card (step 3):
 // each device with Last seen, Remove (and change the passphrase, for one lost), and Copy
-// to my other devices.
+// to my other devices; Remove the passphrase; Disconnect's three choices and deleting the
+// cloud folder.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
@@ -17,7 +18,7 @@ import { navigate, route } from './router.js';
 import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn, shortPassphrase, passphrase, removeDevice, copyToOtherDevices } from './sync.js';
 
 /** The Set or Change the passphrase sheet: closed, or which. */
-const passSheet = signal(/** @type {'set' | 'change' | null} */ (null));
+const passSheet = signal(/** @type {'set' | 'change' | 'remove' | null} */ (null));
 
 export function SyncSettings() {
   const s = useSync();
@@ -29,7 +30,7 @@ export function SyncSettings() {
     if (p && !s.connected && !connectSheet.value) lookAt(p.provider);
   }, [s.connected]);
   const now = async () => { setBusy(true); const r = await syncNow(); setBusy(false); say(r?.error ? t(`frame.sync.error.${r.error.code}`, { place: placeName(s.folder?.provider ?? 'folder') }) : t('frame.sync.synced')); };
-  const stop = async () => { setAsking(false); await disconnect(); say(t('frame.sync.disconnected')); };
+
   return (
     <>
     <section class="fr-setcard" aria-labelledby="group-sync-device">
@@ -44,19 +45,11 @@ export function SyncSettings() {
           </span>
           <span class="fr-toolbar">
             <button type="button" class="fr-btn" disabled={busy || syncing.value} onClick={now}>{syncing.value ? t('frame.sync.syncing') : t('frame.sync.now')}</button>
-            <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={asking} onClick={() => setAsking(!asking)}>{t('frame.sync.disconnect')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" aria-haspopup="dialog" onClick={() => setAsking(true)}>{t('frame.sync.disconnect')}</button>
           </span>
         </div>
       ) : null}
-      {s.connected && asking ? (
-        <div class="fr-setrow fr-sync-ask" role="group" aria-label={t('frame.sync.disconnect')}>
-          <span class="fr-setrow__help">{t('frame.sync.disconnectAsk', { place: placeName(s.folder.provider) })}</span>
-          <span class="fr-toolbar">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={stop}>{t('frame.sync.disconnectGo')}</button>
-            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setAsking(false)}>{t('frame.sync.cancel')}</button>
-          </span>
-        </div>
-      ) : null}
+      {s.connected ? <DisconnectSheet open={asking} place={placeName(s.folder.provider)} onClose={() => setAsking(false)} /> : null}
       {s.connected ? null : (
 
         <div class="fr-setrow">
@@ -76,10 +69,71 @@ export function SyncSettings() {
   );
 }
 
+/**
+ * Disconnect: keep everything, clear what came from other devices, or clear everything
+ * (asked once more); and Also delete Seymour's folder, which stops the other devices too.
+ * @param {{ open: boolean, place: string, onClose: () => void }} props
+ */
+function DisconnectSheet({ open, place, onClose }) {
+  const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const [keep, setKeep] = useState(/** @type {'keep' | 'synced' | 'all'} */ ('keep'));
+  const [deleteFolder, setDeleteFolder] = useState(false);
+  const [sure, setSure] = useState(false);
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+    setKeep('keep'); setDeleteFolder(false); setSure(false); setProblem('');
+  }, [open]);
+  const go = async () => {
+    if (keep === 'all' && !sure) { setSure(true); return; }
+    setBusy(true);
+    const code = await disconnect({ keep, deleteFolder });
+    setBusy(false);
+    if (code) { setProblem(t(`frame.sync.error.${code}`, { place })); return; }
+    onClose();
+    say(deleteFolder ? t('frame.sync.disconnectedDeleted', { place }) : t(keep === 'synced' ? 'frame.sync.disconnectedCleared' : 'frame.sync.disconnected'));
+  };
+  const option = (/** @type {'keep' | 'synced' | 'all'} */ v) => (
+    <li key={v}>
+      <button type="button" class="fr-option" aria-pressed={keep === v} onClick={() => { setKeep(v); setSure(false); }}>
+        {keep === v ? <Icon name="check" /> : <span class="fr-steps__dot" aria-hidden="true" />}
+        <span class="fr-option__text"><span class="fr-option__title">{t(`frame.sync.keep.${v}`)}</span><span class="fr-hint">{t(`frame.sync.keep.${v}Help`)}</span></span>
+      </button>
+    </li>
+  );
+  const danger = keep === 'all' || deleteFolder;
+  return (
+    <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-disc-title" onClose={onClose} onCancel={onClose}>
+      <div class="fr-sheet__head">
+        <h2 class="fr-sheet__title" id="fr-disc-title">{t('frame.sync.disconnectTitle', { place })}</h2>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={onClose}><Icon name="close" /></button>
+      </div>
+      <div class="fr-sheet__body">
+        <p class="fr-hint">{t('frame.sync.disconnectLead', { place })}</p>
+        <ul class="fr-options">{option('keep')}{option('synced')}{option('all')}</ul>
+        <label class="fr-check">
+          <input type="checkbox" checked={deleteFolder} onChange={(e) => setDeleteFolder(/** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+          <span>{t('frame.sync.deleteFolder', { place })}</span>
+        </label>
+        {sure && <p class="fr-error" role="alert">{t('frame.sync.allSure')}</p>}
+        {problem && <p class="fr-error" role="alert">{problem}</p>}
+        <div class="fr-toolbar">
+          <button type="button" class={danger ? 'fr-btn fr-btn--danger' : 'fr-btn fr-btn--primary'} disabled={busy} onClick={go}>{busy ? t('frame.sync.passWorking') : t(sure ? 'frame.sync.allGo' : 'frame.sync.disconnectGo')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
 /** The library's passphrase: on or off, set or change it, or unlock here when another device set it. @param {{ s: ReturnType<typeof useSync> }} props */
 function PassphraseCard({ s }) {
   const sheet = passSheet.value;
-  const setSheet = (/** @type {'set' | 'change' | null} */ v) => { passSheet.value = v; };
+  const setSheet = (/** @type {'set' | 'change' | 'remove' | null} */ v) => { passSheet.value = v; };
   const [p1, setP1] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -123,7 +177,7 @@ function PassphraseCard({ s }) {
           </span>
           <span class="fr-toolbar">
             {s.folder.locked
-              ? <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setSheet('change')}>{t('frame.sync.passChange')}</button>
+              ? <><button type="button" class="fr-btn fr-btn--quiet" onClick={() => setSheet('change')}>{t('frame.sync.passChange')}</button><button type="button" class="fr-btn fr-btn--quiet" onClick={() => setSheet('remove')}>{t('frame.sync.passRemove')}</button></>
               : <button type="button" class="fr-btn" onClick={() => setSheet('set')}>{t('frame.sync.passSet')}</button>}
           </span>
         </div>
@@ -208,7 +262,7 @@ function RemoveDeviceSheet({ device, locked, onClose }) {
 /**
  * Set or change the passphrase. Nothing typed here is kept anywhere but the fields: a
  * passphrase never goes into a draft, and the fields empty when the sheet closes.
- * @param {{ what: 'set' | 'change' | null, place: string, onClose: () => void }} props
+ * @param {{ what: 'set' | 'change' | 'remove' | null, place: string, onClose: () => void }} props
  */
 function PassphraseSheet({ what, place, onClose }) {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
@@ -227,16 +281,18 @@ function PassphraseSheet({ what, place, onClose }) {
   const go = async (/** @type {Event} */ e) => {
     e.preventDefault();
     if (!what) return;
-    if (what === 'change' && !p0) { setProblem(t('frame.sync.passNeedCurrent')); return; }
-    if (!p1) { setProblem(t('frame.sync.passNeedNew')); return; }
-    if (shortPassphrase(p1)) { setProblem(t('frame.sync.passShort')); return; }
-    if (p1 !== p2) { setProblem(t('frame.sync.passDiffer')); return; }
+    if (what !== 'set' && !p0) { setProblem(t('frame.sync.passNeedCurrent')); return; }
+    if (what !== 'remove') {
+      if (!p1) { setProblem(t('frame.sync.passNeedNew')); return; }
+      if (shortPassphrase(p1)) { setProblem(t('frame.sync.passShort')); return; }
+      if (p1 !== p2) { setProblem(t('frame.sync.passDiffer')); return; }
+    }
     setBusy(true);
     const code = await passphrase(what, p1, p0);
     setBusy(false);
     if (code) { setProblem(code === 'wrong-passphrase' ? t('frame.sync.passCurrentWrong') : t(`frame.sync.error.${code}`, { place })); return; }
     onClose();
-    say(t(what === 'set' ? 'frame.sync.passWasSet' : 'frame.sync.passWasChanged'));
+    say(t(what === 'set' ? 'frame.sync.passWasSet' : what === 'remove' ? 'frame.sync.passWasRemoved' : 'frame.sync.passWasChanged'));
   };
   const field = (/** @type {string} */ v, /** @type {(v: string) => void} */ set, /** @type {string} */ label, auto = 'new-password') => (
     <label>
@@ -253,13 +309,15 @@ function PassphraseSheet({ what, place, onClose }) {
       <div class="fr-sheet__body">
         {what && (
           <form class="fr-syncform" onSubmit={go}>
-            <p class="fr-hint">{what === 'change' ? t('frame.sync.passChangeLead') : t('frame.sync.passSetLead', { place })} <strong>{t('frame.sync.passLost')}</strong></p>
-            {what === 'change' && field(p0, setP0, t('frame.sync.passCurrent'), 'current-password')}
-            {field(p1, setP1, t('frame.sync.passNew'))}
-            {field(p2, setP2, t('frame.sync.passAgain'))}
+            {what === 'remove'
+              ? <p>{t('frame.sync.passRemoveLead', { place })}</p>
+              : <p class="fr-hint">{what === 'change' ? t('frame.sync.passChangeLead') : t('frame.sync.passSetLead', { place })} <strong>{t('frame.sync.passLost')}</strong></p>}
+            {what !== 'set' && field(p0, setP0, t('frame.sync.passCurrent'), 'current-password')}
+            {what !== 'remove' && field(p1, setP1, t('frame.sync.passNew'))}
+            {what !== 'remove' && field(p2, setP2, t('frame.sync.passAgain'))}
             {problem && <p class="fr-error" role="alert">{problem}</p>}
             <div class="fr-toolbar">
-              <button type="submit" class="fr-btn fr-btn--primary" disabled={busy}>{busy ? t('frame.sync.passWorking') : t(what === 'change' ? 'frame.sync.passChangeGo' : 'frame.sync.passSetGo')}</button>
+              <button type="submit" class={what === 'remove' ? 'fr-btn' : 'fr-btn fr-btn--primary'} disabled={busy}>{busy ? t('frame.sync.passWorking') : t(`frame.sync.pass${what === 'change' ? 'Change' : what === 'remove' ? 'Remove' : 'Set'}Go`)}</button>
               <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
             </div>
           </form>

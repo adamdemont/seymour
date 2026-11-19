@@ -345,10 +345,15 @@ As proven in spike 2:
   unencrypted files, and once it's unlocked, it encrypts its own files again too.
 - **Where it's set** (R14 step 2): Settings → Sync and devices → Passphrase sets or
   changes it, and a device that finds the library locked asks for it there, once.
-  **Removing it isn't offered yet:** a device holding the key keeps refusing unencrypted
-  files even when `library.json` stops saying it's locked, so a person with access to the
-  folder can't switch the encryption off. Removing it needs proof that only a device
-  holding the key can make.
+- **Removing it** (R14 step 3) asks for the current passphrase, then writes `library.json`
+  without the wrapped key and with `unlocked`: a fixed text naming the library and the key
+  id, sealed with the key (sync/codec.js `removalProof`). A device holding the key keeps
+  refusing unencrypted files while `library.json` doesn't say it's locked, unless that
+  proof opens with its key and names the key id it holds; then it carries on without
+  asking, writes its own files again without encryption (its encrypted snapshots removed,
+  a fresh one written), and keeps the old key only to read files still encrypted with
+  it. So a person with access to the folder can't switch the encryption off, and an old
+  proof can't unlock a library locked again since with a new key.
 
 ## Removing a device
 
@@ -368,6 +373,13 @@ R14 step 3 (Settings → Sync and devices → Devices):
 - **Removed devices don't hold the library back:** like a device away more than 90 days,
   they don't count for the library's horizon or for cleaning up logs, once their log has
   been applied here.
+- **Disconnect's choices:** keep everything; clear what came from other devices (the
+  library replaced with an empty one, carrying over what's this device's alone as when a
+  snapshot loads, so its changes not yet sent stay); or clear everything Seymour keeps on
+  this device (the library and its pool, the encrypted store, remembered folders,
+  downloads, the app's offline copy; every tab starts afresh). Also delete Seymour's
+  folder removes `library.json` first, so every other device stops at its next sync
+  (`gone`, keeping its copy), then every other file.
 - **Copy to my other devices** sends this device's own settings and layouts (views,
   columns, Home, the panel, the theme, the opening screen) once, as the synced setting
   `device.shared`; each other device takes it the first time it arrives. What's about one

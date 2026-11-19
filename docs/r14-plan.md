@@ -111,3 +111,10 @@ back; the Google Drive permission; Box's broader one).
   settings and layouts once. Device-only mode is the setting under the cards, as built in
   step 1. Disconnect's other two choices, deleting the cloud folder and Remove the
   passphrase (with its proof, decided November 19) are the second part.
+- **Step 3, second part** (November 19): Disconnect opens a sheet with round 6's three
+  choices (keep everything; clear what came from other devices; clear everything on this
+  device, asked once more) and Also delete Seymour's folder, which stops the other devices
+  too. Remove the passphrase asks for the current one and leaves a proof made with the
+  key, which the other devices check before carrying on without asking (docs/sync.md,
+  "Encryption"). Privacy's Clear all data and Remove Seymour's folder from my cloud use
+  the same pieces in step 5.

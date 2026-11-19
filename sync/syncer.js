@@ -111,6 +111,7 @@ export const LIMITS = {
  * @property {(horizon: string) => boolean} prune
  * @property {(before: string) => number} restamp
  * @property {(info: any) => Promise<CryptoKey | null>} libraryKey
+ * @property {(info: any) => Promise<CryptoKey | null>} [oldLibraryKey] the key a library was locked with before its passphrase was removed: its files from then still open with it
  * @property {() => { vector: Record<string, number>, horizon: string, schema: number, bytes: number, pages: () => AsyncIterable<Uint8Array>, close: () => void } | null} snapshotOut
  * @property {(bytes: AsyncIterable<Uint8Array>) => Promise<string>} snapshotIn
  * @property {(name: string, about?: { before?: string }) => { kept: number, restamped: number }} replaceLibrary
@@ -163,6 +164,8 @@ export class Syncer {
     this.deviceId = replica.deviceId;
     /** @type {CryptoKey | null} the library's key, in a locked library */
     this.key = null;
+    /** @type {CryptoKey | null} the key it was locked with, once its passphrase was removed: older files still open with it */
+    this.oldKey = null;
     /** @type {any} library.json, read at the first sync and every few after */
     this.info = null;
     this.recheck = true;
@@ -195,9 +198,11 @@ export class Syncer {
     if (!this.recheck && this.info && this.syncs % LIMITS.devicesEvery !== 0) return;
     const found = await readLibraryFile(this.folder);
     if (!found && this.info && !this.recheck) return; // a sync app replacing it this moment: as it was
+    if (!found) throw new LibraryRefused('gone', 'the library was deleted from the folder');
     const info = checkLibrary(found, { locked: true });
     if (info.id !== this.libraryId) throw new LibraryRefused('other-library', 'the folder holds another library now');
     this.key = await this.replica.libraryKey(info);
+    this.oldKey = this.key ? null : (await this.replica.oldLibraryKey?.(info)) ?? null;
     this.info = info;
     this.recheck = false;
   }
@@ -277,7 +282,7 @@ export class Syncer {
       if (!s.path || !s.vectorPath || this.badSnapshots.has(s.path)) continue;
       if (!this.vectors.has(s.vectorPath)) {
         try {
-          const { header, body } = await decodeFile(await this.folder.read(s.vectorPath), this.key);
+          const { header, body } = await this.decode(await this.folder.read(s.vectorPath));
           if (header.kind !== 'vector' || header.library !== this.libraryId || header.device !== s.device || header.stamp !== s.stamp || !body?.vector) throw new DamagedFile(`${s.vectorPath} doesn't match its name`);
           this.vectors.set(s.vectorPath, body);
         } catch (e) {
@@ -335,7 +340,7 @@ export class Syncer {
         const known = this.refused.get(file.path);
         if (known) { progress.stopped.push(known); stopped = true; break; }
         try {
-          const { header, body } = await decodeFile(await download(file.path), this.key);
+          const { header, body } = await this.decode(await download(file.path));
           if (header.kind !== 'log' || header.library !== this.libraryId || header.device !== device || header.first !== file.first
             || header.last !== file.last || !Array.isArray(body)) {
             throw new DamagedFile(`${file.path} doesn't match its name`);
@@ -439,7 +444,7 @@ export class Syncer {
       const { header, bytes } = await decodeStream(source);
       if (header.kind !== 'snapshot' || header.library !== this.libraryId || header.device !== s.device || header.stamp !== s.stamp) throw new DamagedFile(`${path} doesn't match its name`);
       if (Number(header.schema) > this.replica.schema()) throw new NewerVersion(`a snapshot of library format ${header.schema}`);
-      const file = await this.replica.snapshotIn(bytes(this.key));
+      const file = await this.replica.snapshotIn(bytes(!this.key && this.oldKey && header.encryption === 'aes-256-gcm-stream' ? this.oldKey : this.key));
       const { kept } = this.replica.replaceLibrary(file, { before: this.prunedPoint() });
       progress.loaded = { path, kept, reload: reload !== false, synced: reload || 0 };
       for (const t of ['Items', 'Feeds']) progress.tables.add(t);
@@ -491,6 +496,7 @@ export class Syncer {
     this.horizon = this.ownHorizon(listing);
     this.replica.prune(this.libraryHorizon());
     if (this.key && this.replica.state('encryptedFor') !== this.info?.encryption?.keyId) await this.encryptOwnFiles(listing);
+    else if (!this.key && this.oldKey && this.replica.state('encryptedFor')) await this.decryptOwnFiles(listing);
     let vectors = await this.snapshotVectors(listing);
     if (this.replica.state('snapshotWanted') || this.snapshotDue(listing, vectors)) {
       const made = await this.writeSnapshot();
@@ -678,6 +684,42 @@ export class Syncer {
   }
 
   /**
+   * Once a library's passphrase is removed, each device writes its own encrypted log files
+   * again without encryption, and removes its encrypted snapshots, writing a fresh one.
+   * @param {Listing} listing
+   */
+  async decryptOwnFiles(listing) {
+    for (const f of listing.logs.get(this.deviceId) ?? []) {
+      const bytes = await this.folder.read(f.path);
+      if (readHeader(bytes).header.encryption === 'none') continue;
+      const { body } = await decodeFile(bytes, this.oldKey);
+      await this.folder.write(f.path, await encodeFile({ kind: 'log', library: this.libraryId, device: this.deviceId, first: f.first, last: f.last }, body, null));
+    }
+    for (const s of listing.snapshots.filter((x) => x.device === this.deviceId)) {
+      let plain = false;
+      try { plain = !!s.vectorPath && readHeader(await this.folder.read(s.vectorPath)).header.encryption === 'none'; } catch (e) { if (/** @type {any} */ (e)?.status !== 404 && name(e) !== 'DamagedFile') throw e; }
+      if (plain) continue;
+      if (s.vectorPath) await this.folder.remove(s.vectorPath);
+      if (s.path) await this.folder.remove(s.path);
+      listing.snapshots = listing.snapshots.filter((x) => x !== s);
+      this.replica.setState('snapshotWanted', 1);
+    }
+    this.replica.setState('encryptedFor', null);
+    await this.writeDeviceInfo({ force: true });
+  }
+
+  /**
+   * A file in the folder, read: with the library's key in a locked library; without one
+   * otherwise, except a file still encrypted with the key the library had before its
+   * passphrase was removed (nobody without that key could have written one).
+   * @param {Uint8Array} bytes
+   */
+  decode(bytes) {
+    if (!this.key && this.oldKey && readHeader(bytes).header.encryption === 'aes-256-gcm') return decodeFile(bytes, this.oldKey);
+    return decodeFile(bytes, this.key);
+  }
+
+  /**
    * Merges this device's small log files into larger ones, up to 5,000 numbers each.
    * Only files that follow on from each other are merged, so a file a late listing hid
    * can never end up inside a merged one without its changes. A device that already
@@ -708,7 +750,7 @@ export class Syncer {
       const last = Math.max(...g.map((f) => f.last));
       /** @type {unknown[]} */ const changes = [];
       for (const f of g) {
-        const { header, body } = await decodeFile(await this.folder.read(f.path), this.key);
+        const { header, body } = await this.decode(await this.folder.read(f.path));
         if (header.kind !== 'log' || header.device !== this.deviceId || header.library !== this.libraryId || !Array.isArray(body)) throw new DamagedFile(`${f.path} doesn't match its name`);
         changes.push(...body);
       }
@@ -757,7 +799,7 @@ export class Syncer {
   /** Another device's file, or null if it can't be read. @param {string} device */
   async deviceInfo(device) {
     try {
-      const { header, body } = await decodeFile(await this.folder.read(`devices/${device}.json`), this.key);
+      const { header, body } = await this.decode(await this.folder.read(`devices/${device}.json`));
       return header.kind === 'device' && header.device === device && header.library === this.libraryId ? body : null;
     } catch (e) {
       if (name(e) === 'WrongPassphrase') this.recheck = true;

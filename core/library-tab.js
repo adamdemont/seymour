@@ -398,4 +398,12 @@ export class Library {
   syncUnlock(/** @type {string} */ passphrase) { return this.request('syncUnlock', { passphrase }, { write: true }); }
   /** Changes the passphrase: the current one, then the new. */
   syncChangePassphrase(/** @type {string} */ current, /** @type {string} */ next) { return this.request('syncChangePassphrase', { current, next }, { write: true }); }
+  /** Deletes the library's files from the cloud it syncs with: every other device stops too. */
+  syncDeleteFolder() { return this.request('syncDeleteFolder', {}, { write: true }); }
+  /** Clears what came from syncing, keeping what was made here and not yet sent; once disconnected. */
+  clearSynced() { return this.request('clearSynced', {}, { write: true }); }
+  /** Clears the whole library from this device (the page clears the rest and reloads). */
+  wipe() { return this.request('wipe', {}, { write: true }); }
+  /** Removes the passphrase, with the current one: files are written again without it; other devices carry on. */
+  syncRemovePassphrase(/** @type {string} */ current) { return this.request('syncRemovePassphrase', { current }, { write: true }); }
 }
