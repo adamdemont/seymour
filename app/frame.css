@@ -1073,3 +1073,15 @@ button.fr-link { min-height: 24px; }
 .fr-status__sync.is-trouble { background: var(--warn); }
 .fr-catfilter { margin: 0 0 12px; }
 .fr-catfilter .fr-icon { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------------ Add forms as overlays */
+.fr-formsheet { width: min(720px, calc(100vw - 24px)); }
+.fr-formsheet__form { display: flex; flex-direction: column; max-height: inherit; }
+.fr-formsheet__body { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 16px; overflow-y: auto; }
+.fr-formfield { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.fr-formfield.is-wide { grid-column: 1 / -1; }
+.fr-formfield .fr-input, .fr-formfield .fr-select, .fr-formfield textarea { width: 100%; max-width: none; box-sizing: border-box; }
+.fr-formfield textarea { min-height: 120px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); padding: 10px 12px; background: var(--canvas); color: var(--ink); font: inherit; resize: vertical; }
+.fr-formfield--check { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.fr-formsheet__foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 16px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
+.fr-formsheet__grow { flex: 1; }

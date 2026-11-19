@@ -12,13 +12,13 @@ import { pref, setPref } from '../prefs.js';
 import { href, navigate } from '../router.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { addForm } from '../AddForms.jsx';
 import { days, dueWords, dayStart, dayValue } from '../tasks.js';
 
 const DAY = 86_400_000;
 const VIEWS = ['table', 'cards'];
 export const projectPath = (/** @type {string} */ key) => `/projects/${encodeURIComponent(key)}`;
-/** The colors a project can take (the panel's category colors). */
-export const PROJECT_COLORS = ['#d9534f', '#e8833a', '#d4a72c', '#4f9d5d', '#2f8f8f', '#3b7dd8', '#7a5cc8', '#b05595', '#7d8590'];
+export { PROJECT_COLORS } from '../tasks.js';
 
 /**
  * How a project is doing (4.2.2): overdue (its due date or a task's has passed), at risk
@@ -51,61 +51,6 @@ export function Progress({ pct, label }) {
   );
 }
 
-/** Add Project: a name, or a template with its questions. @param {{ onDone: (key: string) => void }} props */
-function AddProject({ onDone }) {
-  const templates = /** @type {any[]} */ (useQuery('projects.templates').result.value ?? []);
-  const [name, setName] = useState('');
-  const [tpl, setTpl] = useState('');
-  const [answers, setAnswers] = useState(/** @type {Record<string, string>} */ ({}));
-  const [start, setStart] = useState(dayValue(Date.now()));
-  const chosen = templates.find((x) => x.key === tpl) ?? null;
-  const asks = chosen ? store.placeholdersOf(chosen) : [];
-  const add = async (/** @type {Event} */ e) => {
-    e.preventDefault();
-    const now = Date.now();
-    if (chosen) {
-      if (asks.some((k) => !answers[k]?.trim())) return;
-      const made = store.useTemplate(chosen, Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, v.trim()])), dayStart(start) ?? days().today, now);
-      await library.change(made.changes);
-      onDone(made.key);
-      return;
-    }
-    if (!name.trim()) return;
-    const made = store.addProject({ name, now });
-    await library.change(made.changes);
-    setName('');
-    onDone(made.key);
-  };
-  return (
-    <form class="fr-setcard fr-project-add" onSubmit={add} aria-labelledby="fr-project-add">
-      <h2 class="fr-setcard__title" id="fr-project-add">{t('frame.projects.add')}</h2>
-      <div class="fr-addform">
-        {!chosen && <input class="fr-input" type="text" value={name} placeholder={t('frame.projects.namePlaceholder')} aria-label={t('frame.projects.name')}
-          onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />}
-        {templates.length > 0 && (
-          <select class="fr-select" value={tpl} aria-label={t('frame.projects.fromTemplate')} onChange={(e) => { setTpl(/** @type {HTMLSelectElement} */ (e.currentTarget).value); setAnswers({}); }}>
-            <option value="">{t('frame.projects.noTemplate')}</option>
-            {templates.map((x) => <option key={x.key} value={x.key}>{t('frame.projects.templateNamed', { name: x.name })}</option>)}
-          </select>
-        )}
-        <button type="submit" class="fr-btn fr-btn--primary" disabled={chosen ? asks.some((k) => !answers[k]?.trim()) : !name.trim()}><Icon name="plus" />{t('frame.projects.addButton')}</button>
-      </div>
-      {chosen && (
-        <div class="fr-project-asks">
-          {asks.map((k) => (
-            <label key={k} class="fr-setrow"><span class="fr-setrow__label">{k}</span>
-              <input class="fr-input" type="text" value={answers[k] ?? ''} onInput={(e) => setAnswers({ ...answers, [k]: /** @type {HTMLInputElement} */ (e.currentTarget).value })} />
-            </label>
-          ))}
-          <label class="fr-setrow"><span class="fr-setrow__label">{t('frame.projects.startsOn')}</span>
-            <input class="fr-input" type="date" value={start} onChange={(e) => setStart(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-          </label>
-        </div>
-      )}
-    </form>
-  );
-}
-
 export function ProjectsScreen() {
   const at = days();
   const [archived, setArchived] = useState(false);
@@ -128,8 +73,8 @@ export function ProjectsScreen() {
   const health = (/** @type {any} */ p) => { const h = healthOf(p, at); return h ? <span class={`fr-badge fr-health-${h}`}>{t(`frame.projects.health.${h}`)}</span> : null; };
   return (
     <div class="fr-screen fr-projects">
-      <ScreenHead title={t('frame.section.projects')} sub={sub} />
-      <AddProject onDone={(key) => navigate(projectPath(key))} />
+      <ScreenHead title={t('frame.section.projects')} sub={sub}
+        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'project'; }}><Icon name="plus" />{t('frame.form.newProject')}</button>} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

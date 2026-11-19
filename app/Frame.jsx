@@ -17,6 +17,7 @@ import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
+import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
@@ -219,6 +220,7 @@ export function Frame() {
       <TabBar />
       <AddSheet />
       <HelpSheet />
+      <AddForms />
       <Toast />
     </div>
   );

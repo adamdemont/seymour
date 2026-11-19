@@ -2593,8 +2593,9 @@ test('Tasks quick add, repeats and reminders: plain words to chips, a custom rep
 test('Projects: added, its page with sections, defaults, a parent, progress rolled up; the Board and Calendar; a template with its question; Convert to project; Delete with Undo', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/projects');
   await page.waitForSelector('.fr-empty__title:has-text("No projects yet")');
-  await page.fill('.fr-project-add input[aria-label="The project’s name"]', 'Home lab');
-  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.fill('dialog[open] label:has-text("The project’s name") input', 'Home lab');
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page .fr-task-page__title');
   // Sections, a default tag and priority, then tasks into them.
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTag({ name: 'nas', now: NOW }).changes);
@@ -2622,8 +2623,9 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   // A project inside it: its progress rolls up.
   const homeLab = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.fill('.fr-project-add input[aria-label="The project’s name"]', 'NAS rebuild');
-  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.fill('dialog[open] label:has-text("The project’s name") input', 'NAS rebuild');
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page input[value="NAS rebuild"], .fr-project-page .fr-task-page__title');
   await page.selectOption('select[aria-labelledby="fr-project-parent"]', { label: 'Home lab' });
   await page.waitForSelector('a:has-text("Part of Home lab")');
@@ -2646,9 +2648,10 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await page.locator('button', { hasText: 'Save as a template' }).click();
   await page.waitForSelector('[role="status"]:has-text("as a template")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.selectOption('select[aria-label="From a template"]', { label: 'From the template Lab at {place}' });
-  await page.fill('.fr-project-asks input[type="text"]', 'the cabin');
-  await page.locator('.fr-project-add button[type="submit"]').click();
+  await page.locator('.fr-head button', { hasText: 'New project' }).click();
+  await page.locator('dialog[open] label:has-text("From a template") select').selectOption({ label: 'From the template Lab at {place}' });
+  await page.fill('dialog[open] label:has-text("place") input', 'the cabin');
+  await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Label the cables")');
   assert.equal(await page.inputValue('.fr-task-page__title'), 'Lab at the cabin');
   assert.deepEqual(await entries(page, '.fr-project-page .fr-chip'), ['Backups', 'Network']);
@@ -3386,7 +3389,7 @@ test('People and Context: Same person? for a name in two places, a person\'s pag
   await context.close();
 });
 
-test('Journal: a first entry written, linked and tagged, in the timeline with On this day, searched, Drafts, the Calendar to a day, the Table; an empty entry goes; Trash and Undo', { skip, timeout: 150_000 }, async () => {
+test('Journal: a first entry written, linked and tagged, in the timeline with On this day, searched, Drafts, the Calendar to a day, the Table; an entry closed unsaved keeps its words until Clear; Trash and Undo', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/journal');
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
@@ -3394,12 +3397,14 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await lib('change', seed.changes);
   // Empty: the first entry.
   await page.waitForSelector('.fr-empty:has-text("Nothing written yet")');
+  // The new entry form: a title, its text and Draft, saved; then opened from the toast.
   await page.locator('.fr-empty button', { hasText: 'Write your first entry' }).click();
+  await page.fill('dialog[open] label:has-text("Title (optional)") input', 'Seed swap');
+  await page.fill('dialog[open] label:has-text("Text") textarea', 'The kids loved the **puppets**.\n\n- seeds\n- soup');
+  await page.locator('dialog[open] label:has-text("Status") select').selectOption('Draft');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.locator('.fr-toast button', { hasText: 'Open' }).click();
   await page.waitForSelector('.fr-jpage');
-  await page.locator('input[aria-label="Title (optional)"]').fill('Seed swap');
-  await page.locator('.fr-jpage input[aria-label="Title (optional)"]').press('Enter');
-  await page.locator('textarea[aria-labelledby="fr-jentry-text"]').fill('The kids loved the **puppets**.\n\n- seeds\n- soup');
-  await page.locator('.fr-jpage [role="radio"]', { hasText: 'Draft' }).click();
   await page.locator('.fr-jpage [role="radio"]', { hasText: 'Preview' }).click();
   await page.waitForSelector('.fr-jbody__preview strong:has-text("puppets")');
   await page.locator('.fr-jpage [role="radio"]', { hasText: 'Write' }).click();
@@ -3445,10 +3450,16 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await page.locator('.fr-jtable th button', { hasText: 'Words' }).click();
   await page.waitForFunction(() => document.querySelector('.fr-jtable tbody tr th')?.textContent === 'Seed swap');
   await page.locator('[role="radio"]', { hasText: 'Timeline' }).click();
-  // A new entry left empty goes.
+  // A new entry closed by a click outside keeps what was typed, and makes nothing; Clear empties it.
   await page.locator('.fr-head button', { hasText: 'New entry' }).click();
-  await page.waitForSelector('.fr-jpage');
-  await go('/journal');
+  await page.fill('dialog[open] label:has-text("Title (optional)") input', 'Half a thought');
+  await page.mouse.click(5, 5);
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await page.locator('.fr-head button', { hasText: 'New entry' }).click();
+  assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), 'Half a thought');
+  await page.locator('dialog[open] button', { hasText: 'Clear' }).click();
+  assert.equal(await page.inputValue('dialog[open] label:has-text("Title (optional)") input'), '');
+  await page.keyboard.press('Escape');
   await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.counts', {})).total === 2);
   // Move to Trash, and Undo.
   await page.locator('.fr-jentry__open', { hasText: 'Seed swap' }).click();
@@ -4224,6 +4235,61 @@ test('A category under a section keeps the list to it, subcategories included, w
   await page.goto(`${served.origin}/events?cat=${encodeURIComponent(seed.keys.hobbies)}`);
   await page.waitForSelector('.fr-head__title:has-text("Events · Hobbies")');
   assert.equal(await page.locator('text=Star party').count(), 0, 'not filed under Hobbies');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('The new task form: every detail at once over the list; a click outside keeps what was typed until Add or Clear; Details carries on from the quick box', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks', { bypassCSP: true });
+  const hobbies = store.addCategory({ name: 'Hobbies', now: NOW });
+  const lab = store.addProject({ name: 'Home lab', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...hobbies.changes, ...lab.changes]);
+  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  const field = (/** @type {string} */ label, el = 'input') => page.locator(`dialog[open] label:has-text("${label}") ${el}`).first();
+  await field('Title').fill('Replace the UPS battery');
+  await field('Project', 'select').selectOption({ label: 'Home lab' });
+  await field('Priority', 'select').selectOption({ label: 'High' });
+  // Closed by a click outside: nothing is added, and it's all still there.
+  await page.mouse.click(5, 5);
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  assert.equal(await page.locator('.fr-rows a, .fr-task-table tbody tr', { hasText: 'Replace the UPS battery' }).count(), 0, 'nothing added');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('.fr-head button', { hasText: 'New task' }).click();
+  assert.equal(await field('Title').inputValue(), 'Replace the UPS battery', 'kept through a reload too');
+  const d = new Date(Date.now() + 3 * 86_400_000);
+  await field('Due', 'input[type="date"]').fill(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+  await field('Estimate', 'select').selectOption({ label: '30 minutes' });
+  await field('Repeats', 'select').selectOption({ label: 'Every month' });
+  await field('Tags').fill('homelab, power');
+  await field('Notes', 'textarea').fill('The 1500 VA one in the closet.');
+  await page.locator('dialog[open] button[type="submit"]').click();
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await page.waitForSelector('.fr-toast:has-text("Added “Replace the UPS battery”")');
+  await page.locator('.fr-toast button', { hasText: 'Open' }).click();
+  await page.waitForSelector('.fr-task-page__title');
+  const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
+  const x = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }), key);
+  assert.deepEqual([x.title, x.priority, x.estimate, x.project, x.repeat, x.notes, x.tags], ['Replace the UPS battery', 3, 30, 'Home lab', 'FREQ=MONTHLY', 'The 1500 VA one in the closet.', 'homelab, power']);
+  // Added, the form is empty again; Details carries the quick box's words into it.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.fill('input[aria-label="A new task"]', 'Call the library tomorrow !high');
+  await page.locator('.fr-task-new button', { hasText: 'Details…' }).click();
+  assert.equal(await field('Title').inputValue(), 'Call the library');
+  assert.equal(await field('Priority', 'select').inputValue(), '3');
+  assert.ok(await field('Due', 'input[type="date"]').inputValue(), 'tomorrow, as a date');
+  await page.locator('dialog[open] button', { hasText: 'Clear' }).click();
+  assert.equal(await field('Title').inputValue(), '');
+  await page.keyboard.press('Escape');
+  // Each form passes the accessibility checks.
+  for (const [path, button] of [['/tasks', 'New task'], ['/projects', 'New project'], ['/journal', 'New entry']]) {
+    await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+    await page.locator('.fr-head button', { hasText: button }).click();
+    await page.waitForSelector('dialog[open] .fr-formsheet__foot');
+    await page.addScriptTag({ content: AXE });
+    const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));
+    assert.deepEqual(r.violations.map((/** @type {any} */ v) => `${button}: ${v.id} ${v.nodes.slice(0, 2).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+    await page.keyboard.press('Escape');
+  }
   assert.deepEqual(errors, []);
   await context.close();
 });
