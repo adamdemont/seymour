@@ -15,7 +15,7 @@ import { V2 } from '../db/v2/profile.js';
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
 import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof, encodeStream, decodeStream } from '../sync/codec.js';
-import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
+import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused, takeOverLibrary } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -991,7 +991,7 @@ export class LibraryOps {
       if (fresh) {
         // As a device that never synced: nothing sent, nothing applied from anyone, and the
         // first library it connects to gets a snapshot of what it has (no log holds it).
-        next.exec("DELETE FROM SyncState WHERE Key IN ('sentSeq', 'syncLibrary', 'published', 'encryptedFor', 'unlockedFrom', 'syncDevices', 'removedBy')");
+        next.exec("DELETE FROM SyncState WHERE Key IN ('sentSeq', 'syncLibrary', 'published', 'encryptedFor', 'unlockedFrom', 'syncDevices', 'removedBy', 'awaitingRestore', 'restoring')");
         next.exec('DELETE FROM SyncApplied');
         set('snapshotWanted', 1);
       }
@@ -1151,7 +1151,13 @@ export class LibraryOps {
         this.setState('syncLibrary', info.id);
         this.setState('syncFolder', JSON.stringify(config));
         if (unlocked) this.setState('keyId', unlocked.keyId);
-        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked', 'removedBy', 'unlockedFrom')");
+        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked', 'removedBy', 'unlockedFrom', 'restoring')");
+        // The library's epoch (docs/sync.md, "Restoring a backup"): a device back in a library
+        // restored since it last synced there starts again from the restored one. ('epoch'
+        // outlives Disconnect for this.)
+        const epoch = Number(info.epoch) || 0;
+        if (before === info.id && this.hasSynced() && epoch > Number(this.state('epoch') ?? 0)) this.restartEpoch(epoch, info.restored ?? null);
+        else { this.setState('epoch', epoch); this.db.exec("DELETE FROM SyncState WHERE Key = 'awaitingRestore'"); }
         this.log.event('sync.connected', { provider, library: name });
       });
       this.syncer = null;
@@ -1185,7 +1191,7 @@ export class LibraryOps {
     }
     this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom', 'awaitingRestore', 'restoring')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.event('sync.disconnected', { provider: config.provider, kept: 'kept' });
     });
@@ -1242,14 +1248,28 @@ export class LibraryOps {
    * Replaces this library with a backup: checked first, whole, as a snapshot is
    * (db/file-check.js: exactly a Seymour library, or nothing changes), then put in place in
    * one step, keeping what's this device's alone (its Logs, settings, offline copies of
-   * what's still there). Not while it syncs: replacing a synced library is the cloud's
-   * question (step 4's second part). What was made here since is gone; this device starts
-   * again as one that never synced, so connecting it later starts a new library from the
-   * restored one, or joins one already there.
-   * @param {Blob} file
+   * what's still there). What was made here since is gone. On a device that doesn't sync,
+   * it starts again as one that never synced, so connecting it later starts a new library
+   * from the restored one, or joins one already there. On one that syncs, the place is
+   * needed: the cloud's library becomes the restored one, on every device (restoreHere).
+   * @param {Blob} file @param {import('../sync/folder.js').Place | null} [place] where the library syncs, if it does
    */
-  async restoreBackup(file) {
-    if (this.syncConfig()) return { applied: false, tables: [], error: { code: 'connected', detail: '' } };
+  async restoreBackup(file, place = null) {
+    const config = this.syncConfig();
+    if (config) {
+      if (!place) return { applied: false, tables: [], error: { code: 'connected', detail: '' } };
+      return this.withLibrary(place, (folder, info) => this.restoreHere(file, { folder, info, config }));
+    }
+    return this.restoreHere(file);
+  }
+
+  /**
+   * Restore's work: the file checked and put in place; then, for a library that syncs, the
+   * cloud's library becomes the restored one, one epoch on (sync/syncer.js takeOverLibrary),
+   * and every other device starts again from it at its next sync.
+   * @param {Blob} file @param {{ folder: import('../sync/folder.js').LibraryFolder, info: any, config: any }} [cloud]
+   */
+  async restoreHere(file, cloud) {
     try {
       const { header, bytes } = await decodeStream(chunksOf(file));
       if (header.kind !== 'backup' || header.app !== 'Seymour') throw new DamagedFile('not a Seymour backup');
@@ -1258,14 +1278,60 @@ export class LibraryOps {
       this.replaceLibrary(name, { fresh: true });
       this.buildSearchSoon();
       this.log.event('backup.restored', { made: Number(header.made) || 0, device: String(header.device ?? '') });
+      if (cloud) {
+        const epoch = (Number(cloud.info.epoch) || 0) + 1;
+        this.tx(() => { this.setState('restoring', epoch); this.setState('epoch', epoch); this.setState('syncLibrary', cloud.config.libraryId); });
+        this.syncer = null;
+        // If the cloud can't be told now, the next sync tells it (Syncer.prepare).
+        await this.finishRestore(cloud.folder, cloud.info, epoch).catch(() => {});
+      }
       const tables = this.db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'").map(String);
-      return { applied: true, tables };
+      return { applied: true, tables, everywhere: Boolean(cloud) };
     } catch (e) {
       if (this.closed) return { applied: false, tables: [] };
       const err = /** @type {any} */ (e);
       const code = err?.name === 'NewerVersion' ? 'newer-backup' : err?.name === 'DamagedFile' || err?.name === 'WrongPassphrase' ? 'damaged-backup' : 'unreadable';
       return { applied: false, tables: [], error: { code, detail: String(err?.message ?? err).slice(0, 300) } };
     }
+  }
+
+  /**
+   * Tells the cloud this device restored a backup on every device: library.json one epoch
+   * on, the old files gone, every device's removals kept here so a removed device stays
+   * removed. Then this device's next sync writes the restored library's snapshot.
+   * @param {import('../sync/folder.js').LibraryFolder} folder @param {any} info @param {number} epoch
+   */
+  async finishRestore(folder, info, epoch) {
+    const config = this.syncConfig();
+    const key = info.encryption ? await this.libraryKey(info) : null;
+    const removes = await takeOverLibrary(folder, info, epoch, { device: config?.deviceName ?? '', at: this.now(), key });
+    this.ensureOpen();
+    this.tx(() => {
+      const mine = parse(this.state('removedDevices')) ?? {};
+      for (const [d, at] of Object.entries(removes)) if (d !== this.deviceId && Number(at) > Number(mine[d] ?? 0)) mine[d] = Number(at);
+      this.setState('removedDevices', JSON.stringify(mine));
+      this.setState('snapshotWanted', 1);
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('restoring', 'syncDevices')");
+      this.log.event('sync.restored-everywhere', { epoch });
+    });
+  }
+
+  /**
+   * Another device restored a backup on every device: what this device hadn't sent is gone
+   * and it forgets where it was in the old library; it waits for the restored library's
+   * snapshot and starts from it (sync/syncer.js restartEpoch).
+   * @param {number} epoch @param {any} restored who restored it, and when
+   */
+  restartEpoch(epoch, restored) {
+    this.tx(() => {
+      this.db.exec('DELETE FROM SyncOutbox');
+      this.db.exec("DELETE FROM sqlite_sequence WHERE name = 'SyncOutbox'");
+      this.db.exec('DELETE FROM SyncApplied');
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('sentSeq', 'published', 'snapshotWanted', 'syncDevices', 'restoring')");
+      this.setState('epoch', epoch);
+      this.setState('awaitingRestore', 1);
+      this.log.event('sync.restored-elsewhere', { device: String(restored?.device ?? '') || 'Another device' });
+    });
   }
 
   /* ------------------------------------------------------------------ Disconnect's choices (prototype round 6) */
@@ -1342,7 +1408,7 @@ export class LibraryOps {
   removedHere(config, by) {
     this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices', 'unlockedFrom', 'awaitingRestore', 'restoring')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.problem('sync.removed', { device: by || 'Another device' }, { detail: config.where });
       this.setState('removedBy', JSON.stringify({ by, at: this.now(), provider: config.provider }));
@@ -1565,7 +1631,7 @@ export class LibraryOps {
       for (const t of this.db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'")) tables.add(String(t));
       this.buildSearchSoon();
     }
-    return { applied: true, tables: [...tables], sent: progress.sent, received: progress.received, stopped: progress.stopped.length, error, loaded: !!progress.loaded };
+    return { applied: true, tables: [...tables], sent: progress.sent, received: progress.received, stopped: progress.stopped.length, error, loaded: !!progress.loaded, restartedBy: progress.restartedBy };
   }
 
   /* ------------------------------------------------------------------ about this library */

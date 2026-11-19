@@ -242,6 +242,8 @@ code there.
 | --- | --- | --- | --- |
 | `backup.made` | Normal | Made a backup of the whole library (18 MB) | Each its own entry |
 | `backup.restored` | Normal | Restored the library from a backup made on Pixel | Each its own entry |
+| `sync.restored-everywhere` | Normal | Restored the library on every device; the others start again from it at their next sync | Each its own entry |
+| `sync.restored-elsewhere` | Normal | Pixel restored the library from a backup; this device starts again from it | Each its own entry |
 | `sync.synced` | Normal | Synced with Dropbox: sent 212 changes, received 37 changes | Join one entry within 60 minutes |
 | `sync.connected` | Normal | Connected to Dropbox, library "Personal" | Each its own entry |
 | `sync.disconnected` | Normal | Disconnected from Dropbox; this device's copy was kept | Each its own entry |

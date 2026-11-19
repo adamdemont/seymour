@@ -2,7 +2,8 @@
 // as one file, Back up now and Restore, with Last backup. Back up now makes the file
 // first and shows what's in it, then Download saves it. Restore shows what's in the file
 // chosen before anything changes; the library is replaced only once the whole file checks
-// out. A device that syncs disconnects first for now (Restore on every device is next).
+// out. On a device that syncs, Restore replaces the library on every device: the others
+// start again from it at their next sync (docs/sync.md, "Restoring a backup").
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -10,7 +11,7 @@ import { when, formatDate } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { library, useQuery } from './library.js';
-import { useSync } from './sync.js';
+import { useSync, syncNow } from './sync.js';
 import { sizeWords } from './sizes.js';
 
 /** "Seymour backup 2026-11-19.seymour" @param {number} ms */
@@ -139,7 +140,8 @@ function RestoreSheet({ open, onClose }) {
     setBusy(false);
     if (!r?.applied) { setProblem(t(`frame.backup.error.${r?.error?.code ?? 'unreadable'}`)); return; }
     onClose();
-    say(t('frame.backup.restored'));
+    say(t(r.everywhere ? 'frame.backup.restoredEverywhere' : 'frame.backup.restored'));
+    if (r.everywhere) syncNow();
   };
   const day = peek ? formatDate({ month: 'long', day: 'numeric', year: new Date(peek.made).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }, new Date(peek.made)) : '';
   return (
@@ -149,18 +151,17 @@ function RestoreSheet({ open, onClose }) {
         <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={onClose}><Icon name="close" /></button>
       </div>
       <div class="fr-sheet__body">
-        {s.connected && <p>{t('frame.backup.syncsFirst', { place: t(`frame.sync.place.${s.folder.provider}`) })}</p>}
-        {!s.connected && peek && file && (
+        {peek && file && (
           <>
             <div class="fr-sync-there">
               <p class="fr-setrow__label">{file.name}</p>
               <p class="fr-hint">{[peek.device ? t('frame.backup.madeOn', { day, device: peek.device }) : t('frame.backup.made', { day }), countsLine(peek.counts)].join(' · ')}</p>
             </div>
-            <p>{t('frame.backup.replaces', { day })}</p>
+            <p>{s.connected ? <strong>{t('frame.backup.replacesEverywhere', { library: s.folder.library, day })}</strong> : t('frame.backup.replaces', { day })}</p>
             <p class="fr-hint">{t('frame.backup.checked')}</p>
           </>
         )}
-        {!s.connected && !peek && (
+        {!peek && (
           <>
             <p>{t('frame.backup.choose')}</p>
             <label class="fr-btn fr-btn--primary fr-file">{t('frame.backup.chooseFile')}<input type="file" accept=".seymour" onChange={choose} /></label>
@@ -168,7 +169,7 @@ function RestoreSheet({ open, onClose }) {
         )}
         {problem && <p class="fr-error" role="alert">{problem}</p>}
         <div class="fr-toolbar">
-          {peek && file && !s.connected && <button type="button" class="fr-btn fr-btn--danger" disabled={busy} onClick={go}>{busy ? t('frame.sync.passWorking') : t('frame.backup.replaceGo')}</button>}
+          {peek && file && <button type="button" class="fr-btn fr-btn--danger" disabled={busy} onClick={go}>{busy ? t('frame.sync.passWorking') : t(s.connected ? 'frame.backup.replaceEverywhere' : 'frame.backup.replaceGo')}</button>}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
         </div>
       </div>

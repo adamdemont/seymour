@@ -130,3 +130,8 @@ back; the Google Drive permission; Box's broader one).
   device at once is the second part. Found on the way: snapshots carried the query
   planner's statistics, which the file check refused, so a new device fell back to the
   logs; the check now drops them.
+- **Step 4, second part** (November 19): Restore on a device that syncs says every
+  device gets the restored library and what changed since is gone everywhere, then
+  Replace on every device. The library starts a new epoch (docs/sync.md, "Restoring a
+  backup"): library.json says so and the old files go; every device reads library.json at
+  every sync, starts again from the restored library's snapshot, and carries on.

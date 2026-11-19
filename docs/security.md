@@ -64,9 +64,6 @@ What was checked in November 2026, on the rebuilt app as it runs at seymourfeeds
 
 **Not in the rebuild yet** (the sections below describe them as designed):
 
-- **Restoring a backup on every device at once** (R14 step 4, second part): for now a
-  device that syncs disconnects first, then restores. Backups themselves are back
-  (Settings → Import and export → Backup), and sync since R14 step 1.
 - **The image proxy.** Pictures load straight from their sites with no referrer (see
   [Images](#images-the-image-proxy)).
 - **Your own API keys, chosen fonts, Podcasts' privacy-enhanced mode, crash reports,**

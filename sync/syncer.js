@@ -89,6 +89,7 @@ export const LIMITS = {
  * @property {{ path: string, kept: number, reload: boolean, synced: number } | null} loaded a snapshot this sync started from (synced: for a reload, when this device last synced before it fell behind)
  * @property {string | null} snapshot a snapshot this sync wrote
  * @property {number} removed files this sync removed
+ * @property {string | null} restartedBy another device restored the library on every device, and this one started again from it
  */
 /**
  * This device's library, as the syncer sees it (workers/library-ops.js).
@@ -115,10 +116,12 @@ export const LIMITS = {
  * @property {() => { vector: Record<string, number>, horizon: string, schema: number, bytes: number, pages: () => AsyncIterable<Uint8Array>, close: () => void } | null} snapshotOut
  * @property {(bytes: AsyncIterable<Uint8Array>) => Promise<string>} snapshotIn
  * @property {(name: string, about?: { before?: string }) => { kept: number, restamped: number }} replaceLibrary
+ * @property {(epoch: number, restored: any) => void} [restartEpoch] another device restored a backup on every device: this one starts the library again from it (docs/sync.md, "Restoring a backup")
+ * @property {(folder: LibraryFolder, info: any, epoch: number) => Promise<void>} [finishRestore] this device restored one: library.json says so and the old files go
  */
 
 /** @returns {Progress} */
-export const newProgress = () => ({ sent: 0, received: 0, tables: new Set(), stopped: [], clean: new Set(), loaded: null, snapshot: null, removed: 0 });
+export const newProgress = () => ({ sent: 0, received: 0, tables: new Set(), stopped: [], clean: new Set(), loaded: null, snapshot: null, removed: 0, restartedBy: /** @type {string | null} */ (null) });
 
 // Downloads files in the order they'll be needed, keeping a few under way ahead of the one
 // being applied. Files not asked for are never downloaded beyond that window.
@@ -166,7 +169,9 @@ export class Syncer {
     this.key = null;
     /** @type {CryptoKey | null} the key it was locked with, once its passphrase was removed: older files still open with it */
     this.oldKey = null;
-    /** @type {any} library.json, read at the first sync and every few after */
+    /** @type {string | null} who restored the library on every device, when this device just started again from it */
+    this.restartedBy = null;
+    /** @type {any} library.json, read at every sync */
     this.info = null;
     this.recheck = true;
     this.syncs = 0;
@@ -193,18 +198,61 @@ export class Syncer {
 
   /* ----------------------------------------------------------------- library.json */
 
-  /** Reads library.json when it's due: at the first sync, every few after, and when a file says the library's lock changed. */
+  /**
+   * Reads library.json at every sync: whether the library is locked, and its epoch, which
+   * goes up when a device restores a backup on every device (docs/sync.md, "Restoring a
+   * backup"). A newer epoch starts this device again from the restored library; an older
+   * one is a copy on its way (a sync app replacing the file), so things stay as they were.
+   */
   async prepare() {
-    if (!this.recheck && this.info && this.syncs % LIMITS.devicesEvery !== 0) return;
-    const found = await readLibraryFile(this.folder);
+    let found = await readLibraryFile(this.folder);
     if (!found && this.info && !this.recheck) return; // a sync app replacing it this moment: as it was
     if (!found) throw new LibraryRefused('gone', 'the library was deleted from the folder');
-    const info = checkLibrary(found, { locked: true });
+    let info = checkLibrary(found, { locked: true });
     if (info.id !== this.libraryId) throw new LibraryRefused('other-library', 'the folder holds another library now');
+    const restoring = Number(this.replica.state('restoring') ?? 0);
+    if (restoring && this.replica.finishRestore) {
+      // This device restored a backup and the cloud didn't hear of it yet: tell it now.
+      await this.replica.finishRestore(this.folder, info, restoring);
+      found = await readLibraryFile(this.folder);
+      info = checkLibrary(found, { locked: true });
+    }
+    const epoch = Number(info.epoch) || 0;
+    const mine = Number(this.replica.state('epoch') ?? 0);
+    if (epoch < mine && this.info) return;
     this.key = await this.replica.libraryKey(info);
     this.oldKey = this.key ? null : (await this.replica.oldLibraryKey?.(info)) ?? null;
     this.info = info;
     this.recheck = false;
+    if (epoch > mine && this.replica.restartEpoch) await this.restartEpoch(epoch, info.restored ?? null);
+  }
+
+  /**
+   * Another device restored a backup on every device: this one forgets where it was in the
+   * old library (what it hadn't sent is gone, as the Restore sheet says), removes the files
+   * it wrote there, and waits for the restored library's snapshot to start from.
+   * @param {number} epoch @param {any} restored
+   */
+  async restartEpoch(epoch, restored) {
+    const listing = await this.listing();
+    for (const f of listing.logs.get(this.deviceId) ?? []) await this.folder.remove(f.path).catch(() => {});
+    for (const s of listing.snapshots.filter((x) => x.device === this.deviceId)) {
+      if (s.vectorPath) await this.folder.remove(s.vectorPath).catch(() => {});
+      if (s.path) await this.folder.remove(s.path).catch(() => {});
+    }
+    await this.folder.remove(`devices/${this.deviceId}.json`).catch(() => {});
+    /** @type {any} */ (this.replica).restartEpoch(epoch, restored);
+    this.restartedBy = String(restored?.device ?? '');
+    this.infos = new Map();
+    this.infosRead = false;
+    this.gaps.clear();
+    this.refused.clear();
+    this.badSnapshots.clear();
+    this.vectors.clear();
+    this.stuck = false;
+    this.horizon = '';
+    this.infoKey = '';
+    this.lastListing = null;
   }
 
   /* ----------------------------------------------------------------- push */
@@ -312,7 +360,8 @@ export class Syncer {
     // it never reloads its own snapshot.)
     // Nor from a snapshot it wrote itself (a device starting a library from a restored
     // backup has sent nothing: its snapshot is the library).
-    if (this.replica.hasApplied() || this.replica.sentSeq() > 0 || !listing.snapshots.some((x) => x.device !== this.deviceId)) return false;
+    const waiting = !!this.replica.state('awaitingRestore');
+    if ((!waiting && (this.replica.hasApplied() || this.replica.sentSeq() > 0)) || !listing.snapshots.some((x) => x.device !== this.deviceId)) return false;
     const vectors = (await this.snapshotVectors(listing)).filter((v) => v.device !== this.deviceId);
     const best = this.chooseSnapshot(listing, vectors);
     return !!best && this.load(best, progress, false);
@@ -471,13 +520,19 @@ export class Syncer {
    */
   async sync(progress = newProgress()) {
     await this.prepare();
+    if (this.restartedBy !== null) { progress.restartedBy = this.restartedBy; this.restartedBy = null; }
     const scan = !this.infosRead || this.syncs % LIMITS.devicesEvery === 0;
     this.syncs += 1;
     const listing = await this.listing();
     if (scan) await this.readDevices(listing);
     const by = this.removedBy(this.deviceId, { connectedAt: this.device.connectedAt ?? 0 });
     if (by) throw Object.assign(new LibraryRefused('removed', 'another device removed this one from the library'), { by: this.names.get(by) ?? by });
-    await this.bootstrap(listing, progress);
+    const loaded = await this.bootstrap(listing, progress);
+    if (this.replica.state('awaitingRestore')) {
+      // Restored on another device: nothing goes out or comes in until its snapshot does.
+      if (!loaded) return progress;
+      this.replica.setState('awaitingRestore', null);
+    }
     await this.push(progress, listing);
     await this.pull(progress, { listing });
     if (scan || this.replica.state('snapshotWanted')) await this.tidy(progress);
@@ -869,6 +924,35 @@ export async function readLibraryFile(folder) {
     throw e;
   }
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new LibraryRefused('not-seymour', 'library.json is not a Seymour library'); }
+}
+
+/**
+ * Makes the library in this folder the restored one (docs/sync.md, "Restoring a backup"):
+ * library.json first, with the epoch one higher and who restored it, so every other device
+ * stops at its next sync and waits for the restored library's snapshot; then every other
+ * file goes. Device removals made on any device are returned first, so the device that
+ * restored keeps them: a removed device stays removed.
+ * @param {LibraryFolder} folder @param {any} info library.json as it is @param {number} epoch @param {{ device: string, at: number, key: CryptoKey | null }} by
+ * @returns {Promise<Record<string, number>>} every device's removals, gathered
+ */
+export async function takeOverLibrary(folder, info, epoch, { device, at, key }) {
+  const files = await folder.list();
+  /** @type {Record<string, number>} */ const removes = {};
+  for (const f of files.filter((x) => /^devices\/[^/]+\.json$/.test(x.path))) {
+    try {
+      const { body } = await decodeFile(await folder.read(f.path), key);
+      for (const [d, when] of Object.entries(body?.removes ?? {})) if (Number(when) > (removes[d] ?? 0)) removes[d] = Number(when);
+    } catch { /* unreadable: nothing to keep from it */ }
+  }
+  // Tried again after a failure part way: library.json may say so already. Until this
+  // device's snapshot is up, no other device writes anything new, so every other file is
+  // still the old library's.
+  if ((Number(info.epoch) || 0) < epoch) await writeLibraryFile(folder, { ...info, epoch, restored: { device: String(device).slice(0, 80), at } });
+  for (const f of files) {
+    if (f.path === 'library.json') continue;
+    await folder.remove(f.path).catch((e) => { if (/** @type {any} */ (e)?.status !== 404 && name(e) !== 'NotFound') throw e; });
+  }
+  return removes;
 }
 
 /** Writes library.json: when a library is locked, or its passphrase changes. @param {LibraryFolder} folder @param {any} info */
