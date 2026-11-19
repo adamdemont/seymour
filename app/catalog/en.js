@@ -100,6 +100,8 @@ export default {
   'frame.sources.manage': 'Manage all sources',
   'frame.sources.people': 'People',
   'frame.status.local': 'On this device',
+  'frame.categoryTitle': '{section} · {name}',
+  'frame.categoryClear': 'Showing {name} only. Show all of {section}',
   'frame.status.attention': { one: '{n} needs attention', other: '{n} need attention' },
   'frame.panel.label': 'Seymour',
   'frame.panel.collapse': 'Collapse the panel',

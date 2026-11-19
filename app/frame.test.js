@@ -4199,3 +4199,31 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
   await first.context.close();
   await second.context.close();
 });
+
+test('A category under a section keeps the list to it, subcategories included, with a chip back to everything; Mark all read keeps to it too', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-art-table tbody tr');
+  const titles = () => entries(page, '.fr-art-table tbody th a');
+  assert.equal((await titles()).length, 3);
+  // Hobbies: what's filed under Astronomy, its subcategory, and not the unfiled one.
+  await page.locator('.fr-panel a.fr-entry--sub', { hasText: 'Hobbies' }).first().click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 2);
+  assert.deepEqual(await titles(), ['Seeing the Ring Nebula', 'Choosing an eyepiece']);
+  assert.equal(await page.locator('.fr-head__title').innerText(), 'Articles · Hobbies');
+  // Mark all as read marks only these two.
+  await page.locator('.fr-head button', { hasText: 'Mark all as read' }).click();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r?.readAt)), seed.keys.a1);
+  assert.equal((await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), seed.keys.a3)).readAt, null, 'the unfiled article stays unread');
+  // The chip shows everything again.
+  await page.locator('.fr-catfilter a', { hasText: 'Hobbies' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-head__title')?.textContent === 'Articles');
+  assert.equal(new URL(page.url()).search, '');
+  // Events: the library's calendar is filed under Local.
+  await page.goto(`${served.origin}/events?cat=${encodeURIComponent(seed.keys.hobbies)}`);
+  await page.waitForSelector('.fr-head__title:has-text("Events · Hobbies")');
+  assert.equal(await page.locator('text=Star party').count(), 0, 'not filed under Hobbies');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

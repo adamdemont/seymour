@@ -20,6 +20,7 @@ import { WeekView, MonthView, CardsView, YearView, FreeWeekend } from '../EventV
 import { formatDate } from '@core/time.js';
 import { firstDayOfWeek } from '@core/catalog.js';
 import { clock } from '../player.js';
+import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 
 const MORE = 300;
 const VIEWS = ['table', 'agenda', 'week', 'month', 'cards', 'year'];
@@ -210,7 +211,8 @@ export function EventsScreen() {
   const firstDay = firstDayOfWeek();
   const period = calendarView ? periodOf(/** @type {'week' | 'month' | 'year'} */ (view), periods.value[/** @type {'week' | 'month' | 'year'} */ (view)], now, firstDay) : null;
   const range = period ? { lo: period.start, hi: period.end } : f.day ? { lo: f.day, hi: f.day + DAY } : f.past ? { lo: null, hi: now } : f.upcoming ? rangeOf(f.range, now) : { lo: null, hi: f.range ? rangeOf(f.range, now).hi : null };
-  const params = { lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, done: doneOf(f), going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
+  const cat = useCategoryFilter();
+  const params = { cat: cat.key, lo: range.lo, hi: range.hi, fts: fts || null, favorites: f.favorites, done: doneOf(f), going: f.going, free: f.free, online: f.online, status: f.status || null, source: f.source || null,
     sort: f.sort, asc: f.past && f.sort === 'when' ? !f.asc : f.asc, limit: f.limit };
   const got = /** @type {any[] | undefined} */ (useQuery('events.list', params).result.value);
   // While a new answer comes, the last one stays, but only for the same view and period:
@@ -255,10 +257,11 @@ export function EventsScreen() {
   const add = () => { addOpen.value = { section: 'events' }; };
   return (
     <div class="fr-screen fr-events">
-      <ScreenHead title={t('frame.section.events')} sub={sub} actions={<>
+      <ScreenHead title={titleWith('events', cat.name)} sub={sub} actions={<>
         <button type="button" class="fr-btn" aria-pressed={freeOpen.value} onClick={() => { freeOpen.value = !freeOpen.value; }}>{t('frame.events.free')}</button>
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
+      <CategoryChip section="events" name={cat.name} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

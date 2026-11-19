@@ -2057,3 +2057,27 @@ export const QUERIES = {
     shape: 'rows',
   },
 };
+
+// A category from the panel (?cat= in a section's address): the lists, and Mark all read,
+// keep to what's filed under it, its subcategories included (two levels: CategoryTree).
+// Added to each query's section filter as its last numbered place, so their own binds
+// stay as they are.
+const BY_CATEGORY = ['articles.list', 'articles.unreadKeys', 'podcasts.list', 'videos.list', 'events.list', 'social.list', 'social.unreadKeys', 'forums.list', 'forums.unreadKeys'];
+const SECTION_WHERE = /WHERE i\.Section = '(Articles|Podcasts|Videos|Events|Forums|Social)' AND (?:NOT i\.InTrash|i\.IsUnread)/g;
+/** @param {number} n the numbered place the category's key takes */
+const inCategory = (n) => ` AND (?${n} IS NULL OR i.CategoryShown IN (SELECT ct.ID FROM CategoryTree ct
+    WHERE ct.Key = ?${n} OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = ?${n})))`;
+for (const name of BY_CATEGORY) {
+  const q = /** @type {any} */ (QUERIES)[name];
+  const { sql, bind } = q;
+  q.sql = (/** @type {any} */ p) => {
+    const text = typeof sql === 'function' ? sql(p) : sql;
+    const n = bind(p).length + 1;
+    if (!SECTION_WHERE.test(text)) throw new Error(`${name} has no section filter to add a category to`);
+    SECTION_WHERE.lastIndex = 0;
+    return text.replace(SECTION_WHERE, (/** @type {string} */ m) => m + inCategory(n));
+  };
+  q.bind = (/** @type {any} */ p) => [...bind(p), p.cat || null];
+  if (!q.tables.includes('Categories')) q.tables = [...q.tables, 'Categories'];
+}
+

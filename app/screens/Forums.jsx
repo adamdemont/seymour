@@ -18,6 +18,7 @@ import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
+import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 
 const MORE = 200;
 const VIEWS = ['table', 'list', 'forum'];
@@ -193,8 +194,8 @@ function ThreadList({ rows, now, forum = true }) {
 }
 
 /** Marks every thread with new replies read, in one forum or all, with Undo. @param {string | null} source */
-async function markAllRead(source) {
-  const list = /** @type {{ key: string, replies: number }[]} */ (await library.query('forums.unreadKeys', { source }));
+async function markAllRead(source, /** @type {string | null} */ cat = null) {
+  const list = /** @type {{ key: string, replies: number }[]} */ (await library.query('forums.unreadKeys', { source, cat }));
   if (!list.length) return;
   await library.change(store.threadsRead(list, Date.now()));
   say(t('frame.forums.markedRead', { n: list.length }), () => library.change(list.flatMap((x) => store.markRead(x.key, null))));
@@ -258,7 +259,8 @@ export function ForumsScreen() {
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const quietDays = Number(pref('forums.quietAfter')) || 0;
-  const params = { unread: f.unread, favorites: f.favorites, done: doneOf(f), following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
+  const cat = useCategoryFilter();
+  const params = { cat: cat.key, unread: f.unread, favorites: f.favorites, done: doneOf(f), following: f.following, mine: f.mine, solved: f.solved || null, source: f.source || null, board: f.board || null,
     fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value, now, quietBefore: f.quiet && quietDays && !fts ? now - quietDays * DAY : null };
   const got = /** @type {any[] | undefined} */ (useQuery('forums.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
@@ -304,10 +306,11 @@ export function ForumsScreen() {
   const add = () => { addOpen.value = { section: 'forums' }; };
   return (
     <div class="fr-screen fr-forums">
-      <ScreenHead title={t('frame.section.forums')} sub={sub} actions={<>
-        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null)}>{t('frame.forums.markAll')}</button>}
+      <ScreenHead title={titleWith('forums', cat.name)} sub={sub} actions={<>
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
+      <CategoryChip section="forums" name={cat.name} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
