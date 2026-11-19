@@ -114,7 +114,7 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   "Sync and devices" slice before beta (connect a provider, passphrase, this device and
   the others, stop syncing, make and restore a backup), from the first build's design.
   Adam said go on November 18, ahead of step 5: docs/r14-plan.md.
-  Built November 19 (R14 steps 1 to 5).
+  Built November 19 (R14 steps 1 to 5); device checkpoint 12 passed the same day.
 - **"Two devices disagreeing" in Needs attention** (round 1's sync lines): the merge
   settles every conflict (the latest change wins) but doesn't yet say when one a person
   would notice happened, such as a title renamed differently on two devices. Proposed:
