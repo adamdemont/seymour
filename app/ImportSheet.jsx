@@ -21,7 +21,7 @@ export const importing = signal(/** @type {File | null} */ (null));
 export const restoreWith = signal(/** @type {File | null} */ (null));
 
 /** Where an import's things are, to open after. */
-const GO = /** @type {Record<string, string>} */ ({ opml: '/following', tasks: '/tasks', links: '/saved' });
+const GO = /** @type {Record<string, string>} */ ({ opml: '/following', tasks: '/tasks', links: '/saved', history: '/podcasts' });
 
 /** Drop an export file here, or choose one. */
 export function DropZone() {
@@ -75,8 +75,8 @@ export function RecentImports() {
 /** What an import would do, then Bring it in. */
 function ImportSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
-  /** The file the sheet opened for: a dialog's close event comes late, so one for an earlier file mustn't close the next. */
-  const shown = useRef(/** @type {File | null} */ (null));
+  /** Closes this sheet made itself: a dialog's close event comes late, so one of those mustn't close the next file's sheet. */
+  const closing = useRef(0);
   const file = importing.value;
   const [plan, setPlan] = useState(/** @type {import('./imports.js').Plan | null | undefined} */ (undefined));
   const [off, setOff] = useState(/** @type {Record<string, boolean>} */ ({}));
@@ -85,14 +85,13 @@ function ImportSheet() {
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    shown.current = file;
     if (file && !d.open) d.showModal();
-    if (!file && d.open) d.close();
+    if (!file && d.open) { closing.current += 1; d.close(); }
     setPlan(undefined); setDone(null); setOff({});
     if (file) readAny(file).then(setPlan, () => setPlan(null));
   }, [file]);
   const close = () => { importing.value = null; };
-  const closed = () => { if (importing.value && importing.value === shown.current) importing.value = null; };
+  const closed = () => { if (closing.current > 0) { closing.current -= 1; return; } importing.value = null; };
   const isOff = (/** @type {string} */ k) => off[k] ?? OUT_BY_DEFAULT.has(k);
   const bring = async () => {
     if (!plan || !file) return;

@@ -11,11 +11,15 @@ import { t } from '@core/catalog.js';
 import { readTaskExport } from '@core/task-io.js';
 import { readSavedExport } from '@core/saved-io.js';
 import { readWatchHistory } from '@core/watch-import.js';
-import { importOpml } from '@db/v2/opml.js';
+import { importOpml, sectionOf } from '@db/v2/opml.js';
+import { readOvercast, antennaPodShows, readStarred } from '@core/history-io.js';
+import { cleanForLibrary } from '@core/clean.js';
+import { episodeFrom } from '@db/v2/from-feed.js';
+import { between } from '@db/v2/position.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { linksChanges } from './saved-import.js';
-import { checkDue } from './checker.js';
+import { checkDue, fetchFeed } from './checker.js';
 
 /**
  * @typedef {{ where: string, n: number, detail?: string, option?: string }} Land a part and where it goes; option: a part you can leave out
@@ -164,6 +168,118 @@ async function linksPlan(found) {
   };
 }
 
+/* ------------------------------------------------------------------ listening history and starred articles (step 2) */
+
+const KIND = /** @type {Record<string, string>} */ ({ Articles: 'Site', Events: 'Calendar', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' });
+/** An enclosure's address without what changes between downloads (tracking, tokens). @param {string | null | undefined} u */
+const audioKey = (u) => { try { const x = new URL(String(u)); return `${x.hostname}${x.pathname}`.toLowerCase(); } catch { return ''; } };
+const hostOf = (/** @type {string} */ u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+
+/**
+ * Shows followed and their episodes as you left them in the other app: each show's feed is
+ * read so an episode comes in as the checker would store it (the same key, so it's never
+ * brought in twice), matched by its id, its audio or its title; one the feed no longer
+ * lists comes in from what the export says. Played ones are played on the day you played
+ * them; one under way keeps where you stopped; the queue becomes Up next, in its order.
+ * @param {import('@core/history-io.js').HeardShow[]} shows
+ */
+async function historyChanges(shows) {
+  const now = Date.now();
+  /** @type {any[]} */ const changes = [];
+  const counts = { shows: 0, played: 0, going: 0, queued: 0 };
+  const here = await existing('Sources', await Promise.all(shows.map(async (s) => (await store.followSource({ section: 'Podcasts', kind: 'Show', name: s.title, address: s.feed, format: 'RSS', now })).key)));
+  const queued = /** @type {any[]} */ (await library.query('upnext.list'));
+  let position = queued.at(-1)?.position ?? null;
+  /** @type {{ key: string, at: number }[]} */ const queue = [];
+  let next = 0;
+  const one = async (/** @type {import('@core/history-io.js').HeardShow} */ show) => {
+    const s = await store.followSource({ section: 'Podcasts', kind: 'Show', name: show.title, address: show.feed, format: 'RSS', website: show.site ?? null, now });
+    if (!here.has(s.key)) { changes.push(...s.changes); counts.shows += 1; }
+    if (!show.episodes.length) return;
+    const r = await fetchFeed({ url: show.feed }).catch(() => null);
+    const items = /** @type {any[]} */ (r?.ok ? r.feed?.items ?? [] : []);
+    const byId = new Map(items.map((i) => [i.externalId, i]));
+    const byAudio = new Map(items.map((i) => [audioKey(i.enclosure?.url), i]));
+    const byTitle = new Map(items.map((i) => [String(i.name ?? i.title ?? '').trim().toLowerCase(), i]));
+    const clean = (/** @type {string} */ html) => cleanForLibrary(html, r?.feed?.link ?? undefined).html ?? '';
+    for (const ep of show.episodes) {
+      const item = (ep.guid && byId.get(ep.guid)) || (ep.enclosure && byAudio.get(audioKey(ep.enclosure))) || byTitle.get(ep.title.toLowerCase());
+      const f = (item && episodeFrom(item, { now, clean })) || { externalId: ep.guid || ep.enclosure || ep.url || `${show.feed}#${ep.title}`, title: ep.title, url: ep.url ?? null,
+        publishedAt: ep.publishedAt ?? now, kind: 'Full', details: { AudioURL: ep.enclosure ?? null } };
+      const { key, change } = await store.storeFetched({ key: s.key, section: 'Podcasts' }, /** @type {any} */ (f), now);
+      changes.push(change);
+      if (ep.played) { changes.push(...store.markRead(key, ep.at ?? now)); counts.played += 1; }
+      else if (ep.progress) { changes.push(...store.progress(key, ep.progress, ep.at ?? now)); counts.going += 1; }
+      if (ep.queue != null) queue.push({ key, at: ep.queue });
+    }
+  };
+  // A few feeds at a time.
+  await Promise.all(Array.from({ length: Math.min(4, shows.length) }, async () => { while (next < shows.length) await one(shows[next++]); }));
+  for (const q of queue.sort((a, b) => a.at - b.at)) { position = between(position, null); changes.push(...store.queue(q.key, position, now)); counts.queued += 1; }
+  return { changes, counts };
+}
+
+/** @param {string} app @param {import('@core/history-io.js').HeardShow[]} shows @returns {Promise<Plan>} */
+async function historyPlan(app, shows) {
+  const now = Date.now();
+  const keys = await Promise.all(shows.map(async (s) => (await store.followSource({ section: 'Podcasts', kind: 'Show', name: s.title, address: s.feed, format: 'RSS', now })).key));
+  const here = await existing('Sources', keys);
+  const eps = shows.flatMap((s) => s.episodes.map((e) => ({ ...e, show: s.title })));
+  const played = eps.filter((e) => e.played).length;
+  const going = eps.filter((e) => !e.played && e.progress).length;
+  const queued = eps.filter((e) => e.queue != null).length;
+  return {
+    reader: 'history', app, kind: t(`frame.imp.kind.history.${app === 'Overcast' ? 'overcast' : 'antennapod'}`),
+    lands: [
+      { where: t('frame.section.podcasts'), n: shows.length - here.size, detail: t('frame.imp.land.shows') },
+      ...(played ? [{ where: t('frame.imp.where.played'), n: played, detail: t('frame.imp.land.played') }] : []),
+      ...(going ? [{ where: t('frame.imp.where.going'), n: going, detail: t('frame.imp.land.going') }] : []),
+      ...(queued ? [{ where: t('frame.imp.where.upnext'), n: queued, detail: t('frame.imp.land.upnext') }] : []),
+    ],
+    history: [t('frame.imp.history.played'), ...(going ? [t('frame.imp.history.going')] : []), ...(queued ? [t('frame.imp.history.queue')] : []), t('frame.imp.history.feeds')],
+    dupes: here.size,
+    sample: eps.slice(0, 4).map((e) => ({ title: e.title, meta: [e.show, e.played ? t('frame.imp.sample.played') : e.progress ? t('frame.imp.sample.stopped', { m: Math.round(e.progress / 60) }) : ''].filter(Boolean).join(' · ') })),
+    build: async () => {
+      const r = await historyChanges(shows);
+      return { changes: r.changes, what: t('frame.imp.what.history', { shows: r.counts.shows, played: r.counts.played }) };
+    },
+  };
+}
+
+/** Starred articles, with their text, as favorites; the feeds they came from offered to follow. @param {NonNullable<ReturnType<typeof readStarred>>} found @returns {Promise<Plan>} */
+async function starredPlan(found) {
+  const now = Date.now();
+  const r = await linksChanges(found.links);
+  const feeds = [...new Map(found.links.filter((l) => l.feed).map((l) => [l.feed, l])).values()];
+  const feedKeys = await Promise.all(feeds.map(async (l) => (await store.followSource({ section: 'Articles', kind: 'Site', name: l.feedTitle || l.feed || '', address: /** @type {string} */ (l.feed), format: 'RSS', now })).key));
+  const followed = await existing('Sources', feedKeys);
+  const offered = feeds.filter((_, i) => !followed.has(feedKeys[i]));
+  const app = found.app === 'inoreader' ? 'Inoreader' : 'Feedbin';
+  return {
+    reader: 'links', app, kind: t(`frame.imp.kind.starred.${found.app}`),
+    lands: [
+      { where: t('frame.imp.where.favorites'), n: r.added, detail: t('frame.imp.land.starred') },
+      ...(r.tags ? [{ where: t('frame.imp.where.tags'), n: r.tags }] : []),
+      ...(offered.length ? [{ where: t('frame.imp.where.sources'), n: offered.length, detail: t('frame.imp.land.offered'), option: 'offered' }] : []),
+    ],
+    history: [t('frame.imp.history.starredAt'), t('frame.imp.history.text'), ...(found.links.some((l) => l.note) ? [t('frame.imp.history.notes')] : [])],
+    dupes: r.already,
+    sample: found.links.slice(0, 4).map((l) => ({ title: l.title, meta: l.feedTitle ?? hostOf(l.url) })),
+    build: async (off) => {
+      const again = await linksChanges(found.links);
+      /** @type {any[]} */ const follow = [];
+      if (!off.offered) {
+        for (const l of offered) {
+          const feed = /** @type {string} */ (l.feed);
+          const guess = sectionOf(feed, l.feedTitle ?? '');
+          follow.push(...(await store.followSource({ section: guess.section, kind: KIND[guess.section] ?? 'Site', name: l.feedTitle || feed, address: feed, format: guess.format ?? 'RSS', platform: guess.platform ?? null, now })).changes);
+        }
+      }
+      return { changes: [...follow, ...again.changes], what: t('frame.imp.what.links', { n: again.added }) };
+    },
+  };
+}
+
 /**
  * Works out what a file is and what bringing it in would do. Null when no reader knows
  * it; a plan with choices when it's a plain table Seymour can read more than one way.
@@ -174,11 +290,20 @@ export async function readAny(file) {
   if (/\.seymour$/i.test(file.name) || String.fromCharCode(...head) === 'SEY1') {
     return { reader: 'backup', app: 'Seymour', kind: t('frame.imp.kind.backup'), lands: [], history: [], dupes: 0, sample: [], handoff: 'backup' };
   }
-  const text = (await file.text()).replace(/^﻿/, '');
+  if (String.fromCharCode(...head) === 'SQLi') {
+    const rows = await library.readAntennaPod(file).catch(() => null);
+    const shows = rows ? antennaPodShows(rows) : [];
+    return shows.length ? historyPlan('AntennaPod', shows) : null;
+  }
+  const text = (await file.text()).replace(/^\uFEFF/, '');
+  const overcast = readOvercast(text);
+  if (overcast) return historyPlan('Overcast', overcast);
   const opml = await opmlPlan(text, file.name);
   if (opml) return opml;
   const watch = /\.(csv|json)$/i.test(file.name) ? readWatchHistory([{ name: file.name, text }]) : null;
   if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
+  const starred = readStarred(text);
+  if (starred && starred.links.length) return starredPlan(starred);
   const links = readSavedExport(text);
   const tasks = readTaskExport(text, file.name);
   if (links && links.links.length && links.app !== 'csv') return linksPlan(links);

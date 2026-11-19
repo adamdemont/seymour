@@ -85,3 +85,16 @@ drop zone, the preview and Undo.
   through the library's ledger (`importRun`, the `Imports` table on this device), Tasks'
   and Saved's own imports included, so Recent imports can undo any of them for 30 days:
   Undo puts what that import made in the Trash and nothing else.
+- **Step 2** (November 19): Overcast's "All data" OPML and AntennaPod's database export
+  bring their shows (followed), played episodes (on the day played), where you stopped,
+  and AntennaPod's queue as Up next. Each show's feed is read as it comes in, so an
+  episode is stored as the checker would store it (the same key, never twice), matched by
+  its id, its audio's address (past any token) or its title; one the feed no longer lists
+  comes in from the export. AntennaPod's file is SQLite, read in the library worker in
+  memory, hardened and read-only, by its own table names (no triggers or views run).
+  Inoreader's and Feedbin's starred articles come in as favorites with their text, when
+  you starred them, tags and notes; Inoreader's feeds are offered to follow, left out
+  unless brought. **Pocket Casts has no export of listening history** (its support pages
+  say so: OPML subscriptions only, and the database export is for their support team), so
+  Pocket Casts comes in as any podcast OPML does: its shows, and new episodes only, so
+  nothing old floods in. The Switching from… guide (step 5) says so.
