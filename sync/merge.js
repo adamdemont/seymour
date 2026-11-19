@@ -327,6 +327,16 @@ export class Merger {
     const whereBind = spec.linkKey ? spec.linkKey.map((c) => id[c]) : [id];
     const cols = Object.keys(main);
     if (cols.length) this.run(`UPDATE ${t} SET ${cols.map((c) => `${c} = ?`).join(', ')} WHERE ${where}`, [...cols.map((c) => main[c] ?? null), ...whereBind]);
+    // A row now of a kind whose details it didn't have (an item whose source moved to
+    // another section): those details made, as a new row's would be. A part already there
+    // stays, and one a put can't fill (a required column empty) isn't made.
+    for (const [part, link] of Object.entries(spec.parts ?? {})) {
+      const when = spec.optionalParts?.[part];
+      if (!when || !(when[0] in main) || main[when[0]] !== when[1] || !parts[part]) continue;
+      const pv = { [link]: id, ...parts[part] };
+      const pcols = Object.keys(pv);
+      this.run(`INSERT OR IGNORE INTO ${part} (${pcols.join(', ')}) VALUES (${pcols.map(() => '?').join(', ')})`, pcols.map((c) => pv[c] ?? null));
+    }
     for (const [part, pv] of Object.entries(parts)) {
       const pcols = Object.keys(pv);
       this.run(`UPDATE ${part} SET ${pcols.map((c) => `${c} = ?`).join(', ')} WHERE ${spec.parts[part]} = ?`, [...pcols.map((c) => pv[c] ?? null), id]);

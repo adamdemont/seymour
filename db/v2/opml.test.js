@@ -64,3 +64,13 @@ test('Seymour\'s own file reads back exactly, sections and filing included', asy
   b.make(back.changes);
   assert.equal(JSON.stringify(b.dump()), JSON.stringify(a.dump()));
 });
+
+test('a feed whose address says nothing is a podcast by what it holds: audio in most of its entries, or iTunes tags with some', async () => {
+  const { podcastByContent } = await import('./opml.js');
+  const ep = (type, url = 'https://cdn.example/a') => ({ enclosure: { type, url } });
+  assert.deepEqual(podcastByContent({ items: [ep('audio/mpeg'), ep('audio/mpeg'), {}], namespaces: [] }), { section: 'Podcasts', platform: null });
+  assert.deepEqual(podcastByContent({ items: [ep(null, 'https://traffic.megaphone.fm/x.mp3?updated=1')], namespaces: [] }), { section: 'Podcasts', platform: null }, 'no type, an audio file');
+  assert.deepEqual(podcastByContent({ items: [ep('audio/mpeg'), {}, {}, {}], namespaces: ['itunes'] }), { section: 'Podcasts', platform: null });
+  assert.equal(podcastByContent({ items: [ep('image/jpeg'), {}], namespaces: [] }), null, 'a blog with pictures');
+  assert.equal(podcastByContent({ items: [], namespaces: ['itunes'] }), null);
+});

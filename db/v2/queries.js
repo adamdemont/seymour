@@ -457,6 +457,16 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'rows',
   },
+  // A source's items still in another section after it moved (its feed no longer lists
+  // them): which are yours (a favorite, a note, a highlight, a tag, a task), and stay.
+  'source.left': {
+    sql: `SELECT i.Key AS key, (i.FavoritedAt IS NOT NULL OR EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID)
+        OR EXISTS (SELECT 1 FROM ItemTags it WHERE it.ItemID = i.ID) OR EXISTS (SELECT 1 FROM Tasks t WHERE t.FromItemID = i.ID AND t.TrashedAt IS NULL)) AS yours
+      FROM Items i WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?1) AND i.Section <> ?2 AND NOT i.InTrash`,
+    tables: ['Items', 'Moments', 'ItemTags', 'Tasks', 'Sources'],
+    bind: (p) => [p.key, p.section],
+    shape: 'rows',
+  },
   // A calendar's events as last stored, to see what changed when it's read again (7.2.4).
   'checker.knownEvents': {
     sql: `SELECT b.ExternalID AS id, e.StartsAt AS startsAt, e.EndsAt AS endsAt, e.Status AS status, e.PreviousStartsAt AS previousStartsAt,
@@ -1688,7 +1698,7 @@ export const QUERIES = {
   'source.page': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Address AS address, s.WebsiteURL AS website,
         s.Status AS status, s.Health AS health, s.CheckEveryMinutes AS checkEvery, s.LastFetchedAt AS lastFetchedAt, s.LastSuccessAt AS lastSuccessAt,
-        s.ErrorCount AS errors, s.Platform AS platform, s.PlatformID AS platformId, s.BackCatalogCursor AS cursor, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
+        s.ErrorCount AS errors, s.Platform AS platform, s.PlatformID AS platformId, s.Format AS format, s.BackCatalogCursor AS cursor, s.CreatedAt AS followedAt, s.TrashedAt AS trashedAt, s.Options AS options, s.Rules AS rules, c.Key AS categoryKey,
         coalesce(t.Items, 0) AS items, coalesce(t.Unread, 0) AS unread,
         (SELECT max(i.PublishedAt) FROM Items i WHERE i.SourceID = s.ID) AS lastItemAt,
         (SELECT count(*) FROM Items i WHERE i.SourceID = s.ID AND i.PublishedAt >= ?2 - ${8 * 7 * DAY}) AS lastEightWeeks

@@ -120,8 +120,11 @@ function boardsOf(v) {
  * Stores what a feed holds that the library doesn't have yet. Returns how many came in.
  * @param {{ key: string, section: string, kind?: string, name?: string, address?: string, platform?: string | null, platformId?: string | null, readOnArrival?: number | null, boards?: string | string[] | null }} source section as the frame names it (articles)
  * @param {any} feed what the fetch worker parsed
+ * @param {number} [now]
+ * @param {{ again?: boolean }} [how] again: everything the feed lists, stored again under the same keys (moving a
+ *   source to another section): the items it already brought come too, and it's not news, so no read-on-arrival or tasks
  */
-export async function storeNew(source, feed, now = Date.now()) {
+export async function storeNew(source, feed, now = Date.now(), { again = false } = {}) {
   const section = SECTION[/** @type {keyof typeof SECTION} */ (source.section)];
   const from = /** @type {(p: any, o: any) => any} */ (FROM_FEED[/** @type {keyof typeof FROM_FEED} */ (section)]);
   if (!from) return 0;
@@ -129,7 +132,7 @@ export async function storeNew(source, feed, now = Date.now()) {
   // platform, a post's network and account.
   const about = { sourceKind: source.kind, forum: source.name ?? null, platform: source.platform ?? null,
     network: source.platform ?? 'Web', account: source.platformId ?? source.name ?? source.address ?? '' };
-  const known = new Set(/** @type {{ id: string }[]} */ (await library.query('checker.known', { key: source.key })).map((r) => r.id));
+  const known = new Set(again ? [] : /** @type {{ id: string }[]} */ (await library.query('checker.known', { key: source.key })).map((r) => r.id));
   // An article you already added by hand from its link isn't brought in again.
   const pages = (feed.items ?? []).map((/** @type {any} */ i) => urlKey(i.url ?? null)).filter(Boolean);
   const yours = new Set(pages.length ? /** @type {{ url: string }[]} */ (await library.query('checker.addedUrls', { urls: pages })).map((r) => r.url) : []);
@@ -188,10 +191,10 @@ export async function storeNew(source, feed, now = Date.now()) {
   const gone = new Set(/** @type {{ key: string }[]} */ (await library.query('checker.deleted', { keys: changes.map((c) => c.k) })).map((r) => r.key));
   const fresh = changes.filter((c) => !gone.has(c.k));
   // Its rule: what arrives is already read (6.5).
-  if (source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
+  if (!again && source.readOnArrival && fresh.length) fresh.push(...store.markRead(fresh.map((c) => /** @type {string} */ (c.k)), now));
   for (let i = 0; i < fresh.length; i += BATCH) await library.change(fresh.slice(i, i + BATCH));
   // Its rule: a task from each new item (5.2.6), off unless you turn it on.
-  if (/** @type {any} */ (source).taskEach && fresh.length) {
+  if (!again && /** @type {any} */ (source).taskEach && fresh.length) {
     const { taskFor } = await import('./tasks.js');
     const made = fresh.filter((c) => c.o === 'put' && c.t === 'Items').flatMap((c) => {
       const v = /** @type {any} */ (c.v);

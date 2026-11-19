@@ -174,3 +174,24 @@ test('an article you add from a link: yours, with its text, a favorite or read a
   assert.deepEqual(d.ops.query('checker.addedUrls', { urls: [urlKey('https://walks.example/owls')] }).length, 1, 'tracking left out, it matches');
   assert.equal(d.ops.query('articles.byUrl', { url: urlKey('https://www.walks.example/owls') })?.key, a.key);
 });
+
+test('a source moved to another section: its items stored again there gain that section\'s details and keep what you chose, the same on every device whatever the order', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const src = await store.followSource({ section: 'Articles', kind: 'Site', name: 'The Quiet Hour', address: 'https://pod.example/feed', format: 'RSS', now: NOW });
+  const post = await store.storeFetched({ key: src.key, section: 'Articles' }, { externalId: 'q1', title: 'Episode one', url: 'https://pod.example/1', publishedAt: NOW }, NOW);
+  const first = a.make([...src.changes, post.change]);
+  b.receive(first);
+  const mine = b.make(store.favorite(post.key, NOW + 1));
+  // Moved on a: the source and the episode put again as Podcasts, under the same keys.
+  const ep = await store.storeFetched({ key: src.key, section: 'Podcasts' }, { externalId: 'q1', title: 'Episode one', url: 'https://pod.example/1', publishedAt: NOW,
+    details: { AudioURL: 'https://pod.example/1.mp3', DurationSeconds: 1800 } }, NOW + 2);
+  assert.equal(ep.key, post.key);
+  const moved = a.make([{ o: 'put', t: 'Sources', k: src.key, v: { Section: 'Podcasts', SourceKind: 'Show', CreatedAt: NOW } }, ep.change]);
+  a.receive(mine); b.receive(moved);
+  same(a, b);
+  for (const d of [a, b]) {
+    assert.deepEqual(d.db.selectObject('SELECT i.Section, i.FavoritedAt, e.AudioURL, e.DurationSeconds FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID'),
+      { Section: 'Podcasts', FavoritedAt: NOW + 1, AudioURL: 'https://pod.example/1.mp3', DurationSeconds: 1800 });
+    assert.equal(d.db.selectValue("SELECT Section FROM Sources"), 'Podcasts');
+  }
+});

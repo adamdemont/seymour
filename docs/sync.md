@@ -142,7 +142,9 @@ The rules, for every row:
 2. **Each group shows its newest set.** Until there is one, it shows the newest put's
    value. A put's values are defaults that never undo a deliberate change, so a second
    device fetching an item you've read can't mark it unread.
-3. **Fixed columns come from the newest put.**
+3. **Fixed columns come from the newest put.** A put that changes an item's section (its
+   source moved to another section, November 19) also makes that section's details when
+   the item didn't have them, as a new item's would be; the old section's stay, unread.
 4. **An item belongs to its feed.** It exists only while its feed does. Deleting a feed
    for good is one change, and on every device it takes all the feed's items, including
    items another device fetched at the same moment. An item that arrives before its feed
