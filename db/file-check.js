@@ -64,6 +64,13 @@ export function checkLibraryFile(sqlite3, db, { schema, deep = false }) {
   if (version > want.version) return { ok: false, reason: 'newer', problems: [`made by a newer version of Seymour (library format ${version})`] };
   if (version !== want.version) return { ok: false, reason: 'older', problems: [`library format ${version}, expected ${want.version}`] };
 
+  // The query planner's statistics (ANALYZE, PRAGMA optimize: workers/library-host.js) are
+  // copied with the file. They hold no code, but they're this device's to make: dropped.
+  try {
+    for (const t of db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('sqlite_stat1', 'sqlite_stat4')")) db.exec(`DROP TABLE ${t}`);
+  } catch (e) {
+    return { ok: false, reason: 'unreadable', problems: [String(e.message || e)] };
+  }
   let have;
   try {
     have = db.selectObjects(OBJECTS);

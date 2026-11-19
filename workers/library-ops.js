@@ -14,7 +14,7 @@ import { V2 } from '../db/v2/profile.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
-import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof } from '../sync/codec.js';
+import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof, encodeStream, decodeStream } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 
@@ -783,10 +783,11 @@ export class LibraryOps {
    * sent; close() lets the file go. Null when snapshots can't be made here, or while this
    * device has changes waiting: a snapshot holds only what the folder's logs hold.
    */
-  snapshotOut() {
+  snapshotOut({ backup = false } = {}) {
     this.ensureOpen();
     if (!this.files) return null;
-    if (Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'))) return null;
+    // A backup is what this device has, sent or not; a snapshot only what the folder's logs hold.
+    if (!backup && Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'))) return null;
     const files = this.files;
     const name = 'snapshot-out.db';
     files.remove(name);
@@ -811,8 +812,16 @@ export class LibraryOps {
     const pageCount = Number(copy.selectValue('PRAGMA page_count'));
     const per = Math.max(1, Math.floor((1 << 20) / pageSize));
     const self = this;
+    const count = (/** @type {string} */ sql) => Number(copy.selectValue(sql) ?? 0);
+    const counts = {
+      sources: count('SELECT count(*) FROM Sources WHERE TrashedAt IS NULL'),
+      items: count('SELECT count(*) FROM Items WHERE NOT InTrash'),
+      favorites: count('SELECT count(*) FROM Items WHERE IsFavorite AND TrashedAt IS NULL'),
+      tasks: count('SELECT count(*) FROM Tasks WHERE TrashedAt IS NULL'),
+      journal: count('SELECT count(*) FROM JournalEntries WHERE TrashedAt IS NULL'),
+    };
     return {
-      vector, horizon, schema: Number(copy.selectValue('PRAGMA user_version')), bytes: pageSize * pageCount,
+      vector, horizon, counts, schema: Number(copy.selectValue('PRAGMA user_version')), bytes: pageSize * pageCount,
       /** The file's bytes, read from it a megabyte at a time (sqlite_dbpage). */
       async* pages() {
         for (let first = 1; first <= pageCount; first += per) {
@@ -861,15 +870,16 @@ export class LibraryOps {
    * never removed: until that step commits, it is exactly as it was. The search indexes are
    * built afterward, a piece at a time (buildSearch()).
    * @param {string} name what snapshotIn() returned
-   * @param {{ before?: string }} [about] before: give waiting changes older than this new stamps too (the library's horizon as other devices have pruned it)
+   * @param {{ before?: string, fresh?: boolean }} [about] before: give waiting changes older than this new stamps too (the library's horizon as other devices have pruned it); fresh: a restored backup, so nothing waiting is kept and this device starts again as one that never synced
    * @returns {{ kept: number, restamped: number }}
    */
-  replaceLibrary(name, { before = '' } = {}) {
+  replaceLibrary(name, { before = '', fresh = false } = {}) {
+    const deep = fresh; // a backup, opened rarely: every page and every link between rows checked too
     this.ensureOpen();
     const files = /** @type {LibraryFiles} */ (this.files);
     const next = files.open(name);
     try {
-      const check = checkAndUpgrade(files.sqlite3, next, { schema: files.schema });
+      const check = checkAndUpgrade(files.sqlite3, next, { schema: files.schema, deep });
       if (!check.ok) {
         if (check.reason === 'newer') throw new NewerVersion(check.problems.join('; '));
         throw new DamagedFile(`the snapshot isn't exactly a Seymour library: ${check.problems.slice(0, 3).join('; ')}`);
@@ -885,7 +895,7 @@ export class LibraryOps {
         next.exec('COMMIT');
       } catch (e) { next.exec('ROLLBACK'); throw e; }
       // From here to the swap, nothing waits: no change made here can fall between them.
-      const kept = this.carryOver(next, before);
+      const kept = this.carryOver(next, before, fresh);
       this.swap(next);
       return kept;
     } finally {
@@ -898,8 +908,9 @@ export class LibraryOps {
    * Puts what belongs to this device into the snapshot that will replace its library.
    * @param {any} next the snapshot, opened
    * @param {string} before
+   * @param {boolean} [fresh] replaceLibrary's
    */
-  carryOver(next, before) {
+  carryOver(next, before, fresh = false) {
     const old = this.db;
     const stmt = (/** @type {any} */ db, /** @type {string} */ sql) => db.prepare(sql);
     const P = this.profile;
@@ -936,8 +947,8 @@ export class LibraryOps {
       }
       return out;
     };
-    const waiting = /** @type {{ Seq: number, Change: string, Coalesce: string | null }[]} */ (old.selectObjects('SELECT Seq, Change, Coalesce FROM SyncOutbox ORDER BY Seq'));
-    const sequence = Number(old.selectValue("SELECT seq FROM sqlite_sequence WHERE name = 'SyncOutbox'") ?? 0);
+    const waiting = fresh ? [] : /** @type {{ Seq: number, Change: string, Coalesce: string | null }[]} */ (old.selectObjects('SELECT Seq, Change, Coalesce FROM SyncOutbox ORDER BY Seq'));
+    const sequence = fresh ? 0 : Number(old.selectValue("SELECT seq FROM sqlite_sequence WHERE name = 'SyncOutbox'") ?? 0);
     let restamped = 0;
     next.exec('BEGIN');
     try {
@@ -962,7 +973,7 @@ export class LibraryOps {
       const outbox = next.prepare('INSERT INTO SyncOutbox (Seq, Change, Coalesce) VALUES (?, ?, ?)');
       try { for (const w of waiting) outbox.bind([w.Seq, w.Change, w.Coalesce]).stepReset(); } finally { outbox.finalize(); }
       next.exec({ sql: "DELETE FROM sqlite_sequence WHERE name = 'SyncOutbox'" });
-      next.exec({ sql: "INSERT INTO sqlite_sequence (name, seq) VALUES ('SyncOutbox', ?)", bind: [Math.max(sequence, Number(this.state('sentSeq') ?? 0), ...waiting.map((w) => w.Seq))] });
+      next.exec({ sql: "INSERT INTO sqlite_sequence (name, seq) VALUES ('SyncOutbox', ?)", bind: [fresh ? 0 : Math.max(sequence, Number(this.state('sentSeq') ?? 0), ...waiting.map((w) => w.Seq))] });
       // The clock goes past everything in the snapshot; changes the snapshot's horizon has
       // passed get new stamps; then every waiting change applies on top, in order.
       const newest = next.selectValue("SELECT max(Stamp) FROM SyncClock WHERE TableName <> '*' AND Stamp <> ''");
@@ -977,6 +988,13 @@ export class LibraryOps {
       } finally { merger.close(); }
       const set = (/** @type {string} */ key, /** @type {unknown} */ value) => next.exec({ sql: 'INSERT OR REPLACE INTO SyncState (Key, Value) VALUES (?, ?)', bind: [key, value] });
       set('clock', JSON.stringify(this.clock.state()));
+      if (fresh) {
+        // As a device that never synced: nothing sent, nothing applied from anyone, and the
+        // first library it connects to gets a snapshot of what it has (no log holds it).
+        next.exec("DELETE FROM SyncState WHERE Key IN ('sentSeq', 'syncLibrary', 'published', 'encryptedFor', 'unlockedFrom', 'syncDevices', 'removedBy')");
+        next.exec('DELETE FROM SyncApplied');
+        set('snapshotWanted', 1);
+      }
       set('localTotals', `${LOCAL_TOTALS} ${Intl.DateTimeFormat().resolvedOptions().timeZone}`); // counted just now
       set('searchFrom', 0);
       next.exec('COMMIT');
@@ -1173,6 +1191,81 @@ export class LibraryOps {
     });
     this.syncer = null;
     return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
+  }
+
+  /* ------------------------------------------------------------------ Backup and Restore (R14 step 4) */
+
+  /**
+   * The whole library as one file (Settings → Import and export → Backup): a copy made as a
+   * snapshot is (what's this device's alone left out: Logs, offline copies, sync state,
+   * sign-ins never being in the library at all), with everything made here whether it has
+   * synced or not, in Seymour's file format, compressed and not encrypted. Its header says
+   * when and where it was made and what's in it, so Restore can show that first.
+   * @param {{ device?: string }} [about] this device's name, for the header
+   */
+  async backupOut({ device = '' } = {}) {
+    const s = this.snapshotOut({ backup: true });
+    if (!s) return { applied: false, tables: [], error: { code: 'not-here', detail: 'backups can\'t be made here' } };
+    const made = this.now();
+    /** @type {Uint8Array[]} */ const parts = [];
+    try {
+      const header = { kind: 'backup', app: 'Seymour', made, device: String(device).slice(0, 80), version: this.version, schema: s.schema, counts: s.counts };
+      for await (const p of encodeStream(header, s.pages(), null)) parts.push(p);
+    } finally { s.close(); }
+    this.ensureOpen();
+    this.tx(() => {
+      this.setState('lastBackup', made);
+      this.log.event('backup.made', { size: parts.reduce((n, p) => n + p.length, 0) });
+    });
+    return { applied: true, tables: ['SyncState', 'Logs'], made, counts: s.counts, blob: new Blob(/** @type {BlobPart[]} */ (parts), { type: 'application/octet-stream' }) };
+  }
+
+  /**
+   * What a backup file says it holds, before anything changes: when and where it was made,
+   * and its counts. Null for a file that isn't a Seymour backup. (Restore checks the file
+   * itself, whole, before it replaces anything.)
+   * @param {Blob} file
+   */
+  async backupPeek(file) {
+    try {
+      const { header } = await decodeStream(chunksOf(file));
+      if (header.kind !== 'backup' || header.app !== 'Seymour') return { backup: null, error: { code: 'not-backup', detail: String(header.kind) } };
+      if (Number(header.schema) > this.schema()) return { backup: null, error: { code: 'newer-backup', detail: String(header.version ?? '') } };
+      const c = header.counts ?? {};
+      return { backup: { made: Number(header.made) || 0, device: String(header.device ?? '').slice(0, 80), counts: { sources: Number(c.sources) || 0, items: Number(c.items) || 0, favorites: Number(c.favorites) || 0, tasks: Number(c.tasks) || 0, journal: Number(c.journal) || 0 } } };
+    } catch (e) {
+      return { backup: null, error: { code: 'not-backup', detail: String(/** @type {any} */ (e)?.message ?? e).slice(0, 200) } };
+    }
+  }
+
+  /**
+   * Replaces this library with a backup: checked first, whole, as a snapshot is
+   * (db/file-check.js: exactly a Seymour library, or nothing changes), then put in place in
+   * one step, keeping what's this device's alone (its Logs, settings, offline copies of
+   * what's still there). Not while it syncs: replacing a synced library is the cloud's
+   * question (step 4's second part). What was made here since is gone; this device starts
+   * again as one that never synced, so connecting it later starts a new library from the
+   * restored one, or joins one already there.
+   * @param {Blob} file
+   */
+  async restoreBackup(file) {
+    if (this.syncConfig()) return { applied: false, tables: [], error: { code: 'connected', detail: '' } };
+    try {
+      const { header, bytes } = await decodeStream(chunksOf(file));
+      if (header.kind !== 'backup' || header.app !== 'Seymour') throw new DamagedFile('not a Seymour backup');
+      const name = await this.snapshotIn(bytes(null));
+      this.ensureOpen();
+      this.replaceLibrary(name, { fresh: true });
+      this.buildSearchSoon();
+      this.log.event('backup.restored', { made: Number(header.made) || 0, device: String(header.device ?? '') });
+      const tables = this.db.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'").map(String);
+      return { applied: true, tables };
+    } catch (e) {
+      if (this.closed) return { applied: false, tables: [] };
+      const err = /** @type {any} */ (e);
+      const code = err?.name === 'NewerVersion' ? 'newer-backup' : err?.name === 'DamagedFile' || err?.name === 'WrongPassphrase' ? 'damaged-backup' : 'unreadable';
+      return { applied: false, tables: [], error: { code, detail: String(err?.message ?? err).slice(0, 300) } };
+    }
   }
 
   /* ------------------------------------------------------------------ Disconnect's choices (prototype round 6) */
@@ -1539,6 +1632,18 @@ export function syncError(e) {
   if (err?.name === 'WrongPassphrase') return { code: 'wrong-passphrase', detail };
   if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };
   return { code: 'unreachable', detail };
+}
+
+/** A file's bytes, a piece at a time. @param {Blob} file */
+async function* chunksOf(file) {
+  const reader = file.stream().getReader();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) return;
+      yield value;
+    }
+  } finally { reader.releaseLock(); }
 }
 
 /** JSON kept in SyncState, or null. @param {unknown} raw */

@@ -240,6 +240,8 @@ code there.
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
+| `backup.made` | Normal | Made a backup of the whole library (18 MB) | Each its own entry |
+| `backup.restored` | Normal | Restored the library from a backup made on Pixel | Each its own entry |
 | `sync.synced` | Normal | Synced with Dropbox: sent 212 changes, received 37 changes | Join one entry within 60 minutes |
 | `sync.connected` | Normal | Connected to Dropbox, library "Personal" | Each its own entry |
 | `sync.disconnected` | Normal | Disconnected from Dropbox; this device's copy was kept | Each its own entry |

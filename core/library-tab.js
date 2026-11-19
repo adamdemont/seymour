@@ -398,6 +398,12 @@ export class Library {
   syncUnlock(/** @type {string} */ passphrase) { return this.request('syncUnlock', { passphrase }, { write: true }); }
   /** Changes the passphrase: the current one, then the new. */
   syncChangePassphrase(/** @type {string} */ current, /** @type {string} */ next) { return this.request('syncChangePassphrase', { current, next }, { write: true }); }
+  /** The whole library as one file (a Blob), with when it was made and what's in it. */
+  backupOut(/** @type {{ device?: string }} */ about = {}) { return this.request('backupOut', about, { write: true }); }
+  /** What a backup file says it holds, before anything changes. */
+  backupPeek(/** @type {Blob} */ file) { return this.request('backupPeek', { file }); }
+  /** Replaces this library with a backup, once the whole file checks out (not while it syncs). */
+  restoreBackup(/** @type {Blob} */ file) { return this.request('restoreBackup', { file }, { write: true }); }
   /** Deletes the library's files from the cloud it syncs with: every other device stops too. */
   syncDeleteFolder() { return this.request('syncDeleteFolder', {}, { write: true }); }
   /** Clears what came from syncing, keeping what was made here and not yet sent; once disconnected. */
