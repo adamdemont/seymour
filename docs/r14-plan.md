@@ -102,3 +102,12 @@ back; the Google Drive permission; Box's broader one).
   whose library.json stops saying it's locked (the rule in `libraryKey`), which is what
   stops someone with access to the cloud folder from switching the encryption off.
   Removing it needs proof only a device holding the key can make (see the pull request).
+- **Step 3, first part** (November 19): the Devices card lists this device (This one,
+  Now) and the others, newest first, with Last seen (from their device files, read when
+  Seymour opens and every 10 syncs). Remove… says what happens and offers Remove and
+  change the passphrase for a locked library; the device is marked at once, and stops
+  syncing the next time it opens, keeping its library and saying which device removed it
+  (docs/sync.md, "Removing a device"). Copy to my other devices sends this device's own
+  settings and layouts once. Device-only mode is the setting under the cards, as built in
+  step 1. Disconnect's other two choices, deleting the cloud folder and Remove the
+  passphrase (with its proof, decided November 19) are the second part.

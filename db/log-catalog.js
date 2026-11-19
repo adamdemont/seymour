@@ -262,6 +262,14 @@ export const CATALOG = {
   'sync.disconnected': { area: 'Sync', level: 'Normal', message: 'Disconnected from {provider}[; this device\'s copy was {kept}]' },
   'sync.reloaded': { area: 'Sync', level: 'Normal', message: 'This device was away for {days:day}, so it reloaded the library and kept its {kept:change}' },
   'sync.started': { area: 'Sync', level: 'Normal', message: 'Started from a copy of the library in {provider}[ and kept the {kept:change} made on this device]' },
+  'sync.device-removed': { area: 'Sync', level: 'Normal', message: 'Removed {device} from the library; it stops syncing the next time it opens' },
+  'sync.removed': {
+    area: 'Sync', level: 'Warning', subject: 'sync', clears: 'sync-ok',
+    message: '{device} removed this device from syncing',
+    tip: 'This device keeps its library as it was. To sync it again, connect it in Settings → Sync and devices.',
+    fixes: [['sync-settings', 'Sync settings']],
+    resolved: 'Syncing again',
+  },
   'sync.passphrase-changed': { area: 'Sync', level: 'Normal', message: 'Changed the library\'s passphrase; other devices keep syncing without asking' },
   'sync.signed-out': {
     area: 'Sync', level: 'Error', subject: 'sync', clears: 'sync-ok',

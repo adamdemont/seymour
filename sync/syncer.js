@@ -151,7 +151,8 @@ export function newerVersion(a, b) {
 
 export class Syncer {
   /**
-   * @param {{ replica: Replica, folder: LibraryFolder, libraryId: string, device?: { name?: string, version?: string, schema?: number }, now?: () => number }} options
+   * @param {{ replica: Replica, folder: LibraryFolder, libraryId: string, device?: { name?: string, version?: string, schema?: number, connectedAt?: number, removes?: Record<string, number> }, now?: () => number }} options
+   * device.removes: the devices removed from the library on this one, and when (docs/sync.md, "Removing a device")
    */
   constructor({ replica, folder, libraryId, device = {}, now = () => Date.now() }) {
     this.replica = replica;
@@ -464,6 +465,8 @@ export class Syncer {
     this.syncs += 1;
     const listing = await this.listing();
     if (scan) await this.readDevices(listing);
+    const by = this.removedBy(this.deviceId, { connectedAt: this.device.connectedAt ?? 0 });
+    if (by) throw Object.assign(new LibraryRefused('removed', 'another device removed this one from the library'), { by: this.names.get(by) ?? by });
     await this.bootstrap(listing, progress);
     await this.push(progress, listing);
     await this.pull(progress, { listing });
@@ -520,7 +523,7 @@ export class Syncer {
       const info = this.infos.get(d);
       if (!info) return '';
       const applied = this.replica.applied(d);
-      if (Number(info.lastSeen) < cutoff && applied >= Number(info.applied?.[d] ?? 0)) continue;
+      if ((Number(info.lastSeen) < cutoff || this.removedBy(d, info)) && applied >= Number(info.applied?.[d] ?? 0)) continue;
       /** @type {unknown[]} */ const reported = Array.isArray(info.floors) ? info.floors : [];
       const floors = reported.filter((f) => Array.isArray(f) && Number(f[0]) <= applied).map((f) => String(/** @type {unknown[]} */ (f)[1]));
       if (!floors.length) return '';
@@ -539,7 +542,7 @@ export class Syncer {
     if (!h) return '';
     const cutoff = this.now() - LIMITS.activeDays * DAY;
     for (const [d, info] of this.infos) {
-      if (d === this.deviceId || !info || Number(info.lastSeen) < cutoff) continue;
+      if (d === this.deviceId || !info || Number(info.lastSeen) < cutoff || this.removedBy(d, info)) continue;
       if (typeof info.horizon !== 'string' || !info.horizon) return '';
       if (info.horizon < h) h = info.horizon;
     }
@@ -640,7 +643,7 @@ export class Syncer {
     let safe = Math.min(...kept.map((v) => v.vector[this.deviceId] ?? 0), this.replica.applied(this.deviceId));
     const cutoff = this.now() - LIMITS.activeDays * DAY;
     for (const [d, info] of this.infos) {
-      if (d === this.deviceId || !info || Number(info.lastSeen) < cutoff) continue;
+      if (d === this.deviceId || !info || Number(info.lastSeen) < cutoff || this.removedBy(d, info)) continue;
       safe = Math.min(safe, Number(info.applied?.[this.deviceId] ?? 0));
     }
     for (const f of listing.logs.get(this.deviceId) ?? []) {
@@ -727,11 +730,13 @@ export class Syncer {
    */
   async writeDeviceInfo({ force = false } = {}) {
     const applied = { ...this.replica.appliedAll(), [this.deviceId]: this.replica.sentSeq() };
-    const key = JSON.stringify([applied, this.device.name, this.stuck, this.horizon, this.replica.pruned(), !!this.key]);
+    const removes = this.device.removes ?? {};
+    const key = JSON.stringify([applied, this.device.name, this.stuck, this.horizon, this.replica.pruned(), !!this.key, removes, this.device.connectedAt]);
     if (!force && key === this.infoKey && this.now() - this.infoAt < LIMITS.deviceFileEvery) return false;
     const info = {
       device: this.deviceId, name: this.device.name ?? this.deviceId, version: this.device.version ?? '', schema: this.device.schema ?? null,
       format: FORMAT, lastSeen: this.now(), applied, stuck: this.stuck, horizon: this.horizon, pruned: this.replica.pruned(), floors: this.replica.checkpoint(),
+      connectedAt: this.device.connectedAt ?? 0, removes,
     };
     await this.folder.write(`devices/${this.deviceId}.json`, await encodeFile({ kind: 'device', library: this.libraryId, device: this.deviceId }, info, this.key));
     this.replica.setState('published', this.libraryId);
@@ -758,6 +763,33 @@ export class Syncer {
       if (name(e) === 'WrongPassphrase') this.recheck = true;
       return null;
     }
+  }
+
+  /**
+   * Which device removed a device from the library since it last connected, or null. A
+   * removal is kept in the remover's own device file (only a device holding the library's
+   * key can write one in a locked library), and holds for that device until it connects
+   * again: then its connectedAt is newer.
+   * @param {string} device @param {any} info that device's file (its connectedAt)
+   */
+  removedBy(device, info) {
+    const since = Number(info?.connectedAt ?? 0);
+    if (device !== this.deviceId && Number(this.device.removes?.[device] ?? 0) > since) return this.deviceId;
+    for (const [d, other] of this.infos) if (d !== device && Number(other?.removes?.[device] ?? 0) > since) return d;
+    return null;
+  }
+
+  /**
+   * The library's devices as last read, for Settings: this one first, then the others
+   * newest first, each with its name, version, when it last synced, and whether it was
+   * removed (and by which device). A device whose file can't be read is listed unnamed.
+   */
+  devices() {
+    const others = [...this.infos].map(([d, info]) => {
+      const by = this.removedBy(d, info);
+      return { id: d, here: false, name: info?.name ? String(info.name).slice(0, 80) : '', version: String(info?.version ?? ''), lastSeen: Number(info?.lastSeen) || 0, removed: Boolean(by), removedBy: by ? (by === this.deviceId ? this.device.name ?? '' : this.names.get(by) ?? '') : '' };
+    }).sort((a, b) => b.lastSeen - a.lastSeen);
+    return [{ id: this.deviceId, name: this.device.name ?? '', version: this.device.version ?? '', lastSeen: this.now(), here: true, removed: false, removedBy: '' }, ...others];
   }
 
   /** What another device is called, for the Logs. @param {string} device */

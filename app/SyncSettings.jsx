@@ -3,16 +3,21 @@
 // folder, sign in, then a new library or the one there, with or without a passphrase),
 // and the return from a cloud's sign-in page (/connect/done). Device-only mode is a plain
 // setting under it (app/settings-list.js). The Passphrase card (R14 step 2): set or
-// change it, or unlock this device when another one set it. Devices and Disconnect's
-// choices come in R14's next steps.
+// change it, or unlock this device when another one set it. The Devices card (step 3):
+// each device with Last seen, Remove (and change the passphrase, for one lost), and Copy
+// to my other devices.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { navigate, route } from './router.js';
-import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn, shortPassphrase, passphrase } from './sync.js';
+import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn, shortPassphrase, passphrase, removeDevice, copyToOtherDevices } from './sync.js';
+
+/** The Set or Change the passphrase sheet: closed, or which. */
+const passSheet = signal(/** @type {'set' | 'change' | null} */ (null));
 
 export function SyncSettings() {
   const s = useSync();
@@ -55,20 +60,26 @@ export function SyncSettings() {
       {s.connected ? null : (
 
         <div class="fr-setrow">
-          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.sync.none')}</span><span class="fr-setrow__help">{t('frame.sync.noneHelp')}</span></span>
+          <span class="fr-setrow__text">
+            <span class="fr-setrow__label">{t('frame.sync.none')}</span>
+            {s.removedBy && <span class="fr-setrow__help fr-error" role="status">{t('frame.sync.removedHereWhen', { device: s.removedBy.by || t('frame.sync.anotherDevice'), when: when(s.removedBy.at) })}</span>}
+            <span class="fr-setrow__help">{t('frame.sync.noneHelp')}</span>
+          </span>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { connectSheet.value = { step: 'pick', provider: '' }; }}>{t('frame.sync.connect')}</button>
         </div>
       )}
       <ConnectSheet />
     </section>
     {s.connected ? <PassphraseCard s={s} /> : null}
+    {s.connected ? <DevicesCard s={s} /> : null}
     </>
   );
 }
 
 /** The library's passphrase: on or off, set or change it, or unlock here when another device set it. @param {{ s: ReturnType<typeof useSync> }} props */
 function PassphraseCard({ s }) {
-  const [sheet, setSheet] = useState(/** @type {'set' | 'change' | null} */ (null));
+  const sheet = passSheet.value;
+  const setSheet = (/** @type {'set' | 'change' | null} */ v) => { passSheet.value = v; };
   const [p1, setP1] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -119,6 +130,78 @@ function PassphraseCard({ s }) {
       )}
       <PassphraseSheet what={sheet} place={place} onClose={() => setSheet(null)} />
     </section>
+  );
+}
+
+/** The library's devices: this one, then the others with Last seen; Remove; Copy to my other devices. @param {{ s: ReturnType<typeof useSync> }} props */
+function DevicesCard({ s }) {
+  const [removing, setRemoving] = useState(/** @type {{ id: string, name: string } | null} */ (null));
+  const nameOf = (/** @type {{ name: string }} */ d) => d.name || t('frame.sync.anotherDevice');
+  const copy = async () => { await copyToOtherDevices(s.folder.deviceName); say(t('frame.sync.copySent')); };
+  return (
+    <section class="fr-setcard" aria-labelledby="group-sync-devices">
+      <h2 class="fr-setcard__title" id="group-sync-devices">{t('frame.sync.devicesTitle')}</h2>
+      <ul class="fr-sync-devices">
+        <li class="fr-setrow">
+          <span class="fr-setrow__text">
+            <span class="fr-setrow__label">{s.folder.deviceName} <span class="fr-badge">{t('frame.sync.thisOne')}</span></span>
+            <span class="fr-setrow__help">{t('frame.sync.now.here')}</span>
+          </span>
+        </li>
+        {s.devices.map((d) => (
+          <li class="fr-setrow" key={d.id}>
+            <span class="fr-setrow__text">
+              <span class="fr-setrow__label">{nameOf(d)}</span>
+              <span class="fr-setrow__help">{[d.lastSeen ? t('frame.sync.lastSeen', { when: when(d.lastSeen) }) : '', d.removed ? t('frame.sync.removedNote', { device: d.removedBy || t('frame.sync.anotherDevice') }) : ''].filter(Boolean).join(' · ')}</span>
+            </span>
+            {d.removed ? null : <button type="button" class="fr-btn fr-btn--quiet" aria-label={t('frame.sync.removeNamed', { device: nameOf(d) })} onClick={() => setRemoving({ id: d.id, name: nameOf(d) })}>{t('frame.sync.remove')}</button>}
+          </li>
+        ))}
+      </ul>
+      {s.devices.length ? null : <p class="fr-setrow__help">{t('frame.sync.onlyOne')}</p>}
+      <p class="fr-setrow__help">{t('frame.sync.conflicts')}</p>
+      <div class="fr-setrow">
+        <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.sync.copyTitle')}</span><span class="fr-setrow__help">{t('frame.sync.copyHelp')}</span></span>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={copy}>{t('frame.sync.copyGo')}</button>
+      </div>
+      <RemoveDeviceSheet device={removing} locked={Boolean(s.folder.locked)} onClose={() => setRemoving(null)} />
+    </section>
+  );
+}
+
+/** Remove a device: what happens to it, then Remove, or Remove and change the passphrase. @param {{ device: { id: string, name: string } | null, locked: boolean, onClose: () => void }} props */
+function RemoveDeviceSheet({ device, locked, onClose }) {
+  const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (device && !d.open) d.showModal();
+    if (!device && d.open) d.close();
+  }, [device]);
+  const go = async (/** @type {boolean} */ andChange) => {
+    if (!device) return;
+    const ok = await removeDevice(device.id);
+    onClose();
+    if (!ok) { say(t('frame.sync.error.not-connected')); return; }
+    say(t('frame.sync.removedDone', { device: device.name }));
+    if (andChange) passSheet.value = 'change';
+  };
+  return (
+    <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-rmdev-title" onClose={onClose} onCancel={onClose}>
+      <div class="fr-sheet__head">
+        <h2 class="fr-sheet__title" id="fr-rmdev-title">{device ? t('frame.sync.removeAsk', { device: device.name }) : ''}</h2>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={onClose}><Icon name="close" /></button>
+      </div>
+      <div class="fr-sheet__body">
+        <p>{t('frame.sync.removeWhat')}</p>
+        {locked && <p class="fr-hint">{t('frame.sync.removeLost')}</p>}
+        <div class="fr-toolbar">
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => go(false)}>{t('frame.sync.removeGo')}</button>
+          {locked && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => go(true)}>{t('frame.sync.removeAndChange')}</button>}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={onClose}>{t('frame.sync.cancel')}</button>
+        </div>
+      </div>
+    </dialog>
   );
 }
 

@@ -1117,7 +1117,7 @@ export class LibraryOps {
         this.setState('syncLibrary', info.id);
         this.setState('syncFolder', JSON.stringify(config));
         if (unlocked) this.setState('keyId', unlocked.keyId);
-        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked')");
+        this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncError', 'connectLocked', 'removedBy')");
         this.log.event('sync.connected', { provider, library: name });
       });
       this.syncer = null;
@@ -1145,12 +1145,52 @@ export class LibraryOps {
     }
     this.keys.remove(config.libraryId).catch(() => {});
     this.tx(() => {
-      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId')");
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices')");
       for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
       this.log.event('sync.disconnected', { provider: config.provider, kept: 'kept' });
     });
     this.syncer = null;
     return { applied: true, tables: ['SyncState', 'Logs', 'Problems'] };
+  }
+
+  /* ------------------------------------------------------------------ devices (docs/sync.md, "Removing a device") */
+
+  /**
+   * Removes another device from the library: kept here and written into this device's
+   * own device file at the next sync. That device stops syncing the next time it opens
+   * (or within a few syncs if it's open), keeping its own copy; it can connect again later.
+   * @param {string} device its id, from Settings' list
+   */
+  syncRemoveDevice(device) {
+    const config = this.syncConfig();
+    if (!config || !device || device === this.deviceId) return { applied: false, tables: [] };
+    const removes = { ...(parse(this.state('removedDevices')) ?? {}), [device]: this.now() };
+    const list = /** @type {any[]} */ (parse(this.state('syncDevices')) ?? []);
+    const name = list.find((d) => d.id === device)?.name || device;
+    this.tx(() => {
+      this.setState('removedDevices', JSON.stringify(removes));
+      this.setState('syncDevices', JSON.stringify(list.map((d) => (d.id === device ? { ...d, removed: true, removedBy: config.deviceName } : d))));
+      this.log.event('sync.device-removed', { device: name });
+    });
+    if (this.syncer) this.syncer.device = { ...this.syncer.device, removes };
+    return { applied: true, tables: ['SyncState', 'Logs'] };
+  }
+
+  /**
+   * Another device removed this one: it stops syncing as Disconnect does, keeping its
+   * library, and Needs attention says which device did it.
+   * @param {any} config @param {string} by the remover's name
+   */
+  removedHere(config, by) {
+    this.keys.remove(config.libraryId).catch(() => {});
+    this.tx(() => {
+      this.db.exec("DELETE FROM SyncState WHERE Key IN ('syncFolder', 'syncedAt', 'syncError', 'keyId', 'syncDevices')");
+      for (const id of this.db.selectValues("SELECT ID FROM Problems WHERE ResolvedAt IS NULL AND Source = 'Sync'")) this.log.close(id);
+      this.log.problem('sync.removed', { device: by || 'Another device' }, { detail: config.where });
+      this.setState('removedBy', JSON.stringify({ by, at: this.now(), provider: config.provider }));
+    });
+    this.syncer = null;
+    return { applied: true, tables: ['SyncState', 'Logs', 'Problems'], connected: false, error: { code: 'removed', detail: by } };
   }
 
   /* ------------------------------------------------------------------ the passphrase (docs/sync.md, "Encryption") */
@@ -1274,13 +1314,14 @@ export class LibraryOps {
     if (this.syncer?.libraryId !== config.libraryId) this.syncer = new Syncer({ replica: this, folder, libraryId: config.libraryId, now: this.now });
     const syncer = this.syncer;
     syncer.folder = folder;
-    syncer.device = { name: config.deviceName, version: this.version, schema: this.schema() };
+    syncer.device = { name: config.deviceName, version: this.version, schema: this.schema(), connectedAt: config.connectedAt, removes: parse(this.state('removedDevices')) ?? {} };
     const started = this.now();
     const progress = newProgress();
     const syncedBefore = Number(this.state('syncedAt') ?? 0);
     /** @type {unknown} */ let failure = null;
     try { await syncer.sync(progress); } catch (e) { failure = e; }
     if (this.closed) return { applied: false, tables: [] };
+    if (/** @type {any} */ (failure)?.code === 'removed') return this.removedHere(config, String(/** @type {any} */ (failure).by ?? ''));
     /** @type {Map<string, string>} */ const names = new Map();
     for (const s of progress.stopped) if (!names.has(s.device)) names.set(s.device, await syncer.deviceName(s.device));
     if (this.closed) return { applied: false, tables: [] };
@@ -1320,6 +1361,8 @@ export class LibraryOps {
       } else {
         if (this.log.clear('sync-ok').length) wrote = true;
         if (this.log.clear('sync-unlocked').length) wrote = true;
+        const devices = JSON.stringify(syncer.devices().filter((d) => !d.here));
+        if (devices !== this.state('syncDevices')) this.setState('syncDevices', devices);
         this.setState('syncedAt', this.now());
         this.db.exec("DELETE FROM SyncState WHERE Key = 'syncError'");
       }

@@ -165,6 +165,7 @@ const OPS = {
   },
   sync: async () => ops?.sync(ops?.syncConfig() ? await place() : null),
   syncDisconnect: () => ops?.syncDisconnect(),
+  syncRemoveDevice: async ({ device }) => ops?.syncRemoveDevice(device),
   syncLock: async ({ passphrase }) => ops?.syncLock(await place(), passphrase),
   syncUnlock: async ({ passphrase }) => ops?.syncUnlock(await place(), passphrase),
   syncChangePassphrase: async ({ current, next }) => ops?.syncChangePassphrase(await place(), current, next),
