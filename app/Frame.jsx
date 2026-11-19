@@ -12,6 +12,7 @@ import { route, href } from './router.js';
 import { TAB_BAR, BY_ID } from './sections.js';
 import { lazyScreen } from './lazy.js';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
+import { ConnectDoneScreen } from './SyncSettings.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
@@ -104,6 +105,7 @@ function Screen() {
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
     case 'connectSocial': return <ConnectSocialScreen />;
+    case 'connectDone': return <ConnectDoneScreen />;
     case 'tasks': return <TasksScreen />;
     case 'task': return <TaskScreen />;
     case 'projects': return <ProjectsScreen />;

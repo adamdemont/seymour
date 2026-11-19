@@ -141,3 +141,26 @@ test('two devices sync through the folder on this computer; a permission the bro
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
   a.close(); b.close();
 });
+
+test('before connecting, a place shows what it holds: nothing, then a named library with its devices, locked or not (R14)', async () => {
+  const { peekPlace, libraryNameOf } = await import('../workers/library-ops.js');
+  const chosen = new FakeDir('Dropbox', { state: 'granted' }, { on: false });
+  const place = new LocalFolder({ handle: chosen });
+  assert.deepEqual(await peekPlace(place), []);
+  const a = await syncDevice(0);
+  assert.equal((await a.ops.syncConnect(place, { provider: 'Dropbox folder', deviceName: 'Pixel', name: ' Home / Work ' })).connected, true);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  await a.ops.sync(place);
+  const [lib] = await peekPlace(place);
+  assert.equal(lib.name, 'Home Work', 'a name a folder can hold');
+  assert.equal(lib.locked, false);
+  assert.deepEqual(lib.devices.map((d) => d.name), ['Pixel']);
+  // A second device joins the library that's there, whatever name it asks for.
+  const b = await syncDevice(1);
+  const r = await b.ops.syncConnect(place, { provider: 'Dropbox folder', deviceName: 'Edge on Windows', name: 'Another' });
+  assert.equal(r.library, 'Home Work');
+  assert.equal(libraryNameOf(''), 'Personal');
+  assert.equal(libraryNameOf('..secret'), 'secret');
+  assert.equal(libraryNameOf('a'.repeat(80)).length, 60);
+  a.close(); b.close();
+});

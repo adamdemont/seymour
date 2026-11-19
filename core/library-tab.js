@@ -381,4 +381,13 @@ export class Library {
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logEvent', { code, params, extra }, { write: true }); }
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logProblem', { code, params, extra }, { write: true }); }
   logClear(/** @type {string} */ signal, /** @type {any} */ extra) { return this.request('logClear', { signal, extra }, { write: true }); }
+  /* Sync (docs/sync.md; R14): the place is the sign-in or folder this browser keeps for the library. */
+  /** What the place just chosen holds: { libraries: [{ name, locked, devices }] } or an error. */
+  syncPeek() { return this.request('syncPeek', {}, { write: true }); }
+  /** Connects to the place's library (makes one, named, if there's none), with its passphrase if it's locked. */
+  syncConnect(/** @type {{ provider: string, deviceName?: string, passphrase?: string, name?: string }} */ how) { return this.request('syncConnect', how, { write: true }); }
+  /** Sends what's waiting and reads what's new. */
+  sync() { return this.request('sync', {}, { write: true }); }
+  /** Stops syncing; this device keeps its library. */
+  syncDisconnect() { return this.request('syncDisconnect', {}, { write: true }); }
 }

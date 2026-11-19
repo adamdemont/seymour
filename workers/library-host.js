@@ -17,7 +17,7 @@
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { harden } from '../db/file-check.js';
 import { registerPlainText } from '../db/plain-text.js';
-import { LibraryOps } from './library-ops.js';
+import { LibraryOps, peekPlace, syncError as syncErrorOf } from './library-ops.js';
 import { LocalFolder, rememberedFolder } from '../sync/folder.js';
 import { openSecrets } from '../security/secrets.js';
 
@@ -156,6 +156,12 @@ const OPS = {
   syncConnect: async ({ provider, deviceName, passphrase }) => {
     const p = await place();
     return p ? ops?.syncConnect(p, { provider, deviceName, passphrase }) : { applied: false, tables: [], connected: false, error: { code: 'no-folder', detail: '' } };
+  },
+  // What the place just chosen holds, before connecting: its libraries, locked or not, and their devices.
+  syncPeek: async () => {
+    const p = await place();
+    if (!p) return { libraries: null, error: { code: 'no-folder', detail: '' } };
+    try { return { libraries: await peekPlace(p) }; } catch (e) { return { libraries: null, error: syncErrorOf(e) }; }
   },
   sync: async () => ops?.sync(ops?.syncConfig() ? await place() : null),
   syncDisconnect: () => ops?.syncDisconnect(),

@@ -70,3 +70,21 @@ back; the Google Drive permission; Box's broader one).
   folder on the computer can follow later.
 - **The order of providers** in Connect a cloud: Google Drive, Dropbox, OneDrive, Box, a
   folder on this computer (the Features tab's order).
+
+## As built
+
+- **Step 1** (November 19): Connect a cloud in Settings → Sync and devices offers the
+  clouds the relay is set up for, and a folder on this computer where the browser can
+  (Chrome and Edge on a computer). Signing in goes to the provider's page and back to
+  `/connect/done`; then the place is looked at first (`syncPeek`, workers/library-ops.js
+  `peekPlace`), so the sheet says "a new library" or "Join your library" (its name, when
+  it last changed and on which device, how many devices, locked or not) before asking
+  for anything. A new library takes the name you give it (Personal unless you give one).
+  A locked library's devices are counted but not named until it's unlocked, since their
+  files are encrypted. Syncing runs when Seymour opens, about 2 seconds after a change,
+  every minute, when the connection comes back and when you come back to the page; never
+  in Device-only mode. The panel's line says Synced, Syncing, Offline with changes kept,
+  or the trouble in a few words, and opens Sync and devices. Disconnect keeps everything
+  on this device; its other two choices (clear what came from other devices, clear
+  everything) and deleting the cloud folder come with Devices in step 3, where the engine
+  learns them. The privacy policy and terms say sync is back.

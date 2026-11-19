@@ -14,7 +14,7 @@ import { V2 } from '../db/v2/profile.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
-import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase } from '../sync/codec.js';
+import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
 
@@ -27,6 +27,37 @@ const FLOORS_KEPT = 32;
 // The library a folder holds when this device makes one (docs/flows.md, "Connecting cloud
 // storage"); choosing among several comes with that flow.
 const FIRST_LIBRARY = 'Personal';
+/** A new library's name as its folder can hold it: no characters a file system refuses, 60 at most. @param {string} name */
+export const libraryNameOf = (name) => String(name ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 60).trim() || FIRST_LIBRARY;
+
+/**
+ * What a place holds before connecting to it (R14, Connect a cloud): each library's name,
+ * whether it's locked, and its devices with when each was last seen, newest first, so the
+ * Sync settings can say "a library is already there" before asking for a passphrase.
+ * @param {import('../sync/folder.js').Place} place
+ * @returns {Promise<{ name: string, locked: boolean, devices: { name: string, lastSeen: number }[] }[]>}
+ */
+export async function peekPlace(place) {
+  const out = [];
+  for (const { name } of await place.listLibraries()) {
+    const folder = place.library(name);
+    let info;
+    try { info = checkLibrary(await readLibraryFile(folder), { locked: true }); } catch { continue; }
+    if (!info) continue;
+    const devices = [];
+    // A locked library's device files are encrypted: they're counted, unnamed, until it's unlocked.
+    for (const f of (await folder.list()).filter((x) => /^devices\/[^/]+\.json$/.test(x.path))) {
+      if (info.encryption) { devices.push({ name: '', lastSeen: 0 }); continue; }
+      try {
+        const { body } = await decodeFile(await folder.read(f.path));
+        devices.push({ name: String(body?.name ?? '').slice(0, 80), lastSeen: Number(body?.lastSeen) || 0 });
+      } catch { /* a device file that can't be read: left out */ }
+    }
+    devices.sort((a, b) => b.lastSeen - a.lastSeen);
+    out.push({ name, locked: !!info.encryption, devices });
+  }
+  return out;
+}
 // A change's stamp (sync/hlc.js): 9 characters of time, 5 of counter, the device's 12.
 const STAMP = /^[0-9a-z]{14}[a-z2-7]{12}$/;
 
@@ -1057,12 +1088,12 @@ export class LibraryOps {
    * device that has synced with one library can't switch to another yet: its changes
    * already sent there would never reach the new one (docs/sync.md "For Phase 3").
    * @param {import('../sync/folder.js').Place} place
-   * @param {{ provider: string, deviceName?: string, passphrase?: string }} how provider: how the Logs name it ("Dropbox folder")
+   * @param {{ provider: string, deviceName?: string, passphrase?: string, name?: string }} how provider: how the Logs name it ("Dropbox folder"); name: a new library's (Personal unless given)
    */
-  async syncConnect(place, { provider, deviceName = 'This device', passphrase = '' }) {
+  async syncConnect(place, { provider, deviceName = 'This device', passphrase = '', name: newName = '' }) {
     try {
       const libraries = await place.listLibraries();
-      const name = libraries.some((l) => l.name === FIRST_LIBRARY) ? FIRST_LIBRARY : libraries[0]?.name ?? FIRST_LIBRARY;
+      const name = libraries.some((l) => l.name === FIRST_LIBRARY) ? FIRST_LIBRARY : libraries[0]?.name ?? libraryNameOf(newName);
       const folder = place.library(name);
       /** @type {{ key: CryptoKey, keyId: string } | null} */ let made = null;
       const info = await openLibraryFolder(folder, {
@@ -1363,7 +1394,7 @@ export function checkChange(c, SPEC = V2.spec) {
  * @param {unknown} e
  * @returns {{ code: string, detail: string }}
  */
-function syncError(e) {
+export function syncError(e) {
   const err = /** @type {any} */ (e);
   const detail = String(err?.message ?? err).slice(0, 300);
   if (err?.name === 'NeedsPermission' || err?.name === 'SignedOut') return { code: 'permission', detail };

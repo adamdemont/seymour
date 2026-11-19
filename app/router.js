@@ -21,6 +21,7 @@ const PATTERNS = [
   ['/home', 'home'],
   ['/car', 'car'],
   ['/connect/social', 'connectSocial'],
+  ['/connect/done', 'connectDone'],
   ['/search', 'search'],
   ['/saved', 'saved'],
   ['/share', 'share'],

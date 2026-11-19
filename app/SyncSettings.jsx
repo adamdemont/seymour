@@ -1,0 +1,233 @@
+// Settings, Sync and devices (R14 step 1; prototype round 6, approved November 19): this
+// device and its cloud (Sync now, Disconnect), Connect a cloud's sheet (pick a cloud or a
+// folder, sign in, then a new library or the one there, with or without a passphrase),
+// and the return from a cloud's sign-in page (/connect/done). Device-only mode is a plain
+// setting under it (app/settings-list.js). The passphrase, Devices and Disconnect's
+// choices come in R14's next steps.
+
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
+import { when } from '@core/time.js';
+import { Icon } from './Icon.jsx';
+import { say } from './toast.jsx';
+import { navigate, route } from './router.js';
+import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn } from './sync.js';
+
+export function SyncSettings() {
+  const s = useSync();
+  const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // Back from a cloud's sign-in page, or a folder picked: carry on connecting.
+  useEffect(() => {
+    const p = pendingPlace();
+    if (p && !s.connected && !connectSheet.value) lookAt(p.provider);
+  }, [s.connected]);
+  const now = async () => { setBusy(true); const r = await syncNow(); setBusy(false); say(r?.error ? t(`frame.sync.error.${r.error.code}`, { place: placeName(s.folder?.provider ?? 'folder') }) : t('frame.sync.synced')); };
+  const stop = async () => { setAsking(false); await disconnect(); say(t('frame.sync.disconnected')); };
+  return (
+    <section class="fr-setcard" aria-labelledby="group-sync-device">
+      <h2 class="fr-setcard__title" id="group-sync-device">{t('frame.sync.thisDevice')}</h2>
+      <p class="fr-setrow__help">{t('frame.sync.lead')}</p>
+      {s.connected ? (
+        <div class="fr-setrow">
+          <span class="fr-setrow__text">
+            <span class="fr-setrow__label">{t('frame.sync.connectedTo', { place: placeName(s.folder.provider), library: s.folder.library })}</span>
+            <span class="fr-setrow__help">{[s.folder.deviceName, s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet'), t(s.folder.locked ? 'frame.sync.locked' : 'frame.sync.unlocked', { place: placeName(s.folder.provider) })].join(' · ')}</span>
+            {s.error && <span class="fr-setrow__help fr-error" role="status">{t(`frame.sync.error.${s.error.code}`, { place: placeName(s.folder.provider) })}</span>}
+          </span>
+          <span class="fr-toolbar">
+            <button type="button" class="fr-btn" disabled={busy || syncing.value} onClick={now}>{syncing.value ? t('frame.sync.syncing') : t('frame.sync.now')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={asking} onClick={() => setAsking(!asking)}>{t('frame.sync.disconnect')}</button>
+          </span>
+        </div>
+      ) : null}
+      {s.connected && asking ? (
+        <div class="fr-setrow fr-sync-ask" role="group" aria-label={t('frame.sync.disconnect')}>
+          <span class="fr-setrow__help">{t('frame.sync.disconnectAsk', { place: placeName(s.folder.provider) })}</span>
+          <span class="fr-toolbar">
+            <button type="button" class="fr-btn fr-btn--primary" onClick={stop}>{t('frame.sync.disconnectGo')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setAsking(false)}>{t('frame.sync.cancel')}</button>
+          </span>
+        </div>
+      ) : null}
+      {s.connected ? null : (
+
+        <div class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.sync.none')}</span><span class="fr-setrow__help">{t('frame.sync.noneHelp')}</span></span>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { connectSheet.value = { step: 'pick', provider: '' }; }}>{t('frame.sync.connect')}</button>
+        </div>
+      )}
+      <ConnectSheet />
+    </section>
+  );
+}
+
+/** Connect a cloud: pick, sign in or pick a folder, then a new library or the one there. */
+function ConnectSheet() {
+  const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const sheet = connectSheet.value;
+  const [places, setPlaces] = useState(/** @type {string[] | null} */ (null));
+  const [name, setName] = useState('');
+  const [device, setDevice] = useState(deviceNameGuess());
+  const [p1, setP1] = useState('');
+  const [p2, setP2] = useState('');
+  const [problem, setProblem] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (sheet && !d.open) d.showModal();
+    if (!sheet && d.open) d.close();
+  }, [Boolean(sheet)]);
+  useEffect(() => { if (sheet?.step === 'pick' && !places) availablePlaces().then(setPlaces); }, [sheet?.step]);
+  useEffect(() => { setProblem(''); setP1(''); setP2(''); }, [sheet?.step]);
+  const close = () => { connectSheet.value = null; if (sheet?.step !== 'arriving') forgetPending(); };
+  const pick = async (/** @type {string} */ p) => {
+    setProblem('');
+    if (p !== 'folder') { setBusy(true); try { await signInTo(p); } catch { setProblem(t('frame.sync.error.notReady', { place: placeName(p) })); setBusy(false); } return; }
+    if (await pickLocalFolder().catch(() => false)) lookAt('folder');
+  };
+  const start = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    if (!sheet) return;
+    if (p1 && p1.trim().split(/\s+/).length < 4 && p1.length < 16) { setProblem(t('frame.sync.passShort')); return; }
+    if (p1 !== p2) { setProblem(t('frame.sync.passDiffer')); return; }
+    setBusy(true);
+    const code = await connect({ provider: sheet.provider, deviceName: device.trim() || deviceNameGuess(), passphrase: p1, name });
+    setBusy(false);
+    if (code) { setProblem(t(`frame.sync.error.${code}`, { place: placeName(sheet.provider) })); return; }
+    connectSheet.value = null;
+    say(t(p1 ? 'frame.sync.startedLocked' : 'frame.sync.started', { place: placeName(sheet.provider) }));
+  };
+  const join = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    if (!sheet) return;
+    setBusy(true);
+    const code = await connect({ provider: sheet.provider, deviceName: device.trim() || deviceNameGuess(), passphrase: p1 });
+    setBusy(false);
+    if (code === 'wrong-passphrase') { setProblem(t('frame.sync.passWrong')); return; }
+    if (code === 'locked') { setProblem(t('frame.sync.passNeeded')); return; }
+    if (code) { setProblem(t(`frame.sync.error.${code}`, { place: placeName(sheet.provider) })); return; }
+    connectSheet.value = { ...sheet, step: 'arriving' };
+  };
+  const there = sheet?.libraries?.[0];
+  const deviceField = (
+    <label>
+      <span class="fr-label">{t('frame.sync.deviceName')}</span>
+      <input class="fr-input" type="text" value={device} maxLength={60} onInput={(e) => setDevice(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+    </label>
+  );
+  const pass = (/** @type {string} */ v, /** @type {(v: string) => void} */ set, /** @type {string} */ label, auto = 'new-password') => (
+    <label>
+      <span class="fr-label">{label}</span>
+      <input class="fr-input" type="password" autoComplete={auto} value={v} onInput={(e) => set(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+    </label>
+  );
+  return (
+    <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-sync-title" onClose={close} onCancel={close}>
+      <div class="fr-sheet__head">
+        <h2 class="fr-sheet__title" id="fr-sync-title">{sheet ? t(`frame.sync.step.${sheet.step}`, { place: placeName(sheet.provider || 'folder') }) : ''}</h2>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
+      </div>
+      <div class="fr-sheet__body">
+        {sheet?.step === 'pick' && (
+          <>
+            <p class="fr-hint">{t('frame.sync.pickLead')}</p>
+            {places === null ? <p class="fr-hint" role="status">{t('frame.add.finding')}</p> : (
+              <ul class="fr-options">
+                {places.map((p) => (
+                  <li key={p}>
+                    <button type="button" class="fr-option" disabled={busy} onClick={() => pick(p)}>
+                      <Icon name={p === 'folder' ? 'projects' : 'saved'} />
+                      <span class="fr-option__text"><span class="fr-option__title">{placeName(p)}</span><span class="fr-hint">{t(`frame.sync.reach.${p}`)}</span></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {places && !places.includes('folder') && <p class="fr-hint">{t('frame.sync.folderWhere')}</p>}
+          </>
+        )}
+        {sheet?.step === 'looking' && <p class="fr-hint" role="status" aria-busy="true">{t('frame.sync.looking', { place: placeName(sheet.provider) })}</p>}
+        {sheet?.step === 'problem' && (
+          <>
+            <p class="fr-error" role="alert">{t(`frame.sync.error.${sheet.error}`, { place: placeName(sheet.provider) })}</p>
+            <button type="button" class="fr-btn" onClick={() => { connectSheet.value = { step: 'pick', provider: '' }; }}>{t('frame.sync.pickAgain')}</button>
+          </>
+        )}
+        {sheet?.step === 'new' && (
+          <form class="fr-syncform" onSubmit={start}>
+            <label>
+              <span class="fr-label">{t('frame.sync.libraryName')}</span>
+              <input class="fr-input" type="text" value={name} placeholder={t('frame.sync.libraryDefault')} maxLength={60} onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+            </label>
+            {deviceField}
+            <h3 class="fr-label">{t('frame.sync.passOptional')}</h3>
+            <p class="fr-hint">{t('frame.sync.passWhy', { place: placeName(sheet.provider) })} <strong>{t('frame.sync.passLost')}</strong></p>
+            {pass(p1, setP1, t('frame.sync.pass'))}
+            {pass(p2, setP2, t('frame.sync.passAgain'))}
+            {problem && <p class="fr-error" role="alert">{problem}</p>}
+            <div class="fr-toolbar"><button type="submit" class="fr-btn fr-btn--primary" disabled={busy}>{busy ? t('frame.sync.connecting') : t('frame.sync.start')}</button></div>
+          </form>
+        )}
+        {sheet?.step === 'join' && there && (
+          <form class="fr-syncform" onSubmit={join}>
+            <div class="fr-sync-there">
+              <p class="fr-setrow__label">{there.name}</p>
+              <p class="fr-hint">{[
+                there.devices[0]?.lastSeen ? t('frame.sync.lastChanged', { when: when(there.devices[0].lastSeen), device: there.devices[0].name }) : '',
+                t('frame.sync.devicesN', { n: there.devices.length }),
+                there.locked ? t('frame.sync.lockedShort') : '',
+              ].filter(Boolean).join(' · ')}</p>
+            </div>
+            {deviceField}
+            {there.locked && pass(p1, setP1, t('frame.sync.passTheirs'), 'current-password')}
+            {problem && <p class="fr-error" role="alert">{problem}</p>}
+            <div class="fr-toolbar"><button type="submit" class="fr-btn fr-btn--primary" disabled={busy || (there.locked && !p1)}>{busy ? t('frame.sync.connecting') : t(there.locked ? 'frame.sync.unlock' : 'frame.sync.join')}</button></div>
+            {there.locked && (
+              <details class="fr-sync-forgot">
+                <summary>{t('frame.sync.forgot')}</summary>
+                <p class="fr-hint">{t('frame.sync.forgotHelp')}</p>
+              </details>
+            )}
+          </form>
+        )}
+        {sheet?.step === 'arriving' && <Arriving />}
+      </div>
+    </dialog>
+  );
+}
+
+/** A second device's library arriving: ready once its first sync is done; search builds after. */
+function Arriving() {
+  const s = useSync();
+  const ready = s.connected && s.syncedAt > 0;
+  return (
+    <>
+      <ol class="fr-steps" aria-live="polite">
+        <li class={ready ? 'is-done' : 'is-now'}>{ready ? <Icon name="check" /> : <span class="fr-steps__dot" />}<span>{t(ready ? 'frame.sync.arrived' : 'frame.sync.arriving')}</span></li>
+        <li class={ready ? 'is-now' : ''}><span class="fr-steps__dot" /><span>{t('frame.sync.searchBuilds')}</span></li>
+      </ol>
+      <p class="fr-hint">{t('frame.sync.whenSyncs')}</p>
+      <div class="fr-toolbar"><button type="button" class="fr-btn fr-btn--primary" onClick={() => { connectSheet.value = null; }}>{t('frame.add.close')}</button></div>
+    </>
+  );
+}
+
+/** The return from a cloud's sign-in page: finished here, then Settings, Sync and devices carries on. */
+export function ConnectDoneScreen() {
+  const [problem, setProblem] = useState(/** @type {string | null} */ (null));
+  useEffect(() => {
+    finishCloudReturn().then(() => navigate('/settings/sync', { replace: true })).catch((e) => {
+      forgetPending();
+      setProblem(t(`frame.sync.return.${['other-tab', 'stale', 'declined', 'no-lasting', 'not-ready'].includes(e?.code) ? e.code : 'failed'}`, { place: placeName(e?.kind || 'folder') }));
+    });
+  }, [route.value.path]);
+  return (
+    <div class="fr-screen" aria-busy={problem ? undefined : 'true'}>
+      <h1 class="fr-player__title" id="fr-title" tabIndex={-1}>{t('frame.sync.connectTitle')}</h1>
+      <p class="fr-hint" role="status">{problem ?? t('frame.connect.finishing')}</p>
+      {problem && <a class="fr-btn" href="/settings/sync">{t('frame.settings.group.sync')}</a>}
+    </div>
+  );
+}
