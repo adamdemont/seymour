@@ -4176,7 +4176,7 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
   await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   await until(first.page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0 && Number(s.syncedAt) > 0));
   assert.ok(clouds.dropbox.file('Personal/library.json'), 'the library is in Apps/Seymour/Personal');
-  assert.match(await first.page.locator('.fr-status__text').innerText(), /Synced/);
+  await first.page.waitForSelector('.fr-status__text:has-text("Synced")');
 
   const second = await open('/settings/sync', { width: 390, height: 800 });
   await withDropbox(second.page, clouds);
