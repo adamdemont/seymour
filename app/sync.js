@@ -117,6 +117,24 @@ export async function disconnect() {
   forgetPending();
 }
 
+/** Four or more words, or 16 characters: shorter ones are much easier to guess (round 6). @param {string} p */
+export const shortPassphrase = (p) => p.trim().split(/\s+/).length < 4 && p.length < 16;
+
+/**
+ * The passphrase's actions on the library this device syncs (docs/sync.md, "Encryption"):
+ * set one (every file encrypted from the next sync), change it (the same key, wrapped
+ * again, so other devices carry on), or unlock here (another device set it). Each syncs
+ * at once after, and returns null when it worked or the problem's code (wrong-passphrase, ...).
+ * @param {'set' | 'change' | 'unlock'} what @param {string} passphrase the new one (set, unlock) @param {string} [current] change's current one
+ */
+export async function passphrase(what, passphrase, current = '') {
+  const run = what === 'set' ? library.syncLock(passphrase) : what === 'unlock' ? library.syncUnlock(passphrase) : library.syncChangePassphrase(current, passphrase);
+  const r = await run.catch((e) => ({ applied: false, error: { code: 'unreachable', detail: String(e) } }));
+  if (r?.error) return r.error.code ?? 'unreachable';
+  syncNow();
+  return null;
+}
+
 /** Syncs now, unless this device is in Device-only mode or offline. */
 export async function syncNow() {
   if (pref('sync.deviceOnly') || !online.value || library?.state.value.role !== 'leader') return null;

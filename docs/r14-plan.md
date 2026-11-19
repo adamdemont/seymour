@@ -88,3 +88,17 @@ back; the Google Drive permission; Box's broader one).
   on this device; its other two choices (clear what came from other devices, clear
   everything) and deleting the cloud folder come with Devices in step 3, where the engine
   learns them. The privacy policy and terms say sync is back.
+- **Step 2** (November 19): Sync and devices has a Passphrase card once a device is
+  connected: Off with Set a passphrase…, or On with Change…. Setting one checks it's four
+  or more words or 16 characters and typed the same twice, then locks the library
+  (`syncLock`): from the next sync every file is encrypted, earlier files are encrypted
+  again in place and a fresh snapshot replaces the old ones. Another device that syncs
+  after that finds it locked: its card says Locked on another device and asks for the
+  passphrase once (`syncUnlock`), with Forgot the passphrase? under it, and the panel's
+  line says so meanwhile. Changing it asks for the current one (`syncChangePassphrase`
+  wraps the same key again), so the other devices carry on without asking. A passphrase
+  is never kept in a draft; its fields empty when the sheet closes.
+  Round 6's **Remove the passphrase** isn't built yet: other devices refuse a library
+  whose library.json stops saying it's locked (the rule in `libraryKey`), which is what
+  stops someone with access to the cloud folder from switching the encryption off.
+  Removing it needs proof only a device holding the key can make (see the pull request).

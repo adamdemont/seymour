@@ -4315,3 +4315,90 @@ test('A podcast followed in Articles by mistake moves to Podcasts from its page,
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('The passphrase: set on one device with the short and mismatch checks, the other asked for it once and syncing on; changed with the current one, the other carrying on (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading) => {
+    await page.locator('button', { hasText: 'Connect a cloud' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+    await page.waitForSelector(`dialog[open] h2:has-text("${heading}")`, { timeout: 30_000 });
+  };
+  const synced = (/** @type {any} */ page) => until(page, () => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('sync.status')).then((/** @type {any} */ s) => !s.error && s.outbox === 0), null, { timeout: 30_000 });
+  const tags = (/** @type {any} */ page) => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.tags').then((/** @type {any} */ r) => JSON.stringify(r)));
+  const first = await open('/settings/sync', { bypassCSP: true });
+  await withDropbox(first.page, clouds);
+  await connectTo(first.page, 'A new library');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('.fr-setrow__label:has-text("Off")');
+  const seed = await seedChanges();
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await synced(first.page);
+  const second = await open('/settings/sync');
+  await withDropbox(second.page, clouds);
+  await connectTo(second.page, 'Join your library');
+  await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+
+  // Set on the first: too short, then two that differ, then one that's kept.
+  await first.page.locator('button', { hasText: 'Set a passphrase…' }).click();
+  await first.page.waitForSelector('dialog[open] h2:has-text("Set a passphrase")');
+  const fill = async (/** @type {any} */ page, /** @type {string} */ label, /** @type {string} */ v) => page.fill(`dialog[open] label:has-text("${label}") input`, v);
+  await fill(first.page, 'New passphrase', 'short');
+  await fill(first.page, 'The same again', 'short');
+  await first.page.locator('dialog[open] button', { hasText: 'Set it' }).click();
+  await first.page.waitForSelector('dialog[open] [role="alert"]:has-text("That’s short")');
+  await fill(first.page, 'New passphrase', 'correct horse battery staple');
+  await fill(first.page, 'The same again', 'correct horse battery stable');
+  await first.page.locator('dialog[open] button', { hasText: 'Set it' }).click();
+  await first.page.waitForSelector('dialog[open] [role="alert"]:has-text("don’t match")');
+  await fill(first.page, 'The same again', 'correct horse battery staple');
+  await first.page.locator('dialog[open] button', { hasText: 'Set it' }).click();
+  await first.page.waitForSelector('text=Passphrase set; files are being encrypted now');
+  await first.page.waitForSelector('#group-sync-pass ~ .fr-setrow .fr-setrow__label:has-text("On")');
+  assert.equal(await first.page.locator('dialog[open]').count(), 0, 'the sheet closed');
+  assert.ok(JSON.parse(new TextDecoder().decode(clouds.dropbox.file('Personal/library.json').bytes)).encryption, 'library.json holds the wrapped key');
+  const later = store.addTag({ name: 'after the lock', now: NOW });
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), later.changes);
+  await synced(first.page);
+
+  // The second is asked once: a wrong one, then the right one, and it syncs on.
+  await second.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  await second.page.waitForSelector('.fr-setrow__label:has-text("Locked on another device")');
+  assert.match(await second.page.locator('.fr-status__text').innerText(), /passphrase/i);
+  await second.page.fill('label:has-text("The library’s passphrase") input', 'wrong horse');
+  await second.page.locator('button', { hasText: 'Unlock' }).click();
+  await second.page.waitForSelector('[role="alert"]:has-text("doesn’t open this library")');
+  await second.page.fill('label:has-text("The library’s passphrase") input', 'correct horse battery staple');
+  await second.page.locator('button', { hasText: 'Unlock' }).click();
+  await second.page.waitForSelector('text=Unlocked; syncing again');
+  await synced(second.page);
+  assert.match(await tags(second.page), /after the lock/);
+  const files = [...clouds.dropbox.files.values()].filter((f) => f.bytes && !/library\.json$/.test(f.display));
+  const plain = files.filter((f) => !Buffer.from(f.bytes).subarray(0, 4096).toString('latin1').includes('aes-256-gcm')).map((f) => f.display);
+  assert.ok(files.length > 0, 'files in Dropbox');
+  assert.deepEqual(plain, [], 'every file in Dropbox is encrypted');
+
+  // Changed on the first, with the current one; the second carries on without asking.
+  await first.page.locator('button', { hasText: 'Change…' }).click();
+  await first.page.waitForSelector('dialog[open] h2:has-text("Change the passphrase")');
+  await fill(first.page, 'The current passphrase', 'not it at all');
+  await fill(first.page, 'New passphrase', 'a whole new passphrase here');
+  await fill(first.page, 'The same again', 'a whole new passphrase here');
+  await first.page.locator('dialog[open] button', { hasText: 'Change it' }).click();
+  await first.page.waitForSelector('dialog[open] [role="alert"]:has-text("isn’t the current passphrase")');
+  await fill(first.page, 'The current passphrase', 'correct horse battery staple');
+  await first.page.locator('dialog[open] button', { hasText: 'Change it' }).click();
+  await first.page.waitForSelector('text=Passphrase changed');
+  const again = store.addTag({ name: 'after the change', now: NOW });
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), again.changes);
+  await synced(first.page);
+  await synced(second.page);
+  assert.match(await tags(second.page), /after the change/);
+  assert.equal(await second.page.locator('text=Locked on another device').count(), 0);
+  assert.deepEqual(await axeFinds(first.page, 'the Passphrase card'), []);
+  assert.deepEqual(first.errors, []);
+  assert.deepEqual(second.errors, []);
+  await first.context.close();
+  await second.context.close();
+});

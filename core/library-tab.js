@@ -390,4 +390,10 @@ export class Library {
   sync() { return this.request('sync', {}, { write: true }); }
   /** Stops syncing; this device keeps its library. */
   syncDisconnect() { return this.request('syncDisconnect', {}, { write: true }); }
+  /** Locks the library this device syncs with a passphrase (every file encrypted from then on). */
+  syncLock(/** @type {string} */ passphrase) { return this.request('syncLock', { passphrase }, { write: true }); }
+  /** Unlocks a locked library on this device (another device set its passphrase). */
+  syncUnlock(/** @type {string} */ passphrase) { return this.request('syncUnlock', { passphrase }, { write: true }); }
+  /** Changes the passphrase: the current one, then the new. */
+  syncChangePassphrase(/** @type {string} */ current, /** @type {string} */ next) { return this.request('syncChangePassphrase', { current, next }, { write: true }); }
 }

@@ -343,6 +343,12 @@ As proven in spike 2:
   Every other device finds an encrypted file it can't open, reads `library.json`, and asks
   for the passphrase (`sync.locked` in the Logs); until then the others refuse its new
   unencrypted files, and once it's unlocked, it encrypts its own files again too.
+- **Where it's set** (R14 step 2): Settings → Sync and devices → Passphrase sets or
+  changes it, and a device that finds the library locked asks for it there, once.
+  **Removing it isn't offered yet:** a device holding the key keeps refusing unencrypted
+  files even when `library.json` stops saying it's locked, so a person with access to the
+  folder can't switch the encryption off. Removing it needs proof that only a device
+  holding the key can make.
 
 ## When devices sync
 
@@ -559,7 +565,7 @@ matched its feed, and no deleted item or feed came back.
   AES-256-GCM with its header bound in, snapshots in numbered pieces with the last marked;
   changing the passphrase wraps the same key again; the unlocked key is kept in the
   device's encrypted store. Joining a locked library asks for it, and Settings → Sync and
-  data warns that a forgotten passphrase means a lost cloud copy before one is set.
+  devices warns that a forgotten passphrase means a lost cloud copy before one is set.
 - **When:** also when the connection returns, and every 30 seconds to 5 minutes as Settings
   → Sync and data's "Sync every" says (a setting kept on each device, 60 seconds unless
   changed).
