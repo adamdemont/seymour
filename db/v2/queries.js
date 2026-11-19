@@ -504,10 +504,19 @@ export const QUERIES = {
   },
 
   // ------------------------------------------------------------------ sync
+  // Sync's open problems, for Needs attention: what stopped it, newest first.
+  'attention.sync': {
+    sql: `SELECT ID AS id, Code AS code, Params AS params, LogLevel AS level, LastSeenAt AS at FROM Problems
+      WHERE ResolvedAt IS NULL AND DismissedAt IS NULL AND Source = 'Sync' ORDER BY LastSeenAt DESC`,
+    tables: ['Problems'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // When this device last made a backup (Settings → Import and export → Backup).
   'backup.status': {
-    sql: "SELECT (SELECT Value FROM SyncState WHERE Key = 'lastBackup') AS lastBackup",
-    tables: ['SyncState'],
+    sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'lastBackup') AS lastBackup, (SELECT min(CreatedAt) FROM Sources) AS since,
+      (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder`,
+    tables: ['SyncState', 'Sources'],
     bind: () => [],
     shape: 'row',
   },

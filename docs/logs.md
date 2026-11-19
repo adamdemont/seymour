@@ -234,6 +234,7 @@ code there.
 | `sync.unreachable` | Warning; Error after 10 times over a day | Couldn't sync with Dropbox: no internet connection; 12 changes waiting on this device | Your changes are safe on this device and sync when the connection returns. | Sync now |
 | `sync.full` | Error | Your Dropbox is full, so changes can't be saved there | Free some space in it, or turn off syncing media files. | Open Dropbox, Sync settings |
 | `sync.locked` | Error | This device needs the library's passphrase to keep syncing | Enter the passphrase used on your other devices. Without it, nobody can read the library, Seymour included. | Enter passphrase |
+| `sync.gone` | Error | The library was deleted from Dropbox | This device keeps its copy. Disconnect it, then connect again to start a new library. | Sync settings |
 | `sync.damaged-file` | Warning | A sync file from Galaxy S21 was damaged and skipped | Nothing to do: that device writes it again. | None needed |
 | `sync.newer-version` | Warning | Galaxy S21 uses a newer version of Seymour | Update this device so both handle the library the same way. | Update Seymour |
 | `sync.removed` | Warning | The computer removed this device from syncing | This device keeps its library as it was. To sync it again, connect it in Settings → Sync and devices. | Sync settings |

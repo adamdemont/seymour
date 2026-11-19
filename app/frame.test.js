@@ -4630,3 +4630,70 @@ test('Restore on a device that syncs replaces the library on every device: the o
   await first.context.close();
   await second.context.close();
 });
+
+test('When sync goes wrong: an expired sign-in in Needs attention with Reconnect, which mends it; Remove Seymour\'s folder from my cloud; a library only here reminded of a backup after 30 days (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const { page, context, errors } = await open('/settings/sync', { bypassCSP: true });
+  await withDropbox(page, clouds);
+  await page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await page.waitForSelector('#group-sync-devices');
+  // A month of following things, never backed up: no reminder while the cloud has a copy.
+  const old = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Old Friend', address: 'https://old.example/feed', format: 'RSS', now: NOW - 40 * DAY });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), old.changes);
+  await until(page, () => /** @type {any} */ (window).seymour.library.sync().then((/** @type {any} */ r) => !r?.error));
+
+  // Dropbox ends Seymour's access: Needs attention says so, and Reconnect mends it.
+  clouds.server.revokeAll('dropbox');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  await page.goto(`${served.origin}/needs-attention`);
+  await page.waitForSelector('.fr-rows__title:has-text("Seymour’s access to Dropbox has expired")');
+  assert.match(await page.locator('.fr-status').innerText(), /1/);
+  assert.equal(await page.locator('text=No backup').count(), 0, 'no backup reminder: the cloud has a copy');
+  assert.deepEqual(await axeFinds(page, 'Needs attention with sync'), []);
+  await page.locator('.fr-rows__row', { hasText: 'has expired' }).locator('button', { hasText: 'Reconnect' }).click();
+  await page.waitForURL((u) => u.pathname === '/settings/sync', { timeout: 30_000 });
+  await until(page, () => /** @type {any} */ (window).seymour.library.sync().then((/** @type {any} */ r) => !r?.error), null, { timeout: 30_000 });
+  await page.goto(`${served.origin}/needs-attention`);
+  await page.waitForSelector('text=All quiet');
+
+  // Privacy → Remove Seymour's folder from my cloud: asked once, then disconnected, the files gone.
+  await page.goto(`${served.origin}/settings/privacy`);
+  await page.locator('#group-clear ~ .fr-setrow, .fr-setrow', { hasText: 'Remove Seymour’s folder from my cloud' }).locator('button', { hasText: 'Remove…' }).click();
+  await page.waitForSelector('[role="alert"]:has-text("The library’s files in Dropbox are deleted")');
+  await page.locator('button', { hasText: 'Yes, remove it' }).click();
+  await page.waitForSelector('text=Seymour’s folder deleted from Dropbox');
+  assert.equal(clouds.dropbox.file('Personal/library.json'), undefined);
+
+  // Now only this device has the library: after 30 days without a backup, a reminder; snoozed for a week.
+  await page.goto(`${served.origin}/needs-attention`);
+  await page.waitForSelector('.fr-rows__title:has-text("No backup yet")');
+  assert.equal(await page.locator('.fr-rows__row', { hasText: 'No backup yet' }).locator('a', { hasText: 'Back up now' }).getAttribute('href'), '/settings/io');
+  await page.locator('.fr-rows__row', { hasText: 'No backup yet' }).locator('button', { hasText: 'Snooze a week' }).click();
+  await page.waitForSelector('text=All quiet');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Privacy → Clear all data on this device asks first, then again, then Seymour starts afresh (R14)', { skip, timeout: 90_000 }, async () => {
+  const { page, context } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.locator('button', { hasText: 'Clear all…' }).click();
+  await page.waitForSelector('[role="alert"]:has-text("Everything goes from this device")');
+  await page.locator('button', { hasText: 'Yes, clear it' }).click();
+  await page.waitForSelector('[role="alert"]:has-text("Last chance")');
+  await page.locator('button', { hasText: 'Cancel' }).click();
+  assert.ok(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), seed.keys.a1), 'Cancel keeps everything');
+  await page.locator('button', { hasText: 'Clear all…' }).click();
+  await page.locator('button', { hasText: 'Yes, clear it' }).click();
+  await page.locator('button', { hasText: 'Clear everything' }).click();
+  for (let n = 0; n < 300 && !/\/(home)?$/.test(new URL(page.url()).pathname); n += 1) await new Promise((r) => setTimeout(r, 100));
+  await new Promise((r) => setTimeout(r, 1000));
+  await page.goto(`${served.origin}/settings/privacy`);
+  await page.waitForSelector('button:has-text("Clear all…")', { timeout: 30_000 });
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
+  await context.close();
+});
