@@ -118,3 +118,15 @@ back; the Google Drive permission; Box's broader one).
   key, which the other devices check before carrying on without asking (docs/sync.md,
   "Encryption"). Privacy's Clear all data and Remove Seymour's folder from my cloud use
   the same pieces in step 5.
+- **Step 4, first part** (November 19): Settings → Import and export → Backup. Back up now
+  makes the file first (a copy as a snapshot is made, with everything made here whether
+  it has synced or not; Seymour's file format, compressed, not encrypted) and shows its
+  name, size and what's in it, then Download saves it; Last backup under the card. Restore
+  reads the file's header to show when and where it was made and what's in it before
+  anything changes, then checks the whole file (every page and every link between rows)
+  and replaces the library in one step, keeping what's this device's alone; the device
+  starts again as one that never synced, so connecting it afterward starts a new library
+  from the restored one. A device that syncs disconnects first for now; Restore on every
+  device at once is the second part. Found on the way: snapshots carried the query
+  planner's statistics, which the file check refused, so a new device fell back to the
+  logs; the check now drops them.

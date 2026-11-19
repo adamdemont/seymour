@@ -504,6 +504,13 @@ export const QUERIES = {
   },
 
   // ------------------------------------------------------------------ sync
+  // When this device last made a backup (Settings → Import and export → Backup).
+  'backup.status': {
+    sql: "SELECT (SELECT Value FROM SyncState WHERE Key = 'lastBackup') AS lastBackup",
+    tables: ['SyncState'],
+    bind: () => [],
+    shape: 'row',
+  },
   // Where this library syncs, when it last did, what stopped it, and what's waiting to go.
   'sync.status': {
     sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,

@@ -307,8 +307,13 @@ export class Syncer {
    * @param {Listing} listing @param {Progress} progress
    */
   async bootstrap(listing, progress) {
-    if (this.replica.hasApplied() || !listing.snapshots.length) return false;
-    const vectors = await this.snapshotVectors(listing);
+    // Only a device new to the library: one that has applied nobody's changes and sent none
+    // of its own. (The device that made the library, alone in it, has sent its changes:
+    // it never reloads its own snapshot.)
+    // Nor from a snapshot it wrote itself (a device starting a library from a restored
+    // backup has sent nothing: its snapshot is the library).
+    if (this.replica.hasApplied() || this.replica.sentSeq() > 0 || !listing.snapshots.some((x) => x.device !== this.deviceId)) return false;
+    const vectors = (await this.snapshotVectors(listing)).filter((v) => v.device !== this.deviceId);
     const best = this.chooseSnapshot(listing, vectors);
     return !!best && this.load(best, progress, false);
   }

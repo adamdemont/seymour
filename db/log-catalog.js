@@ -257,6 +257,8 @@ export const CATALOG = {
   },
 
   /* ------------------------------------------------------------ Sync */
+  'backup.made': { area: 'Sync', level: 'Normal', message: 'Made a backup of the whole library ({size:size})' },
+  'backup.restored': { area: 'Sync', level: 'Normal', message: 'Restored the library from a backup[ made on {device}]' },
   'sync.synced': { area: 'Sync', level: 'Normal', fold: 60, adds: ['sent', 'received'], message: 'Synced with {provider}: sent {sent:change}, received {received:change}' },
   'sync.connected': { area: 'Sync', level: 'Normal', message: 'Connected to {provider}, library "{library}"' },
   'sync.disconnected': { area: 'Sync', level: 'Normal', message: 'Disconnected from {provider}[; this device\'s copy was {kept}]' },

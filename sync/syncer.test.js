@@ -709,3 +709,24 @@ test('sync files: format 2, readable only whole, and locked ones open with their
   const altered = locked.slice(); altered[altered.length - 3] ^= 1;
   await assert.rejects(decodeFile(altered, key), DamagedFile);
 });
+
+test('a device alone in its library never reloads its own snapshot: only a device new to the library starts from one', async () => {
+  const folder = new MemoryFolder();
+  const [a] = await connected(folder, 1);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  await a.ops.sync(a.place);
+  await a.ops.syncer.writeSnapshot();
+  a.put('Items', 'P4', item('F', 4));
+  for (let n = 0; n < 3; n += 1) {
+    const r = await a.ops.sync(a.place);
+    assert.equal(r.loaded, false, `sync ${n} kept the library it has`);
+  }
+  assert.equal(a.dump().Items.length, 4);
+  // A new device, though, starts from it.
+  const b = await syncDevice(1);
+  b.place = folder.view();
+  await b.ops.syncConnect(b.place, { provider: 'Test folder', deviceName: 'Device 1' });
+  assert.equal((await b.ops.sync(b.place)).loaded, true);
+  a.close(); b.close();
+});

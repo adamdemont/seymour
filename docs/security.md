@@ -64,8 +64,9 @@ What was checked in November 2026, on the rebuilt app as it runs at seymourfeeds
 
 **Not in the rebuild yet** (the sections below describe them as designed):
 
-- **Backups.** No screen makes a backup yet (R14 step 4). Sync is back since R14 step 1
-  (Settings, Sync and devices), which keeps a copy in your own cloud.
+- **Restoring a backup on every device at once** (R14 step 4, second part): for now a
+  device that syncs disconnects first, then restores. Backups themselves are back
+  (Settings → Import and export → Backup), and sync since R14 step 1.
 - **The image proxy.** Pictures load straight from their sites with no referrer (see
   [Images](#images-the-image-proxy)).
 - **Your own API keys, chosen fonts, Podcasts' privacy-enhanced mode, crash reports,**
@@ -477,6 +478,8 @@ one it checks the file is exactly a Seymour library:
 - not damaged: SQLite's quick check for snapshots, and the full check plus every link
   between rows for backups
 
+The query planner's statistics a file may carry (`sqlite_stat1`, made by ANALYZE) are
+dropped before the check: they hold no code, and they're each device's own to make.
 Until it passes, the file's triggers and views can't run. A snapshot that fails is passed
 over (the device reads the logs, or another snapshot), and the library it would have
 replaced is untouched: the library worker checks the snapshot beside the library in the

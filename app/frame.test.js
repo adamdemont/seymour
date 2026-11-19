@@ -6,7 +6,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -4542,4 +4543,40 @@ test('Disconnect\'s choices: clear what came from other devices keeps what was m
   assert.deepEqual(second.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), [], 'only what being offline makes');
   await first.context.close();
   await second.context.close();
+});
+
+test('Backup: Back up now shows what the file holds and downloads it; Last backup; Restore shows a file\'s contents first, refuses one that isn\'t a backup, and puts the library back (R14)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('text=Last backup: never.');
+  await page.locator('button', { hasText: 'Back up now' }).click();
+  await page.waitForSelector('dialog[open] .fr-sync-there:has-text("Seymour backup")');
+  assert.match(await page.locator('dialog[open] .fr-sync-there').innerText(), /\.seymour[\s\S]*3 sources · 4 items · 0 favorites · 0 tasks · 0 journal entries/);
+  assert.match(await page.locator('dialog[open]').innerText(), /isn’t encrypted/);
+  assert.deepEqual(await axeFinds(page, 'Back up now'), []);
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Download' }).click()]);
+  assert.match(file.suggestedFilename(), /^Seymour backup \d{4}-\d\d-\d\d\.seymour$/);
+  const saved = join(tmpdir(), `seymour-backup-${Date.now()}.seymour`);
+  await file.saveAs(saved);
+  await page.waitForSelector('text=Backup saved to your downloads');
+  await page.waitForSelector('text=/Last backup: (now|this minute|\\d+ min)/');
+
+  // Something changed since; a file that isn't a backup is refused; the backup puts it back.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Items', k }]), seed.keys.a1);
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
+  await page.locator('button', { hasText: 'Restore…' }).click();
+  const junk = join(tmpdir(), `not-a-backup-${Date.now()}.seymour`);
+  writeFileSync(junk, 'just some words');
+  await page.locator('dialog[open] input[type="file"]').setInputFiles(junk);
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("isn’t a Seymour backup")');
+  await page.locator('dialog[open] input[type="file"]').setInputFiles(saved);
+  await page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
+  assert.match(await page.locator('dialog[open] .fr-sync-there').innerText(), /Made [A-Z][a-z]+ \d+[\s\S]*3 sources · 4 items/);
+  assert.deepEqual(await axeFinds(page, 'Restore'), []);
+  await page.locator('dialog[open] button', { hasText: 'Replace this library' }).click();
+  await page.waitForSelector('text=Library restored from the backup');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+  assert.deepEqual(errors, []);
+  await context.close();
 });

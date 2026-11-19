@@ -113,3 +113,11 @@ test('hardened connections refuse what a hostile schema would need', async () =>
   assert.throws(() => db.exec('INSERT INTO t VALUES (1)'), /unsafe use of unsafe/);
   db.close();
 });
+
+test('the query planner\'s statistics a library file carries (ANALYZE, PRAGMA optimize) are dropped, and the file passes', async () => {
+  const db = open(await fileFrom((d) => d.exec('ANALYZE')));
+  assert.ok(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name = 'sqlite_stat1'"), 'the file has them');
+  assert.deepEqual(check(db), { ok: true });
+  assert.equal(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name = 'sqlite_stat1'"), 0);
+  db.close();
+});
