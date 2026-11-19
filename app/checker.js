@@ -305,9 +305,12 @@ export function noteChecked(key, r, now = Date.now(), was = {}, every = EVERY) {
 /* ------------------------------------------------------------------ every source that's due */
 
 let running = false;
+/** A check asked for while one was running (Bring your stuff's, r, a new source's): run once it ends. */
+let asked = /** @type {{ all: boolean } | null} */ (null);
 /** Checks the sources that are due, a few at once. Only the tab in charge does. */
 export async function checkDue({ all = false } = {}) {
-  if (running || library.state.value.role !== 'leader') return 0;
+  if (library.state.value.role !== 'leader') return 0;
+  if (running) { asked = { all: all || Boolean(asked?.all) }; return 0; }
   running = true;
   try {
     const due = /** @type {Due[]} */ (await library.query('checker.due', { now: all ? Number.MAX_SAFE_INTEGER : Date.now() }));
@@ -324,7 +327,11 @@ export async function checkDue({ all = false } = {}) {
     // YouTube's details fetched again within 30 days, as its rules ask (core/platform-refresh.js).
     await import('./platform-refresh.js').then((m) => m.refreshPlatforms()).catch((e) => console.warn('Refresh', e));
     return due.length;
-  } finally { running = false; }
+  } finally {
+    running = false;
+    // One more run for whatever was asked meanwhile, so it's never dropped.
+    if (asked) { const again = asked; asked = null; checkDue(again).catch((e) => console.error('Checking', e)); }
+  }
 }
 
 /** Checks whenever this tab is in charge: at once, then every few minutes for what's due. */
