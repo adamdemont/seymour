@@ -4580,3 +4580,53 @@ test('Backup: Back up now shows what the file holds and downloads it; Last backu
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Restore on a device that syncs replaces the library on every device: the other device starts again from it and says so (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading) => {
+    await page.locator('button', { hasText: 'Connect a cloud' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+    await page.waitForSelector(`dialog[open] h2:has-text("${heading}")`, { timeout: 30_000 });
+  };
+  const has = (/** @type {any} */ page, /** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('player.item', { key }).then((/** @type {any} */ r) => Boolean(r)), k);
+  const first = await open('/settings/sync', { bypassCSP: true });
+  await withDropbox(first.page, clouds);
+  await connectTo(first.page, 'A new library');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('#group-sync-devices');
+  const seed = await seedChanges();
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await until(first.page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0 && Number(s.syncedAt) > 0));
+  const second = await open('/settings/sync');
+  await withDropbox(second.page, clouds);
+  await connectTo(second.page, 'Join your library');
+  await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+
+  // A backup on the first; then an item deleted on the second, which reaches the first.
+  await first.page.goto(`${served.origin}/settings/io`);
+  await first.page.locator('button', { hasText: 'Back up now' }).click();
+  const [file] = await Promise.all([first.page.waitForEvent('download'), first.page.locator('dialog[open] button', { hasText: 'Download' }).click()]);
+  const saved = join(tmpdir(), `seymour-everywhere-${Date.now()}.seymour`);
+  await file.saveAs(saved);
+  await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Items', k }]), seed.keys.a1);
+  await until(second.page, () => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('sync.status')).then((/** @type {any} */ s) => s.outbox === 0));
+  await until(first.page, (k) => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('player.item', { key: k })).then((/** @type {any} */ r) => !r), seed.keys.a1, { timeout: 30_000 });
+
+  // Restore on the first: every device.
+  await first.page.locator('button', { hasText: 'Restore…' }).click();
+  await first.page.locator('dialog[open] input[type="file"]').setInputFiles(saved);
+  await first.page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
+  assert.match(await first.page.locator('dialog[open]').innerText(), /every device using “Personal” gets the restored library too/);
+  await first.page.locator('dialog[open] button', { hasText: 'Replace on every device' }).click();
+  await first.page.waitForSelector('text=your other devices start again from it');
+  assert.ok(await has(first.page, seed.keys.a1), 'back on the first');
+  await until(first.page, () => /** @type {any} */ (window).seymour.library.sync().then(() => true));
+  await until(second.page, (k) => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('player.item', { key: k })).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1, { timeout: 60_000 });
+  assert.equal(JSON.parse(new TextDecoder().decode(clouds.dropbox.file('Personal/library.json').bytes)).epoch, 1);
+  assert.deepEqual(first.errors, []);
+  assert.deepEqual(second.errors, []);
+  await first.context.close();
+  await second.context.close();
+});

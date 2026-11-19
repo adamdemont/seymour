@@ -177,7 +177,7 @@ const OPS = {
   // Backup and Restore (R14 step 4): the file goes to the page as a Blob, and comes back as one.
   backupOut: ({ device }) => ops?.backupOut({ device }),
   backupPeek: ({ file }) => ops?.backupPeek(file),
-  restoreBackup: ({ file }) => ops?.restoreBackup(file),
+  restoreBackup: async ({ file }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null),
   wipe,
 };
 

@@ -385,8 +385,34 @@ R14 step 3 (Settings → Sync and devices → Devices):
   `device.shared`; each other device takes it the first time it arrives. What's about one
   device only stays: snoozes, recent searches, reminders shown, Device-only mode.
 
+## Restoring a backup
+
+R14 step 4 (Settings → Import and export → Backup → Restore). A backup is the whole
+library as one file, made whether it has synced or not. Restoring one on a device that
+doesn't sync replaces its library, and the device starts again as one that never synced.
+On a device that syncs it replaces the library on every device, since a restore can't be
+merged in as changes: a row deleted since the backup can never be put back under its key
+(rule 1 of [Merging](#merging)). So the library starts a new **epoch**:
+
+- **The device that restores** checks the file and puts it in place first (nothing in the
+  cloud changes if that fails). Then `library.json` gets `epoch` one higher and
+  `restored` (which device, when), and every other file goes: logs, snapshots, device
+  files. Every device's removals are gathered into its own first, so a removed device
+  stays removed. Its next sync writes the restored library's snapshot. If the cloud can't
+  be reached just then, its next sync does all of this (`restoring` in SyncState).
+- **Every device reads `library.json` at every sync** (one small file), so the others hear
+  of it at their next sync. A newer epoch starts a device again: what it hadn't sent is
+  gone (as the Restore sheet says), it forgets how far it had applied each log, removes
+  any files it wrote in the old epoch, and waits, sending and receiving nothing, until the
+  restored library's snapshot is up. Then it starts from it like a new device, and syncing
+  carries on. A device that comes back to the library after Disconnect does the same if
+  the library was restored meanwhile (`epoch` outlives Disconnect).
+- **The passphrase** stays as it was: the library keeps its id and key.
+
 ## When devices sync
 
+- **library.json is read at every sync** (since R14 step 4: a restore on every device is
+  heard of at once); every device's file every 10 syncs.
 - **When Seymour opens,** about 2 seconds after any change, every 60 seconds while it's
   open, when the connection returns and when you come back to it (app/sync.js, R14), and
   in the background where the device allows it (the installed app on Android, later). The

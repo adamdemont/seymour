@@ -226,6 +226,7 @@ export async function syncNow() {
   syncing.value = true;
   try {
     const r = await library.sync();
+    if (r?.restartedBy != null) say(t('frame.sync.restoredElsewhere', { device: r.restartedBy || t('frame.sync.anotherDevice') }));
     if (r?.error?.code === 'removed') { // another device removed this one: Sync and devices says so
       await forgetPlace();
       say(t('frame.sync.removedHere', { device: r.error.detail || t('frame.sync.anotherDevice') }));

@@ -76,3 +76,63 @@ test('after a restore, connecting starts a new library from what was restored, a
   assert.equal(strip(b.dump()), strip(a.dump()));
   a.close(); b.close();
 });
+
+test('restoring on a device that syncs restores every device: the cloud\'s library becomes the restored one, the others start again from it, and a removed device stays removed', async () => {
+  const PASS = 'correct horse battery staple';
+  const folder = new MemoryFolder();
+  const make = async (n) => { const d = await syncDevice(n); d.place = folder.view(); return d; };
+  const [a, b, c] = [await make(0), await make(1), await make(2)];
+  const connect = (d) => d.ops.syncConnect(d.place, { provider: 'Test folder', deviceName: `Device ${d.n}`, passphrase: PASS });
+  await connect(a);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  await a.ops.sync(a.place);
+  for (const d of [b, c]) { await connect(d); await d.ops.sync(d.place); }
+  const { blob } = await a.ops.backupOut({ device: 'Device 0' });
+  const backedUp = strip(a.dump());
+  // Since the backup: an item on B, one deleted on A; C removed on A.
+  b.put('Items', 'P8', item('F', 8));
+  await b.ops.sync(b.place);
+  a.del('Items', 'P1');
+  a.ops.syncRemoveDevice(c.id);
+  await a.ops.sync(a.place);
+  await a.ops.sync(a.place);
+  b.put('Items', 'P9', item('F', 9)); // not sent: gone everywhere, as Restore says
+
+  assert.equal((await a.ops.restoreBackup(blob)).error.code, 'connected', 'the place is needed');
+  const r = await a.ops.restoreBackup(blob, a.place);
+  assert.equal(r.applied, true, JSON.stringify(r.error));
+  assert.equal(r.everywhere, true);
+  assert.equal(strip(a.dump()), backedUp);
+  const info = JSON.parse(new TextDecoder().decode(folder.files.get('Personal/library.json').bytes));
+  assert.equal(info.epoch, 1);
+  assert.equal(info.restored.device, 'Device 0');
+  assert.ok(info.encryption, 'still locked');
+  assert.deepEqual([...folder.files.keys()].filter((p) => p.startsWith('Personal/')), ['Personal/library.json'], 'the old library\'s files are gone');
+
+  // B, before A's snapshot is up: it waits, sending nothing.
+  let s = await b.ops.sync(b.place);
+  assert.equal(s.error, null);
+  assert.equal(b.outbox(), 0, 'what it hadn\'t sent is gone');
+  assert.ok(b.db.selectValue("SELECT count(*) FROM Logs WHERE Code = 'sync.restored-elsewhere'"));
+  assert.deepEqual([...folder.files.keys()].filter((p) => p.startsWith('Personal/')), ['Personal/library.json']);
+  // A writes the restored library's snapshot; B starts from it.
+  assert.equal((await a.ops.sync(a.place)).error, null);
+  s = await b.ops.sync(b.place);
+  assert.equal(s.error, null);
+  assert.equal(s.loaded, true);
+  await b.ops.searching;
+  assert.equal(strip(b.dump()), backedUp, 'B has the restored library');
+  // And they carry on from there, both ways.
+  b.put('Items', 'P20', item('F', 20));
+  await b.ops.sync(b.place);
+  a.put('Items', 'P21', item('F', 21));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  assert.equal(strip(a.dump()), strip(b.dump()));
+  assert.equal(a.dump().Items.length, 5);
+  // C was removed before the restore: it stays removed.
+  c.ops.syncer = null;
+  assert.equal((await c.ops.sync(c.place)).error.code, 'removed');
+  for (const x of [a, b, c]) x.close();
+});
