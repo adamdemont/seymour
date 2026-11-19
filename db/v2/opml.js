@@ -14,6 +14,20 @@ import { followSource, SECTIONS } from './store.js';
 const KIND = { Articles: 'Site', Events: 'Calendar', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' };
 
 /**
+ * A feed's section from what it holds, when its address doesn't say (a podcast on
+ * feeds.megaphone.fm or a blog's own domain): most of its entries carrying audio, or the
+ * iTunes podcast tags, make it a podcast. Null when it's no podcast.
+ * @param {{ items?: { enclosure?: { type?: string | null } | null }[], namespaces?: string[] }} feed
+ */
+export function podcastByContent(feed) {
+  const items = feed?.items ?? [];
+  const audio = items.filter((x) => /^audio\//.test(String(x?.enclosure?.type ?? '')) || /\.(mp3|m4a|aac|ogg|opus)(\?|$)/i.test(String(/** @type {any} */ (x)?.enclosure?.url ?? ''))).length;
+  if (items.length && audio * 2 >= items.length) return { section: 'Podcasts', platform: null };
+  if ((feed?.namespaces ?? []).includes('itunes') && audio > 0) return { section: 'Podcasts', platform: null };
+  return null;
+}
+
+/**
  * Which section an address belongs in, when the file doesn't say.
  * @param {string} url
  * @param {string} [title]

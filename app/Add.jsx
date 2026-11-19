@@ -10,7 +10,7 @@ import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { completeAddress, feedLinks } from '@core/addresses.js';
 import { calendarAddress, calendarLinks, eventsCalendarIcal } from '@core/calendar-links.js';
-import { sectionOf } from '@db/v2/opml.js';
+import { sectionOf, podcastByContent } from '@db/v2/opml.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { fetchFeed, storeNew, noteChecked } from './checker.js';
@@ -54,6 +54,12 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
+
+/** A feed's section: by its address, and when that says no more than Articles, by what it holds (its audio). @param {string} url @param {any} feed */
+function guessByAddressThenContent(url, feed) {
+  const byAddress = sectionOf(url, feed.title ?? '');
+  return byAddress.section === 'Articles' ? podcastByContent(feed) ?? byAddress : byAddress;
+}
 
 /** The feeds at what was pasted: the address itself, the feeds a page names, then the usual places. @param {string} raw @param {string | null} [section] */
 async function find(raw, section = null) {
@@ -99,7 +105,7 @@ async function find(raw, section = null) {
     if (found.some((f) => f.url === h.url)) continue;
     const forum = h.r.feed.format === 'iCal' ? null : forumOf(h.url, h.r.feed);
     const guess = h.r.feed.format === 'iCal' ? { section: 'Events', platform: null }
-      : forum && forum !== 'Forum' ? { section: 'Forums', platform: forum } : forum ? { section: 'Forums', platform: null } : sectionOf(h.url, h.r.feed.title ?? '');
+      : forum && forum !== 'Forum' ? { section: 'Forums', platform: forum } : forum ? { section: 'Forums', platform: null } : guessByAddressThenContent(h.url, h.r.feed);
     const following = /** @type {any} */ (await library.query('frame.sourceByAddress', { address: h.url }));
     found.push({ url: h.url, feed: h.r.feed, result: h.r, section: guess.section.toLowerCase(), platform: guess.platform, following });
   }

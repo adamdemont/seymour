@@ -22,6 +22,8 @@ import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { ForumFacts } from '../ForumPage.jsx';
 import { AccountFacts } from '../AccountPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
+import { moveSource } from '../move-source.js';
+import { CONTENT } from '../sections.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
@@ -32,6 +34,41 @@ function cadenceHint(perWeek) {
   if (perWeek >= 14) return 'often';
   if (perWeek >= 1) return 'weekly';
   return 'rarely';
+}
+
+/**
+ * Its section, and moving it to another (a podcast followed as Articles by mistake): the
+ * feed is read again into the new section, keeping what you did with its items.
+ * @param {{ s: any, section: string }} props
+ */
+function MoveSection({ s, section }) {
+  const [to, setTo] = useState(section);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const move = async () => {
+    setBusy(true); setProblem('');
+    const r = await moveSource(s, to);
+    setBusy(false);
+    if (!r.ok) { setProblem(t('frame.source.moveFailed', { section: t(`frame.section.${to}`) })); return; }
+    say([t('frame.source.moved', { name: s.name, section: t(`frame.section.${to}`), n: r.moved }), r.kept ? t('frame.source.movedKept', { n: r.kept, from: t(`frame.section.${section}`) }) : '',
+      r.trashed ? t('frame.source.movedTrashed', { n: r.trashed }) : ''].filter(Boolean).join(' '));
+    navigate(`/${to}/source/${encodeURIComponent(s.key)}`, { replace: true });
+  };
+  return (
+    <div class="fr-setrow">
+      <span class="fr-setrow__text">
+        <span class="fr-setrow__label" id="src-section">{t('frame.source.section')}</span>
+        <span class="fr-setrow__help">{t('frame.source.sectionHelp')}</span>
+        {problem && <span class="fr-error" role="alert">{problem}</span>}
+      </span>
+      <span class="fr-toolbar">
+        <select class="fr-select" value={to} aria-labelledby="src-section" onChange={(e) => setTo(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+          {CONTENT.map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
+        </select>
+        {to !== section && <button type="button" class="fr-btn fr-btn--primary" disabled={busy} onClick={move}>{busy ? t('frame.source.moving') : t('frame.source.move', { section: t(`frame.section.${to}`) })}</button>}
+      </span>
+    </div>
+  );
 }
 
 export function SourceScreen() {
@@ -126,6 +163,7 @@ export function SourceScreen() {
       {health === 'broken' && <p class="fr-reader__note">{t('frame.source.broken', { when: s.lastSuccessAt ? exact(s.lastSuccessAt) : t('frame.following.never') })}</p>}
       <section class="fr-setcard" aria-labelledby="src-settings">
         <h2 class="fr-setcard__title" id="src-settings">{t('frame.source.settings')}</h2>
+        {s.format !== 'API' && <MoveSection s={s} section={section} />}
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.checkEvery')}</span><span class="fr-setrow__help">{t(`frame.source.hint.${cadenceHint(perWeek)}`)}</span></span>
           <select class="fr-select" value={s.checkEvery ?? 0} onChange={(e) => change(store.editSource(s.key, { checkEvery: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || null }))}>

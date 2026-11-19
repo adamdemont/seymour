@@ -4293,3 +4293,25 @@ test('The new task form: every detail at once over the list; a click outside kee
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('A podcast followed in Articles by mistake moves to Podcasts from its page, keeping what you did with its episodes', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const show = await store.followSource({ section: 'Articles', kind: 'Site', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), show.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForSelector('.fr-art-table tbody th a:has-text("Episode one")');
+  const key = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.list', { unread: false }).then((/** @type {any[]} */ r) => r[0].key));
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { FavoritedAt: Date.now() } }]), key);
+  await page.goto(`${served.origin}/articles/source/${encodeURIComponent(show.key)}`);
+  await page.waitForSelector('select[aria-labelledby="src-section"]');
+  await page.selectOption('select[aria-labelledby="src-section"]', 'podcasts');
+  await page.locator('button', { hasText: 'Move to Podcasts' }).click();
+  await page.waitForFunction(() => location.pathname.startsWith('/podcasts/source/'));
+  await page.waitForSelector('.fr-toast:has-text("Moved The Quiet Hour to Podcasts, with 1 item.")');
+  const after = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), key);
+  assert.deepEqual([after.section, Boolean(after.favoritedAt), after.audioUrl], ['podcasts', true, 'http://example.org/e1.mp3'], 'the same episode, still a favorite, now with its audio');
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.list', { unread: false }))).length, 0, 'nothing left in Articles');
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('podcasts.list', { unplayed: false }))).length, 1);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
