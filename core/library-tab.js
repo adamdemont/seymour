@@ -404,6 +404,10 @@ export class Library {
   backupPeek(/** @type {Blob} */ file) { return this.request('backupPeek', { file }); }
   /** Replaces this library with a backup, once the whole file checks out (not while it syncs). */
   restoreBackup(/** @type {Blob} */ file) { return this.request('restoreBackup', { file }, { write: true }); }
+  /** Brings an import in, keeping what it made so Undo can take it out (R15). */
+  importRun(/** @type {{ app: string, what: string, file?: string, changes: LocalChange[] }} */ run) { return this.request('importRun', { run }, { write: true }); }
+  /** Undoes an import: what it made goes to the Trash. */
+  importUndo(/** @type {number} */ id) { return this.request('importUndo', { id }, { write: true }); }
   /** Deletes the library's files from the cloud it syncs with: every other device stops too. */
   syncDeleteFolder() { return this.request('syncDeleteFolder', {}, { write: true }); }
   /** Clears what came from syncing, keeping what was made here and not yet sent; once disconnected. */

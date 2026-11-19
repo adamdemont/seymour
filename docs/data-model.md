@@ -273,7 +273,9 @@ entry is old; nothing is kept longer than six months, as TMDB's terms ask.
 read so far, a post's media, audio, and video where the platform allows (0.3). `Problems`,
 `Logs` and `Requests` are the logs as [logs.md](logs.md) designs them, with sources in
 place of feeds. `UndoRows` holds what the last undoable actions changed (0.1.2);
-`AppliedRequests` makes a write sent twice apply once (spike 6).
+`AppliedRequests` makes a write sent twice apply once (spike 6). `Imports` lists what each
+import brought in on this device (R15): the keys of the rows it made, by table, so Undo
+can put exactly those in the Trash; it keeps 30 days.
 
 ## What syncs
 

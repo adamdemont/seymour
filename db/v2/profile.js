@@ -8,12 +8,13 @@ import { rebuildTotals } from './totals.js';
 import { QUERIES } from './queries.js';
 import { searchLibrary } from './search.js';
 import { contextFor } from './context.js';
+import { exportOpml } from './opml.js';
 
 const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
 // A snapshot leaves out this device's own tables: logs, offline copies, Undo, running
 // totals, event dates, fetched thread posts, settings, the outbox and sync state.
 // ItemOutLinks and EpisodePeople stay: they follow the rows they're kept from, exactly.
-export const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'TotalsSection', 'TotalsSource', 'TotalsCategory',
+export const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'Imports', 'TotalsSection', 'TotalsSource', 'TotalsCategory',
   'TotalsTag', 'EventDates', 'ThreadPosts', 'DeviceSettings', 'SyncOutbox', 'SyncState', 'AppliedRequests'];
 
 /** @type {import('../../workers/library-ops.js').SchemaProfile} */
@@ -25,6 +26,8 @@ export const V2 = {
   // Search's (db/v2/search.js) and the Context panel's (db/v2/context.js).
   calls: {
     search: (/** @type {any} */ db, /** @type {any} */ p) => searchLibrary(db, String(p.text ?? ''), { limit: p.limit ?? 50, section: p.section ?? null }),
+    // Settings → Import and export → Take things out: every source you follow, as OPML.
+    opmlExport: (/** @type {any} */ db) => exportOpml(db),
     context: (/** @type {any} */ db, /** @type {any} */ p) => {
       const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
       return id == null ? null : contextFor(db, id, { perGroup: p.perGroup ?? 3 });
@@ -40,7 +43,7 @@ export const V2 = {
       for (const t of DEVICE_TABLES) db.exec(`DELETE FROM ${t}`);
       db.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all')");
       db.exec(`UPDATE Sources SET Health = 'Fine', ErrorCount = 0, ${SOURCE_STATE.filter((c) => c !== 'Health' && c !== 'ErrorCount').map((c) => `${c} = NULL`).join(', ')}`);
-      db.exec("DELETE FROM TotalsPaused; DELETE FROM sqlite_sequence WHERE name IN ('SyncOutbox', 'Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'DeviceSettings')");
+      db.exec("DELETE FROM TotalsPaused; DELETE FROM sqlite_sequence WHERE name IN ('SyncOutbox', 'Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'DeviceSettings', 'Imports')");
       db.exec('COMMIT');
     } catch (e) {
       db.exec('ROLLBACK');

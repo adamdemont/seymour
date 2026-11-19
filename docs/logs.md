@@ -241,6 +241,8 @@ code there.
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
+| `import.brought` | Normal | Brought in from Todoist: 128 tasks into 3 projects | Each its own entry |
+| `import.undone` | Normal | Undid the import from Todoist: 131 things moved to the Trash | Each its own entry |
 | `backup.made` | Normal | Made a backup of the whole library (18 MB) | Each its own entry |
 | `backup.restored` | Normal | Restored the library from a backup made on Pixel | Each its own entry |
 | `sync.restored-everywhere` | Normal | Restored the library on every device; the others start again from it at their next sync | Each its own entry |

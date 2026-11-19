@@ -1087,3 +1087,11 @@ button.fr-link { min-height: 24px; }
 .fr-formfield--check { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 .fr-formsheet__foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 16px; border-top: 1px solid var(--rule); flex-wrap: wrap; }
 .fr-formsheet__grow { flex: 1; }
+/* Bring things in (R15): the drop zone, and an import's history lines. */
+.fr-drop { display: flex; gap: 14px; align-items: center; padding: 18px 16px; border: 2px dashed var(--rule-strong, var(--muted)); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; margin: 4px 0 12px; }
+.fr-drop:hover, .fr-drop.is-over, .fr-drop:focus-within { border-color: var(--accent); }
+.fr-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-drop__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
+.fr-drop__text { display: grid; gap: 4px; }
+.fr-drop__title { font-weight: 600; }
+.fr-imp-history { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; }

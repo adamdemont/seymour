@@ -753,9 +753,12 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
   const opml = `<?xml version="1.0"?><opml version="2.0"><head><title>Mine</title></head><body><outline text="Tech">
     <outline type="rss" text="Plain Words" xmlUrl="${served.origin}/__other.xml"/>
     <outline type="rss" text="The Quiet Hour podcast" xmlUrl="${served.origin}/__pod.xml"/></outline></body></opml>`;
-  await page.setInputFiles('.fr-file input', { name: 'subscriptions.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
-  await page.waitForSelector('.fr-done');
-  assert.match(await page.locator('.fr-done').innerText(), /2 sources came in\.\s+1 in Articles, 1 in Podcasts/);
+  await page.setInputFiles('.fr-drop input', { name: 'subscriptions.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from An OPML file")');
+  assert.match(await page.locator('dialog[open]').innerText(), /1 · Articles[\s\S]*1 · Podcasts[\s\S]*1 · Categories/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 2 sources.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
   await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
   await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
   await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
@@ -4695,5 +4698,60 @@ test('Privacy → Clear all data on this device asks first, then again, then Sey
   await page.goto(`${served.origin}/settings/privacy`);
   await page.waitForSelector('button:has-text("Clear all…")', { timeout: 30_000 });
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
+  await context.close();
+});
+
+
+test('Bring things in: a dropped file is worked out and shown first (Todoist, Pocket); a plain table asks what it holds; a file nobody reads says so; a backup goes to Restore; Undo from Recent imports (R15)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('text=Nothing brought in yet.');
+  const drop = (/** @type {string} */ name, /** @type {string} */ text, type = 'text/csv') => page.setInputFiles('.fr-drop input', { name, mimeType: type, buffer: Buffer.from(text) });
+  // A Todoist project: open tasks, a done one to leave out.
+  const todoist = 'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Renew the passport,,4,1,,,Dec 2 2026,en,\ntask,Plant the garlic,,1,1,,,every monday,en,\n';
+  await drop('Garden.csv', todoist);
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Todoist")');
+  const sheet = await page.locator('dialog[open]').innerText();
+  assert.match(sheet, /Garden\.csv[\s\S]*Found: a Todoist project[\s\S]*1 · Projects[\s\S]*2 · Tasks/);
+  assert.match(sheet, /Renew the passport/);
+  assert.deepEqual(await axeFinds(page, 'the import preview'), []);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 2 tasks.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.waitForSelector('.fr-setrow:has-text("Todoist"):has-text("2 tasks")');
+
+  // Pocket: links to keep as favorites.
+  const pocket = `title,url,time_added,tags,status\nSeeing the Ring Nebula,https://deepsky.example/ring,1700000000,space,unread\nA new one,https://new.example/a,1700000100,,unread\n`;
+  await drop('pocket.csv', pocket);
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Pocket")');
+  assert.match(await page.locator('dialog[open]').innerText(), /Favorites/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // A plain table Seymour can read two ways: it asks.
+  await drop('export (3).csv', 'Title,URL\nRead the manual,https://manual.example/\nCall the bank,https://bank.example/\n');
+  await page.waitForSelector('dialog[open] h2:has-text("What is this file?")');
+  await page.locator('dialog[open] .fr-option', { hasText: 'Tasks' }).click();
+  await page.waitForSelector('dialog[open] :text("2 · Tasks")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // A file nobody can read says so; a backup goes on to Restore.
+  await drop('notes.txt', 'just some words', 'text/plain');
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("couldn’t tell what notes.txt holds")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.setInputFiles('.fr-drop input', { name: 'Seymour backup 2026-11-19.seymour', mimeType: 'application/octet-stream', buffer: Buffer.from('SEY1 not really') });
+  await page.waitForSelector('dialog[open] :text("This is a Seymour backup")');
+  await page.locator('dialog[open] button', { hasText: 'Restore this backup…' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Restore a backup")');
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("isn’t a Seymour backup")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // Undo the Todoist import: its project and tasks go to the Trash.
+  await page.locator('.fr-setrow', { hasText: 'Todoist' }).locator('button', { hasText: 'Undo this import' }).click();
+  await page.waitForSelector('text=/Undone: 3 things the Todoist import brought are in the Trash/');
+  await page.waitForSelector('.fr-setrow:has-text("Todoist"):has-text("undone")');
+  assert.deepEqual(errors, []);
   await context.close();
 });
