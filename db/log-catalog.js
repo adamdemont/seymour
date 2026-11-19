@@ -306,6 +306,13 @@ export const CATALOG = {
     fixes: [['enter-passphrase', 'Enter passphrase']],
     resolved: 'Unlocked the library',
   },
+  'sync.gone': {
+    area: 'Sync', level: 'Error', subject: 'sync', clears: 'sync-ok',
+    message: 'The library was deleted from {provider}',
+    tip: 'This device keeps its copy. Disconnect it, then connect again to start a new library.',
+    fixes: [['sync-settings', 'Sync settings']],
+    resolved: 'Syncing with {provider} again',
+  },
   'sync.damaged-file': {
     area: 'Sync', level: 'Warning', subject: 'sync', clears: 'sync-ok',
     message: 'A sync file from {device} was damaged and skipped',

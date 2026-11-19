@@ -1607,6 +1607,7 @@ export class LibraryOps {
         if (error.code === 'permission') this.log.problem('sync.signed-out', { provider }, { detail: error.detail });
         else if (error.code === 'full') this.log.problem('sync.full', { provider }, { detail: error.detail });
         else if (error.code === 'locked') this.log.problem('sync.locked', {}, { detail: error.detail });
+        else if (error.code === 'gone') this.log.problem('sync.gone', { provider }, { detail: error.detail });
         else this.log.problem('sync.unreachable', { provider, reason: error.detail, waiting }, { detail: error.detail });
         this.setState('syncError', JSON.stringify({ ...error, at: this.now() }));
         if (error.code === 'locked' && config.locked !== true) this.setState('syncFolder', JSON.stringify({ ...config, locked: true }));

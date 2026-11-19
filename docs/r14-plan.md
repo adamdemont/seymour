@@ -135,3 +135,14 @@ back; the Google Drive permission; Box's broader one).
   Replace on every device. The library starts a new epoch (docs/sync.md, "Restoring a
   backup"): library.json says so and the old files go; every device reads library.json at
   every sync, starts again from the restored library's snapshot, and carries on.
+- **Step 5** (November 19): Needs attention has a Sync and backups group: an expired
+  sign-in (Reconnect signs in again and syncing carries on), a full cloud, the passphrase
+  another device set (Enter the passphrase), this device removed, the library deleted
+  from the cloud (new problem `sync.gone`), a newer Seymour on another device (Update), and
+  a day without reaching the cloud (Sync now; a passing failure waits until it has lasted
+  a day). A library only this device has gets No backup yet / No backup in 30 days, with
+  Back up now and Snooze a week; one that syncs doesn't, since the cloud has a copy.
+  Privacy has the Clear card: Clear all data on this device (asks, then asks again) and
+  Remove Seymour's folder from my cloud, both built on Disconnect's pieces. Left for
+  later: "two devices disagreeing" in Needs attention, which needs the merge to report
+  conflicts a person would notice (docs/quality-plan.md, "Found").
