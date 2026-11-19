@@ -13,7 +13,8 @@
 import { signal, effect } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { library, useQuery } from './library.js';
-import { pref } from './prefs.js';
+import { pref, setPref, loaded, DEVICE_DEFAULTS } from './prefs.js';
+import { say } from './toast.jsx';
 import { online } from './app-shell.js';
 
 /** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
@@ -112,9 +113,52 @@ export async function connect(how) {
 /** Stops syncing on this device; it keeps its library. The sign-in is ended where the cloud allows, the folder forgotten. */
 export async function disconnect() {
   await library.syncDisconnect();
+  await forgetPlace();
+}
+
+/** Forgets the cloud's sign-in (ended where the cloud allows) and the folder picked. */
+async function forgetPlace() {
   const [{ forgetSignIn }, { forgetFolder }] = await Promise.all([import('@sync/cloud/signin.js'), import('@sync/folder.js')]);
   await Promise.all([forgetSignIn(LIBRARY).catch(() => {}), forgetFolder(LIBRARY).catch(() => {})]);
   forgetPending();
+}
+
+/** Removes another device: it stops syncing the next time it opens (docs/sync.md, "Removing a device"). @param {string} id */
+export async function removeDevice(id) {
+  const r = await library.syncRemoveDevice(id).catch(() => null);
+  if (r?.applied) syncNow();
+  return Boolean(r?.applied);
+}
+
+/**
+ * Copy to my other devices: what this device keeps for itself alone (its views, columns,
+ * Home, the panel, the theme, the opening screen), sent once through the library; each
+ * other device takes it the next time its settings arrive (startDeviceCopy). What's about
+ * this device and no other stays: snoozes, recent searches, reminders shown, Device-only
+ * mode, the recent-searches switch.
+ */
+const NOT_COPIED = new Set(['attention.snoozed', 'search.recent', 'events.reminded', 'home.lastLooked', 'home.sharedSeen', 'device.sharedSeen', 'sync.deviceOnly', 'privacy.recentSearches']);
+export const COPIED = Object.keys(DEVICE_DEFAULTS).filter((k) => !NOT_COPIED.has(k));
+
+/** @param {string} from this device's name */
+export async function copyToOtherDevices(from) {
+  const at = Date.now();
+  await setPref('device.shared', { values: Object.fromEntries(COPIED.map((k) => [k, pref(k)])), from, at });
+  await setPref('device.sharedSeen', at);
+}
+
+/** Takes a copy another device sent, once: its settings and layouts become this device's. */
+export function startDeviceCopy() {
+  effect(() => {
+    if (!loaded.value) return;
+    const shared = /** @type {any} */ (pref('device.shared'));
+    if (!shared?.at || shared.at <= Number(pref('device.sharedSeen'))) return;
+    queueMicrotask(async () => {
+      await setPref('device.sharedSeen', shared.at);
+      for (const k of COPIED) if (k in (shared.values ?? {})) await setPref(k, shared.values[k]);
+      say(t('frame.sync.copied', { device: String(shared.from || t('frame.sync.anotherDevice')) }));
+    });
+  });
 }
 
 /** Four or more words, or 16 characters: shorter ones are much easier to guess (round 6). @param {string} p */
@@ -139,7 +183,14 @@ export async function passphrase(what, passphrase, current = '') {
 export async function syncNow() {
   if (pref('sync.deviceOnly') || !online.value || library?.state.value.role !== 'leader') return null;
   syncing.value = true;
-  try { return await library.sync(); } catch { return null; } finally { syncing.value = false; }
+  try {
+    const r = await library.sync();
+    if (r?.error?.code === 'removed') { // another device removed this one: Sync and devices says so
+      await forgetPlace();
+      say(t('frame.sync.removedHere', { device: r.error.detail || t('frame.sync.anotherDevice') }));
+    }
+    return r;
+  } catch { return null; } finally { syncing.value = false; }
 }
 
 /** Syncs whenever this tab is in charge: at once, after changes, every minute, back online and back in view. */
@@ -168,7 +219,11 @@ export function useSync() {
   /** @type {any} */ let error = null;
   try { folder = s?.folder ? JSON.parse(s.folder) : null; } catch { /* unreadable: as not connected */ }
   try { error = s?.error ? JSON.parse(s.error) : null; } catch { /* none */ }
-  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase) };
+  /** @type {{ id: string, name: string, version: string, lastSeen: number, removed: boolean, removedBy: string }[]} */ let devices = [];
+  try { devices = s?.devices ? JSON.parse(s.devices) : []; } catch { /* none yet */ }
+  /** @type {{ by: string, at: number } | null} */ let removedBy = null;
+  try { removedBy = s?.removedBy ? JSON.parse(s.removedBy) : null; } catch { /* none */ }
+  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase), devices, removedBy };
 }
 
 /** A cloud's or the folder's name. @param {string} p */

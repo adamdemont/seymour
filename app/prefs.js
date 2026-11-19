@@ -12,6 +12,7 @@ export const DEFAULTS = {
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
   'panel.childOrder': {},
   'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
+  'device.shared': null, // Settings, Sync and devices → Copy to my other devices: one device's own settings and layouts, { values, from, at }, taken once by each other device
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
@@ -36,6 +37,7 @@ export const DEVICE_DEFAULTS = {
   'home.lastLooked': 0,
   'home.timeOfDay': false, // Home: mornings Tasks and Coming up first, evenings Continue and Up next
   'home.collapsed': {}, // Home on a phone: the widgets folded to their header
+  'device.sharedSeen': 0, // when this device last took (or sent) a Copy to my other devices
   'home.sharedSeen': 0, // Home: the offered layout this device said yes or no to // Home: when you last left it, for Newest's "since you last looked"
   'watch.view': 'next', // Movies and shows: next, watchlist, coming, watched or all on this device
   'journal.view': 'timeline', // Journal: timeline, calendar or table on this device

@@ -236,6 +236,7 @@ code there.
 | `sync.locked` | Error | This device needs the library's passphrase to keep syncing | Enter the passphrase used on your other devices. Without it, nobody can read the library, Seymour included. | Enter passphrase |
 | `sync.damaged-file` | Warning | A sync file from Galaxy S21 was damaged and skipped | Nothing to do: that device writes it again. | None needed |
 | `sync.newer-version` | Warning | Galaxy S21 uses a newer version of Seymour | Update this device so both handle the library the same way. | Update Seymour |
+| `sync.removed` | Warning | The computer removed this device from syncing | This device keeps its library as it was. To sync it again, connect it in Settings → Sync and devices. | Sync settings |
 
 | Event | Level | Message, for example | Repeats |
 | --- | --- | --- | --- |
@@ -244,6 +245,7 @@ code there.
 | `sync.disconnected` | Normal | Disconnected from Dropbox; this device's copy was kept | Each its own entry |
 | `sync.reloaded` | Normal | This device was away for 45 days, so it reloaded the library and kept its 23 changes | Each its own entry |
 | `sync.started` | Normal | Started from a copy of the library in Dropbox and kept the 12 changes made on this device | Each its own entry |
+| `sync.device-removed` | Normal | Removed Galaxy S21 from the library; it stops syncing the next time it opens | Each its own entry |
 | `sync.passphrase-changed` | Normal | Changed the library's passphrase; other devices keep syncing without asking | Each its own entry |
 
 ### Downloads

@@ -350,6 +350,29 @@ As proven in spike 2:
   folder can't switch the encryption off. Removing it needs proof that only a device
   holding the key can make.
 
+## Removing a device
+
+R14 step 3 (Settings → Sync and devices → Devices):
+
+- **A removal is kept in the remover's own device file** (`removes`: device id → when),
+  since each device writes only its own files. In a locked library that file is
+  encrypted, so only a device holding the library's key can remove one; a device file
+  planted without the key is refused like any other unencrypted file.
+- **The removed device stops the next time it opens,** or within a few syncs if it's open
+  (device files are read every 10 syncs): before sending anything it finds itself in
+  another device's `removes`, stops syncing as Disconnect does (its library kept, the
+  library's key dropped, the sign-in forgotten), and says which device removed it, in
+  Sync and devices and in the Logs (`sync.removed`).
+- **It can connect again:** a removal holds only until the device's `connectedAt` (in its
+  device file) is newer than it.
+- **Removed devices don't hold the library back:** like a device away more than 90 days,
+  they don't count for the library's horizon or for cleaning up logs, once their log has
+  been applied here.
+- **Copy to my other devices** sends this device's own settings and layouts (views,
+  columns, Home, the panel, the theme, the opening screen) once, as the synced setting
+  `device.shared`; each other device takes it the first time it arrives. What's about one
+  device only stays: snoozes, recent searches, reminders shown, Device-only mode.
+
 ## When devices sync
 
 - **When Seymour opens,** about 2 seconds after any change, every 60 seconds while it's

@@ -508,7 +508,8 @@ export const QUERIES = {
   'sync.status': {
     sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,
       (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox,
-      (SELECT Value FROM SyncState WHERE Key = 'connectLocked') AS needsPassphrase`,
+      (SELECT Value FROM SyncState WHERE Key = 'connectLocked') AS needsPassphrase, (SELECT Value FROM SyncState WHERE Key = 'syncDevices') AS devices,
+      (SELECT Value FROM SyncState WHERE Key = 'removedBy') AS removedBy`,
     tables: ['SyncState', 'SyncOutbox'],
     bind: () => [],
     shape: 'row',

@@ -4402,3 +4402,69 @@ test('The passphrase: set on one device with the short and mismatch checks, the 
   await first.context.close();
   await second.context.close();
 });
+
+test('Devices: the other device listed with Last seen; Copy to my other devices takes this one\'s theme there once; Remove, and the removed device says so and keeps its library (R14)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading, /** @type {string} */ name) => {
+    await page.locator('button', { hasText: 'Connect a cloud' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+    await page.waitForSelector(`dialog[open] h2:has-text("${heading}")`, { timeout: 30_000 });
+    await page.fill('dialog[open] label:has-text("This device’s name") input', name);
+  };
+  // As when Seymour opens: every device's file read again.
+  const scan = (/** @type {any} */ page) => page.evaluate(async () => { for (let n = 0; n < 11; n += 1) await /** @type {any} */ (window).seymour.library.sync(); });
+  const first = await open('/settings/sync', { bypassCSP: true });
+  await withDropbox(first.page, clouds);
+  await connectTo(first.page, 'A new library', 'The computer');
+  await first.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await first.page.waitForSelector('#group-sync-devices');
+  assert.match(await first.page.locator('.fr-sync-devices').innerText(), /The computer\s*This one[\s\S]*Now/);
+  await first.page.waitForSelector('text=No other device syncs this library yet');
+  const seed = await seedChanges();
+  await first.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await scan(first.page);
+
+  const second = await open('/settings/sync', { width: 390, height: 800 });
+  await withDropbox(second.page, clouds);
+  await connectTo(second.page, 'Join your library', 'The phone');
+  await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await scan(second.page);
+  await scan(first.page);
+  await first.page.waitForSelector('.fr-sync-devices li:has-text("The phone"):has-text("Last seen")');
+
+  // Copy to my other devices: the first's Light theme reaches the phone, once.
+  await first.page.goto(`${served.origin}/settings/appearance`);
+  await first.page.locator('[role="radio"]', { hasText: 'Light' }).click();
+  await until(first.page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes('light')));
+  await first.page.goto(`${served.origin}/settings/sync`);
+  await until(first.page, async () => document.documentElement.dataset.theme === 'daylight');
+  await first.page.locator('button', { hasText: 'Copy now' }).click();
+  await first.page.waitForSelector('text=your other devices take them when they next sync');
+  await first.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  assert.equal(await second.page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  await second.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  await second.page.waitForSelector('text=Settings and layouts copied from The computer');
+  await until(second.page, async () => document.documentElement.dataset.theme === 'daylight');
+
+  // Remove the phone from the computer: marked at once; the phone stops the next time it opens.
+  await first.page.locator('button[aria-label="Remove The phone…"]').click();
+  await first.page.waitForSelector('dialog[open] h2:has-text("Remove The phone?")');
+  assert.match(await first.page.locator('dialog[open]').innerText(), /keeps its own copy of the library/);
+  assert.deepEqual(await axeFinds(first.page, 'the Remove sheet'), []);
+  await first.page.locator('dialog[open] button', { hasText: /^Remove$/ }).click();
+  await first.page.waitForSelector('text=The phone removed; it keeps its own copy');
+  await first.page.waitForSelector('.fr-sync-devices li:has-text("The phone"):has-text("removed on The computer")');
+  assert.equal(await first.page.locator('button[aria-label="Remove The phone…"]').count(), 0);
+  await first.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  await second.page.reload();
+  await second.page.waitForSelector('button:has-text("Connect a cloud")', { timeout: 30_000 });
+  await second.page.waitForSelector('text=The computer removed this device from syncing');
+  assert.ok(await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), seed.keys.a1), 'kept');
+  assert.deepEqual(await axeFinds(first.page, 'the Devices card'), []);
+  assert.deepEqual(first.errors, []);
+  assert.deepEqual(second.errors, []);
+  await first.context.close();
+  await second.context.close();
+});

@@ -390,6 +390,8 @@ export class Library {
   sync() { return this.request('sync', {}, { write: true }); }
   /** Stops syncing; this device keeps its library. */
   syncDisconnect() { return this.request('syncDisconnect', {}, { write: true }); }
+  /** Removes another device from the library it syncs: it stops syncing the next time it opens. */
+  syncRemoveDevice(/** @type {string} */ device) { return this.request('syncRemoveDevice', { device }, { write: true }); }
   /** Locks the library this device syncs with a passphrase (every file encrypted from then on). */
   syncLock(/** @type {string} */ passphrase) { return this.request('syncLock', { passphrase }, { write: true }); }
   /** Unlocks a locked library on this device (another device set its passphrase). */
