@@ -1064,6 +1064,7 @@ button.fr-link { min-height: 24px; }
 .fr-sync-forgot summary { cursor: pointer; color: var(--accent-text); min-height: 24px; }
 .fr-sync-ask { background: var(--accent-soft); border-radius: var(--radius-md); padding: 10px 12px; }
 .fr-sync-devices { list-style: none; margin: 0; padding: 0; }
+.fr-check { display: flex; gap: 10px; align-items: center; min-height: 24px; margin: 12px 0; }
 .fr-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
 .fr-steps li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .fr-steps li.is-done, .fr-steps li.is-now { color: var(--ink); }

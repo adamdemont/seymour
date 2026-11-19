@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MemoryFolder, syncDevice, source, item, deviceId } from './testing.js';
+import { MemoryFolder, syncDevice, source, item, category, deviceId } from './testing.js';
 import { encodeFile } from './codec.js';
 import { LIMITS } from './syncer.js';
 
@@ -111,4 +111,40 @@ test('in a locked library a removal only counts from a device that holds the key
   assert.equal((await b.ops.sync(b.place)).error, null, 'B keeps syncing');
   assert.ok(b.ops.query('sync.status').folder);
   a.close(); b.close();
+});
+
+test('Disconnect\'s choices: clearing what came from other devices keeps only what was made here and not yet synced; deleting the folder stops the other devices', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = [await device(0, folder), await device(1, folder)];
+  await connect(a);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  await a.ops.sync(a.place);
+  await connect(b);
+  await b.ops.sync(b.place);
+  assert.equal(b.dump().Items.length, 3);
+  b.put('Categories', 'MINE', category('Made here, not synced'));
+  assert.equal(b.ops.clearSynced().error.code, 'connected', 'only once disconnected');
+  b.ops.syncDisconnect();
+  const r = b.ops.clearSynced();
+  assert.equal(r.applied, true);
+  assert.equal(r.kept, 1);
+  const left = b.dump();
+  assert.equal(left.Items.length, 0);
+  assert.equal(left.Sources.length, 0);
+  assert.deepEqual(left.Categories.map((c) => c.Name), ['Made here, not synced']);
+  assert.ok(b.db.selectValue("SELECT count(*) FROM Logs WHERE Code = 'sync.cleared'"), 'its Logs stay, and say so');
+
+  // Delete Seymour's folder: library.json first, then the rest; another device then stops.
+  const c = await device(2, folder);
+  await connect(c);
+  await c.ops.sync(c.place);
+  const d = await a.ops.syncDeleteFolder(a.place);
+  assert.equal(d.applied, true);
+  assert.deepEqual([...folder.files.keys()].filter((p) => p.startsWith('Personal/')), [], 'nothing left of the library');
+  a.ops.syncDisconnect();
+  c.ops.syncer = null;
+  assert.equal((await c.ops.sync(c.place)).error.code, 'gone');
+  assert.equal(c.dump().Items.length, 3, 'its copy stays');
+  for (const x of [a, b, c]) x.close();
 });

@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MemoryFolder, syncDevice, source, item, category } from './testing.js';
-import { encodeFile, decodeFile, readHeader, encodeStream, decodeStream, lockLibrary, unlockLibrary, changePassphrase, ARGON2, KDF, PIECE, DamagedFile, WrongPassphrase } from './codec.js';
+import { encodeFile, decodeFile, readHeader, encodeStream, decodeStream, lockLibrary, unlockLibrary, changePassphrase, removalProof, ARGON2, KDF, PIECE, DamagedFile, WrongPassphrase } from './codec.js';
 import { render } from '../db/log-catalog.js';
 
 const PASSPHRASE = 'correct horse battery staple';
@@ -212,4 +212,98 @@ test('locking a library later: files are encrypted again in place; another devic
   assert.equal(a.dump().Items[0].FavoritedAt, 4);
   assert.ok(protections(folder).every(([, e]) => e !== 'none'), `nothing left unencrypted: ${JSON.stringify(protections(folder))}`);
   for (const x of [a, b]) x.close();
+});
+
+test('removing the passphrase: the current one asked for; library.json carries a proof made with the key; every device writes its files again without encryption and carries on; a new device joins without one', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = [await device(0, folder), await device(1, folder)];
+  await connect(a, PASSPHRASE);
+  await connect(b, PASSPHRASE);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  b.put('Categories', 'C', category('News'));
+  await b.ops.sync(b.place);
+  await a.ops.sync(a.place);
+  await a.ops.syncer.writeSnapshot();
+  assert.ok(protections(folder).every(([, e]) => e !== 'none'));
+
+  assert.equal((await a.ops.syncRemovePassphrase(a.place, 'not it')).error.code, 'wrong-passphrase');
+  assert.ok(libraryFile(folder).encryption, 'nothing changed');
+  const r = await a.ops.syncRemovePassphrase(a.place, PASSPHRASE);
+  assert.equal(r.applied, true);
+  const info = libraryFile(folder);
+  assert.equal(info.encryption, undefined);
+  assert.equal(typeof info.unlocked.sealed, 'string', 'the proof');
+  assert.equal(JSON.parse(a.ops.query('sync.status').folder).locked, false);
+  a.put('Items', 'P4', item('F', 4));
+  assert.equal((await a.ops.sync(a.place)).error, null);
+
+  // B checks the proof with its key, says nothing, reads A's new files and writes its own again.
+  b.ops.syncer = null;
+  let s = await b.ops.sync(b.place);
+  assert.equal(s.error, null);
+  assert.equal(s.received, 1);
+  assert.equal(JSON.parse(b.ops.query('sync.status').folder).locked, false);
+  assert.deepEqual(b.problems(), []);
+  b.put('Items', 'P5', item('F', 5));
+  await b.ops.sync(b.place);
+  await a.ops.sync(a.place);
+  same(a, b);
+  assert.deepEqual(protections(folder).filter(([, e]) => e !== 'none'), [], 'every file written again without encryption');
+
+  // A new device joins without a passphrase, from a snapshot or the logs.
+  const c = await device(2, folder);
+  assert.equal((await connect(c)).connected, true);
+  assert.equal((await c.ops.sync(c.place)).error, null);
+  await c.ops.searching;
+  same(a, b, c);
+  for (const x of [a, b, c]) x.close();
+});
+
+test('a passphrase taken away without the proof, or with an old one after it was locked again, is refused: devices holding the key keep refusing files anyone could write', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = [await device(0, folder), await device(1, folder)];
+  await connect(a, PASSPHRASE);
+  await connect(b, PASSPHRASE);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  const plant = async (info) => {
+    folder.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify(info)) });
+    folder.files.set(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`, { visibleAt: 0, bytes: await encodeFile({ kind: 'log', library: info.id, device: 'z'.repeat(12), first: 1, last: 1 },
+      [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Sources', k: 'F' }]) });
+  };
+  const locked = libraryFile(folder);
+  const { encryption, ...open } = locked;
+  // No proof, then a proof sealed with some other key.
+  for (const unlocked of [undefined, await removalProof((await lockLibrary('another', locked.id)).key, locked.id, encryption.keyId)]) {
+    await plant({ ...open, ...(unlocked ? { unlocked } : {}) });
+    b.ops.syncer = null;
+    const r = await b.ops.sync(b.place);
+    assert.equal(r.stopped, 1, 'the planted file is refused');
+    assert.equal(b.dump().Sources.length, 1);
+    assert.equal(JSON.parse(b.ops.query('sync.status').folder).locked, true);
+  }
+  folder.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify(locked)) });
+  folder.files.delete(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`);
+
+  // Removed, then locked again with a new key: the old proof can't unlock it a second time.
+  await a.ops.syncRemovePassphrase(a.place, PASSPHRASE);
+  const oldProof = libraryFile(folder).unlocked;
+  await a.ops.sync(a.place);
+  b.ops.syncer = null;
+  await b.ops.sync(b.place);
+  assert.equal((await a.ops.syncLock(a.place, 'a second passphrase')).locked, true);
+  await a.ops.sync(a.place);
+  assert.equal((await b.ops.syncUnlock(b.place, 'a second passphrase')).locked, true);
+  const relocked = libraryFile(folder);
+  const { encryption: _e, unlocked: _u, ...open2 } = relocked;
+  await plant({ ...open2, unlocked: oldProof });
+  b.ops.syncer = null;
+  const r = await b.ops.sync(b.place);
+  assert.equal(r.stopped, 1);
+  assert.equal(b.dump().Sources.length, 1);
+  a.close(); b.close();
 });

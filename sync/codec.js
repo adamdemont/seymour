@@ -399,3 +399,32 @@ export async function changePassphrase(current, next, libraryId, encryption) {
   const raw = await unwrap(current, libraryId, encryption);
   try { return { ...encryption, ...(await wrap(raw, next, libraryId)) }; } finally { raw.fill(0); }
 }
+
+/* ------------------------------------------------------------------ removing the passphrase */
+
+const proofText = (/** @type {string} */ libraryId, /** @type {string} */ keyId) => encoder.encode(`seymour-passphrase-removed:${libraryId}:${keyId}`);
+
+/**
+ * Proof that a device holding a library's key took its passphrase away (docs/sync.md,
+ * "Encryption"): a fixed text naming the library and the key, sealed with that key. Only
+ * a device that can open the library's files can make one, so a library.json that stops
+ * saying it's locked without it is refused. Bound to the key id, so an old proof can't
+ * unlock a library locked again since with a new key.
+ * @param {CryptoKey} key @param {string} libraryId @param {string} keyId
+ */
+export async function removalProof(key, libraryId, keyId) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const text = proofText(libraryId, keyId);
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: /** @type {BufferSource} */ (text) }, key, /** @type {BufferSource} */ (text)));
+  return { keyId, iv: b64.encode(iv), sealed: b64.encode(sealed) };
+}
+
+/** Whether a removal proof was made with this key, for this library and key id. @param {CryptoKey} key @param {string} libraryId @param {any} proof */
+export async function checkRemovalProof(key, libraryId, proof) {
+  if (!proof || typeof proof.keyId !== 'string' || typeof proof.iv !== 'string' || typeof proof.sealed !== 'string') return false;
+  const text = proofText(libraryId, proof.keyId);
+  try {
+    const opened = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: /** @type {BufferSource} */ (b64.decode(proof.iv)), additionalData: /** @type {BufferSource} */ (text) }, key, /** @type {BufferSource} */ (b64.decode(proof.sealed))));
+    return opened.length === text.length && opened.every((b, i) => b === text[i]);
+  } catch { return false; }
+}

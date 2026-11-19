@@ -110,10 +110,50 @@ export async function connect(how) {
   return null;
 }
 
-/** Stops syncing on this device; it keeps its library. The sign-in is ended where the cloud allows, the folder forgotten. */
-export async function disconnect() {
+/**
+ * Stops syncing on this device (Disconnect's choices, round 6): keeping everything, or
+ * clearing what came from other devices (what was made here and not yet synced stays), or
+ * clearing everything Seymour keeps on this device; and, if asked, deleting the library
+ * from the cloud first, which stops every other device too. The sign-in is ended where
+ * the cloud allows, the folder forgotten. Returns null, or the problem's code.
+ * @param {{ keep?: 'keep' | 'synced' | 'all', deleteFolder?: boolean }} [how]
+ */
+export async function disconnect({ keep = 'keep', deleteFolder = false } = {}) {
+  if (deleteFolder) {
+    const r = await library.syncDeleteFolder().catch((e) => ({ error: { code: 'unreachable', detail: String(e) } }));
+    if (r?.error) return r.error.code ?? 'unreachable';
+  }
   await library.syncDisconnect();
   await forgetPlace();
+  if (keep === 'synced') await library.clearSynced();
+  if (keep === 'all') await clearThisDevice();
+  return null;
+}
+
+/** Other tabs reload when this one clears the device. */
+const CLEARED = 'seymour-cleared';
+export function startClearListening() {
+  try { new BroadcastChannel(CLEARED).onmessage = () => location.replace('/'); } catch { /* one tab only */ }
+}
+
+/**
+ * Clears everything Seymour keeps on this device: the library and the files beside it,
+ * the device's encrypted store (sign-ins, keys), remembered folders, downloads, the
+ * offline copy of the app and what's kept for this tab; then every tab starts afresh.
+ */
+export async function clearThisDevice() {
+  await library.wipe().catch(() => {});
+  try { localStorage.clear(); sessionStorage.clear(); } catch { /* nothing kept */ }
+  const listed = /** @type {{ name?: string }[]} */ (await indexedDB.databases?.().catch(() => []) ?? []);
+  for (const name of new Set([...listed.map((d) => d.name ?? '').filter(Boolean), 'seymour-secrets', 'seymour-folders'])) indexedDB.deleteDatabase(name);
+  for (const k of await caches.keys().catch(() => /** @type {string[]} */ ([]))) await caches.delete(k).catch(() => false);
+  try {
+    const root = /** @type {any} */ (await navigator.storage.getDirectory());
+    for await (const [name] of root.entries()) await root.removeEntry(name, { recursive: true }).catch(() => {});
+  } catch { /* no private folder here */ }
+  for (const r of await navigator.serviceWorker?.getRegistrations?.().catch(() => []) ?? []) await r.unregister().catch(() => false);
+  try { new BroadcastChannel(CLEARED).postMessage('reload'); } catch { /* one tab only */ }
+  location.replace('/');
 }
 
 /** Forgets the cloud's sign-in (ended where the cloud allows) and the folder picked. */
@@ -167,12 +207,13 @@ export const shortPassphrase = (p) => p.trim().split(/\s+/).length < 4 && p.leng
 /**
  * The passphrase's actions on the library this device syncs (docs/sync.md, "Encryption"):
  * set one (every file encrypted from the next sync), change it (the same key, wrapped
- * again, so other devices carry on), or unlock here (another device set it). Each syncs
- * at once after, and returns null when it worked or the problem's code (wrong-passphrase, ...).
- * @param {'set' | 'change' | 'unlock'} what @param {string} passphrase the new one (set, unlock) @param {string} [current] change's current one
+ * again, so other devices carry on), remove it (with a proof the others check), or unlock
+ * here (another device set it). Each syncs at once after, and returns null when it worked
+ * or the problem's code (wrong-passphrase, ...).
+ * @param {'set' | 'change' | 'remove' | 'unlock'} what @param {string} passphrase the new one (set, change, unlock) @param {string} [current] the current one (change, remove)
  */
 export async function passphrase(what, passphrase, current = '') {
-  const run = what === 'set' ? library.syncLock(passphrase) : what === 'unlock' ? library.syncUnlock(passphrase) : library.syncChangePassphrase(current, passphrase);
+  const run = what === 'set' ? library.syncLock(passphrase) : what === 'unlock' ? library.syncUnlock(passphrase) : what === 'remove' ? library.syncRemovePassphrase(current) : library.syncChangePassphrase(current, passphrase);
   const r = await run.catch((e) => ({ applied: false, error: { code: 'unreachable', detail: String(e) } }));
   if (r?.error) return r.error.code ?? 'unreachable';
   syncNow();
