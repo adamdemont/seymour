@@ -19,7 +19,8 @@ import { clock as nowClock } from '../Panel.jsx';
 import { useAttention } from '../attention.js';
 import { addOpen } from '../Add.jsx';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
-import { today, entryTitle, entryPath, excerptOf, newEntry } from '../journal.js';
+import { today, entryTitle, entryPath, excerptOf } from '../journal.js';
+import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { dayOf as eventDay } from '../events.js';
@@ -384,7 +385,7 @@ function TodayEntry() {
           ))}
         </ul>
       )}
-      <button type="button" class="fr-btn" onClick={() => newEntry(day)}><Icon name="plus" />{rows.length ? t('frame.home.journalMore') : t('frame.home.journalStart')}</button>
+      <button type="button" class="fr-btn" onClick={() => openEntryForm(day)}><Icon name="plus" />{rows.length ? t('frame.home.journalMore') : t('frame.home.journalStart')}</button>
     </>
   );
 }

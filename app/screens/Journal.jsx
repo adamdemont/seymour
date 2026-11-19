@@ -14,7 +14,8 @@ import { route, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
-import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath, newEntry } from '../journal.js';
+import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath } from '../journal.js';
+import { openEntryForm } from '../AddForms.jsx';
 
 const VIEWS = ['timeline', 'calendar', 'table'];
 
@@ -224,7 +225,7 @@ export function JournalScreen() {
       <ScreenHead title={day ? dayWords(day) : t('frame.section.journal')} sub={sub} actions={(
         <>
           {0 < total && <ExportMenu shown={narrowed && rows.length ? rows.map((e) => e.key) : null} />}
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => newEntry(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => openEntryForm(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>
         </>
       )} />
       {day && <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>}
@@ -252,7 +253,7 @@ export function JournalScreen() {
       )}
       {got !== undefined && counts && !total && !day && (
         <Empty title={t('frame.journal.empty')} text={t('frame.journal.emptyText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => newEntry()}><Icon name="plus" />{t('frame.journal.first')}</button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => openEntryForm()}><Icon name="plus" />{t('frame.journal.first')}</button>
         </Empty>
       )}
       {0 < total && !narrowed && view === 'timeline' && pref('journal.onThisDay') !== false && <OnThisDay />}
@@ -260,7 +261,7 @@ export function JournalScreen() {
       {got !== undefined && rows.length > 0 && (view === 'table' && !day ? <Table rows={rows} /> : view !== 'calendar' || day ? <Timeline rows={rows} /> : null)}
       {got !== undefined && !rows.length && narrowed && (0 < total || day) && (
         <Empty title={day ? t('frame.journal.dayEmpty') : t('frame.journal.noneFound')} text={day ? '' : t('frame.journal.noneFoundText')}>
-          {day && <button type="button" class="fr-btn" onClick={() => newEntry(day)}><Icon name="plus" />{t('frame.journal.writeThisDay')}</button>}
+          {day && <button type="button" class="fr-btn" onClick={() => openEntryForm(day)}><Icon name="plus" />{t('frame.journal.writeThisDay')}</button>}
         </Empty>
       )}
     </div>

@@ -21,6 +21,7 @@ import { parseQuick } from '@core/quick-add.js';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
+import { addForm, openTaskForm } from '../AddForms.jsx';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
 
@@ -258,6 +259,7 @@ function NewTask({ at }) {
             addLines(lines);
           }} />
         <button type="submit" class="fr-btn fr-btn--primary" disabled={!q?.title}>{t('frame.tasks.add')}</button>
+        <button type="button" class="fr-btn" disabled={!q?.title} onClick={() => { if (q) { openTaskForm(q); setText(''); } }}>{t('frame.form.details')}</button>
       </div>
       <p class="fr-task-new__found" id="fr-task-new-found" aria-live="polite">
         {q && q.found.length > 0 && q.found.map((part, i) => <span key={i} class={`fr-chip fr-chip--small fr-chip--${part.kind}`}>{chip(part)}</span>)}
@@ -317,7 +319,8 @@ export function TasksScreen() {
   );
   return (
     <div class="fr-screen fr-tasks">
-      <ScreenHead title={t('frame.section.tasks')} sub={sub} />
+      <ScreenHead title={t('frame.section.tasks')} sub={sub}
+        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>} />
       <NewTask at={at} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">

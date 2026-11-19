@@ -52,13 +52,6 @@ export const linksOf = (json) => { try { return (JSON.parse(json ?? '[]') ?? [])
 
 export const entryPath = (/** @type {string} */ key) => `/journal/${encodeURIComponent(key)}`;
 
-/** A new entry for today (or a day you chose), opened. @param {string} [day] */
-export async function newEntry(day = today()) {
-  const made = store.addJournalEntry({ date: day, status: pref('journal.newStatus') === 'Draft' ? 'Draft' : 'Final', now: Date.now() });
-  await library.change(made.changes);
-  navigate(entryPath(made.key));
-}
-
 /**
  * Write about this (14.1.2): a draft for today, linked to the item, starting with the words
  * you selected, opened.

@@ -157,3 +157,6 @@ export async function toggleDone(x) {
 
 /** Snoozing a task: a new due date, the first one kept (5.3.3). @param {{ key: string, dueAt: number | null, snoozedFrom?: number | null }} x @param {number} to */
 export const snoozeChanges = (x, to) => store.editTask(x.key, { dueAt: to, ...(x.snoozedFrom == null && x.dueAt != null ? { snoozedFrom: x.dueAt } : {}) });
+
+/** The colors a project can take (the panel's category colors). */
+export const PROJECT_COLORS = ['#d9534f', '#e8833a', '#d4a72c', '#4f9d5d', '#2f8f8f', '#3b7dd8', '#7a5cc8', '#b05595', '#7d8590'];
