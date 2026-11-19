@@ -503,6 +503,23 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // ------------------------------------------------------------------ imports (R15)
+  // Recent imports: the last 30 days' on this device, newest first, with how many rows each made.
+  'imports.recent': {
+    sql: `SELECT ID AS id, App AS app, What AS what, FileName AS file, MadeAt AS at, UndoneAt AS undoneAt FROM Imports
+      WHERE MadeAt >= ? ORDER BY MadeAt DESC LIMIT 50`,
+    tables: ['Imports'],
+    bind: (p) => [(p.now ?? Date.now()) - 30 * DAY],
+    shape: 'rows',
+  },
+  // Which of these keys are here already, for an import's preview (what it skips).
+  'imports.existing': {
+    sql: "SELECT value AS key FROM json_each(?2) WHERE EXISTS (SELECT 1 FROM Sources WHERE ?1 = 'Sources' AND Key = value) OR EXISTS (SELECT 1 FROM Items WHERE ?1 = 'Items' AND Key = value)",
+    tables: ['Sources', 'Items'],
+    bind: (p) => [p.table, JSON.stringify(p.keys ?? [])],
+    shape: 'rows',
+  },
+
   // ------------------------------------------------------------------ sync
   // Sync's open problems, for Needs attention: what stopped it, newest first.
   'attention.sync': {

@@ -174,6 +174,8 @@ const OPS = {
   // syncing after, or clear everything this device keeps (the page clears the rest and reloads).
   syncDeleteFolder: async () => ops?.syncDeleteFolder(await place()),
   clearSynced: () => ops?.clearSynced(),
+  importRun: ({ requestId, run }) => ops?.importRun(requestId, run),
+  importUndo: ({ requestId, id }) => ops?.importUndo(requestId, id),
   // Backup and Restore (R14 step 4): the file goes to the page as a Blob, and comes back as one.
   backupOut: ({ device }) => ops?.backupOut({ device }),
   backupPeek: ({ file }) => ops?.backupPeek(file),

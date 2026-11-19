@@ -19,7 +19,7 @@ import { TagsField, dropProps } from '../favorites.jsx';
 import { NoteRow } from '../notes.jsx';
 import { ExportMenu } from './SavedGroup.jsx';
 import { readSavedExport } from '@core/saved-io.js';
-import { keepLinks } from '../saved-import.js';
+import { linksChanges } from '../saved-import.js';
 import { sizeWords } from '../sizes.js';
 
 const DAY = 86_400_000;
@@ -161,7 +161,9 @@ function SavedMore() {
     try {
       const got = readSavedExport(await file.text());
       if (!got || !got.links.length) { say(t('frame.saved.importNothing')); return; }
-      const r = await keepLinks(got.links);
+      const made = await linksChanges(got.links);
+      await library.importRun({ app: APP_NAMES[got.app] ?? got.app, what: t('frame.imp.what.links', { n: made.added }), changes: made.changes });
+      const r = made;
       say(t('frame.saved.imported', { n: r.added, from: APP_NAMES[got.app] ?? got.app }) + (r.already ? ` ${t('frame.saved.importedAlready', { n: r.already })}` : ''));
     } catch (err) {
       console.error('Importing favorites', err);

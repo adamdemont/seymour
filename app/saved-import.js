@@ -18,6 +18,18 @@ const BATCH = 300;
  * @returns {Promise<{ added: number, already: number, keys: string[] }>}
  */
 export async function keepLinks(links, opts = {}) {
+  const r = await linksChanges(links, opts);
+  for (let i = 0; i < r.changes.length; i += BATCH) await library.change(r.changes.slice(i, i + BATCH));
+  return { added: r.added, already: r.already, keys: r.keys };
+}
+
+/**
+ * The changes that keep links as favorites, without making them: for an import's preview
+ * and its ledger (app/imports.js), and keepLinks.
+ * @param {import('@core/saved-io.js').ImportedLink[]} links @param {{ as?: string }} [opts]
+ * @returns {Promise<{ changes: any[], added: number, already: number, keys: string[], tags: number }>}
+ */
+export async function linksChanges(links, opts = {}) {
   const now = Date.now();
   const seen = new Set();
   const unique = links.filter((l) => { const k = urlKey(l.url); if (!k || seen.has(k)) return false; seen.add(k); return true; });
@@ -25,11 +37,11 @@ export async function keepLinks(links, opts = {}) {
   /** @type {Map<string, any>} */ const byUrl = new Map(here.map((x) => [x.urlKey, x]));
   const tags = /** @type {any[]} */ (await library.query('panel.tags'));
   /** @type {Map<string, string>} */ const tagKey = new Map(tags.map((g) => [g.name.toLowerCase(), g.key]));
-  /** @type {any[]} */ let changes = [];
+  /** @type {any[]} */ const changes = [];
   /** @type {string[]} */ const keys = [];
   let added = 0;
   let already = 0;
-  const flush = async () => { if (changes.length) await library.change(changes); changes = []; };
+  let newTags = 0;
   for (const l of unique) {
     const at = l.savedAt ?? now;
     const found = byUrl.get(urlKey(l.url) ?? '');
@@ -60,12 +72,10 @@ export async function keepLinks(links, opts = {}) {
     keys.push(key);
     for (const name of l.tags) {
       let g = tagKey.get(name.toLowerCase());
-      if (!g) { const t = store.addTag({ name, now }); changes.push(...t.changes); g = t.key; tagKey.set(name.toLowerCase(), g); }
+      if (!g) { const t = store.addTag({ name, now }); changes.push(...t.changes); g = t.key; tagKey.set(name.toLowerCase(), g); newTags += 1; }
       changes.push(...store.tagItem(key, g, true, now));
     }
     if (l.note) changes.push(...store.addMoment({ kind: 'Why I saved it', itemKey: key, note: l.note, now }).changes);
-    if (changes.length >= BATCH) await flush();
   }
-  await flush();
-  return { added, already, keys };
+  return { changes, added, already, keys, tags: newTags };
 }

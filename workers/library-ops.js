@@ -356,6 +356,65 @@ export class LibraryOps {
     this.db.exec({ sql: 'INSERT INTO SyncOutbox (Change, Coalesce) VALUES (?, ?)', bind: [JSON.stringify(change), tag] });
   }
 
+  /* ------------------------------------------------------------------ imports (R15; docs/r15-plan.md) */
+
+  /**
+   * Brings an import in: its changes applied like any others, and what it made (the rows
+   * that weren't here before, in the tables with a Trash) kept on this device so Undo can
+   * take exactly those out (Imports). An import older than 30 days is forgotten.
+   * @param {string} requestId @param {{ app: string, what: string, file?: string, changes: LocalChange[] }} run
+   */
+  importRun(requestId, { app, what, file = '', changes }) {
+    this.ensureOpen();
+    /** @type {Record<string, Set<string>>} */ const made = {};
+    for (const c of changes) {
+      if (c.o !== 'put' || !c.k || !IMPORT_LEDGER.includes(c.t)) continue;
+      if ((made[c.t] ??= new Set()).has(c.k)) continue;
+      const key = this.profile.spec[c.t].key;
+      if (!this.db.selectValue(`SELECT 1 FROM ${c.t} WHERE ${key} = ?`, [c.k])) made[c.t].add(c.k);
+    }
+    const r = this.change(requestId, changes);
+    if (!r.applied) return r;
+    const list = Object.fromEntries(Object.entries(made).filter(([, keys]) => keys.size).map(([t, keys]) => [t, [...keys]]));
+    let id = 0;
+    this.tx(() => {
+      this.db.exec({ sql: 'DELETE FROM Imports WHERE MadeAt < ?', bind: [this.now() - IMPORT_DAYS * DAY] });
+      this.db.exec({ sql: 'INSERT INTO Imports (App, What, FileName, MadeAt, Made) VALUES (?, ?, ?, ?, ?)', bind: [String(app).slice(0, 80), String(what).slice(0, 300), String(file).slice(0, 200) || null, this.now(), JSON.stringify(list)] });
+      id = Number(this.db.selectValue('SELECT last_insert_rowid()'));
+      this.log.event('import.brought', { app: String(app).slice(0, 80), what: String(what).slice(0, 300) });
+    });
+    return { ...r, tables: [...r.tables, 'Imports', 'Logs'], id, made: Object.values(list).reduce((n, keys) => n + keys.length, 0) };
+  }
+
+  /**
+   * Undoes an import: what it made goes to the Trash (restorable there, as anything
+   * deleted is), and nothing else changes: states it set on things already here, and
+   * anything since, stay. Rows already in the Trash or gone are left as they are.
+   * @param {string} requestId @param {number} id
+   */
+  importUndo(requestId, id) {
+    this.ensureOpen();
+    const row = /** @type {any} */ (this.db.selectObject('SELECT App, Made, UndoneAt FROM Imports WHERE ID = ?', [id]));
+    if (!row || row.UndoneAt) return { applied: false, tables: [], trashed: 0 };
+    const now = this.now();
+    /** @type {LocalChange[]} */ const changes = [];
+    let trashed = 0;
+    for (const [t, keys] of Object.entries(/** @type {Record<string, string[]>} */ (JSON.parse(row.Made)))) {
+      if (!IMPORT_LEDGER.includes(t)) continue;
+      const key = this.profile.spec[t].key;
+      const still = /** @type {string[]} */ (keys.filter((k) => this.db.selectValue(`SELECT 1 FROM ${t} WHERE ${key} = ? AND TrashedAt IS NULL`, [k])));
+      if (!still.length) continue;
+      trashed += still.length;
+      changes.push({ o: 'set', t, ...(still.length === 1 ? { k: still[0] } : { ks: still }), v: TRASHED_WITH_TABLES.has(t) ? { TrashedAt: now, TrashedWith: null } : { TrashedAt: now } });
+    }
+    const r = changes.length ? this.change(requestId, changes) : { applied: true, tables: [] };
+    this.tx(() => {
+      this.db.exec({ sql: 'UPDATE Imports SET UndoneAt = ? WHERE ID = ?', bind: [now, id] });
+      this.log.event('import.undone', { app: row.App, trashed });
+    });
+    return { ...r, applied: true, tables: [...(r.tables ?? []), 'Imports', 'Logs'], trashed };
+  }
+
   /**
    * Writes columns that stay on this device (Sources.LastFetchedAt, DeviceSettings...),
    * never through the merge. Keys name the rows; table decides the key column. A synced
@@ -955,6 +1014,7 @@ export class LibraryOps {
       copy('SyncState');
       copy('DeviceSettings');
       copy('AppliedRequests');
+      copy('Imports');
       copy('Problems', logRow);
       copy('Logs', logRow);
       copy('Requests', logRow);
@@ -1700,6 +1760,13 @@ export function syncError(e) {
   if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };
   return { code: 'unreachable', detail };
 }
+
+/** The tables an import's Undo takes rows out of: those with a Trash. */
+const IMPORT_LEDGER = ['Sources', 'Items', 'Tasks', 'Projects', 'JournalEntries', 'Moments', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
+/** Those whose Trash says what a row went with (db/v2/store.js trash). */
+const TRASHED_WITH_TABLES = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
+/** How long Recent imports keeps an import, and its Undo. */
+const IMPORT_DAYS = 30;
 
 /** A file's bytes, a piece at a time. @param {Blob} file */
 async function* chunksOf(file) {

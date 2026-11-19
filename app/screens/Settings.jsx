@@ -15,7 +15,7 @@ import { Icon } from '../Icon.jsx';
 import { MutedWords } from '../MutedWords.jsx';
 import { StorageCard } from '../StorageCard.jsx';
 import { SyncSettings } from '../SyncSettings.jsx';
-import { BackupCard } from '../BackupCard.jsx';
+import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
@@ -112,7 +112,7 @@ export function SettingsScreen() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <BackupCard /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
         {group === 'privacy' && <PrivacyClear />}
       </>
