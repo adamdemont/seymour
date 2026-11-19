@@ -113,6 +113,7 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   or makes a backup, so a library lives only in the browser it was made in. Proposed: a
   "Sync and devices" slice before beta (connect a provider, passphrase, this device and
   the others, stop syncing, make and restore a backup), from the first build's design.
+  Adam said go on November 18, ahead of step 5: docs/r14-plan.md.
 
 ## Waiting on Adam
 

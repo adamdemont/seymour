@@ -1,0 +1,72 @@
+# R14: Sync and devices (plan)
+
+Written November 18, 2026, after Quality step 4 found that the rebuild has no screen to
+turn sync on or make a backup (docs/quality-plan.md, "Found"). Adam said go the same
+night, ahead of the Android app (Quality step 5). The engine is built and proven
+(docs/sync.md: the cloud folder, merging, snapshots, encryption, the two-device runs);
+this slice puts it in front of people. Each step is one pull request, merged at Adam's
+go-ahead; device checkpoint 12 follows the last.
+
+## What's approved, and what's prototyped first
+
+- **Approved in round 1, built as it is:** Settings → Sync and devices (This device: its
+  name, Cloud connected or not, Connect a cloud or Disconnect, Device-only mode; Devices,
+  each with Last seen and Remove; how conflicts settle; On disconnect: keep everything,
+  clear what was synced, or clear everything); Import and export → Backup (The whole
+  library as one file: Back up now, Restore, Last backup); Privacy → Remove Seymour's
+  folder from my cloud; the panel's sync line (Synced 2 min ago, Syncing, Offline with
+  changes kept); Needs attention's sync lines.
+- **Prototype round 6, reviewed before it's built:** what round 1 shows only as a button.
+  - Connect a cloud: pick Google Drive, Dropbox, OneDrive, Box, or a folder on this
+    computer; what each can reach, said before you sign in; signing in; then a new
+    library (with or without a passphrase, said plainly that a lost passphrase can't be
+    recovered) or the one already there.
+  - A second device: connect to the same cloud, unlock with the passphrase, the library
+    arriving from the snapshot, then searching while the index builds.
+  - Change or remove the passphrase; a passphrase typed wrong.
+  - Devices: Remove, and what the removed device sees; Disconnect with its three choices.
+  - Back up now (the file, and what's in it) and Restore (what's in the file, before
+    anything changes; replace this library or cancel).
+  - The sync line's states, including waiting changes and a sign-in that expired, and
+    their Needs attention lines with Reconnect.
+
+## Steps
+
+1. **Connect and sync.** The sign-in for each provider and its return (`/connect/done`,
+   sync/cloud/signin.js), a folder on this computer (Chrome and Edge), a new or existing
+   library, this device's name; sync when Seymour opens, after a change, every minute and
+   when the connection returns; the panel's sync line; Disconnect with its choices.
+2. **The passphrase.** Lock a library, unlock it on another device, change it; the
+   wrong-passphrase and lost-passphrase paths.
+3. **Devices.** The list with Last seen, Remove, Device-only mode; Copy to my other
+   devices (per-device settings and layouts, once).
+4. **Backup and Restore.** The whole library as one file (core/backup-tables.js) and
+   Restore into a fresh browser, checked first (db/file-check.js); Last backup.
+5. **When sync goes wrong.** Needs attention and the Logs for an expired sign-in (with
+   Reconnect), a full cloud, no sync for a day, two devices disagreeing; Remove Seymour's
+   folder from my cloud.
+
+Each step runs the two-device tests against the real screens, and the privacy policy and
+terms are updated in the same pull request as what they describe (sync and backups are
+back; the Google Drive permission; Box's broader one).
+
+## Decided here (Adam, November 18)
+
+- **Everything syncs.** Round 1's What syncs switches are left out: the engine syncs the
+  whole library, and syncing only parts would let devices disagree in ways that are hard
+  to repair. Device-only mode stays, and per-device settings and layouts stay on each
+  device unless copied. Partial sync is on the list for later.
+- **Sync on cellular waits for the Android app,** which knows the network for certain; a
+  web page can only guess, and only in Chrome on Android.
+- **Prototype round 6 before building,** for the screens round 1 showed only as a button.
+
+## Proposed (Adam reviews with round 6)
+
+- **Google Drive's folder** is `Seymour` in My Drive, which you can move anywhere in your
+  Drive; Seymour finds it wherever it goes (the folder picker was dropped,
+  docs/security.md).
+- **Backups are made by hand,** with Last backup on Settings and a gentle reminder in
+  Needs attention after 30 days for a library that doesn't sync. Automatic backups to a
+  folder on the computer can follow later.
+- **The order of providers** in Connect a cloud: Google Drive, Dropbox, OneDrive, Box, a
+  folder on this computer (the Features tab's order).

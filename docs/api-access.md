@@ -12,12 +12,12 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | --- | --- | --- | --- |
 | YouTube Data API | A channel's full history, video lengths, finding a channel by its @handle | 10,000 units a day; listing 50 videos or looking up a handle costs 1 unit | Set up; used from v0.4 (3.10); the quota request goes with the privacy policy (Phase 7) |
 | Podcast Index | Podcast search and history | Free; limits not published | Set up |
-| Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Set up |
-| SeatGeek | Event search | Free; limits not published | Set up |
+| Ticketmaster Discovery | Event search | 5,000 calls a day, up to 5 a second | Not used by the rebuild; its key stays in Cloudflare until Ticketmaster answers whether event search comes back |
+| SeatGeek | Event search | Free; limits not published | Dropped from the rebuild; its key was removed from Cloudflare November 18 |
 | Stack Exchange | Forum search and threads | 10,000 calls a day with a key (300 without) | Set up |
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Set up October 30 |
-| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Key not set yet; asked by email on October 25 whether a free public app qualifies |
-| IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Set up |
+| TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Set up November 17 (personal use); asked by email on October 25 and November 7 whether a free public app qualifies |
+| IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Dropped from the rebuild; its keys were removed from Cloudflare November 18 |
 | Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; sign-in built November 3 (its return address is to add, below) |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
 | Wikidata | A city's, library's or venue's official website, for finding its calendar by name | No key; CC0; Wikimedia asks for an app that says who it is | Nothing to do |
@@ -186,7 +186,10 @@ and the Drive folder picker, which the security design dropped.
 3. Open the app. On **Credentials**, copy the **Consumer Key**: that's the API key.
 4. Add it to Cloudflare as **`TICKETMASTER_API_KEY`**. The Consumer Secret isn't needed.
 
-### 4. SeatGeek
+### 4. SeatGeek (dropped)
+
+Not used by the rebuild; kept here as a record of how it was set up.
+
 
 1. Sign in or create an account at https://seatgeek.com, then open
    https://seatgeek.com/account/develop.
@@ -244,7 +247,10 @@ Marginalia sent the key by email, and `/api/health` shows `marginalia: true`.
 3. Copy the **API Read Access Token** (the long one) into Cloudflare as
    **`TMDB_READ_TOKEN`**. The shorter API key isn't needed.
 
-### 8. IGDB, through Twitch
+### 8. IGDB, through Twitch (dropped)
+
+Not used by the rebuild; kept here as a record of how it was set up.
+
 
 1. Sign in at https://www.twitch.tv with an account on the Seymour address, and turn on
    two-factor authentication (**Settings → Security and Privacy**); Twitch requires it
