@@ -73,7 +73,7 @@ export function RecentImports() {
 }
 
 /** What an import would do, then Bring it in. */
-function ImportSheet() {
+export function ImportSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   /** Closes this sheet made itself: a dialog's close event comes late, so one of those mustn't close the next file's sheet. */
   const closing = useRef(0);

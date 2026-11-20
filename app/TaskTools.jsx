@@ -6,15 +6,14 @@
 import { useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { formatDate } from '@core/time.js';
-import { tasksCsv, tasksJson, tasksMarkdown, tasksIcs, readTaskExport } from '@core/task-io.js';
+import { tasksCsv, tasksJson, tasksMarkdown, tasksIcs } from '@core/task-io.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
-import { say } from './toast.jsx';
 import { useMenuDismiss } from './ui.jsx';
 import { download } from './reading.js';
-import { importTasks } from './imports.js';
+import { ImportSheet, importing } from './ImportSheet.jsx';
 import { days, dueWords, minutesWords, toggleDone, isDone, taskPath } from './tasks.js';
 
 const DAY = 86_400_000;
@@ -142,8 +141,6 @@ export function TasksMore({ review: reviewDay = false }) {
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   const [review, setReview] = useState(reviewDay);
-  const [found, setFound] = useState(/** @type {{ from: string, tasks: any[], name: string } | null} */ (null));
-  const [problem, setProblem] = useState(/** @type {string | null} */ (null));
   const exportAs = async (/** @type {'csv' | 'json' | 'md' | 'ics'} */ kind) => {
     const rows = /** @type {any[]} */ (await library.query('tasks.export', { done: true }));
     const day = new Date().toISOString().slice(0, 10);
@@ -153,12 +150,6 @@ export function TasksMore({ review: reviewDay = false }) {
     if (kind === 'ics') download(`seymour-tasks-${day}.ics`, tasksIcs(rows), 'text/calendar');
     if (ref.current) ref.current.open = false;
   };
-  const read = async (/** @type {File} */ file) => {
-    setProblem(null);
-    const r = readTaskExport(await file.text(), file.name);
-    if (!r.from || !r.tasks.length) { setFound(null); setProblem(t('frame.tasks.io.unknown')); return; }
-    setFound({ from: r.from, tasks: r.tasks, name: file.name });
-  };
   return (
     <>
       <details class="fr-menu" ref={ref}>
@@ -167,24 +158,13 @@ export function TasksMore({ review: reviewDay = false }) {
           <p class="fr-menu__head">{t('frame.tasks.io.export')}</p>
           {(/** @type {const} */ (['csv', 'json', 'md', 'ics'])).map((k) => <button key={k} type="button" class="fr-menu__item" onClick={() => exportAs(k)}>{t(`frame.tasks.io.as.${k}`)}</button>)}
           <label class="fr-menu__item">{t('frame.tasks.io.import')}
-            <input type="file" class="sy-visually-hidden" accept=".csv,.json,.ics,text/csv,application/json,text/calendar"
-              onChange={(e) => { const f = /** @type {HTMLInputElement} */ (e.currentTarget).files?.[0]; if (f) { read(f); if (ref.current) ref.current.open = false; } }} />
+            <input type="file" class="sy-visually-hidden" accept=".csv,.json,.ics,.zip,text/csv,application/json,text/calendar,application/zip"
+              onChange={(e) => { const input = /** @type {HTMLInputElement} */ (e.currentTarget); const f = input.files?.[0]; if (f) { importing.value = f; if (ref.current) ref.current.open = false; } input.value = ''; }} />
           </label>
           <button type="button" class="fr-menu__item" aria-pressed={review} onClick={() => { setReview(!review); if (ref.current) ref.current.open = false; }}>{t('frame.tasks.review.title')}</button>
         </div>
       </details>
-      {problem && <p class="fr-error" role="alert">{problem}</p>}
-      {found && (
-        <section class="fr-setcard fr-task-import" aria-labelledby="fr-task-import">
-          <h2 class="fr-setcard__title" id="fr-task-import">{t('frame.tasks.io.found', { n: found.tasks.length, from: t(`frame.tasks.io.from.${found.from}`), name: found.name })}</h2>
-          <ul class="fr-task-links">{found.tasks.slice(0, 8).map((x, i) => <li key={i}>{x.title}{x.project ? <span class="fr-hint">{` · ${x.project}`}</span> : null}</li>)}</ul>
-          {found.tasks.length > 8 && <p class="fr-hint">{t('frame.tasks.io.andMore', { n: found.tasks.length - 8 })}</p>}
-          <div class="fr-toolbar">
-            <button type="button" class="fr-btn fr-btn--primary" onClick={async () => { const r = await importTasks(found.tasks); setFound(null); const n = r.tasks; say(t('frame.tasks.io.imported', { n })); }}>{t('frame.tasks.io.importN', { n: found.tasks.length })}</button>
-            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setFound(null)}>{t('frame.post.cancel')}</button>
-          </div>
-        </section>
-      )}
+      <ImportSheet />
       {review && <WeeklyReview />}
     </>
   );

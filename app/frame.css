@@ -797,7 +797,6 @@ button.fr-link { min-height: 24px; }
 .fr-timeline__track i.is-late { background: var(--warn); }
 .fr-today-plan { margin: 4px 0 8px; }
 .fr-menu__head { margin: 4px 8px 2px; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.fr-task-import { margin-top: 8px; }
 @media (max-width: 599px) { .fr-addtask__short { display: none; } }
 
 /* Favorites (R9): Done, tags and Why I saved it beside Favorite on an item's page. */

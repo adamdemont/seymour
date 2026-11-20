@@ -98,3 +98,24 @@ drop zone, the preview and Undo.
   say so: OPML subscriptions only, and the database export is for their support team), so
   Pocket Casts comes in as any podcast OPML does: its shows, and new episodes only, so
   nothing old floods in. The Switching from… guide (step 5) says so.
+- **Step 3** (November 19): tasks and projects from Google Tasks (Takeout's `Tasks.json`,
+  the zip itself or the file), Trello (a board's JSON, which any member can export: the
+  board a project, its lists its sections in their order, checklist items as subtasks,
+  labels as tags, comments in the notes; a card is done when its due date is marked
+  complete or it's in a list called Done), Asana's project CSV (Section/Column, or older
+  exports' section rows), ClickUp's CSV (closed statuses done, its Unix dates, Checklists
+  as subtasks, Comments in the notes), Jira's CSV (resolved issues done on the day
+  resolved, Won't Do and the like dropped, each Labels and Comment column), and Notion's
+  database CSV (the database its project, relations without their addresses, Notion's
+  dates and ranges; in a zip, the `_all` file is read over its view's, and a zip inside the
+  zip is opened). Completed tasks come in done on the day they were; subtasks under their
+  task; sections join a project's own. A task here already (the same title, due day,
+  project and parent task) is skipped and counted, and what comes in under it goes under
+  it. Trello's archived cards are an option, left out unless brought (they come in
+  dropped, or done if they were). Tasks' own Import now opens the same preview. Trello's
+  board export holds the board's last 1,000 actions, so a busy board's oldest comments
+  can be missing; the preview says so. **Any.do can't export open tasks**: its support
+  pages offer a CSV of archived (completed) tasks only, emailed as a zip, and print or PDF
+  for lists and boards. That CSV comes in through the plain-table reader (a title column,
+  and a completion date when it has one); its exact columns aren't documented, so the
+  reader is checked against a real file when one can be had.
