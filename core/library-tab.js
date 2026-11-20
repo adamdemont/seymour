@@ -406,6 +406,8 @@ export class Library {
   restoreBackup(/** @type {Blob} */ file) { return this.request('restoreBackup', { file }, { write: true }); }
   /** Brings an import in, keeping what it made so Undo can take it out (R15). */
   importRun(/** @type {{ app: string, what: string, file?: string, changes: LocalChange[] }} */ run) { return this.request('importRun', { run }, { write: true }); }
+  /** AntennaPod's database export, read in the worker (it has SQLite): its tables' rows, or null. */
+  readAntennaPod(/** @type {Blob} */ file) { return this.request('readAntennaPod', { file }); }
   /** Undoes an import: what it made goes to the Trash. */
   importUndo(/** @type {number} */ id) { return this.request('importUndo', { id }, { write: true }); }
   /** Deletes the library's files from the cloud it syncs with: every other device stops too. */

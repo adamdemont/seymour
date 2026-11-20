@@ -175,6 +175,7 @@ const OPS = {
   syncDeleteFolder: async () => ops?.syncDeleteFolder(await place()),
   clearSynced: () => ops?.clearSynced(),
   importRun: ({ requestId, run }) => ops?.importRun(requestId, run),
+  readAntennaPod: ({ file }) => readAntennaPod(file),
   importUndo: ({ requestId, id }) => ops?.importUndo(requestId, id),
   // Backup and Restore (R14 step 4): the file goes to the page as a Blob, and comes back as one.
   backupOut: ({ device }) => ops?.backupOut({ device }),
@@ -182,6 +183,36 @@ const OPS = {
   restoreBackup: async ({ file }) => ops?.restoreBackup(file, ops?.syncConfig() ? await place() : null),
   wipe,
 };
+
+/**
+ * AntennaPod's database export, read for its listening history (R15 step 2;
+ * core/history-io.js): a SQLite file from outside, so it's opened in memory, hardened
+ * (db/file-check.js) and read-only, and only its own tables are read by name, which runs
+ * none of its triggers or views. Null for any other file.
+ * @param {Blob} file
+ */
+async function readAntennaPod(file) {
+  if (!file || file.size > 300 * 1024 * 1024) return null;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (new TextDecoder().decode(bytes.subarray(0, 15)) !== 'SQLite format 3') return null;
+  const { capi, wasm } = sqlite3;
+  const foreign = new sqlite3.oo1.DB(':memory:');
+  try {
+    const p = wasm.allocFromTypedArray(bytes);
+    const rc = capi.sqlite3_deserialize(foreign.pointer, 'main', p, bytes.byteLength, bytes.byteLength, capi.SQLITE_DESERIALIZE_FREEONCLOSE | capi.SQLITE_DESERIALIZE_READONLY);
+    if (rc) return null;
+    harden(sqlite3, foreign);
+    foreign.exec('PRAGMA query_only = 1');
+    const tables = new Set(foreign.selectValues("SELECT name FROM sqlite_schema WHERE type = 'table'"));
+    if (!['Feeds', 'FeedItems', 'FeedMedia'].every((t) => tables.has(t))) return null;
+    return {
+      feeds: foreign.selectObjects('SELECT id, title, download_url, link FROM Feeds'),
+      items: foreign.selectObjects('SELECT id, feed, title, link, pubDate, read, item_identifier FROM FeedItems'),
+      media: foreign.selectObjects('SELECT feeditem, download_url, position, last_played_time, playback_completion_date FROM FeedMedia'),
+      queue: tables.has('Queue') ? foreign.selectObjects('SELECT feeditem FROM Queue ORDER BY id') : [],
+    };
+  } catch { return null; } finally { foreign.close(); }
+}
 
 /** Clear everything: the library and every file beside it in the pool go; the page reloads after. */
 async function wipe() {

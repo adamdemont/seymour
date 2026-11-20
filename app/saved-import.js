@@ -8,6 +8,7 @@ import { guessSection } from '@core/saved-io.js';
 import * as store from '@db/v2/store.js';
 import { urlKey } from '@db/v2/links.js';
 import { library } from './library.js';
+import { cleanForLibrary } from '@core/clean.js';
 
 const BATCH = 300;
 
@@ -63,7 +64,7 @@ export async function linksChanges(links, opts = {}) {
       } else if (g.section === 'forums') {
         made = await store.addThread({ url: l.url, title: l.title, publishedAt: at, now });
       } else {
-        made = await store.addArticle({ url: l.url, title: l.title, publishedAt: at, now });
+        made = await store.addArticle({ url: l.url, title: l.title, author: l.author ?? null, html: l.content ? cleanForLibrary(l.content, l.url).html ?? null : null, publishedAt: at, now });
       }
       key = made.key;
       changes.push(...made.changes, ...store.favorite(key, at));

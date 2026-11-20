@@ -16,6 +16,7 @@ import { headers, APP } from '../security/csp.js';
 import * as store from '../db/v2/store.js';
 import { urlKey } from '../db/v2/links.js';
 import { fakeClouds } from '../sync/cloud/fakes.js';
+import { sqlite } from '../db/testing.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -4752,6 +4753,64 @@ test('Bring things in: a dropped file is worked out and shown first (Todoist, Po
   await page.locator('.fr-setrow', { hasText: 'Todoist' }).locator('button', { hasText: 'Undo this import' }).click();
   await page.waitForSelector('text=/Undone: 3 things the Todoist import brought are in the Trash/');
   await page.waitForSelector('.fr-setrow:has-text("Todoist"):has-text("undone")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('History from other apps: Overcast\'s shows with what you played and where you stopped, AntennaPod\'s queue as Up next, Inoreader\'s starred articles with their text (R15)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const drop = (/** @type {string} */ name, /** @type {Buffer} */ buffer, type = 'application/octet-stream') => page.setInputFiles('.fr-drop input', { name, mimeType: type, buffer });
+  const items = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Items'] }).then((/** @type {any} */ d) => d.Items.map((/** @type {any} */ i) => ({ title: i.v.Title, read: i.v.ReadAt, progress: i.v.Progress, by: i.v.AddedBy }))));
+  // Overcast: The Quiet Hour's one episode, played; its audio's address matched past a token.
+  const overcast = `<?xml version="1.0" encoding="utf-8"?><opml version="1.0"><head><title>Overcast Podcast Subscriptions</title></head><body><outline text="feeds">
+    <outline type="rss" overcastId="1" title="The Quiet Hour" xmlUrl="${served.origin}/__pod.xml">
+      <outline type="podcast-episode" overcastId="9" title="Episode one" enclosureUrl="http://example.org/e1.mp3?token=abc" userUpdatedDate="2026-10-02T08:00:00-04:00" played="1"/>
+    </outline></outline></body></opml>`;
+  await drop('overcast.opml', Buffer.from(overcast), 'text/x-opml');
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Overcast")');
+  assert.match(await page.locator('dialog[open]').innerText(), /1 · Podcasts[\s\S]*1 · Played/);
+  assert.deepEqual(await axeFinds(page, 'the history preview'), []);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 1 shows, 1 played episodes.")', { timeout: 30_000 });
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const one = (await items()).find((/** @type {any} */ i) => i.title === 'Episode one');
+  assert.equal(one?.read, Date.parse('2026-10-02T08:00:00-04:00'), 'played, on the day it was played');
+
+  // AntennaPod: the same show, now with an episode the feed no longer lists, in the queue.
+  const sqlite3 = await sqlite();
+  const db = new sqlite3.oo1.DB(':memory:');
+  db.exec(`CREATE TABLE Feeds (id INTEGER PRIMARY KEY, title TEXT, download_url TEXT, link TEXT);
+    CREATE TABLE FeedItems (id INTEGER PRIMARY KEY, feed INTEGER, title TEXT, link TEXT, pubDate INTEGER, read INTEGER, item_identifier TEXT);
+    CREATE TABLE FeedMedia (id INTEGER PRIMARY KEY, feeditem INTEGER, download_url TEXT, position INTEGER, last_played_time INTEGER, playback_completion_date INTEGER);
+    CREATE TABLE Queue (id INTEGER PRIMARY KEY, feeditem INTEGER, feed INTEGER);
+    INSERT INTO Feeds VALUES (1, 'The Quiet Hour', '${served.origin}/__pod.xml', NULL);
+    INSERT INTO FeedItems VALUES (10, 1, 'An older episode', NULL, 1700000000000, 0, 'q0');
+    INSERT INTO FeedMedia VALUES (1, 10, 'http://example.org/e0.mp3', 600000, 1700000500000, 0);
+    INSERT INTO Queue VALUES (1, 10, 1);`);
+  const bytes = Buffer.from(sqlite3.capi.sqlite3_js_db_export(db.pointer));
+  db.close();
+  await drop('AntennaPodBackup-2026-11-19.db', bytes);
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from AntennaPod")');
+  assert.match(await page.locator('dialog[open]').innerText(), /1 · In progress[\s\S]*1 · Up next[\s\S]*1 is here already/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in")', { timeout: 30_000 });
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const older = (await items()).find((/** @type {any} */ i) => i.title === 'An older episode');
+  assert.equal(older?.progress, 600, 'where you stopped');
+  assert.ok(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('upnext.list').then((/** @type {any} */ r) => r.some((/** @type {any} */ x) => x.title === 'An older episode'))), 'in Up next');
+
+  // Inoreader: a starred article with its text, its feed offered and left out.
+  const ino = JSON.stringify({ items: [{ title: 'A field guide to moss', starred: 1700100000, canonical: [{ href: 'https://moss.example/guide' }], summary: { content: '<p>Moss grows slowly.</p>' }, categories: ['user/1/label/garden'], origin: { streamId: 'feed/https://moss.example/feed', title: 'Leaf & Stone' } }] });
+  await drop('starred.json', Buffer.from(ino), 'application/json');
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Inoreader")');
+  const sheet = await page.locator('dialog[open]').innerText();
+  assert.match(sheet, /1 · Favorites[\s\S]*1 · Tags[\s\S]*1 · Sources you don’t follow yet[\s\S]*Leave out/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 1 favorite.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const moss = (await items()).find((/** @type {any} */ i) => i.title === 'A field guide to moss');
+  assert.equal(moss?.by, 'You');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Sources'] }).then((/** @type {any} */ d) => d.Sources.some((/** @type {any} */ s) => /moss/.test(s.v.Address)))), false, 'the feed offered stays unfollowed');
   assert.deepEqual(errors, []);
   await context.close();
 });

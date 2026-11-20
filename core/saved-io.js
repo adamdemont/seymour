@@ -137,7 +137,7 @@ export function notesMarkdown(rows) {
   return out.join('\n');
 }
 
-/** @typedef {{ url: string, title: string, savedAt: number | null, tags: string[], note: string | null }} ImportedLink */
+/** @typedef {{ url: string, title: string, savedAt: number | null, tags: string[], note: string | null, content?: string | null, author?: string | null }} ImportedLink content: the article's text, when the export carries it (Inoreader, Feedbin) */
 
 /** Folders every browser has, which aren't tags. */
 const ROOT_FOLDERS = new Set(['bookmarks bar', 'bookmarks toolbar', 'bookmarks menu', 'other bookmarks', 'mobile bookmarks', 'favorites bar', 'favorites', 'bookmarks', 'imported',
