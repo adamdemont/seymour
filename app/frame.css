@@ -1105,3 +1105,7 @@ button.fr-link { min-height: 24px; }
 .fr-cal-link .fr-input { font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace; }
 .fr-cal-more { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 8px 0; }
 .fr-cal-field { display: grid; gap: 4px; }
+
+/* The ? sheet's links to the help pages and Send feedback, each a target of its own (WCAG 2.5.8). */
+.fr-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fr-help-links a, .fr-setcard .fr-setrow__help a { display: inline-flex; align-items: center; min-height: 24px; }
