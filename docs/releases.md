@@ -4,6 +4,204 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## R15 — bring and take (November 20, 2026)
+
+- **One place to bring anything in.** Drop an export file from another app on Bring your
+  stuff, or a zip of several. Seymour works out what it is and shows what will land where
+  before anything changes. Duplicates are skipped and counted, and a whole import can be
+  undone for 30 days.
+- **Your history comes with it**, not just the list: listening history and starred
+  articles from Overcast, Pocket Casts, AntennaPod, Inoreader and Feedbin; tasks and
+  projects from Google Tasks, Any.do, Trello, Asana, Notion, ClickUp and Jira, with
+  sections, subtasks, finished tasks and due dates; journals from Day One, Journey,
+  Daylio and a folder of Markdown notes (Obsidian daily notes included), with their
+  dates, tags and moods.
+- **Switching from another app.** A short guide for each of 26 popular apps: where its
+  export is and what Seymour brings from it.
+- **Take it all out.** One zip with everything in it, readable without Seymour: your
+  sources as OPML, journal entries and notes as Markdown, lists as CSV, events and tasks
+  as calendar files, and a page that explains what's where. Your downloaded episodes
+  can go in too.
+- **Live calendar feeds.** Dated tasks and the events you're going to, as calendars that
+  Google Calendar, Apple Calendar or Outlook subscribe to, kept current after each sync.
+  The feed files are in your own Google Drive, Dropbox or Box.
+
+Known not to work yet: Pocket Casts exports only your shows, Any.do only archived tasks,
+Trello only a board's last 1,000 changes, and ClickUp's workspace export has no finish
+dates, so those come in without what's missing. OneDrive can't share a live calendar
+link, so it gets a file to download instead. A calendar feed is not encrypted: anyone
+with its link can read it. Journal photos come later.
+
+## R14 — sync and devices (November 19, 2026)
+
+- **Your library on every device.** Connect Google Drive, Dropbox, OneDrive, Box or a
+  folder on your computer, set a passphrase, and Seymour keeps the library in step
+  through your own storage, encrypted. Nothing passes through Seymour.
+- **Devices.** See each device, remove one, or keep this one to itself (Device only).
+  Disconnect asks what should happen to the copy in your cloud.
+- **Change or remove the passphrase**, which every device then uses.
+- **Back up and restore**, with or without sync. Restoring on a device that syncs starts
+  the library again on every device.
+- **When sync goes wrong** the status line says so, and Needs attention says what to do.
+  Privacy has a card to clear what this device keeps.
+
+Also: move a source to another section; a new task, project or journal entry opens as a
+form with all its details; a category under a section keeps the section's list to it; a
+check asked for while another runs is no longer dropped.
+
+Known not to work yet: choosing what syncs (everything does), and syncing only on Wi-Fi
+(waits for the Android app). When two devices change the same thing, the latest change
+wins without saying so.
+
+## Quality, steps 1 to 4 (November 17 and 18, 2026)
+
+- **Opens without a connection.** The app's files are kept on the device, so Seymour
+  opens offline. An update waits until you choose Reload.
+- **Fast with a big library.** Every screen was timed with 100,000 items, and the slow
+  ones fixed. A long list counts to 1,000, then says "1,000+". A warning shows before the
+  browser runs out of room, and Settings, Storage can ask the browser to keep Seymour's
+  storage.
+- **Accessibility (WCAG 2.2 AA).** Every main screen checked on a small phone, at 200%
+  zoom and on a computer: nothing runs off the side, every control is big enough to tap,
+  focus is always visible, nothing moves when you ask for reduced motion, and dialogs
+  keep focus inside them.
+- **Security review.** Every screen and dialog runs under the strict security rules,
+  dependencies are pinned, and HTTPS is enforced. The privacy policy and terms were read
+  line by line against the code and corrected. YouTube's details are now fetched again
+  within 30 days, as YouTube's terms require.
+
+Known not to work yet: the Android app (waits for the Google Play account) and the full
+device matrix.
+
+## R13 — movies and shows (November 17, 2026)
+
+- **Movies and shows in Videos.** Search by name, follow a show from the start, from where
+  you are or from an episode you pick, and add movies and stand-up specials.
+- **Next to watch, Watchlist, Coming soon, Watched and Everything,** with each show's
+  seasons, cast and crew, posters and where to watch in your country.
+- **People you follow** (an actor, a director, a comedian) show what they have coming, and
+  it lands in Events.
+- **Bring your history** from Letterboxd, IMDb and Trakt.
+
+The details come from TMDB, credited, and stay on the device rather than syncing.
+
+## R12 — journal (November 16, 2026)
+
+- **A journal.** Write an entry for today or any past day, as a draft or final, in
+  Markdown, with a category, tags and links to anything in your library. It saves as you
+  type.
+- **Timeline, Calendar and Table** views, with On this day from earlier years at the top.
+- **Write about this** from the reader, the player, an event's page and the Context
+  panel, starting from the words you selected.
+- **The journal everywhere else:** in Context, in Search and on Home (Today's entry and
+  On this day), and exported as Markdown.
+
+## R11 — the dropped kinds removed (November 16, 2026)
+
+Nothing changes on screen. The last pieces of the kinds the new design dropped (software
+releases, recipes, alerts, images, books, music, the Entertainment tab and papers) are
+gone, and the privacy policy no longer lists their services.
+
+## R10 — Home, Search and People (November 16, 2026)
+
+- **Home** with widgets that read from everything, and you choose which and in what
+  order. I have N minutes works across sections.
+- **Search** your whole library, grouped by section with counts, with operators,
+  saved Views, and search to add something new.
+- **People.** One person's bylines, handles, accounts and channels are linked across
+  sections when you say yes, and the Context panel shows what else connects to the item
+  you're on.
+- **Faster to open:** each screen loads the first time it's shown.
+
+Known not to work yet: home-screen widgets on the phone (with the Android app).
+
+## R9 — Saved and Notes (November 16, 2026)
+
+- **Favorites and Done in every section,** with Why I saved it, tags, and Show done.
+- **The Saved screen:** a tile per section, recent favorites, By tag and By category,
+  your latest notes, and Dusty (favorites untouched for 90 days).
+- **A tag's or a category's favorites,** to share, export or print.
+- **Notes:** every highlight and note you've made, searchable, each a tap back to where
+  you made it.
+- **Bring your bookmarks** from a browser, Pocket, Instapaper, Raindrop and Omnivore, and
+  share to Seymour from the phone's share sheet. Favorites can be kept on the device:
+  an article's whole text, an episode's audio.
+
+## R8 — Projects and Tasks (November 15 and 16, 2026)
+
+- **A task manager:** quick add in plain words ("Call Sam Friday 3pm #home"), repeats,
+  reminders, and the Tasks list with each task's page.
+- **Projects** with a Board and a Calendar.
+- **Add Task from anything:** a post, an episode, an event, a highlight.
+- **Import and export** your tasks.
+
+## R7 — Social (November 15, 2026)
+
+- **Posts from the open networks:** Mastodon and servers like it, Bluesky, Threads (when
+  it shares to the fediverse), Nostr, Tumblr, Pinterest, Flickr and Micro.blog, each read
+  the fullest way it allows.
+- **Views:** Table, Timeline, Media, By account and Conversations, with boosts, replies,
+  polls, content warnings, alt text, a daily cap per account, and cross-posts shown once.
+- **A post's page** with its whole conversation, and an account's page.
+- **Add accounts** by handle, link, hashtag, starter pack or name, or bring your Mastodon
+  export or a Bluesky account's follows.
+- **Connect your own Mastodon or Bluesky account** to like, boost, bookmark, reply and
+  follow from Seymour. The sign-in stays on your device.
+
+Known not to work yet: Instagram, Facebook and X, and translation.
+
+## R6 — Forums (November 15, 2026)
+
+- **Threads as conversations:** one row a thread ("42 · 7 new"), followed threads first,
+  and a thread's page with the whole conversation from Discourse, Hacker News, Lobsters,
+  Lemmy and Stack Exchange. New replies start where you left off.
+- **Add a forum** from any address on it, pick its boards, or add one thread from a link.
+  Popular communities can be found by name.
+- **Followed threads kept current** on a schedule, with muted words.
+
+Known not to work yet: Reddit (it refuses outside readers), and summaries of new replies.
+
+## R5 — Events (November 14 and 15, 2026)
+
+- **Events** from calendars of every kind, repeating events on each date in their own
+  time zone, in List, Week, Month, Cards and Year views, with Free this weekend.
+- **An event's page:** Going, tickets, reminders and Add to calendar. Changed and
+  canceled events show in Needs attention.
+- **Find calendars by name** for a place (a city, a library, a venue), or add one event
+  from its page or a calendar file.
+- **Occasions:** premieres and streams from your other sections, offered as events.
+
+Known not to work yet: maps, travel time and weather, and changing one date of a
+repeating event.
+
+## R4 — the player, Podcasts and Videos (November 14, 2026)
+
+- **One player and one Up next** for everything that plays, carrying on as you move
+  around.
+- **Podcasts:** shows and episodes, chapters, transcripts, bookmarks and a sleep timer.
+- **Videos:** YouTube channels and playlists, description chapters, SponsorBlock, and
+  premieres in Events.
+- **Add blogs, shows and channels by name,** or a channel by its link.
+
+Known not to work yet: PeerTube and Vimeo play on their own sites. Keeping an episode on
+the device came with R9, for favorites.
+
+## R3 — Articles (November 14, 2026)
+
+- **Articles** from blogs and newsletters, in a table and other views, with columns,
+  filters and muted words.
+- **The reader:** whole articles, progress kept, highlights and notes, and Listen to have
+  one read aloud.
+- **A source's page,** export, I have N minutes, and reading stats.
+
+## R2 — the frame (November 14, 2026)
+
+The rebuilt app replaced the holding page. The navigation panel with its three tabs,
+categories under sections, the status line, the phone's bottom bar, one Add that goes to
+the right section, the ? sheet for every screen and the keys, Settings with search,
+Following, Needs attention, the Trash, and Bring your stuff, all on the new library. The
+first build's screens are gone.
+
 ## R1 — data (November 11, 2026)
 
 Nothing changes in what you can see yet. seymourfeeds.com now shows a holding page ("Seymour
