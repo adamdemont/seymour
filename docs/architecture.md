@@ -1,12 +1,12 @@
 # Seymour architecture
 
-> **Status, November 11, 2026.** The product was redesigned on November 8 ([decision 11](decisions/0011-new-direction.md)); this document describes the engine the rebuild keeps (the library, sync, the relay, security, the code layout) and the first build's module interface. Slice R1 built the section model's data layer, schema version 2 ([data-model.md](data-model.md)): one `Items` table with a detail table per section, People, Moments, the links between items the Context panel reads, and the merge engine taking its table rules as an argument so both schema versions run through it. It sits beside version 1 until slice R2 moves the app onto it, when this document's module interface is rewritten for the always-present sections. Until then, where it and decision 11 disagree, decision 11 wins. Slice R11 (November 16) removed the last of the dropped kinds' code; the module history below (v0.8 to v0.17) is the first build's, kept as it was. The screens are in [screens.md](screens.md), the flows in [flows.md](flows.md), the section specs in [modules/](modules/README.md).
+> **Status, November 20, 2026.** Caught up for the rebuild ([decision 11](decisions/0011-new-direction.md)) in Quality step 7: the first build's module interface is replaced by [The sections](#the-sections), the thirteen sections as built in R2 to R15, and the paths below are the rebuild's. The engine (the library, sync, the relay, security) is the one Phase 1 proved and the rebuild kept. The screens are in [screens.md](screens.md), the flows in [flows.md](flows.md), the section specs in [modules/](modules/README.md), what changed when in [releases.md](releases.md).
 
 
 How Seymour is put together: the parts that run on each device, the two that Seymour runs
-itself, how a module plugs into the core and how it's switched off, the hooks a Premium
-tier would use, and the code, tools and checks Phase 3 starts from. Written at the end of
-Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
+itself, how the sections are built, the hooks a Premium tier would use, and the code, tools
+and checks. Written at the end of Phase 1 (October 2026) from what the spikes proved, and
+brought up to date for the rebuild on November 20.
 
 | Document | What it covers |
 | --- | --- |
@@ -16,7 +16,7 @@ Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
 | [docs/logs.md](logs.md) | The Logs tab and its catalog |
 | [docs/api-access.md](api-access.md) | Seymour's keys for outside services |
 | [spikes/README.md](../spikes/README.md) | What each spike proved, with results from real devices |
-| [docs/decisions/](decisions/) | Decision records 1 to 9 |
+| [docs/decisions/](decisions/) | Decision records 1 to 11 |
 
 ## At a glance
 
@@ -25,10 +25,10 @@ Phase 1 (October 2026) from what the spikes proved; Phase 3 builds it.
   and the relay, which fetches what a page isn't allowed to fetch itself and holds
   Seymour's keys for outside services. Neither keeps anything about anyone
   ([decision 1](decisions/0001-no-running-costs.md)).
-- **One core and built-in modules.** The core (0.1 to 0.15 on the Features tab) is always
-  on. Each module (the fourteen feed types, Entertainment's sections, the tools, the
-  storage connectors) plugs into the core through one interface, never into another
-  module, and can be switched off.
+- **Thirteen sections, always there.** Six fixed (Home, Search, Saved, Projects, Tasks,
+  Journal), six content sections that sources fill (Articles, Events, Forums, Social,
+  Podcasts, Videos) and Settings. Every section's items live in the same tables, so sync,
+  the Trash, search, favorites and Context cover them all ([The sections](#the-sections)).
 - **In the browser, four parts:** the screens, built with Preact
   ([decision 9](decisions/0009-preact-and-javascript.md)); the library worker, which runs
   the SQLite database, the merge and sync; the fetch worker, which fetches and reads
@@ -109,16 +109,16 @@ library works.
 - **Accessible by construction:** components follow the WAI-ARIA Authoring Practices
   patterns (menus, dialogs, comboboxes, tabs, trees), every control has an accessible
   name and a tooltip, and axe-core runs in the browser tests (0.8.11, 0.8.12).
-- **Loaded in pieces:** the first download holds the shell, the item list and the
-  reader; each module's screens, and anything large (charts, the audio converter, Mozilla
-  Readability), load when first used.
-- **One player for the page's life** ([`core/player.js`](../core/player.js)): its audio
-  element belongs to no screen, so playback carries on as screens change; the docked bar
-  and the reader's panel only draw its signals. An item type's player part answers what
-  only it knows (a podcast's own speed, what plays next), so an episode in a blog plays
-  the same way with Podcasts off. A module's own player (the Video module's overlay, with
-  YouTube's player in a frame) is drawn in the core's floating slot beside the bar, so it
-  outlives screen changes too; one thing plays at a time (`alongside`).
+- **Loaded in pieces:** the first download holds the frame and the catalog; each screen,
+  and anything large (Mozilla Readability, the zip writer, the importers), loads when first
+  used, and every screen is fetched in the background a few seconds after the app opens
+  ([`app/lazy.js`](../app/lazy.js)).
+- **One player for the page's life** ([`app/player.js`](../app/player.js)): its audio
+  element belongs to no screen, so playback carries on as screens change; the player bar
+  and the full player only draw its signals. One Up next holds episodes, videos and
+  articles read aloud. YouTube plays in its own frame in the floating video player
+  ([`app/VideoPlayer.jsx`](../app/VideoPlayer.jsx)), which also outlives screen changes;
+  one thing plays at a time.
 
 ### The library worker
 
@@ -148,8 +148,8 @@ A dedicated worker in the tab in charge, as spikes 1 and 6 proved.
   ordinary `fetch` calls. Spike 2's transport runs here now
   ([`sync/syncer.js`](../sync/syncer.js)), through a folder on this computer or through
   Google Drive, Dropbox, OneDrive or Box ([`sync/cloud/`](../sync/cloud/)), whose sign-in
-  the worker reads from the device's encrypted store; encryption follows in Phase 3
-  (docs/sync.md).
+  the worker reads from the device's encrypted store. With a passphrase, every change
+  file and snapshot is encrypted before it leaves the device (R14, docs/sync.md).
 - **The logbook runs here,** writing `Problems`, `Logs` and `Requests` (docs/logs.md).
 
 ### The fetch worker
@@ -162,9 +162,9 @@ holds up the library.
 - **How:** straight from the site when it allows web pages to read it (CORS), otherwise
   through the relay's batch route, packed by expected cost (spike 3). Unchanged feeds are
   skipped with `ETag` and `Last-Modified`.
-- **Reading:** RSS, Atom and RDF with fast-xml-parser, JSON Feed natively, iCalendar,
-  CAP alerts and OPDS by their modules' readers, and pages' h-feed, JSON-LD and h-event
-  markup. Workers have no HTML parser, so page markup is read with a small parser in the
+- **Reading:** RSS, Atom and RDF with fast-xml-parser, JSON Feed natively and iCalendar
+  by a line reader, all into one shape ([`core/feed-parse.js`](../core/feed-parse.js)),
+  and pages' h-feed, JSON-LD and h-event markup. Workers have no HTML parser, so page markup is read with a small parser in the
   worker; full articles (Readability) are extracted in the page, where `DOMParser` is,
   only when asked for.
 - **On arrival:** tracking parameters and pixels are stripped
@@ -172,22 +172,20 @@ holds up the library.
   are worked out, and its key comes from
   [`itemKeyToFetch`](../db/keys.js), which asks the library worker for delete stamps.
   Items go to the library worker a feed at a time, one transaction each.
-- **Platforms:** older items, full histories and lengths come from modules' platform
-  parts (YouTube, GitHub, Discourse, arXiv...). They run beside the checker in the tab in
-  charge, since what they read is a small answer from the relay or the platform's API
-  (YouTube's first, v0.4): `fill` adds what the feed leaves out of new items before
-  they're written, and `older` gives a page of history at a time to the core's
-  older-items runner ([`core/older-items.js`](../core/older-items.js)), which carries on
-  after a reload from `Feeds.OlderItemsCursor`. `refresh` (v0.5) fetches again what a
-  platform gave before its rules say it's too old to keep (YouTube: 30 days), once a day
-  with housekeeping ([`core/platform-refresh.js`](../core/platform-refresh.js)), written
-  as the items' puts sent again so one device's refresh serves them all.
-- **Downloads** of episodes and other large files run in a download worker that writes
-  straight to the private file storage, resuming only the same file (spike 4). Built in
-  v0.4 ([`workers/download.js`](../workers/download.js)): the tab in charge's offline
-  manager ([`core/offline-manager.js`](../core/offline-manager.js)) queues what to save
-  and sends each download's progress to every tab; any tab can ask it to keep, remove or
-  retry a copy through the library's requests.
+- **Platforms:** what a feed leaves out comes from each section's platform readers,
+  run by the checker in the tab in charge ([`app/checker.js`](../app/checker.js)): whole
+  threads from Discourse, Lemmy, Hacker News, Lobsters and Stack Exchange
+  ([`core/forum-platform.js`](../core/forum-platform.js)); posts from Mastodon, Bluesky
+  and Nostr ([`core/social-networks.js`](../core/social-networks.js)); a YouTube channel's
+  older videos and playlists, and TMDB's shows, through the relay. What a platform's terms
+  say can't be kept long is fetched again in time
+  ([`core/platform-refresh.js`](../core/platform-refresh.js): YouTube, 30 days), once a
+  day, written as the items' changes sent again so one device's refresh serves them all.
+- **Downloads:** a favorite's episode is kept in the browser's cache by the page
+  ([`app/offline.js`](../app/offline.js), R9), each copy an `OfflineCopies` row of this
+  device's. The download worker from spike 4 ([`workers/download.js`](../workers/download.js)),
+  which writes straight to the private file storage and resumes only the same file, isn't
+  used by the rebuild yet; it's kept for downloading whole shows.
 
 ### The service worker
 
@@ -207,31 +205,24 @@ holds up the library.
   older versions' caches go once the new one takes over, and the first build's
   (`seymour-<version>`) with them.
 - **Offline notice:** with no connection, every screen says so and what still works.
-- **Downloads with the app closed:** Background Fetch, given the file's final address,
-  and the finished file moved into the private file storage (spike 4). Not built yet: it
-  comes with the Android app's work, and the download worker covers Keep offline while
-  Seymour is open.
-- **Refreshing with the app closed (0.4.11):** where the browser offers Periodic
-  Background Sync (the installed app in Chrome and Edge, mainly on Android), it fetches
-  the feeds that are due through the relay and keeps the answers. It can't open the
-  library: SQLite's storage mode needs a dedicated worker, which a service worker can't
-  start. So it records which items look new against each feed's last-seen ids, can show a
-  notice, and the library takes the kept answers in the next time Seymour opens. Phase 3
-  confirms this on the phones.
+- **Not built yet, with the app closed:** downloads (Background Fetch, spike 4) and
+  refreshing (Periodic Background Sync). Both wait for the Android app's work (Quality
+  step 5). The service worker can't open the library, since SQLite's storage mode needs a
+  dedicated worker, so what it fetches is to be kept and taken in the next time Seymour
+  opens. Until then, sources are checked while Seymour is open.
 - **No network shortcuts:** it never answers relay or cloud requests from its cache.
 
 ### Files on the device
 
 - **The library:** one SQLite file per library in the private file storage.
-- **Offline files** (kept offline, the recent-reading cache, downloads): files in
-  the private file storage, listed in `OfflineItems` with their real sizes, which the
-  Storage screen adds up (spike 4). They're under `offline/`, named by their copy's number
-  (docs/data-model.md, "This device only").
-- **Fonts** (v0.5): Google Fonts you chose, in the browser's Cache Storage
-  (`seymour.fonts`), under addresses of Seymour's own: they belong to no item, so they
-  aren't offline copies (docs/security.md, "Fonts and site icons").
-- **Secrets** (cloud sign-ins, your own API keys under `ownkey:<service>`, a library's
-  unlocked key, a Premium license key): the device's encrypted store, outside the library
+- **Offline files** (a favorite's kept episode, its pictures): the browser's Cache
+  Storage, `seymour-offline` and `seymour-pictures`, under addresses of Seymour's own
+  (`/offline/audio/<key>`, `/offline/pictures/<key>`), which Settings, Storage adds up
+  ([`app/offline.js`](../app/offline.js)).
+- **Fonts** ship with the app (`app/public/fonts/`), so no font is fetched from anyone
+  else.
+- **Secrets** (cloud sign-ins, your Mastodon or Bluesky sign-in, a library's unlocked
+  key, and a Premium license key if there is ever one): the device's encrypted store, outside the library
   (docs/security.md).
 - **Small per-tab state** (a half-typed search, a tab's scroll position): sessionStorage,
   never anything that matters.
@@ -257,7 +248,7 @@ A Cloudflare Worker ([`relay/src`](../relay/src/)) that stores nothing about any
 | `POST /api/auth/token` | Adds Seymour's secret to Google's and Microsoft's sign-ins, and stores nothing | Spike 2 |
 | `GET /api/config` | The public ids the page needs to start a sign-in (Dropbox's app key, Google's and Microsoft's client ids), which keyed services are ready, and, under `paused`, the remote service switches (0.11.3): which outside services are down, closed or over their limit, so every copy of Seymour pauses them with a plain notice. Edited as the `PAUSED_SERVICES` Cloudflare variable, with no app update; the app asks again every 10 minutes (docs/api-access.md, "Pausing a service") | Spike 2; pauses v0.5 |
 | `GET /api/health` | Which of Seymour's keys are set, never their values | Phase 1 |
-| `/api/svc/<service>/...` | One route per outside service a module uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4). SponsorBlock's `segments` and DeArrow's `branding` (v0.4) hold no key and share each answer through the cache, under the relay's own limits | Phase 3 and 4, with each module |
+| `/api/svc/<service>/...` | One route per outside service a section uses, holding Seymour's key, with its own per-device limit (`LIMIT_SERVICE`) and a short cache. The first is `/api/svc/podcastIndex/search` (v0.4), then YouTube's `channel`, `list` and `videos` (v0.4). SponsorBlock's `segments` and DeArrow's `branding` (v0.4) hold no key and share each answer through the cache, under the relay's own limits | Built with each section (R3 to R13) |
 
 - **Limits:** per device and per address, a minute at a time (`LIMIT_DEVICE`,
   `LIMIT_IP`), and nothing kept beyond the minute.
@@ -276,205 +267,105 @@ The same build, wrapped with Capacitor for Google Play.
 - **The same storage:** Android's WebView is Chromium, with the same private file storage,
   Web Locks and workers the web app uses.
 - **Refreshing with the app closed:** a background task fetches due feeds and keeps the
-  answers for the library, the same way the service worker does. Phase 3 confirms it on
-  the phones.
+  answers for the library, the same way the service worker would. Quality step 5 builds
+  it and confirms it on the phones.
 - **Its own origin** is added to the relay's allowed origins, so the relay still refuses
   requests from anywhere else.
 
-## The module interface
+## The sections
 
-The core never changes to fit a module. A module adds to the core through a fixed set of
-extension points, described by a manifest, and talks to other modules only through the
-core.
+The first build plugged modules into the core through manifests and could switch each one
+off. The rebuild has none of that ([decision 11](decisions/0011-new-direction.md)):
+Seymour is thirteen sections that are always there, listed once in
+[`app/sections.js`](../app/sections.js), and each section's code lives in plain files
+named for it. What used to be an extension point is now a place in the code that every
+section fills in the same way.
 
-### What a module is
+### The thirteen
 
-A folder, `modules/<number>-<name>/` (`modules/3.5-podcasts/`), holding:
-
-- `module.js`: the manifest, small enough that every module's manifest loads with the
-  app;
-- its parts, each loaded only when first needed: screens, readers, platform readers, a
-  settings section, a setup step;
-- its catalog entries (words, log entries), its tests, and its spec and acceptance
-  checks from Phase 2 (`docs/modules/`).
-
-```js
-/** @type {import('../../core/modules.js').Module} */
-export default {
-  id: '3.5',
-  name: 'Podcasts',
-  reliesOn: [],                         // other modules it needs, by number
-  services: ['applePodcasts', 'podcastIndex'], // relay routes it calls (Services tab)
-  premium: false,                       // see "Premium hooks"
-  feedTypes: [{ type: 'Podcasts', itemType: 'Episode', priority: 50, detect, feedSettings: () => import('./FeedPlayback.jsx') }],
-  itemTypes: [{ type: 'Episode', later: 'items.listenLater', reader: () => import('./Reader.jsx'), player: () => import('./player.js') }],
-  settings,                             // its settings with their defaults, in its sections or the core's
-  sections: ['podcasts'],               // Settings sections of its own
-  search: [{ id: 'podcastIndex', label: () => t('podcasts.search.podcastIndex'), service: 'podcastIndex', run: () => import('./podcast-index.js') }],
-  refine: () => import('./refine.js'),  // what it reads from formats the core reads
-  queries,                              // named queries, also given to the library worker
-  catalog,
-};
-```
-
-The manifest holds what the core must know at once: detection (it runs as feeds are
-found), settings with their defaults, its words and its queries' SQL. Everything with a
-screen or a network request is a part, loaded the first time it's needed (Podcasts: a
-reader part, a player part, a feed-settings part, two search sources and a refinement,
-none of them in the first download). `modules/index.js` registers the manifests for the
-page; `modules/queries.js` gives the library worker the queries alone. Setup steps,
-widgets and rule fields join the interface with the first module that uses them; the
-Video module (3.10, v0.4) brought finders, platforms and the floating player:
-
-```js
-  finders: [{ id: 'youtube', recognize, find: () => import('./finder.js') }],             // what Add's box recognizes before searching by name
-  platforms: [{ id: 'YouTube', recognize: platformIdOf, part: () => import('./platform.js') }], // Feeds.Platform and its id, from the feed's address
-  itemTypes: [{ type: 'Video', reader, thumbnails: true, layout: 'cards', ownImage: true, external: (row) => row.url, lists: () => import('./lists.js') }],
-```
-
-v0.5 brought the Connections and Modules screens' parts: a module's outside services, each
-with its switch, your own key if it takes one, and its test (loaded when Test is pressed);
-its name and a line on what it adds; and `base` for the type every other falls back to,
-which can't be switched off (Blogs):
-
-```js
-  label: () => t('video.module.name'), about: () => t('video.module.about'),
-  connections: [{ id: 'youtube', name, about, paused, setting: 'youtube_data', keyed: true, ownKey: { where: 'https://console.cloud.google.com/…' }, test: () => import('./connection-test.js') }],
-```
-
-v0.7's Releases module (5.1) was the first of Phase 5's feed types, and needed three small
-additions: a refinement is told the feed's item type and platform (`refine(item, feed,
-{ itemType, platform })`), and runs before the checker picks out the new items, since it may
-give an item the id it's known by (a release, by its page, so the same release from the
-platform's history is the same item); a feed's items carry a version and whether it's a
-pre-release (`ParsedItem.version`, `.prerelease`, written to `ItemBodies.Version` and
-`Items.IsPrerelease`); and an item type can name its Default download format setting
-(`downloadSetting`), whose format the Download dialog offers first. Its search sources
-wait for their tab before they're asked (`SearchPlug.lazy`), so words typed for a podcast
-never reach GitHub, and one can credit its data under its results (`SearchPlug.credit`). v0.8's
-Papers (6.1) added that the feed reader keeps every author when a feed names several
-(`ParsedItem.authors`) and RSS 1.0's namespaced elements (journals' PRISM), a refinement
-can give an item what only its type has (`ParsedItem.details`, written to
-`ItemBodies.Details`), and an item type can name the setting for how much of its summary a
-card shows (`snippetSetting`). v0.10's Alerts (4.6) and Status pages (5.5) share an item type,
-so a refinement is told the feed's type too (`RefineAbout.feedType`); a type can say its
-items carry their own times (`timed`: an alert's start doesn't make it an Event), name the
-settings for a severity band on its rows (`bandSetting`) and for listing open items first
-(`openFirstSetting`); an item can carry its severity and area (`ParsedItem.severity`,
-`.area`), and ask to update one already here (`ParsedItem.refresh`, an incident's new
-updates; `.replaces`, an alert's update), which the checker sends as a put sent again,
-unread; and a module can do its own work after each round of checks (`Module.afterCheck`:
-expired alerts read and put away, notices for severe ones). v0.11's Images (2.3) added a
-fifth layout, the gallery, offered on a type's list when its type says (`gallery`), with its
-tile size from the type's setting (`gallerySizeSetting`) and the layout itself from another
-(`layoutSetting`) until you pick one; and the feed reader keeps every picture an item carries
-in Media RSS or as an image enclosure (`ParsedItem.media`, written to `ItemBodies.Media`).
-v0.12's Social (2.1) let a type bring a layout of its own, drawn by its module
-(`ownLayout`: the timeline), show an item's words itself in the reader (`ownText`: a post,
-with its thread) and say what its download holds (`downloadAs`: the thread); let a platform
-read a feed's newest items better than its file does (`PlatformPart.latest`: Bluesky's and
-Mastodon's reposts and replies), which the checker asks in place of the file, and for a new
-feed's first items beside it; and gave posts their conversation and parent
-(`ParsedItem.thread`, `.parent`, a Mastodon reply's thread worked out from its parent's),
-the post they repost or quote (`.repostOf`), and the core's Sensitive content (0.7.13:
-`.sensitive`, blurred until tapped, or not added).
-v0.13's Calendars (4.1) had the core keep a calendar file's raw times, zones and repeat
-rules for a module to read (`extra.ical`), write an event's zone and rules
-(`ParsedItem.timeZone`, `.recurrence`), compare an updated item's start, place and repeats,
-and take a platform's newest items as a feed's whole set (`latest`'s `only`: a site's
-calendar file for its RSS feed); and gave the library worker a request for a table that
-stays on the device (`eventDates`), where the module keeps each date an event happens on.
-v0.14's Forums (2.2) had the core read what made a feed (`ParsedFeed.generator`), for
-recognizing forum software, and moved the Markdown reader into the core
-(`core/markdown.js`), which Software and Forums both use.
-v0.15's Entertainment (3.0) and Books (3.1) gave modules screens of their own
-(`Module.screens`, loaded the first time they open; the rail's tab shows while the module
-is on) and the Entertainment tab's sections (`TitleSectionPlug`: a section's lists' words,
-where its titles are found, and its part of a title's page), and put titles in the Trash
-and the category and tag pickers. v0.16's Music (3.4) let a platform's feeds have no file
-(`PlatformPlug.fileless`: an artist's MusicBrainz page, read only by `latest`, which names
-the feed too), for Follow for new releases (3.0.5). v0.17 let a section be the feeds of a
-type you follow (`TitleSectionPlug.feedType`: Podcasts, Video), each made a title as the
-tab opens, and a source find feeds to follow (`TitleSourcePlug.feeds`: Apple Podcasts).
-
-### What a module can add
-
-| Extension point | What it adds | Used by, for example |
+| Kind | Sections | What they hold |
 | --- | --- | --- |
-| Feed types | A feed type, its item type, its detection rules with their reasons, its icon and color, and its part of a feed's settings | Each of the fourteen feed types; a podcast's own playback |
-| Item types | How its items look in lists and the reader (its part beside the core's), its layouts, its wording (Listen later, Download episode), and how its items play in the core's player: options, the address, what plays next, chapters, its own controls in the docked bar. Also: a thumbnail in every layout, the layout its list opens in, where a Ctrl, Cmd or Shift-click goes, and what lists show in place of a title or picture (on screen only, [`core/shown.js`](../core/shown.js)) | Episodes, videos, events, alerts, papers, recipes |
-| Readers | A feed format the fetch worker can read, or what it reads from a format the core reads (its namespaced elements, kept for modules on each item) | iCalendar (Calendars), CAP (Alerts), OPDS (Books); an episode's transcript and chapters |
-| Link players | Links in an item's text that play in Seymour instead of opening (0.7.25), by the attribute the sanitizer marks them with | YouTube (v0.5) |
-| Platforms | Older items, full history, lengths, whole threads from one platform: what a feed's address names (`Feeds.Platform`, `Feeds.PlatformID`), `fill` for new items, `older` a page at a time, `refresh` what it gave before it's too old to keep | YouTube (v0.4); GitHub, GitLab, Forgejo, PyPI (v0.7); Bluesky, Mastodon, whose `latest` reads a feed's newest items in place of its file (v0.12); The Events Calendar, Mobilizon, read through their calendar files (v0.13); Discourse and Lemmy, a forum's whole history (v0.14); arXiv |
-| Finders | What Add's box recognizes and turns into feed addresses before searching by name | A YouTube handle, ID or address (v0.4); Mastodon and Bluesky handles (v0.12); webcal links and Meetup groups (v0.13) |
-| Players | Its own player, drawn in the core's floating slot over every screen, taking turns with the audio player | YouTube's overlay (v0.4) |
-| Search | A "find by name" source in Add a feed or Find a title, a tab each, shown only when the keyed service it needs is ready (`/api/config`) | Apple Podcasts, Podcast Index; GitHub, GitLab, Codeberg, npm, ecosyste.ms (v0.7); Hacker News, Lemmy, Stack Exchange (v0.14); LibriVox in Add, Open Library in Find a title (v0.15); Marginalia, Ticketmaster, TMDB |
-| Sections | A sidebar tab or section of its own: screens by the route's name (`screens`), and the Entertainment tab's sections (`titleSections`) | Entertainment's tab and a title's page; Books (v0.15) |
-| Settings | Settings with their defaults, in its own section or one the core has | Every feed type; Playback |
-| Setup | A step in the guided setup | Storage connectors |
-| Widgets | Dashboard widgets and chart measures | Podcasts' listening time |
-| Rules | Rule fields and actions | Software's version, Calendars' event date |
-| Queries | Named queries for its screens, run by the library worker | Every module with a screen |
-| Tables | Its own tables, created by the schema's migrations whether it's on or off | Entertainment's `Titles` |
-| Log entries | Catalog entries with their tips and fixes | Every module that can fail |
-| Relay routes | A route under `/api/svc/` holding Seymour's key for its service | YouTube, TMDB, Podcast Index |
-| Connections | Its outside services on the Connections screen: what each is for, its switch, your own key, its test; the core asks each before a request whether it's on, paused or set up (`core/services.js`) | YouTube, SponsorBlock, DeArrow (v0.5); Apple Podcasts, Podcast Index; GitHub with your own token, GitLab, Forgejo, PyPI (v0.7) |
-| Storage | A storage connector: list, read, write and remove the library's files | Google Drive, Dropbox, OneDrive, Box, a folder (13) |
+| Fixed | Home, Search, Saved, Projects, Tasks, Journal | Your own things and views across everything; always in this order |
+| Content | Articles, Events, Forums, Social, Podcasts, Videos | What sources bring; you can drag these six into your own order (the synced `panel.sectionOrder` setting, read by `contentOrder()`) |
+| Settings | Settings | Last, always |
 
-Everything a module adds is registered when the app starts, from the manifests, and
-looked up by the core; nothing a module adds can change what the core does for another
-module.
+Each entry has an id (its address and catalog key, `frame.section.<id>`), its g-then-letter
+shortcut, and, for a content section, the name its items carry in the library
+(`Items.Section`: `Articles`, `Events`...). The phone's bottom bar is Home, Search, Saved
+and Tasks (`TAB_BAR`).
 
-### Rules every module follows
+### What a content section is made of
 
-- **Built in, never downloaded:** modules are part of Seymour's own code, so the page's
-  security rules (no outside code) hold.
-- **Through the core only:** a module never imports another module. One that relies on
-  another names it in `reliesOn` (Where it's discussed relies on Forums), and the module
-  manager says so before either is switched off.
-- **Its data in the library:** a module's items, titles and settings live in the tables
-  the data model describes, so sync, backup, the Trash and search cover them with no
-  work of its own.
-- **Loaded when used:** a module's manifest is a few hundred bytes; everything else loads
-  the first time it's needed, which keeps the first download under 250 KB however many
-  modules there are.
-- **Tested on its own:** each module's tests run with only the core and the modules it
-  relies on.
+Every content section is built from the same parts, each in a known place:
 
-### Switching a module off
+| Part | Where | Articles, for example |
+| --- | --- | --- |
+| Its items | One detail table beside `Items` ([data-model.md](data-model.md), Section details), its sync rule ([`db/v2/sync-spec.js`](../db/v2/sync-spec.js)) and its default kind ([`db/v2/store.js`](../db/v2/store.js)) | `ArticleDetails`; kind `Post` |
+| From a feed | One mapping function from what the feed reader parsed to what the library stores ([`db/v2/from-feed.js`](../db/v2/from-feed.js)) | An article's reading time and full-text address |
+| Beyond the feed | Platform readers in `core/`, run by the checker ([`app/checker.js`](../app/checker.js)) after the feed | Forums: `forum-platform.js`, `forum-threads.js`; Social: `social-networks.js`; Videos: `platform-refresh.js` |
+| Its screens | `app/screens/<Section>.jsx` and its item page, each loaded the first time it's shown (`lazyScreen`, [`app/lazy.js`](../app/lazy.js)) and drawn by the frame ([`app/Frame.jsx`](../app/Frame.jsx)) | `Articles.jsx`, `Reader.jsx` |
+| Its addresses | `/<section>`, `/<section>/view/<id>` and `/<section>/source/<key>`, shared by all six, plus any of its own ([`app/router.js`](../app/router.js)) | `/articles/view/unread` |
+| Its Add sheet | `app/Add<Section>.jsx`, opened by the one Add ([`app/Add.jsx`](../app/Add.jsx)), with a finder for names and links where the section has one | `AddArticle.jsx`; `forum-finder.js`, `social-finder.js`, `calendar-finder.js` |
+| Its queries | Named queries in [`db/v2/queries.js`](../db/v2/queries.js), run by the library worker; screens never write SQL | `articles.list`, `articles.item`, `articles.totals` |
+| Its settings | Rows in [`app/settings-list.js`](../app/settings-list.js), in the Sections group; layouts and columns per device in [`app/prefs.js`](../app/prefs.js) | `articles.olderThan`; `articles.view`, `articles.columns` |
+| Its words | Catalog keys under its own prefix ([`app/catalog/en.js`](../app/catalog/en.js)) | `frame.articles.*` |
+| Outside services | A route on the relay holding Seymour's key, one file each ([`relay/src/`](../relay/src/)) | Marginalia for blogs by name; YouTube and TMDB for Videos; Podcast Index |
+| Bring and take | Readers for other apps' exports in `core/*-io.js`, planned by [`app/imports.js`](../app/imports.js); its part of the takeout zip ([`core/takeout.js`](../core/takeout.js)) | `saved-io.js`, `history-io.js` |
 
-The module manager (0.13.1) keeps the modules you've switched off in the `modules_off`
-setting, which syncs, so a module is off on every device.
+The fixed sections have the same shape without sources: their own tables (Tasks,
+Projects, Journal, Moments), their screens, queries, settings and words.
 
-- **Off means hidden and quiet:** its sidebar entries, screens, settings, setup step,
-  widgets and search sources disappear; feeds of its types aren't checked; its relay
-  routes aren't called. The registry (`core/modules.js`) answers only from the modules
-  that are on, so everything a module adds goes with it in one place; its words, queries
-  and settings' definitions stay, so its data still reads correctly. Its items stay in
-  the quick views as plain items (decided in v0.5: taking them out of lists, counts and
-  search, the way the Trash's are, needs the running totals to know about modules, and
-  waits until a module needs it).
-- **Work that has to happen whether a module is on reaches it anyway:** `allModules()` is
-  the modules that are on, and `registeredModules()` is every module, on or off. Anything
-  that must run with a module off, such as refreshing YouTube data before YouTube's 30
-  days are up, walks `registeredModules()`.
-- **The base type can't be switched off:** Blogs (`base: true`), since every feed no other
-  module claims is a blog.
-- **Its data stays** until you delete it. The module manager offers to move it to the
-  Trash, and switching the module back on brings everything back as it was.
-- **Modules that rely on it are named first,** and switching it off asks whether to
-  switch them off too.
-- **A remote switch is different:** it pauses an outside service everywhere (0.11.3)
-  without switching any module off, and says so where the service is used.
+### What every section gets without asking
+
+Because every section's items are rows in `Items`, the core gives them these with no
+code of the section's own:
+
+- **Sync, backup and the Trash:** every write goes through the merge
+  ([sync.md](sync.md)); deleting moves to the Trash and restores what went with it.
+- **Counts:** the panel's and status line's numbers come from running totals kept by
+  triggers.
+- **Search:** the full-text index covers every section; Search groups by section with
+  counts ([`db/v2/search.js`](../db/v2/search.js)).
+- **Favorites, Done, tags and categories,** and the Saved screen that reads them.
+- **Context:** the panel's links between an item and the rest of the library (People,
+  notes, tasks, journal entries, other sections) ([`db/v2/context.js`](../db/v2/context.js)).
+- **Add Task, Write about this, muted words, the player and Up next** for anything that
+  plays, each a shared component the section's screens place.
+
+### Rules the sections keep
+
+- **The frame decides the shared things.** Lists, tables, the reader's shell, menus,
+  dialogs and Add look and behave the same in every section (`app/ui.jsx`); a section
+  adds its columns and badges, not its own versions.
+- **A section's data stays in the library's tables,** never in a store of its own, so
+  everything above keeps working. What an outside service sends that its terms don't let
+  Seymour keep stays on the device and is fetched again (TMDB's `TitleCache`, YouTube's
+  30 days).
+- **Screens may share pieces.** One section's screen can use another's small parts (an
+  event's badges on Needs attention, a post's poll on its page); the code rules
+  (`scripts/rules.test.js`) still hold: no raw HTML outside `ItemText`, no words outside
+  the catalog, every catalog key used.
+- **Loaded when used:** each screen is a piece of its own, fetched in the background a few
+  seconds after the app opens, so the first download stays under 250 KB.
+- **Nothing is switched off.** A content section you don't use is simply empty, and you
+  can drag it to the bottom. There is no module manager and no `modules_off` setting.
+
+### Adding a section later
+
+A new section (as Journal was in R12, and Movies and shows inside Videos in R13) means:
+a row in `app/sections.js`; its tables and their sync rules, in a schema migration
+([data-model.md](data-model.md), "Changing the schema later"); its screens, queries,
+settings and words; its line in Bring and take; and its spec in [modules/](modules/README.md)
+and screens in [screens.md](screens.md) first, from an approved prototype round.
 
 ## Premium hooks
 
 Premium isn't decided ([decision 7](decisions/0007-license-and-premium.md)). These hooks are
 designed now and built only if it is.
 
-- **A Premium module is flagged in its manifest** (`premium: true`). Only extras that run
-  on Seymour's servers can be Premium; reading, sync, privacy and accessibility never are.
-  Its switch in the module manager shows Premium and asks for a license key.
+- **A Premium feature is marked as one** in the settings that turn it on. Only extras
+  that run on Seymour's servers can be Premium; reading, sync, privacy and accessibility
+  never are. Its switch shows Premium and asks for a license key.
 - **The license key is a small signed record:** the email address, the plan, when it was
   issued and when it ends, signed with Seymour's private Ed25519 key. The app checks the
   signature with the public key built into it, using the browser's Web Crypto, with no
@@ -499,14 +390,13 @@ designed now and built only if it is.
 | Language | JavaScript modules, with types written as JSDoc comments and checked by TypeScript (`checkJs`, strict) | Chosen October 27: the Phase 1 code carries on as it is, the tests run without a build step, and types are still checked on every test run |
 | Screens | Preact 11 and Preact Signals | Chosen October 27 from spike 7 ([decision 9](decisions/0009-preact-and-javascript.md)) |
 | Accessible components | Built in Seymour, to the WAI-ARIA Authoring Practices patterns | Radix UI needs React; the patterns are small and well documented |
-| Build | Vite with Preact's preset; the service worker built with vite-plugin-pwa (Workbox, injecting Seymour's own service worker) | Fast builds, code splitting by module, and a service worker that keeps spike 4's Background Fetch and media handling |
+| Build | Vite with Preact's preset; Seymour's own service worker (`app/sw.js`) given the build's file list by `scripts/build.mjs` | Fast builds, code splitting by screen |
 | Database | SQLite WebAssembly (`@sqlite.org/sqlite-wasm`) | Spike 1 |
 | Feed reading | fast-xml-parser; Mozilla Readability for full articles | Works in a worker; Readability is the standard |
 | Sanitizer | DOMPurify behind Trusted Types and a strict security policy | Spike 5 |
 | Encryption | hash-wasm (Argon2id) and Web Crypto | Spike 2 |
-| Charts | Chart.js, loaded with the dashboard | Planned on the Plan tab |
-| Tests | `node:test` for the data model, sync, security and relay, as now; Vitest for components; Playwright for the app in real browsers, offline too | The Phase 1 tests keep running unchanged |
-| Code quality | Seymour's own rules as tests (`scripts/rules.test.js`): no raw HTML outside `ItemText`, no words outside the catalog, no module importing another, every catalog key used and every used key present | Turns the security and translation rules into checks that need no linter setup |
+| Tests | `node:test` for everything: the data model, sync, security, the relay and the readers, and the app in real Chromium through Playwright (`app/frame.test.js`), offline too | The Phase 1 tests keep running unchanged |
+| Code quality | Seymour's own rules as tests (`scripts/rules.test.js`): no raw HTML outside `ItemText`, no words outside the catalog, every catalog key used and every used key present | Turns the security and translation rules into checks that need no linter setup |
 | Android | Capacitor | One code base |
 | Hosting | Cloudflare Workers on the free plan, deployed by Workers Builds | In use since October 22 |
 
@@ -514,17 +404,16 @@ designed now and built only if it is.
 
 ```
 app/          the page (index.html, main.jsx), screens, components, the catalog, styles
-core/         the core's logic: catalog, router, the library client, module registry, settings
-workers/      library.js, fetch.js, download.js and the service worker
-modules/      one folder per module, by number: 1.1-blogs/, 3.0-entertainment/, 13.5-folder/
-db/           the schema, keys, logbook and log catalog (Phase 1)
-sync/         the sync spec, merge and simulation (Phase 1)
+core/         logic shared by the page and the workers, with no DOM: the catalog, the library
+              client, feed and platform readers, importers, the takeout, time and repeats
+workers/      the library worker (library-v2.js, library-host.js, library-ops.js), fetch.js, download.js
+db/           keys, the logbook and log catalog; db/v2/ the schema, write layer and named queries
+sync/         the merge, the syncer, the simulation, and sync/cloud/ the five cloud connectors
 security/     the sanitizer, trackers, security policy and encrypted store (Phase 1)
 design/       the design system's tokens and component CSS, which the app imports as they are
 relay/        the Cloudflare Worker, with one file per outside service
 scripts/      the build, the token generator and the code-rule tests
-android/      the Capacitor project (Phase 4)
-docs/         design documents, decisions and module specs
+docs/         design documents, decisions, section specs (docs/modules/) and slice plans
 spikes/       Phase 1's spikes, kept as records and served at their original addresses
 dist/         the build Cloudflare serves (not committed)
 ```
@@ -545,14 +434,14 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 | Lists, search, changes | The measurement scripts at 100,000 items | Inside the Requirements' targets |
 
 Pull requests into main and pushes to main run these with GitHub Actions
-(`.github/workflows/ci.yml`, since Phase 3 slice 0). To keep inside the plan's included
+(`.github/workflows/ci.yml`). To keep inside the plan's included
 minutes, a slice's stacked pull requests don't each run them: the whole suite runs on the
 developer's side before every push, and once on GitHub on the stack's top branch (run by
 hand) before the slice merges; a newer push cancels a run still going, and a change that
 touches only Markdown runs nothing. Each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
 full device matrix. The code rules are `scripts/rules.test.js`; the budget is checked by
-`scripts/build.mjs`; the app's smoke test runs the build in Chromium under the real
-headers (`app/app.test.js`).
+`scripts/build.mjs`; the browser tests run the build in Chromium under the real headers
+(`app/frame.test.js`).
 
 ## How a refresh flows
 
@@ -577,15 +466,15 @@ headers (`app/app.test.js`).
 - **Every change to the library goes through the merge,** whatever made it.
 - **The service worker never opens the library;** what it fetches with the app closed is
   taken in when Seymour next opens.
-- **Modules plug in through the manifest and the extension points above,** and are
-  switched off by the synced `modules_off` setting.
+- **Thirteen sections, always present,** each built from the same parts in the same places
+  ([The sections](#the-sections)); nothing is switched off (decision 11, R2).
 - **Premium, if chosen, is enforced at the relay** with an offline-checkable signed key.
 
-## For Phase 3
+## Still to do
 
-- Confirm on the phones that the service worker's and the Android app's closed-app
-  refresh hand their answers to the library as designed.
-- Measure the first download as modules are added, against the 250 KB budget.
-- The core's spec and the spec template are in [`docs/modules/`](modules/); each
-  module's spec is written as its build starts, against the extension points above, and
-  an extension point is added only by changing this document first.
+- Confirm on the phones that the Android app's closed-app refresh hands its answers to the
+  library as designed (Quality step 5).
+- Keep the first download under 250 KB: the catalog is the part that grows; long help
+  text is to move into a catalog part loaded with its screen (quality-plan.md, Found).
+- A new section, or a new part every section has, is added by changing
+  [The sections](#the-sections) first.

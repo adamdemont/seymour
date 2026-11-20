@@ -7,7 +7,7 @@
   </picture>
 </p>
 
-Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); seymourfeeds.com shows a holding page while the app is rebuilt slice by slice ([docs/releases.md](docs/releases.md)).
+Seymour: a central place for everything you follow (articles, events, forums, podcasts, videos and posts), arranged around your interests instead of the sites they come from. Free, private, no ads, no algorithm, no accounts, offline; your data stays on your devices and in your own cloud storage. The product is defined by the New direction tab of the Seymour Development Plan and [decision 11](docs/decisions/0011-new-direction.md); the rebuilt app runs at seymourfeeds.com, and what each slice brought is in [docs/releases.md](docs/releases.md).
 
 Logo, app icons and how to use them: [brand/](brand/README.md).
 
@@ -15,7 +15,9 @@ How Seymour is put together: [docs/architecture.md](docs/architecture.md).
 
 How a library is stored, table by table: [docs/data-model.md](docs/data-model.md).
 
-How the app moves onto it, slice R2: [docs/r2-plan.md](docs/r2-plan.md).
+How each slice was built: its plan, docs/r2-plan.md to docs/r15-plan.md, and the Quality slice's [docs/quality-plan.md](docs/quality-plan.md).
+
+What the help pages will cover, for beta: [docs/help-outline.md](docs/help-outline.md).
 
 Every screen, its address, and where each feature lives: [docs/screens.md](docs/screens.md).
 The core flows, step by step: [docs/flows.md](docs/flows.md).
@@ -44,4 +46,4 @@ seymourfeeds.com, and every other branch gets a preview. The Phase 1 spikes stay
 build at their original addresses (`/06-tabs/`), with their index at `/spikes/`.
 
 The layout, and the rules the tests enforce (no raw HTML outside the item component, no
-words outside the catalog, no module importing another): [docs/architecture.md](docs/architecture.md#the-code).
+words outside the catalog, every catalog key used): [docs/architecture.md](docs/architecture.md#the-code).

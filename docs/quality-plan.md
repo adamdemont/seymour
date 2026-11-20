@@ -80,6 +80,11 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   fetched again within 30 days, and Seymour asks the browser to keep its storage once the
   library holds something. Written up in docs/security.md, "The rebuild".
 
+- **Step 7** (November 20): release notes for R2 to R15 and Quality steps 1 to 4 in plain
+  words (docs/releases.md); docs/architecture.md caught up for the rebuild, with "The
+  sections" in place of the first build's module interface and the stale paths fixed; the
+  help pages' outline for beta (docs/help-outline.md).
+
 ## Decided here (Adam reviews later)
 
 - **Offline first, Android after:** the Android app reuses the service worker's caching
@@ -105,6 +110,10 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
 - **The policy describes what runs now** (step 4): where the rebuild doesn't have
   something yet (sync, backups, the image proxy), the privacy policy and terms say so,
   rather than describing the design.
+
+- **Help pages are plain pages on seymourfeeds.com** (step 7): `/help/` and one page per
+  section and job, built like the privacy policy, no scripts, linked from the ? sheet,
+  Needs attention and the log entries; screenshots after beta (docs/help-outline.md).
 
 ## Found, for the plan's list
 
