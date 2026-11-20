@@ -48,10 +48,13 @@ export async function availablePlaces() {
   return PLACES.filter((p) => (p === 'folder' ? folder.folderSupported() : Boolean(cfg?.[p]?.ready)));
 }
 
-/** Starts signing in to a cloud: off to its own sign-in page, back at /connect/done. @param {string} kind */
-export async function signInTo(kind) {
+/**
+ * Starts signing in to a cloud: off to its own sign-in page, back at /connect/done.
+ * @param {string} kind @param {'sharing'} [more] a permission beyond syncing's (Dropbox's, for a calendar feed's link)
+ */
+export async function signInTo(kind, more) {
   const [{ startSignIn }, config] = await Promise.all([import('@sync/cloud/signin.js'), relayConfig()]);
-  const url = await startSignIn(kind, { library: LIBRARY, config });
+  const url = await startSignIn(kind, { library: LIBRARY, config, more });
   try { sessionStorage.setItem(PENDING, JSON.stringify({ provider: kind, at: Date.now() })); } catch { /* the return still works */ }
   location.assign(url);
 }
@@ -226,6 +229,8 @@ export async function syncNow() {
   syncing.value = true;
   try {
     const r = await library.sync();
+    // Calendar feeds that are on are written again when they changed (app/calendar-feeds.js).
+    if (r && !r.error && pref('calendar.feeds')) import('./calendar-feeds.js').then((m) => m.keepFeeds()).catch(() => {});
     if (r?.restartedBy != null) say(t('frame.sync.restoredElsewhere', { device: r.restartedBy || t('frame.sync.anotherDevice') }));
     if (r?.error?.code === 'removed') { // another device removed this one: Sync and devices says so
       await forgetPlace();

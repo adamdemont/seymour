@@ -156,6 +156,16 @@ export class Box {
     }
     /** @type {import('../folder.js').LibraryFolder} */
     const libraryFolder = {
+      // A calendar feed's link (R15 step 6): an open shared link that allows downloads; its
+      // download address gives the file itself.
+      async share(path) {
+        const id = await locate(path);
+        if (!id) throw new FolderError(`${path} not found`, { status: 404 });
+        const data = await self.json(`${API}/files/${id}?fields=shared_link`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ shared_link: { access: 'open', permissions: { can_download: true } } }) });
+        const url = data?.shared_link?.download_url;
+        if (!url) throw new FolderError(`${LABEL} didn't make a link for ${path}`, { status: 503, code: 'no-link' });
+        return String(url);
+      },
       async list() {
         // The three folders at once.
         const lists = await Promise.all(FOLDERS.map(async (folder) => {

@@ -173,6 +173,8 @@ const OPS = {
   // Disconnect's choices: delete the library from the cloud first, clear what came from
   // syncing after, or clear everything this device keeps (the page clears the rest and reloads).
   syncDeleteFolder: async () => ops?.syncDeleteFolder(await place()),
+  // Calendar feeds (R15 step 6): the files written to the cloud folder, links made, or taken away.
+  calendarFeeds: async ({ write, share, remove }) => ops?.calendarFeeds(ops?.syncConfig() ? await place() : null, { write, share, remove }),
   clearSynced: () => ops?.clearSynced(),
   importRun: ({ requestId, run }) => ops?.importRun(requestId, run),
   readAntennaPod: ({ file }) => readAntennaPod(file),

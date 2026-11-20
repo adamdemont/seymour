@@ -323,6 +323,11 @@ the client ids are already in `wrangler.jsonc`, and the secrets already in Cloud
    `https://seymourfeeds.com/connect/done` and select **Add**. Keep the spike's address.
 3. On the same tab, **Allow public clients (Implicit Grant & PKCE)** stays **Allow**:
    Seymour swaps Dropbox's code from the page, with PKCE and no secret.
+4. For calendar feeds (R15 step 6): on the **Permissions** tab, tick **sharing.write**
+   and select **Submit**. Seymour's normal sign-in doesn't ask for it; turning on the first
+   calendar feed signs in to Dropbox once more asking for that one permission with the
+   ones already given (`scope=sharing.write`, `include_granted_scopes=user`). Until it's
+   ticked, Dropbox refuses that sign-in, and the feed can't be turned on.
 
 ### Box
 

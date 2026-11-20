@@ -4326,6 +4326,75 @@ test('A podcast followed in Articles by mistake moves to Podcasts from its page,
   await context.close();
 });
 
+test('Calendar feeds: without a cloud, a calendar file to download; with Dropbox, its one more permission asked for, then each feed\'s link, the file kept up to date after syncs, and off deleting it (R15)', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const NOW = Date.now();
+  const seed = await seedChanges();
+  const task = store.addTask({ title: 'Renew the passport', dueAt: NOW + 3 * 86_400_000, now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...task.changes, ...store.going(seed.keys.e1, 'Going')]);
+  await page.locator('button', { hasText: 'Set up…' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Calendar feeds")');
+  await page.waitForSelector('dialog[open] :text("this library doesn’t sync")');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Download a calendar file' }).click()]);
+  const ics = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'));
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Star party[\s\S]*SUMMARY:Renew the passport[\s\S]*END:VCALENDAR\r\n$/);
+  assert.equal((ics.match(/BEGIN:VCALENDAR/g) ?? []).length, 1, 'one calendar, both kinds in it');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // Connect Dropbox, then turn the tasks feed on: Dropbox wants its sharing permission first.
+  await withDropbox(page, clouds);
+  await page.evaluate(() => { history.pushState(null, '', '/settings/sync'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")', { timeout: 30_000 });
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0 && Number(s.syncedAt) > 0), null, { timeout: 30_000 });
+  await page.evaluate(() => { history.pushState(null, '', '/settings/io'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('button', { hasText: 'Set up…' }).click();
+  await page.waitForSelector('dialog[open] :text("Dropbox asks you to let Seymour make links")');
+  assert.deepEqual(await axeFinds(page, 'the calendar feeds sheet'), []);
+  clouds.dropbox.noSharing = true;
+  await page.locator('dialog[open] li', { hasText: 'Dated tasks' }).locator('button', { hasText: 'Turn on' }).click();
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("Dropbox needs one more permission")');
+  const asked = page.waitForRequest((r) => r.url().startsWith('https://www.dropbox.com/oauth2/authorize'));
+  await page.locator('dialog[open] button', { hasText: 'Give Dropbox the permission' }).click();
+  const authorize = new URL((await asked).url());
+  assert.deepEqual([authorize.searchParams.get('scope'), authorize.searchParams.get('include_granted_scopes')], ['sharing.write', 'user'], 'only the one more, with what it has');
+  await page.waitForURL((u) => u.pathname === '/connect/done' || u.pathname.startsWith('/settings/sync'), { timeout: 30_000 });
+  await page.waitForURL((u) => u.pathname.startsWith('/settings/sync'), { timeout: 30_000 });
+  await page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")', { timeout: 30_000 });
+  clouds.dropbox.noSharing = false;
+
+  await page.evaluate(() => { history.pushState(null, '', '/settings/io'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('button', { hasText: 'Set up…' }).click();
+  await page.locator('dialog[open] li', { hasText: 'Dated tasks' }).locator('button', { hasText: 'Turn on' }).click();
+  await page.waitForSelector('dialog[open] li:has-text("Dated tasks") input[type="url"]');
+  const url = await page.locator('dialog[open] li', { hasText: 'Dated tasks' }).locator('input[type="url"]').inputValue();
+  assert.match(url, /^https:\/\/www\.dropbox\.com\/scl\/fi\/seymour-tasks\.ics\?rlkey=\w+&raw=1$/);
+  assert.match(await page.locator('dialog[open] a', { hasText: 'Add to Google Calendar' }).getAttribute('href') ?? '', /^https:\/\/calendar\.google\.com\/calendar\/r\?cid=webcal%3A%2F%2Fwww\.dropbox\.com/);
+  assert.match(await page.locator('dialog[open] a', { hasText: 'Add to Apple Calendar' }).getAttribute('href') ?? '', /^webcal:\/\/www\.dropbox\.com\//);
+  const feed = () => new TextDecoder().decode(clouds.dropbox.file('Personal/calendar/seymour-tasks.ics')?.bytes ?? new Uint8Array());
+  assert.match(feed(), /SUMMARY:Renew the passport/);
+
+  // A new dated task: the next sync writes the feed again.
+  const later = store.addTask({ title: 'Pay the water bill', dueAt: NOW + 5 * 86_400_000, now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), later.changes);
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => s.outbox === 0), null, { timeout: 30_000 });
+  await page.waitForFunction(() => true);
+  for (let i = 0; i < 60 && !/Pay the water bill/.test(feed()); i += 1) await page.waitForTimeout(500);
+  assert.match(feed(), /SUMMARY:Pay the water bill/, 'kept up to date after a sync');
+
+  // Off: the file goes, and its link with it.
+  await page.locator('dialog[open] li', { hasText: 'Dated tasks' }).locator('button', { hasText: 'Turn off' }).click();
+  await page.waitForSelector('dialog[open] li:has-text("Dated tasks") button:has-text("Turn on")');
+  for (let i = 0; i < 20 && clouds.dropbox.file('Personal/calendar/seymour-tasks.ics'); i += 1) await page.waitForTimeout(250);
+  assert.equal(clouds.dropbox.file('Personal/calendar/seymour-tasks.ics'), undefined);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The passphrase: set on one device with the short and mismatch checks, the other asked for it once and syncing on; changed with the current one, the other carrying on (R14)', { skip, timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading) => {

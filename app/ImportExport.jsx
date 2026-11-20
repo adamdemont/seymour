@@ -9,6 +9,7 @@ import { say } from './toast.jsx';
 import { DropZone, RecentImports } from './ImportSheet.jsx';
 import { BackupCard } from './BackupCard.jsx';
 import { TakeoutSheet, takingOut } from './TakeoutSheet.jsx';
+import { CalendarFeedsSheet, feedsOpen } from './CalendarFeeds.jsx';
 
 export function ImportExport() {
   const opml = async () => {
@@ -34,6 +35,13 @@ export function ImportExport() {
         </div>
         <div class="fr-setrow">
           <span class="fr-setrow__text">
+            <span class="fr-setrow__label">{t('frame.cal.title')}</span>
+            <span class="fr-setrow__help">{t('frame.cal.rowHelp')}</span>
+          </span>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { feedsOpen.value = true; }}>{t('frame.cal.open')}</button>
+        </div>
+        <div class="fr-setrow">
+          <span class="fr-setrow__text">
             <span class="fr-setrow__label">{t('frame.imp.takeOpml')}</span>
             <span class="fr-setrow__help">{t('frame.imp.takeOpmlHelp')}</span>
           </span>
@@ -42,6 +50,7 @@ export function ImportExport() {
       </section>
       <BackupCard />
       <TakeoutSheet />
+      <CalendarFeedsSheet />
     </>
   );
 }

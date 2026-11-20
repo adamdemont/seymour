@@ -350,3 +350,36 @@ test('requests: backoff doubles, Retry-After is obeyed unless it asks too much, 
     assert.equal((await request('https://x.test/', {}, { ok: [409] })).status, 409);
   } finally { globalThis.fetch = real; }
 });
+
+test('calendar feeds: each feed written beside the library and a link made where the cloud can (Drive, Box, Dropbox with its sharing permission); OneDrive and syncing say why not; off deletes the file', () => withFakes(async (f) => {
+  const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n';
+  const write = [{ name: 'seymour-tasks.ics', text: ics }, { name: '../escape.ics', text: ics }];
+  for (const [kind, link] of /** @type {const} */ ([['google', /^https:\/\/drive\.google\.com\/uc\?export=download&id=id\d+$/], ['box', /^https:\/\/app\.box\.com\/shared\/static\/x\w+\.ics$/]])) {
+    const [a] = await signedIn(f, kind, 1);
+    const r = await a.ops.calendarFeeds(a.place, { write, share: true });
+    assert.equal(r.applied, true, JSON.stringify(r.error));
+    assert.deepEqual(Object.keys(r.links), ['seymour-tasks.ics'], 'only a feed\'s own name, inside calendar/');
+    assert.match(r.links['seymour-tasks.ics'], link);
+    assert.equal(new TextDecoder().decode(await a.place.library('Personal').read('calendar/seymour-tasks.ics')), ics);
+    assert.equal((await a.ops.sync(a.place)).error, null, 'syncing carries on beside it');
+    a.close();
+  }
+  assert.ok([...f.google.items.values()].some((i) => i.name === 'seymour-tasks.ics' && i.anyone), 'Drive: readable by anyone with the link');
+
+  // Dropbox: without sharing.write, it says so; with it, a raw link, the same one again next time.
+  const [d] = await signedIn(f, 'dropbox', 1);
+  f.dropbox.noSharing = true;
+  assert.equal((await d.ops.calendarFeeds(d.place, { write, share: true })).error?.code, 'scope');
+  f.dropbox.noSharing = false;
+  const first = await d.ops.calendarFeeds(d.place, { write, share: true });
+  assert.match(first.links['seymour-tasks.ics'], /^https:\/\/www\.dropbox\.com\/scl\/fi\/seymour-tasks\.ics\?rlkey=k\d+&raw=1$/);
+  assert.equal((await d.ops.calendarFeeds(d.place, { write, share: true })).links['seymour-tasks.ics'], first.links['seymour-tasks.ics']);
+  assert.equal((await d.ops.calendarFeeds(d.place, { remove: ['seymour-tasks.ics'] })).applied, true);
+  assert.equal(f.dropbox.file('Personal/calendar/seymour-tasks.ics'), undefined, 'off: the file is gone, and its link with it');
+  d.close();
+
+  // OneDrive can't make a link with the app folder's permission.
+  const [o] = await signedIn(f, 'microsoft', 1);
+  assert.equal((await o.ops.calendarFeeds(o.place, { write, share: true })).error?.code, 'unsupported');
+  o.close();
+}));
