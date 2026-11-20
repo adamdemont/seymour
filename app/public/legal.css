@@ -1,5 +1,6 @@
-/* The privacy policy and terms of use (/privacy, /terms): plain pages that read without
-   the app or its scripts, so anyone can open them, Google's reviewers included. The
+/* The privacy policy, the terms of use and the help pages (/privacy, /terms, /help/):
+   plain pages that read without the app or its scripts, so anyone can open them,
+   Google's reviewers included. The
    Daylight and Midnight themes' colors, by the device's light or dark setting. */
 
 @font-face { font-family: 'Atkinson Hyperlegible Next'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); }
@@ -59,3 +60,8 @@ th { font-weight: 500; color: var(--ink-2); }
 }
 
 footer { color: var(--muted); font-size: 0.875rem; padding-top: 16px; padding-bottom: 32px; }
+
+/* The help pages (/help/): the same page, with a way back to the index, keys and examples. */
+.crumb { margin: 0 0 6px; font-size: 0.9375rem; }
+kbd, code { font: 0.875em/1 ui-monospace, 'SF Mono', Consolas, monospace; padding: 2px 5px; border: 1px solid var(--rule); border-radius: 4px; background: var(--canvas); }
+footer { padding-top: 16px; padding-bottom: 32px; color: var(--muted); font-size: 0.9375rem; }

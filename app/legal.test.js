@@ -1,8 +1,9 @@
-// The privacy policy and terms (app/public/privacy.html, terms.html) keep up with the app.
+// The privacy policy and terms (app/public/privacy.html, terms.html) keep up with the app,
+// and the help pages (app/public/help/) hang together.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const page = (/** @type {string} */ name) => readFileSync(new URL(`./public/${name}.html`, import.meta.url), 'utf8');
 
 // The check that the policy names every outside service on the Connections screen comes
@@ -17,4 +18,41 @@ test('the pages carry a date, link each other and the contact address, and run n
     assert.match(html, /dev@seymourfeeds\.com/);
     assert.doesNotMatch(html, /<script/i, `${name} runs no script`);
   }
+});
+
+const helpDir = new URL('./public/help/', import.meta.url);
+const helpPages = readdirSync(helpDir).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, ''));
+const help = (/** @type {string} */ name) => readFileSync(new URL(`${name}.html`, helpDir), 'utf8');
+
+test('every help page carries a date, its title, the way home and no script', () => {
+  for (const name of helpPages) {
+    const html = help(name);
+    assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
+    assert.match(html, /<title>[^<]+ · Seymour<\/title>/, `${name} has a title`);
+    assert.match(html, /<h1>[^<]+<\/h1>/, `${name} has a heading`);
+    assert.match(html, /href="\/help\/"/, `${name} links the index`);
+    assert.match(html, /href="\/privacy"/);
+    assert.doesNotMatch(html, /<script|\sstyle=|\son[a-z]+=/i, `${name} runs no script and has no inline styles`);
+  }
+});
+
+test('the help index lists every page, and every help link lands on a page and its heading', () => {
+  const index = help('index');
+  for (const name of helpPages.filter((n) => n !== 'index')) assert.match(index, new RegExp(`href="/help/${name}"`), `the index lists ${name}`);
+  const ids = Object.fromEntries(helpPages.map((n) => [n, new Set([...help(n).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
+  for (const name of helpPages) {
+    for (const m of help(name).matchAll(/href="\/help\/([a-z-]*)(?:#([a-z-]+))?"/g)) {
+      const to = m[1] || 'index';
+      assert.ok(helpPages.includes(to), `${name} links /help/${m[1]}, a page that exists`);
+      if (m[2]) assert.ok(ids[to].has(m[2]), `${name} links /help/${m[1]}#${m[2]}, a heading that exists`);
+    }
+    for (const m of help(name).matchAll(/href="#([a-z-]+)"/g)) assert.ok(ids[name].has(m[1]), `${name} links #${m[1]} on itself`);
+  }
+});
+
+test("the app's ? sheet sends each screen to a help page that exists", () => {
+  const sheet = readFileSync(new URL('./Help.jsx', import.meta.url), 'utf8');
+  const pages = [...sheet.slice(sheet.indexOf('const PAGE')).split('});')[0].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+  assert.ok(pages.length > 10);
+  for (const p of pages) assert.ok(helpPages.includes(p), `${p} is a help page`);
 });

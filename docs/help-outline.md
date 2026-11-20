@@ -1,10 +1,13 @@
 # Help pages: the outline for beta
 
-Written November 20, 2026 (Quality step 7). The help pages are written during beta from
-this outline, so testers have them, and they ship with the launch (the plan's Beta and
-Launch rows). Inside the app, the ? sheet already says what each screen is for and lists
-its keys ([`app/Help.jsx`](../app/Help.jsx)). The pages go further: how to do things, what
-to do when something goes wrong, and what Seymour does with your data.
+Written November 20, 2026 (Quality step 7), and the first version of every page written
+the same day in [`app/public/help/`](../app/public/help/), with the ? sheet's link to each
+screen's page and Settings, About's link to the index (`app/legal.test.js` checks that the
+pages hang together). Testers get them in beta; they're revised as testers ask, and ship
+with the launch (the plan's Beta and Launch rows). Inside the app, the ? sheet says what
+each screen is for and lists its keys ([`app/Help.jsx`](../app/Help.jsx)). The pages go
+further: how to do things, what to do when something goes wrong, and what Seymour does
+with your data.
 
 ## How the pages work (proposed, for Adam's review)
 
