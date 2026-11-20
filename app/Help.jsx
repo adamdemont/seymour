@@ -28,6 +28,14 @@ const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
   reader: [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen']],
 });
 
+/** The help page (app/public/help/) for each screen; the rest open the index. */
+const PAGE = /** @type {Record<string, string>} */ ({
+  home: 'home-and-search', search: 'home-and-search', saved: 'saved', savedNotes: 'saved', projects: 'tasks', project: 'tasks', tasks: 'tasks', task: 'tasks',
+  journal: 'journal', journalDay: 'journal', journalEntry: 'journal', articles: 'articles', reader: 'articles', events: 'events', forums: 'forums', social: 'social',
+  podcasts: 'podcasts', player: 'podcasts', queue: 'podcasts', videos: 'videos', video: 'videos', watch: 'videos', show: 'videos', title: 'videos', tmdb: 'videos',
+  people: 'people', person: 'people', following: 'following', needsAttention: 'problems', trash: 'following', source: 'following', bring: 'bring-and-take',
+});
+
 /** Which help a route gets: a section's list by its name, an article by the reader's. @param {import('./router.js').Route} r */
 const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? (r.params.section === 'podcasts' ? 'player' : r.params.section === 'videos' ? 'video' : 'reader') : r.screen);
 
@@ -53,6 +61,7 @@ export function HelpSheet() {
         <section aria-labelledby="fr-help-here">
           <h3 class="fr-label" id="fr-help-here">{t('frame.help.here')}</h3>
           <p>{ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
+          <p><a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a></p>
         </section>
         <section aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>

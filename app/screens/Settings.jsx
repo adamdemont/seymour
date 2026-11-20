@@ -82,7 +82,7 @@ function About() {
       <h2 class="fr-setcard__title" id="group-about">{t('frame.settings.group.about')}</h2>
       <p class="fr-setrow__help">{t('frame.about.what')}</p>
       <p class="fr-setrow__help">{t('frame.about.license')}</p>
-      <p class="fr-setrow__help"><a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
+      <p class="fr-setrow__help"><a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
       <h3 class="fr-setcard__sub">{t('frame.about.credits')}</h3>
       <p class="fr-setrow__help">{t('frame.watch.credit')}</p>
     </section>

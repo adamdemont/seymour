@@ -8,8 +8,8 @@ import { CONTENT } from './sections.js';
 
 export const BASE = '';
 
-/** Addresses that are pages of their own (app/public), opened as pages. */
-export const PAGES = /^\/(privacy|terms)\/?(?:[?#]|$)/;
+/** Addresses that are pages of their own (app/public), opened as pages: the policies and the help pages. */
+export const PAGES = /^\/(privacy|terms|help)(\/[a-z-]*)?\/?(?:[?#]|$)/;
 
 /** Whether this tab opened at the bare address, so the Opening screen setting decides where it lands. */
 export let openedBare = false;
