@@ -8,7 +8,7 @@ const MAX_BYTES = 64 * 1024 * 1024;
 /**
  * The files in a zip, by name, each read as text when asked.
  * @param {Uint8Array} bytes
- * @returns {{ name: string, text: () => Promise<string> }[]}
+ * @returns {{ name: string, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]}
  */
 export function readZip(bytes) {
   if (bytes.length > MAX_BYTES) throw new Error('That file is too big to be an export.');
@@ -22,7 +22,7 @@ export function readZip(bytes) {
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
   const decoder = new TextDecoder();
-  /** @type {{ name: string, text: () => Promise<string> }[]} */
+  /** @type {{ name: string, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]} */
   const files = [];
   for (let n = 0; n < count; n += 1) {
     if (view.getUint32(at, true) !== 0x02014b50) throw new Error('A damaged zip file.');
@@ -37,13 +37,12 @@ export function readZip(bytes) {
     if (name.endsWith('/') || (method !== 0 && method !== 8)) continue;
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const data = bytes.subarray(start, start + size);
+    const inflate = () => new Response(new Blob([/** @type {Uint8Array<ArrayBuffer>} */ (data.slice())]).stream().pipeThrough(new DecompressionStream('deflate-raw')));
     files.push({
       name,
-      text: async () => {
-        if (method === 0) return decoder.decode(data);
-        const stream = new Blob([/** @type {Uint8Array<ArrayBuffer>} */ (data.slice())]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-        return new Response(stream).text();
-      },
+      text: async () => (method === 0 ? decoder.decode(data) : inflate().text()),
+      // A zip inside the zip (Notion splits a big export into parts that way).
+      bytes: async () => (method === 0 ? data.slice() : new Uint8Array(await inflate().arrayBuffer())),
     });
   }
   return files;

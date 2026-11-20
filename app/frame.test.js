@@ -17,6 +17,7 @@ import * as store from '../db/v2/store.js';
 import { urlKey } from '../db/v2/links.js';
 import { fakeClouds } from '../sync/cloud/fakes.js';
 import { sqlite } from '../db/testing.js';
+import { zipOf } from '../scripts/zip-testing.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -2751,9 +2752,11 @@ test('Tasks from everything: Add Task on an article, an event and a highlight; a
   await page.locator('.fr-menu summary', { hasText: 'More' }).click();
   await page.setInputFiles('.fr-menu input[type="file"]', { name: 'Weekend_project.csv', mimeType: 'text/csv',
     buffer: Buffer.from('TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Buy lumber @shop,,4,1,Me,,,en,\ntask,Cut to size,,1,2,Me,,,en,\n') });
-  await page.waitForSelector('.fr-task-import h2:has-text("2 tasks in Weekend_project.csv (Todoist)")');
-  await page.locator('.fr-task-import button', { hasText: 'Import 2 tasks' }).click();
-  await page.waitForSelector('[role="status"]:has-text("Imported 2 tasks")');
+  // Import opens the same preview as Settings → Import and export.
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Todoist")');
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 2 tasks.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
   await page.locator('.fr-chips button', { hasText: 'All open' }).click();
   await page.waitForSelector('.fr-tasks-table tr:has-text("Buy lumber"):has-text("Weekend project")');
   assert.match(await page.locator('.fr-tasks-table tr', { hasText: 'Buy lumber' }).innerText(), /0\/1/);
@@ -4753,6 +4756,67 @@ test('Bring things in: a dropped file is worked out and shown first (Todoist, Po
   await page.locator('.fr-setrow', { hasText: 'Todoist' }).locator('button', { hasText: 'Undo this import' }).click();
   await page.waitForSelector('text=/Undone: 3 things the Todoist import brought are in the Trash/');
   await page.waitForSelector('.fr-setrow:has-text("Todoist"):has-text("undone")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Tasks from other apps: a Trello board, its lists as sections and its archived card left out; the same board again, all of it here already; Google Takeout\'s zip through Tasks\' own Import (R15)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  await page.waitForSelector('text=Nothing brought in yet.');
+  const drop = (/** @type {string} */ name, /** @type {string} */ text) => page.setInputFiles('.fr-drop input', { name, mimeType: 'application/json', buffer: Buffer.from(text) });
+  const tasks = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('tasks.export', { done: true }));
+  const board = JSON.stringify({ name: 'Kitchen remodel', labels: [{ id: 'g1', name: 'Plumbing' }],
+    lists: [{ id: 'l1', name: 'To do', pos: 1 }, { id: 'l2', name: 'Doing', pos: 2 }, { id: 'l3', name: 'Done', pos: 3 }],
+    cards: [{ id: 'c1', name: 'Pick a sink', desc: 'Undermount', idList: 'l1', pos: 2, idLabels: ['g1'], due: '2026-11-25T17:00:00.000Z' },
+      { id: 'c2', name: 'Measure cabinets', idList: 'l1', pos: 1, idLabels: [] },
+      { id: 'c3', name: 'Order tile', idList: 'l3', pos: 1, idLabels: [], dateLastActivity: '2026-11-05T12:00:00.000Z' },
+      { id: 'c4', name: 'Paint', idList: 'l2', pos: 1, idLabels: [], closed: true }],
+    checklists: [{ id: 'k1', idCard: 'c1', pos: 1, checkItems: [{ name: 'Width', state: 'incomplete', pos: 1 }, { name: 'Faucet holes', state: 'complete', pos: 2 }] }],
+    actions: [{ type: 'commentCard', date: '2026-11-09T10:00:00.000Z', data: { card: { id: 'c1' }, text: 'Lee likes the steel one' } }] });
+  await drop('kitchen.json', board);
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Trello")');
+  const sheet = await page.locator('dialog[open]').innerText();
+  assert.match(sheet, /Found: a Trello board[\s\S]*1 · Projects[\s\S]*3 · Tasks[\s\S]*2 · Completed[\s\S]*1 · Archived[\s\S]*Leave out[\s\S]*1 · Tags/);
+  assert.match(sheet, /Sections as the app had them[\s\S]*Checklist items as subtasks[\s\S]*Comments in each task’s notes/);
+  assert.deepEqual(await axeFinds(page, 'the Trello preview'), []);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 5 tasks.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const rows = /** @type {any[]} */ (await tasks());
+  const by = (/** @type {string} */ title) => rows.find((r) => r.title === title);
+  assert.equal(by('Paint'), undefined, 'the archived card stayed out');
+  assert.deepEqual([by('Pick a sink').project, by('Pick a sink').section, by('Order tile').section, by('Order tile').status], ['Kitchen remodel', 'To do', 'Done', 'Done']);
+  assert.equal(by('Order tile').completedAt, Date.parse('2026-11-05T12:00:00.000Z'), 'done on the day it was');
+  assert.equal(by('Width').parentKey, by('Pick a sink').key);
+  assert.equal(by('Faucet holes').status, 'Done');
+  assert.match(by('Pick a sink').notes, /Undermount\n\n2026-11-09: Lee likes the steel one/);
+  const kitchen = (/** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('projects.list', { today: 0, archived: true })))).find((p) => p.name === 'Kitchen remodel');
+  const project = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('projects.item', { key: k }), kitchen.key);
+  assert.deepEqual(JSON.parse(project.sections), ['To do', 'Done']);
+
+  // The same board again: all of it here already, so only the archived card could come.
+  await drop('kitchen.json', board);
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Trello")');
+  assert.match(await page.locator('dialog[open]').innerText(), /0 · Tasks[\s\S]*1 · Archived[\s\S]*5 are here already and are skipped/);
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // Google Takeout's zip, from Tasks' own Import: a list as a project, a subtask, a completed one.
+  const takeout = JSON.stringify({ kind: 'tasks#taskLists', items: [{ kind: 'tasks#tasks', id: 'L1', title: 'Errands', items: [
+    { id: 'a', title: 'Framing shop', status: 'needsAction', position: '1', due: '2026-11-20T00:00:00.000Z' },
+    { id: 'b', title: 'Pick up the frames', status: 'needsAction', position: '2', parent: 'a' },
+    { id: 'c', title: 'Return the drill', status: 'completed', position: '3', completed: '2026-11-02T15:04:05.000Z' }] }] });
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-menu summary', { hasText: 'More' }).click();
+  await page.setInputFiles('.fr-menu input[type="file"]', { name: 'takeout-20261119T120000Z-001.zip', mimeType: 'application/zip',
+    buffer: Buffer.from(zipOf({ 'Takeout/archive_browser.html': '<html></html>', 'Takeout/Tasks/Tasks.json': takeout })) });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Google Tasks")');
+  assert.match(await page.locator('dialog[open]').innerText(), /Google Tasks, from Google Takeout[\s\S]*1 · Projects[\s\S]*2 · Tasks[\s\S]*1 · Completed/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 3 tasks.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const after = /** @type {any[]} */ (await tasks());
+  assert.equal(after.find((r) => r.title === 'Pick up the frames')?.parentKey, after.find((r) => r.title === 'Framing shop')?.key);
+  assert.equal(after.find((r) => r.title === 'Return the drill')?.completedAt, Date.parse('2026-11-02T15:04:05.000Z'));
   assert.deepEqual(errors, []);
   await context.close();
 });

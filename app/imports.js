@@ -8,7 +8,8 @@
 // Movies and shows, which match each title first.
 
 import { t } from '@core/catalog.js';
-import { readTaskExport } from '@core/task-io.js';
+import { readTaskExport, readTaskFiles } from '@core/task-io.js';
+import { readZip, isZip } from '@core/zip.js';
 import { readSavedExport } from '@core/saved-io.js';
 import { readWatchHistory } from '@core/watch-import.js';
 import { importOpml, sectionOf } from '@db/v2/opml.js';
@@ -73,28 +74,69 @@ async function opmlPlan(text, name) {
   };
 }
 
-/** Bringing another app's tasks in: a project for each list (one there already is used), tags by name, subtasks under their task. @param {ReturnType<typeof readTaskExport>['tasks']} tasks */
+/** Imported positions in the file's order, after what's at the middle of the range: V000, V001… */
+const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const inOrder = (/** @type {number} */ i) => `V${[3844, 62, 1].map((d) => DIGITS[Math.floor(i / d) % 62]).join('')}`;
+const dayKey = (/** @type {number | null | undefined} */ ms) => { if (ms == null) return ''; const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** The same task, as round 7 counts duplicates: its title, due day, project, and the task it's under. */
+const sameTask = (/** @type {string} */ title, /** @type {number | null | undefined} */ dueAt, /** @type {string | null | undefined} */ project, /** @type {string | null | undefined} */ under) =>
+  [title, dayKey(dueAt), project ?? '', under ?? ''].map((x) => String(x).trim().toLowerCase()).join('\u0000');
+
+/** @typedef {import('@core/task-io.js').Imported & { _here?: string }} Incoming _here: the task it is here already, which it stays */
+
+/** The tasks here already, by sameTask. @returns {Promise<Map<string, string>>} */
+async function tasksHere() {
+  const rows = /** @type {any[]} */ (await library.query('tasks.export', { done: true }));
+  const title = new Map(rows.map((r) => [r.key, r.title]));
+  return new Map(rows.map((r) => [sameTask(r.title, r.dueAt, r.project, r.parentKey ? title.get(r.parentKey) : null), r.key]));
+}
+/** Which of these are here already: each marked with the task it is. @param {import('@core/task-io.js').Imported[]} tasks @returns {Promise<Incoming[]>} */
+async function markHere(tasks) {
+  const here = await tasksHere();
+  return tasks.map((x) => { const k = here.get(sameTask(x.title, x.dueAt, x.project, x.parent != null ? tasks[x.parent]?.title : null)); return k ? { ...x, _here: k } : x; });
+}
+
+/**
+ * Bringing another app's tasks in: a project for each list (one there already is used),
+ * its sections as the other app had them, tags by name, subtasks under their task, done
+ * ones done on the day they were, given-up ones dropped, in the file's order. One that's
+ * here already stays as it is, and what comes in under it goes under it.
+ * @param {Incoming[]} tasks
+ */
 export async function taskChanges(tasks) {
   const now = Date.now();
   const projects = /** @type {any[]} */ (await library.query('projects.list', { today: 0, archived: true }));
   const tags = /** @type {any[]} */ (await library.query('panel.tags'));
   /** @type {Map<string, string>} */ const projectKey = new Map(projects.map((p) => [p.name.toLowerCase(), p.key]));
   /** @type {Map<string, string>} */ const tagKey = new Map(tags.map((g) => [g.name.toLowerCase(), g.key]));
+  /** @type {Map<string, { sections: string[], made: boolean }>} */ const sectionsOf = new Map();
   /** @type {any[]} */ const changes = [];
   /** @type {string[]} */ const keys = [];
+  let added = 0;
   let newProjects = 0;
   let newTags = 0;
   tasks.forEach((x, i) => {
+    if (x._here) { keys[i] = x._here; return; }
     let pk = null;
     if (x.project) {
       pk = projectKey.get(x.project.toLowerCase()) ?? null;
-      if (!pk) { const made = store.addProject({ name: x.project, now }); changes.push(...made.changes); pk = made.key; projectKey.set(x.project.toLowerCase(), pk); newProjects += 1; }
+      if (!pk) { const made = store.addProject({ name: x.project, now }); changes.push(...made.changes); pk = made.key; projectKey.set(x.project.toLowerCase(), pk); sectionsOf.set(pk, { sections: [], made: true }); newProjects += 1; }
+      if (x.section) {
+        const s = sectionsOf.get(pk) ?? { sections: [], made: false };
+        if (!s.sections.some((n) => n.toLowerCase() === x.section?.toLowerCase())) s.sections.push(x.section);
+        sectionsOf.set(pk, s);
+      }
     }
+    const status = x.done ? 'Done' : x.dropped ? 'Dropped' : 'Open';
     const made = store.addTask({ title: x.title, notes: x.notes ?? null, dueAt: x.dueAt ?? null, dueHasTime: x.dueHasTime, priority: x.priority ?? 0, estimateMinutes: x.estimate ?? null,
-      projectKey: pk, parentKey: x.parent != null ? keys[x.parent] ?? null : null, status: x.done ? 'Done' : 'Open', now });
+      projectKey: pk, parentKey: x.parent != null ? keys[x.parent] ?? null : null, status, position: inOrder(i), now });
     keys[i] = made.key;
+    added += 1;
     changes.push(...made.changes);
-    if (x.done) changes.push({ o: 'set', t: 'Tasks', k: made.key, v: { CompletedAt: /** @type {any} */ (x).doneAt ?? now } });
+    /** @type {Record<string, any>} */ const more = {};
+    if (x.done) more.CompletedAt = x.doneAt ?? now;
+    if (pk && x.section) more.ProjectSection = x.section;
+    if (Object.keys(more).length) changes.push({ o: 'set', t: 'Tasks', k: made.key, v: more });
     if (x.repeat) changes.push(...store.editTask(made.key, { repeatRule: x.repeat }, now).filter((c) => c.t === 'Tasks'));
     for (const name of x.tags ?? []) {
       let g = tagKey.get(name.toLowerCase());
@@ -102,44 +144,58 @@ export async function taskChanges(tasks) {
       changes.push(...store.tagTask(made.key, g, true, now));
     }
   });
-  return { changes, tasks: tasks.length, projects: newProjects, tags: newTags };
+  // Sections: a new project's in the file's order; one here already keeps its own and gets the new ones after.
+  for (const [pk, s] of sectionsOf) {
+    if (!s.sections.length) continue;
+    const was = s.made ? null : /** @type {any} */ (await library.query('projects.item', { key: pk }))?.sections;
+    /** @type {string[]} */ let had = [];
+    try { had = was ? JSON.parse(was) ?? [] : []; } catch { /* none readable: the new ones only */ }
+    const add = s.sections.filter((n) => !had.some((h) => h.toLowerCase() === n.toLowerCase()));
+    if (add.length) changes.push(...store.editProject(pk, { sections: [...had, ...add] }));
+  }
+  return { changes, tasks: added, projects: newProjects, tags: newTags };
 }
+const TASK_APPS = /** @type {Record<string, string>} */ ({ todoist: 'Todoist', ticktick: 'TickTick', google: 'Google Tasks', trello: 'Trello', asana: 'Asana', clickup: 'ClickUp',
+  jira: 'Jira', notion: 'Notion', ics: '', seymour: 'Seymour', csv: '' });
+/** Apps whose comments come along in the notes. */
+const WITH_COMMENTS = new Set(['trello', 'clickup', 'jira']);
 
-/** Another app's tasks, brought in through the import ledger, so Recent imports can undo them. @param {ReturnType<typeof readTaskExport>['tasks']} tasks @param {string} app */
-export async function importTasks(tasks, app = '') {
-  const r = await taskChanges(tasks);
-  await library.importRun({ app: app || t('frame.imp.app.tasks'), what: t('frame.imp.what.tasks', { n: r.tasks }), changes: r.changes });
-  return r;
-}
-
-const TASK_APPS = /** @type {Record<string, string>} */ ({ todoist: 'Todoist', ticktick: 'TickTick', ics: '', seymour: 'Seymour', csv: '' });
-
-/** @param {ReturnType<typeof readTaskExport>} found @returns {Plan} */
-function tasksPlan(found) {
-  const all = found.tasks;
-  const open = all.filter((x) => !x.done);
-  const done = all.filter((x) => x.done);
-  const projects = new Set(all.map((x) => x.project).filter(Boolean));
-  const tags = new Set(all.flatMap((x) => x.tags ?? []));
-  const app = TASK_APPS[found.from ?? ''] || t(found.from === 'ics' ? 'frame.imp.app.ics' : 'frame.imp.app.tasks');
+/** @param {ReturnType<typeof readTaskExport>} found @returns {Promise<Plan>} */
+async function tasksPlan(found) {
+  const all = await markHere(found.tasks);
+  const coming = all.filter((x) => !x._here);
+  const archived = coming.filter((x) => x.archived);
+  const shown = coming.filter((x) => !x.archived);
+  const open = shown.filter((x) => !x.done && !x.dropped);
+  const done = shown.filter((x) => x.done || x.dropped);
+  const projects = new Set(coming.map((x) => x.project).filter(Boolean));
+  const tags = new Set(coming.flatMap((x) => x.tags ?? []));
+  const from = found.from ?? '';
+  const app = TASK_APPS[from] || t(from === 'ics' ? 'frame.imp.app.ics' : 'frame.imp.app.tasks');
   const history = [];
   if (done.length) history.push(t('frame.imp.history.done'));
-  if (all.some((x) => x.repeat)) history.push(t('frame.imp.history.repeats'));
-  if (all.some((x) => x.parent != null)) history.push(t('frame.imp.history.subtasks'));
+  if (coming.some((x) => x.section)) history.push(t('frame.imp.history.sections'));
+  if (coming.some((x) => x.repeat)) history.push(t('frame.imp.history.repeats'));
+  if (coming.some((x) => x.parent != null)) history.push(t(from === 'trello' ? 'frame.imp.history.checklists' : 'frame.imp.history.subtasks'));
+  if (WITH_COMMENTS.has(from) && coming.some((x) => x.notes)) history.push(t('frame.imp.history.comments'));
+  if (from === 'trello') history.push(t('frame.imp.history.trelloActions'));
   return {
-    reader: 'tasks', app, kind: t(`frame.imp.kind.tasks.${found.from}`),
+    reader: 'tasks', app, kind: t(`frame.imp.kind.tasks.${from}`),
     lands: [
       ...(projects.size ? [{ where: t('frame.imp.where.projects'), n: projects.size, detail: [...projects].slice(0, 4).join(', ') }] : []),
       { where: t('frame.imp.where.tasks'), n: open.length, detail: t('frame.imp.land.tasks') },
-      ...(done.length ? [{ where: t('frame.imp.where.done'), n: done.length, detail: t('frame.imp.land.done'), option: 'done' }] : []),
+      ...(done.length ? [{ where: t('frame.imp.where.done'), n: done.length, detail: t(done.some((x) => x.dropped) ? 'frame.imp.land.doneDropped' : 'frame.imp.land.done'), option: 'done' }] : []),
+      ...(archived.length ? [{ where: t('frame.imp.where.archived'), n: archived.length, detail: t('frame.imp.land.archived'), option: 'archived' }] : []),
       ...(tags.size ? [{ where: t('frame.imp.where.tags'), n: tags.size }] : []),
     ],
-    history, dupes: 0,
-    sample: all.slice(0, 4).map((x) => ({ title: x.title, meta: [x.project, x.done ? t('frame.imp.sample.done') : ''].filter(Boolean).join(' · ') })),
+    history, dupes: all.length - coming.length,
+    sample: shown.slice(0, 4).map((x) => ({ title: x.title, meta: [x.project, x.section, x.done ? t('frame.imp.sample.done') : x.dropped ? t('frame.imp.sample.dropped') : ''].filter(Boolean).join(' · ') })),
     build: async (off) => {
-      const keep = off.done ? all.filter((x) => !x.done) : all;
+      const now = await markHere(found.tasks); // as it is now: something may have come in meanwhile
+      const leave = (/** @type {Incoming} */ x) => (off.archived && x.archived) || (off.done && !x.archived && (x.done || x.dropped));
+      const keep = now.filter((x) => !leave(x));
       // Subtasks keep their parents: an index into the list as kept.
-      const index = new Map(all.map((x, i) => [i, keep.indexOf(x)]));
+      const index = new Map(now.map((x, i) => [i, keep.indexOf(x)]));
       const tasks = keep.map((x) => ({ ...x, parent: x.parent != null ? (index.get(x.parent) ?? -1) >= 0 ? index.get(x.parent) : null : null }));
       const r = await taskChanges(tasks);
       return { changes: r.changes, what: t('frame.imp.what.tasks', { n: r.tasks }) };
@@ -280,6 +336,28 @@ async function starredPlan(found) {
   };
 }
 
+/** The files in a zip a reader might know, a zip inside it opened too (Notion splits a big export into parts). @param {Blob} file */
+async function zipFiles(file) {
+  const want = (/** @type {string} */ name) => /\.(csv|json|ics)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name);
+  /** @type {{ name: string, text: string }[]} */ const files = [];
+  for (const e of readZip(new Uint8Array(await file.arrayBuffer()))) {
+    if (/\.zip$/i.test(e.name)) {
+      try { for (const inner of readZip(await e.bytes())) if (want(inner.name)) files.push({ name: `${e.name}/${inner.name}`, text: await inner.text() }); } catch { /* not one we can open */ }
+    } else if (want(e.name)) files.push({ name: e.name, text: await e.text() });
+  }
+  return files;
+}
+
+/** A zip: movie and show history (Letterboxd, Trakt) goes on to Movies and shows; tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
+async function zipPlan(file) {
+  const files = await zipFiles(file);
+  let watch = null;
+  try { watch = readWatchHistory(files.filter((f) => /\.(csv|json)$/i.test(f.name))); } catch { /* not history */ }
+  if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
+  const tasks = readTaskFiles(files);
+  return tasks.from && tasks.tasks.length ? tasksPlan(tasks) : null;
+}
+
 /**
  * Works out what a file is and what bringing it in would do. Null when no reader knows
  * it; a plan with choices when it's a plain table Seymour can read more than one way.
@@ -295,6 +373,7 @@ export async function readAny(file) {
     const shows = rows ? antennaPodShows(rows) : [];
     return shows.length ? historyPlan('AntennaPod', shows) : null;
   }
+  if (isZip(new Uint8Array(await file.slice(0, 8).arrayBuffer()))) return zipPlan(file);
   const text = (await file.text()).replace(/^\uFEFF/, '');
   const overcast = readOvercast(text);
   if (overcast) return historyPlan('Overcast', overcast);
@@ -310,7 +389,7 @@ export async function readAny(file) {
   if (tasks.from && tasks.from !== 'csv' && tasks.tasks.length) return tasksPlan(tasks);
   // A plain table: say what it holds, and its columns are read that way.
   /** @type {Record<string, Plan>} */ const as = {};
-  if (tasks.from === 'csv' && tasks.tasks.length) as.tasks = tasksPlan(tasks);
+  if (tasks.from === 'csv' && tasks.tasks.length) as.tasks = await tasksPlan(tasks);
   if (links && links.links.length) as.links = await linksPlan(links);
   const choices = /** @type {('tasks' | 'links')[]} */ (Object.keys(as));
   if (choices.length === 1 && !(links && tasks.from === 'csv')) return as[choices[0]];
