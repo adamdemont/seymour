@@ -18,6 +18,7 @@ import { urlKey } from '../db/v2/links.js';
 import { fakeClouds } from '../sync/cloud/fakes.js';
 import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
+import { readZip } from '../core/zip.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -4869,6 +4870,60 @@ test('Journals from other apps: Day One\'s zip with its photos named for later, 
   const after = await entries();
   assert.ok(after.some((e) => e.date === '2026-11-16' && e.body === 'Planted garlic.' && e.tags.includes('garden')));
   assert.equal(after.some((e) => /More water/.test(e.body)), false, 'the note that isn’t a daily note stayed out');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Switching from another app: the guides by kind, one app\'s steps and what doesn\'t come yet, and its file to the preview; Take it all out: one zip with a README, every part, and nothing that needs Seymour (R15)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  const seed = await seedChanges();
+  const NOW = Date.now();
+  const project = store.addProject({ name: 'Garden', now: NOW });
+  const task = store.addTask({ title: 'Plant the garlic', projectKey: project.key, now: NOW });
+  const entry = store.addJournalEntry({ date: '2026-11-19', title: 'Story time', body: 'The kids loved it.', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...project.changes, ...task.changes, ...entry.changes,
+    ...store.markRead(seed.keys.a1, NOW), ...store.favorite(seed.keys.a2, NOW), ...store.going(seed.keys.e1, 'Going')]);
+  await page.waitForSelector('text=Nothing brought in yet.');
+
+  // Switching from…: the list, Any.do's guide with what it can't export, then Trello's file to the preview.
+  await page.locator('button', { hasText: 'Switching from another app…' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Switching from another app")');
+  assert.match(await page.locator('dialog[open]').innerText(), /Feed readers[\s\S]*Podcasts[\s\S]*Tasks and projects[\s\S]*Journals[\s\S]*Read later and bookmarks[\s\S]*Movies and shows/);
+  assert.deepEqual(await axeFinds(page, 'the Switching from list'), []);
+  await page.locator('dialog[open] .fr-sw-apps button', { hasText: 'Any.do' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Switching from Any.do")');
+  assert.match(await page.locator('dialog[open]').innerText(), /Archived Tasks[\s\S]*What comes along[\s\S]*archived \(completed\) tasks[\s\S]*What doesn’t, yet[\s\S]*Open tasks/);
+  await page.locator('dialog[open] button', { hasText: 'Other apps' }).click();
+  await page.locator('dialog[open] .fr-sw-apps button', { hasText: 'Trello' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Switching from Trello")');
+  await page.setInputFiles('dialog[open] input[type="file"]', { name: 'board.json', mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ name: 'Porch', lists: [{ id: 'l1', name: 'To do', pos: 1 }], cards: [{ id: 'c1', name: 'Sand the rail', idList: 'l1', pos: 1, idLabels: [] }] })) });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Trello")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // Take it all out.
+  await page.locator('button', { hasText: 'Take it all out…' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Take it all out")');
+  await page.waitForSelector('dialog[open] li:has-text("journal/"):has-text("(1)")');
+  assert.match(await page.locator('dialog[open]').innerText(), /README\.html[\s\S]*sources\.opml[\s\S]*tasks\.csv · tasks\.json[\s\S]*\(1\)[\s\S]*Sign-ins and passwords are never in it/);
+  assert.deepEqual(await axeFinds(page, 'the Take it all out sheet'), []);
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.locator('dialog[open] button', { hasText: 'Download' }).click()]);
+  assert.match(file.suggestedFilename(), /^Seymour everything \d{4}-\d{2}-\d{2}\.zip$/);
+  const bytes = new Uint8Array(await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b)));
+  const zip = readZip(bytes);
+  const names = zip.map((f) => f.name);
+  for (const want of ['README.html', 'sources.opml', 'journal/2026/2026-11-19 Story time.md', 'tasks.csv', 'tasks.json', 'projects/Garden.md', 'events.ics', 'favorites.html', 'history.csv']) {
+    assert.ok(names.includes(want), `${want} is in the zip (${names.join(', ')})`);
+  }
+  const text = async (/** @type {string} */ n) => /** @type {any} */ (zip.find((f) => f.name === n)).text();
+  assert.match(await text('README.html'), /Everything from Seymour[\s\S]*sources\.opml[\s\S]*Any feed reader or podcast app/);
+  assert.doesNotMatch(await text('README.html'), /<script/i);
+  assert.match(await text('journal/2026/2026-11-19 Story time.md'), /^---\ndate: 2026-11-19\ntitle: Story time\n---\n\nThe kids loved it\.\n$/);
+  assert.match(await text('sources.opml'), /Deep Sky Notes/);
+  assert.match(await text('projects/Garden.md'), /- \[ \] Plant the garlic/);
+  assert.match(await text('events.ics'), /BEGIN:VCALENDAR[\s\S]*BEGIN:VEVENT/);
+  assert.match(await text('history.csv'), /^When,Section,Kind,Title,From,Link,Favorite\r\n/);
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Saved to your downloads")');
   assert.deepEqual(errors, []);
   await context.close();
 });

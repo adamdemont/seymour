@@ -208,8 +208,10 @@ function withComments(notes, comments) {
 }
 
 /**
- * Tasks from Todoist's CSV (a project's Export as a template): TYPE, CONTENT, DESCRIPTION,
- * PRIORITY (4 the highest), INDENT (2 a subtask), DATE. The project is the file's name.
+ * Tasks from Todoist's CSV (a project's Export as CSV, or each file of a backup's zip): TYPE,
+ * CONTENT, DESCRIPTION, PRIORITY (4 the highest), INDENT (2 a subtask), DATE; a section's
+ * row puts the tasks after it in that section. The project is the file's name (a backup's
+ * "Inbox [2203306141].csv" without its number).
  * @param {string[][]} rows @param {string | null} project
  */
 function fromTodoist(rows, project) {
@@ -217,8 +219,11 @@ function fromTodoist(rows, project) {
   const col = (/** @type {string} */ n) => head.indexOf(n);
   /** @type {Imported[]} */ const out = [];
   let lastTop = -1;
+  let section = /** @type {string | null} */ (null);
   for (const r of rows.slice(1)) {
-    if ((r[col('TYPE')] ?? '').trim().toLowerCase() !== 'task') continue;
+    const type = (r[col('TYPE')] ?? '').trim().toLowerCase();
+    if (type === 'section') { section = (r[col('CONTENT')] ?? '').trim() || null; continue; }
+    if (type !== 'task') continue;
     const words = (r[col('CONTENT')] ?? '').trim();
     if (!words) continue;
     const tags = [...words.matchAll(/(?:^|\s)@([\w-]+)/g)].map((m) => m[1]);
@@ -227,7 +232,7 @@ function fromTodoist(rows, project) {
     const indent = Number(r[col('INDENT')]) || 1;
     const d = dateOf(r[col('DATE')] ?? '');
     const task = { title, notes: (r[col('DESCRIPTION')] ?? '').trim() || null, priority: Math.max(0, p - 1), dueAt: d?.at ?? null, dueHasTime: d?.time ?? false,
-      project, tags, parent: indent > 1 && lastTop >= 0 ? lastTop : null };
+      project, section, tags, parent: indent > 1 && lastTop >= 0 ? lastTop : null };
     if (indent <= 1) lastTop = out.length;
     out.push(task);
   }
@@ -514,7 +519,7 @@ function fromSeymour(data) {
 }
 
 /** A file's name as a project's: Weekend_project.csv → Weekend project. @param {string} name */
-const nameAsProject = (name) => name.split('/').at(-1)?.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ').trim() || null;
+const nameAsProject = (name) => name.split('/').at(-1)?.replace(/\.[a-z]+$/i, '').replace(/\s*\[\d+\]$/, '').replace(/[_-]+/g, ' ').trim() || null;
 
 /**
  * Another app's export, read: which app made it, and its tasks.

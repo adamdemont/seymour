@@ -135,3 +135,26 @@ drop zone, the preview and Undo.
   Day One's Plain Text export isn't read (it has no dates Seymour can rely on): its JSON
   export is the one to use, and Day One says the web and Windows apps can make an empty
   JSON zip, so the Switching from… guide (step 5) points to the phone or Mac app.
+- **Step 5** (November 20): **Take it all out**, in Settings → Import and export → Take
+  things out: one zip, made in the browser (`core/zip-write.js`: text deflated with the
+  browser's own CompressionStream, audio stored as it is and read in pieces, Zip64 past 4
+  GB or 65,535 files, UTF-8 names; checked against Seymour's reader and Python's
+  zipfile). It holds README.html (what each file is, how many things, what opens it; no
+  scripts), sources.opml, notes/ (a Markdown file for each thing your notes are on),
+  journal/<year>/ (an entry a file, named for its day, its facts in front matter, which
+  Seymour's Markdown reader reads back), tasks.csv and tasks.json, projects/ (a Markdown
+  checklist each), events.ics (events you're going to or might), favorites.html (a
+  bookmarks file) and history.csv (what you read, played and watched, and when).
+  Downloaded episodes come along, by show, only when ticked; sign-ins and passwords never.
+  The sheet shows each part's count before anything is made; the writer loads only when
+  it's wanted. **Switching from another app…**, under the drop zone: 26 guides in six
+  kinds (feed readers, podcasts, tasks and projects, journals, read later and bookmarks,
+  movies and shows), each with how to export there, what comes along and what doesn't
+  yet, and its own Choose the file… that goes to the preview. Each guide was checked
+  against the app's own help pages that night: Feedly's OPML is web only and leaves out
+  Boards and Read Later; Pocket Casts exports shows only; Overcast's export is on the web
+  (Account → Export Your Data); Any.do exports archived tasks only; Trello's JSON holds a
+  board's last 1,000 actions; Google Tasks keeps due days without times; Day One's web
+  and Windows apps can make an empty zip; Daylio's CSV export is free. Todoist's reader
+  now keeps a project's sections and reads a backup's zip (each project's file, its
+  number left off its name).

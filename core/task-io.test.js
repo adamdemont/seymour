@@ -171,3 +171,10 @@ test('a zip inside a zip is read, as Notion splits a big export into parts', asy
 test('a zip entry says when it was last changed', () => {
   assert.equal(readZip(zipOf({ 'a.md': 'x' }))[0].modified, new Date(2026, 10, 1, 9, 0).getTime());
 });
+
+test('in: a Todoist backup zip: each project file, its sections, the number in its name left off', () => {
+  const r = readTaskFiles([{ name: 'Home [2203306141].csv', text: 'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Fix the gate,,1,1,,,,en,\nsection,Garden,,,,,,,,\ntask,Plant garlic,,1,1,,,,en,\n' },
+    { name: 'Work [2203306142].csv', text: 'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\ntask,Send the report,,4,1,,,,en,\n' }]);
+  assert.equal(r.from, 'todoist');
+  assert.deepEqual(r.tasks.map((x) => [x.title, x.project, x.section ?? null]), [['Fix the gate', 'Home', null], ['Plant garlic', 'Home', 'Garden'], ['Send the report', 'Work', null]]);
+});

@@ -1496,6 +1496,47 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Every task, for an export (5.6.2): subtasks with the key of their task.
+  // Take it all out (R15 step 5): how much of each part there is, for its sheet.
+  'takeout.counts': {
+    sql: `SELECT (SELECT count(*) FROM Sources WHERE TrashedAt IS NULL) AS sources,
+        (SELECT count(*) FROM Moments m LEFT JOIN Items i ON i.ID = m.ItemID WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)) AS notes,
+        (SELECT count(*) FROM JournalEntries WHERE TrashedAt IS NULL) AS journal,
+        (SELECT count(*) FROM Tasks WHERE TrashedAt IS NULL) AS tasks,
+        (SELECT count(*) FROM Items i JOIN EventDetails e ON e.ItemID = i.ID WHERE i.Section = 'Events' AND NOT i.InTrash AND e.Going IN ('Going', 'Maybe')) AS events,
+        (SELECT count(*) FROM Items WHERE IsFavorite AND NOT InTrash) AS favorites,
+        (SELECT count(*) FROM Items WHERE ReadAt IS NOT NULL AND NOT InTrash) AS history,
+        (SELECT count(*) FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Audio' AND o.Status = 'Done' AND o.Path IS NOT NULL AND NOT i.InTrash) AS audio,
+        (SELECT coalesce(sum(o.Bytes), 0) FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.Kind = 'Audio' AND o.Status = 'Done' AND o.Path IS NOT NULL AND NOT i.InTrash) AS audioBytes`,
+    tables: ['Sources', 'Moments', 'Items', 'JournalEntries', 'Tasks', 'EventDates', 'EventDetails', 'OfflineCopies'],
+    bind: () => [],
+    shape: 'row',
+  },
+  // Take it all out (R15 step 5): what you've read, played and watched, and when; newest first.
+  'takeout.history': {
+    sql: `SELECT i.Title AS title, i.Section AS section, i.Kind AS kind, s.Name AS source, i.URL AS url, i.ReadAt AS readAt, i.Progress AS progress, i.FavoritedAt AS favoritedAt
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID WHERE i.ReadAt IS NOT NULL AND NOT i.InTrash ORDER BY i.ReadAt DESC, i.ID DESC`,
+    tables: ['Items', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Events you're going to, or might, for Take it all out's calendar file: each date (a repeating one's every date), or the event's own when its dates aren't worked out yet.
+  'takeout.events': {
+    sql: `SELECT i.Key AS key, i.Title AS title, coalesce(d.StartsAt, e.StartsAt) AS startsAt, CASE WHEN d.ItemID IS NULL THEN e.EndsAt ELSE d.EndsAt END AS endsAt, e.IsAllDay AS allDay,
+        e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, i.URL AS url
+      FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN EventDates d ON d.ItemID = i.ID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND e.Going IN ('Going', 'Maybe') AND coalesce(d.StartsAt, e.StartsAt) IS NOT NULL ORDER BY 3, i.ID`,
+    tables: ['Items', 'EventDetails', 'EventDates'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Episodes kept on this device, for Take it all out's downloads.
+  'takeout.audio': {
+    sql: `SELECT i.Title AS title, s.Name AS show, o.Path AS path, o.ContentType AS type, o.Bytes AS bytes FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
+      LEFT JOIN Sources s ON s.ID = i.SourceID WHERE o.Kind = 'Audio' AND o.Status = 'Done' AND o.Path IS NOT NULL AND NOT i.InTrash ORDER BY s.Name, i.PublishedAt`,
+    tables: ['OfflineCopies', 'Items', 'Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'tasks.export': {
     sql: `SELECT t.Key AS key, t.Title AS title, t.Notes AS notes, t.Status AS status, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.Priority AS priority,
         t.EstimateMinutes AS estimate, p.Name AS project, t.ProjectSection AS section, t.RepeatRule AS repeat, t.CompletedAt AS completedAt, t.CreatedAt AS createdAt,

@@ -17,9 +17,9 @@ const fold = (line) => { const out = []; let rest = line; while (rest.length > 7
 const whereOf = (/** @type {Exported} */ e) => [e.place, e.address].filter(Boolean).join(', ') || e.onlineUrl || '';
 const endOf = (/** @type {Exported} */ e) => (e.endsAt && e.endsAt > e.startsAt ? e.endsAt : e.startsAt + (e.allDay ? DAY : 3_600_000));
 
-/** The event as a calendar file. @param {Exported} e @param {number} [now] */
-export function icsFor(e, now = Date.now()) {
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Seymour//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+/** The event's lines in a calendar file. @param {Exported} e @param {number} now */
+function vevent(e, now) {
+  const lines = ['BEGIN:VEVENT',
     `UID:${e.key}-${e.startsAt}@seymourfeeds.com`, `DTSTAMP:${utc(now)}`,
     e.allDay ? `DTSTART;VALUE=DATE:${date(e.startsAt)}` : `DTSTART:${utc(e.startsAt)}`,
     e.allDay ? `DTEND;VALUE=DATE:${date(endOf(e))}` : `DTEND:${utc(endOf(e))}`,
@@ -29,8 +29,20 @@ export function icsFor(e, now = Date.now()) {
   if (words) lines.push(`DESCRIPTION:${esc(words)}`);
   if (e.url) lines.push(`URL:${e.url}`);
   for (const m of e.reminders ?? []) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.title)}`, `TRIGGER:-PT${Math.max(0, Math.round(m))}M`, 'END:VALARM');
-  lines.push('END:VEVENT', 'END:VCALENDAR');
-  return `${lines.map(fold).join('\r\n')}\r\n`;
+  lines.push('END:VEVENT');
+  return lines;
+}
+
+const HEAD = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Seymour//Events//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+
+/** The event as a calendar file. @param {Exported} e @param {number} [now] */
+export function icsFor(e, now = Date.now()) {
+  return `${[...HEAD, ...vevent(e, now), 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
+}
+
+/** Many events as one calendar file (Take it all out's events.ics), each date of a repeating one its own event. @param {Exported[]} events @param {number} [now] */
+export function calendarFile(events, now = Date.now()) {
+  return `${[...HEAD, 'X-WR-CALNAME:Seymour', ...events.flatMap((e) => vevent(e, now)), 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
 }
 
 /** Google Calendar's add-event page. @param {Exported} e */
