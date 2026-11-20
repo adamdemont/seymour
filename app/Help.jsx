@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { route } from './router.js';
 import { Icon } from './Icon.jsx';
+import { feedbackHref, installed } from '@core/feedback.js';
 
 export const helpOpen = signal(false);
 
@@ -62,6 +63,7 @@ export function HelpSheet() {
           <h3 class="fr-label" id="fr-help-here">{t('frame.help.here')}</h3>
           <p>{ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
           <p><a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a></p>
+          <p><a href={feedbackHref({ screen: route.value.path, installed: installed() })}>{t('frame.feedback.send')}</a></p>
         </section>
         <section aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>

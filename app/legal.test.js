@@ -10,7 +10,7 @@ const page = (/** @type {string} */ name) => readFileSync(new URL(`./public/${na
 // back with that screen (Settings, Connections), which lists them again.
 
 test('the pages carry a date, link each other and the contact address, and run no script', () => {
-  for (const name of ['privacy', 'terms']) {
+  for (const name of ['privacy', 'terms', 'beta']) {
     const html = page(name);
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
     assert.match(html, /href="\/privacy"/);

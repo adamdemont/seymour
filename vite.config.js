@@ -11,7 +11,7 @@ export default defineConfig({
   root: 'app',
   publicDir: 'public',
   plugins: [preact()],
-  define: { __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0') },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version ?? '0.0.0'), __BUILT_AT__: JSON.stringify(Date.now()) },
   resolve: {
     alias: {
       '@core': new URL('./core', import.meta.url).pathname,
