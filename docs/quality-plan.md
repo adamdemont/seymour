@@ -122,6 +122,10 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
 - **A flaky browser test:** "Add for Events" (a calendar file adding 2 events) timed out
   once on main after #242 and passed on the rerun and on every run before. To look into
   with the device matrix (step 6).
+- **The first download is growing with the catalog** (R15 step 5): 233.5 KB of the 250 KB
+  budget, up 4 KB with the Switching from… guides and Take it all out's words, which are
+  in the one English catalog every screen loads. Proposed: long help text (the guides,
+  the README's words) in a catalog part of its own, loaded with the screen that shows it.
 
 ## Waiting on Adam
 

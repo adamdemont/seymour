@@ -9,6 +9,7 @@ import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { Icon } from './Icon.jsx';
+import { SwitchingButton, SwitchingSheet } from './Switching.jsx';
 import { say } from './toast.jsx';
 import { navigate } from './router.js';
 import { useQuery } from './library.js';
@@ -39,7 +40,9 @@ export function DropZone() {
         </span>
         <input type="file" class="sy-visually-hidden" onChange={(e) => { const input = /** @type {HTMLInputElement} */ (e.currentTarget); take(input.files); input.value = ''; }} />
       </label>
+      <div class="fr-toolbar"><SwitchingButton /></div>
       <ImportSheet />
+      <SwitchingSheet />
     </>
   );
 }

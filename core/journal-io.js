@@ -173,7 +173,8 @@ function fromNote(name, text, modified) {
   const named = /^(\d{4})[-_.](\d{2})[-_.](\d{2})(?:\s*[-–—·,]?\s*(.*))?$/.exec(base);
   const said = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fields.date ?? fields.day ?? ''));
   const made = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fields.created ?? fields.updated ?? ''));
-  const tags = [fields.tags, fields.tag].flat().flatMap((x) => (typeof x === 'string' ? x.split(/[,\s]+/) : [])).map((x) => x.replace(/^#/, '')).filter(Boolean);
+  // A list keeps each tag whole (a tag can have a space in it); a plain value is tags apart by commas or spaces.
+  const tags = [fields.tags, fields.tag].flatMap((x) => (Array.isArray(x) ? x : typeof x === 'string' ? x.split(/[,\s]+/) : [])).map((x) => String(x).trim().replace(/^#/, '')).filter(Boolean);
   const photos = (body.match(/!\[\[[^\]]+\.(png|jpe?g|gif|webp|heic)\]\]|!\[[^\]]*\]\([^)]+\.(png|jpe?g|gif|webp|heic)\)/gi) ?? []).length;
   const words = body.trim();
   if (!words) return null;

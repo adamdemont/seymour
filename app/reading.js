@@ -135,7 +135,7 @@ export function exportArticle(about, text, moments, as, words) {
   return [`# ${about.title}`, '', byline, about.url ? `<${about.url}>` : '', '', body, marks.length ? `\n\n## ${words.highlights}\n\n${hl}` : ''].join('\n').trim() + '\n';
 }
 
-/** Offers a file to save. @param {string} name @param {string} text @param {string} type */
+/** Offers a file to save: text, or a Blob made already (a zip). @param {string} name @param {string | Blob} text @param {string} type */
 export function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
@@ -144,7 +144,7 @@ export function download(name, text, type) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000); // a big zip takes a moment to start saving
 }
 
 /** A file name from a title. */

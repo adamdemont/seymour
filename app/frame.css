@@ -1090,6 +1090,12 @@ button.fr-link { min-height: 24px; }
 .fr-drop { display: flex; gap: 14px; align-items: center; padding: 18px 16px; border: 2px dashed var(--rule-strong, var(--muted)); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; margin: 4px 0 12px; }
 .fr-drop:hover, .fr-drop.is-over, .fr-drop:focus-within { border-color: var(--accent); }
 .fr-drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-sw-apps { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.fr-sw-steps { margin: 0 0 12px; padding-left: 1.3em; line-height: 1.55; display: grid; gap: 4px; }
+.fr-out-parts { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
+.fr-out-parts li { display: grid; gap: 1px; }
+.fr-out-parts code { font: 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace; }
+.fr-out-media { gap: 10px; justify-content: flex-start; }
 .fr-drop__icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
 .fr-drop__text { display: grid; gap: 4px; }
 .fr-drop__title { font-weight: 600; }
