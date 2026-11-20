@@ -81,6 +81,9 @@ const FOLDERS = ['devices', 'logs', 'snapshots'];
  * @property {(path: string) => Promise<void>} remove
  * @property {(path: string, pieces: Pieces, size: number, options?: { ifAbsent?: boolean }) => Promise<void>} [writePieces]
  *   a large file from its pieces, `size` bytes in all, holding at most a chunk at a time
+ * @property {(path: string) => Promise<string>} [share]
+ *   a link anyone can open the file with, giving the file itself (calendar feeds, R15 step 6),
+ *   where the cloud can make one: Google Drive, Dropbox and Box
  */
 
 /**

@@ -412,6 +412,8 @@ export class Library {
   importUndo(/** @type {number} */ id) { return this.request('importUndo', { id }, { write: true }); }
   /** Deletes the library's files from the cloud it syncs with: every other device stops too. */
   syncDeleteFolder() { return this.request('syncDeleteFolder', {}, { write: true }); }
+  /** Calendar feeds (R15 step 6): their files written to the cloud folder, links made when asked, or taken away. */
+  calendarFeeds(/** @type {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} */ o) { return this.request('calendarFeeds', o, { write: true }); }
   /** Clears what came from syncing, keeping what was made here and not yet sent; once disconnected. */
   clearSynced() { return this.request('clearSynced', {}, { write: true }); }
   /** Clears the whole library from this device (the page clears the rest and reloads). */

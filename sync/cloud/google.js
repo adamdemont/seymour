@@ -167,6 +167,14 @@ export class GoogleDrive {
     }
     /** @type {import('../folder.js').LibraryFolder} */
     const libraryFolder = {
+      // A calendar feed's link (R15 step 6): the file readable by anyone with its address,
+      // which drive.file allows for a file Seymour made; the address gives the file itself.
+      async share(path) {
+        const id = await locate(path);
+        if (!id) throw new FolderError(`${path} not found`, { status: 404 });
+        await self.json(`${API}/files/${id}/permissions?fields=id`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'anyone', role: 'reader', allowFileDiscovery: false }) });
+        return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
+      },
       async list() {
         // The three folders at once.
         const lists = await Promise.all(FOLDERS.map(async (folder) => {

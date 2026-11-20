@@ -40,9 +40,40 @@ export function icsFor(e, now = Date.now()) {
   return `${[...HEAD, ...vevent(e, now), 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
 }
 
-/** Many events as one calendar file (Take it all out's events.ics), each date of a repeating one its own event. @param {Exported[]} events @param {number} [now] */
-export function calendarFile(events, now = Date.now()) {
-  return `${[...HEAD, 'X-WR-CALNAME:Seymour', ...events.flatMap((e) => vevent(e, now)), 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
+/**
+ * Many events as one calendar file (Take it all out's events.ics, the events feed), each
+ * date of a repeating one its own event.
+ * @param {Exported[]} events @param {number} [now] @param {string} [name] the calendar's name in a calendar app
+ */
+export function calendarFile(events, now = Date.now(), name = 'Seymour') {
+  return `${[...HEAD, `X-WR-CALNAME:${esc(name)}`, ...events.flatMap((e) => vevent(e, now)), 'END:VCALENDAR'].map(fold).join('\r\n')}\r\n`;
+}
+
+/**
+ * Dated tasks as a calendar file (the tasks feed, R15 step 6): each open task with a due
+ * date as an event on that day, or at its time for as long as its estimate (half an hour
+ * when it has none), with its project, its notes and a link back to it. Calendar apps
+ * that subscribe to a link read events, not to-dos, so tasks go in as events.
+ * @param {{ key: string, title: string, dueAt: number, dueHasTime?: number | boolean, estimate?: number | null, project?: string | null, notes?: string | null, status?: string }[]} tasks
+ * @param {{ now?: number, name: string, link: (key: string) => string }} o
+ */
+export function tasksCalendar(tasks, { now = Date.now(), name, link }) {
+  const lines = [...HEAD, `X-WR-CALNAME:${esc(name)}`];
+  for (const x of tasks) {
+    if (x.dueAt == null || x.status === 'Done' || x.status === 'Dropped') continue;
+    const timed = Boolean(x.dueHasTime);
+    const end = timed ? x.dueAt + Math.max(5, x.estimate || 30) * 60_000 : null;
+    const day = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`; };
+    lines.push('BEGIN:VEVENT', `UID:task-${x.key}@seymourfeeds.com`, `DTSTAMP:${utc(now)}`,
+      timed ? `DTSTART:${utc(x.dueAt)}` : `DTSTART;VALUE=DATE:${day(x.dueAt)}`,
+      timed ? `DTEND:${utc(/** @type {number} */ (end))}` : `DTEND;VALUE=DATE:${day(new Date(x.dueAt).setDate(new Date(x.dueAt).getDate() + 1))}`,
+      `SUMMARY:${esc(x.title)}`, 'TRANSP:TRANSPARENT');
+    const words = [x.project ?? '', x.notes ?? '', link(x.key)].filter(Boolean).join('\n\n');
+    if (words) lines.push(`DESCRIPTION:${esc(words)}`);
+    lines.push(`URL:${link(x.key)}`, 'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return `${lines.map(fold).join('\r\n')}\r\n`;
 }
 
 /** Google Calendar's add-event page. @param {Exported} e */

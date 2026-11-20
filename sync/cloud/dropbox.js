@@ -3,7 +3,7 @@
 // a folder there: Apps/Seymour/<library>/...
 
 import { FolderError } from '../folder.js';
-import { requester, problem, conflict, gather, rechunk } from './http.js';
+import { requester, problem, conflict, gather, rechunk, SignedOut } from './http.js';
 
 /** Upload sizes (the tests use small ones). Larger files go up in an upload session, a chunk at a time. */
 export const SIZES = {
@@ -81,6 +81,29 @@ export class Dropbox {
     const refused = (path, text, ifAbsent) => (ifAbsent && /conflict/.test(text) ? conflict(path) : problem(LABEL, 409, text, classify(409, text)));
     /** @type {import('../folder.js').LibraryFolder} */
     const libraryFolder = {
+      // A calendar feed's link (R15 step 6): a public shared link, its raw form giving the
+      // file itself. Making one needs the sharing.write permission, which Seymour asks for
+      // only then; without it, the FolderError's code is 'scope'.
+      async share(path) {
+        const res = await self.request(`${API}/sharing/create_shared_link_with_settings`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: full(path), settings: { requested_visibility: 'public', audience: 'public', access: 'viewer' } }),
+        }, { ok: [400, 401, 409] });
+        const text = await res.text().catch(() => '');
+        if ((res.status === 401 || res.status === 400) && /missing_scope|sharing\.write/.test(text)) throw new FolderError(`${LABEL} needs one more permission to make a link`, { status: 403, code: 'scope' });
+        if (res.status === 401) throw new SignedOut(LABEL);
+        /** @type {any} */ let data = null;
+        try { data = JSON.parse(text); } catch { /* not JSON */ }
+        let url = res.ok ? data?.url : data?.error?.shared_link_already_exists?.metadata?.url;
+        if (!url && res.status === 409 && /shared_link_already_exists/.test(text)) {
+          const { data: links } = await self.rpc('sharing/list_shared_links', { path: full(path), direct_only: true });
+          url = links?.links?.[0]?.url;
+        }
+        if (!url) throw problem(LABEL, res.status, text);
+        const u = new URL(url);
+        u.searchParams.delete('dl');
+        u.searchParams.set('raw', '1');
+        return u.href;
+      },
       async list() {
         // The three folders at once.
         const lists = await Promise.all(FOLDERS.map((folder) => self.listFolder(full(folder))));

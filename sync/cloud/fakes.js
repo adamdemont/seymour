@@ -184,6 +184,12 @@ export class FakeGoogleDrive extends Fake {
       return json({ id: this.add(meta) });
     }
     let m;
+    if ((m = /^\/drive\/v3\/files\/(\w+)\/permissions$/.exec(u.pathname)) && method === 'POST') {
+      const item = this.items.get(m[1]);
+      if (!item) return json({ error: { code: 404, message: 'File not found' } }, 404);
+      item.anyone = req.json().type === 'anyone';
+      return json({ id: 'anyoneWithLink' });
+    }
     if ((m = /^\/drive\/v3\/files\/(\w+)$/.exec(u.pathname))) {
       const item = this.items.get(m[1]);
       if (!item) return json({ error: { code: 404, message: 'File not found' } }, 404);
@@ -304,6 +310,17 @@ export class FakeDropbox extends Fake {
         if (res.status === 200) s.closed = true;
         return res;
       }
+      // Shared links (calendar feeds): refused without sharing.write, which a test takes away with noSharing.
+      case 'sharing/create_shared_link_with_settings': {
+        if (this.noSharing) return json({ error_summary: 'missing_scope/', error: { '.tag': 'missing_scope', required_scope: 'sharing.write' } }, 401);
+        const f = this.files.get(body.path.toLowerCase());
+        if (!f) return json({ error_summary: 'path/not_found/', error: { '.tag': 'path', path: { '.tag': 'not_found' } } }, 409);
+        const url = `https://www.dropbox.com/scl/fi/${encodeURIComponent(f.name)}?rlkey=k${this.files.size}&dl=0`;
+        if (f.link) return json({ error_summary: 'shared_link_already_exists/', error: { '.tag': 'shared_link_already_exists', shared_link_already_exists: { '.tag': 'metadata', metadata: { url: f.link } } } }, 409);
+        f.link = url;
+        return json({ url, name: f.name });
+      }
+      case 'sharing/list_shared_links': return json({ links: [...this.files.entries()].filter(([p, f]) => p === body.path.toLowerCase() && f.link).map(([, f]) => ({ url: f.link })) });
       default: throw new Error(`fake Dropbox: no route ${route}`);
     }
   }
@@ -458,6 +475,12 @@ export class FakeBox extends Fake {
     let m;
     if (u.hostname === 'api.box.com') {
       if (u.pathname === '/2.0/users/me') return json({ type: 'user', id: '9', name: 'Test Person', login: 'test@example.com' });
+      if ((m = /^\/2\.0\/files\/(\w+)$/.exec(u.pathname)) && method === 'PUT' && u.searchParams.get('fields') === 'shared_link') {
+        const item = this.items.get(m[1]);
+        if (!item) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
+        item.shared = req.json().shared_link;
+        return json({ type: 'file', id: m[1], shared_link: { url: `https://app.box.com/s/x${m[1]}`, download_url: `https://app.box.com/shared/static/x${m[1]}.ics`, access: 'open' } });
+      }
       if ((m = /^\/2\.0\/folders\/(\w+)\/items$/.exec(u.pathname))) {
         if (!this.items.has(m[1]) || this.items.get(m[1]).type !== 'folder') return json({ type: 'error', status: 404, code: 'not_found' }, 404);
         if (u.searchParams.get('usemarker') !== 'true') throw new Error('fake Box: use marker paging');

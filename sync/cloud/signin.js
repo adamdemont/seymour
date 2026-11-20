@@ -136,10 +136,11 @@ export async function challengeFor(verifier) {
  * The provider's sign-in address for a library; the page goes there. Throws if the relay
  * says this provider isn't set up.
  * @param {string} kind
- * @param {{ library: string, config: any }} options config: the relay's /api/config
+ * @param {{ library: string, config: any, more?: 'sharing' }} options config: the relay's /api/config; more: a permission
+ *   beyond syncing's, asked for when it's first needed (Dropbox's sharing.write, for a calendar feed's link), with the ones already given
  * @param {Partial<Env>} [env]
  */
-export async function startSignIn(kind, { library, config }, env = {}) {
+export async function startSignIn(kind, { library, config, more }, env = {}) {
   const e = use(env);
   const cloud = CLOUDS[kind];
   const cfg = config?.[kind];
@@ -151,6 +152,7 @@ export async function startSignIn(kind, { library, config }, env = {}) {
   const url = new URL(cloud.authorize);
   /** @type {Record<string, string>} */ const params = { ...cloud.params(cfg), response_type: 'code', redirect_uri: e.origin + RETURN_PATH, state };
   if (verifier) Object.assign(params, { code_challenge: await challengeFor(verifier), code_challenge_method: 'S256' });
+  if (more === 'sharing' && kind === 'dropbox') Object.assign(params, { scope: 'sharing.write', include_granted_scopes: 'user' });
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   return url.href;
 }

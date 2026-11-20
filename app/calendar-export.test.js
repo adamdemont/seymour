@@ -28,3 +28,17 @@ test('an all-day event is a date; the links carry the times; directions name the
   assert.equal(directionsLink({ lat: 37.8, lon: -122.4 }), 'https://www.google.com/maps/search/?api=1&query=37.8%2C-122.4');
   assert.equal(directionsLink({}), null);
 });
+
+test('dated tasks as a calendar file: all-day on their day, timed for their estimate, done ones left out, each linking back', async () => {
+  const { tasksCalendar } = await import('./calendar-export.js');
+  const ics = tasksCalendar([
+    { key: 't1', title: 'Renew the passport', dueAt: new Date(2026, 10, 30).getTime(), dueHasTime: 0, project: 'Errands', notes: 'Photos first' },
+    { key: 't2', title: 'Call the bank', dueAt: Date.UTC(2026, 10, 21, 15, 0), dueHasTime: 1, estimate: 45 },
+    { key: 't3', title: 'Done already', dueAt: Date.UTC(2026, 10, 21, 15, 0), status: 'Done' },
+  ], { now: Date.UTC(2026, 10, 20), name: 'Seymour tasks', link: (k) => `https://seymourfeeds.com/tasks/${k}` });
+  assert.match(ics, /X-WR-CALNAME:Seymour tasks\r\n/);
+  assert.match(ics, /UID:task-t1@seymourfeeds\.com\r\nDTSTAMP:20261120T000000Z\r\nDTSTART;VALUE=DATE:20261130\r\nDTEND;VALUE=DATE:20261201\r\nSUMMARY:Renew the passport/);
+  assert.match(ics, /DESCRIPTION:Errands\\n\\nPhotos first\\n\\nhttps:\/\/seymourfeeds\.com\/tasks\/t1/);
+  assert.match(ics, /DTSTART:20261121T150000Z\r\nDTEND:20261121T154500Z\r\nSUMMARY:Call the bank/);
+  assert.doesNotMatch(ics, /Done already/);
+});

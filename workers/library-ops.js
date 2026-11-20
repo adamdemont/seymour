@@ -1505,6 +1505,38 @@ export class LibraryOps {
     }
   }
 
+  /* ------------------------------------------------------------------ calendar feeds (R15 step 6) */
+
+  /**
+   * Calendar feeds: the page's calendar files written to calendar/ in the library's folder
+   * (beside the library's own files, which syncing never lists, so it never touches these),
+   * and, when asked, each one's link from the cloud, which anyone with it can open. They
+   * aren't encrypted, even in a library with a passphrase: a calendar app has to read them.
+   * Taking one away deletes its file, which ends its link. One at a time with syncing.
+   * @param {import('../sync/folder.js').Place | null} place
+   * @param {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} o
+   */
+  async calendarFeeds(place, { write = [], share = false, remove = [] }) {
+    const ok = (/** @type {string} */ n) => /^[a-z][a-z-]{0,40}\.ics$/.test(n);
+    return this.withLibrary(place, async (folder) => {
+      /** @type {Record<string, string>} */ const links = {};
+      // A cloud that can't make a link gets nothing written to it.
+      if (share && typeof folder.share !== 'function') return { applied: false, tables: [], error: { code: 'unsupported', detail: '' } };
+      const enc = new TextEncoder();
+      for (const f of write.filter((x) => ok(x.name))) await folder.write(`calendar/${f.name}`, enc.encode(String(f.text)));
+      for (const n of remove.filter(ok)) await folder.remove(`calendar/${n}`);
+      if (share && folder.share) {
+        for (const f of write.filter((x) => ok(x.name))) {
+          try { links[f.name] = await folder.share(`calendar/${f.name}`); } catch (e) {
+            if (/** @type {any} */ (e)?.code === 'scope') return { applied: false, tables: [], error: { code: 'scope', detail: String(/** @type {any} */ (e).message) } };
+            throw e;
+          }
+        }
+      }
+      return { applied: true, tables: [], links };
+    });
+  }
+
   /** @param {any} config @param {boolean} locked @param {string} keyId */
   connectedLocked(config, locked, keyId) {
     this.tx(() => {

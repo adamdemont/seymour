@@ -158,3 +158,30 @@ drop zone, the preview and Undo.
   and Windows apps can make an empty zip; Daylio's CSV export is free. Todoist's reader
   now keeps a project's sections and reads a backup's zip (each project's file, its
   number left off its name).
+- **Step 6** (November 20, built; waiting on Adam's review before it's merged, since it
+  asks a cloud for a new permission and changes the privacy policy and terms): **Calendar
+  feeds**, in Settings → Import and export → Take things out. Two feeds, Dated tasks
+  (each open task with a due date, as an event on its day or at its time for its
+  estimate, linking back to the task: calendar apps that subscribe read events, not
+  to-dos) and Events you're going to (Going or Maybe, each date of one that repeats).
+  Turning one on writes its calendar file to calendar/ in the library's cloud folder
+  (beside the library's own folders, which syncing never lists) and asks the cloud for a
+  link, shown with Copy and Add to Google Calendar, Apple Calendar (webcal) and Outlook.
+  After each sync, a feed that's on is written again when what's in it changed (on any
+  device; the time it was written left out of the comparison), and one turned off on
+  another device is deleted. Turning a feed off deletes its file, which ends its link. The
+  links, checked against each provider's documentation: **Google Drive** makes the file
+  readable by anyone with the link (permissions.create, type anyone, which drive.file
+  allows for a file Seymour made) and the link is the file's download address;
+  **Dropbox** makes a public shared link (sharing/create_shared_link_with_settings, its
+  raw form giving the file itself), which needs **sharing.write**: the first time, Seymour
+  signs in to Dropbox again asking for that one permission with the ones already given,
+  and Dropbox's app console needs it ticked first (docs/api-access.md); **Box** makes an
+  open shared link that allows downloads, whose download address is the file; **OneDrive**
+  can't, since createLink needs Files.ReadWrite (all of a person's files) and Seymour has
+  the app folder only, so it's not offered there, nor for a folder on this computer: those,
+  and a library that doesn't sync, get a calendar file to download, which doesn't update.
+  A feed isn't encrypted, even with a passphrase; the sheet, the privacy policy and the
+  terms say anyone with a link can read it. To check on devices (checkpoint 13): that
+  Google Calendar, Apple Calendar and Outlook each subscribe to a Drive, Dropbox and Box
+  link (Drive's download address is the one most likely to need another form).

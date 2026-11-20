@@ -13,11 +13,13 @@ export const DEFAULTS = {
   'panel.childOrder': {},
   'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
   'device.shared': null, // Settings, Sync and devices → Copy to my other devices: one device's own settings and layouts, { values, from, at }, taken once by each other device
+  'calendar.feeds': null, // Settings, Import and export → Calendar feeds: each feed that's on, by name ('tasks', 'events'), with the link the cloud made for it
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
   'panel.tab': 'sections',
   'panel.width': 260,
+  'calendar.written': {}, // the calendar feeds as this device last wrote them (a hash of each), so a sync writes one again only when it changed
   'panel.folds': {}, // what you folded or opened: a section, a category, a source group
   'attention.snoozed': {}, // Needs attention: a source's key → snoozed until; its health is this device's, so is this
   'articles.view': 'auto', // Articles: table or rows on this device; auto = a table on a wide screen, rows on a phone
