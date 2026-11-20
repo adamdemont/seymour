@@ -1,0 +1,69 @@
+// The catalog's parts (docs/architecture.md, "No words in components"): long words only a
+// few screens show, such as every setting's help, the Switching from… guides and the
+// takeout's README, are files of their own that load with the screens that show them, so
+// the first download keeps to its budget (docs/quality-plan.md, Found). A screen names the
+// parts it needs (lazyScreen in app/lazy.js); a sheet or a job that can start elsewhere
+// asks for them itself (useWords, wordsFor). The code rules check that every file using a
+// part's words names that part (scripts/rules.test.js).
+
+import { useEffect, useState } from 'preact/hooks';
+import { addWords, getLocale } from '@core/catalog.js';
+import { PARTS } from './catalog/parts.js';
+
+export { PARTS };
+
+/** @typedef {keyof typeof PARTS} Part */
+
+/** @type {Record<string, Record<Part, () => Promise<{ default: Record<string, any> }>>>} */
+const FILES = {
+  'en-US': {
+    switching: () => import('./catalog/en-switching.js'),
+    takeout: () => import('./catalog/en-takeout.js'),
+    imports: () => import('./catalog/en-imports.js'),
+    settings: () => import('./catalog/en-settings.js'),
+  },
+};
+
+/** @type {Map<string, Promise<void>>} */
+const loading = new Map();
+/** @type {Set<string>} */
+const loaded = new Set();
+const id = (/** @type {Part} */ part) => `${getLocale()}:${part}`;
+
+/** Loads a part of the catalog for the words' language, once. @param {Part} part */
+export function wordsFor(part) {
+  const key = id(part);
+  let p = loading.get(key);
+  if (!p) {
+    const load = (FILES[getLocale()] ?? FILES['en-US'])[part];
+    p = load().then((m) => { addWords(m.default); loaded.add(key); });
+    p.catch(() => loading.delete(key)); // tried again next time, after a failed load (offline before it was kept)
+    loading.set(key, p);
+  }
+  return p;
+}
+
+/** Whether the parts are in already. @param {Part[]} parts */
+export const haveWords = (parts) => parts.every((p) => loaded.has(id(p)));
+
+/**
+ * For a component that shows a part's words: true once they're in. Until then it draws
+ * nothing (or a busy box), which is rarely seen, since the parts load soon after the app
+ * opens (preloadWords) and with the screens that show them.
+ * @param {...Part} parts
+ */
+export function useWords(...parts) {
+  const [ready, setReady] = useState(() => haveWords(parts));
+  useEffect(() => {
+    if (ready) return;
+    let on = true;
+    Promise.all(parts.map(wordsFor)).then(() => { if (on) setReady(true); }).catch((e) => console.error('Loading words', e));
+    return () => { on = false; };
+  }, [ready]);
+  return ready;
+}
+
+/** Loads every part while the app is idle, soon after it opens (app/lazy.js). */
+export function preloadWords() {
+  for (const p of /** @type {Part[]} */ (Object.keys(PARTS))) wordsFor(p).catch(() => {});
+}

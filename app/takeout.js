@@ -5,6 +5,7 @@
 // Downloaded episodes come along only when asked; sign-ins and passwords never do.
 
 import { t } from '@core/catalog.js';
+import { wordsFor } from './words.js';
 import { tasksCsv, tasksJson, tasksMarkdown } from '@core/task-io.js';
 import { notesMarkdown, bookmarksHtml } from '@core/saved-io.js';
 import { journalFile, historyCsv, readmeHtml, safeName, uniqueNames } from '@core/takeout.js';
@@ -24,6 +25,7 @@ const EXT = /** @type {Record<string, string>} */ ({ 'audio/mpeg': 'mp3', 'audio
  * @returns {Promise<{ blob: Blob, name: string }>}
  */
 export async function takeAllOut({ media, onStep = () => {} }) {
+  await wordsFor('takeout');
   const now = Date.now();
   const origin = location.origin;
   /** @type {import('@core/zip-write.js').ZipEntry[]} */ const files = [];

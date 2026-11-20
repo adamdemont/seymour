@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { useWords } from './words.js';
 import { Icon } from './Icon.jsx';
 import { importing } from './ImportSheet.jsx';
 import { GUIDES, guide } from './switching.js';
@@ -12,12 +13,22 @@ import { GUIDES, guide } from './switching.js';
 /** The sheet: null closed, 'list' the apps, or one app's guide by its id. */
 export const switching = signal(/** @type {string | null} */ (null));
 
-/** Opens the sheet. */
+/** Drawn once its words are in (app/words.js). */
 export function SwitchingButton() {
+  return useWords('switching') ? <SwitchingButtonHere /> : null;
+}
+
+/** Opens the sheet. */
+function SwitchingButtonHere() {
   return <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { switching.value = 'list'; }}>{t('frame.sw.open')}</button>;
 }
 
+/** Drawn once its words are in (app/words.js). */
 export function SwitchingSheet() {
+  return useWords('switching') ? <SwitchingSheetHere /> : null;
+}
+
+function SwitchingSheetHere() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   /** Closes this sheet made itself, whose close events come late (as the import sheet's do). */
   const closing = useRef(0);

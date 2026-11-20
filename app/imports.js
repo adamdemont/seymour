@@ -8,6 +8,7 @@
 // Movies and shows, which match each title first.
 
 import { t } from '@core/catalog.js';
+import { wordsFor } from './words.js';
 import { readTaskExport, readTaskFiles } from '@core/task-io.js';
 import { readZip, isZip } from '@core/zip.js';
 import { readJournalFiles } from '@core/journal-io.js';
@@ -433,6 +434,7 @@ async function zipPlan(file) {
  * @param {File} file @returns {Promise<Plan | null>}
  */
 export async function readAny(file) {
+  await wordsFor('imports');
   const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
   if (/\.seymour$/i.test(file.name) || String.fromCharCode(...head) === 'SEY1') {
     return { reader: 'backup', app: 'Seymour', kind: t('frame.imp.kind.backup'), lands: [], history: [], dupes: 0, sample: [], handoff: 'backup' };
@@ -470,6 +472,7 @@ export async function readAny(file) {
 
 /** Brings a plan in, with the parts left out as asked. @param {Plan} plan @param {Record<string, boolean>} off @param {string} file */
 export async function bringIn(plan, off, file) {
+  await wordsFor('imports');
   if (!plan.build) return null;
   const { changes, what } = await plan.build(off);
   const r = await library.importRun({ app: plan.app, what, file, changes });

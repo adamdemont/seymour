@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, num } from '@core/catalog.js';
+import { useWords } from './words.js';
 import { Icon } from './Icon.jsx';
 import { download } from './reading.js';
 import { library } from './library.js';
@@ -20,7 +21,12 @@ const PARTS = /** @type {[string, string, string | null][]} */ ([
   ['tasks.csv · tasks.json', 'tasksCsv', 'tasks'], ['projects/', 'projects', null], ['events.ics', 'events', 'events'], ['favorites.html', 'favorites', 'favorites'], ['history.csv', 'history', 'history'],
 ]);
 
+/** Drawn once its words are in (app/words.js). */
 export function TakeoutSheet() {
+  return useWords('takeout') ? <TakeoutSheetHere /> : null;
+}
+
+function TakeoutSheetHere() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   const closing = useRef(0);
   const open = takingOut.value;

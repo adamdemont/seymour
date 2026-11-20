@@ -2,7 +2,8 @@
 // core/ and workers/ on every pull request:
 //   1. no raw HTML outside the item component (the only Trusted Types sink);
 //   2. no words in components: text in JSX comes from the catalog, never typed inline;
-//   3. every catalog key a component uses exists, and every key in the catalog is used.
+//   3. every catalog key a component uses exists, and every key in the catalog is used;
+//   4. a file that shows the words of one of the catalog's parts (app/words.js) loads it.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,8 +11,10 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import en from '../app/catalog/en.js';
+import { PARTS } from '../app/catalog/parts.js';
 
-const catalogWords = en;
+const parts = Object.fromEntries(await Promise.all(Object.keys(PARTS).map(async (p) => [p, (await import(`../app/catalog/en-${p}.js`)).default])));
+const catalogWords = Object.assign({}, en, ...Object.values(parts));
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const CODE = ['app', 'core', 'workers'];
@@ -58,4 +61,23 @@ test('every catalog key used exists, and every key in the catalog is used', () =
   const prefixes = dynamic.map(([, k]) => k.split('${')[0]);
   const unused = [...keys].filter((k) => !used.has(k) && !prefixes.some((p) => k.startsWith(p)));
   assert.deepEqual(unused, [], 'in the catalog but never used');
+});
+
+test("the catalog's parts hold only their own words, and every file that shows them loads them", () => {
+  for (const [part, words] of Object.entries(parts)) {
+    const prefix = PARTS[/** @type {keyof typeof PARTS} */ (part)];
+    assert.deepEqual(Object.keys(words).filter((k) => !k.startsWith(prefix)), [], `en-${part}.js holds only ${prefix} keys`);
+    assert.deepEqual(Object.keys(en).filter((k) => k.startsWith(prefix)), [], `${prefix} keys are in en-${part}.js, not en.js`);
+  }
+  const missing = [];
+  for (const [rel, text] of sources) {
+    if (rel === 'app/words.js' || rel.startsWith('app/catalog/')) continue;
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+    for (const [part, prefix] of Object.entries(PARTS)) {
+      if (!code.includes(prefix)) continue;
+      const loads = new RegExp(`(useWords|wordsFor)\\([^)]*'${part}'`).test(code);
+      if (!loads) missing.push(`${rel}: shows ${prefix} words without loading '${part}'`);
+    }
+  }
+  assert.deepEqual(missing, []);
 });
