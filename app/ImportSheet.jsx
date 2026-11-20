@@ -21,7 +21,7 @@ export const importing = signal(/** @type {File | null} */ (null));
 export const restoreWith = signal(/** @type {File | null} */ (null));
 
 /** Where an import's things are, to open after. */
-const GO = /** @type {Record<string, string>} */ ({ opml: '/following', tasks: '/tasks', links: '/saved', history: '/podcasts' });
+const GO = /** @type {Record<string, string>} */ ({ opml: '/following', tasks: '/tasks', links: '/saved', history: '/podcasts', journal: '/journal' });
 
 /** Drop an export file here, or choose one. */
 export function DropZone() {

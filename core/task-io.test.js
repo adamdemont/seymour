@@ -167,3 +167,7 @@ test('a zip inside a zip is read, as Notion splits a big export into parts', asy
   const parts = readZip(await files[0].bytes());
   assert.equal(await parts[0].text(), 'Name,Done\nShip it,Yes\n');
 });
+
+test('a zip entry says when it was last changed', () => {
+  assert.equal(readZip(zipOf({ 'a.md': 'x' }))[0].modified, new Date(2026, 10, 1, 9, 0).getTime());
+});

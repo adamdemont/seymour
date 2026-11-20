@@ -4821,6 +4821,58 @@ test('Tasks from other apps: a Trello board, its lists as sections and its archi
   await context.close();
 });
 
+test('Journals from other apps: Day One\'s zip with its photos named for later, the same zip again all here already; Daylio\'s CSV with its mood-only days left out; an Obsidian vault\'s daily notes from the Journal\'s own Import (R15)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
+  await page.waitForSelector('text=Nothing brought in yet.');
+  const entries = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('journal.export', {}).then((/** @type {any[]} */ r) => r.map((e) => ({ date: e.date, title: e.title, body: e.body, tags: JSON.parse(e.tags) }))));
+  const dayOne = Buffer.from(zipOf({ 'Journal.json': JSON.stringify({ metadata: { version: '1.0' }, entries: [
+    { uuid: 'A1', creationDate: '2026-11-20T03:30:00Z', timeZone: 'America/New_York', tags: ['family'], starred: true, text: '# Story time\n\nThe kids loved it\\. ![](dayone-moment://AB12)', photos: [{ md5: 'ab12', type: 'jpeg' }] },
+    { uuid: 'A2', creationDate: '2026-11-14T15:00:00Z', timeZone: 'America/New_York', text: 'Cold, worth it.' }] }), 'photos/ab12.jpeg': 'not really a photo' }));
+  await page.setInputFiles('.fr-drop input', { name: '11-20-2026_3-30-AM-export.zip', mimeType: 'application/zip', buffer: dayOne });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Day One")');
+  const sheet = await page.locator('dialog[open]').innerText();
+  assert.match(sheet, /Found: Day One’s JSON export[\s\S]*2 · Journal[\s\S]*2 · Tags[\s\S]*1 photo stays behind for now/);
+  assert.deepEqual(await axeFinds(page, 'the journal preview'), []);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 2 entries.")');
+  await page.locator('dialog[open] button', { hasText: 'Open Journal' }).waitFor();
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const one = (await entries()).find((e) => e.title === 'Story time');
+  assert.deepEqual([one?.date, one?.body, one?.tags.sort()], ['2026-11-19', 'The kids loved it.', ['Starred', 'family']]);
+  await page.setInputFiles('.fr-drop input', { name: 'again.zip', mimeType: 'application/zip', buffer: dayOne });
+  await page.waitForSelector('dialog[open] :text("2 are here already and are skipped")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+
+  // Daylio: the day with words comes in; the mood-only day is left out this time.
+  await page.setInputFiles('.fr-drop input', { name: 'daylio_export_2026_11_19.csv', mimeType: 'text/csv', buffer: Buffer.from('full_date,date,weekday,time,mood,activities,note_title,note\n'
+    + '2026-11-18,November 18,Wednesday,9:26 PM,good,friends | good meal,Dinner out,Tacos with Sam\n2026-11-17,November 17,Tuesday,8:00 AM,meh,work,,\n') });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Daylio")');
+  assert.match(await page.locator('dialog[open]').innerText(), /1 · Journal[\s\S]*1 · Mood check-ins[\s\S]*Bring[\s\S]*Each mood opens its entry/);
+  await page.locator('dialog[open] li', { hasText: 'Mood check-ins' }).locator('button').click();
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 1 entry.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const dinner = (await entries()).find((e) => e.title === 'Dinner out');
+  assert.deepEqual([dinner?.date, dinner?.body, dinner?.tags.sort()], ['2026-11-18', 'Mood: good\n\nTacos with Sam', ['friends', 'good meal']]);
+  assert.equal((await entries()).some((e) => e.body === 'Mood: meh'), false);
+
+  // An Obsidian vault from the Journal's own Import: daily notes in, other notes left out unless brought.
+  await page.evaluate(() => { history.pushState(null, '', '/journal'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('summary', { hasText: 'Export and import' }).click();
+  await page.setInputFiles('details[open] input[type="file"]', { name: 'Vault.zip', mimeType: 'application/zip', buffer: Buffer.from(zipOf({
+    'Vault/Daily/2026-11-16.md': '---\ntags: [garden]\n---\nPlanted garlic.', 'Vault/Ideas/Bread.md': '# Bread\nMore water.', 'Vault/.obsidian/app.json': '{}' })) });
+  await page.waitForSelector('dialog[open] h2:has-text("Bring in from Markdown notes")');
+  assert.match(await page.locator('dialog[open]').innerText(), /1 · Journal[\s\S]*1 · Other notes[\s\S]*Leave out/);
+  await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
+  await page.waitForSelector('dialog[open] :text("Brought in 1 entry.")');
+  await page.locator('dialog[open] .fr-iconbtn').click();
+  const after = await entries();
+  assert.ok(after.some((e) => e.date === '2026-11-16' && e.body === 'Planted garlic.' && e.tags.includes('garden')));
+  assert.equal(after.some((e) => /More water/.test(e.body)), false, 'the note that isn’t a daily note stayed out');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('History from other apps: Overcast\'s shows with what you played and where you stopped, AntennaPod\'s queue as Up next, Inoreader\'s starred articles with their text (R15)', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
   const drop = (/** @type {string} */ name, /** @type {Buffer} */ buffer, type = 'application/octet-stream') => page.setInputFiles('.fr-drop input', { name, mimeType: type, buffer });

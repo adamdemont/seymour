@@ -119,3 +119,19 @@ drop zone, the preview and Undo.
   for lists and boards. That CSV comes in through the plain-table reader (a title column,
   and a completion date when it has one); its exact columns aren't documented, so the
   reader is checked against a real file when one can be had.
+- **Step 4** (November 20): journals from Day One (its JSON export's zip: each entry on
+  the day it was written in its own time zone, a first-line heading as its title, tags,
+  Starred as a tag, its place at the end; with more than one journal, each entry tagged
+  with its journal's name), Journey (its zip, an entry a JSON file: HTML text as Markdown,
+  tags, its place), Daylio (its CSV: the mood opens each entry, activities become tags;
+  days with a mood and no words are an option, brought by default) and a folder of
+  Markdown notes as a zip (Obsidian's daily notes and the like: a note named for its day,
+  or whose front matter gives its date, is a daily note; any other note is an option,
+  left out unless brought, dated by its front matter or the file's own date). Each comes
+  in Final, with the time it was written as when it was made. An entry here already (the
+  same day, title and opening words) is skipped and counted. Photos are counted in the
+  preview, which says they come later; Day One's photo references are taken out of the
+  text. The Journal's Export menu is now Export and import, with Import from another app.
+  Day One's Plain Text export isn't read (it has no dates Seymour can rely on): its JSON
+  export is the one to use, and Day One says the web and Windows apps can make an empty
+  JSON zip, so the Switching from… guide (step 5) points to the phone or Mac app.

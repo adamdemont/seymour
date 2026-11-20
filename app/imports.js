@@ -10,6 +10,7 @@
 import { t } from '@core/catalog.js';
 import { readTaskExport, readTaskFiles } from '@core/task-io.js';
 import { readZip, isZip } from '@core/zip.js';
+import { readJournalFiles } from '@core/journal-io.js';
 import { readSavedExport } from '@core/saved-io.js';
 import { readWatchHistory } from '@core/watch-import.js';
 import { importOpml, sectionOf } from '@db/v2/opml.js';
@@ -224,6 +225,70 @@ async function linksPlan(found) {
   };
 }
 
+/* ------------------------------------------------------------------ journals (step 4) */
+
+/** The same entry: its day, title and how it starts. */
+const sameEntry = (/** @type {string} */ date, /** @type {string | null | undefined} */ title, /** @type {string} */ body) =>
+  [date, title ?? '', body.replace(/\s+/g, ' ').trim().slice(0, 160)].map((x) => String(x).toLowerCase()).join('\u0000');
+
+/** Which entries are here already. @param {import('@core/journal-io.js').JournalIn[]} entries */
+async function entriesHere(entries) {
+  const rows = /** @type {any[]} */ (await library.query('journal.export', {}));
+  const here = new Set(rows.map((r) => sameEntry(r.date, r.title, r.body ?? '')));
+  return entries.map((e) => ({ ...e, here: here.has(sameEntry(e.date, e.title, e.body)) }));
+}
+
+/** Entries in the journal, Final, each on its day and with the time it was written, its tags by name. @param {import('@core/journal-io.js').JournalIn[]} entries */
+async function journalChanges(entries) {
+  const now = Date.now();
+  const tags = /** @type {any[]} */ (await library.query('panel.tags'));
+  /** @type {Map<string, string>} */ const tagKey = new Map(tags.map((g) => [g.name.toLowerCase(), g.key]));
+  /** @type {any[]} */ const changes = [];
+  for (const e of entries) {
+    const made = store.addJournalEntry({ date: e.date, title: e.title, body: e.body, status: 'Final', now: e.at ?? now });
+    changes.push(...made.changes);
+    for (const name of new Set(e.tags)) {
+      let g = tagKey.get(name.toLowerCase());
+      if (!g) { const madeTag = store.addTag({ name, now }); changes.push(...madeTag.changes); g = madeTag.key; tagKey.set(name.toLowerCase(), g); }
+      changes.push(...store.tagJournal(made.key, g, true, now));
+    }
+  }
+  return changes;
+}
+
+const JOURNAL_APPS = /** @type {Record<string, string>} */ ({ dayone: 'Day One', journey: 'Journey', daylio: 'Daylio', markdown: '' });
+
+/** @param {NonNullable<ReturnType<typeof readJournalFiles>>} found @returns {Promise<Plan>} */
+async function journalPlan(found) {
+  const all = await entriesHere(found.entries);
+  const coming = all.filter((e) => !e.here);
+  const days = coming.filter((e) => !e.other && !e.moodOnly);
+  const moods = coming.filter((e) => e.moodOnly);
+  const other = coming.filter((e) => e.other);
+  const tags = new Set(coming.flatMap((e) => e.tags));
+  const photos = coming.reduce((n, e) => n + e.photos, 0);
+  const history = [t('frame.imp.history.days')];
+  if (found.from === 'daylio') history.push(t('frame.imp.history.moods'));
+  if (coming.some((e) => /\n\n\*[^*\n]+\*$/.test(e.body)) && found.from !== 'markdown') history.push(t('frame.imp.history.places'));
+  if (photos) history.push(t('frame.imp.history.photos', { n: photos }));
+  return {
+    reader: 'journal', app: JOURNAL_APPS[found.from] || t('frame.imp.app.notes'), kind: t(`frame.imp.kind.journal.${found.from}`),
+    lands: [
+      { where: t('frame.section.journal'), n: days.length, detail: t('frame.imp.land.journal') },
+      ...(moods.length ? [{ where: t('frame.imp.where.moods'), n: moods.length, detail: t('frame.imp.land.moods'), option: 'moods' }] : []),
+      ...(other.length ? [{ where: t('frame.imp.where.otherNotes'), n: other.length, detail: t('frame.imp.land.otherNotes'), option: 'other' }] : []),
+      ...(tags.size ? [{ where: t('frame.imp.where.tags'), n: tags.size }] : []),
+    ],
+    history, dupes: all.length - coming.length,
+    sample: [...days, ...moods].slice(0, 4).map((e) => ({ title: e.title || e.body.split('\n').find((l) => l.trim())?.slice(0, 80) || e.date, meta: e.date })),
+    build: async (off) => {
+      const now = await entriesHere(found.entries); // as it is now: something may have come in meanwhile
+      const keep = now.filter((e) => !e.here && !(off.moods && e.moodOnly) && !(off.other && e.other));
+      return { changes: await journalChanges(keep), what: t('frame.imp.what.journal', { n: keep.length }) };
+    },
+  };
+}
+
 /* ------------------------------------------------------------------ listening history and starred articles (step 2) */
 
 const KIND = /** @type {Record<string, string>} */ ({ Articles: 'Site', Events: 'Calendar', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' });
@@ -338,24 +403,28 @@ async function starredPlan(found) {
 
 /** The files in a zip a reader might know, a zip inside it opened too (Notion splits a big export into parts). @param {Blob} file */
 async function zipFiles(file) {
-  const want = (/** @type {string} */ name) => /\.(csv|json|ics)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name);
-  /** @type {{ name: string, text: string }[]} */ const files = [];
+  const want = (/** @type {string} */ name) => /\.(csv|json|ics|md|markdown)$/i.test(name) && !/(^|\/)(__MACOSX|\.)/.test(name);
+  /** @type {{ name: string, text: string, modified?: number | null }[]} */ const files = [];
   for (const e of readZip(new Uint8Array(await file.arrayBuffer()))) {
     if (/\.zip$/i.test(e.name)) {
-      try { for (const inner of readZip(await e.bytes())) if (want(inner.name)) files.push({ name: `${e.name}/${inner.name}`, text: await inner.text() }); } catch { /* not one we can open */ }
-    } else if (want(e.name)) files.push({ name: e.name, text: await e.text() });
+      try { for (const inner of readZip(await e.bytes())) if (want(inner.name)) files.push({ name: `${e.name}/${inner.name}`, text: await inner.text(), modified: inner.modified }); } catch { /* not one we can open */ }
+    } else if (want(e.name)) files.push({ name: e.name, text: await e.text(), modified: e.modified });
   }
   return files;
 }
 
-/** A zip: movie and show history (Letterboxd, Trakt) goes on to Movies and shows; tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
+/** A zip: movie and show history (Letterboxd, Trakt) goes on to Movies and shows; journals (Day One, Journey, Daylio, Markdown notes) and tasks (Google Takeout, Notion) come in here. @param {File} file @returns {Promise<Plan | null>} */
 async function zipPlan(file) {
   const files = await zipFiles(file);
+  const journal = readJournalFiles(files);
+  if (journal && journal.from !== 'markdown' && journal.entries.length) return journalPlan(journal);
   let watch = null;
   try { watch = readWatchHistory(files.filter((f) => /\.(csv|json)$/i.test(f.name))); } catch { /* not history */ }
   if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
   const tasks = readTaskFiles(files);
-  return tasks.from && tasks.tasks.length ? tasksPlan(tasks) : null;
+  if (tasks.from && tasks.tasks.length) return tasksPlan(tasks);
+  // Notes last: a Notion export holds Markdown pages beside its databases.
+  return journal && journal.entries.length ? journalPlan(journal) : null;
 }
 
 /**
@@ -381,6 +450,8 @@ export async function readAny(file) {
   if (opml) return opml;
   const watch = /\.(csv|json)$/i.test(file.name) ? readWatchHistory([{ name: file.name, text }]) : null;
   if (watch) return { reader: 'watch', app: t(`frame.imp.app.watch.${watch.app}`), kind: t('frame.imp.kind.watch'), lands: [], history: [], dupes: 0, sample: [], handoff: 'watch' };
+  const journal = /\.(csv|json|md|markdown)$/i.test(file.name) ? readJournalFiles([{ name: file.name, text, modified: file.lastModified || null }]) : null;
+  if (journal && journal.entries.length) return journalPlan(journal);
   const starred = readStarred(text);
   if (starred && starred.links.length) return starredPlan(starred);
   const links = readSavedExport(text);
