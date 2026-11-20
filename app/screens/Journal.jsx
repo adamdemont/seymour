@@ -16,6 +16,7 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath } from '../journal.js';
 import { openEntryForm } from '../AddForms.jsx';
+import { ImportSheet, importing } from '../ImportSheet.jsx';
 
 const VIEWS = ['timeline', 'calendar', 'table'];
 
@@ -30,19 +31,26 @@ async function exportEntries(keys) {
   download(`seymour-journal-${today()}.md`, md, 'text/markdown');
 }
 
-/** Export: every entry, or the ones shown. @param {{ shown: string[] | null }} props */
+/** Export (every entry, or the ones shown) and Import from another app, which opens the import preview. @param {{ shown: string[] | null }} props */
 function ExportMenu({ shown }) {
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   const go = (/** @type {string[] | null} */ keys) => { if (ref.current) ref.current.open = false; exportEntries(keys); };
   return (
-    <details class="fr-menu" ref={ref}>
-      <summary class="fr-btn">{t('frame.journal.export')}</summary>
-      <div class="fr-menu__body">
-        <button type="button" class="fr-menu__item" onClick={() => go(null)}>{t('frame.journal.exportAll')}</button>
-        {shown && <button type="button" class="fr-menu__item" onClick={() => go(shown)}>{t('frame.journal.exportShown', { n: shown.length })}</button>}
-      </div>
-    </details>
+    <>
+      <details class="fr-menu" ref={ref}>
+        <summary class="fr-btn">{t('frame.journal.export')}</summary>
+        <div class="fr-menu__body">
+          <button type="button" class="fr-menu__item" onClick={() => go(null)}>{t('frame.journal.exportAll')}</button>
+          {shown && <button type="button" class="fr-menu__item" onClick={() => go(shown)}>{t('frame.journal.exportShown', { n: shown.length })}</button>}
+          <label class="fr-menu__item">{t('frame.journal.import')}
+            <input type="file" class="sy-visually-hidden" accept=".zip,.json,.csv,.md,application/zip,application/json,text/csv,text/markdown"
+              onChange={(e) => { const input = /** @type {HTMLInputElement} */ (e.currentTarget); const f = input.files?.[0]; if (f) { importing.value = f; if (ref.current) ref.current.open = false; } input.value = ''; }} />
+          </label>
+        </div>
+      </details>
+      <ImportSheet />
+    </>
   );
 }
 const STATUSES = ['', 'Draft', 'Final'];

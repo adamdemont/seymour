@@ -8,7 +8,7 @@ const MAX_BYTES = 64 * 1024 * 1024;
 /**
  * The files in a zip, by name, each read as text when asked.
  * @param {Uint8Array} bytes
- * @returns {{ name: string, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]}
+ * @returns {{ name: string, modified: number | null, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]}
  */
 export function readZip(bytes) {
   if (bytes.length > MAX_BYTES) throw new Error('That file is too big to be an export.');
@@ -22,7 +22,7 @@ export function readZip(bytes) {
   const count = view.getUint16(end + 10, true);
   let at = view.getUint32(end + 16, true);
   const decoder = new TextDecoder();
-  /** @type {{ name: string, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]} */
+  /** @type {{ name: string, modified: number | null, text: () => Promise<string>, bytes: () => Promise<Uint8Array> }[]} */
   const files = [];
   for (let n = 0; n < count; n += 1) {
     if (view.getUint32(at, true) !== 0x02014b50) throw new Error('A damaged zip file.');
@@ -32,6 +32,10 @@ export function readZip(bytes) {
     const extra = view.getUint16(at + 30, true);
     const comment = view.getUint16(at + 32, true);
     const local = view.getUint32(at + 42, true);
+    // When the file was last changed, as the zip's maker said (MS-DOS time, local).
+    const t = view.getUint16(at + 12, true);
+    const d = view.getUint16(at + 14, true);
+    const modified = d ? new Date(1980 + (d >> 9), ((d >> 5) & 15) - 1, d & 31, t >> 11, (t >> 5) & 63, (t & 31) * 2).getTime() : null;
     const name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLength));
     at += 46 + nameLength + extra + comment;
     if (name.endsWith('/') || (method !== 0 && method !== 8)) continue;
@@ -40,6 +44,7 @@ export function readZip(bytes) {
     const inflate = () => new Response(new Blob([/** @type {Uint8Array<ArrayBuffer>} */ (data.slice())]).stream().pipeThrough(new DecompressionStream('deflate-raw')));
     files.push({
       name,
+      modified,
       text: async () => (method === 0 ? decoder.decode(data) : inflate().text()),
       // A zip inside the zip (Notion splits a big export into parts that way).
       bytes: async () => (method === 0 ? data.slice() : new Uint8Array(await inflate().arrayBuffer())),
