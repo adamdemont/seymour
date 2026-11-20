@@ -101,7 +101,11 @@ library works.
 - **No words in components.** Every piece of text comes from a catalog by code, as the
   log catalog already does ([`db/log-catalog.js`](../db/log-catalog.js)): counts with
   their nouns, dates and numbers through the browser's `Intl`, US English first and
-  ready for translation (0.12). The spelling test checks the catalog.
+  ready for translation (0.12). The spelling test checks the catalog. Long words only a
+  few screens show (every setting's help, the Switching from… guides, the importers' and
+  the takeout's words) are parts of the catalog of their own, loaded with those screens
+  ([`app/words.js`](../app/words.js)); the code rules check that every file using a
+  part's words loads it.
 - **Themes are CSS custom properties,** set through the style object, which the security
   rules allow. Style attributes in markup are refused, so components never write one.
   Their values come from the design system's tokens in [`design/`](../design/)
@@ -474,7 +478,7 @@ full device matrix. The code rules are `scripts/rules.test.js`; the budget is ch
 
 - Confirm on the phones that the Android app's closed-app refresh hands its answers to the
   library as designed (Quality step 5).
-- Keep the first download under 250 KB: the catalog is the part that grows; long help
-  text is to move into a catalog part loaded with its screen (quality-plan.md, Found).
+- Keep the first download under 250 KB: the catalog is the part that grows, so words
+  that only some screens show go in a part of their own ([`app/words.js`](../app/words.js)).
 - A new section, or a new part every section has, is added by changing
   [The sections](#the-sections) first.

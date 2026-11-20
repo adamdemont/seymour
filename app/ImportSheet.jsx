@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { useWords } from './words.js';
 import { when } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { SwitchingButton, SwitchingSheet } from './Switching.jsx';
@@ -24,8 +25,13 @@ export const restoreWith = signal(/** @type {File | null} */ (null));
 /** Where an import's things are, to open after. */
 const GO = /** @type {Record<string, string>} */ ({ opml: '/following', tasks: '/tasks', links: '/saved', history: '/podcasts', journal: '/journal' });
 
-/** Drop an export file here, or choose one. */
+/** Drawn once its words are in (app/words.js). */
 export function DropZone() {
+  return useWords('imports') ? <DropZoneHere /> : null;
+}
+
+/** Drop an export file here, or choose one. */
+function DropZoneHere() {
   const [over, setOver] = useState(false);
   const take = (/** @type {FileList | null | undefined} */ files) => { const f = files?.[0]; if (f) importing.value = f; };
   return (
@@ -47,8 +53,13 @@ export function DropZone() {
   );
 }
 
-/** Recent imports, each with Undo, for 30 days. */
+/** Drawn once its words are in (app/words.js). */
 export function RecentImports() {
+  return useWords('imports') ? <RecentImportsHere /> : null;
+}
+
+/** Recent imports, each with Undo, for 30 days. */
+function RecentImportsHere() {
   const rows = /** @type {any[]} */ (useQuery('imports.recent', { now: Math.floor(Date.now() / 3_600_000) * 3_600_000 }).result.value ?? []);
   const undo = async (/** @type {any} */ r) => {
     const done = /** @type {any} */ (await undoImport(r.id).catch(() => null));
@@ -75,8 +86,13 @@ export function RecentImports() {
   );
 }
 
-/** What an import would do, then Bring it in. */
+/** Drawn once its words are in (app/words.js). */
 export function ImportSheet() {
+  return useWords('imports') ? <ImportSheetHere /> : null;
+}
+
+/** What an import would do, then Bring it in. */
+function ImportSheetHere() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   /** Closes this sheet made itself: a dialog's close event comes late, so one of those mustn't close the next file's sheet. */
   const closing = useRef(0);

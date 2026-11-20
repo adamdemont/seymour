@@ -1,0 +1,10 @@
+// The catalog's parts (app/words.js): each part's name and the prefix every key in it has.
+// A part is app/catalog/<language>-<part>.js. Kept apart from app/words.js, which needs the
+// page, so the code rules (scripts/rules.test.js) can read it in Node.
+
+export const PARTS = /** @type {const} */ ({
+  switching: 'frame.sw.',
+  takeout: 'frame.out.',
+  imports: 'frame.imp.',
+  settings: 'frame.setting.',
+});

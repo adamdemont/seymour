@@ -135,6 +135,9 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   budget, up 4 KB with the Switching from… guides and Take it all out's words, which are
   in the one English catalog every screen loads. Proposed: long help text (the guides,
   the README's words) in a catalog part of its own, loaded with the screen that shows it.
+  Done November 20: four parts (settings, imports, takeout, the Switching from… guides,
+  app/words.js), and the screen a cloud sign-in returns to loaded when it's opened,
+  bring the first download to 222.7 KB.
 
 ## Waiting on Adam
 

@@ -6,6 +6,7 @@
 
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { useWords } from '../words.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { GROUPS, SETTINGS } from '../settings-list.js';
@@ -88,7 +89,12 @@ function About() {
   );
 }
 
+/** Drawn once its words are in (app/words.js). */
 export function SettingsScreen() {
+  return useWords('settings') ? <SettingsScreenHere /> : null;
+}
+
+function SettingsScreenHere() {
   const [q, setQ] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
   const group = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'general';

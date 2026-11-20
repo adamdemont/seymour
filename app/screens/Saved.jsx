@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { wordsFor } from '../words.js';
 import { when, exact, formatDate } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -162,6 +163,7 @@ function SavedMore() {
       const got = readSavedExport(await file.text());
       if (!got || !got.links.length) { say(t('frame.saved.importNothing')); return; }
       const made = await linksChanges(got.links);
+      await wordsFor('imports');
       await library.importRun({ app: APP_NAMES[got.app] ?? got.app, what: t('frame.imp.what.links', { n: made.added }), changes: made.changes });
       const r = made;
       say(t('frame.saved.imported', { n: r.added, from: APP_NAMES[got.app] ?? got.app }) + (r.already ? ` ${t('frame.saved.importedAlready', { n: r.already })}` : ''));

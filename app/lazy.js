@@ -5,6 +5,7 @@
 
 import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { wordsFor, preloadWords } from './words.js';
 
 /** @typedef {import('preact').FunctionComponent<any>} Screen */
 /** @typedef {() => Promise<Screen>} Loader */
@@ -15,12 +16,13 @@ const all = [];
 
 /**
  * @param {Loader} load
+ * @param {import('./words.js').Part[]} [words] the catalog's parts the screen shows, loaded with it (app/words.js)
  * @returns {Screen}
  */
-export function lazyScreen(load) {
+export function lazyScreen(load, words = []) {
   /** @type {Screen | null} */ let got = null;
   /** @type {Loading | null} */ let loading = null;
-  const get = () => (loading ??= load().then((c) => { got = c; return c; }));
+  const get = () => (loading ??= Promise.all([load(), ...words.map(wordsFor)]).then(([c]) => { got = c; return c; }));
   all.push(get);
   /** @param {any} props */
   function Lazy(props) {
@@ -32,9 +34,9 @@ export function lazyScreen(load) {
   return Lazy;
 }
 
-/** Fetches every screen while the app is idle, a few seconds after it opens. */
+/** Fetches every screen, and the catalog's parts, while the app is idle, a few seconds after it opens. */
 export function preloadScreens() {
-  const go = () => { for (const get of all) get().catch(() => {}); };
+  const go = () => { for (const get of all) get().catch(() => {}); preloadWords(); };
   const idle = /** @type {any} */ (globalThis).requestIdleCallback;
   setTimeout(() => (idle ? idle(go) : go()), 4000);
 }

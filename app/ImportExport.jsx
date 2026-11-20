@@ -3,6 +3,7 @@
 // sources as OPML), and Backup (R14).
 
 import { t } from '@core/catalog.js';
+import { useWords } from './words.js';
 import { library } from './library.js';
 import { download } from './reading.js';
 import { say } from './toast.jsx';
@@ -11,7 +12,12 @@ import { BackupCard } from './BackupCard.jsx';
 import { TakeoutSheet, takingOut } from './TakeoutSheet.jsx';
 import { CalendarFeedsSheet, feedsOpen } from './CalendarFeeds.jsx';
 
+/** Drawn once its words are in (app/words.js). */
 export function ImportExport() {
+  return useWords('imports', 'takeout') ? <ImportExportHere /> : null;
+}
+
+function ImportExportHere() {
   const opml = async () => {
     const text = await library.call('opmlExport').catch(() => null);
     if (!text) { say(t('frame.imp.failed')); return; }

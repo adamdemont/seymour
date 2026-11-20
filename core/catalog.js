@@ -39,6 +39,14 @@ export function setCatalog(/** @type {string} */ loc, /** @type {Record<string, 
 export const getLocale = () => locale;
 
 /**
+ * Adds one part of the catalog, loaded after the rest (app/words.js): words only some
+ * screens show, kept out of the first download. Installing a catalog again forgets them.
+ */
+export function addWords(/** @type {Record<string, Entry>} */ part) {
+  entries = { ...entries, ...part };
+}
+
+/**
  * The locale dates and numbers are written in: the words' language with a region (this
  * device's, when formats follow it), and the chosen clock as a Unicode extension.
  * @param {string} language the catalog's, 'en-US'
