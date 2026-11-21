@@ -11,6 +11,7 @@
 import { Merger } from '../sync/merge.js';
 import { columnsOf, linksTo } from '../sync/spec.js';
 import { V2 } from '../db/v2/profile.js';
+import { COUNTED, conflictKey, differs, clash } from '../db/v2/conflicts.js';
 
 import { Clock, newDeviceId, encode } from '../sync/hlc.js';
 import { Logbook } from '../db/logbook.js';
@@ -320,6 +321,8 @@ export class LibraryOps {
       // A change to a row's parts (ItemBodies.*) touches that table too.
       for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
       if (c.t === 'Items') for (const x of this.profile.itemTotals) tables.add(x);
+      // Changing something that two devices disagreed about settles it (R16).
+      if (c.o === 'set' && COUNTED[c.t] && this.endClashes(c.t, c.ks ?? [/** @type {string} */ (c.k)], Object.keys(c.v ?? {}))) tables.add('Conflicts');
     }
     this.setState('clock', JSON.stringify(this.clock.state()));
     return { applied: true, tables: [...tables] };
@@ -357,6 +360,98 @@ export class LibraryOps {
     const tag = change.o === 'set' && change.k && groups.length === 1 && this.profile.spec[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
     if (tag) this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Coalesce = ?', bind: [tag] });
     this.db.exec({ sql: 'INSERT INTO SyncOutbox (Change, Coalesce) VALUES (?, ?)', bind: [JSON.stringify(change), tag] });
+  }
+
+  /* ------------------------------------------------------------------ changed on two devices (R16; docs/r16-plan.md) */
+
+  /** The newest change this library has applied from each other device: what its log files say it had seen. @returns {Record<string, string>} */
+  seenVector() {
+    this.ensureOpen();
+    return Object.fromEntries(this.db.selectObjects('SELECT DeviceID, Stamp FROM SyncSeen WHERE DeviceID <> ?', [this.deviceId]).map((/** @type {any} */ r) => [r.DeviceID, r.Stamp]));
+  }
+
+  /** A row's values for some columns, as a change carries them: links as the linked row's key. @param {string} t @param {string} k @param {string[]} cols */
+  changeValues(t, k, cols) {
+    const spec = this.profile.spec[t];
+    const row = /** @type {any} */ (this.db.selectObject(`SELECT ${cols.map((c) => `"${c}"`).join(', ')} FROM ${t} WHERE ${spec.key} = ?`, [k]));
+    if (!row) return null;
+    /** @type {Record<string, unknown>} */ const out = {};
+    for (const c of cols) {
+      const ref = spec.refs?.[c];
+      out[c] = ref && row[c] != null ? this.db.selectValue(`SELECT ${this.profile.spec[ref].key} FROM ${ref} WHERE ID = ?`, [row[c]]) ?? null : row[c] ?? null;
+    }
+    return out;
+  }
+
+  /**
+   * Before another device's set to counted groups is applied: each group whose newest change
+   * is this device's own, with its stamp and values then.
+   * @param {any} c
+   */
+  watchClashes(c) {
+    const columns = columnsOf(c.t, this.profile.spec);
+    const groups = [...new Set(Object.keys(c.v ?? {}).map((col) => columns.get(col)))].filter((g) => g && COUNTED[c.t].includes(g));
+    /** @type {{ k: string, group: string, cols: string[], stamp: string, values: Record<string, unknown> }[]} */ const out = [];
+    for (const k of c.ks ?? [c.k]) {
+      for (const group of groups) {
+        const stamp = /** @type {string | null} */ (this.db.selectValue('SELECT Stamp FROM SyncClock WHERE TableName = ? AND Key = ? AND Field = ?', [c.t, k, group]));
+        if (!stamp || !stamp.endsWith(this.deviceId)) continue;
+        const cols = /** @type {string[]} */ (this.profile.spec[c.t].groups[group]);
+        const values = this.changeValues(c.t, k, cols);
+        if (values) out.push({ k, group, cols, stamp, values });
+      }
+    }
+    return out;
+  }
+
+  /**
+   * After it's applied: a clash for each watched group where the two disagree and neither had
+   * seen the other's change (db/v2/conflicts.js). Made here as a change of this device's, so
+   * it syncs; the other device that notices it makes the same row. Returns whether any was made.
+   * @param {any} c @param {ReturnType<LibraryOps['watchClashes']>} watched @param {{ isNew: boolean | null, seenMine: string | null }} known
+   */
+  noteClashes(c, watched, known) {
+    let made = false;
+    for (const w of watched) {
+      if (!differs(c.v, w.values, w.cols)) continue;
+      const stays = clash({ mine: w.stamp, incoming: c.h, ...known });
+      if (!stays) continue;
+      const theirs = Object.fromEntries(w.cols.filter((col) => col in c.v).map((col) => [col, c.v[col] ?? null]));
+      const values = { ...w.values, ...theirs };
+      const [kept, other] = stays === 'mine' ? [[w.stamp, w.values], [c.h, values]] : [[c.h, values], [w.stamp, w.values]];
+      const key = conflictKey(c.t, w.k, w.group, w.stamp, c.h);
+      if (this.db.selectValue('SELECT 1 FROM Conflicts WHERE Key = ?', [key])) continue;
+      const now = this.now();
+      this.localChange({ o: 'put', t: 'Conflicts', k: key, v: {
+        TableName: c.t, RowKey: w.k, GroupName: w.group, KeptStamp: kept[0], KeptValues: JSON.stringify(kept[1]), OtherStamp: other[0], OtherValues: JSON.stringify(other[1]),
+        FoundAt: now, CreatedAt: now, Resolution: null, ResolvedAt: null,
+      } });
+      made = true;
+    }
+    return made;
+  }
+
+  /**
+   * A change this device makes on its own, inside a transaction already open (a clash noted
+   * while a log is applied; a clash settled by a change): stamped, merged and sent.
+   * @param {LocalChange} c
+   */
+  localChange(c) {
+    const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(c.v ? { v: c.v } : {}) };
+    checkChange(change, this.profile.spec);
+    this.merger.apply(change);
+    this.outbox(change);
+  }
+
+  /** Changing a row's counted group again settles any clash about it. Returns whether any was. @param {string} t @param {string[]} keys @param {string[]} cols */
+  endClashes(t, keys, cols) {
+    const columns = columnsOf(t, this.profile.spec);
+    const groups = [...new Set(cols.map((col) => columns.get(col)))].filter((g) => g && COUNTED[t].includes(g));
+    if (!groups.length) return false;
+    const open = /** @type {string[]} */ (keys.flatMap((k) => this.db.selectValues(
+      `SELECT Key FROM Conflicts WHERE TableName = ? AND RowKey = ? AND ResolvedAt IS NULL AND GroupName IN (${groups.map(() => '?').join(', ')})`, [t, k, ...groups])));
+    for (const key of open) this.localChange({ o: 'set', t: 'Conflicts', k: key, v: { Resolution: 'edited', ResolvedAt: this.now() } });
+    return open.length > 0;
   }
 
   /* ------------------------------------------------------------------ imports (R15; docs/r15-plan.md) */
@@ -689,7 +784,7 @@ export class LibraryOps {
       const columns = columnsOf(c.t, this.profile.spec);
       return Object.keys(c.v).every((k) => columns.has(k)) ? c : { ...c, v: Object.fromEntries(Object.entries(c.v).filter(([k]) => columns.has(k))) };
     };
-    return { first: sent + 1, last: rows[rows.length - 1].Seq, changes: rows.map((r) => known(JSON.parse(r.Change))) };
+    return { first: sent + 1, last: rows[rows.length - 1].Seq, changes: rows.map((r) => known(JSON.parse(r.Change))), seqs: rows.map((r) => r.Seq) };
   }
 
   /**
@@ -727,20 +822,32 @@ export class LibraryOps {
    * @param {string} device
    * @param {number} last
    * @param {unknown[]} changes
+   * @param {{ first?: number, seqs?: number[], seen?: Record<string, string> }} [info] what the file's header says (R16)
    */
-  applyLog(device, last, changes) {
+  applyLog(device, last, changes, info = {}) {
     this.ensureOpen();
     return this.tx(() => {
-      if (this.applied(device) >= last) return { applied: false, tables: /** @type {string[]} */ ([]) };
+      const before = this.applied(device);
+      if (before >= last) return { applied: false, tables: /** @type {string[]} */ ([]) };
       for (const c of changes) checkChange(c, this.profile.spec);
       const tables = new Set(['SyncClock']);
-      for (const c of /** @type {any[]} */ (changes)) {
+      // What the file says about itself (R16): each change's number, so a change applied
+      // before (a file read again) is told from a new one, and what its writer had seen.
+      const seqs = Array.isArray(info.seqs) && info.seqs.length === changes.length ? info.seqs
+        : Number.isInteger(info.first) && last - Number(info.first) + 1 === changes.length ? changes.map((_, i) => Number(info.first) + i) : null;
+      const seen = info.seen && typeof info.seen === 'object' ? /** @type {Record<string, string>} */ (info.seen) : null;
+      let newest = '';
+      for (const [i, c] of /** @type {[number, any][]} */ ([...changes.entries()])) {
         this.clock.observe(c.h);
+        if (c.h > newest) newest = c.h;
+        const watched = c.o === 'set' && COUNTED[c.t] ? this.watchClashes(c) : null;
         try { this.merger.apply(c); } catch (e) {
           throw new DamagedFile(`a change to ${c.t} ${c.k ?? ''} couldn't be applied: ${/** @type {any} */ (e)?.message ?? e}`);
         }
         for (const t of /** @type {string[]} */ (touches(this.profile).get(c.t))) tables.add(t);
+        if (watched?.length && this.noteClashes(c, watched, { isNew: seqs ? seqs[i] > before : null, seenMine: seen ? String(seen[this.deviceId] ?? '') : null })) tables.add('Conflicts');
       }
+      if (newest) this.db.exec({ sql: 'INSERT INTO SyncSeen (DeviceID, Stamp) VALUES (?, ?) ON CONFLICT (DeviceID) DO UPDATE SET Stamp = max(Stamp, excluded.Stamp)', bind: [device, newest] });
       this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [device, last] });
       this.setState('clock', JSON.stringify(this.clock.state()));
       return { applied: true, tables: [...tables] };
@@ -868,6 +975,9 @@ export class LibraryOps {
     try {
       copy.exec('PRAGMA journal_mode = MEMORY'); // a copy: it needs no journal of its own
       this.profile.cleanSnapshot(copy);
+      // A device that starts from this snapshot has seen every change of this device's up
+      // to now: its own log files will say so (R16).
+      copy.exec({ sql: 'INSERT OR REPLACE INTO SyncSeen (DeviceID, Stamp) VALUES (?, ?)', bind: [this.deviceId, this.newStamp()] });
     } catch (e) { close(); throw e; }
     const vector = Object.fromEntries(copy.selectObjects('SELECT DeviceID, Seq FROM SyncApplied').map((/** @type {any} */ r) => [r.DeviceID, r.Seq]));
     const horizon = String(copy.selectValue("SELECT Stamp FROM SyncClock WHERE TableName = '*' AND Key = '*' AND Field = 'horizon'") ?? '');

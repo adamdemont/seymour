@@ -95,13 +95,14 @@ export const LIMITS = {
  * This device's library, as the syncer sees it (workers/library-ops.js).
  * @typedef {object} Replica
  * @property {string} deviceId
- * @property {(limit: number) => { first: number, last: number, changes: unknown[] } | null} outboxBatch the next waiting changes, numbered first..last
+ * @property {(limit: number) => { first: number, last: number, changes: unknown[], seqs?: number[] } | null} outboxBatch the next waiting changes, numbered first..last (each one's number in seqs, which can skip)
  * @property {(last: number) => void} markSent those changes are in the folder: their outbox rows go
  * @property {() => number} sentSeq the number of the last change this device has sent
  * @property {(device: string) => number} applied how far this library has applied that device's log
  * @property {() => Record<string, number>} appliedAll
  * @property {() => boolean} hasApplied whether it has applied anything from another device
- * @property {(device: string, last: number, changes: unknown[]) => { applied: boolean, tables: string[] }} applyLog
+ * @property {(device: string, last: number, changes: unknown[], info?: { first?: number, seqs?: number[], seen?: Record<string, string> }) => { applied: boolean, tables: string[] }} applyLog
+ * @property {() => Record<string, string>} [seenVector] the newest change applied from each other device (R16: what this device's log files say it had seen)
  * @property {(key: string) => any} state
  * @property {(key: string, value: unknown) => void} setState
  * @property {() => number} schema
@@ -272,7 +273,12 @@ export class Syncer {
     for (;;) {
       const batch = this.replica.outboxBatch(LIMITS.changesPerLog);
       if (!batch) break;
-      const bytes = await encodeFile({ kind: 'log', library: this.libraryId, device: this.deviceId, first: batch.first, last: batch.last }, batch.changes, this.key);
+      // What this device had seen as it wrote them, and each change's number when they skip
+      // (R16: how another device tells a clash from a later decision). Older versions read
+      // past both.
+      const seqs = batch.seqs && batch.seqs.length !== batch.last - batch.first + 1 ? batch.seqs : undefined;
+      const seen = this.replica.seenVector?.();
+      const bytes = await encodeFile({ kind: 'log', library: this.libraryId, device: this.deviceId, first: batch.first, last: batch.last, ...(seen ? { seen } : {}), ...(seqs ? { seqs } : {}) }, batch.changes, this.key);
       // The same name and the same changes if this follows a write that failed, or
       // seemed to.
       const path = logPath(this.deviceId, batch.first, batch.last);
@@ -399,7 +405,7 @@ export class Syncer {
             || header.last !== file.last || !Array.isArray(body)) {
             throw new DamagedFile(`${file.path} doesn't match its name`);
           }
-          const r = this.replica.applyLog(device, file.last, body);
+          const r = this.replica.applyLog(device, file.last, body, { first: header.first, seqs: header.seqs, seen: header.seen });
           if (r.applied) {
             progress.received += body.length;
             for (const t of r.tables) progress.tables.add(t);

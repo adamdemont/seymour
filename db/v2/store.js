@@ -719,3 +719,33 @@ export const tagJournal = (/** @type {string} */ entryKey, /** @type {string} */
  */
 export const writeAbout = (w) => addJournalEntry({ date: w.date, title: null, status: 'Draft', now: w.now,
   body: w.quote ? `> ${w.quote.replace(/\n/g, '\n> ')}\n\n` : '', links: [{ table: 'Items', key: w.itemKey }] });
+
+/* ------------------------------------------------------------------ changed on two devices (R16) */
+
+/**
+ * Settling a clash two devices noticed (db/v2/conflicts.js, docs/r16-plan.md): Keep it as is
+ * ('kept'), the other version instead ('other': changed back to it, now, so it wins
+ * everywhere), or both ('both', long text only: a journal entry's other text becomes a draft
+ * entry for the same day with its links; task or project notes keep both, one under the
+ * other). The clash is marked settled first, so the change that follows doesn't count as
+ * changing it again.
+ * @param {{ key: string, table: string, rowKey: string, group: string, keptValues: Record<string, any>, otherValues: Record<string, any> }} c
+ * @param {'kept' | 'other' | 'both'} how
+ * @param {number} now
+ * @param {{ date?: string, title?: string | null, links?: { table: string, key: string }[] }} [entry] for Keep both on a journal entry: its day, title and links
+ */
+export function settleClash(c, how, now, entry = {}) {
+  /** @type {Change[]} */
+  const changes = [{ o: 'set', t: 'Conflicts', k: c.key, v: { Resolution: how, ResolvedAt: now } }];
+  if (how === 'other') changes.push({ o: 'set', t: c.table, k: c.rowKey, v: c.otherValues });
+  if (how === 'both' && c.table === 'JournalEntries') {
+    const date = entry.date;
+    if (!date) throw new Error('Keep both needs the entry’s day');
+    changes.push(...addJournalEntry({ body: String(c.otherValues.Body ?? ''), date, title: entry.title ?? null, status: 'Draft', links: entry.links ?? [], now }).changes);
+  } else if (how === 'both') {
+    const kept = String(c.keptValues.Notes ?? '').trim();
+    const other = String(c.otherValues.Notes ?? '').trim();
+    changes.push({ o: 'set', t: c.table, k: c.rowKey, v: { Notes: [kept, other].filter(Boolean).join('\n\n') } });
+  }
+  return changes;
+}

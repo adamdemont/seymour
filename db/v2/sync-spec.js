@@ -263,6 +263,13 @@ export const SPEC = {
     refs: { TaskID: 'Tasks' },
     parents: ['TaskID'],
   },
+  // R16: a clash two devices noticed (db/v2/conflicts.js). Both may put the same row; a
+  // choice (Keep, Keep it as is, changing the thing again) sets resolved, everywhere.
+  Conflicts: {
+    key: 'Key',
+    fixed: ['TableName', 'RowKey', 'GroupName', 'KeptStamp', 'KeptValues', 'OtherStamp', 'OtherValues', 'FoundAt', 'CreatedAt'],
+    groups: { resolved: g('Resolution', 'ResolvedAt') },
+  },
   TaskBlockers: {
     key: 'Key', // "<task key> <blocking task key>"
     linkKey: ['TaskID', 'BlockedByID'],
@@ -278,4 +285,4 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
   'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'ProjectOptions', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'Conflicts'];

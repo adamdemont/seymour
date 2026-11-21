@@ -830,6 +830,29 @@ CREATE TRIGGER IF NOT EXISTS JournalSearchDelete AFTER DELETE ON JournalEntries 
   INSERT INTO JournalSearch (JournalSearch, rowid, Title, Body) VALUES ('delete', old.ID, old.Title, old.Body);
 END;
 
+-------------------------------------------------------------------------------- Changed on two devices (R16)
+-- A clash: two devices changed one group of a row (a task's title, an entry's text) before
+-- either had seen the other's change (docs/r16-plan.md). The later change is in the row, as
+-- the merge always leaves it; this keeps the other, to compare and choose, for 30 days. The
+-- two devices that notice it make one row: its key comes from the row, the group and the
+-- two changes' stamps. Values are as a change carries them (links as keys), as JSON.
+CREATE TABLE IF NOT EXISTS Conflicts (
+  ID INTEGER PRIMARY KEY,
+  Key TEXT NOT NULL UNIQUE,        -- "<table>:<row key>:<group>:<older stamp>:<newer stamp>"
+  TableName TEXT NOT NULL,         -- Tasks, JournalEntries, Categories...
+  RowKey TEXT NOT NULL,
+  GroupName TEXT NOT NULL,         -- the sync group: title, body, dates...
+  KeptStamp TEXT NOT NULL,         -- the later change, in the row now; its device ends the stamp
+  KeptValues TEXT NOT NULL CHECK (json_valid(KeptValues)),
+  OtherStamp TEXT NOT NULL,        -- the earlier one, kept here
+  OtherValues TEXT NOT NULL CHECK (json_valid(OtherValues)),
+  FoundAt INTEGER NOT NULL,
+  Resolution TEXT,                 -- kept, other, both, edited (changed again); null while open
+  ResolvedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ConflictsOpen ON Conflicts (TableName, RowKey) WHERE ResolvedAt IS NULL;
+
 -------------------------------------------------------------------------------- What TMDB knows (this device only)
 
 -- Movies and shows (R13): what TMDB sent about a movie, a show, a season or a person, as
@@ -1109,6 +1132,13 @@ CREATE TABLE IF NOT EXISTS SyncOutbox (
   Coalesce TEXT
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncOutboxCoalesce ON SyncOutbox (Coalesce) WHERE Coalesce IS NOT NULL;
+-- The newest change this library has applied from each device's log (R16): what this
+-- device's own log files say it had seen, so another device can tell a clash from a later
+-- decision. Kept in snapshots, with the snapshot's writer's own newest change.
+CREATE TABLE IF NOT EXISTS SyncSeen (
+  DeviceID TEXT PRIMARY KEY,
+  Stamp TEXT NOT NULL
+) STRICT, WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS SyncState (
   Key TEXT PRIMARY KEY,
   Value ANY
