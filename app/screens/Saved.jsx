@@ -147,6 +147,26 @@ function Dusty({ now }) {
 const APP_NAMES = /** @type {Record<string, string>} */ ({ bookmarks: 'a bookmarks file', pocket: 'Pocket', instapaper: 'Instapaper', raindrop: 'Raindrop', omnivore: 'Omnivore', seymour: 'Seymour', csv: 'a CSV file' });
 
 /** Bring links in, take favorites out, and what's kept on this device (3.6). */
+/**
+ * Save from any page (round 10): on a phone with Seymour installed, its share sheet; on a
+ * computer, a bookmark to drag to the bookmarks bar, which opens Seymour's Share on the page
+ * it's clicked on (the same /share the share sheet uses). Clicked here, it does nothing.
+ */
+function SaveAnywhere() {
+  const code = `javascript:(()=>{window.open(${JSON.stringify(`${location.origin}/share?url=`)}+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank')})()`;
+  return (
+    <>
+      <h3 class="fr-label">{t('frame.saved.anywhere')}</h3>
+      <p class="fr-hint">{t('frame.saved.anywhereHint')}</p>
+      <div class="fr-toolbar">
+        <a class="fr-btn fr-saved-bookmarklet" href={code} draggable={true} onClick={(e) => { e.preventDefault(); say(t('frame.saved.anywhereDrag')); }}>
+          <Icon name="saved" />{t('frame.saved.anywhereButton')}
+        </a>
+      </div>
+    </>
+  );
+}
+
 function SavedMore() {
   const [section, setSection] = useState('');
   const [busy, setBusy] = useState(false);
@@ -183,6 +203,7 @@ function SavedMore() {
         </label>
       </div>
       <p class="fr-hint">{t('frame.saved.importHint')}</p>
+      <SaveAnywhere />
       <div class="fr-toolbar">
         <select class="fr-select" value={section} aria-label={t('frame.saved.exportWhich')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <option value="">{t('frame.saved.exportAll')}</option>
