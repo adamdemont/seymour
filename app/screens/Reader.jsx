@@ -22,6 +22,8 @@ import { ArticleMoments } from '../ArticleMoments.jsx';
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { exportArticle, download, fileName, speak } from '../reading.js';
+import { AaPanel } from '../ReadingLook.jsx';
+import { stepSize } from '../reading-look.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -110,6 +112,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const [shown, setShown] = useState(0);
   const [focusNote, setFocusNote] = useState(/** @type {string | null} */ (null));
   const [listening, setListening] = useState(false);
+  const [aa, setAa] = useState(false); // the Aa panel, open
   const stopListening = useRef(/** @type {(() => void) | null} */ (null));
   const textRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const exportMenu = useRef(/** @type {HTMLDetailsElement | null} */ (null));
@@ -185,7 +188,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // listener for the reader's life, reading the latest of everything, so a key pressed
   // while the next article loads isn't lost.
   const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
-  latest.current = { j: () => go(next), k: () => go(prev), ...(a ? { o: openSite, s: favorite, m: unread, l: listen } : {}) };
+  latest.current = { j: () => go(next), k: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), ...(aa ? { Escape: () => setAa(false) } : {}), ...(a ? { o: openSite, s: favorite, m: unread, l: listen } : {}) };
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
@@ -244,6 +247,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           )}
         </div>
         <div class="fr-toolbar">
+          <button type="button" class={`fr-btn fr-btn--quiet ${aa ? 'is-on' : ''}`} aria-expanded={aa} aria-controls="fr-aa" onClick={() => setAa(!aa)}><span aria-hidden="true">{t('frame.reading.mark')}</span><span class="sy-visually-hidden">{t('frame.reading.aa')}</span></button>
           <FavoriteBar x={a} reader onFavorite={favorite} />
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
           <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} />
@@ -255,6 +259,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           <i style={{ width: `${shown / 10}%` }} />
         </div>
       </div>
+      {aa && <AaPanel />}
       <header class="fr-reader__head">
         <p class="fr-reader__kind">{a.sourceName ?? t('frame.articles.yours')}</p>
         {inline
