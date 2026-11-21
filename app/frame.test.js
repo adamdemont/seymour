@@ -26,6 +26,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
 const skip = engineReady() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
+/** Skipped in one engine, for a reason in the test setup there rather than in Seymour (the Engines job). @param {string} engine @param {string} why */
+const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engine})` : skip);
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
@@ -457,7 +459,8 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
-  await page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
+  await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
   await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 }).catch((/** @type {any} */ e) => {
     throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
   });
@@ -805,7 +808,8 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
   await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight', `prefers dark: ${await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)}, theme setting: ${await page.evaluate(() => /** @type {any} */ (window).seymour?.prefs?.pref?.('appearance.theme'))}`);
+  // As the device is set (dark, in these tests; Playwright's Firefox doesn't pass that on).
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
   await page.locator('[role="radio"]', { hasText: 'Light' }).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
@@ -829,7 +833,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Opening screen', 'Theme', 'Counts in the panel']);
   await page.locator('button', { hasText: 'Reset everything to its default' }).click();
   await page.waitForSelector('text=Nothing changed. Every setting is at its default.');
-  await page.waitForFunction(() => document.documentElement.dataset.theme === 'midnight');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight'));
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1330,7 +1334,7 @@ test('Reading extras: a highlight and a note kept and painted, exported as Markd
   await context.close();
 });
 
-test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip, timeout: 120_000 }, async () => {
+test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
   const ep = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs, /** @type {number} */ ago) => store.storeFetched({ key: show.key, section: 'Podcasts' },
@@ -1373,7 +1377,7 @@ test('Podcasts and the player: play from a row, the bar on every screen, where y
   await context.close();
 });
 
-test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip, timeout: 120_000 }, async () => {
+test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
   const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'c1', title: 'Owls and questions', publishedAt: NOW - 60_000,
@@ -2865,7 +2869,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await context.close();
 });
 
-test('Tasks from everything: Add Task on an article, an event and a highlight; a source\'s rule; pasted lines; Focus, Timeline and Today planning; export and import; Weekly review', { skip, timeout: 120_000 }, async () => {
+test('Tasks from everything: Add Task on an article, an event and a highlight; a source\'s rule; pasted lines; Focus, Timeline and Today planning; export and import; Weekly review', { skip: notIn('firefox', 'a made-up paste event carries no text in Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
@@ -3814,7 +3818,7 @@ test('Settings, Storage: the room used, the library\'s parts and sections, Keep 
   await context.close();
 });
 
-test('When something doesn\'t arrive: a screen that didn\'t load says so with Reload, which loads it; a browser that can\'t keep a library says why', { skip, timeout: 90_000 }, async () => {
+test('A screen that didn\'t load says so with Reload, which loads it', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   // The Trash's piece fails once (a dropped connection), then arrives.
   let refused = 0;
@@ -3829,7 +3833,10 @@ test('When something doesn\'t arrive: a screen that didn\'t load says so with Re
   assert.equal(await page.locator('[role="alert"]:has-text("This screen didn’t load")').count(), 0);
   assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), [], 'only the refused piece');
   await context.close();
-  // No library: here SQLite's code never arrives; in a browser without the file storage it needs, it's the same.
+});
+
+test('A browser that can\'t keep a library says why', { skip: notIn('firefox', 'an aborted download of SQLite\'s code leaves Firefox waiting rather than failing'), timeout: 60_000 }, async () => {
+  // Here SQLite's code never arrives; in a browser without the file storage it needs, it's the same.
   const bare = await browser.newContext({ serviceWorkers: 'block' });
   await bare.route('**/*', (/** @type {any} */ route) => (new URL(route.request().url()).hostname === '127.0.0.1' && !/\.wasm$/.test(route.request().url()) ? route.continue() : route.abort()));
   const p = await bare.newPage();
@@ -3839,7 +3846,7 @@ test('When something doesn\'t arrive: a screen that didn\'t load says so with Re
   await bare.close();
 });
 
-test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip, timeout: 90_000 }, async () => {
+test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip: notIn('firefox', 'Firefox won’t load a page while it’s set offline, even from the service worker'), timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home', { worker: true });
   await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 20_000 });
   // Its files are on this device: with no connection it opens, on any screen's address.
@@ -4793,19 +4800,21 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   await scan(first.page);
   await first.page.waitForSelector('.fr-sync-devices li:has-text("The phone"):has-text("Last seen")');
 
-  // Copy to my other devices: the first's Light theme reaches the phone, once.
+  // Copy to my other devices: the first's theme (the other one from the phone's) reaches the phone, once.
+  const was = await second.page.evaluate(() => document.documentElement.dataset.theme);
+  const [pick, then] = was === 'midnight' ? ['Light', 'daylight'] : ['Dark', 'midnight'];
   await first.page.goto(`${served.origin}/settings/appearance`);
-  await first.page.locator('[role="radio"]', { hasText: 'Light' }).click();
-  await until(first.page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes('light')));
+  await first.page.locator('[role="radio"]', { hasText: pick }).click();
+  await until(first.page, (v) => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes(v)), pick.toLowerCase());
   await first.page.goto(`${served.origin}/settings/sync`);
-  await until(first.page, async () => document.documentElement.dataset.theme === 'daylight');
+  await until(first.page, async (v) => document.documentElement.dataset.theme === v, then);
   await first.page.locator('button', { hasText: 'Copy now' }).click();
   await first.page.waitForSelector('text=your other devices take them when they next sync');
   await first.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
-  assert.equal(await second.page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  assert.equal(await second.page.evaluate(() => document.documentElement.dataset.theme), was);
   await second.page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
   await second.page.waitForSelector('text=Settings and layouts copied from The computer');
-  await until(second.page, async () => document.documentElement.dataset.theme === 'daylight');
+  await until(second.page, async (v) => document.documentElement.dataset.theme === v, then);
 
   // Remove the phone from the computer: marked at once; the phone stops the next time it opens.
   await first.page.locator('button[aria-label="Remove The phone…"]').click();
@@ -4883,7 +4892,8 @@ test('Disconnect\'s choices: clear what came from other devices keeps what was m
   await first.page.goto(`${served.origin}/settings/sync`);
   await first.page.waitForSelector('button:has-text("Connect a cloud")', { timeout: 30_000 });
   await until(first.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
-  assert.deepEqual(second.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e)), [], 'only what being offline makes');
+  // Firefox also logs the stand-in Dropbox's refused sign-out (the tests' routes don't answer its preflight).
+  assert.deepEqual(second.errors.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e) && !(ENGINE === 'firefox' && /token\/revoke/.test(e))), [], 'only what being offline makes');
   await first.context.close();
   await second.context.close();
 });

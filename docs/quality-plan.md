@@ -129,6 +129,11 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   would notice happened, such as a title renamed differently on two devices. Proposed:
   the merge records such conflicts, and Needs attention offers both versions.
   Prototyped in round 8 and approved November 20; built as R16 (docs/r16-plan.md).
+- **An open that never answers** (found November 21, running the browser tests in
+  Firefox): when SQLite's code doesn't arrive, Firefox leaves the library's start waiting
+  instead of failing, so the notice that Seymour can't keep a library never shows and
+  screens stay blank. Proposed: a watchdog that says the library is slow to open after
+  20 seconds, with Reload, without stopping a slow first open on an old phone.
 - **A flaky browser test:** "Add for Events" (a calendar file adding 2 events) timed out
   once on main after #242 and passed on the rerun and on every run before. To look into
   with the device matrix (step 6).
