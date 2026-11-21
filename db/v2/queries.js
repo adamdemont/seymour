@@ -200,6 +200,34 @@ const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section,
 const SAVED_ROW = `SELECT ${SAVED_COLS} FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
 const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments'];
 
+// A clash, with what its row is called and where it is (R16, conflicts.open). A stamp ends
+// with the device that made it, whose name the sync folder's device list gives.
+// This device's own isn't in that list: it's here (keptHere, otherHere); a device whose
+// name isn't known yet gives null, and the page says "another device".
+const DEVICE_NAME = (/** @type {string} */ stamp) => `(SELECT nullif(d.value ->> 'name', '') FROM SyncState st, json_each(st.Value) d
+      WHERE st.Key = 'syncDevices' AND json_valid(st.Value) AND d.value ->> 'id' = substr(${stamp}, 15))`;
+const DEVICE_HERE = (/** @type {string} */ stamp) => `(substr(${stamp}, 15) = (SELECT Value FROM SyncState WHERE Key = 'deviceId'))`;
+const CONFLICT_ROW = `SELECT * FROM (SELECT f.Key AS key, f.TableName AS tableName, f.RowKey AS rowKey, f.GroupName AS groupName,
+      f.KeptValues AS keptValues, f.OtherValues AS otherValues, f.FoundAt AS foundAt,
+      f.KeptStamp AS keptStamp, f.OtherStamp AS otherStamp, ${DEVICE_NAME('f.KeptStamp')} AS keptDevice, ${DEVICE_NAME('f.OtherStamp')} AS otherDevice,
+      ${DEVICE_HERE('f.KeptStamp')} AS keptHere, ${DEVICE_HERE('f.OtherStamp')} AS otherHere,
+      CASE f.TableName
+        WHEN 'Tasks' THEN (SELECT Title FROM Tasks WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Projects' THEN (SELECT Name FROM Projects WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'JournalEntries' THEN (SELECT coalesce(nullif(Title, ''), EntryDate) FROM JournalEntries WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Categories' THEN (SELECT Name FROM Categories WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Tags' THEN (SELECT Name FROM Tags WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Sources' THEN (SELECT Name FROM Sources WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Items' THEN (SELECT Title FROM Items WHERE Key = f.RowKey AND NOT InTrash)
+        WHEN 'People' THEN (SELECT Name FROM People WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'Moments' THEN (SELECT substr(coalesce(nullif(Note, ''), Quote, ''), 1, 80) FROM Moments WHERE Key = f.RowKey AND TrashedAt IS NULL)
+        WHEN 'SavedViews' THEN (SELECT Name FROM SavedViews WHERE Key = f.RowKey AND TrashedAt IS NULL)
+      END AS name,
+      CASE f.TableName WHEN 'Sources' THEN (SELECT lower(Section) FROM Sources WHERE Key = f.RowKey)
+        WHEN 'Items' THEN (SELECT lower(Section) FROM Items WHERE Key = f.RowKey) END AS section,
+      CASE f.TableName WHEN 'JournalEntries' THEN (SELECT EntryDate FROM JournalEntries WHERE Key = f.RowKey) END AS entryDate
+    FROM Conflicts f`;
+
 // ------------------------------------------------------------------ the Journal (R12)
 // What an entry links to, as JSON: the table, the key, its name and section where it's on
 // this device (a link to something not here yet waits, nameless).
@@ -522,6 +550,17 @@ export const QUERIES = {
 
   // ------------------------------------------------------------------ sync
   // Sync's open problems, for Needs attention: what stopped it, newest first.
+  // ---------------------------------------------------------------- changed on two devices (R16)
+  // The clashes two devices noticed and nobody has settled, from the last 30 days, for
+  // Needs attention and the status line (docs/r16-plan.md): both versions with the device
+  // that made each (its name from the sync folder's device list), and what the thing is
+  // called and where it is now. A clash about something since deleted isn't shown.
+  'conflicts.open': {
+    sql: `${CONFLICT_ROW} WHERE f.ResolvedAt IS NULL AND f.FoundAt > ?1 AND (?2 IS NULL OR (f.TableName = ?2 AND f.RowKey = ?3))) WHERE name IS NOT NULL ORDER BY foundAt DESC, key`,
+    tables: ['Conflicts', 'SyncState', 'Tasks', 'Projects', 'JournalEntries', 'Categories', 'Tags', 'Sources', 'Items', 'People', 'Moments', 'SavedViews'],
+    bind: (p) => [Number(p.now ?? Date.now()) - 30 * 86_400_000, p.table ?? null, p.key ?? null],
+    shape: 'rows',
+  },
   'attention.sync': {
     sql: `SELECT ID AS id, Code AS code, Params AS params, LogLevel AS level, LastSeenAt AS at FROM Problems
       WHERE ResolvedAt IS NULL AND DismissedAt IS NULL AND Source = 'Sync' ORDER BY LastSeenAt DESC`,

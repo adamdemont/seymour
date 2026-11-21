@@ -229,6 +229,16 @@ Added November 14 as the thirteenth section, after Projects and Tasks.
 - **"Write about this"** (`writeAbout` in `db/v2/store.js`) starts a draft entry for today,
   linked to the item and quoting what you highlighted.
 
+### Changed on two devices
+
+Added in R16 ([r16-plan.md](r16-plan.md)). `Conflicts` holds a clash: two devices changed
+one group of a row (a task's title, an entry's text) before either had seen the other's
+change. The later change is in the row, as the merge leaves it; the row keeps the other
+(`Conflicts.OtherValues`, as a change carries them) for 30 days, to compare and choose.
+Both devices that notice a clash make the same row, keyed by the row, the group and the two
+changes' stamps; a choice sets `Conflicts.Resolution` and `Conflicts.ResolvedAt`, which
+sync, so it clears everywhere.
+
 ### Lists and rules
 
 - `UpNext` is the one queue the player plays from; each section's queue view is a slice of
@@ -311,10 +321,11 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `TaskEvents` | none: each event is written once |
 | `ProjectOptions` | parent, defaults, switched on and off |
 | `ProjectTemplates` | name, body, trash |
+| `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, `TitleCache`, the logs, the running totals, and the sync bookkeeping tables
-(`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncOutbox`, `SyncState`), which
+(`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
 either has a rule or is listed as the device's own, so a new column can't be forgotten.
 
