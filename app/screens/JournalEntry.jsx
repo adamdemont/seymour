@@ -141,10 +141,10 @@ export function JournalEntryScreen() {
     <article class="fr-screen fr-jpage" aria-labelledby="fr-title">
       <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>
       <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{entryTitle({ title, body })}</h1>
-      <ClashNote table="JournalEntries" rowKey={x.key} />
       <input class="fr-task-page__title" value={title} placeholder={t('frame.journal.untitled')} aria-label={t('frame.journal.titleLabel')}
         onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={() => flush()}
         onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); }} />
+      <ClashNote table="JournalEntries" rowKey={x.key} />
       <p class="fr-reader__byline">
         <span>{x.date === today() ? t('frame.journal.todayIs', { day: dayWords(x.date) }) : dayWords(x.date)}</span>
         <span class="fr-muted">{t('frame.journal.words', { n: words })}</span>

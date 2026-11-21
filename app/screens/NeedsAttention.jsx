@@ -107,7 +107,7 @@ export function NeedsAttentionScreen() {
           ))}
         </ul>
       )}
-      {open.length || events.length || sync.length || backupDue || clashes.length ? (
+      {open.length > 0 && (
         <ul class="fr-rows">
           {open.map((r) => {
             const d = described(r);
@@ -124,9 +124,8 @@ export function NeedsAttentionScreen() {
             );
           })}
         </ul>
-      ) : (
-        <Empty title={t('frame.attention.none')} text={t('frame.attention.noneText')} />
       )}
+      {!open.length && !events.length && !sync.length && !backupDue && !clashes.length && <Empty title={t('frame.attention.none')} text={t('frame.attention.noneText')} />}
       {snoozed.length > 0 && (
         <section aria-labelledby="fr-snoozed">
           <h2 class="fr-label" id="fr-snoozed">{t('frame.attention.snoozed')}</h2>

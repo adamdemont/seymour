@@ -155,11 +155,11 @@ export function TaskScreen() {
     <article class="fr-screen fr-task-page" aria-labelledby="fr-title">
       {x.parentKey && <p class="fr-hint"><a class="fr-link" href={href(taskPath(x.parentKey))}><Icon name="back" />{t('frame.tasks.partOf', { title: x.parentTitle })}</a></p>}
       <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{x.title}</h1>
-      <ClashNote table="Tasks" rowKey={x.key} />
       <input class="fr-task-page__title" value={title} aria-label={t('frame.tasks.title')}
         onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)}
         onBlur={() => { if (title.trim() && title.trim() !== x.title) edit({ title }); else setTitle(x.title); }}
         onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); if (e.key === 'Escape') setTitle(x.title); }} />
+      <ClashNote table="Tasks" rowKey={x.key} />
       <p class="fr-reader__byline">
         {dueWords(x, at) ? <span class={late ? 'fr-warn-text' : ''}>{dueWords(x, at)}</span> : null}
         {x.project ? <span>{x.project}</span> : null}
