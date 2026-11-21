@@ -1062,6 +1062,8 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   await sheet.locator('button', { hasText: 'Browse starter sets' }).click();
   await sheet.locator('h2', { hasText: 'Starter sets' }).waitFor();
   await sheet.locator('.fr-start__chips button', { hasText: 'Cooking' }).click();
+  // What you follow is looked up as the sheet opens.
+  await sheet.locator('.fr-start__row .fr-badge', { hasText: 'Following' }).nth(4).waitFor();
   assert.equal(await sheet.locator('.fr-start__row:has(.fr-badge:text("Following"))').count(), 5);
   assert.equal(await sheet.locator('.fr-start__row', { hasText: 'Budget Bytes' }).locator('input').isChecked(), true);
   assert.equal(await sheet.locator('.fr-start__sum').innerText(), '1 source to follow · 1 site');
