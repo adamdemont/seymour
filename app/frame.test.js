@@ -696,6 +696,52 @@ test('Following: every source with its health, filtered; Pause and Unfollow; the
   await context.close();
 });
 
+test('Notifications for what you pick: Notify me on a source\'s page; what arrives from it is one notice, or one each; nothing from other sources; Settings, Notifications lists it', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // The browser's notifications, kept to look at: allowed, as after Allow.
+  await page.evaluate(() => {
+    const w = /** @type {any} */ (window);
+    w.notices = [];
+    function Fake(/** @type {string} */ title, /** @type {any} */ o) { w.notices.push({ title, body: o?.body ?? '' }); /** @type {any} */ (this).close = () => {}; }
+    Fake.permission = 'granted';
+    Fake.requestPermission = async () => 'granted';
+    w.Notification = Fake;
+  });
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', seed.changes);
+  const check = () => page.evaluate(() => /** @type {any} */ (window).seymour.checkNotify());
+  const notices = () => page.evaluate(() => /** @type {any} */ (window).notices);
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.blog);
+  await page.locator('label', { hasText: 'Notify me of new posts' }).locator('input').check();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('notify.sources').then((/** @type {any} */ r) => r.some((x) => x.key === k)), seed.keys.blog);
+  await check(); // from now on: what was already here isn't news
+  assert.deepEqual(await notices(), []);
+  const arrive = async (/** @type {string} */ source, /** @type {string[]} */ titles) => {
+    const at = Date.now() + 5;
+    const made = await Promise.all(titles.map((title, n) => store.storeFetched({ key: source, section: 'Articles' }, { externalId: `${title}-${n}`, title, publishedAt: at + n }, at + n)));
+    await lib('change', made.map((x) => x.change));
+  };
+  await arrive(seed.keys.blog, ['Comet season', 'A new eyepiece']);
+  await arrive(seed.keys.plain, ['Not followed closely']);
+  await check();
+  assert.deepEqual(await notices(), [{ title: '2 new from what you follow', body: 'Deep Sky Notes: Comet season\nDeep Sky Notes: A new eyepiece' }]);
+  await check();
+  assert.equal((await notices()).length, 1, 'each told once');
+  // One each, when asked.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.group', 'each'));
+  await arrive(seed.keys.blog, ['Jupiter tonight']);
+  await check();
+  assert.deepEqual((await notices()).slice(1), [{ title: 'Deep Sky Notes', body: 'Jupiter tonight' }]);
+  // Settings, Notifications: this device allowed, and the source listed.
+  await page.goto(served.origin + '/settings/notifications', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-notify-list li');
+  assert.deepEqual(await page.locator('.fr-notify-list .fr-rows__title').allInnerTexts(), ['Deep Sky Notes']);
+  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*Quiet hours/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
@@ -2131,7 +2177,8 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   const old = await store.storeFetched({ key: blog.key, section: 'Articles' }, { externalId: 'old1', title: 'My first telescope', publishedAt: saved.getTime() }, NOW);
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, premiere.change, ...blog.changes, old.change, ...store.favorite(old.key, saved.getTime())]);
   await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
-  for (const name of ['Events: Add to calendar uses', 'Events: remind me', 'Events: quiet hours']) await page.waitForSelector(`label:has-text("${name}")`);
+  for (const name of ['Events: Add to calendar uses', 'Events: remind me']) await page.waitForSelector(`label:has-text("${name}")`);
+  assert.equal(await page.locator('label:has-text("Quiet hours")').count(), 0, 'quiet hours are under Notifications now, for every notice and reminder');
   const premieres = page.getByRole('switch', { name: 'Events: premieres and streams' });
   const anniversaries = page.getByRole('switch', { name: 'Events: anniversaries of favorites' });
   assert.equal(await premieres.isChecked(), true);

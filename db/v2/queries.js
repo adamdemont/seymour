@@ -722,6 +722,25 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Dates with reminders set, coming up or just started (app/event-reminders.js).
+  // Notifications for what you pick (round 9, item 6; app/notify.js): what arrived since this
+  // device last told you, from the sources you asked to hear about, oldest first.
+  'notify.new': {
+    sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt
+      FROM Items i JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL AND json_extract(s.Rules, '$.notify') = 1
+      ORDER BY i.CreatedAt LIMIT 50`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // Notifications: the sources you asked to hear about (Settings, Notifications).
+  'notify.sources': {
+    sql: `SELECT s.Key AS key, s.Name AS name, lower(s.Section) AS section FROM Sources s
+      WHERE s.TrashedAt IS NULL AND json_extract(s.Rules, '$.notify') = 1 ORDER BY s.Name COLLATE NOCASE`,
+    tables: ['Sources'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'events.reminders': {
     sql: `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, e.Reminders AS reminders
       FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
