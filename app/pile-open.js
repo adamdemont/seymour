@@ -6,3 +6,6 @@ import { signal } from '@preact/signals';
 
 export const pileOpen = signal(/** @type {string | null} */ (null));
 export const PILE_AT = 20;
+
+/** Whether a section's unread count is a pile worth offering to clear. @param {number | null | undefined} n */
+export const pileFor = (n) => (n ?? 0) >= PILE_AT;
