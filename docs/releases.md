@@ -25,6 +25,11 @@ done, then here.
   you already follow marked.
 - **Today's picks on Home:** the newest from each source, one each, the sources you open
   most first, with a short note on why.
+- **Save from any page:** drag Save to Seymour (Saved, Bring and take) to a computer's
+  bookmarks bar, then click it on any page to keep that page as a favorite.
+- **A count on Seymour's icon,** once it's installed: what's new since you last looked,
+  everything unread, tasks due today, or none, chosen for each device in Settings,
+  Notifications.
 
 ## Notifications for what you pick (November 21, 2026)
 

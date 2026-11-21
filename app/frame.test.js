@@ -824,6 +824,64 @@ test('Read as I scroll past: in Articles\' rows, what you scroll past is marked 
   await context.close();
 });
 
+test('The count on Seymour\'s icon: new since you last looked (nothing while you look), everything unread, tasks due today, or none', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // The browser's badge, kept to look at, from before Seymour starts.
+  await page.addInitScript(() => {
+    const w = /** @type {any} */ (window);
+    w.badges = [];
+    Object.defineProperty(navigator, 'setAppBadge', { value: async (/** @type {number} */ n) => { w.badges.push(n); }, configurable: true });
+    Object.defineProperty(navigator, 'clearAppBadge', { value: async () => { w.badges.push(0); }, configurable: true });
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true);
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const badge = async () => { await page.evaluate(() => /** @type {any} */ (window).seymour.updateBadge()); return page.evaluate(() => /** @type {any} */ (window).badges.at(-1)); };
+  assert.equal(await badge(), 0, 'nothing is new while you look');
+  // Leaving Seymour starts the count; two things arrive.
+  await page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const at = Date.now() + 10;
+  const made = await Promise.all(['Comet season', 'A new eyepiece'].map((title, n) => store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: `b-${n}`, title, publishedAt: at + n }, at + n)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), made.map((x) => x.change));
+  assert.equal(await badge(), 2);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.badge', 'unread'));
+  assert.equal(await badge(), 5, 'three articles from before and the two new; events aren\'t counted');
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Clean the lens', dueAt: Date.now() - 3600_000, now: Date.now() }).changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.badge', 'due'));
+  assert.equal(await badge(), 1);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.badge', 'off'));
+  assert.equal(await badge(), 0);
+  // The choice is in Settings, Notifications.
+  await page.goto(served.origin + '/settings/notifications', { waitUntil: 'networkidle' });
+  await page.locator('label, .fr-setrow', { hasText: 'Count on Seymour’s icon' }).first().waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+
+test('Save from any page: the Save to Seymour bookmark, clicked on another site\'s page, opens Share on it, which keeps it as a favorite', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/saved');
+  const link = page.locator('.fr-saved-more a', { hasText: 'Save to Seymour' });
+  const code = String(await link.getAttribute('href'));
+  assert.match(code, /^javascript:/);
+  assert.ok(code.includes(`${served.origin}/share?url=`), 'it opens this Seymour');
+  // Clicked here, it only says to drag it.
+  await link.click();
+  await page.waitForSelector('.fr-toast:has-text("Drag it to your bookmarks bar instead")');
+  // On another page, as a bookmark: what it would open.
+  const other = await context.newPage();
+  await other.goto(`${served.origin}/__article/dark-skies`);
+  const opened = await other.evaluate((c) => { let got = ''; window.open = (/** @type {any} */ u) => { got = String(u); return null; }; (0, eval)(decodeURIComponent(c.slice('javascript:'.length))); return got; }, code);
+  assert.equal(opened, `${served.origin}/share?url=${encodeURIComponent(`${served.origin}/__article/dark-skies`)}&title=Dark%20skies`);
+  await other.close();
+  await page.goto(opened, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-share :text("Kept as a favorite in Articles.")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

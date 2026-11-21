@@ -18,6 +18,7 @@ import { preloadScreens } from './lazy.js';
 import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startNotify, checkNotify } from './notify.js';
+import { startBadge, updateBadge } from './badge.js';
 import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
 import { applyReading } from './reading-look.js';
@@ -51,6 +52,7 @@ preloadScreens();
 startChecking();
 startReminders();
 startNotify();
+startBadge();
 startOccasions();
 startKeys();
 startSince();
@@ -69,6 +71,6 @@ effect(() => {
 // On a touch screen, pulling a list down and swiping a row (round 11): loaded once the app
 // has opened, and never on a computer without one.
 const gestures = () => import('./gestures.js').then((m) => { m.startGestures(); return m; });
-/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify, gestures };
+/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify, updateBadge, gestures };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
 if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);
