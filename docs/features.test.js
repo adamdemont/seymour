@@ -16,9 +16,9 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? []);
 
-test('the Features tab is 324 rows in 15 groups: 318 v1 and 6 Later', () => {
-  assert.equal(features.length, 324);
-  assert.equal(v1.length, 318);
+test('the Features tab is 325 rows in 15 groups: 319 v1 and 6 Later', () => {
+  assert.equal(features.length, 325);
+  assert.equal(v1.length, 319);
   assert.equal(later.length, 6);
   assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 15);
   // Journal is group 14 (added November 14) though it sits after Tasks in the panel, so no
@@ -49,7 +49,7 @@ test('every group 0 row has a check in the core spec', () => {
   const found = ids(checks);
   const missing = v1.filter((f) => f.id.startsWith('0.') && !found.has(f.id)).map((f) => f.id);
   assert.deepEqual(missing, []);
-  assert.equal(v1.filter((f) => f.id.startsWith("0.")).length, 78);
+  assert.equal(v1.filter((f) => f.id.startsWith("0.")).length, 79);
 });
 
 test('nothing dropped on November 8 is a row', () => {

@@ -814,6 +814,7 @@ export default {
   'frame.home.nothingNewText': 'You’re caught up everywhere.',
   'frame.home.hint': 'Drag a widget to move it, or use Customize. Each widget’s menu sizes, filters, duplicates or hides it. j and k move between widgets, Enter opens one, r reads your sources now.',
   'frame.home.refreshing': 'Reading your sources now',
+  'frame.pileOpen': 'Clear the pile',
   'frame.pull.pull': 'Pull to check for new',
   'frame.pull.release': 'Release to check now',
   'frame.swipe.read.articles': 'Read',

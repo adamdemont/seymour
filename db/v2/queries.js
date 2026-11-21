@@ -1407,6 +1407,21 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'row',
   },
+  // Clear the pile (round 12; app/Pile.jsx): a section's unread, one at a time, newest or
+  // oldest first. Shorts and muted sources stay out, as they do from the counts.
+  'pile.list': {
+    sql: `SELECT i.ID AS id, i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt, i.URL AS url,
+        s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 360) AS excerpt,
+        coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, a.WordCount AS words, t.Replies AS replies
+      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+        LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN ThreadDetails t ON t.ItemID = i.ID
+      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')
+      ORDER BY CASE WHEN ?2 = 'oldest' THEN i.PublishedAt ELSE -i.PublishedAt END LIMIT ?3`,
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'ArticleDetails', 'ThreadDetails'],
+    bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 500],
+    shape: 'rows',
+  },
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID

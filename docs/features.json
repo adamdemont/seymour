@@ -266,6 +266,13 @@
     "group": false
   },
   {
+    "id": "0.6.8",
+    "name": "Clear the pile",
+    "description": "Past 20 unread in Articles, Forums, Social, Podcasts or Videos, Clear the pile goes through them one at a time, newest or oldest first: read, keep for later (a favorite, in Saved), skip, open, undo, or mark the rest read; keys, and a swipe on a touch screen",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "0.7",
     "name": "Add",
     "description": "Two levels: the Add in every header takes a link, a handle or a name and opens the right section's sheet; a section's own Add opens its sheet directly",
