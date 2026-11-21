@@ -54,11 +54,16 @@ stuff, R10), but someone with nothing to bring had nowhere to start.
   looking, counting from when you leave), everything unread (not Events, which go by
   date), tasks due today, or none. A reason to come back that costs nothing to run.
 
+- **Save from any page:** with Pocket gone, Saved is a read-later list for many people.
+  On a phone the installed app's share sheet already sends a page to Share; on a computer,
+  a Save to Seymour bookmark (Saved, Bring and take) to drag to the bookmarks bar opens the
+  same Share on whatever page it's clicked on.
+
 ## Steps
 
 1. Starter sets, Welcome, Add's and Bring's Starter sets, the weekly check (#269).
 2. Today's picks, in the same pull request.
-3. The count on Seymour's icon (#271).
+3. The count on Seymour's icon and Save from any page (#271).
 
 ## As built
 

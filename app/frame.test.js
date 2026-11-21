@@ -777,6 +777,27 @@ test('The count on Seymour\'s icon: new since you last looked (nothing while you
   await context.close();
 });
 
+test('Save from any page: the Save to Seymour bookmark, clicked on another site\'s page, opens Share on it, which keeps it as a favorite', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/saved');
+  const link = page.locator('.fr-saved-more a', { hasText: 'Save to Seymour' });
+  const code = String(await link.getAttribute('href'));
+  assert.match(code, /^javascript:/);
+  assert.ok(code.includes(`${served.origin}/share?url=`), 'it opens this Seymour');
+  // Clicked here, it only says to drag it.
+  await link.click();
+  await page.waitForSelector('.fr-toast:has-text("Drag it to your bookmarks bar instead")');
+  // On another page, as a bookmark: what it would open.
+  const other = await context.newPage();
+  await other.goto(`${served.origin}/__article/dark-skies`);
+  const opened = await other.evaluate((c) => { let got = ''; window.open = (/** @type {any} */ u) => { got = String(u); return null; }; (0, eval)(decodeURIComponent(c.slice('javascript:'.length))); return got; }, code);
+  assert.equal(opened, `${served.origin}/share?url=${encodeURIComponent(`${served.origin}/__article/dark-skies`)}&title=Dark%20skies`);
+  await other.close();
+  await page.goto(opened, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-share :text("Kept as a favorite in Articles.")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
