@@ -23,6 +23,11 @@ import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote, SinceLine, withLine } from '../Since.jsx';
+import { newClass, lineAt } from '../since.js';
+
+/** When something arrived in the library (New since you were last here). @param {any} x */
+const arrived = (x) => x.arrivedAt;
 
 const MORE = 200;
 const DAY = 86_400_000;
@@ -153,7 +158,7 @@ export function Warned({ p, children }) {
 function PostCard({ p, now }) {
   const x = extrasOf(p.media);
   return (
-    <article class={`fr-post-cardrow ${p.readAt ? 'is-read' : 'is-unread'}`} aria-labelledby={`post-${p.key}`}>
+    <article class={`fr-post-cardrow ${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`} aria-labelledby={`post-${p.key}`}>
       {p.boostedBy && <p class="fr-hint fr-post-boostline">{`↻ ${t('frame.social.boostedBy', { who: p.boostedBy })}`}</p>}
       <header class="fr-post-head">
         <span class="fr-post-head__who">
@@ -304,10 +309,10 @@ function PostTable({ rows, now }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((p) => {
+          {withLine(rows, f.sort === 'when' && !f.asc ? lineAt('social', rows, arrived) : -1, <SinceLine key="fr-since" section="social" cols={shown.length + 1} />, (p) => {
             if (p.mutedBy) return <tr key={p.key} class="fr-art-folded-row"><td colSpan={shown.length + 1}><Folded p={p} /></td></tr>;
             return (
-              <tr key={p.key} class={p.readAt ? 'is-read' : 'is-unread'}>
+              <tr key={p.key} class={`${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`}>
                 <th scope="row" class="fr-table__title"><PostBadges p={p} /><a href={href(postPath(p.key))} onClick={() => keepPost(p.key)}>{cellWords(p)}</a></th>
                 {shown.map(([id]) => <Cell key={id}>{cell(p, id)}</Cell>)}
               </tr>
@@ -345,7 +350,7 @@ function MediaGrid({ rows }) {
 function PostLine({ p, now, who = true }) {
   if (p.mutedBy) return <Folded p={p} as="li" />;
   return (
-    <li class={`fr-rows__row ${p.readAt ? 'is-read' : 'is-unread'}`}>
+    <li class={`fr-rows__row ${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`}>
       <div class="fr-rows__body">
         <p class="fr-rows__title"><PostBadges p={p} /><a href={href(postPath(p.key))} onClick={() => keepPost(p.key)}>{cellWords(p)}</a></p>
         <p class="fr-rows__meta">{[who ? p.author ?? p.account : null, when(p.publishedAt, now)].filter(Boolean).join(' · ')}</p>
@@ -495,6 +500,7 @@ export function SocialScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="social" name={cat.name} />
+      <SinceNote section="social" rows={rows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

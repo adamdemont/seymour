@@ -8,6 +8,7 @@ import { href } from './router.js';
 import { useQuery } from './library.js';
 import { DAY, addDays, dayOf, dayWords, timeWords, whenWords, countdown, dateKey, startOfDay } from './events.js';
 import { EventBadges, whereWords, eventPath } from './screens/Events.jsx';
+import { newClass } from './since.js';
 
 /** @param {any[]} rows @param {number} day */
 const onDay = (rows, day) => rows.filter((e) => dayOf(e) === day).sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.startsAt - b.startsAt);
@@ -81,7 +82,7 @@ export function CardsView({ rows, now, clashes }) {
   return (
     <ul class="fr-vgrid fr-evcards">
       {rows.map((e) => (
-        <li key={dateKey(e)} class={`fr-evcard ${e.status === 'Canceled' ? 'fr-event--off' : ''}`}>
+        <li key={dateKey(e)} class={`fr-evcard ${e.status === 'Canceled' ? 'fr-event--off' : ''}${newClass('events', e.arrivedAt)}`}>
           <p class="fr-evcard__soon">{countdown(e, now)}</p>
           <p class="fr-rows__title"><EventBadges e={e} clash={clashes.has(dateKey(e))} /><a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a></p>
           <p class="fr-rows__meta">{whenWords(e, now)}</p>

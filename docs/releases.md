@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## New since you were last here (November 21, 2026)
+
+- **Pick up where you left off.** Coming back to Articles, Events, Forums, Social,
+  Podcasts or Videos, the section says how many things arrived since you last left it, on
+  any of your devices, and marks each new one. In a newest-first list a line shows where
+  the new ones end, and Jump to where I left off takes you there.
+
 ## Go anywhere (November 21, 2026)
 
 - **Ctrl+K (⌘K on a Mac) takes you anywhere.** Type a few letters of a screen, a setting, a

@@ -23,6 +23,13 @@ import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote, SinceLine, withLine } from '../Since.jsx';
+import { newClass, lineAt } from '../since.js';
+
+/** When something arrived in the library (New since you were last here). @param {any} x */
+const arrived = (x) => x.arrivedAt;
+/** Whether the list runs newest first, where the line belongs. */
+const newestFirst = () => filters.value.sort === 'published' && !filters.value.asc;
 
 const MORE = 200;
 const VIEWS = ['table', 'list', 'show'];
@@ -102,8 +109,8 @@ function EpisodeTable({ rows, now }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((e) => (
-            <tr key={e.key} class={e.readAt ? 'is-read' : 'is-unread'}>
+          {withLine(rows, newestFirst() ? lineAt('podcasts', rows, arrived) : -1, <SinceLine key="fr-since" section="podcasts" cols={6} />, (e) => (
+            <tr key={e.key} class={`${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`}>
               <td><PlayButton e={e} /></td>
               <th scope="row" class="fr-table__title fr-art__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a><Left e={e} /></th>
               <td>{e.sourceKey ? <a class="fr-link fr-plain" href={href(showPath(e.sourceKey))}>{e.sourceName}</a> : null}</td>
@@ -122,8 +129,8 @@ function EpisodeTable({ rows, now }) {
 function EpisodeList({ rows, now, show = true }) {
   return (
     <ul class="fr-rows fr-ep-list">
-      {rows.map((e) => (
-        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}`}>
+      {withLine(rows, show && newestFirst() ? lineAt('podcasts', rows, arrived) : -1, <SinceLine key="fr-since" section="podcasts" />, (e) => (
+        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`}>
           <Art e={e} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a></p>
@@ -208,6 +215,7 @@ export function PodcastsScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
+      <SinceNote section="podcasts" rows={rows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

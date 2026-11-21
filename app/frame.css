@@ -1173,3 +1173,14 @@ button.fr-link { min-height: 24px; }
 @media (max-width: 599px) {
   .fr-sheet.fr-go { margin: 0 0 auto; width: 100vw; max-width: 100vw; max-height: 80dvh; border-radius: 0 0 16px 16px; }
 }
+
+/* New since you were last here (round 9): the count under a section's heading, a mark on
+   each new row, and the line where the new ones end in a newest-first list. */
+.fr-since-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 10px; font-size: 0.9rem; color: var(--ink-2); }
+.fr-since-note .fr-link { min-height: 24px; }
+li.is-new, article.is-new, .fr-art-card.is-new { box-shadow: inset 3px 0 0 var(--accent-text); }
+tr.is-new > :first-child { box-shadow: inset 3px 0 0 var(--accent-text); }
+.fr-since-line { list-style: none; margin: 8px 0; color: var(--accent-text); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; grid-column: 1 / -1; }
+.fr-since-line > span, .fr-since-line > td > span { display: flex; align-items: center; gap: 10px; }
+.fr-since-line > span::before, .fr-since-line > span::after, .fr-since-line > td > span::before, .fr-since-line > td > span::after { content: ''; flex: 1; height: 1px; background: var(--accent-text); opacity: 0.7; }
+tr.fr-since-line > td { padding: 6px 0; border: 0; }

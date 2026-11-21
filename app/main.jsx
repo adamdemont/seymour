@@ -20,6 +20,7 @@ import { startReminders } from './event-reminders.js';
 import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
 import { applyReading } from './reading-look.js';
+import { startSince } from './since.js';
 import { startAppShell } from './app-shell.js';
 import { startSyncing, startDeviceCopy, startClearListening } from './sync.js';
 
@@ -50,6 +51,7 @@ startChecking();
 startReminders();
 startOccasions();
 startKeys();
+startSince();
 startAppShell();
 startSyncing();
 startDeviceCopy();
