@@ -1,0 +1,33 @@
+# The starter sets' sources (app/starters.js) checked from the open internet (R17, November
+# 21): every address must still answer with a feed that has published in the last four
+# months, so a new person never starts with a dead one. Weekly, on any change to the sets,
+# and by hand. The sandbox the app is built in can't reach these sites; GitHub's runners can.
+name: Starter sets
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - app/starters.js
+      - scripts/check-starters.mjs
+  schedule:
+    - cron: '17 9 * * 3' # Wednesdays, 9:17 UTC
+permissions:
+  contents: read
+concurrency:
+  group: starters-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  starters:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Every starter source answers with a feed
+        run: node scripts/check-starters.mjs
