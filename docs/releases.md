@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Clear the pile (November 21, 2026)
+
+- **A quick pass through a big pile.** Once a section has 20 or more unread, Clear the
+  pile shows them one at a time: read, keep for later, skip or open, with Undo, keys and
+  swipes, then what you did. Mark the rest read ends it whenever you like.
+
 ## On the phone (November 21, 2026)
 
 - **Pull to check.** Pull Home or a list down from the top and let go: Seymour reads

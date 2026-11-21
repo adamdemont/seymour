@@ -18,6 +18,7 @@ import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
+import { pileOpen } from './pile-open.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
 
@@ -85,6 +86,15 @@ function Soon() {
       <p class="fr-soon">{route.value.screen === 'notFound' ? t('frame.notFound.text') : t('frame.soon')}</p>
     </div>
   );
+}
+
+/** Clear the pile: its sheet loads the first time it's opened (app/Pile.jsx). */
+function PileMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (pileOpen.value && !Sheet) import('./Pile.jsx').then((m) => setSheet(() => m.PileSheet)).catch((e) => { console.warn('Clear the pile:', e?.message ?? String(e)); pileOpen.value = null; });
+  }, [pileOpen.value]);
+  return Sheet ? <Sheet /> : null;
 }
 
 /** More, on a phone: the panel's three tabs and the status line. */
@@ -264,6 +274,7 @@ export function Frame() {
       <HelpSheet />
       <ClashSheet />
       <GoMount />
+      <PileMount />
       <AddForms />
       <Toast />
     </div>

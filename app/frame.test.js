@@ -898,6 +898,63 @@ test('A video while offline: it says it plays when you\'re online, instead of th
   await context.close();
 });
 
+test('Clear the pile: a big unread pile one at a time; read, keep for later, skip, undo, open; oldest first; mark the rest read; offered only past 20', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const many = await Promise.all(Array.from({ length: 22 }, (_, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `pile-${i}`, title: `Pile item ${i + 1}`, summary: `<p>What item ${i + 1} is about.</p>`, publishedAt: NOW - (i + 4) * 3600_000 }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...many.map((x) => x.change)]);
+  const item = (/** @type {string} */ key) => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }), key);
+  const unread = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread));
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread === 25));
+  await page.locator('.fr-head button', { hasText: 'Clear the pile' }).click();
+  const sheet = page.locator('dialog.fr-pile[open]');
+  await sheet.locator('h2', { hasText: 'Clear the pile: Articles' }).waitFor();
+  await sheet.locator('.fr-pile__count', { hasText: '1 of 25' }).waitFor();
+  assert.equal(await sheet.locator('.fr-pile__title').innerText(), 'Seeing the Ring Nebula', 'newest first');
+  // Read, by button.
+  await sheet.locator('.fr-pile__acts button', { hasText: 'Read' }).click();
+  await sheet.locator('.fr-pile__count', { hasText: '2 of 25' }).waitFor();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.readAt != null), seed.keys.a1);
+  // Keep for later, by key: a favorite, and read.
+  assert.equal(await sheet.locator('.fr-pile__title').innerText(), 'Choosing an eyepiece');
+  await page.keyboard.press('k');
+  await sheet.locator('.fr-pile__count', { hasText: '3 of 25' }).waitFor();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.readAt != null && r.favoritedAt != null), seed.keys.a2);
+  // Skip leaves it as it is; Undo takes back the keep too.
+  await page.keyboard.press('s');
+  await sheet.locator('.fr-pile__count', { hasText: '4 of 25' }).waitFor();
+  assert.equal((await item(seed.keys.a3)).readAt, null);
+  await page.keyboard.press('z');
+  await page.keyboard.press('z');
+  await sheet.locator('.fr-pile__count', { hasText: '2 of 25' }).waitFor();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.readAt == null && r.favoritedAt == null), seed.keys.a2);
+  // Oldest first starts over from the other end.
+  await sheet.locator('select').selectOption('oldest');
+  await sheet.locator('.fr-pile__title', { hasText: 'Pile item 22' }).waitFor();
+  // Open it: the item's page (which counts it read), the pile put away; it opens again from the section.
+  await sheet.locator('button', { hasText: 'Open it' }).click();
+  await page.waitForURL((u) => u.pathname === `/articles/item/${encodeURIComponent(many[21].key)}`);
+  assert.equal(await page.locator('dialog.fr-pile[open]').count(), 0);
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread === 23));
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-head button', { hasText: 'Clear the pile' }).click();
+  await sheet.locator('.fr-pile__count', { hasText: '1 of 23' }).waitFor();
+  // Mark the rest read: all clear, with what was done.
+  await sheet.locator('button', { hasText: 'Mark the 23 left read' }).waitFor();
+  await page.keyboard.press('ArrowRight');
+  await sheet.locator('button', { hasText: 'Mark the 22 left read' }).click();
+  await sheet.locator('[role="status"]', { hasText: 'All clear.' }).waitFor();
+  assert.match(await sheet.innerText(), /Read 23, kept 0 for later, skipped 0\./);
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread === 0));
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  await page.waitForSelector('dialog.fr-pile[open]', { state: 'detached' });
+  // Under 20 unread, it isn't offered.
+  assert.equal(await page.locator('.fr-head button', { hasText: 'Clear the pile' }).count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

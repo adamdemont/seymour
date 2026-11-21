@@ -21,6 +21,7 @@ import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote } from '../Since.jsx';
 import { newClass } from '../since.js';
+import { pileOpen, pileFor } from '../pile-open.js';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -312,6 +313,7 @@ export function ForumsScreen() {
   return (
     <div class="fr-screen fr-forums">
       <ScreenHead title={titleWith('forums', cat.name)} sub={sub} actions={<>
+        {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'forums'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />

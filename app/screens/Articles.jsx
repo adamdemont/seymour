@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, countWords } from '@core/catalog.js';
-import { LIST_CAP } from '@db/v2/queries.js';
+import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -24,6 +24,7 @@ import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
+import { pileOpen, pileFor } from '../pile-open.js';
 
 /** When an article arrived in the library (New since you were last here). @param {any} a */
 const arrived = (a) => a.fetchedAt;
@@ -480,6 +481,7 @@ export function ArticlesScreen() {
         sub={sub}
         actions={<>
           <BudgetMenu />
+          {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'articles'; }}>{t('frame.pileOpen')}</button>}
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>

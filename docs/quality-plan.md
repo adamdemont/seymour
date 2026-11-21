@@ -163,6 +163,10 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   Done November 20: four parts (settings, imports, takeout, the Switching from… guides,
   app/words.js), and the screen a cloud sign-in returns to loaded when it's opened,
   bring the first download to 222.7 KB.
+  Back up to 236.2 KB by November 21 with rounds 9 to 12. Then the page stopped loading
+  every query's SQL: it needs only which tables each one reads, to know when to run it
+  again, and the SQL runs in the library's worker. vite.config.js now gives the page those
+  table lists alone (virtual:query-tables), which brought the first download to 215.6 KB.
 
 - **A polish pass with a realistic library** (November 21): every section at a computer's
   and a phone's width with a library of real-looking sources and items. Fixed then: a

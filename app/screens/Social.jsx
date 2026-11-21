@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, countWords } from '@core/catalog.js';
-import { LIST_CAP } from '@db/v2/queries.js';
+import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import { extrasOf, networkShort } from '@core/social-post.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
@@ -25,6 +25,7 @@ import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
+import { pileOpen, pileFor } from '../pile-open.js';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -496,6 +497,7 @@ export function SocialScreen() {
   return (
     <div class="fr-screen fr-social">
       <ScreenHead title={titleWith('social', cat.name)} sub={sub} actions={<>
+        {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'social'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />

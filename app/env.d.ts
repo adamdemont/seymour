@@ -9,3 +9,9 @@ declare module '*?worker&url' { const url: string; export default url; }
 declare const __APP_VERSION__: string;
 /** When this build was made, in milliseconds: what Send feedback names as the version. */
 declare const __BUILT_AT__: number;
+
+/** Each named query's tables, and the list cap, from db/v2/queries.js (vite.config.js). */
+declare module 'virtual:query-tables' {
+  export const TABLES: Record<string, string[]>;
+  export const LIST_CAP: number;
+}
