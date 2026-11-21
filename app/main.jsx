@@ -68,5 +68,9 @@ effect(() => {
   navigator.storage?.getDirectory?.().then((d) => d.removeEntry('.seymour', { recursive: true })).catch(() => {});
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify, updateBadge };
+// On a touch screen, pulling a list down and swiping a row (round 11): loaded once the app
+// has opened, and never on a computer without one.
+const gestures = () => import('./gestures.js').then((m) => { m.startGestures(); return m; });
+/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify, updateBadge, gestures };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
+if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);

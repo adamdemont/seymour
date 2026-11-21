@@ -4,6 +4,16 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## On the phone (November 21, 2026)
+
+- **Pull to check.** Pull Home or a list down from the top and let go: Seymour reads
+  every source now.
+- **Swipe a row.** In Articles, Podcasts, Videos and Forums lists, swipe right to mark it
+  read, played or watched (or unread), left to make it a favorite (or not), with Undo.
+  Settings, Reading, Swipe a row turns it off.
+- **Read as I scroll past** (Settings, Reading, off at first): articles you scroll past
+  in rows and cards are marked read, and stay listed until you leave.
+
 ## The first minute (November 21, 2026)
 
 - **A Home that starts full.** Opening Seymour with nothing in it, Home welcomes you with

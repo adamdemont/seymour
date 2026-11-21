@@ -445,9 +445,9 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false } = {}) {
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block' });
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
   await context.route('**/*', (/** @type {any} */ route) => {
@@ -742,6 +742,88 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await context.close();
 });
 
+/**
+ * A finger on the page, as a phone's touches come: down at (x, y) in the element, moved by
+ * (dx, dy) in ten steps, and lifted.
+ * @param {any} page @param {string} selector @param {number} dx @param {number} [dy] @param {{ x?: number, y?: number }} [at]
+ */
+const drag = (page, selector, dx, dy = 0, at = {}) => page.evaluate(([sel, ddx, ddy, ax, ay]) => {
+  const el = /** @type {HTMLElement} */ (document.querySelector(sel));
+  const r = el.getBoundingClientRect();
+  const x = ax ?? r.left + 40;
+  const y = ay ?? r.top + Math.min(r.height / 2, 30);
+  const touch = (/** @type {number} */ cx, /** @type {number} */ cy) => new Touch({ identifier: 1, target: el, clientX: cx, clientY: cy });
+  const fire = (/** @type {string} */ type, /** @type {number} */ cx, /** @type {number} */ cy, down = true) =>
+    el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: down ? [touch(cx, cy)] : [], changedTouches: [touch(cx, cy)] }));
+  fire('touchstart', x, y);
+  for (let i = 1; i <= 10; i++) fire('touchmove', x + (ddx * i) / 10, y + (ddy * i) / 10);
+  fire('touchend', x + ddx, y + ddy, false);
+}, [selector, dx, dy, at.x ?? null, at.y ?? null]);
+
+test('On the phone: swipe a row right for read, left for a favorite, with Undo; a short or a sideways-not-enough swipe does nothing; Swipe a row off; pull a list down to check now', { skip: skip || ENGINE !== 'chromium', timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 390, height: 844, touch: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.gestures());
+  const item = (/** @type {string} */ key) => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }), key);
+  const row = `.fr-art-rows li[data-swipe="${seed.keys.a1}"]`;
+  await page.waitForSelector(row);
+  // Right: read, said, and Undo puts it back.
+  await drag(page, row, 140);
+  await page.waitForSelector('.fr-toast:has-text("Marked read")');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.readAt != null), seed.keys.a1);
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.readAt == null), seed.keys.a1);
+  // Left: a favorite. (Read, it had left the Unread only list; Undo brings it back.)
+  await page.waitForSelector(row);
+  await drag(page, row, -140);
+  await page.waitForSelector('.fr-toast:has-text("Made a favorite")');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }).then((/** @type {any} */ r) => r.favoritedAt != null), seed.keys.a1);
+  // Too short, or more down than across: nothing.
+  const before = await item(seed.keys.a2);
+  await drag(page, `.fr-art-rows li[data-swipe="${seed.keys.a2}"]`, 50);
+  await drag(page, `.fr-art-rows li[data-swipe="${seed.keys.a2}"]`, 120, 140);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await item(seed.keys.a2), before);
+  // Settings, Reading, Swipe a row off: nothing either.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.swipe', false));
+  await drag(page, `.fr-art-rows li[data-swipe="${seed.keys.a2}"]`, 140);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await item(seed.keys.a2), before);
+  assert.equal(await page.locator('.fr-art-rows [data-swipe].is-swiping').count(), 0, 'every row back in place');
+  // Pull Articles down from the top: it says what letting go does, then checks now.
+  await drag(page, '#fr-main', 0, 220, { x: 200, y: 160 });
+  await page.waitForSelector('.fr-toast:has-text("Reading your sources now")');
+  assert.equal(await page.locator('.fr-pull').evaluate((el) => el.getBoundingClientRect().height), 0, 'the note goes once you let go');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Read as I scroll past: in Articles\' rows, what you scroll past is marked read and stays in the list; off, nothing is', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 390, height: 844 });
+  const seed = await seedChanges();
+  const many = await Promise.all(Array.from({ length: 30 }, (_, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `long-${i}`, title: `A long list, number ${i + 1}`, publishedAt: NOW - (i + 3) * 3600_000 }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...many.map((x) => x.change)]);
+  const unread = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread));
+  await page.waitForSelector('.fr-art-rows li:has-text("A long list, number 30")');
+  const all = await unread();
+  // Off (the default): scrolling marks nothing.
+  await page.locator('#fr-main').evaluate((el) => { el.scrollTop = 1500; });
+  await page.waitForTimeout(1200);
+  assert.equal(await unread(), all);
+  // On: what went up past the top is read, and still listed.
+  await page.locator('#fr-main').evaluate((el) => { el.scrollTop = 0; });
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.markScrolled', true));
+  await page.waitForTimeout(300);
+  await page.locator('#fr-main').evaluate((el) => { el.scrollTop = 1500; });
+  await until(page, (n) => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread < n), all);
+  assert.ok(await unread() > 0, 'what you haven\'t reached stays unread');
+  assert.equal(await page.locator('.fr-art-rows li', { hasText: 'Seeing the Ring Nebula' }).count(), 1, 'still in the list');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The count on Seymour\'s icon: new since you last looked (nothing while you look), everything unread, tasks due today, or none', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   // The browser's badge, kept to look at, from before Seymour starts.
@@ -777,6 +859,7 @@ test('The count on Seymour\'s icon: new since you last looked (nothing while you
   await context.close();
 });
 
+
 test('Save from any page: the Save to Seymour bookmark, clicked on another site\'s page, opens Share on it, which keeps it as a favorite', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/saved');
   const link = page.locator('.fr-saved-more a', { hasText: 'Save to Seymour' });
@@ -797,6 +880,7 @@ test('Save from any page: the Save to Seymour bookmark, clicked on another site\
   assert.deepEqual(errors, []);
   await context.close();
 });
+
 
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');

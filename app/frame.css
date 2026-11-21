@@ -1208,3 +1208,14 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 .fr-add__starters { margin: 10px 0 0; }
 .fr-sheet .fr-start__sets { max-height: 46vh; overflow: auto; }
 .fr-empty__actions { justify-content: center; }
+
+/* On the phone (round 11; app/gestures.js): pull to check, and swipe a row. */
+.fr-pull { position: fixed; z-index: 4; height: 0; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); background: var(--canvas); pointer-events: none; }
+.fr-pull:not(.is-on) { padding: 0; }
+.fr-pull.is-armed { color: var(--accent-text); }
+[data-swipe] { position: relative; touch-action: pan-y; }
+[data-swipe].is-swiping { overflow: hidden; }
+[data-swipe].is-swiping::before { content: attr(data-swipe-label); position: absolute; top: 0; bottom: 0; width: var(--swipe-w, 0px); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 0.85rem; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
+[data-swipe][data-swipe-side="read"]::before { left: 0; }
+[data-swipe][data-swipe-side="fav"]::before { right: 0; }
+[data-swipe].is-armed::before { background: var(--accent-soft); color: var(--accent-text); }

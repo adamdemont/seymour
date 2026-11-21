@@ -180,7 +180,7 @@ function ThreadList({ rows, now, forum = true }) {
       {rows.map((x) => {
         if (x.mutedBy) return <Folded key={x.key} x={x} />;
         return (
-        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`}>
+        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`} data-swipe={x.key} data-swipe-section="forums">
           <div class="fr-rows__body">
             <p class="fr-rows__title"><ThreadBadges x={x} /><TitleLink x={x} /></p>
             <p class="fr-rows__meta">

@@ -130,7 +130,7 @@ function EpisodeList({ rows, now, show = true }) {
   return (
     <ul class="fr-rows fr-ep-list">
       {withLine(rows, show && newestFirst() ? lineAt('podcasts', rows, arrived) : -1, <SinceLine key="fr-since" section="podcasts" />, (e) => (
-        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`}>
+        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`} data-swipe={e.key} data-swipe-section="podcasts">
           <Art e={e} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a></p>

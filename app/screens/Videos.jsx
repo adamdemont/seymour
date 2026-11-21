@@ -150,7 +150,7 @@ function VideoList({ rows, now, channel = true }) {
   return (
     <ul class="fr-rows fr-vlist">
       {withLine(rows, channel && newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" />, (v) => (
-        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`}>
+        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} data-swipe={v.key} data-swipe-section="videos">
           <Thumb v={v} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>

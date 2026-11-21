@@ -2023,6 +2023,13 @@
     "group": true
   },
   {
+    "id": "12.4.1",
+    "name": "Swipe a row",
+    "description": "On a touch screen, in Articles' rows and cards and the Podcasts, Videos and Forums lists: swipe right to mark read, played or watched (or unread), left to make a favorite (or not), with what letting go will do shown as the row moves and Undo after; on or off for each device in Settings, Reading",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "12.5",
     "name": "Playback",
     "description": "Default speed, skip intervals, skip silence, volume boost, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, picture-in-picture on leaving, data saver on cellular, downloads on Wi-Fi only, captions language fallback order",
