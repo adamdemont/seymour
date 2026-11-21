@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, countWords } from '@core/catalog.js';
-import { LIST_CAP } from '@db/v2/queries.js';
+import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import { extrasOf, networkShort } from '@core/social-post.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';

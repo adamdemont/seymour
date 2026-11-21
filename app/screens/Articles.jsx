@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, countWords } from '@core/catalog.js';
-import { LIST_CAP } from '@db/v2/queries.js';
+import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';

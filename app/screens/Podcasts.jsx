@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, countWords } from '@core/catalog.js';
-import { LIST_CAP } from '@db/v2/queries.js';
+import { LIST_CAP } from 'virtual:query-tables';
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { when, exact } from '@core/time.js';
