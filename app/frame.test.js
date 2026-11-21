@@ -4510,6 +4510,70 @@ test('Calendar feeds: without a cloud, a calendar file to download; with Dropbox
   await context.close();
 });
 
+test('Changed on two devices, for real (checkpoint 14): a task renamed on the phone while it\'s offline and differently on the computer; both list it once synced, and Keep this one instead on the phone settles it on both', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const synced = (/** @type {any} */ page) => until(page, () => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('sync.status')).then((/** @type {any} */ s) => !s.error && s.outbox === 0), null, { timeout: 30_000 });
+  const connect = async (/** @type {any} */ page, /** @type {string} */ heading) => {
+    await withDropbox(page, clouds);
+    await page.locator('button', { hasText: 'Connect a cloud' }).click();
+    await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+    await page.waitForSelector(`dialog[open] h2:has-text("${heading}")`, { timeout: 30_000 });
+  };
+  const computer = await open('/settings/sync');
+  await connect(computer.page, 'A new library');
+  await computer.page.fill('dialog[open] label:has-text("This device’s name") input', 'The computer');
+  await computer.page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await computer.page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")');
+  const task = store.addTask({ title: 'Weekly review', now: Date.now() });
+  await computer.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), task.changes);
+  await synced(computer.page);
+  const phone = await open('/settings/sync', { width: 390, height: 800 });
+  await connect(phone.page, 'Join your library');
+  await phone.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
+  await phone.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  await phone.page.locator('dialog[open] button', { hasText: 'Done' }).click();
+  await synced(computer.page); // it hears of the phone, and its name
+  const path = `/tasks/${encodeURIComponent(task.key)}`;
+  const rename = async (/** @type {any} */ page, /** @type {string} */ title) => {
+    await page.fill('.fr-task-page__title', title);
+    await page.keyboard.press('Enter');
+    await until(page, ([k, t]) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }).then((/** @type {any} */ r) => r?.title === t), [task.key, title]);
+  };
+  await phone.page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await phone.page.waitForSelector('.fr-task-page__title');
+  // The phone goes offline (airplane mode) and renames it; the computer renames it too, and syncs.
+  await phone.context.setOffline(true);
+  await rename(phone.page, 'Weekly review and planning');
+  await computer.page.goto(served.origin + path, { waitUntil: 'networkidle' });
+  await rename(computer.page, 'Sunday review');
+  await synced(computer.page);
+  // Back online, both sync: the later change (the computer's) is kept, and both say so.
+  await phone.context.setOffline(false);
+  await synced(phone.page);
+  await synced(computer.page);
+  for (const device of [computer, phone]) {
+    await device.page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+    await device.page.waitForSelector('.fr-clashrow');
+    assert.equal(await device.page.locator('.fr-clashrow').count(), 1);
+    assert.equal(await device.page.locator('.fr-clashrow .fr-rows__title').textContent(), 'Task “Sunday review” was renamed on two devices');
+    assert.match(await device.page.locator('.fr-clashrow .fr-rows__meta').textContent() ?? '', /^Kept: “Sunday review” from .+\. Also: “Weekly review and planning” from .+\.$/);
+    assert.match(await device.page.locator('.fr-clashrow .fr-rows__meta').textContent() ?? '', device === phone ? /from The computer\. Also: .+ from this device\./ : /from this device\. Also: .+ from /);
+  }
+  // Keep this one instead, on the phone: its name comes back everywhere, and the clash clears on both.
+  await phone.page.locator('.fr-clashrow button', { hasText: 'Compare' }).click();
+  await phone.page.locator('dialog.fr-clash[open] button', { hasText: 'Keep this one instead' }).click();
+  await phone.page.waitForSelector('.fr-clashrow', { state: 'detached' });
+  await synced(phone.page);
+  await synced(computer.page);
+  await until(computer.page, (k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }).then((/** @type {any} */ r) => r?.title === 'Weekly review and planning'), task.key);
+  await computer.page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await computer.page.waitForSelector('.fr-head__sub');
+  assert.equal(await computer.page.locator('.fr-clashrow').count(), 0);
+  assert.deepEqual(computer.errors, []);
+  await computer.context.close();
+  await phone.context.close();
+});
+
 test('The passphrase: set on one device with the short and mismatch checks, the other asked for it once and syncing on; changed with the current one, the other carrying on (R14)', { skip, timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const connectTo = async (/** @type {any} */ page, /** @type {string} */ heading) => {
