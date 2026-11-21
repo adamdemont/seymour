@@ -2,6 +2,11 @@
 // email app to dev@seymourfeeds.com, with what helps to understand it filled in: when this
 // build was made, the browser, and the screen they were on. Nothing about the library goes
 // in it, and nothing is sent until they send it, after reading and changing what they like.
+// The version is package.json's (1.0.0 from beta, review of November 20), and the build's
+// date tells two builds of one version apart.
+
+/** This build, in words: its version and when it was made. @param {string} version @param {number} builtAt */
+export const versionWords = (version, builtAt) => t('frame.about.version', { version, built: new Date(builtAt).toISOString().slice(0, 10) });
 
 import { t } from './catalog.js';
 
@@ -18,11 +23,11 @@ export function browserWords(ua) {
 
 /**
  * The mailto: address that starts the email.
- * @param {{ screen: string, ua?: string, builtAt?: number, installed?: boolean }} o
+ * @param {{ screen: string, ua?: string, version?: string, builtAt?: number, installed?: boolean }} o
  */
-export function feedbackHref({ screen, ua = globalThis.navigator?.userAgent ?? '', builtAt = __BUILT_AT__, installed = false }) {
+export function feedbackHref({ screen, ua = globalThis.navigator?.userAgent ?? '', version = __APP_VERSION__, builtAt = __BUILT_AT__, installed = false }) {
   const built = new Date(builtAt).toISOString().slice(0, 16).replace('T', ' ');
-  const body = t('frame.feedback.body', { built: `${built} UTC`, browser: browserWords(ua) + (installed ? t('frame.feedback.installed') : ''), screen });
+  const body = t('frame.feedback.body', { version, built: `${built} UTC`, browser: browserWords(ua) + (installed ? t('frame.feedback.installed') : ''), screen });
   return `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(t('frame.feedback.subject'))}&body=${encodeURIComponent(body)}`;
 }
 

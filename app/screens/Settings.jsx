@@ -7,7 +7,7 @@
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../words.js';
-import { feedbackHref, installed } from '@core/feedback.js';
+import { feedbackHref, installed, versionWords } from '@core/feedback.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { GROUPS, SETTINGS } from '../settings-list.js';
@@ -82,6 +82,7 @@ function About() {
     <section class="fr-setcard" aria-labelledby="group-about">
       <h2 class="fr-setcard__title" id="group-about">{t('frame.settings.group.about')}</h2>
       <p class="fr-setrow__help">{t('frame.about.what')}</p>
+      <p class="fr-setrow__help">{versionWords(__APP_VERSION__, __BUILT_AT__)}</p>
       <p class="fr-setrow__help">{t('frame.about.license')}</p>
       <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/about', installed: installed() })}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
       <p class="fr-setrow__help"><a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>

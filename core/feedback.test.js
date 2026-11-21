@@ -17,9 +17,9 @@ test('the browser in a few words', () => {
 });
 
 test('the email starts with questions and ends with the version, the browser and the screen, and nothing else', () => {
-  const href = feedbackHref({ screen: '/tasks', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/142.0.0.0 Safari/537.36', builtAt: Date.UTC(2026, 10, 20, 21, 55), installed: true });
+  const href = feedbackHref({ screen: '/tasks', ua: 'Mozilla/5.0 (Windows NT 10.0) Chrome/142.0.0.0 Safari/537.36', version: '1.0.0', builtAt: Date.UTC(2026, 10, 20, 21, 55), installed: true });
   assert.match(href, /^mailto:dev@seymourfeeds\.com\?subject=Seymour%20feedback&body=/);
   const body = decodeURIComponent(href.split('&body=')[1]);
   assert.match(body, /^What I did:/);
-  assert.match(body, /Seymour built 2026-11-20 21:55 UTC\nChrome 142 on Windows, installed as an app\nScreen: \/tasks\n$/);
+  assert.match(body, /Seymour 1\.0\.0, built 2026-11-20 21:55 UTC\nChrome 142 on Windows, installed as an app\nScreen: \/tasks\n$/);
 });

@@ -429,7 +429,7 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 
 | Check | How | Target |
 | --- | --- | --- |
-| Tests | `npm test` on every pull request | All pass |
+| Tests | `npm test` on every pull request; the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
 | Types | `tsc --noEmit` over the JavaScript | No errors |
 | First download | The build report | 250 KB or less of compressed JavaScript |
 | Security rules | Playwright with the real headers | No refusals and no outside requests |
@@ -482,3 +482,14 @@ full device matrix. The code rules are `scripts/rules.test.js`; the budget is ch
   that only some screens show go in a part of their own ([`app/words.js`](../app/words.js)).
 - A new section, or a new part every section has, is added by changing
   [The sections](#the-sections) first.
+- `db/v2/queries.js` (2,200 lines) is split into a file per section the next time each
+  section's queries change, with no change in behavior (approved November 20); the main
+  navigation prototype is split by section when prototype round 8 is folded into it.
+- Versions: `package.json`'s version (1.0.0 from beta) goes to every device's file in the
+  sync folder, to Settings, About, and to Send feedback, with the build's date. A release
+  raises it: the third number for fixes, the second for features.
+- Once a month a scheduled check runs `npm audit` and lists outdated packages, with a pull
+  request when something needs it, and the relay's request count is looked at: its "only
+  Seymour" check can be imitated outside a browser, and its per-device and per-address
+  limits are what cap that. If it's ever abused, the app fetches a short-lived signed pass
+  from the relay first (still no accounts).

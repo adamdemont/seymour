@@ -578,7 +578,8 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   // ? says what this screen is, not that it's being built.
   await page.keyboard.press('?');
   await page.waitForSelector('dialog[open] #fr-help-title');
-  assert.match(await page.locator('dialog[open]').innerText(), /Everything filed under this category and its subcategories/);
+  // The descriptions are a catalog part that loads the first time the sheet opens.
+  await page.waitForSelector('dialog[open] p:has-text("Everything filed under this category and its subcategories")');
   await page.keyboard.press('Escape');
   // Its section's count opens Articles kept to the category.
   await page.locator('.fr-taxonomy__section a', { hasText: 'Open in Articles' }).click();
@@ -822,7 +823,7 @@ test('the keys: a number and g then a letter go to sections, ? opens help for th
   await page.locator('body').click();
   await page.keyboard.press('?');
   await page.waitForSelector('dialog[open] #fr-help-title');
-  assert.match(await page.locator('dialog[open]').innerText(), /What you deleted waits here/);
+  await page.waitForSelector('dialog[open] p:has-text("What you deleted waits here")'); // its words load with the sheet
   await page.keyboard.press('Escape');
   await page.keyboard.press('a');
   await page.waitForSelector('dialog[open] #fr-add-title');
