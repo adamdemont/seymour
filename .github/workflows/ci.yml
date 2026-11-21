@@ -5,12 +5,8 @@
 # the slice merges. A newer push cancels a run still going on the same branch, and a
 # change to Markdown alone runs nothing. The Phase 1 spikes' browser tests (npm run
 # test:spikes) run once a week, and on a run by hand, rather than on every change
-# (review, November 20): they test code the app no longer uses. The Engines job runs the
-# app's browser tests again in Firefox, since device checkpoints are these tests now
-# (November 21). Not WebKit: Playwright's WebKit for Linux has no file storage for sites
-# (OPFS sync access handles), so the library can't open there; Safari's own (macOS, iOS)
-# has it, and is checked on real devices in beta. A macOS runner would cost ten times the
-# minutes.
+# (review, November 20): they test code the app no longer uses. Firefox runs the app's
+# browser tests on its own schedule (firefox.yml).
 name: Checks
 on:
   pull_request:
@@ -20,11 +16,6 @@ on:
     branches: [main]
     paths-ignore: ['**/*.md']
   workflow_dispatch:
-    inputs:
-      pattern:
-        description: Only the app's browser tests whose names match (the Engines job)
-        required: false
-        default: ''
   schedule:
     - cron: '17 7 * * 1' # Mondays, 7:17 UTC
 # Read-only: the checks only read the code. Actions are pinned to commits, with the
@@ -58,27 +49,3 @@ jobs:
         run: npm run test:spikes
       - run: npm run types
       - run: npm run build
-  engines:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        engine: [firefox]
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: ${{ matrix.engine }} for the browser tests
-        run: npx playwright-core install --with-deps ${{ matrix.engine }}
-      - run: npm run build
-      - name: The app's browser tests in ${{ matrix.engine }}
-        run: node --test ${PATTERN:+--test-name-pattern="$PATTERN"} app/frame.test.js
-        env:
-          SEYMOUR_ENGINE: ${{ matrix.engine }}
-          PATTERN: ${{ inputs.pattern }}
