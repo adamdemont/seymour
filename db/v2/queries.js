@@ -1323,6 +1323,15 @@ export const QUERIES = {
   },
   // ------------------------------------------------------------------ Home (R10 step 3)
   // The Today line (1.2): when your sources were last read, and what's new since you last looked.
+  // Starter sets (round 10): a library with nothing in it at all, so Home shows Welcome.
+  'home.empty': {
+    sql: `SELECT NOT EXISTS (SELECT 1 FROM Sources WHERE TrashedAt IS NULL) AND NOT EXISTS (SELECT 1 FROM Items WHERE InTrash = 0)
+      AND NOT EXISTS (SELECT 1 FROM Tasks WHERE TrashedAt IS NULL) AND NOT EXISTS (SELECT 1 FROM Projects WHERE TrashedAt IS NULL)
+      AND NOT EXISTS (SELECT 1 FROM JournalEntries WHERE TrashedAt IS NULL)`,
+    tables: ['Sources', 'Items', 'Tasks', 'Projects', 'JournalEntries'],
+    bind: () => [],
+    shape: 'value',
+  },
   'home.updated': {
     sql: `SELECT max(LastSuccessAt) FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following'`,
     tables: ['Sources'],
@@ -1349,6 +1358,29 @@ export const QUERIES = {
   },
   // Newest (1.1.7): the latest from everything you follow but Events; ?1 a category, tag or
   // source to keep to (a widget's filter: cat:key, tag:key, src:key).
+  // Today's picks (round 10): the newest unread from each source you follow, the sources
+  // you open, finish and keep the most first. Each source's share over the last 60 days:
+  // (2 × kept or begun + read + 1) / (arrived + 4), so a source you've barely seen starts in
+  // the middle, one you open often rises, and one you skip sinks. One per source, so a
+  // source that posts all day doesn't fill it. Worked out here, from this library alone.
+  'home.picks': {
+    sql: `WITH recent AS (
+        SELECT SourceID, count(*) AS got, sum(ReadAt IS NOT NULL) AS read, sum(coalesce(Progress, 0) > 0 OR FavoritedAt IS NOT NULL) AS kept
+        FROM Items WHERE CreatedAt >= ?1 AND SourceID IS NOT NULL GROUP BY SourceID),
+      fresh AS (
+        SELECT i.Key, i.Section, i.Title, i.PublishedAt, i.SourceID, row_number() OVER (PARTITION BY i.SourceID ORDER BY i.PublishedAt DESC) AS n
+        FROM Items i WHERE i.IsUnread AND i.Section IN ('Articles', 'Forums', 'Social', 'Podcasts', 'Videos') AND i.PublishedAt >= ?2 AND i.SourceID IS NOT NULL)
+      SELECT f.Key AS key, lower(f.Section) AS section, f.Title AS title, f.PublishedAt AS publishedAt, s.Name AS sourceName,
+        coalesce(r.got, 0) AS got, coalesce(r.read, 0) AS read, coalesce(r.kept, 0) AS kept,
+        (2.0 * coalesce(r.kept, 0) + coalesce(r.read, 0) + 1) / (coalesce(r.got, 0) + 4) AS score
+      FROM fresh f JOIN Sources s ON s.ID = f.SourceID AND s.TrashedAt IS NULL AND s.Status <> 'Muted'
+      LEFT JOIN recent r ON r.SourceID = f.SourceID
+      WHERE f.n = 1
+      ORDER BY score DESC, f.PublishedAt DESC LIMIT ?3`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.since, p.fresh, p.limit ?? 6],
+    shape: 'rows',
+  },
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID

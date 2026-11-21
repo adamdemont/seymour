@@ -16,9 +16,9 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? []);
 
-test('the Features tab is 321 rows in 15 groups: 315 v1 and 6 Later', () => {
-  assert.equal(features.length, 321);
-  assert.equal(v1.length, 315);
+test('the Features tab is 323 rows in 15 groups: 317 v1 and 6 Later', () => {
+  assert.equal(features.length, 323);
+  assert.equal(v1.length, 317);
   assert.equal(later.length, 6);
   assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 15);
   // Journal is group 14 (added November 14) though it sits after Tasks in the panel, so no

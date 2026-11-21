@@ -665,6 +665,13 @@
     "group": false
   },
   {
+    "id": "1.1.15",
+    "name": "Today's picks",
+    "description": "The newest unread from each source in the last three days, one per source, the sources you open, finish and keep most first (worked out on the device from your own library), each with a short reason when there is one",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "1.2",
     "name": "Behavior",
     "description": "Refreshes on its own with \"Updated 2 min ago\" and pull-to-refresh on a phone; an offline marker; a Today line under the title",
@@ -2140,6 +2147,13 @@
     "description": "A sheet on first launch and from General: plain cards saying what each brings and where it lands: a reader's OPML; YouTube Takeout; a podcast app's OPML; a calendar link; Mastodon or Bluesky follows; a task-app export; a bookmarks service export; a browser bookmarks file; or Start empty. A summary when done, then Home. No preloaded data",
     "release": "v1",
     "group": true
+  },
+  {
+    "id": "12.20.1",
+    "name": "Starter sets",
+    "description": "For someone who follows nothing yet: Welcome on an empty Home with fifteen interests, each a hand-picked set of sites, shows, channels and forums, every source listed to untick; followed at once, each interest a category, undone together from Recent imports; also in Add and Bring your stuff. Each source is checked weekly from the open internet",
+    "release": "v1",
+    "group": false
   },
   {
     "id": "13.1",

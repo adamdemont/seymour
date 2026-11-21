@@ -1188,3 +1188,22 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 /* Share as a page (round 9): the sheet's fields, a label over each. */
 .fr-list-field { display: flex; flex-direction: column; gap: 4px; }
 .fr-list-field .fr-input { width: 100%; }
+
+/* Starter sets (round 10; app/Starters.jsx): Welcome on an empty Home, and Add's Starter sets. */
+.fr-welcome { gap: 6px; padding: 20px 22px; max-width: 980px; }
+.fr-welcome__title { margin: 0; font: 600 1.5rem/1.2 var(--font-display); }
+.fr-welcome__lead { margin: 0 0 8px; color: var(--ink-2); max-width: 62ch; }
+.fr-start { display: flex; flex-direction: column; gap: 10px; }
+.fr-start__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-start__chips .fr-chip { cursor: pointer; font-size: 0.9rem; min-height: 36px; padding: 6px 14px; }
+.fr-start__chips .fr-chip .fr-icon { width: 15px; height: 15px; }
+.fr-start__sum { margin: 6px 0 0; }
+.fr-start__sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
+.fr-start__set .fr-label { margin: 6px 0 2px; }
+.fr-start__list { list-style: none; margin: 0; padding: 0; }
+.fr-start__row { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.fr-start__row .fr-icon { width: 16px; height: 16px; color: var(--ink-2); flex: none; }
+.fr-start__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-start__row .fr-badge { margin-right: 0; }
+.fr-add__starters { margin: 10px 0 0; }
+.fr-sheet .fr-start__sets { max-height: 46vh; overflow: auto; }

@@ -22,6 +22,7 @@ const FILES = {
     imports: () => import('./catalog/en-imports.js'),
     settings: () => import('./catalog/en-settings.js'),
     help: () => import('./catalog/en-help.js'),
+    starters: () => import('./catalog/en-starters.js'),
   },
 };
 

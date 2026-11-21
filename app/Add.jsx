@@ -34,10 +34,11 @@ import { socialAddress, accountsNamed } from './social-finder.js';
 
 /** Adding a movie or show (R13), loaded when it's first chosen. */
 const AddWatch = lazyScreen(() => import('./AddWatch.jsx').then((m) => m.AddWatch));
+const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.StarterSheet));
 
 /** Open with the section it was opened from, if any; null when closed. */
 /** Add open: from a section, and with words or an address to find at once (Search's Follow). */
-export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' }} */ (null));
+export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
 const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
@@ -230,7 +231,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
   const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setMode(addOpen.value?.mode ?? (PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed')); };
@@ -357,9 +358,10 @@ export function AddSheet() {
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
     : mode === 'movie' ? t('frame.watch.add')
+    : mode === 'starters' ? t('frame.add.startersTitle')
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
     : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
-  const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post'].includes(mode))
+  const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post', 'starters'].includes(mode))
     ? <button type="button" class="fr-btn fr-btn--quiet fr-back" onClick={() => setMode(picks ? 'pick' : 'feed')}><Icon name="back" />{picks ? t('frame.addArticle.allWays') : t('frame.addArticle.backToFind')}</button>
     : null;
   const followShow = async (/** @type {{ url: string, feed: any, result: any }} */ f, /** @type {boolean} */ played) => {
@@ -396,6 +398,7 @@ export function AddSheet() {
       {mode === 'account' && <FollowSocial onClose={close} start={socialStart} onPost={(url) => { setSocialStart(url); setMode('post'); }} />}
       {mode === 'post' && <AddSocialPost onClose={close} start={socialStart} />}
       {mode === 'movie' && <AddWatch onClose={close} start={text} />}
+      {mode === 'starters' && <StarterSheet onClose={close} />}
       {mode === 'import' && <ImportFollows onClose={close} />}
       {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}
       {mode === 'thread' && <AddThread onClose={close} start={threadStart} />}
@@ -423,6 +426,9 @@ export function AddSheet() {
             <button type="submit" class="fr-btn fr-btn--primary" disabled={phase === 'finding'}>{phase === 'finding' ? t('frame.add.finding') : t('frame.add.find')}</button>
           </form>
           {error && <p class="fr-error" id="fr-add-error" role="alert">{t(`frame.add.error.${error}`)}</p>}
+          {!section && !text.trim() && !named && !found.length && (
+            <p class="fr-add__starters"><span class="fr-hint">{t('frame.add.notSure')}</span> <button type="button" class="fr-link" onClick={() => setMode('starters')}>{t('frame.add.starters')}</button></p>
+          )}
           {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
           {Boolean(eventQuery) && !found.length && (
             <EventsByName q={eventQuery} busy={busy} quiet={!addOpen.value?.section}

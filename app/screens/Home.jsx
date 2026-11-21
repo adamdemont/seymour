@@ -26,6 +26,7 @@ import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.j
 import { dayOf as eventDay } from '../events.js';
 import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
+import { Welcome } from '../Starters.jsx';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -38,6 +39,7 @@ const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos']
 export const WIDGETS = [
   { type: 'attention', on: true, size: 3 },
   { type: 'continue', on: true, size: 3 },
+  { type: 'picks', on: true, size: 2 },
   { type: 'upnext', on: true, size: 1 },
   { type: 'tasks', on: true, size: 1 },
   { type: 'coming', on: true, size: 1 },
@@ -82,7 +84,7 @@ export function layout() {
 export function widgetPath(w) {
   if (w.type.startsWith('section-')) return `/${w.type.slice(8)}`;
   return ({
-    attention: '/needs-attention', continue: '/podcasts', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
+    attention: '/needs-attention', continue: '/podcasts', picks: '/home', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
   })[w.type] ?? '/home';
 }
@@ -305,6 +307,22 @@ function Newest({ w, lastLooked }) {
   );
 }
 
+/**
+ * Today's picks: the newest unread from each source, the ones you open most first, with why
+ * when there's a reason worth saying.
+ */
+function Picks() {
+  const [at] = useState(() => Date.now());
+  const rows = /** @type {any[]} */ (useQuery('home.picks', { since: at - 60 * DAY, fresh: at - 3 * DAY, limit: 6 }).result.value ?? []);
+  if (!rows.length) return <p class="fr-wempty">{t('frame.home.picks.empty')}</p>;
+  const why = (/** @type {any} */ x) => (x.kept >= 2 ? t('frame.home.picks.kept') : x.got >= 6 && x.read * 3 >= x.got * 2 ? t('frame.home.picks.most') : x.got <= 4 ? t('frame.home.picks.new') : '');
+  return (
+    <ul class="fr-wlist">
+      {rows.map((x) => <Row key={x.key} x={x} now={at} extra={why(x)} />)}
+    </ul>
+  );
+}
+
 /** A section's widget. @param {{ w: Placed }} props */
 function Section({ w }) {
   const id = w.type.slice(8);
@@ -513,6 +531,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'comingsoon': return <ComingSoon />;
     case 'counts': return <Counts />;
     case 'newest': return <Newest w={w} lastLooked={lastLooked} />;
+    case 'picks': return <Picks />;
     case 'saved': return <Saved />;
     case 'people': return <People />;
     case 'onthisday': return <OnThisDayWidget />;
@@ -674,6 +693,8 @@ export function HomeScreen() {
   const cats = /** @type {any[]} */ (useQuery('panel.categories').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const srcs = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
+  // Nothing in the library at all yet, and Welcome not put away: Welcome in place of the empty widgets.
+  const newcomer = useQuery('home.empty').result.value === 1 && !pref('start.dismissed');
   const shared = /** @type {any} */ (pref('home.sharedLayout'));
   const list = layout();
   const hour = new Date().getHours();
@@ -721,7 +742,7 @@ export function HomeScreen() {
       <div class="fr-head">
         <div>
           <h1 class="fr-head__title" id="fr-title" tabIndex={-1}>{t('frame.home.hello', { greet, today })}</h1>
-          <p class="fr-head__sub">{line}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>
+{!newcomer &&           <p class="fr-head__sub">{line}. <span class="fr-muted">{offline ? t('frame.home.offline') : updated ? t('frame.home.updated', { when: when(updated, Date.now()) }) : ''}</span></p>}
         </div>
         <div class="fr-toolbar">
           {fresh.length > 0 && <button type="button" class="fr-btn" onClick={catchUp}><Icon name="check" />{t('frame.home.catchUp')}</button>}
@@ -737,8 +758,9 @@ export function HomeScreen() {
           </span>
         </div>
       )}
-      {quiet && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
-      <div class="fr-wgrid">
+      {newcomer && <Welcome />}
+      {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
+      {!newcomer && <div class="fr-wgrid">
         {shown.map((w, i) => (
           <div key={w.id} class="fr-wslot" style={{ '--w-size': String(w.size) }} draggable={!phone}
             onDragStart={(e) => { dragged.current = w.id; e.dataTransfer?.setData('text/x-seymour-widget', w.id); }}
@@ -746,8 +768,8 @@ export function HomeScreen() {
             <Widget w={w} list={list} count={countOf(w)} lastLooked={lastLooked} name={widgetName(w, filterName)} index={i} phone={phone} />
           </div>
         ))}
-      </div>
-      <p class="fr-hint">{t('frame.home.hint')}</p>
+      </div>}
+      {!newcomer && <p class="fr-hint">{t('frame.home.hint')}</p>}
       <Customize list={list} filterName={filterName} cats={cats} tags={tags} srcs={srcs} />
     </div>
   );
