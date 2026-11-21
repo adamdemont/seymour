@@ -293,33 +293,36 @@ export class LibraryOps {
    * @param {LocalChange[]} changes
    */
   change(requestId, changes) {
-    return this.tx(() => {
-      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
-      if (this.db.changes() === 0) return { applied: false, tables: [] };
-      const tables = new Set(['SyncOutbox']);
-      for (const c of changes) {
-        if (!this.profile.spec[c.t]) throw new Error(`${c.t} doesn't sync`);
-        let v = c.v;
-        if (c.again) {
-          if (c.o !== 'put' || !c.k || c.ks) throw new Error('Only a put to one row can be sent again');
-          const stands = this.fixedOf(c.t, c.k);
-          if (!stands) continue; // deleted since: nothing to send again
-          v = { ...stands, ...c.v };
-        }
-        const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(v ? { v } : {}) };
-        // The same check other devices make (applyLog), so this version never sends a
-        // change it would refuse itself.
-        checkChange(change, this.profile.spec);
-        this.merger.apply(change);
-        this.outbox(change);
-        tables.add(c.t);
-        // A change to a row's parts (ItemBodies.*) touches that table too.
-        for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
-        if (c.t === 'Items') for (const x of this.profile.itemTotals) tables.add(x);
+    return this.tx(() => this.applyChanges(requestId, changes));
+  }
+
+  /** change() without its own transaction, for an operation that writes more beside it (importRun). @param {string} requestId @param {LocalChange[]} changes */
+  applyChanges(requestId, changes) {
+    this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+    if (this.db.changes() === 0) return { applied: false, tables: [] };
+    const tables = new Set(['SyncOutbox']);
+    for (const c of changes) {
+      if (!this.profile.spec[c.t]) throw new Error(`${c.t} doesn't sync`);
+      let v = c.v;
+      if (c.again) {
+        if (c.o !== 'put' || !c.k || c.ks) throw new Error('Only a put to one row can be sent again');
+        const stands = this.fixedOf(c.t, c.k);
+        if (!stands) continue; // deleted since: nothing to send again
+        v = { ...stands, ...c.v };
       }
-      this.setState('clock', JSON.stringify(this.clock.state()));
-      return { applied: true, tables: [...tables] };
-    });
+      const change = { h: this.clock.tick(), o: c.o, t: c.t, ...(c.ks ? { ks: c.ks } : { k: c.k }), ...(v ? { v } : {}) };
+      // The same check other devices make (applyLog), so this version never sends a
+      // change it would refuse itself.
+      checkChange(change, this.profile.spec);
+      this.merger.apply(change);
+      this.outbox(change);
+      tables.add(c.t);
+      // A change to a row's parts (ItemBodies.*) touches that table too.
+      for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
+      if (c.t === 'Items') for (const x of this.profile.itemTotals) tables.add(x);
+    }
+    this.setState('clock', JSON.stringify(this.clock.state()));
+    return { applied: true, tables: [...tables] };
   }
 
   /**
@@ -373,17 +376,18 @@ export class LibraryOps {
       const key = this.profile.spec[c.t].key;
       if (!this.db.selectValue(`SELECT 1 FROM ${c.t} WHERE ${key} = ?`, [c.k])) made[c.t].add(c.k);
     }
-    const r = this.change(requestId, changes);
-    if (!r.applied) return r;
     const list = Object.fromEntries(Object.entries(made).filter(([, keys]) => keys.size).map(([t, keys]) => [t, [...keys]]));
-    let id = 0;
-    this.tx(() => {
+    // What it brought and the record Undo reads are saved together, so no import is ever
+    // in the library without its Undo (review, November 20).
+    return this.tx(() => {
+      const r = this.applyChanges(requestId, changes);
+      if (!r.applied) return r;
       this.db.exec({ sql: 'DELETE FROM Imports WHERE MadeAt < ?', bind: [this.now() - IMPORT_DAYS * DAY] });
       this.db.exec({ sql: 'INSERT INTO Imports (App, What, FileName, MadeAt, Made) VALUES (?, ?, ?, ?, ?)', bind: [String(app).slice(0, 80), String(what).slice(0, 300), String(file).slice(0, 200) || null, this.now(), JSON.stringify(list)] });
-      id = Number(this.db.selectValue('SELECT last_insert_rowid()'));
+      const id = Number(this.db.selectValue('SELECT last_insert_rowid()'));
       this.log.event('import.brought', { app: String(app).slice(0, 80), what: String(what).slice(0, 300) });
+      return { ...r, tables: [...r.tables, 'Imports', 'Logs'], id, made: Object.values(list).reduce((n, keys) => n + keys.length, 0) };
     });
-    return { ...r, tables: [...r.tables, 'Imports', 'Logs'], id, made: Object.values(list).reduce((n, keys) => n + keys.length, 0) };
   }
 
   /**

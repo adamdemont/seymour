@@ -1,5 +1,6 @@
 {
   "name": "seymour",
+  "version": "1.0.0",
   "private": true,
   "description": "Seymour: a local-first feed reader.",
   "license": "AGPL-3.0-only",
@@ -8,7 +9,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test \"scripts/**/*.test.js\" \"app/**/*.test.js\" \"core/**/*.test.js\" \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"workers/**/*.test.js\" \"sync/**/*.test.js\" \"spikes/0[1-57]*/**/*.test.js\" \"relay/**/*.test.js\" \"security/**/*.test.js\" && node --test \"spikes/06-tabs/**/*.test.js\"",
+    "test": "node --test \"scripts/**/*.test.js\" \"app/**/*.test.js\" \"core/**/*.test.js\" \"design/**/*.test.js\" \"docs/**/*.test.js\" \"db/**/*.test.js\" \"workers/**/*.test.js\" \"sync/**/*.test.js\" spikes/02-sync/test/folder.test.js spikes/02-sync/test/merge.test.js spikes/02-sync/test/providers.test.js spikes/02-sync/test/sync.test.js \"relay/**/*.test.js\" \"security/**/*.test.js\"",
+    "test:spikes": "node --test spikes/02-sync/test/folder.browser.test.js && node --test \"spikes/06-tabs/**/*.test.js\"",
     "simulate": "node spikes/02-sync/test/simulate.js",
     "measure": "node spikes/02-sync/test/measure.js",
     "measure:v2": "node db/v2/measure.js",
