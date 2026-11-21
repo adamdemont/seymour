@@ -24,6 +24,8 @@ export const SETTINGS = [
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
   { key: 'notify.group', group: 'notifications', kind: 'seg', fallback: 'group', options: ['group', 'each'] },
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
+  // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
+  { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
   // How what you read looks, on this device (round 9; app/reading-look.js); the reader's Aa button changes the same four.

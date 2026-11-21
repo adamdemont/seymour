@@ -47,6 +47,7 @@ export const DEVICE_DEFAULTS = {
   'projects.view': 'table', // Projects: table or cards on this device
   'home.layout': null, // Home: this device's widgets, on or off, in order, sized; null = the first layout (app/screens/Home.jsx)
   'home.lastLooked': 0,
+  'badge.since': 0, // the count on Seymour's icon: when this device last left Seymour (app/badge.js)
   'home.timeOfDay': false, // Home: mornings Tasks and Coming up first, evenings Continue and Up next
   'home.collapsed': {}, // Home on a phone: the widgets folded to their header
   'device.sharedSeen': 0, // when this device last took (or sent) a Copy to my other devices

@@ -18,6 +18,7 @@ import { preloadScreens } from './lazy.js';
 import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startNotify, checkNotify } from './notify.js';
+import { startBadge, updateBadge } from './badge.js';
 import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
 import { applyReading } from './reading-look.js';
@@ -51,6 +52,7 @@ preloadScreens();
 startChecking();
 startReminders();
 startNotify();
+startBadge();
 startOccasions();
 startKeys();
 startSince();
@@ -66,5 +68,5 @@ effect(() => {
   navigator.storage?.getDirectory?.().then((d) => d.removeEntry('.seymour', { recursive: true })).catch(() => {});
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify };
+/** @type {any} */ (window).seymour = { library, checkDue, setPref, checkNotify, updateBadge };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
