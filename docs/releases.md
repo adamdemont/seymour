@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The first minute (November 21, 2026)
+
+- **A Home that starts full.** Opening Seymour with nothing in it, Home welcomes you with
+  fifteen interests to pick from, like Science, Cooking or Music. Each shows the sites,
+  shows, channels and forums that come with it, picked by hand; untick any, then Follow
+  these. Each interest becomes a category, the newest items arrive within a minute, and
+  Undo (or Recent imports) takes the whole set back out. Not now puts Welcome away.
+- **Starter sets anytime,** from Add (Browse starter sets) and Bring your stuff, with what
+  you already follow marked.
+- **Today's picks on Home:** the newest from each source, one each, the sources you open
+  most first, with a short note on why.
+
 ## Notifications for what you pick (November 21, 2026)
 
 - **Hear about the sources you care most about.** Turn on Notify me on a source's page,

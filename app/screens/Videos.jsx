@@ -260,7 +260,10 @@ export function VideosScreen() {
       </div>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.videos.none')} text={t('frame.videos.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          <span class="fr-toolbar fr-empty__actions">
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'videos', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
+          </span>
         </Empty>
       )}
       {Boolean(totals?.items) && !rows.length && (f.unwatched && !narrowed

@@ -941,6 +941,148 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
 });
 
 
+test('Starter sets: an empty Home welcomes you with interests to pick; what each brings, ticked; Follow these; Undo; Not now; Add\'s Starter sets mark what you follow', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // Every starter source answers with a small feed of its own, as the sites would.
+  const feeds = /** @type {string[]} */ ([]);
+  await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
+    const u = route.request().url();
+    feeds.push(u);
+    const host = new URL(u).hostname;
+    const items = [1, 2].map((n) => `<item><guid>${host}-${n}</guid><title>${host} story ${n}</title><link>https://${host}/${n}</link><pubDate>${new Date(Date.now() - n * 3600_000).toUTCString()}</pubDate></item>`).join('');
+    return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
+      body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><link>https://${host}/</link>${items}</channel></rss>` });
+  });
+  const welcome = page.locator('.fr-welcome');
+  await welcome.locator('h2', { hasText: 'Welcome to Seymour' }).waitFor();
+  assert.equal(await page.locator('.fr-wgrid').count(), 0, 'no wall of empty widgets');
+  assert.match(await welcome.innerText(), /Pick one or more to see what comes with it/);
+  const chip = (/** @type {string} */ name) => welcome.locator('.fr-start__chips button', { hasText: name });
+  await chip('Science').click();
+  assert.equal(await chip('Science').getAttribute('aria-pressed'), 'true');
+  const sum = welcome.locator('.fr-start__sum');
+  assert.equal(await sum.innerText(), '7 sources to follow · 3 sites, 2 shows, 2 channels');
+  assert.equal(await welcome.locator('.fr-start__set[aria-label="Science: what comes with it"] li').count(), 7);
+  // Untick one; pick a second interest.
+  await welcome.locator('.fr-start__row', { hasText: 'Radiolab' }).locator('input').uncheck();
+  assert.equal(await sum.innerText(), '6 sources to follow · 3 sites, 1 show, 2 channels');
+  await chip('Space').click();
+  assert.equal(await sum.innerText(), '12 sources to follow · 6 sites, 1 show, 4 channels, 1 forum');
+  // Picked again, an interest starts with everything ticked.
+  await chip('Space').click();
+  await chip('Space').click();
+  assert.equal(await sum.innerText(), '12 sources to follow · 6 sites, 1 show, 4 channels, 1 forum');
+  await welcome.locator('button', { hasText: 'Follow these 12' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Following 12 sources. Their newest items are on the way.")');
+  // Home becomes Home: Welcome goes, the widgets come, and the sources' items arrive.
+  await page.waitForSelector('.fr-wgrid');
+  assert.equal(await welcome.count(), 0);
+  await page.waitForSelector('.fr-widget a:has-text("www.quantamagazine.org story 1")', { timeout: 30_000 });
+  const lib = (/** @type {string} */ q, /** @type {any} */ p = {}) => page.evaluate(([n, a]) => /** @type {any} */ (window).seymour.library.query(n, a), [q, p]);
+  const sources = /** @type {any[]} */ (await lib('panel.sources'));
+  assert.equal(sources.length, 12);
+  const cats = /** @type {any[]} */ (await lib('panel.categories'));
+  assert.deepEqual(cats.map((c) => c.name).sort(), ['Science', 'Space']);
+  const byName = Object.fromEntries(sources.map((x) => [x.name, x]));
+  assert.equal(byName['Quanta Magazine'].section, 'articles');
+  assert.equal(byName['Short Wave'].section, 'podcasts');
+  assert.equal(byName.Veritasium.section, 'videos');
+  assert.equal(byName['Space Exploration Stack Exchange'].section, 'forums');
+  assert.equal(byName['Quanta Magazine'].categoryKey, cats.find((c) => c.name === 'Science').key);
+  assert.equal(byName['Radiolab'], undefined, 'the one unticked stays out');
+  assert.ok(feeds.some((u) => u.startsWith('https://www.quantamagazine.org/feed/')), 'each was read at once');
+  // Undo takes the whole set out, and Welcome is back.
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await welcome.waitFor();
+  assert.equal((/** @type {any[]} */ (await lib('panel.sources'))).length, 0);
+  assert.equal((/** @type {any[]} */ (await lib('panel.categories'))).length, 0);
+  // Add's Starter sets: what you follow already is marked, and only the rest is followed.
+  await chip('Cooking').click();
+  await welcome.locator('.fr-start__row', { hasText: 'Budget Bytes' }).locator('input').uncheck();
+  await welcome.locator('button', { hasText: 'Follow these 5' }).click();
+  await page.waitForSelector('.fr-wgrid');
+  await page.locator('.fr-panel button[aria-label="Add"]').click();
+  const sheet = page.locator('dialog[open]');
+  await sheet.locator('button', { hasText: 'Browse starter sets' }).click();
+  await sheet.locator('h2', { hasText: 'Starter sets' }).waitFor();
+  await sheet.locator('.fr-start__chips button', { hasText: 'Cooking' }).click();
+  // What you follow is looked up as the sheet opens.
+  await sheet.locator('.fr-start__row .fr-badge', { hasText: 'Following' }).nth(4).waitFor();
+  assert.equal(await sheet.locator('.fr-start__row:has(.fr-badge:text("Following"))').count(), 5);
+  assert.equal(await sheet.locator('.fr-start__row', { hasText: 'Budget Bytes' }).locator('input').isChecked(), true);
+  assert.equal(await sheet.locator('.fr-start__sum').innerText(), '1 source to follow · 1 site');
+  await sheet.locator('button', { hasText: 'Follow it' }).click();
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  assert.equal((/** @type {any[]} */ (await lib('panel.sources'))).length, 6);
+  assert.equal((/** @type {any[]} */ (await lib('panel.categories'))).length, 1, 'Cooking, once');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Starter sets: Not now puts Welcome away for good, and Home shows its widgets; a library with anything in it gets no Welcome', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
+  await page.waitForSelector('.fr-wgrid');
+  await page.waitForSelector('.fr-caughtup');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-wgrid');
+  assert.equal(await page.locator('.fr-welcome').count(), 0);
+  await context.close();
+  // Only a task, nothing followed: Home as it is, no Welcome.
+  const second = await open('/home');
+  await second.page.locator('.fr-welcome').waitFor();
+  await second.page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Water the plants', now: Date.now() }).changes);
+  await second.page.waitForSelector('.fr-wgrid');
+  assert.equal(await second.page.locator('.fr-welcome').count(), 0);
+  assert.deepEqual([...errors, ...second.errors], []);
+  await second.context.close();
+  // An empty section offers its own part of the sets: Podcasts, only shows.
+  const third = await open('/podcasts');
+  await third.page.locator('.fr-empty button', { hasText: 'Browse starter sets' }).click();
+  const sheet = third.page.locator('dialog[open]');
+  await sheet.locator('h2', { hasText: 'Starter sets: Podcasts' }).waitFor();
+  await sheet.locator('.fr-start__chips button').first().waitFor();
+  assert.deepEqual(await sheet.locator('.fr-start__chips button').allInnerTexts(), ['News', 'Technology', 'Science', 'Sports', 'Movies and TV', 'Design', 'Money', 'Health', 'Music']);
+  await sheet.locator('.fr-start__chips button', { hasText: 'Science' }).click();
+  assert.deepEqual(await sheet.locator('.fr-start__name').allInnerTexts(), ['Short Wave', 'Radiolab']);
+  assert.equal(await sheet.locator('.fr-start__sum').innerText(), '2 sources to follow · 2 shows');
+  assert.deepEqual(third.errors, []);
+  await third.context.close();
+});
+
+test('Today\'s picks: the newest unread from each source, the sources you open most first, one each, with why', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const at = Date.now();
+  const often = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Often Opened', address: 'https://often.example/feed', format: 'RSS', now: at - 30 * DAY });
+  const busy = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Busy Wire', address: 'https://busy.example/feed', format: 'RSS', now: at - 30 * DAY });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Fresh Show', address: 'https://fresh.example/feed', format: 'RSS', now: at - DAY });
+  const item = (/** @type {any} */ src, /** @type {string} */ section, /** @type {string} */ id, /** @type {number} */ ago) =>
+    store.storeFetched({ key: src.key, section }, { externalId: id, title: `${src.changes[0].v.Name} ${id}`, publishedAt: at - ago,
+      details: section === 'Podcasts' ? { AudioURL: `${served.origin}/__audio/30` } : undefined }, at - ago);
+  // Often Opened: ten in the last weeks, six of them begun or kept; Busy Wire: twenty, none opened; Fresh Show: new.
+  const olds = await Promise.all([
+    ...Array.from({ length: 10 }, (_, i) => item(often, 'Articles', `o${i}`, (i + 5) * DAY)),
+    ...Array.from({ length: 20 }, (_, i) => item(busy, 'Articles', `b${i}`, (i + 5) * DAY)),
+  ]);
+  const news = await Promise.all([item(often, 'Articles', 'today', 5 * 3600_000), item(busy, 'Articles', 'now', 3600_000), item(busy, 'Articles', 'earlier', 2 * 3600_000),
+    item(show, 'Podcasts', 'one', 4 * 3600_000), item(busy, 'Articles', 'old', 5 * DAY)]);
+  const opened = olds.slice(0, 6).map((x) => ({ o: 'set', t: 'Items', k: x.key, v: { Progress: 600, ReadAt: at - DAY } }));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...often.changes, ...busy.changes, ...show.changes, ...olds.map((x) => x.change), ...news.map((x) => x.change), ...opened]);
+  const picks = page.locator('.fr-widget:has(h2:has-text("Today’s picks"))');
+  await picks.locator('li').nth(2).waitFor();
+  const rows = await picks.locator('li').allInnerTexts();
+  assert.equal(rows.length, 3, 'one from each source, nothing older than three days');
+  assert.match(rows[0], /^Often Opened today\n.*Often Opened.*you often open these/);
+  assert.match(rows[1], /^Fresh Show one\n.*new to you/);
+  assert.match(rows[2], /^Busy Wire now\n/);
+  assert.doesNotMatch(rows.join('\n'), /Busy Wire earlier|Busy Wire old/);
+  // Read one, and the next unread from that source takes its place.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: Date.now() } }]), news[1].key);
+  await picks.locator('li', { hasText: 'Busy Wire earlier' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to do by a few letters; arrows and Enter; Search for anything else; Go to on a phone', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

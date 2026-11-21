@@ -8,4 +8,5 @@ export const PARTS = /** @type {const} */ ({
   imports: 'frame.imp.',
   settings: 'frame.setting.',
   help: 'frame.help.about.',
+  starters: 'frame.start.',
 });

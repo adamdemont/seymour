@@ -20,6 +20,8 @@ export const DEFAULTS = {
   'share.lists': null,
   // New since you were last here (round 9; app/since.js): when you last left each content section, on any device, and which device.
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
+  // Starter sets (round 10; app/Starters.jsx): Welcome on an empty Home put away with Not now.
+  'start.dismissed': false,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

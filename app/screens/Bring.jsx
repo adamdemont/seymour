@@ -19,6 +19,11 @@ export function BringScreen() {
       <DropZone />
       <ul class="fr-cards">
         <li class="fr-card">
+          <h2 class="fr-card__title">{t('frame.bring.starters')}</h2>
+          <p class="fr-card__text">{t('frame.bring.startersText')}</p>
+          <button type="button" class="fr-btn" onClick={() => { addOpen.value = { mode: 'starters' }; }}>{t('frame.add.starters')}</button>
+        </li>
+        <li class="fr-card">
           <h2 class="fr-card__title">{t('frame.bring.calendar')}</h2>
           <p class="fr-card__text">{t('frame.bring.calendarText')}</p>
           <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'events' }; }}>{t('frame.bring.paste')}</button>
