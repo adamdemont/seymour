@@ -24,6 +24,8 @@
     "run_worker_first": true
   },
   "observability": { "enabled": false },
+  // No usage reports from the deploy tool either (review, November 20).
+  "send_metrics": false,
   // Keep anything added in the Cloudflare dashboard when a new version deploys, so a
   // secret saved as a plain variable by mistake isn't removed.
   "keep_vars": true,
