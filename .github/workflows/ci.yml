@@ -5,7 +5,8 @@
 # the slice merges. A newer push cancels a run still going on the same branch, and a
 # change to Markdown alone runs nothing. The Phase 1 spikes' browser tests (npm run
 # test:spikes) run once a week, and on a run by hand, rather than on every change
-# (review, November 20): they test code the app no longer uses.
+# (review, November 20): they test code the app no longer uses. Firefox runs the app's
+# browser tests on its own schedule (firefox.yml).
 name: Checks
 on:
   pull_request:

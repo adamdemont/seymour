@@ -1,0 +1,44 @@
+# The app's browser tests in Firefox (November 21, when device checkpoints became these
+# tests): weekly, and by hand with a run's tests picked by name. Not on every change: a few
+# page loads in Playwright's Firefox hang under the tests' routing now and then, which
+# would make every pull request's checks unreliable; the weekly run is read for real
+# Firefox problems instead (docs/quality-plan.md). Not WebKit: Playwright's WebKit for
+# Linux has no file storage for sites (OPFS sync access handles), so the library can't
+# open there; Safari's own (macOS, iOS) has it, and is checked on real devices in beta. A
+# macOS runner would cost ten times the minutes.
+name: Firefox
+on:
+  workflow_dispatch:
+    inputs:
+      pattern:
+        description: Only the app's browser tests whose names match
+        required: false
+        default: ''
+  schedule:
+    - cron: '41 7 * * 1' # Mondays, 7:41 UTC
+permissions:
+  contents: read
+concurrency:
+  group: firefox-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  firefox:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Firefox for the browser tests
+        run: npx playwright-core install --with-deps firefox
+      - run: npm run build
+      - name: The app's browser tests in Firefox
+        run: node --test ${PATTERN:+--test-name-pattern="$PATTERN"} app/frame.test.js
+        env:
+          SEYMOUR_ENGINE: firefox
+          PATTERN: ${{ inputs.pattern }}
