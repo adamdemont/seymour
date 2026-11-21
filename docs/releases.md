@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Busy sources (November 21, 2026)
+
+- **Quiet the ones you never open.** Following now lists busy sources you rarely open,
+  with how many they sent and how many you opened, and one click to count what they send
+  as read on arrival, mute them, unfollow them, or leave them be.
+
 ## Clear the pile (November 21, 2026)
 
 - **A quick pass through a big pile.** Once a section has 20 or more unread, Clear the

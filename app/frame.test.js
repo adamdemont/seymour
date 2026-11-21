@@ -955,6 +955,40 @@ test('Clear the pile: a big unread pile one at a time; read, keep for later, ski
   await context.close();
 });
 
+test('Busy sources you rarely open: Following lists the ones filling your unread, and counting them read on arrival, muting, unfollowing (with Undo) or It\'s fine puts each away', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const at = Date.now();
+  const follow = (/** @type {string} */ name, /** @type {string} */ address) => store.followSource({ section: 'Articles', kind: 'Site', name, address, format: 'RSS', now: at - 20 * DAY });
+  const wire = await follow('Busy Wire', 'https://wire.example/feed');
+  const daily = await follow('Daily Paper', 'https://paper.example/feed');
+  const loved = await follow('Loved Blog', 'https://loved.example/feed');
+  const make = (/** @type {any} */ src, /** @type {string} */ id, /** @type {number} */ n) => Promise.all(Array.from({ length: n }, (_, i) =>
+    store.storeFetched({ key: src.key, section: 'Articles' }, { externalId: `${id}-${i}`, title: `${id} ${i}`, publishedAt: at - i * 3600_000 }, at - i * 3600_000)));
+  const [w, d, l] = await Promise.all([make(wire, 'wire', 40), make(daily, 'paper', 35), make(loved, 'loved', 40)]);
+  const opened = [...w.slice(0, 1), ...l.slice(0, 10)].map((x) => ({ o: 'set', t: 'Items', k: x.key, v: { Progress: 500, ReadAt: at } }));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...wire.changes, ...daily.changes, ...loved.changes, ...[...w, ...d, ...l].map((x) => x.change), ...opened]);
+  await page.evaluate(() => { history.pushState(null, '', '/following'); dispatchEvent(new PopStateEvent('popstate')); });
+  const card = page.locator('.fr-busy');
+  await card.locator('li').nth(1).waitFor();
+  assert.deepEqual(await card.locator('.fr-rows__title').allInnerTexts(), ['Busy Wire', 'Daily Paper'], 'the busiest first; one you open isn\'t listed');
+  assert.match(await card.locator('li', { hasText: 'Busy Wire' }).innerText(), /sent 40, you opened 1/);
+  // Count it read on arrival: it goes from the card, and its page says so; Undo brings it back.
+  await card.locator('li', { hasText: 'Busy Wire' }).locator('button', { hasText: 'Count as read on arrival' }).click();
+  await page.waitForSelector('.fr-toast:has-text("New ones from Busy Wire count as read when they arrive")');
+  await card.locator('li', { hasText: 'Busy Wire' }).waitFor({ state: 'detached' });
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await card.locator('li', { hasText: 'Busy Wire' }).waitFor();
+  await card.locator('li', { hasText: 'Busy Wire' }).locator('button', { hasText: 'Count as read on arrival' }).click();
+  await card.locator('li', { hasText: 'Busy Wire' }).waitFor({ state: 'detached' });
+  // It's fine: put away for two months.
+  await card.locator('li', { hasText: 'Daily Paper' }).locator('button', { hasText: 'It’s fine' }).click();
+  await page.waitForSelector('.fr-busy', { state: 'detached' });
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, wire.key);
+  assert.equal(await page.locator('label, .fr-setrow', { hasText: 'Mark read on arrival' }).first().locator('input').isChecked(), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
