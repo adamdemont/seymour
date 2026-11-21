@@ -63,10 +63,13 @@ const kinds = (list) => SECTION_ORDER.map((s) => [s, list.filter((x) => x.sectio
 
 /**
  * The interests to pick, what each brings, and Follow these. onFollowed: after they're
- * followed (the toast with Undo is said here).
- * @param {{ onFollowed?: () => void, children?: any }} props
+ * followed (the toast with Undo is said here). section: only that section's sources, and
+ * only the interests that have some (from a section's empty screen).
+ * @param {{ onFollowed?: () => void, children?: any, section?: string | null }} props
  */
-function Picker({ onFollowed, children }) {
+function Picker({ onFollowed, children, section = null }) {
+  const wanted = section ? section[0].toUpperCase() + section.slice(1) : null;
+  const interests = wanted ? INTERESTS.map((i) => ({ ...i, sources: i.sources.filter((s) => s.section === wanted) })).filter((i) => i.sources.length) : INTERESTS;
   const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));
   const [off, setOff] = useState(/** @type {Set<string>} */ (new Set()));
   const [have, setHave] = useState(/** @type {Set<string>} */ (new Set()));
@@ -75,7 +78,7 @@ function Picker({ onFollowed, children }) {
   useEffect(() => {
     library.query('search.followed', { addresses: ALL }).then((rows) => setHave(new Set(/** @type {{ address: string }[]} */ (rows).map((r) => r.address)))).catch(() => {});
   }, []);
-  const sets = INTERESTS.filter((i) => chosen.includes(i.id));
+  const sets = interests.filter((i) => chosen.includes(i.id));
   // A source in two of the interests picked comes once, with the first.
   const seen = new Set();
   /** @type {Picked[]} */ const rows = sets.flatMap((i) => i.sources.filter((s) => !seen.has(s.url) && seen.add(s.url)).map((s) => ({ ...s, interest: i.id })));
@@ -101,7 +104,7 @@ function Picker({ onFollowed, children }) {
   return (
     <div class="fr-start">
       <div class="fr-start__chips" role="group" aria-label={t('frame.start.pickLabel')}>
-        {INTERESTS.map((i) => (
+        {interests.map((i) => (
           <button key={i.id} type="button" class={`fr-chip ${chosen.includes(i.id) ? 'is-on' : ''}`} aria-pressed={chosen.includes(i.id)} onClick={() => toggle(i.id)}>
             {chosen.includes(i.id) && <Icon name="check" />}{t(`frame.start.interest.${i.id}`)}
           </button>
@@ -142,13 +145,13 @@ function Picker({ onFollowed, children }) {
   );
 }
 
-/** Add's Starter sets. @param {{ onClose: () => void }} props */
-export function StarterSheet({ onClose }) {
+/** Add's Starter sets, of every section or one. @param {{ onClose: () => void, section?: string | null }} props */
+export function StarterSheet({ onClose, section = null }) {
   if (!useWords('starters')) return null;
   return (
     <div class="fr-sheet__body">
       <p class="fr-hint">{t('frame.start.sheetLead')}</p>
-      <Picker onFollowed={onClose} />
+      <Picker onFollowed={onClose} section={section} />
     </div>
   );
 }

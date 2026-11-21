@@ -30,8 +30,10 @@ stuff, R10), but someone with nothing to bring had nowhere to start.
   their items are checked at once.
 - **Nothing is followed until you choose,** so Seymour still starts empty, and nothing
   about the choice leaves the device.
-- **The same picker elsewhere:** Add (Browse starter sets, under the box) and Bring your
-  stuff (a Starter sets card). Sources you follow already show Following and are left out.
+- **The same picker elsewhere:** Add (Browse starter sets, under the box), Bring your
+  stuff (a Starter sets card), and an empty Articles, Podcasts, Videos or Forums screen,
+  where it shows only that section's sources and the interests that have some. Sources
+  you follow already show Following and are left out.
 - **Every starter source is checked from the open internet** weekly and on every change to
   the sets ([`.github/workflows/starters.yml`](../.github/workflows/starters.yml),
   [`scripts/check-starters.mjs`](../scripts/check-starters.mjs)): it fails when one stops

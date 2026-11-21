@@ -347,7 +347,10 @@ export function ForumsScreen() {
       </div>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.forums.none')} text={t('frame.forums.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+          <span class="fr-toolbar fr-empty__actions">
+            <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'forums', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
+          </span>
         </Empty>
       )}
       {Boolean(totals?.items) && !rows.length && (f.unread && !narrowed

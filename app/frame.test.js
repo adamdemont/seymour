@@ -1034,6 +1034,18 @@ test('Starter sets: Not now puts Welcome away for good, and Home shows its widge
   assert.equal(await second.page.locator('.fr-welcome').count(), 0);
   assert.deepEqual([...errors, ...second.errors], []);
   await second.context.close();
+  // An empty section offers its own part of the sets: Podcasts, only shows.
+  const third = await open('/podcasts');
+  await third.page.locator('.fr-empty button', { hasText: 'Browse starter sets' }).click();
+  const sheet = third.page.locator('dialog[open]');
+  await sheet.locator('h2', { hasText: 'Starter sets: Podcasts' }).waitFor();
+  await sheet.locator('.fr-start__chips button').first().waitFor();
+  assert.deepEqual(await sheet.locator('.fr-start__chips button').allInnerTexts(), ['News', 'Technology', 'Science', 'Sports', 'Movies and TV', 'Design', 'Money', 'Health', 'Music']);
+  await sheet.locator('.fr-start__chips button', { hasText: 'Science' }).click();
+  assert.deepEqual(await sheet.locator('.fr-start__name').allInnerTexts(), ['Short Wave', 'Radiolab']);
+  assert.equal(await sheet.locator('.fr-start__sum').innerText(), '2 sources to follow · 2 shows');
+  assert.deepEqual(third.errors, []);
+  await third.context.close();
 });
 
 test('Today\'s picks: the newest unread from each source, the sources you open most first, one each, with why', { skip, timeout: 60_000 }, async () => {

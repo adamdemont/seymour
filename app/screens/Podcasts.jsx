@@ -241,7 +241,10 @@ export function PodcastsScreen() {
       </div>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.podcasts.none')} text={t('frame.podcasts.noneText')}>
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          <span class="fr-toolbar fr-empty__actions">
+            <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+            <button type="button" class="fr-btn" onClick={() => { addOpen.value = { section: 'podcasts', mode: 'starters' }; }}>{t('frame.add.starters')}</button>
+          </span>
         </Empty>
       )}
       {Boolean(totals?.items) && !rows.length && (f.unplayed && !narrowed

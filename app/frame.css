@@ -1207,3 +1207,4 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 .fr-start__row .fr-badge { margin-right: 0; }
 .fr-add__starters { margin: 10px 0 0; }
 .fr-sheet .fr-start__sets { max-height: 46vh; overflow: auto; }
+.fr-empty__actions { justify-content: center; }

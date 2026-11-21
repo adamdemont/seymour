@@ -358,7 +358,7 @@ export function AddSheet() {
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
     : mode === 'movie' ? t('frame.watch.add')
-    : mode === 'starters' ? t('frame.add.startersTitle')
+    : mode === 'starters' ? (section ? t('frame.add.startersIn', { section: t(`frame.section.${section}`) }) : t('frame.add.startersTitle'))
     : mode === 'feed' && fromArticles ? t('frame.addArticle.followHeading')
     : mode === 'feed' && section === 'events' ? t('frame.addEvent.followHeading') : t('frame.add.title');
   const back = (picks && mode !== 'pick' && phase !== 'done') || (!picks && ['article', 'account', 'post', 'starters'].includes(mode))
@@ -398,7 +398,7 @@ export function AddSheet() {
       {mode === 'account' && <FollowSocial onClose={close} start={socialStart} onPost={(url) => { setSocialStart(url); setMode('post'); }} />}
       {mode === 'post' && <AddSocialPost onClose={close} start={socialStart} />}
       {mode === 'movie' && <AddWatch onClose={close} start={text} />}
-      {mode === 'starters' && <StarterSheet onClose={close} />}
+      {mode === 'starters' && <StarterSheet onClose={close} section={section || null} />}
       {mode === 'import' && <ImportFollows onClose={close} />}
       {mode === 'forum' && <FollowForum onClose={close} onThread={(address) => { setThreadStart(address); setMode('thread'); }} />}
       {mode === 'thread' && <AddThread onClose={close} start={threadStart} />}
