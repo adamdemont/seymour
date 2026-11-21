@@ -3910,6 +3910,25 @@ test('A browser that can\'t keep a library says why', { skip: notIn('firefox', '
   await bare.close();
 });
 
+test('A library slow to open says so with Reload, and the note goes once it opens', { skip, timeout: 90_000 }, async () => {
+  const slow = await browser.newContext({ serviceWorkers: 'block' });
+  /** @type {any[]} */ const held = [];
+  await slow.route('**/*', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname !== '127.0.0.1') return route.abort();
+    if (/\.wasm$/.test(u.pathname)) { held.push(route); return undefined; } // SQLite's code is on its way, slowly
+    return route.continue();
+  });
+  const page = await slow.newPage();
+  await page.goto(served.origin + '/home');
+  await page.waitForSelector('.fr-appnote[role="status"]:has-text("taking longer than usual")', { timeout: 40_000 });
+  assert.equal(await page.locator('.fr-appnote button', { hasText: 'Reload' }).count(), 1);
+  for (const r of held.splice(0)) await r.continue();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 30_000 });
+  await page.waitForSelector('.fr-appnote:has-text("taking longer than usual")', { state: 'detached' });
+  await slow.close();
+});
+
 test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip: notIn('firefox', 'Firefox won’t load a page while it’s set offline, even from the service worker'), timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home', { worker: true });
   await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 20_000 });

@@ -139,7 +139,8 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   Firefox): when SQLite's code doesn't arrive, Firefox leaves the library's start waiting
   instead of failing, so the notice that Seymour can't keep a library never shows and
   screens stay blank. Proposed: a watchdog that says the library is slow to open after
-  20 seconds, with Reload, without stopping a slow first open on an old phone.
+  20 seconds, with Reload, without stopping a slow first open on an old phone. Built
+  November 21 (core/library-tab.js, SLOW_OPEN).
 - **A flaky browser test:** "Add for Events" (a calendar file adding 2 events) timed out
   once on main after #242 and passed on the rerun and on every run before. To look into
   with the device matrix (step 6).

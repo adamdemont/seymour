@@ -50,6 +50,7 @@ export default {
   'frame.go.searchFor': 'Search your library for “{q}”',
   'frame.go.searchAll': 'Search your library',
   'frame.go.none': 'No screen, setting, source or tag by that name. Search looks through your library.',
+  'frame.app.slowLibrary': 'Your library is taking longer than usual to open. If nothing changes in a minute, reload.',
   'frame.app.screenFailed': 'This screen didn’t load. Check your connection, then reload.',
   'frame.app.noLibrary': 'Seymour can’t keep a library in this browser window, so nothing can be saved here.',
   'frame.app.noLibraryWhy': 'It needs the browser’s own file storage. Private windows often turn it off, and so can a setting that blocks site data. Open Seymour in a normal window of Chrome, Edge, Firefox or Safari 16.4 or newer.',

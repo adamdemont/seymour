@@ -17,13 +17,15 @@
 import { signal } from '@preact/signals';
 import { scriptURL } from './trusted.js';
 
+/** How long opening the library may take before the frame says it's slow. */
+const SLOW_OPEN = 20_000;
 const ANSWER_WAIT = 4000;
 const REOPEN_WAIT = 3000;
 const RESEND_AFTER = 2000;
 const now = () => performance.now();
 
 /** @typedef {import('../workers/library-ops.js').LocalChange} LocalChange */
-/** @typedef {{ role: string, leader: string | null, tab: string, open: boolean, error: string | null }} LibraryState */
+/** @typedef {{ role: string, leader: string | null, tab: string, open: boolean, error: string | null, slow: boolean }} LibraryState */
 
 export class Library {
   /**
@@ -48,8 +50,10 @@ export class Library {
     /** Why this tab couldn't open the library, after a few tries in a row with no tab holding it (a browser without the storage it needs); a tab handing over fails once or twice, and isn't that. */
     /** @type {string | null} */ this.error = null;
     this.failures = 0;
+    /** Opening has taken longer than it should (SLOW_OPEN), with no answer yet: said, never stopped, since an old phone's first open can be slow. */
+    this.slow = false;
     /** @type {import('@preact/signals').Signal<LibraryState>} */
-    this.state = signal({ role: this.role, leader: null, tab: this.tab, open: false, error: null });
+    this.state = signal({ role: this.role, leader: null, tab: this.tab, open: false, error: null, slow: false });
     this.channel = new BroadcastChannel(name);
     this.channel.onmessage = ({ data }) => this.receive(data);
     /** @type {any} */ this.release = null;
@@ -64,7 +68,7 @@ export class Library {
 
   get visible() { return document.visibilityState === 'visible'; }
 
-  publish() { this.state.value = { role: this.role, leader: this.leader?.tab ?? null, tab: this.tab, open: !!this.leader, error: this.leader ? null : this.error }; }
+  publish() { this.state.value = { role: this.role, leader: this.leader?.tab ?? null, tab: this.tab, open: !!this.leader, error: this.leader ? null : this.error, slow: !this.leader && this.slow }; }
 
   send(/** @type {Record<string, unknown>} */ message) { this.channel.postMessage({ ...message, from: this.tab, at: now() }); }
 
@@ -160,7 +164,13 @@ export class Library {
       this.workerCalls.delete(data.id);
       call(data);
     };
+    // A watchdog (quality plan, "An open that never answers"): when the worker hasn't
+    // answered in a while (Firefox, when SQLite's code never arrives), the frame says so
+    // with Reload, rather than staying blank.
+    const watch = setTimeout(() => { this.slow = true; this.publish(); }, SLOW_OPEN);
     const opened = await this.callWorker('open', { library: this.library });
+    clearTimeout(watch);
+    this.slow = false;
     if (!this.worker) {
       if (this.role === 'taking-over') { this.role = 'follower'; this.publish(); }
       return false;

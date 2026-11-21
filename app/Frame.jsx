@@ -192,6 +192,14 @@ function AppNotice() {
   // No library at all: a browser (or a private window) without the storage it needs. Said
   // first, since nothing else on the screen can work.
   const lib = library.state.value;
+  if (!lib.open && lib.slow && !lib.error) {
+    return (
+      <div class="fr-appnote fr-appnote--off" role="status">
+        <Icon name="warn" /><span>{t('frame.app.slowLibrary')}</span>
+        <button type="button" class="fr-btn" onClick={() => location.reload()}>{t('frame.app.reload')}</button>
+      </div>
+    );
+  }
   if (!lib.open && lib.error) {
     return (
       <div class="fr-appnote fr-appnote--off" role="alert">
