@@ -25,6 +25,7 @@ import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js
 import { moveSource } from '../move-source.js';
 import { CONTENT } from '../sections.js';
 import { ClashNote } from '../Clashes.jsx';
+import { permission, allow } from '../notify.js';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
@@ -220,6 +221,10 @@ export function SourceScreen() {
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.readOnArrival')}</span><span class="fr-setrow__help">{t('frame.source.readOnArrivalHelp')}</span></span>
           <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.readOnArrival} onChange={(e) => setRule('readOnArrival', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+        </label>
+        <label class="fr-setrow">
+          <span class="fr-setrow__text"><span class="fr-setrow__label">{t(`frame.notify.on.${section}`)}</span><span class="fr-setrow__help">{t('frame.notify.onHelp')}</span></span>
+          <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.notify} onChange={(e) => { const on = /** @type {HTMLInputElement} */ (e.currentTarget).checked; setRule('notify', on); if (on && permission() === 'default') allow(); }} />
         </label>
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.taskEach')}</span><span class="fr-setrow__help">{t('frame.source.taskEachHelp')}</span></span>

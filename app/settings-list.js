@@ -21,6 +21,9 @@ export const SETTINGS = [
   { key: 'appearance.theme', group: 'appearance', kind: 'seg', fallback: 'system', device: true, options: ['system', 'light', 'dark'] },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
+  // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
+  { key: 'notify.group', group: 'notifications', kind: 'seg', fallback: 'group', options: ['group', 'each'] },
+  { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
   // How what you read looks, on this device (round 9; app/reading-look.js); the reader's Aa button changes the same four.
@@ -36,7 +39,6 @@ export const SETTINGS = [
   { key: 'events.addTo', group: 'sections', kind: 'select', fallback: 'file', options: ['file', 'google', 'outlook'] },
   { key: 'events.autoAdd', group: 'sections', kind: 'switch', fallback: false },
   { key: 'events.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 15, 60, 1440], words: 'frame.event.remind' },
-  { key: 'events.quietHours', group: 'sections', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   { key: 'events.ownZone', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.anniversaries', group: 'sections', kind: 'switch', fallback: false },
