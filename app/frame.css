@@ -1219,3 +1219,11 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 [data-swipe][data-swipe-side="read"]::before { left: 0; }
 [data-swipe][data-swipe-side="fav"]::before { right: 0; }
 [data-swipe].is-armed::before { background: var(--accent-soft); color: var(--accent-text); }
+
+/* Polish pass (November 21): a picture that didn't arrive leaves its space; on a phone, the
+   quick task box takes the whole line, its buttons under it. */
+img.is-broken { visibility: hidden; }
+@media (max-width: 599px) {
+  .fr-task-new .fr-addform > .fr-icon { display: none; }
+  .fr-task-new .fr-addform > .fr-input { flex-basis: 100%; }
+}

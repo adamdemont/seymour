@@ -1130,7 +1130,6 @@ export default {
   'frame.home.picks.empty': 'Nothing new in the last three days. Picks come from the sources you follow, the ones you open most first.',
   'frame.home.picks.kept': 'you often open these',
   'frame.home.picks.most': 'you read most of these',
-  'frame.home.picks.new': 'new to you',
   'frame.home.w.saved': 'Recent favorites',
   'frame.home.w.bytag': 'By tag',
   'frame.home.w.notes': 'Notes',

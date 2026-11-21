@@ -46,7 +46,7 @@ stuff, R10), but someone with nothing to bring had nowhere to start.
   source in the last three days, one per source, ordered by each source's share over the
   last 60 days, (2 × begun or kept + read + 1) / (arrived + 4), so a new source starts in
   the middle, one you open often rises and one you skip sinks. A short reason shows when
-  there is one: you often open these, you read most of these, new to you. Worked out on
+  there is one: you often open these, or you read most of these. Worked out on
   the device from the library; Events stay out (they go by date, in Coming up).
 
 - **A count on Seymour's icon** (the Badging API), once installed, chosen per device in

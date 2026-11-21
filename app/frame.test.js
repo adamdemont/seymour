@@ -1213,7 +1213,8 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
   const rows = await picks.locator('li').allInnerTexts();
   assert.equal(rows.length, 3, 'one from each source, nothing older than three days');
   assert.match(rows[0], /^Often Opened today\n.*Often Opened.*you often open these/);
-  assert.match(rows[1], /^Fresh Show one\n.*new to you/);
+  assert.match(rows[1], /^Fresh Show one\n/);
+  assert.doesNotMatch(rows[1], /often|most/, 'a source you\'ve barely seen gets no reason');
   assert.match(rows[2], /^Busy Wire now\n/);
   assert.doesNotMatch(rows.join('\n'), /Busy Wire earlier|Busy Wire old/);
   // Read one, and the next unread from that source takes its place.
