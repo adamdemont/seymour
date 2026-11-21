@@ -3,7 +3,9 @@
 // first and shows what's in it, then Download saves it. Restore shows what's in the file
 // chosen before anything changes; the library is replaced only once the whole file checks
 // out. On a device that syncs, Restore replaces the library on every device: the others
-// start again from it at their next sync (docs/sync.md, "Restoring a backup").
+// start again from it at their next sync (docs/sync.md, "Restoring a backup"). Once a
+// cloud is connected, backups are also made there on their own (round 9; app/cloud-backups.js):
+// the switch, how often and how many, and the list, each with Restore.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -11,7 +13,9 @@ import { when, formatDate } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { library, useQuery } from './library.js';
-import { useSync, syncNow } from './sync.js';
+import { useSync, syncNow, placeName } from './sync.js';
+import { pref, setPref } from './prefs.js';
+import { backupChoices, backupNow } from './cloud-backups.js';
 import { restoreWith } from './ImportSheet.jsx';
 import { sizeWords } from './sizes.js';
 
@@ -53,9 +57,89 @@ export function BackupCard() {
         </span>
       </div>
       <p class="fr-setrow__help">{last ? t('frame.backup.last', { when: when(last) }) : t('frame.backup.never')}</p>
+      <CloudBackups />
       <BackupSheet open={sheet === 'backup'} onClose={() => setSheet(null)} />
       <RestoreSheet open={sheet === 'restore'} onClose={() => setSheet(null)} />
     </section>
+  );
+}
+
+/** A seg of a few choices, as Settings draws them. @param {{ id: string, value: number, options: number[], words: string, set: (v: number) => void }} props */
+function Seg({ id, value, options, words, set }) {
+  return (
+    <div class="fr-seg" role="radiogroup" aria-labelledby={id}>
+      {options.map((o) => <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => set(o)}>{t(`${words}.${o}`)}</button>)}
+    </div>
+  );
+}
+
+/** Automatic backups in the cloud, once one is connected: on or off, how often, how many, and each one with Restore. */
+function CloudBackups() {
+  const s = useSync();
+  const { on, every, keep } = backupChoices();
+  const [list, setList] = useState(/** @type {{ name: string, size: number, day: string }[] | null} */ (null));
+  const [busy, setBusy] = useState(false);
+  const newest = pref('backup.newest');
+  const connected = Boolean(s.connected && s.folder);
+  const load = () => library.cloudBackups({}).then((r) => setList(/** @type {any} */ (r)?.backups ?? [])).catch(() => setList([]));
+  useEffect(() => { if (connected) load(); }, [connected, JSON.stringify(newest)]);
+  if (!connected) return null;
+  const place = placeName(s.folder.provider);
+  const now = async () => {
+    setBusy(true);
+    const r = await backupNow(s.folder.deviceName ?? '');
+    setBusy(false);
+    say(r?.made ? t('frame.backup.cloudMade', { place }) : t('frame.backup.cloudFailed'));
+    if (r?.made) load();
+  };
+  const restore = async (/** @type {string} */ name) => {
+    const r = /** @type {any} */ (await library.cloudBackupRead(name).catch(() => null));
+    if (r?.file) restoreWith.value = new File([r.file], name, { type: 'application/octet-stream' });
+    else say(t('frame.backup.readFailed'));
+  };
+  const dayWords = (/** @type {string} */ day) => formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date(`${day}T12:00:00`));
+  return (
+    <>
+      <div class="fr-setrow">
+        <span class="fr-setrow__text">
+          <label class="fr-setrow__label" for="fr-backup-auto">{t('frame.backup.auto')}</label>
+          <span class="fr-setrow__help" id="fr-backup-auto-help">{t(s.folder.locked ? 'frame.backup.autoHelpLocked' : 'frame.backup.autoHelp', { place })}</span>
+        </span>
+        <input type="checkbox" role="switch" class="fr-switch" id="fr-backup-auto" checked={on} aria-describedby="fr-backup-auto-help" onChange={(e) => setPref('backup.auto', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+      </div>
+      {on && (
+        <>
+          <div class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label" id="fr-backup-every">{t('frame.backup.every')}</span></span>
+            <Seg id="fr-backup-every" value={every} options={[1, 7, 30]} words="frame.backup.everyIs" set={(v) => setPref('backup.every', v)} />
+          </div>
+          <div class="fr-setrow">
+            <span class="fr-setrow__text">
+              <span class="fr-setrow__label" id="fr-backup-keep">{t('frame.backup.keep')}</span>
+              <span class="fr-setrow__help">{t('frame.backup.keepHelp')}</span>
+            </span>
+            <Seg id="fr-backup-keep" value={keep} options={[2, 4, 8]} words="frame.backup.keepIs" set={(v) => setPref('backup.keep', v)} />
+          </div>
+        </>
+      )}
+      <h3 class="fr-setcard__sub">{t('frame.backup.inPlace', { place })}</h3>
+      {list && list.length > 0 && (
+        <ul class="fr-rows fr-backups" aria-label={t('frame.backup.inPlace', { place })}>
+          {list.map((b, i) => (
+            <li key={b.name} class="fr-rows__row">
+              <div class="fr-rows__body">
+                <p class="fr-rows__title">{dayWords(b.day)}{i === 0 ? <span class="fr-badge">{t('frame.backup.newest')}</span> : null}</p>
+                <p class="fr-rows__meta">{sizeWords(b.size)}</p>
+              </div>
+              <button type="button" class="fr-btn fr-btn--quiet" aria-label={t('frame.backup.restoreDay', { day: dayWords(b.day) })} onClick={() => restore(b.name)}>{t('frame.backup.restore')}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {list && !list.length && <p class="fr-setrow__help">{t(on ? 'frame.backup.noneYet' : 'frame.backup.noneOff')}</p>}
+      {!list && <p class="fr-setrow__help" aria-busy="true">{t('frame.backup.looking')}</p>}
+      <p class="fr-toolbar"><button type="button" class="fr-btn" disabled={busy} onClick={now}>{busy ? t('frame.backup.making') : t('frame.backup.cloudNow', { place })}</button></p>
+    </>
   );
 }
 

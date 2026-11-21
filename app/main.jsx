@@ -9,7 +9,7 @@ import './frame.css';
 import { Frame } from './Frame.jsx';
 import { library } from './library.js';
 import { effect } from '@preact/signals';
-import { startPrefs, pref, loaded } from './prefs.js';
+import { startPrefs, pref, setPref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
 import { startTagClearing } from './favorites.jsx';
@@ -64,5 +64,5 @@ effect(() => {
   navigator.storage?.getDirectory?.().then((d) => d.removeEntry('.seymour', { recursive: true })).catch(() => {});
 });
 // For the console and the tests: the library this tab talks to.
-/** @type {any} */ (window).seymour = { library, checkDue };
+/** @type {any} */ (window).seymour = { library, checkDue, setPref };
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));

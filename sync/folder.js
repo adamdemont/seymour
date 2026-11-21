@@ -75,7 +75,7 @@ const FOLDERS = ['devices', 'logs', 'snapshots'];
 /** @typedef {Iterable<Uint8Array> | AsyncIterable<Uint8Array>} Pieces */
 /**
  * @typedef {object} LibraryFolder
- * @property {() => Promise<Listed[]>} list
+ * @property {(which?: string[]) => Promise<Listed[]>} list the library's own folders (devices, logs, snapshots), or the ones named
  * @property {(path: string) => Promise<Uint8Array>} read
  * @property {(path: string, bytes: Uint8Array, options?: { ifAbsent?: boolean }) => Promise<void>} write
  * @property {(path: string) => Promise<void>} remove
@@ -189,9 +189,9 @@ export class LocalFolder {
     }
     /** @type {LibraryFolder} */
     const libraryFolder = {
-      async list() {
+      async list(which = FOLDERS) {
         /** @type {Listed[]} */ const out = [];
-        for (const folder of FOLDERS) {
+        for (const folder of which) {
           let d;
           try { d = await dir([folder], false); } catch (e) {
             const p = self.problem(e, folder);

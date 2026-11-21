@@ -104,11 +104,11 @@ export class Dropbox {
         u.searchParams.set('raw', '1');
         return u.href;
       },
-      async list() {
-        // The three folders at once.
-        const lists = await Promise.all(FOLDERS.map((folder) => self.listFolder(full(folder))));
+      async list(which = FOLDERS) {
+        // The three folders at once (or the ones asked for: backups/, Settings' list of them).
+        const lists = await Promise.all(which.map((folder) => self.listFolder(full(folder))));
         return lists.flatMap((entries, i) => entries.filter((e) => e['.tag'] === 'file' && e.size > 0) // empty: still on its way
-          .map((e) => ({ path: `${FOLDERS[i]}/${e.name}`, size: Number(e.size) })));
+          .map((e) => ({ path: `${which[i]}/${e.name}`, size: Number(e.size) })));
       },
       async read(path) {
         const res = await self.request(`${CONTENT}/files/download`, { method: 'POST', headers: { 'dropbox-api-arg': arg({ path: full(path) }) } }, { ok: [409] });

@@ -383,3 +383,60 @@ test('calendar feeds: each feed written beside the library and a link made where
   assert.equal((await o.ops.calendarFeeds(o.place, { write, share: true })).error?.code, 'unsupported');
   o.close();
 }));
+
+test('automatic backups: made in backups/ when due, once a day at most, the oldest past Keep deleted, seen from another device, read back for Restore; locked with the library\'s key when it has a passphrase', () => withFakes(async (f) => {
+  for (const kind of /** @type {const} */ (['google', 'dropbox', 'microsoft', 'box'])) {
+    const [a, b] = await signedIn(f, kind, 2);
+    a.put('Sources', 'F', source('https://x.example/feed'));
+    for (let i = 0; i < 5; i += 1) a.put('Items', `I${i}`, item('F', i));
+    assert.equal((await a.ops.sync(a.place)).error, null);
+    const first = await a.ops.cloudBackups(a.place, { make: 'due', every: 7, keep: 2, device: 'Device 0' });
+    assert.equal(first.applied, true, `${kind}: ${JSON.stringify(first.error)}`);
+    const today = new Date(first.made).toISOString().slice(0, 10);
+    assert.deepEqual(first.backups.map((x) => x.name), [`Seymour backup ${today}.seymour`], kind);
+    assert.equal((await a.ops.cloudBackups(a.place, { make: 'due', every: 7, keep: 2 })).applied, false, `${kind}: not due again today`);
+    assert.equal((await b.ops.cloudBackups(b.place, {})).backups.length, 1, `${kind}: the other device sees it`);
+    // Older ones, as earlier weeks made them: Keep 2 leaves today's and the newest before it.
+    const folder = a.place.library('Personal');
+    for (const day of ['2026-01-04', '2026-01-11', '2026-01-18']) await folder.write(`backups/Seymour backup ${day}.seymour`, new Uint8Array([1, 2, 3]));
+    await folder.write('backups/notes.txt', new Uint8Array([1]));
+    const now = await a.ops.cloudBackups(a.place, { make: 'now', keep: 2, device: 'Device 0' });
+    assert.deepEqual(now.backups.map((x) => x.name), [`Seymour backup ${today}.seymour`, 'Seymour backup 2026-01-18.seymour'], kind);
+    assert.deepEqual((await b.ops.cloudBackups(b.place, {})).backups.map((x) => x.name), now.backups.map((x) => x.name), `${kind}: deleted for everyone`);
+    // Read back, it's a backup Restore can show.
+    const got = await b.ops.cloudBackupRead(b.place, `Seymour backup ${today}.seymour`);
+    assert.equal((await b.ops.backupPeek(got.file)).backup?.device, 'Device 0', kind);
+    assert.equal((await b.ops.cloudBackupRead(b.place, '../library.json')).error?.code, 'not-backup', `${kind}: only a backup's own name`);
+    a.close(); b.close();
+  }
+  // With a passphrase: one made before is locked when it's set, new ones are locked with the library's key, and restored with it.
+  const [c] = await signedIn(f, 'google', 1);
+  c.put('Sources', 'F', source('https://x.example/feed'));
+  c.put('Items', 'I1', item('F', 1));
+  const plainFirst = await c.ops.cloudBackups(c.place, { make: 'now', keep: 4, device: 'Device 0' });
+  const encrypted = async (/** @type {string} */ name) => new TextDecoder().decode((await c.place.library('Personal').read(`backups/${name}`)).subarray(0, 600)).includes('"encryption":"aes-256-gcm-stream"');
+  assert.equal(await encrypted(plainFirst.backups[0].name), false);
+  assert.equal((await c.ops.syncLock(c.place, 'correct horse battery staple')).locked, true);
+  assert.equal(await encrypted(plainFirst.backups[0].name), true, 'locked when the passphrase was set');
+  assert.equal((await c.ops.sync(c.place)).error, null);
+  const locked = await c.ops.cloudBackups(c.place, { make: 'now', keep: 4, device: 'Device 0' });
+  assert.equal(locked.applied, true, JSON.stringify(locked.error));
+  const file = (await c.ops.cloudBackupRead(c.place, locked.backups[0].name)).file;
+  const head = new TextDecoder().decode(new Uint8Array(await file.slice(0, 600).arrayBuffer()));
+  assert.ok(head.includes('"encryption":"aes-256-gcm-stream"') && !head.includes('x.example'), 'encrypted');
+  const before = JSON.stringify(c.dump());
+  c.put('Items', 'I2', item('F', 2));
+  const restored = await c.ops.restoreBackup(file, c.place);
+  assert.equal(restored.applied, true, JSON.stringify(restored.error));
+  assert.equal(JSON.stringify(c.dump()), before);
+  // The passphrase removed: readable without it again.
+  assert.equal((await c.ops.sync(c.place)).error, null);
+  assert.equal((await c.ops.syncRemovePassphrase(c.place, 'correct horse battery staple')).locked, false);
+  assert.equal(await encrypted(locked.backups[0].name), false, 'unlocked with the library');
+  // Removing Seymour's folder takes the backups too; the last backup is then none.
+  await c.place.library('Personal').write('calendar/seymour-tasks.ics', new TextEncoder().encode('BEGIN:VCALENDAR'));
+  assert.equal((await c.ops.syncDeleteFolder(c.place)).applied, true);
+  assert.deepEqual([...f.google.items.values()].filter((i) => /\.seymour$|\.ics$/.test(i.name) && !i.trashed).map((i) => i.name), []);
+  assert.equal(c.ops.state('lastBackup'), null);
+  c.close();
+}));

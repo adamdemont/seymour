@@ -60,7 +60,17 @@ Personal/
   snapshots/<stamp>-<device>.seysnap             the whole library, for starting a device
   snapshots/<stamp>-<device>.vector.json         which changes that snapshot includes
   media/<item key>.<ext>                         only if "Sync media files" is on (off by default)
+  backups/Seymour backup <YYYY-MM-DD>.seymour    automatic backups (on by default: weekly, 4 kept), locked like the rest
+  calendar/seymour-<tasks|events>.ics            calendar feeds that are on (never encrypted: calendar apps read them)
 ```
+
+Syncing lists only `devices/`, `logs/` and `snapshots/`, so it never touches the rest.
+**Automatic backups** (round 9, `cloudBackups` in workers/library-ops.js) are made by
+whichever device syncs first once one is due (the synced setting `backup.newest` says when
+the last was, so other syncs don't ask the cloud); one a day at most, the oldest past Keep
+deleted. They're encrypted with the library's key when it has a passphrase, and setting
+or removing one locks or unlocks them to match. Removing Seymour's folder from the cloud
+removes them, and the calendar feeds, too.
 
 - **A folder on this computer** (Chrome and Edge on computers) is a folder your own sync
   app carries to your other computers: Syncthing, or the desktop apps of Dropbox,

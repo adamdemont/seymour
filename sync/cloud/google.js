@@ -175,9 +175,9 @@ export class GoogleDrive {
         await self.json(`${API}/files/${id}/permissions?fields=id`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'anyone', role: 'reader', allowFileDiscovery: false }) });
         return `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`;
       },
-      async list() {
-        // The three folders at once.
-        const lists = await Promise.all(FOLDERS.map(async (folder) => {
+      async list(which = FOLDERS) {
+        // The three folders at once (or the ones asked for: backups/, Settings' list of them).
+        const lists = await Promise.all(which.map(async (folder) => {
           const id = await self.folder(`${name}/${folder}`, false);
           return id ? self.find(`'${id}' in parents`) : [];
         }));
@@ -185,7 +185,7 @@ export class GoogleDrive {
         lists.forEach((items, i) => {
           const seen = new Set();
           for (const f of items.sort(oldest)) {
-            const path = `${FOLDERS[i]}/${f.name}`;
+            const path = `${which[i]}/${f.name}`;
             if (seen.has(path)) continue; // a second copy of the same name: the older one counts
             seen.add(path);
             files.set(path, f.id);

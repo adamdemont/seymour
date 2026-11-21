@@ -76,11 +76,11 @@ export class OneDrive {
     const at = (/** @type {string} */ path) => `${APPROOT}:/${encodePath(`${name}/${path}`)}:`;
     /** @type {import('../folder.js').LibraryFolder} */
     const libraryFolder = {
-      async list() {
-        // The three folders at once.
-        const lists = await Promise.all(FOLDERS.map((folder) => self.children(`${name}/${folder}`)));
+      async list(which = FOLDERS) {
+        // The three folders at once (or the ones asked for: backups/, Settings' list of them).
+        const lists = await Promise.all(which.map((folder) => self.children(`${name}/${folder}`)));
         return lists.flatMap((items, i) => items.filter((f) => f.file && f.size > 0) // empty: still on its way
-          .map((f) => ({ path: `${FOLDERS[i]}/${f.name}`, size: Number(f.size) })));
+          .map((f) => ({ path: `${which[i]}/${f.name}`, size: Number(f.size) })));
       },
       async read(path) {
         // OneDrive answers with a redirect to a short-lived download address.
