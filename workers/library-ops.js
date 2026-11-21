@@ -1890,6 +1890,10 @@ export class LibraryOps {
     /** @type {Map<string, string>} */ const names = new Map();
     for (const s of progress.stopped) if (!names.has(s.device)) names.set(s.device, await syncer.deviceName(s.device));
     if (this.closed) return { applied: false, tables: [] };
+    // Disconnected, or connected afresh, while this run was out: what it ran into belongs to
+    // a connection that's gone, so it reports nothing (docs/quality-plan.md, "A late 'access
+    // has expired'"). What it brought in is in the library already, so its tables are told.
+    if (!sameConnection(config, this.syncConfig())) return { applied: progress.tables.size > 0, tables: [...progress.tables] };
     const tables = new Set([...progress.tables, 'SyncState']);
     if (progress.sent) tables.add('SyncOutbox');
     const error = failure ? syncError(failure) : null;
@@ -1995,6 +1999,9 @@ export function checkChange(c, SPEC = V2.spec) {
     if (c.o === 'set' && columns.get(col) == null) throw new DamagedFile(`a change to ${c.t}.${col}, which only a put can write`);
   }
 }
+
+/** Whether two sync settings are the same connection: the same library, connected at the same moment. @param {any} a @param {any} b */
+const sameConnection = (a, b) => Boolean(a && b) && a.libraryId === b.libraryId && a.connectedAt === b.connectedAt;
 
 /**
  * What stopped a sync, for the Logs and the Sync settings: permission (the browser asks

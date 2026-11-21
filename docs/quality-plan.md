@@ -141,6 +141,9 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   sign-in as ended, and Needs attention shows it after the disconnect. Seen in about one
   test run in three with automatic backups on, never with them off; the sign-in test keeps
   them off. To look into: closing sync problems whatever finishes after a disconnect.
+  Fixed November 21: a sync run that comes back after its connection ended (Stop syncing,
+  Remove Seymour's folder, or connecting afresh) reports nothing (workers/library-ops.js,
+  syncOnce; sync/late.test.js).
 - **An open that never answers** (found November 21, running the browser tests in
   Firefox): when SQLite's code doesn't arrive, Firefox leaves the library's start waiting
   instead of failing, so the notice that Seymour can't keep a library never shows and
