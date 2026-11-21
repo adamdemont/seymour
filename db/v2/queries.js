@@ -1400,6 +1400,13 @@ export const QUERIES = {
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
     shape: 'rows',
   },
+  // A swiped row (round 11; app/gestures.js): whether it's read and a favorite now.
+  'swipe.item': {
+    sql: 'SELECT ReadAt AS readAt, FavoritedAt AS favoritedAt FROM Items WHERE Key = ?1',
+    tables: ['Items'],
+    bind: (p) => [p.key],
+    shape: 'row',
+  },
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID

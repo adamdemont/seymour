@@ -26,6 +26,9 @@ export const SETTINGS = [
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
+  // On the phone (round 11; app/gestures.js, Articles): swipe a row, and read what you scroll past, on this device.
+  { key: 'reading.swipe', group: 'reading', kind: 'switch', fallback: true, device: true },
+  { key: 'reading.markScrolled', group: 'reading', kind: 'switch', fallback: false, device: true },
   // How what you read looks, on this device (round 9; app/reading-look.js); the reader's Aa button changes the same four.
   { key: 'reading.size', group: 'reading', kind: 'select', fallback: 2, device: true, options: [0, 1, 2, 3, 4] },
   { key: 'reading.width', group: 'reading', kind: 'seg', fallback: 'medium', device: true, options: ['narrow', 'medium', 'wide'] },

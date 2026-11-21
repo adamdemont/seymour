@@ -192,12 +192,14 @@ function ColumnsMenu() {
 
 /** @param {{ rows: any[], now: number, line?: number }} props */
 function ArticleRows({ rows, now, line = -1 }) {
+  const ref = useRef(/** @type {HTMLUListElement | null} */ (null));
+  useReadWhenPast(ref, rows, pref('reading.markScrolled') === true);
   return (
-    <ul class="fr-rows fr-art-rows">
+    <ul class="fr-rows fr-art-rows" ref={ref}>
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`}>
+          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles">
             <div class="fr-rows__body">
               <h2 class="fr-rows__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
               {a.excerpt && <p class="fr-art__excerpt">{a.excerpt}</p>}
@@ -245,12 +247,14 @@ function Picture({ a, big = false }) {
 
 /** @param {{ rows: any[], now: number, line?: number }} props */
 function ArticleCards({ rows, now, line = -1 }) {
+  const ref = useRef(/** @type {HTMLUListElement | null} */ (null));
+  useReadWhenPast(ref, rows, pref('reading.markScrolled') === true);
   return (
-    <ul class="fr-art-cards">
+    <ul class="fr-art-cards" ref={ref}>
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`}>
+        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles">
           <Picture a={a} />
           <div class="fr-art-card__body">
             <h2 class="fr-art-card__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
@@ -286,16 +290,17 @@ function ArticleMagazine({ rows, now }) {
 }
 
 /**
- * Each article's opening, one after another, to read down the page. Scrolling past one
- * marks it read: only this view does (modules/articles.md, Checks).
- * @param {{ rows: any[], now: number, line?: number }} props
+ * Marks an article read once its bottom goes up past the top of the screen (scrolled past):
+ * the Digest view always, rows and cards with Settings, Reading, Read as I scroll past
+ * (round 11). Each one stays in the list until you leave it, as one you opened does, so
+ * nothing jumps. Rows carry data-key and data-unread.
+ * @param {{ current: HTMLElement | null }} ref @param {any[]} rows @param {boolean} on
  */
-function ArticleDigest({ rows, now, line = -1 }) {
-  const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
+function useReadWhenPast(ref, rows, on) {
   useEffect(() => {
     const box = ref.current;
     const main = document.getElementById('fr-main');
-    if (!box || !main || typeof IntersectionObserver !== 'function') return undefined;
+    if (!on || !box || !main || typeof IntersectionObserver !== 'function') return undefined;
     /** @type {Set<string>} */ const due = new Set();
     let timer = 0;
     const flush = () => { timer = 0; const keys = [...due]; due.clear(); if (keys.length) { keys.forEach(noteOpened); library.change(store.markRead(keys, Date.now())); } };
@@ -309,7 +314,17 @@ function ArticleDigest({ rows, now, line = -1 }) {
     }, { root: main, threshold: 0 });
     for (const el of box.querySelectorAll('[data-key]')) seen.observe(el);
     return () => { seen.disconnect(); clearTimeout(timer); flush(); };
-  }, [rows]);
+  }, [rows, on]);
+}
+
+/**
+ * Each article's opening, one after another, to read down the page. Scrolling past one
+ * marks it read: only this view does (modules/articles.md, Checks).
+ * @param {{ rows: any[], now: number, line?: number }} props
+ */
+function ArticleDigest({ rows, now, line = -1 }) {
+  const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useReadWhenPast(ref, rows, true);
   return (
     <div class="fr-art-digest" ref={ref}>
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" as="div" />, (a) => {
