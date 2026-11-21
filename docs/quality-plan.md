@@ -128,6 +128,7 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   settles every conflict (the latest change wins) but doesn't yet say when one a person
   would notice happened, such as a title renamed differently on two devices. Proposed:
   the merge records such conflicts, and Needs attention offers both versions.
+  Prototyped in round 8 and approved November 20; built as R16 (docs/r16-plan.md).
 - **A flaky browser test:** "Add for Events" (a calendar file adding 2 events) timed out
   once on main after #242 and passed on the rerun and on every run before. To look into
   with the device matrix (step 6).

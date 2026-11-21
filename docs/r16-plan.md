@@ -73,6 +73,27 @@ device's, as it applies that device's log:
    notes, quality-plan.md's found item closed; device checkpoint 14 on the Waiting on you
    tab: rename one task on the phone and the computer with sync paused on one, then sync.
 
+## As built
+
+- **Step 1** (November 20, #257): `Conflicts` and `SyncSeen` in the schema, `Conflicts` in
+  what syncs (fixed versions, a `resolved` group); `seen` and `seqs` in each log file's
+  header (sync/syncer.js), `SyncSeen` in snapshots; clashes found as logs are applied and
+  settled by changing the thing again (workers/library-ops.js, `watchClashes`,
+  `noteClashes`, `endClashes`); Keep this one, Keep it as is and Keep both
+  (db/v2/store.js, `settleClash`); the queries `conflicts.open` (all, or one row's, within
+  30 days, with the devices' names). db/v2/conflicts.test.js runs two and three devices
+  through a log each.
+- **Step 2** (November 20, #258): Needs attention's group, first, with both versions, the
+  device that made each (this device, a device by its name, or another device not named
+  yet), Compare and Keep it as is, the title opening the thing; Compare with both side by
+  side, the words the other lacks marked (core/word-diff.js, a longest common run of
+  words), and Keep both for long text; the note on a task, a project, a journal entry and
+  a source; the status line's count; the switch, `sync.conflicts`; the help pages and the
+  ? sheet. A browser test in app/frame.test.js.
+- **Step 3** (November 20): docs/sync.md ("Changed on two devices"), the release notes,
+  quality-plan.md's found item, features.json; checkpoint 14 on the plan's Waiting on you
+  tab.
+
 ## Not in this slice
 
 - Clashes between two other devices are found by those devices, not by a third; with every
