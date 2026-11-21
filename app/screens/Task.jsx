@@ -19,6 +19,7 @@ import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone
 import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
 import { clockOf } from '../AddTask.jsx';
 import { TagsField } from '../favorites.jsx';
+import { ClashNote } from '../Clashes.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -154,6 +155,7 @@ export function TaskScreen() {
     <article class="fr-screen fr-task-page" aria-labelledby="fr-title">
       {x.parentKey && <p class="fr-hint"><a class="fr-link" href={href(taskPath(x.parentKey))}><Icon name="back" />{t('frame.tasks.partOf', { title: x.parentTitle })}</a></p>}
       <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{x.title}</h1>
+      <ClashNote table="Tasks" rowKey={x.key} />
       <input class="fr-task-page__title" value={title} aria-label={t('frame.tasks.title')}
         onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)}
         onBlur={() => { if (title.trim() && title.trim() !== x.title) edit({ title }); else setTitle(x.title); }}

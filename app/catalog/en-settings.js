@@ -201,4 +201,6 @@ export default {
   'frame.setting.social.languages.device': 'This device’s languages',
   'frame.setting.sync.deviceOnly.label': 'Device-only mode',
   'frame.setting.sync.deviceOnly.help': 'This device never syncs, even with a cloud connected. For a shared tablet.',
+  'frame.setting.sync.conflicts.label': 'Tell me when two devices change the same thing',
+  'frame.setting.sync.conflicts.help': 'For names, titles, dates and what you wrote. The later change is kept either way; with this on, Needs attention shows the other for 30 days, to compare and choose. Read, played and favorite marks, positions and settings just take the later change.',
 };

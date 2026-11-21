@@ -17,6 +17,7 @@ import { days, dayStart, dayValue, dueWords, minutesWords, isDone, taskPath, PRI
 import { DoneBox, PriorityMark } from './Tasks.jsx';
 import { TaskBoard } from '../TaskBoard.jsx';
 import { PROJECT_COLORS, Progress, healthOf, projectPath } from './Projects.jsx';
+import { ClashNote } from '../Clashes.jsx';
 
 const STATUSES = ['Active', 'On hold', 'Done', 'Archived'];
 /** A project's options are written one at a time, each on what the last one left. */
@@ -103,6 +104,7 @@ export function ProjectScreen() {
     <article class="fr-screen fr-project-page" aria-labelledby="fr-title">
       {p.parentKey && <p class="fr-hint"><a class="fr-link" href={href(projectPath(p.parentKey))}><Icon name="back" />{t('frame.projects.partOf', { name: p.parentName })}</a></p>}
       <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{p.name}</h1>
+      <ClashNote table="Projects" rowKey={p.key} />
       <div class="fr-project-page__head">
         <span class="fr-swatch fr-swatch--big" style={p.color ? { background: p.color } : undefined} />
         <input class="fr-task-page__title" value={name} aria-label={t('frame.projects.name')}

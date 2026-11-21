@@ -15,6 +15,8 @@ import { launch, chromiumPath } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
 import * as store from '../db/v2/store.js';
 import { urlKey } from '../db/v2/links.js';
+import { conflictKey } from '../db/v2/conflicts.js';
+import { encode } from '../sync/hlc.js';
 import { fakeClouds } from '../sync/cloud/fakes.js';
 import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
@@ -712,6 +714,80 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
   assert.match(await page.locator('.fr-head__sub').textContent(), /emptied on its own after 7 days/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Changed on two devices: Needs attention shows both versions; Compare marks the words; the task\'s note; Keep this one instead and Keep both settle it; the switch hides it', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  const at = Date.now();
+  const task = store.addTask({ title: 'Sunday review', now: at });
+  const before = 'Long day. Finished the porch railing before the rain came in.\n\nCalled Mom about Thanksgiving.';
+  const after = 'Long day. Finished the porch railing before the rain came in.\n\nCalled Mom about Thanksgiving, and I’m bringing the pies.';
+  const entry = store.addJournalEntry({ date: '2026-11-18', body: before, now: at });
+  // As the engine makes them (workers/library-ops.js, noteClashes): the later change kept, the other beside it, from two other devices.
+  const mine = encode(at - 60_000, 0, 'aaaaaaaaaaaa');
+  const theirs = encode(at - 120_000, 0, 'bbbbbbbbbbbb');
+  const clash = (/** @type {string} */ t, /** @type {string} */ k, /** @type {string} */ group, /** @type {object} */ kept, /** @type {object} */ other) => ({ o: 'put', t: 'Conflicts', k: conflictKey(t, k, group, mine, theirs), v: {
+    TableName: t, RowKey: k, GroupName: group, KeptStamp: mine, KeptValues: JSON.stringify(kept), OtherStamp: theirs, OtherValues: JSON.stringify(other), FoundAt: at, CreatedAt: at } });
+  await lib('change', [...task.changes, ...entry.changes,
+    clash('Tasks', task.key, 'title', { Title: 'Sunday review' }, { Title: 'Weekly review and planning' }),
+    clash('JournalEntries', entry.key, 'body', { Body: before }, { Body: after })]);
+  // The status line counts them, and Needs attention lists them first, with both versions.
+  await page.locator('.fr-panel .fr-status .fr-attention').click();
+  await page.waitForSelector('.fr-clashrow');
+  assert.equal(await page.locator('#fr-clashes').textContent(), 'Changed on two devices');
+  assert.equal(await page.locator('.fr-clashrow').count(), 2);
+  const row = page.locator('.fr-clashrow', { hasText: 'Sunday review' });
+  assert.equal(await row.locator('.fr-rows__title').textContent(), 'Task “Sunday review” was renamed on two devices');
+  assert.equal(await row.locator('.fr-rows__title a').getAttribute('href'), `/tasks/${encodeURIComponent(task.key)}`);
+  assert.equal(await row.locator('.fr-rows__meta').textContent(), 'Kept: “Sunday review” from another device. Also: “Weekly review and planning” from another device.');
+  assert.equal(await page.locator('.fr-clashrow .fr-rows__title', { hasText: 'Your entry for' }).textContent(), 'Your entry for Wednesday, November 18 was changed on two devices');
+  // Compare: both side by side, the words the other lacks marked.
+  await row.locator('button', { hasText: 'Compare' }).click();
+  await page.waitForSelector('dialog.fr-clash[open]');
+  assert.equal(await page.locator('#fr-clash-title').textContent(), 'Task: Sunday review');
+  assert.deepEqual(await page.locator('.fr-clash__side:not(.is-kept) mark').allTextContents(), ['Weekly', 'and planning']);
+  assert.deepEqual(await page.locator('.fr-clash__side.is-kept mark').allTextContents(), ['Sunday']);
+  assert.equal(await page.locator('.fr-clash__both').count(), 0, 'Keep both is for long text only');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.fr-clash[open]', { state: 'detached' }).catch(() => {});
+  assert.equal(await page.locator('dialog.fr-clash[open]').count(), 0);
+  // The task itself says so; Keep this one instead puts the other back, and the note goes.
+  await row.locator('.fr-rows__title a').click();
+  await page.waitForSelector('.fr-clashnote');
+  assert.match(await page.locator('.fr-clashnote').textContent() ?? '', /Also named “Weekly review and planning” on another device/);
+  await page.locator('.fr-clashnote button', { hasText: 'Compare' }).click();
+  await page.locator('dialog.fr-clash[open] button', { hasText: 'Keep this one instead' }).click();
+  await page.waitForSelector('.fr-clashnote', { state: 'detached' });
+  await page.waitForSelector('h1:has-text("Weekly review and planning")');
+  assert.equal(await page.locator('dialog.fr-clash[open]').count(), 0);
+  // The entry: Keep both makes the other text a draft for the same day.
+  await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-clashrow');
+  assert.equal(await page.locator('.fr-clashrow').count(), 1);
+  assert.match(await page.locator('.fr-clashrow .fr-rows__meta').textContent() ?? '', /^Kept: the version from another device, .+\. The one from another device is kept beside it until you choose\.$/);
+  await page.locator('.fr-clashrow button', { hasText: 'Compare' }).click();
+  assert.deepEqual(await page.locator('.fr-clash__side:not(.is-kept) mark').allTextContents(), ['Thanksgiving, and I’m bringing the pies.']);
+  await page.locator('dialog.fr-clash[open] .fr-clash__both button', { hasText: 'Keep both' }).click();
+  await page.waitForSelector('.fr-clashrow', { state: 'detached' });
+  const days = /** @type {{ status: string }[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('journal.list', { day: '2026-11-18' })));
+  assert.deepEqual(days.map((d) => d.status).sort(), ['Draft', 'Final']);
+  // Keep it as is settles one, and the switch in Sync and devices hides them all.
+  const third = store.addTask({ title: 'Renew passport', now: at });
+  await lib('change', [...third.changes, clash('Tasks', third.key, 'title', { Title: 'Renew passport' }, { Title: 'Renew both passports' })]);
+  await page.waitForSelector('.fr-clashrow');
+  await page.goto(served.origin + '/settings/sync', { waitUntil: 'networkidle' });
+  await page.getByLabel('Tell me when two devices change the same thing').uncheck();
+  await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-head__sub');
+  assert.equal(await page.locator('.fr-clashrow').count(), 0);
+  await page.goto(served.origin + '/settings/sync', { waitUntil: 'networkidle' });
+  await page.getByLabel('Tell me when two devices change the same thing').check();
+  await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
+  await page.locator('.fr-clashrow button', { hasText: 'Keep it as is' }).click();
+  await page.waitForSelector('.fr-clashrow', { state: 'detached' });
   assert.deepEqual(errors, []);
   await context.close();
 });

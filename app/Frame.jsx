@@ -16,6 +16,7 @@ import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
+import { ClashSheet } from './Clashes.jsx';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
 
@@ -232,6 +233,7 @@ export function Frame() {
       <TabBar />
       <AddSheet />
       <HelpSheet />
+      <ClashSheet />
       <AddForms />
       <Toast />
     </div>

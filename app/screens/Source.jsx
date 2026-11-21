@@ -24,6 +24,7 @@ import { AccountFacts } from '../AccountPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
 import { moveSource } from '../move-source.js';
 import { CONTENT } from '../sections.js';
+import { ClashNote } from '../Clashes.jsx';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
@@ -153,6 +154,7 @@ export function SourceScreen() {
           <button type="button" class="fr-btn" disabled={checking} onClick={checkNow}>{checking ? t('frame.source.checking') : t('frame.source.checkNow')}</button>
         </div>
       </div>
+      <ClashNote table="Sources" rowKey={s.key} />
       <div class="fr-toolbar">
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { setFilters({ ...FILTERS_START, unread: false, source: s.key }); navigate(`/${section}`); }}><Icon name={section} />{t('frame.source.showAll')}</button>
         {s.website && <a class="fr-btn fr-btn--quiet" href={s.website} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.source.site')}</a>}
