@@ -164,6 +164,16 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   app/words.js), and the screen a cloud sign-in returns to loaded when it's opened,
   bring the first download to 222.7 KB.
 
+- **A polish pass with a realistic library** (November 21): every section at a computer's
+  and a phone's width with a library of real-looking sources and items. Fixed then: a
+  picture that doesn't arrive (offline, or gone from its site) showed the browser's
+  broken-picture mark, now an empty space; on a phone the quick task box wrapped its +
+  onto a line of its own, now the box takes the line and its buttons go under it; Today's
+  picks said "new to you" on every row of a new library, now only reasons that set a
+  source apart; a YouTube video opened offline showed the browser's error page inside the
+  player, now a note that it plays when you're online, and the player comes back with the
+  connection; an empty Journal said "Nothing written yet" twice.
+
 ## Waiting on Adam
 
 - Google Play: a developer account for Seymour if there isn't one yet (a one-time fee),

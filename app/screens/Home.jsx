@@ -315,7 +315,8 @@ function Picks() {
   const [at] = useState(() => Date.now());
   const rows = /** @type {any[]} */ (useQuery('home.picks', { since: at - 60 * DAY, fresh: at - 3 * DAY, limit: 6 }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.picks.empty')}</p>;
-  const why = (/** @type {any} */ x) => (x.kept >= 2 ? t('frame.home.picks.kept') : x.got >= 6 && x.read * 3 >= x.got * 2 ? t('frame.home.picks.most') : x.got <= 4 ? t('frame.home.picks.new') : '');
+  // Only a reason that sets one apart: on a new library everything would be "new to you".
+  const why = (/** @type {any} */ x) => (x.kept >= 2 ? t('frame.home.picks.kept') : x.got >= 6 && x.read * 3 >= x.got * 2 ? t('frame.home.picks.most') : '');
   return (
     <ul class="fr-wlist">
       {rows.map((x) => <Row key={x.key} x={x} now={at} extra={why(x)} />)}

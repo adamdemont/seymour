@@ -882,6 +882,22 @@ test('Save from any page: the Save to Seymour bookmark, clicked on another site\
 });
 
 
+test('A video while offline: it says it plays when you\'re online, instead of the browser\'s error page, and the player comes back with the connection', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Sky Channel', address: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv', format: 'Atom', platform: 'YouTube', now: NOW });
+  const v = await store.storeFetched({ key: ch.key, section: 'Videos' }, { externalId: 'yt:abcdefghijk', title: 'Comet timelapse', publishedAt: NOW, details: { Platform: 'YouTube', VideoID: 'abcdefghijk', DurationSeconds: 300 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, v.change]);
+  await page.evaluate((k) => { history.pushState(null, '', `/videos/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, v.key);
+  await page.waitForSelector('.fr-video iframe');
+  await context.setOffline(true);
+  await page.waitForSelector('.fr-video[role="note"]:has-text("Videos play when you’re online")');
+  assert.equal(await page.locator('.fr-video iframe').count(), 0);
+  await context.setOffline(false);
+  await page.waitForSelector('.fr-video iframe');
+  assert.deepEqual(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)), []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
@@ -1213,7 +1229,8 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
   const rows = await picks.locator('li').allInnerTexts();
   assert.equal(rows.length, 3, 'one from each source, nothing older than three days');
   assert.match(rows[0], /^Often Opened today\n.*Often Opened.*you often open these/);
-  assert.match(rows[1], /^Fresh Show one\n.*new to you/);
+  assert.match(rows[1], /^Fresh Show one\n/);
+  assert.doesNotMatch(rows[1], /often|most/, 'a source you\'ve barely seen gets no reason');
   assert.match(rows[2], /^Busy Wire now\n/);
   assert.doesNotMatch(rows.join('\n'), /Busy Wire earlier|Busy Wire old/);
   // Read one, and the next unread from that source takes its place.
