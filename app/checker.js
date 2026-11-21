@@ -17,7 +17,7 @@ import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
 import { refreshEventDates } from './event-dates.js';
 import { syncOccasions } from './occasions.js';
-import { keepStorage } from './app-shell.js';
+import { keepStorage, online } from './app-shell.js';
 
 const MINUTE = 60_000;
 const EVERY = 60 * MINUTE;
@@ -286,6 +286,9 @@ export async function checkSource(s) {
   // A social account read through its network where it can be, its feed where it can't (9.1).
   const api = s.section === 'social' ? await import('./social-reader.js').then((m) => m.readSocial(s)).catch((e) => { console.warn('Social', e); return null; }) : null;
   const r = api ?? await fetchFeed({ url: s.address, etag: s.etag, modified: s.modified });
+  // The connection went while it was being read: that's this device, not the source, so it
+  // isn't counted toward Can't be read, and it's checked again once back online.
+  if (!r.ok && !online.value) return { ok: false, code: 'app.offline', added: 0 };
   if (!r.ok) {
     const errors = s.errors + 1;
     // A source that keeps failing waits longer each time, up to a day.
@@ -313,6 +316,10 @@ let asked = /** @type {{ all: boolean } | null} */ (null);
 /** Checks the sources that are due, a few at once. Only the tab in charge does. */
 export async function checkDue({ all = false } = {}) {
   if (library.state.value.role !== 'leader') return 0;
+  // Without a connection every source would fail, and three failures mark a source Can't
+  // be read: so nothing is checked offline, and checking starts again when it's back
+  // (startChecking). Found in the review, November 20.
+  if (!online.value) return 0;
   if (running) { asked = { all: all || Boolean(asked?.all) }; return 0; }
   running = true;
   try {
@@ -346,5 +353,12 @@ export function startChecking() {
     // Every event's dates, for the year around today (they move on as days pass), then checks.
     refreshEventDates().catch((e) => console.warn('Event dates', e)).finally(() => checkDue());
     timer = window.setInterval(() => checkDue(), 5 * MINUTE);
+  });
+  // Back online: whatever came due meanwhile is checked at once.
+  let wasOnline = online.value;
+  effect(() => {
+    const now = online.value;
+    if (now && !wasOnline && library.state.value.role === 'leader') checkDue().catch((e) => console.error('Checking', e));
+    wasOnline = now;
   });
 }
