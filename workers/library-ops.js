@@ -18,8 +18,11 @@ import { Logbook } from '../db/logbook.js';
 import { DamagedFile, NewerVersion, WrongPassphrase, lockLibrary, unlockLibrary, changePassphrase, decodeFile, removalProof, checkRemovalProof, encodeStream, decodeStream } from '../sync/codec.js';
 import { Syncer, newProgress, openLibraryFolder, readLibraryFile, checkLibrary, writeLibraryFile, LibraryRefused, takeOverLibrary } from '../sync/syncer.js';
 import { checkAndUpgrade } from '../db/file-check.js';
+import { writeInPieces } from '../sync/folder.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+/** An automatic backup's file, by its day (cloudBackups). */
+const BACKUP_FILE = /^backups\/Seymour backup (\d{4}-\d{2}-\d{2})\.seymour$/;
 // The search indexes are built again in pieces of this many items after a snapshot loads,
 // so the library answers in between (docs/sync.md, "New devices").
 const SEARCH_BATCH = 2000;
@@ -1395,6 +1398,7 @@ export class LibraryOps {
     this.ensureOpen();
     this.tx(() => {
       this.setState('lastBackup', made);
+      this.setState('lastBackupFile', made); // a file kept elsewhere, which outlives the cloud folder (syncDeleteFolder)
       this.log.event('backup.made', { size: parts.reduce((n, p) => n + p.length, 0) });
     });
     return { applied: true, tables: ['SyncState', 'Logs'], made, counts: s.counts, blob: new Blob(/** @type {BlobPart[]} */ (parts), { type: 'application/octet-stream' }) };
@@ -1447,7 +1451,9 @@ export class LibraryOps {
     try {
       const { header, bytes } = await decodeStream(chunksOf(file));
       if (header.kind !== 'backup' || header.app !== 'Seymour') throw new DamagedFile('not a Seymour backup');
-      const name = await this.snapshotIn(bytes(null));
+      // An automatic backup of a library with a passphrase is locked with its key (cloudBackups).
+      const key = header.encryption === 'aes-256-gcm-stream' ? await this.keys.get(String(header.library ?? cloud?.info.id ?? '')) : null;
+      const name = await this.snapshotIn(bytes(key));
       this.ensureOpen();
       this.replaceLibrary(name, { fresh: true });
       this.buildSearchSoon();
@@ -1521,13 +1527,19 @@ export class LibraryOps {
     return this.withLibrary(place, async (folder) => {
       await folder.remove('library.json');
       let removed = 1;
-      for (const f of await folder.list()) {
+      // Everything Seymour put there: the library's own folders, automatic backups and calendar feeds.
+      for (const f of await folder.list(['devices', 'logs', 'snapshots', 'backups', 'calendar'])) {
         if (f.path === 'library.json') continue;
         try { await folder.remove(f.path); removed += 1; } catch (e) { if (/** @type {any} */ (e)?.status !== 404 && /** @type {any} */ (e)?.name !== 'NotFound') throw e; }
       }
       this.ensureOpen();
-      this.log.event('sync.folder-deleted', { files: removed });
-      return { applied: true, tables: ['Logs'], removed };
+      this.tx(() => {
+        // The backups went with the folder: the last one left is one downloaded, if any (Needs attention's reminder).
+        const file = Number(this.state('lastBackupFile')) || 0;
+        if (file) this.setState('lastBackup', file); else this.db.exec("DELETE FROM SyncState WHERE Key = 'lastBackup'");
+        this.log.event('sync.folder-deleted', { files: removed });
+      });
+      return { applied: true, tables: ['Logs', 'SyncState'], removed };
     });
   }
 
@@ -1619,6 +1631,78 @@ export class LibraryOps {
     }
   }
 
+  /* ------------------------------------------------------------------ backups in the cloud (round 9, item 2) */
+
+  /**
+   * Automatic backups: the whole library as a backup file (backupOut's), in backups/ beside
+   * the library's own folders in its cloud folder, encrypted with the library's key when it
+   * has a passphrase, as sync's files are. Lists them, newest first; makes one when asked
+   * (Back up now) or when the newest is older than `every` days; and keeps `keep`, deleting
+   * the oldest. One a day at most: a second the same day replaces the first. Whichever
+   * device notices first makes it; two at once write the same name. One at a time with
+   * syncing.
+   * @param {import('../sync/folder.js').Place | null} place
+   * @param {{ make?: 'due' | 'now' | false, every?: number, keep?: number, device?: string }} o
+   */
+  async cloudBackups(place, { make = false, every = 7, keep = 4, device = '' } = {}) {
+    return this.withLibrary(place, async (folder, info) => {
+      const list = async () => (await folder.list(['backups'])).map((f) => {
+        const m = BACKUP_FILE.exec(f.path);
+        return m ? { name: f.path.slice('backups/'.length), size: f.size, day: m[1] } : null;
+      }).filter((x) => x !== null).sort((a, b) => (a.day < b.day ? 1 : -1));
+      let backups = await list();
+      let made = 0;
+      const newest = backups[0] ? Date.parse(`${backups[0].day}T00:00:00Z`) : 0;
+      // A day's slack, so a weekly one made Sunday evening is due again the next Sunday, whatever the hour.
+      if (make === 'now' || (make === 'due' && this.now() - newest >= (Math.max(1, every) - 1) * DAY)) {
+        const s = this.snapshotOut({ backup: true });
+        if (!s) return { applied: false, tables: [], error: { code: 'not-here', detail: '' } };
+        made = this.now();
+        const key = info.encryption ? await this.keys.get(info.id) : null;
+        if (info.encryption && !key) return { applied: false, tables: [], error: { code: 'locked', detail: '' } };
+        /** @type {Uint8Array[]} */ const parts = [];
+        try {
+          const header = { kind: 'backup', app: 'Seymour', made, device: String(device).slice(0, 80), version: this.version, schema: s.schema, counts: s.counts, library: info.id };
+          for await (const p of encodeStream(header, s.pages(), key)) parts.push(p);
+        } finally { s.close(); }
+        const name = `Seymour backup ${new Date(made).toISOString().slice(0, 10)}.seymour`;
+        await writeInPieces(folder, `backups/${name}`, parts, parts.reduce((n, p) => n + p.length, 0));
+        this.ensureOpen();
+        this.tx(() => {
+          this.setState('lastBackup', made);
+          this.log.event('backup.made', { size: parts.reduce((n, p) => n + p.length, 0), cloud: true });
+        });
+        backups = await list();
+        for (const old of backups.slice(Math.max(1, keep))) await folder.remove(`backups/${old.name}`);
+        backups = backups.slice(0, Math.max(1, keep));
+      }
+      return { applied: Boolean(made), tables: made ? ['SyncState', 'Logs'] : [], made, backups };
+    });
+  }
+
+  /**
+   * Automatic backups locked with a new key (a passphrase set) or unlocked (one removed),
+   * so they match the library's files. Each is read, its pieces opened and written again.
+   * @param {import('../sync/folder.js').LibraryFolder} folder @param {CryptoKey | null} from @param {CryptoKey | null} to @param {string} library
+   */
+  async rekeyBackups(folder, from, to, library) {
+    for (const f of await folder.list(['backups'])) {
+      if (!BACKUP_FILE.test(f.path)) continue;
+      const { header, bytes } = await decodeStream([await folder.read(f.path)]);
+      if ((header.encryption === 'aes-256-gcm-stream') === Boolean(to)) continue; // already as it should be
+      const { format: _f, compression: _c, encryption: _e, streamed: _s, iv: _iv, ...kept } = header;
+      /** @type {Uint8Array[]} */ const parts = [];
+      for await (const p of encodeStream({ ...kept, library }, bytes(from), to)) parts.push(p);
+      await writeInPieces(folder, f.path, parts, parts.reduce((n, p) => n + p.length, 0));
+    }
+  }
+
+  /** One of the cloud's backups, as a file for Restore. @param {import('../sync/folder.js').Place | null} place @param {string} name */
+  async cloudBackupRead(place, name) {
+    if (!BACKUP_FILE.test(`backups/${name}`)) return { applied: false, tables: [], error: { code: 'not-backup', detail: '' } };
+    return this.withLibrary(place, async (folder) => ({ applied: false, tables: [], file: new Blob([/** @type {BlobPart} */ (await folder.read(`backups/${name}`))], { type: 'application/octet-stream' }) }));
+  }
+
   /* ------------------------------------------------------------------ calendar feeds (R15 step 6) */
 
   /**
@@ -1677,6 +1761,7 @@ export class LibraryOps {
       const { encryption, key } = await lockLibrary(passphrase, info.id);
       await writeLibraryFile(folder, { ...info, encryption });
       await this.keys.set(info.id, key);
+      await this.rekeyBackups(folder, null, key, info.id).catch(() => {}); // automatic backups locked too; one that can't be is left as it was
       this.ensureOpen();
       this.setState('snapshotWanted', 1);
       return { ...this.connectedLocked(config, true, encryption.keyId), locked: true };
@@ -1726,6 +1811,7 @@ export class LibraryOps {
       const { encryption, ...rest } = info;
       await writeLibraryFile(folder, { ...rest, unlocked: await removalProof(key, info.id, encryption.keyId) });
       await this.keys.set(info.id, key);
+      await this.rekeyBackups(folder, key, null, info.id).catch(() => {}); // automatic backups readable without it again
       this.ensureOpen();
       this.tx(() => {
         this.setState('syncFolder', JSON.stringify({ ...config, locked: false }));

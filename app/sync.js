@@ -235,6 +235,11 @@ export async function syncNow() {
     const r = await library.sync();
     // Calendar feeds that are on are written again when they changed (app/calendar-feeds.js).
     if (r && !r.error && pref('calendar.feeds')) import('./calendar-feeds.js').then((m) => m.keepFeeds()).catch(() => {});
+    // An automatic backup, when one is due (round 9; app/cloud-backups.js).
+    if (r && !r.error && pref('backup.auto') !== false) {
+      Promise.all([import('./cloud-backups.js'), library.query('sync.status')])
+        .then(([m, st]) => m.backupIfDue(/** @type {any} */ (st)?.folder?.deviceName || deviceNameGuess())).catch(() => {});
+    }
     if (r?.restartedBy != null) say(t('frame.sync.restoredElsewhere', { device: r.restartedBy || t('frame.sync.anotherDevice') }));
     if (r?.error?.code === 'removed') { // another device removed this one: Sync and devices says so
       await forgetPlace();

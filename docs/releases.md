@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Automatic backups (November 21, 2026)
+
+- **Your library backs itself up.** Once a cloud is connected, Seymour puts a backup of
+  your whole library in a backups folder beside it, weekly, keeping the last 4, encrypted
+  with your passphrase if you set one. Settings, Import and export lists them with
+  Restore, and has Back up now, how often, how many to keep, and an off switch.
+- Removing Seymour's folder from your cloud now removes its backups and calendar feeds too.
+
 ## New since you were last here (November 21, 2026)
 
 - **Pick up where you left off.** Coming back to Articles, Events, Forums, Social,

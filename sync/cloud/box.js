@@ -166,9 +166,9 @@ export class Box {
         if (!url) throw new FolderError(`${LABEL} didn't make a link for ${path}`, { status: 503, code: 'no-link' });
         return String(url);
       },
-      async list() {
-        // The three folders at once.
-        const lists = await Promise.all(FOLDERS.map(async (folder) => {
+      async list(which = FOLDERS) {
+        // The three folders at once (or the ones asked for: backups/, Settings' list of them).
+        const lists = await Promise.all(which.map(async (folder) => {
           const id = await self.folder(`${name}/${folder}`, false);
           return id ? self.items(id) : [];
         }));
@@ -176,7 +176,7 @@ export class Box {
         lists.forEach((entries, i) => {
           for (const e of entries) {
             if (e.type !== 'file') continue;
-            const path = `${FOLDERS[i]}/${e.name}`;
+            const path = `${which[i]}/${e.name}`;
             files.set(path, String(e.id));
             if (Number(e.size) > 0) out.push({ path, size: Number(e.size) }); // empty: still on its way
           }

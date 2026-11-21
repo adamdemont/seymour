@@ -14,6 +14,8 @@ export const DEFAULTS = {
   'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
   'device.shared': null, // Settings, Sync and devices → Copy to my other devices: one device's own settings and layouts, { values, from, at }, taken once by each other device
   'calendar.feeds': null, // Settings, Import and export → Calendar feeds: each feed that's on, by name ('tasks', 'events'), with the link the cloud made for it
+  // Automatic backups (round 9; app/cloud-backups.js): on, how often in days, how many kept, and the newest any device made.
+  'backup.auto': true, 'backup.every': 7, 'backup.keep': 4, 'backup.newest': null,
   // New since you were last here (round 9; app/since.js): when you last left each content section, on any device, and which device.
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),

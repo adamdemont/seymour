@@ -135,6 +135,12 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   under the tests' routing, a different few each run. It runs weekly (firefox.yml) and is
   read for real Firefox problems; it isn't a check on every change until those loads are
   steady.
+- **A late "access has expired" after Remove Seymour's folder** (found November 21, with
+  automatic backups): when a cloud's sign-in ends and is reconnected moments before the
+  folder is removed, a cloud call started before the reconnect can still report the old
+  sign-in as ended, and Needs attention shows it after the disconnect. Seen in about one
+  test run in three with automatic backups on, never with them off; the sign-in test keeps
+  them off. To look into: closing sync problems whatever finishes after a disconnect.
 - **An open that never answers** (found November 21, running the browser tests in
   Firefox): when SQLite's code doesn't arrive, Firefox leaves the library's start waiting
   instead of failing, so the notice that Seymour can't keep a library never shows and

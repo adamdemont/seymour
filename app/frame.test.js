@@ -4502,6 +4502,49 @@ async function withDropbox(page, clouds) {
   }
 }
 
+test('Automatic backups: connecting Dropbox makes the first in backups/; Settings lists it with Restore, which shows what\'s in it; Back up now, Weekly and Keep', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const { page, context, errors } = await open('/settings/sync');
+  await withDropbox(page, clouds);
+  await page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await page.fill('dialog[open] label:has-text("This device’s name") input', 'The computer');
+  const seed = await seedChanges();
+  await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")');
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  // The first sync after connecting finds no backup there, so it makes one.
+  const today = new Date().toISOString().slice(0, 10);
+  await until(page, () => /** @type {any} */ (window).seymour.library.sync().then(() => true));
+  await until(page, (d) => /** @type {any} */ (window).seymour.library.cloudBackups({}).then((/** @type {any} */ r) => r?.backups?.[0]?.day === d), today, { timeout: 30_000 });
+  for (let i = 0; i < 50 && !clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`); i += 1) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`), 'beside the library, in backups/');
+  await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-backups li');
+  assert.equal(await page.locator('#fr-backup-auto').isChecked(), true);
+  assert.equal(await page.locator('[aria-labelledby="fr-backup-every"] [aria-checked="true"]').innerText(), 'Weekly');
+  assert.equal(await page.locator('[aria-labelledby="fr-backup-keep"] [aria-checked="true"]').innerText(), '4');
+  assert.match(await page.locator('.fr-backups li').first().innerText(), /Newest/);
+  // Back up now.
+  await page.locator('button', { hasText: 'Back up to Dropbox now' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Backed up to Dropbox")');
+  // Restore shows what's in it, as for a file.
+  await page.locator('.fr-backups button', { hasText: 'Restore…' }).first().click();
+  await page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
+  assert.match(await page.locator('dialog[open] .fr-sync-there').innerText(), /on The computer/);
+  await page.locator('dialog[open] button', { hasText: 'Cancel' }).click();
+  // Monthly, keeping 2: synced settings.
+  await page.locator('[aria-labelledby="fr-backup-every"] [role="radio"]', { hasText: 'Monthly' }).click();
+  await page.locator('[aria-labelledby="fr-backup-keep"] [role="radio"]', { hasText: '2' }).click();
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes('backup.every') && JSON.stringify(r).includes('backup.keep')));
+  // Off: no list of what's to come, and Back up now still there.
+  await page.locator('#fr-backup-auto').uncheck();
+  assert.equal(await page.locator('[aria-labelledby="fr-backup-every"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Sync: a first device connects Dropbox and makes a library; a second joins it and gets what the first follows; Disconnect keeps everything (R14)', { skip, timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const first = await open('/settings/sync');
@@ -5087,7 +5130,7 @@ test('Restore on a device that syncs replaces the library on every device: the o
   await until(first.page, (k) => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('player.item', { key: k })).then((/** @type {any} */ r) => !r), seed.keys.a1, { timeout: 30_000 });
 
   // Restore on the first: every device.
-  await first.page.locator('button', { hasText: 'Restore…' }).click();
+  await first.page.locator('.fr-setrow', { hasText: 'The whole library as one file' }).locator('button', { hasText: 'Restore…' }).click();
   await first.page.locator('dialog[open] input[type="file"]').setInputFiles(saved);
   await first.page.waitForSelector('dialog[open] h2:has-text("Restore this backup?")');
   assert.match(await first.page.locator('dialog[open]').innerText(), /every device using “Personal” gets the restored library too/);
@@ -5112,6 +5155,8 @@ test('When sync goes wrong: an expired sign-in in Needs attention with Reconnect
   await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
   await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
   await page.waitForSelector('#group-sync-devices');
+  // This test is about sign-ins: automatic backups (their own test) stay out of its way.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('backup.auto', false));
   // A month of following things, never backed up: no reminder while the cloud has a copy.
   const old = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Old Friend', address: 'https://old.example/feed', format: 'RSS', now: NOW - 40 * DAY });
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), old.changes);
