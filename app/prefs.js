@@ -23,6 +23,7 @@ export const DEFAULTS = {
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
+  'notify.since': 0, // notifications (round 9; app/notify.js): this device told you about what arrived up to here
   'share.written': {}, // shared reading lists as this device last wrote them (a hash of each), so a sync writes one again only when it changed
   'panel.tab': 'sections',
   'panel.width': 260,

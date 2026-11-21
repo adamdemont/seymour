@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Notifications for what you pick (November 21, 2026)
+
+- **Hear about the sources you care most about.** Turn on Notify me on a source's page,
+  and while Seymour is open, what arrives from it brings a notice, several at once as one
+  ("3 new from what you follow") or one each. Settings, Notifications lists them, lets
+  each device allow notices, and holds the quiet hours, now shared by every notice and
+  reminder. Notices with Seymour closed wait for an app of its own.
+
 ## Share a reading list (November 21, 2026)
 
 - **Share a tag or a category as a page.** Share as a page, on a tag's or a category's
