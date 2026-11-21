@@ -3875,6 +3875,31 @@ test('Settings, Storage: the room used, the library\'s parts and sections, Keep 
   await context.close();
 });
 
+test('When something doesn\'t arrive: a screen that didn\'t load says so with Reload, which loads it; a browser that can\'t keep a library says why', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // The Trash's piece fails once (a dropped connection), then arrives.
+  let refused = 0;
+  await context.route('**/assets/Trash-*.js', (/** @type {any} */ route) => { refused += 1; return route.abort(); });
+  await page.evaluate(() => { history.pushState(null, '', '/trash'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('[role="alert"]:has-text("This screen didn’t load")');
+  assert.ok(refused > 0);
+  await context.unroute('**/assets/Trash-*.js');
+  await page.locator('.fr-screen button', { hasText: 'Reload' }).click();
+  await page.waitForSelector('h1:has-text("Trash")');
+  assert.equal(new URL(page.url()).pathname, '/trash');
+  assert.equal(await page.locator('[role="alert"]:has-text("This screen didn’t load")').count(), 0);
+  assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), [], 'only the refused piece');
+  await context.close();
+  // No library: here SQLite's code never arrives; in a browser without the file storage it needs, it's the same.
+  const bare = await browser.newContext({ serviceWorkers: 'block' });
+  await bare.route('**/*', (/** @type {any} */ route) => (new URL(route.request().url()).hostname === '127.0.0.1' && !/\.wasm$/.test(route.request().url()) ? route.continue() : route.abort()));
+  const p = await bare.newPage();
+  await p.goto(served.origin + '/home');
+  await p.waitForSelector('.fr-appnote[role="alert"]:has-text("can’t keep a library in this browser window")', { timeout: 30_000 });
+  assert.match(await p.locator('.fr-appnote[role="alert"]').innerText(), /Private windows often turn it off/);
+  await bare.close();
+});
+
 test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home', { worker: true });
   await page.waitForFunction(() => navigator.serviceWorker?.controller != null, null, { timeout: 20_000 });

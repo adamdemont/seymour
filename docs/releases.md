@@ -11,6 +11,16 @@ done, then here.
   Enter goes there; a setting opens with it in view. Anything else is a search of your
   library, always the last line. On a phone, Go to… is at the top of More.
 
+## Sturdier when something's missing (November 21, 2026)
+
+- **A screen that didn't arrive says so.** If a screen's code doesn't load (a dropped
+  connection before it was kept for offline use), the screen says so with Reload, instead
+  of staying blank.
+- **A browser that can't keep a library says why.** Seymour keeps your library in the
+  browser's own file storage. Where that's missing (some private windows, a setting that
+  blocks site data, an old browser), every screen now says so and what to do, instead of
+  waiting forever.
+
 ## Reading settings (November 21, 2026)
 
 - **Make the text yours.** Aa, at the top of an article, sets the text size (five steps),

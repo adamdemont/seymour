@@ -6,7 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
-import { useQuery, queryTrouble } from './library.js';
+import { library, useQuery, queryTrouble } from './library.js';
 import { pref } from './prefs.js';
 import { route, href } from './router.js';
 import { TAB_BAR, BY_ID } from './sections.js';
@@ -186,6 +186,16 @@ function AppNotice() {
       <div class="fr-appnote" role="status">
         <span>{t('frame.app.update')}</span>
         <button type="button" class="fr-btn fr-btn--primary" onClick={reloadNow}>{t('frame.app.reload')}</button>
+      </div>
+    );
+  }
+  // No library at all: a browser (or a private window) without the storage it needs. Said
+  // first, since nothing else on the screen can work.
+  const lib = library.state.value;
+  if (!lib.open && lib.error) {
+    return (
+      <div class="fr-appnote fr-appnote--off" role="alert">
+        <Icon name="warn" /><span><strong>{t('frame.app.noLibrary')}</strong> {t('frame.app.noLibraryWhy')}</span>
       </div>
     );
   }

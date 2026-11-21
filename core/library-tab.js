@@ -23,7 +23,7 @@ const RESEND_AFTER = 2000;
 const now = () => performance.now();
 
 /** @typedef {import('../workers/library-ops.js').LocalChange} LocalChange */
-/** @typedef {{ role: string, leader: string | null, tab: string, open: boolean }} LibraryState */
+/** @typedef {{ role: string, leader: string | null, tab: string, open: boolean, error: string | null }} LibraryState */
 
 export class Library {
   /**
@@ -45,8 +45,11 @@ export class Library {
     /** @type {Worker | null} */ this.worker = null;
     this.queued = false;
     /** @type {Set<(tables: string[], op?: string) => void>} */ this.listeners = new Set();
+    /** Why this tab couldn't open the library, after a few tries in a row with no tab holding it (a browser without the storage it needs); a tab handing over fails once or twice, and isn't that. */
+    /** @type {string | null} */ this.error = null;
+    this.failures = 0;
     /** @type {import('@preact/signals').Signal<LibraryState>} */
-    this.state = signal({ role: this.role, leader: null, tab: this.tab, open: false });
+    this.state = signal({ role: this.role, leader: null, tab: this.tab, open: false, error: null });
     this.channel = new BroadcastChannel(name);
     this.channel.onmessage = ({ data }) => this.receive(data);
     /** @type {any} */ this.release = null;
@@ -61,7 +64,7 @@ export class Library {
 
   get visible() { return document.visibilityState === 'visible'; }
 
-  publish() { this.state.value = { role: this.role, leader: this.leader?.tab ?? null, tab: this.tab, open: !!this.leader }; }
+  publish() { this.state.value = { role: this.role, leader: this.leader?.tab ?? null, tab: this.tab, open: !!this.leader, error: this.leader ? null : this.error }; }
 
   send(/** @type {Record<string, unknown>} */ message) { this.channel.postMessage({ ...message, from: this.tab, at: now() }); }
 
@@ -164,6 +167,8 @@ export class Library {
     }
     if (!opened.ok) {
       console.error("Couldn't open the library:", opened.error);
+      this.failures += 1;
+      if (this.failures >= 3) this.error = String(opened.error);
       this.worker?.terminate();
       this.worker = null;
       this.role = 'follower';
@@ -171,6 +176,8 @@ export class Library {
       return false;
     }
     this.info = opened.result;
+    this.error = null;
+    this.failures = 0;
     this.role = 'leader';
     this.leader = { tab: this.tab, visible: this.visible };
     this.leaderLeftAt = null;
