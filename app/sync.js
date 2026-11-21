@@ -180,7 +180,7 @@ export async function removeDevice(id) {
  * this device and no other stays: snoozes, recent searches, reminders shown, Device-only
  * mode, the recent-searches switch.
  */
-const NOT_COPIED = new Set(['attention.snoozed', 'search.recent', 'events.reminded', 'home.lastLooked', 'home.sharedSeen', 'device.sharedSeen', 'sync.deviceOnly', 'privacy.recentSearches']);
+const NOT_COPIED = new Set(['attention.snoozed', 'search.recent', 'events.reminded', 'home.lastLooked', 'home.sharedSeen', 'device.sharedSeen', 'sync.deviceOnly', 'privacy.recentSearches', 'calendar.written', 'share.written']);
 export const COPIED = Object.keys(DEVICE_DEFAULTS).filter((k) => !NOT_COPIED.has(k));
 
 /** @param {string} from this device's name */
@@ -235,6 +235,7 @@ export async function syncNow() {
     const r = await library.sync();
     // Calendar feeds that are on are written again when they changed (app/calendar-feeds.js).
     if (r && !r.error && pref('calendar.feeds')) import('./calendar-feeds.js').then((m) => m.keepFeeds()).catch(() => {});
+    if (r && !r.error && (pref('share.lists') || Object.keys(pref('share.written') ?? {}).length)) import('./reading-lists.js').then((m) => m.keepLists()).catch(() => {});
     // An automatic backup, when one is due (round 9; app/cloud-backups.js).
     if (r && !r.error && pref('backup.auto') !== false) {
       Promise.all([import('./cloud-backups.js'), library.query('sync.status')])

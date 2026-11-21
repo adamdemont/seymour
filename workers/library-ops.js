@@ -1528,7 +1528,7 @@ export class LibraryOps {
       await folder.remove('library.json');
       let removed = 1;
       // Everything Seymour put there: the library's own folders, automatic backups and calendar feeds.
-      for (const f of await folder.list(['devices', 'logs', 'snapshots', 'backups', 'calendar'])) {
+      for (const f of await folder.list(['devices', 'logs', 'snapshots', 'backups', 'calendar', 'shared'])) {
         if (f.path === 'library.json') continue;
         try { await folder.remove(f.path); removed += 1; } catch (e) { if (/** @type {any} */ (e)?.status !== 404 && /** @type {any} */ (e)?.name !== 'NotFound') throw e; }
       }
@@ -1715,17 +1715,37 @@ export class LibraryOps {
    * @param {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} o
    */
   async calendarFeeds(place, { write = [], share = false, remove = [] }) {
-    const ok = (/** @type {string} */ n) => /^[a-z][a-z-]{0,40}\.ics$/.test(n);
+    return this.publicFiles(place, 'calendar', (n) => /^[a-z][a-z-]{0,40}\.ics$/.test(n), { write, share, remove });
+  }
+
+  /**
+   * Shared reading lists (round 9, item 5): each list's file, written to shared/ beside the
+   * library as calendar feeds are, with a link anyone can open (the page at
+   * seymourfeeds.com/list reads it), or taken away, which ends the link. Never encrypted.
+   * @param {import('../sync/folder.js').Place | null} place
+   * @param {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} o
+   */
+  async sharedLists(place, { write = [], share = false, remove = [] }) {
+    return this.publicFiles(place, 'shared', (n) => /^[a-z0-9][a-z0-9-]{0,80}\.json$/.test(n), { write, share, remove });
+  }
+
+  /**
+   * Files meant for others, in a folder of their own beside the library's (which syncing
+   * never lists, so it never touches these): written, linked where the cloud can, removed.
+   * @param {import('../sync/folder.js').Place | null} place @param {string} dir
+   * @param {(name: string) => boolean} ok only names like these @param {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} o
+   */
+  async publicFiles(place, dir, ok, { write = [], share = false, remove = [] }) {
     return this.withLibrary(place, async (folder) => {
       /** @type {Record<string, string>} */ const links = {};
       // A cloud that can't make a link gets nothing written to it.
       if (share && typeof folder.share !== 'function') return { applied: false, tables: [], error: { code: 'unsupported', detail: '' } };
       const enc = new TextEncoder();
-      for (const f of write.filter((x) => ok(x.name))) await folder.write(`calendar/${f.name}`, enc.encode(String(f.text)));
-      for (const n of remove.filter(ok)) await folder.remove(`calendar/${n}`);
+      for (const f of write.filter((x) => ok(x.name))) await folder.write(`${dir}/${f.name}`, enc.encode(String(f.text)));
+      for (const n of remove.filter(ok)) await folder.remove(`${dir}/${n}`);
       if (share && folder.share) {
         for (const f of write.filter((x) => ok(x.name))) {
-          try { links[f.name] = await folder.share(`calendar/${f.name}`); } catch (e) {
+          try { links[f.name] = await folder.share(`${dir}/${f.name}`); } catch (e) {
             if (/** @type {any} */ (e)?.code === 'scope') return { applied: false, tables: [], error: { code: 'scope', detail: String(/** @type {any} */ (e).message) } };
             throw e;
           }

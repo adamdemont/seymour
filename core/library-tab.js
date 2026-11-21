@@ -435,6 +435,7 @@ export class Library {
   syncDeleteFolder() { return this.request('syncDeleteFolder', {}, { write: true }); }
   /** Calendar feeds (R15 step 6): their files written to the cloud folder, links made when asked, or taken away. */
   calendarFeeds(/** @type {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} */ o) { return this.request('calendarFeeds', o, { write: true }); }
+  sharedLists(/** @type {{ write?: { name: string, text: string }[], share?: boolean, remove?: string[] }} */ o) { return this.request('sharedLists', o, { write: true }); }
   /** Clears what came from syncing, keeping what was made here and not yet sent; once disconnected. */
   clearSynced() { return this.request('clearSynced', {}, { write: true }); }
   /** Clears the whole library from this device (the page clears the rest and reloads). */
