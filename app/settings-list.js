@@ -23,6 +23,11 @@ export const SETTINGS = [
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
+  // How what you read looks, on this device (round 9; app/reading-look.js); the reader's Aa button changes the same four.
+  { key: 'reading.size', group: 'reading', kind: 'select', fallback: 2, device: true, options: [0, 1, 2, 3, 4] },
+  { key: 'reading.width', group: 'reading', kind: 'seg', fallback: 'medium', device: true, options: ['narrow', 'medium', 'wide'] },
+  { key: 'reading.font', group: 'reading', kind: 'seg', fallback: 'serif', device: true, options: ['serif', 'sans'] },
+  { key: 'reading.spacing', group: 'reading', kind: 'seg', fallback: 'normal', device: true, options: ['normal', 'loose'] },
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
   { key: 'playback.back', group: 'playback', kind: 'select', fallback: 15, options: [5, 10, 15, 30] },
   { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },

@@ -19,6 +19,7 @@ import { startChecking, checkDue } from './checker.js';
 import { startReminders } from './event-reminders.js';
 import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
+import { applyReading } from './reading-look.js';
 import { startAppShell } from './app-shell.js';
 import { startSyncing, startDeviceCopy, startClearListening } from './sync.js';
 
@@ -31,6 +32,7 @@ const theme = () => {
 };
 effect(theme);
 dark.addEventListener('change', theme);
+effect(applyReading);
 startPrefs();
 // Opened at the bare address: the screen General's Opening screen names, once it's read.
 let opened = false;
