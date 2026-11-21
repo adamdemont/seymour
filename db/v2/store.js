@@ -739,7 +739,9 @@ export function settleClash(c, how, now, entry = {}) {
   const changes = [{ o: 'set', t: 'Conflicts', k: c.key, v: { Resolution: how, ResolvedAt: now } }];
   if (how === 'other') changes.push({ o: 'set', t: c.table, k: c.rowKey, v: c.otherValues });
   if (how === 'both' && c.table === 'JournalEntries') {
-    changes.push(...addJournalEntry({ body: String(c.otherValues.Body ?? ''), date: entry.date, title: entry.title ?? null, status: 'Draft', links: entry.links ?? [], now }).changes);
+    const date = entry.date;
+    if (!date) throw new Error('Keep both needs the entry’s day');
+    changes.push(...addJournalEntry({ body: String(c.otherValues.Body ?? ''), date, title: entry.title ?? null, status: 'Draft', links: entry.links ?? [], now }).changes);
   } else if (how === 'both') {
     const kept = String(c.keptValues.Notes ?? '').trim();
     const other = String(c.otherValues.Notes ?? '').trim();
