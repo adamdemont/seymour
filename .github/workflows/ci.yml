@@ -5,7 +5,9 @@
 # the slice merges. A newer push cancels a run still going on the same branch, and a
 # change to Markdown alone runs nothing. The Phase 1 spikes' browser tests (npm run
 # test:spikes) run once a week, and on a run by hand, rather than on every change
-# (review, November 20): they test code the app no longer uses.
+# (review, November 20): they test code the app no longer uses. The Engines job runs the
+# app's browser tests again in Safari's engine (WebKit) and Firefox's, since device
+# checkpoints are these tests now (November 21): real phones wait for beta.
 name: Checks
 on:
   pull_request:
@@ -48,3 +50,26 @@ jobs:
         run: npm run test:spikes
       - run: npm run types
       - run: npm run build
+  engines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: ${{ matrix.engine }} for the browser tests
+        run: npx playwright-core install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - name: The app's browser tests in ${{ matrix.engine }}
+        run: node --test app/frame.test.js
+        env:
+          SEYMOUR_ENGINE: ${{ matrix.engine }}

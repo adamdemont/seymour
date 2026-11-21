@@ -82,9 +82,17 @@ export function serve({ https = false } = {}) {
 // Chromium, if this machine has it (the cloud workspace does; set SEYMOUR_CHROMIUM elsewhere).
 export const chromiumPath = () => [process.env.SEYMOUR_CHROMIUM, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p)) || null;
 
-export async function launch() {
-  const { chromium } = await import('playwright-core');
-  return chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox'] });
+// The app's own browser tests (app/frame.test.js) also run in Safari's engine and Firefox's
+// (SEYMOUR_ENGINE=webkit or firefox, as the checks' Engines job does, with Playwright's own
+// builds of them); everything else runs in Chromium.
+export const ENGINE = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.SEYMOUR_ENGINE || 'chromium');
+/** Whether the engine the tests asked for is here to run. */
+export const engineReady = () => (ENGINE === 'chromium' ? Boolean(chromiumPath()) : true);
+
+export async function launch({ engine = 'chromium' } = {}) {
+  const pw = await import('playwright-core');
+  if (engine === 'chromium') return pw.chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox'] });
+  return pw[engine].launch();
 }
 
 // Opens a page and waits for spike 5 to finish. Every request that leaves the local

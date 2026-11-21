@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { launch, chromiumPath } from '../security/browser.js';
+import { launch, ENGINE, engineReady } from '../security/browser.js';
 import { headers, APP } from '../security/csp.js';
 import * as store from '../db/v2/store.js';
 import { urlKey } from '../db/v2/links.js';
@@ -25,7 +25,7 @@ import { readZip } from '../core/zip.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
-const skip = chromiumPath() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
+const skip = engineReady() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
@@ -437,7 +437,7 @@ function serveDist() {
 before(async () => {
   if (skip) return;
   if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
-  [browser, served] = await Promise.all([launch(), serveDist()]);
+  [browser, served] = await Promise.all([launch({ engine: ENGINE }), serveDist()]);
 });
 after(async () => { await browser?.close(); await served?.close(); });
 
