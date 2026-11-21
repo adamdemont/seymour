@@ -20,6 +20,7 @@ const SHORTCUTS = [
   ['a', 'frame.keys.add'],
   ['r', 'frame.keys.refresh'],
   ['?', 'frame.keys.help'],
+  ['Ctrl K · ⌘K', 'frame.keys.goAnywhere'],
 ];
 
 /** Screens with words of their own in the sheet: every one (the review of November 20 wrote

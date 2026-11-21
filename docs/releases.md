@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Go anywhere (November 21, 2026)
+
+- **Ctrl+K (⌘K on a Mac) takes you anywhere.** Type a few letters of a screen, a setting, a
+  source, a category, a tag or something to do (add, check sources, sync, back up), and
+  Enter goes there; a setting opens with it in view. Anything else is a search of your
+  library, always the last line. On a phone, Go to… is at the top of More.
+
 ## Reading settings (November 21, 2026)
 
 - **Make the text yours.** Aa, at the top of an article, sets the text size (five steps),

@@ -887,6 +887,70 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
 });
 
 
+test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to do by a few letters; arrows and Enter; Search for anything else; Go to on a phone', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const go = async (/** @type {string} */ typed) => {
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('dialog.fr-go[open]');
+    assert.equal(await page.evaluate(() => document.activeElement?.closest('.fr-go__box') != null), true, 'the box has the focus');
+    if (typed) await page.keyboard.type(typed);
+  };
+  const options = () => page.locator('.fr-go__item .fr-go__name').allInnerTexts();
+  // Opened with nothing typed: the screens first.
+  await go('');
+  assert.deepEqual((await options()).slice(0, 3), ['Home', 'Search', 'Saved']);
+  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('dialog.fr-go[open]', { state: 'detached' }).catch(() => {});
+  assert.equal(new URL(page.url()).pathname, '/saved');
+  // A source by a few letters of its name.
+  await go('deep');
+  assert.match((await options())[0], /^Deep Sky Notes\nArticles$/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction((k) => location.pathname === `/articles/source/${encodeURIComponent(k)}`, seed.keys.blog);
+  // A subcategory, under its parent.
+  await go('astro');
+  assert.match((await options())[0], /^Hobbies › Astronomy\nCategory$/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname.startsWith('/cat/'));
+  // A setting: its group opens with the setting in view and focused.
+  await go('line width');
+  assert.match((await options())[0], /^Line width\nReading$/);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname === '/settings/reading');
+  await page.waitForFunction(() => document.activeElement?.closest('.fr-setrow')?.textContent?.includes('Line width'));
+  // Something to do.
+  await go('add some');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('dialog[open] :text("Add")');
+  await page.keyboard.press('Escape');
+  // Anything else is a search of the library.
+  await go('zzzz');
+  assert.equal(await page.locator('.fr-go__none').count(), 1);
+  assert.equal(await page.locator('.fr-go__item[aria-selected="true"] .fr-go__name').innerText(), 'Search your library for “zzzz”');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname === '/search' && new URLSearchParams(location.search).get('q') === 'zzzz');
+  // Escape closes; so does Ctrl+K again.
+  await go('');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.fr-go[open]', { state: 'detached' });
+  await go('');
+  await page.keyboard.press('Control+k');
+  await page.waitForSelector('dialog.fr-go[open]', { state: 'detached' });
+  // On a phone: Go to at the top of More.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(served.origin + '/more', { waitUntil: 'networkidle' });
+  await page.locator('.fr-go-btn').click();
+  await page.waitForSelector('dialog.fr-go[open]');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'nothing scrolls sideways');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the keys: a number and g then a letter go to sections, ? opens help for the screen, a opens Add', { skip }, async () => {
   const { page, context, errors } = await open('/following');
   await page.locator('body').click();

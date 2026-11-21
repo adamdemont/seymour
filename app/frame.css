@@ -1153,3 +1153,23 @@ button.fr-link { min-height: 24px; }
 .fr-aa__steps .fr-iconbtn { font-weight: 700; min-width: 40px; }
 .fr-aa__steps .fr-iconbtn:disabled { opacity: 0.4; cursor: default; }
 .fr-aa__now { min-width: 5.5em; text-align: center; font-size: 0.9rem; }
+
+/* Go anywhere (round 9; Ctrl+K): a box to type in, and the places that match, by group. */
+.fr-sheet.fr-go { width: min(620px, calc(100vw - 24px)); margin-top: 12vh; max-height: 70dvh; display: none; flex-direction: column; overflow: hidden; }
+.fr-sheet.fr-go[open] { display: flex; }
+.fr-go__box { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+.fr-go__box > .fr-icon { color: var(--muted); flex: none; }
+.fr-go__box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 1.05rem; padding: 8px 4px; outline: none; }
+.fr-go__box:focus-within { box-shadow: inset 0 -2px 0 var(--focus); }
+.fr-go__list { list-style: none; margin: 0; padding: 6px; overflow: auto; }
+.fr-go__group { padding: 10px 10px 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.fr-go__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-md); cursor: pointer; }
+.fr-go__item[aria-selected="true"] { background: var(--accent-soft); }
+.fr-go__name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.fr-go__sub { font-size: 0.8rem; color: var(--muted); }
+.fr-go__item kbd, .fr-keys kbd { font: 600 0.75rem/1 var(--font-mono); padding: 3px 6px; border: 1px solid var(--rule-strong); border-radius: var(--radius-sm); color: var(--ink-2); white-space: nowrap; }
+.fr-go__none { margin: 0; padding: 8px 16px 14px; font-size: 0.85rem; color: var(--muted); }
+.fr-go-btn { align-self: stretch; justify-content: flex-start; margin: 4px 0 8px; }
+@media (max-width: 599px) {
+  .fr-sheet.fr-go { margin: 0 0 auto; width: 100vw; max-width: 100vw; max-height: 80dvh; border-radius: 0 0 16px 16px; }
+}
