@@ -367,6 +367,22 @@ export const QUERIES = {
 
   // ------------------------------------------------------------------ Following
   // Every source, for Following's table: what it is, where it's filed, how it's checked.
+  // Busy sources you rarely open (round 13; Following): in the last two weeks, 30 or more
+  // arrived and you opened, began or kept fewer than one in twenty. Only where opening
+  // leaves a mark (Articles, Podcasts, Videos), only sources followed a week or more, and
+  // not those already counted read on arrival.
+  'following.busy': {
+    sql: `SELECT s.Key AS key, s.Name AS name, lower(s.Section) AS section, s.Rules AS rules, count(*) AS got,
+        sum(coalesce(i.Progress, 0) > 0 OR i.FavoritedAt IS NOT NULL) AS opened
+      FROM Sources s JOIN Items i ON i.SourceID = s.ID AND i.CreatedAt >= ?1
+      WHERE s.TrashedAt IS NULL AND s.Status = 'Following' AND s.Section IN ('Articles', 'Podcasts', 'Videos') AND s.CreatedAt <= ?2
+        AND coalesce(json_extract(s.Rules, '$.readOnArrival'), 0) = 0
+      GROUP BY s.ID HAVING count(*) >= 30 AND opened * 20 < count(*)
+      ORDER BY count(*) DESC LIMIT 8`,
+    tables: ['Sources', 'Items'],
+    bind: (p) => [p.since, p.followedBefore],
+    shape: 'rows',
+  },
   'frame.following': {
     sql: `SELECT s.Key AS key, lower(s.Section) AS section, s.Name AS name, s.SourceKind AS kind, s.Platform AS platform,
         s.Address AS address, s.WebsiteURL AS website, s.Status AS status, s.Health AS health, s.FetchScope AS scope,

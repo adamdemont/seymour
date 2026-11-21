@@ -9,6 +9,8 @@ import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
 import { CONTENT } from '../sections.js';
 import { ScreenHead, Empty } from '../ui.jsx';
+import { pref, setPref } from '../prefs.js';
+import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
 import * as store from '@db/v2/store.js';
 
@@ -26,6 +28,56 @@ export function healthOf(s, now) {
   if (s.health === 'Slow') return 'slow';
   if (s.health === 'Quiet' || now - (s.lastItemAt ?? s.followedAt) > 90 * DAY) return 'quiet';
   return 'fine';
+}
+
+/**
+ * Busy sources you rarely open (round 13): the ones filling your unread that you almost
+ * never open, with what to do: count what they send as read when it arrives (they stay,
+ * quieter), mute, unfollow, or leave them be for two months.
+ */
+function BusySources() {
+  const [now] = useState(() => Math.floor(Date.now() / 3_600_000) * 3_600_000);
+  const ok = /** @type {Record<string, number>} */ (pref('following.busyOk') ?? {});
+  const rows = (/** @type {any[]} */ (useQuery('following.busy', { since: now - 14 * DAY, followedBefore: now - 7 * DAY }).result.value ?? []))
+    .filter((s) => !(ok[s.key] > now)).slice(0, 5);
+  if (!rows.length) return null;
+  const rulesOf = (/** @type {any} */ s) => { try { return JSON.parse(s.rules ?? '{}') ?? {}; } catch { return {}; } };
+  const quieter = async (/** @type {any} */ s) => {
+    const rules = rulesOf(s);
+    await library.change(store.editSource(s.key, { rules: { ...rules, readOnArrival: true } }));
+    say(t('frame.following.busy.quieter', { name: s.name }), () => library.change(store.editSource(s.key, { rules })), t('frame.undo'));
+  };
+  const mute = async (/** @type {any} */ s) => {
+    await library.change(store.sourceStatus(s.key, 'Muted'));
+    say(t('frame.following.busy.muted', { name: s.name }), () => library.change(store.sourceStatus(s.key, 'Following')), t('frame.undo'));
+  };
+  const drop = async (/** @type {any} */ s) => {
+    await library.change(store.unfollow(s.key, Date.now()));
+    say(t('frame.following.busy.unfollowed', { name: s.name }), () => library.change(store.restored({ Sources: [s.key] })), t('frame.undo'));
+  };
+  const fine = (/** @type {any} */ s) => setPref('following.busyOk', { ...Object.fromEntries(Object.entries(ok).filter(([, until]) => until > now)), [s.key]: now + 60 * DAY });
+  return (
+    <section class="fr-setcard fr-busy" aria-labelledby="fr-busy">
+      <h2 class="fr-label" id="fr-busy">{t('frame.following.busy.title')}</h2>
+      <p class="fr-hint">{t('frame.following.busy.lead')}</p>
+      <ul class="fr-rows">
+        {rows.map((s) => (
+          <li key={s.key} class="fr-rows__row fr-busy__row">
+            <div class="fr-rows__body">
+              <a class="fr-rows__title" href={href(`/${s.section}/source/${encodeURIComponent(s.key)}`)}>{s.name}</a>
+              <p class="fr-rows__meta">{t(`frame.section.${s.section}`)} · {t('frame.following.busy.counts', { got: s.got, opened: s.opened })}</p>
+            </div>
+            <div class="fr-toolbar">
+              <button type="button" class="fr-btn" onClick={() => quieter(s)}>{t('frame.following.busy.readOnArrival')}</button>
+              <button type="button" class="fr-btn" onClick={() => mute(s)}>{t('frame.following.busy.mute')}</button>
+              <button type="button" class="fr-btn" onClick={() => drop(s)}>{t('frame.following.busy.unfollow')}</button>
+              <button type="button" class="fr-btn fr-btn--quiet" onClick={() => fine(s)}>{t('frame.following.busy.fine')}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 export function FollowingScreen() {
@@ -60,6 +112,7 @@ export function FollowingScreen() {
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.screen.following')} sub={t('frame.following.sub', { n: shown.length, of: rows.length })} />
+      <BusySources />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

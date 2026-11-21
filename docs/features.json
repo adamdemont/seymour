@@ -2142,6 +2142,13 @@
     "group": true
   },
   {
+    "id": "12.17.1",
+    "name": "Busy sources you rarely open",
+    "description": "Following lists the sources that sent 30 or more in two weeks while you opened fewer than one in twenty (Articles, Podcasts, Videos; followed a week or more), with Count as read on arrival, Mute, Unfollow (each with Undo) and It's fine, which puts one away for two months",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "12.18",
     "name": "Needs attention (its own screen)",
     "description": "One line per problem with Look or Fix: a feed that can't be read, a feed that moved, a paused service, an expired connection, a quota reached, sync stuck, two devices disagreeing, storage nearly full, a show or channel quiet for a year; Snooze a week; Resolved history. Home's widget and the status line read from here",

@@ -22,6 +22,8 @@ export const DEFAULTS = {
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
   // Starter sets (round 10; app/Starters.jsx): Welcome on an empty Home put away with Not now.
   'start.dismissed': false,
+  // Busy sources you rarely open (round 13; Following): the ones you said are fine, by key, until when.
+  'following.busyOk': null,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

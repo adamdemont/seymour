@@ -1244,3 +1244,7 @@ img.is-broken { visibility: hidden; }
 .fr-pile__acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
 .fr-pile__acts .fr-btn { justify-content: center; min-height: 44px; }
 .fr-pile__more { justify-content: center; }
+
+/* Busy sources you rarely open (round 13; Following). */
+.fr-busy { margin: 0 0 14px; gap: 4px; }
+.fr-busy__row .fr-toolbar { flex-wrap: wrap; }
