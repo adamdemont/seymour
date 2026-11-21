@@ -4,6 +4,24 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Sturdier when something's missing (November 21, 2026)
+
+- **A screen that didn't arrive says so.** If a screen's code doesn't load (a dropped
+  connection before it was kept for offline use), the screen says so with Reload, instead
+  of staying blank.
+- **A browser that can't keep a library says why.** Seymour keeps your library in the
+  browser's own file storage. Where that's missing (some private windows, a setting that
+  blocks site data, an old browser), every screen now says so and what to do, instead of
+  waiting forever.
+
+## Reading settings (November 21, 2026)
+
+- **Make the text yours.** Aa, at the top of an article, sets the text size (five steps),
+  how wide the lines run, the font (Literata or Atkinson Hyperlegible) and the space between
+  lines, and the article changes as you choose. + and − change the size as you read. Each
+  device keeps its own, so a phone and a big screen can differ; Settings, Reading has the
+  same four. Posts and episode notes follow them too.
+
 ## R16 — changed on two devices (November 20, 2026)
 
 - **Nothing you write is lost when two devices disagree.** When your phone and your

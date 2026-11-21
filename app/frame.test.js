@@ -1202,6 +1202,65 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await context.close();
 });
 
+test('Reading settings: Aa in the reader changes the size, width, font and spacing in place; + and − too; kept on this device and in Settings, Reading', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text', { state: 'attached' });
+  const look = () => page.evaluate(() => {
+    const text = /** @type {HTMLElement} */ (document.querySelector('.fr-reader__text'));
+    const s = getComputedStyle(text);
+    return { size: s.fontSize, leading: s.lineHeight, font: s.fontFamily, width: getComputedStyle(/** @type {HTMLElement} */ (document.querySelector('.fr-reader'))).maxWidth };
+  });
+  const sized = (/** @type {string} */ px) => page.waitForFunction((x) => getComputedStyle(/** @type {HTMLElement} */ (document.querySelector('.fr-reader__text'))).fontSize === x, px);
+  const first = await look();
+  assert.equal(first.size, '18px', 'Medium is the size the reader always had');
+  assert.equal(first.width, '760px');
+  assert.match(first.font, /Literata/);
+  const aa = page.locator('button[aria-controls="fr-aa"]');
+  assert.equal(await aa.getAttribute('aria-expanded'), 'false');
+  await aa.click();
+  await page.waitForSelector('#fr-aa');
+  await page.locator('#fr-aa button', { hasText: 'A+' }).click();
+  assert.equal(await page.locator('.fr-aa__now').textContent(), 'Large');
+  await page.locator('#fr-aa [role="radio"]', { hasText: 'Wide' }).click();
+  await page.locator('#fr-aa [role="radio"]', { hasText: 'Atkinson Hyperlegible' }).click();
+  await page.locator('#fr-aa [role="radio"]', { hasText: 'Roomy' }).click();
+  await sized('21px');
+  await page.waitForFunction(() => getComputedStyle(/** @type {HTMLElement} */ (document.querySelector('.fr-reader'))).maxWidth === '960px');
+  const changed = await look();
+  assert.equal(changed.size, '21px');
+  assert.equal(changed.width, '960px');
+  assert.match(changed.font, /Atkinson/);
+  assert.equal(Math.round(parseFloat(changed.leading) / 21 * 100) / 100, 1.95);
+  // + and − while reading, within the five sizes.
+  await aa.click();
+  await page.locator('.fr-reader__title').click();
+  await page.keyboard.press('+');
+  await sized('25px');
+  await page.keyboard.press('+');
+  await page.waitForTimeout(200);
+  assert.equal((await look()).size, '25px', 'Larger is the largest');
+  await page.keyboard.press('-');
+  await sized('21px');
+  // Kept on this device, and the same four in Settings, Reading.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text', { state: 'attached' });
+  await sized('21px');
+  assert.deepEqual(await look(), changed);
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  await page.waitForSelector('#setting-reading-size');
+  assert.equal(await page.locator('#setting-reading-size').inputValue(), '3');
+  assert.equal(await page.locator('[role="radio"][aria-checked="true"]', { hasText: 'Atkinson Hyperlegible' }).count(), 1);
+  await page.selectOption('#setting-reading-size', '2');
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text', { state: 'attached' });
+  await sized('18px');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Reading extras: a highlight and a note kept and painted, exported as Markdown; I have 10 minutes; reading stats; read at the end', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
@@ -3753,6 +3812,31 @@ test('Settings, Storage: the room used, the library\'s parts and sections, Keep 
   await page.waitForSelector('.fr-storage [role="alert"]:has-text("Nearly full")');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('When something doesn\'t arrive: a screen that didn\'t load says so with Reload, which loads it; a browser that can\'t keep a library says why', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // The Trash's piece fails once (a dropped connection), then arrives.
+  let refused = 0;
+  await context.route('**/assets/Trash-*.js', (/** @type {any} */ route) => { refused += 1; return route.abort(); });
+  await page.evaluate(() => { history.pushState(null, '', '/trash'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('[role="alert"]:has-text("This screen didn’t load")');
+  assert.ok(refused > 0);
+  await context.unroute('**/assets/Trash-*.js');
+  await page.locator('.fr-screen button', { hasText: 'Reload' }).click();
+  await page.waitForSelector('h1:has-text("Trash")');
+  assert.equal(new URL(page.url()).pathname, '/trash');
+  assert.equal(await page.locator('[role="alert"]:has-text("This screen didn’t load")').count(), 0);
+  assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), [], 'only the refused piece');
+  await context.close();
+  // No library: here SQLite's code never arrives; in a browser without the file storage it needs, it's the same.
+  const bare = await browser.newContext({ serviceWorkers: 'block' });
+  await bare.route('**/*', (/** @type {any} */ route) => (new URL(route.request().url()).hostname === '127.0.0.1' && !/\.wasm$/.test(route.request().url()) ? route.continue() : route.abort()));
+  const p = await bare.newPage();
+  await p.goto(served.origin + '/home');
+  await p.waitForSelector('.fr-appnote[role="alert"]:has-text("can’t keep a library in this browser window")', { timeout: 30_000 });
+  assert.match(await p.locator('.fr-appnote[role="alert"]').innerText(), /Private windows often turn it off/);
+  await bare.close();
 });
 
 test('Seymour opens without a connection, says so, and a new version waits for Reload', { skip, timeout: 90_000 }, async () => {

@@ -1,10 +1,13 @@
 // A screen that loads when it's first shown (R10 step 0, docs/r10-plan.md): its code comes
 // as a piece of its own, so the first download keeps to its budget as Seymour grows. Once
 // loaded it stays loaded, and every screen is fetched in the background soon after the app
-// opens, so moving around later never waits.
+// opens, so moving around later never waits. A piece that doesn't arrive (offline before it
+// was kept, or a connection dropped) says so with Reload, rather than staying blank: a
+// browser remembers a failed import for the page's life, so only a reload fetches it again.
 
 import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { t } from '@core/catalog.js';
 import { wordsFor, preloadWords } from './words.js';
 
 /** @typedef {import('preact').FunctionComponent<any>} Screen */
@@ -22,12 +25,21 @@ const all = [];
 export function lazyScreen(load, words = []) {
   /** @type {Screen | null} */ let got = null;
   /** @type {Loading | null} */ let loading = null;
-  const get = () => (loading ??= Promise.all([load(), ...words.map(wordsFor)]).then(([c]) => { got = c; return c; }));
+  // A failed try is forgotten, so the next one fetches afresh.
+  const get = () => (loading ??= Promise.all([load(), ...words.map(wordsFor)]).then(([c]) => { got = c; return c; }, (e) => { loading = null; throw e; }));
   all.push(get);
   /** @param {any} props */
   function Lazy(props) {
     const [, set] = useState(0);
-    useEffect(() => { if (!got) get().then(() => set((n) => n + 1)).catch((e) => console.error('Loading a screen', e)); }, []);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+      if (!got) get().then(() => set((n) => n + 1)).catch((/** @type {any} */ e) => { console.warn('Loading a screen:', e?.message ?? String(e)); setFailed(true); });
+    }, []);
+    if (!got && failed) {
+      return h('div', { class: 'fr-screen' },
+        h('p', { class: 'fr-reader__note', role: 'alert' }, t('frame.app.screenFailed')),
+        h('p', null, h('button', { type: 'button', class: 'fr-btn', onClick: () => location.reload() }, t('frame.app.reload'))));
+    }
     if (!got) return h('div', { class: 'fr-screen', 'aria-busy': 'true' });
     return h(got, props);
   }
