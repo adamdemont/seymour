@@ -1109,3 +1109,14 @@ button.fr-link { min-height: 24px; }
 /* The ? sheet's links to the help pages and Send feedback, each a target of its own (WCAG 2.5.8). */
 .fr-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .fr-help-links a, .fr-setcard .fr-setrow__help a { display: inline-flex; align-items: center; min-height: 24px; }
+/* A category, a tag or Unfiled (app/screens/Taxonomy.jsx): each section's count, then
+   everything filed there. */
+.fr-taxonomy__sections { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.fr-taxonomy__section { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.fr-taxonomy__name { font-weight: 600; }
+.fr-taxonomy__count { font-size: 0.85rem; color: var(--muted); }
+.fr-taxonomy__section .fr-link { align-self: flex-start; min-height: 24px; display: inline-flex; align-items: center; }
+.fr-taxonomy .fr-rows__title { color: var(--ink); text-decoration: none; }
+.fr-taxonomy .fr-rows__title:hover { text-decoration: underline; }
+.fr-taxonomy .fr-rows__row:not(.is-unread) .fr-rows__title { font-weight: 400; color: var(--ink-2); }
+.fr-taxonomy .fr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
