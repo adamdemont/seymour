@@ -26,7 +26,7 @@ export default {
   'frame.storage.offline': '{size} kept for offline',
   'frame.storage.how': 'The library is one file on this device; episodes and pictures kept for offline are beside it. The browser counts both.',
   'frame.app.offline': 'You’re offline. Everything on this device works; new posts, searches and lookups wait until you’re back.',
-  'frame.app.queryTrouble': 'Seymour couldn’t read part of your library for this screen, so it may look emptier than it is. Reload usually fixes it; if it keeps happening, tell us at dev@seymourfeeds.com.',
+  'frame.app.queryTrouble': 'Seymour couldn’t read part of your library for this screen, so it may look emptier than it is. Reload usually fixes it; if it keeps happening, choose Send feedback under the ? button.',
   'frame.app.update': 'A new version of Seymour is ready.',
   'frame.app.reload': 'Reload',
   'frame.skip': 'Skip to the main area',
