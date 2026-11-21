@@ -2,7 +2,7 @@
 // tablet or a computer; on a phone a header, the main area and the bottom bar, with More
 // opening the panel's tabs as a screen. The main area shows the screen the address names.
 
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
@@ -17,6 +17,7 @@ import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
+import { goOpen } from './go.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
 
@@ -87,10 +88,20 @@ function Soon() {
 }
 
 /** More, on a phone: the panel's three tabs and the status line. */
+/** Go anywhere: its sheet loads the first time it's opened (app/GoAnywhere.jsx). */
+function GoMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (goOpen.value && !Sheet) import('./GoAnywhere.jsx').then((m) => setSheet(() => m.GoSheet)).catch((e) => { console.warn('Go anywhere:', e?.message ?? String(e)); goOpen.value = false; });
+  }, [goOpen.value]);
+  return Sheet ? <Sheet /> : null;
+}
+
 function MoreScreen() {
   return (
     <div class="fr-screen fr-more">
       <h1 class="sy-visually-hidden" id="fr-title">{t('frame.screen.more')}</h1>
+      <button type="button" class="fr-btn fr-go-btn" onClick={() => { goOpen.value = true; }}><Icon name="search" />{t('frame.go.button')}</button>
       <PanelTabs where="more" />
       <div class="fr-rule" role="presentation" />
       <StatusLine />
@@ -244,6 +255,7 @@ export function Frame() {
       <AddSheet />
       <HelpSheet />
       <ClashSheet />
+      <GoMount />
       <AddForms />
       <Toast />
     </div>
