@@ -805,7 +805,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
   await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
-  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'midnight', `prefers dark: ${await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)}, theme setting: ${await page.evaluate(() => /** @type {any} */ (window).seymour?.prefs?.pref?.('appearance.theme'))}`);
   await page.locator('[role="radio"]', { hasText: 'Light' }).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
