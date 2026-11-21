@@ -43,7 +43,10 @@ const results = [];
 // A few at a time, so no site sees a burst.
 for (let i = 0; i < all.length; i += 6) {
   const batch = all.slice(i, i + 6);
-  results.push(...(await Promise.all(batch.map(async (s) => ({ ...s, ...(await check(s.url)) })))));
+  // A site that drops one connection gets a second try a few seconds later, so the weekly
+  // run fails for a source that's gone, not for a blip.
+  const once = async (/** @type {string} */ url) => { const r = await check(url); if (r.ok) return r; await new Promise((ok) => setTimeout(ok, 4000)); return check(url); };
+  results.push(...(await Promise.all(batch.map(async (s) => ({ ...s, ...(await once(s.url)) })))));
 }
 
 const cell = (/** @type {unknown} */ v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
