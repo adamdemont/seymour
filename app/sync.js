@@ -223,9 +223,13 @@ export async function passphrase(what, passphrase, current = '') {
   return null;
 }
 
+/** When this tab last started a sync, so a tab out of sight syncs less often. */
+let lastSyncAt = 0;
+
 /** Syncs now, unless this device is in Device-only mode or offline. */
 export async function syncNow() {
   if (pref('sync.deviceOnly') || !online.value || library?.state.value.role !== 'leader') return null;
+  lastSyncAt = Date.now();
   syncing.value = true;
   try {
     const r = await library.sync();
@@ -248,7 +252,13 @@ export function startSyncing() {
     if (library?.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
     if (timer) return;
     syncNow();
-    timer = window.setInterval(syncNow, MINUTE);
+    // Every minute while Seymour is in view; out of sight, every 10 minutes, so a tab left
+    // open all day doesn't ask the cloud 1,440 times (review, November 20). What you change
+    // still goes out 2 seconds later, and coming back into view syncs at once.
+    timer = window.setInterval(() => {
+      if (document.visibilityState === 'hidden' && Date.now() - lastSyncAt < 10 * MINUTE) return;
+      syncNow();
+    }, MINUTE);
   });
   library?.onChange((_tables, op) => {
     if (op !== 'change') return; // what you changed goes out about 2 seconds later, gathered
