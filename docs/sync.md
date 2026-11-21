@@ -224,6 +224,44 @@ When one arrives, the device opens a problem in the Logs tab ([`feed.duplicate` 
 
 Either way it's an ordinary set of changes, so every device ends up the same.
 
+## Changed on two devices
+
+The merge settles every disagreement on its own (rule 8), and sync never stops to ask. But
+when two devices change the same name, title, date or text before either has seen the
+other's change, the person may want the one that lost. Since R16 ([r16-plan.md](r16-plan.md)),
+Seymour keeps that one for 30 days and shows it in Needs attention.
+
+- **What counts** is set in [`db/v2/conflicts.js`](../db/v2/conflicts.js) (`COUNTED`): the
+  groups a person writes (names, titles, notes, a journal entry's text and day, a task's
+  dates and project, a project's due date). Read and played marks, favorites, Done,
+  positions and settings aren't counted.
+- **Every log file says what its writer had seen.** Its header carries `seen`, the newest
+  stamp it had applied from each other device (kept in `SyncSeen`, which snapshots carry
+  too), and `seqs`, each change's number, when numbers skip. Older versions ignore both.
+- **A clash is found by one of the two devices,** as it applies the other's change to a
+  counted group whose newest change is its own, with different values:
+  - the incoming change is older and new to this device: neither had seen the other, and
+    this device's change stays;
+  - the incoming change is newer and its file's `seen` says its writer hadn't yet seen
+    this device's change: the incoming change stays.
+
+  Anything else is a later decision or a file read again, and shows nothing. A false
+  clash can't happen in the first case; one can be missed only if the writer applied this
+  device's change in the moment between making its own and sending it.
+- **A clash is a synced row in `Conflicts`,** keyed by table, row, group and the two
+  stamps (sorted), so both devices that notice it make the same row. It holds both
+  versions' values, links as keys. Its `resolved` group is what a choice sets: Keep this
+  one, Keep it as is, Keep both, or changing the thing again (`edited`), so it clears on
+  every device.
+- **Keep this one instead** is an ordinary change of the row back to the other values,
+  made now, so it wins everywhere. **Keep both** (long text only) makes a journal entry's
+  other text a draft entry for the same day with the same links, or puts task or project
+  notes one under the other.
+- **A clash between two other devices** is found by those two, not by a third, and still
+  shows everywhere once it syncs.
+- The switch in Sync and devices, "Tell me when two devices change the same thing" (on by
+  default), only hides them; clashes are still recorded.
+
 ## New devices
 
 A new device, or one away so long that the logs it missed were cleaned up, starts from a

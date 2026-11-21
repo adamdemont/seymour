@@ -4,6 +4,22 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## R16 — changed on two devices (November 20, 2026)
+
+- **Nothing you write is lost when two devices disagree.** When your phone and your
+  computer change the same thing before either has seen the other's change (a task
+  renamed on both, a journal entry written on both), Seymour keeps the later change, as
+  always, and keeps the other for 30 days.
+- **Needs attention lists them** under Changed on two devices, with both versions and the
+  device that made each. The status line counts them, and the task, project, journal
+  entry or source shows a note.
+- **Compare** shows both side by side, the words that differ marked. Keep either one; for a
+  journal entry or notes, Keep both. Keep it as is, or changing the thing again, settles
+  it too, and your choice clears it on every device.
+- **A switch** in Sync and devices, Tell me when two devices change the same thing, hides
+  them all.
+- Not yet: device checkpoint 14 (a task renamed on the phone and the computer at once).
+
 ## Review fixes (November 20, 2026)
 
 From a review of the whole code:

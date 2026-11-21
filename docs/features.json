@@ -51,7 +51,7 @@
   {
     "id": "0.2.2",
     "name": "Conflicts",
-    "description": "Latest change wins, with a Needs attention note when two devices disagree",
+    "description": "Latest change wins; when two devices change the same thing before either has seen the other, Needs attention keeps the other version for 30 days to compare and choose",
     "release": "v1",
     "group": false
   },
