@@ -6,7 +6,7 @@ import { useEffect } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
-import { useQuery } from './library.js';
+import { useQuery, queryTrouble } from './library.js';
 import { pref } from './prefs.js';
 import { route, href } from './router.js';
 import { TAB_BAR, BY_ID } from './sections.js';
@@ -61,6 +61,7 @@ const ContextPanel = lazyScreen(() => import('./Context.jsx').then((m) => m.Cont
 const SearchScreen = lazyScreen(() => import('./screens/Search.jsx').then((m) => m.SearchScreen));
 const ProjectScreen = lazyScreen(() => import('./screens/Project.jsx').then((m) => m.ProjectScreen));
 const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen));
+const TaxonomyScreen = lazyScreen(() => import('./screens/Taxonomy.jsx').then((m) => m.TaxonomyScreen));
 
 /** The name of the screen showing, for the phone's header and the page's title. */
 export function screenName(/** @type {import('./router.js').Route} */ r) {
@@ -123,6 +124,7 @@ function Screen() {
     case 'person': return <PersonScreen />;
     case 'home': return <HomeScreen />;
     case 'car': return <CarScreen />;
+    case 'category': case 'tag': case 'unfiled': return <TaxonomyScreen key={route.value.path} />;
     case 'share': return <ShareScreen key={route.value.query.toString()} />;
     case 'saved': return route.value.params.tag || route.value.params.cat ? <SavedGroupScreen /> : <SavedScreen />;
     case 'project': return <ProjectScreen />;
@@ -176,6 +178,16 @@ function AppNotice() {
     );
   }
   if (!online.value) return <div class="fr-appnote fr-appnote--off" role="status"><Icon name="warn" /><span>{t('frame.app.offline')}</span></div>;
+  // A query that failed: the screen may look empty when it isn't. Reload usually clears it;
+  // if not, Send feedback (in the ? sheet) says which screen.
+  if (Object.keys(queryTrouble.value).length) {
+    return (
+      <div class="fr-appnote fr-appnote--off" role="alert">
+        <Icon name="warn" /><span>{t('frame.app.queryTrouble')}</span>
+        <button type="button" class="fr-btn" onClick={() => location.reload()}>{t('frame.app.reload')}</button>
+      </div>
+    );
+  }
   const full = storageFull.value;
   if (full != null && full >= STORAGE_WARN) {
     return (

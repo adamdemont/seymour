@@ -7,3 +7,5 @@ declare module '*?raw' { const text: string; export default text; }
 declare module '*?worker&url' { const url: string; export default url; }
 
 declare const __APP_VERSION__: string;
+/** When this build was made, in milliseconds: what Send feedback names as the version. */
+declare const __BUILT_AT__: number;

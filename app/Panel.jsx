@@ -412,9 +412,15 @@ export function Panel() {
     const left = shell.getBoundingClientRect().left;
     let width = pref('panel.width');
     const onMove = (/** @type {PointerEvent} */ m) => { width = Math.round(Math.min(400, Math.max(200, m.clientX - left))); shell.style.setProperty('--fr-nav-w', `${width}px`); };
-    const onUp = () => { handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', onUp); setPref('panel.width', width); };
+    // Let go, or taken away (a touch the browser turned into a scroll): either way the
+    // drag ends there, and its listeners with it.
+    const onUp = () => {
+      handle.removeEventListener('pointermove', onMove); handle.removeEventListener('pointerup', onUp); handle.removeEventListener('pointercancel', onUp);
+      setPref('panel.width', width);
+    };
     handle.addEventListener('pointermove', onMove);
     handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
   };
   const nudge = (/** @type {KeyboardEvent} */ e) => {
     const step = e.key === 'ArrowLeft' ? -16 : e.key === 'ArrowRight' ? 16 : 0;

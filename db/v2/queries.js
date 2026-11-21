@@ -1137,6 +1137,57 @@ export const QUERIES = {
     bind: (p) => [p.key ?? '', p.done ? 1 : 0],
     shape: 'rows',
   },
+  // ---------------------------------------------------------------- a category, a tag, Unfiled
+  // What the Taxonomy tab opens (screens.md, The navigation panel; review, November 20):
+  // everything filed there, from every section, newest first, with each section's count. A
+  // category takes in its subcategories. Each section's newest come from its own index and
+  // are merged, so Unfiled (most of a library) never sorts every item.
+  'taxonomy.category': {
+    sql: 'SELECT Key AS key, Name AS name, Color AS color FROM Categories WHERE Key = ? AND TrashedAt IS NULL',
+    tables: ['Categories'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'taxonomy.tag': {
+    sql: 'SELECT Key AS key, Name AS name, Color AS color FROM Tags WHERE Key = ? AND TrashedAt IS NULL',
+    tables: ['Tags'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  'taxonomy.sections': {
+    sql: `SELECT lower(t.Section) AS section, sum(t.Items) AS items, sum(t.Unread) AS unread FROM (
+        SELECT Section, Items, Unread FROM TotalsCategory WHERE ?1 = 'category' AND CategoryID IN (SELECT ct.ID FROM CategoryTree ct
+          WHERE ct.Key = ?2 OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = ?2))
+        UNION ALL SELECT Section, Items, Unread FROM TotalsTag WHERE ?1 = 'tag' AND TagID = (SELECT ID FROM Tags WHERE Key = ?2)
+        UNION ALL SELECT Section, Items, Unread FROM TotalsCategory WHERE ?1 = 'unfiled' AND CategoryID = 0
+      ) t GROUP BY t.Section HAVING sum(t.Items) > 0`,
+    tables: ['TotalsCategory', 'TotalsTag', 'Categories', 'Tags'],
+    bind: (p) => [p.kind ?? 'category', p.key ?? ''],
+    shape: 'rows',
+  },
+  'taxonomy.items': {
+    // Built for the kind asked, so each section's part runs from its index: a CASE over the
+    // three kinds kept SQLite from using any (6 times slower at 100,000 items).
+    sql: (p) => {
+      // A category's items are read category by category (CROSS JOIN keeps that order), so
+      // each comes from ItemsCategory rather than a whole section read newest first.
+      const from = p.kind === 'category'
+        ? `(SELECT ct.ID FROM CategoryTree ct WHERE ct.Key = ?1 OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = ?1)) place
+          CROSS JOIN Items i ON i.CategoryShown = place.ID`
+        : 'Items i';
+      const where = p.kind === 'tag' ? 'AND i.ID IN (SELECT it.ItemID FROM ItemTags it WHERE it.TagID = (SELECT ID FROM Tags WHERE Key = ?1))'
+        : p.kind === 'unfiled' ? 'AND i.CategoryShown IS NULL AND ?1 IS NOT NULL' : ''; // ?1, the empty key, keeps the binding the same
+      const sections = CONTENT.filter((sec) => !p.section || sec.toLowerCase() === p.section);
+      const part = (/** @type {string} */ sec) => `SELECT * FROM (SELECT i.ID AS id, i.Key AS key, i.Title AS title, lower(i.Section) AS section,
+          i.PublishedAt AS at, s.Name AS sourceName, i.IsUnread AS unread, i.IsFavorite AS favorite
+        FROM ${from} LEFT JOIN Sources s ON s.ID = i.SourceID
+        WHERE i.Section = '${sec}' ${where} AND NOT i.InTrash ORDER BY i.PublishedAt DESC, i.ID DESC LIMIT ?2)`;
+      return `SELECT * FROM (${(sections.length ? sections : CONTENT.slice(0, 1)).map(part).join(' UNION ALL ')}) ORDER BY at DESC, id DESC LIMIT ?2`;
+    },
+    tables: ['Items', 'Sources', 'ItemTags', 'Tags', 'Categories'],
+    bind: (p) => [p.key ?? '', Math.min(Number(p.limit) || 50, LIST_CAP)],
+    shape: 'rows',
+  },
   // A tag's clear-after-Done rule (3.4.2): its favorites Done that long ago lose the tag.
   'saved.tagsToClear': {
     sql: `SELECT i.Key AS itemKey, g.Key AS tagKey FROM ItemTags it JOIN Tags g ON g.ID = it.TagID JOIN Items i ON i.ID = it.ItemID
@@ -1359,24 +1410,35 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Same person? About no one yet: a name that turns up in two places (a byline at two
-  // sources, a byline and a podcast guest), never answered, never a generic byline.
+  // sources, a byline and a podcast guest), never answered, never a generic byline. Counted
+  // from the distinct places first (ItemsAuthorPlaces), and names and sources looked up for
+  // the twenty shown: 6 times faster at 100,000 items (review, November 20).
   'people.candidates': {
     sql: `WITH places AS (
-        SELECT 'Byline' AS kind, i.AuthorKey AS value, i.Author AS name, i.SourceID AS sourceId, lower(i.Section) AS section
-          FROM Items i WHERE i.Author IS NOT NULL AND length(i.AuthorKey) > 4 AND instr(i.AuthorKey, ' ') > 0 AND NOT i.InTrash
-        UNION SELECT e.Role, e.NameKey, coalesce((SELECT j.value ->> 'name' FROM EpisodeDetails d, json_each(d.People) j
-            WHERE d.ItemID = e.ItemID AND lower(trim(j.value ->> 'name')) = e.NameKey LIMIT 1), e.NameKey), i.SourceID, 'podcasts'
-          FROM EpisodePeople e JOIN Items i ON i.ID = e.ItemID WHERE instr(e.NameKey, ' ') > 0
-      )
-      SELECT value, min(name) AS name, group_concat(DISTINCT section) AS sections, count(DISTINCT kind || '|' || coalesce(sourceId, 0)) AS places,
-        json_group_array(DISTINCT json_object('kind', kind, 'sourceKey', (SELECT s.Key FROM Sources s WHERE s.ID = places.sourceId),
-          'sourceName', (SELECT s.Name FROM Sources s WHERE s.ID = places.sourceId))) AS seen
-      FROM places
-      WHERE value NOT IN ('staff', 'admin', 'editor', 'editors', 'the editors', 'guest author', 'anonymous', 'unknown', 'team')
-        AND NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.Value = places.value)
-        AND NOT EXISTS (SELECT 1 FROM People p WHERE lower(trim(p.Name)) = places.value AND p.TrashedAt IS NULL)
-      GROUP BY value HAVING count(DISTINCT kind || '|' || coalesce(sourceId, 0)) >= 2
-      ORDER BY places DESC, value LIMIT 20`,
+    SELECT 'Byline' AS kind, i.AuthorKey AS value, i.SourceID AS sourceId, lower(i.Section) AS section
+      FROM Items i WHERE i.Author IS NOT NULL AND length(i.AuthorKey) > 4 AND instr(i.AuthorKey, ' ') > 0 AND NOT i.InTrash
+      GROUP BY i.AuthorKey, i.SourceID, i.Section
+    UNION SELECT e.Role, e.NameKey, i.SourceID, 'podcasts'
+      FROM EpisodePeople e JOIN Items i ON i.ID = e.ItemID WHERE instr(e.NameKey, ' ') > 0
+  ),
+  counted AS (
+    SELECT value, group_concat(DISTINCT section) AS sections, count(DISTINCT kind || '|' || coalesce(sourceId, 0)) AS places,
+      json_group_array(DISTINCT json_object('kind', kind, 'sourceId', sourceId)) AS seenIds
+    FROM places
+    WHERE value NOT IN ('staff', 'admin', 'editor', 'editors', 'the editors', 'guest author', 'anonymous', 'unknown', 'team')
+    GROUP BY value HAVING places >= 2
+  )
+  SELECT c.value,
+    coalesce((SELECT min(i.Author) FROM Items i WHERE i.AuthorKey = c.value AND i.Author IS NOT NULL AND NOT i.InTrash),
+      (SELECT j.value ->> 'name' FROM EpisodePeople e JOIN EpisodeDetails d ON d.ItemID = e.ItemID, json_each(d.People) j
+        WHERE e.NameKey = c.value AND lower(trim(j.value ->> 'name')) = c.value LIMIT 1), c.value) AS name,
+    c.sections, c.places,
+    (SELECT json_group_array(json_object('kind', s.value ->> 'kind', 'sourceKey', src.Key, 'sourceName', src.Name))
+       FROM json_each(c.seenIds) s LEFT JOIN Sources src ON src.ID = s.value ->> 'sourceId') AS seen
+  FROM counted c
+  WHERE NOT EXISTS (SELECT 1 FROM PersonIdentities x WHERE x.Value = c.value)
+    AND NOT EXISTS (SELECT 1 FROM People p WHERE lower(trim(p.Name)) = c.value AND p.TrashedAt IS NULL)
+  ORDER BY c.places DESC, c.value LIMIT 20`,
     tables: ['Items', 'EpisodePeople', 'EpisodeDetails', 'PersonIdentities', 'People', 'Sources'],
     bind: () => [],
     shape: 'rows',

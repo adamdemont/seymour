@@ -135,6 +135,8 @@ async function token(request, env, url) {
   if (!(request.headers.get('content-type') || '').startsWith('application/json')) {
     return fail(415, 'invalid_request', 'Send JSON.');
   }
+  // Refused by its stated size before anything is read, then by what actually came.
+  if (Number(request.headers.get('content-length') || 0) > MAX_BODY) return fail(413, 'invalid_request', 'Request too large.');
   const text = await request.text();
   if (text.length > MAX_BODY) return fail(413, 'invalid_request', 'Request too large.');
   let body;

@@ -4,6 +4,26 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Review fixes (November 20, 2026)
+
+From a review of the whole code:
+
+- **Categories, tags and Unfiled open.** Choosing one in the panel's Taxonomy tab, Home's By
+  category or a Search chip used to say "This screen is still being built". It now shows
+  everything filed there from every section, newest first, with each section's count. For a
+  category, each count opens that section kept to the category.
+- **The ? sheet describes every screen.** Most screens said they were still being built. An
+  event's, a thread's and a post's pages described the article reader.
+- **Going offline no longer breaks your sources.** Checking failed for every source with no
+  connection, and three failures marked a source Can't be read. Nothing is checked offline
+  now, and what came due is checked once you're back.
+- **People opens faster:** its Same person? suggestions took about 2 seconds on a Pixel 3a
+  with a big library, now about a quarter of a second.
+- **Kinder to batteries and to your cloud:** a tab out of sight syncs every 10 minutes
+  instead of every minute, and its screens wait to refresh until you look at them again.
+- **When part of the library can't be read,** a line above the screen says so, with Reload,
+  instead of the screen just looking empty.
+
 ## R15 — bring and take (November 20, 2026)
 
 - **One place to bring anything in.** Drop an export file from another app on Bring your

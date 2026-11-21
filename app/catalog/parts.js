@@ -7,4 +7,5 @@ export const PARTS = /** @type {const} */ ({
   takeout: 'frame.out.',
   imports: 'frame.imp.',
   settings: 'frame.setting.',
+  help: 'frame.help.about.',
 });

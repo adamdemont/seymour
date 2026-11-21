@@ -17,13 +17,14 @@ const NOW = Date.UTC(2026, 10, 11, 15);
 const DAY = 86_400_000;
 /**
  * How long a query may take on the Pixel 3a: a screen's list, count or search as you type
- * 100 ms (it feels immediate); one you open now and then (statistics, People, Following, the
- * Trash) 300 ms; one that runs in the background, for a file or for Mark all read (checking,
- * keeping favorites, Same person? suggestions, exports, every unread key) 1,500 ms.
+ * 100 ms (it feels immediate); one you open now and then (statistics, People and its Same
+ * person? suggestions, Following, the Trash, Storage) 300 ms; one that runs in the background,
+ * for a file or for Mark all read (checking, keeping favorites, exports and Take it all out,
+ * whose sheet fills its counts in as they come, every unread key) 1,500 ms.
  */
 const PHONE_BUDGET_MS = 100;
-const OCCASIONAL = /^(articles\.(stats|statsBySource|readTimes|authors)|home\.stats|people\.(list|items|questions)|panel\.peopleQuestions|frame\.(following|trashedWith)|social\.facets|saved\.dusty)$/;
-const BACKGROUND = /^(people\.candidates|offline\.|occasions\.|checker\.|.*\.export$|.*\.un(read|played|watched)Keys$|saved\.tagsToClear|home\.fits)/;
+const OCCASIONAL = /^(articles\.(stats|statsBySource|readTimes|authors)|home\.stats|people\.(list|items|questions|candidates)|panel\.peopleQuestions|frame\.(following|trashedWith)|social\.facets|saved\.dusty|storage\.parts)$/;
+const BACKGROUND = /^(takeout\.|offline\.|occasions\.|checker\.|.*\.export$|.*\.un(read|played|watched)Keys$|saved\.tagsToClear|home\.fits)/;
 const budgetOf = (/** @type {string} */ name) => (BACKGROUND.test(name) ? 1500 : OCCASIONAL.test(name) ? 300 : PHONE_BUDGET_MS);
 const PHONE_FACTOR = 5;
 const median = (/** @type {number[]} */ xs) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -49,6 +50,8 @@ const base = {
 /** What a few queries need that would narrow the others' lists (a kind, a tag, a name). */
 const own = /** @type {Record<string, any>} */ ({
   'tmdb.cached': { kind: 'tv', id: '1' }, 'people.byName': { name: 'Person 10' }, 'people.byTmdb': { id: '21' },
+  // Unfiled holds most of a library: the hardest case for a category's or tag's page.
+  'taxonomy.items': { kind: 'unfiled' }, 'taxonomy.sections': { kind: 'unfiled' },
 });
 for (const name of Object.keys(QUERIES)) if (/^saved\.tag|^tags?\./.test(name)) own[name] = { tag: 'tag1', ...own[name] };
 /** What you typed, for the queries that search: a section's list opens without it, as it does on screen. */

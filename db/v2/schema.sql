@@ -199,6 +199,8 @@ CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NO
 CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsURL ON Items (URLKey) WHERE URLKey IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorKey) WHERE Author IS NOT NULL;
+-- Same person? suggestions (people.candidates): each byline's sources and sections without reading the items (review, November 20).
+CREATE INDEX IF NOT EXISTS ItemsAuthorPlaces ON Items (AuthorKey, SourceID, Section) WHERE Author IS NOT NULL AND NOT InTrash;
 CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
 -- Movies and shows (R13; Quality step 2): their own few items, without reading the rest.
