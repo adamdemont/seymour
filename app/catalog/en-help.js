@@ -5,7 +5,7 @@
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.help.about.following': 'Every source you follow, with its health. Filter by section or health, tick some, then Pause, Mute or Unfollow them. Open one to see it on its own page.',
-  'frame.help.about.needsAttention': 'What needs you: sync problems, events you’re going to that changed, and sources that can’t be read, have moved or are paused by their service. Each line says what to do; snooze a source for a week.',
+  'frame.help.about.needsAttention': 'What needs you: things two devices changed at once, sync problems, events you’re going to that changed, and sources that can’t be read, have moved or are paused by their service. Each line says what to do; Compare shows both versions of a change, and you can snooze a source for a week.',
   'frame.help.about.trash': 'What you deleted waits here. Restore brings it back with what went with it; Delete now and Empty Trash ask once more first.',
   'frame.help.about.settings': 'Every setting, by group. Search finds one by name; Changed from default shows what you changed and lets you put it back.',
   'frame.help.about.bring': 'Bring your sources from another app, or start empty. You can come back here any time from Settings.',

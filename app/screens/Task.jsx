@@ -19,6 +19,7 @@ import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone
 import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
 import { clockOf } from '../AddTask.jsx';
 import { TagsField } from '../favorites.jsx';
+import { ClashNote } from '../Clashes.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -158,6 +159,7 @@ export function TaskScreen() {
         onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)}
         onBlur={() => { if (title.trim() && title.trim() !== x.title) edit({ title }); else setTitle(x.title); }}
         onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); if (e.key === 'Escape') setTitle(x.title); }} />
+      <ClashNote table="Tasks" rowKey={x.key} />
       <p class="fr-reader__byline">
         {dueWords(x, at) ? <span class={late ? 'fr-warn-text' : ''}>{dueWords(x, at)}</span> : null}
         {x.project ? <span>{x.project}</span> : null}

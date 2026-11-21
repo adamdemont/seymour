@@ -19,6 +19,7 @@ import { restoreRow } from '../trash.js';
 import { TagsField } from '../favorites.jsx';
 import { ItemText } from '../components/ItemText.jsx';
 import { dayWords, entryTitle, linkPath, linkIcon, today } from '../journal.js';
+import { ClashNote } from '../Clashes.jsx';
 
 /** One labeled row of the page. @param {{ label: string, id: string, children: any }} props */
 function Row({ label, id, children }) {
@@ -143,6 +144,7 @@ export function JournalEntryScreen() {
       <input class="fr-task-page__title" value={title} placeholder={t('frame.journal.untitled')} aria-label={t('frame.journal.titleLabel')}
         onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={() => flush()}
         onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); }} />
+      <ClashNote table="JournalEntries" rowKey={x.key} />
       <p class="fr-reader__byline">
         <span>{x.date === today() ? t('frame.journal.todayIs', { day: dayWords(x.date) }) : dayWords(x.date)}</span>
         <span class="fr-muted">{t('frame.journal.words', { n: words })}</span>

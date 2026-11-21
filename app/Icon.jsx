@@ -24,6 +24,7 @@ const PATHS = {
   expand: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16M13 10l2 2-2 2" /></>,
   warn: <path d="M12 3l10 18H2zM12 10v4M12 17.5v.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  devices: <><rect x="2" y="4" width="13" height="10" rx="1.5" /><path d="M6 18h5M8.5 14v4" /><rect x="16" y="8" width="6" height="12" rx="1.5" /><path d="M18.5 17.5h1" /></>,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></>,
   people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></>,
   leaf: <><path d="M12 3c-3 4-7 5-7 10a7 7 0 0 0 14 0c0-5-4-6-7-10z" /><path d="M12 22V11" /></>,

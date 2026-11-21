@@ -17,6 +17,7 @@ import { days, dayStart, dayValue, dueWords, minutesWords, isDone, taskPath, PRI
 import { DoneBox, PriorityMark } from './Tasks.jsx';
 import { TaskBoard } from '../TaskBoard.jsx';
 import { PROJECT_COLORS, Progress, healthOf, projectPath } from './Projects.jsx';
+import { ClashNote } from '../Clashes.jsx';
 
 const STATUSES = ['Active', 'On hold', 'Done', 'Archived'];
 /** A project's options are written one at a time, each on what the last one left. */
@@ -110,6 +111,7 @@ export function ProjectScreen() {
           onBlur={() => { if (name.trim() && name.trim() !== p.name) edit({ name }); else setName(p.name); }}
           onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); }} />
       </div>
+      <ClashNote table="Projects" rowKey={p.key} />
       <p class="fr-reader__byline">
         <Progress pct={pct} label={t('frame.projects.doneOf', { done, total })} />
         <span>{t('frame.projects.doneOf', { done, total })}</span>

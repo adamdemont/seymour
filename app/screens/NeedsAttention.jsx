@@ -17,6 +17,7 @@ import * as store from '@db/v2/store.js';
 import { library } from '../library.js';
 import { whenWords } from '../events.js';
 import { eventPath } from './Events.jsx';
+import { ClashRow } from '../Clashes.jsx';
 
 /** What the problem is, in words. @param {any} r */
 function described(r) {
@@ -47,12 +48,21 @@ function syncFix(code, provider) {
 }
 
 export function NeedsAttentionScreen() {
-  const { open, snoozed, events, sync, backupDue, lastBackup, count } = useAttention();
+  const { open, snoozed, events, sync, backupDue, lastBackup, clashes, count } = useAttention();
   const s = useSync();
   const provider = s.folder?.provider ?? '';
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.screen.needsAttention')} sub={count ? t('frame.attention.sub', { n: count }) : t('frame.attention.subNone')} />
+      {clashes.length > 0 && (
+        <section aria-labelledby="fr-clashes">
+          <h2 class="fr-label" id="fr-clashes">{t('frame.clash.group')}</h2>
+          <ul class="fr-rows">
+            {clashes.map((c) => <ClashRow key={c.key} c={c} />)}
+          </ul>
+          <p class="fr-clash__why">{t('frame.clash.why')}</p>
+        </section>
+      )}
       {Boolean(sync.length || backupDue) && (
         <ul class="fr-rows" aria-label={t('frame.attention.syncGroup')}>
           {sync.map((p) => {
@@ -97,7 +107,7 @@ export function NeedsAttentionScreen() {
           ))}
         </ul>
       )}
-      {open.length || events.length || sync.length || backupDue ? (
+      {open.length > 0 && (
         <ul class="fr-rows">
           {open.map((r) => {
             const d = described(r);
@@ -114,9 +124,8 @@ export function NeedsAttentionScreen() {
             );
           })}
         </ul>
-      ) : (
-        <Empty title={t('frame.attention.none')} text={t('frame.attention.noneText')} />
       )}
+      {!open.length && !events.length && !sync.length && !backupDue && !clashes.length && <Empty title={t('frame.attention.none')} text={t('frame.attention.noneText')} />}
       {snoozed.length > 0 && (
         <section aria-labelledby="fr-snoozed">
           <h2 class="fr-label" id="fr-snoozed">{t('frame.attention.snoozed')}</h2>
