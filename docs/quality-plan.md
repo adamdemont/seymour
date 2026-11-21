@@ -170,7 +170,9 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   broken-picture mark, now an empty space; on a phone the quick task box wrapped its +
   onto a line of its own, now the box takes the line and its buttons go under it; Today's
   picks said "new to you" on every row of a new library, now only reasons that set a
-  source apart.
+  source apart; a YouTube video opened offline showed the browser's error page inside the
+  player, now a note that it plays when you're online, and the player comes back with the
+  connection; an empty Journal said "Nothing written yet" twice.
 
 ## Waiting on Adam
 

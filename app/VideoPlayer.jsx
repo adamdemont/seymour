@@ -18,6 +18,7 @@ import { Icon } from './Icon.jsx';
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
 import { offerDone } from './favorites.jsx';
+import { online } from './app-shell.js';
 
 /** Where the video showing is, in seconds, for its chapters. */
 export const videoTime = signal(0);
@@ -147,6 +148,15 @@ export function VideoPlayer({ v, nextKey }) {
       <div class="fr-video fr-video--elsewhere">
         <p>{t('frame.videos.elsewhere', { platform: v.platform ?? '' })}</p>
         <a class="fr-btn fr-btn--primary" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>
+      </div>
+    );
+  }
+  // Offline, the embed would show the browser's own error page: say why instead, and bring
+  // the player back as soon as the connection does (polish pass, November 21).
+  if (!online.value) {
+    return (
+      <div class="fr-video fr-video--elsewhere" role="note">
+        <p>{t('frame.videos.offline')}</p>
       </div>
     );
   }
