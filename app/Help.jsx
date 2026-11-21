@@ -3,11 +3,12 @@
 // the More screen, or the ? key.
 
 import { signal } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { route } from './router.js';
 import { Icon } from './Icon.jsx';
 import { feedbackHref, installed } from '@core/feedback.js';
+import { wordsFor, haveWords } from './words.js';
 
 export const helpOpen = signal(false);
 
@@ -21,8 +22,12 @@ const SHORTCUTS = [
   ['?', 'frame.keys.help'],
 ];
 
-/** Screens with words of their own in the sheet; the rest say they're still being built. */
-const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader', 'podcasts', 'player', 'queue', 'source', 'videos', 'video']);
+/** Screens with words of their own in the sheet: every one (the review of November 20 wrote
+ * the rest, which still said they were being built); an address that isn't a screen says so. */
+const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader', 'podcasts', 'player', 'queue', 'source', 'videos', 'video',
+  'home', 'car', 'search', 'saved', 'savedGroup', 'savedNotes', 'share', 'projects', 'project', 'tasks', 'task', 'journal', 'journalDay', 'journalEntry',
+  'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post', 'watch', 'show', 'title', 'tmdb', 'tmdbPerson',
+  'connectSocial', 'connectDone']);
 
 /** A screen's own keys, shown before the frame's. */
 const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
@@ -35,14 +40,23 @@ const PAGE = /** @type {Record<string, string>} */ ({
   journal: 'journal', journalDay: 'journal', journalEntry: 'journal', articles: 'articles', reader: 'articles', events: 'events', forums: 'forums', social: 'social',
   podcasts: 'podcasts', player: 'podcasts', queue: 'podcasts', videos: 'videos', video: 'videos', watch: 'videos', show: 'videos', title: 'videos', tmdb: 'videos',
   people: 'people', person: 'people', following: 'following', needsAttention: 'problems', trash: 'following', source: 'following', bring: 'bring-and-take',
+  event: 'events', thread: 'forums', post: 'social', car: 'podcasts', savedGroup: 'saved', share: 'saved', tmdbPerson: 'videos',
+  category: 'getting-around', tag: 'getting-around', unfiled: 'getting-around', connectSocial: 'social', connectDone: 'sync', settings: '',
 });
 
-/** Which help a route gets: a section's list by its name, an article by the reader's. @param {import('./router.js').Route} r */
-const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? (r.params.section === 'podcasts' ? 'player' : r.params.section === 'videos' ? 'video' : 'reader') : r.screen);
+/** Each section's item page, by the words that describe it. */
+const ITEM = /** @type {Record<string, string>} */ ({ articles: 'reader', podcasts: 'player', videos: 'video', events: 'event', forums: 'thread', social: 'post' });
+/** Which help a route gets: a section's list by its name, an item by its section's page. @param {import('./router.js').Route} r */
+const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? ITEM[r.params.section] ?? 'reader'
+  : r.screen === 'saved' && (r.params.tag || r.params.cat) ? 'savedGroup' : r.screen);
 
 export function HelpSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
   const open = helpOpen.value;
+  // What each screen is for is a part of the catalog, loaded the first time the sheet opens
+  // (app/words.js), so it stays out of the first download.
+  const [words, setWords] = useState(() => haveWords(['help']));
+  useEffect(() => { if (open && !words) wordsFor('help').then(() => setWords(true), (e) => console.error('Loading words', e)); }, [open, words]);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -61,7 +75,7 @@ export function HelpSheet() {
       <div class="fr-sheet__body">
         <section aria-labelledby="fr-help-here">
           <h3 class="fr-label" id="fr-help-here">{t('frame.help.here')}</h3>
-          <p>{ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
+          <p>{!words ? null : ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
           <p class="fr-help-links">
             <a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a>
             <a href={feedbackHref({ screen: route.value.path, installed: installed() })}>{t('frame.feedback.send')}</a>

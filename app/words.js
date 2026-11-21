@@ -21,6 +21,7 @@ const FILES = {
     takeout: () => import('./catalog/en-takeout.js'),
     imports: () => import('./catalog/en-imports.js'),
     settings: () => import('./catalog/en-settings.js'),
+    help: () => import('./catalog/en-help.js'),
   },
 };
 
