@@ -175,6 +175,8 @@ const OPS = {
   syncDeleteFolder: async () => ops?.syncDeleteFolder(await place()),
   // Calendar feeds (R15 step 6): the files written to the cloud folder, links made, or taken away.
   calendarFeeds: async ({ write, share, remove }) => ops?.calendarFeeds(ops?.syncConfig() ? await place() : null, { write, share, remove }),
+  // Shared reading lists (round 9, item 5): the same, in shared/.
+  sharedLists: async ({ write, share, remove }) => ops?.sharedLists(ops?.syncConfig() ? await place() : null, { write, share, remove }),
   clearSynced: () => ops?.clearSynced(),
   importRun: ({ requestId, run }) => ops?.importRun(requestId, run),
   readAntennaPod: ({ file }) => readAntennaPod(file),

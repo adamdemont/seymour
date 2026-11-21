@@ -257,7 +257,7 @@ export class FakeDropbox extends Fake {
     if (this.full) return json({ error_summary: 'path/insufficient_space/..', error: { '.tag': 'path', reason: { '.tag': 'insufficient_space' } } }, 409);
     if (mode === 'add' && this.files.has(p)) return json({ error_summary: 'path/conflict/file/..', error: { '.tag': 'path', reason: { '.tag': 'conflict' } } }, 409);
     const old = this.files.get(p);
-    this.files.set(p, { name: path.split('/').pop(), display: path, bytes, visibleAt: old ? old.visibleAt : this.later() });
+    this.files.set(p, { name: path.split('/').pop(), display: path, bytes, visibleAt: old ? old.visibleAt : this.later(), ...(old?.link ? { link: old.link } : {}) }); // a shared link outlives writing the file again, as Dropbox's does
     return json({ name: path.split('/').pop(), size: bytes.length });
   }
 

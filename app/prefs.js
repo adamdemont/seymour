@@ -16,11 +16,14 @@ export const DEFAULTS = {
   'calendar.feeds': null, // Settings, Import and export → Calendar feeds: each feed that's on, by name ('tasks', 'events'), with the link the cloud made for it
   // Automatic backups (round 9; app/cloud-backups.js): on, how often in days, how many kept, and the newest any device made.
   'backup.auto': true, 'backup.every': 7, 'backup.keep': 4, 'backup.newest': null,
+  // Shared reading lists (round 9; app/reading-lists.js): each one by id, with what it's from, its title, whether Why I saved it goes too, and its link.
+  'share.lists': null,
   // New since you were last here (round 9; app/since.js): when you last left each content section, on any device, and which device.
   'seen.articles': null, 'seen.events': null, 'seen.forums': null, 'seen.social': null, 'seen.podcasts': null, 'seen.videos': null,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
+  'share.written': {}, // shared reading lists as this device last wrote them (a hash of each), so a sync writes one again only when it changed
   'panel.tab': 'sections',
   'panel.width': 260,
   'calendar.written': {}, // the calendar feeds as this device last wrote them (a hash of each), so a sync writes one again only when it changed

@@ -422,6 +422,7 @@ function serveDist() {
     let file = normalize(join(dist, decodeURIComponent(url.pathname)));
     if (!file.startsWith(dist)) { res.writeHead(403); res.end(); return; }
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`; // a plain page by its name, as Cloudflare serves it (/list, /beta)
     if (!existsSync(file) && !/\.[a-z0-9]+$/i.test(url.pathname)) file = join(dist, 'index.html');
     if (!existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
     /** @type {Record<string, string>} */
@@ -4541,6 +4542,70 @@ test('Automatic backups: connecting Dropbox makes the first in backups/; Setting
   // Off: no list of what's to come, and Back up now still there.
   await page.locator('#fr-backup-auto').uncheck();
   assert.equal(await page.locator('[aria-labelledby="fr-backup-every"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Share as a page: a tag\'s favorites as a page in Dropbox, with Why I saved it when asked; the link opens Seymour\'s page, which shows them; updated after a sync; Stop sharing ends it', { skip, timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const { page, context, errors } = await open('/settings/sync');
+  await withDropbox(page, clouds);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('backup.auto', false));
+  await page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")');
+  const seed = await seedChanges();
+  const why = store.addMoment({ kind: 'Why I saved it', itemKey: seed.keys.a1, note: 'The clearest guide to the Ring I know.', now: NOW });
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', [...seed.changes, ...store.favorite(seed.keys.a1, NOW), ...why.changes]);
+  // The relay, as the page asks it: the stand-in Dropbox's file behind a shared link.
+  const relay = async (/** @type {any} */ route) => {
+    const { url } = JSON.parse(route.request().postData() ?? '{}');
+    const f = [...clouds.dropbox.files.values()].find((x) => x.link && String(url).startsWith(String(x.link).split('?')[0]));
+    if (!f) return route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"gone"}' });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: Buffer.from(f.bytes) });
+  };
+  await page.goto(served.origin + `/saved/tag/${encodeURIComponent(seed.keys.weekend)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Share as a page…' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Share #weekend as a page")');
+  await page.fill('dialog[open] .fr-list-field input', 'Weekend reads');
+  await page.locator('dialog[open] #fr-list-notes').check();
+  await page.locator('dialog[open] button', { hasText: 'Make the page' }).click();
+  await page.waitForSelector('dialog[open] button:has-text("Copy the link")');
+  const link = await page.locator('dialog[open] .fr-list-field input[readonly]').inputValue();
+  assert.match(link, new RegExp(`^${served.origin}/list#https%3A%2F%2Fwww\\.dropbox\\.com%2Fscl%2Ffi%2F`));
+  const listed = () => [...clouds.dropbox.files.values()].find((f) => /\/shared\/list-[0-9a-f]{20}\.json$/i.test(String(f.display ?? '')));
+  assert.ok(listed(), 'the list is in shared/ beside the library');
+  const data = JSON.parse(Buffer.from(listed().bytes).toString('utf8'));
+  assert.equal(data.title, 'Weekend reads');
+  assert.deepEqual(data.items.map((/** @type {any} */ i) => i.why), ['The clearest guide to the Ring I know.']);
+  assert.ok(!JSON.stringify(data).includes('Hobbies'), 'only what the page shows');
+  await page.keyboard.press('Escape');
+  // Opened by someone else: Seymour's page shows it.
+  const viewer = await context.newPage();
+  await viewer.route('**/api/fetch', relay);
+  await viewer.goto(link, { waitUntil: 'networkidle' });
+  await viewer.waitForSelector('#items li');
+  assert.equal(await viewer.locator('#title').textContent(), 'Weekend reads');
+  assert.deepEqual(await viewer.locator('#items li > :first-child').allTextContents(), ['Seeing the Ring Nebula']);
+  assert.match(await viewer.locator('#items li').first().innerText(), /Deep Sky Notes[\s\S]*The clearest guide/);
+  // Another favorite with the tag: the page has it after the next sync.
+  await lib('change', [...store.favorite(seed.keys.a2, NOW), ...store.tagItem(seed.keys.a2, seed.keys.weekend, true, NOW)]);
+  await until(page, () => /** @type {any} */ (window).seymour.library.sync().then(() => true));
+  await until(page, () => new Promise((r) => setTimeout(() => r(true), 300)));
+  for (let i = 0; i < 50 && !Buffer.from(listed()?.bytes ?? []).toString('utf8').includes('Choosing an eyepiece'); i += 1) await new Promise((r) => setTimeout(r, 100));
+  await viewer.reload({ waitUntil: 'networkidle' });
+  await viewer.waitForSelector('#items li:nth-child(2)');
+  // Stop sharing: the file goes, and the page says so.
+  await page.locator('button', { hasText: 'Shared as a page' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Stop sharing' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Sharing stopped")');
+  assert.equal(listed(), undefined, 'the file is gone');
+  await viewer.reload({ waitUntil: 'networkidle' });
+  await viewer.waitForSelector('#problem:not([hidden])');
+  assert.equal(await viewer.locator('#title').textContent(), 'This reading list isn’t here');
   assert.deepEqual(errors, []);
   await context.close();
 });
