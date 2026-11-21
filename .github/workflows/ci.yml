@@ -17,6 +17,11 @@ on:
     branches: [main]
     paths-ignore: ['**/*.md']
   workflow_dispatch:
+    inputs:
+      pattern:
+        description: Only the app's browser tests whose names match (the Engines job)
+        required: false
+        default: ''
   schedule:
     - cron: '17 7 * * 1' # Mondays, 7:17 UTC
 # Read-only: the checks only read the code. Actions are pinned to commits, with the
@@ -70,6 +75,7 @@ jobs:
         run: npx playwright-core install --with-deps ${{ matrix.engine }}
       - run: npm run build
       - name: The app's browser tests in ${{ matrix.engine }}
-        run: node --test app/frame.test.js
+        run: node --test ${PATTERN:+--test-name-pattern="$PATTERN"} app/frame.test.js
         env:
           SEYMOUR_ENGINE: ${{ matrix.engine }}
+          PATTERN: ${{ inputs.pattern }}

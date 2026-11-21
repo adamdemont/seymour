@@ -454,10 +454,13 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
     return route.abort();
   });
   const page = await context.newPage();
-  page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); });
-  page.on('pageerror', (/** @type {any} */ e) => errors.push(String(e)));
+  const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
+  page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
+  page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
   await page.goto(served.origin + path, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 }).catch((/** @type {any} */ e) => {
+    throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
+  });
   return { page, context, outside, errors };
 }
 
