@@ -2,6 +2,7 @@
 // lock (workers/library-v2.js, core/library-tab.js), so it never shares files with a tab
 // of the first build. Its named queries are db/v2/queries.js.
 
+import { signal } from '@preact/signals';
 import { Library } from '@core/library-tab.js';
 import { queryHook } from '@core/query-hook.js';
 import { QUERIES } from '@db/v2/queries.js';
@@ -12,5 +13,17 @@ export const library = typeof document !== 'undefined'
   ? new Library({ worker: workerUrl, name: 'seymour-library-v2' }).start()
   : /** @type {Library} */ (/** @type {unknown} */ (null));
 
+/**
+ * The queries that failed and haven't read since, by name: a screen whose query fails
+ * would otherwise just look empty. The frame says so above every screen (review,
+ * November 20).
+ */
+export const queryTrouble = signal(/** @type {Record<string, string>} */ ({}));
+const told = (/** @type {string} */ name, /** @type {string | null} */ message) => {
+  const next = { ...queryTrouble.value };
+  if (message) { next[name] = message; console.warn('Query', name, message); } else delete next[name];
+  queryTrouble.value = next;
+};
+
 /** A named query as a signal, re-run when a table it reads changes. */
-export const useQuery = queryHook(library, QUERIES);
+export const useQuery = queryHook(library, QUERIES, told);
