@@ -18,6 +18,7 @@ import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { download } from '../reading.js';
+import { ShareListButton } from '../ShareList.jsx';
 import { SavedRow, savedDone } from './Saved.jsx';
 import { dueWords, days } from '../tasks.js';
 
@@ -170,6 +171,7 @@ function TagScreen({ tagKey }) {
       <ScreenHead title={title} sub={sub} actions={(
         <>
           <button type="button" class="fr-btn" disabled={!rows.length} onClick={() => share(rows, title)}><Icon name="ext" />{t('frame.saved.share')}</button>
+          <ShareListButton from="tag" listKey={g.key} name={title} count={rows.length} />
           <ExportMenu rows={rows} title={title} file={`seymour-${g.name.replace(/[^\w-]+/g, '-').toLowerCase()}`} />
           <button type="button" class="fr-btn fr-btn--quiet" disabled={!rows.length} onClick={() => print()}>{t('frame.saved.print')}</button>
         </>
@@ -208,7 +210,7 @@ function CategoryScreen({ catKey }) {
   if (!c) return <div class="fr-screen"><Empty title={t('frame.saved.noSuchCategory')} text={t('frame.saved.noSuchTagText')}><a class="fr-btn" href={href('/saved')}>{t('frame.saved.backToSaved')}</a></Empty></div>;
   return (
     <div class="fr-screen fr-saved fr-saved-group">
-      <ScreenHead title={c.name} sub={t('frame.saved.categorySub', { n: rows.length })} actions={<ExportMenu rows={rows} title={c.name} file={`seymour-${c.name.replace(/[^\w-]+/g, '-').toLowerCase()}`} />} />
+      <ScreenHead title={c.name} sub={t('frame.saved.categorySub', { n: rows.length })} actions={<><ShareListButton from="cat" listKey={c.key} name={c.name} count={rows.length} /><ExportMenu rows={rows} title={c.name} file={`seymour-${c.name.replace(/[^\w-]+/g, '-').toLowerCase()}`} /></>} />
       {rows.length ? <BySection rows={rows} now={now} /> : <Empty title={t('frame.saved.noCategoryFavorites')} />}
     </div>
   );

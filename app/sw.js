@@ -57,9 +57,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  // The relay, the spikes, the policies, the beta page, the help pages and kept audio are not the app's own files.
+  // The relay, the spikes, the policies, the beta page, the help pages, a shared reading list's page and kept audio are not the app's own files.
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/offline/') || /^\/(0\d-[a-z-]+|spikes)(\/|$)/.test(url.pathname)) return;
-  if (/^\/(privacy|terms|beta)(\.html)?\/?$/.test(url.pathname) || /^\/help(\/|$)/.test(url.pathname) || url.pathname === '/legal.css') return;
+  if (/^\/(privacy|terms|beta|list)(\.html)?\/?$/.test(url.pathname) || /^\/help(\/|$)/.test(url.pathname) || url.pathname === '/legal.css' || url.pathname === '/list.js') return;
   // Every screen's address is the one page; its own files by their path.
   const isPage = req.mode === 'navigate' || req.destination === 'document';
   const path = isPage ? '/' : url.pathname;

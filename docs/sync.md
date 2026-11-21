@@ -62,6 +62,7 @@ Personal/
   media/<item key>.<ext>                         only if "Sync media files" is on (off by default)
   backups/Seymour backup <YYYY-MM-DD>.seymour    automatic backups (on by default: weekly, 4 kept), locked like the rest
   calendar/seymour-<tasks|events>.ics            calendar feeds that are on (never encrypted: calendar apps read them)
+  shared/list-<id>.json                          shared reading lists (never encrypted: seymourfeeds.com/list reads them)
 ```
 
 Syncing lists only `devices/`, `logs/` and `snapshots/`, so it never touches the rest.
@@ -70,7 +71,7 @@ whichever device syncs first once one is due (the synced setting `backup.newest`
 the last was, so other syncs don't ask the cloud); one a day at most, the oldest past Keep
 deleted. They're encrypted with the library's key when it has a passphrase, and setting
 or removing one locks or unlocks them to match. Removing Seymour's folder from the cloud
-removes them, and the calendar feeds, too.
+removes them, the calendar feeds and the shared reading lists too.
 
 - **A folder on this computer** (Chrome and Edge on computers) is a folder your own sync
   app carries to your other computers: Syncthing, or the desktop apps of Dropbox,

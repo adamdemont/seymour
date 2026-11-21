@@ -12,6 +12,15 @@ done, then here.
   each device allow notices, and holds the quiet hours, now shared by every notice and
   reminder. Notices with Seymour closed wait for an app of its own.
 
+## Share a reading list (November 21, 2026)
+
+- **Share a tag or a category as a page.** Share as a page, on a tag's or a category's
+  favorites in Saved, makes a plain page anyone with the link can open: titles, links and
+  where each is from, and your "Why I saved it" notes if you include them. It lives in
+  your own Google Drive, Dropbox or Box, updates after each sync, and Stop sharing ends
+  it. Elsewhere, Download the page gives you a file to send.
+- The privacy policy and terms say so, and now mention automatic backups too.
+
 ## Automatic backups (November 21, 2026)
 
 - **Your library backs itself up.** Once a cloud is connected, Seymour puts a backup of

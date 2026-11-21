@@ -440,3 +440,18 @@ test('automatic backups: made in backups/ when due, once a day at most, the olde
   assert.equal(c.ops.state('lastBackup'), null);
   c.close();
 }));
+
+test('shared reading lists: a list\'s file written to shared/ with a link where the cloud can make one, only list names, taken away on request; OneDrive says why not', () => withFakes(async (f) => {
+  const [a] = await signedIn(f, 'google', 1);
+  const text = JSON.stringify({ kind: 'seymour-list', version: 1, title: 'Reads', items: [] });
+  const r = await a.ops.sharedLists(a.place, { write: [{ name: 'list-0a1b2c.json', text }, { name: '../library.json', text }], share: true });
+  assert.equal(r.applied, true, JSON.stringify(r.error));
+  assert.deepEqual(Object.keys(r.links), ['list-0a1b2c.json']);
+  assert.equal(new TextDecoder().decode(await a.place.library('Personal').read('shared/list-0a1b2c.json')), text);
+  assert.equal((await a.ops.sharedLists(a.place, { remove: ['list-0a1b2c.json'] })).applied, true);
+  await assert.rejects(a.place.library('Personal').read('shared/list-0a1b2c.json'));
+  a.close();
+  const [o] = await signedIn(f, 'microsoft', 1);
+  assert.equal((await o.ops.sharedLists(o.place, { write: [{ name: 'list-1.json', text }], share: true })).error?.code, 'unsupported');
+  o.close();
+}));
