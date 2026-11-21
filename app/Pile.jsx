@@ -126,6 +126,7 @@ function Pile({ section }) {
   };
 
   const count = (/** @type {Step['did']} */ d) => steps.filter((s) => s.did === d).length;
+  const view = !list ? null : !total ? 'empty' : done ? 'done' : 'card';
   const meta = x ? [x.sourceName, when(x.publishedAt, now), x.duration ? minutesWords(Math.round(x.duration / 60)) : x.words ? minutesWords(Math.max(1, Math.round(x.words / 230))) : '',
     x.replies != null ? t('frame.pile.replies', { n: x.replies }) : ''].filter(Boolean).join(' · ') : '';
   return (
@@ -135,9 +136,8 @@ function Pile({ section }) {
         <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
       </div>
       <div class="fr-sheet__body">
-        {!list ? null : !total ? (
-          <p class="fr-sheet__lead" role="status">{t('frame.pile.empty')}</p>
-        ) : done ? (
+        {view === 'empty' && <p class="fr-sheet__lead" role="status">{t('frame.pile.empty')}</p>}
+        {view === 'done' && (
           <div role="status">
             <p class="fr-sheet__lead">{t('frame.pile.done')}</p>
             <p>{t('frame.pile.summary', { read: count('read'), kept: count('keep'), skipped: count('skip') })}</p>
@@ -146,7 +146,8 @@ function Pile({ section }) {
               {steps.length > 0 && <button type="button" class="fr-btn fr-btn--quiet" onClick={undo}>{t('frame.pile.undo')}</button>}
             </div>
           </div>
-        ) : (
+        )}
+        {view === 'card' && (
           <>
             <div class="fr-pile__top">
               <span class="fr-pile__count" aria-live="polite">{t('frame.pile.at', { n: at + 1, of: total })}</span>
