@@ -21,6 +21,11 @@ import { formatDate } from '@core/time.js';
 import { firstDayOfWeek } from '@core/catalog.js';
 import { clock } from '../player.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote } from '../Since.jsx';
+import { newClass } from '../since.js';
+
+/** When something arrived in the library (New since you were last here). @param {any} x */
+const arrived = (x) => x.arrivedAt;
 
 const MORE = 300;
 const VIEWS = ['table', 'agenda', 'week', 'month', 'cards', 'year'];
@@ -126,7 +131,7 @@ function EventTable({ rows, now, clashes }) {
         </thead>
         <tbody>
           {rows.map((e) => (
-            <tr key={dateKey(e)} class={e.status === 'Canceled' ? 'is-read fr-event--off' : undefined}>
+            <tr key={dateKey(e)} class={`${e.status === 'Canceled' ? 'is-read fr-event--off' : ''}${newClass('events', e.arrivedAt)}` || undefined}>
               <th scope="row" class="fr-table__title"><EventBadges e={e} clash={clashes.has(dateKey(e))} /><TitleLink e={e} /></th>
               {shown.map(([id]) => <Fragmentless key={id}>{cell(e, id)}</Fragmentless>)}
             </tr>
@@ -151,7 +156,7 @@ function Agenda({ rows, now, clashes }) {
           <h2 class="fr-label fr-agenda__head" id={`day-${day}`}>{dayWords(day, now)} <span class="fr-muted">{countdown({ startsAt: day, allDay: false, endsAt: day + DAY - 1 }, now)}</span></h2>
           <ul class="fr-rows">
             {list.map((e) => (
-              <li key={dateKey(e)} class={`fr-rows__row fr-event ${e.status === 'Canceled' ? 'is-read fr-event--off' : ''}`}>
+              <li key={dateKey(e)} class={`fr-rows__row fr-event ${e.status === 'Canceled' ? 'is-read fr-event--off' : ''}${newClass('events', e.arrivedAt)}`}>
                 <span class="fr-event__time fr-num">{timeWords(e)}</span>
                 <div class="fr-rows__body">
                   <p class="fr-rows__title"><EventBadges e={e} clash={clashes.has(dateKey(e))} /><TitleLink e={e} /></p>
@@ -262,6 +267,7 @@ export function EventsScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="events" name={cat.name} />
+      <SinceNote section="events" rows={rows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

@@ -19,6 +19,11 @@ import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote } from '../Since.jsx';
+import { newClass } from '../since.js';
+
+/** When something arrived in the library (New since you were last here). @param {any} x */
+const arrived = (x) => x.arrivedAt;
 
 const MORE = 200;
 const VIEWS = ['table', 'list', 'forum'];
@@ -153,7 +158,7 @@ function ThreadTable({ rows, now }) {
           {rows.map((x) => {
             if (x.mutedBy) return <tr key={x.key} class="fr-art-folded-row"><td colSpan={shown.length + 1}><Folded x={x} as="div" /></td></tr>;
             return (
-            <tr key={x.key} class={x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}>
+            <tr key={x.key} class={`${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`}>
               <th scope="row" class="fr-table__title"><ThreadBadges x={x} /><TitleLink x={x} /></th>
               {shown.map(([id]) => <Cell key={id}>{cell(x, id)}</Cell>)}
             </tr>
@@ -175,7 +180,7 @@ function ThreadList({ rows, now, forum = true }) {
       {rows.map((x) => {
         if (x.mutedBy) return <Folded key={x.key} x={x} />;
         return (
-        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}`}>
+        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`}>
           <div class="fr-rows__body">
             <p class="fr-rows__title"><ThreadBadges x={x} /><TitleLink x={x} /></p>
             <p class="fr-rows__meta">
@@ -311,6 +316,7 @@ export function ForumsScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="forums" name={cat.name} />
+      <SinceNote section="forums" rows={rows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

@@ -982,6 +982,42 @@ test('the keys: a number and g then a letter go to sections, ? opens help for th
   await context.close();
 });
 
+test('New since you were last here: leaving Articles notes the time; what arrived since is counted, marked and lined off, and Jump goes to the line; back again, nothing is new', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  await lib('change', seed.changes);
+  await page.waitForSelector('.fr-art-table tbody tr');
+  assert.equal(await page.locator('.is-new').count(), 0, 'a first visit marks nothing');
+  // Leave, two articles arrive, come back.
+  await page.locator('.fr-panel a', { hasText: 'Home' }).first().click();
+  await page.waitForFunction(() => location.pathname === '/home');
+  await page.waitForTimeout(300);
+  const later = Date.now() + 5;
+  const fresh = await Promise.all([1, 2].map((n) => store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: `new${n}`, title: `Fresh ${n}`, publishedAt: later + n }, later)));
+  await lib('change', fresh.map((x) => x.change));
+  await page.locator('.fr-panel a[data-section="articles"]').click();
+  await page.waitForSelector('.fr-since-note');
+  assert.match(await page.locator('.fr-since-note').innerText(), /^2 new since you were last here, .+\.\s*Jump to where I left off$/);
+  assert.deepEqual(await page.locator('.fr-art-table tbody tr.is-new th a').allInnerTexts(), ['Fresh 2', 'Fresh 1']);
+  // The line comes right after the new ones.
+  assert.equal(await page.evaluate(() => document.querySelector('.fr-art-table tbody tr.fr-since-line')?.previousElementSibling?.textContent?.includes('Fresh 1')), true);
+  await page.locator('.fr-since-note button', { hasText: 'Jump to where I left off' }).click();
+  // In rows too, with the same line.
+  await page.locator('.fr-art-views [role="radio"][aria-label="Rows"]').click();
+  await page.waitForSelector('.fr-art-rows li.fr-since-line');
+  assert.equal(await page.locator('.fr-art-rows li.is-new').count(), 2);
+  // Reading one keeps the visit's marks; leaving and coming back clears them.
+  await page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
+  await page.locator('.fr-panel a[data-section="articles"]').click();
+  await page.waitForSelector('.fr-art-rows li');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.is-new').count(), 0);
+  assert.equal(await page.locator('.fr-since-note').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Articles: unread newest first as a table, then rows; search, favorites, a source, sorting, Mark all as read and Undo', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

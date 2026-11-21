@@ -27,6 +27,13 @@ import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { refreshEventDates } from '../event-dates.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote, SinceLine, withLine } from '../Since.jsx';
+import { newClass, lineAt } from '../since.js';
+
+/** When something arrived in the library (New since you were last here). @param {any} x */
+const arrived = (x) => x.arrivedAt;
+/** Whether the list runs newest first, where the line belongs. */
+const newestFirst = () => filters.value.sort === 'published' && !filters.value.asc;
 
 const MORE = 200;
 const VIEWS = ['grid', 'table', 'list', 'channel'];
@@ -88,8 +95,8 @@ function QueueButton({ v }) {
 function VideoGrid({ rows, now }) {
   return (
     <ul class="fr-vgrid">
-      {rows.map((v) => (
-        <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}`}>
+      {withLine(rows, newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" />, (v) => (
+        <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`}>
           <Thumb v={v} />
           <div class="fr-vcard__body">
             <p class="fr-vcard__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
@@ -123,8 +130,8 @@ function VideoTable({ rows, now }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((v) => (
-            <tr key={v.key} class={v.readAt ? 'is-read' : 'is-unread'}>
+          {withLine(rows, newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" cols={COLUMNS.length + 1} />, (v) => (
+            <tr key={v.key} class={`${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`}>
               <th scope="row" class="fr-table__title fr-art__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></th>
               <td>{v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}</td>
               <td class="fr-muted"><time dateTime={new Date(v.publishedAt).toISOString()} title={exact(v.publishedAt)}>{when(v.publishedAt, now)}</time></td>
@@ -142,8 +149,8 @@ function VideoTable({ rows, now }) {
 function VideoList({ rows, now, channel = true }) {
   return (
     <ul class="fr-rows fr-vlist">
-      {rows.map((v) => (
-        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}`}>
+      {withLine(rows, channel && newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" />, (v) => (
+        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`}>
           <Thumb v={v} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
@@ -225,6 +232,7 @@ export function VideosScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="videos" name={cat.name} />
+      <SinceNote section="videos" rows={rows} arrived={arrived} />
       <WatchSwitch on="channels" />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">

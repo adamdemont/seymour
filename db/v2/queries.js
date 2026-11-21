@@ -598,7 +598,7 @@ export const QUERIES = {
         WHERE i.Section = 'Podcasts' AND NOT i.InTrash AND (?1 = 0 OR i.IsUnread OR i.Key IN (SELECT value FROM json_each(?6)))
           AND (?2 = 0 OR (i.Progress > 0 AND i.ReadAt IS NULL)) AND (?3 IS NULL OR s.Key = ?3)
           AND (?4 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?4)) AND (?7 = 0 OR i.IsOpenFavorite OR (?7 = 2 AND i.IsFavorite))`;
-      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+      return `SELECT i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
           i.Progress AS progress, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, s.Key AS sourceKey, s.Name AS sourceName,
           coalesce(b.ImageURL, s.ImageURL) AS imageUrl, e.DurationSeconds AS duration, e.Season AS season, e.Number AS number,
           e.ChaptersURL IS NOT NULL AS hasChapters, e.TranscriptURL IS NOT NULL AS hasTranscript, e.IsExplicit AS explicit,
@@ -641,7 +641,7 @@ export const QUERIES = {
   'events.list': {
     sql: (p) => {
       const dir = p.asc === false ? 'DESC' : 'ASC';
-      return `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
+      return `SELECT i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
           e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
           e.Status AS status, e.PreviousStartsAt AS previousStartsAt, e.Recurrence IS NOT NULL AS repeats, e.Going AS going, e.Ticket AS ticket,
           e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
@@ -810,7 +810,7 @@ export const QUERIES = {
           -- The same post on two networks you follow shows once, from the first, "also on" the other.
           AND NOT EXISTS (SELECT 1 FROM Items o JOIN PostDetails od ON od.ItemID = o.ID WHERE o.Section = 'Social' AND NOT o.InTrash AND o.ID < i.ID
             AND i.StoryHash IS NOT NULL AND o.StoryHash = i.StoryHash AND od.Network <> d.Network)`;
-      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
+      return `SELECT i.ID AS id, i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, i.Author AS author, i.URL AS url, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ChangedAt AS changedAt,
           i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.IsSensitive AS sensitive, b.Content AS content, b.Summary AS summary, b.Media AS media, b.Language AS language,
           s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform, json_extract(s.Options, '$.cap') AS cap,
           d.Network AS network, d.Account AS account, d.BoostedBy AS boostedBy, d.Conversation AS conversation, d.Boosts AS boosts, d.Likes AS likes, d.Replies AS replies,
@@ -876,7 +876,7 @@ export const QUERIES = {
       const followedFirst = !p.sort || p.sort === 'activity' || p.sort === 'new' ? '(t.FollowedAt IS NOT NULL) DESC, ' : '';
       // Replies on each of the last seven days, oldest first, from the posts this device read (the Activity column).
       const days = Array.from({ length: 7 }, (_, n) => `count(CASE WHEN p.PostedAt >= ?12 - ${(7 - n) * DAY} AND p.PostedAt < ?12 - ${(6 - n) * DAY} THEN 1 END)`).join(', ');
-      return `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+      return `SELECT i.ID AS id, i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, i.Author AS author, i.URL AS url, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
           i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.MutedAt AS mutedAt, s.Key AS sourceKey, s.Name AS sourceName, s.Platform AS platform,
           (SELECT json_array(${days}) FROM ThreadPosts p WHERE p.ItemID = i.ID AND NOT p.IsOriginal AND p.PostedAt >= ?12 - ${7 * DAY}) AS activity,
           (SELECT group_concat(coalesce(os.Name, 'you'), ', ') FROM Items o JOIN ItemBodies ob ON ob.ItemID = o.ID LEFT JOIN Sources os ON os.ID = o.SourceID
@@ -1786,7 +1786,7 @@ export const QUERIES = {
   'videos.list': {
     sql: (p) => {
       const dir = p.asc ? 'ASC' : 'DESC';
-      return `SELECT i.Key AS key, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
+      return `SELECT i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, i.Author AS author, i.Kind AS kind, i.PublishedAt AS publishedAt, i.ReadAt AS readAt,
           i.Progress AS progress, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, s.Key AS sourceKey, s.Name AS sourceName,
           b.ImageURL AS imageUrl, v.Platform AS platform, v.VideoID AS videoId, v.DurationSeconds AS duration, v.StartsAt AS startsAt,
           EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued, count(*) OVER () AS shown

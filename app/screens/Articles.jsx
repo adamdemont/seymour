@@ -22,6 +22,11 @@ import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
 import { ArticleStats, statsOpen } from '../ArticleStats.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
+import { SinceNote, SinceLine, withLine } from '../Since.jsx';
+import { newClass, lineAt } from '../since.js';
+
+/** When an article arrived in the library (New since you were last here). @param {any} a */
+const arrived = (a) => a.fetchedAt;
 
 const MORE = 200;
 /** Every column the table can show after Title (modules/articles.md, Table), in order, and which way each sorts first. */
@@ -100,8 +105,8 @@ function Cell({ a, col, now }) {
   }
 }
 
-/** @param {{ rows: any[], now: number }} props */
-function ArticleTable({ rows, now }) {
+/** @param {{ rows: any[], now: number, line?: number }} props */
+function ArticleTable({ rows, now, line = -1 }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('articles.columns'));
   const shownCols = COLUMNS.filter(([id]) => cols.includes(id));
@@ -124,10 +129,10 @@ function ArticleTable({ rows, now }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((a) => {
+          {withLine(rows, line, <SinceLine key="fr-since" section="articles" cols={shownCols.length + 1} />, (a) => {
             if (a.mutedBy) return <tr key={a.key} class="fr-art-folded-row"><td colSpan={shownCols.length + 1}><Folded a={a} as="div" /></td></tr>;
             return (
-            <tr key={a.key} class={a.readAt ? 'is-read' : 'is-unread'}>
+            <tr key={a.key} class={`${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`}>
               <th scope="row" class="fr-table__title fr-art__title">
                 <Badge a={a} />
                 <a href={href(articlePath(a.key))}>{a.title}</a>
@@ -185,14 +190,14 @@ function ColumnsMenu() {
   );
 }
 
-/** @param {{ rows: any[], now: number }} props */
-function ArticleRows({ rows, now }) {
+/** @param {{ rows: any[], now: number, line?: number }} props */
+function ArticleRows({ rows, now, line = -1 }) {
   return (
     <ul class="fr-rows fr-art-rows">
-      {rows.map((a) => {
+      {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}`}>
+          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`}>
             <div class="fr-rows__body">
               <h2 class="fr-rows__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
               {a.excerpt && <p class="fr-art__excerpt">{a.excerpt}</p>}
@@ -238,14 +243,14 @@ function Picture({ a, big = false }) {
   return <img class={`fr-art-card__img ${big ? 'fr-art-card__img--big' : ''}`} src={a.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />;
 }
 
-/** @param {{ rows: any[], now: number }} props */
-function ArticleCards({ rows, now }) {
+/** @param {{ rows: any[], now: number, line?: number }} props */
+function ArticleCards({ rows, now, line = -1 }) {
   return (
     <ul class="fr-art-cards">
-      {rows.map((a) => {
+      {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}`}>
+        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`}>
           <Picture a={a} />
           <div class="fr-art-card__body">
             <h2 class="fr-art-card__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
@@ -259,7 +264,7 @@ function ArticleCards({ rows, now }) {
   );
 }
 
-/** The newest as a lead, the rest in a grid beneath. @param {{ rows: any[], now: number }} props */
+/** The newest as a lead, the rest in a grid beneath. @param {{ rows: any[], now: number, line?: number }} props */
 function ArticleMagazine({ rows, now }) {
   const at = rows.findIndex((r) => !r.mutedBy);
   if (at === -1) return <ArticleCards rows={rows} now={now} />;
@@ -267,7 +272,7 @@ function ArticleMagazine({ rows, now }) {
   const rest = rows.filter((_, i) => i !== at);
   return (
     <div class="fr-art-mag">
-      <article class={`fr-art-card fr-art-card--lead ${lead.readAt ? 'is-read' : 'is-unread'}`}>
+      <article class={`fr-art-card fr-art-card--lead ${lead.readAt ? 'is-read' : 'is-unread'}${newClass('articles', lead.fetchedAt)}`}>
         <Picture a={lead} big />
         <div class="fr-art-card__body">
           <h2 class="fr-art-card__title fr-art-card__title--lead"><Badge a={lead} /><a href={href(articlePath(lead.key))}>{lead.title}</a><Fav a={lead} /></h2>
@@ -283,9 +288,9 @@ function ArticleMagazine({ rows, now }) {
 /**
  * Each article's opening, one after another, to read down the page. Scrolling past one
  * marks it read: only this view does (modules/articles.md, Checks).
- * @param {{ rows: any[], now: number }} props
+ * @param {{ rows: any[], now: number, line?: number }} props
  */
-function ArticleDigest({ rows, now }) {
+function ArticleDigest({ rows, now, line = -1 }) {
   const ref = useRef(/** @type {HTMLDivElement | null} */ (null));
   useEffect(() => {
     const box = ref.current;
@@ -307,10 +312,10 @@ function ArticleDigest({ rows, now }) {
   }, [rows]);
   return (
     <div class="fr-art-digest" ref={ref}>
-      {rows.map((a) => {
+      {withLine(rows, line, <SinceLine key="fr-since" section="articles" as="div" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} as="div" />;
         return (
-        <article key={a.key} class={`fr-art-dig ${a.readAt ? 'is-read' : 'is-unread'}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} aria-labelledby={`dig-${a.key}`}>
+        <article key={a.key} class={`fr-art-dig ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} aria-labelledby={`dig-${a.key}`}>
           <Meta a={a} now={now} />
           <h2 class="fr-art-dig__title" id={`dig-${a.key}`}><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
           {a.excerpt && <p class="fr-art-dig__text">{a.excerpt}</p>}
@@ -327,8 +332,8 @@ function ArticleDigest({ rows, now }) {
   );
 }
 
-/** The list on the left, the article you pick on the right. @param {{ rows: any[], now: number }} props */
-function ArticleSplit({ rows, now }) {
+/** The list on the left, the article you pick on the right. @param {{ rows: any[], now: number, line?: number }} props */
+function ArticleSplit({ rows, now, line = -1 }) {
   const pick = splitPick.value;
   const setPick = (/** @type {string} */ k) => { splitPick.value = k; };
   const pane = useRef(/** @type {HTMLDivElement | null} */ (null));
@@ -337,10 +342,10 @@ function ArticleSplit({ rows, now }) {
   return (
     <div class="fr-art-split">
       <ul class="fr-rows fr-art-split__list" aria-label={t('frame.section.articles')}>
-        {rows.map((a) => {
+        {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
           if (a.mutedBy) return <Folded key={a.key} a={a} />;
           return (
-          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'} ${a.key === current ? 'is-current' : ''}`}>
+          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'} ${a.key === current ? 'is-current' : ''}${newClass('articles', a.fetchedAt)}`}>
             <div class="fr-rows__body">
               <h2 class="fr-rows__title">
                 <Badge a={a} />
@@ -360,15 +365,15 @@ function ArticleSplit({ rows, now }) {
   );
 }
 
-/** @param {{ view: string, rows: any[], now: number }} props */
-function View({ view, rows, now }) {
+/** @param {{ view: string, rows: any[], now: number, line: number }} props */
+function View({ view, rows, now, line }) {
   switch (view) {
-    case 'table': return <ArticleTable rows={rows} now={now} />;
-    case 'cards': return <ArticleCards rows={rows} now={now} />;
-    case 'reader': return <ArticleSplit rows={rows} now={now} />;
+    case 'table': return <ArticleTable rows={rows} now={now} line={line} />;
+    case 'cards': return <ArticleCards rows={rows} now={now} line={line} />;
+    case 'reader': return <ArticleSplit rows={rows} now={now} line={line} />;
     case 'magazine': return <ArticleMagazine rows={rows} now={now} />;
-    case 'digest': return <ArticleDigest rows={rows} now={now} />;
-    default: return <ArticleRows rows={rows} now={now} />;
+    case 'digest': return <ArticleDigest rows={rows} now={now} line={line} />;
+    default: return <ArticleRows rows={rows} now={now} line={line} />;
   }
 }
 
@@ -466,6 +471,7 @@ export function ArticlesScreen() {
         </>}
       />
       <CategoryChip section="articles" name={cat.name} />
+      <SinceNote section="articles" rows={shownRows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
@@ -530,7 +536,7 @@ export function ArticlesScreen() {
           <button type="button" class="fr-link fr-budget__off" onClick={() => { budget.value = 0; }}>{t('frame.budget.off')}</button>
         </p>
       )}
-      {shownRows.length > 0 && <View view={view} rows={shownRows} now={now} />}
+      {shownRows.length > 0 && <View view={view} rows={shownRows} now={now} line={f.sort === 'published' && !f.asc ? lineAt('articles', shownRows, arrived) : -1} />}
       {Boolean(more) && !budget.value && (
         <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>
       )}
