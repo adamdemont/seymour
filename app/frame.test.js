@@ -562,6 +562,44 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   await context.close();
 });
 
+test('A category, a tag and Unfiled: everything filed there from every section, each section\'s count opening it; the ? sheet describes them', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home', { bypassCSP: true }); // for the accessibility check
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  // From the panel's Taxonomy tab: a category takes in its subcategory's items.
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-panel .fr-tabpanel a.fr-entry', { hasText: 'Hobbies' }).first().click();
+  await page.waitForSelector('.fr-taxonomy .fr-rows__row');
+  assert.equal(await page.locator('#fr-title').innerText(), 'Hobbies');
+  assert.equal(await page.locator('.fr-head__sub').innerText(), '2 items, 2 unread');
+  assert.deepEqual(await entries(page, '.fr-taxonomy__section'), ['Articles 2 items · 2 unread Open in Articles']);
+  assert.equal(await page.locator('.fr-taxonomy .fr-rows__row').count(), 2);
+  assert.equal(await page.locator('.fr-soon').count(), 0);
+  // ? says what this screen is, not that it's being built.
+  await page.keyboard.press('?');
+  await page.waitForSelector('dialog[open] #fr-help-title');
+  assert.match(await page.locator('dialog[open]').innerText(), /Everything filed under this category and its subcategories/);
+  await page.keyboard.press('Escape');
+  // Its section's count opens Articles kept to the category.
+  await page.locator('.fr-taxonomy__section a', { hasText: 'Open in Articles' }).click();
+  await page.waitForURL(/\/articles\?cat=/);
+  // A tag, and Unfiled.
+  await page.goto(`${new URL(page.url()).origin}/tag/${encodeURIComponent(seed.keys.weekend)}`);
+  await page.waitForSelector('.fr-taxonomy .fr-rows__row');
+  assert.equal(await page.locator('#fr-title').innerText(), '#weekend');
+  assert.equal(await page.locator('.fr-taxonomy .fr-rows__row').count(), 1);
+  await page.goto(`${new URL(page.url()).origin}/unfiled`);
+  await page.waitForSelector('.fr-taxonomy .fr-rows__row');
+  assert.equal(await page.locator('#fr-title').innerText(), 'Unfiled');
+  assert.equal(await page.locator('.fr-taxonomy .fr-rows__row').count(), 1);
+  assert.deepEqual(await axeFinds(page, 'Unfiled'), []);
+  // A row opens the item.
+  await page.locator('.fr-taxonomy a.fr-rows__title').first().click();
+  await page.waitForURL(/\/item\//);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the content sections move by keyboard and stay moved; the panel collapses and stays collapsed', { skip }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-panel a[data-section="articles"]').focus();
