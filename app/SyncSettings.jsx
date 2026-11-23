@@ -470,15 +470,20 @@ function ConnectSheet() {
   );
 }
 
-/** A second device's library arriving: ready once its first sync is done; search builds after. */
+/**
+ * A second device's library arriving: ready once its first sync is done; search builds
+ * after, and is ticked off once it's whole (November 23: it never was, so the sheet looked
+ * stuck), at once when there was nothing to build.
+ */
 function Arriving() {
   const s = useSync();
   const ready = s.connected && s.syncedAt > 0;
+  const searched = ready && !s.searchBuilding;
   return (
     <>
       <ol class="fr-steps" aria-live="polite">
         <li class={ready ? 'is-done' : 'is-now'}>{ready ? <Icon name="check" /> : <span class="fr-steps__dot" />}<span>{t(ready ? 'frame.sync.arrived' : 'frame.sync.arriving')}</span></li>
-        <li class={ready ? 'is-now' : ''}><span class="fr-steps__dot" /><span>{t('frame.sync.searchBuilds')}</span></li>
+        <li class={searched ? 'is-done' : ready ? 'is-now' : ''}>{searched ? <Icon name="check" /> : <span class="fr-steps__dot" />}<span>{t(searched ? 'frame.sync.searchBuilt' : 'frame.sync.searchBuilds')}</span></li>
       </ol>
       <p class="fr-hint">{t('frame.sync.whenSyncs')}</p>
       <div class="fr-toolbar"><button type="button" class="fr-btn fr-btn--primary" onClick={() => { connectSheet.value = null; }}>{t('frame.add.close')}</button></div>

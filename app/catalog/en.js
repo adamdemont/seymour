@@ -2650,6 +2650,7 @@ export default {
   'frame.sync.arriving': 'Bringing your library to this device…',
   'frame.sync.arrived': 'Ready to read: everything opens now',
   'frame.sync.searchBuilds': 'Search builds in the background, about a minute',
+  'frame.sync.searchBuilt': 'Search is ready',
   'frame.sync.whenSyncs': 'From now on this device syncs within a minute of any change, when Seymour opens, and when the connection comes back.',
   'frame.sync.return.other-tab': 'That sign-in was started in another tab or window. Start again here.',
   'frame.sync.return.stale': 'That sign-in took too long. Start again.',
