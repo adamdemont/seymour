@@ -315,7 +315,7 @@ export function ForumsScreen() {
       <ScreenHead title={titleWith('forums', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'forums'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
-        <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
+        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="forums" name={cat.name} />
       <SinceNote section="forums" rows={rows} arrived={arrived} />

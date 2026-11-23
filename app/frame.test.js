@@ -1023,6 +1023,20 @@ test('A back catalog in Podcasts: keep the newest few from each show and mark th
   await context.close();
 });
 
+test('On a phone, the header\'s + is the section\'s own Add, and the screen\'s head leaves out its Add button', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
+  assert.equal(await page.locator('.fr-head .fr-head-add').isVisible(), false);
+  await page.locator('.fr-header button[aria-label="Add"]').click();
+  await page.waitForSelector('dialog[open] .fr-option:has-text("Follow a show")');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-header button[aria-label="Add"]').click();
+  await page.waitForSelector('dialog[open] h2:has-text("Add")');
+  assert.equal(await page.locator('dialog[open] .fr-option').count(), 0, 'from Home, the main Add');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
