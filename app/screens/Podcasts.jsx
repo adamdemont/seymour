@@ -215,7 +215,7 @@ export function PodcastsScreen() {
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'podcasts'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
-        <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+        <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="podcasts" />}

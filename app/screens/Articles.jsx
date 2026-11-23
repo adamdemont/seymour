@@ -483,7 +483,7 @@ export function ArticlesScreen() {
           <BudgetMenu />
           {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'articles'; }}>{t('frame.pileOpen')}</button>}
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>
         </>}
       />

@@ -1258,3 +1258,9 @@ img.is-broken { visibility: hidden; }
 /* A back catalog (November 23; app/Backlog.jsx). */
 .fr-backlog { margin: 0 0 12px; gap: 4px; }
 .fr-backlog__keep { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+
+/* Polish pass (November 23): on a phone the header's + is a section's Add, so the screen's
+   own Add button gives its room to the rest of the head. */
+@media (max-width: 599px) {
+  .fr-head-add { display: none; }
+}
