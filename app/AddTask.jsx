@@ -28,19 +28,22 @@ export async function addTaskFrom(item, more = {}) {
 
 /**
  * The button on an item's page: Add Task, or its task's status with Add another.
- * @param {{ item: { key: string } & Parameters<typeof taskFor>[0] }} props
+ * @param {{ item: { key: string } & Parameters<typeof taskFor>[0], short?: boolean }} props
  */
-export function AddTaskButton({ item }) {
+export function AddTaskButton({ item, short = false }) {
   const tasks = /** @type {any[]} */ (useQuery('tasks.fromItem', { key: item.key }).result.value ?? []);
+  // short: in the reader's bar, the words are only for a screen reader on a phone (polish pass, November 23).
+  /** @param {string} text */
+  const words = (text) => { if (!short) return text; return <span class="fr-reader__label">{text}</span>; };
   if (!tasks.length) {
-    return <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFrom(item)}><Icon name="tasks" />{t('frame.thread.addTask')}</button>;
+    return <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFrom(item)}><Icon name="tasks" />{words(t('frame.thread.addTask'))}</button>;
   }
   const first = tasks[0];
   return (
     <span class="fr-addtask">
       <a class="fr-btn fr-btn--quiet" href={href(taskPath(first.key))}><Icon name={isDone(first) ? 'check' : 'tasks'} />
-        {t('frame.addTask.status', { status: t(`frame.tasks.status.${first.status}`), n: tasks.length })}</a>
-      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFrom(item)}>{t('frame.addTask.another')}</button>
+        {words(t('frame.addTask.status', { status: t(`frame.tasks.status.${first.status}`), n: tasks.length }))}</a>
+      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => addTaskFrom(item)}>{short && <Icon name="plus" />}{words(t('frame.addTask.another'))}</button>
     </span>
   );
 }

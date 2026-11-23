@@ -12,10 +12,10 @@ import { fetchText } from './checker.js';
 
 /** How many posts one read asks for. */
 const PAGE = 40;
-/** The fediverse server a Threads account sharing there is asked of: the largest, which hears most of them. */
+/** The fediverse server a Threads account sharing there is asked of: the largest, which hears most of them. The privacy policy names it. */
 export const THREADS_VIA = 'mastodon.social';
-/** The public relays a Nostr account's notes are asked of, two at once. */
-export const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
+/** The public relays a Nostr account's notes are asked of, both at once. The privacy policy names each (app/legal.test.js). */
+export const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol'];
 const RELAY_WAIT_MS = 8000;
 
 /** @typedef {{ ok: true, status: number, feed: { title: string | null, link: string | null, items: any[] } } | { ok: false, code: string, reason?: string, status?: number }} Read */
@@ -86,7 +86,7 @@ export function askRelay(relay, pubkey, wait = RELAY_WAIT_MS) {
 
 /** @param {string} pubkey */
 async function nostrNotes(pubkey) {
-  const answers = await Promise.all(RELAYS.slice(0, 2).map((r) => askRelay(r, pubkey)));
+  const answers = await Promise.all(RELAYS.map((r) => askRelay(r, pubkey)));
   const events = new Map(answers.flat().filter((e) => typeof e?.id === 'string').map((e) => [e.id, e]));
   if (!events.size) return /** @type {Read} */ ({ ok: false, code: 'feed.unreachable', reason: 'no relay answered' });
   const profiles = [...events.values()].filter((e) => e.kind === 0).sort((a, b) => b.created_at - a.created_at);

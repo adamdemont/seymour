@@ -246,11 +246,11 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
             </>
           )}
         </div>
-        <div class="fr-toolbar">
+        <div class="fr-toolbar fr-reader__tools">
           <button type="button" class={`fr-btn fr-btn--quiet ${aa ? 'is-on' : ''}`} aria-expanded={aa} aria-controls="fr-aa" onClick={() => setAa(!aa)}><span aria-hidden="true">{t('frame.reading.mark')}</span><span class="sy-visually-hidden">{t('frame.reading.aa')}</span></button>
           <FavoriteBar x={a} reader onFavorite={favorite} />
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
-          <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} />
+          <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} short />
           <WriteAboutButton item={{ key: a.key, title: a.title }} within={() => textRef.current} short />
           {canSpeak && <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={listening} onClick={listen}><Icon name="speaker" /><span class="fr-reader__label">{listening ? t('frame.reader.stop') : t('frame.reader.listen')}</span></button>}
           {a.url && <a class="fr-btn fr-btn--quiet" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" /><span class="fr-reader__label">{t('frame.reader.open')}</span></a>}
