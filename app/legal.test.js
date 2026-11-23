@@ -6,6 +6,16 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const page = (/** @type {string} */ name) => readFileSync(new URL(`./public/${name}.html`, import.meta.url), 'utf8');
 
+test('the policy names the servers the page asks straight from the device for Nostr and Threads', () => {
+  const policy = page('privacy');
+  const reader = readFileSync(new URL('./social-reader.js', import.meta.url), 'utf8');
+  const relays = [...(reader.match(/export const RELAYS = \[([^\]]+)\]/)?.[1] ?? '').matchAll(/'wss:\/\/([^']+)'/g)].map((m) => m[1]);
+  assert.ok(relays.length >= 1, 'the Nostr relays are found');
+  for (const host of relays) assert.ok(policy.includes(host), `the policy names the Nostr relay ${host}`);
+  const threads = reader.match(/export const THREADS_VIA = '([^']+)'/)?.[1];
+  assert.ok(threads && policy.includes(`${threads} for a Threads account`), `the policy names ${threads} for Threads`);
+});
+
 // The check that the policy names every outside service on the Connections screen comes
 // back with that screen (Settings, Connections), which lists them again.
 

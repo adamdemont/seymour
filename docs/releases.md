@@ -4,6 +4,19 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Tidier on a phone, and the privacy policy brought up to date (November 23, 2026)
+
+- **The + at the top adds to the section you're in.** On a phone, in Articles, Podcasts or
+  any section, the + in the header opens that section's own Add, and the section's own
+  Add button no longer takes room under it.
+- **Every reader tool fits.** On a phone, Write, Listen and Open had run off the edge of
+  the reader. Add Task now shows as an icon there, like Unread and Listen, and if a
+  narrow phone still can't show them all, the row scrolls across.
+- **The privacy policy names two more servers.** It now lists the Nostr relays
+  (relay.damus.io and nos.lol) that a Nostr account's notes are asked of, straight from
+  your device, and says that a Threads account is read through mastodon.social. Both
+  already happened; the policy hadn't said so.
+
 ## Back catalogs, and a quicker Home on a big library (November 23, 2026)
 
 - **Clear out a back catalog.** When Podcasts or Videos holds hundreds of older episodes
