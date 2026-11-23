@@ -38,6 +38,8 @@ export const SETTINGS = [
   { key: 'reading.width', group: 'reading', kind: 'seg', fallback: 'medium', device: true, options: ['narrow', 'medium', 'wide'] },
   { key: 'reading.font', group: 'reading', kind: 'seg', fallback: 'serif', device: true, options: ['serif', 'sans'] },
   { key: 'reading.spacing', group: 'reading', kind: 'seg', fallback: 'normal', device: true, options: ['normal', 'loose'] },
+  // Single-key shortcuts (round 15; WCAG 2.1.4): on, or off for speech input and anyone they get in the way of.
+  { key: 'keyboard.single', group: 'keyboard', kind: 'switch', fallback: true },
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
   { key: 'playback.back', group: 'playback', kind: 'select', fallback: 15, options: [5, 10, 15, 30] },
   { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },

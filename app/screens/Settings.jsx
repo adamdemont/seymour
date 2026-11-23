@@ -20,6 +20,7 @@ import { SyncSettings } from '../SyncSettings.jsx';
 import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
+import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
 
@@ -77,6 +78,24 @@ function Card({ group, defs, searching }) {
   );
 }
 
+/** Keyboard: every key, grouped by where it works (12.13; round 15), from the ? sheet's lists. */
+function KeyMap() {
+  const groups = /** @type {[string, string[][]][]} */ ([['everywhere', SHORTCUTS], ['lists', LIST_KEYS], ['reader', READER_KEYS], ['pictures', PICTURE_KEYS]]);
+  return (
+    <section class="fr-setcard" aria-labelledby="group-keys">
+      <h2 class="fr-setcard__title" id="group-keys">{t('frame.setting.keys.title')}</h2>
+      {groups.map(([id, keys]) => (
+        <div key={id}>
+          <h3 class="fr-setcard__sub">{t(`frame.setting.keys.${id}`)}</h3>
+          <dl class="fr-keys">
+            {keys.map(([k, words]) => <div key={k} class="fr-keys__row"><dt><kbd>{k}</kbd></dt><dd>{t(words)}</dd></div>)}
+          </dl>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /** About: what Seymour is, its license and policies, and whose data it shows. */
 function About() {
   return (
@@ -124,6 +143,7 @@ function SettingsScreenHere() {
       <>
         {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
+        {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}
         {group === 'privacy' && <PrivacyClear />}
       </>

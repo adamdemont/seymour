@@ -1295,3 +1295,26 @@ video.fr-viewer__pic { cursor: auto; }
 .fr-viewer__alt { max-height: 30dvh; overflow: auto; margin: 0; padding: var(--space-3) var(--space-4) var(--space-4); font-size: 0.95rem; line-height: 1.45; color: #e3e7ee; }
 .fr-viewer__failed { padding: var(--space-6); text-align: center; color: #c9d0dc; }
 @media (prefers-reduced-motion: reduce) { .fr-viewer__pic { transition: none; } }
+
+/* Lists you can drive (round 15; app/rows.js, app/RowMenu.jsx): the row the keys are on,
+   rows picked together, a row's menu, and the bar for what's picked. */
+[data-item] { -webkit-touch-callout: none; }
+[data-item][data-cursor] { box-shadow: inset 3px 0 0 var(--accent-text); }
+tr[data-item][data-cursor] > :first-child { box-shadow: inset 3px 0 0 var(--accent-text); }
+tr[data-item][data-cursor] { box-shadow: none; }
+[data-item][data-picked], tr[data-item][data-picked] > * { background: var(--accent-soft); }
+.fr-rowmenu__away { position: fixed; inset: 0; z-index: 40; }
+.fr-rowmenu { position: fixed; z-index: 41; min-width: 200px; max-width: min(320px, calc(100vw - 16px)); padding: var(--space-1); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
+.fr-rowmenu__head { margin: var(--space-1) var(--space-3) var(--space-2); font-size: 0.8rem; color: var(--muted); }
+.fr-rowmenu__item { display: block; width: 100%; min-height: 36px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); text-align: left; }
+.fr-rowmenu__item:hover, .fr-rowmenu__item:focus-visible { background: var(--hover); }
+.fr-rowmenu__item.is-danger { color: var(--danger); }
+.fr-picked { position: fixed; z-index: 35; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1); width: max-content; max-width: calc(100vw - 16px); padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); }
+.fr-picked__n { margin-right: var(--space-2); font-weight: 600; }
+@media (min-width: 600px) { .fr-picked { top: 12px; left: calc(var(--fr-nav-w, 260px) + (100vw - var(--fr-nav-w, 260px)) / 2); } }
+/* On a phone the bar takes the header's place, in one row that scrolls across, with ✕ first. */
+@media (max-width: 599px) {
+  .fr-picked { top: 0; left: 0; right: 0; transform: none; width: auto; max-width: none; min-height: calc(56px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) var(--space-2) 0; border-width: 0 0 1px; border-radius: 0; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .fr-picked > * { flex: none; white-space: nowrap; }
+  .fr-picked .fr-iconbtn { order: -1; }
+}

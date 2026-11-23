@@ -27,6 +27,7 @@ import { dayOf as eventDay } from '../events.js';
 import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
+import { singleKeys } from '../rows.js';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -715,7 +716,7 @@ export function HomeScreen() {
   // j and k move between widgets, Enter opens one, r reads your sources now (1.2.6).
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || document.querySelector('dialog[open]')) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || document.querySelector('dialog[open]') || (e.key.length === 1 && !singleKeys())) return;
       const all = [...document.querySelectorAll('.fr-widget')];
       const at = all.indexOf(/** @type {Element} */ (document.activeElement?.closest('.fr-widget')));
       if (e.key === 'j' || e.key === 'k') { e.preventDefault(); /** @type {HTMLElement | undefined} */ (all[Math.max(0, Math.min(all.length - 1, at + (e.key === 'j' ? 1 : -1)))])?.focus(); }

@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Lists you can drive, by keys, menus and many at once (November 23, 2026)
+
+- **Keys in every list.** In Articles, Podcasts, Videos, Forums and Social: j and k move
+  down and up, Enter opens, s makes a favorite, m marks read, x selects, Esc clears.
+- **A menu on each row.** Right-click a row, or press and hold it on a phone: Open, Open
+  on the site, Mark as read, Make a favorite, Add Task, Copy link, Select, Move to Trash.
+- **Act on many at once.** Select a few, or all shown, then mark them read or unread, make
+  them favorites, or move them to the Trash, with one Undo.
+- **Single-key shortcuts can be turned off** in Settings, Keyboard, which now lists every
+  key.
+
 ## See pictures whole, and choose when they load (November 23, 2026)
 
 - **Tap a picture to see it whole.** In an article, a forum thread, show notes or a social
