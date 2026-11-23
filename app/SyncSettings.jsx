@@ -41,7 +41,14 @@ export function SyncSettings() {
           <span class="fr-setrow__text">
             <span class="fr-setrow__label">{t('frame.sync.connectedTo', { place: placeName(s.folder.provider), library: s.folder.library })}</span>
             <span class="fr-setrow__help">{[s.folder.deviceName, s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet'), t(s.folder.locked ? 'frame.sync.locked' : 'frame.sync.unlocked', { place: placeName(s.folder.provider) })].join(' · ')}</span>
-            {s.error && <span class="fr-setrow__help fr-error" role="status">{t(`frame.sync.error.${s.error.code}`, { place: placeName(s.folder.provider) })}</span>}
+            {s.error && <span class="fr-setrow__help fr-error fr-sync-error" role="status">{t(`frame.sync.error.${s.error.code}`, { place: placeName(s.folder.provider) })}</span>}
+            {/* What the cloud actually answered, for a person to read or send with feedback (November 23). */}
+            {s.error?.detail && (
+              <details class="fr-sync-said">
+                <summary>{t('frame.sync.errorSaid', { place: placeName(s.folder.provider) })}</summary>
+                <code>{String(s.error.detail)}</code>
+              </details>
+            )}
           </span>
           <span class="fr-toolbar">
             <button type="button" class="fr-btn" disabled={busy || syncing.value} onClick={now}>{syncing.value ? t('frame.sync.syncing') : t('frame.sync.now')}</button>

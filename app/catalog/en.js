@@ -2668,5 +2668,6 @@ export default {
   'frame.sync.error.newer-format': 'That library was made by a newer Seymour. Reload to update, then connect again.',
   'frame.sync.error.other-library': 'This device already synced with another library. Disconnect it first.',
   'frame.sync.error.not-connected': 'This device isn’t connected.',
+  'frame.sync.errorSaid': 'What {place} said',
   'frame.sync.error.unreachable': 'Seymour couldn’t reach {place}. Check the connection and try again.',
 };

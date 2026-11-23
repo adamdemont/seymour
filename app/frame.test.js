@@ -5667,6 +5667,10 @@ test('When sync goes wrong: an expired sign-in in Needs attention with Reconnect
   // Dropbox ends Seymour's access: Needs attention says so, and Reconnect mends it.
   clouds.server.revokeAll('dropbox');
   await page.evaluate(() => /** @type {any} */ (window).seymour.library.sync());
+  // Sync's settings say so, and what Dropbox itself said, under it.
+  await page.waitForSelector('.fr-sync-error');
+  await page.locator('.fr-sync-said summary', { hasText: 'What Dropbox said' }).click();
+  assert.ok((await page.locator('.fr-sync-said code').innerText()).trim().length > 0);
   await page.goto(`${served.origin}/needs-attention`);
   await page.waitForSelector('.fr-rows__title:has-text("Seymour’s access to Dropbox has expired")');
   assert.match(await page.locator('.fr-status').innerText(), /1/);
