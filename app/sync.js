@@ -286,7 +286,9 @@ export function useSync() {
   try { devices = s?.devices ? JSON.parse(s.devices) : []; } catch { /* none yet */ }
   /** @type {{ by: string, at: number } | null} */ let removedBy = null;
   try { removedBy = s?.removedBy ? JSON.parse(s.removedBy) : null; } catch { /* none */ }
-  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase), devices, removedBy };
+  // searchBuilding: the search indexes are being built again after a snapshot loaded (workers/library-ops.js, buildSearch).
+  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase), devices, removedBy,
+    searchBuilding: s?.searchFrom != null };
 }
 
 /** A cloud's or the folder's name. @param {string} p */

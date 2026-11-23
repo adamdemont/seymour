@@ -5079,6 +5079,8 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
   assert.match(await second.page.locator('dialog[open] .fr-sync-there').innerText(), /Personal[\s\S]*on The computer · 1 device/);
   await second.page.locator('dialog[open] button', { hasText: 'Join it' }).click();
   await second.page.waitForSelector('dialog[open] li.is-done:has-text("Ready to read")', { timeout: 60_000 });
+  // Search gets its check too, once it's whole (it never did: November 23).
+  await second.page.waitForSelector('dialog[open] li.is-done:has-text("Search is ready")', { timeout: 60_000 });
   await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await until(second.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
 

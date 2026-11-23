@@ -9,6 +9,9 @@ done, then here.
 - **A first sync that stopped part way now finishes.** A library with a source once
   followed in the wrong section and then moved (a podcast followed as Articles, say)
   couldn't sync for the first time; Seymour wrongly said it couldn't reach the cloud.
+- **Joining a library finishes visibly.** "Search builds in the background" now gets its
+  check mark once search is ready (at once when there's nothing to build), instead of
+  looking stuck.
 - **Sync errors say what happened.** Under a sync error, "What Google Drive said" (or
   any cloud) shows the actual answer, and a problem in this device's own library is named
   as one.
