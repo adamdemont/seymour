@@ -60,6 +60,16 @@ export class Merger {
       }
       this.defaults.set(t, d);
     }
+    // Each part's columns that can't be empty: a put that leaves one out (an episode's
+    // audio, from a put made when the item was an article) leaves it as it is (write).
+    /** @type {Map<string, Set<string>>} */ this.required = new Map();
+    for (const spec of Object.values(this.spec)) {
+      for (const part of Object.keys(spec.parts ?? {})) {
+        if (this.required.has(part)) continue;
+        const cols = /** @type {{ name: string }[]} */ (db.selectObjects('SELECT name FROM pragma_table_info(?) WHERE "notnull" = 1 AND dflt_value IS NULL AND pk = 0', [part]));
+        this.required.set(part, new Set(cols.map((c) => c.name)));
+      }
+    }
     // Every change older than this has been applied everywhere (see prune).
     this.horizon = db.selectValue("SELECT Stamp FROM SyncClock WHERE TableName = '*' AND Key = '*' AND Field = 'horizon'") ?? '';
   }
@@ -338,7 +348,10 @@ export class Merger {
       this.run(`INSERT OR IGNORE INTO ${part} (${pcols.join(', ')}) VALUES (${pcols.map(() => '?').join(', ')})`, pcols.map((c) => pv[c] ?? null));
     }
     for (const [part, pv] of Object.entries(parts)) {
-      const pcols = Object.keys(pv);
+      // A column that can't be empty, left out of this put (it's null here), stays as it is.
+      const must = this.required.get(part);
+      const pcols = Object.keys(pv).filter((c) => !(pv[c] == null && must?.has(c)));
+      if (!pcols.length) continue;
       this.run(`UPDATE ${part} SET ${pcols.map((c) => `${c} = ?`).join(', ')} WHERE ${spec.parts[part]} = ?`, [...pcols.map((c) => pv[c] ?? null), id]);
     }
   }

@@ -1248,3 +1248,9 @@ img.is-broken { visibility: hidden; }
 /* Busy sources you rarely open (round 13; Following). */
 .fr-busy { margin: 0 0 14px; gap: 4px; }
 .fr-busy__row .fr-toolbar { flex-wrap: wrap; }
+
+/* Sync settings (November 23): the error on a line of its own, and what the cloud said. */
+.fr-sync-error { display: block; }
+.fr-sync-said { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+.fr-sync-said summary { cursor: pointer; min-height: 24px; }
+.fr-sync-said code { display: block; margin-top: 4px; padding: 6px 8px; border-radius: var(--radius-md, 8px); background: var(--surface-2); color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }

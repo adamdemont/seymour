@@ -178,6 +178,15 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
   player, now a note that it plays when you're online, and the player comes back with the
   connection; an empty Journal said "Nothing written yet" twice.
 
+- **A first sync that couldn't finish** (found November 23, Adam's first Google Drive
+  sync): a device's first push gives every change it kept a new stamp and applies it
+  again; an old put from when an item was an article landed on it as an episode, and the
+  merge emptied the episode's audio, which can't be empty, so every sync stopped there.
+  Sync settings said only that Google Drive couldn't be reached. Fixed: a put that leaves
+  out a detail column that can't be empty leaves it as it is (sync/merge.js, write); a
+  sync stopped by the library on the device says so ('local'), and Sync settings show what
+  the cloud or the library said, under the error.
+
 ## Waiting on Adam
 
 - Google Play: a developer account for Seymour if there isn't one yet (a one-time fee),
