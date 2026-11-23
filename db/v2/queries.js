@@ -1397,20 +1397,22 @@ export const QUERIES = {
   // you open, finish and keep the most first. Each source's share over the last 60 days:
   // (2 × kept or begun + read + 1) / (arrived + 4), so a source you've barely seen starts in
   // the middle, one you open often rises, and one you skip sinks. One per source, so a
-  // source that posts all day doesn't fill it. Worked out here, from this library alone.
+  // source that posts all day doesn't fill it. Worked out here, from this library alone;
+  // only the sources with something new are counted, each from its own index (ItemsSource),
+  // so it stays quick in a library of 100,000 (November 23).
   'home.picks': {
-    sql: `WITH recent AS (
-        SELECT SourceID, count(*) AS got, sum(ReadAt IS NOT NULL) AS read, sum(coalesce(Progress, 0) > 0 OR FavoritedAt IS NOT NULL) AS kept
-        FROM Items WHERE CreatedAt >= ?1 AND SourceID IS NOT NULL GROUP BY SourceID),
-      fresh AS (
+    sql: `WITH fresh AS (
         SELECT i.Key, i.Section, i.Title, i.PublishedAt, i.SourceID, row_number() OVER (PARTITION BY i.SourceID ORDER BY i.PublishedAt DESC) AS n
-        FROM Items i WHERE i.IsUnread AND i.Section IN ('Articles', 'Forums', 'Social', 'Podcasts', 'Videos') AND i.PublishedAt >= ?2 AND i.SourceID IS NOT NULL)
+        FROM Items i WHERE i.IsUnread AND i.Section IN ('Articles', 'Forums', 'Social', 'Podcasts', 'Videos') AND i.PublishedAt >= ?2 AND i.SourceID IS NOT NULL),
+      firsts AS (SELECT * FROM fresh WHERE n = 1),
+      stats AS (
+        SELECT x.SourceID, count(*) AS got, sum(x.ReadAt IS NOT NULL) AS read, sum(coalesce(x.Progress, 0) > 0 OR x.FavoritedAt IS NOT NULL) AS kept
+        FROM Items x WHERE x.SourceID IN (SELECT SourceID FROM firsts) AND x.PublishedAt >= ?1 GROUP BY x.SourceID)
       SELECT f.Key AS key, lower(f.Section) AS section, f.Title AS title, f.PublishedAt AS publishedAt, s.Name AS sourceName,
         coalesce(r.got, 0) AS got, coalesce(r.read, 0) AS read, coalesce(r.kept, 0) AS kept,
         (2.0 * coalesce(r.kept, 0) + coalesce(r.read, 0) + 1) / (coalesce(r.got, 0) + 4) AS score
-      FROM fresh f JOIN Sources s ON s.ID = f.SourceID AND s.TrashedAt IS NULL AND s.Status <> 'Muted'
-      LEFT JOIN recent r ON r.SourceID = f.SourceID
-      WHERE f.n = 1
+      FROM firsts f JOIN Sources s ON s.ID = f.SourceID AND s.TrashedAt IS NULL AND s.Status <> 'Muted'
+      LEFT JOIN stats r ON r.SourceID = f.SourceID
       ORDER BY score DESC, f.PublishedAt DESC LIMIT ?3`,
     tables: ['Items', 'Sources'],
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
@@ -1426,16 +1428,22 @@ export const QUERIES = {
   // Clear the pile (round 12; app/Pile.jsx): a section's unread, one at a time, newest or
   // oldest first. Shorts and muted sources stay out, as they do from the counts.
   'pile.list': {
-    sql: `SELECT i.ID AS id, i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt, i.URL AS url,
+    // The pile's items first, in the order the section's unread index keeps
+    // (ItemsSectionUnread), then each one's card: its first lines are worked out only for
+    // the ones listed (November 23).
+    sql: (p) => `WITH pile AS (
+        SELECT i.ID FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+        WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')
+        ORDER BY i.PublishedAt ${p.order === 'oldest' ? 'ASC' : 'DESC'} LIMIT ?3)
+      SELECT i.ID AS id, i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt, i.URL AS url,
         s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 360) AS excerpt,
         coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, a.WordCount AS words, t.Replies AS replies
-      FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+      FROM pile JOIN Items i ON i.ID = pile.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
         LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN ThreadDetails t ON t.ItemID = i.ID
-      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')
-      ORDER BY CASE WHEN ?2 = 'oldest' THEN i.PublishedAt ELSE -i.PublishedAt END LIMIT ?3`,
+      ORDER BY i.PublishedAt ${p.order === 'oldest' ? 'ASC' : 'DESC'}`,
     tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'ArticleDetails', 'ThreadDetails'],
-    bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 500],
+    bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 300],
     shape: 'rows',
   },
   'home.newest': {
@@ -1949,6 +1957,22 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A show's unplayed episodes, oldest first, for Mark all played.
+  // A back catalog (November 23): a section's unplayed or unwatched episodes and videos past
+  // the newest `keep` from each show or channel, leaving out what you've begun, favorited or
+  // put in Up next. A show followed with its whole history leaves hundreds unplayed.
+  'backlog.keys': {
+    // Each show's cut-off (its keep-th newest that could go) from its own index
+    // (ItemsSource), then everything older: no sort over the whole section (November 23).
+    sql: `WITH cut AS (
+        SELECT s.ID AS sid, (SELECT i.PublishedAt FROM Items i WHERE i.SourceID = s.ID AND i.IsUnread AND coalesce(i.Progress, 0) = 0 AND i.FavoritedAt IS NULL
+            AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) ORDER BY i.PublishedAt DESC LIMIT 1 OFFSET ?2 - 1) AS at
+        FROM Sources s WHERE s.Section = ?1 AND s.TrashedAt IS NULL)
+      SELECT i.Key AS key FROM cut JOIN Items i ON i.SourceID = cut.sid AND i.PublishedAt < cut.at
+      WHERE i.IsUnread AND coalesce(i.Progress, 0) = 0 AND i.FavoritedAt IS NULL AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID)`,
+    tables: ['Items', 'Sources', 'UpNext'],
+    bind: (p) => [p.section, p.keep ?? 3],
+    shape: 'rows',
+  },
   'podcasts.unplayedKeys': {
     sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
       WHERE i.Section = 'Podcasts' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,

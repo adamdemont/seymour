@@ -24,6 +24,8 @@ export const DEFAULTS = {
   'start.dismissed': false,
   // Busy sources you rarely open (round 13; Following): the ones you said are fine, by key, until when.
   'following.busyOk': null,
+  // A back catalog (November 23; app/Backlog.jsx): Not now, by section, with how many there were then.
+  'backlog.ok': null,
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

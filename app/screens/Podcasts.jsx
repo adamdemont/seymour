@@ -26,6 +26,7 @@ import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.j
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
+import { BacklogNote } from '../Backlog.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -217,6 +218,7 @@ export function PodcastsScreen() {
         <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
+      {!f.source && !cat.key && <BacklogNote section="podcasts" />}
       <SinceNote section="podcasts" rows={rows} arrived={arrived} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">

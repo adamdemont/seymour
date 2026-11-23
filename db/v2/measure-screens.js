@@ -46,12 +46,15 @@ const base = {
   now: NOW, todayEnd: NOW + DAY, today: day, day, tomorrow: NOW + DAY, limit: 50, lo: NOW, hi: NOW + 7 * DAY, from: NOW - 30 * DAY, to: NOW + 30 * DAY,
   start: NOW - 7 * DAY, end: NOW + 7 * DAY, since: NOW - 30 * DAY, until: NOW + 4 * DAY, before: NOW, doneBefore: NOW - 30 * DAY,
   retryAfter: NOW - 3600_000, quietBefore: NOW - 30 * DAY, minutes: 20, country: 'US', which: 'all', articles: 1, episodes: 1,
+  fresh: NOW - 3 * DAY, followedBefore: NOW - 7 * DAY, order: 'newest',
 };
 /** What a few queries need that would narrow the others' lists (a kind, a tag, a name). */
 const own = /** @type {Record<string, any>} */ ({
   'tmdb.cached': { kind: 'tv', id: '1' }, 'people.byName': { name: 'Person 10' }, 'people.byTmdb': { id: '21' },
   // Unfiled holds most of a library: the hardest case for a category's or tag's page.
   'taxonomy.items': { kind: 'unfiled' }, 'taxonomy.sections': { kind: 'unfiled' },
+  // A back catalog is offered in Podcasts and Videos only.
+  'backlog.keys': { section: 'Podcasts' },
 });
 for (const name of Object.keys(QUERIES)) if (/^saved\.tag|^tags?\./.test(name)) own[name] = { tag: 'tag1', ...own[name] };
 /** What you typed, for the queries that search: a section's list opens without it, as it does on screen. */
@@ -71,7 +74,7 @@ const rows = [];
 const failed = [];
 for (const [name, q] of Object.entries(QUERIES)) {
   const sql = typeof q.sql === 'function' ? q.sql({}) : q.sql;
-  const params = { ...base, ...(/search|find|byName|byUrl|lookup/i.test(name) ? typed : {}), ...own[name], key: keyFor(name), section: /lower\(i?\.?Section\) = \?/.test(sql) ? 'articles' : 'Articles' };
+  const params = { ...base, ...(/search|find|byName|byUrl|lookup/i.test(name) ? typed : {}), ...own[name], key: keyFor(name), section: own[name]?.section ?? (/lower\(i?\.?Section\) = \?/.test(sql) ? 'articles' : 'Articles') };
   try {
     const ts = [];
     for (let r = 0; r < 5; r += 1) {
