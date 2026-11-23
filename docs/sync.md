@@ -88,7 +88,9 @@ removes them, the calendar feeds and the shared reading lists too.
   edited, only merged into larger ones by their device and removed when no longer needed.
 - **Device ids are random,** 12 letters, made when a device joins.
 - **`library.json` says `"format": 2`.** The test libraries from Phase 1's spike are
-  format 1; the app recognizes them and doesn't open them.
+  format 1; the app recognizes them and doesn't open them. Connecting to a place that
+  holds one leaves it as it is and makes a new library beside it, under the name given or
+  the next free one (`Personal 2`); one a newer version made still stops the connection.
 - **A device's changes are numbered by their place in its outbox** (`SyncOutbox.Seq`). A
   log file covers `<first>` to `<last>`, and the device's next one starts at `<last>` + 1.
   A playback position replaced before it was sent leaves its number unused, never a
