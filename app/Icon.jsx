@@ -50,6 +50,7 @@ const PATHS = {
   unread: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3" fill="currentColor" /></>,
   next: <path d="M9 6l6 6-6 6" />,
   prev: <path d="M15 6l-6 6 6 6" />,
+  image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></>,
 };
 
 /** @param {{ name: string, class?: string }} props */

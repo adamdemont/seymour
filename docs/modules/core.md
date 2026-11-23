@@ -164,8 +164,9 @@ are in brackets. `npm test` checks that every group 0 row appears here.
 
 - Typography and reader theme settings apply at once and separately from the app's
   (0.14, 0.14.1).
-- Images follow Wi-Fi only, always or tap to load; alt text shows as a caption when set;
-  images open full screen (0.14.2).
+- Pictures load always, not on mobile data, or when tapped (Settings, Reading, per
+  device); a description that says something shows as a caption; any picture opens whole,
+  with zoom and the item's other pictures a swipe away (0.14.2; round 14, November 23).
 - Links open in Seymour's preview, the reader or the browser per the setting and the
   per-domain list (0.14.3).
 - Listen reads any text aloud in the player bar; Listen later queues it (0.14.4).

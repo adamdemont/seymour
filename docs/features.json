@@ -443,7 +443,7 @@
   {
     "id": "0.14.2",
     "name": "Images",
-    "description": "Wi-Fi only, always or tap to load; alt text as caption; full-screen images",
+    "description": "Always, not on mobile data, or when tapped (Settings, Reading, per device); a description that says something as a caption; any picture in an article, thread or post seen whole, with zoom and the item's other pictures a swipe away",
     "release": "v1",
     "group": false
   },

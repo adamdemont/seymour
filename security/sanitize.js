@@ -268,6 +268,14 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
         node.setAttribute('decoding', 'async');
         node.setAttribute('referrerpolicy', 'no-referrer');
       }
+      // Held until tapped (Settings, Reading, Load pictures; round 14): the addresses wait in
+      // data attributes the page alone reads, so nothing loads and no site sees you yet.
+      if (job.hold) {
+        for (const [from, to] of [['src', 'data-sy-src'], ['srcset', 'data-sy-srcset']]) {
+          const v = node.getAttribute(from);
+          if (v) { node.setAttribute(to, v); node.removeAttribute(from); }
+        }
+      }
     } else if (tag === 'audio' || tag === 'video') {
       node.setAttribute('controls', '');
       node.setAttribute('preload', 'none');
@@ -298,9 +306,10 @@ export function createSanitizer(DOMPurify, win = globalThis.window, { appOrigin 
     // An item or extracted article. base: the item's own link, for relative addresses.
     // image(url): the address to load an image from (the proxy), or null for none.
     // srcset(url): the same for an image's other sizes, when they differ (an item's saved
-    // images, 0.3.2); smallest: each image at its smallest size only (data saver, 0.3.12).
-    item(html, { base = null, image = (u) => u, srcset: sizes = null, smallest = false } = {}) {
-      return run(html, { ALLOWED_TAGS: ITEM_TAGS, ALLOWED_ATTR: ITEM_ATTRS }, { kind: 'item', base, image, srcset: sizes, smallest });
+    // images, 0.3.2); smallest: each image at its smallest size only (data saver, 0.3.12);
+    // hold: no image loads until the page puts its address back (tap to load, round 14).
+    item(html, { base = null, image = (u) => u, srcset: sizes = null, smallest = false, hold = false } = {}) {
+      return run(html, { ALLOWED_TAGS: ITEM_TAGS, ALLOWED_ATTR: ITEM_ATTRS }, { kind: 'item', base, image, srcset: sizes, smallest, hold });
     },
     // A note the person wrote: formatting, links, colors and fonts.
     note(html) {
