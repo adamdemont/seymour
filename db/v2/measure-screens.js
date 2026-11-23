@@ -46,6 +46,7 @@ const base = {
   now: NOW, todayEnd: NOW + DAY, today: day, day, tomorrow: NOW + DAY, limit: 50, lo: NOW, hi: NOW + 7 * DAY, from: NOW - 30 * DAY, to: NOW + 30 * DAY,
   start: NOW - 7 * DAY, end: NOW + 7 * DAY, since: NOW - 30 * DAY, until: NOW + 4 * DAY, before: NOW, doneBefore: NOW - 30 * DAY,
   retryAfter: NOW - 3600_000, quietBefore: NOW - 30 * DAY, minutes: 20, country: 'US', which: 'all', articles: 1, episodes: 1,
+  fresh: NOW - 3 * DAY, followedBefore: NOW - 7 * DAY, order: 'newest',
 };
 /** What a few queries need that would narrow the others' lists (a kind, a tag, a name). */
 const own = /** @type {Record<string, any>} */ ({
