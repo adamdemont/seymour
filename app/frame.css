@@ -364,6 +364,8 @@ button.fr-link { min-height: 24px; }
   .fr-reader__back { display: none; }
   .fr-reader__bar { flex-wrap: nowrap; }
   .fr-reader__bar .fr-toolbar { flex-wrap: nowrap; gap: 2px; }
+  /* Its tools scroll across if a narrow phone can't show them all, rather than run off the edge (polish pass, November 23). */
+  .fr-reader__tools { overflow-x: auto; min-width: 0; scrollbar-width: none; }
   .fr-reader__bar .fr-btn { padding: 7px 9px; }
   .fr-reader__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .fr-reader__text { font-size: calc(var(--read-size, 1.125rem) - 0.0625rem); }
