@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A fix for connecting a cloud (November 23, 2026)
+
+- **Connecting works when an early test library is there.** A Google Drive (or other
+  cloud) that still held a library from Seymour's early tests stopped the connection with
+  "That library was made by an early test version". Seymour now leaves that one alone and
+  makes your new library beside it.
+
 ## Busy sources (November 21, 2026)
 
 - **Quiet the ones you never open.** Following now lists busy sources you rarely open,

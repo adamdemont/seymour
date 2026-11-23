@@ -1304,13 +1304,31 @@ export class LibraryOps {
   async syncConnect(place, { provider, deviceName = 'This device', passphrase = '', name: newName = '' }) {
     try {
       const libraries = await place.listLibraries();
-      const name = libraries.some((l) => l.name === FIRST_LIBRARY) ? FIRST_LIBRARY : libraries[0]?.name ?? libraryNameOf(newName);
-      const folder = place.library(name);
       /** @type {{ key: CryptoKey, keyId: string } | null} */ let made = null;
-      const info = await openLibraryFolder(folder, {
-        name, now: this.now,
+      const opening = (/** @type {string} */ n) => openLibraryFolder(place.library(n), {
+        name: n, now: this.now,
         lock: passphrase ? async (/** @type {string} */ id) => { const l = await lockLibrary(passphrase, id); made = { key: l.key, keyId: l.encryption.keyId }; return l.encryption; } : null,
       });
+      // The first library there (Personal first), as always. One this version can't use at
+      // all (an early test version's, or a folder that isn't Seymour's) is left as it is and
+      // the next is tried, then a new library is made beside them under the name given (or
+      // the next free one), as Connect a cloud's look at the place already said (peekPlace).
+      // One a newer version made still stops here, so a library is never split in two.
+      const order = [...libraries.filter((l) => l.name === FIRST_LIBRARY), ...libraries.filter((l) => l.name !== FIRST_LIBRARY)].map((l) => l.name);
+      let name = '';
+      let info = null;
+      for (const n of order) {
+        try { info = await opening(n); name = n; break; } catch (e) {
+          if (!(e instanceof LibraryRefused) || (e.code !== 'old-format' && e.code !== 'not-seymour')) throw e;
+        }
+      }
+      if (!info) {
+        const taken = new Set(libraries.map((l) => l.name.toLowerCase()));
+        const fresh = libraryNameOf(newName);
+        name = fresh;
+        for (let n = 2; taken.has(name.toLowerCase()); n += 1) name = `${fresh} ${n}`;
+        info = await opening(name);
+      }
       this.ensureOpen();
       const before = this.state('syncLibrary');
       if (before && before !== info.id && this.hasSynced()) throw new LibraryRefused('other-library', 'this device already syncs another library');

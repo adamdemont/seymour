@@ -403,13 +403,30 @@ test('one sync at a time: a sync asked for during one runs once more after it', 
 });
 
 test('which libraries a device can connect to', async () => {
-  // A folder holding spike 2's test library (format 1) isn't opened.
+  // A folder holding spike 2's test library (format 1): it's left as it is, and a new
+  // library is made beside it (November 23, when Adam's Google Drive still had one), under
+  // the name given, or the next free one when the old library has it.
   const old = new MemoryFolder();
-  old.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify({ app: 'Seymour', format: 1, id: 'abc', name: 'Personal' })) });
+  const oldInfo = new TextEncoder().encode(JSON.stringify({ app: 'Seymour', format: 1, id: 'abc', name: 'Personal' }));
+  old.files.set('Personal/library.json', { visibleAt: 0, bytes: oldInfo });
+  const early = await syncDevice(0);
+  const made = await early.ops.syncConnect(old.view(), { provider: 'Test folder', name: 'Personal' });
+  assert.equal(made.connected, true);
+  assert.equal(made.library, 'Personal 2');
+  assert.deepEqual(old.files.get('Personal/library.json')?.bytes, oldInfo, 'the old library untouched');
+  assert.equal(JSON.parse(new TextDecoder().decode(old.files.get('Personal 2/library.json')?.bytes)).format > 1, true);
+  early.close();
+  const named = new MemoryFolder();
+  named.files.set('Personal/library.json', { visibleAt: 0, bytes: oldInfo });
   const d = await syncDevice(0);
-  let r = await d.ops.syncConnect(old.view(), { provider: 'Test folder' });
+  assert.equal((await d.ops.syncConnect(named.view(), { provider: 'Test folder', name: 'Main Library' })).library, 'Main Library');
+  d.ops.syncDisconnect();
+  // One a newer version made still stops here.
+  const newer = new MemoryFolder();
+  newer.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify({ app: 'Seymour', format: 99, id: 'def', name: 'Personal' })) });
+  let r = await d.ops.syncConnect(newer.view(), { provider: 'Test folder' });
   assert.equal(r.connected, false);
-  assert.equal(r.error.code, 'old-format');
+  assert.equal(r.error.code, 'newer-format');
   // A device that synced with one library can't move to another yet: its changes sent
   // there would never reach the new one.
   const first = new MemoryFolder();
