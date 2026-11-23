@@ -1,6 +1,9 @@
-# Pull requests into main and pushes to main: the tests (including the browser ones in
-# Chromium), the types, the code rules, and the build with its 250 KB budget
-# (docs/architecture.md, "Checks on every change"). A slice's stacked pull requests run
+# Pull requests into main, and main itself once a day: the tests (including the browser
+# ones in Chromium), the types, the code rules, and the build with its 250 KB budget
+# (docs/architecture.md, "Checks on every change"). Main isn't run again on every merge:
+# the pull request was just run, and the run after each merge was 40% of November's
+# minutes, past the plan's included 3,000; the daily run catches two merges that each
+# passed alone but not together (November 23). A slice's stacked pull requests run
 # nothing on their own; the stack's top branch is run once by hand (Run workflow) before
 # the slice merges. A newer push cancels a run still going on the same branch, and a
 # change to Markdown alone runs nothing. The Phase 1 spikes' browser tests (npm run
@@ -12,12 +15,10 @@ on:
   pull_request:
     branches: [main]
     paths-ignore: ['**/*.md']
-  push:
-    branches: [main]
-    paths-ignore: ['**/*.md']
   workflow_dispatch:
   schedule:
-    - cron: '17 7 * * 1' # Mondays, 7:17 UTC
+    - cron: '17 7 * * 0,2-6' # main, daily at 7:17 UTC
+    - cron: '17 7 * * 1' # and Mondays, with the spikes' tests
 # Read-only: the checks only read the code. Actions are pinned to commits, with the
 # version beside each (docs/security.md).
 permissions:
@@ -44,8 +45,8 @@ jobs:
           npx playwright-core install chromium
           echo "SEYMOUR_CHROMIUM=$(find ~/.cache/ms-playwright -type f -name chrome -path '*chrome-linux*' | head -1)" >> "$GITHUB_ENV"
       - run: npm test
-      - name: The spikes' browser tests (weekly, or run by hand)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      - name: The spikes' browser tests (Mondays' run, or run by hand)
+        if: github.event.schedule == '17 7 * * 1' || github.event_name == 'workflow_dispatch'
         run: npm run test:spikes
       - run: npm run types
       - run: npm run build

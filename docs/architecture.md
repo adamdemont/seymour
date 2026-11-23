@@ -429,7 +429,7 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 
 | Check | How | Target |
 | --- | --- | --- |
-| Tests | `npm test` on every pull request; the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
+| Tests | `npm test` on every pull request and daily on main; the Phase 1 spikes' browser tests (`npm run test:spikes`) weekly | All pass |
 | Types | `tsc --noEmit` over the JavaScript | No errors |
 | First download | The build report | 250 KB or less of compressed JavaScript |
 | Security rules | Playwright with the real headers | No refusals and no outside requests |
@@ -437,9 +437,9 @@ Imports use aliases for the folders (`@core/catalog.js`, `@db/keys.js`), set in
 | Spelling | The spelling test over code, catalog and docs | US English |
 | Lists, search, changes | The measurement scripts at 100,000 items | Inside the Requirements' targets |
 
-Pull requests into main and pushes to main run these with GitHub Actions
-(`.github/workflows/ci.yml`). To keep inside the plan's included
-minutes, a slice's stacked pull requests don't each run them: the whole suite runs on the
+Pull requests into main run these with GitHub Actions (`.github/workflows/ci.yml`), and
+main runs them once a day rather than again after every merge. To keep inside the plan's
+included minutes, a slice's stacked pull requests don't each run them: the whole suite runs on the
 developer's side before every push, and once on GitHub on the stack's top branch (run by
 hand) before the slice merges; a newer push cancels a run still going, and a change that
 touches only Markdown runs nothing. Each release adds Lighthouse and a manual accessibility pass, and Phase 6 the
