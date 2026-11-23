@@ -1957,6 +1957,22 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A show's unplayed episodes, oldest first, for Mark all played.
+  // A back catalog (November 23): a section's unplayed or unwatched episodes and videos past
+  // the newest `keep` from each show or channel, leaving out what you've begun, favorited or
+  // put in Up next. A show followed with its whole history leaves hundreds unplayed.
+  'backlog.keys': {
+    // Each show's cut-off (its keep-th newest that could go) from its own index
+    // (ItemsSource), then everything older: no sort over the whole section (November 23).
+    sql: `WITH cut AS (
+        SELECT s.ID AS sid, (SELECT i.PublishedAt FROM Items i WHERE i.SourceID = s.ID AND i.IsUnread AND coalesce(i.Progress, 0) = 0 AND i.FavoritedAt IS NULL
+            AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) ORDER BY i.PublishedAt DESC LIMIT 1 OFFSET ?2 - 1) AS at
+        FROM Sources s WHERE s.Section = ?1 AND s.TrashedAt IS NULL)
+      SELECT i.Key AS key FROM cut JOIN Items i ON i.SourceID = cut.sid AND i.PublishedAt < cut.at
+      WHERE i.IsUnread AND coalesce(i.Progress, 0) = 0 AND i.FavoritedAt IS NULL AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID)`,
+    tables: ['Items', 'Sources', 'UpNext'],
+    bind: (p) => [p.section, p.keep ?? 3],
+    shape: 'rows',
+  },
   'podcasts.unplayedKeys': {
     sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
       WHERE i.Section = 'Podcasts' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,

@@ -989,6 +989,40 @@ test('Busy sources you rarely open: Following lists the ones filling your unread
   await context.close();
 });
 
+test('A back catalog in Podcasts: keep the newest few from each show and mark the rest played, begun, favorited and queued ones kept; Undo; Not now', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const at = Date.now();
+  const big = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Long Runner', address: 'https://long.example/feed', format: 'RSS', now: at - 30 * DAY });
+  const small = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Short Run', address: 'https://short.example/feed', format: 'RSS', now: at - 30 * DAY });
+  const ep = (/** @type {any} */ src, /** @type {string} */ id, /** @type {number} */ ago) => store.storeFetched({ key: src.key, section: 'Podcasts' },
+    { externalId: id, title: `${id}`, publishedAt: at - ago * DAY, details: { AudioURL: `${served.origin}/__audio/30` } }, at);
+  const a = await Promise.all(Array.from({ length: 120 }, (_, i) => ep(big, `long-${i}`, i + 1)));
+  const b = await Promise.all(Array.from({ length: 5 }, (_, i) => ep(small, `short-${i}`, i + 1)));
+  // An old one begun, one favorited, one in Up next: they stay.
+  const kept = [{ o: 'set', t: 'Items', k: a[100].key, v: { Progress: 300, ProgressAt: at } }, ...store.favorite(a[101].key, at), ...store.queue(a[102].key, 'a0', at)];
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...big.changes, ...small.changes, ...[...a, ...b].map((x) => x.change), ...kept]);
+  await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
+  const note = page.locator('.fr-backlog');
+  await note.waitFor();
+  assert.match(await note.innerText(), /116 older episodes are unplayed/);
+  await note.locator('select').selectOption('1');
+  await note.locator('button', { hasText: 'Mark 120 played' }).waitFor();
+  await note.locator('select').selectOption('3');
+  await note.locator('button', { hasText: 'Mark 116 played' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked 116 older episodes played")');
+  const unplayed = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('podcasts.totals', {}).then((/** @type {any} */ r) => r.unread));
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('podcasts.totals', {}).then((/** @type {any} */ r) => r.unread === 9));
+  await note.waitFor({ state: 'detached' });
+  // Undo brings them back, and the note with them; Not now puts it away.
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await note.waitFor();
+  assert.equal(await unplayed(), 125);
+  await note.locator('button', { hasText: 'Not now' }).click();
+  await note.waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Needs attention: a broken source with what to do, snoozed for a week and back; the Trash empties itself', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

@@ -53,6 +53,8 @@ const own = /** @type {Record<string, any>} */ ({
   'tmdb.cached': { kind: 'tv', id: '1' }, 'people.byName': { name: 'Person 10' }, 'people.byTmdb': { id: '21' },
   // Unfiled holds most of a library: the hardest case for a category's or tag's page.
   'taxonomy.items': { kind: 'unfiled' }, 'taxonomy.sections': { kind: 'unfiled' },
+  // A back catalog is offered in Podcasts and Videos only.
+  'backlog.keys': { section: 'Podcasts' },
 });
 for (const name of Object.keys(QUERIES)) if (/^saved\.tag|^tags?\./.test(name)) own[name] = { tag: 'tag1', ...own[name] };
 /** What you typed, for the queries that search: a section's list opens without it, as it does on screen. */
@@ -72,7 +74,7 @@ const rows = [];
 const failed = [];
 for (const [name, q] of Object.entries(QUERIES)) {
   const sql = typeof q.sql === 'function' ? q.sql({}) : q.sql;
-  const params = { ...base, ...(/search|find|byName|byUrl|lookup/i.test(name) ? typed : {}), ...own[name], key: keyFor(name), section: /lower\(i?\.?Section\) = \?/.test(sql) ? 'articles' : 'Articles' };
+  const params = { ...base, ...(/search|find|byName|byUrl|lookup/i.test(name) ? typed : {}), ...own[name], key: keyFor(name), section: own[name]?.section ?? (/lower\(i?\.?Section\) = \?/.test(sql) ? 'articles' : 'Articles') };
   try {
     const ts = [];
     for (let r = 0; r < 5; r += 1) {

@@ -1254,3 +1254,7 @@ img.is-broken { visibility: hidden; }
 .fr-sync-said { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
 .fr-sync-said summary { cursor: pointer; min-height: 24px; }
 .fr-sync-said code { display: block; margin-top: 4px; padding: 6px 8px; border-radius: var(--radius-md, 8px); background: var(--surface-2); color: var(--ink-2); white-space: pre-wrap; word-break: break-word; }
+
+/* A back catalog (November 23; app/Backlog.jsx). */
+.fr-backlog { margin: 0 0 12px; gap: 4px; }
+.fr-backlog__keep { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }

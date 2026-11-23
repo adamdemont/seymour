@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Back catalogs, and a quicker Home on a big library (November 23, 2026)
+
+- **Clear out a back catalog.** When Podcasts or Videos holds hundreds of older episodes
+  or videos you'll never get to, a note offers to keep the newest few from each show or
+  channel and mark the rest played or watched, with Undo. Anything you've begun,
+  favorited or queued stays.
+- **Quicker on a big library.** Today's picks and Clear the pile now open as fast with
+  100,000 items as with a few hundred.
+
 ## A fix for the first sync (November 23, 2026)
 
 - **A first sync that stopped part way now finishes.** A library with a source once
