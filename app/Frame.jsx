@@ -15,6 +15,7 @@ import { ConnectSocialScreen } from './SocialAccounts.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
+import { viewing } from './pictures.js';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
@@ -105,6 +106,15 @@ function GoMount() {
     if (goOpen.value && !Sheet) import('./GoAnywhere.jsx').then((m) => setSheet(() => m.GoSheet)).catch((e) => { console.warn('Go anywhere:', e?.message ?? String(e)); goOpen.value = false; });
   }, [goOpen.value]);
   return Sheet ? <Sheet /> : null;
+}
+
+/** A picture seen whole: the viewer loads the first time one is opened (app/PictureViewer.jsx, round 14). */
+function PictureMount() {
+  const [Viewer, setViewer] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (viewing.value && !Viewer) import('./PictureViewer.jsx').then((m) => setViewer(() => m.PictureViewer)).catch((e) => { console.warn('Pictures:', e?.message ?? String(e)); viewing.value = null; });
+  }, [viewing.value]);
+  return Viewer && viewing.value ? <Viewer /> : null;
 }
 
 function MoreScreen() {
@@ -275,6 +285,7 @@ export function Frame() {
       <HelpSheet />
       <ClashSheet />
       <GoMount />
+      <PictureMount />
       <PileMount />
       <AddForms />
       <Toast />

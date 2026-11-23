@@ -17,6 +17,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
+import { holdPictures, showPictures } from '../pictures.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
@@ -83,16 +84,30 @@ export function Counts({ p }) {
   );
 }
 
-/** A post's pictures, each with its description, or a marker when it has none. @param {{ pictures: any[], full?: boolean }} props */
+/**
+ * A post's pictures, each with its description, or a marker when it has none. A tap shows
+ * one whole, with the rest a swipe away; when pictures wait for a tap (Settings, Reading),
+ * one button shows them (round 14).
+ * @param {{ pictures: any[], full?: boolean }} props
+ */
 export function Pictures({ pictures, full = false }) {
+  const [shown, setShown] = useState(false);
   if (!pictures.length) return null;
+  if (!shown && holdPictures()) {
+    return <button type="button" class="fr-btn fr-post-media__held" onClick={() => setShown(true)}><Icon name="image" />{t('frame.pic.showN', { n: pictures.length })}</button>;
+  }
   // The marker on a picture without a description, unless Settings turns it off.
   const remind = pref('social.altReminder') !== false;
+  const list = pictures.slice(0, full ? 20 : 4);
+  const all = list.map((m) => ({ src: m.url, alt: m.alt ?? null, video: m.video ?? null }));
   return (
     <div class={`fr-post-media ${full ? 'is-full' : ''} n${Math.min(pictures.length, 4)}`}>
-      {pictures.slice(0, full ? 20 : 4).map((m, i) => (
+      {list.map((m, i) => (
         <figure key={i} class="fr-post-media__item">
-          <img src={m.url} alt={m.alt ?? ''} loading="lazy" referrerPolicy="no-referrer" />
+          <button type="button" class="fr-post-media__open" onClick={() => showPictures(all, i)}
+            aria-label={m.alt ? t('frame.pic.seeNamed', { name: m.alt }) : t(m.video ? 'frame.pic.seeVideo' : 'frame.pic.see')}>
+            <img src={m.url} alt={m.alt ?? ''} loading="lazy" referrerPolicy="no-referrer" />
+          </button>
           {m.video && <span class="fr-post-media__play" aria-hidden="true"><Icon name="play" /></span>}
           {Boolean(m.alt) && <span class="fr-post-media__alt" title={m.alt}>{t('frame.social.alt')}</span>}
           {!m.alt && remind && <span class="fr-post-media__alt is-missing">{t('frame.social.noAlt')}</span>}

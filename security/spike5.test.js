@@ -106,6 +106,7 @@ test('what the sanitizer turns things into', { skip }, async () => {
       foreign: item('<p>a</p><svg><text>t</text></svg><math><mi>x</mi></math><script>gone()</script><p>b</p>'),
       note: String(s.note('<p style="color: #c00; position: fixed; background: url(x); font-family: \'Open Sans\', sans-serif">hi <a href="https://example.com/">link</a></p><img src="https://example.com/x.png">').html),
       offProxy: item('<img src="https://example.com/x.png">', { image: () => null }),
+      held: item('<p><img src="https://example.com/x.png" srcset="https://example.com/x2.png 2x" alt="A heron"></p>', { hold: true }),
     };
   });
   await page.close();
@@ -123,4 +124,9 @@ test('what the sanitizer turns things into', { skip }, async () => {
   assert.equal(out.foreign, '<p>a</p><p>b</p>');
   assert.equal(out.note, '<p style="color: #c00; font-family: \'Open Sans\', sans-serif">hi <a href="https://example.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">link</a></p>');
   assert.equal(out.offProxy, '<img loading="lazy" decoding="async" referrerpolicy="no-referrer">');
+  // Held until tapped: no address left where the browser would load it.
+  assert.doesNotMatch(out.held, /\ssrc=|\ssrcset=/);
+  assert.match(out.held, /data-sy-src="https:\/\/example\.com\/x\.png"/);
+  assert.match(out.held, /data-sy-srcset="https:\/\/example\.com\/x2\.png 2x"/);
+  assert.match(out.held, /alt="A heron"/);
 });

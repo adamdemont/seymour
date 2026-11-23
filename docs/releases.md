@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## See pictures whole, and choose when they load (November 23, 2026)
+
+- **Tap a picture to see it whole.** In an article, a forum thread, show notes or a social
+  post, a picture opens as large as your screen allows, with its description under it.
+  Swipe or use the arrow keys for the item's other pictures, and double-tap, pinch or
+  scroll to zoom in.
+- **Descriptions under pictures.** When a picture in an article has a description that
+  says something, it shows in small type beneath the picture.
+- **Load pictures: Always, Not on mobile data, or When I tap.** In Settings, Reading, on
+  each device. A picture that waits is a Show picture box, and until you tap it, the
+  picture's site doesn't see you.
+
 ## Back catalogs, and a quicker Home on a big library (November 23, 2026)
 
 - **Clear out a back catalog.** When Podcasts or Videos holds hundreds of older episodes

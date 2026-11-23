@@ -1919,6 +1919,160 @@ test('Reading extras: a highlight and a note kept and painted, exported as Markd
   await context.close();
 });
 
+// Pictures (round 14; app/pictures.js, app/picture-dress.js, app/PictureViewer.jsx): pictures
+// from an outside site, a 400 by 300 one or a 16-pixel icon, each request noted.
+/** @param {any} context @param {string[]} asked */
+const fakePictures = (context, asked) => context.route('https://pics.example/**', (/** @type {any} */ route) => {
+  const url = route.request().url();
+  asked.push(url);
+  const [w, h] = url.includes('tiny') ? [16, 16] : [400, 300];
+  route.fulfill({ status: 200, contentType: 'image/svg+xml', body: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#3a7"/></svg>` });
+});
+const HERONS = '<p>Herons wait.</p>'
+  + '<figure><img src="https://pics.example/heron.svg" alt="A heron standing in shallow water" width="400" height="300"></figure><p>Then they strike.</p>'
+  + '<p><img src="https://pics.example/IMG_2041.svg" alt="IMG_2041.JPG"></p><p>More words about herons.</p>'
+  + '<p><a href="https://site.example/herons"><img src="https://pics.example/linked.svg" alt="A heron guide on another site"></a></p>'
+  + '<p><a href="https://pics.example/big.jpg"><img src="https://pics.example/small.svg" alt="A wading bird, larger when opened"></a></p>'
+  + '<p>A smile <img src="https://pics.example/tiny.svg" alt=":smile:" width="16" height="16"> here.</p>';
+
+test('Pictures: a description under a picture, one seen whole with the next a key away, zoom and Esc; a link to a page stays a link; a post\'s pictures; Load pictures When I tap', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const asked = /** @type {string[]} */ ([]);
+  await fakePictures(context, asked);
+  const seed = await seedChanges();
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.fullText', false));
+  const herons = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pic1', title: 'How herons fish', publishedAt: NOW - 60_000, content: HERONS, details: { WordCount: 900 } }, NOW);
+  // The same, at addresses this page hasn't loaded yet, for When I tap.
+  const held = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'pic2', title: 'How herons nest', publishedAt: NOW - 120_000, content: HERONS.replaceAll('https://pics.example/', 'https://pics.example/held/'), details: { WordCount: 900 } }, NOW);
+  const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  const post = await store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: 'pp1', title: 'Tiles at dawn', kind: 'Photo', content: '<p>Tiles at dawn</p>', publishedAt: NOW - 3600_000,
+    media: [{ url: 'https://pics.example/tiles.svg', alt: 'Blue and white tiles' }, { url: 'https://pics.example/tiles2.svg', alt: null }], details: { Network: 'Mastodon', Account: '@ada@social.example' } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, herons.change, held.change, ...ada.changes, post.change]);
+  const go = (/** @type {string} */ p) => page.evaluate((to) => { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')); }, p);
+  await go(`/articles/item/${encodeURIComponent(herons.key)}`);
+  // Descriptions that say something show under their pictures; a file name and an icon's don't.
+  await page.waitForSelector('.sy-item-text .sy-alt');
+  assert.deepEqual(await page.locator('.sy-item-text .sy-alt').allInnerTexts(), ['A heron standing in shallow water', 'A heron guide on another site', 'A wading bird, larger when opened']);
+  assert.equal(await page.locator('.sy-item-text .sy-alt').first().getAttribute('aria-hidden'), 'true');
+  // A picture is a button; one in a link to a page stays the link's.
+  await page.waitForSelector('.sy-item-text img[src*="heron.svg"][role="button"]');
+  assert.equal(await page.locator('.sy-item-text img[src*="linked.svg"]').getAttribute('data-sy-open'), null);
+  assert.equal(await page.locator('.sy-item-text img[src*="tiny.svg"]').getAttribute('data-sy-open'), null);
+  // Seen whole: its description, 1 of 3 (the link to a page and the icon aren't among them).
+  await page.locator('.sy-item-text img[src*="heron.svg"]').click();
+  const viewer = page.locator('dialog.fr-viewer[open]');
+  await viewer.waitFor();
+  assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '1 of 3');
+  assert.equal(await viewer.locator('.fr-viewer__alt').innerText(), 'A heron standing in shallow water');
+  assert.match(await viewer.locator('img.fr-viewer__pic').getAttribute('src') ?? '', /heron\.svg$/);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.fr-viewer__count:text("2 of 3")');
+  assert.equal(await viewer.locator('.fr-viewer__alt').count(), 0, 'a file name is no description');
+  await page.keyboard.press('ArrowRight');
+  // A picture inside a link to a picture opens the linked one, often bigger.
+  await page.waitForFunction(() => /big\.jpg$/.test(document.querySelector('img.fr-viewer__pic')?.getAttribute('src') ?? ''));
+  assert.equal(await viewer.locator('.fr-viewer__step.is-next').isDisabled(), true);
+  await viewer.locator('.fr-viewer__step.is-prev').click();
+  await page.waitForSelector('.fr-viewer__count:text("2 of 3")');
+  // A double click zooms in; 0 goes back.
+  await viewer.locator('img.fr-viewer__pic').dblclick();
+  await page.waitForSelector('dialog.fr-viewer.is-zoomed');
+  await page.keyboard.press('0');
+  await page.waitForSelector('dialog.fr-viewer:not(.is-zoomed)');
+  assert.equal(await viewer.locator('a.fr-viewer__open').getAttribute('target'), '_blank');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.fr-viewer', { state: 'detached' });
+  // From the keyboard: Enter on a picture.
+  await page.locator('.sy-item-text img[src*="heron.svg"]').focus();
+  await page.keyboard.press('Enter');
+  await viewer.waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.fr-viewer', { state: 'detached' });
+  // A post's pictures: each opens whole, the rest a key away.
+  await go(`/social/item/${encodeURIComponent(post.key)}`);
+  await page.locator('.fr-post-media__open').first().click();
+  await viewer.waitFor();
+  assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '1 of 2');
+  assert.equal(await viewer.locator('.fr-viewer__alt').innerText(), 'Blue and white tiles');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('.fr-viewer__count:text("2 of 2")');
+  assert.equal(await viewer.locator('.fr-viewer__alt').count(), 0, 'no description, no line');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog.fr-viewer', { state: 'detached' });
+  // When I tap: nothing loads from the pictures' site until Show picture.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.pictures', 'tap'));
+  await go('/articles');
+  await page.waitForSelector('.fr-art-table');
+  asked.length = 0;
+  await go(`/articles/item/${encodeURIComponent(held.key)}`);
+  await page.waitForSelector('.sy-item-text .sy-held');
+  assert.equal(await page.locator('.sy-item-text .sy-held').count(), 4);
+  assert.equal(await page.locator('.sy-item-text .sy-pic-word').innerText(), ':smile:');
+  await page.waitForTimeout(500);
+  assert.deepEqual(asked, [], 'no picture was asked for');
+  assert.equal(await page.locator('.sy-item-text .sy-held').first().getAttribute('aria-label'), 'Show picture: A heron standing in shallow water');
+  await page.locator('.sy-item-text .sy-held').first().click();
+  await page.waitForSelector('.sy-item-text img[src*="held/heron.svg"][role="button"]');
+  await page.waitForFunction(() => /** @type {HTMLImageElement | null} */ (document.querySelector('.sy-item-text img[src*="held/heron.svg"]'))?.naturalWidth === 400);
+  assert.deepEqual(asked.map((u) => new URL(u).pathname), ['/held/heron.svg']);
+  assert.equal(await page.locator('.sy-item-text .sy-held').count(), 3);
+  await go(`/social/item/${encodeURIComponent(post.key)}`);
+  await page.locator('.fr-post-media__held', { hasText: 'Show 2 pictures' }).click();
+  await page.waitForSelector('.fr-post-media__open img[src*="tiles.svg"]');
+  // Always again: they load at once.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.pictures', 'always'));
+  await go(`/articles/item/${encodeURIComponent(held.key)}`);
+  await page.waitForSelector('.sy-item-text img[src*="held/IMG_2041.svg"]');
+  assert.equal(await page.locator('.sy-item-text .sy-held').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+/**
+ * A finger in the picture viewer, as pointer events come: down at the stage's middle, moved
+ * by (dx, dy) in ten steps, and lifted.
+ * @param {any} page @param {number} dx @param {number} dy
+ */
+const slide = (page, dx, dy) => page.evaluate(([ddx, ddy]) => {
+  const el = /** @type {HTMLElement} */ (document.querySelector('.fr-viewer__stage'));
+  const r = el.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const fire = (/** @type {string} */ type, /** @type {number} */ cx, /** @type {number} */ cy) =>
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: cx, clientY: cy, button: 0 }));
+  fire('pointerdown', x, y);
+  for (let i = 1; i <= 10; i++) fire('pointermove', x + (ddx * i) / 10, y + (ddy * i) / 10);
+  fire('pointerup', x + ddx, y + ddy);
+}, [dx, dy]);
+
+test('Pictures on a phone: a tap on a post\'s picture, swipe to the next and back, a swipe down closes; the viewer passes the accessibility checks', { skip: skip || ENGINE !== 'chromium', timeout: 60_000 }, async () => {
+  // Without the page's rules, so the accessibility checker can run in it (the computer's test keeps them).
+  const { page, context, errors } = await open('/social', { width: 390, height: 844, touch: true, bypassCSP: true });
+  await fakePictures(context, []);
+  const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
+  const post = await store.storeFetched({ key: ada.key, section: 'Social' }, { externalId: 'pp2', title: 'Three herons', kind: 'Photo', content: '<p>Three herons</p>', publishedAt: NOW - 3600_000,
+    media: ['one', 'two', 'three'].map((n) => ({ url: `https://pics.example/${n}.svg`, alt: `Heron ${n}` })), details: { Network: 'Mastodon', Account: '@ada@social.example' } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ada.changes, post.change]);
+  await page.waitForSelector('.fr-post-cardrow .fr-post-media__open');
+  await page.locator('.fr-post-media__open').nth(1).tap();
+  const viewer = page.locator('dialog.fr-viewer[open]');
+  await viewer.waitFor();
+  assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '2 of 3');
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog.fr-viewer'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+  await slide(page, -150, 0);
+  await page.waitForSelector('.fr-viewer__count:text("3 of 3")');
+  await slide(page, 150, 10);
+  await page.waitForSelector('.fr-viewer__count:text("2 of 3")');
+  await slide(page, 20, 10); // too short: nothing
+  assert.equal(await viewer.locator('.fr-viewer__count').innerText(), '2 of 3');
+  await slide(page, 0, 200);
+  await page.waitForSelector('dialog.fr-viewer', { state: 'detached' });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
