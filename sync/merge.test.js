@@ -332,3 +332,21 @@ test('a change for a table this version doesn\'t know is refused, not half-appli
   assert.throws(() => a.receive([{ h: 'x', o: 'put', t: 'Highlights', k: 'H', v: {} }]), /newer version/);
   assert.throws(() => a.receive([{ h: 'x', o: 'set', t: 'Items', k: 'P', v: { Mystery: 1 } }]), /isn't in a group/);
 });
+
+test('a put from before an item changed section leaves its details whole: an episode put again as an article keeps its audio (November 23)', async () => {
+  // Adam's first sync: a podcast once followed as Articles, then moved to Podcasts. A
+  // device's first push restamps every change it kept, so the old article put landed on
+  // the episode again; its fixed columns a put leaves out are empty, and the episode's
+  // audio can't be (NOT NULL constraint failed: EpisodeDetails.AudioURL).
+  const [a, b] = await devices(2);
+  const s = a.put('Sources', 'S', source('https://x.example/feed'));
+  const asArticle = a.put('Items', 'P', item('S', 1));
+  const asEpisode = a.put('Items', 'P', item('S', 1, { Section: 'Podcasts', Kind: 'Full', 'EpisodeDetails.AudioURL': 'https://x.example/1.mp3', 'EpisodeDetails.DurationSeconds': 60 }));
+  const again = a.put('Items', 'P', item('S', 1)); // the article put, stamped anew
+  const back = a.put('Items', 'P', item('S', 1, { Section: 'Podcasts', Kind: 'Full', 'EpisodeDetails.AudioURL': 'https://x.example/1.mp3', 'EpisodeDetails.DurationSeconds': 60 }));
+  b.receive([s, asArticle, asEpisode, again, back]);
+  same(a, b);
+  const r = one(a, 'Items', 'P');
+  assert.equal(r.Section, 'Podcasts');
+  assert.equal(r['EpisodeDetails.AudioURL'], 'https://x.example/1.mp3');
+});

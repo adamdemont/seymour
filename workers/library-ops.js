@@ -2035,6 +2035,9 @@ export function syncError(e) {
   if (err?.name === 'LibraryRefused') return { code: err.code, detail };
   if (err?.name === 'WrongPassphrase') return { code: 'wrong-passphrase', detail };
   if (err?.status === 507 || err?.name === 'QuotaExceededError') return { code: 'full', detail };
+  // The library on this device refused a change (November 23: an episode's audio left
+  // empty): not the cloud's doing, so it isn't said to be.
+  if (/^SQLITE_/.test(detail) || err?.name === 'SQLite3Error') return { code: 'local', detail };
   return { code: 'unreachable', detail };
 }
 

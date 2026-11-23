@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A fix for the first sync (November 23, 2026)
+
+- **A first sync that stopped part way now finishes.** A library with a source once
+  followed in the wrong section and then moved (a podcast followed as Articles, say)
+  couldn't sync for the first time; Seymour wrongly said it couldn't reach the cloud.
+- **Sync errors say what happened.** Under a sync error, "What Google Drive said" (or
+  any cloud) shows the actual answer, and a problem in this device's own library is named
+  as one.
+
 ## A fix for connecting a cloud (November 23, 2026)
 
 - **Connecting works when an early test library is there.** A Google Drive (or other

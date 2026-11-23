@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openLibrary } from '../db/testing.js';
-import { LibraryOps } from './library-ops.js';
+import { LibraryOps, syncError } from './library-ops.js';
 
 const source = (key) => ({ o: 'put', t: 'Sources', k: key, v: { Section: 'Articles', SourceKind: 'Site', Name: 'Field Notes', Address: 'https://fieldnotes.example/feed.xml', Format: 'RSS', CreatedAt: 1_700_000_000_000 } });
 const item = (key, sourceKey, n) => ({ o: 'put', t: 'Items', k: key, v: { SourceID: sourceKey, Section: 'Articles', Kind: 'Post', Title: `Item ${n}`, PublishedAt: 1_700_000_000_000 + n,
@@ -263,4 +263,10 @@ test('what TMDB knows (R13): kept on this device, replaced when asked again, nev
   now += 200 * 86_400_000;
   ops.titleCache('t3', [{ kind: 'person', id: '3', body: { name: 'Mae' } }]);
   assert.deepEqual(db.selectValues('SELECT Kind FROM TitleCache'), ['person'], 'older than six months, gone');
+});
+
+test('a sync stopped by this device\'s own library says so, not that the cloud couldn\'t be reached (November 23)', () => {
+  assert.equal(syncError(new Error('SQLITE_CONSTRAINT_NOTNULL: sqlite3 result code 1299: NOT NULL constraint failed: EpisodeDetails.AudioURL')).code, 'local');
+  assert.equal(syncError(Object.assign(new Error('Google Drive answered 400'), { status: 503 })).code, 'unreachable');
+  assert.equal(syncError(Object.assign(new Error('signed out'), { name: 'SignedOut' })).code, 'permission');
 });

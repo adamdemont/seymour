@@ -2670,4 +2670,5 @@ export default {
   'frame.sync.error.not-connected': 'This device isn’t connected.',
   'frame.sync.errorSaid': 'What {place} said',
   'frame.sync.error.unreachable': 'Seymour couldn’t reach {place}. Check the connection and try again.',
+  'frame.sync.error.local': 'Something in this device’s library stopped the sync with {place}. Your library is safe here. Please send what it said below with Send feedback (Settings, About).',
 };
