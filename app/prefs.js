@@ -27,6 +27,8 @@ export const DEFAULTS = {
   'following.busyOk': null,
   // A back catalog (November 23; app/Backlog.jsx): Not now, by section, with how many there were then.
   'backlog.ok': null,
+  // Private categories (0.19; Settings, Privacy): their keys; what's filed in them is kept off Home, and their notifications are quiet.
+  'privacy.privateCategories': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

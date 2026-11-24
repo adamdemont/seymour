@@ -213,7 +213,11 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   it kept) is asked for when Seymour opens and after it's been away for the time chosen;
   the app behind the lock screen can't be reached and the tab's title says only Seymour;
   wrong tries in a row make it wait; Lock now; notifications say only that something's
-  new while a passcode is set (0.19). Private categories and pausing history come later.
+  new while a passcode is set (0.19).
+- Private categories, chosen in Settings, Privacy and synced: what's filed in one, or in a
+  category under it, is kept off Home's widgets, and its notifications say only that
+  something's new; it still shows in its section and on its category's page (0.19).
+  Blurring them in lists, and pausing history, come later.
 
 ### 0.20 A pop-out player (November 24)
 

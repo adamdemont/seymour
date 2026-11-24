@@ -1471,3 +1471,8 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-lock__forgot { text-align: left; color: var(--ink-2); }
 .fr-lock__forgot summary { cursor: pointer; }
 .fr-lockform { display: grid; gap: var(--space-3); max-width: 360px; margin-top: var(--space-3); }
+
+/* Private categories (0.19; Settings, Privacy): a subcategory sits under its category. */
+.fr-private { border: 0; margin: var(--space-2) 0 0; padding: 0; }
+.fr-private .fr-check { margin: var(--space-2) 0; }
+.fr-private__under { padding-left: var(--space-6); }
