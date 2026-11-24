@@ -6476,22 +6476,26 @@ test('WCAG 2.2 AA by keyboard: dialogs keep focus inside, Escape closes them and
   await context.close();
 });
 
-test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 420_000 }, async () => {
+test('WCAG 2.2 AA beyond axe: reflow at 320 pixels and at 200% text, focus seen and never hidden, 24-pixel targets, reduced motion', { skip, timeout: 900_000 }, async () => {
   const seed = await seedChanges();
   const paths = ['/home', '/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/podcasts', '/videos', '/videos/watch', '/events', '/forums', '/social', '/tasks', '/projects',
     '/saved', '/saved/notes', '/journal', '/people', '/search?q=nebula', '/following', '/trash', '/settings/appearance', '/settings/storage', '/bring', '/more'];
+  // Every other screen too (November 24): each Settings group, an event's and a source's page, a category and a tag, Unfiled, Up next, the player.
+  const more = ['/needs-attention', '/unfiled', '/queue', '/player', `/events/item/${encodeURIComponent(seed.keys.e1)}`, `/articles/source/${encodeURIComponent(seed.keys.blog)}`,
+    `/cat/${encodeURIComponent(seed.keys.hobbies)}`, `/tag/${encodeURIComponent(seed.keys.weekend)}`, ...GROUPS.filter((g) => !['appearance', 'storage'].includes(g)).map((g) => `/settings/${g}`)];
   /** @type {string[]} */ const found = [];
   // A phone at 320 pixels (400% zoom on a computer), and a computer at 200% (a 640-pixel window).
-  for (const [width, zoom] of [[320, 'phone, 320 px'], [640, 'computer at 200%'], [1280, 'computer']]) {
+  for (const [width, zoom] of /** @type {const} */ ([[320, 'phone, 320 px'], [640, 'computer at 200%'], [1280, 'computer']])) {
     const context = await browser.newContext({ viewport: { width: Number(width), height: 740 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const page = await context.newPage();
     await page.goto(served.origin + '/home', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-    for (const path of paths) {
+    // The other screens at a phone's 320 pixels and on a computer, each with fewer Tab stops: the frame's own are the same on every screen.
+    for (const path of width === 640 ? paths : [...paths, ...more]) {
       await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
       await page.waitForTimeout(500);
-      for (const problem of await auditPage(page)) found.push(`${zoom} ${path}: ${problem}`);
+      for (const problem of await auditPage(page, { tabs: paths.includes(path) ? 40 : 25 })) found.push(`${zoom} ${path}: ${problem}`);
     }
     await context.close();
   }
