@@ -96,7 +96,7 @@ function MoveSection({ s, section }) {
 /** Rules a section has a default for (Settings, Sections). */
 const HAS_DEFAULT = new Set(['notify', 'queue']);
 /** The setting that queues a section's new arrivals: the sections that have the rule. @type {Record<string, string>} */
-const QUEUE_DEFAULT = { podcasts: 'podcasts.autoQueue' };
+const QUEUE_DEFAULT = { podcasts: 'podcasts.autoQueue', videos: 'videos.autoQueue' };
 
 export function SourceScreen() {
   const key = route.value.params.id;
@@ -292,7 +292,7 @@ export function SourceScreen() {
         </label>
         {QUEUE_DEFAULT[section] && (
           <label class="fr-setrow">
-            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.queue')}</span><span class="fr-setrow__help">{t('frame.source.queueHelp')}</span></span>
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t(`frame.source.queue.${section}`)}</span><span class="fr-setrow__help">{t('frame.source.queueHelp')}</span></span>
             <input type="checkbox" role="switch" class="fr-switch" checked={!!queueOn} onChange={(e) => setRule('queue', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
           </label>
         )}

@@ -744,8 +744,9 @@ export const QUERIES = {
     sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt
       FROM Items i JOIN Sources s ON s.ID = i.SourceID
       WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL
-        -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes).
-        AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN ?3 ELSE 0 END) = 1
+        -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes,
+        -- Videos about streams and premieres).
+        AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN (?3 AND i.Kind IN ('Live', 'Premiere')) ELSE 0 END) = 1
       ORDER BY i.CreatedAt LIMIT 50`,
     tables: ['Items', 'Sources'],
     bind: (p) => [p.since ?? 0, p.podcasts ? 1 : 0, p.videos ? 1 : 0],

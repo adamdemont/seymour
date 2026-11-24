@@ -3325,6 +3325,70 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   await context.close();
 });
 
+test('Videos\' settings (11.12, 11.3.3): Shorts shown; frames as you point, not with the data saver on mobile data; the speed and captions asked of the embed; the next video by Settings; streams and premieres told about', { skip: skip || ENGINE !== 'chromium', timeout: 150_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await context.addInitScript(() => { Object.defineProperty(navigator, 'connection', { configurable: true, value: Object.assign(new EventTarget(), { type: 'wifi', saveData: false }) }); });
+  await page.reload({ waitUntil: 'networkidle' });
+  /** @type {string[]} */ const embeds = [];
+  /** @type {string[]} */ const pictures = [];
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => { embeds.push(route.request().url()); route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }); });
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => { pictures.push(route.request().url()); route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }); });
+  const setPref = (/** @type {string} */ k, /** @type {any} */ v) => page.evaluate(([key, value]) => /** @type {any} */ (window).seymour.setPref(key, value), [k, v]);
+  const channel = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const video = (/** @type {string} */ id, /** @type {string} */ title, /** @type {string} */ kind, /** @type {number} */ ago) => store.storeFetched({ key: channel.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, kind, url: `https://www.youtube.com/watch?v=${id}`, publishedAt: NOW - ago, details: { Platform: 'YouTube', VideoID: id, DurationSeconds: 100 } }, NOW);
+  const [a, b, short, live] = await Promise.all([video('vid00000001', 'Finding Andromeda', 'Video', 60_000), video('vid00000002', 'Cleaning a mirror', 'Video', 120_000),
+    video('vid00000003', 'Quick tip', 'Short', 180_000), video('vid00000004', 'Live from the dome', 'Live', 240_000)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...channel.changes, a.change, b.change, short.change, live.change]);
+  await page.waitForSelector('.fr-vcard');
+  // Shorts: hidden by default, shown when Settings says so.
+  assert.ok(!(await entries(page, '.fr-vcard__title a')).includes('Quick tip'));
+  await setPref('videos.shorts', 'show');
+  await page.waitForSelector('.fr-vcard__title a:has-text("Quick tip")');
+  assert.equal(await page.locator('.fr-toolbar button', { hasText: 'Shorts' }).getAttribute('aria-pressed'), 'true');
+  // Frames as you point: three moments in turn; none on mobile data with the data saver.
+  const thumb = page.locator('.fr-vcard', { hasText: 'Finding Andromeda' }).locator('.fr-vthumb');
+  await thumb.hover();
+  await page.waitForFunction(() => /\/vid00000001\/mq[123]\.jpg$/.test(document.querySelector('.fr-vthumb.is-previewing img')?.getAttribute('src') ?? ''));
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(() => !document.querySelector('.fr-vthumb.is-previewing'));
+  await page.evaluate(() => { /** @type {any} */ (navigator).connection.type = 'cellular'; });
+  await thumb.hover();
+  await page.waitForTimeout(1000);
+  assert.equal(await page.locator('.fr-vthumb.is-previewing').count(), 0, 'the data saver, on mobile data');
+  await page.mouse.move(0, 0);
+  // The player: its speed and captions asked of the embed; at the end, the next in Up next only as Settings says.
+  await setPref('videos.speed', 1.5);
+  await setPref('videos.captions', true);
+  await setPref('videos.captionsLang', 'fr');
+  await setPref('videos.autoplay', 'on');
+  await page.locator('button[aria-label="Add Cleaning a mirror to Up next"]').click();
+  await page.waitForSelector('button[aria-label="Take Cleaning a mirror off Up next"]');
+  await page.locator('.fr-vcard__title a', { hasText: 'Finding Andromeda' }).click();
+  await page.waitForSelector('.fr-video iframe');
+  assert.match(embeds.at(-1) ?? '', /\/embed\/vid00000001\?.*&cc_load_policy=1&cc_lang_pref=fr&hl=fr/);
+  const commands = () => page.frames().find((/** @type {any} */ f) => f.url().includes('youtube-nocookie'))?.evaluate(() => /** @type {any} */ (window).commands ?? []);
+  for (let i = 0; i < 40 && !(await commands())?.includes('setPlaybackRate'); i += 1) await page.waitForTimeout(150);
+  assert.ok((await commands())?.includes('setPlaybackRate'), 'its speed asked for');
+  // On mobile data with the data saver, the end doesn't play on, though Settings says Always.
+  const item = (/** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('player.item', { key }), k);
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => r?.readAt), a.key, { timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  assert.equal(await page.locator('#fr-title').innerText(), 'Finding Andromeda');
+  assert.equal((await item(b.key)).queued, 1, 'still in Up next');
+  // On Wi-Fi it plays on.
+  await page.evaluate(() => { /** @type {any} */ (navigator).connection.type = 'wifi'; });
+  await page.evaluate((k) => { history.pushState(null, '', `/videos/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, short.key);
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent?.endsWith('Quick tip'));
+  await page.waitForFunction(() => document.getElementById('fr-title')?.textContent === 'Cleaning a mirror', null, { timeout: 20_000 });
+  // Told about streams and premieres from every channel, not each new video.
+  const told = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('notify.new', { since: 0, videos: true }));
+  assert.deepEqual(told.map((/** @type {any} */ r) => r.title), ['Live from the dome']);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('notify.new', { since: 0, videos: false })), []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('YouTube’s details are fetched again within 30 days: a length brought up to date, a video YouTube no longer has keeps only its title, once a day', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/videos');
   await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
