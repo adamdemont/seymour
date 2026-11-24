@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Archived copies of dead links (November 24, 2026)
+
+- When an article's page won't give Seymour its text, **Look for an archived copy** finds
+  the Wayback Machine's copy and links to it, with when it was taken. Only when you press
+  it is the article's address sent to the Internet Archive.
+
 ## A pop-out player (November 24, 2026)
 
 - **Pop out the player** (the button at the end of the player bar, on a computer): what's
