@@ -4,6 +4,16 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Fixes from a look through a big library (November 23, 2026)
+
+- **One Escape closes Go anywhere,** even with words typed in it.
+- **Times say "2 hr",** not "2 hr 0 min" or "1 hr 60 min".
+- **Counts that were only part of the list now say so:** an article list's reading time,
+  Podcasts' time to listen and Videos' time to watch say "in the first 200" when there
+  are more below Show more, and a group of tasks cut off there shows its count with a +.
+- **Nothing asks the cloud when no cloud is connected** (an automatic backup was asked
+  for, and refused, after every change).
+
 ## Your own look: themes, text size, contrast and motion (November 23, 2026)
 
 - **Paper and Sepia themes,** alongside Light and Dark, in Settings, Appearance.

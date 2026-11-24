@@ -163,7 +163,7 @@ export function VideoPlayer({ v, nextKey }) {
   return (
     <div class="fr-video">
       <iframe ref={frame} key={v.key} src={src} title={t('frame.videos.playerTitle', { title: v.title })}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" />
     </div>
   );
 }

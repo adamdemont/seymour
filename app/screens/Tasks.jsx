@@ -133,11 +133,15 @@ function TaskList({ rows, at }) {
     groups.get(g)?.push(x);
   }
   const order = byDue ? DUE_GROUPS.filter((g) => groups.has(g)) : ['all'];
+  // Sorted by when they're due, only the last group shown can run on past Show more: its count says so with a +
+  // (found November 23: "Overdue 300" with 321 overdue).
+  const cut = (rows[0]?.shown ?? 0) > rows.length ? order.at(-1) : null;
+  const countOf = (/** @type {string} */ g) => { const n = (groups.get(g) ?? []).length; return g === cut ? `${n}+` : String(n); };
   return (
     <div class="fr-task-list">
       {order.map((g) => (
         <section key={g} aria-labelledby={`fr-tasks-${g}`}>
-          {byDue && <h2 class="fr-label" id={`fr-tasks-${g}`}>{t(`frame.tasks.group.${g}`)} <span class="fr-muted fr-num">{(groups.get(g) ?? []).length}</span></h2>}
+          {byDue && <h2 class="fr-label" id={`fr-tasks-${g}`}>{t(`frame.tasks.group.${g}`)} <span class="fr-muted fr-num">{countOf(g)}</span></h2>}
           <ul class="fr-rows" aria-labelledby={byDue ? `fr-tasks-${g}` : undefined} aria-label={byDue ? undefined : t('frame.section.tasks')}>
             {(groups.get(g) ?? []).map((x) => {
               const late = !isDone(x) && x.dueAt != null && x.dueAt < at.today;

@@ -14,10 +14,10 @@ export const WORDS_A_MINUTE = 230;
 /** Minutes to read this many words: at least 1, or null with no count. */
 export const readMinutes = (/** @type {number | null | undefined} */ words) => (words ? Math.max(1, Math.round(words / WORDS_A_MINUTE)) : null);
 
-/** Minutes as words: "12 min", "1 hr 5 min". @param {number} m */
+/** Minutes as words: "12 min", "1 hr 5 min", "2 hr" (not "2 hr 0 min"). @param {number} m */
 export function minutesWords(m) {
   if (m < 60) return t('frame.minutes', { n: m });
-  return t('frame.hours', { h: Math.floor(m / 60), m: m % 60 });
+  return m % 60 ? t('frame.hours', { h: Math.floor(m / 60), m: m % 60 }) : t('frame.hoursOnly', { h: m / 60 });
 }
 
 /**

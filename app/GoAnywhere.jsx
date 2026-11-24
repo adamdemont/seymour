@@ -111,6 +111,9 @@ export function GoSheet() {
     if (e.key === 'ArrowDown') { e.preventDefault(); setAt((now + 1) % all.length); }
     if (e.key === 'ArrowUp') { e.preventDefault(); setAt((now - 1 + all.length) % all.length); }
     if (e.key === 'Enter') { e.preventDefault(); go(all[now]); }
+    // Escape closes it at once, as other Go anywhere boxes do; a search field's own Escape only
+    // emptied it, so it took two (found November 23).
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
   };
   useEffect(() => { document.getElementById(`fr-go-${now}`)?.scrollIntoView({ block: 'nearest' }); }, [now]);
   let group = '';

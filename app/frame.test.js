@@ -1399,6 +1399,10 @@ test('Go anywhere: Ctrl+K finds a source, a category, a setting and something to
   await page.keyboard.press('Enter');
   await page.waitForSelector('dialog.fr-go[open]', { state: 'detached' }).catch(() => {});
   assert.equal(new URL(page.url()).pathname, '/saved');
+  // One Escape closes it, even with words typed (a search field's own Escape only emptied them).
+  await go('deep');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog.fr-go[open]'));
   // A source by a few letters of its name.
   await go('deep');
   assert.match((await options())[0], /^Deep Sky Notes\nArticles$/);
