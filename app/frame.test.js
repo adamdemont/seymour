@@ -2745,6 +2745,37 @@ test('Keys in the players and the reader: space or k, j and l, ← and →, < an
   await context.close();
 });
 
+test('Clip a moment in the full player: from 30 seconds back to where you are, changeable, as a link to that stretch of the audio; a backward clip is refused', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'clip1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-player__controls');
+  await page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); a.pause(); a.currentTime = 20; });
+  await page.waitForFunction(() => document.querySelector('.fr-player__times span')?.textContent === '0:20');
+  await page.locator('button', { hasText: 'Clip' }).click();
+  const clip = page.locator('.fr-clip');
+  assert.equal(await clip.locator('input').nth(0).inputValue(), '0:00');
+  assert.equal(await clip.locator('input').nth(1).inputValue(), '0:20');
+  await clip.locator('input').nth(0).fill('0:05');
+  await clip.locator('button', { hasText: /Copy the link|Share…/ }).click();
+  if (await page.evaluate(() => typeof navigator.share !== 'function')) {
+    await page.waitForSelector('.fr-toast:has-text("Copied the clip’s link")');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, `“Owls and questions” from The Quiet Hour, 0:05 to 0:20: ${new URL('/__audio/30', page.url()).href}#t=5,20`);
+  }
+  // Backward: refused.
+  await clip.locator('input').nth(0).fill('0:25');
+  await clip.locator('[role="alert"]').waitFor();
+  assert.equal(await clip.locator('button', { hasText: 'Play the clip' }).isDisabled(), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
