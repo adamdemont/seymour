@@ -280,8 +280,9 @@ export function startSyncing() {
   });
   effect(() => { if (online.value) autoSync(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoSync(); });
-  // Back on Wi-Fi after waiting for it: what changed goes out then.
-  /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => autoSync());
+  // Back on Wi-Fi after waiting for it: what changed goes out then. Only then: the
+  // connection also changes on going offline, and a sync tried there would be lost.
+  /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => { if (online.value && pref('sync.mobileData') === 'wifi') autoSync(); });
 }
 
 /** The engine's sync.status, read: connected or not, and how. */
