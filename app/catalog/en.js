@@ -140,6 +140,8 @@ export default {
   'frame.go.backup': 'Back up',
   'frame.go.help': 'Help for this screen',
   'frame.go.lock': 'Lock Seymour now',
+  'frame.go.pauseHistory': 'Pause history',
+  'frame.go.resumeHistory': 'Resume history',
   'frame.go.searchFor': 'Search your library for “{q}”',
   'frame.go.searchAll': 'Search your library',
   'frame.go.none': 'No screen, setting, source or tag by that name. Search looks through your library.',
