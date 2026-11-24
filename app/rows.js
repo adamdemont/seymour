@@ -16,6 +16,7 @@ import { library } from './library.js';
 import { route, navigate } from './router.js';
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
+import { moveLess } from './looks.js';
 
 /** The keys of the rows picked, in the order picked. */
 export const picked = signal(/** @type {string[]} */ ([]));
@@ -83,7 +84,7 @@ function move(by) {
   const at = all.findIndex((r) => r.dataset.item === cursor.value);
   const to = all[at < 0 ? (by > 0 ? 0 : all.length - 1) : Math.max(0, Math.min(all.length - 1, at + by))];
   cursor.value = to.dataset.item ?? null;
-  to.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  to.scrollIntoView({ block: 'nearest', behavior: moveLess() ? 'auto' : 'smooth' });
 }
 
 /** Marks the rows on screen: the one the keys are on, and those picked. Preact leaves these attributes alone. */

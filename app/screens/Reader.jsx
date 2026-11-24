@@ -25,6 +25,7 @@ import { exportArticle, download, fileName, speak } from '../reading.js';
 import { AaPanel } from '../ReadingLook.jsx';
 import { stepSize } from '../reading-look.js';
 import { singleKeys } from '../rows.js';
+import { readerTheme } from '../reading-look.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -235,7 +236,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const m = readMinutes(words);
   const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
   return (
-    <article class={inline ? 'fr-reader fr-reader--inline' : 'fr-screen fr-reader'} aria-labelledby={inline ? 'fr-reader-title' : 'fr-title'}>
+    <article class={inline ? 'fr-reader fr-reader--inline' : 'fr-screen fr-reader'} aria-labelledby={inline ? 'fr-reader-title' : 'fr-title'} data-theme={readerTheme()}>
       <div class="fr-reader__bar">
         <div class="fr-toolbar">
           {!inline && <a class="fr-btn fr-btn--quiet fr-reader__back" href={href('/articles')}><Icon name="back" />{t('frame.section.articles')}</a>}

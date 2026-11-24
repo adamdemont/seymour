@@ -5,6 +5,7 @@
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
 import { visitSince, isNew, deviceName } from './since.js';
+import { moveLess } from './looks.js';
 
 /** When you were last here, in words, with the device when it was another. @param {string} section */
 function lastWords(section) {
@@ -18,7 +19,7 @@ function jump() {
   const line = document.querySelector('.fr-since-line');
   const news = document.querySelectorAll('.is-new');
   const to = line ?? news[news.length - 1];
-  to?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  to?.scrollIntoView({ block: 'center', behavior: moveLess() ? 'auto' : 'smooth' });
 }
 
 /** Under a section's heading: how many arrived since you were last here. @param {{ section: string, rows: any[], arrived: (row: any) => number | null | undefined }} props */

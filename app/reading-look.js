@@ -21,7 +21,14 @@ export function applyReading() {
   s.setProperty('--read-width', WIDTHS[pref('reading.width')] ?? WIDTHS.medium);
   s.setProperty('--read-leading', LEADING[pref('reading.spacing')] ?? LEADING.normal);
   s.setProperty('--read-font', FONTS[pref('reading.font')] ?? FONTS.serif);
+  // Justified lines, with words broken where they need to be (round 16).
+  s.setProperty('--read-align', pref('reading.justify') === true ? 'justify' : 'start');
+  s.setProperty('--read-hyphens', pref('reading.justify') === true ? 'auto' : 'manual');
 }
+
+const READER_THEMES = /** @type {Record<string, string>} */ ({ paper: 'paper', sepia: 'sepia', dark: 'midnight' });
+/** The reader's own colors (Settings, Reading, Reader colors; round 16), or none to keep Seymour's. */
+export const readerTheme = () => READER_THEMES[pref('reading.theme')];
 
 /** One size larger (+1) or smaller (-1), within the five. @param {number} by */
 export function stepSize(by) {

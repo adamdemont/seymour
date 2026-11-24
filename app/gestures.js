@@ -113,8 +113,8 @@ function startSwipe(main) {
   main.addEventListener('touchcancel', done, { passive: true });
 }
 
-/** How long a finger rests on a row before its menu opens. */
-export const HOLD_MS = 500;
+/** How long a finger rests on a row before its menu opens (Settings, Accessibility, Long press). */
+const holdMs = () => Number(pref('access.longPress')) || 500;
 
 /**
  * A long press on a row opens its menu (round 15; app/rows.js). Android also says so with a
@@ -141,7 +141,7 @@ function startHold(main) {
       heldAt = Date.now();
       openMenu(row, x0, y0);
       navigator.vibrate?.(10);
-    }, HOLD_MS);
+    }, holdMs());
   }, { passive: true });
   main.addEventListener('touchmove', (e) => {
     if (timer && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) stop();

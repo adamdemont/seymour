@@ -18,7 +18,9 @@ export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections
 export const SETTINGS = [
   { key: 'general.opening', group: 'general', kind: 'select', fallback: 'home', device: true, words: 'frame.section', options: SECTIONS.filter((s) => s.id !== 'settings').map((s) => s.id) },
   { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
-  { key: 'appearance.theme', group: 'appearance', kind: 'seg', fallback: 'system', device: true, options: ['system', 'light', 'dark'] },
+  { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
+  // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
+  { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
@@ -38,6 +40,14 @@ export const SETTINGS = [
   { key: 'reading.width', group: 'reading', kind: 'seg', fallback: 'medium', device: true, options: ['narrow', 'medium', 'wide'] },
   { key: 'reading.font', group: 'reading', kind: 'seg', fallback: 'serif', device: true, options: ['serif', 'sans'] },
   { key: 'reading.spacing', group: 'reading', kind: 'seg', fallback: 'normal', device: true, options: ['normal', 'loose'] },
+  // The reader's own colors and justified lines, on this device (round 16; 0.14.1).
+  { key: 'reading.theme', group: 'reading', kind: 'select', fallback: 'app', device: true, options: ['app', 'paper', 'sepia', 'dark'] },
+  { key: 'reading.justify', group: 'reading', kind: 'switch', fallback: false, device: true },
+  // Accessibility, on this device (round 16; 12.14; app/looks.js): contrast and motion as the device asks or always more or less; bigger controls; how long a press opens a row's menu.
+  { key: 'access.contrast', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'more'] },
+  { key: 'access.motion', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'less'] },
+  { key: 'access.largeControls', group: 'accessibility', kind: 'switch', fallback: false, device: true },
+  { key: 'access.longPress', group: 'accessibility', kind: 'select', fallback: 500, device: true, options: [350, 500, 800] },
   // Single-key shortcuts (round 15; WCAG 2.1.4): on, or off for speech input and anyone they get in the way of.
   { key: 'keyboard.single', group: 'keyboard', kind: 'switch', fallback: true },
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
