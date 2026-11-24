@@ -4,6 +4,27 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Settings for Podcasts and Videos, and an event's map (November 24, 2026)
+
+- **The map on an event's page.** Show the map on an in-person event: a small map with
+  its pin, from OpenFreeMap. Nothing is sent until you tap it, or set it to show always
+  (Settings, Sections, Events: the map on an event's page, on this device).
+- **Podcasts' settings** (Settings, Sections): count an episode played at 90 or 95
+  percent, or only at the very end; new episodes into Up next as they arrive; tell me
+  about new episodes. The last two are for every show unless its page says otherwise.
+- **Playback** (Settings, Playback): start a sleep timer each time you press play (15
+  minutes to an hour, or the end of the episode); and download episodes on Wi-Fi only,
+  on this device.
+- **Videos' settings** (Settings, Sections): the speed a video starts at, when it counts
+  as watched, whether the next in Up next plays, captions from the start in your
+  language, Shorts shown with the rest, the newest few unwatched kept from each channel,
+  new videos into Up next, and a notification for streams and premieres.
+- **Frames as you point:** on a computer, pointing at a YouTube video's picture shows
+  three moments from it. On mobile data, the data saver stops that and the next video
+  playing by itself.
+- Known not to work yet: only Chrome and Edge on Android say when you're on mobile data,
+  so the data saver and Wi-Fi only downloads do nothing elsewhere.
+
 ## Maps, weather and mobile data (November 24, 2026)
 
 - **Events on a map.** Events has a Map view: each event with an address is a pin, and
