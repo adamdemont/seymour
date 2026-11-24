@@ -2264,6 +2264,44 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
   }
 });
 
+test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const seed = await seedChanges();
+  await page.evaluate(async (c) => {
+    const lib = /** @type {any} */ (window).seymour.library;
+    await lib.change(c);
+    await lib.logEvent('items.refreshed', { platform: 'YouTube', count: 3, gone: 0 }, {});
+    await lib.logProblem('item.full-text-failed', { site: 'paywall.example' }, { about: 'paywall.example', detail: 'answered 403' });
+  }, seed.changes);
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  const row = (/** @type {string} */ k) => page.locator('.fr-diag__row', { has: page.locator('dt', { hasText: new RegExp(`^${k}$`) }) }).locator('dd');
+  await page.waitForSelector('.fr-setcard:has-text("Diagnostics")');
+  assert.match(await row('Seymour').innerText(), /^Version .+, built \d{4}-\d\d-\d\d$/);
+  assert.match(await row('This device').innerText(), /Chrome|Firefox/);
+  await page.waitForFunction(() => /4 items, 3 sources/.test(document.querySelector('.fr-diag')?.textContent ?? ''));
+  assert.match(await row('Sync').innerText(), /Not connected/);
+  await page.waitForFunction(() => /Answers \(\d+ ms\)/.test(document.querySelector('.fr-diag')?.textContent ?? ''));
+  assert.equal(await page.locator('.fr-setcard', { hasText: 'Its settings come with' }).count(), 0, 'no placeholder in Advanced any more');
+  // The developer log: newest first; Only warnings and errors.
+  await page.waitForSelector('.fr-log__entry.is-warning, .fr-log__entry.is-error');
+  const texts = await page.locator('.fr-log__text').allInnerTexts();
+  assert.ok(texts.some((x) => /paywall\.example/.test(x)), texts.join(' | '));
+  await page.locator('label:has-text("Only warnings and errors") input').check();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-log__entry')].every((e) => e.matches('.is-warning, .is-error')));
+  // Copy for a report.
+  await page.locator('button', { hasText: 'Copy for a report' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Diagnostics copied"), [role="status"]:has-text("didn’t allow copying")');
+  if (await page.locator('[role="status"]:has-text("Diagnostics copied")').count()) {
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, /^Seymour: Version /);
+    assert.match(copied, /Recent problems:\n.*Warning.*item\.full-text-failed/s);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });

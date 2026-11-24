@@ -4,7 +4,7 @@
 // on this device say so. Following, Needs attention, the Trash and Bring your stuff are
 // screens of their own, linked under the groups.
 
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { useWords } from '../words.js';
 import { feedbackHref, installed, versionWords } from '@core/feedback.js';
@@ -78,6 +78,13 @@ function Card({ group, defs, searching }) {
   );
 }
 
+/** Advanced: Diagnostics and the developer log, loaded when this group opens (app/Diagnostics.jsx, round 17). */
+function DiagnosticsMount() {
+  const [Diag, setDiag] = useState(/** @type {any} */ (null));
+  useEffect(() => { import('../Diagnostics.jsx').then((m) => setDiag(() => m.Diagnostics)).catch((e) => console.warn('Diagnostics:', e?.message ?? String(e))); }, []);
+  return Diag ? <Diag /> : null;
+}
+
 /** Keyboard: every key, grouped by where it works (12.13; round 15), from the ? sheet's lists. */
 function KeyMap() {
   const groups = /** @type {[string, string[][]][]} */ ([['everywhere', SHORTCUTS], ['lists', LIST_KEYS], ['reader', READER_KEYS], ['pictures', PICTURE_KEYS]]);
@@ -105,7 +112,7 @@ function About() {
       <p class="fr-setrow__help">{versionWords(__APP_VERSION__, __BUILT_AT__)}</p>
       <p class="fr-setrow__help">{t('frame.about.license')}</p>
       <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/about', installed: installed() })}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
-      <p class="fr-setrow__help"><a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
+      <p class="fr-setrow__help"><a href="/help/whats-new">{t('frame.about.whatsNew')}</a> · <a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
       <h3 class="fr-setcard__sub">{t('frame.about.credits')}</h3>
       <p class="fr-setrow__help">{t('frame.watch.credit')}</p>
     </section>
@@ -141,7 +148,7 @@ function SettingsScreenHere() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <SocialAccounts /> : group === 'advanced' ? <DiagnosticsMount /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}

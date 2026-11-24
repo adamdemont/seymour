@@ -443,6 +443,7 @@ export default {
   'frame.about.license': 'Free software under the GNU Affero General Public License, version 3.',
   'frame.about.help': 'Help',
   'frame.about.version': 'Version {version}, built {built}',
+  'frame.about.whatsNew': 'What’s new',
   'frame.about.privacy': 'Privacy policy',
   'frame.about.terms': 'Terms',
   'frame.about.credits': 'Credits',

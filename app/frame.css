@@ -1335,3 +1335,18 @@ tr[data-item][data-cursor] { box-shadow: none; }
 [data-controls="large"] :where(.fr-btn, .fr-chip, .fr-select, .fr-seg [role="radio"], .fr-snav__item, .fr-tabs [role="tab"]) { min-height: 44px; }
 [data-controls="large"] .fr-iconbtn { min-width: 44px; min-height: 44px; }
 [data-controls="large"] :where(.fr-rows__row, .fr-rowmenu__item) { min-height: 48px; }
+
+/* Settings, Advanced (round 17; app/Diagnostics.jsx): Diagnostics and the developer log. */
+.fr-diag { margin: var(--space-3) 0; display: grid; gap: var(--space-2); }
+.fr-diag__row { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: var(--space-3); }
+.fr-diag__row dt { color: var(--muted); }
+.fr-diag__row dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 599px) { .fr-diag__row { grid-template-columns: 1fr; gap: 0; } }
+.fr-log { list-style: none; margin: var(--space-2) 0 0; padding: 0; font-size: 0.85rem; max-height: 60vh; overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius-md); }
+.fr-log__entry { display: grid; grid-template-columns: 80px 64px 110px 1fr; gap: var(--space-2); padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--rule); }
+.fr-log__entry:last-child { border-bottom: 0; }
+.fr-log__when, .fr-log__area { color: var(--muted); }
+.fr-log__text { overflow-wrap: anywhere; }
+.fr-log__entry.is-warning .fr-log__level { color: var(--warn); font-weight: 600; }
+.fr-log__entry.is-error .fr-log__level { color: var(--danger); font-weight: 600; }
+@media (max-width: 599px) { .fr-log__entry { grid-template-columns: auto auto 1fr; } .fr-log__text { grid-column: 1 / -1; } }
