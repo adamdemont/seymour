@@ -1672,6 +1672,8 @@ export default {
   'frame.player.popTitle': 'Seymour’s player',
   'frame.player.popNothing': 'Nothing is playing.',
   'frame.player.sleepEnd': 'Sleep at the end of this episode',
+  'frame.source.suggested': 'Like the sources you filed there:',
+  'frame.source.fileUnder': 'File under {name}',
   'frame.source.speed': 'Speed for this show',
   'frame.source.speedHelp': 'Applies to this show’s episodes only; Settings, Playback sets it for the rest.',
   'frame.source.speed.defaultIs': 'Default ({n}×, from Settings, Playback)',

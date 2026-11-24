@@ -210,6 +210,12 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   own small window in Seymour's look; its controls are the player's, a second press brings
   it forward, and closing it changes nothing; without it there's no button (0.20).
 
+### 0.21 Category suggestions (November 24)
+
+- A source not filed yet is offered the category its words share most with the sources
+  filed there, learned on the device; nothing is offered without a clear winner, and one
+  press files it (0.21).
+
 ## Decided here
 
 - The core owns every cross-section record (People, Moments, Occasions, Also in, muted

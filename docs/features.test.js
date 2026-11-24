@@ -16,14 +16,14 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? []);
 
-test('the Features tab is 340 rows in 15 groups: 322 v1 and 18 Later', () => {
+test('the Features tab is 340 rows in 15 groups: 323 v1 and 17 Later', () => {
   // November 24: 10.2.4 and 10.5.1 moved to Later, and 14 Later rows added from the Features
   // audit and the earlier ideas kept for later (docs/feature-audit.md); then 6.9 Article
-  // summaries, 6.7 Where it's discussed, 0.20 A pop-out player and 6.8 Archived copies
-  // brought forward and built.
+  // summaries, 6.7 Where it's discussed, 0.20 A pop-out player, 6.8 Archived copies
+  // and 0.21 Category suggestions brought forward and built.
   assert.equal(features.length, 340);
-  assert.equal(v1.length, 322);
-  assert.equal(later.length, 18);
+  assert.equal(v1.length, 323);
+  assert.equal(later.length, 17);
   assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 15);
   // Journal is group 14 (added November 14) though it sits after Tasks in the panel, so no
   // existing row number changed.
@@ -53,7 +53,7 @@ test('every group 0 row has a check in the core spec', () => {
   const found = ids(checks);
   const missing = v1.filter((f) => f.id.startsWith('0.') && !found.has(f.id)).map((f) => f.id);
   assert.deepEqual(missing, []);
-  assert.equal(v1.filter((f) => f.id.startsWith("0.")).length, 80);
+  assert.equal(v1.filter((f) => f.id.startsWith("0.")).length, 81);
 });
 
 test('nothing dropped on November 8 is a row', () => {

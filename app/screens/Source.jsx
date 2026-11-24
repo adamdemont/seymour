@@ -4,8 +4,9 @@
 // rules (mark read on arrival; words that fold its posts to one line). Mark all as read,
 // Pause, Mute and Unfollow (with Undo). Its latest items at the foot.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { suggestCategory } from '@core/category-suggest.js';
 import { when, exact, hourLabel } from '@core/time.js';
 import { learnSchedule } from '@core/schedule.js';
 import { getFormatLocale } from '@core/catalog.js';
@@ -277,6 +278,7 @@ export function SourceScreen() {
             ])}
           </select>
         </label>
+        {!s.categoryKey && <SuggestedCategory sourceKey={s.key} cats={cats} file={(k) => change(store.fileSource(s.key, k))} />}
       </section>
       {section === 'events' && <CalendarFacts s={s} options={options} now={now} change={change} />}
       {section === 'social' && <AccountFacts s={s} options={options} change={(o) => change(store.editSource(s.key, { options: o }))} />}
@@ -337,5 +339,24 @@ export function SourceScreen() {
         </section>
       )}
     </div>
+  );
+}
+
+/**
+ * Category suggestions (0.21): for a source not filed yet, the category its words share most
+ * with the sources you filed, learned on this device (core/category-suggest.js).
+ * @param {{ sourceKey: string, cats: { key: string, parentKey: string | null, name: string }[], file: (key: string) => void }} props
+ */
+function SuggestedCategory({ sourceKey, cats, file }) {
+  const me = /** @type {any} */ (useQuery('source.words', { key: sourceKey }).result.value ?? null);
+  const filed = /** @type {any[]} */ (useQuery('categories.filedWords', { key: sourceKey }).result.value ?? []);
+  const named = cats.map((c) => ({ key: c.key, name: c.parentKey ? t('frame.addArticle.sub', { parent: cats.find((x) => x.key === c.parentKey)?.name ?? '', name: c.name }) : c.name }));
+  const got = useMemo(() => (me ? suggestCategory(me, filed, named) : null), [me, filed, cats]);
+  if (!got) return null;
+  return (
+    <p class="fr-setrow__help fr-source__suggest">
+      {t('frame.source.suggested')}{' '}
+      <button type="button" class="fr-chip" onClick={() => file(got.key)}>{t('frame.source.fileUnder', { name: got.name })}</button>
+    </p>
   );
 }

@@ -109,7 +109,7 @@ feeds, 6.11 Topic feeds (GDELT), 7.7 Leave-by reminders, 7.8 Public holidays, 7.
 search, 10.12 Skip silence and volume boost, 11.13 Better titles and thumbnails (DeArrow),
 13.9 A shared library. Already built: starter packs (as starter sets).
 Brought forward and built since: 6.9 Article summaries (#333), 6.7 Where it's discussed
-(#334, Hacker News and Lemmy; Lobsters later), 0.20 A pop-out player (#335), 6.8 Archived copies of dead links (#336).
+(#334, Hacker News and Lemmy; Lobsters later), 0.20 A pop-out player (#335), 6.8 Archived copies of dead links (#336), 0.21 Category suggestions (#337).
 
 Dropped, on the plan's Excluded tab:
 

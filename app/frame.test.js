@@ -7061,6 +7061,32 @@ test('Archived copies of dead links (6.8): a page that won\'t give its text offe
   await context.close();
 });
 
+test('Category suggestions (0.21): a source not filed yet is offered the category its words share with the ones you filed, learned on the device', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const scopes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Telescope Tuesday', address: 'https://scopes.example/feed', format: 'RSS', now: NOW });
+  const items = await Promise.all([
+    store.storeFetched({ key: scopes.key, section: 'Articles' }, { externalId: 's1', title: 'Ring Nebula filters tested', publishedAt: NOW - 1000 }, NOW),
+    store.storeFetched({ key: scopes.key, section: 'Articles' }, { externalId: 's2', title: 'Choosing a first eyepiece', publishedAt: NOW - 2000 }, NOW),
+  ]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...scopes.changes, ...items.map((i) => i.change)]);
+  const open_ = (/** @type {string} */ k) => page.evaluate((x) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(x)}`); dispatchEvent(new PopStateEvent('popstate')); }, k);
+  await open_(scopes.key);
+  const offer = page.locator('.fr-source__suggest button');
+  await offer.waitFor();
+  assert.equal(await offer.innerText(), 'File under Hobbies / Astronomy');
+  await offer.click();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k, now: Date.now() }).then((/** @type {any} */ r) => r?.categoryKey != null), scopes.key);
+  await page.waitForSelector('.fr-source__suggest', { state: 'detached' });
+  // Nothing in common with anything filed: nothing offered.
+  await open_(seed.keys.plain);
+  await page.locator('.fr-setrow__label', { hasText: 'Category' }).first().waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('.fr-source__suggest').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');
