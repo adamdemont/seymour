@@ -17,10 +17,12 @@ import * as store from '@db/v2/store.js';
 import { between } from '@db/v2/position.js';
 import { parseChapters, parseTranscript, transcriptLines, readTranscript } from '@core/media-text.js';
 import { library } from './library.js';
-import { pref } from './prefs.js';
+import { pref, setPref } from './prefs.js';
 import { fetchText } from './checker.js';
 import { offerDone } from './favorites.jsx';
 import { keptAudio } from './offline.js';
+import { say } from './toast.jsx';
+import { jump, learn, landing, skipsOf, LEAST, RUN_MS } from './ad-skip.js';
 
 /** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null, chaptersUrl: string | null, transcriptUrl: string | null, transcript: string | null }} Playing */
 /** @typedef {{ at: number, title: string, url: string | null, image: string | null }} Chapter */
@@ -60,6 +62,11 @@ const RESUME_BACK_S = 5;
 /** Where the next play starts, when it was asked for (a bookmark in Notes). */
 let startFrom = /** @type {number | null} */ (null);
 let viaRelay = false;
+/** Ad-skip memory (10.2.3): the stretch being skipped by hand, the last time heard, and a stretch Undo went back into. */
+let run = /** @type {import('./ad-skip.js').Run | null} */ (null);
+let runTimer = 0;
+let heard = 0;
+let spared = /** @type {import('./ad-skip.js').Stretch | null} */ (null);
 
 // One tab plays at a time (0.1.4).
 const TAB = Math.random().toString(36).slice(2);
@@ -91,7 +98,7 @@ export function playable(url) {
   return url;
 }
 
-/** A show's own settings (its page): speed, seconds to skip at the start and the end. @param {Playing | null} p */
+/** A show's own settings (its page): speed, seconds to skip at the start and the end, stretches to skip. @param {{ sourceOptions: string | null } | null} p */
 export function showOptions(p) {
   try { return p?.sourceOptions ? JSON.parse(p.sourceOptions) : {}; } catch { return {}; }
 }
@@ -129,6 +136,15 @@ function element() {
     if (!a.paused) save(false);
     const d = length.value || current.value?.duration || 0;
     if (d && !markedPlayed && a.currentTime / d >= PLAYED_AT) played();
+    // A stretch the show skips (ad-skip memory, 10.2.3), when playing on comes into it.
+    const s = a.paused ? null : landing(skipsOf(showOptions(current.value)), heard, a.currentTime, d, spared);
+    heard = a.currentTime;
+    if (s) {
+      heard = s.to;
+      a.currentTime = s.to;
+      say(t('frame.player.skippedStretch', { from: clock(s.from), to: clock(s.to) }), () => { spared = s; seek(s.from); });
+      return;
+    }
     // The show's outro is skipped: past it, the episode is over.
     const outro = Number(showOptions(current.value).skipOutro) || 0;
     if (outro && d && !a.paused && a.currentTime >= d - outro) { a.pause(); save(true); played(); next(); return; }
@@ -136,7 +152,7 @@ function element() {
     const z = sleep.value;
     if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); }
   });
-  a.addEventListener('seeked', () => { time.value = a.currentTime; save(true); positionState(); });
+  a.addEventListener('seeked', () => { time.value = a.currentTime; heard = a.currentTime; save(true); positionState(); });
   // Up next plays on, unless Settings, Playback says to stop at the end of each (round 19).
   a.addEventListener('ended', () => { save(true); played(); if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } if (pref('playback.continue') === false) return; next(); });
   a.addEventListener('error', () => {
@@ -178,6 +194,7 @@ export async function play(key) {
   const a = element();
   if (current.value?.key === key) { toggle(); return; }
   save(true);
+  endRun();
   const p = /** @type {Playing | null} */ (await library.query('player.item', { key }));
   if (!p || !p.audioUrl) { problem.value = t('frame.player.cantPlay'); return; }
   current.value = p;
@@ -186,6 +203,8 @@ export async function play(key) {
   lastSaved = -1;
   viaRelay = false;
   time.value = resumeAt = startFrom ?? (startAt(p) || Number(showOptions(p).skipIntro) || 0);
+  heard = resumeAt;
+  spared = null;
   startFrom = null;
   length.value = p.duration ?? 0;
   speed.value = speedFor(p);
@@ -255,7 +274,65 @@ export function seek(/** @type {number} */ to) {
   time.value = audio.currentTime;
 }
 
-export const skip = (/** @type {number} */ by) => seek((audio?.currentTime ?? 0) + by);
+/** A skip back or on by hand (the buttons, keys, headphones), noted for ad-skip memory. */
+export function skip(/** @type {number} */ by) {
+  const from = audio?.currentTime ?? 0;
+  seek(from + by);
+  noteJump(from);
+}
+
+/** The slider dragged: a drag past a stretch is a skip too. */
+export function scrub(/** @type {number} */ to) {
+  const from = audio?.currentTime ?? 0;
+  seek(to);
+  noteJump(from);
+}
+
+/* ------------------------------------------------------------------ ad-skip memory (10.2.3; app/ad-skip.js) */
+
+/** @param {number} from where the jump began */
+function noteJump(from) {
+  const p = current.value;
+  if (!p?.sourceKey || !audio || p.section !== 'podcasts') return;
+  const r = jump(run, { key: p.key, show: p.sourceKey, from, to: audio.currentTime, at: Date.now() });
+  run = r.run;
+  if (r.done) learnFrom(r.done);
+  clearTimeout(runTimer);
+  if (run) runTimer = setTimeout(endRun, RUN_MS);
+}
+
+/** The stretch being skipped is done (a pause in skipping, another episode). */
+function endRun() {
+  clearTimeout(runTimer);
+  const done = run;
+  run = null;
+  if (done) learnFrom(done);
+}
+
+/** @param {import('./ad-skip.js').Run} done */
+async function learnFrom(done) {
+  if (done.to - done.from < LEAST) return;
+  const src = /** @type {{ name: string, options: string | null } | null} */ (await library.query('source.options', { key: done.show }).catch(() => null));
+  if (!src) return;
+  const all = /** @type {Record<string, import('./ad-skip.js').Skipped[]>} */ ({ ...(pref('podcasts.skipped') ?? {}) });
+  const r = learn(all[done.show] ?? [], { from: done.from, to: done.to, ep: done.key, at: done.at }, skipsOf(showOptions({ sourceOptions: src.options })));
+  all[done.show] = r.kept;
+  await setPref('podcasts.skipped', all);
+  const offer = r.offer;
+  if (offer) say(t('frame.player.skipOffer', { from: clock(offer.from), to: clock(offer.to), show: src.name }), () => alwaysSkip(done.show, offer), t('frame.player.skipAlways'));
+}
+
+/** The show skips this stretch from now on (its page lists it, with Remove). @param {string} show @param {import('./ad-skip.js').Stretch} s */
+export async function alwaysSkip(show, s) {
+  const src = /** @type {{ name: string, options: string | null } | null} */ (await library.query('source.options', { key: show }));
+  if (!src) return;
+  const options = showOptions({ sourceOptions: src.options });
+  await library.change(store.editSource(show, { options: { ...options, skips: [...skipsOf(options), s].sort((a, b) => a.from - b.from) } }));
+  // The episode playing skips it too, the next time round (read each moment from what's loaded).
+  const p = current.value;
+  if (p?.sourceKey === show) p.sourceOptions = /** @type {{ options: string | null } | null} */ (await library.query('source.options', { key: show }))?.options ?? p.sourceOptions;
+  say(t('frame.player.skipSet', { show: src.name }));
+}
 
 export function setSpeed(/** @type {number} */ s) {
   speed.value = s;

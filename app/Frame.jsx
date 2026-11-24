@@ -19,6 +19,7 @@ import { viewing } from './pictures.js';
 import { rowMenu, picked } from './rows.js';
 import { panelMenu, naming } from './panel-menu.js';
 import { colMenu } from './col-menu.js';
+import { linkPreview } from './link-open.js';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
@@ -144,6 +145,18 @@ function ColumnMenuMount() {
   if (!parts) return null;
   const { ColumnMenu } = parts;
   return <ColumnMenu />;
+}
+
+/** Seymour's preview of a link, loaded the first time one opens (app/LinkPreview.jsx; 0.14.3). */
+function LinkPreviewMount() {
+  const [parts, setParts] = useState(/** @type {any} */ (null));
+  const wanted = Boolean(linkPreview.value);
+  useEffect(() => {
+    if (wanted && !parts) import('./LinkPreview.jsx').then((m) => setParts(() => m)).catch((e) => { console.warn('Preview:', e?.message ?? String(e)); linkPreview.value = null; });
+  }, [wanted]);
+  if (!parts) return null;
+  const { LinkPreview } = parts;
+  return <LinkPreview />;
 }
 
 /** The panel's menus and the name sheet, loaded the first time either is needed (app/PanelMenu.jsx, round 18). */
@@ -330,6 +343,7 @@ export function Frame() {
       <PictureMount />
       <RowsMount />
       <PanelMenuMount />
+      <LinkPreviewMount />
       <ColumnMenuMount />
       <PileMount />
       <AddForms />

@@ -762,11 +762,25 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await arrive(seed.keys.blog, ['Jupiter tonight']);
   await check();
   assert.deepEqual((await notices()).slice(1), [{ title: 'Deep Sky Notes', body: 'Jupiter tonight' }]);
+  // Once a day at 8 AM: nothing before it; at it, what came since in one notice; nothing more that day.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.digest', '8'));
+  const day = (/** @type {number} */ h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const checkAt = (/** @type {number} */ at) => page.evaluate((x) => /** @type {any} */ (window).seymour.checkNotify(x), at);
+  await checkAt(day(9) - 86_400_000); // 9 AM today: today's digest, due at 8, comes now, with nothing in it
+  await arrive(seed.keys.blog, ['Saturn rings', 'Moon map']);
+  const before = (await notices()).length;
+  await checkAt(day(7));
+  assert.equal((await notices()).length, before, 'held until 8');
+  await checkAt(day(8) + 60_000);
+  assert.deepEqual((await notices()).slice(before), [{ title: 'Today: 2 new from what you follow', body: 'Deep Sky Notes: Saturn rings\nDeep Sky Notes: Moon map' }]);
+  await arrive(seed.keys.blog, ['Late news']);
+  await checkAt(day(15));
+  assert.equal((await notices()).length, before + 1, 'once a day');
   // Settings, Notifications: this device allowed, and the source listed.
   await page.goto(served.origin + '/settings/notifications', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-notify-list li');
   assert.deepEqual(await page.locator('.fr-notify-list .fr-rows__title').allInnerTexts(), ['Deep Sky Notes']);
-  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*Quiet hours/);
+  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*When to tell you[\s\S]*Quiet hours/);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -2018,6 +2032,47 @@ test('Related at the end of an article: earlier articles of yours that share its
   await context.close();
 });
 
+test('Links in what you read: the site, Seymour\'s preview (Read in Seymour, Save, Open on the site, always the site for this site), or the reader; the sites listed in Settings, Reading', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const paras = Array.from({ length: 30 }, (_, i) => `<p>Paragraph ${i + 1} about the river park, long enough that Readability takes this page for an article.</p>`).join('');
+  await context.route('https://news.example/story', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' },
+    body: `<!doctype html><html><head><title>River park reopens</title></head><body><article><h1>River park reopens</h1>${paras}</article></body></html>` }));
+  await context.route('https://news.example/', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>News</p>' }));
+  const linked = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'lk-1', title: 'Weekend plans', publishedAt: NOW - 3600_000,
+    summary: '<p>Read <a href="https://news.example/story">the story</a> before Saturday.</p>' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, linked.change]);
+  const go = () => page.goto(served.origin + `/articles/item/${encodeURIComponent(linked.key)}`, { waitUntil: 'networkidle' });
+  // Seymour's preview: the page's article in a sheet; nothing kept until asked.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.links', 'preview'));
+  await go();
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  const sheet = page.locator('dialog.fr-linkpreview[open]');
+  await sheet.locator('h2', { hasText: 'River park reopens' }).waitFor();
+  await sheet.locator('.fr-linkpreview__text p', { hasText: 'Paragraph 30' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.byUrl', { url: 'news.example/story' })), null, 'nothing kept yet');
+  await sheet.locator('button', { hasText: 'Save to Articles' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Articles")');
+  // Always this site on the site: it opens there, and the site is listed in Settings, Reading.
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  const popup = context.waitForEvent('page');
+  await sheet.locator('button', { hasText: 'Always open links to news.example on the site' }).click();
+  await (await popup).close();
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  const sites = page.locator('section[aria-labelledby="group-linksites"]');
+  await sites.locator('.fr-setrow__label', { hasText: 'news.example' }).waitFor();
+  await sites.locator('button', { hasText: 'Remove' }).click();
+  await sites.waitFor({ state: 'detached' });
+  // The reader: the page kept (already, here) and opened.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.links', 'reader'));
+  await go();
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("River park reopens")');
+  assert.match(page.url(), /\/articles\/item\//);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Reading settings: Aa in the reader changes the size, width, font and spacing in place; + and − too; kept on this device and in Settings, Reading', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
@@ -2646,6 +2701,27 @@ test('Undo stays as long as Settings, General says; Advanced has how long to wai
   await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.selectOption('#setting-advanced-timeout', '60');
   await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'advanced.timeout' && x.value === '60')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Check sources, in Settings, General: a source without its own waits that long after a check, and its page says what the usual is (12.2)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const notes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: served.origin + '/__feed.xml', format: 'RSS', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), notes.changes);
+  assert.equal(await page.locator('#setting-general-checkEvery').inputValue(), '60', 'every hour, unless changed');
+  await page.selectOption('#setting-general-checkEvery', '1440');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  const due = (/** @type {number} */ hours) => page.evaluate(([k, h]) => /** @type {any} */ (window).seymour.library.query('checker.due', { now: Date.now() + Number(h) * 3600_000 })
+    .then((/** @type {any[]} */ r) => r.some((x) => x.key === k)), [notes.key, hours]);
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.lastFetchedAt > 0), notes.key);
+  assert.equal(await due(2), false, 'not in two hours');
+  assert.equal(await due(25), true, 'in a day');
+  // Its page: the first choice is the usual, as Settings has it.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, notes.key);
+  const pick = page.locator('label:has-text("Check it") select');
+  await pick.waitFor();
+  assert.equal(await pick.locator('option').first().innerText(), 'Once a day (the usual)');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -5088,6 +5164,61 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await page.locator('a', { hasText: 'Search everything for “eyepiece”' }).click();
   await page.waitForSelector('.fr-sres__row:has-text("Choosing an eyepiece")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Ad-skip memory: the same stretch skipped by hand in two episodes of a show is offered; Always skip skips it, with Undo; the show\'s page lists it, with Remove (10.2.3)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const eps = await Promise.all(['One', 'Two'].map((title, i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: title, title: `Hour ${title}`, publishedAt: NOW - i * DAY, details: { AudioURL: `${served.origin}/__audio/300?${title}`, DurationSeconds: 300 } }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ...eps.map((e) => e.change)]);
+  const media = () => page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); return { at: a.currentTime, paused: a.paused }; });
+  /** Plays an episode from a time, then skips forward three times in a row. @param {string} key @param {string} title @param {number} from */
+  const skipThrice = async (key, title, from) => {
+    await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/item/${encodeURIComponent(key)}`);
+    await page.locator('.fr-episode button', { hasText: 'Play' }).first().click();
+    await page.waitForFunction((x) => { const a = /** @type {HTMLAudioElement | null} */ (/** @type {any} */ (window).seymour.media()); return a != null && a.currentSrc.endsWith(`?${x}`) && !a.paused && a.currentTime > 0; }, title);
+    await page.evaluate((f) => { /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime = f; }, from);
+    await page.waitForFunction((f) => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime >= f, from);
+    for (let i = 0; i < 3; i += 1) await page.locator('.fr-pbar button[aria-label^="Forward"]').click();
+  };
+  // Once in the first episode: nothing offered yet. Starting the next episode ends that stretch.
+  await skipThrice(eps[0].key, 'One', 60);
+  await skipThrice(eps[1].key, 'Two', 58);
+  await page.waitForFunction((k) => (/** @type {any} */ (window).seymour.pref('podcasts.skipped')?.[k] ?? []).length === 1, show.key);
+  assert.equal(await page.locator('.fr-toast', { hasText: 'Skip it every time' }).count(), 0);
+  // Twice: offered when that stretch is done (going back to the first episode ends it), as the part both skipped.
+  await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+  await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
+  const offer = page.locator('.fr-toast', { hasText: 'in two episodes of Night Sky. Skip it every time?' });
+  await offer.waitFor({ timeout: 15_000 });
+  assert.match(await offer.innerText(), /You skipped 1:0\d to 2:(2|3)\d in two episodes/);
+  await offer.locator('button', { hasText: 'Always skip' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Night Sky skips that stretch from now on")');
+  const skips = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((r) => JSON.parse(r.options).skips), show.key);
+  assert.equal(skips.length, 1);
+  assert.ok(skips[0].from >= 60 && skips[0].from <= 62 && skips[0].to >= 140 && skips[0].to <= 152, JSON.stringify(skips));
+  // Playing into it skips it, with Undo; Undo goes back, and it plays on through.
+  await page.locator('.fr-pbar button[aria-label="Play"]').click();
+  await page.evaluate((f) => { /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime = f; }, skips[0].from - 1.5);
+  await page.waitForSelector(`.fr-toast:has-text("Skipped 1:0")`);
+  assert.ok((await media()).at >= skips[0].to - 0.5, 'past it');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForTimeout(1500);
+  const back = await media();
+  assert.ok(back.at >= skips[0].from && back.at < skips[0].from + 10, `back in it and playing on: ${back.at}`);
+  await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+  // The show's page lists it; Remove stops it.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(show.key)}`);
+  const row = page.locator('.fr-setrow', { hasText: 'Skipped in every episode' });
+  await row.locator('.fr-skips li').waitFor();
+  assert.match(await row.locator('.fr-skips li').innerText(), /^1:0\d to 2:\d\d/);
+  assert.deepEqual(await axeFinds(page, 'a show\'s page with a stretch it skips'), []);
+  await row.locator('button[aria-label^="Remove 1:0"]').click();
+  await row.locator('text=Nothing yet').waitFor();
+  assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((r) => JSON.parse(r.options ?? '{}').skips ?? null), show.key), null);
+  assert.deepEqual(errors, []);
   await context.close();
 });
 

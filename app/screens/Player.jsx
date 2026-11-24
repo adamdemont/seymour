@@ -10,7 +10,7 @@ import { atTime } from '@core/media-text.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href } from '../router.js';
-import { current, playing, waiting, time, length, problem, toggle, skip, seek, play, setSpeed, speed, SPEEDS, back, forward, clock, dequeue, reorder, chapters, transcript, transcriptState, sleep, setSleep, bookmark } from '../player.js';
+import { current, playing, waiting, time, length, problem, toggle, skip, seek, scrub, play, setSpeed, speed, SPEEDS, back, forward, clock, dequeue, reorder, chapters, transcript, transcriptState, sleep, setSleep, bookmark } from '../player.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
@@ -203,7 +203,7 @@ export function PlayerScreen() {
           <div class="fr-player__marks" aria-hidden="true">{chapters.value.slice(1).map((c) => <i key={c.at} style={{ left: `${(c.at / d) * 100}%` }} />)}</div>
         ) : null}
         <input type="range" min={0} max={Math.max(1, Math.floor(d))} step={1} value={Math.floor(time.value)} aria-label={t('frame.player.position')}
-          aria-valuetext={t('frame.player.at', { at: clock(time.value), of: clock(d) })} onInput={(e) => seek(Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
+          aria-valuetext={t('frame.player.at', { at: clock(time.value), of: clock(d) })} onInput={(e) => scrub(Number(/** @type {HTMLInputElement} */ (e.currentTarget).value))} />
         <div class="fr-player__times fr-num"><span>{clock(time.value)}</span><span>{`-${clock(Math.max(0, d - time.value))}`}</span></div>
       </div>
       <div class="fr-player__controls">
