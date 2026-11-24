@@ -1888,6 +1888,27 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await context.close();
 });
 
+test('Related at the end of an article: earlier articles of yours that share its title\'s words, opening in the reader; none, nothing shown', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const earlier = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'rel-1', title: 'When the Ring Nebula is highest', publishedAt: NOW - 30 * 86_400_000 }, NOW);
+  const oneWord = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'rel-2', title: 'A ring for the kitchen', publishedAt: NOW - 20 * 86_400_000 }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, earlier.change, oneWord.change]);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
+  const related = page.locator('.fr-related');
+  await related.waitFor();
+  assert.equal(await related.locator('h2').textContent(), 'Earlier in your library');
+  assert.deepEqual(await related.locator('a').allInnerTexts(), ['When the Ring Nebula is highest'], 'one shared word is not enough');
+  await related.locator('a').click();
+  await page.waitForURL((u) => u.pathname === `/articles/item/${encodeURIComponent(earlier.key)}`);
+  await page.waitForSelector('h1#fr-title:has-text("When the Ring Nebula is highest")');
+  // The earlier one has nothing earlier still: no section.
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.fr-related').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Reading settings: Aa in the reader changes the size, width, font and spacing in place; + and − too; kept on this device and in Settings, Reading', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
