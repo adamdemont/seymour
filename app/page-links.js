@@ -24,6 +24,22 @@ function pathOf(a) {
   return steps.join('>');
 }
 
+const BLOCK = 'p, div, li, h1, h2, h3, h4, h5, h6, td, th, dd, dt, blockquote, section, header, footer, figcaption, article';
+
+/** An element's words, a space where one block ends and the next begins (its text alone would run them together). @param {Element} el */
+function wordsOf(el) {
+  const walk = /** @type {Document} */ (el.ownerDocument).createTreeWalker(el, 4); // NodeFilter.SHOW_TEXT
+  let out = '';
+  /** @type {Element | null} */ let block = null;
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const b = n.parentElement?.closest(BLOCK) ?? null;
+    if (b !== block && out) out += ' ';
+    block = b;
+    out += n.nodeValue ?? '';
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
 /**
  * A page's links: each with its words, where it sits, the words around it and a date
  * beside it, when there's one.
@@ -35,10 +51,13 @@ export function linksOfPage(html, url) {
   absolutize(doc, url);
   return [...doc.querySelectorAll('body a[href]')].map((a) => {
     const text = (a.textContent ?? '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '';
-    // The entry it heads: the list item, article or row around it, when that's its own.
-    const unit = a.parentElement?.closest('li, article, tr, dd') ?? a.parentElement?.parentElement ?? null;
-    const own = unit && unit.querySelectorAll('a[href]').length <= 3 ? unit : null;
-    const around = own ? (own.textContent ?? '').replace(/\s+/g, ' ').replace(text.replace(/\s+/g, ' '), ' ').trim() : '';
+    // The entry it heads: the list item, article or row around it (a blog's post has its
+    // author, date, categories and tags linked too), or failing those the block around it,
+    // when that holds no other entries.
+    const entry = a.parentElement?.closest('li, article, tr, dd') ?? null;
+    const unit = entry ?? a.parentElement?.parentElement ?? null;
+    const own = unit && unit.querySelectorAll('a[href]').length <= (entry ? 12 : 3) ? unit : null;
+    const around = own ? wordsOf(own).replace(text.replace(/\s+/g, ' '), ' ').replace(/\s+/g, ' ').trim() : '';
     const when = own?.querySelector('time[datetime]')?.getAttribute('datetime') ?? null;
     return { href: a.getAttribute('href') ?? '', text, path: pathOf(a), summary: around.length <= 600 ? around : around.slice(0, 400), when };
   });
