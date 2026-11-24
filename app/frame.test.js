@@ -5633,6 +5633,59 @@ test('Events\' Map view (7.1.1): pins where events happen, an address found once
   await context.close();
 });
 
+test('The map on an event\'s page (7.2): Show the map draws it with the event\'s pin, nothing sent until then; Always shows it; none for an online event', { skip, timeout: 120_000 }, async () => {
+  // Seymour's own policy is checked with the Map view below (the same MapLibre); here axe needs it off.
+  const { page, context, errors } = await open('/events', { bypassCSP: true });
+  let tiles = 0;
+  await context.route('https://tiles.openfreemap.org/**', (/** @type {any} */ r) => { tiles += 1; return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ version: 8, sources: {}, layers: [{ id: 'land', type: 'background', paint: { 'background-color': '#e8e4da' } }] }) }); });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Downtown', address: 'https://downtown.example/events.ics', format: 'iCal', now: NOW });
+  const at = NOW + DAY;
+  const park = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 's1', title: 'Concert in the park', publishedAt: NOW, details: { StartsAt: at, Place: 'Curtis Hixon Park', Address: 'Tampa, FL' } }, NOW);
+  const talk = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 's2', title: 'Online talk', publishedAt: NOW, details: { StartsAt: at, OnlineURL: 'https://meet.example/talk' } }, NOW);
+  await lib([...cal.changes, park.change, talk.change]);
+  await page.evaluate(([a, b, s]) => /** @type {any} */ (window).seymour.library.eventDates([{ item: a, dates: [[s, s + 3600_000]] }, { item: b, dates: [[s, s + 3600_000]] }]), [park.key, talk.key, at]);
+  const go = (/** @type {string} */ k) => page.evaluate(([key, s]) => { history.pushState(null, '', `/events/item/${encodeURIComponent(key)}?at=${s}`); dispatchEvent(new PopStateEvent('popstate')); }, [k, at]);
+  site.located = 0;
+  await go(park.key);
+  await page.waitForSelector('h1#fr-title:has-text("Concert in the park")');
+  const show = page.locator('.fr-toolbar button', { hasText: 'Show the map' });
+  await show.waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.fr-event-snippet').count(), 0, 'no map until asked');
+  assert.equal(tiles + site.located, 0, 'nothing sent until asked');
+  assert.equal(await show.getAttribute('aria-expanded'), 'false');
+  await show.click();
+  await page.waitForSelector('.fr-event-snippet__map canvas, p.fr-event-snippet', { timeout: 20_000 }).catch(async (e) => { throw new Error(`${e.message}\n${JSON.stringify(await page.evaluate(() => document.querySelector('.fr-event-snippet')?.outerHTML.slice(0, 500)))}\nerrors: ${errors.join(' | ').slice(0, 1500)}`); });
+  assert.equal(site.located, 1, 'its address found once');
+  if (await page.locator('.fr-event-snippet__map canvas').count()) {
+    await page.waitForSelector('.fr-event-snippet__map .fr-map-pin');
+    assert.equal(await page.locator('.fr-event-snippet__map').getAttribute('aria-label'), 'Map of Curtis Hixon Park');
+    assert.ok(tiles > 0, 'the map pictures asked for');
+  } else {
+    assert.match(await page.locator('p.fr-event-snippet').innerText(), /WebGL/);
+  }
+  const hide = page.locator('.fr-toolbar button', { hasText: 'Hide the map' });
+  assert.equal(await hide.getAttribute('aria-expanded'), 'true');
+  assert.deepEqual(await axeFinds(page, 'an event with its map'), []);
+  await hide.click();
+  await page.waitForFunction(() => !document.querySelector('.fr-event-snippet'));
+  // Online: no map and nothing to show.
+  await go(talk.key);
+  await page.waitForSelector('h1#fr-title:has-text("Online talk")');
+  assert.equal(await page.locator('.fr-toolbar button', { hasText: 'Show the map' }).count(), 0);
+  // Always: shown as the page opens, from the place already kept (not asked again).
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('events.map', 'always'));
+  await go(park.key);
+  await page.waitForSelector('h1#fr-title:has-text("Concert in the park")');
+  await page.waitForSelector('.fr-event-snippet');
+  await page.waitForSelector('.fr-toolbar button:has-text("Hide the map")');
+  assert.equal(site.located, 1);
+  assert.deepEqual(errors.filter((e) => !/WebGL|webgl/.test(e)), []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

@@ -23,6 +23,7 @@ import { EventBadges, whereWords, eventPath, calendarPath } from './Events.jsx';
 import { askToNotify } from '../event-reminders.js';
 import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-export.js';
 import { WeatherLine } from '../WeatherLine.jsx';
+import { inPerson } from '../place-words.js';
 
 /** Reminder choices, as minutes before it starts; -1 = none. */
 export const REMIND = [-1, 0, 15, 60, 1440];
@@ -57,6 +58,9 @@ export function EventScreen() {
     key, start: date?.startsAt ?? 0, end: date ? (date.endsAt ?? date.startsAt + 3_600_000) : 0 }).result.value ?? []);
   const [note, setNote] = useState('');
   useEffect(() => { setNote(e?.goingNote ?? ''); }, [e?.key, e?.goingNote]);
+  // The map (7.2): when asked for, or always if Settings says so; per event as you go.
+  const [mapShown, setMapShown] = useState(() => pref('events.map') === 'always');
+  useEffect(() => { setMapShown(pref('events.map') === 'always'); }, [key]);
   // Opening it is seeing it: a change Needs attention listed is taken as seen.
   useEffect(() => { if (e && !e.inTrash && (!e.readAt || (e.changedAt && e.readAt < e.changedAt))) library.change(store.markRead(e.key, Date.now())); }, [e?.key, e?.changedAt]);
 
@@ -131,7 +135,9 @@ export function EventScreen() {
         {e.organizer ? <div><dt>{t('frame.events.col.organizer')}</dt><dd>{e.organizer}</dd></div> : null}
         {e.category ? <div><dt>{t('frame.events.col.category')}</dt><dd>{e.category}</dd></div> : null}
       </dl>
+      {mapShown && inPerson(e) && <SnippetMount e={e} />}
       <div class="fr-toolbar">
+        {inPerson(e) ? <button type="button" class="fr-btn" aria-expanded={mapShown} onClick={() => setMapShown(!mapShown)}><Icon name="map" />{mapShown ? t('frame.event.map.hide') : t('frame.event.map.show')}</button> : null}
         {directions ? <a class="fr-btn" href={directions} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.directions')}</a> : null}
         {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
         {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
@@ -213,4 +219,11 @@ export function EventScreen() {
       {e.sourceKey && <p class="fr-hint"><a class="fr-link" href={href(calendarPath(e.sourceKey))}>{t('frame.event.fromCalendar', { name: e.sourceName })}</a></p>}
     </div>
   );
+}
+
+/** The map on an event's page, loaded only when it's shown (MapLibre is large). @param {{ e: any }} props */
+function SnippetMount({ e }) {
+  const [Snippet, setSnippet] = useState(/** @type {any} */ (null));
+  useEffect(() => { import('../EventMapSnippet.jsx').then((m) => setSnippet(() => m.EventMapSnippet)).catch(() => {}); }, []);
+  return Snippet ? <Snippet e={e} /> : <div class="fr-event-snippet fr-event-snippet__map" aria-busy="true" />;
 }

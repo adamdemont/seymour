@@ -8,17 +8,12 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { href } from './router.js';
-import { scriptURL } from '@core/trusted.js';
-import { inertHTML } from './inert.js';
 import { placeOf } from './event-place.js';
+import { mapLibre, STYLE } from './maplibre.js';
 import { inPerson } from './place-words.js';
 import { eventPath } from './screens/Events.jsx';
 import { whenWords } from './events.js';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
-/** OpenFreeMap's style: free, no key, OpenStreetMap's data, credited on the map. */
-export const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 /** Addresses looked up while the map is open, one after another (OpenStreetMap asks for light use). */
 const LOOK_UP = 25;
 
@@ -41,10 +36,8 @@ export function EventMap({ rows, now }) {
     let gone = false;
     (async () => {
       try {
-        const m = await import('maplibre-gl');
+        const m = await mapLibre();
         lib.current = m;
-        m.setTrustedTypesPolicy({ createHTML: inertHTML, createScriptURL: scriptURL });
-        m.setWorkerUrl(new URL(workerUrl, location.href).href);
         if (gone || !box.current) return;
         const made = new m.Map({ container: box.current, style: STYLE, center: [0, 20], zoom: 1, attributionControl: { compact: true }, cooperativeGestures: true });
         made.addControl(new m.NavigationControl({ showCompass: false }), 'top-right');
