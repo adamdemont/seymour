@@ -10,5 +10,8 @@ function inertPolicy() {
   return /** @type {{ createHTML: (s: string) => any }} */ (inert);
 }
 
+/** HTML that will only ever be read as an inert document (the map's attribution, app/EventMap.jsx). @param {string} html */
+export const inertHTML = (html) => inertPolicy().createHTML(html);
+
 /** The HTML as a document to read from. @param {string} html */
 export const inertDocument = (html) => new DOMParser().parseFromString(inertPolicy().createHTML(html), 'text/html');

@@ -41,7 +41,10 @@ Items plus `EventDetails` (start, end, all-day, place and coordinates, organizer
 status, RSVP, reminder, series id and rule, ticket link); the table pattern and Views;
 Favorite; Occasions from other sections, switched here (7.3.4); Also in for the same
 event from two calendars (7.3.5); People for named organizers; time zones kept and shown
-in yours (7.3.3). Relay: calendar fetching; OpenFreeMap tiles for the Map view; MET
+in yours (7.3.3). Relay: calendar fetching. The Map view's
+OpenFreeMap tiles come straight from the device (a map is dozens of tile requests, too
+many for the relay's allowance; OpenFreeMap sets no cookies and logs no addresses),
+drawn by MapLibre, loaded only with the Map view. MET
 Norway for the weather line, worldwide, the US included (`/api/svc/weather`, the place to
 two decimals); OpenStreetMap's search for an event with an address but no coordinates
 (`/api/svc/places/locate`, once, kept with the event); a routing service for travel time. Settings → Sections → Events: Add to calendar default, show past events,

@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
-    "fast-xml-parser": "5.12.1"
+    "fast-xml-parser": "5.12.1",
+    "maplibre-gl": "^6.19.0"
   }
 }

@@ -658,7 +658,7 @@ export const QUERIES = {
     sql: (p) => {
       const dir = p.asc === false ? 'DESC' : 'ASC';
       return `SELECT i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
-          e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
+          e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
           e.Status AS status, e.PreviousStartsAt AS previousStartsAt, e.Recurrence IS NOT NULL AS repeats, e.Going AS going, e.Ticket AS ticket,
           e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
           s.Key AS sourceKey, s.Name AS sourceName, c.Name AS category,
