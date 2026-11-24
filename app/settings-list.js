@@ -100,6 +100,8 @@ export const SETTINGS = [
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
+  // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
+  { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },
   { key: 'social.replies', group: 'sections', kind: 'switch', fallback: true },

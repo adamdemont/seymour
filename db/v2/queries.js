@@ -2283,6 +2283,14 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // The requests log (0.18.2): the last 100 requests that left this device, newest first.
+  'privacy.requests': {
+    sql: `SELECT ID AS id, Timestamp AS at, Purpose AS purpose, Via AS via, Host AS host, Path AS path, Status AS status, Failure AS failure, Ms AS ms, Bytes AS bytes
+      FROM Requests ORDER BY ID DESC LIMIT 100`,
+    tables: ['Requests'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // Settings, Privacy, Clear (12.12): what has a place kept in it, by section, to forget it
   // (and put it back with Undo).
   'privacy.progress': {

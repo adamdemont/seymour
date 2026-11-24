@@ -727,6 +727,8 @@ export class LibraryOps {
   logRequest(/** @type {any} */ details) { this.log.request(details); return { applied: true, tables: ['Requests'] }; }
   logDismiss(/** @type {number} */ problemId) { this.log.dismiss(problemId); return { applied: true, tables: ['Logs', 'Problems'] }; }
   logPurge(/** @type {any} */ opts) { this.log.purge(opts ?? {}); return { applied: true, tables: ['Logs', 'Problems', 'Requests'] }; }
+  /** The requests log emptied (Settings, Privacy; 0.18.2): the developer log keeps its entries. */
+  logClearRequests() { this.db.exec('DELETE FROM Requests'); return { applied: true, tables: ['Requests'] }; }
   /** What to record (0.14.3): the Logs setting's lowest level, kept for the logbook a snapshot starts again. */
   logRecord(/** @type {string} */ record) { this.record = record; this.log.setRecord(record); return { record }; }
 
