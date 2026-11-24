@@ -2283,6 +2283,41 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // Tasks' stats (5.6.1; app/TaskStats.jsx): what was completed since a time (when, whether
+  // by its due, its project, from a post or typed), and the time logged with the timer.
+  'tasks.statsDone': {
+    sql: `SELECT e.At AS at, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, p.Name AS project, t.FromItemID IS NOT NULL AS fromPost
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind IN ('Done', 'Repeated') AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'tasks.statsTime': {
+    sql: `SELECT e.At AS at, json_extract(e.Detail, '$.minutes') AS minutes, t.Title AS title, p.Name AS project
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind = 'Time' AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // The requests log (0.18.2): the last 100 requests that left this device, newest first.
+  'privacy.requests': {
+    sql: `SELECT ID AS id, Timestamp AS at, Purpose AS purpose, Via AS via, Host AS host, Path AS path, Status AS status, Failure AS failure, Ms AS ms, Bytes AS bytes
+      FROM Requests ORDER BY ID DESC LIMIT 100`,
+    tables: ['Requests'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Settings, Privacy, Clear (12.12): what has a place kept in it, by section, to forget it
+  // (and put it back with Undo).
+  'privacy.progress': {
+    sql: `SELECT i.Key AS key, i.Progress AS progress FROM Items i
+      WHERE i.Progress > 0 AND i.Section IN (SELECT value FROM json_each(?1)) AND NOT i.InTrash`,
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.sections ?? [])],
+    shape: 'rows',
+  },
   'journal.pick': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i
           WHERE NOT i.InTrash AND (?1 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?1)) ORDER BY i.PublishedAt DESC LIMIT 8)
