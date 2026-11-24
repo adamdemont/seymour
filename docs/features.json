@@ -1605,14 +1605,14 @@
   {
     "id": "8.3",
     "name": "How threads stay current",
-    "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Reddit, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
+    "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
     "release": "v1",
     "group": true
   },
   {
     "id": "8.3.1",
     "name": "Platform detection",
-    "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Reddit, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes",
+    "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes. Reddit isn't available (its feeds end November 13, 2026) and the Add sheet says so",
     "release": "v1",
     "group": false
   },
@@ -1976,14 +1976,14 @@
   {
     "id": "11.3",
     "name": "The player",
-    "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where storyboards exist; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
+    "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where the platform exposes storyboards; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
     "release": "v1",
     "group": true
   },
   {
     "id": "11.3.1",
     "name": "Resume",
-    "description": "Position remembered, smart resume, and the platform's own history too, taking the later position and saying which",
+    "description": "Position remembered, smart resume, and a connected platform's own history where it exposes one (Twitch), taking the later position and saying which; YouTube gives apps no watch history, so Takeout is the only way in",
     "release": "v1",
     "group": false
   },
@@ -2053,7 +2053,7 @@
   {
     "id": "11.8",
     "name": "Transcripts and notes",
-    "description": "Captions as a readable, searchable transcript with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
+    "description": "Captions as a readable, searchable transcript where the platform publishes caption files (PeerTube, Vimeo; YouTube gives captions only to a video's owner, so they show in its player only), with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
     "release": "v1",
     "group": true
   },
