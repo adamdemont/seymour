@@ -5133,6 +5133,38 @@ test('Listening stats: this week and month from how far into each episode you go
   await context.close();
 });
 
+test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episodes lists only its own, played or not; the list says what\'s left after a dot; Week and Month look different', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const sky = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const talk = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Plain Talk', address: `${served.origin}/__plain.rss`, format: 'RSS', now: NOW });
+  const ep = (/** @type {any} */ show, /** @type {string} */ title, /** @type {number} */ i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: title, title, publishedAt: NOW - i * DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 3000 } }, NOW);
+  const [owls, comets, words] = await Promise.all([ep(sky, 'Owls at dusk', 1), ep(sky, 'Comets', 2), ep(talk, 'On short sentences', 1)]);
+  await lib([...sky.changes, ...talk.changes, owls.change, comets.change, words.change, ...store.progress(owls.key, 600, NOW), ...store.markRead(comets.key, NOW)]);
+  // The list: the length, then what's left, each after a dot.
+  await page.waitForSelector('.fr-ep-list .fr-rows__meta');
+  assert.match(await page.locator('.fr-ep-list li', { hasText: 'Owls at dusk' }).locator('.fr-rows__meta').innerText(), /· 50 min · 40 min left$/);
+  // The show's page: episodes, unplayed, and Mark all played.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(sky.key)}`);
+  await page.waitForSelector('.fr-source .fr-head__sub');
+  const sub = await page.locator('.fr-source .fr-head__sub').innerText();
+  assert.match(sub, /episodes? a week/);
+  assert.match(sub, /1 unplayed of 2/);
+  assert.equal(await page.locator('.fr-source .fr-head .fr-btn', { hasText: 'Mark all played' }).count(), 1);
+  // Show all its episodes: only Night Sky's, the played one too.
+  await page.locator('button', { hasText: 'Show all its episodes' }).click();
+  await page.waitForFunction(() => location.pathname === '/podcasts' && !location.search);
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-ep-list .fr-rows__title a')].map((a) => a.textContent).sort().join('|') === 'Comets|Owls at dusk');
+  // Events' Week and Month: two different pictures.
+  await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
+  const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
+  await page.waitForSelector('[role="radio"][aria-label="Week"]');
+  assert.notEqual(await icon('Week'), await icon('Month'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

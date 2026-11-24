@@ -14,6 +14,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
@@ -266,6 +267,7 @@ function viewNow() {
 
 export function ForumsScreen() {
   useFromSaved(setFilters, { unread: false, quiet: false });
+  useSourceLink('forums', (source) => setFilters({ ...START, unread: false, quiet: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';

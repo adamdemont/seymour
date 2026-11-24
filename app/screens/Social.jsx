@@ -17,6 +17,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { holdPictures, showPictures } from '../pictures.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
@@ -464,6 +465,7 @@ function viewNow() {
 
 export function SocialScreen() {
   useFromSaved(setFilters, { unread: false });
+  useSourceLink('social', (source) => setFilters({ ...START, unread: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';

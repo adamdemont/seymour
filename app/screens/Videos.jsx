@@ -16,6 +16,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
 import { VideoSeries } from '../VideoSeries.jsx';
@@ -197,6 +198,7 @@ function viewNow() {
 
 export function VideosScreen() {
   useFromSaved(setFilters, { unwatched: false });
+  useSourceLink('videos', (source) => setFilters({ ...START, unwatched: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
