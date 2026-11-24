@@ -7324,10 +7324,17 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   // A key meant for Seymour does nothing behind it.
   await page.keyboard.press('Control+k');
   assert.equal(await page.locator('dialog.fr-go[open]').count(), 0);
-  // Wrong, then right.
+  // Wrong, then right. Five wrong in a row earn a wait, which a reload doesn't undo.
   await lockScreen.locator('input').fill('1111');
   await page.keyboard.press('Enter');
   await lockScreen.locator('[role="alert"]', { hasText: 'That’s not it.' }).waitFor();
+  await page.evaluate(() => localStorage.setItem('seymour.lock.tries', JSON.stringify({ wrong: 5, until: Date.now() + 30_000 })));
+  await page.reload();
+  await lockScreen.locator('[role="alert"]', { hasText: /Try again in \d+ seconds/ }).waitFor();
+  assert.equal(await lockScreen.locator('input').isDisabled(), true);
+  await page.evaluate(() => localStorage.setItem('seymour.lock.tries', JSON.stringify({ wrong: 5, until: 0 })));
+  await page.reload();
+  await lockScreen.waitFor();
   await lockScreen.locator('input').fill('2468');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#fr-lock', { state: 'detached' });
@@ -7335,7 +7342,7 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   await page.waitForFunction(() => document.title !== 'Seymour');
   // Lock now, from Go anywhere too. Esc doesn't take the lock screen away.
   await page.keyboard.press('Control+k');
-  await page.keyboard.type('lock seymour');
+  await page.locator('dialog.fr-go[open] input').fill('lock seymour');
   await page.locator('dialog.fr-go[open] [role="option"]', { hasText: 'Lock Seymour now' }).waitFor();
   await page.keyboard.press('Enter');
   await lockScreen.waitFor();

@@ -12,6 +12,8 @@ import { showLock, hideLock } from './LockScreen.jsx';
 const KEY = 'seymour.lock';
 /** Another tab locked: this one does too. */
 const NOW = 'seymour.lock.now';
+/** Wrong tries in a row and the wait they've earned, kept so a reload doesn't start them over. */
+const TRIES = 'seymour.lock.tries';
 
 /** Whether Seymour is locked in this tab now. */
 export const locked = signal(false);
@@ -25,8 +27,23 @@ export function lockRecord() {
 
 /** Keeps a new record (a passcode set or changed, or how long away), or none (the lock off). @param {import('@core/passcode.js').LockRecord | null} r */
 export function keepRecord(r) {
+  const was = lockRecord();
   try { if (r) localStorage.setItem(KEY, JSON.stringify(r)); else localStorage.removeItem(KEY); } catch { /* storage off: no lock can be kept */ }
+  if (!r || r.hash !== was?.hash) keepTries({ wrong: 0, until: 0 });
   lockSet.value = Boolean(lockRecord());
+}
+
+/** Wrong tries in a row, and the time to wait until. @returns {{ wrong: number, until: number }} */
+export function triesNow() {
+  try {
+    const v = JSON.parse(localStorage.getItem(TRIES) ?? 'null');
+    return { wrong: Number(v?.wrong) || 0, until: Number(v?.until) || 0 };
+  } catch { return { wrong: 0, until: 0 }; }
+}
+
+/** @param {{ wrong: number, until: number }} tries */
+export function keepTries(tries) {
+  try { if (tries.wrong) localStorage.setItem(TRIES, JSON.stringify(tries)); else localStorage.removeItem(TRIES); } catch { /* this visit only */ }
 }
 
 /** @type {HTMLDialogElement | null} */ let cover = null;

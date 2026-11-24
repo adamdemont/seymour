@@ -1,21 +1,20 @@
 // The lock screen (0.19; app/lock.js): Seymour's name, the passcode, Unlock. Wrong tries in
-// a row make it wait (core/passcode.js); a forgotten passcode is explained, honestly.
+// a row make it wait (core/passcode.js), a reload too; a forgotten passcode is explained,
+// honestly.
 
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { checkPasscode, waitAfter } from '@core/passcode.js';
-import { lockRecord, unlock } from './lock.js';
-
-let wrong = 0;
-let waitUntil = 0;
+import { lockRecord, unlock, triesNow, keepTries } from './lock.js';
 
 function LockScreen() {
   const [code, setCode] = useState('');
-  const [state, setState] = useState(/** @type {'idle' | 'busy' | 'wrong'} */ ('idle'));
+  const [state, setState] = useState(/** @type {'idle' | 'busy' | 'wrong'} */ (triesNow().until > Date.now() ? 'wrong' : 'idle'));
   const [now, setNow] = useState(Date.now());
   const input = useRef(/** @type {HTMLInputElement | null} */ (null));
   useEffect(() => { input.current?.focus(); }, []);
+  const waitUntil = triesNow().until;
   // Counting down a wait.
   useEffect(() => {
     if (waitUntil <= now) return undefined;
@@ -28,9 +27,9 @@ function LockScreen() {
     if (!code || waiting) return;
     setState('busy');
     const r = lockRecord();
-    if (!r || await checkPasscode(code, r)) { wrong = 0; waitUntil = 0; unlock(); return; }
-    wrong += 1;
-    waitUntil = Date.now() + waitAfter(wrong);
+    if (!r || await checkPasscode(code, r)) { keepTries({ wrong: 0, until: 0 }); unlock(); return; }
+    const wrong = triesNow().wrong + 1;
+    keepTries({ wrong, until: Date.now() + waitAfter(wrong) });
     setCode('');
     setNow(Date.now());
     setState('wrong');
