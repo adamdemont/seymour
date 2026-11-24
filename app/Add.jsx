@@ -41,11 +41,11 @@ const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.Sta
 export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
   social: [['account', 'social', 'frame.addSocial.pick.account'], ['post', 'ext', 'frame.addSocial.pick.post'], ['import', 'people', 'frame.addSocial.pick.import']],
   forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
-  articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article'], ['topic', 'search', 'frame.addArticle.pick.topic']],
+  articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article'], ['topic', 'search', 'frame.addArticle.pick.topic'], ['page', 'eye', 'frame.addArticle.pick.page']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
   videos: [['feed', 'videos', 'frame.addVideo.pick.channel'], ['movie', 'events', 'frame.addVideo.pick.movie']],
 });
@@ -55,6 +55,13 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
+
+/** Watch a page for changes (6.10; app/AddPageWatch.jsx), loaded when it's chosen. @param {{ onClose: () => void }} props */
+function LazyPage(props) {
+  const [C, setC] = useState(/** @type {any} */ (null));
+  useEffect(() => { import('./AddPageWatch.jsx').then((m) => setC(() => m.AddPageWatch)).catch((e) => console.error('Watch a page', e)); }, []);
+  return C ? <C {...props} /> : <div class="fr-sheet__body" aria-busy="true" />;
+}
 
 /**
  * Follow a topic (6.11; app/AddTopic.jsx), loaded when it's chosen, out of the first download.
@@ -241,7 +248,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
   const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setMode(addOpen.value?.mode ?? (PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed')); };
@@ -364,7 +371,7 @@ export function AddSheet() {
   const section = addOpen.value?.section ?? '';
   const picks = PICKS[section];
   const fromArticles = section === 'articles';
-  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'topic' ? t('frame.addTopic.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
+  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'topic' ? t('frame.addTopic.heading') : mode === 'page' ? t('frame.watchPage.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
     : mode === 'movie' ? t('frame.watch.add')
@@ -415,6 +422,7 @@ export function AddSheet() {
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}
+      {mode === 'page' && <LazyPage onClose={close} />}
       {mode === 'topic' && <LazyTopic onClose={close} onFollow={(/** @type {string} */ url, /** @type {any} */ feed, /** @type {any} */ result, /** @type {string} */ name) => followFound({ url, feed, result, section: 'articles', platform: null, following: null, name })} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
