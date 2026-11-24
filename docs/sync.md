@@ -359,7 +359,10 @@ tests decide"; with the real schema's indexes, the measurement decides.
   and its *horizon* is the lowest of these and its own floor (a device away 90 days whose
   whole log it has doesn't count); it reports that in its file. The library's horizon is
   the lowest horizon of every device seen in 90 days, and never newer than a day ago,
-  which covers clocks a day wrong. A device that comes back after the horizon has passed
+  which covers two clocks up to a day apart. (Further apart, a device whose clock is
+  behind could make a change, before the others list its file, that they've already
+  pruned past; the randomized test keeps its shorter horizon past its clocks' four hours
+  apart for that reason.) A device that comes back after the horizon has passed
   its unsent changes, or one that joins with changes made before it connected (older than
   a day), gives them new stamps before sending them, so the others don't pass them over:
   nobody has seen the old stamps. A delete's stamp is kept for good, so a deleted row

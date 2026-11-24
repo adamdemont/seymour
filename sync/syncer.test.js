@@ -143,7 +143,10 @@ async function converge(seed, steps) {
 test('three devices sharing an unreliable folder end identical; they snapshot and clean up, and a fourth starts from a snapshot', async (t) => {
   const kept = { ...LIMITS };
   // So devices merge their logs, write snapshots, read each other's files and prune often.
-  Object.assign(LIMITS, { logsBeforeCompacting: 4, snapshotBytes: 2_000, devicesEvery: 3, horizonLag: 3 * 60 * MINUTE, gapWait: 3 * 60 * MINUTE });
+  // The horizon stays further back than any two clocks disagree (each up to two hours wrong,
+  // so four hours apart), as a day does for real clocks: closer, a device whose clock is
+  // behind makes changes the others have already pruned past (seed 39 of 40 did).
+  Object.assign(LIMITS, { logsBeforeCompacting: 4, snapshotBytes: 2_000, devicesEvery: 3, horizonLag: 5 * 60 * MINUTE, gapWait: 3 * 60 * MINUTE });
   try {
     const totals = { syncs: 0, failed: 0, together: 0, files: 0, snapshots: 0, removed: 0, reloads: 0, pruned: 0, cleaned: 0, joined: 0, held: 0 };
     const runs = Number(process.env.SEEDS ?? 8); // SEEDS=40 npm test for a longer look
