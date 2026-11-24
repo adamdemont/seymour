@@ -1848,6 +1848,44 @@ test('Articles’ columns and filters: a column added and sorted, More filters, 
   await context.close();
 });
 
+test('Smaller promises kept: a source\'s usual days and hour on its page; Events\' agenda prints; done projects archived after the time Settings says, or never', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  // Tuesdays and Fridays around 3 PM, on this machine's clock (the browser's too).
+  const local = (/** @type {number} */ weeksAgo, /** @type {number} */ weekday) => { const d = new Date(NOW - weeksAgo * 7 * 86_400_000); d.setDate(d.getDate() - d.getDay() + weekday); d.setHours(15, 5, 0, 0); return d.getTime(); };
+  const posts = await Promise.all([1, 2, 3, 4].flatMap((w) => [2, 5].map((day) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `sched-${w}-${day}`, title: `Week ${w}, day ${day}`, publishedAt: local(w, day) }, NOW))));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...posts.map((p) => p.change)]);
+  await page.goto(served.origin + `/articles/source/${encodeURIComponent(seed.keys.plain)}`, { waitUntil: 'networkidle' });
+  const tue = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(2026, 0, 6)));
+  await page.waitForSelector(`.fr-head__sub:has-text("usually ${tue} and")`);
+  assert.match(await page.locator('.fr-head__sub').innerText(), /usually \S+ and \S+, around 3\s?PM/);
+  // Events' agenda: Print, which prints the days without the controls.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('events.view', 'agenda'));
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-agenda');
+  await page.evaluate(() => { /** @type {any} */ (window).print = () => { /** @type {any} */ (window).printed = true; }; });
+  await page.locator('button.fr-events__print', { hasText: 'Print' }).click();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).printed), true);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.fr-events .fr-chips').isVisible(), false, 'no filters on paper');
+  assert.equal(await page.locator('.fr-agenda').isVisible(), true);
+  await page.emulateMedia({ media: 'screen' });
+  // Done projects: Never keeps a done one where it is; a month archives one done long ago.
+  const made = store.addProject({ name: 'Old shed', now: NOW - 400 * 86_400_000 });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...made.changes, ...store.editProject(made.key, { status: 'Done' })]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('projects.archiveAfter', 0));
+  await page.goto(served.origin + '/projects', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  const status = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('projects.list', { today: 0, archived: true, q: '' }).then((/** @type {any[]} */ r) => r.find((p) => p.key === k)?.status), made.key);
+  assert.equal(await status(), 'Done');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('projects.archiveAfter', 365));
+  await page.goto(served.origin + '/projects', { waitUntil: 'networkidle' });
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('projects.list', { today: 0, archived: true, q: '' }).then((/** @type {any[]} */ r) => r.find((p) => p.key === k)?.status === 'Archived'), made.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('A source’s page: rules, Check now, a new name, words that fold its posts, and Unfollow with Undo', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
