@@ -5859,7 +5859,7 @@ test('Devices: the other device listed with Last seen; Copy to my other devices 
   const was = await second.page.evaluate(() => document.documentElement.dataset.theme);
   const [pick, then] = was === 'midnight' ? ['Light', 'daylight'] : ['Dark', 'midnight'];
   await first.page.goto(`${served.origin}/settings/appearance`);
-  await first.page.locator('[role="radio"]', { hasText: pick }).click();
+  await first.page.selectOption('#setting-appearance-theme', pick.toLowerCase());
   await until(first.page, (v) => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any} */ r) => JSON.stringify(r).includes(v)), pick.toLowerCase());
   await first.page.goto(`${served.origin}/settings/sync`);
   await until(first.page, async (v) => document.documentElement.dataset.theme === v, then);
