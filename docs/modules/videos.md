@@ -33,8 +33,9 @@ default (11.2.1). Filters with hide Shorts on by default (11.2.2).
   provided; mirror and zoom where the wrapper allows; autoplay the next in Up next or the
   playlist; Listen instead where the platform allows. Resume from the position kept and
   from a connected platform's history (Twitch), saying which (11.3.1); SponsorBlock
-  opt-in, YouTube and PeerTube only (11.3.2); hover previews on Wi-Fi and a data saver
-  (11.3.3); blocks explained with Open on the platform, members-only and paid content as
+  opt-in, YouTube and PeerTube only (11.3.2); pointing at a YouTube video's picture on a
+  computer shows three moments from it in turn (i.ytimg.com's frames), and a data saver stops
+  that and the next video playing by itself on mobile data (11.3.3); blocks explained with Open on the platform, members-only and paid content as
   locked rows, never fetched (11.3.4).
 - **Live and upcoming** (11.4): a Live badge moves a stream to the top while on;
   premieres and scheduled streams show the start time with Remind me and Add to Events;
@@ -62,7 +63,11 @@ with per-channel auto-queue; downloads where allowed (11.9); Favorite and Moment
 for premieres and streams; muted words; keep newest N unwatched, daily cap, mark watched
 at 90% (11.5); imported watch history (11.5.1); series detection and duplicates (11.5.2).
 Relay: YouTube Data API (name search, full playlists, lengths), Twitch's API,
-SponsorBlock. Settings → Sections → Videos (11.12).
+SponsorBlock. Settings → Sections → Videos (11.12): the speed a video starts at, when it
+counts as watched, whether the next in Up next plays, captions from the start and their
+language (asked of YouTube's embed), Shorts shown or hidden, the newest few unwatched kept
+from each channel, new videos into Up next, and told about streams and premieres; the last
+two for every channel unless its page says otherwise.
 
 ## Checks
 
@@ -82,6 +87,10 @@ SponsorBlock. Settings → Sections → Videos (11.12).
 - A PeerTube caption file shows as a searchable transcript; a YouTube row shows
   captions in its player only and Not downloadable here (11.8, 11.9).
 - SponsorBlock stays off until turned on and skips only on YouTube and PeerTube (11.3.2).
+- Videos' settings reach the embed (its speed, captions in the language chosen) and the list
+  (Shorts shown); frames show as you point, but not on mobile data with the data saver, which
+  also stops the next video playing by itself; with streams and premieres told about, a new
+  video isn't (11.12, 11.3.3).
 - A region, age or embedding block is explained with Open on the platform; members-only
   content is a locked row (11.3.4).
 - Every right-click item in 11.10 works; drag onto Up next queues (11.10).

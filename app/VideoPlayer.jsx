@@ -3,8 +3,9 @@
 // youtube-nocookie.com, which the page's policy allows as a frame; Seymour talks to it
 // with the messages its embed understands (no YouTube script runs on Seymour's page): it
 // hears the time and state, keeps where you are every five seconds as seconds into the
-// video (and it syncs), starts where you left off, marks it watched at 90 percent, and at
-// the end plays the next video in Up next. Starting a video pauses anything playing in
+// video (and it syncs), starts where you left off at the speed Settings says, marks it
+// watched at 90 percent (or as Settings says), and at the end plays the next video in Up next
+// (unless Settings, or the data saver on mobile data, says not to). Starting a video pauses anything playing in
 // the audio player. Other platforms open on their own site for now.
 
 import { useEffect, useMemo, useRef } from 'preact/hooks';
@@ -21,6 +22,7 @@ import { pref } from './prefs.js';
 import { say } from './toast.jsx';
 import { offerDone } from './favorites.jsx';
 import { online } from './app-shell.js';
+import { speedFor, watchedFraction, playsOn, captionParams } from './video-settings.js';
 
 /** Where the video showing is, in seconds, for its chapters. */
 export const videoTime = signal(0);
@@ -44,7 +46,6 @@ async function sponsorSegments(id) {
   } catch { return []; }
 }
 
-const WATCHED_AT = 0.9;
 const SAVE_EVERY = 5_000;
 const ORIGINS = new Set(['https://www.youtube-nocookie.com', 'https://www.youtube.com']);
 
@@ -60,7 +61,9 @@ export function videoStart(v) {
 function srcFor(v) {
   const start = videoStart(v);
   const origin = typeof location !== 'undefined' ? location.origin : '';
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.videoId)}?enablejsapi=1&rel=0&playsinline=1&autoplay=1${start ? `&start=${Math.floor(start)}` : ''}&origin=${encodeURIComponent(origin)}`;
+  // Captions from the start, in your language, when Settings, Sections, Videos says so (11.12).
+  const cc = captionParams(pref('videos.captions'), pref('videos.captionsLang'), typeof navigator !== 'undefined' ? navigator.language : 'en');
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.videoId)}?enablejsapi=1&rel=0&playsinline=1&autoplay=1${start ? `&start=${Math.floor(start)}` : ''}${cc}&origin=${encodeURIComponent(origin)}`;
   return src;
 }
 
@@ -91,7 +94,9 @@ export function VideoPlayer({ v, nextKey }) {
     let skippedAt = -1;
     let state = -1; // the embed's: 1 playing, 2 paused
     let rate = 1;
-    let captions = false;
+    let captions = Boolean(pref('videos.captions'));
+    // The speed Settings says, asked of the embed once it plays.
+    let sped = false;
     const send = (/** @type {any} */ msg) => frame.current?.contentWindow?.postMessage(JSON.stringify(msg), '*');
     const save = (/** @type {boolean} */ now) => {
       if (Math.floor(latest) === Math.floor(saved) || latest < 1) return;
@@ -115,16 +120,22 @@ export function VideoPlayer({ v, nextKey }) {
           const seg = skips.find(([a, b]) => a <= latest && latest < b - 0.5);
           if (seg && skippedAt !== seg[0]) { skippedAt = seg[0]; send({ event: 'command', func: 'seekTo', args: [seg[1], true] }); say(t('frame.videos.skippedSponsor')); }
         }
-        if (!watched && length && latest / length >= WATCHED_AT) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
+        if (!watched && length && latest / length >= watchedFraction(pref('videos.watchedAt'))) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
         if (Number.isFinite(info.playerState)) state = info.playerState;
         if (Number.isFinite(info.playbackRate)) rate = info.playbackRate;
+        if (info.playerState === 1 && !sped) {
+          sped = true;
+          const s = speedFor(pref('videos.speed'), pref('playback.speed'));
+          if (s !== 1 && s !== rate) { rate = s; send({ event: 'command', func: 'setPlaybackRate', args: [s] }); }
+        }
         if (info.playerState === 1 && audioCurrent.value && audioPlaying.value) audioToggle();
         if (info.playerState === 0) {
           save(true);
           offerDone(v.key);
           if (!watched) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
-          // Up next plays on, unless Settings, Playback says to stop at the end of each (round 19).
-          if (nextKey && pref('playback.continue') !== false) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
+          // Up next plays on, unless Settings says to stop at the end of each (Playback, round 19, or
+          // Videos' own), or the data saver says not on mobile data (11.3.3).
+          if (nextKey && playsOn({ autoplay: pref('videos.autoplay'), playbackContinue: pref('playback.continue'), dataSaver: pref('videos.dataSaver'), connection: /** @type {any} */ (navigator).connection })) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
         }
       }
     };

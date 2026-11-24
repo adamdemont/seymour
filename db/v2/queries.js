@@ -477,6 +477,23 @@ export const QUERIES = {
     shape: 'rows',
   },
   // What a source already brought, by the id its feed gives each entry.
+  // The most items kept from each source (12.15): past its newest ?2, the read ones with nothing of
+  // yours on them (a favorite, Up next, a moment, a tag, a task, a journal link), for the Trash.
+  'checker.overCap': {
+    sql: `WITH src AS (SELECT ID FROM Sources WHERE Key = ?1),
+      cut AS (SELECT i.PublishedAt AS at FROM Items i, src WHERE i.SourceID = src.ID AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 1 OFFSET ?2 - 1)
+      SELECT i.Key AS key FROM Items i, src, cut
+      WHERE i.SourceID = src.ID AND NOT i.InTrash AND i.PublishedAt < cut.at AND i.ReadAt IS NOT NULL AND i.FavoritedAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM ItemTags g WHERE g.ItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM Tasks t WHERE t.FromItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM JournalLinks j WHERE j.TargetTable = 'Items' AND j.TargetKey = i.Key AND j.LinkedAt IS NOT NULL)
+      ORDER BY i.PublishedAt LIMIT 2000`,
+    tables: ['Items', 'Sources', 'UpNext', 'Moments', 'ItemTags', 'Tasks', 'JournalLinks'],
+    bind: (p) => [p.key ?? null, Math.max(1, Math.floor(Number(p.keep)) || 1)],
+    shape: 'rows',
+  },
   'checker.known': {
     sql: 'SELECT b.ExternalID AS id FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)',
     tables: ['Items', 'ItemBodies'],
@@ -744,8 +761,9 @@ export const QUERIES = {
     sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt
       FROM Items i JOIN Sources s ON s.ID = i.SourceID
       WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL
-        -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes).
-        AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN ?3 ELSE 0 END) = 1
+        -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes,
+        -- Videos about streams and premieres).
+        AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN (?3 AND i.Kind IN ('Live', 'Premiere')) ELSE 0 END) = 1
       ORDER BY i.CreatedAt LIMIT 50`,
     tables: ['Items', 'Sources'],
     bind: (p) => [p.since ?? 0, p.podcasts ? 1 : 0, p.videos ? 1 : 0],

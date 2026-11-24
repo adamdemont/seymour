@@ -28,8 +28,10 @@ const usual = () => (Number(pref('general.checkEvery')) || 60) * MINUTE;
 const AT_ONCE = 4;
 const BATCH = 200;
 const WEEK = 7 * 86_400_000;
+/** The sections the most kept from a source applies to (12.15). */
+const CAPPED = new Set(['Articles', 'Podcasts', 'Videos', 'Social']);
 /** The setting that queues a section's new arrivals, for sources without their own rule. @type {Record<string, string>} */
-const QUEUE_DEFAULT = { Podcasts: 'podcasts.autoQueue' };
+const QUEUE_DEFAULT = { Podcasts: 'podcasts.autoQueue', Videos: 'videos.autoQueue' };
 /** Failures in a row before a source shows in Needs attention. */
 export const BROKEN_AFTER = 3;
 
@@ -216,18 +218,34 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
     });
     for (let i = 0; i < made.length; i += BATCH) await library.change(made.slice(i, i + BATCH));
   }
-  // Its rule, else its section's (Settings, Sections): new episodes into Up next, at the end, oldest
-  // first (10.11). Not on a source's first check, which brings its back catalog, nor what's a week old.
+  // Its rule, else its section's (Settings, Sections): new episodes and videos into Up next, at the end,
+  // oldest first (10.11, 11.12). Not on a source's first check, which brings its back catalog, nor what's a week old.
   const queueRule = /** @type {any} */ (source).queue;
   const queueOn = queueRule != null ? Boolean(queueRule) : Boolean(QUEUE_DEFAULT[section] && pref(QUEUE_DEFAULT[section]));
   if (!again && !first && queueOn && fresh.length) {
-    const arrived = fresh.filter((c) => c.o === 'put' && c.t === 'Items').map((c) => ({ key: String(c.k), at: Number(/** @type {any} */ (c.v)?.PublishedAt) || now }))
-      .filter((x) => x.at >= now - WEEK).sort((a, b) => a.at - b.at);
+    // A stream or premiere waits until it's playable; a Short only when Shorts show (11.12).
+    const shorts = pref('videos.shorts') === 'show';
+    const arrived = fresh.filter((c) => c.o === 'put' && c.t === 'Items').map((c) => ({ key: String(c.k), at: Number(/** @type {any} */ (c.v)?.PublishedAt) || now, kind: /** @type {any} */ (c.v)?.Kind }))
+      .filter((x) => x.at >= now - WEEK && x.kind !== 'Live' && x.kind !== 'Premiere' && (shorts || x.kind !== 'Short')).sort((a, b) => a.at - b.at);
     if (arrived.length) {
       const list = /** @type {{ position: string }[]} */ (await library.query('upnext.list'));
       let last = list.at(-1)?.position ?? null;
       await library.change(arrived.flatMap((x) => { last = between(last, null); return store.queue(x.key, last, now); }));
     }
+  }
+  // Videos keeps the newest few unwatched from each channel, when Settings says so (11.12): the rest are
+  // marked watched, never one begun, a favorite or in Up next (the back catalog's own rule, app/Backlog.jsx).
+  const keepNewest = Number(pref('videos.keepNewest')) || 0;
+  if (!again && section === 'Videos' && keepNewest > 0 && fresh.length) {
+    const past = /** @type {{ key: string }[]} */ (await library.query('backlog.keys', { section: 'Videos', keep: keepNewest })).map((r) => r.key);
+    for (let i = 0; i < past.length; i += BATCH) await library.change(store.markRead(past.slice(i, i + BATCH), now));
+  }
+  // The most kept from a source (Settings, Advanced, 12.15): past its newest few, the read ones with
+  // nothing of yours on them go to the Trash. Events and Forums keep theirs (dates; threads you follow).
+  const cap = Number(pref('advanced.keepPerSource')) || 0;
+  if (!again && cap > 0 && fresh.length && CAPPED.has(section)) {
+    const over = /** @type {{ key: string }[]} */ (await library.query('checker.overCap', { key: source.key, keep: cap })).map((r) => r.key);
+    for (let i = 0; i < over.length; i += BATCH) await library.change(store.trashItems(over.slice(i, i + BATCH), now));
   }
   // The posts a grouped feed brought, kept with what this device already had of each thread.
   if (grouped) await keepFeedPosts(source.key, grouped, clean).catch((e) => console.warn('Thread posts', e));

@@ -81,6 +81,22 @@ export const SETTINGS = [
   { key: 'podcasts.autoQueue', group: 'sections', kind: 'switch', fallback: false },
   { key: 'podcasts.notify', group: 'sections', kind: 'switch', fallback: false },
   { key: 'videos.sponsorBlock', group: 'sections', kind: 'switch', fallback: false },
+  // Videos (11.12; app/video-settings.js): the player's speed (0: as Playback says), when a video counts as watched,
+  // whether the next plays, captions from the start and their language; Shorts shown or not; keeping the newest few
+  // unwatched per channel; new videos into Up next, and told about streams and premieres, unless a channel says otherwise.
+  { key: 'videos.speed', group: 'sections', kind: 'select', fallback: 0, options: [0, 1, 1.25, 1.5, 1.75, 2] },
+  { key: 'videos.watchedAt', group: 'sections', kind: 'select', fallback: 90, options: [80, 90, 95, 100] },
+  { key: 'videos.autoplay', group: 'sections', kind: 'select', fallback: 'playback', options: ['playback', 'on', 'off'] },
+  { key: 'videos.captions', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'videos.captionsLang', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'en', 'es', 'fr', 'de', 'it', 'pt', 'nl', 'ja', 'ko', 'zh', 'ar', 'hi'] },
+  { key: 'videos.shorts', group: 'sections', kind: 'seg', fallback: 'hide', options: ['hide', 'show'] },
+  { key: 'videos.keepNewest', group: 'sections', kind: 'select', fallback: 0, options: [0, 5, 10, 25, 50] },
+  { key: 'videos.autoQueue', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'videos.notify', group: 'sections', kind: 'switch', fallback: false },
+  // Pointing at a thumbnail on a computer shows the video's frames (11.3.3); the data saver stops them and
+  // autoplay on mobile data, where the browser can tell. On this device.
+  { key: 'videos.previews', group: 'sections', kind: 'switch', fallback: true, device: true },
+  { key: 'videos.dataSaver', group: 'sections', kind: 'switch', fallback: true, device: true },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
   { key: 'events.addTo', group: 'sections', kind: 'select', fallback: 'file', options: ['file', 'google', 'outlook'] },
   { key: 'events.autoAdd', group: 'sections', kind: 'switch', fallback: false },
@@ -125,6 +141,9 @@ export const SETTINGS = [
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
+  // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing
+  // of yours on them go to the Trash after a check. 0 keeps everything.
+  { key: 'advanced.keepPerSource', group: 'advanced', kind: 'select', fallback: 0, options: [0, 100, 250, 500, 1000] },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
   { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },

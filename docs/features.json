@@ -2081,7 +2081,7 @@
   {
     "id": "11.12",
     "name": "Settings for Videos",
-    "description": "Default speed, autoplay next, hide Shorts, mark watched at, keep newest N, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for live and premieres, Wi-Fi only for downloads, the shortcuts sheet",
+    "description": "Default speed, autoplay next, hide Shorts, mark watched at, keep newest N unwatched per channel, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for streams and premieres, a data saver for mobile data, the shortcuts sheet (Settings, Keyboard)",
     "release": "v1",
     "group": true
   },
