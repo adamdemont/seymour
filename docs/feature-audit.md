@@ -41,13 +41,13 @@ went in on November 24, with what a second look that day found (7.2, 10.11, 12.5
 | 0.2.3, 12.9 | On mobile data, sync as usual or wait for Wi-Fi | #319 |
 | 7.2 | The map on an event's page: Show the map, or always | #321 |
 | 10.11, 12.5 | Podcasts' and the player's settings: played at, new episodes into Up next and told about, a sleep timer as you press play, downloads on Wi-Fi only | #322 |
+| 12.15 | Most items kept from each source (Settings, Advanced): older read items with nothing of yours go to the Trash after a check | #324 |
 | 11.12, 11.3.3 | Videos' settings (speed, watched at, the next video, captions, Shorts, unwatched kept per channel, Up next, streams and premieres told about); frames as you point and the data saver | #323 |
 
 ## Still missing, buildable in the web app
 
 | Row | What's missing | Size | Why it waits |
 | --- | --- | --- | --- |
-| 12.15 | Most items kept per source | Small | It deletes things, so it gets a design pass first: only read items, never favorites or ones with notes, highlights or tasks, through the Trash |
 | 0.2.1, 12.9 | What syncs, as switches | Medium | Turning a kind of data off on one device and on on another has to settle cleanly; it needs its own design |
 
 ## Decided November 24

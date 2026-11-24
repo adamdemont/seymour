@@ -141,6 +141,9 @@ export const SETTINGS = [
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
+  // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing
+  // of yours on them go to the Trash after a check. 0 keeps everything.
+  { key: 'advanced.keepPerSource', group: 'advanced', kind: 'select', fallback: 0, options: [0, 100, 250, 500, 1000] },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
   { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },

@@ -477,6 +477,23 @@ export const QUERIES = {
     shape: 'rows',
   },
   // What a source already brought, by the id its feed gives each entry.
+  // The most items kept from each source (12.15): past its newest ?2, the read ones with nothing of
+  // yours on them (a favorite, Up next, a moment, a tag, a task, a journal link), for the Trash.
+  'checker.overCap': {
+    sql: `WITH src AS (SELECT ID FROM Sources WHERE Key = ?1),
+      cut AS (SELECT i.PublishedAt AS at FROM Items i, src WHERE i.SourceID = src.ID AND NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 1 OFFSET ?2 - 1)
+      SELECT i.Key AS key FROM Items i, src, cut
+      WHERE i.SourceID = src.ID AND NOT i.InTrash AND i.PublishedAt < cut.at AND i.ReadAt IS NOT NULL AND i.FavoritedAt IS NULL
+        AND NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM ItemTags g WHERE g.ItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM Tasks t WHERE t.FromItemID = i.ID)
+        AND NOT EXISTS (SELECT 1 FROM JournalLinks j WHERE j.TargetTable = 'Items' AND j.TargetKey = i.Key AND j.LinkedAt IS NOT NULL)
+      ORDER BY i.PublishedAt LIMIT 2000`,
+    tables: ['Items', 'Sources', 'UpNext', 'Moments', 'ItemTags', 'Tasks', 'JournalLinks'],
+    bind: (p) => [p.key, p.keep],
+    shape: 'rows',
+  },
   'checker.known': {
     sql: 'SELECT b.ExternalID AS id FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?)',
     tables: ['Items', 'ItemBodies'],

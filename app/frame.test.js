@@ -1342,6 +1342,36 @@ test('Add finds the feed a page names, follows it in its section and brings its 
   await context.close();
 });
 
+test('The most kept from each source (12.15): past its newest few, read items with nothing of yours go to the Trash after a check; favorites, ones with a task, and unread ones stay', { skip, timeout: 90_000 }, async (t) => {
+  site.items = 5;
+  t.after(() => { site.items = 3; });
+  const { page, context, errors } = await open('/articles');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const src = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: `${served.origin}/__feed.xml`, format: 'RSS', now: NOW });
+  // What the feed lists, already here and read: as the feed numbers them, newest first.
+  const items = await Promise.all([0, 1, 2, 3, 4].map((i) => store.storeFetched({ key: src.key, section: 'Articles' },
+    { externalId: `fn-${i}`, title: `Field note ${i + 1}`, url: `http://example.org/${i}`, publishedAt: Date.now() - i * 3600_000 }, NOW)));
+  const keys = items.map((x) => x.key);
+  const task = store.addTask({ title: 'Answer field note 3', fromItemKey: keys[2], now: NOW });
+  await lib('change', [...src.changes, ...items.map((x) => x.change), ...store.markRead(keys, NOW), ...store.favorite(keys[3], NOW), ...task.changes]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('advanced.keepPerSource', 2));
+  // The next check brings one more, and the cap applies.
+  site.items = 6;
+  await until(page, async (k) => {
+    await /** @type {any} */ (window).seymour.checkDue({ all: true });
+    return (await /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }))?.inTrash === 1;
+  }, keys[4], { timeout: 30_000 });
+  const inTrash = async (/** @type {string} */ k) => (await lib('query', 'articles.item', { key: k }))?.inTrash;
+  assert.deepEqual(await Promise.all(keys.map(inTrash)), [0, 0, 0, 0, 1], 'the newest two, the one with a task and the favorite stay');
+  const known = /** @type {any[]} */ (await lib('query', 'checker.known', { key: src.key })).map((r) => r.id);
+  assert.ok(known.includes('fn-5'), 'the new one came in');
+  // It's in the Trash, to restore.
+  await page.evaluate(() => { history.pushState(null, '', '/trash'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('text=Field note 5');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Bring your stuff: an OPML file brings its sources into their sections and folders, then their items', { skip, timeout: 60_000 }, async () => {
   Object.assign(site, { items: 3, broken: false });
   const { page, context, errors } = await open('/bring');

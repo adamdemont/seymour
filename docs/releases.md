@@ -19,6 +19,9 @@ done, then here.
   as watched, whether the next in Up next plays, captions from the start in your
   language, Shorts shown with the rest, the newest few unwatched kept from each channel,
   new videos into Up next, and a notification for streams and premieres.
+- **Most items kept from each source** (Settings, Advanced): past a source's newest 100
+  to 1,000, the older ones you've read go to the Trash after it's checked. Never a
+  favorite, one in Up next, or one with a highlight, note, tag, task or journal entry.
 - **Frames as you point:** on a computer, pointing at a YouTube video's picture shows
   three moments from it. On mobile data, the data saver stops that and the next video
   playing by itself.

@@ -35,7 +35,10 @@ undo), Export and Import settings, Copy to my other devices.
 - **Trash** (12.19): everything moved to Trash across every section and Tasks, with what
   it was and when; Restore; Empty; auto-empty after 30 days, adjustable. A feed item in
   Trash is hidden; an added item or a task is deleted on empty; a source in Trash is
-  unfollowed but its favorites stay.
+  unfollowed but its favorites stay. Advanced's Most items kept from each source (12.15)
+  sends a source's older read items here after its checks, past its newest 100 to 1,000:
+  never a favorite, one in Up next, or one with a moment, a tag, a task or a journal link;
+  Events and Forums keep theirs. All of them, the default, sends nothing.
 - **Bring your stuff** (12.20): the first-run sheet, and from General: plain cards saying
   what each brings and where it lands (a reader's OPML, YouTube Takeout, a podcast app's
   OPML, a calendar link, Mastodon or Bluesky follows, a task-app export, a bookmarks
@@ -59,6 +62,8 @@ counts; the Trash; the import code for Bring your stuff.
 ## Checks
 
 - The search box finds a setting by name in any group, including a section's card (12).
+- With Most items kept from each source set, a check moves only read items past the newest
+  few with nothing of yours on them to the Trash (12.15).
 - Every setting has a visible control, every control a real setting, and each group's
   Reset to defaults restores the Requirements tab's values (12.2 to 12.15).
 - A per-section override shows Default (value) when inherited and Where this applies
