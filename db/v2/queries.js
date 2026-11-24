@@ -2176,6 +2176,23 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A source's name and options, fresh, for a change to one option (ad-skip memory, 10.2.3).
+  // Category suggestions (0.21; core/category-suggest.js): each filed source's words (its
+  // name, description, address and newest titles) with its category, and one source's own.
+  'categories.filedWords': {
+    sql: `SELECT c.Key AS categoryKey, s.Name AS name, s.Description AS description, s.Address AS address,
+        (SELECT group_concat(Title, char(10)) FROM (SELECT Title FROM Items WHERE SourceID = s.ID AND Title IS NOT NULL ORDER BY PublishedAt DESC LIMIT 20)) AS titles
+      FROM Sources s JOIN Categories c ON c.ID = s.CategoryID
+      WHERE s.TrashedAt IS NULL AND c.TrashedAt IS NULL AND s.Key <> ?1 ORDER BY s.ID DESC LIMIT 500`,
+    tables: ['Sources', 'Categories', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
+  'source.words': {
+    sql: `SELECT s.Name AS name, s.Description AS description, s.Address AS address, (SELECT group_concat(Title, char(10)) FROM (SELECT Title FROM Items WHERE SourceID = s.ID AND Title IS NOT NULL ORDER BY PublishedAt DESC LIMIT 20)) AS titles FROM Sources s WHERE s.Key = ?1`,
+    tables: ['Sources', 'Items'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   'source.options': {
     sql: 'SELECT Name AS name, Options AS options FROM Sources WHERE Key = ?1',
     tables: ['Sources'],

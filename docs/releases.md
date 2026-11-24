@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Category suggestions (November 24, 2026)
+
+- **A category offered:** on the page of a source you haven't filed, Seymour offers the
+  category whose sources share its words, learned from where you filed the others, on
+  this device. One press files it; nothing is offered when it isn't clear.
+
 ## Archived copies of dead links (November 24, 2026)
 
 - When an article's page won't give Seymour its text, **Look for an archived copy** finds

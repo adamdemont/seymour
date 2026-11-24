@@ -583,8 +583,8 @@
   {
     "id": "0.21",
     "name": "Category suggestions",
-    "description": "A category offered for a new source, learned from where you file things, on the device",
-    "release": "Later",
+    "description": "A category offered on the page of a source you haven't filed: the one whose filed sources share most of its words (name, site, description, newest titles), rarer words counting more, learned on the device; only a clear winner, and one press files it",
+    "release": "v1",
     "group": true
   },
   {
