@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Lock Seymour (November 24, 2026)
+
+- **Lock Seymour** (Settings, Privacy): set a passcode, and Seymour asks for it when it
+  opens and after it's been away (right away, or after a minute, 5, 15 or an hour). It
+  keeps someone who picks up your device out of Seymour, and while it's on,
+  notifications say only that something's new. **Lock now** locks it at once. The
+  passcode is this device's own; it doesn't encrypt what's stored.
+
 ## Follow a page's list of links (November 24, 2026)
 
 - **A page's list as a feed**: where a site has no feed but a list of what's on it (a

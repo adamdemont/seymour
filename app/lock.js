@@ -1,0 +1,94 @@
+// Lock Seymour (0.19; Settings, Privacy): with a passcode set, Seymour asks for it when it
+// opens and after it's been away (hidden) for the time you chose. It keeps someone who
+// picks up this device out of Seymour; it doesn't encrypt what's stored. The passcode's
+// hash is kept on this device alone (core/passcode.js), in localStorage, so the lock is up
+// before anything else is drawn. Part of the first download, with the lock screen itself
+// (app/LockScreen.jsx), so nothing need load before it shows.
+
+import { signal } from '@preact/signals';
+import { asRecord } from '@core/passcode.js';
+import { showLock, hideLock } from './LockScreen.jsx';
+
+const KEY = 'seymour.lock';
+/** Another tab locked: this one does too. */
+const NOW = 'seymour.lock.now';
+
+/** Whether Seymour is locked in this tab now. */
+export const locked = signal(false);
+/** Whether a passcode is set on this device (the Settings card follows it). */
+export const lockSet = signal(false);
+
+/** The kept record, or null. @returns {import('@core/passcode.js').LockRecord | null} */
+export function lockRecord() {
+  try { return asRecord(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return null; }
+}
+
+/** Keeps a new record (a passcode set or changed, or how long away), or none (the lock off). @param {import('@core/passcode.js').LockRecord | null} r */
+export function keepRecord(r) {
+  try { if (r) localStorage.setItem(KEY, JSON.stringify(r)); else localStorage.removeItem(KEY); } catch { /* storage off: no lock can be kept */ }
+  lockSet.value = Boolean(lockRecord());
+}
+
+/** @type {HTMLElement | null} */ let cover = null;
+
+/** Locks this tab: the app is covered and can't be reached until the passcode is given. */
+export function lock() {
+  if (!lockRecord()) return;
+  locked.value = true;
+  const app = document.getElementById('app');
+  app?.setAttribute('inert', '');
+  app?.setAttribute('aria-hidden', 'true');
+  if (!cover) {
+    cover = document.createElement('div');
+    cover.className = 'fr-lock';
+    cover.id = 'fr-lock';
+    // A key pressed on the lock screen goes no further than it.
+    cover.addEventListener('keydown', (e) => e.stopPropagation());
+    document.body.append(cover);
+  }
+  showLock(cover);
+}
+
+/** Opens it again, the passcode given. */
+export function unlock() {
+  locked.value = false;
+  const app = document.getElementById('app');
+  app?.removeAttribute('inert');
+  app?.removeAttribute('aria-hidden');
+  if (cover) {
+    hideLock(cover);
+    cover = null;
+  }
+}
+
+/** Locks every tab of Seymour on this device, this one too. */
+export function lockEverywhere() {
+  try { localStorage.setItem(NOW, String(Date.now())); } catch { /* this tab only */ }
+  lock();
+}
+
+/** Locks at once when a passcode is set, then whenever Seymour's been away long enough. */
+export function startLock() {
+  lockSet.value = Boolean(lockRecord());
+  if (lockSet.value) lock();
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    const r = lockRecord();
+    if (!r || locked.value) return;
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = Date.now();
+      if (!r.after) lock();
+    } else if (hiddenAt && Date.now() - hiddenAt >= r.after * 60_000) lock();
+  });
+  addEventListener('storage', (/** @type {StorageEvent} */ e) => {
+    if (e.key === NOW && e.newValue) lock();
+    if (e.key === KEY) lockSet.value = Boolean(lockRecord());
+  });
+  // Keys pressed elsewhere while it's locked do nothing behind the lock screen.
+  addEventListener('keydown', (e) => {
+    if (!locked.value || (cover && e.target instanceof Node && cover.contains(e.target))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    /** @type {HTMLInputElement | null | undefined} */ (cover?.querySelector('input'))?.focus();
+  }, true);
+}
