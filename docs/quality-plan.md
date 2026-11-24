@@ -25,7 +25,9 @@ iPad checks wait until Adam has one to borrow; everything else goes ahead.
      budgets, and the first download (now about 197 of 250 KB).
    - Storage: what the browser allows, a warning before it runs out, and Settings,
      Storage showing what each section uses.
-3. **Accessibility, WCAG 2.2 AA.** The axe checks already run on every screen; this adds
+3. **Accessibility, WCAG 2.2 AA.** The axe checks run on every screen (one browser test
+   opens all of them, each Settings group, the keys sheet, Aa and the playing player, dark
+   and light, and on a phone; November 24); this adds
    what they can't see: a keyboard-only pass through every screen and dialog (focus
    order, focus kept visible and not hidden under the bottom bar, Escape and Back),
    screen readers (TalkBack on the phones, NVDA on Windows) on the main tasks, 200% text

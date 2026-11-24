@@ -53,8 +53,8 @@ export function StorageCard() {
   const full = share >= warnAt(pref('storage.warnAt'));
   const library = parts.reduce((n, p) => n + p.bytes, 0);
   return (
-    <section class="fr-setcard fr-storage" aria-labelledby="group-storage">
-      <h2 class="fr-setcard__title" id="group-storage">{t('frame.settings.group.storage')}</h2>
+    <section class="fr-setcard fr-storage" aria-labelledby="group-storage-device">
+      <h2 class="fr-setcard__title" id="group-storage-device">{t('frame.storage.thisDevice')}</h2>
       {quota > 0 && (
         <>
           <p class="fr-setrow__help">{t('frame.storage.used', { used: sizeWords(used), quota: sizeWords(quota) })}</p>

@@ -21,6 +21,7 @@ import { fakeClouds } from '../sync/cloud/fakes.js';
 import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
+import { GROUPS } from './settings-list.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -6844,6 +6845,70 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   await page.waitForFunction(() => [...document.querySelectorAll('.fr-setrow')].some((r) => r.textContent?.includes('MET Norway') && r.querySelector('a')?.textContent === 'On'));
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practice), dark and light, on a computer and a phone', { skip: skip || ENGINE !== 'chromium', timeout: 600_000 }, async () => {
+  /** @type {string[]} */ const found = [];
+  const seed = await seedChanges();
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'q1', title: 'Owls at dusk', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  const thread = await store.addThread({ url: 'https://forum.example/t/telescopes', title: 'Which telescope first?', author: 'Ana', html: '<p>Advice wanted.</p>', replies: 3, now: NOW });
+  const post = await store.addPost({ externalId: 'p1', title: 'Clear skies tonight', url: 'https://social.example/@ana/1', publishedAt: NOW - 120_000, kind: 'Post', details: { Network: 'Mastodon', Account: '@ana@social.example' } }, NOW);
+  const video = await store.addKept('Videos', { externalId: 'v1', title: 'Saturn in a small scope', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', publishedAt: NOW - 300_000, kind: 'Video', details: { Platform: 'YouTube', VideoID: 'aaaaaaaaaaa' } }, NOW);
+  const project = store.addProject({ name: 'Backyard observatory', now: NOW });
+  const task = store.addTask({ title: 'Level the pier', now: NOW });
+  const entry = store.addJournalEntry({ date: new Date(NOW).toISOString().slice(0, 10), title: 'First light', body: 'Saw the ring.', status: 'Final', now: NOW });
+  const changes = [...seed.changes, ...show.changes, ep.change, ...thread.changes, ...post.changes, ...video.changes, ...project.changes, ...task.changes, ...entry.changes];
+  const enc = encodeURIComponent;
+  const paths = [
+    '/home', '/search?q=nebula', '/saved', '/saved/notes', '/projects', `/projects/${enc(project.key)}`, '/tasks', `/tasks/${enc(task.key)}`,
+    '/journal', `/journal/${enc(entry.key)}`, '/articles', `/articles/item/${enc(seed.keys.a1)}`, `/articles/source/${enc(seed.keys.blog)}`,
+    '/events', `/events/item/${enc(seed.keys.e1)}`, '/forums', `/forums/item/${enc(thread.key)}`, '/social', `/social/item/${enc(post.key)}`,
+    '/podcasts', `/podcasts/source/${enc(show.key)}`, `/podcasts/item/${enc(ep.key)}`, '/videos', `/videos/item/${enc(video.key)}`, '/videos/watch',
+    `/cat/${enc(seed.keys.hobbies)}`, `/tag/${enc(seed.keys.weekend)}`, '/unfiled', '/people', '/queue', '/player', '/following', '/needs-attention', '/trash', '/bring',
+    ...GROUPS.map((g) => `/settings/${g}`),
+  ];
+  for (const [scheme, width, list] of /** @type {const} */ ([['dark', 1280, paths], ['light', 1280, paths], ['dark', 390, [...paths.slice(0, 12), '/more', '/settings']]])) {
+    const { page, context, errors } = await open('/home', { scheme, width, height: width < 600 ? 844 : 800, touch: width < 600, bypassCSP: true }); // for the checker's script
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), changes);
+    await page.addScriptTag({ content: AXE });
+    for (const path of list) {
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.waitForSelector('main h1, main [role="heading"][aria-level="1"]', { timeout: 15_000 }).catch(() => {});
+      await page.waitForTimeout(400); // the screen's queries answer
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+      for (const v of r.violations) found.push(`${scheme} ${width}px ${path}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
+    }
+    // Sheets over a screen: the keys (?), the reader's Aa (v), and the player with an episode playing.
+    if (width > 600) {
+      const check = async (/** @type {string} */ what) => {
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+        for (const v of r.violations) found.push(`${scheme} ${width}px ${what}: ${v.id}: ${v.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`);
+      };
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/articles/item/${enc(seed.keys.a1)}`);
+      await page.waitForSelector('.fr-reader h1#fr-title');
+      await page.locator('h1#fr-title').click();
+      await page.keyboard.press('?');
+      await page.locator('dialog[open]').waitFor();
+      await check('the keys sheet');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('v');
+      await page.waitForSelector('#fr-aa');
+      await check('the reader’s Aa');
+      await page.keyboard.press('v');
+      await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
+      await page.locator('button[aria-label="Play Owls at dusk"]').click();
+      await page.locator('.fr-pbar__text').click();
+      await page.waitForSelector('.fr-pbar button[aria-label="Pause"], .fr-pbar button[aria-label="Play"]');
+      await page.waitForTimeout(400);
+      await check('the player, playing');
+    }
+    // Pictures from outside addresses (a video's, a post's) are refused here, as every request away from the test's server is.
+    assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), [], `${scheme} ${width}px`);
+    await context.close();
+  }
+  assert.deepEqual(found, []);
 });
 
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {

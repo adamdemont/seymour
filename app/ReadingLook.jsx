@@ -29,9 +29,10 @@ export function AaPanel() {
       <div class="fr-aa__row">
         <span id="fr-aa-size">{t('frame.reading.size')}</span>
         <div class="fr-aa__steps" role="group" aria-labelledby="fr-aa-size">
-          <button type="button" class="fr-iconbtn" aria-label={t('frame.reading.smaller')} disabled={size <= 0} onClick={() => stepSize(-1)}>A−</button>
+          {/* The name starts with what the button shows, so speech input can say it (WCAG 2.5.3, Label in Name). */}
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.reading.smaller')} title={t('frame.reading.smaller')} disabled={size <= 0} onClick={() => stepSize(-1)}>A−</button>
           <span class="fr-aa__now" aria-live="polite">{t(`frame.reading.sizes.${Math.min(SIZES.length - 1, Math.max(0, size))}`)}</span>
-          <button type="button" class="fr-iconbtn" aria-label={t('frame.reading.larger')} disabled={size >= SIZES.length - 1} onClick={() => stepSize(1)}>A+</button>
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.reading.larger')} title={t('frame.reading.larger')} disabled={size >= SIZES.length - 1} onClick={() => stepSize(1)}>A+</button>
         </div>
       </div>
       <Choice name="width" setting="reading.width" options={['narrow', 'medium', 'wide']} words="widths" />

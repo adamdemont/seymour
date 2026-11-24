@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Checked for accessibility, every screen (November 24, 2026)
+
+- Every screen, each Settings group, the keys sheet, the reader's Aa and the full player
+  now pass the automated accessibility checks (WCAG 2.2 AA), in dark and light, on a
+  computer and a phone. Two things were fixed on the way: the reader's A− and A+ buttons
+  are named for what they show, so speech input can say them, and Settings, Storage's two
+  cards no longer share a name.
+
 ## Storage's clean-up (November 24, 2026)
 
 - **Settings, Storage** now says what favorites keep offline by kind (episodes' audio,
