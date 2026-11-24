@@ -7359,7 +7359,18 @@ test('Pausing history (0.19): while it’s on, an article opened isn’t marked 
   await note.waitFor();
   await page.waitForTimeout(1200);
   assert.equal(await readAt(seed.keys.a1), null, 'opened, not marked read');
-  // Resume: the note goes, and opening marks read again.
+  // Resume, here from Go anywhere (Resume in the note does the same): the note goes, and opening marks read again.
+  await page.locator('h1').first().click();
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.fr-go[open] input').fill('resume history');
+  await page.locator('dialog.fr-go[open] [role="option"][aria-selected="true"]', { hasText: 'Resume history' }).waitFor();
+  await page.keyboard.press('Enter');
+  await note.waitFor({ state: 'detached' });
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.fr-go[open] input').fill('pause history');
+  await page.locator('dialog.fr-go[open] [role="option"][aria-selected="true"]', { hasText: 'Pause history' }).waitFor();
+  await page.keyboard.press('Enter');
+  await note.waitFor();
   await note.locator('button', { hasText: 'Resume' }).click();
   await note.waitFor({ state: 'detached' });
   await go(`/articles/item/${encodeURIComponent(seed.keys.a2)}`);
