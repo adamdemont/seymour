@@ -2042,6 +2042,37 @@ export const QUERIES = {
     bind: (p) => [p.section, p.keep ?? 3],
     shape: 'rows',
   },
+  // Listening stats (10.8; app/PodcastStats.jsx). What you heard is how far into each
+  // episode you got (Items.Progress), so one marked played without listening counts nothing;
+  // a finished one counts when it was finished, one part-way when you last listened.
+  'podcasts.listened': {
+    sql: `SELECT s.Key AS key, s.Name AS name, s.Options AS options, sum(i.Progress) AS seconds, count(*) AS episodes
+      FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Podcasts' AND i.Progress > 0 AND (i.ReadAt >= ?1 OR (i.ReadAt IS NULL AND i.ProgressAt >= ?1))
+      GROUP BY i.SourceID ORDER BY seconds DESC`,
+    tables: ['Items', 'EpisodeDetails', 'Sources'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // When you listened, for the streak: an episode's day is when you last listened to it.
+  'podcasts.listenTimes': {
+    sql: `SELECT coalesce(ReadAt, ProgressAt) AS at FROM Items
+      WHERE Section = 'Podcasts' AND Progress > 0 AND (ReadAt >= ?1 OR (ReadAt IS NULL AND ProgressAt >= ?1))`,
+    tables: ['Items'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // Recently played: the last episodes you listened to, newest first.
+  'podcasts.recent': {
+    sql: `SELECT i.Key AS key, i.Title AS title, s.Key AS sourceKey, s.Name AS sourceName, coalesce(i.ProgressAt, i.ReadAt) AS at,
+        i.ReadAt AS readAt, i.Progress AS progress, e.DurationSeconds AS duration
+      FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = 'Podcasts' AND i.Progress > 0 AND NOT i.InTrash
+      ORDER BY coalesce(i.ProgressAt, i.ReadAt) DESC LIMIT ?1`,
+    tables: ['Items', 'EpisodeDetails', 'Sources'],
+    bind: (p) => [p.limit ?? 10],
+    shape: 'rows',
+  },
   'podcasts.unplayedKeys': {
     sql: `SELECT i.Key AS key FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
       WHERE i.Section = 'Podcasts' AND i.IsUnread AND (?1 IS NULL OR s.Key = ?1)`,

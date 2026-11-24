@@ -30,6 +30,7 @@ import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { minutesWords } from '../articles.js';
+import { PodcastStats, listenStatsOpen } from '../PodcastStats.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -216,11 +217,13 @@ export function PodcastsScreen() {
   const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t(more ? 'frame.podcasts.toListenSome' : 'frame.podcasts.toListen', { time: lengthWords(left), n: rows.length }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
+      <PodcastStats />
       <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'podcasts'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
+        <button type="button" class="fr-iconbtn" aria-label={t('frame.listen.title')} title={t('frame.listen.title')} onClick={() => { listenStatsOpen.value = true; }}><Icon name="stats" /></button>
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="podcasts" />}

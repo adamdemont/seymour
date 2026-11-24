@@ -4924,6 +4924,48 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await context.close();
 });
 
+test('Listening stats: this week and month from how far into each episode you got, time saved at each show\'s speed, the streak, shows listened to most and Recently played (10.8)', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const fast = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const plain = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Plain Talk', address: `${served.origin}/__plain.rss`, format: 'RSS', now: NOW });
+  const ep = (/** @type {any} */ show, /** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: NOW - DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: secs } }, NOW);
+  const [whole, skipped, half, old] = await Promise.all([ep(fast, 'n1', 'Owls at dusk', 3600), ep(fast, 'n2', 'Comets', 1800), ep(plain, 'p1', 'On short sentences', 2400), ep(plain, 'p2', 'Old news', 900)]);
+  // All today's a second apart, so the streak holds in the page's time zone (not this machine's).
+  await lib([...fast.changes, ...plain.changes, ...[whole, skipped, half, old].map((e) => e.change),
+    ...store.editSource(fast.key, { options: { speed: 2 } }),
+    // Heard to the end at 2×; marked played without listening; halfway at the Playback setting's 1.5×; last month's.
+    ...store.progress(whole.key, 3600, NOW - 1000), ...store.markRead(whole.key, NOW - 1000),
+    ...store.markRead(skipped.key, NOW),
+    ...store.progress(half.key, 1200, NOW),
+    ...store.progress(old.key, 900, NOW - 40 * DAY), ...store.markRead(old.key, NOW - 40 * DAY)]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('playback.speed', 1.5));
+  await page.locator('button[aria-label="Listening stats"]').click();
+  await page.waitForSelector('dialog[open] .fr-stat');
+  const tile = (/** @type {string} */ label) => page.locator('dialog[open] .fr-stat', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd').innerText();
+  // An hour and twenty minutes heard; the marked-played one counts nothing, last month's isn't this week's.
+  await page.waitForFunction(() => document.querySelector('dialog[open] .fr-stat dd')?.textContent === '1 hr 20 min');
+  assert.equal(await tile('Listened this week'), '1 hr 20 min');
+  assert.equal(await tile('This month'), '1 hr 20 min', 'forty days ago is never this month');
+  // At 2× the hour took 30 minutes; at 1.5× the 20 minutes took 13⅓.
+  assert.equal(await tile('Saved by speed this month'), '37 min');
+  assert.equal(await tile('Streak'), '1 day');
+  assert.deepEqual(await entries(page, '#fr-listen-most ~ .fr-rows li'), ['Night Sky 1 hr', 'Plain Talk 20 min']);
+  const recent = await entries(page, '#fr-listen-recent ~ .fr-rows li');
+  assert.deepEqual(recent.map((x) => x.split(' · ')[0]), ['On short sentences Plain Talk', 'Owls at dusk Night Sky', 'Old news Plain Talk']);
+  assert.match(recent[0], /20 min left$/);
+  assert.match(recent[1], /Played$/);
+  // It passes the accessibility checks, then a recent one opens its episode.
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ v) => `Listening stats: ${v.id}`), []);
+  await page.locator('dialog[open] a', { hasText: 'Owls at dusk' }).click();
+  await page.waitForFunction(() => location.pathname.startsWith('/podcasts/item/') && !document.querySelector('dialog[open]'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
