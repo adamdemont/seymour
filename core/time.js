@@ -12,6 +12,16 @@ const DAY = 24 * HOUR;
 const DATE_PARTS = new Set(['day', 'month', 'year']);
 
 /**
+ * The day on this device's calendar as YYYY-MM-DD. toISOString() gives the UTC day, which
+ * is already tomorrow in the evening west of Greenwich.
+ * @param {number | Date} [at]
+ */
+export const localDay = (at = Date.now()) => {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/**
  * Formats with Intl, then puts the day, month and year in the chosen order, keeping the
  * rest (the time after them) as the locale writes it.
  * @param {Intl.DateTimeFormatOptions} options

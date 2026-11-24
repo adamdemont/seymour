@@ -1505,6 +1505,16 @@ export const QUERIES = {
     bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 300],
     shape: 'rows',
   },
+  // The whole pile, past the 300 Clear the pile loads at once (glitch hunt 2, November 24):
+  // each one's key, title and author, for its count and Mark the rest read (muted words
+  // check the last two).
+  'pile.keys': {
+    sql: `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.section ?? ''],
+    shape: 'rows',
+  },
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID

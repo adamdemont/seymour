@@ -5,7 +5,7 @@
 
 import { useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { formatDate } from '@core/time.js';
+import { formatDate, localDay } from '@core/time.js';
 import { tasksCsv, tasksJson, tasksMarkdown, tasksIcs } from '@core/task-io.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
@@ -143,7 +143,7 @@ export function TasksMore({ review: reviewDay = false }) {
   const [review, setReview] = useState(reviewDay);
   const exportAs = async (/** @type {'csv' | 'json' | 'md' | 'ics'} */ kind) => {
     const rows = /** @type {any[]} */ (await library.query('tasks.export', { done: true }));
-    const day = new Date().toISOString().slice(0, 10);
+    const day = localDay();
     if (kind === 'csv') download(`seymour-tasks-${day}.csv`, tasksCsv(rows), 'text/csv');
     if (kind === 'json') download(`seymour-tasks-${day}.json`, tasksJson(rows), 'application/json');
     if (kind === 'md') download(`seymour-tasks-${day}.md`, tasksMarkdown(rows, t('frame.section.tasks')), 'text/markdown');

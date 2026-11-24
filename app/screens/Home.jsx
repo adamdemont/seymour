@@ -6,7 +6,7 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
-import { when, exact, formatDate } from '@core/time.js';
+import { when, exact, formatDate, localDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
@@ -196,7 +196,7 @@ function NextWatch() {
 
 /** Coming soon (R13): the next episodes and new seasons of the shows you follow, and movies on your watchlist still to come out. */
 function ComingSoon() {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = localDay();
   const rows = /** @type {any[]} */ (useQuery('screen.coming', { country: country(), today: day, now: Date.parse(day) }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.comingsoon.empty')}</p>;
   return (
@@ -659,8 +659,11 @@ function Customize({ list, filterName, cats, tags, srcs }) {
               <span class="fr-seg" role="radiogroup" aria-label={t('frame.home.sizeOf', { name: widgetName(w) })}>
                 {[1, 2, 3].map((n) => <button key={n} type="button" role="radio" aria-checked={w.size === n} onClick={() => set(w.id, { size: n })}>{n}</button>)}
               </span>
-              <button type="button" class="fr-iconbtn" disabled={i === 0} aria-label={t('frame.saved.moveUp', { title: widgetName(w) })} onClick={() => move(i, -1)}><Icon name="up" /></button>
-              <button type="button" class="fr-iconbtn" disabled={i === list.length - 1} aria-label={t('frame.saved.moveDown', { title: widgetName(w) })} onClick={() => move(i, 1)}><Icon name="down" /></button>
+              {/* Up and down stay together when the row wraps (glitch hunt 2, November 24). */}
+              <span class="fr-custom__move">
+                <button type="button" class="fr-iconbtn" disabled={i === 0} aria-label={t('frame.saved.moveUp', { title: widgetName(w) })} onClick={() => move(i, -1)}><Icon name="up" /></button>
+                <button type="button" class="fr-iconbtn" disabled={i === list.length - 1} aria-label={t('frame.saved.moveDown', { title: widgetName(w) })} onClick={() => move(i, 1)}><Icon name="down" /></button>
+              </span>
             </li>
           ))}
         </ul>

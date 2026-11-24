@@ -327,6 +327,7 @@ button.fr-link { min-height: 24px; }
 .fr-toast .fr-btn--quiet { color: var(--canvas); text-decoration: underline; }
 .fr-toast .fr-iconbtn { color: var(--canvas); }
 @media (min-width: 600px) { .fr-toast-wrap { bottom: 20px; left: var(--fr-nav-w, 260px); } }
+.fr-toast-wrap.fr-toast-wrap--sheet { left: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 
 /* The reader (R3): a reading column in the reading face, the bar above it sticky. */
 .fr-reader { max-width: var(--read-width, 760px); gap: 10px; }
@@ -932,6 +933,9 @@ button.fr-link { min-height: 24px; }
 .fr-custom__row.is-picked { background: var(--accent-soft); border-radius: 6px; }
 .fr-custom__on { flex: 1 1 160px; }
 .fr-custom .fr-seg [role="radio"] { padding: 4px 10px; min-height: 30px; }
+.fr-custom__move { display: inline-flex; flex: none; margin-left: auto; }
+/* On a phone the name has its own line, and the size and the arrows sit under it. */
+@media (max-width: 599px) { .fr-custom__on { flex-basis: 100%; } }
 
 /* People and the Context panel (R10 step 5). */
 .fr-avatar { width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-weight: 600; font-size: 0.85rem; flex: none; }
