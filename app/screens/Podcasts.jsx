@@ -219,7 +219,8 @@ export function PodcastsScreen() {
   const chip = (/** @type {'unplayed' | 'inProgress' | 'favorites'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.podcasts.filter.${id}`)}</button>
   );
-  const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t(more ? 'frame.podcasts.toListenSome' : 'frame.podcasts.toListen', { time: lengthWords(left), n: rows.length }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t(more ? 'frame.podcasts.toListenSome' : 'frame.podcasts.toListen', { time: lengthWords(left), n: rows.length }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
       <PodcastStats />

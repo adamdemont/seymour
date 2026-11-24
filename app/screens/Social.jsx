@@ -501,7 +501,8 @@ export function SocialScreen() {
   const langs = facets.filter((x) => x.facet === 'language');
   const tags = facets.filter((x) => x.facet === 'hashtag');
   const narrowed = Boolean(f.q.trim() || f.favorites || f.mentions || f.network || f.source || f.kind || f.cw || f.lang || f.hashtag);
-  const sub = totals ? [
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [
     f.unread ? t('frame.social.subUnread', { n: countWords(shownAll, LIST_CAP) }) : t('frame.social.sub', { n: countWords(shownAll, LIST_CAP) }),
     t('frame.social.accountsOn', { n: totals.accounts, networks: totals.networks }),
   ].join(' · ') : '';

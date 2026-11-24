@@ -300,7 +300,8 @@ export function ForumsScreen() {
   const shownAll = rows[0]?.shown ?? 0;
   const more = Math.max(0, shownAll - rows.length);
   const narrowed = Boolean(f.q.trim() || f.favorites || f.following || f.mine || f.solved || f.source || f.board);
-  const sub = totals ? [
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [
     f.unread ? t('frame.forums.subUnread', { n: shownAll }) : t('frame.forums.sub', { n: shownAll }),
     totals.following ? t('frame.forums.followingCount', { n: totals.following }) : '',
     totals.mine ? t('frame.forums.mineCount', { n: totals.mine }) : '',
