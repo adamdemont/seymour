@@ -4136,6 +4136,40 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   await context.close();
 });
 
+test('The task timer and Tasks\' stats: Start timer on a task, shown in the panel, Stop logs the minutes in its history; the stats sheet counts what was completed, by its due date, from posts, by project, and where the time went', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  const shed = store.addProject({ name: 'Shed', now: NOW });
+  const task = store.addTask({ title: 'Fix the shed door', projectKey: shed.key, dueAt: new Date().setHours(0, 0, 0, 0), now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...shed.changes, ...task.changes]);
+  await page.goto(served.origin + `/tasks/${encodeURIComponent(task.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Start timer' }).click();
+  const pill = page.locator('.fr-panel .fr-timer');
+  await pill.waitFor();
+  assert.match(await pill.innerText(), /Fix the shed door\s*0:0\d/);
+  // 25 minutes in: Stop logs them.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.setPref('tasks.timer', { key: k, title: 'Fix the shed door', startedAt: Date.now() - 25 * 60_000 }), task.key);
+  await page.locator('.fr-toolbar button', { hasText: 'Stop timer' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Logged 25 minutes on Fix the shed door")');
+  await pill.waitFor({ state: 'detached' });
+  await page.locator('.fr-task-history summary').click();
+  await page.waitForSelector('.fr-task-history li:has-text("Time logged: 25 min")');
+  // Completed today, by its due date; the stats sheet adds it up.
+  await page.locator('button', { hasText: 'Complete' }).first().click();
+  await page.goto(served.origin + '/tasks', { waitUntil: 'networkidle' });
+  await page.locator('button[aria-label="Tasks’ stats"]').click();
+  const sheet = page.locator('dialog[open]', { has: page.locator('#fr-taskstats-title') });
+  await sheet.locator('.fr-stat', { hasText: 'Completed' }).locator('dd', { hasText: '1' }).waitFor();
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'By their due date' }).innerText(), /100%/);
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'Time logged' }).innerText(), /25 min/);
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'From posts' }).innerText(), /0 of 1/);
+  assert.match(await sheet.locator('section', { hasText: 'Busiest projects' }).innerText(), /Shed\s*1 completed/);
+  assert.match(await sheet.locator('section', { hasText: 'Where did my time go' }).innerText(), /Shed\s*25 min/);
+  await sheet.locator('[role="radio"]', { hasText: 'The last 30 days' }).click();
+  await sheet.locator('[role="radio"][aria-checked="true"]', { hasText: 'The last 30 days' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Tasks: typed in, smart lists with counts, the table and the list, completed with Undo; a task\'s page with its fields, checklist, Blocked by, tags and history', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');

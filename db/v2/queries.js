@@ -2283,6 +2283,24 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // Tasks' stats (5.6.1; app/TaskStats.jsx): what was completed since a time (when, whether
+  // by its due, its project, from a post or typed), and the time logged with the timer.
+  'tasks.statsDone': {
+    sql: `SELECT e.At AS at, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, p.Name AS project, t.FromItemID IS NOT NULL AS fromPost
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind IN ('Done', 'Repeated') AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'tasks.statsTime': {
+    sql: `SELECT e.At AS at, json_extract(e.Detail, '$.minutes') AS minutes, t.Title AS title, p.Name AS project
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind = 'Time' AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
   // The requests log (0.18.2): the last 100 requests that left this device, newest first.
   'privacy.requests': {
     sql: `SELECT ID AS id, Timestamp AS at, Purpose AS purpose, Via AS via, Host AS host, Path AS path, Status AS status, Failure AS failure, Ms AS ms, Bytes AS bytes
