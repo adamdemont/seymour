@@ -158,7 +158,7 @@ function serveDist() {
         ${site.linksV ? '<li><h2><a href="/notices/road-closure">Road closure on Elm Street next Tuesday</a></h2><p>Crews will repave the street from eight in the morning until four.</p></li>' : ''}
         <li><h2><a href="/notices/leaves">Leaf collection starts in November</a></h2><p>Bag the leaves and leave them at the curb by seven on your day.</p></li>
         <li><h2><a href="/notices/budget">The budget hearing moves to the library</a></h2><p><time datetime="2026-11-10T18:00:00Z">November 10</time>, in the community room, open to everyone.</p></li>
-        <li><h2><a href="/notices/water">Water meter readings this week</a></h2><p>Readers will visit homes on the east side of the river.</p></li>
+        <li><h2><a href="/notices/water">Water meter readings this week</a></h2><p>Readers will visit homes on the east side of the river.</p><p>By <a href="/people/clerk">the clerk</a> in <a href="/topics/water">Water</a> and <a href="/topics/homes">Homes</a>, <a href="/notices/water#comments">2 comments</a></p></li>
         </ul></main>
         <footer class="site-footer"><a href="/privacy">Privacy policy for the town site</a> <a href="/terms">Terms of use for the town site</a> <a href="/access">Accessibility statement for the town</a></footer></body></html>`);
       return;
@@ -7275,6 +7275,10 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
   const town = sources.find((x) => x.name === 'Town notices');
   assert.ok(town);
   const titles = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 }).then((/** @type {any[]} */ r) => r.map((x) => x.title)), town.key);
+  // The words around a link are its summary, a post's own links (its author, topics, comments) and all.
+  const water = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 }).then((/** @type {any[]} */ r) => r.find((x) => x.title === 'Water meter readings this week')?.key), town.key);
+  const item = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }), water);
+  assert.match(item.summary, /^Readers will visit homes on the east side of the river\. By the clerk in Water and Homes, 2 comments$/);
   // A new notice at the top of the list: the next check brings it, and only it.
   site.linksV = 1;
   try {
