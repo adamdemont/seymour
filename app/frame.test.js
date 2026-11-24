@@ -471,16 +471,28 @@ function steady(page) {
     page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('home.stats', { since: Date.now() })).catch(() => null),
     new Promise((r) => setTimeout(r, 3000)),
   ]);
+  // What "networkidle" gave Chromium's tests, without waiting on a network that never goes
+  // quiet: a quiet moment if one comes soon, the library open, and the settings read (the
+  // page's own first read of them is ahead of this one in the library's queue).
+  const ready = async () => {
+    await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => { const s = /** @type {any} */ (window).seymour; return !s || s.library?.state?.value?.open === true; }, null, { timeout: 10_000 }).catch(() => {});
+    await page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('settings.all')).catch(() => {});
+    await page.waitForTimeout(100);
+  };
   for (const name of /** @type {const} */ (['goto', 'reload'])) {
     const real = page[name].bind(page);
     const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
     page[name] = async (/** @type {any[]} */ ...args) => {
       await written();
       const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
-      try { return await call(); } catch (e) {
+      let answer;
+      try { answer = await call(); } catch (e) {
         if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
-        return call();
+        answer = await call();
       }
+      if ((name === 'goto' ? args[1] : args[0])?.waitUntil === 'networkidle') await ready();
+      return answer;
     };
   }
   return page;
