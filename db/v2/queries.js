@@ -491,7 +491,7 @@ export const QUERIES = {
         AND NOT EXISTS (SELECT 1 FROM JournalLinks j WHERE j.TargetTable = 'Items' AND j.TargetKey = i.Key AND j.LinkedAt IS NOT NULL)
       ORDER BY i.PublishedAt LIMIT 2000`,
     tables: ['Items', 'Sources', 'UpNext', 'Moments', 'ItemTags', 'Tasks', 'JournalLinks'],
-    bind: (p) => [p.key, p.keep],
+    bind: (p) => [p.key ?? null, Math.max(1, Math.floor(Number(p.keep)) || 1)],
     shape: 'rows',
   },
   'checker.known': {

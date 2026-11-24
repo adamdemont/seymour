@@ -1289,7 +1289,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.equal(await page.locator('.fr-head__sub').textContent(), '2 settings changed from their defaults');
   // Search finds a setting in any group.
   await page.fill('input[aria-label="Search settings"]', 'trash');
-  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own']);
+  assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own', 'Most items kept from each source']);
   await page.fill('input[aria-label="Search settings"]', '');
   // The opening screen, kept and used the next time the frame opens at its bare address.
   await page.locator('.fr-snav a', { hasText: 'General' }).click();
