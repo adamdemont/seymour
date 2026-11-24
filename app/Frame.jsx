@@ -219,6 +219,7 @@ function AppNotice() {
       <div class="fr-appnote" role="status">
         <span>{t('frame.app.update')}</span>
         <button type="button" class="fr-btn fr-btn--primary" onClick={reloadNow}>{t('frame.app.reload')}</button>
+        <a class="fr-btn fr-btn--quiet" href="/help/whats-new" target="_blank" rel="noopener">{t('frame.about.whatsNew')}</a>
       </div>
     );
   }

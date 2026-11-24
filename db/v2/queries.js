@@ -1418,6 +1418,23 @@ export const QUERIES = {
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
     shape: 'rows',
   },
+  // Settings, Advanced (round 17; app/Diagnostics.jsx): the developer log, newest first, all of it or only what went wrong.
+  'logs.recent': {
+    sql: `SELECT ID AS id, Timestamp AS at, LastAt AS lastAt, Count AS n, LogLevel AS level, Source AS area, Code AS code, Params AS params, Detail AS detail
+      FROM Logs WHERE (?1 = 0 OR LogLevel IN ('Warning', 'Error')) ORDER BY ID DESC LIMIT ?2`,
+    tables: ['Logs'],
+    bind: (p) => [p.problems ? 1 : 0, p.limit ?? 100],
+    shape: 'rows',
+  },
+  // How big the library is, and what's wrong now, for Diagnostics.
+  'diag.library': {
+    sql: `SELECT (SELECT count(*) FROM Items WHERE NOT InTrash) AS items, (SELECT count(*) FROM Sources WHERE TrashedAt IS NULL) AS sources,
+        (SELECT count(*) FROM Tasks WHERE TrashedAt IS NULL) AS tasks, (SELECT count(*) FROM JournalEntries) AS journal,
+        (SELECT count(*) FROM Problems WHERE ResolvedAt IS NULL) AS problems, (SELECT count(*) FROM Logs) AS logs`,
+    tables: ['Items', 'Sources', 'Tasks', 'JournalEntries', 'Problems', 'Logs'],
+    bind: () => [],
+    shape: 'row',
+  },
   // A row's menu (round 15; app/rows.js, app/RowMenu.jsx): what it is and where it stands now.
   'row.item': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.URL AS url, i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt,

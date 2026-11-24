@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Diagnostics, the developer log, and What's new (November 23, 2026)
+
+- **Settings, Advanced, Diagnostics** says which version of Seymour this is, on what
+  browser, how full the device is, how big the library is, whether it syncs and whether
+  Seymour's server answers. Copy for a report puts it all, and the latest problems, on
+  the clipboard.
+- **The developer log** lists what Seymour recorded on this device, newest first, all of
+  it or only warnings and errors.
+- **What's new,** this list, is now a help page, linked from Settings, About and from the
+  line that says a new version is ready.
+
 ## Fixes from a look through a big library (November 23, 2026)
 
 - **One Escape closes Go anywhere,** even with words typed in it.
