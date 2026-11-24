@@ -6,7 +6,7 @@
 
 import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { TimerPill } from './TaskTimer.jsx';
 import * as store from '@db/v2/store.js';
@@ -76,7 +76,7 @@ const setFold = (/** @type {string} */ id, /** @type {boolean} */ isFolded) => s
 /** @param {{ n: number, what: string }} props */
 export function Count({ n, what }) {
   if (!n || !pref('panel.showCounts')) return null;
-  return <span class="fr-count" title={`${n.toLocaleString()} ${what}`}>{n.toLocaleString()}<span class="sy-visually-hidden">{` ${what}`}</span></span>;
+  return <span class="fr-count" title={`${num(n)} ${what}`}>{num(n)}<span class="sy-visually-hidden">{` ${what}`}</span></span>;
 }
 
 /** The twisty that folds a list open or shut. @param {{ open: boolean, name: string, onToggle: () => void }} props */
@@ -317,7 +317,7 @@ function SourcesTab() {
             <button type="button" class="fr-group" aria-expanded={open} onClick={() => setFold(`sources:${id}`, open)}>
               <span class={`fr-twisty ${open ? 'is-open' : ''}`} aria-hidden="true"><Icon name="chev" /></span>
               <span class="fr-entry__name">{name}</span>
-              <span class="fr-group__n">{list.length.toLocaleString()}</span>
+              <span class="fr-group__n">{num(list.length)}</span>
             </button>
             {open && list.map((s) => {
               const h = health(s);

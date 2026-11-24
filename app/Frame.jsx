@@ -2,6 +2,7 @@
 // tablet or a computer; on a phone a header, the main area and the bottom bar, with More
 // opening the panel's tabs as a screen. The main area shows the screen the address names.
 
+import { formatsShown } from './formats.js';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
@@ -332,7 +333,7 @@ export function Frame() {
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>
         <AppNotice />
-        <Screen />
+        <Screen key={formatsShown.value} />
       </main>
       <PlayerBar />
       <TabBar />

@@ -6,7 +6,7 @@
 // event's next dates; and after it, You went with a note.
 
 import { useEffect, useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, getFormatLocale } from '@core/catalog.js';
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import * as store from '@db/v2/store.js';
@@ -103,7 +103,7 @@ export function EventScreen() {
     <div class="fr-screen fr-event-page">
       <div class="fr-head fr-event-page__head">
         <div class="fr-datebox" aria-hidden="true">
-          <span class="fr-datebox__m">{new Date(dayOf(date)).toLocaleDateString(undefined, { month: 'short' })}</span>
+          <span class="fr-datebox__m">{new Date(dayOf(date)).toLocaleDateString(getFormatLocale(), { month: 'short' })}</span>
           <span class="fr-datebox__d fr-num">{new Date(dayOf(date)).getDate()}</span>
         </div>
         <div class="fr-event-page__title">

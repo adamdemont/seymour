@@ -13,6 +13,7 @@ import { route, href } from '../router.js';
 import { current, playing, waiting, time, length, problem, toggle, skip, seek, scrub, play, setSpeed, speed, SPEEDS, back, forward, clock, dequeue, reorder, chapters, transcript, transcriptState, sleep, setSleep, bookmark } from '../player.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { pref } from '../prefs.js';
 import { say } from '../toast.jsx';
 import { ClipPanel } from '../ClipPanel.jsx';
 import { usePlayerKeys, nextSpeed } from '../player-keys.js';
@@ -230,9 +231,11 @@ export function PlayerScreen() {
         <a class="fr-btn fr-btn--quiet" href={href(`/${p.section}/item/${encodeURIComponent(p.key)}`)}>{t('frame.player.episodePage')}</a>
       </div>
       {clipping && <ClipPanel key={p.key} p={p} length={d} onClose={() => setClipping(false)} />}
+      {/* Transcripts first, when Settings, Accessibility says so (12.14). */}
+      {pref('access.transcriptFirst') === true && <Transcript />}
       <Chapters />
       <Bookmarks itemKey={p.key} title={p.title} section={p.section} />
-      <Transcript />
+      {pref('access.transcriptFirst') !== true && <Transcript />}
       <UpNextList />
     </div>
   );

@@ -4,7 +4,7 @@
 // your library. What TMDB knows is kept on this device (app/tmdb.js) and credited.
 
 import { useEffect, useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, getFormatLocale } from '@core/catalog.js';
 import { when, localDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -41,7 +41,7 @@ export function useTmdb(kind, id) {
 }
 
 /** A moment, as the day it falls on here. @param {number} at */
-const dayAt = (at) => { const d = new Date(at); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
+const dayAt = (at) => { const d = new Date(at); return d.toLocaleDateString(getFormatLocale(), { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }); };
 const minutes = (/** @type {number | null | undefined} */ s) => (s ? t('frame.watch.minutes', { n: Math.round(s / 60) }) : '');
 
 /** Where to watch, in your country, credited. @param {{ p: any, short?: boolean }} props */

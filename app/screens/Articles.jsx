@@ -5,7 +5,7 @@
 // A title opens the reader.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { t, countWords } from '@core/catalog.js';
+import { t, countWords, num } from '@core/catalog.js';
 import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
@@ -100,9 +100,9 @@ function Cell({ a, col, now }) {
     case 'state': return <td class="fr-muted">{a.readAt ? t('frame.articles.state.read') : a.progress ? t('frame.articles.progress', { n: Math.round(a.progress / 10) }) : t('frame.articles.state.unread')}</td>;
     case 'fetched': return <td class="fr-muted">{when(a.fetchedAt, now)}</td>;
     case 'updated': return <td class="fr-muted">{a.changedAt ? when(a.changedAt, now) : ''}</td>;
-    case 'words': return <td class="fr-num fr-muted">{a.words ? a.words.toLocaleString() : ''}</td>;
+    case 'words': return <td class="fr-num fr-muted">{a.words ? num(a.words) : ''}</td>;
     case 'images': return <td class="fr-muted">{a.images ? t('frame.articles.yes') : ''}</td>;
-    case 'comments': return <td class="fr-num fr-muted">{a.comments ? a.comments.toLocaleString() : ''}</td>;
+    case 'comments': return <td class="fr-num fr-muted">{a.comments ? num(a.comments) : ''}</td>;
     case 'kind': return <td class="fr-muted">{a.addedBy === 'You' ? t('frame.articles.kind.You') : t(`frame.articles.kind.${a.kind}`)}</td>;
     default: return <td />;
   }

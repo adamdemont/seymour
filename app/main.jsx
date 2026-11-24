@@ -25,6 +25,7 @@ import { startKeys } from './keys.js';
 import { startRows } from './rows.js';
 import { startPanelMenu } from './panel-menu.js';
 import { applyReading } from './reading-look.js';
+import { applyFormats } from './formats.js';
 import { applyLooks, startLooks } from './looks.js';
 import { startSince } from './since.js';
 import { startAppShell } from './app-shell.js';
@@ -36,6 +37,8 @@ setCatalog('en-US', en);
 effect(applyLooks);
 startLooks();
 effect(applyReading);
+// How dates and times are written (Settings, General; app/formats.js).
+effect(applyFormats);
 startPrefs();
 // Opened at the bare address: the screen General's Opening screen names, once it's read.
 let opened = false;

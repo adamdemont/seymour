@@ -3,7 +3,7 @@
 // health filter, three quick filters, and Pause, Mute or Unfollow for the ones you tick.
 
 import { useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
@@ -171,8 +171,8 @@ export function FollowingScreen() {
                     <td><span class={`fr-chip fr-chip--static ${NEEDS_YOU.has(h) ? 'is-warn' : h === 'fine' ? 'is-ok' : ''}`}>{t(`frame.following.h.${h}`)}</span></td>
                     <td class="fr-muted">{s.status === 'Paused' || !s.lastFetchedAt ? t('frame.following.never') : when(s.lastFetchedAt, now)}</td>
                     <td class="fr-muted">{s.lastItemAt ? when(s.lastItemAt, now) : t('frame.following.never')}</td>
-                    <td class="fr-num fr-muted">{(Math.round((s.lastEightWeeks / 8) * 10) / 10).toLocaleString()}</td>
-                    <td class="fr-num">{s.status === 'Muted' ? '' : s.unread.toLocaleString()}</td>
+                    <td class="fr-num fr-muted">{num(Math.round((s.lastEightWeeks / 8) * 10) / 10)}</td>
+                    <td class="fr-num">{s.status === 'Muted' ? '' : num(s.unread)}</td>
                   </tr>
                 );
               })}

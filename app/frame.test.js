@@ -777,7 +777,7 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await page.evaluate(() => {
     const w = /** @type {any} */ (window);
     w.notices = [];
-    function Fake(/** @type {string} */ title, /** @type {any} */ o) { w.notices.push({ title, body: o?.body ?? '' }); /** @type {any} */ (this).close = () => {}; }
+    function Fake(/** @type {string} */ title, /** @type {any} */ o) { w.notices.push({ title, body: o?.body ?? '' }); w.silent = o?.silent; /** @type {any} */ (this).close = () => {}; }
     Fake.permission = 'granted';
     Fake.requestPermission = async () => 'granted';
     w.Notification = Fake;
@@ -808,6 +808,13 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await arrive(seed.keys.blog, ['Jupiter tonight']);
   await check();
   assert.deepEqual((await notices()).slice(1), [{ title: 'Deep Sky Notes', body: 'Jupiter tonight' }]);
+  // With a sound (12.7), unless Settings, Notifications says silently.
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).silent), false);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.sound', false));
+  await arrive(seed.keys.blog, ['Mars at opposition']);
+  await check();
+  assert.deepEqual((await notices()).slice(2), [{ title: 'Deep Sky Notes', body: 'Mars at opposition' }]);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).silent), true);
   // Once a day at 8 AM: nothing before it; at it, what came since in one notice; nothing more that day.
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.digest', '8'));
   const day = (/** @type {number} */ h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d.getTime(); };
@@ -827,6 +834,12 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await page.waitForSelector('.fr-notify-list li');
   assert.deepEqual(await page.locator('.fr-notify-list .fr-rows__title').allInnerTexts(), ['Deep Sky Notes']);
   assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*When to tell you[\s\S]*Quiet hours/);
+  // Recent notifications (12.7): what this device showed, newest first, each opening what it was about; Clear the list.
+  const recent = page.locator('.fr-notify-recent .fr-rows__title');
+  await recent.first().waitFor();
+  assert.deepEqual(await recent.allInnerTexts(), ['Today: 2 new from what you follow', 'Deep Sky Notes', 'Deep Sky Notes', '2 new from what you follow']);
+  await page.locator('button', { hasText: 'Clear the list' }).click();
+  await page.waitForSelector('.fr-setcard :text("None on this device yet.")');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -3153,6 +3166,19 @@ test('Keys in the players and the reader: space or k, j and l, ← and →, < an
   await sheet.locator('text=Play or pause').waitFor();
   assert.match(await sheet.innerText(), /Slower or faster/);
   await page.keyboard.press('Escape');
+  // Transcripts first (12.14): before the episode's bookmarks, when Settings, Accessibility says so.
+  const mark = store.addMoment({ kind: 'Bookmark', itemKey: one.key, atSeconds: 5, note: 'The owl', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), mark.changes);
+  await page.waitForSelector('#fr-bookmarks-title');
+  const transcriptFirst = () => page.evaluate(() => {
+    const bm = document.getElementById('fr-bookmarks-title');
+    return Boolean(bm && ((document.querySelector('.fr-transcript')?.compareDocumentPosition(bm) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  assert.equal(await transcriptFirst(), false, 'after the bookmarks, as usual');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('access.transcriptFirst', true));
+  for (let i = 0; i < 25 && !(await transcriptFirst()); i += 1) await page.waitForTimeout(100);
+  assert.equal(await transcriptFirst(), true, 'first, when asked');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('access.transcriptFirst', false));
   // The reader: v opens and closes Aa; t makes a task; f switches to the feed's version and back.
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': '<p>The whole article, fetched from the site, with more words.</p>' } }]), seed.keys.a1);
   await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
@@ -6747,6 +6773,61 @@ test('What syncs, as switches (0.2.1, 12.9): the journal turned off keeps its en
   await page.waitForTimeout(500);
   // Turned back on, the entry waits to go out with the rest (and the setting's own note, Recent changes).
   assert.ok(Number((await status()).outbox) >= mid + 1, 'the entry is in the outbox now');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and the date order on an event\'s page; the focus ring always; a show\'s speed from Settings, with Reset; what else Seymour reaches', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const setPref = (/** @type {string} */ k, /** @type {any} */ v) => page.evaluate(([a, b]) => /** @type {any} */ (window).seymour.setPref(a, b), [k, v]);
+  // An event at 3:30 PM, three days on.
+  const at = new Date(NOW); at.setDate(at.getDate() + 3); at.setHours(15, 30, 0, 0);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Astronomy club', address: 'https://club.example/cal.ics', format: 'iCal', now: NOW });
+  const night = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'f1', title: 'Star party', publishedAt: NOW, details: { StartsAt: at.getTime() } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...cal.changes, night.change]);
+  await page.evaluate((k) => { history.pushState(null, '', `/events/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, night.key);
+  await page.waitForSelector('main :text("3:30 PM")');
+  // General, Clock: 24-hour, at once, on the screen showing.
+  await setPref('general.clock', 'h23');
+  await page.waitForSelector('main :text("15:30")');
+  assert.equal(await page.locator('main :text("3:30 PM")').count(), 0);
+  await setPref('general.clock', 'auto');
+  await page.waitForSelector('main :text("3:30 PM")');
+  // The date's order: day before month, at once too.
+  const mon = at.toLocaleDateString('en-US', { month: 'short' });
+  const mainText = () => page.locator('main').innerText();
+  assert.ok((await mainText()).includes(`${mon} ${at.getDate()}`), 'month, day');
+  await setPref('general.dateOrder', 'dmy');
+  for (let i = 0; i < 25 && !(await mainText()).includes(`${at.getDate()} ${mon}`); i += 1) await page.waitForTimeout(100);
+  assert.ok((await mainText()).includes(`${at.getDate()} ${mon}`), 'day, month');
+  await setPref('general.dateOrder', 'auto');
+  // Accessibility, Where the keyboard is: Always.
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.focus ?? null), null);
+  await setPref('access.focus', 'always');
+  await page.waitForFunction(() => document.documentElement.dataset.focus === 'always');
+  // A show's speed: the default says what Settings, Playback has; one chosen offers Reset to default.
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), show.changes);
+  await setPref('playback.speed', 1.2);
+  await page.evaluate((k) => { history.pushState(null, '', `/podcasts/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, show.key);
+  const speed = page.locator('.fr-setrow:has-text("Speed for this show") select');
+  await speed.waitFor();
+  assert.equal(await speed.locator('option[value=""]').innerText(), 'Default (1.2×, from Settings, Playback)');
+  assert.equal(await page.locator('button', { hasText: 'Reset to default' }).count(), 0);
+  await speed.selectOption('2');
+  await page.locator('button', { hasText: 'Reset to default' }).click();
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((/** @type {any} */ r) => r && !JSON.parse(r.options ?? '{}').speed), show.key);
+  assert.equal(await speed.inputValue(), '');
+  // Settings, Connections: what else Seymour reaches, with on or off where a setting decides.
+  await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
+  const card = page.locator('.fr-setcard', { hasText: 'What else Seymour reaches' });
+  await card.waitFor();
+  const text = await card.innerText();
+  for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TMDB', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
+  assert.equal(await card.locator('.fr-setrow', { hasText: 'OpenFreeMap' }).locator('a').innerText(), 'When you tap Show the map');
+  assert.equal(await card.locator('.fr-setrow', { hasText: 'MET Norway' }).locator('a').innerText(), 'Off');
+  await setPref('events.weather', true);
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-setrow')].some((r) => r.textContent?.includes('MET Norway') && r.querySelector('a')?.textContent === 'On'));
   assert.deepEqual(errors, []);
   await context.close();
 });

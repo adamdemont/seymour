@@ -20,6 +20,10 @@ export const SETTINGS = [
   { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
   // How long Undo stays at the foot of the screen (0.1.2, 12.2).
   { key: 'general.undoFor', group: 'general', kind: 'select', fallback: 8, options: [5, 8, 15, 30] },
+  // How dates and times are written (12.2; app/formats.js): as in the US, or as this device's region does; the clock and the date's order.
+  { key: 'general.formats', group: 'general', kind: 'select', fallback: 'us', options: ['us', 'device'] },
+  { key: 'general.clock', group: 'general', kind: 'select', fallback: 'auto', options: ['auto', 'h12', 'h23'] },
+  { key: 'general.dateOrder', group: 'general', kind: 'select', fallback: 'auto', options: ['auto', 'mdy', 'dmy', 'ymd'] },
   // How often sources are checked, for those without their own (12.2; app/checker.js); each source's page can set its own.
   { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
@@ -39,6 +43,8 @@ export const SETTINGS = [
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
   { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },
+  // Notifications with the device's sound, or silent (12.7; app/notify-log.js), on this device.
+  { key: 'notify.sound', group: 'notifications', kind: 'switch', fallback: true, device: true },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
   // Links inside what you read (0.14.3; app/link-open.js): the site, Seymour's preview, or the reader; a site can have its own way.
   { key: 'reading.links', group: 'reading', kind: 'select', fallback: 'browser', options: ['browser', 'preview', 'reader'] },
@@ -64,6 +70,9 @@ export const SETTINGS = [
   { key: 'access.motion', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'less'] },
   { key: 'access.largeControls', group: 'accessibility', kind: 'switch', fallback: false, device: true },
   { key: 'access.longPress', group: 'accessibility', kind: 'select', fallback: 500, device: true, options: [350, 500, 800] },
+  // Where the keyboard is (12.14; app/looks.js): as the browser shows it, or always and thicker. The transcript first in the player.
+  { key: 'access.focus', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'always'] },
+  { key: 'access.transcriptFirst', group: 'accessibility', kind: 'switch', fallback: false, device: true },
   // Single-key shortcuts (round 15; WCAG 2.1.4): on, or off for speech input and anyone they get in the way of.
   { key: 'keyboard.single', group: 'keyboard', kind: 'switch', fallback: true },
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },

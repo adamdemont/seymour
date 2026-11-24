@@ -1,7 +1,7 @@
 // Movies and shows (R13): what the page and the engine share about TMDB's titles, with no
 // library or network of its own.
 
-import { t } from './catalog.js';
+import { t, getFormatLocale } from './catalog.js';
 
 /** An IMDb or TMDB link's id, if the text is one. @param {string} text @returns {{ imdb: string } | { type: 'movie' | 'tv' | 'person', id: number } | null} */
 export function linkIn(text) {
@@ -20,7 +20,7 @@ export const codeOf = (e) => t('frame.watch.code', { s: e.season, e: e.episode }
 export function dayOf(day) {
   if (!day) return '';
   const [y, m, d] = day.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+  return new Date(y, m - 1, d).toLocaleDateString(getFormatLocale(), { weekday: 'short', month: 'short', day: 'numeric', ...(y === new Date().getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 /**

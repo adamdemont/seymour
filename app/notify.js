@@ -11,6 +11,7 @@ import { effect } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import { library } from './library.js';
 import { pref, setPref } from './prefs.js';
+import { notice } from './notify-log.js';
 import { navigate } from './router.js';
 import { inQuietHours } from './events.js';
 
@@ -80,7 +81,7 @@ export async function checkNotify(now = Date.now()) {
 /** One notice, opening its screen when tapped. @param {{ title: string, body: string, path: string, tag: string }} n */
 function show(n) {
   try {
-    const shown = new Notification(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' });
+    const shown = notice(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' }, n.path);
     shown.onclick = () => { window.focus(); navigate(n.path); shown.close(); };
   } catch { /* this browser shows them only from a service worker: nothing to do while open */ }
 }

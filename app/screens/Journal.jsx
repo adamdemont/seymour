@@ -4,7 +4,7 @@
 // Search inside the journal, Drafts or Final, a tag. /journal/day/<day> is one day's.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, getFormatLocale } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { journalMarkdown } from '@core/journal-io.js';
 import { library, useQuery } from '../library.js';
@@ -138,9 +138,9 @@ function Calendar() {
   const n = Object.fromEntries(got.map((r) => [r.date, r.n]));
   const start = Number(pref('tasks.weekStart') ?? 0);
   const lead = (new Date(y, m - 1, 1).getDay() - start + 7) % 7;
-  const names = Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 1 + ((start + i) % 7)).toLocaleDateString(undefined, { weekday: 'short' }));
+  const names = Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 1 + ((start + i) % 7)).toLocaleDateString(getFormatLocale(), { weekday: 'short' }));
   const now = today();
-  const title = new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const title = new Date(y, m - 1, 1).toLocaleDateString(getFormatLocale(), { month: 'long', year: 'numeric' });
   return (
     <section class="fr-jcal" aria-labelledby="fr-jcal-title">
       <div class="fr-jcal__bar">

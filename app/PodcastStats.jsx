@@ -6,7 +6,7 @@
 
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { useQuery } from './library.js';
 import { href } from './router.js';
@@ -64,7 +64,7 @@ function Stats() {
   const tiles = /** @type {[string, string][]} */ ([
     [timeWords(w.seconds), t('frame.listen.week')],
     [timeWords(m.seconds), t('frame.listen.month')],
-    [m.episodes.toLocaleString(), t('frame.listen.episodes')],
+    [num(m.episodes), t('frame.listen.episodes')],
     [timeWords(m.saved), t('frame.listen.saved')],
     [t('frame.stats.days', { n: streak(times.map((x) => x.at)) }), t('frame.stats.streak')],
   ]);
