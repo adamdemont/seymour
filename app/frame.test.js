@@ -7318,6 +7318,8 @@ test('Private categories (0.19): one chosen in Settings, Privacy, and the ones u
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   const card = page.locator('.fr-setcard:has-text("Private categories")');
   const box = (/** @type {string} */ name) => card.locator('label.fr-check', { hasText: name }).locator('input');
+  // A favorite from it, which Recent favorites would show.
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.favorite(seed.keys.a1, Date.now()));
   await box('Hobbies').check();
   await card.locator('[role="status"]', { hasText: '1 category is private.' }).waitFor();
   assert.equal(await box('Astronomy').isChecked(), true, 'the one under it too');
@@ -7328,7 +7330,9 @@ test('Private categories (0.19): one chosen in Settings, Privacy, and the ones u
   const newest = '.fr-widget:has(h2:has-text("Newest")) .fr-wrow__title';
   await page.waitForSelector(`${newest}:has-text("On short sentences")`);
   assert.deepEqual(await entries(page, newest), ['On short sentences']);
-  assert.ok(!(await page.locator('#fr-main').innerText()).includes('Ring Nebula'), 'nowhere on Home');
+  const home = await page.locator('#fr-main').innerText();
+  assert.ok(!home.includes('Ring Nebula'), 'nowhere on Home, Recent favorites too');
+
   // Still in its section, blurred until you point at it or move to it.
   await go('/articles');
   await page.waitForSelector('#fr-main :text("Seeing the Ring Nebula")');
@@ -7344,6 +7348,7 @@ test('Private categories (0.19): one chosen in Settings, Privacy, and the ones u
   await box('Hobbies').uncheck();
   await go('/home');
   await page.waitForSelector(`${newest}:has-text("Seeing the Ring Nebula")`);
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Recent favorites")) :text("Seeing the Ring Nebula")');
   assert.deepEqual(errors, []);
   await context.close();
 });

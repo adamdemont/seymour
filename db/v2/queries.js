@@ -201,12 +201,12 @@ const PRIVATE_IDS = `(SELECT pc.ID FROM Categories pc WHERE pc.Key IN ${PRIVATE_
 const NOT_PRIVATE = (a) => `(${a}.CategoryShown IS NULL OR ${a}.CategoryShown NOT IN ${PRIVATE_IDS})`;
 
 /** A favorite as Saved's lists show it (R9): its section, source, tags and Why I saved it. */
-const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
+const SAVED_COLS = `(i.CategoryShown IN ${PRIVATE_IDS}) AS private, i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
     s.Name AS sourceName,
     (SELECT group_concat(g.Name, ', ') FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE it.ItemID = i.ID AND g.TrashedAt IS NULL) AS tags,
     (SELECT m.Note FROM Moments m WHERE m.ItemID = i.ID AND m.Kind = 'Why I saved it' AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 1) AS why`;
 const SAVED_ROW = `SELECT ${SAVED_COLS} FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID`;
-const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments'];
+const SAVED_TABLES = ['Items', 'Sources', 'ItemTags', 'Tags', 'Moments', 'Settings', 'Categories'];
 
 // A clash, with what its row is called and where it is (R16, conflicts.open). A stamp ends
 // with the device that made it, whose name the sync folder's device list gives.
@@ -250,12 +250,12 @@ const JOURNAL_LINK = `json_object('table', l.TargetTable, 'key', l.TargetKey,
       WHEN 'Items' THEN (SELECT lower(Section) FROM Items WHERE Key = l.TargetKey)
       WHEN 'Sources' THEN (SELECT lower(Section) FROM Sources WHERE Key = l.TargetKey) END)`;
 // An entry as the timeline, On this day and the table show it.
-const JOURNAL_ROW = `j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, substr(j.Body, 1, 600) AS excerpt, length(j.Body) AS length,
+const JOURNAL_ROW = `(j.CategoryID IN ${PRIVATE_IDS}) AS private, j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, substr(j.Body, 1, 600) AS excerpt, length(j.Body) AS length,
     CASE WHEN trim(j.Body) = '' THEN 0 ELSE length(trim(j.Body)) - length(replace(replace(replace(trim(j.Body), char(10), ' '), char(9), ' '), ' ', '')) + 1 END AS words,
     c.Key AS categoryKey, c.Name AS category,
     (SELECT group_concat(g.Name, ', ') FROM JournalTags jt JOIN Tags g ON g.ID = jt.TagID WHERE jt.EntryID = j.ID AND g.TrashedAt IS NULL) AS tags,
     (SELECT json_group_array(${JOURNAL_LINK}) FROM JournalLinks l WHERE l.EntryID = j.ID AND l.LinkedAt IS NOT NULL) AS links`;
-const JOURNAL_TABLES = ['JournalEntries', 'JournalLinks', 'JournalTags', 'Tags', 'Categories', 'Items', 'People', 'Tasks', 'Projects', 'Sources'];
+const JOURNAL_TABLES = ['JournalEntries', 'JournalLinks', 'JournalTags', 'Tags', 'Categories', 'Items', 'People', 'Tasks', 'Projects', 'Sources', 'Settings'];
 
 /** @type {Record<string, { sql: string | ((p: any) => string), tables: string[], bind: (p: any) => any[], shape: 'rows' | 'row' | 'value' }>} */
 
@@ -689,7 +689,7 @@ export const QUERIES = {
   'events.list': {
     sql: (p) => {
       const dir = p.asc === false ? 'DESC' : 'ASC';
-      return `SELECT i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
+      return `SELECT (i.CategoryShown IN ${PRIVATE_IDS}) AS private, i.Key AS key, i.CreatedAt AS arrivedAt, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
           e.TimeZone AS zone, e.Place AS place, e.Address AS address, e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer,
           e.Status AS status, e.PreviousStartsAt AS previousStartsAt, e.Recurrence IS NOT NULL AS repeats, e.Going AS going, e.Ticket AS ticket,
           e.Reminders AS reminders, e.AddedToCalendarAt AS addedToCalendarAt, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
@@ -710,7 +710,7 @@ export const QUERIES = {
           AND (?8 IS NULL OR e.Status = ?8) AND (?9 IS NULL OR s.Key = ?9)
         ORDER BY ${EVENT_SORT[p.sort] ?? EVENT_SORT.when} ${dir}, d.StartsAt ${dir}, i.ID LIMIT ?10`;
     },
-    tables: ['EventDates', 'Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags'],
+    tables: ['EventDates', 'Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags', 'Settings'],
     bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, favoritesBind(p), p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
     shape: 'rows',
   },
@@ -1749,8 +1749,8 @@ export const QUERIES = {
           UNION SELECT d.ItemID, ids.name FROM ids CROSS JOIN PostDetails d ON lower(d.Account) = ids.value WHERE ids.kind = 'Account'
           UNION SELECT e.ItemID, ids.name FROM ids JOIN EpisodePeople e ON e.NameKey = ids.value WHERE ids.kind IN ('Guest', 'Host'))
       SELECT DISTINCT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, hits.name AS sourceName
-      FROM hits JOIN Items i ON i.ID = hits.id WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT 8`,
-    tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails'],
+      FROM hits JOIN Items i ON i.ID = hits.id WHERE NOT i.InTrash AND ${NOT_PRIVATE('i')} ORDER BY i.PublishedAt DESC LIMIT 8`,
+    tables: ['People', 'PersonIdentities', 'Items', 'EpisodePeople', 'PostDetails', 'Settings', 'Categories'],
     bind: () => [],
     shape: 'rows',
   },
@@ -1774,7 +1774,7 @@ export const QUERIES = {
   // Every Moment: a highlight, a bookmark, a note, Why I saved it, an account note; what
   // it's on, to jump back. ?1 a section, ?2 a kind, ?3 words, ?4 how many.
   'notes.list': {
-    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
+    sql: `SELECT (i.CategoryShown IN ${PRIVATE_IDS}) AS private, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section, i.URL AS url,
         s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName,
         (SELECT group_concat(g.Name, ', ') FROM MomentTags mt JOIN Tags g ON g.ID = mt.TagID WHERE mt.MomentID = m.ID AND g.TrashedAt IS NULL) AS tags,
@@ -1784,7 +1784,7 @@ export const QUERIES = {
         AND (?1 IS NULL OR lower(coalesce(i.Section, s.Section)) = ?1) AND (?2 IS NULL OR m.Kind = ?2)
         AND (?3 IS NULL OR m.ID IN (SELECT rowid FROM MomentSearch WHERE MomentSearch MATCH ?3) OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
       ORDER BY m.CreatedAt DESC, m.ID DESC LIMIT ?4`,
-    tables: ['Moments', 'Items', 'Sources', 'MomentTags', 'Tags'],
+    tables: ['Moments', 'Items', 'Sources', 'MomentTags', 'Tags', 'Settings', 'Categories'],
     bind: (p) => [p.section || null, p.kind || null, p.fts || null, p.limit ?? 200],
     shape: 'rows',
   },
