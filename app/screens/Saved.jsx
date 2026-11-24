@@ -197,7 +197,7 @@ function SavedMore() {
     <section class="fr-setcard fr-saved-more" aria-labelledby="fr-saved-more">
       <h2 class="fr-label" id="fr-saved-more">{t('frame.saved.bringTake')}</h2>
       <div class="fr-toolbar">
-        <label class={`fr-btn ${busy ? 'is-busy' : ''}`}>
+        <label class={`fr-btn fr-btn--wrap ${busy ? 'is-busy' : ''}`}>
           {t('frame.saved.import')}
           <input type="file" class="sy-visually-hidden" accept=".html,.htm,.csv,.json,text/html,text/csv,application/json" disabled={busy} onChange={bring} />
         </label>

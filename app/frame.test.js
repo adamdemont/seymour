@@ -5178,6 +5178,10 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
     return c.measureText(i.placeholder).width <= i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
   }), 'the placeholder isn\'t cut off');
   await page.keyboard.press('Escape');
+  // Saved's long Import button stays inside its card.
+  await page.evaluate(() => { history.pushState(null, '', '/saved'); dispatchEvent(new PopStateEvent('popstate')); });
+  const inside = await page.locator('.fr-saved-more .fr-btn', { hasText: 'Import bookmarks' }).evaluate((b) => b.getBoundingClientRect().right <= /** @type {HTMLElement} */ (b.closest('.fr-setcard')).getBoundingClientRect().right);
+  assert.ok(inside, 'the Import button fits its card');
   // Events' Week and Month: two different pictures.
   await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
