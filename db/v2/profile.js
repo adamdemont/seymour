@@ -8,6 +8,7 @@ import { rebuildTotals } from './totals.js';
 import { QUERIES } from './queries.js';
 import { searchLibrary } from './search.js';
 import { contextFor } from './context.js';
+import { relatedFor } from './related.js';
 import { exportOpml } from './opml.js';
 
 const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 'NextFetchAt', 'HttpETag', 'HttpLastModified', 'BackCatalogCursor'];
@@ -31,6 +32,11 @@ export const V2 = {
     context: (/** @type {any} */ db, /** @type {any} */ p) => {
       const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
       return id == null ? null : contextFor(db, id, { perGroup: p.perGroup ?? 3 });
+    },
+    // Related (6.2.5): earlier articles of yours that share the title's words.
+    related: (/** @type {any} */ db, /** @type {any} */ p) => {
+      const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
+      return id == null ? [] : relatedFor(db, id, { limit: p.limit ?? 3 });
     },
   },
   itemTotals: ['TotalsSection', 'TotalsSource', 'TotalsCategory', 'TotalsTag'],

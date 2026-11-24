@@ -11,6 +11,7 @@ import { when, exact } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
 import { filters, setFilters, listParams, listed, readMinutes, minutesWords, articlePath, noteOpened, splitPick, shownAnyway, MORE_FILTERS, FILTERS_START, budget, fitBudget } from '../articles.js';
 import { ArticleView } from './Reader.jsx';
@@ -111,9 +112,10 @@ function Cell({ a, col, now }) {
 function ArticleTable({ rows, now, line = -1 }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('articles.columns'));
-  const shownCols = COLUMNS.filter(([id]) => cols.includes(id));
+  const shownCols = orderedCols(cols, COLUMNS);
   const head = (/** @type {string} */ id, /** @type {boolean} */ up) => (
-    <th key={id} scope="col" class={NUMERIC.has(id) ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
+    <th key={id} scope="col" class={NUMERIC.has(id) ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}
+      {...colHead({ id, prefKey: id === 'title' ? undefined : 'articles.columns', sort: { asc: f.sort === id ? f.asc : null, set: (asc) => setFilters({ sort: id, asc }) } })}>
       <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
         {t(`frame.articles.col.${id}`)}
         {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}
@@ -173,11 +175,11 @@ function BudgetMenu() {
 /** Which columns the table shows, on this device. */
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('articles.columns'));
-  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('articles.columns', on ? [...cols, id] : cols.filter((c) => c !== id));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('articles.columns', on ? shownWith(cols, id, COLUMNS.map(([c]) => c)) : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   return (
-    <details class="fr-menu" ref={ref}>
+    <details class="fr-menu" ref={ref} data-columns-menu>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
       <fieldset class="fr-menu__body">
         <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>

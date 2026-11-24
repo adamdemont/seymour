@@ -13,6 +13,7 @@ import { totalsMismatches, rebuildTotals } from './totals.js';
 import { urlKey, linksIn } from './links.js';
 import { identityKey, identityValue } from './people.js';
 import { contextFor } from './context.js';
+import { relatedFor, titleWords } from './related.js';
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -275,6 +276,23 @@ test('people: suggested until you answer, then their work across sections, and N
   assert.deepEqual(contextFor(db, elsewhere).suggested, []);
   assert.deepEqual(contextFor(db, elsewhere).people, []);
   assert.equal(await identityKey('Byline', 'priya nair', otherKey), await identityKey('Byline', 'priya nair', otherKey), 'two devices answering write one row');
+});
+
+test('related: earlier articles sharing two of the title\'s words, best first; not later ones, the same story, other sections or one common word', async () => {
+  const db = await openLibrary();
+  assert.deepEqual(titleWords('The Ring Nebula, and what makes it glow'), ['nebula', 'ring', 'glow']);
+  const at = (/** @type {number} */ d) => T0 + d * 86_400_000;
+  const me = addItem(db, { Title: 'Photographing the Ring Nebula with a small telescope', PublishedAt: at(10), StoryHash: 7 });
+  const best = addItem(db, { Title: 'The Ring Nebula through a small telescope', PublishedAt: at(5) });
+  const fromSummary = addItem(db, { Title: 'A night out', PublishedAt: at(4), body: { Summary: '<p>We aimed the telescope at the <b>Ring Nebula</b> at last.</p>' } });
+  addItem(db, { Title: 'Choosing a telescope', PublishedAt: at(3) });
+  addItem(db, { Title: 'The Ring Nebula, closer still', PublishedAt: at(12) });
+  addItem(db, { Title: 'Photographing the Ring Nebula with a small telescope (again)', PublishedAt: at(6), StoryHash: 7 });
+  addItem(db, { section: 'Videos', Title: 'Ring Nebula small telescope', PublishedAt: at(2) });
+  const found = relatedFor(db, me);
+  assert.deepEqual(found.map((r) => r.id), [best, fromSummary], 'one shared word is not enough; later, the same story and other sections stay out');
+  assert.deepEqual(relatedFor(db, me, { limit: 1 }).map((r) => r.id), [best]);
+  assert.deepEqual(relatedFor(db, addItem(db, { Title: 'On and off', PublishedAt: at(20) })), [], 'nothing to match on');
 });
 
 test('context: the same story, the same subject in other sections, your tasks and notes, each item once', async () => {

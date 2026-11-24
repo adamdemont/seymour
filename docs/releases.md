@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Keys for the players, more for the reader (November 24, 2026)
+
+- **The players answer YouTube's keys.** On the full player and a video's page: space or k
+  plays and pauses, j and l go back and on by your skip intervals, ← and → by 5 seconds,
+  < and > change the speed, and t goes to an episode's transcript. On a video, f is full
+  screen and c turns captions on or off.
+- **The reader's f, t and v:** f switches between the whole article and the feed's
+  version, t adds a task for the article, and v opens Aa. The ? sheet lists them all.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
