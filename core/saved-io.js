@@ -5,6 +5,7 @@
 // title, date, tags and note; and a guess at each link's section, as the main Add guesses.
 
 import { readCsv } from './task-io.js';
+import { localDay } from './time.js';
 
 /**
  * @typedef {{ title: string, url?: string | null, section: string, sourceName?: string | null, favoritedAt: number, doneAt?: number | null,
@@ -14,7 +15,7 @@ import { readCsv } from './task-io.js';
 const SECTION_NAMES = /** @type {Record<string, string>} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' });
 const tagList = (/** @type {Favorite} */ f) => (f.tags ? f.tags.split(', ').filter(Boolean) : []);
 const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const day = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10);
+const day = (/** @type {number} */ ms) => localDay(ms); // the day on this device's calendar, as the person saved it
 
 /**
  * The Netscape bookmarks file every browser imports: a folder per section, each link with

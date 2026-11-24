@@ -10,7 +10,7 @@ import { tasksCsv, tasksJson, tasksMarkdown } from '@core/task-io.js';
 import { notesMarkdown, bookmarksHtml } from '@core/saved-io.js';
 import { journalFile, historyCsv, readmeHtml, safeName, uniqueNames } from '@core/takeout.js';
 import { makeZip } from '@core/zip-write.js';
-import { formatDate } from '@core/time.js';
+import { formatDate, localDay } from '@core/time.js';
 import { library } from './library.js';
 import { calendarFile } from './calendar-export.js';
 import { momentPath } from './notes.jsx';
@@ -115,7 +115,7 @@ export async function takeAllOut({ media, onStep = () => {} }) {
     if (n) part('downloads/', 'media', n);
   }
 
-  const day = new Date(now).toISOString().slice(0, 10);
+  const day = localDay(now);
   const readme = readmeHtml({ title: t('frame.out.readme.title'), lead: t('frame.out.readme.lead'), made: t('frame.out.readme.made', { when: formatDate({ dateStyle: 'long', timeStyle: 'short' }, new Date(now)) }),
     columns: [t('frame.out.readme.file'), t('frame.out.readme.what'), t('frame.out.readme.opens')], parts, foot: [t('frame.out.never'), t('frame.out.readme.backup')] });
   files.unshift({ name: 'README.html', data: readme, modified: now });
