@@ -105,7 +105,8 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   row and column header with the standard actions plus the section's own (0.6.4).
 - Rows drag onto categories, tags, Saved and Tasks; sources onto categories; columns to
   reorder; panel entries into your order with Back to A to Z (0.6.5).
-- Selecting many rows and acting once works with undo (0.6.6).
+- Selecting many rows and acting once works with undo (0.6.6). Built in round 15 for the
+  five content sections' lists, with each row's menu (docs/r22-plan.md).
 - An empty table shows the section's Add and a line on what the section is for (0.6.7).
 - Past 20 unread, a content section offers Clear the pile: one at a time, read, keep for
   later, skip, open, undo or mark the rest read, by button, key or swipe (0.6.8).

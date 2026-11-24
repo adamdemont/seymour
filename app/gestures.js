@@ -7,12 +7,11 @@
 // on the rows), so a list scrolls as it always does.
 
 import { t } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
-import { library } from './library.js';
 import { pref } from './prefs.js';
 import { route } from './router.js';
 import { say } from './toast.jsx';
 import { checkDue } from './checker.js';
+import { rowDo, openMenu, rowMenu } from './rows.js';
 
 /** Where pulling down checks: Home, each content section, a source's and a view's lists. */
 const PULLS = new Set(['home', 'section', 'source', 'category', 'tag', 'unfiled']);
@@ -20,29 +19,8 @@ const PULLS = new Set(['home', 'section', 'source', 'category', 'tag', 'unfiled'
 export const PULL_AT = 64;
 export const SWIPE_AT = 88;
 
-/** The item's state now, from the library (the row may be older). @param {string} key */
-const stateOf = async (key) => /** @type {{ readAt: number | null, favoritedAt: number | null } | null} */ (await library.query('swipe.item', { key }));
-
-/**
- * What a swipe does, said and undoable: right marks read (or unread), left favorites (or
- * not). Returns the words it said.
- * @param {string} key @param {string} section @param {'read' | 'fav'} what
- */
-export async function swipeDo(key, section, what) {
-  const was = await stateOf(key);
-  if (!was) return '';
-  const now = Date.now();
-  if (what === 'read') {
-    await library.change(store.markRead(key, was.readAt ? null : now));
-    const said = was.readAt ? t('frame.swipe.didUnread') : t(`frame.swipe.didRead.${section}`);
-    say(said, () => library.change(store.markRead(key, was.readAt)), t('frame.undo'));
-    return said;
-  }
-  await library.change(store.favorite(key, was.favoritedAt ? null : now));
-  const said = was.favoritedAt ? t('frame.swipe.didUnfav') : t('frame.swipe.didFav');
-  say(said, () => library.change(store.favorite(key, was.favoritedAt)), t('frame.undo'));
-  return said;
-}
+/** What a swipe does, said and undoable: right marks read (or unread), left favorites (or not); the keys and a row's menu do the same (app/rows.js). */
+export const swipeDo = rowDo;
 
 /** @param {HTMLElement} main */
 function startPull(main) {
@@ -135,11 +113,50 @@ function startSwipe(main) {
   main.addEventListener('touchcancel', done, { passive: true });
 }
 
-/** Starts both, once. */
+/** How long a finger rests on a row before its menu opens. */
+export const HOLD_MS = 500;
+
+/**
+ * A long press on a row opens its menu (round 15; app/rows.js). Android also says so with a
+ * contextmenu event, which app/rows.js takes; Safari on an iPhone doesn't, so the time is
+ * kept here. A finger that moves is a scroll or a swipe instead. The tap that ends a hold
+ * opens nothing.
+ * @param {HTMLElement} main
+ */
+function startHold(main) {
+  let timer = 0;
+  let x0 = 0;
+  let y0 = 0;
+  let heldAt = 0;
+  const stop = () => { clearTimeout(timer); timer = 0; };
+  main.addEventListener('touchstart', (e) => {
+    stop();
+    if (e.touches.length !== 1) return;
+    const row = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('[data-item]') : null);
+    if (!row) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    timer = setTimeout(() => {
+      timer = 0;
+      if (rowMenu.value) return;
+      heldAt = Date.now();
+      openMenu(row, x0, y0);
+      navigator.vibrate?.(10);
+    }, HOLD_MS);
+  }, { passive: true });
+  main.addEventListener('touchmove', (e) => {
+    if (timer && (Math.abs(e.touches[0].clientX - x0) > 8 || Math.abs(e.touches[0].clientY - y0) > 8)) stop();
+  }, { passive: true });
+  main.addEventListener('touchend', stop, { passive: true });
+  main.addEventListener('touchcancel', stop, { passive: true });
+  main.addEventListener('click', (e) => { if (Date.now() - heldAt < 700) { e.preventDefault(); e.stopPropagation(); heldAt = 0; } }, true);
+}
+
+/** Starts all three, once. */
 export function startGestures() {
   const main = document.getElementById('fr-main');
   if (!main || main.dataset.gestures) return;
   main.dataset.gestures = '1';
   startPull(main);
   startSwipe(main);
+  startHold(main);
 }

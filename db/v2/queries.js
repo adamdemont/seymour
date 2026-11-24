@@ -1418,6 +1418,23 @@ export const QUERIES = {
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
     shape: 'rows',
   },
+  // A row's menu (round 15; app/rows.js, app/RowMenu.jsx): what it is and where it stands now.
+  'row.item': {
+    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.URL AS url, i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt,
+        a.WordCount AS words, coalesce(e.DurationSeconds, v.DurationSeconds) AS seconds
+      FROM Items i LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
+      WHERE i.Key = ?1`,
+    tables: ['Items', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // Rows picked together (round 15): each one's read and favorite state, for one Undo.
+  'rows.state': {
+    sql: 'SELECT Key AS key, ReadAt AS readAt, FavoritedAt AS favoritedAt, TrashedAt AS trashedAt FROM Items WHERE Key IN (SELECT value FROM json_each(?1))',
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.keys ?? [])],
+    shape: 'rows',
+  },
   // A swiped row (round 11; app/gestures.js): whether it's read and a favorite now.
   'swipe.item': {
     sql: 'SELECT ReadAt AS readAt, FavoritedAt AS favoritedAt FROM Items WHERE Key = ?1',

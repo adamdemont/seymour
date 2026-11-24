@@ -2073,6 +2073,125 @@ test('Pictures on a phone: a tap on a post\'s picture, swipe to the next and bac
   await context.close();
 });
 
+test('Lists you can drive: j and k, s, m and Enter; x to select, the bar acts on all with one Undo; a row\'s menu on right-click, Move to Trash; single-key shortcuts off', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const state = (/** @type {string} */ key) => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }), key);
+  const row = (/** @type {string} */ key) => page.locator(`.fr-art-table tr[data-item="${key}"]`);
+  await row(seed.keys.a1).waitFor();
+  // j marks the first row, then the next; k goes back.
+  await page.keyboard.press('j');
+  await page.waitForSelector(`tr[data-item="${seed.keys.a1}"][data-cursor]`);
+  await page.keyboard.press('j');
+  await page.waitForSelector(`tr[data-item="${seed.keys.a2}"][data-cursor]`);
+  assert.equal(await page.locator('[data-cursor]').count(), 1);
+  // s favorites the marked one, with Undo.
+  await page.keyboard.press('s');
+  await page.waitForSelector('[role="status"]:has-text("Made a favorite")');
+  assert.ok((await state(seed.keys.a2)).favoritedAt);
+  // x selects it, k and x the one above: the bar acts on both, and Undo puts each back.
+  await page.keyboard.press('x');
+  await page.waitForSelector('.fr-picked:has-text("1 selected")');
+  await page.keyboard.press('k');
+  await page.keyboard.press('x');
+  await page.waitForSelector('.fr-picked:has-text("2 selected")');
+  assert.equal(await page.locator('[data-picked]').count(), 2);
+  await page.locator('.fr-picked button', { hasText: 'Mark read' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Marked 2 read")');
+  assert.equal(await page.locator('.fr-picked').count(), 0, 'the selection is done with');
+  assert.ok((await state(seed.keys.a1)).readAt && (await state(seed.keys.a2)).readAt);
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(async (keys) => {
+    const lib = /** @type {any} */ (window).seymour.library;
+    return (await Promise.all(keys.map((k) => lib.query('swipe.item', { key: k })))).every((s) => s.readAt === null);
+  }, [seed.keys.a1, seed.keys.a2]);
+  // A right-click opens the row's menu; Move to Trash, then Undo.
+  await row(seed.keys.a3).waitFor();
+  await row(seed.keys.a3).click({ button: 'right' });
+  const menu = page.locator('.fr-rowmenu[role="menu"]');
+  await menu.locator('[role="menuitem"]', { hasText: 'Move to Trash' }).waitFor();
+  assert.deepEqual(await menu.locator('[role="menuitem"]').allInnerTexts(), ['Open', 'Mark as read', 'Make a favorite', 'Add Task', 'Select', 'Move to Trash']);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open', 'the first item has the focus');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Mark as read');
+  await menu.locator('[role="menuitem"]', { hasText: 'Move to Trash' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Moved 1 to the Trash")');
+  await row(seed.keys.a3).waitFor({ state: 'detached' });
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await row(seed.keys.a3).waitFor();
+  // Select from the menu; then a click on another row selects it rather than opening it.
+  await row(seed.keys.a3).click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Select' }).click();
+  await page.waitForSelector('.fr-picked:has-text("1 selected")');
+  await row(seed.keys.a1).locator('a', { hasText: 'Seeing the Ring Nebula' }).click();
+  await page.waitForSelector('.fr-picked:has-text("2 selected")');
+  assert.equal(new URL(page.url()).pathname, '/articles');
+  // On a picked row, the menu acts on them all.
+  await row(seed.keys.a1).click({ button: 'right' });
+  await page.waitForSelector('.fr-rowmenu:has-text("2 selected")');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.fr-picked', { state: 'detached' });
+  // Enter opens the marked row.
+  await page.keyboard.press('j');
+  await page.waitForSelector('[data-cursor]');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => location.pathname.startsWith('/articles/item/'));
+  // Single-key shortcuts off: j, / and the rest do nothing; Settings, Keyboard lists every key.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('keyboard.single', false));
+  await page.goBack();
+  await row(seed.keys.a1).waitFor();
+  await page.keyboard.press('j');
+  await page.keyboard.press('/');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('[data-cursor]').count(), 0);
+  assert.equal(new URL(page.url()).pathname, '/articles');
+  await page.evaluate(() => { history.pushState(null, '', '/settings/keyboard'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-setcard:has-text("Every key") :text("Move down or up the list")');
+  assert.equal(await page.locator('#setting-keyboard-single').isChecked(), false);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Lists on a phone: a long press opens a row\'s menu, Select, then taps select more; the bar marks them all read; the menu passes the accessibility checks', { skip: skip || ENGINE !== 'chromium', timeout: 60_000 }, async () => {
+  // Without the page's rules, so the accessibility checker can run in it.
+  const { page, context, errors } = await open('/articles', { width: 390, height: 844, touch: true, bypassCSP: true });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.gestures());
+  const sel = (/** @type {string} */ key) => `.fr-rows__row[data-item="${key}"]`;
+  await page.waitForSelector(sel(seed.keys.a2));
+  // A finger held still on a row.
+  await page.evaluate((s) => {
+    const el = /** @type {HTMLElement} */ (document.querySelector(s));
+    const r = el.getBoundingClientRect();
+    const touch = new Touch({ identifier: 3, target: el, clientX: r.left + 60, clientY: r.top + 20 });
+    el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [touch], changedTouches: [touch] }));
+  }, sel(seed.keys.a2));
+  await page.waitForSelector('.fr-rowmenu[role="menu"]');
+  await page.evaluate((s) => {
+    const el = /** @type {HTMLElement} */ (document.querySelector(s));
+    const touch = new Touch({ identifier: 3, target: el, clientX: 0, clientY: 0 });
+    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [touch] }));
+  }, sel(seed.keys.a2));
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-rowmenu'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+  await page.locator('.fr-rowmenu [role="menuitem"]', { hasText: 'Select' }).tap();
+  await page.waitForSelector('.fr-picked:has-text("1 selected")');
+  await page.locator(sel(seed.keys.a3)).tap();
+  await page.waitForSelector('.fr-picked:has-text("2 selected")');
+  assert.equal(new URL(page.url()).pathname, '/articles');
+  const r2 = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('.fr-picked'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  assert.deepEqual(r2.violations.map((/** @type {any} */ x) => `${x.id}: ${x.nodes.slice(0, 3).map((/** @type {any} */ n) => n.target.join(' ')).join(', ')}`), []);
+  await page.locator('.fr-picked button', { hasText: 'Mark read' }).tap();
+  await page.waitForSelector('[role="status"]:has-text("Marked 2 read")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });

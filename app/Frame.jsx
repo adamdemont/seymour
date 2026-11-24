@@ -16,6 +16,7 @@ import { PlayerBar } from './PlayerBar.jsx';
 import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { viewing } from './pictures.js';
+import { rowMenu, picked } from './rows.js';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
@@ -115,6 +116,18 @@ function PictureMount() {
     if (viewing.value && !Viewer) import('./PictureViewer.jsx').then((m) => setViewer(() => m.PictureViewer)).catch((e) => { console.warn('Pictures:', e?.message ?? String(e)); viewing.value = null; });
   }, [viewing.value]);
   return Viewer && viewing.value ? <Viewer /> : null;
+}
+
+/** A row's menu and the bar for picked rows: they load the first time either is needed (app/RowMenu.jsx, round 15). */
+function RowsMount() {
+  const [parts, setParts] = useState(/** @type {any} */ (null));
+  const wanted = Boolean(rowMenu.value) || picked.value.length > 0;
+  useEffect(() => {
+    if (wanted && !parts) import('./RowMenu.jsx').then((m) => setParts(() => m)).catch((e) => { console.warn('Rows:', e?.message ?? String(e)); rowMenu.value = null; });
+  }, [wanted]);
+  if (!parts) return null;
+  const { RowMenu, PickedBar } = parts;
+  return <><PickedBar /><RowMenu /></>;
 }
 
 function MoreScreen() {
@@ -286,6 +299,7 @@ export function Frame() {
       <ClashSheet />
       <GoMount />
       <PictureMount />
+      <RowsMount />
       <PileMount />
       <AddForms />
       <Toast />

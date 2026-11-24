@@ -10,4 +10,5 @@ export const PARTS = /** @type {const} */ ({
   help: 'frame.help.about.',
   starters: 'frame.start.',
   pile: 'frame.pile.',
+  rows: 'frame.rows.',
 });

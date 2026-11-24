@@ -9,11 +9,12 @@ import { route } from './router.js';
 import { Icon } from './Icon.jsx';
 import { feedbackHref, installed } from '@core/feedback.js';
 import { wordsFor, haveWords } from './words.js';
+import { singleKeys } from './rows.js';
 
 export const helpOpen = signal(false);
 
 /** The frame's keys (app/keys.js), and the catalog key that says what each does. */
-const SHORTCUTS = [
+export const SHORTCUTS = [
   ['1 – 9', 'frame.keys.numbers'],
   ['g h · g a · g ,', 'frame.keys.go'],
   ['/', 'frame.keys.search'],
@@ -30,9 +31,17 @@ const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'brin
   'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post', 'watch', 'show', 'title', 'tmdb', 'tmdbPerson',
   'connectSocial', 'connectDone']);
 
+/** A content section's list keys (round 15; app/rows.js). */
+export const LIST_KEYS = [['j · k', 'frame.keys.list.move'], ['Enter · o', 'frame.keys.list.open'], ['s', 'frame.keys.list.favorite'], ['m', 'frame.keys.list.read'],
+  ['x', 'frame.keys.list.pick'], ['Esc', 'frame.keys.list.letGo']];
+/** The reader's keys, and the picture viewer's (round 14). */
+export const READER_KEYS = [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen']];
+export const PICTURE_KEYS = [['← · →', 'frame.keys.picture.move'], ['+ · − · 0', 'frame.keys.picture.zoom'], ['Esc', 'frame.keys.picture.close']];
+
 /** A screen's own keys, shown before the frame's. */
 const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
-  reader: [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen']],
+  reader: READER_KEYS,
+  articles: LIST_KEYS, podcasts: LIST_KEYS, videos: LIST_KEYS, forums: LIST_KEYS, social: LIST_KEYS,
 });
 
 /** The help page (app/public/help/) for each screen; the rest open the index. */
@@ -84,6 +93,7 @@ export function HelpSheet() {
         </section>
         <section aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>
+          {!singleKeys() && <p class="fr-hint">{t('frame.keys.singleOff')}</p>}
           <dl class="fr-keys">
             {keys.map(([k, words]) => (
               <div key={k} class="fr-keys__row"><dt><kbd>{k}</kbd></dt><dd>{t(words)}</dd></div>

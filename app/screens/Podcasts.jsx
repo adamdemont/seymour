@@ -19,6 +19,7 @@ import { current, playing, play, playFrom, enqueue, dequeue, clock } from '../pl
 import { ItemText } from '../components/ItemText.jsx';
 import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { rowOf } from '../rows.js';
 import { FavoriteBar, offerDone, ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
 import { addOpen } from '../Add.jsx';
 import { say } from '../toast.jsx';
@@ -112,7 +113,7 @@ function EpisodeTable({ rows, now }) {
         </thead>
         <tbody>
           {withLine(rows, newestFirst() ? lineAt('podcasts', rows, arrived) : -1, <SinceLine key="fr-since" section="podcasts" cols={6} />, (e) => (
-            <tr key={e.key} class={`${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`}>
+            <tr key={e.key} class={`${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`} {...rowOf(e.key, 'podcasts')}>
               <td><PlayButton e={e} /></td>
               <th scope="row" class="fr-table__title fr-art__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a><Left e={e} /></th>
               <td>{e.sourceKey ? <a class="fr-link fr-plain" href={href(showPath(e.sourceKey))}>{e.sourceName}</a> : null}</td>
@@ -132,7 +133,7 @@ function EpisodeList({ rows, now, show = true }) {
   return (
     <ul class="fr-rows fr-ep-list">
       {withLine(rows, show && newestFirst() ? lineAt('podcasts', rows, arrived) : -1, <SinceLine key="fr-since" section="podcasts" />, (e) => (
-        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`} data-swipe={e.key} data-swipe-section="podcasts">
+        <li key={e.key} class={`fr-rows__row ${e.readAt ? 'is-read' : 'is-unread'}${newClass('podcasts', e.arrivedAt)}`} data-swipe={e.key} data-swipe-section="podcasts" {...rowOf(e.key, 'podcasts')}>
           <Art e={e} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a></p>

@@ -24,6 +24,7 @@ import { WriteAboutButton } from '../WriteAbout.jsx';
 import { exportArticle, download, fileName, speak } from '../reading.js';
 import { AaPanel } from '../ReadingLook.jsx';
 import { stepSize } from '../reading-look.js';
+import { singleKeys } from '../rows.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -191,7 +192,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   latest.current = { j: () => go(next), k: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), ...(aa ? { Escape: () => setAa(false) } : {}), ...(a ? { o: openSite, s: favorite, m: unread, l: listen } : {}) };
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]') || (e.key.length === 1 && !singleKeys())) return;
       const act = latest.current[e.key];
       if (act) { e.preventDefault(); act(); }
     };

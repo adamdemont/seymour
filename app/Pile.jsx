@@ -17,6 +17,7 @@ import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
 import { pileOpen } from './pile-open.js';
 import { minutesWords } from './tasks.js';
+import { singleKeys } from './rows.js';
 
 /** An item's page. @param {{ section: string, key: string }} x */
 const pathOf = (x) => `/${x.section}/item/${encodeURIComponent(x.key)}`;
@@ -93,7 +94,7 @@ function Pile({ section }) {
   // Keys, while the sheet is open.
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || (e.key.length === 1 && !singleKeys())) return;
       const k = e.key;
       const run = k === 'ArrowRight' || k === 'd' ? () => act('read') : k === 'k' ? () => act('keep') : k === 'ArrowDown' || k === 's' ? () => act('skip')
         : k === 'o' || (k === 'Enter' && !(/** @type {HTMLElement} */ (e.target)?.closest?.('button'))) ? open : k === 'z' || k === 'u' ? undo : null;

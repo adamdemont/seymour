@@ -12,6 +12,7 @@ import { library } from './library.js';
 import { paintHighlights, selectionIn, rangeOf } from './reading.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
+import { singleKeys } from './rows.js';
 
 const typing = (/** @type {EventTarget | null} */ el) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
@@ -60,7 +61,7 @@ export function ArticleMoments({ a, moments, text, html, focusNote, setFocusNote
   // h highlights what's selected.
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.key !== 'h' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+      if (e.key !== 'h' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !singleKeys()) return;
       if (selectionIn(text())) { e.preventDefault(); highlight(false); }
     };
     addEventListener('keydown', onKey);

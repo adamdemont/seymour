@@ -2,7 +2,8 @@
 // entries, g then a letter for a section, / for Search, ? for the help sheet, r to check
 // your sources now. Keys never fire while you type in a field. Each screen's own keys (j,
 // k, Enter, s, x on a table) come with its slice and join the sheet. Ctrl+K (⌘K on a Mac)
-// opens Go anywhere from anywhere, even while typing, as it does in most apps.
+// opens Go anywhere from anywhere, even while typing, as it does in most apps. Settings,
+// Keyboard can turn the single keys off (WCAG 2.1.4); Ctrl+K stays.
 
 import { navigate, route } from './router.js';
 import { SECTIONS, FIXED, contentOrder } from './sections.js';
@@ -11,6 +12,7 @@ import { helpOpen } from './Help.jsx';
 import { addOpen } from './Add.jsx';
 import { checkDue } from './checker.js';
 import { goOpen } from './go.js';
+import { singleKeys } from './rows.js';
 
 const typing = (/** @type {EventTarget | null} */ el) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
@@ -22,7 +24,7 @@ export function startKeys() {
       goOpen.value = !goOpen.value;
       return;
     }
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) return;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]') || !singleKeys()) return;
     const k = e.key;
     if (waitingForG && Date.now() - waitingForG < 1500) {
       waitingForG = 0;
