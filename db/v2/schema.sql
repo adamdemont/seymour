@@ -1143,5 +1143,15 @@ CREATE TABLE IF NOT EXISTS SyncState (
   Key TEXT PRIMARY KEY,
   Value ANY
 ) STRICT, WITHOUT ROWID;
+-- Changes other devices sent to a kind this device keeps to itself (What syncs, as
+-- switches, docs/sync.md): kept as they came and merged, oldest first, once it's back on.
+-- This device's own wait in SyncOutbox, marked held. Stays on the device.
+CREATE TABLE IF NOT EXISTS SyncHeldIn (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Kind TEXT NOT NULL,              -- reading, tasks, journal, settings (sync/kinds.js)
+  Stamp TEXT NOT NULL,
+  Change TEXT NOT NULL CHECK (json_valid(Change))
+) STRICT;
+CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
 PRAGMA user_version = 2;

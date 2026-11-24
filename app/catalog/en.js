@@ -2650,6 +2650,7 @@ export default {
   'frame.sync.connect': 'Connect a cloud',
   'frame.sync.connectTitle': 'Connecting your cloud',
   'frame.sync.connectedTo': '{place} · library “{library}”',
+  'frame.sync.held': { one: '{n} change kept on this device while something doesn’t sync', other: '{n} changes kept on this device while something doesn’t sync' },
   'frame.sync.syncedWhen': 'Synced {when}',
   'frame.sync.notYet': 'Not synced yet',
   'frame.sync.locked': 'locked with a passphrase',

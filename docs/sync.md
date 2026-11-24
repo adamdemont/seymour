@@ -406,45 +406,47 @@ As proven in spike 2:
   it. So a person with access to the folder can't switch the encryption off, and an old
   proof can't unlock a library locked again since with a new key.
 
-## What syncs, as switches (designed November 24, to build)
+## What syncs, as switches
 
-Features 0.2.1 and 12.9 promise switches for what syncs. Designed here so it's built once
-and safely; nothing below is in the app yet.
+Features 0.2.1 and 12.9 (built November 24, designed the same day): a device can keep some
+kinds of data to itself, both ways, and nothing is lost when it stops.
 
-- **Four switches, per device,** in Settings → Sync and devices → What this device syncs,
-  all on by default:
+- **Four switches, per device,** in Settings → Sync and devices, all on by default
+  (sync/kinds.js says which change is which):
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
-    an episode or video, and Up next (Items' state columns and `UpNext`).
+    an episode or video (a change to Items that sets only those columns), and `UpNext`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
     `TaskFavorites`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`.
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`.
   - **Settings:** `Settings` (DeviceSettings never sync anyway).
-  Sources, items, categories, tags, people and moments always sync: everything else hangs
-  off them, and a device without them isn't the same library.
-- **Off means neither way for that kind, and nothing is lost.** A change this device makes
-  to a kind that's off stays in `SyncOutbox`, marked held, and isn't sent. A change another
-  device sent for it is kept in `SyncHeld` (Reason "switched off"), not applied. Because
-  every change merges by its stamp whatever order it arrives in (Merging, above), holding
-  changes back and applying them later gives the same library as applying them at once.
-- **Back on, it settles:** the held outbox rows go out, then the held incoming ones merge,
-  oldest stamp first. The two devices end the same, each change winning or losing as it
-  would have on time. A conflict (Changed on two devices) is raised then, as usual.
-- **Links across kinds stay keys:** a task made from an item, or a journal link to one,
-  names the item by its key, so a kind that's off never leaves the other pointing at
-  nothing. Trash moves follow the kind of the row moved.
-- **Snapshots:** a device with any switch off never writes the library's snapshot (its copy
-  of that kind isn't everyone's); the others do. A new device joining loads a snapshot from
-  one of them, with every kind.
-- **Removing or disconnecting** a device with a switch off: its held outbox rows are sent
-  first, unless Clear on disconnect clears them with the rest.
-- **The words:** each switch says "Kept on this device only. Turned back on, what changed
-  here goes out and what changed elsewhere comes in." The sync line under More counts held
-  changes apart: "3 changes kept here (Journal off)".
-- **Checks before it ships:** the syncer tests (sync/syncer.test.js) run two devices with
-  Journal off on one: its entries stay there and the other's don't arrive; switched back
-  on, both end the same. The randomized simulation (npm run simulate:sync) switches kinds
-  off and on at random and still ends with identical libraries. A browser test covers the
-  switch and its words.
+  Sources, items, categories, tags, people, moments and the notes about changes made on two
+  devices always sync: everything else hangs off them.
+- **Off means neither way, and nothing is lost.** A change this device makes to a kind
+  that's off goes into `SyncOutbox` marked held (`Coalesce` is `held:<kind>`, with the
+  usual often-changing tag after it, so one playback position still replaces the one
+  before) and is never sent. A change another device sent to it is kept as it came in
+  `SyncHeldIn`, not applied. The worker keeps which kinds are off in `SyncState`
+  (`heldKinds`); the page tells it (library.syncHold) whenever a switch changes.
+- **Back on, it settles:** the held outbox rows go out, numbered after everything this
+  device has sent (other devices skip any number they've applied), with their own stamps;
+  then the held incoming ones merge, oldest stamp first. Every change merges by its stamp
+  whatever order it arrives in, so both devices end as if nothing had been held: the newer
+  change wins wherever it was kept. A change that turns out to clash with one made on the
+  other device before either had seen the other is noted there, as for any late change,
+  and the note syncs.
+- **Pruning waits for them:** a device never prunes past a change it holds, either way,
+  and its sending floor counts the changes it holds, so no other device prunes past them
+  either (Cleaning up, above). Stamps pile up a little while a kind is off.
+- **Snapshots:** a device that keeps a kind to itself, or holds anything, never writes
+  the library's snapshot; the others do. Reloading from one carries what it holds.
+- **Restoring a backup on every device** clears what's held, with the rest of the outbox.
+- **The words:** each switch says what it covers and that, turned back on, what changed
+  here goes out and what changed elsewhere comes in. Sync and devices counts what's kept:
+  "3 changes kept on this device while something doesn't sync".
+- **The checks:** two syncer tests (two devices, one keeping journal and reading; and a
+  newer change winning whichever device kept it, with pruning held back), the randomized
+  three-device run switching kinds off and on at random (it found a held change replacing
+  another before this shipped), and a browser test of the switch and what it holds.
 
 ## Removing a device
 

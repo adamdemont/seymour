@@ -612,10 +612,14 @@ export const QUERIES = {
   // Where this library syncs, when it last did, what stopped it, and what's waiting to go.
   'sync.status': {
     sql: `SELECT (SELECT Value FROM SyncState WHERE Key = 'syncFolder') AS folder, (SELECT Value FROM SyncState WHERE Key = 'syncedAt') AS syncedAt,
-      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error, (SELECT count(*) FROM SyncOutbox) AS outbox,
+      (SELECT Value FROM SyncState WHERE Key = 'syncError') AS error,
+      (SELECT count(*) FROM SyncOutbox WHERE Coalesce IS NULL OR Coalesce NOT LIKE 'held:%') AS outbox,
+      -- What syncs, as switches: changes kept here while a kind is off, made here and come in.
+      (SELECT count(*) FROM SyncOutbox WHERE Coalesce LIKE 'held:%') + (SELECT count(*) FROM SyncHeldIn) AS held,
+      (SELECT Value FROM SyncState WHERE Key = 'heldKinds') AS heldKinds,
       (SELECT Value FROM SyncState WHERE Key = 'connectLocked') AS needsPassphrase, (SELECT Value FROM SyncState WHERE Key = 'syncDevices') AS devices,
       (SELECT Value FROM SyncState WHERE Key = 'removedBy') AS removedBy, (SELECT Value FROM SyncState WHERE Key = 'searchFrom') AS searchFrom`,
-    tables: ['SyncState', 'SyncOutbox'],
+    tables: ['SyncState', 'SyncOutbox', 'SyncHeldIn'],
     bind: () => [],
     shape: 'row',
   },

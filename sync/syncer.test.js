@@ -8,6 +8,7 @@ import { MemoryFolder, syncDevice, makeDevice, source, item, category } from './
 import { act, random, difference } from './simulate.js';
 import { totalsMismatches } from '../db/testing.js';
 import { LIMITS } from './syncer.js';
+import { KINDS } from './kinds.js';
 import { encodeFile, decodeFile, readHeader, encodeStream, DamagedFile, NewerVersion, FORMAT } from './codec.js';
 import { sqlite } from '../db/testing.js';
 import { encode } from './hlc.js';
@@ -70,7 +71,7 @@ async function converge(seed, steps) {
     return d;
   };
   for (let n = 0; n < 3; n += 1) await join(n, 1 / 16);
-  const stats = { syncs: 0, failed: 0, together: 0, snapshots: 0, removed: 0, reloads: 0, cleaned: 0, joined: 0 };
+  const stats = { syncs: 0, failed: 0, together: 0, snapshots: 0, removed: 0, reloads: 0, cleaned: 0, joined: 0, held: 0 };
   const count = (results) => {
     stats.syncs += results.length;
     stats.failed += results.filter((x) => x.error).length;
@@ -90,13 +91,23 @@ async function converge(seed, steps) {
         : how === 1 ? [await d.ops.sync(d.place), await d.ops.sync(d.place)] : [await d.ops.sync(d.place)];
       if (how === 0) stats.together += 1;
       count(results);
+    } else if (roll < 0.975) {
+      // What syncs, as switches: a device keeps some kinds to itself for a while, or turns them back on.
+      d.ops.syncHold(KINDS.filter(() => r.next() < 0.3));
+      stats.held += 1;
     } else d.online = !d.online;
   }
-  // Everyone comes back, the folder behaves, and its listings catch up.
+  // Everyone turns every kind back on, comes back, the folder behaves, and its listings catch up.
+  for (const d of devices) d.ops.syncHold([]);
   folder.lag = 0;
   for (const f of folder.files.values()) f.visibleAt = 0;
   for (const d of devices) { d.place.failRate = 0; d.online = true; }
-  for (let round = 0; round < 3; round += 1) for (const d of [...devices].sort(() => r.next() - 0.5)) count([await d.ops.sync(d.place)]);
+  // Rounds until everything is delivered: at least three, more while a device still has
+  // something to send, as when a late change makes a "changed on two devices" note in the
+  // last round (kinds turned back on just now bring many late).
+  const delivered = () => devices.every((d) => d.outbox() === 0) && devices.every((d) => devices.every((e) => d === e
+    || Number(d.db.selectValue('SELECT Seq FROM SyncApplied WHERE DeviceID = ?', [e.id]) ?? 0) >= Number(e.db.selectValue("SELECT Value FROM SyncState WHERE Key = 'sentSeq'") ?? 0)));
+  for (let round = 0; round < 3 || (round < 8 && !delivered()); round += 1) for (const d of [...devices].sort(() => r.next() - 0.5)) count([await d.ops.sync(d.place)]);
   stats.snapshots = new Set(folder.snapshots().map((p) => p.split('.')[0])).size;
   stats.removed = folder.counts.remove - before;
   // Devices whose first changes are in no log any more: cleaned up, held by the snapshots.
@@ -134,13 +145,13 @@ test('three devices sharing an unreliable folder end identical; they snapshot an
   // So devices merge their logs, write snapshots, read each other's files and prune often.
   Object.assign(LIMITS, { logsBeforeCompacting: 4, snapshotBytes: 2_000, devicesEvery: 3, horizonLag: 3 * 60 * MINUTE, gapWait: 3 * 60 * MINUTE });
   try {
-    const totals = { syncs: 0, failed: 0, together: 0, files: 0, snapshots: 0, removed: 0, reloads: 0, pruned: 0, cleaned: 0, joined: 0 };
+    const totals = { syncs: 0, failed: 0, together: 0, files: 0, snapshots: 0, removed: 0, reloads: 0, pruned: 0, cleaned: 0, joined: 0, held: 0 };
     const runs = Number(process.env.SEEDS ?? 8); // SEEDS=40 npm test for a longer look
     for (let seed = 1; seed <= runs; seed += 1) {
       const s = await converge(seed, 260);
       for (const k of Object.keys(totals)) totals[k] += s[k];
     }
-    t.diagnostic(`${runs} runs: ${totals.syncs} syncs, ${totals.failed} cut short by the folder, ${totals.together} started twice at once, ${totals.snapshots} snapshots kept at the end, ${totals.removed} files removed (merged or no longer needed), ${totals.cleaned} of ${runs * 3} devices' first logs cleaned up, ${totals.reloads} snapshots loaded along the way, ${totals.pruned} of ${runs * 4} devices pruned stamps, ${totals.joined} late devices started from a snapshot, ${totals.files} log files left`);
+    t.diagnostic(`${runs} runs: ${totals.syncs} syncs, ${totals.failed} cut short by the folder, ${totals.together} started twice at once, ${totals.snapshots} snapshots kept at the end, ${totals.removed} files removed (merged or no longer needed), ${totals.cleaned} of ${runs * 3} devices' first logs cleaned up, ${totals.reloads} snapshots loaded along the way, ${totals.pruned} of ${runs * 4} devices pruned stamps, ${totals.joined} late devices started from a snapshot, ${totals.held} times a device kept kinds to itself or let them go, ${totals.files} log files left`);
     assert.ok(totals.cleaned > 0 && totals.pruned > 0 && totals.joined > 0);
   } finally {
     Object.assign(LIMITS, kept);
@@ -745,5 +756,83 @@ test('a device alone in its library never reloads its own snapshot: only a devic
   b.place = folder.view();
   await b.ops.syncConnect(b.place, { provider: 'Test folder', deviceName: 'Device 1' });
   assert.equal((await b.ops.sync(b.place)).loaded, true);
+  a.close(); b.close();
+});
+
+/* ------------------------------------------------------------------ what syncs, as switches (docs/sync.md) */
+
+const entry = (title) => ({ Title: title, Body: `Words for ${title}`, EntryDate: '2026-11-24', Status: 'Final' });
+const rows = (d, t) => d.db.selectObjects(`SELECT * FROM ${t} ORDER BY Key`);
+
+test('what syncs, as switches: a kind kept on one device goes neither way, the rest syncs, and turned back on it settles as if on time', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = await connected(folder, 2);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Items', 'P', item('F', 1));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  assert.deepEqual(a.ops.syncHold(['journal', 'reading', 'nonsense']).applied, true);
+  assert.deepEqual([...a.ops.heldKinds()], ['reading', 'journal']);
+  a.put('JournalEntries', 'J1', entry('Mine'));
+  b.put('JournalEntries', 'J2', entry('Theirs'));
+  a.set('Items', 'P', { ReadAt: 5 }); // a's reading, kept on a
+  b.set('Items', 'P', { FavoritedAt: 7 }); // b's reading, kept on a when it comes
+  a.put('Sources', 'G', source('https://y.example/feed')); // always syncs
+  for (let i = 0; i < 2; i += 1) { await a.ops.sync(a.place); await b.ops.sync(b.place); }
+  // b has a's source, but not its journal or its reading; a has neither of b's.
+  assert.deepEqual(rows(b, 'Sources').map((r) => r.Key), ['F', 'G']);
+  assert.deepEqual(rows(b, 'JournalEntries').map((r) => r.Key), ['J2']);
+  assert.equal(rows(b, 'Items')[0].ReadAt, null);
+  assert.deepEqual(rows(a, 'JournalEntries').map((r) => r.Key), ['J1']);
+  assert.equal(rows(a, 'Items')[0].FavoritedAt, null);
+  const status = a.ops.query('sync.status');
+  assert.equal(status.outbox, 0, 'nothing else waiting');
+  assert.equal(status.held, 4, 'two made here, two come in');
+  assert.equal(a.ops.snapshotOut(), null, 'no snapshot from a device keeping a kind to itself');
+  // A playback position kept here replaces the one before it, as it would going out.
+  a.set('Items', 'P', { Progress: 10, ProgressAt: 1 });
+  a.set('Items', 'P', { Progress: 20, ProgressAt: 2 });
+  assert.equal(a.ops.query('sync.status').held, 5);
+  // Back on: what a kept goes out, what came in merges, and both end the same.
+  assert.equal(a.ops.syncHold([]).applied, true);
+  assert.equal(a.ops.query('sync.status').held, 0);
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  await a.ops.sync(a.place);
+  same(a, b);
+  assert.deepEqual(rows(a, 'JournalEntries').map((r) => r.Key), ['J1', 'J2']);
+  const p = rows(b, 'Items')[0];
+  assert.deepEqual([p.ReadAt, p.FavoritedAt, p.Progress], [5, 7, 20]);
+  a.close(); b.close();
+});
+
+test('what syncs, as switches: a newer change wins whichever device kept it, and a held change outlasts pruning', async () => {
+  const folder = new MemoryFolder();
+  const [a, b] = await connected(folder, 2);
+  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Items', 'P', item('F', 1));
+  a.put('JournalEntries', 'J', entry('First'));
+  await a.ops.sync(a.place);
+  await b.ops.sync(b.place);
+  a.ops.syncHold(['journal']);
+  // a's title first, then b's: b's is newer, so it stands on both once a's kind is back.
+  a.set('JournalEntries', 'J', { Title: 'From a' });
+  await new Promise((r) => setTimeout(r, 5));
+  b.set('JournalEntries', 'J', { Title: 'From b' });
+  await b.ops.sync(b.place);
+  await a.ops.sync(a.place);
+  assert.equal(rows(a, 'JournalEntries')[0].Title, 'From a', 'b\'s kept, not merged yet');
+  // However far the library's horizon moves, a doesn't prune past what it holds.
+  const heldFrom = String(a.db.selectValue("SELECT min(json_extract(Change, '$.h')) FROM SyncOutbox WHERE Coalesce LIKE 'held:%'"));
+  a.ops.prune('zzzzzzzzzzzzzzzzzzzzzzzzzz');
+  assert.ok(a.ops.pruned() <= heldFrom, 'pruned no further than the oldest held change');
+  a.ops.syncHold([]);
+  for (let i = 0; i < 2; i += 1) { await a.ops.sync(a.place); await b.ops.sync(b.place); }
+  await a.ops.sync(a.place);
+  same(a, b);
+  assert.equal(rows(a, 'JournalEntries')[0].Title, 'From b');
+  // The two titles were made before either device had seen the other: b, which got a's late,
+  // noted it as changed on two devices, as for any late change, and a has the note too.
+  assert.deepEqual(rows(a, 'Conflicts').map((r) => [r.TableName, r.GroupName]), [['JournalEntries', 'title']]);
   a.close(); b.close();
 });

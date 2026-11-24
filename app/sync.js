@@ -17,6 +17,7 @@ import { pref, setPref, loaded, DEVICE_DEFAULTS } from './prefs.js';
 import { say } from './toast.jsx';
 import { online } from './app-shell.js';
 import { syncWaits } from './mobile-data.js';
+import { KINDS } from '@sync/kinds.js';
 
 /** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
 export const LIBRARY = 'default';
@@ -280,6 +281,18 @@ export function startSyncing() {
   });
   effect(() => { if (online.value) autoSync(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoSync(); });
+  // What syncs, as switches (Settings, Sync and devices): the kinds turned off here are kept
+  // here, both ways; one turned back on settles, and goes out at once.
+  let holding = '';
+  effect(() => {
+    if (!loaded.value || library?.state.value.role !== 'leader') return;
+    const off = KINDS.filter((k) => pref(`sync.${k}`) === false);
+    const key = off.join();
+    if (key === holding) return;
+    const released = holding.split(',').filter((k) => k && !off.includes(/** @type {any} */ (k))).length > 0;
+    holding = key;
+    library.syncHold(off).then(() => { if (released) autoSync(); }).catch((e) => console.warn('What syncs', e));
+  });
   // Back on Wi-Fi after waiting for it: what changed goes out then. Only then: the
   // connection also changes on going offline, and a sync tried there would be lost.
   /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => { if (online.value && pref('sync.mobileData') === 'wifi') autoSync(); });
@@ -297,7 +310,7 @@ export function useSync() {
   /** @type {{ by: string, at: number } | null} */ let removedBy = null;
   try { removedBy = s?.removedBy ? JSON.parse(s.removedBy) : null; } catch { /* none */ }
   // searchBuilding: the search indexes are being built again after a snapshot loaded (workers/library-ops.js, buildSearch).
-  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, needsPassphrase: Boolean(s?.needsPassphrase), devices, removedBy,
+  return { connected: Boolean(folder), folder, error, syncedAt: Number(s?.syncedAt) || 0, outbox: Number(s?.outbox) || 0, held: Number(s?.held) || 0, needsPassphrase: Boolean(s?.needsPassphrase), devices, removedBy,
     searchBuilding: s?.searchFrom != null };
 }
 

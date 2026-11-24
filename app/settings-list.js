@@ -139,6 +139,12 @@ export const SETTINGS = [
   // On mobile data, where the browser can tell (0.2.3, 12.9; app/mobile-data.js): sync as usual, or wait for Wi-Fi.
   { key: 'sync.mobileData', group: 'sync', kind: 'select', fallback: 'always', device: true, options: ['always', 'wifi'] },
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
+  // What syncs, as switches (0.2.1, 12.9; sync/kinds.js, docs/sync.md): a kind turned off is kept on this
+  // device, both ways, until it's back on, when it settles. On this device.
+  { key: 'sync.reading', group: 'sync', kind: 'switch', fallback: true, device: true },
+  { key: 'sync.tasks', group: 'sync', kind: 'switch', fallback: true, device: true },
+  { key: 'sync.journal', group: 'sync', kind: 'switch', fallback: true, device: true },
+  { key: 'sync.settings', group: 'sync', kind: 'switch', fallback: true, device: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
   // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing

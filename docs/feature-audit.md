@@ -43,12 +43,11 @@ went in on November 24, with what a second look that day found (7.2, 10.11, 12.5
 | 10.11, 12.5 | Podcasts' and the player's settings: played at, new episodes into Up next and told about, a sleep timer as you press play, downloads on Wi-Fi only | #322 |
 | 12.15 | Most items kept from each source (Settings, Advanced): older read items with nothing of yours go to the Trash after a check | #324 |
 | 11.12, 11.3.3 | Videos' settings (speed, watched at, the next video, captions, Shorts, unwatched kept per channel, Up next, streams and premieres told about); frames as you point and the data saver | #323 |
+| 0.2.1, 12.9 | What syncs, as switches: your reading, tasks and projects, the journal and settings, each kept on this device both ways while off, settling when it's back on | #327 |
 
 ## Still missing, buildable in the web app
 
-| Row | What's missing | Size | Why it waits |
-| --- | --- | --- | --- |
-| 0.2.1, 12.9 | What syncs, as switches | Medium | Designed November 24 (docs/sync.md, What syncs, as switches): held changes either way, settling when switched back on. It changes how the sync log numbers what it sends, so it's built on its own, with the randomized sync simulation switching kinds off and on before it ships |
+Nothing from the audit's first two looks. The Settings rows the third look found are below.
 
 ## Third look: the Settings rows (November 24)
 

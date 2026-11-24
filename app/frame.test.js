@@ -6725,6 +6725,32 @@ async function withDropbox(page, clouds) {
   }
 }
 
+test('What syncs, as switches (0.2.1, 12.9): the journal turned off keeps its entries on this device; turned back on, they go out; nothing else waits', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/sync');
+  const status = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('sync.status'));
+  const journal = page.locator('.fr-setrow:has-text("Sync the journal") input[role="switch"]');
+  await journal.waitFor();
+  assert.equal(await journal.isChecked(), true, 'on by default');
+  assert.match(await page.locator('.fr-setrow', { hasText: 'Sync the journal' }).innerText(), /This device/);
+  await journal.uncheck();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => JSON.parse(s?.heldKinds ?? '[]').includes('journal')));
+  const before = Number((await status()).outbox);
+  const entry = store.addJournalEntry({ date: '2026-11-24', title: 'Just for me', body: 'Words', status: 'Final', now: NOW });
+  const task = store.addTask({ title: 'Water the tomatoes', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...entry.changes, ...task.changes]);
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => Number(s?.held) === 1));
+  assert.ok(Number((await status()).outbox) > before, 'the task waits to go as usual; the entry is kept apart');
+  await page.waitForTimeout(500);
+  const mid = Number((await status()).outbox);
+  await journal.check();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('sync.status').then((/** @type {any} */ s) => Number(s?.held) === 0 && JSON.parse(s?.heldKinds ?? '[]').length === 0));
+  await page.waitForTimeout(500);
+  // Turned back on, the entry waits to go out with the rest (and the setting's own note, Recent changes).
+  assert.ok(Number((await status()).outbox) >= mid + 1, 'the entry is in the outbox now');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');

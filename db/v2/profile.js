@@ -16,7 +16,7 @@ const SOURCE_STATE = ['Health', 'ErrorCount', 'LastFetchedAt', 'LastSuccessAt', 
 // totals, event dates, fetched thread posts, settings, the outbox and sync state.
 // ItemOutLinks and EpisodePeople stay: they follow the rows they're kept from, exactly.
 export const DEVICE_TABLES = ['Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'Imports', 'TotalsSection', 'TotalsSource', 'TotalsCategory',
-  'TotalsTag', 'EventDates', 'ThreadPosts', 'DeviceSettings', 'SyncOutbox', 'SyncState', 'AppliedRequests'];
+  'TotalsTag', 'EventDates', 'ThreadPosts', 'DeviceSettings', 'SyncOutbox', 'SyncState', 'SyncHeldIn', 'AppliedRequests'];
 
 /** @type {import('../../workers/library-ops.js').SchemaProfile} */
 export const V2 = {
