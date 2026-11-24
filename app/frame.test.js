@@ -441,6 +441,16 @@ before(async () => {
   if (skip) return;
   if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
   [browser, served] = await Promise.all([launch({ engine: ENGINE }), serveDist()]);
+  // Every page in Firefox, the ones tests make for themselves too, is steadied (below).
+  if (ENGINE === 'firefox') {
+    const make = browser.newContext.bind(browser);
+    browser.newContext = async (/** @type {any} */ o) => {
+      const c = await make(o);
+      const newPage = c.newPage.bind(c);
+      c.newPage = async () => steady(await newPage());
+      return c;
+    };
+  }
 });
 after(async () => { await browser?.close(); await served?.close(); });
 
@@ -453,10 +463,19 @@ after(async () => { await browser?.close(); await served?.close(); });
  * @param {any} page
  */
 function steady(page) {
+  if (page.steadied) return page;
+  page.steadied = true;
+  // What the page last wrote reaches the library before it goes: Firefox drops a write still
+  // on its way when the page is replaced (a setting changed just before a reload).
+  const written = () => Promise.race([
+    page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('home.stats', { since: Date.now() })).catch(() => null),
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
   for (const name of /** @type {const} */ (['goto', 'reload'])) {
     const real = page[name].bind(page);
     const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
     page[name] = async (/** @type {any[]} */ ...args) => {
+      await written();
       const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
       try { return await call(); } catch (e) {
         if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
@@ -464,6 +483,7 @@ function steady(page) {
       }
     };
   }
+  return page;
 }
 
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
@@ -481,7 +501,6 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
-  if (ENGINE === 'firefox') steady(page);
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
   const opened = () => page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
