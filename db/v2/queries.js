@@ -2265,6 +2265,24 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // Tasks' stats (5.6.1; app/TaskStats.jsx): what was completed since a time (when, whether
+  // by its due, its project, from a post or typed), and the time logged with the timer.
+  'tasks.statsDone': {
+    sql: `SELECT e.At AS at, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, p.Name AS project, t.FromItemID IS NOT NULL AS fromPost
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind IN ('Done', 'Repeated') AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  'tasks.statsTime': {
+    sql: `SELECT e.At AS at, json_extract(e.Detail, '$.minutes') AS minutes, t.Title AS title, p.Name AS project
+      FROM TaskEvents e JOIN Tasks t ON t.ID = e.TaskID LEFT JOIN Projects p ON p.ID = t.ProjectID
+      WHERE e.Kind = 'Time' AND e.At >= ?1 AND t.TrashedAt IS NULL`,
+    tables: ['TaskEvents', 'Tasks', 'Projects'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
   'journal.pick': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i
           WHERE NOT i.InTrash AND (?1 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?1)) ORDER BY i.PublishedAt DESC LIMIT 8)

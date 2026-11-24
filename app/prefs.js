@@ -60,6 +60,7 @@ export const DEVICE_DEFAULTS = {
   'journal.view': 'timeline', // Journal: timeline, calendar or table on this device
   'search.recent': [], // Search: recent searches, newest first, on this device only (Settings, Privacy turns them off)
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
+  'tasks.timer': null, // Tasks: the timer running on this device, { key, title, startedAt }, or null (5.1.1)
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
 
