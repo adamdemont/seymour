@@ -1386,6 +1386,19 @@ tr[data-item][data-cursor] { box-shadow: none; }
 .fr-namesheet input[type="text"] { width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); }
 .fr-namesheet .fr-toolbar { margin-top: var(--space-3); }
 
+/* The task timer and Tasks' stats (5.1.1, 5.6.1). */
+.fr-timer { display: flex; align-items: center; gap: 4px; margin: 4px 8px; padding: 4px 4px 4px 10px; border-radius: var(--radius-lg); background: var(--accent-soft); }
+.fr-timer__task { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; color: var(--ink); text-decoration: none; font-size: 0.88rem; }
+.fr-timer__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-timer__clock { margin-left: 6px; color: var(--accent-text); font-weight: 700; }
+.fr--collapsed .fr-timer__title, .fr--collapsed .fr-timer__clock { display: none; }
+.fr-screen > .fr-timer { margin: 0 0 8px; max-width: 420px; }
+.fr-taskstats__days { list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 96px; padding: 0; margin: 8px 0 16px; }
+.fr-taskstats__days li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+.fr-taskstats__days i { display: block; width: 100%; min-height: 2px; background: var(--accent); border-radius: 3px 3px 0 0; }
+/* The requests log (0.18.2). */
+.fr-requests__where { font-weight: 400; overflow-wrap: anywhere; max-width: 320px; }
+.fr-requests td .fr-hint { display: block; }
 /* A video's series (11.5.2). */
 .fr-series { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); }
 .fr-series__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

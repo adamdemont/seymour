@@ -15,6 +15,7 @@ import { urlKey } from '@db/v2/links.js';
 import { postsByThread, threadTitle } from '@core/forum-platform.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
+import { noteRequest } from './requests-log.js';
 import { refreshEventDates } from './event-dates.js';
 import { syncOccasions } from './occasions.js';
 import { keepStorage, online } from './app-shell.js';
@@ -39,11 +40,14 @@ function fetcher() {
   return worker;
 }
 
+/** A request the fetch worker made, for the requests log (0.18.2). @param {string} url @param {string} purpose @param {any} r */
+const noted = (url, purpose, r) => noteRequest({ url: r?.finalUrl ?? url, purpose, via: r?.via ?? 'Direct', status: r?.status ?? null, failure: r?.ok === false ? String(r.reason ?? r.code ?? '').slice(0, 200) : null, ms: r?.ms ?? 0, bytes: r?.bytes ?? null });
+
 /** A feed, read and parsed off the page. @param {{ url: string, etag?: string | null, modified?: string | null, fresh?: boolean }} job @returns {Promise<any>} */
 export function fetchFeed(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
-    calls.set(id, resolve);
+    calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Source', r); resolve(r); });
     fetcher().postMessage({ ...job, id, op: 'feed', relay: '', device: library.info?.deviceId ?? '' });
   });
 }
@@ -52,7 +56,7 @@ export function fetchFeed(job) {
 export function fetchPage(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
-    calls.set(id, resolve);
+    calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Page', r); resolve(r); });
     fetcher().postMessage({ ...job, id, op: 'page', relay: '', device: library.info?.deviceId ?? '' });
   });
 }
@@ -61,7 +65,7 @@ export function fetchPage(job) {
 export function fetchText(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
-    calls.set(id, resolve);
+    calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Media', r); resolve(r); });
     fetcher().postMessage({ ...job, id, op: 'text', relay: '', device: library.info?.deviceId ?? '' });
   });
 }

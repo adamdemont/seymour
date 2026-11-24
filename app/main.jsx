@@ -12,6 +12,7 @@ import { effect } from '@preact/signals';
 import { startPrefs, pref, setPref, loaded } from './prefs.js';
 import { openedBare, navigate, route } from './router.js';
 import { startTrashEmptying } from './trash.js';
+import { startRequestsLog } from './requests-log.js';
 import { startTagClearing } from './favorites.jsx';
 import { startKeeping } from './offline.js';
 import { preloadScreens } from './lazy.js';
@@ -45,6 +46,7 @@ effect(() => {
   if (openedBare && route.value.path === '/home' && to !== '/home') navigate(to, { replace: true });
 });
 startTrashEmptying();
+startRequestsLog();
 startTagClearing();
 startKeeping();
 preloadScreens();
