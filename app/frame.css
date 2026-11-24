@@ -1385,3 +1385,12 @@ tr[data-item][data-cursor] { box-shadow: none; }
 .fr-namesheet { width: min(420px, calc(100vw - 24px)); }
 .fr-namesheet input[type="text"] { width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); }
 .fr-namesheet .fr-toolbar { margin-top: var(--space-3); }
+
+/* A video's series (11.5.2). */
+.fr-series { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); }
+.fr-series__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fr-series__list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fr-series__list li { display: flex; gap: 10px; align-items: baseline; }
+.fr-series__list li.is-now { font-weight: 700; }
+.fr-series__list li.is-read a { color: var(--ink-2); }
+.fr-series__n { min-width: 4.5em; color: var(--muted); }

@@ -2922,6 +2922,32 @@ test('YouTube’s details are fetched again within 30 days: a length brought up 
   await context.close();
 });
 
+test('A series in a channel: a video naming its part lists the parts in order, and Watch in order puts the rest in Up next one after another', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Builds', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const put = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => store.storeFetched({ key: ch.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, publishedAt: NOW - ago, kind: 'Video', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: 100 } }, NOW);
+  const vids = await Promise.all([put('shedpart001', 'Building a shed, part 1', 3 * 86_400_000), put('shedpart002', 'Building a Shed (Part 2)', 2 * 86_400_000),
+    put('shedpart003', 'Building a shed, part 3: the roof', 86_400_000), put('telescope01', 'A telescope review', 3600_000)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+  const series = page.locator('.fr-series');
+  await series.locator('h2', { hasText: 'Part 1 of a series of 3' }).waitFor();
+  assert.deepEqual((await series.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), ['Part 1 Building a shed, part 1', 'Part 2 Building a Shed (Part 2)', 'Part 3 Building a shed, part 3: the roof']);
+  await series.locator('button', { hasText: 'Watch the next 2 in order' }).click();
+  await page.waitForSelector('.fr-toast:has-text("The next 2 parts are in Up next, in order")');
+  const queue = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('upnext.list'));
+  assert.deepEqual(queue.map((/** @type {any} */ q) => q.key), [vids[1].key, vids[2].key]);
+  // A video with no part has no series.
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[3].key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('h1#fr-title:has-text("A telescope review")');
+  assert.equal(await page.locator('.fr-series').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Videos’ depth: chapters from a description, a sponsor read skipped when asked, a premiere into Events, a live stream first, and Shorts left out of the count', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/videos');
   await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));

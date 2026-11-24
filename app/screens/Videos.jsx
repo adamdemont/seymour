@@ -18,6 +18,7 @@ import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
 import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
+import { VideoSeries } from '../VideoSeries.jsx';
 import { ItemText } from '../components/ItemText.jsx';
 import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.jsx';
 import { descriptionChapters, atTime } from '@core/media-text.js';
@@ -371,6 +372,7 @@ export function VideoScreen() {
         </p>
       )}
       <VideoChapters v={v} />
+      <VideoSeries v={v} />
       {(v.content || v.summary) && <div class="fr-reader__text fr-episode__notes"><ItemText html={v.content ?? v.summary} base={v.url} /></div>}
     </article>
   );
