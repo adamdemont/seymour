@@ -28,6 +28,8 @@ export const SETTINGS = [
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
   { key: 'notify.group', group: 'notifications', kind: 'seg', fallback: 'group', options: ['group', 'each'] },
+  // As they arrive, or once a day at an hour (12.7; app/notify.js), on this device. Reminders still come on time.
+  { key: 'notify.digest', group: 'notifications', kind: 'select', fallback: 'now', device: true, options: ['now', '7', '8', '12', '18', '20'] },
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
   { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },

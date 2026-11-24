@@ -733,11 +733,25 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await arrive(seed.keys.blog, ['Jupiter tonight']);
   await check();
   assert.deepEqual((await notices()).slice(1), [{ title: 'Deep Sky Notes', body: 'Jupiter tonight' }]);
+  // Once a day at 8 AM: nothing before it; at it, what came since in one notice; nothing more that day.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.digest', '8'));
+  const day = (/** @type {number} */ h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const checkAt = (/** @type {number} */ at) => page.evaluate((x) => /** @type {any} */ (window).seymour.checkNotify(x), at);
+  await checkAt(day(9) - 86_400_000); // 9 AM today: today's digest, due at 8, comes now, with nothing in it
+  await arrive(seed.keys.blog, ['Saturn rings', 'Moon map']);
+  const before = (await notices()).length;
+  await checkAt(day(7));
+  assert.equal((await notices()).length, before, 'held until 8');
+  await checkAt(day(8) + 60_000);
+  assert.deepEqual((await notices()).slice(before), [{ title: 'Today: 2 new from what you follow', body: 'Deep Sky Notes: Saturn rings\nDeep Sky Notes: Moon map' }]);
+  await arrive(seed.keys.blog, ['Late news']);
+  await checkAt(day(15));
+  assert.equal((await notices()).length, before + 1, 'once a day');
   // Settings, Notifications: this device allowed, and the source listed.
   await page.goto(served.origin + '/settings/notifications', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-notify-list li');
   assert.deepEqual(await page.locator('.fr-notify-list .fr-rows__title').allInnerTexts(), ['Deep Sky Notes']);
-  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*Quiet hours/);
+  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*When to tell you[\s\S]*Quiet hours/);
   assert.deepEqual(errors, []);
   await context.close();
 });

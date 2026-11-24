@@ -37,6 +37,7 @@ export default {
   'frame.notify.on.videos': 'Notify me of new videos',
   'frame.notify.onHelp': 'A notice while Seymour is open on a device that allows them (Settings, Notifications), quiet hours kept.',
   'frame.notify.kind.articles': 'New posts',
+  'frame.notify.digest': { one: 'Today: 1 new from what you follow', other: 'Today: {n} new from what you follow' },
   'frame.notify.kind.events': 'New events',
   'frame.notify.kind.forums': 'New threads',
   'frame.notify.kind.social': 'New posts',
