@@ -2093,6 +2093,13 @@ export const QUERIES = {
     bind: (p) => [p.key, p.since ?? 0],
     shape: 'rows',
   },
+  // A source's name and options, fresh, for a change to one option (ad-skip memory, 10.2.3).
+  'source.options': {
+    sql: 'SELECT Name AS name, Options AS options FROM Sources WHERE Key = ?1',
+    tables: ['Sources'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   'source.unreadKeys': {
     sql: 'SELECT i.Key AS key FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE s.Key = ?1 AND i.IsUnread',
     tables: ['Items', 'Sources'],

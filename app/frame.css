@@ -456,6 +456,9 @@ button.fr-link { min-height: 24px; }
 .fr-source__input:hover { border-color: var(--rule-strong); }
 .fr-source__input:focus { outline: 2px solid var(--focus); outline-offset: 1px; background: var(--surface); }
 .fr-source .fr-setrow { justify-content: space-between; }
+/* The stretches a show skips (ad-skip memory, 10.2.3), each with Remove. */
+.fr-skips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-skips li { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .fr-source .fr-setrow__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; }
 .fr-source__skip { flex: 0 1 280px; }
 .fr-source__label { margin: 4px 0 8px; }

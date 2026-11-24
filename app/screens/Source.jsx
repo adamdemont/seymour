@@ -19,7 +19,8 @@ import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { checkFromPage } from '../checker.js';
-import { SPEEDS } from '../player.js';
+import { SPEEDS, clock } from '../player.js';
+import { skipsOf } from '../ad-skip.js';
 import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { ForumFacts } from '../ForumPage.jsx';
 import { AccountFacts } from '../AccountPage.jsx';
@@ -117,6 +118,9 @@ export function SourceScreen() {
     );
   }
   const options = parse(s.options);
+  // Stretches this show skips (ad-skip memory, 10.2.3), each with Remove.
+  const skips = skipsOf(options);
+  const unskip = (/** @type {import('../ad-skip.js').Stretch} */ x) => change(store.editSource(s.key, { options: { ...options, skips: skips.filter((y) => y !== x).length ? skips.filter((y) => y !== x) : undefined } }));
   const rules = parse(s.rules);
   const perWeek = Math.round((s.lastEightWeeks / 8) * 10) / 10;
   const schedule = scheduleWords(learnSchedule(times));
@@ -218,6 +222,19 @@ export function SourceScreen() {
                 </select>
               </label>
             ))}
+            <div class="fr-setrow">
+              <span class="fr-setrow__text"><span class="fr-setrow__label" id="fr-skips-label">{t('frame.source.skips')}</span><span class="fr-setrow__help">{t('frame.source.skipsHelp')}</span></span>
+              {skips.length ? (
+                <ul class="fr-skips" aria-labelledby="fr-skips-label">
+                  {skips.map((x) => (
+                    <li key={`${x.from}-${x.to}`}>
+                      <span class="fr-num">{t('frame.source.skipsRange', { from: clock(x.from), to: clock(x.to) })}</span>
+                      <button type="button" class="fr-btn fr-btn--quiet" aria-label={t('frame.source.skipsRemove', { from: clock(x.from), to: clock(x.to) })} onClick={() => unskip(x)}>{t('frame.source.skipsRemoveShort')}</button>
+                    </li>
+                  ))}
+                </ul>
+              ) : <span class="fr-muted">{t('frame.source.skipsNone')}</span>}
+            </div>
           </>
         )}
         <label class="fr-setrow">

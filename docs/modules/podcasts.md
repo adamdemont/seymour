@@ -69,6 +69,11 @@ Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11).
   (10.5.1).
 - Listening stats show time this week and month, shows most listened, time saved and
   streak (10.8).
+- Ad-skip memory (10.2.3): a stretch skipped by hand (one skip or a run of them, or a drag
+  of the slider, at least 15 seconds) in two episodes of a show, starting and ending within
+  20 seconds of each other, is offered as Always skip; the part both skipped is what's
+  skipped from then on, with Undo each time, and the show's page lists it with Remove. What
+  was skipped by hand is kept on this device only, the last six per show.
 - Every right-click item in 10.9 works; drag onto Up next queues (10.9).
 
 ## Decided here
