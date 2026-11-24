@@ -7312,7 +7312,7 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   assert.ok(!(await page.evaluate(() => localStorage.getItem('seymour.lock') ?? '')).includes('2468'), 'only a hash of it is kept');
   // Opened again: the lock is up before Seymour, and the tab says only Seymour.
   await page.reload();
-  const lockScreen = page.locator('#fr-lock [role="dialog"]');
+  const lockScreen = page.locator('dialog#fr-lock[open]');
   await lockScreen.locator('h1', { hasText: 'Seymour is locked' }).waitFor();
   assert.equal(await page.locator('#app').getAttribute('inert'), '');
   await page.waitForFunction(() => document.title === 'Seymour');
@@ -7329,21 +7329,30 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   await page.waitForSelector('#fr-lock', { state: 'detached' });
   assert.equal(await page.locator('#app').getAttribute('inert'), null);
   await page.waitForFunction(() => document.title !== 'Seymour');
-  // Lock now.
+  // Lock now. Esc doesn't take the lock screen away.
   await card.locator('button', { hasText: 'Lock now' }).click();
   await lockScreen.waitFor();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  assert.equal(await lockScreen.count(), 1);
   await lockScreen.locator('input').fill('2468');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#fr-lock', { state: 'detached' });
-  // Right away: away, even for a moment, locks it.
+  // Right away: away, even for a moment, locks it, over a sheet that was open.
   await page.selectOption('#fr-lock-after', '0');
   const away = (/** @type {'hidden' | 'visible'} */ state) => page.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  await page.locator('h1').first().click();
+  await page.keyboard.press('a');
+  await page.waitForSelector('dialog[open].fr-sheet, dialog[open] .fr-sheet__body');
   await away('hidden');
   await away('visible');
   await lockScreen.waitFor();
+  assert.ok(await page.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#fr-lock'))), 'the lock screen is above the sheet');
   await lockScreen.locator('input').fill('2468');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#fr-lock', { state: 'detached' });
+  await page.keyboard.press('Escape');
   // For 5 minutes: a moment away doesn't.
   await page.selectOption('#fr-lock-after', '5');
   await away('hidden');

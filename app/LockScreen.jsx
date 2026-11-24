@@ -37,7 +37,7 @@ function LockScreen() {
     input.current?.focus();
   };
   return (
-    <div class="fr-lock__box" role="dialog" aria-modal="true" aria-labelledby="fr-lock-title">
+    <div class="fr-lock__box">
       <p class="fr-lock__brand" aria-hidden="true">{t('frame.brand')}</p>
       <h1 class="fr-lock__title" id="fr-lock-title">{t('frame.lock.title')}</h1>
       <form class="fr-lock__form" onSubmit={go}>

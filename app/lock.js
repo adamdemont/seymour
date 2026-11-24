@@ -29,24 +29,37 @@ export function keepRecord(r) {
   lockSet.value = Boolean(lockRecord());
 }
 
-/** @type {HTMLElement | null} */ let cover = null;
+/** @type {HTMLDialogElement | null} */ let cover = null;
+/** Where focus was when it locked, to go back to. @type {HTMLElement | null} */ let focusWas = null;
 
 /** Locks this tab: the app is covered and can't be reached until the passcode is given. */
 export function lock() {
   if (!lockRecord()) return;
+  if (!locked.value) {
+    const at = document.activeElement;
+    focusWas = at instanceof HTMLElement && at !== document.body && !at.closest('#fr-lock') ? at : null;
+  }
   locked.value = true;
   const app = document.getElementById('app');
   app?.setAttribute('inert', '');
   app?.setAttribute('aria-hidden', 'true');
   if (!cover) {
-    cover = document.createElement('div');
-    cover.className = 'fr-lock';
-    cover.id = 'fr-lock';
-    // A key pressed on the lock screen goes no further than it.
-    cover.addEventListener('keydown', (e) => e.stopPropagation());
-    document.body.append(cover);
+    // A modal dialog of its own, so it's above any sheet or dialog already open (they're in the top layer too).
+    const d = document.createElement('dialog');
+    d.className = 'fr-lock';
+    d.id = 'fr-lock';
+    d.setAttribute('aria-labelledby', 'fr-lock-title');
+    // A key pressed on the lock screen goes no further than it; Esc doesn't close it, and if the browser closes it anyway, it's back at once.
+    d.addEventListener('keydown', (e) => e.stopPropagation());
+    d.addEventListener('cancel', (e) => e.preventDefault());
+    d.addEventListener('close', () => { if (locked.value && d.isConnected) d.showModal(); });
+    document.body.append(d);
+    cover = d;
   }
+  if (!cover.open) cover.showModal();
   showLock(cover);
+  // The pop-out player's window (0.20) shows what's playing: it closes too.
+  try { /** @type {any} */ (globalThis).documentPictureInPicture?.window?.close(); } catch { /* none open */ }
 }
 
 /** Opens it again, the passcode given. */
@@ -56,9 +69,14 @@ export function unlock() {
   app?.removeAttribute('inert');
   app?.removeAttribute('aria-hidden');
   if (cover) {
-    hideLock(cover);
+    const was = cover;
     cover = null;
+    was.close();
+    hideLock(was);
   }
+  const back = focusWas?.isConnected ? focusWas : document.getElementById('fr-main');
+  focusWas = null;
+  back?.focus({ preventScroll: true });
 }
 
 /** Locks every tab of Seymour on this device, this one too. */
