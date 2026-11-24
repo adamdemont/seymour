@@ -18,7 +18,6 @@ import { navigate } from './router.js';
 import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
-import { AddTopic } from './AddTopic.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
 import { AddEvent } from './AddEvent.jsx';
 import { EventsByName } from './EventsByName.jsx';
@@ -56,6 +55,16 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
+
+/**
+ * Follow a topic (6.11; app/AddTopic.jsx), loaded when it's chosen, out of the first download.
+ * @param {any} props
+ */
+function LazyTopic(props) {
+  const [C, setC] = useState(/** @type {any} */ (null));
+  useEffect(() => { import('./AddTopic.jsx').then((m) => setC(() => m.AddTopic)).catch((e) => console.error('Follow a topic', e)); }, []);
+  return C ? <C {...props} /> : <div class="fr-sheet__body" aria-busy="true" />;
+}
 
 /** A feed's section: by its address, and when that says no more than Articles, by what it holds (its audio). @param {string} url @param {any} feed */
 function guessByAddressThenContent(url, feed) {
@@ -406,7 +415,7 @@ export function AddSheet() {
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}
-      {mode === 'topic' && <AddTopic onClose={close} onFollow={(url, feed, result, name) => followFound({ url, feed, result, section: 'articles', platform: null, following: null, name })} />}
+      {mode === 'topic' && <LazyTopic onClose={close} onFollow={(/** @type {string} */ url, /** @type {any} */ feed, /** @type {any} */ result, /** @type {string} */ name) => followFound({ url, feed, result, section: 'articles', platform: null, following: null, name })} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">
