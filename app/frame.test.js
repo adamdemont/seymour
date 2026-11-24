@@ -2664,6 +2664,27 @@ test('Undo stays as long as Settings, General says; Advanced has how long to wai
   await context.close();
 });
 
+test('Check sources, in Settings, General: a source without its own waits that long after a check, and its page says what the usual is (12.2)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const notes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: served.origin + '/__feed.xml', format: 'RSS', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), notes.changes);
+  assert.equal(await page.locator('#setting-general-checkEvery').inputValue(), '60', 'every hour, unless changed');
+  await page.selectOption('#setting-general-checkEvery', '1440');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  const due = (/** @type {number} */ hours) => page.evaluate(([k, h]) => /** @type {any} */ (window).seymour.library.query('checker.due', { now: Date.now() + Number(h) * 3600_000 })
+    .then((/** @type {any[]} */ r) => r.some((x) => x.key === k)), [notes.key, hours]);
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.lastFetchedAt > 0), notes.key);
+  assert.equal(await due(2), false, 'not in two hours');
+  assert.equal(await due(25), true, 'in a day');
+  // Its page: the first choice is the usual, as Settings has it.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, notes.key);
+  const pick = page.locator('label:has-text("Check it") select');
+  await pick.waitFor();
+  assert.equal(await pick.locator('option').first().innerText(), 'Once a day (the usual)');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
