@@ -48,7 +48,7 @@ went in on November 24, with what a second look that day found (7.2, 10.11, 12.5
 
 | Row | What's missing | Size | Why it waits |
 | --- | --- | --- | --- |
-| 0.2.1, 12.9 | What syncs, as switches | Medium | Turning a kind of data off on one device and on on another has to settle cleanly; it needs its own design |
+| 0.2.1, 12.9 | What syncs, as switches | Medium | Designed November 24 (docs/sync.md, What syncs, as switches): held changes either way, settling when switched back on. It changes how the sync log numbers what it sends, so it's built on its own, with the randomized sync simulation switching kinds off and on before it ships |
 
 ## Decided November 24
 
