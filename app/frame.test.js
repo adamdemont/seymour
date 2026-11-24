@@ -5167,6 +5167,61 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await context.close();
 });
 
+test('Ad-skip memory: the same stretch skipped by hand in two episodes of a show is offered; Always skip skips it, with Undo; the show\'s page lists it, with Remove (10.2.3)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const eps = await Promise.all(['One', 'Two'].map((title, i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: title, title: `Hour ${title}`, publishedAt: NOW - i * DAY, details: { AudioURL: `${served.origin}/__audio/300?${title}`, DurationSeconds: 300 } }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ...eps.map((e) => e.change)]);
+  const media = () => page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); return { at: a.currentTime, paused: a.paused }; });
+  /** Plays an episode from a time, then skips forward three times in a row. @param {string} key @param {string} title @param {number} from */
+  const skipThrice = async (key, title, from) => {
+    await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/item/${encodeURIComponent(key)}`);
+    await page.locator('.fr-episode button', { hasText: 'Play' }).first().click();
+    await page.waitForFunction((x) => { const a = /** @type {HTMLAudioElement | null} */ (/** @type {any} */ (window).seymour.media()); return a != null && a.currentSrc.endsWith(`?${x}`) && !a.paused && a.currentTime > 0; }, title);
+    await page.evaluate((f) => { /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime = f; }, from);
+    await page.waitForFunction((f) => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime >= f, from);
+    for (let i = 0; i < 3; i += 1) await page.locator('.fr-pbar button[aria-label^="Forward"]').click();
+  };
+  // Once in the first episode: nothing offered yet. Starting the next episode ends that stretch.
+  await skipThrice(eps[0].key, 'One', 60);
+  await skipThrice(eps[1].key, 'Two', 58);
+  await page.waitForFunction((k) => (/** @type {any} */ (window).seymour.pref('podcasts.skipped')?.[k] ?? []).length === 1, show.key);
+  assert.equal(await page.locator('.fr-toast', { hasText: 'Skip it every time' }).count(), 0);
+  // Twice: offered when that stretch is done (going back to the first episode ends it), as the part both skipped.
+  await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+  await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
+  const offer = page.locator('.fr-toast', { hasText: 'in two episodes of Night Sky. Skip it every time?' });
+  await offer.waitFor({ timeout: 15_000 });
+  assert.match(await offer.innerText(), /You skipped 1:0\d to 2:(2|3)\d in two episodes/);
+  await offer.locator('button', { hasText: 'Always skip' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Night Sky skips that stretch from now on")');
+  const skips = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((r) => JSON.parse(r.options).skips), show.key);
+  assert.equal(skips.length, 1);
+  assert.ok(skips[0].from >= 60 && skips[0].from <= 62 && skips[0].to >= 140 && skips[0].to <= 152, JSON.stringify(skips));
+  // Playing into it skips it, with Undo; Undo goes back, and it plays on through.
+  await page.locator('.fr-pbar button[aria-label="Play"]').click();
+  await page.evaluate((f) => { /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime = f; }, skips[0].from - 1.5);
+  await page.waitForSelector(`.fr-toast:has-text("Skipped 1:0")`);
+  assert.ok((await media()).at >= skips[0].to - 0.5, 'past it');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForTimeout(1500);
+  const back = await media();
+  assert.ok(back.at >= skips[0].from && back.at < skips[0].from + 10, `back in it and playing on: ${back.at}`);
+  await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+  // The show's page lists it; Remove stops it.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(show.key)}`);
+  const row = page.locator('.fr-setrow', { hasText: 'Skipped in every episode' });
+  await row.locator('.fr-skips li').waitFor();
+  assert.match(await row.locator('.fr-skips li').innerText(), /^1:0\d to 2:\d\d/);
+  assert.deepEqual(await axeFinds(page, 'a show\'s page with a stretch it skips'), []);
+  await row.locator('button[aria-label^="Remove 1:0"]').click();
+  await row.locator('text=Nothing yet').waitFor();
+  assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((r) => JSON.parse(r.options ?? '{}').skips ?? null), show.key), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Listening stats: this week and month from how far into each episode you got, time saved at each show\'s speed, the streak, shows listened to most and Recently played (10.8)', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
   const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
