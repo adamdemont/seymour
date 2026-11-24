@@ -50,7 +50,7 @@ export const DEVICE_DEFAULTS = {
   'social.columns': ['account', 'network', 'when'], // Social: the table's columns after Post, on this device
   'tasks.view': 'auto', // Tasks: table or list on this device; auto = a table on a wide screen, the list on a phone
   'tasks.columns': ['due', 'project', 'priority'], // Tasks: the table's columns after Task, on this device
-  'projects.view': 'table', // Projects: table or cards on this device
+  'projects.view': 'auto', // Projects: table or cards on this device; auto = a table on a wide screen, cards on a phone
   'home.layout': null, // Home: this device's widgets, on or off, in order, sized; null = the first layout (app/screens/Home.jsx)
   'home.lastLooked': 0,
   'badge.since': 0, // the count on Seymour's icon: when this device last left Seymour (app/badge.js)

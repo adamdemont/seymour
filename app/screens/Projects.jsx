@@ -17,6 +17,7 @@ import { days, dueWords, dayStart, dayValue } from '../tasks.js';
 
 const DAY = 86_400_000;
 const VIEWS = ['table', 'cards'];
+const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
 export const projectPath = (/** @type {string} */ key) => `/projects/${encodeURIComponent(key)}`;
 export { PROJECT_COLORS } from '../tasks.js';
 
@@ -70,7 +71,8 @@ export function ProjectsScreen() {
       if (keys.length) library.change(keys.flatMap((k) => store.editProject(k, { status: 'Archived' })));
     }).catch(() => 0);
   }, [ready]);
-  const view = VIEWS.includes(pref('projects.view')) ? pref('projects.view') : 'table';
+  // Unless chosen on this device, a table on a wide screen and cards on a phone, where a table's columns run off the side.
+  const view = VIEWS.includes(pref('projects.view')) ? pref('projects.view') : narrow?.matches ? 'cards' : 'table';
   const all = rows ?? [];
   const tops = all.filter((p) => !p.parentKey || !all.some((x) => x.key === p.parentKey));
   const ordered = tops.flatMap((p) => [p, ...all.filter((x) => x.parentKey === p.key)]);
