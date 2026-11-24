@@ -35,6 +35,8 @@ import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
+import { moveLess } from '../looks.js';
+import { previewsOn, framesOf } from '../video-settings.js';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -45,7 +47,13 @@ const MORE = 200;
 const VIEWS = ['grid', 'table', 'list', 'channel'];
 const COLUMNS = /** @type {[string, boolean][]} */ ([['title', true], ['channel', true], ['published', false], ['length', false]]);
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
-const START = { unwatched: true, shorts: false, inProgress: false, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: MORE };
+/** A mouse or trackpad, for frames as you point; and motion the device asks to keep still. */
+const pointer = typeof matchMedia === 'function' ? matchMedia('(hover: hover) and (pointer: fine)') : null;
+const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+/** How long each frame shows as you point. */
+const PREVIEW_MS = 800;
+// shorts: null until you choose, Settings, Sections, Videos saying whether Shorts show (11.12).
+const START = { unwatched: true, shorts: /** @type {boolean | null} */ (null), inProgress: false, favorites: false, source: '', q: '', sort: 'published', asc: false, limit: MORE };
 const filters = signal(START);
 const setFilters = (/** @type {Partial<typeof START>} */ v) => { filters.value = { ...filters.value, ...v }; };
 /** The list's keys in order, as last shown: what plays after a video when Up next is empty. */
@@ -76,9 +84,24 @@ function Badge({ v }) {
 function Thumb({ v }) {
   const src = thumbOf(v);
   const pct = v.progress && v.duration && !v.readAt ? Math.min(100, (v.progress / v.duration) * 100) : 0;
+  // Pointing at it on a computer: the video's frames in turn (11.3.3), as Settings, Sections, Videos allows.
+  const [frame, setFrame] = useState(-1);
+  const timer = useRef(0);
+  const frames = v.platform === 'YouTube' && v.videoId ? framesOf(v.videoId) : null;
+  const point = () => {
+    if (!frames || !previewsOn({ previews: pref('videos.previews'), dataSaver: pref('videos.dataSaver'), connection: /** @type {any} */ (navigator).connection,
+      hover: Boolean(pointer?.matches), lessMotion: moveLess() || Boolean(still?.matches) })) return;
+    let i = 0;
+    setFrame(0);
+    clearInterval(timer.current);
+    timer.current = window.setInterval(() => { i = (i + 1) % frames.length; setFrame(i); }, PREVIEW_MS);
+  };
+  const leave = () => { clearInterval(timer.current); setFrame(-1); };
+  useEffect(() => () => clearInterval(timer.current), []);
+  const shown = frame >= 0 && frames ? frames[frame] : src;
   return (
-    <a class="fr-vthumb" href={href(videoPath(v.key))} tabIndex={-1} aria-hidden="true" onClick={() => keep(v.key)}>
-      {src ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
+    <a class={`fr-vthumb ${frame >= 0 ? 'is-previewing' : ''}`} href={href(videoPath(v.key))} tabIndex={-1} aria-hidden="true" onClick={() => keep(v.key)} onMouseEnter={point} onMouseLeave={leave}>
+      {shown ? <img src={shown} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
       {v.duration ? <span class="fr-vthumb__len fr-num">{clock(v.duration)}</span> : null}
       {pct ? <span class="fr-vthumb__bar"><i style={{ width: `${pct}%` }} /></span> : null}
     </a>
@@ -201,9 +224,10 @@ export function VideosScreen() {
   useSourceLink('videos', (source) => setFilters({ ...START, unwatched: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
+  const shorts = f.shorts ?? pref('videos.shorts') === 'show';
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
   const cat = useCategoryFilter();
-  const params = { cat: cat.key, unwatched: f.unwatched, shorts: f.shorts, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
+  const params = { cat: cat.key, unwatched: f.unwatched, shorts, inProgress: f.inProgress, favorites: f.favorites, done: doneOf(f), source: f.source || null, fts: fts || null, sort: f.sort, asc: f.asc, limit: f.limit, keep: kept.value };
   const got = /** @type {any[] | undefined} */ (useQuery('videos.list', params).result.value);
   const last = useRef(/** @type {any[]} */ ([]));
   if (got) last.current = got;
@@ -223,16 +247,17 @@ export function VideosScreen() {
   const left = useMemo(() => rows.filter((v) => !v.readAt).reduce((n, v) => n + Math.max(0, (v.duration ?? 0) - (v.progress ?? 0)), 0), [rows]);
   const narrowed = Boolean(f.q.trim() || f.source || f.favorites || f.inProgress);
   const markAll = async () => {
-    const keys = /** @type {{ key: string }[]} */ (await library.query('videos.unwatchedKeys', { source: f.source || null, shorts: f.shorts })).map((r) => r.key);
+    const keys = /** @type {{ key: string }[]} */ (await library.query('videos.unwatchedKeys', { source: f.source || null, shorts })).map((r) => r.key);
     if (!keys.length) return;
     await library.change(store.markRead(keys, Date.now()));
     say(t('frame.videos.markedWatched', { n: keys.length }), () => library.change(store.markRead(keys, null)));
   };
-  const chip = (/** @type {'unwatched' | 'shorts' | 'inProgress' | 'favorites'} */ id) => (
-    <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.videos.filter.${id}`)}</button>
-  );
+  const chip = (/** @type {'unwatched' | 'shorts' | 'inProgress' | 'favorites'} */ id) => {
+    const on = id === 'shorts' ? shorts : Boolean(f[id]);
+    return <button type="button" class={`fr-chip ${on ? 'is-on' : ''}`} aria-pressed={on} onClick={() => setFilters({ [id]: !on, limit: MORE })}>{on && <Icon name="check" />}{t(`frame.videos.filter.${id}`)}</button>;
+  };
   // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
-  const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen fr-videos">
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>

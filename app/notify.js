@@ -67,7 +67,7 @@ export async function checkNotify(now = Date.now()) {
     if ((Number(pref('notify.digestShown')) || 0) >= slot) return;
     await setPref('notify.digestShown', now);
   }
-  const rows = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')) }));
+  const rows = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')), videos: Boolean(pref('videos.notify')) }));
   if (!rows.length) return;
   await setPref('notify.since', Math.max(...rows.map((r) => Number(r.arrivedAt) || 0), since));
   if (daily) {
