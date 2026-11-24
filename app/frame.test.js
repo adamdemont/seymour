@@ -3753,7 +3753,15 @@ test('Tasks from everything: Add Task on an article, an event and a highlight; a
   await page.locator('.fr-chips button', { hasText: 'From posts' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-tasks-table tbody tr').length === 3);
   const prepare = await page.locator('.fr-tasks-table tr', { hasText: 'Prepare for Star party' }).innerText();
-  assert.match(prepare, new RegExp(await page.evaluate(() => { const d = new Date(Date.now() + 2 * 86_400_000); return d.getDate(); }).then(String)));
+  // Due the day before the event (which starts three days after NOW), said as Today or Tomorrow when it's that close: a run
+  // that crosses midnight after NOW is read has that day one nearer than when the test began.
+  const due = await page.evaluate((now) => {
+    const d = new Date(now + 2 * 86_400_000); d.setHours(0, 0, 0, 0);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = Math.round((d.getTime() - today.getTime()) / 86_400_000);
+    return days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : String(d.getDate());
+  }, NOW);
+  assert.match(prepare, new RegExp(due));
   await page.locator('.fr-tasks-table a', { hasText: 'Bring a red flashlight' }).click();
   await page.waitForSelector('.fr-moment__quote:has-text("Bring a red flashlight")');
   await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
