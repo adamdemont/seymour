@@ -18,7 +18,8 @@ done, then here.
   blog's posts, a council's notices), Seymour can follow that list instead. Its newest
   links arrive in Articles, then each new one as it appears; menus and footers are passed
   over. Choose it in **Watch a page for changes**, or press **Watch this page instead**
-  when Add finds no feed at an address.
+  when Add finds no feed at an address. A watched page's own page (in Following) says
+  which it follows, and switches between the two.
 
 ## Watch a page for changes (November 24, 2026)
 

@@ -7294,6 +7294,14 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
     await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
     await page.waitForTimeout(1500);
     assert.equal((await titles()).length, 4);
+    // Its page says what's followed, and changes it: the page itself, from now on, as it is now first.
+    await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, town.key);
+    const what = page.locator('.fr-setrow:has-text("What to follow") select');
+    await what.waitFor();
+    assert.equal(await what.inputValue(), 'links');
+    await what.selectOption('page');
+    await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 })).some((/** @type {any} */ x) => x.title === 'Town notices, as it is now'), town.key, { timeout: 20_000 });
+    assert.equal(await what.inputValue(), 'page');
   } finally {
     site.linksV = 0;
   }
