@@ -2488,6 +2488,71 @@ test('Podcasts and the player: play from a row, the bar on every screen, where y
   await context.close();
 });
 
+test('Keys in the players and the reader: space or k, j and l, ← and →, < and >, t to the transcript; the reader\'s v, t and f; each listed in the ? sheet', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'k1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30, TranscriptURL: `${served.origin}/__transcript.vtt` } }, NOW);
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-transcript__list li');
+  const media = () => page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); return { at: a.currentTime, paused: a.paused, rate: a.playbackRate }; });
+  await page.locator('h1#fr-title').click();
+  // k pauses; space plays again; k pauses for the rest.
+  await page.keyboard.press('k');
+  await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused);
+  await page.keyboard.press(' ');
+  await page.waitForFunction(() => !(/** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused));
+  await page.keyboard.press('k');
+  await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused);
+  await page.evaluate(() => { /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).currentTime = 10; });
+  await page.keyboard.press('ArrowRight');
+  assert.equal(Math.round((await media()).at), 15, '→ is 5 seconds on');
+  await page.keyboard.press('j');
+  assert.equal(Math.round((await media()).at), 0, 'j goes back by the skip interval (15)');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(Math.round((await media()).at), 0);
+  await page.keyboard.press('>');
+  await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).playbackRate === 1.2);
+  await page.keyboard.press('<');
+  await page.keyboard.press('<');
+  await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).playbackRate === 0.8);
+  await page.keyboard.press('t');
+  await page.waitForFunction(() => document.activeElement?.closest('.fr-transcript') != null);
+  // Typing in the transcript's find box isn't a key for the player.
+  await page.keyboard.type('owl k');
+  assert.equal((await media()).paused, true);
+  await page.locator('h1#fr-title').click();
+  await page.keyboard.press('?');
+  const sheet = page.locator('dialog[open]');
+  await sheet.locator('text=Play or pause').waitFor();
+  assert.match(await sheet.innerText(), /Slower or faster/);
+  await page.keyboard.press('Escape');
+  // The reader: v opens and closes Aa; t makes a task; f switches to the feed's version and back.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': '<p>The whole article, fetched from the site, with more words.</p>' } }]), seed.keys.a1);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  await page.locator('h1#fr-title').click();
+  await page.keyboard.press('v');
+  await page.waitForSelector('#fr-aa');
+  await page.keyboard.press('v');
+  await page.waitForSelector('#fr-aa', { state: 'detached' });
+  await page.keyboard.press('t');
+  await page.waitForSelector('.fr-toast:has-text("Added the task")');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('tasks.fromItem', { key: k }).then((/** @type {any[]} */ r) => r.length === 1), seed.keys.a1);
+  const whole = (/** @type {boolean} */ shown) => page.waitForFunction((w) => (document.querySelector('.fr-reader__text')?.textContent ?? '').includes('fetched from the site') === w, shown);
+  await whole(true);
+  await page.keyboard.press('f');
+  await whole(false);
+  await page.keyboard.press('f');
+  await whole(true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
@@ -2578,6 +2643,7 @@ const FAKE_EMBED = `<!doctype html><html><body style="background:#000;color:#fff
   let time = start, duration = 100, state = 1, timer = 0;
   addEventListener('message', (e) => {
     const m = JSON.parse(e.data);
+    if (m.event === 'command') window.commands = (window.commands || []).concat(m.func);
     if (m.event === 'command' && m.func === 'seekTo') { time = m.args[0]; window.seekedTo = (window.seekedTo || []).concat(time); return; }
     if (m.event !== 'listening' || timer) return;
     window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: time, duration, playerState: state } }), '*');
@@ -2693,6 +2759,12 @@ test('Videos’ depth: chapters from a description, a sponsor read skipped when 
   // A chapter goes there.
   await page.locator('.fr-chapter', { hasText: 'Taking it out' }).click();
   await page.waitForFunction(() => document.querySelector('.fr-chapter.is-now')?.textContent?.includes('Taking it out'));
+  // The player's keys go to the embed: k pauses, l goes on, > is faster, c turns captions on.
+  await page.locator('h1#fr-title').click();
+  for (const key of ['k', 'l', '>', 'c']) await page.keyboard.press(key);
+  await page.waitForFunction(() => document.querySelector('.fr-toast')?.textContent?.includes('Speed 1.2×'));
+  const sent = await frame.evaluate(() => /** @type {any} */ (window).commands);
+  for (const func of ['pauseVideo', 'seekTo', 'setPlaybackRate', 'loadModule']) assert.ok(sent.includes(func), func);
   // A premiere: Add to Events makes an occasion there.
   await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[2].key)}`, { waitUntil: 'networkidle' });
   await page.locator('button', { hasText: 'Add to Events' }).click();

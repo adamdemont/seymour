@@ -14,6 +14,7 @@ import { current, playing, waiting, time, length, problem, toggle, skip, seek, p
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
+import { usePlayerKeys, nextSpeed } from '../player-keys.js';
 
 /** Up next, everything in it. */
 export function UpNextList() {
@@ -97,7 +98,7 @@ function Transcript() {
   const needle = q.trim().toLowerCase();
   const shown = cues.map((c, i) => ({ c, i })).filter(({ c }) => !needle || c.text.toLowerCase().includes(needle) || (c.speaker ?? '').toLowerCase().includes(needle));
   return (
-    <section aria-labelledby="fr-transcript-title" class="fr-transcript">
+    <section aria-labelledby="fr-transcript-title" class="fr-transcript" tabIndex={-1}>
       <div class="fr-upnext__head">
         <h2 class="fr-label" id="fr-transcript-title">{t('frame.player.transcript')}</h2>
         {state === 'ready' && (
@@ -170,6 +171,12 @@ export function PlayerScreen() {
   const p = current.value;
   const isQueue = route.value.screen === 'queue';
   const live = /** @type {any} */ (useQuery('player.item', { key: p?.key ?? '' }).result.value);
+  // The player's keys (0.15.2), YouTube's.
+  usePlayerKeys(!p || isQueue ? {} : {
+    k: toggle, j: () => skip(-back()), l: () => skip(forward()), ArrowLeft: () => skip(-5), ArrowRight: () => skip(5),
+    '<': () => setSpeed(nextSpeed(SPEEDS, speed.value, -1)), '>': () => setSpeed(nextSpeed(SPEEDS, speed.value, 1)),
+    t: () => { const find = /** @type {HTMLElement | null} */ (document.querySelector('.fr-transcript input, .fr-transcript')); find?.scrollIntoView({ block: 'start' }); find?.focus?.(); },
+  });
   if (isQueue || !p) {
     return (
       <div class="fr-screen fr-player">
