@@ -8,6 +8,7 @@
 import { useMemo, useLayoutEffect, useRef } from 'preact/hooks';
 import { sanitizer$ } from '@core/clean.js';
 import { holdPictures } from '../pictures.js';
+import { openLink } from '../link-open.js';
 
 // What makes the pictures ready loads with the first text shown, not with the page.
 /** @type {Promise<typeof import('../picture-dress.js')> | null} */ let dressing = null;
@@ -17,7 +18,12 @@ const dresser = () => (dressing ??= import('../picture-dress.js'));
 function tap(e) {
   if (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ') return;
   const hit = e.target instanceof Element ? e.target.closest('[data-sy-open], .sy-held') : null;
-  if (!hit) return;
+  if (!hit) {
+    // A link: the way Settings, Reading says (0.14.3); Space on a link does nothing anyway.
+    const a = e.target instanceof Element ? /** @type {HTMLAnchorElement | null} */ (e.target.closest('a[href]')) : null;
+    if (a && !(e instanceof KeyboardEvent && e.key === ' ')) openLink(e, a);
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
   const root = /** @type {HTMLElement} */ (e.currentTarget);

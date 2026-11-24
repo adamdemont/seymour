@@ -19,6 +19,7 @@ import { StorageCard } from '../StorageCard.jsx';
 import { SyncSettings } from '../SyncSettings.jsx';
 import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
+import { LinkSites } from '../LinkSites.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
 import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
 import { voiceFor } from '../reading.js';
@@ -188,6 +189,7 @@ function SettingsScreenHere() {
     content = (
       <>
         {group === 'connections' ? <SocialAccounts /> : group === 'advanced' ? <DiagnosticsMount /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'reading' && <LinkSites />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}

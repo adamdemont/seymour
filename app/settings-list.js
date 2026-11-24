@@ -32,6 +32,8 @@ export const SETTINGS = [
   // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
   { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
+  // Links inside what you read (0.14.3; app/link-open.js): the site, Seymour's preview, or the reader; a site can have its own way.
+  { key: 'reading.links', group: 'reading', kind: 'select', fallback: 'browser', options: ['browser', 'preview', 'reader'] },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
   // On the phone (round 11; app/gestures.js, Articles): swipe a row, and read what you scroll past, on this device.
   { key: 'reading.swipe', group: 'reading', kind: 'switch', fallback: true, device: true },

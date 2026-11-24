@@ -1947,6 +1947,47 @@ test('Related at the end of an article: earlier articles of yours that share its
   await context.close();
 });
 
+test('Links in what you read: the site, Seymour\'s preview (Read in Seymour, Save, Open on the site, always the site for this site), or the reader; the sites listed in Settings, Reading', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const paras = Array.from({ length: 30 }, (_, i) => `<p>Paragraph ${i + 1} about the river park, long enough that Readability takes this page for an article.</p>`).join('');
+  await context.route('https://news.example/story', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': '*' },
+    body: `<!doctype html><html><head><title>River park reopens</title></head><body><article><h1>River park reopens</h1>${paras}</article></body></html>` }));
+  await context.route('https://news.example/', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<p>News</p>' }));
+  const linked = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'lk-1', title: 'Weekend plans', publishedAt: NOW - 3600_000,
+    summary: '<p>Read <a href="https://news.example/story">the story</a> before Saturday.</p>' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, linked.change]);
+  const go = () => page.goto(served.origin + `/articles/item/${encodeURIComponent(linked.key)}`, { waitUntil: 'networkidle' });
+  // Seymour's preview: the page's article in a sheet; nothing kept until asked.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.links', 'preview'));
+  await go();
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  const sheet = page.locator('dialog.fr-linkpreview[open]');
+  await sheet.locator('h2', { hasText: 'River park reopens' }).waitFor();
+  await sheet.locator('.fr-linkpreview__text p', { hasText: 'Paragraph 30' }).waitFor();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.byUrl', { url: 'news.example/story' })), null, 'nothing kept yet');
+  await sheet.locator('button', { hasText: 'Save to Articles' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added to Articles")');
+  // Always this site on the site: it opens there, and the site is listed in Settings, Reading.
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  const popup = context.waitForEvent('page');
+  await sheet.locator('button', { hasText: 'Always open links to news.example on the site' }).click();
+  await (await popup).close();
+  await page.goto(served.origin + '/settings/reading', { waitUntil: 'networkidle' });
+  const sites = page.locator('section[aria-labelledby="group-linksites"]');
+  await sites.locator('.fr-setrow__label', { hasText: 'news.example' }).waitFor();
+  await sites.locator('button', { hasText: 'Remove' }).click();
+  await sites.waitFor({ state: 'detached' });
+  // The reader: the page kept (already, here) and opened.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.links', 'reader'));
+  await go();
+  await page.locator('.fr-reader__text a', { hasText: 'the story' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("River park reopens")');
+  assert.match(page.url(), /\/articles\/item\//);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Reading settings: Aa in the reader changes the size, width, font and spacing in place; + and − too; kept on this device and in Settings, Reading', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

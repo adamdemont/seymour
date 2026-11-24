@@ -9,6 +9,7 @@ import { SETTINGS } from './settings-list.js';
 
 /** Defaults: synced ones, then this device's; with them, every setting the Settings screen shows (settings-list.js). */
 export const DEFAULTS = {
+  'reading.linkSites': {}, // Reading: sites whose links open their own way, by host (0.14.3)
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
   'panel.childOrder': {},
   'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
