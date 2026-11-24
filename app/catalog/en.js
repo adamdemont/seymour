@@ -4,6 +4,8 @@
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.brand': 'Seymour',
+  'frame.app.historyPaused': 'History is paused: what you open isn’t marked or remembered.',
+  'frame.app.historyResume': 'Resume',
   'frame.lock.title': 'Seymour is locked',
   'frame.lock.passcode': 'Passcode',
   'frame.lock.unlock': 'Unlock',

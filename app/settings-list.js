@@ -171,6 +171,8 @@ export const SETTINGS = [
   // The most items kept from each source (12.15; app/checker.js): past the newest this many, read ones with nothing
   // of yours on them go to the Trash after a check. 0 keeps everything.
   { key: 'advanced.keepPerSource', group: 'advanced', kind: 'select', fallback: 0, options: [0, 100, 250, 500, 1000] },
+  // Pausing history (0.19; app/history-pause.js): what you open isn't marked or remembered by itself, on this device.
+  { key: 'privacy.pauseHistory', group: 'privacy', kind: 'switch', fallback: false, device: true },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
   { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },

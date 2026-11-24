@@ -23,6 +23,7 @@ import { say } from './toast.jsx';
 import { offerDone } from './favorites.jsx';
 import { online } from './app-shell.js';
 import { speedFor, watchedFraction, playsOn, captionParams } from './video-settings.js';
+import { remembering } from './history-pause.js';
 
 /** Where the video showing is, in seconds, for its chapters. */
 export const videoTime = signal(0);
@@ -103,7 +104,7 @@ export function VideoPlayer({ v, nextKey }) {
       if (!now && Date.now() - savedAt < SAVE_EVERY) return;
       saved = latest;
       savedAt = Date.now();
-      library.change(store.progress(v.key, Math.floor(latest), Date.now())).catch(() => {});
+      if (remembering()) library.change(store.progress(v.key, Math.floor(latest), Date.now())).catch(() => {});
     };
     const onMessage = (/** @type {MessageEvent} */ e) => {
       if (!ORIGINS.has(e.origin) || e.source !== frame.current?.contentWindow) return;
@@ -120,7 +121,7 @@ export function VideoPlayer({ v, nextKey }) {
           const seg = skips.find(([a, b]) => a <= latest && latest < b - 0.5);
           if (seg && skippedAt !== seg[0]) { skippedAt = seg[0]; send({ event: 'command', func: 'seekTo', args: [seg[1], true] }); say(t('frame.videos.skippedSponsor')); }
         }
-        if (!watched && length && latest / length >= watchedFraction(pref('videos.watchedAt'))) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
+        if (!watched && length && latest / length >= watchedFraction(pref('videos.watchedAt'))) { watched = true; if (remembering()) library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
         if (Number.isFinite(info.playerState)) state = info.playerState;
         if (Number.isFinite(info.playbackRate)) rate = info.playbackRate;
         if (info.playerState === 1 && !sped) {
@@ -132,7 +133,7 @@ export function VideoPlayer({ v, nextKey }) {
         if (info.playerState === 0) {
           save(true);
           offerDone(v.key);
-          if (!watched) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
+          if (!watched) { watched = true; if (remembering()) library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
           // Up next plays on, unless Settings says to stop at the end of each (Playback, round 19, or
           // Videos' own), or the data saver says not on mobile data (11.3.3).
           if (nextKey && playsOn({ autoplay: pref('videos.autoplay'), playbackContinue: pref('playback.continue'), dataSaver: pref('videos.dataSaver'), connection: /** @type {any} */ (navigator).connection })) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
