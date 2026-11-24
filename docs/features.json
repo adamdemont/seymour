@@ -1374,8 +1374,8 @@
   {
     "id": "6.9",
     "name": "Article summaries",
-    "description": "On the device, where the browser has a summarizer, as for a thread's new replies (8.2.2)",
-    "release": "Later",
+    "description": "A long article (300 words or more) in a few points, by the browser's own summarizer on the device, as for a thread's new replies (8.2.2): Summarize under its title, the whole article still below. Chrome and Edge on a computer have one; elsewhere there's no button",
+    "release": "v1",
     "group": true
   },
   {

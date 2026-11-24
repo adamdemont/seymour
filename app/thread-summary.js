@@ -1,5 +1,5 @@
-// What Summarize new replies sends the browser's summarizer, and how its answer is shown
-// (8.2.2; app/ThreadSummary.jsx).
+// What Summarize sends the browser's summarizer, and how its answer is shown (8.2.2 a
+// thread's new replies, app/ThreadSummary.jsx; 6.9 an article, the reader; app/Summary.jsx).
 
 const LIMIT = 12_000; // characters of replies sent to the summarizer, the newest kept
 export const AT_LEAST = 3;
@@ -19,6 +19,12 @@ export function repliesText(replies) {
   }
   return out.join('\n');
 }
+
+/** An article's words as the reader shows them, as much as the summarizer takes, from the top. @param {string} text */
+export const articleText = (text) => text.replace(/\s+/g, ' ').trim().slice(0, LIMIT);
+
+/** Fewer words than this read quickly enough: no summary offered. */
+export const ARTICLE_AT_LEAST = 300;
 
 /** The summarizer's points as a list: one a line, its bullet taken off. @param {string} text */
 export const pointsOf = (text) => text.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(Boolean);

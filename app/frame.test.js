@@ -1986,10 +1986,12 @@ test('Smaller promises kept: a source\'s usual days and hour on its page; Events
   const seed = await seedChanges();
   // Tuesdays and Fridays around 3 PM, on this machine's clock (the browser's too).
   const local = (/** @type {number} */ weeksAgo, /** @type {number} */ weekday) => { const d = new Date(NOW - weeksAgo * 7 * 86_400_000); d.setDate(d.getDate() - d.getDay() + weekday); d.setHours(15, 5, 0, 0); return d.getTime(); };
-  const posts = await Promise.all([1, 2, 3, 4].flatMap((w) => [2, 5].map((day) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+  // A source of their own: the seed's post, at whatever hour the test runs, would move the usual hour.
+  const weekly = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Twice Weekly', address: 'https://twice.example/feed', format: 'RSS', now: NOW });
+  const posts = await Promise.all([1, 2, 3, 4].flatMap((w) => [2, 5].map((day) => store.storeFetched({ key: weekly.key, section: 'Articles' },
     { externalId: `sched-${w}-${day}`, title: `Week ${w}, day ${day}`, publishedAt: local(w, day) }, NOW))));
-  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...posts.map((p) => p.change)]);
-  await page.goto(served.origin + `/articles/source/${encodeURIComponent(seed.keys.plain)}`, { waitUntil: 'networkidle' });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...weekly.changes, ...posts.map((p) => p.change)]);
+  await page.goto(served.origin + `/articles/source/${encodeURIComponent(weekly.key)}`, { waitUntil: 'networkidle' });
   const tue = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(2026, 0, 6)));
   await page.waitForSelector(`.fr-head__sub:has-text("usually ${tue} and")`);
   assert.match(await page.locator('.fr-head__sub').innerText(), /usually \S+ and \S+, around 3\s?PM/);
@@ -6909,6 +6911,45 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
     await context.close();
   }
   assert.deepEqual(found, []);
+});
+
+test('Article summaries (6.9): a long article in a few points by the browser\'s own summarizer, on the device; a short one offers none; none without a summarizer', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const long = `<p>${Array.from({ length: 360 }, (_, i) => (i % 40 === 0 ? 'Nebula.' : 'word')).join(' ')}</p>`;
+  await page.evaluate(([c, k, k2, html]) => /** @type {any} */ (window).seymour.library.change([...c,
+    { o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': html } }, { o: 'set', t: 'Items', k: k2, v: { 'ItemBodies.FullContent': '<p>Just a few words here.</p>' } }]), [seed.changes, seed.keys.a1, seed.keys.a2, long]);
+  const go = (/** @type {string} */ k) => page.evaluate((x) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(x)}`); dispatchEvent(new PopStateEvent('popstate')); }, k);
+  // No summarizer in this browser: no button.
+  await go(seed.keys.a1);
+  await page.waitForSelector('.fr-reader__text:has-text("Nebula.")');
+  assert.equal(await page.locator('.fr-reader__summarize').count(), 0);
+  // A stand-in for the browser's own, as Chrome and Edge have it.
+  await page.evaluate(() => {
+    /** @type {any} */ (window).Summarizer = {
+      availability: async () => 'available',
+      create: async (/** @type {any} */ o) => ({ summarize: async (/** @type {string} */ text) => { /** @type {any} */ (window).summarized = { text, o }; return '- The ring is easy to find\n- A small scope is enough'; }, destroy() {} }),
+    };
+  });
+  await go(seed.keys.a2);
+  await page.waitForSelector('.fr-reader__text:has-text("Just a few words")');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.fr-reader__summarize').count(), 0, 'a short article reads quickly enough');
+  await go(seed.keys.a1);
+  await page.locator('.fr-reader__summarize button', { hasText: 'Summarize' }).click();
+  await page.waitForSelector('.fr-reader__summary h2:has-text("In short")');
+  assert.deepEqual(await page.locator('.fr-reader__summary li').allInnerTexts(), ['The ring is easy to find', 'A small scope is enough']);
+  const asked = await page.evaluate(() => /** @type {any} */ (window).summarized);
+  assert.equal(asked.o.type, 'key-points');
+  assert.match(asked.o.sharedContext, /Seeing the Ring Nebula/);
+  assert.match(asked.text, /^Nebula\. word word/, 'the words as the reader shows them');
+  assert.doesNotMatch(asked.text, /<p>/);
+  // Another article starts over.
+  await go(seed.keys.a3);
+  await page.waitForSelector('.fr-reader h1:has-text("On short sentences")');
+  await page.waitForFunction(() => !document.querySelector('.fr-reader__summary'));
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
