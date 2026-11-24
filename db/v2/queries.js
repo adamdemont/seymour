@@ -2265,6 +2265,14 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // The requests log (0.18.2): the last 100 requests that left this device, newest first.
+  'privacy.requests': {
+    sql: `SELECT ID AS id, Timestamp AS at, Purpose AS purpose, Via AS via, Host AS host, Path AS path, Status AS status, Failure AS failure, Ms AS ms, Bytes AS bytes
+      FROM Requests ORDER BY ID DESC LIMIT 100`,
+    tables: ['Requests'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'journal.pick': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i
           WHERE NOT i.InTrash AND (?1 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?1)) ORDER BY i.PublishedAt DESC LIMIT 8)

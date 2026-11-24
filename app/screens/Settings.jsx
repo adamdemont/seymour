@@ -19,6 +19,7 @@ import { StorageCard } from '../StorageCard.jsx';
 import { SyncSettings } from '../SyncSettings.jsx';
 import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
+import { RequestsLog } from '../RequestsLog.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
 import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
 import { voiceFor } from '../reading.js';
@@ -191,6 +192,7 @@ function SettingsScreenHere() {
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}
+        {group === 'privacy' && <RequestsLog />}
         {group === 'privacy' && <PrivacyClear />}
       </>
     );

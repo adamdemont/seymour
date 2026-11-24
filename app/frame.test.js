@@ -2264,6 +2264,39 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
   }
 });
 
+test('The requests log: off until you turn it on; then each request that leaves, what for, where (no query, keys hidden) and how it went; Clear the log', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('privacy.requests', {}).then((/** @type {any[]} */ r) => r.length));
+  // Off: a check of every source leaves nothing noted.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForTimeout(1500);
+  assert.equal(await count(), 0);
+  assert.equal(await page.locator('section[aria-labelledby="group-requests"]').count(), 0, 'nothing shown while off and empty');
+  // On: the sources' checks, and the page's own requests, with the address cleaned.
+  await page.locator('.fr-setrow', { hasText: 'Keep a log of what leaves this device' }).locator('input').check();
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.evaluate(() => fetch('/api/fetch?url=' + encodeURIComponent('https://example.org/feed/0123456789abcdef0123?token=secret'), { method: 'HEAD' }).catch(() => null));
+  await page.locator('section[aria-labelledby="group-requests"] tbody tr').first().waitFor();
+  await page.waitForSelector('section[aria-labelledby="group-requests"] td:has-text("Checking a source")');
+  const looked = page.locator('section[aria-labelledby="group-requests"] tbody tr', { hasText: 'example.org' });
+  await looked.waitFor();
+  assert.match(await looked.innerText(), /A page or picture[\s\S]*through Seymour’s relay[\s\S]*example\.org\/feed\/•••/);
+  assert.doesNotMatch(await page.locator('section[aria-labelledby="group-requests"]').innerText(), /secret|token/);
+  // Clear the log.
+  await page.locator('section[aria-labelledby="group-requests"] button', { hasText: 'Clear the log' }).click();
+  await page.waitForSelector('section[aria-labelledby="group-requests"]:has-text("Nothing yet.")');
+  assert.equal(await count(), 0);
+  // Off again: nothing more noted.
+  await page.locator('.fr-setrow', { hasText: 'Keep a log of what leaves this device' }).locator('input').uncheck();
+  await page.evaluate(() => fetch('/api/config').catch(() => null));
+  await page.waitForTimeout(800);
+  assert.equal(await count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));

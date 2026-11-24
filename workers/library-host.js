@@ -147,6 +147,7 @@ const OPS = {
   logDismiss: ({ problemId }) => ops?.logDismiss(problemId),
   logClose: ({ problemId }) => ops?.logClose(problemId),
   logPurge: ({ opts }) => ops?.logPurge(opts),
+  logClearRequests: () => ops?.logClearRequests(),
   logRecord: ({ record }) => ops?.logRecord(record),
   dump: ({ tables }) => ops?.dump(tables),
   // Sync (docs/sync.md): connect to the place the page just kept (with a passphrase, for a

@@ -109,14 +109,15 @@ export class Logbook {
   /* ---------------------------------------------------------------- requests */
 
   // One network request. Always remembered briefly in memory (for problem trails);
-  // written to Requests when the Debug level is recorded.
-  request({ url, purpose, via = 'Relay', status = null, failure = null, ms, bytes = null, feedId = null, itemId = null, note = null }) {
+  // written to Requests when the Debug level is recorded, or when the requests log in
+  // Settings, Privacy is on (keep; 0.18.2).
+  request({ url, purpose, via = 'Relay', status = null, failure = null, ms, bytes = null, feedId = null, itemId = null, note = null, keep = false }) {
     const at = this.now();
     const { host, path } = cleanAddress(url);
     const row = { at, purpose, via, host, path, status, failure, ms: Math.round(ms), bytes, feedId, itemId, note };
     this.recent.push(row);
     if (this.recent.length > RECENT_REQUESTS) this.recent.splice(0, this.recent.length - RECENT_REQUESTS);
-    if (!this.records('Debug')) return;
+    if (!keep && !this.records('Debug')) return;
     this.db.exec({
       sql: `INSERT INTO Requests (Timestamp, Purpose, Via, Host, Path, Status, Failure, Ms, Bytes, ${this.src}, ItemID, Note)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,

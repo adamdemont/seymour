@@ -67,6 +67,8 @@ export default {
   'frame.setting.access.longPress.800': 'Long',
   'frame.setting.privacy.recentSearches.label': 'Keep recent searches',
   'frame.setting.privacy.recentSearches.help': 'Shown under the empty search box, on this device only. Turned off, the ones kept are cleared.',
+  'frame.setting.privacy.requestsLog.label': 'Keep a log of what leaves this device',
+  'frame.setting.privacy.requestsLog.help': 'Every request to Seymour’s relay or another site, noted here: when, what for, the address (without anything after a ?, and with what looks like a key hidden), and how it went. The last 100 show below. Off unless you turn it on.',
   'frame.setting.panel.showCounts.label': 'Counts in the panel',
   'frame.setting.panel.showCounts.help': 'The gray numbers beside sections, categories, tags and sources.',
   'frame.setting.panel.collapsed.label': 'Panel collapsed to icons',
