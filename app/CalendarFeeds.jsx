@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { localDay } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { download } from './reading.js';
@@ -46,7 +47,7 @@ export function CalendarFeedsSheet() {
     setBusy(null);
   };
   const copy = async (/** @type {string} */ url) => { try { await navigator.clipboard.writeText(url); say(t('frame.cal.copied')); } catch { say(t('frame.cal.copyFailed')); } };
-  const fileOut = async () => download(`Seymour calendar ${new Date().toISOString().slice(0, 10)}.ics`, await oneOffFile(), 'text/calendar');
+  const fileOut = async () => download(`Seymour calendar ${localDay()}.ics`, await oneOffFile(), 'text/calendar');
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-cal-title" onClose={closed} onCancel={close}>
       <div class="fr-sheet__head">

@@ -1,5 +1,5 @@
-// How Seymour looks on this device (round 16; 12.3, 12.14): its theme, the size of its own
-// words, contrast, motion and larger controls, set as attributes on the page that
+// How Seymour looks on this device (round 16; 12.3, 12.14): its theme, accent and density,
+// the size of its own words, contrast, motion and larger controls, set as attributes on the page that
 // app/frame.css reads. Contrast and motion follow the device's own settings unless
 // Settings says More or Less. Run in an effect, so a change shows at once.
 
@@ -21,6 +21,10 @@ export function applyLooks() {
   if (contrast) root.dataset.contrast = 'more'; else delete root.dataset.contrast;
   if (pref('access.motion') === 'less' || lessMotion.matches) root.dataset.motion = 'less'; else delete root.dataset.motion;
   if (pref('access.largeControls') === true) root.dataset.controls = 'large'; else delete root.dataset.controls;
+  const accent = pref('appearance.accent');
+  if (accent && accent !== 'green') root.dataset.accent = String(accent); else delete root.dataset.accent;
+  const density = pref('appearance.density');
+  if (density === 'compact' || density === 'roomy') root.dataset.density = density; else delete root.dataset.density;
 }
 
 /** Whether things should move less now (for a scroll the page makes itself). */

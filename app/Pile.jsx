@@ -22,6 +22,7 @@ import { singleKeys } from './rows.js';
 /** An item's page. @param {{ section: string, key: string }} x */
 const pathOf = (x) => `/${x.section}/item/${encodeURIComponent(x.key)}`;
 const SECTION = /** @type {Record<string, string>} */ ({ articles: 'Articles', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' });
+const LOADED = 300; // cards loaded at once; the count and Mark the rest read cover the whole pile
 
 /** @typedef {{ key: string, did: 'read' | 'keep' | 'skip', was: { readAt: number | null, favoritedAt: number | null } }} Step */
 
@@ -36,6 +37,9 @@ function Pile({ section }) {
   const [order, setOrder] = useState(/** @type {'newest' | 'oldest'} */ ('newest'));
   // The pile as it was when opened (or reordered): reading it doesn't reshuffle it.
   const [list, setList] = useState(/** @type {any[] | null} */ (null));
+  // Past the 300 loaded at once, how many the whole pile holds (glitch hunt 2, November 24).
+  const [whole, setWhole] = useState(/** @type {number | null} */ (null));
+  const beyond = useRef(0); // marked read by Mark the rest read past the cards loaded
   // Where you are and what you did, kept in refs so two quick keys never act on the same
   // card or undo the same step; a render follows each change.
   const atRef = useRef(0);
@@ -45,15 +49,34 @@ function Pile({ section }) {
   const steps = stepsRef.current;
   const moveTo = (/** @type {number} */ n, /** @type {Step[]} */ next) => { atRef.current = n; stepsRef.current = next; render((r) => r + 1); };
   const [now] = useState(() => Date.now());
-  const words = /** @type {any[]} */ (useQuery('muted.active', { now: Math.floor(now / 3_600_000) * 3_600_000 }).result.value ?? []);
-  const mutes = useMemo(() => compileMutes(words), [words]);
+  const wordsQuery = useQuery('muted.active', { now: Math.floor(now / 3_600_000) * 3_600_000 });
+  const words = /** @type {any[] | undefined} */ (wordsQuery.result.value);
+  // Built once the muted words are in, so muted cards never show for a moment (or count).
+  const failed = Boolean(wordsQuery.error.value);
+  // Kept while the words are the same: asking again after each change mustn't start the pile over.
+  const same = words ? JSON.stringify(words) : failed ? '[]' : null;
+  const mutes = useMemo(() => (same == null ? null : compileMutes(JSON.parse(same))), [same]);
+  /** Every key still in the pile but those handled, muted words checking titles and authors. @param {string[]} handled */
+  const everything = async (handled) => {
+    const skip = new Set(handled);
+    const rows = /** @type {{ id: number, key: string, title: string | null, author: string | null }[]} */ (await library.query('pile.keys', { section: SECTION[section] }));
+    const muted = mutedFor(mutes ?? [], rows.map((r) => ({ id: r.id, section: SECTION[section], title: r.title ?? '', author: r.author, summary: null })));
+    return rows.filter((r) => !muted.has(r.id) && !skip.has(r.key)).map((r) => r.key);
+  };
   useEffect(() => {
+    if (!mutes) return;
     let alive = true;
-    library.query('pile.list', { section: SECTION[section], order }).then((rows) => {
+    library.query('pile.list', { section: SECTION[section], order, limit: LOADED }).then(async (rows) => {
       if (!alive) return;
       const all = /** @type {any[]} */ (rows);
       const muted = mutedFor(mutes, all.map((x) => ({ id: x.id, section: SECTION[section], title: x.title, author: x.author, summary: x.excerpt })));
+      const n = all.length < LOADED ? null : await everything([]).then((keys) => keys.length).catch(() => null);
+      if (!alive) return;
+      // Muted words read the first lines of the cards loaded, and only titles and authors past them.
+      const light = n == null ? 0 : mutedFor(mutes, all.map((x) => ({ id: x.id, section: SECTION[section], title: x.title ?? '', author: x.author, summary: null }))).size;
+      setWhole(n != null && n - (muted.size - light) > all.length - muted.size ? n - (muted.size - light) : null);
       setList(all.filter((x) => !muted.has(x.id)));
+      beyond.current = 0;
       moveTo(0, []);
     }).catch(() => setList([]));
     return () => { alive = false; };
@@ -62,7 +85,25 @@ function Pile({ section }) {
   const close = () => { pileOpen.value = null; };
   const x = list?.[at] ?? null;
   const total = list?.length ?? 0;
+  // The pile loads 300 at once; past that, the count and Mark the rest read are about all of it.
+  const size = whole ? Math.max(total, whole) : total;
+  const left = size - at;
   const done = Boolean(list) && at >= total;
+  // At the end of the cards loaded, with more in the pile: the next ones, after the last.
+  useEffect(() => {
+    if (!done || whole == null) return;
+    let alive = true;
+    const handled = new Set(stepsRef.current.map((st) => st.key));
+    library.query('pile.list', { section: SECTION[section], order, limit: LOADED + handled.size }).then((rows) => {
+      if (!alive) return;
+      const all = /** @type {any[]} */ (rows);
+      const muted = mutedFor(mutes ?? [], all.map((r) => ({ id: r.id, section: SECTION[section], title: r.title, author: r.author, summary: r.excerpt })));
+      const next = all.filter((r) => !muted.has(r.id) && !handled.has(r.key));
+      if (!next.length) { setWhole(null); return; }
+      setList((l) => [...(l ?? []), ...next]);
+    }).catch(() => setWhole(null));
+    return () => { alive = false; };
+  }, [done, whole != null]);
 
   const act = async (/** @type {'read' | 'keep' | 'skip'} */ did) => {
     const card = list?.[atRef.current];
@@ -84,27 +125,35 @@ function Pile({ section }) {
   };
   const open = () => { if (!x) return; close(); navigate(pathOf(x)); };
   const rest = async () => {
-    const keys = (list ?? []).slice(atRef.current).map((r) => r.key);
+    // Everything still unread in the pile, but what you skipped (which stays unread).
+    const keys = whole != null ? await everything(stepsRef.current.map((st) => st.key)) : (list ?? []).slice(atRef.current).map((r) => r.key);
     if (!keys.length) return;
-    moveTo(total, [...stepsRef.current, ...keys.map((key) => /** @type {Step} */ ({ key, did: 'read', was: { readAt: null, favoritedAt: null } }))]);
+    // Steps for the cards loaded (Undo goes back through them); the rest are counted.
+    const shown = new Set((list ?? []).slice(atRef.current).map((r) => r.key));
+    beyond.current += keys.filter((k) => !shown.has(k)).length;
+    setWhole(null);
+    moveTo(total, [...stepsRef.current, ...keys.filter((k) => shown.has(k)).map((key) => /** @type {Step} */ ({ key, did: 'read', was: { readAt: null, favoritedAt: null } }))]);
     await library.change(store.markRead(keys, Date.now()));
     say(t('frame.pile.restDone', { n: keys.length }), () => library.change(store.markRead(keys, null)), t('frame.undo'));
   };
 
-  // Keys, while the sheet is open.
+  // Keys, while the sheet is open: always this render's, as the card on screen is (an effect
+  // set up after the paint could still hold the last render's pile for a moment).
+  const onKey = useRef(/** @type {(e: KeyboardEvent) => void} */ (() => {}));
+  onKey.current = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || (e.key.length === 1 && !singleKeys())) return;
+    const k = e.key;
+    const run = k === 'ArrowRight' || k === 'd' ? () => act('read') : k === 'k' ? () => act('keep') : k === 'ArrowDown' || k === 's' ? () => act('skip')
+      : k === 'o' || (k === 'Enter' && !(/** @type {HTMLElement} */ (e.target)?.closest?.('button'))) ? open : k === 'z' || k === 'u' ? undo : null;
+    if (!run) return;
+    e.preventDefault();
+    run();
+  };
   useEffect(() => {
-    const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || (e.key.length === 1 && !singleKeys())) return;
-      const k = e.key;
-      const run = k === 'ArrowRight' || k === 'd' ? () => act('read') : k === 'k' ? () => act('keep') : k === 'ArrowDown' || k === 's' ? () => act('skip')
-        : k === 'o' || (k === 'Enter' && !(/** @type {HTMLElement} */ (e.target)?.closest?.('button'))) ? open : k === 'z' || k === 'u' ? undo : null;
-      if (!run) return;
-      e.preventDefault();
-      run();
-    };
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  });
+    const key = (/** @type {KeyboardEvent} */ e) => onKey.current(e);
+    addEventListener('keydown', key);
+    return () => removeEventListener('keydown', key);
+  }, []);
 
   // A card swiped on a touch screen: right reads it, left keeps it.
   const card = useRef(/** @type {HTMLElement | null} */ (null));
@@ -127,7 +176,7 @@ function Pile({ section }) {
   };
 
   const count = (/** @type {Step['did']} */ d) => steps.filter((s) => s.did === d).length;
-  const view = !list ? null : !total ? 'empty' : done ? 'done' : 'card';
+  const view = !list ? null : !total ? 'empty' : done ? (whole ? null : 'done') : 'card';
   const meta = x ? [x.sourceName, when(x.publishedAt, now), x.duration ? minutesWords(Math.round(x.duration / 60)) : x.words ? minutesWords(Math.max(1, Math.round(x.words / 230))) : '',
     x.replies != null ? t('frame.pile.replies', { n: x.replies }) : ''].filter(Boolean).join(' · ') : '';
   return (
@@ -141,7 +190,7 @@ function Pile({ section }) {
         {view === 'done' && (
           <div role="status">
             <p class="fr-sheet__lead">{t('frame.pile.done')}</p>
-            <p>{t('frame.pile.summary', { read: count('read'), kept: count('keep'), skipped: count('skip') })}</p>
+            <p>{t('frame.pile.summary', { read: count('read') + beyond.current, kept: count('keep'), skipped: count('skip') })}</p>
             <div class="fr-toolbar">
               <button type="button" class="fr-btn fr-btn--primary" onClick={close}>{t('frame.pile.close')}</button>
               {steps.length > 0 && <button type="button" class="fr-btn fr-btn--quiet" onClick={undo}>{t('frame.pile.undo')}</button>}
@@ -151,13 +200,13 @@ function Pile({ section }) {
         {view === 'card' && (
           <>
             <div class="fr-pile__top">
-              <span class="fr-pile__count" aria-live="polite">{t('frame.pile.at', { n: at + 1, of: total })}</span>
+              <span class="fr-pile__count" aria-live="polite">{t('frame.pile.at', { n: at + 1, of: size })}</span>
               <select class="fr-select" value={order} aria-label={t('frame.pile.order')} onChange={(e) => setOrder(/** @type {any} */ (/** @type {HTMLSelectElement} */ (e.currentTarget).value))}>
                 <option value="newest">{t('frame.pile.newest')}</option>
                 <option value="oldest">{t('frame.pile.oldest')}</option>
               </select>
             </div>
-            <div class="fr-pile__bar" aria-hidden="true"><i style={{ width: `${Math.round((at / total) * 100)}%` }} /></div>
+            <div class="fr-pile__bar" aria-hidden="true"><i style={{ width: `${Math.round((at / size) * 100)}%` }} /></div>
             {x && (
               <article class="fr-pile__card" ref={card} key={x.key} onTouchStart={onStart} onTouchMove={onMove} onTouchEnd={onEnd} aria-labelledby="fr-pile-item">
                 {x.imageUrl && (x.section === 'videos' || x.section === 'podcasts') && <img class={`fr-pile__art fr-pile__art--${x.section}`} src={x.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />}
@@ -174,7 +223,7 @@ function Pile({ section }) {
             <div class="fr-toolbar fr-pile__more">
               <button type="button" class="fr-btn fr-btn--quiet" onClick={open}><Icon name="ext" />{t('frame.pile.open')}</button>
               <button type="button" class="fr-btn fr-btn--quiet" disabled={!steps.length} onClick={undo}>{t('frame.pile.undo')}</button>
-              <button type="button" class="fr-btn fr-btn--quiet" onClick={rest}>{t('frame.pile.rest', { n: total - at })}</button>
+              <button type="button" class="fr-btn fr-btn--quiet" onClick={rest}>{t('frame.pile.rest', { n: left })}</button>
             </div>
             <p class="fr-hint">{t('frame.pile.keys')}</p>
           </>

@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
+import { localDay } from '@core/time.js';
 import { notesMarkdown } from '@core/saved-io.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
@@ -38,7 +39,7 @@ export function NotesScreen() {
   const out = () => {
     const chosen = picked.size ? rows.filter((m) => picked.has(m.key)) : rows;
     const md = notesMarkdown(chosen.map((m) => ({ ...m, link: new URL(momentPath(m), location.origin).href })));
-    download(`seymour-notes-${new Date().toISOString().slice(0, 10)}.md`, md, 'text/markdown');
+    download(`seymour-notes-${localDay()}.md`, md, 'text/markdown');
   };
   const sub = loaded ? t('frame.notes.sub', { n: shown }) : '';
   return (

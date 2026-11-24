@@ -6,6 +6,7 @@
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { t } from '@core/catalog.js';
+import { localDay } from '@core/time.js';
 import { details } from './tmdb.js';
 import { seasonAndNumber } from '@core/screen.js';
 
@@ -14,7 +15,7 @@ import { pref } from './prefs.js';
 import { say } from './toast.jsx';
 import { syncOccasions } from './occasions.js';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 
 /** TMDB's number for a source's PlatformID ("tv/7"). @param {string | null | undefined} platformId */
 export const tmdbNumber = (platformId) => Number(String(platformId ?? '').split('/')[1]) || null;

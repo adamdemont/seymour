@@ -295,6 +295,8 @@ export const done = (/** @type {string | string[]} */ keys, /** @type {number | 
 export const mute = (/** @type {string | string[]} */ keys, /** @type {number | null} */ at) => setItems(keys, { MutedAt: at });
 /** Where you are in an episode, a video or an article; coalesced, so one goes per sync. */
 export const progress = (/** @type {string} */ key, /** @type {number | null} */ value, /** @type {number} */ at) => setItems(key, { Progress: value, ProgressAt: at });
+/** Where you were, forgotten for many at once (Settings, Privacy, Clear; 12.12): read or played stays as it is. */
+export const forgetProgress = (/** @type {string[]} */ keys, /** @type {number} */ at) => setItems(keys, { Progress: null, ProgressAt: at });
 /** Filing by you, which comes before the source's. null = back to following the source. */
 export const fileItems = (/** @type {string | string[]} */ keys, /** @type {string | null} */ categoryKey) => setItems(keys, { CategoryID: categoryKey, FiledBy: categoryKey ? 'You' : null });
 /** Going, Maybe or No, with a note (7.2.2). */

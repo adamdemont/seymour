@@ -3,6 +3,7 @@
 // sources as OPML), and Backup (R14).
 
 import { t } from '@core/catalog.js';
+import { localDay } from '@core/time.js';
 import { useWords } from './words.js';
 import { library } from './library.js';
 import { download } from './reading.js';
@@ -21,7 +22,7 @@ function ImportExportHere() {
   const opml = async () => {
     const text = await library.call('opmlExport').catch(() => null);
     if (!text) { say(t('frame.imp.failed')); return; }
-    download(`seymour-sources-${new Date().toISOString().slice(0, 10)}.opml`, String(text), 'text/x-opml');
+    download(`seymour-sources-${localDay()}.opml`, String(text), 'text/x-opml');
   };
   return (
     <>

@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { when } from '@core/time.js';
+import { when, localDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href, navigate } from '../router.js';
@@ -132,7 +132,7 @@ export function WatchScreen() {
   const list = /** @type {any[]} */ (useQuery('screen.titles', { which: 'watchlist' }).result.value ?? []);
   const all = /** @type {any[]} */ (useQuery('screen.titles', { which: 'all' }).result.value ?? []);
   // The day, not the moment: parameters that change every render would ask again every render.
-  const day = new Date().toISOString().slice(0, 10);
+  const day = localDay();
   const coming = /** @type {any[]} */ (useQuery('screen.coming', { country: country(), today: day, now: Date.parse(day) }).result.value ?? []);
   const watched = /** @type {any[]} */ (useQuery('screen.watched', { limit: 100 }).result.value ?? []);
   useShowsKnown(shows);
@@ -215,7 +215,7 @@ function Season({ show, n, have, spoilers, nextKey, open }) {
   const mine = have.filter((e) => seasonAndNumber(e.videoId).season === n);
   const seen = mine.filter((e) => e.readAt).length;
   const unseen = mine.filter((e) => !e.readAt);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const eps = /** @type {any[]} */ (d?.episodes ?? mine.map((e) => ({ n: seasonAndNumber(e.videoId).episode, title: e.title })));
   const nextN = nextKey ? mine.find((e) => e.key === nextKey) : null;
   return (
@@ -335,7 +335,7 @@ function TitleActions({ x }) {
 /** A movie's or special's facts and where to watch. @param {{ d: any, name: string, poster: string | null, children: any }} props */
 function TitleBody({ d, name, poster, children }) {
   const kind = d?.special ? 'Special' : 'Movie';
-  const upcoming = Boolean(d?.releaseDay) && String(d?.releaseDay) > new Date().toISOString().slice(0, 10);
+  const upcoming = Boolean(d?.releaseDay) && String(d?.releaseDay) > localDay();
   return (
     <>
       <div class="fr-watch-head">
