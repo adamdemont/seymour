@@ -2265,6 +2265,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Link to…: what an entry can link to, matching the words typed (newest first), or the latest when nothing is typed.
+  // Settings, Privacy, Clear (12.12): what has a place kept in it, by section, to forget it
+  // (and put it back with Undo).
+  'privacy.progress': {
+    sql: `SELECT i.Key AS key, i.Progress AS progress FROM Items i
+      WHERE i.Progress > 0 AND i.Section IN (SELECT value FROM json_each(?1)) AND NOT i.InTrash`,
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.sections ?? [])],
+    shape: 'rows',
+  },
   'journal.pick': {
     sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section, i.PublishedAt AS at FROM Items i
           WHERE NOT i.InTrash AND (?1 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?1)) ORDER BY i.PublishedAt DESC LIMIT 8)
