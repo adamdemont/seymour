@@ -24,7 +24,7 @@ import { readZip } from '../core/zip.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.json': 'application/json', '.wasm': 'application/wasm' };
 const skip = engineReady() ? false : 'Chromium not found (set SEYMOUR_CHROMIUM)';
 /** Skipped in one engine, for a reason in the test setup there rather than in Seymour (the Engines job). @param {string} engine @param {string} why */
 const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engine})` : skip);
@@ -5441,6 +5441,46 @@ test('The weather on an event\'s page (7.2.8): off until turned on; then the for
   assert.equal(await page.locator('.fr-event-weather').count(), 0, 'online: no weather');
   assert.equal(site.located, 1);
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Events\' Map view (7.1.1): pins where events happen, an address found once and kept, online ones listed under the map; MapLibre under Seymour\'s own policy', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/events', { bypassCSP: false });
+  // OpenFreeMap's style, as a plain gray map (the tests reach no outside site).
+  await context.route('https://tiles.openfreemap.org/**', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+    body: JSON.stringify({ version: 8, sources: {}, layers: [{ id: 'land', type: 'background', paint: { 'background-color': '#e8e4da' } }] }) }));
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Downtown', address: 'https://downtown.example/events.ics', format: 'iCal', now: NOW });
+  const at = NOW + DAY;
+  const ev = (/** @type {string} */ id, /** @type {string} */ title, /** @type {any} */ details) => store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: id, title, publishedAt: NOW, details: { StartsAt: at, ...details } }, NOW);
+  const [pinned, found, online] = await Promise.all([
+    ev('m1', 'Star party', { Place: 'Ybor City', Latitude: 27.96, Longitude: -82.44 }),
+    ev('m2', 'Concert in the park', { Place: 'Curtis Hixon Park', Address: 'Tampa, FL' }),
+    ev('m3', 'Online talk', { OnlineURL: 'https://meet.example/talk' }),
+  ]);
+  await lib([...cal.changes, pinned.change, found.change, online.change]);
+  await page.evaluate(([keys, s]) => /** @type {any} */ (window).seymour.library.eventDates(keys.map((k) => ({ item: k, dates: [[s, s + 3600_000]] }))), [[pinned.key, found.key, online.key], at]);
+  site.located = 0;
+  await page.locator('[role="radio"][aria-label="Map"]').click();
+  await page.waitForSelector('.fr-event-map');
+  await page.waitForSelector('.fr-event-map .fr-hint:has-text("2 on the map")', { timeout: 20_000 }).catch(async (e) => { throw new Error(`${e.message}\n${JSON.stringify(await page.evaluate(() => ({ hint: document.querySelector('.fr-event-map')?.textContent?.slice(0, 300), html: document.querySelector('.fr-event-map')?.outerHTML.slice(0, 400) })))}\nerrors: ${errors.join(' | ').slice(0, 1500)}`); });
+  assert.match(await page.locator('.fr-event-map > .fr-hint').innerText(), /^2 on the map · 1 without a place$/);
+  assert.equal(site.located, 1, 'the address found once');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('events.item', { key: k }).then((r) => r?.lat === 27.95), found.key);
+  // The map drew (WebGL in this browser), with a pin for each placed event; a pin opens its card.
+  await page.waitForSelector('.fr-event-map__map canvas, .fr-event-map__none', { timeout: 20_000 }).catch(async (e) => { throw new Error(`${e.message}\n${JSON.stringify(await page.evaluate(() => document.querySelector('.fr-event-map')?.outerHTML.slice(0, 600)))}\nerrors: ${errors.join(' | ').slice(0, 2000)}`); });
+  const drew = await page.locator('.fr-event-map__map canvas').count();
+  if (drew) {
+    await page.waitForFunction(() => document.querySelectorAll('.fr-map-pin').length === 2);
+    await page.locator('.fr-map-pin[aria-label="Star party"]').click();
+    await page.waitForSelector('.maplibregl-popup a:has-text("Star party")');
+  } else {
+    await page.waitForSelector('.fr-event-map__none');
+  }
+  // Under the map, every event, placed ones first.
+  assert.deepEqual(await entries(page, '.fr-event-map .fr-rows__title'), ['Star party', 'Concert in the park', 'Online talk']);
+  assert.match(await page.locator('.fr-event-map .fr-rows__row', { hasText: 'Online talk' }).innerText(), /Online/);
+  assert.deepEqual(errors.filter((e) => !/WebGL|webgl/.test(e)), []);
   await context.close();
 });
 
