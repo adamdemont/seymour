@@ -172,6 +172,8 @@ export default {
   'frame.setting.events.quietHours.21-08': '9 PM to 8 AM',
   'frame.setting.events.ownZone.label': "Events: show an event's own time",
   'frame.setting.events.ownZone.help': "Beside yours, when it happens in another time zone.",
+  'frame.setting.events.weather.label': 'Events: the weather',
+  'frame.setting.events.weather.help': 'On an event’s page in the next nine days, the forecast for where it is, from MET Norway. Seymour’s relay asks for it with the place rounded to about a kilometer; an event whose calendar gives only an address is found on OpenStreetMap once.',
   'frame.setting.events.occasions.premieres.label': 'Events: premieres and streams',
   'frame.setting.events.occasions.premieres.help': 'Premieres and live streams coming up from the channels you follow in Videos, as events.',
   'frame.setting.events.occasions.anniversaries.label': 'Events: anniversaries of favorites',

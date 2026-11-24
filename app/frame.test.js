@@ -388,6 +388,19 @@ function serveDist() {
       res.end('<!doctype html><html><body><h1>Events</h1><a href="/__calendar.ics?branch=1">Subscribe in your calendar</a></body></html>');
       return;
     }
+    // Where an event is, and its weather (7.1.1, 7.2.8): Tampa, and a mild, partly cloudy fortnight.
+    if (url.pathname === '/api/svc/places/locate') {
+      site.located = (site.located ?? 0) + 1;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify((url.searchParams.get('q') ?? '').toLowerCase().includes('nowhere') ? { lat: null, lon: null, credit: null } : { lat: 27.95, lon: -82.46, credit: '© OpenStreetMap contributors' }));
+      return;
+    }
+    if (url.pathname === '/api/svc/weather') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      const start = Math.floor(Date.now() / 3600_000) * 3600_000;
+      res.end(JSON.stringify({ updated: start, credit: 'MET Norway (CC BY 4.0)', series: Array.from({ length: 240 }, (_, i) => ({ at: start + i * 3600_000, temp: 18, symbol: 'partlycloudy_day', rain: 0 })) }));
+      return;
+    }
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -5395,6 +5408,38 @@ test('Links among words look like links: About\'s Send feedback, What\'s new, He
   await link.waitFor();
   const looks = await link.evaluate((a) => { const s = getComputedStyle(a); const p = getComputedStyle(/** @type {Element} */ (a.parentElement)); return { underlined: s.textDecorationLine.includes('underline'), color: s.color !== p.color }; });
   assert.deepEqual(looks, { underlined: true, color: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('The weather on an event\'s page (7.2.8): off until turned on; then the forecast at its start, found from its address once and kept; none for an online event', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events', { bypassCSP: true });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Downtown', address: 'https://downtown.example/events.ics', format: 'iCal', now: NOW });
+  const at = NOW + DAY;
+  const park = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'w1', title: 'Concert in the park', publishedAt: NOW, details: { StartsAt: at, Place: 'Curtis Hixon Park', Address: 'Tampa, FL' } }, NOW);
+  const talk = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'w2', title: 'Online talk', publishedAt: NOW, details: { StartsAt: at, OnlineURL: 'https://meet.example/talk' } }, NOW);
+  await lib([...cal.changes, park.change, talk.change]);
+  await page.evaluate(([a, b, s]) => /** @type {any} */ (window).seymour.library.eventDates([{ item: a, dates: [[s, s + 3600_000]] }, { item: b, dates: [[s, s + 3600_000]] }]), [park.key, talk.key, at]);
+  const go = (/** @type {string} */ k) => page.evaluate(([key, s]) => { history.pushState(null, '', `/events/item/${encodeURIComponent(key)}?at=${s}`); dispatchEvent(new PopStateEvent('popstate')); }, [k, at]);
+  site.located = 0;
+  await go(park.key);
+  await page.waitForSelector('h1#fr-title:has-text("Concert in the park")');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.fr-event-weather').count(), 0, 'off by default');
+  assert.equal(site.located, 0, 'nothing asked while it\'s off');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('events.weather', true));
+  await page.waitForSelector('.fr-event-weather');
+  assert.equal(await page.locator('.fr-event-weather dd').innerText(), '64°F, partly cloudy\nForecast from MET Norway');
+  // Found once and kept with the event, for the map and other devices.
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('events.item', { key: k }).then((r) => r?.lat === 27.95 && r?.lon === -82.46), park.key);
+  assert.equal(site.located, 1);
+  assert.deepEqual(await axeFinds(page, 'an event with its weather'), []);
+  await go(talk.key);
+  await page.waitForSelector('h1#fr-title:has-text("Online talk")');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.fr-event-weather').count(), 0, 'online: no weather');
+  assert.equal(site.located, 1);
   assert.deepEqual(errors, []);
   await context.close();
 });
