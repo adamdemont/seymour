@@ -67,8 +67,11 @@ Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11).
   line keeps the quote and timestamp (10.7).
 - Most-listened episodes stay off until turned on, and are labeled as from the open index
   (10.5.1).
-- Listening stats show time this week and month, shows most listened, time saved and
-  streak (10.8).
+- Listening stats (the chart button on Podcasts) show time this week and month, episodes,
+  time saved by speed, streak, the shows listened to most this month and Recently played
+  (10.8). Time heard is how far into each episode you got, so it counts every device and
+  an episode marked played without listening counts nothing; time saved is at each show's
+  speed as it's set now.
 - Every right-click item in 10.9 works; drag onto Up next queues (10.9).
 
 ## Decided here
