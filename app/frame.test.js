@@ -6177,6 +6177,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   await page.waitForSelector('.fr-toast:has-text("Added “Replace the UPS battery”")');
+  assert.equal(await page.locator('.fr-toast').count(), 1, 'in one place only, the sheet that closed keeping none');
   await page.locator('.fr-toast button', { hasText: 'Open' }).click();
   await page.waitForSelector('.fr-task-page__title');
   const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));

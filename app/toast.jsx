@@ -6,7 +6,7 @@
 
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 
@@ -58,7 +58,9 @@ export function Toast() {
   shownIn.current = sheet;
   const box = useMemo(() => (sheet ? document.createElement('div') : null), [sheet]);
   const ready = useRef(false);
-  useEffect(() => {
+  // In step with the render (layout effects), so the note never shows in two places at once
+  // while a sheet closes: a plain effect waits a frame to take the old one away.
+  useLayoutEffect(() => {
     if (!sheet || !box) return undefined;
     if (!sheet.isConnected) { looked((x) => x + 1); return undefined; }
     box.className = 'fr-toast-wrap fr-toast-wrap--sheet';
@@ -70,7 +72,7 @@ export function Toast() {
     const frame = requestAnimationFrame(() => { ready.current = true; if (note.value) render(<Line n={note.value} />, box); });
     return () => { cancelAnimationFrame(frame); render(null, box); box.remove(); };
   }, [box]);
-  useEffect(() => { if (box && ready.current) render(n ? <Line n={n} /> : null, box); });
+  useLayoutEffect(() => { if (box && ready.current) render(n ? <Line n={n} /> : null, box); });
   return (
     <div class="fr-toast-wrap" role="status" aria-live="polite">
       {n && !sheet && <Line n={n} />}
