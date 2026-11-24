@@ -23,6 +23,7 @@ import { offerDone } from './favorites.jsx';
 import { keptAudio } from './offline.js';
 import { say } from './toast.jsx';
 import { jump, learn, landing, skipsOf, LEAST, RUN_MS } from './ad-skip.js';
+import { remembering } from './history-pause.js';
 
 /** @typedef {{ key: string, section: string, title: string, sourceName: string | null, sourceKey: string | null, imageUrl: string | null, audioUrl: string, duration: number | null, progress: number | null, progressAt: number | null, readAt: number | null, sourceOptions: string | null, chaptersUrl: string | null, transcriptUrl: string | null, transcript: string | null }} Playing */
 /** @typedef {{ at: number, title: string, url: string | null, image: string | null }} Chapter */
@@ -187,14 +188,14 @@ function save(now) {
   if (!now && Date.now() - savedAt < SAVE_EVERY) return;
   savedAt = Date.now();
   lastSaved = at;
-  library.change(store.progress(p.key, at, Date.now())).catch(() => {});
+  if (remembering()) library.change(store.progress(p.key, at, Date.now())).catch(() => {});
 }
 
 function played() {
   const p = current.value;
   if (!p || markedPlayed) return;
   markedPlayed = true;
-  library.change(store.markRead(p.key, Date.now())).catch(() => {});
+  if (remembering()) library.change(store.markRead(p.key, Date.now())).catch(() => {});
 }
 
 /** Loads an item and plays it; one already loaded plays or pauses. @param {string} key */

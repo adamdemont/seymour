@@ -27,6 +27,7 @@ import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.j
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
+import { remembering } from '../history-pause.js';
 
 /** When an article arrived in the library (New since you were last here). @param {any} a */
 const arrived = (a) => a.fetchedAt;
@@ -307,7 +308,7 @@ function useReadWhenPast(ref, rows, on) {
     if (!on || !box || !main || typeof IntersectionObserver !== 'function') return undefined;
     /** @type {Set<string>} */ const due = new Set();
     let timer = 0;
-    const flush = () => { timer = 0; const keys = [...due]; due.clear(); if (keys.length) { keys.forEach(noteOpened); library.change(store.markRead(keys, Date.now())); } };
+    const flush = () => { timer = 0; const keys = [...due]; due.clear(); if (keys.length && remembering()) { keys.forEach(noteOpened); library.change(store.markRead(keys, Date.now())); } };
     // An article whose bottom has gone up past the top of the screen was scrolled past.
     const seen = new IntersectionObserver((entries) => {
       for (const e of entries) {

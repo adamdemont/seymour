@@ -29,6 +29,7 @@ import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { connectedNetworks, actOn, ACTS, SocialRefused } from '../social-accounts.js';
 import { PostBadges, Counts, Pictures, Poll, LinkCard, Quoted, Warned, keepPost, accountPath } from './Social.jsx';
+import { remembering } from '../history-pause.js';
 
 const hashtagsOf = (/** @type {any} */ x) => { try { return /** @type {string[]} */ (JSON.parse(x.hashtags ?? '[]')) ?? []; } catch { return []; } };
 const out = { target: '_blank', rel: 'noopener noreferrer', referrerPolicy: /** @type {const} */ ('no-referrer') };
@@ -103,7 +104,7 @@ export function PostScreen() {
   useEffect(() => { connectedNetworks().then(setNets).catch(() => 0); }, []);
 
   // Opening a post reads it; it stays in the list it came from under Unread.
-  useEffect(() => { if (x?.key) { keepPost(x.key); if (!x.readAt) library.change(store.markRead(x.key, Date.now())); } }, [x?.key]);
+  useEffect(() => { if (x?.key) { keepPost(x.key); if (!x.readAt && remembering()) library.change(store.markRead(x.key, Date.now())); } }, [x?.key]);
   useEffect(() => {
     if (!x?.key) return undefined;
     let gone = false;

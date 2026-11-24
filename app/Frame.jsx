@@ -8,7 +8,7 @@ import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
 import { library, useQuery, queryTrouble } from './library.js';
-import { pref } from './prefs.js';
+import { pref, setPref } from './prefs.js';
 import { route, href } from './router.js';
 import { TAB_BAR, BY_ID } from './sections.js';
 import { lazyScreen } from './lazy.js';
@@ -301,6 +301,15 @@ function AppNotice() {
       <div class="fr-appnote fr-appnote--off" role="status">
         <Icon name="warn" /><span>{t('frame.app.storageLow', { n: Math.round(full * 100) })}</span>
         <a class="fr-btn" href={href('/settings/storage')}>{t('frame.app.storageLook')}</a>
+      </div>
+    );
+  }
+  // Pausing history (0.19; Settings, Privacy): said on every screen while it's on, with Resume.
+  if (pref('privacy.pauseHistory')) {
+    return (
+      <div class="fr-appnote" role="status">
+        <Icon name="pause" /><span>{t('frame.app.historyPaused')}</span>
+        <button type="button" class="fr-btn" onClick={() => setPref('privacy.pauseHistory', false)}>{t('frame.app.historyResume')}</button>
       </div>
     );
   }

@@ -7345,6 +7345,31 @@ test('Private categories (0.19): one chosen in Settings, Privacy, and the ones u
   await context.close();
 });
 
+test('Pausing history (0.19): while it’s on, an article opened isn’t marked read; every screen says so, with Resume; resumed, opening marks it again', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.locator('.fr-setrow:has-text("Pause history") input[role="switch"]').check();
+  const note = page.locator('.fr-appnote', { hasText: 'History is paused' });
+  await note.waitFor();
+  const go = (/** @type {string} */ to) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, to);
+  const readAt = (/** @type {string} */ k) => page.evaluate((key) => /** @type {any} */ (window).seymour.library.query('articles.item', { key }).then((/** @type {any} */ r) => r?.readAt ?? null), k);
+  await go(`/articles/item/${encodeURIComponent(seed.keys.a1)}`);
+  await page.waitForSelector('h1:has-text("Seeing the Ring Nebula")');
+  await note.waitFor();
+  await page.waitForTimeout(1200);
+  assert.equal(await readAt(seed.keys.a1), null, 'opened, not marked read');
+  // Resume: the note goes, and opening marks read again.
+  await note.locator('button', { hasText: 'Resume' }).click();
+  await note.waitFor({ state: 'detached' });
+  await go(`/articles/item/${encodeURIComponent(seed.keys.a2)}`);
+  await page.waitForSelector('h1:has-text("Choosing an eyepiece")');
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }).then((/** @type {any} */ r) => Boolean(r?.readAt)), seed.keys.a2);
+  assert.equal(await readAt(seed.keys.a1), null);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when Seymour opens, the app behind out of reach; a wrong one refused; Lock now, and away longer than chosen; off again with the passcode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
   const card = page.locator('.fr-setcard:has-text("Lock Seymour")');

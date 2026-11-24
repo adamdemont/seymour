@@ -24,6 +24,7 @@ import { askToNotify } from '../event-reminders.js';
 import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-export.js';
 import { WeatherLine } from '../WeatherLine.jsx';
 import { inPerson } from '../place-words.js';
+import { remembering } from '../history-pause.js';
 
 /** Reminder choices, as minutes before it starts; -1 = none. */
 export const REMIND = [-1, 0, 15, 60, 1440];
@@ -62,7 +63,7 @@ export function EventScreen() {
   const [mapShown, setMapShown] = useState(() => pref('events.map') === 'always');
   useEffect(() => { setMapShown(pref('events.map') === 'always'); }, [key]);
   // Opening it is seeing it: a change Needs attention listed is taken as seen.
-  useEffect(() => { if (e && !e.inTrash && (!e.readAt || (e.changedAt && e.readAt < e.changedAt))) library.change(store.markRead(e.key, Date.now())); }, [e?.key, e?.changedAt]);
+  useEffect(() => { if (e && !e.inTrash && remembering() && (!e.readAt || (e.changedAt && e.readAt < e.changedAt))) library.change(store.markRead(e.key, Date.now())); }, [e?.key, e?.changedAt]);
 
   if (e === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (e === null || e.inTrash || !date) {

@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Pause history (November 24, 2026)
+
+- **Pause history** (Settings, Privacy): while it's on, what you open isn't marked read,
+  played or watched by itself, and where you stop isn't kept, so none of it counts in
+  your stats. Marking things yourself still works. Every screen says it's paused, with
+  **Resume**. It's for this device only.
+
 ## Private categories (November 24, 2026)
 
 - **Private categories** (Settings, Privacy): choose categories whose things stay off

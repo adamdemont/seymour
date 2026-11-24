@@ -166,6 +166,8 @@ export default {
   'frame.setting.access.longPress.350': 'Short',
   'frame.setting.access.longPress.500': 'Standard',
   'frame.setting.access.longPress.800': 'Long',
+  'frame.setting.privacy.pauseHistory.label': 'Pause history',
+  'frame.setting.privacy.pauseHistory.help': 'While it’s on, what you open isn’t marked read, played, watched or seen by itself, and where you stop in an article, an episode or a video isn’t kept, so none of it counts in your stats. Marking things yourself still works. Seymour says it’s paused at the top of every screen, with Resume. On this device.',
   'frame.setting.privacy.recentSearches.label': 'Keep recent searches',
   'frame.setting.privacy.recentSearches.help': 'Shown under the empty search box, on this device only. Turned off, the ones kept are cleared.',
   'frame.setting.privacy.requestsLog.label': 'Keep a log of what leaves this device',

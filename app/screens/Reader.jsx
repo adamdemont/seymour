@@ -33,6 +33,7 @@ import { AaPanel } from '../ReadingLook.jsx';
 import { stepSize } from '../reading-look.js';
 import { singleKeys } from '../rows.js';
 import { readerTheme } from '../reading-look.js';
+import { remembering } from '../history-pause.js';
 
 /** Below this many words, what a feed sent is taken for a summary. */
 const SHORT = 300;
@@ -102,7 +103,7 @@ function Body({ a, html, onDepth, scroller, textRef: ref }) {
     const save = () => {
       if (latest === saved || (Math.abs(latest - saved) < 10 && latest !== 1000)) return;
       saved = latest;
-      library.change(store.progress(a.key, latest, Date.now()));
+      if (remembering()) library.change(store.progress(a.key, latest, Date.now()));
     };
     const onScroll = () => { latest = depth(main, text); onDepth(latest); };
     onScroll();
@@ -189,14 +190,14 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
     noteOpened(a.key);
     // Read as the Reading setting says: when opened (the usual), at the end, or by hand.
     // The same story from another source is read with it (Also in, 6.4).
-    if (pref('reading.markRead') === 'open') markReadNow(a);
+    if (pref('reading.markRead') === 'open' && remembering()) markReadNow(a);
     if (wantsWhole(a) && !tried.has(a.key)) fetchWhole();
   }, [a?.key]);
 
   // Reading on to the end counts, when that's the setting.
   const onDepth = (/** @type {number} */ n) => {
     setShown(n);
-    if (n >= 980 && a && endRead.current !== a.key && pref('reading.markRead') === 'end') { endRead.current = a.key; markReadNow(a); }
+    if (n >= 980 && a && endRead.current !== a.key && pref('reading.markRead') === 'end' && remembering()) { endRead.current = a.key; markReadNow(a); }
     // A favorite read to the end: Done? (once; Settings, Sections, Saved).
     if (n >= 980 && a?.favoritedAt && !a.doneAt) offerDone(a.key);
   };

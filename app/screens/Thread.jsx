@@ -22,6 +22,7 @@ import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx'
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { ThreadSummary } from '../ThreadSummary.jsx';
+import { remembering } from '../history-pause.js';
 
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: any, position?: number }} Shown */
 
@@ -97,7 +98,7 @@ export function ThreadScreen() {
     const el = end.current;
     if (!el || !x || reading || typeof IntersectionObserver === 'undefined') return undefined;
     const unread = !x.readAt || (x.replies ?? 0) > (x.repliesRead ?? 0);
-    if (!unread || x.mutedAt) return undefined;
+    if (!unread || x.mutedAt || !remembering()) return undefined;
     // Read on opening, when Settings says so.
     if (pref('forums.markRead') === 'open') {
       library.change(store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()));
