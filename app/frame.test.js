@@ -7333,7 +7333,15 @@ test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when
   await page.waitForSelector('#fr-lock', { state: 'detached' });
   assert.equal(await page.locator('#app').getAttribute('inert'), null);
   await page.waitForFunction(() => document.title !== 'Seymour');
-  // Lock now. Esc doesn't take the lock screen away.
+  // Lock now, from Go anywhere too. Esc doesn't take the lock screen away.
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('lock seymour');
+  await page.locator('dialog.fr-go[open] [role="option"]', { hasText: 'Lock Seymour now' }).waitFor();
+  await page.keyboard.press('Enter');
+  await lockScreen.waitFor();
+  await lockScreen.locator('input').fill('2468');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#fr-lock', { state: 'detached' });
   await card.locator('button', { hasText: 'Lock now' }).click();
   await lockScreen.waitFor();
   await page.keyboard.press('Escape');
