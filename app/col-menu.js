@@ -65,17 +65,27 @@ const DRAG = 'text/x-seymour-column';
  */
 export function colHead({ id, prefKey, sort }) {
   const movable = Boolean(prefKey);
+  /** @param {HTMLElement} th @param {number} [x] @param {number} [y] */
+  const show = (th, x, y) => {
+    const r = th.getBoundingClientRect();
+    colMenu.value = { x: x ?? r.left, y: y ?? r.bottom, label: th.textContent?.trim() ?? '', id, prefKey, sort };
+  };
   return {
     'data-col': id,
     /** @param {MouseEvent} e */
     onContextMenu: (e) => {
       if (e.shiftKey) return; // Shift+right-click keeps the browser's own menu
       e.preventDefault();
-      const th = /** @type {HTMLElement} */ (e.currentTarget);
-      const r = th.getBoundingClientRect();
       // From the keyboard's menu key the point is 0, 0: under the header instead.
       const keyboard = e.clientX === 0 && e.clientY === 0;
-      colMenu.value = { x: keyboard ? r.left : e.clientX, y: keyboard ? r.bottom : e.clientY, label: th.textContent?.trim() ?? '', id, prefKey, sort };
+      show(/** @type {HTMLElement} */ (e.currentTarget), keyboard ? undefined : e.clientX, keyboard ? undefined : e.clientY);
+    },
+    // The menu key and Shift+F10 themselves, for browsers that don't turn them into a contextmenu event (Firefox, some keyboards).
+    /** @param {KeyboardEvent} e */
+    onKeyDown: (e) => {
+      if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey)) return;
+      e.preventDefault();
+      show(/** @type {HTMLElement} */ (e.currentTarget));
     },
     ...(movable ? {
       draggable: true,
