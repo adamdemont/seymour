@@ -12,6 +12,7 @@ to them is reviewed like any other.
 | [`themes.py`](themes.py) | The source: each theme's grounds and text colors, the accent, and the colors of the six section types (Articles, Social, Forums, Podcasts, Videos and Events) |
 | [`build_tokens.py`](build_tokens.py) | Works out every tone that has to change to stay legible, writes `tokens.json`, and fails if any pair falls short |
 | [`colorlib.py`](colorlib.py) | Contrast, OKLCH and the tone step: the nearest tone of a color's own hue that clears a floor |
+| [`accents.py`](accents.py) | The accents people can choose (blue, purple, rose, orange, teal), toned for every theme by the same rules as the green; writes `accents.json` |
 | [`usercolors.py`](usercolors.py) | The same tone step for colors people choose (categories, tags, log levels) |
 | [`tokens.test.js`](tokens.test.js) | Part of `npm test`: checks the floors in `tokens.json` in every theme |
 

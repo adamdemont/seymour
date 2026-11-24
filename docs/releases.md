@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Your accent color, and how close rows sit (November 24, 2026)
+
+- **Accent color** in Settings, Appearance: green, blue, purple, rose, orange or teal.
+  Each is toned for every theme, light, dark and High contrast, so buttons, links and
+  switches stay as easy to read as the green. It follows you to your other devices.
+- **Density** in Settings, Appearance: Compact, Standard or Roomy rows in tables and
+  lists, on this device.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
