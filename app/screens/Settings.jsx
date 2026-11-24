@@ -4,8 +4,9 @@
 // on this device say so. Following, Needs attention, the Trash and Bring your stuff are
 // screens of their own, linked under the groups.
 
+import { OutsideServices } from '../OutsideServices.jsx';
 import { useState, useEffect } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { useWords } from '../words.js';
 import { feedbackHref, installed, versionWords } from '@core/feedback.js';
 import { pref, setPref } from '../prefs.js';
@@ -190,7 +191,7 @@ function SettingsScreenHere() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <LinkSites />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
@@ -214,7 +215,7 @@ function SettingsScreenHere() {
               <input type="search" value={q} placeholder={t('frame.settings.search')} aria-label={t('frame.settings.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             </label>
             <button type="button" class={`fr-btn ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
-              {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{moved.length.toLocaleString()}</span>}
+              {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{num(moved.length)}</span>}
             </button>
           </>
         )} />

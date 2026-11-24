@@ -4,7 +4,7 @@
 
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { weekdayName } from '@core/time.js';
 import { useQuery } from './library.js';
 import { minutesWords } from './tasks.js';
@@ -28,7 +28,7 @@ function Stats() {
         {[7, 30].map((n) => <button key={n} type="button" role="radio" aria-checked={days === n} onClick={() => setDays(n)}>{t('frame.taskStats.days', { n })}</button>)}
       </div>
       <dl class="fr-stats">
-        <div class="fr-stat"><dt>{t('frame.taskStats.done')}</dt><dd>{s.done.toLocaleString()}</dd></div>
+        <div class="fr-stat"><dt>{t('frame.taskStats.done')}</dt><dd>{num(s.done)}</dd></div>
         <div class="fr-stat"><dt>{t('frame.taskStats.onTime')}</dt><dd>{s.due ? `${Math.round((s.onTime / s.due) * 100)}%` : '–'}</dd></div>
         <div class="fr-stat"><dt>{t('frame.taskStats.logged')}</dt><dd>{s.minutes ? minutesWords(s.minutes) : '–'}</dd></div>
         <div class="fr-stat"><dt>{t('frame.taskStats.fromPosts')}</dt><dd>{t('frame.taskStats.fromOf', { n: s.fromPosts, of: s.done })}</dd></div>

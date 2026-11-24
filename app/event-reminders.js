@@ -12,6 +12,7 @@ import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
 import { inQuietHours } from './events.js';
 import * as store from '@db/v2/store.js';
+import { notice } from './notify-log.js';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -62,7 +63,7 @@ async function check() {
     say(text, () => library.query('tasks.item', { key }).then((x) => { const v = /** @type {any} */ (x); if (v) library.change(store.editTask(key, { dueAt: Math.max(Date.now(), v.dueAt) + HOUR, dueHasTime: true, ...(v.snoozedFrom == null ? { snoozedFrom: v.dueAt } : {}) })); }),
       t('frame.tasks.snoozeHour'));
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try { new Notification(t('frame.section.tasks'), { body: text, tag: r.id }); } catch { /* the notice on the page is enough */ }
+      try { notice(t('frame.section.tasks'), { body: text, tag: r.id }, '/tasks'); } catch { /* the notice on the page is enough */ }
     }
   }
   if (!due.length) { if (taskDue.length) await setPref('events.reminded', shown); return; }
@@ -71,7 +72,7 @@ async function check() {
     const text = r.startsAt <= now ? t('frame.event.reminderNow', { title: r.title }) : t('frame.event.reminderAt', { title: r.title, time: timeOfDay(r.startsAt) });
     say(text);
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try { new Notification(t('frame.section.events'), { body: text, tag: r.id }); } catch { /* not allowed here: the notice on the page is enough */ }
+      try { notice(t('frame.section.events'), { body: text, tag: r.id }, '/events'); } catch { /* not allowed here: the notice on the page is enough */ }
     }
   }
   // Only the last few days are kept.

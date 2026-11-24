@@ -4,6 +4,24 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## How dates read, recent notifications and what Seymour reaches (November 24, 2026)
+
+- **Dates and times your way** (Settings, General): as in the United States, or as this
+  device's region writes them; a 12- or 24-hour clock; and the day before the month, or
+  the year first. Every date and time in Seymour follows at once. The week starts on the
+  day Tasks' setting says in Events' calendar too.
+- **Recent notifications** (Settings, Notifications): what this device showed lately,
+  newest first, each opening what it was about, with Clear the list. And **With a
+  sound**: notifications can come silently.
+- **What else Seymour reaches** (Settings, Connections): the relay, the podcast index,
+  YouTube, TMDB, OpenStreetMap, the maps, the weather, SponsorBlock, and the browser's own
+  translator, each with what it's for and when it's asked, and on or off where a setting
+  decides.
+- **A show's speed** says what it inherits ("Default (1.2×, from Settings, Playback)"),
+  with Reset to default once one is chosen.
+- **Accessibility:** a thick focus ring always, wherever the keyboard is, and transcripts
+  first in the full player.
+
 ## What syncs, as switches (November 24, 2026)
 
 - **Choose what this device syncs** (Settings, Sync and devices, on this device): your

@@ -228,10 +228,11 @@ export function SourceScreen() {
             <label class="fr-setrow">
               <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.speed')}</span><span class="fr-setrow__help">{t('frame.source.speedHelp')}</span></span>
               <select class="fr-select" value={String(options.speed ?? '')} onChange={(e) => change(store.editSource(s.key, { options: { ...options, speed: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || undefined } }))}>
-                <option value="">{t('frame.source.speed.default')}</option>
+                <option value="">{t('frame.source.speed.defaultIs', { n: Number(pref('playback.speed')) || 1 })}</option>
                 {SPEEDS.map((x) => <option key={x} value={String(x)}>{t('frame.player.times', { n: x })}</option>)}
               </select>
             </label>
+            {options.speed ? <button type="button" class="fr-link fr-source__reset" onClick={() => change(store.editSource(s.key, { options: { ...options, speed: undefined } }))}>{t('frame.source.speed.reset')}</button> : null}
             {(/** @type {const} */ (['skipIntro', 'skipOutro'])).map((k) => (
               <label key={k} class="fr-setrow">
                 <span class="fr-setrow__text"><span class="fr-setrow__label">{t(`frame.source.${k}`)}</span><span class="fr-setrow__help">{t('frame.source.skipHelp2')}</span></span>

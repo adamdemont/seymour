@@ -53,19 +53,19 @@ Nothing from the audit's first two looks. The Settings rows the third look found
 
 The second look found settings missing in Podcasts and Videos, so every row of group 12 was
 checked again, phrase by phrase, against the settings list (app/settings-list.js) and the
-catalog. These promises aren't in the app yet. None needs Adam; the proposals are the next
-round's.
+catalog. These promises weren't in the app. None needs Adam; each is built or reworded now,
+except Storage's clean-up, which is next.
 
-| Row | Not built yet | Proposed |
+| Row | Not built yet | Done |
 | --- | --- | --- |
-| 12.1 | A show's or source's own setting saying Default (1.0×) when it's inherited, with Reset to default and Where this applies | Build: small |
-| 12.2 | Language; date and time format; catch-up rules per section | Date and time format (12 or 24 hours, the date's order): build, medium. Language: reword to "English for now", since there's one catalog. Catch-up rules: reword to what's there (Mark all read, Articles' older than, Forums' quiet after) |
-| 12.5 | A captions language fallback order (one language is chosen, #323) | Reword to "captions language" |
-| 12.7 | Each kind of notification on or off and how (badge, notification or the digest); a log of recent notifications | Build: medium (the kinds) and small (the log, on the device) |
-| 12.8 | Weather, maps and on-device translation listed in Connections with what each is for; granted scopes with Reduce | Build the list: small. Reduce where an API allows: with each connection |
-| 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Build: medium. Thumbnails aren't kept (they load from their sites), so that one is reworded |
-| 12.12 | Optional anonymous crash reports | Reword to "no crash reports": there's no server to send them to |
-| 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Focus ring and transcript-first: build, small. Captions size: YouTube's player styles its own, so it's for transcripts only. Tap target size is Large controls, already there; screen-reader hints get their own pass with TalkBack |
+| 12.1 | A show's or source's own setting saying Default (1.0×) when it's inherited, with Reset to default and Where this applies | Built: a show's speed says what it inherits, with Reset to default (#328) |
+| 12.2 | Language; date and time format; catch-up rules per section | Built: date and time format, as in the US or the device's region, a 12- or 24-hour clock, the date's order, the week's first day shared with Events (#328). Reworded: English for now; catch-up rules dropped, since Mark all read, Articles' older than and Forums' quiet after are the sections' own |
+| 12.5 | A captions language fallback order (one language is chosen, #323) | Reworded to "captions language" |
+| 12.7 | Each kind of notification on or off and how (badge, notification or the digest); a log of recent notifications | Built: recent notifications on the device, with Clear, and With a sound (#328). Reworded to what's there: per source, each section's defaults, the digest, the badge |
+| 12.8 | Weather, maps and on-device translation listed in Connections with what each is for; granted scopes with Reduce | Built: What else Seymour reaches, in Connections (#328). Reworded: the accounts that exist (Mastodon, Bluesky); scopes are already the fewest each asks |
+| 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Next. Thumbnails and video aren't kept (they load from their sites), so those are taken out |
+| 12.12 | Optional anonymous crash reports | Reworded to "no crash reports": there's no server to send them to |
+| 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Built: the focus ring always, transcripts first (#328). Reworded: tap targets are Large controls; captions are styled by the video's player; screen readers' own hints setting |
 
 ## Decided November 24
 

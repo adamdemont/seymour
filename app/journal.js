@@ -2,7 +2,7 @@
 // time zone), their names, an entry's title when it has none, where a link goes, and a
 // new entry or Write about this, each opening the entry.
 
-import { t } from '@core/catalog.js';
+import { t, getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { navigate } from './router.js';
@@ -17,7 +17,7 @@ export const today = () => ymd(Date.now());
 export function dayWords(day) {
   const [y, m, d] = day.split('-').map(Number);
   const same = y === new Date().getFullYear();
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', ...(same ? {} : { year: 'numeric' }) });
+  return new Date(y, m - 1, d).toLocaleDateString(getFormatLocale(), { weekday: 'long', month: 'long', day: 'numeric', ...(same ? {} : { year: 'numeric' }) });
 }
 
 /** An entry's name: its title, else its first line that isn't a quote, else Untitled. @param {{ title?: string | null, excerpt?: string | null, body?: string | null }} e */

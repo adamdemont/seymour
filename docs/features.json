@@ -2102,7 +2102,7 @@
   {
     "id": "12.2",
     "name": "General",
-    "description": "Opening screen; language; date and time format; week starts on; undo duration (Undo instead of confirmations); refresh schedule; catch-up rules per section; badge rules (counts on the app icon and which sections count); Bring your stuff again",
+    "description": "Opening screen; date and time format (as in the US or as this device's region writes them, a 12- or 24-hour clock, the date's order); week starts on (with Tasks' settings); undo duration (Undo instead of confirmations); refresh schedule; badge rules (counts on the app icon and which sections count); Bring your stuff again. In English for now, so a language choice comes with a second language",
     "release": "v1",
     "group": true
   },
@@ -2130,7 +2130,7 @@
   {
     "id": "12.5",
     "name": "Playback",
-    "description": "Default speed, skip intervals, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, downloads on Wi-Fi only, captions language fallback order (skip silence and volume boost are Later, 10.12)",
+    "description": "Default speed, skip intervals, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, downloads on Wi-Fi only, captions language (with Videos' settings) (skip silence and volume boost are Later, 10.12)",
     "release": "v1",
     "group": true
   },
@@ -2144,14 +2144,14 @@
   {
     "id": "12.7",
     "name": "Notifications",
-    "description": "One center listing everything Seymour could send, grouped by section, each on or off and how (badge, system notification, or the daily digest); per-source notifications listed here with one switch each; urgent now and the rest in a digest at a time you pick; quiet hours shared with Events; sounds; permission status; a log of recent notifications. Nothing on by default except reminders you set",
+    "description": "Notifications per source, listed here with each opening its page, and each section's own defaults (Podcasts' new episodes, Videos' streams and premieres); as they arrive or once a day at a time you pick; quiet hours shared with Events; the app icon's count; with a sound or silent; permission status; a log of recent notifications. Nothing on by default except reminders you set",
     "release": "v1",
     "group": true
   },
   {
     "id": "12.8",
     "name": "Connections",
-    "description": "Everything that talks to the outside, each with what it is for, status, granted scopes (with Reduce where the API allows) and Disconnect: the relay, Mastodon, Bluesky, Twitch, your Instagram or Facebook Page, an X key, bridges you host, the open podcast index, SponsorBlock, weather, location, translation on device; What leaves your device; the optional requests log",
+    "description": "Everything that talks to the outside, each with what it is for, when it's asked and its status: your accounts (Mastodon, Bluesky) with Disconnect, the relay, the open podcast index, YouTube, TMDB, OpenStreetMap, OpenFreeMap, MET Norway, SponsorBlock, translation and summaries on the device, bridges you host; What leaves your device; the optional requests log. Your Instagram or Facebook Page after Meta's review, after v1",
     "release": "v1",
     "group": true
   },
@@ -2172,7 +2172,7 @@
   {
     "id": "12.10",
     "name": "Storage",
-    "description": "Total by kind (article text, images, audio, video, transcripts index, thumbnails, the library) and by section and source; Keep offline rules; keep newest N downloaded per section as a ceiling; auto-clean (downloads of finished items after a day, a week or never; thumbnails older than a month); low-space behavior; Clear thumbnails, Clear transcripts index, Clear everything downloaded except favorites; a warning threshold",
+    "description": "Total by kind (article text, images, audio, the library) and by section and source; Keep offline rules; keep newest N downloaded per section as a ceiling; auto-clean (downloads of finished items after a day, a week or never); low-space behavior; Clear the transcripts index, Clear everything downloaded except favorites; a warning threshold",
     "release": "v1",
     "group": true
   },
@@ -2193,7 +2193,7 @@
   {
     "id": "12.12",
     "name": "Privacy",
-    "description": "Where things live; what the relay sees; recent searches switch; no telemetry; optional anonymous crash reports, off; Clear history per kind (searches, playback, watched, reading progress); Clear all data on this device; Disconnect the cloud and remove Seymour's folder there; links to the Privacy policy and Terms",
+    "description": "Where things live; what the relay sees; recent searches switch; no telemetry and no crash reports (there's no server to send them to); Clear history per kind (searches, playback, watched, reading progress); Clear all data on this device; Disconnect the cloud and remove Seymour's folder there; links to the Privacy policy and Terms",
     "release": "v1",
     "group": true
   },
@@ -2207,7 +2207,7 @@
   {
     "id": "12.14",
     "name": "Accessibility",
-    "description": "Text sizes for the app, the reader and transcripts; reduced motion; high contrast; captions size and background; transcript as the primary view; large controls; labels on icon buttons; focus ring; long-press duration; tap target size; screen-reader hints",
+    "description": "Text sizes for the app (transcripts too) and the reader; reduced motion; more contrast; transcripts first in the player; large controls, for bigger tap targets; labels on icon buttons; a focus ring always; long-press duration; every control named for screen readers, whose own hints setting decides the rest. Captions are styled by the video's own player",
     "release": "v1",
     "group": true
   },

@@ -14,6 +14,7 @@ export { seasonAndNumber };
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
 import { syncOccasions } from './occasions.js';
+import { notice } from './notify-log.js';
 
 const today = () => localDay();
 
@@ -55,7 +56,7 @@ export async function checkShow(s, { fresh = true } = {}) {
     const text = t('frame.watch.newSeason', { name: show.name ?? s.name, s: Math.max(...started) });
     say(text);
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try { new Notification(t('frame.section.videos'), { body: text, tag: `season:${s.key}:${Math.max(...started)}` }); } catch { /* the notice on the page is enough */ }
+      try { notice(t('frame.section.videos'), { body: text, tag: `season:${s.key}:${Math.max(...started)}` }, '/videos'); } catch { /* the notice on the page is enough */ }
     }
   }
   return { ok: true, added: changes.length, show };

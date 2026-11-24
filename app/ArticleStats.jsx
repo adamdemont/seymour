@@ -5,7 +5,7 @@
 
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
 import { href } from './router.js';
@@ -55,11 +55,11 @@ function Stats() {
     say(t('frame.source.unfollowed', { name: x.name }), () => restoreRow('Sources', x.key));
   };
   const tiles = /** @type {[string, string][]} */ ([
-    [s.readSince.toLocaleString(), t('frame.stats.readWeek')],
+    [num(s.readSince), t('frame.stats.readWeek')],
     [minutesWords(minutes), t('frame.stats.time')],
-    [s.unread.toLocaleString(), t('frame.stats.unread')],
+    [num(s.unread), t('frame.stats.unread')],
     [t('frame.stats.days', { n: streak(times.map((x) => x.at)) }), t('frame.stats.streak')],
-    [s.highlighted.toLocaleString(), t('frame.stats.highlighted')],
+    [num(s.highlighted), t('frame.stats.highlighted')],
   ]);
   return (
     <div class="fr-sheet__body">

@@ -21,6 +21,8 @@ export function applyLooks() {
   if (contrast) root.dataset.contrast = 'more'; else delete root.dataset.contrast;
   if (pref('access.motion') === 'less' || lessMotion.matches) root.dataset.motion = 'less'; else delete root.dataset.motion;
   if (pref('access.largeControls') === true) root.dataset.controls = 'large'; else delete root.dataset.controls;
+  // Where the keyboard is, always and plainly (12.14), not only when the browser thinks it helps.
+  if (pref('access.focus') === 'always') root.dataset.focus = 'always'; else delete root.dataset.focus;
   const accent = pref('appearance.accent');
   if (accent && accent !== 'green') root.dataset.accent = String(accent); else delete root.dataset.accent;
   const density = pref('appearance.density');
