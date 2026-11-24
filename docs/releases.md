@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A pop-out player (November 24, 2026)
+
+- **Pop out the player** (the button at the end of the player bar, on a computer): what's
+  playing in its own small window that stays on top of your other windows, with back,
+  play or pause and forward, in Seymour's colors. Close it and the player goes on. Chrome
+  and Edge have it; elsewhere there's no button. Videos play in their own players, so
+  they don't pop out.
+
 ## Where it's discussed (November 24, 2026)
 
 - **Where it's discussed** (Settings, Reading; off until you turn it on): at the end of

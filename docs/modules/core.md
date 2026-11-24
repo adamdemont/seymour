@@ -204,6 +204,12 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   100 when on (0.18.2).
 - Your own keys and private feed tokens are stored encrypted and shown masked (0.18.3).
 
+### 0.20 A pop-out player (November 24)
+
+- Where the browser has Document Picture-in-Picture, Pop out opens what's playing in its
+  own small window in Seymour's look; its controls are the player's, a second press brings
+  it forward, and closing it changes nothing; without it there's no button (0.20).
+
 ## Decided here
 
 - The core owns every cross-section record (People, Moments, Occasions, Also in, muted

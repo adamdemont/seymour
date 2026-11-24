@@ -576,8 +576,8 @@
   {
     "id": "0.20",
     "name": "A pop-out player",
-    "description": "The player in its own small window on a computer, where the browser allows it",
-    "release": "Later",
+    "description": "Pop out the player: what's playing in its own small window that stays on top of the others, on a computer whose browser has Document Picture-in-Picture (Chrome and Edge), with its artwork, title and time, back, play or pause and forward, in Seymour's look. Videos play in their platforms' players, so they don't pop out",
+    "release": "v1",
     "group": true
   },
   {
