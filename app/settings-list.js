@@ -18,6 +18,8 @@ export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections
 export const SETTINGS = [
   { key: 'general.opening', group: 'general', kind: 'select', fallback: 'home', device: true, words: 'frame.section', options: SECTIONS.filter((s) => s.id !== 'settings').map((s) => s.id) },
   { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
+  // How long Undo stays at the foot of the screen (0.1.2, 12.2).
+  { key: 'general.undoFor', group: 'general', kind: 'select', fallback: 8, options: [5, 8, 15, 30] },
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
@@ -97,6 +99,8 @@ export const SETTINGS = [
   // Sync and devices (R14): this device never syncs, even with a cloud connected.
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
+  // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
+  { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },

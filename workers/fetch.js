@@ -13,7 +13,9 @@
 
 import { parseFeed, NotAFeed } from '../core/feed-parse.js';
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 30_000; // unless Settings, Advanced says otherwise (job.timeout, in seconds)
+/** How long to wait for an answer, in milliseconds. @param {any} job */
+const waitFor = (job) => (Number(job.timeout) >= 5 ? Number(job.timeout) * 1000 : TIMEOUT_MS);
 const ACCEPT = 'application/rss+xml, application/atom+xml, application/feed+json, application/xml;q=0.9, text/xml;q=0.9, text/calendar;q=0.9, text/html;q=0.8, */*;q=0.5';
 const XML_ENCODING = /<\?xml[^>]*encoding=["']([\w-]+)["']/i;
 
@@ -66,7 +68,7 @@ async function relayed(job, signal) {
 export async function fetchFeed(job) {
   const t0 = Date.now();
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => timeout.abort(), waitFor(job));
   let via = 'Direct';
   try {
     /** @type {{ response: Response, finalUrl: string, via: string, status?: number }} */ let got;
@@ -102,7 +104,7 @@ export async function fetchFeed(job) {
     return { id: job.id, ok: true, status, feed, finalUrl: got.finalUrl, etag: got.response.headers.get('etag'), modified: got.response.headers.get('last-modified'), via, ms: Date.now() - t0, bytes: bytes.length };
   } catch (e) {
     const timedOut = timeout.signal.aborted;
-    return { id: job.id, ok: false, code: 'feed.unreachable', reason: timedOut ? `no answer within ${TIMEOUT_MS / 1000} seconds` : String(/** @type {any} */ (e)?.message ?? e), status: null, via, ms: Date.now() - t0 };
+    return { id: job.id, ok: false, code: 'feed.unreachable', reason: timedOut ? `no answer within ${waitFor(job) / 1000} seconds` : String(/** @type {any} */ (e)?.message ?? e), status: null, via, ms: Date.now() - t0 };
   } finally {
     clearTimeout(timer);
   }
@@ -112,7 +114,7 @@ export async function fetchFeed(job) {
 export async function fetchPage(/** @type {{ id: number, url: string, relay?: string, device?: string }} */ job) {
   const t0 = Date.now();
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => timeout.abort(), waitFor(job));
   let via = 'Direct';
   try {
     /** @type {{ response: Response, finalUrl: string, via: string, status?: number }} */ let got;
@@ -125,14 +127,14 @@ export async function fetchPage(/** @type {{ id: number, url: string, relay?: st
     if (!/html/i.test(contentType) && !/<html/i.test(new TextDecoder('latin1').decode(bytes.subarray(0, 2000)))) return { id: job.id, ok: false, code: 'feed.not-a-feed', reason: 'not a web page', status, via, ms: Date.now() - t0 };
     return { id: job.id, ok: true, status, html: decodeText(bytes, contentType).slice(0, 3_000_000), finalUrl: got.finalUrl, via, ms: Date.now() - t0, bytes: bytes.length };
   } catch (e) {
-    return { id: job.id, ok: false, code: 'feed.unreachable', reason: timeout.signal.aborted ? `no answer within ${TIMEOUT_MS / 1000} seconds` : String(/** @type {any} */ (e)?.message ?? e), status: null, via, ms: Date.now() - t0 };
+    return { id: job.id, ok: false, code: 'feed.unreachable', reason: timeout.signal.aborted ? `no answer within ${waitFor(job) / 1000} seconds` : String(/** @type {any} */ (e)?.message ?? e), status: null, via, ms: Date.now() - t0 };
   } finally { clearTimeout(timer); }
 }
 
 /** A small text file whole (a chapters or transcript file, 10.2): same route rules as a feed, at most 5 MB. */
 export async function fetchText(/** @type {{ id: number, url: string, relay?: string, device?: string }} */ job) {
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => timeout.abort(), waitFor(job));
   try {
     /** @type {{ response: Response, finalUrl: string, via: string, status?: number }} */ let got;
     try { got = await direct({ ...job, fresh: false }, timeout.signal); } catch (e) { if (timeout.signal.aborted) throw e; got = await relayed({ ...job, fresh: false }, timeout.signal); }
