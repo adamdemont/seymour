@@ -49,3 +49,16 @@ test('each of the six section types has a color', () => {
 test('the default accent is #267937 wherever it can be', () => {
   for (const t of ['daylight', 'paper', 'sepia', 'meadow']) assert.equal(value('accent', t), '#267937');
 });
+
+// The accents people can choose (0.16.1; design/accents.py): every pair the default green
+// keeps, kept by each, in every theme.
+const accents = JSON.parse(readFileSync(new URL('./accents.json', import.meta.url), 'utf8')).accents;
+
+test('each accent you can choose reads as well as the default green, in every theme', () => {
+  assert.deepEqual(Object.keys(accents), ['blue', 'purple', 'rose', 'orange', 'teal']);
+  const found = Object.entries(accents).flatMap(([name, per]) => themes.flatMap((t) => {
+    const get = (n) => (n === 'focus' ? per[t]['accent-text'] : per[t][n] ?? value(n, t));
+    return shortfalls(get, { highContrast: t === 'contrast', dark: dark.has(t) }).map((x) => `${name} ${said(t, x)}`);
+  }));
+  assert.deepEqual(found, []);
+});

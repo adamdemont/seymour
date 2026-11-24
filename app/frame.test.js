@@ -2303,6 +2303,46 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
   }
 });
 
+test('Accent and density: chosen in Settings, Appearance, the accent toned for each theme passes the color checks, and density moves the rows closer or apart', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
+  const seed = await seedChanges();
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await page.evaluate(async (c) => { await /** @type {any} */ (window).seymour.library.change(c); }, seed.changes);
+  // Chosen in Settings: the page takes the accent at once.
+  await page.selectOption('#setting-appearance-accent', 'orange');
+  await page.waitForFunction(() => document.documentElement.dataset.accent === 'orange');
+  const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+  for (const [theme, accentName] of [['dark', 'orange'], ['light', 'orange'], ['sepia', 'purple'], ['light', 'teal'], ['dark', 'rose'], ['paper', 'blue']]) {
+    await page.evaluate(async ([th, a]) => { const s = /** @type {any} */ (window).seymour; await s.setPref('appearance.theme', th); await s.setPref('appearance.accent', a); }, [theme, accentName]);
+    await page.waitForFunction((a) => document.documentElement.dataset.accent === a, accentName);
+    assert.notEqual(await accent(), '#267937', `${theme} ${accentName} isn't the default green`);
+    for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/appearance']) {
+      await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+      await page.waitForTimeout(500);
+      if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+      const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
+      assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${accentName} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
+    }
+  }
+  // Green again takes the attribute away.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.accent', 'green'));
+  await page.waitForFunction(() => document.documentElement.dataset.accent === undefined);
+  // Density: the rows of a table sit closer, then further apart.
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  const cell = () => page.evaluate(() => { const td = document.querySelector('.fr-table tbody td, .fr-rows__row'); return td ? parseFloat(getComputedStyle(td).paddingTop) : -1; });
+  await page.waitForSelector('.fr-table tbody td, .fr-rows__row');
+  assert.equal(await cell(), 9);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.density', 'compact'));
+  await page.waitForFunction(() => document.documentElement.dataset.density === 'compact');
+  assert.equal(await cell(), 4);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.density', 'roomy'));
+  await page.waitForFunction(() => document.documentElement.dataset.density === 'roomy');
+  assert.equal(await cell(), 14);
+  await context.close();
+});
+
 test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
