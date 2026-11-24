@@ -4,6 +4,7 @@
 // (app/reading.js), and listed under the article, where a note can be written or changed
 // and either removed.
 
+import { keyOf } from './keymap.js';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { TaskFromMoment } from './AddTask.jsx';
@@ -61,7 +62,7 @@ export function ArticleMoments({ a, moments, text, html, focusNote, setFocusNote
   // h highlights what's selected.
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.key !== 'h' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !singleKeys()) return;
+      if (e.key !== keyOf('reader.highlight') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !singleKeys()) return;
       if (selectionIn(text())) { e.preventDefault(); highlight(false); }
     };
     addEventListener('keydown', onKey);

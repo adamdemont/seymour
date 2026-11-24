@@ -24,6 +24,7 @@ import { WriteAboutButton } from '../WriteAbout.jsx';
 import { TranslateButton } from '../TranslateButton.jsx';
 import { Summary } from '../Summary.jsx';
 import { Discussions } from '../Discussions.jsx';
+import { keyOf } from '../keymap.js';
 import { ArchivedCopy } from '../ArchivedCopy.jsx';
 import { articleText, ARTICLE_AT_LEAST } from '../thread-summary.js';
 import { canTranslate, languageName } from '../translate.js';
@@ -231,8 +232,10 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
   // f, t and v (6.2.8): the whole article or the feed's version, Add Task, and Aa.
   const whole = () => { if (a?.fullContent) library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': a.fullTextChoice === 'Summary' ? 'Full text' : 'Summary' } }]); };
-  latest.current = { j: () => go(next), k: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), v: () => setAa(!aa), ...(aa ? { Escape: () => setAa(false) } : {}),
-    ...(a ? { o: openSite, s: favorite, m: unread, l: listen, f: whole, t: () => addTaskFrom({ key: a.key, title: a.title, section: 'articles', words: a.words ?? wordsIn(a.fullContent ?? a.content ?? a.summary) }) } : {}) };
+  // Each letter as Settings, Keyboard has it (0.15.3; app/keymap.js).
+  latest.current = { [keyOf('reader.next')]: () => go(next), [keyOf('reader.prev')]: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), [keyOf('reader.view')]: () => setAa(!aa), ...(aa ? { Escape: () => setAa(false) } : {}),
+    ...(a ? { [keyOf('reader.open')]: openSite, [keyOf('reader.favorite')]: favorite, [keyOf('reader.unread')]: unread, [keyOf('reader.listen')]: listen, [keyOf('reader.whole')]: whole,
+      [keyOf('reader.task')]: () => addTaskFrom({ key: a.key, title: a.title, section: 'articles', words: a.words ?? wordsIn(a.fullContent ?? a.content ?? a.summary) }) } : {}) };
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]') || (e.key.length === 1 && !singleKeys())) return;

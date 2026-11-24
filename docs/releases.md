@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Change any key (November 24, 2026)
+
+- **Settings, Keyboard** now changes any single-key shortcut: press Change, then the key
+  you want. The frame's keys (g, /, a, r, ?), the lists' and the reader's can all move. A
+  key already used where it works, a number, Enter, Esc, Space, + or − is refused, and it
+  says why. The ? sheet shows your keys. Keys are kept on this device, and one press puts
+  every key back as it comes.
+
 ## Better titles and thumbnails (November 24, 2026)
 
 - **Videos: better titles and thumbnails** (Settings, Sections; off until you turn it

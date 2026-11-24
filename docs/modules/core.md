@@ -181,6 +181,9 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   panel; ? shows the current screen's keys first (0.15, 0.15.1).
 - The video player keeps j, k and l as YouTube uses them, plus space, arrows, f, t, p and
   c (0.15.2).
+- Any single key of the frame, the lists and the reader changes in Settings, Keyboard; one
+  already used where it works, or kept for something else, is refused; the ? sheet follows
+  (0.15.3).
 
 ### 0.16 Appearance and accessibility (R2)
 

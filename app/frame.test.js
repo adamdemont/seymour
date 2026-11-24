@@ -2533,7 +2533,7 @@ test('Lists you can drive: j and k, s, m and Enter; x to select, the bar acts on
   assert.equal(await page.locator('[data-cursor]').count(), 0);
   assert.equal(new URL(page.url()).pathname, '/articles');
   await page.evaluate(() => { history.pushState(null, '', '/settings/keyboard'); dispatchEvent(new PopStateEvent('popstate')); });
-  await page.waitForSelector('.fr-setcard:has-text("Every key") :text("Move down or up the list")');
+  await page.waitForSelector('.fr-setcard:has-text("Every key") :text("Down the list")');
   assert.equal(await page.locator('#setting-keyboard-single').isChecked(), false);
   assert.deepEqual(errors, []);
   await context.close();
@@ -7185,6 +7185,52 @@ test('Better titles and thumbnails (11.13): off, nothing asked; on, DeArrow\'s t
   await page.waitForSelector('h1#fr-title:has-text("How a NASA mirror is polished")');
   assert.equal(await page.locator('.fr-player__original').innerText(), 'Its own title: I polished a NASA mirror (GONE WRONG)');
   assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), []);
+  await context.close();
+});
+
+test('Rebinding keys (0.15.3): Settings, Keyboard changes a key; one already used or kept for something else is refused; Esc keeps it; the list and the ? sheet follow; every key as it comes again', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/keyboard');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const rowOf = (/** @type {string} */ what) => page.locator('.fr-setcard:has-text("Every key") .fr-keys__row', { hasText: what }).first();
+  await rowOf('Down the list').waitFor();
+  assert.equal(await rowOf('Down the list').locator('kbd').innerText(), 'j');
+  // One already used where it works: refused, saying by what.
+  await rowOf('Down the list').locator('button', { hasText: 'Change' }).click();
+  await page.keyboard.press('s');
+  await page.waitForSelector('.fr-setcard [role="status"]:has-text("s is already Favorite, or not.")');
+  // A number keeps its job.
+  await page.keyboard.press('3');
+  await page.waitForSelector('.fr-setcard [role="status"]:has-text("Numbers, Enter, Esc, Space")');
+  // Esc keeps it as it was.
+  await page.keyboard.press('Escape');
+  assert.equal(await rowOf('Down the list').locator('kbd').innerText(), 'j');
+  // n, then: the list moves with n, and no longer with j.
+  await rowOf('Down the list').locator('button', { hasText: 'Change' }).click();
+  await page.keyboard.press('n');
+  await page.waitForSelector('[role="status"]:has-text("Now n.")');
+  assert.equal(await rowOf('Down the list').locator('kbd').innerText(), 'n');
+  // The reader's j is its own: a list's key and the reader's never meet.
+  assert.equal(await rowOf('The next article').locator('kbd').innerText(), 'j');
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator(`[data-item="${seed.keys.a1}"]`).first().waitFor();
+  await page.locator('h1').first().click();
+  await page.keyboard.press('j');
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('[data-cursor]').count(), 0, 'j does nothing in the list now');
+  await page.keyboard.press('n');
+  await page.waitForSelector('[data-cursor]');
+  // The ? sheet says so.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('?');
+  await page.waitForSelector('dialog[open] .fr-keys__row:has-text("Move down or up the list") kbd:has-text("n · k")');
+  await page.keyboard.press('Escape');
+  // Every key as it comes again.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/keyboard'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('button', { hasText: 'Every key as it comes' }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-keys__row')].some((r) => r.textContent?.includes('Down the list') && r.querySelector('kbd')?.textContent === 'j'));
+  assert.equal(await page.locator('button', { hasText: 'Every key as it comes' }).count(), 0);
+  assert.deepEqual(errors, []);
   await context.close();
 });
 
