@@ -332,6 +332,10 @@ button.fr-link { min-height: 24px; }
 .fr-toast .fr-iconbtn { color: var(--canvas); }
 @media (min-width: 600px) { .fr-toast-wrap { bottom: 20px; left: var(--fr-nav-w, 260px); } }
 .fr-toast-wrap.fr-toast-wrap--sheet { left: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+/* While something's loaded, a note sits above the player bar rather than over its buttons (on a phone's full player the bar is hidden). */
+.fr:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: calc(var(--fr-bar-h) + 64px + env(safe-area-inset-bottom, 0px) + 10px); }
+.fr--player:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: calc(var(--fr-bar-h) + env(safe-area-inset-bottom, 0px) + 10px); }
+@media (min-width: 600px) { .fr:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet), .fr--player:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: 84px; } }
 
 /* The reader (R3): a reading column in the reading face, the bar above it sticky. */
 .fr-reader { max-width: var(--read-width, 760px); gap: 10px; }
@@ -1145,6 +1149,8 @@ button.fr-link { min-height: 24px; }
 /* The ? sheet's links to the help pages and Send feedback, each a target of its own (WCAG 2.5.8). */
 .fr-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .fr-help-links a, .fr-setcard .fr-setrow__help a { display: inline-flex; align-items: center; min-height: 24px; }
+/* Links among words look like links (the page's links otherwise take the text's color): About's Send feedback, What's new, Help, Privacy and Terms, and Help's own. */
+.fr-help-links a:not(.fr-btn), .fr-setcard .fr-setrow__help a:not(.fr-btn) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.15em; }
 /* A category, a tag or Unfiled (app/screens/Taxonomy.jsx): each section's count, then
    everything filed there. */
 .fr-taxonomy__sections { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }

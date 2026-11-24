@@ -74,6 +74,10 @@ done, then here.
   hint fits; Saved's Import button stays inside its card; an episode's time left has a
   dot before it; Events' Week and Month look different; Projects shows cards; and Search's
   keyboard tips stay off a touch screen.
+- While something plays, a message at the foot of the screen sits above the player bar
+  instead of covering its buttons.
+- Links among words (About's Send feedback, What's new, Help, Privacy and Terms) look like
+  links.
 - Home says Good evening in the small hours, not Good morning at 1 am.
 - Not found has a Go to Home button, and Tasks' empty screen no longer says Add Task is
   coming soon.

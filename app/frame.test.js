@@ -5369,6 +5369,36 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await touch.context.close();
 });
 
+test('A note sits above the player bar while something plays, on a phone and a computer, not over its buttons', { skip, timeout: 90_000 }, async () => {
+  for (const width of [360, 1280]) {
+    const { page, context, errors } = await open('/podcasts', { width, height: 780, touch: width === 360 });
+    const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+    const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'x1', title: 'Owls', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/300`, DurationSeconds: 300 } }, NOW);
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+    await page.locator('button[aria-label="Play Owls"]').click();
+    await page.waitForSelector('.fr-pbar');
+    await page.locator('button', { hasText: 'Mark all played' }).click();
+    await page.waitForSelector('.fr-toast');
+    const g = await page.evaluate(() => ({ toast: document.querySelector('.fr-toast')?.getBoundingClientRect().bottom ?? 0, bar: document.querySelector('.fr-pbar')?.getBoundingClientRect().top ?? 0 }));
+    assert.ok(g.toast <= g.bar, `${width}: the note ends (${g.toast}) above the bar (${g.bar})`);
+    // The bar's own buttons still answer while the note shows.
+    await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+    await page.waitForSelector('.fr-pbar button[aria-label="Play"]');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
+test('Links among words look like links: About\'s Send feedback, What\'s new, Help, Privacy and Terms', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/about');
+  const link = page.locator('.fr-setcard a', { hasText: 'Send feedback' });
+  await link.waitFor();
+  const looks = await link.evaluate((a) => { const s = getComputedStyle(a); const p = getComputedStyle(/** @type {Element} */ (a.parentElement)); return { underlined: s.textDecorationLine.includes('underline'), color: s.color !== p.color }; });
+  assert.deepEqual(looks, { underlined: true, color: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
@@ -6396,7 +6426,8 @@ test('Automatic backups: connecting Dropbox makes the first in backups/; Setting
   await until(page, (d) => /** @type {any} */ (window).seymour.library.cloudBackups({}).then((/** @type {any} */ r) => r?.backups?.[0]?.day === d), today, { timeout: 30_000 });
   for (let i = 0; i < 50 && !clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`); i += 1) await new Promise((r) => setTimeout(r, 100));
   assert.ok(clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`), 'beside the library, in backups/');
-  await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
+  // Sync keeps talking to the cloud, so the network may not go quiet for long: the list showing is what matters.
+  await page.goto(served.origin + '/settings/io', { waitUntil: 'load' });
   await page.waitForSelector('.fr-backups li');
   assert.equal(await page.locator('#fr-backup-auto').isChecked(), true);
   assert.equal(await page.locator('[aria-labelledby="fr-backup-every"] [aria-checked="true"]').innerText(), 'Weekly');
