@@ -1367,8 +1367,8 @@
   {
     "id": "6.8",
     "name": "Archived copies of dead links",
-    "description": "The Wayback Machine's copy (or another Memento archive's) when an article's page is gone",
-    "release": "Later",
+    "description": "When an article's page won't give its text, Look for an archived copy asks the Internet Archive for the Wayback Machine's closest copy and links to it, with when it was taken; asked only when you press it",
+    "release": "v1",
     "group": true
   },
   {

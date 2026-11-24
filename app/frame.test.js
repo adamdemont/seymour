@@ -7034,6 +7034,35 @@ test('A pop-out player (0.20): where the browser has Document Picture-in-Picture
   await context.close();
 });
 
+test('Archived copies of dead links (6.8): a page that won\'t give its text offers the Wayback Machine\'s copy, asked only when you press it', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const gone = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'gone', title: 'Behind a wall', url: served.origin + '/__blocked', publishedAt: NOW - 600_000, summary: '<p>Only this much.</p>' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, gone.change]);
+  /** @type {string[]} */ const asked = [];
+  let has = false;
+  await context.route('https://archive.org/wayback/available?**', (/** @type {any} */ route) => {
+    asked.push(route.request().url());
+    const closest = has ? { status: '200', available: true, url: `http://web.archive.org/web/20250301120000/${served.origin}/__blocked`, timestamp: '20250301120000' } : undefined;
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ url: 'x', archived_snapshots: closest ? { closest } : {} }) });
+  });
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, gone.key);
+  await page.waitForSelector('.fr-reader__note:has-text("wouldn’t give Seymour the whole article")');
+  assert.deepEqual(asked, [], 'nothing asked until you press it');
+  const look = page.locator('.fr-reader__foot button', { hasText: 'Look for an archived copy' });
+  await look.click();
+  await page.waitForSelector('.fr-reader__foot [role="status"]:has-text("The Wayback Machine has no copy of this page.")');
+  has = true;
+  await look.click();
+  const copy = page.locator('.fr-reader__foot a', { hasText: 'The archived copy, from' });
+  await copy.waitFor();
+  assert.equal(await copy.getAttribute('href'), `https://web.archive.org/web/20250301120000/${served.origin}/__blocked`);
+  assert.equal(asked.length, 2);
+  assert.ok(asked[0].includes(encodeURIComponent(served.origin + '/__blocked')));
+  assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');

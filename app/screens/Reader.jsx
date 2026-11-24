@@ -24,6 +24,7 @@ import { WriteAboutButton } from '../WriteAbout.jsx';
 import { TranslateButton } from '../TranslateButton.jsx';
 import { Summary } from '../Summary.jsx';
 import { Discussions } from '../Discussions.jsx';
+import { ArchivedCopy } from '../ArchivedCopy.jsx';
 import { articleText, ARTICLE_AT_LEAST } from '../thread-summary.js';
 import { canTranslate, languageName } from '../translate.js';
 import { exportArticle, download, fileName, speak } from '../reading.js';
@@ -343,6 +344,8 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           {a.fullContent && original && <button type="button" class="fr-btn" onClick={() => showChoice('Full text')}>{t('frame.reader.showWhole')}</button>}
           {a.fullContent && !original && <button type="button" class="fr-btn" onClick={() => showChoice('Summary')}>{t('frame.reader.showOriginal')}</button>}
           {!a.fullContent && a.url && !fetching && <button type="button" class="fr-btn" onClick={fetchWhole}>{failed ? t('frame.reader.tryAgain') : t('frame.reader.fetch')}</button>}
+          {/* The page wouldn't give its text: the Wayback Machine's copy, if it has one (6.8). */}
+          {failed && a.url && <ArchivedCopy url={a.url} />}
           {a.url && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={a.readAt ? unread : () => markReadNow(a)}>{a.readAt ? t('frame.reader.unread') : t('frame.articles.markRead')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={newNote}>{t('frame.moments.newNote')}</button>

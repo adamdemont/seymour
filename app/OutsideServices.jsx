@@ -17,6 +17,7 @@ const SERVICES = /** @type {{ id: string, setting?: string, where?: string }[]} 
   { id: 'weather', setting: 'events.weather', where: '/settings/sections' },
   { id: 'sponsorBlock', setting: 'videos.sponsorBlock', where: '/settings/sections' },
   { id: 'discussions', setting: 'reading.discussions', where: '/settings/reading' },
+  { id: 'archive' },
   { id: 'onDevice' },
 ]);
 
