@@ -10,7 +10,7 @@ export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections
   'privacy', 'keyboard', 'accessibility', 'advanced', 'about'];
 
 /**
- * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
+ * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg' | 'voice', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
  * words: where its options' names are in the catalog, when not under frame.setting.<key>.
  */
 
@@ -43,6 +43,9 @@ export const SETTINGS = [
   // The reader's own colors and justified lines, on this device (round 16; 0.14.1).
   { key: 'reading.theme', group: 'reading', kind: 'select', fallback: 'app', device: true, options: ['app', 'paper', 'sepia', 'dark'] },
   { key: 'reading.justify', group: 'reading', kind: 'switch', fallback: false, device: true },
+  // Listen's voice and speed, on this device (round 19; app/reading.js voiceFor): the voices are the browser's own.
+  { key: 'reading.voice', group: 'reading', kind: 'voice', fallback: '', device: true },
+  { key: 'reading.rate', group: 'reading', kind: 'select', fallback: 1, device: true, options: [0.8, 1, 1.2, 1.5, 1.8, 2] },
   // Accessibility, on this device (round 16; 12.14; app/looks.js): contrast and motion as the device asks or always more or less; bigger controls; how long a press opens a row's menu.
   { key: 'access.contrast', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'more'] },
   { key: 'access.motion', group: 'accessibility', kind: 'seg', fallback: 'system', device: true, options: ['system', 'less'] },
@@ -53,6 +56,9 @@ export const SETTINGS = [
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
   { key: 'playback.back', group: 'playback', kind: 'select', fallback: 15, options: [5, 10, 15, 30] },
   { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },
+  // Round 19: Up next plays on, and back a few seconds after a long pause.
+  { key: 'playback.continue', group: 'playback', kind: 'switch', fallback: true },
+  { key: 'playback.smartResume', group: 'playback', kind: 'switch', fallback: true },
   { key: 'videos.sponsorBlock', group: 'sections', kind: 'switch', fallback: false },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
   { key: 'events.addTo', group: 'sections', kind: 'select', fallback: 'file', options: ['file', 'google', 'outlook'] },

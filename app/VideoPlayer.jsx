@@ -116,7 +116,8 @@ export function VideoPlayer({ v, nextKey }) {
           save(true);
           offerDone(v.key);
           if (!watched) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
-          if (nextKey) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
+          // Up next plays on, unless Settings, Playback says to stop at the end of each (round 19).
+          if (nextKey && pref('playback.continue') !== false) { library.change(store.queue(nextKey, null)).catch(() => {}); navigate(`/videos/item/${encodeURIComponent(nextKey)}`, { replace: true }); }
         }
       }
     };

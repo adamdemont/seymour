@@ -2302,6 +2302,68 @@ test('Settings, Advanced: Diagnostics says which Seymour, the device, the librar
   await context.close();
 });
 
+test('Listening and playing: Listen\'s voice and speed with Hear it; Play Up next on, off; back 5 seconds after a long pause', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/reading');
+  // What the browser is asked to say, kept instead of said.
+  await page.evaluate(() => {
+    /** @type {any} */ (window).__spoken = [];
+    speechSynthesis.speak = (u) => { /** @type {any} */ (window).__spoken.push({ text: u.text, rate: u.rate }); setTimeout(() => u.onend?.(new Event('end')), 5); };
+  });
+  await page.waitForSelector('#setting-reading-voice');
+  assert.equal(await page.locator('#setting-reading-voice option').first().innerText(), 'This device’s');
+  await page.selectOption('#setting-reading-rate', '1.5');
+  await page.locator('.fr-voicepick button', { hasText: 'Hear it' }).click();
+  await page.waitForFunction(() => /** @type {any} */ (window).__spoken.length === 1);
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).__spoken[0]), { text: 'This is how Seymour reads an article aloud.', rate: 1.5 });
+  // Listen in the reader at that speed.
+  const seed = await seedChanges();
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.fullText', false));
+  const a = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'l1', title: 'Owls at night', publishedAt: NOW - 60_000, content: '<p>Owls hunt at night.</p><p>They hear very well.</p>', details: { WordCount: 900 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, a.change]);
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, a.key);
+  await page.waitForSelector('.fr-reader__text :text("They hear very well")');
+  await page.evaluate(() => { /** @type {any} */ (window).__spoken = []; });
+  await page.keyboard.press('l');
+  await page.waitForFunction(() => /** @type {any} */ (window).__spoken.length >= 2);
+  assert.ok((await page.evaluate(() => /** @type {any} */ (window).__spoken)).every((/** @type {any} */ u) => u.rate === 1.5));
+  // Play Up next on, off: an episode that ends doesn't start the next.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('playback.continue', false));
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const ep = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: NOW - 60_000, details: { AudioURL: `${served.origin}/__audio/${secs}`, AudioType: 'audio/wav', DurationSeconds: secs } }, NOW);
+  const eps = await Promise.all([ep('q1', 'Short one', 3), ep('q2', 'Next one', 20), ep('q3', 'Long one', 30)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ...eps.map((e) => e.change), ...store.queue(eps[1].key, 'a0', NOW)]);
+  await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('button[aria-label="Play Short one"]').click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Short one")');
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((r) => r.readAt != null), eps[0].key, { timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  assert.equal(await page.locator('.fr-pbar .fr-pbar__title').innerText(), 'Short one', 'it stopped at the end');
+  assert.ok((await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }), eps[1].key)).queued, 'the next is still waiting in Up next');
+  // Back 5 seconds after a pause of a minute or more (the clock moved on, not the test).
+  await page.locator('button[aria-label="Play Long one"]').click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Long one")');
+  await page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); a.currentTime = 12; });
+  await page.waitForFunction(() => { const a = /** @type {HTMLAudioElement | null} */ (/** @type {any} */ (window).seymour.media()); return a != null && a.currentTime >= 12 && !a.paused; });
+  const at = await page.evaluate(async () => {
+    const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media());
+    a.pause();
+    await new Promise((r) => setTimeout(r, 100));
+    const was = a.currentTime;
+    const realNow = Date.now;
+    Date.now = () => realNow() + 90_000;
+    const played = new Promise((r) => a.addEventListener('play', () => setTimeout(r, 50), { once: true }));
+    await a.play();
+    await played;
+    const now = a.currentTime;
+    Date.now = realNow;
+    return { was, now };
+  });
+  assert.ok(at.was - at.now >= 4.5 && at.was - at.now <= 5.5, `went back 5 seconds (${at.was} to ${at.now})`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The panel\'s menus: New category and New tag; a category renamed, given a subcategory, marked read and moved to the Trash with Undo; a source checked and unfollowed with Undo; a section\'s menu; a category\'s page has the same menu; a source filed under a new category', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
