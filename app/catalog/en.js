@@ -2034,6 +2034,7 @@ export default {
   'frame.services.archive.name': 'The Internet Archive',
   'frame.services.archive.what': 'The Wayback Machine’s copy of an article whose page won’t give its text, when you ask for it: straight from this device, else through the relay.',
   'frame.services.archive.when': 'When you press Look for an archived copy',
+  'frame.events.holidayObserved': '{name} (the day off is {day})',
   'frame.reader.summarize': 'Summarize',
   'frame.reader.summaryTitle': 'In short',
   'frame.reader.summaryNote': 'Summarized on this device by your browser. It can miss or mix up things, so the whole article is still below.',

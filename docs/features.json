@@ -1549,8 +1549,8 @@
   {
     "id": "7.8",
     "name": "Public holidays",
-    "description": "Your country's holidays in Events, from a library on the device",
-    "release": "Later",
+    "description": "A country's public holidays as whole days in Events, the coming three months', worked out on the device (no service asked): the United States' federal holidays for now, each on its own date, with the day off named where a weekend moves it. Settings, Sections, Events: public holidays",
+    "release": "v1",
     "group": true
   },
   {

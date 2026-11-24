@@ -22,6 +22,7 @@ import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
+import { holidaysBetween } from '../core/holidays.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -3879,6 +3880,28 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   await context.close();
 });
 
+test('Public holidays (7.8): the United States\' federal holidays of the coming three months as whole days in Events, worked out on the device; None takes them out', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors, outside } = await open('/events');
+  const day = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const coming = holidaysBetween('US', day(Date.now()), day(Date.now() + 90 * 86_400_000));
+  assert.ok(coming.length >= 2, 'there are always some in three months');
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  const before = outside.length;
+  await page.selectOption('#setting-events-holidays', 'US');
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  for (const h of coming) await page.waitForSelector(`.fr-events-table tbody th a:has-text("${h.name.replace(/"/g, '\\"')}")`);
+  assert.equal(outside.length, before, 'nothing asked of anyone');
+  // Each is a whole day, kept as one on every device.
+  const made = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('occasions.made')));
+  assert.equal(made.filter((m) => String(m.externalId).startsWith('holiday:US:')).length, coming.length);
+  // None: they go.
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-events-holidays', 'off');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('occasions.made').then((/** @type {any[]} */ r) => r.length === 0));
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
 test('Events by name finds a site and the calendar it links to; an RSS calendar\'s dates are read from its words', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/events');
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -6834,6 +6857,8 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   await speed.selectOption('2');
   await page.locator('button', { hasText: 'Reset to default' }).click();
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((/** @type {any} */ r) => r && !JSON.parse(r.options ?? '{}').speed), show.key);
+  // The page draws the choice again a moment after the change lands.
+  for (let i = 0; i < 30 && (await speed.inputValue()) !== ''; i += 1) await page.waitForTimeout(100);
   assert.equal(await speed.inputValue(), '');
   // Settings, Connections: what else Seymour reaches, with on or off where a setting decides.
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });

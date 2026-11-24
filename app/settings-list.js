@@ -119,6 +119,8 @@ export const SETTINGS = [
   { key: 'events.map', group: 'sections', kind: 'select', fallback: 'tap', device: true, options: ['tap', 'always'] },
   { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.anniversaries', group: 'sections', kind: 'switch', fallback: false },
+  // Public holidays in Events (7.8; core/holidays.js, app/occasions.js), worked out on the device.
+  { key: 'events.holidays', group: 'sections', kind: 'select', fallback: 'off', options: ['off', 'US'] },
   { key: 'forums.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'followed'] },
   { key: 'forums.markRead', group: 'sections', kind: 'select', fallback: 'last', options: ['last', 'open'] },
   { key: 'forums.quietAfter', group: 'sections', kind: 'select', fallback: 30, options: [0, 7, 14, 30, 90] },

@@ -2,7 +2,8 @@
 // brought into Events while their switch in Settings, Sections is on and taken out again
 // when it's off (those you answered or favorited stay). Premieres and streams from Videos,
 // the anniversaries of favorites, and (R13) the air dates of the shows you follow and the
-// release days of movies on your watchlist: whole days, moved when TMDB's date moves. Each has a key from where it came from, so every
+// release days of movies on your watchlist: whole days, moved when TMDB's date moves; and
+// (7.8) public holidays, worked out on the device (core/holidays.js). Each has a key from where it came from, so every
 // device makes the same one. Run by the tab in charge after it checks sources, and when a
 // switch changes.
 
@@ -13,15 +14,21 @@ import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { pref } from './prefs.js';
 import { refreshEventDates } from './event-dates.js';
-import { DAY, startOfDay } from './events.js';
+import { DAY, startOfDay, dayWords } from './events.js';
 import { country } from './tmdb.js';
+import { holidaysBetween } from '@core/holidays.js';
 
 /** Movies and shows look this far ahead. */
 const AHEAD = 30 * DAY;
 /** A day (YYYY-MM-DD) as an all-day event keeps it: midnight UTC. @param {string} day */
 const utcDay = (day) => { const [y, m, d] = day.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+/** A public holiday (7.8): its own mark where an occasion keeps where it came from. */
+const HOLIDAY = 'holiday:';
+const isHoliday = (/** @type {any} */ m) => String(m.externalId ?? '').startsWith(HOLIDAY);
+/** Holidays look this far ahead. */
+const HOLIDAYS_AHEAD = 90 * DAY;
 /** Made from Movies and shows: a show's episode (from no item) or a movie's release. @param {any} m */
-const fromScreen = (m) => m.originKey == null || m.originKind === 'Movie' || m.originKind === 'Special';
+const fromScreen = (m) => !isHoliday(m) && (m.originKey == null || m.originKind === 'Movie' || m.originKind === 'Special');
 
 /**
  * A favorite's next anniversary, within the coming week: a whole day (kept as midnight
@@ -99,6 +106,28 @@ export async function syncOccasions(now = Date.now()) {
     } else {
       for (const m of made) if (m.originSection && m.originSection !== 'Videos' && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
     }
+    // Public holidays (7.8): the coming three months', as Settings, Sections, Events says.
+    const country_ = String(pref('events.holidays') ?? 'off');
+    const holidays = made.filter(isHoliday);
+    if (country_ !== 'off') {
+      const today = localDay(now);
+      /** @type {Set<string>} */ const wanted = new Set();
+      for (const h of holidaysBetween(country_, today, localDay(now + HOLIDAYS_AHEAD))) {
+        const externalId = `${HOLIDAY}${country_}:${h.day}`;
+        wanted.add(externalId);
+        if (holidays.some((m) => m.externalId === externalId)) continue;
+        const key = await store.occasionKey(`holiday-${country_}-${h.day}`, 'holidays');
+        if (have.has(key)) continue;
+        const [oy, om, od] = (h.observed ?? '').split('-').map(Number);
+        const title = h.observed ? t('frame.events.holidayObserved', { name: h.name, day: dayWords(new Date(oy, om - 1, od).getTime(), now) }) : h.name;
+        changes.push(store.occasion({ key, originKey: null, title, startsAt: utcDay(h.day), allDay: true, externalId, now }).change);
+        added.push(key);
+      }
+      // Another country's, chosen before, leave (those you answered stay).
+      for (const m of holidays) if (!wanted.has(m.externalId) && m.startsAt >= utcDay(today) && !kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    } else {
+      for (const m of holidays) if (!kept(m)) changes.push(...store.emptied({ Items: [m.key] }));
+    }
     if (changes.length) await library.change(changes);
     if (added.length) await refreshEventDates(added);
     return changes.length;
@@ -110,7 +139,7 @@ export function startOccasions() {
   effect(() => {
     const leader = library.state.value.role === 'leader';
     // Read the switches so a change runs it again.
-    const on = [pref('events.occasions.premieres'), pref('events.occasions.anniversaries'), pref('movies.inEvents'), pref('movies.country')];
+    const on = [pref('events.occasions.premieres'), pref('events.occasions.anniversaries'), pref('movies.inEvents'), pref('movies.country'), pref('events.holidays')];
     if (leader && on) syncOccasions().catch((e) => console.warn('Occasions', e));
   });
 }

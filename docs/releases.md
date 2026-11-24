@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Public holidays (November 24, 2026)
+
+- **Public holidays in Events** (Settings, Sections, Events: public holidays): the United
+  States' federal holidays of the coming three months, as whole days, worked out on this
+  device. Where a weekend moves the day off, the holiday says which day it is. None takes
+  them out again.
+
 ## Category suggestions (November 24, 2026)
 
 - **A category offered:** on the page of a source you haven't filed, Seymour offers the
