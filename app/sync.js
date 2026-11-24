@@ -16,6 +16,7 @@ import { library, useQuery } from './library.js';
 import { pref, setPref, loaded, DEVICE_DEFAULTS } from './prefs.js';
 import { say } from './toast.jsx';
 import { online } from './app-shell.js';
+import { syncWaits } from './mobile-data.js';
 
 /** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
 export const LIBRARY = 'default';
@@ -253,6 +254,9 @@ export async function syncNow() {
   } catch { return null; } finally { syncing.value = false; }
 }
 
+/** An automatic sync: not while on mobile data when Settings says to wait for Wi-Fi (app/mobile-data.js). Sync now always syncs. */
+const autoSync = () => (syncWaits(pref('sync.mobileData'), /** @type {any} */ (navigator).connection) ? null : syncNow());
+
 /** Syncs whenever this tab is in charge: at once, after changes, every minute, back online and back in view. */
 export function startSyncing() {
   let timer = 0;
@@ -260,22 +264,24 @@ export function startSyncing() {
   effect(() => {
     if (library?.state.value.role !== 'leader') { clearInterval(timer); timer = 0; return; }
     if (timer) return;
-    syncNow();
+    autoSync();
     // Every minute while Seymour is in view; out of sight, every 10 minutes, so a tab left
     // open all day doesn't ask the cloud 1,440 times (review, November 20). What you change
     // still goes out 2 seconds later, and coming back into view syncs at once.
     timer = window.setInterval(() => {
       if (document.visibilityState === 'hidden' && Date.now() - lastSyncAt < 10 * MINUTE) return;
-      syncNow();
+      autoSync();
     }, MINUTE);
   });
   library?.onChange((_tables, op) => {
     if (op !== 'change') return; // what you changed goes out about 2 seconds later, gathered
     clearTimeout(soon);
-    soon = window.setTimeout(syncNow, 2000);
+    soon = window.setTimeout(autoSync, 2000);
   });
-  effect(() => { if (online.value) syncNow(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(); });
+  effect(() => { if (online.value) autoSync(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoSync(); });
+  // Back on Wi-Fi after waiting for it: what changed goes out then.
+  /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => autoSync());
 }
 
 /** The engine's sync.status, read: connected or not, and how. */

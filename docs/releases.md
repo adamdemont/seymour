@@ -4,6 +4,20 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Maps, weather and mobile data (November 24, 2026)
+
+- **Events on a map.** Events has a Map view: each event with an address is a pin, and
+  a pin shows the event's name (a link to its page), when and where. Below the map, the same events as a
+  list. Map pictures come straight from OpenFreeMap (no account, no cookies); the first
+  time an event's address is placed, it's looked up through Seymour's relay once and kept.
+- **The weather** on an in-person event's page in the next nine days, from MET Norway, in
+  °F or °C by your region: Settings, Sections, Events: the weather (off unless you turn it
+  on).
+- **Wait for Wi-Fi to sync** (Settings, Sync, On mobile data, on this device), where the
+  browser can tell: Chrome and Edge on Android. Sync now still syncs right away.
+- Known not to work yet: the browser can't tell mobile data from Wi-Fi on an iPhone or on
+  a computer, so there sync goes on as usual.
+
 ## What the Features tab promised (November 24, 2026)
 
 - **Your accent color** in Settings, Appearance: green, blue, purple, rose, orange or
