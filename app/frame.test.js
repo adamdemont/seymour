@@ -1507,6 +1507,60 @@ test('New since you were last here: leaving Articles notes the time; what arrive
   await context.close();
 });
 
+test('A column header\'s menu: right-click or the menu key for Sort, Move left and right, Hide with Undo and Choose columns; drag a header onto another; the order kept on this device', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-art-table tbody tr');
+  const heads = () => page.locator('.fr-art-table thead th').allInnerTexts().then((x) => x.map((h) => h.trim().toUpperCase()));
+  assert.deepEqual(await heads(), ['TITLE', 'SOURCE', 'PUBLISHED', 'READ TIME']);
+  const menu = page.locator('.fr-colmenu');
+  // Sort from the menu: the title column, ascending.
+  await page.locator('th[data-col="title"]').click({ button: 'right' });
+  await menu.waitFor();
+  assert.deepEqual(await menu.locator('[role^="menuitem"]').allInnerTexts(), ['Sort ascending', 'Sort descending'], 'the first column only sorts');
+  await menu.locator('button', { hasText: 'Sort ascending' }).click();
+  await page.waitForSelector('th[data-col="title"][aria-sort="ascending"]');
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-art-table tbody th a')].map((a) => a.textContent).join('|') === 'Choosing an eyepiece|On short sentences|Seeing the Ring Nebula');
+  // Move Source right, past Published.
+  await page.locator('th[data-col="source"]').click({ button: 'right' });
+  assert.equal(await menu.locator('button', { hasText: 'Move left' }).isDisabled(), true, 'already first');
+  await menu.locator('button', { hasText: 'Move right' }).click();
+  assert.deepEqual(await heads(), ['TITLE', 'PUBLISHED', 'SOURCE', 'READ TIME']);
+  assert.match(await page.locator('.fr-art-table tbody tr').first().locator('td').nth(1).innerText(), /Deep Sky Notes|Plain Words/, 'the cells follow their column');
+  // From the keyboard: the menu key on a header's button opens the same menu.
+  await page.locator('th[data-col="time"] button').focus();
+  await page.keyboard.press('Shift+F10');
+  await menu.waitFor();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Sort descending');
+  await page.keyboard.press('Escape');
+  await menu.waitFor({ state: 'detached' });
+  // Hide one, with Undo.
+  await page.locator('th[data-col="published"]').click({ button: 'right' });
+  await menu.locator('button', { hasText: 'Hide this column' }).click();
+  assert.deepEqual(await heads(), ['TITLE', 'SOURCE', 'READ TIME']);
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  assert.deepEqual(await heads(), ['TITLE', 'PUBLISHED', 'SOURCE', 'READ TIME']);
+  // Choose columns opens the table's own list; a column shown again lands in its place.
+  await page.locator('th[data-col="time"]').click({ button: 'right' });
+  await menu.locator('button', { hasText: 'Choose columns…' }).click();
+  await page.waitForSelector('details[data-columns-menu][open]');
+  await page.locator('details[data-columns-menu] label', { hasText: 'Author' }).locator('input').check();
+  assert.deepEqual(await heads(), ['TITLE', 'PUBLISHED', 'SOURCE', 'READ TIME', 'AUTHOR']);
+  await page.keyboard.press('Escape');
+  // Drag Read time onto the left half of Published.
+  const to = await page.locator('th[data-col="published"]').boundingBox();
+  await page.locator('th[data-col="time"]').dragTo(page.locator('th[data-col="published"]'), { targetPosition: { x: 4, y: (to?.height ?? 20) / 2 } });
+  assert.deepEqual(await heads(), ['TITLE', 'READ TIME', 'PUBLISHED', 'SOURCE', 'AUTHOR']);
+  // Kept on this device.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-art-table tbody tr');
+  assert.deepEqual(await heads(), ['TITLE', 'READ TIME', 'PUBLISHED', 'SOURCE', 'AUTHOR']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Articles: unread newest first as a table, then rows; search, favorites, a source, sorting, Mark all as read and Undo', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

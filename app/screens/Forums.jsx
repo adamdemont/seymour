@@ -12,6 +12,7 @@ import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -116,7 +117,9 @@ function Folded({ x, as = 'li' }) {
 function ThreadTable({ rows, now }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('forums.columns'));
-  const shown = COLUMNS.filter(([id]) => cols.includes(id));
+  const shown = orderedCols(cols, COLUMNS);
+  /** @param {string} sort */
+  const sorting = (sort) => ({ asc: f.sort === sort ? f.asc : null, set: (/** @type {boolean} */ asc) => setFilters({ sort, asc }) });
   const sortButton = (/** @type {string} */ sort, /** @type {boolean} */ up, /** @type {string} */ words) => (
     <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === sort ? { asc: !f.asc } : { sort, asc: up })}>
       {words}{f.sort === sort && <Icon name={f.asc ? 'up' : 'down'} />}
@@ -148,9 +151,10 @@ function ThreadTable({ rows, now }) {
         <caption class="sy-visually-hidden">{t('frame.section.forums')}</caption>
         <thead>
           <tr>
-            <th scope="col" aria-sort={f.sort === 'title' ? (f.asc ? 'ascending' : 'descending') : undefined}>{sortButton('title', true, t('frame.forums.col.title'))}</th>
+            <th scope="col" aria-sort={f.sort === 'title' ? (f.asc ? 'ascending' : 'descending') : undefined} {...colHead({ id: 'title', sort: sorting('title') })}>{sortButton('title', true, t('frame.forums.col.title'))}</th>
             {shown.map(([id, sort, up]) => (
-              <th key={id} scope="col" class={id === 'replies' ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}>
+              <th key={id} scope="col" class={id === 'replies' ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}
+                {...colHead({ id, prefKey: 'forums.columns', sort: sort ? sorting(sort) : undefined })}>
                 {sort ? sortButton(sort, up, t(`frame.forums.col.${id}`)) : t(`frame.forums.col.${id}`)}
               </th>
             ))}
@@ -235,11 +239,11 @@ function ByForum({ rows, now, forums }) {
 /** Which columns the table shows, on this device. */
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('forums.columns'));
-  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('forums.columns', on ? COLUMNS.map(([c]) => c).filter((c) => c === id || cols.includes(c)) : cols.filter((c) => c !== id));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('forums.columns', on ? shownWith(cols, id, COLUMNS.map(([c]) => c)) : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   return (
-    <details class="fr-menu" ref={ref}>
+    <details class="fr-menu" ref={ref} data-columns-menu>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
       <fieldset class="fr-menu__body">
         <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>

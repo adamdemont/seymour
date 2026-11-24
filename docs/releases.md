@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A menu on every column header (November 24, 2026)
+
+- **Right-click a column's header** (or press the menu key on it) to sort by it either
+  way, move it left or right, hide it with Undo, or choose columns. Every table has it:
+  Articles, Events, Forums, Social, Tasks, Podcasts, Videos and the Journal.
+- **Drag a header onto another** to put the column there. The order is kept on this
+  device, and a column you show again goes back to its own place.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
