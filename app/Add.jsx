@@ -18,6 +18,7 @@ import { navigate } from './router.js';
 import { CONTENT } from './sections.js';
 import { Icon } from './Icon.jsx';
 import { AddArticle } from './AddArticle.jsx';
+import { AddTopic } from './AddTopic.jsx';
 import { FollowShow, AddEpisode } from './AddPodcast.jsx';
 import { AddEvent } from './AddEvent.jsx';
 import { EventsByName } from './EventsByName.jsx';
@@ -41,11 +42,11 @@ const StarterSheet = lazyScreen(() => import('./Starters.jsx').then((m) => m.Sta
 export const addOpen = signal(/** @type {null | { section?: string, text?: string, mode?: 'movie' | 'starters' }} */ (null));
 
 /** The ways into a section's Add, when it has more than one: mode, icon, words. */
-const PICKS = /** @type {Record<string, ['feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
+const PICKS = /** @type {Record<string, ['feed' | 'article' | 'topic' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie', string, string][]>} */ ({
   social: [['account', 'social', 'frame.addSocial.pick.account'], ['post', 'ext', 'frame.addSocial.pick.post'], ['import', 'people', 'frame.addSocial.pick.import']],
   forums: [['forum', 'forums', 'frame.addForum.pick.forum'], ['thread', 'ext', 'frame.addForum.pick.thread']],
   events: [['feed', 'events', 'frame.addEvent.pick.calendar'], ['event', 'ext', 'frame.addEvent.pick.event']],
-  articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article']],
+  articles: [['feed', 'articles', 'frame.addArticle.pick.feed'], ['article', 'ext', 'frame.addArticle.pick.article'], ['topic', 'search', 'frame.addArticle.pick.topic']],
   podcasts: [['show', 'podcasts', 'frame.addPodcast.pick.show'], ['episode', 'ext', 'frame.addPodcast.pick.episode']],
   videos: [['feed', 'videos', 'frame.addVideo.pick.channel'], ['movie', 'events', 'frame.addVideo.pick.movie']],
 });
@@ -231,7 +232,7 @@ export function AddSheet() {
   const [done, setDone] = useState(/** @type {{ name: string, added: number, key: string, section: string, items?: number } | null} */ (null));
   // A section with more than one way in asks first (prototype round 1): Articles (a blog, or
   // one article from a link), Podcasts (a show, or one episode from a link).
-  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
+  const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
   const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setMode(addOpen.value?.mode ?? (PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed')); };
@@ -354,7 +355,7 @@ export function AddSheet() {
   const section = addOpen.value?.section ?? '';
   const picks = PICKS[section];
   const fromArticles = section === 'articles';
-  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
+  const title = mode === 'article' ? t('frame.addArticle.heading') : mode === 'topic' ? t('frame.addTopic.heading') : mode === 'show' ? t('frame.addPodcast.showHeading') : mode === 'episode' ? t('frame.addPodcast.episodeHeading')
     : mode === 'event' ? t('frame.addEvent.heading') : mode === 'forum' ? t('frame.addForum.heading') : mode === 'thread' ? t('frame.addForum.threadHeading')
     : mode === 'account' ? t('frame.addSocial.heading') : mode === 'post' ? t('frame.addSocial.postHeading') : mode === 'import' ? t('frame.addSocial.importHeading')
     : mode === 'movie' ? t('frame.watch.add')
@@ -405,6 +406,7 @@ export function AddSheet() {
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}
+      {mode === 'topic' && <AddTopic onClose={close} onFollow={(url, feed, result, name) => followFound({ url, feed, result, section: 'articles', platform: null, following: null, name })} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
         <div class="fr-sheet__body" role="status">
