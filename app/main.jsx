@@ -23,19 +23,15 @@ import { startOccasions } from './occasions.js';
 import { startKeys } from './keys.js';
 import { startRows } from './rows.js';
 import { applyReading } from './reading-look.js';
+import { applyLooks, startLooks } from './looks.js';
 import { startSince } from './since.js';
 import { startAppShell } from './app-shell.js';
 import { startSyncing, startDeviceCopy, startClearListening } from './sync.js';
 
 setCatalog('en-US', en);
-// Daylight or Midnight: as the device is set, or as Appearance says.
-const dark = matchMedia('(prefers-color-scheme: dark)');
-const theme = () => {
-  const chosen = pref('appearance.theme');
-  document.documentElement.dataset.theme = chosen === 'dark' || (chosen !== 'light' && dark.matches) ? 'midnight' : 'daylight';
-};
-effect(theme);
-dark.addEventListener('change', theme);
+// The theme, text size, contrast and motion: as the device is set, or as Settings says (app/looks.js).
+effect(applyLooks);
+startLooks();
 effect(applyReading);
 startPrefs();
 // Opened at the bare address: the screen General's Opening screen names, once it's read.

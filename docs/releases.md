@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Your own look: themes, text size, contrast and motion (November 23, 2026)
+
+- **Paper and Sepia themes,** alongside Light and Dark, in Settings, Appearance.
+- **Text size** for Seymour's own words, on each device.
+- **The reader in its own colors,** Paper, Sepia or Dark whatever the app's theme, and
+  justified lines if you like (Settings, Reading).
+- **Accessibility settings:** more contrast, less motion, larger controls, and how long
+  a long press takes.
+
 ## Lists you can drive, by keys, menus and many at once (November 23, 2026)
 
 - **Keys in every list.** In Articles, Podcasts, Videos, Forums and Social: j and k move

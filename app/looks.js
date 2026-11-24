@@ -1,0 +1,32 @@
+// How Seymour looks on this device (round 16; 12.3, 12.14): its theme, the size of its own
+// words, contrast, motion and larger controls, set as attributes on the page that
+// app/frame.css reads. Contrast and motion follow the device's own settings unless
+// Settings says More or Less. Run in an effect, so a change shows at once.
+
+import { pref } from './prefs.js';
+
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const moreContrast = matchMedia('(prefers-contrast: more)');
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const THEMES = /** @type {Record<string, string>} */ ({ light: 'daylight', dark: 'midnight', paper: 'paper', sepia: 'sepia' });
+const SIZES = /** @type {Record<string, string>} */ ({ small: '93.75%', normal: '', large: '112.5%', larger: '125%' });
+
+export function applyLooks() {
+  const root = document.documentElement;
+  const chosen = pref('appearance.theme');
+  root.dataset.theme = THEMES[chosen] ?? (dark.matches ? 'midnight' : 'daylight');
+  root.style.fontSize = SIZES[pref('appearance.textSize')] ?? '';
+  const contrast = pref('access.contrast') === 'more' || moreContrast.matches;
+  if (contrast) root.dataset.contrast = 'more'; else delete root.dataset.contrast;
+  if (pref('access.motion') === 'less' || lessMotion.matches) root.dataset.motion = 'less'; else delete root.dataset.motion;
+  if (pref('access.largeControls') === true) root.dataset.controls = 'large'; else delete root.dataset.controls;
+}
+
+/** Whether things should move less now (for a scroll the page makes itself). */
+export const moveLess = () => document.documentElement.dataset.motion === 'less';
+
+/** Follows the device's own settings as they change. */
+export function startLooks() {
+  for (const m of [dark, moreContrast, lessMotion]) m.addEventListener('change', applyLooks);
+}

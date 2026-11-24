@@ -4,7 +4,7 @@
 
 :root { --fr-bar-h: 60px; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.45 var(--font-ui); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 0.9375rem/1.45 var(--font-ui); -webkit-font-smoothing: antialiased; }
 #app { height: 100%; }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -341,7 +341,7 @@ button.fr-link { min-height: 24px; }
 .fr-reader__title { margin: 0; font: 600 clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem)/1.18 var(--font-display); outline: none; overflow-wrap: anywhere; }
 .fr-reader__byline { margin: 10px 0 0; color: var(--muted); font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 0 14px; }
 .fr-reader__note { margin: 0; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink-2); font-size: 0.9rem; }
-.fr-reader__text { font-size: var(--read-size, 1.125rem); line-height: var(--read-leading, 1.7); font-family: var(--read-font, var(--font-reading)); color: var(--ink); }
+.fr-reader__text { font-size: var(--read-size, 1.125rem); line-height: var(--read-leading, 1.7); font-family: var(--read-font, var(--font-reading)); color: var(--ink); text-align: var(--read-align, start); hyphens: var(--read-hyphens, manual); }
 .fr-reader__lead { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); margin: 4px 0 18px; }
 .fr-reader__foot { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 10px; }
 .fr-reader__next { align-self: flex-end; }
@@ -1318,3 +1318,20 @@ tr[data-item][data-cursor] { box-shadow: none; }
   .fr-picked > * { flex: none; white-space: nowrap; }
   .fr-picked .fr-iconbtn { order: -1; }
 }
+
+/* How Seymour looks on this device (round 16; app/looks.js). */
+/* The reader in its own colors: its page takes them, the app around it keeps its own. */
+.fr-reader[data-theme] { background: var(--canvas); color: var(--ink); padding: var(--space-4) var(--space-6) var(--space-8); border-radius: var(--radius-lg); }
+@media (max-width: 599px) { .fr-reader[data-theme] { padding: var(--space-3) var(--space-4) var(--space-6); border-radius: 0; } }
+/* Less motion: nothing slides, fades or scrolls smoothly. */
+[data-motion="less"] *, [data-motion="less"] *::before, [data-motion="less"] *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+/* More contrast: gray words, lines and outlines stronger, and a thicker focus ring. */
+[data-contrast="more"][data-theme="midnight"], [data-contrast="more"] [data-theme="midnight"] { --muted: #c3cde0; --faint: #9aa8c2; --rule: #4a5b7d; --rule-strong: #9fb2d4; --ink-2: #e3e9f5; }
+[data-contrast="more"][data-theme="daylight"], [data-contrast="more"] [data-theme="daylight"] { --muted: #30363f; --faint: #4f5662; --rule: #8a919c; --rule-strong: #3d444f; --ink-2: #14181f; }
+[data-contrast="more"][data-theme="paper"], [data-contrast="more"] [data-theme="paper"] { --muted: #3a3630; --faint: #5c574e; --rule: #9a9385; --rule-strong: #4a453c; --ink-2: #1c1a16; }
+[data-contrast="more"][data-theme="sepia"], [data-contrast="more"] [data-theme="sepia"] { --muted: #3a2e20; --faint: #5a4b38; --rule: #9b8a6c; --rule-strong: #4a3c2a; --ink-2: #261e14; }
+[data-contrast="more"] :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline-width: 3px; }
+/* Larger controls: everything tapped at least 44 pixels tall. */
+[data-controls="large"] :where(.fr-btn, .fr-chip, .fr-select, .fr-seg [role="radio"], .fr-snav__item, .fr-tabs [role="tab"]) { min-height: 44px; }
+[data-controls="large"] .fr-iconbtn { min-width: 44px; min-height: 44px; }
+[data-controls="large"] :where(.fr-rows__row, .fr-rowmenu__item) { min-height: 48px; }

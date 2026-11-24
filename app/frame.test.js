@@ -1152,7 +1152,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   assert.equal(new URL(page.url()).pathname, '/settings/appearance');
   // As the device is set (dark, in these tests; Playwright's Firefox doesn't pass that on).
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), await page.evaluate(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight')));
-  await page.locator('[role="radio"]', { hasText: 'Light' }).click();
+  await page.selectOption('#setting-appearance-theme', 'light');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
   assert.match(await page.locator('.fr-setrow', { hasText: 'Theme' }).innerText(), /This device/);
   await page.waitForSelector('.fr-panel [data-section="articles"] .fr-count');
@@ -2190,6 +2190,74 @@ test('Lists on a phone: a long press opens a row\'s menu, Select, then taps sele
   await page.waitForSelector('[role="status"]:has-text("Marked 2 read")');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, less motion, larger controls; the reader in its own colors, justified', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/appearance');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const root = (/** @type {string} */ name) => page.evaluate((n) => document.documentElement.dataset[n] ?? null, name);
+  await page.selectOption('#setting-appearance-theme', 'sepia');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
+  await page.selectOption('#setting-appearance-theme', 'paper');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');
+  // Seymour's own words larger; the body's size follows.
+  await page.selectOption('#setting-appearance-textSize', 'large');
+  await page.waitForFunction(() => getComputedStyle(document.body).fontSize === '16.875px');
+  // Accessibility: more contrast, less motion, larger controls.
+  await page.locator('.fr-snav a', { hasText: 'Accessibility' }).click();
+  await page.locator('.fr-setrow', { hasText: 'Contrast' }).locator('[role="radio"]', { hasText: 'More' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.contrast === 'more');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()), '#3a3630');
+  await page.locator('.fr-setrow', { hasText: 'Motion' }).locator('[role="radio"]', { hasText: 'Less' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.motion === 'less');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-switch')), '::after').transitionDuration), '0s');
+  await page.locator('#setting-access-largeControls').check();
+  await page.waitForFunction(() => document.documentElement.dataset.controls === 'large');
+  assert.ok(await page.evaluate(() => /** @type {HTMLElement} */ (document.querySelector('.fr-snav__item')).getBoundingClientRect().height >= 44));
+  await page.selectOption('#setting-access-longPress', '800');
+  // The reader: Sepia on its own, justified.
+  await page.locator('.fr-snav a', { hasText: 'Reading' }).click();
+  await page.selectOption('#setting-reading-theme', 'sepia');
+  await page.locator('#setting-reading-justify').check();
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
+  await page.waitForSelector('article.fr-reader[data-theme="sepia"]');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('article.fr-reader'))).backgroundColor), 'rgb(230, 220, 200)');
+  assert.equal(await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-reader__text'))).textAlign), 'justify');
+  assert.equal(await root('theme'), 'paper', 'the app around it keeps its own');
+  // Kept on this device: still so after the page opens again.
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper' && document.documentElement.dataset.contrast === 'more' && document.documentElement.style.fontSize === '112.5%');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Paper and Sepia, each also with more contrast, pass the color checks on a list, the reader and Settings', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
+  const seed = await seedChanges();
+  for (const theme of ['paper', 'sepia']) {
+    for (const contrast of ['system', 'more']) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+      await page.evaluate(async ([c, th, co]) => {
+        const s = /** @type {any} */ (window).seymour;
+        await s.library.change(c);
+        await s.setPref('appearance.theme', th);
+        await s.setPref('access.contrast', co);
+      }, [seed.changes, theme, contrast]);
+      await page.waitForFunction((th) => document.documentElement.dataset.theme === th, theme);
+      for (const path of ['/articles', `/articles/item/${encodeURIComponent(seed.keys.a1)}`, '/settings/accessibility']) {
+        await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+        await page.waitForTimeout(600);
+        if (!(await page.evaluate(() => Boolean(/** @type {any} */ (window).axe)))) await page.addScriptTag({ content: AXE });
+        const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast'] }));
+        assert.deepEqual(r.violations.flatMap((/** @type {any} */ x) => x.nodes.slice(0, 4).map((/** @type {any} */ n) => `${theme} ${contrast} ${path}: ${n.target.join(' ')}: ${n.any?.[0]?.message ?? ''}`)), []);
+      }
+      await context.close();
+    }
+  }
 });
 
 test('Podcasts and the player: play from a row, the bar on every screen, where you are kept, played at 95%, and Up next playing on', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 120_000 }, async () => {
