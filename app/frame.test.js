@@ -5369,6 +5369,26 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await touch.context.close();
 });
 
+test('A note sits above the player bar while something plays, on a phone and a computer, not over its buttons', { skip, timeout: 90_000 }, async () => {
+  for (const width of [360, 1280]) {
+    const { page, context, errors } = await open('/podcasts', { width, height: 780, touch: width === 360 });
+    const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+    const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'x1', title: 'Owls', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/300`, DurationSeconds: 300 } }, NOW);
+    await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+    await page.locator('button[aria-label="Play Owls"]').click();
+    await page.waitForSelector('.fr-pbar');
+    await page.locator('button', { hasText: 'Mark all played' }).click();
+    await page.waitForSelector('.fr-toast');
+    const g = await page.evaluate(() => ({ toast: document.querySelector('.fr-toast')?.getBoundingClientRect().bottom ?? 0, bar: document.querySelector('.fr-pbar')?.getBoundingClientRect().top ?? 0 }));
+    assert.ok(g.toast <= g.bar, `${width}: the note ends (${g.toast}) above the bar (${g.bar})`);
+    // The bar's own buttons still answer while the note shows.
+    await page.locator('.fr-pbar button[aria-label="Pause"]').click();
+    await page.waitForSelector('.fr-pbar button[aria-label="Play"]');
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

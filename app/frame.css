@@ -332,6 +332,10 @@ button.fr-link { min-height: 24px; }
 .fr-toast .fr-iconbtn { color: var(--canvas); }
 @media (min-width: 600px) { .fr-toast-wrap { bottom: 20px; left: var(--fr-nav-w, 260px); } }
 .fr-toast-wrap.fr-toast-wrap--sheet { left: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+/* While something's loaded, a note sits above the player bar rather than over its buttons (on a phone's full player the bar is hidden). */
+.fr:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: calc(var(--fr-bar-h) + 64px + env(safe-area-inset-bottom, 0px) + 10px); }
+.fr--player:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: calc(var(--fr-bar-h) + env(safe-area-inset-bottom, 0px) + 10px); }
+@media (min-width: 600px) { .fr:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet), .fr--player:has(.fr-pbar) .fr-toast-wrap:not(.fr-toast-wrap--sheet) { bottom: 84px; } }
 
 /* The reader (R3): a reading column in the reading face, the bar above it sticky. */
 .fr-reader { max-width: var(--read-width, 760px); gap: 10px; }
