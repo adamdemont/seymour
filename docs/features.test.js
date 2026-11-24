@@ -1,5 +1,5 @@
-// docs/features.json is the Features tab as data (the New direction's 314 rows, and Journal's
-// 7 added November 14). Every v1
+// docs/features.json is the Features tab as data (the New direction's 314 rows, Journal's 7
+// added November 14, and the rows added and moved to Later on November 24). Every v1
 // row has a home on a screen (docs/screens.md, "Where each feature lives"), and every
 // group 0 row has a check in docs/modules/core.md, so neither can quietly fall out of the
 // plan. The Later rows are listed there too, by number, so a change to them is noticed.
