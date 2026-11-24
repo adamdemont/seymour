@@ -5182,6 +5182,10 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.evaluate(() => { history.pushState(null, '', '/saved'); dispatchEvent(new PopStateEvent('popstate')); });
   const inside = await page.locator('.fr-saved-more .fr-btn', { hasText: 'Import bookmarks' }).evaluate((b) => b.getBoundingClientRect().right <= /** @type {HTMLElement} */ (b.closest('.fr-setcard')).getBoundingClientRect().right);
   assert.ok(inside, 'the Import button fits its card');
+  // An address that leads nowhere has a way Home.
+  await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('a', { hasText: 'Go to Home' }).click();
+  await page.waitForFunction(() => location.pathname === '/home');
   // Events' Week and Month: two different pictures.
   await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();

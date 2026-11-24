@@ -88,6 +88,8 @@ function Soon() {
     <div class="fr-screen">
       <h1 class="screen-title fr-screen__title" id="fr-title" tabIndex={-1}>{name}</h1>
       <p class="fr-soon">{route.value.screen === 'notFound' ? t('frame.notFound.text') : t('frame.soon')}</p>
+      {/* An address that leads nowhere (a link mistyped, an old bookmark) has a way on. */}
+      {route.value.screen === 'notFound' && <p><a class="fr-btn" href={href('/home')}>{t('frame.notFound.home')}</a></p>}
     </div>
   );
 }
