@@ -5389,6 +5389,16 @@ test('A note sits above the player bar while something plays, on a phone and a c
   }
 });
 
+test('Links among words look like links: About\'s Send feedback, What\'s new, Help, Privacy and Terms', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/about');
+  const link = page.locator('.fr-setcard a', { hasText: 'Send feedback' });
+  await link.waitFor();
+  const looks = await link.evaluate((a) => { const s = getComputedStyle(a); const p = getComputedStyle(/** @type {Element} */ (a.parentElement)); return { underlined: s.textDecorationLine.includes('underline'), color: s.color !== p.color }; });
+  assert.deepEqual(looks, { underlined: true, color: true });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

@@ -1149,6 +1149,8 @@ button.fr-link { min-height: 24px; }
 /* The ? sheet's links to the help pages and Send feedback, each a target of its own (WCAG 2.5.8). */
 .fr-help-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .fr-help-links a, .fr-setcard .fr-setrow__help a { display: inline-flex; align-items: center; min-height: 24px; }
+/* Links among words look like links (the page's links otherwise take the text's color): About's Send feedback, What's new, Help, Privacy and Terms, and Help's own. */
+.fr-help-links a:not(.fr-btn), .fr-setcard .fr-setrow__help a:not(.fr-btn) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 0.15em; }
 /* A category, a tag or Unfiled (app/screens/Taxonomy.jsx): each section's count, then
    everything filed there. */
 .fr-taxonomy__sections { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
