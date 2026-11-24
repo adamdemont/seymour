@@ -24,10 +24,8 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | OpenStreetMap Nominatim | Finding a library, venue, park or city by name in Events, for its website and then its calendar; and an event's place on the map from its address, for the weather line and the map (`/api/svc/places/locate`) | No key; its usage policy asks for a named app, light use (at most one request a second) and cached answers, credited "© OpenStreetMap contributors" | Nothing to do; the relay names Seymour, caches each search for a week (each address for a month) and limits each device |
 | MET Norway Locationforecast | The weather line on an event's page (7.2.8, off by default; `/api/svc/weather`) | No key; CC BY 4.0, commercial use allowed; asks for a named app, answers kept until they expire, and coordinates to four decimals at most | Nothing to do; the relay names Seymour, sends two decimals, and keeps each answer until it expires (half an hour to six hours) |
 
-Services that need no key (Apple Podcasts, Lemmy, Hacker News, GitHub, npm, PyPI, the
-Wayback Machine, oEmbed, SponsorBlock, DeArrow, MET Norway, the National Weather Service,
-OpenFreeMap) need nothing here, and neither does TheSportsDB, whose free key (`123`) is
-public.
+Services that need no key (Apple Podcasts, Lemmy, Hacker News, SponsorBlock, MET Norway,
+OpenFreeMap) need nothing here. DeArrow joins them when Later row 11.13 is built.
 
 ## What changed since the Requirements
 
