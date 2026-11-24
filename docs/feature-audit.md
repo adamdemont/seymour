@@ -50,6 +50,24 @@ went in on November 24, with what a second look that day found (7.2, 10.11, 12.5
 | --- | --- | --- | --- |
 | 0.2.1, 12.9 | What syncs, as switches | Medium | Designed November 24 (docs/sync.md, What syncs, as switches): held changes either way, settling when switched back on. It changes how the sync log numbers what it sends, so it's built on its own, with the randomized sync simulation switching kinds off and on before it ships |
 
+## Third look: the Settings rows (November 24)
+
+The second look found settings missing in Podcasts and Videos, so every row of group 12 was
+checked again, phrase by phrase, against the settings list (app/settings-list.js) and the
+catalog. These promises aren't in the app yet. None needs Adam; the proposals are the next
+round's.
+
+| Row | Not built yet | Proposed |
+| --- | --- | --- |
+| 12.1 | A show's or source's own setting saying Default (1.0×) when it's inherited, with Reset to default and Where this applies | Build: small |
+| 12.2 | Language; date and time format; catch-up rules per section | Date and time format (12 or 24 hours, the date's order): build, medium. Language: reword to "English for now", since there's one catalog. Catch-up rules: reword to what's there (Mark all read, Articles' older than, Forums' quiet after) |
+| 12.5 | A captions language fallback order (one language is chosen, #323) | Reword to "captions language" |
+| 12.7 | Each kind of notification on or off and how (badge, notification or the digest); a log of recent notifications | Build: medium (the kinds) and small (the log, on the device) |
+| 12.8 | Weather, maps and on-device translation listed in Connections with what each is for; granted scopes with Reduce | Build the list: small. Reduce where an API allows: with each connection |
+| 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Build: medium. Thumbnails aren't kept (they load from their sites), so that one is reworded |
+| 12.12 | Optional anonymous crash reports | Reword to "no crash reports": there's no server to send them to |
+| 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Focus ring and transcript-first: build, small. Captions size: YouTube's player styles its own, so it's for transcripts only. Tap target size is Large controls, already there; screen-reader hints get their own pass with TalkBack |
+
 ## Decided November 24
 
 What the audit had listed for Adam, settled on his go-ahead to use best judgment. Each is
