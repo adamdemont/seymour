@@ -13,27 +13,11 @@ import { minutesWords, WORDS_A_MINUTE } from './articles.js';
 import { restoreRow } from './trash.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
+import { weekStart, streak } from './stats-time.js';
 
 export const statsOpen = signal(false);
 const DAY = 86_400_000;
 
-/** The start of this week, Monday, in this device's time zone. */
-function weekStart(now = new Date()) {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getTime();
-}
-
-/** Days in a row with something read, up to today (or yesterday, if nothing yet today). @param {number[]} times */
-export function streak(times, now = new Date()) {
-  const day = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
-  const days = new Set(times.map(day));
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (!days.has(day(d.getTime()))) d.setDate(d.getDate() - 1);
-  let n = 0;
-  while (days.has(day(d.getTime()))) { n += 1; d.setDate(d.getDate() - 1); }
-  return n;
-}
 
 export function ArticleStats() {
   const open = statsOpen.value;

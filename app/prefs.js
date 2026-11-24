@@ -9,6 +9,7 @@ import { SETTINGS, BY_KEY } from './settings-list.js';
 
 /** Defaults: synced ones, then this device's; with them, every setting the Settings screen shows (settings-list.js). */
 export const DEFAULTS = {
+  'reading.linkSites': {}, // Reading: sites whose links open their own way, by host (0.14.3)
   'panel.sectionOrder': null, // the content sections in your order; null = the default order
   'panel.childOrder': {},
   'home.sharedLayout': null, // Home: a layout one device offered the others (Copy to my other devices): { layout, from, at } // your order for a list in the panel, by list: category keys, tag keys, source keys
@@ -30,6 +31,7 @@ export const DEFAULTS = {
 };
 export const DEVICE_DEFAULTS = {
   'notify.since': 0, // notifications (round 9; app/notify.js): this device told you about what arrived up to here
+  'notify.digestShown': 0, // notifications: when this device last gave the day's digest (12.7)
   'share.written': {}, // shared reading lists as this device last wrote them (a hash of each), so a sync writes one again only when it changed
   'panel.tab': 'sections',
   'panel.width': 260,

@@ -20,20 +20,28 @@ export const SETTINGS = [
   { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
   // How long Undo stays at the foot of the screen (0.1.2, 12.2).
   { key: 'general.undoFor', group: 'general', kind: 'select', fallback: 8, options: [5, 8, 15, 30] },
+  // How often sources are checked, for those without their own (12.2; app/checker.js); each source's page can set its own.
+  { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
   // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
   { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'green', options: ['green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
   { key: 'appearance.density', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'roomy'] },
+  // Labels on icons (12.3): words beside the buttons that are only a picture, on this device.
+  { key: 'appearance.iconLabels', group: 'appearance', kind: 'switch', fallback: false, device: true },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
   { key: 'notify.group', group: 'notifications', kind: 'seg', fallback: 'group', options: ['group', 'each'] },
+  // As they arrive, or once a day at an hour (12.7; app/notify.js), on this device. Reminders still come on time.
+  { key: 'notify.digest', group: 'notifications', kind: 'select', fallback: 'now', device: true, options: ['now', '7', '8', '12', '18', '20'] },
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
   { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
+  // Links inside what you read (0.14.3; app/link-open.js): the site, Seymour's preview, or the reader; a site can have its own way.
+  { key: 'reading.links', group: 'reading', kind: 'select', fallback: 'browser', options: ['browser', 'preview', 'reader'] },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },
   // On the phone (round 11; app/gestures.js, Articles): swipe a row, and read what you scroll past, on this device.
   { key: 'reading.swipe', group: 'reading', kind: 'switch', fallback: true, device: true },
