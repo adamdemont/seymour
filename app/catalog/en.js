@@ -1582,7 +1582,7 @@ export default {
   'frame.source.skipsHelp': 'Skip the same stretch by hand in two episodes, a sponsor read or a long intro, and Seymour offers to skip it for you from then on.',
   'frame.source.skipsNone': 'Nothing yet',
   'frame.source.skipsRange': '{from} to {to}',
-  'frame.source.skipsRemove': 'Stop skipping {from} to {to}',
+  'frame.source.skipsRemove': 'Remove {from} to {to}',
   'frame.source.skipsRemoveShort': 'Remove',
   'frame.source.skip.0': 'Don’t skip',
   'frame.source.skip.n': { one: '{n} second', other: '{n} seconds' },

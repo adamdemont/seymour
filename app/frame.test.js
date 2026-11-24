@@ -5009,7 +5009,7 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
 });
 
 test('Ad-skip memory: the same stretch skipped by hand in two episodes of a show is offered; Always skip skips it, with Undo; the show\'s page lists it, with Remove (10.2.3)', { skip, timeout: 120_000 }, async () => {
-  const { page, context, errors } = await open('/podcasts');
+  const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
   const eps = await Promise.all(['One', 'Two'].map((title, i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
     { externalId: title, title: `Hour ${title}`, publishedAt: NOW - i * DAY, details: { AudioURL: `${served.origin}/__audio/300?${title}`, DurationSeconds: 300 } }, NOW)));
@@ -5055,7 +5055,8 @@ test('Ad-skip memory: the same stretch skipped by hand in two episodes of a show
   const row = page.locator('.fr-setrow', { hasText: 'Skipped in every episode' });
   await row.locator('.fr-skips li').waitFor();
   assert.match(await row.locator('.fr-skips li').innerText(), /^1:0\d to 2:\d\d/);
-  await row.locator('button[aria-label^="Stop skipping 1:0"]').click();
+  assert.deepEqual(await axeFinds(page, 'a show\'s page with a stretch it skips'), []);
+  await row.locator('button[aria-label^="Remove 1:0"]').click();
   await row.locator('text=Nothing yet').waitFor();
   assert.equal(await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((r) => JSON.parse(r.options ?? '{}').skips ?? null), show.key), null);
   assert.deepEqual(errors, []);
