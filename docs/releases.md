@@ -4,6 +4,23 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Glitch hunt: big piles, sheets, and evening dates (November 24, 2026)
+
+- **Clear the pile counts the whole pile.** Past the 300 cards it loads at once, it says
+  how many there really are, brings the next cards after the last, and Mark the rest
+  read marks all of it, leaving muted words' posts as they are.
+- **Undo works inside a sheet.** A message that came up while a sheet was open (Mark the
+  rest read, Copied, and the like) sat behind the sheet, out of reach; it shows in the
+  sheet now. Its close button is called Dismiss.
+- **Today's date in the evening.** Files you export (the everything zip, sources, tasks,
+  notes, the calendar file, saved favorites) and Coming soon used tomorrow's date after
+  7 pm on the East Coast (8 pm in summer), because they went by Greenwich time. They use
+  your own day now.
+- **Customize on a phone** gives each widget's name its own line, with its size and move
+  buttons below, instead of squeezing them together.
+- The reader's Aa says where its other choices are (Settings, Reading) and which keys
+  change the size.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser

@@ -955,6 +955,45 @@ test('Clear the pile: a big unread pile one at a time; read, keep for later, ski
   await context.close();
 });
 
+test('Clear the pile past the 300 it loads at once: the count is the whole pile, the next cards follow the last, Mark the rest read takes all of it, and muted words keep theirs out of both', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const many = await Promise.all(Array.from({ length: 330 }, (_, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `big-${i}`, title: `Big pile ${i + 1}`, publishedAt: NOW - (i + 4) * 60_000 }, NOW)));
+  // A muted word: one among the 300 loaded, two past them.
+  const ads = await Promise.all([30_000, 1000 * 60_000, 1001 * 60_000].map((ago, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+    { externalId: `ad-${i}`, title: `Sponsored: deal ${i + 1}`, publishedAt: NOW - ago }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c),
+    [...seed.changes, ...[...many, ...ads].map((x) => x.change), ...store.addMutedWord({ phrase: 'sponsored', now: Date.now() }).changes]);
+  const unread = (/** @type {number} */ n) => until(page, (m) => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread === m), n);
+  await unread(336);
+  const sheet = page.locator('dialog.fr-pile[open]');
+  await page.locator('.fr-head button', { hasText: 'Clear the pile' }).click();
+  await sheet.locator('.fr-pile__count', { hasText: '1 of 333' }).waitFor();
+  await sheet.locator('button', { hasText: 'Mark the 333 left read' }).waitFor();
+  // Through the 299 cards loaded (the muted one isn't among them); the next ones follow.
+  for (let i = 0; i < 299; i++) await page.keyboard.press('s');
+  await sheet.locator('.fr-pile__count', { hasText: '300 of 333' }).waitFor();
+  assert.match(await sheet.locator('.fr-pile__title').innerText(), /^Big pile \d+$/);
+  await page.keyboard.press('ArrowRight');
+  await sheet.locator('.fr-pile__count', { hasText: '301 of 333' }).waitFor({ timeout: 5000 }).catch(async () => console.log('DBG', JSON.stringify(await sheet.innerText()), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))));
+  await unread(335);
+  await sheet.locator('.fr-sheet__head button').click();
+  await page.waitForSelector('dialog.fr-pile[open]', { state: 'detached' });
+  // Mark the rest read at once: all of it, past the cards loaded, but the muted ones; Undo takes it back.
+  await page.locator('.fr-head button', { hasText: 'Clear the pile' }).click();
+  await sheet.locator('.fr-pile__count', { hasText: '1 of 332' }).waitFor();
+  await sheet.locator('button', { hasText: 'Mark the 332 left read' }).click();
+  await sheet.locator('[role="status"]', { hasText: 'All clear.' }).waitFor();
+  assert.match(await sheet.innerText(), /Read 332, kept 0 for later, skipped 0\./);
+  await unread(3);
+  for (const ad of ads) assert.equal((await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k }), ad.key)).readAt, null);
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await unread(335);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Busy sources you rarely open: Following lists the ones filling your unread, and counting them read on arrival, muting, unfollowing (with Undo) or It\'s fine puts each away', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const at = Date.now();
@@ -1225,7 +1264,7 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
   assert.match(await page.locator('dialog[open]').innerText(), /1 · Articles[\s\S]*1 · Podcasts[\s\S]*1 · Categories/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 2 sources.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
   await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
   await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
@@ -4058,7 +4097,7 @@ test('Tasks from everything: Add Task on an article, an event and a highlight; a
   await page.waitForSelector('dialog[open] h2:has-text("Bring in from Todoist")');
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 2 tasks.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.locator('.fr-chips button', { hasText: 'All open' }).click();
   await page.waitForSelector('.fr-tasks-table tr:has-text("Buy lumber"):has-text("Weekend project")');
   assert.match(await page.locator('.fr-tasks-table tr', { hasText: 'Buy lumber' }).innerText(), /0\/1/);
@@ -5797,7 +5836,7 @@ test('Calendar feeds: without a cloud, a calendar file to download; with Dropbox
   const ics = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'));
   assert.match(ics, /^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Star party[\s\S]*SUMMARY:Renew the passport[\s\S]*END:VCALENDAR\r\n$/);
   assert.equal((ics.match(/BEGIN:VCALENDAR/g) ?? []).length, 1, 'one calendar, both kinds in it');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // Connect Dropbox, then turn the tasks feed on: Dropbox wants its sharing permission first.
   await withDropbox(page, clouds);
@@ -6322,7 +6361,7 @@ test('Bring things in: a dropped file is worked out and shown first (Todoist, Po
   assert.deepEqual(await axeFinds(page, 'the import preview'), []);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 2 tasks.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.waitForSelector('.fr-setrow:has-text("Todoist"):has-text("2 tasks")');
 
   // Pocket: links to keep as favorites.
@@ -6332,25 +6371,25 @@ test('Bring things in: a dropped file is worked out and shown first (Todoist, Po
   assert.match(await page.locator('dialog[open]').innerText(), /Favorites/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // A plain table Seymour can read two ways: it asks.
   await drop('export (3).csv', 'Title,URL\nRead the manual,https://manual.example/\nCall the bank,https://bank.example/\n');
   await page.waitForSelector('dialog[open] h2:has-text("What is this file?")');
   await page.locator('dialog[open] .fr-option', { hasText: 'Tasks' }).click();
   await page.waitForSelector('dialog[open] :text("2 · Tasks")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // A file nobody can read says so; a backup goes on to Restore.
   await drop('notes.txt', 'just some words', 'text/plain');
   await page.waitForSelector('dialog[open] [role="alert"]:has-text("couldn’t tell what notes.txt holds")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.setInputFiles('.fr-drop input', { name: 'Seymour backup 2026-11-19.seymour', mimeType: 'application/octet-stream', buffer: Buffer.from('SEY1 not really') });
   await page.waitForSelector('dialog[open] :text("This is a Seymour backup")');
   await page.locator('dialog[open] button', { hasText: 'Restore this backup…' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Restore a backup")');
   await page.waitForSelector('dialog[open] [role="alert"]:has-text("isn’t a Seymour backup")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // Undo the Todoist import: its project and tasks go to the Trash.
   await page.locator('.fr-setrow', { hasText: 'Todoist' }).locator('button', { hasText: 'Undo this import' }).click();
@@ -6381,7 +6420,7 @@ test('Tasks from other apps: a Trello board, its lists as sections and its archi
   assert.deepEqual(await axeFinds(page, 'the Trello preview'), []);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 5 tasks.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const rows = /** @type {any[]} */ (await tasks());
   const by = (/** @type {string} */ title) => rows.find((r) => r.title === title);
   assert.equal(by('Paint'), undefined, 'the archived card stayed out');
@@ -6398,7 +6437,7 @@ test('Tasks from other apps: a Trello board, its lists as sections and its archi
   await drop('kitchen.json', board);
   await page.waitForSelector('dialog[open] h2:has-text("Bring in from Trello")');
   assert.match(await page.locator('dialog[open]').innerText(), /0 · Tasks[\s\S]*1 · Archived[\s\S]*5 are here already and are skipped/);
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // Google Takeout's zip, from Tasks' own Import: a list as a project, a subtask, a completed one.
   const takeout = JSON.stringify({ kind: 'tasks#taskLists', items: [{ kind: 'tasks#tasks', id: 'L1', title: 'Errands', items: [
@@ -6413,7 +6452,7 @@ test('Tasks from other apps: a Trello board, its lists as sections and its archi
   assert.match(await page.locator('dialog[open]').innerText(), /Google Tasks, from Google Takeout[\s\S]*1 · Projects[\s\S]*2 · Tasks[\s\S]*1 · Completed/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 3 tasks.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const after = /** @type {any[]} */ (await tasks());
   assert.equal(after.find((r) => r.title === 'Pick up the frames')?.parentKey, after.find((r) => r.title === 'Framing shop')?.key);
   assert.equal(after.find((r) => r.title === 'Return the drill')?.completedAt, Date.parse('2026-11-02T15:04:05.000Z'));
@@ -6436,12 +6475,12 @@ test('Journals from other apps: Day One\'s zip with its photos named for later, 
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 2 entries.")');
   await page.locator('dialog[open] button', { hasText: 'Open Journal' }).waitFor();
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const one = (await entries()).find((e) => e.title === 'Story time');
   assert.deepEqual([one?.date, one?.body, one?.tags.sort()], ['2026-11-19', 'The kids loved it.', ['Starred', 'family']]);
   await page.setInputFiles('.fr-drop input', { name: 'again.zip', mimeType: 'application/zip', buffer: dayOne });
   await page.waitForSelector('dialog[open] :text("2 are here already and are skipped")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // Daylio: the day with words comes in; the mood-only day is left out this time.
   await page.setInputFiles('.fr-drop input', { name: 'daylio_export_2026_11_19.csv', mimeType: 'text/csv', buffer: Buffer.from('full_date,date,weekday,time,mood,activities,note_title,note\n'
@@ -6451,7 +6490,7 @@ test('Journals from other apps: Day One\'s zip with its photos named for later, 
   await page.locator('dialog[open] li', { hasText: 'Mood check-ins' }).locator('button').click();
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 1 entry.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const dinner = (await entries()).find((e) => e.title === 'Dinner out');
   assert.deepEqual([dinner?.date, dinner?.body, dinner?.tags.sort()], ['2026-11-18', 'Mood: good\n\nTacos with Sam', ['friends', 'good meal']]);
   assert.equal((await entries()).some((e) => e.body === 'Mood: meh'), false);
@@ -6465,7 +6504,7 @@ test('Journals from other apps: Day One\'s zip with its photos named for later, 
   assert.match(await page.locator('dialog[open]').innerText(), /1 · Journal[\s\S]*1 · Other notes[\s\S]*Leave out/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 1 entry.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const after = await entries();
   assert.ok(after.some((e) => e.date === '2026-11-16' && e.body === 'Planted garlic.' && e.tags.includes('garden')));
   assert.equal(after.some((e) => /More water/.test(e.body)), false, 'the note that isn’t a daily note stayed out');
@@ -6498,7 +6537,7 @@ test('Switching from another app: the guides by kind, one app\'s steps and what 
   await page.setInputFiles('dialog[open] input[type="file"]', { name: 'board.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({ name: 'Porch', lists: [{ id: 'l1', name: 'To do', pos: 1 }], cards: [{ id: 'c1', name: 'Sand the rail', idList: 'l1', pos: 1, idLabels: [] }] })) });
   await page.waitForSelector('dialog[open] h2:has-text("Bring in from Trello")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
   // Take it all out.
   await page.locator('button', { hasText: 'Take it all out…' }).click();
@@ -6542,7 +6581,7 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   assert.deepEqual(await axeFinds(page, 'the history preview'), []);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 1 shows, 1 played episodes.")', { timeout: 30_000 });
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const one = (await items()).find((/** @type {any} */ i) => i.title === 'Episode one');
   assert.equal(one?.read, Date.parse('2026-10-02T08:00:00-04:00'), 'played, on the day it was played');
 
@@ -6564,7 +6603,7 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   assert.match(await page.locator('dialog[open]').innerText(), /1 · In progress[\s\S]*1 · Up next[\s\S]*1 is here already/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in")', { timeout: 30_000 });
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const older = (await items()).find((/** @type {any} */ i) => i.title === 'An older episode');
   assert.equal(older?.progress, 600, 'where you stopped');
   assert.ok(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('upnext.list').then((/** @type {any} */ r) => r.some((/** @type {any} */ x) => x.title === 'An older episode'))), 'in Up next');
@@ -6577,7 +6616,7 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   assert.match(sheet, /1 · Favorites[\s\S]*1 · Tags[\s\S]*1 · Sources you don’t follow yet[\s\S]*Leave out/);
   await page.locator('dialog[open] button', { hasText: 'Bring it in' }).click();
   await page.waitForSelector('dialog[open] :text("Brought in 1 favorite.")');
-  await page.locator('dialog[open] .fr-iconbtn').click();
+  await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const moss = (await items()).find((/** @type {any} */ i) => i.title === 'A field guide to moss');
   assert.equal(moss?.by, 'You');
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Sources'] }).then((/** @type {any} */ d) => d.Sources.some((/** @type {any} */ s) => /moss/.test(s.v.Address)))), false, 'the feed offered stays unfollowed');

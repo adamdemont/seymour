@@ -8,6 +8,7 @@
 
 import { effect } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { localDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { pref } from './prefs.js';
@@ -63,7 +64,7 @@ export async function syncOccasions(now = Date.now()) {
     // Air dates and releases from Movies and shows.
     const screen = made.filter(fromScreen);
     if (pref('movies.inEvents') !== false) {
-      const today = new Date(now).toISOString().slice(0, 10);
+      const today = localDay(now);
       const coming = /** @type {any[]} */ (await library.query('screen.coming', { country: country(), today, now: utcDay(today) }));
       /** @type {Set<string>} */ const wanted = new Set();
       for (const c of coming) {
