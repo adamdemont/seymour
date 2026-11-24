@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Follow a page's list of links (November 24, 2026)
+
+- **A page's list as a feed**: where a site has no feed but a list of what's on it (a
+  blog's posts, a council's notices), Seymour can follow that list instead. Its newest
+  links arrive in Articles, then each new one as it appears; menus and footers are passed
+  over. Choose it in **Watch a page for changes**, or press **Watch this page instead**
+  when Add finds no feed at an address.
+
 ## Watch a page for changes (November 24, 2026)
 
 - **Watch a page for changes** (Add, in Articles): a page with no feed, such as opening
