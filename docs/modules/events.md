@@ -16,7 +16,8 @@ free only, going or maybe, recurring, status, kind, Past (7.1.2).
 
 ## Pages
 
-- **An event's page** (7.2): header with a map snippet, directions and a countdown; Add
+- **An event's page** (7.2): header with a map (Show the map, or always by Settings; nothing
+  is sent until it shows), directions and a countdown; Add
   to calendar (device calendar or .ics, auto-add for Going) with Google Calendar and
   Outlook links (7.2.1); Going, Maybe, No with a note, registered or ticket-bought
   tracking, invite others (7.2.2); reminders with leave-by and travel time when location
@@ -44,11 +45,12 @@ event from two calendars (7.3.5); People for named organizers; time zones kept a
 in yours (7.3.3). Relay: calendar fetching. The Map view's
 OpenFreeMap tiles come straight from the device (a map is dozens of tile requests, too
 many for the relay's allowance; OpenFreeMap sets no cookies and logs no addresses),
-drawn by MapLibre, loaded only with the Map view. MET
+drawn by MapLibre, loaded only with the Map view or an event's map (app/maplibre.js). MET
 Norway for the weather line, worldwide, the US included (`/api/svc/weather`, the place to
 two decimals); OpenStreetMap's search for an event with an address but no coordinates
 (`/api/svc/places/locate`, once, kept with the event); a routing service for travel time. Settings → Sections → Events: Add to calendar default, show past events,
-time zone, occasions switches, reminder defaults, quiet hours.
+time zone, occasions switches, reminder defaults, quiet hours, the weather line, and the map on
+an event's page (when tapped, or always; on this device).
 
 ## Checks
 
@@ -63,6 +65,8 @@ time zone, occasions switches, reminder defaults, quiet hours.
 - The same event from two calendars shows once with "also on" (7.3.5).
 - Each occasion switch brings its items in and takes them out again (7.3.4).
 - The next three events are readable offline with their addresses (7.4).
+- An in-person event's page asks nothing of OpenFreeMap or OpenStreetMap until Show the map;
+  then the map shows its pin, its address looked up once; an online event has no map (7.2).
 - Drag onto a Month day copies the event at the new time; drag onto Tasks makes a Prepare
   task (7.5).
 - The panel counts the next seven days; Coming up groups by day with conflicts and Going
