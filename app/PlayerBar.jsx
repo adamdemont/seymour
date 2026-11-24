@@ -8,7 +8,10 @@ import { t } from '@core/catalog.js';
 import { href } from './router.js';
 import { current, playing, waiting, time, length, problem, toggle, skip, back, forward, clock } from './player.js';
 import { Icon } from './Icon.jsx';
-import { canPopOut, popOut, poppedOut } from './popout.jsx';
+import { canPopOut, poppedOut } from './popout-state.js';
+
+/** Pop out (0.20): the window's code loads the first time it's pressed (the browser allows a few seconds from the press). */
+const popOut = () => import('./popout.jsx').then((m) => m.popOut());
 
 export function PlayerBar() {
   const p = current.value;

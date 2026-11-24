@@ -7053,8 +7053,11 @@ test('A pop-out player (0.20): where the browser has Document Picture-in-Picture
   await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused);
   await page.locator('.fr-pbar button[aria-label="Play"]').waitFor();
   assert.equal(await pip((w) => Boolean(w.document.querySelector('button[aria-label="Play"]'))), true);
-  // Open already, Pop out brings it forward instead of a second one.
+  // Open already, Pop out brings it forward instead of a second one (the press finishes once its code has loaded).
+  await pip((w) => { /** @type {any} */ (w).first = true; });
   await pop.click();
+  await page.waitForTimeout(500);
+  assert.equal(await pip((w) => /** @type {any} */ (w).first === true), true, 'the same window');
   // Closed: the player goes on as it was, and the button can open it again.
   await pip((w) => w.close());
   await page.waitForFunction(() => document.querySelector('.fr-pbar button[aria-label="Pop out the player"]')?.getAttribute('aria-pressed') === 'false');

@@ -16,7 +16,6 @@ import { pref } from './prefs.js';
 import { refreshEventDates } from './event-dates.js';
 import { DAY, startOfDay, dayWords } from './events.js';
 import { country } from './tmdb.js';
-import { holidaysBetween } from '@core/holidays.js';
 
 /** Movies and shows look this far ahead. */
 const AHEAD = 30 * DAY;
@@ -112,6 +111,8 @@ export async function syncOccasions(now = Date.now()) {
     if (country_ !== 'off') {
       const today = localDay(now);
       /** @type {Set<string>} */ const wanted = new Set();
+      // The rules load only when a country is chosen, out of the first download.
+      const { holidaysBetween } = await import('@core/holidays.js');
       for (const h of holidaysBetween(country_, today, localDay(now + HOLIDAYS_AHEAD))) {
         const externalId = `${HOLIDAY}${country_}:${h.day}`;
         wanted.add(externalId);

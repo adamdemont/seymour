@@ -3,18 +3,13 @@
 // It's the same player: the window shows its artwork, title and time, with back, play or
 // pause and forward, and closing it changes nothing. Seymour's styles and looks go with it.
 
-import { signal } from '@preact/signals';
 import { render } from 'preact';
+import { poppedOut, canPopOut } from './popout-state.js';
 import { t } from '@core/catalog.js';
 import { current, playing, waiting, time, length, problem, toggle, skip, back, forward, clock } from './player.js';
 import { Icon } from './Icon.jsx';
 
-/** The pop-out's window while it's open. */
-export const poppedOut = signal(/** @type {Window | null} */ (null));
-
 const pip = () => /** @type {any} */ (globalThis).documentPictureInPicture;
-/** Whether this browser can pop the player out. */
-export const canPopOut = () => typeof pip()?.requestWindow === 'function';
 
 /** The player, small, in the pop-out's window. */
 function MiniPlayer() {
