@@ -20,6 +20,8 @@ export const SETTINGS = [
   { key: 'trash.emptyAfterDays', group: 'general', kind: 'select', fallback: 30, options: [7, 30, 90, 0] },
   // How long Undo stays at the foot of the screen (0.1.2, 12.2).
   { key: 'general.undoFor', group: 'general', kind: 'select', fallback: 8, options: [5, 8, 15, 30] },
+  // How often sources are checked, for those without their own (12.2; app/checker.js); each source's page can set its own.
+  { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
@@ -32,6 +34,8 @@ export const SETTINGS = [
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
   { key: 'notify.group', group: 'notifications', kind: 'seg', fallback: 'group', options: ['group', 'each'] },
+  // As they arrive, or once a day at an hour (12.7; app/notify.js), on this device. Reminders still come on time.
+  { key: 'notify.digest', group: 'notifications', kind: 'select', fallback: 'now', device: true, options: ['now', '7', '8', '12', '18', '20'] },
   { key: 'events.quietHours', group: 'notifications', kind: 'select', fallback: 'off', options: ['off', '22-07', '23-07', '21-08'] },
   // The count on Seymour's icon once installed, on this device (round 10; app/badge.js).
   { key: 'notify.badge', group: 'notifications', kind: 'select', fallback: 'new', device: true, options: ['new', 'unread', 'due', 'off'] },

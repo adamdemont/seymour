@@ -11,6 +11,7 @@ import { learnSchedule } from '@core/schedule.js';
 import { getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
+import { pref } from '../prefs.js';
 import { route, href, navigate } from '../router.js';
 import { setFilters, FILTERS_START, readMinutes, minutesWords } from '../articles.js';
 import { healthOf } from './Following.jsx';
@@ -121,6 +122,8 @@ export function SourceScreen() {
   // Stretches this show skips (ad-skip memory, 10.2.3), each with Remove.
   const skips = skipsOf(options);
   const unskip = (/** @type {import('../ad-skip.js').Stretch} */ x) => change(store.editSource(s.key, { options: { ...options, skips: skips.filter((y) => y !== x).length ? skips.filter((y) => y !== x) : undefined } }));
+  // Its own, or as Settings, General says for the rest (12.2).
+  const usualEvery = t('frame.source.every.0', { every: t(`frame.source.every.${Number(pref('general.checkEvery')) || 60}`) });
   const rules = parse(s.rules);
   const perWeek = Math.round((s.lastEightWeeks / 8) * 10) / 10;
   const schedule = scheduleWords(learnSchedule(times));
@@ -192,7 +195,7 @@ export function SourceScreen() {
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.checkEvery')}</span><span class="fr-setrow__help">{t(`frame.source.hint.${cadenceHint(perWeek)}`)}</span></span>
           <select class="fr-select" value={s.checkEvery ?? 0} onChange={(e) => change(store.editSource(s.key, { checkEvery: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || null }))}>
-            {CHECK_EVERY.map((m) => <option key={m} value={m}>{t(`frame.source.every.${m}`)}</option>)}
+            {CHECK_EVERY.map((m) => <option key={m} value={m}>{m ? t(`frame.source.every.${m}`) : usualEvery}</option>)}
           </select>
         </label>
         {section === 'articles' && (

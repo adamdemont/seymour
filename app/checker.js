@@ -22,7 +22,8 @@ import { syncOccasions } from './occasions.js';
 import { keepStorage, online } from './app-shell.js';
 
 const MINUTE = 60_000;
-const EVERY = 60 * MINUTE;
+/** Until a source's next check, without its own: Settings, General (12.2), an hour unless changed. */
+const usual = () => (Number(pref('general.checkEvery')) || 60) * MINUTE;
 const AT_ONCE = 4;
 const BATCH = 200;
 /** Failures in a row before a source shows in Needs attention. */
@@ -315,12 +316,12 @@ export async function checkSource(s) {
   }
   const added = r.status === 304 ? 0 : await storeNew(s, r.feed, now);
   if (added) keepStorage();
-  await noteChecked(s.key, r, now, s, s.checkEvery ? s.checkEvery * MINUTE : EVERY);
+  await noteChecked(s.key, r, now, s, s.checkEvery ? s.checkEvery * MINUTE : usual());
   return { ok: true, added };
 }
 
 /** A check that worked: fine, when, and the site's caching headers for next time. @param {string} key @param {any} r @param {Partial<Due>} [was] @param {number} [every] until the next check */
-export function noteChecked(key, r, now = Date.now(), was = {}, every = EVERY) {
+export function noteChecked(key, r, now = Date.now(), was = {}, every = usual()) {
   return library.deviceWrite([{ table: 'Sources', key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + every,
     HttpETag: r.etag ?? was.etag ?? null, HttpLastModified: r.modified ?? was.modified ?? null } }]);
 }

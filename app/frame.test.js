@@ -762,11 +762,25 @@ test('Notifications for what you pick: Notify me on a source\'s page; what arriv
   await arrive(seed.keys.blog, ['Jupiter tonight']);
   await check();
   assert.deepEqual((await notices()).slice(1), [{ title: 'Deep Sky Notes', body: 'Jupiter tonight' }]);
+  // Once a day at 8 AM: nothing before it; at it, what came since in one notice; nothing more that day.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('notify.digest', '8'));
+  const day = (/** @type {number} */ h) => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const checkAt = (/** @type {number} */ at) => page.evaluate((x) => /** @type {any} */ (window).seymour.checkNotify(x), at);
+  await checkAt(day(9) - 86_400_000); // 9 AM today: today's digest, due at 8, comes now, with nothing in it
+  await arrive(seed.keys.blog, ['Saturn rings', 'Moon map']);
+  const before = (await notices()).length;
+  await checkAt(day(7));
+  assert.equal((await notices()).length, before, 'held until 8');
+  await checkAt(day(8) + 60_000);
+  assert.deepEqual((await notices()).slice(before), [{ title: 'Today: 2 new from what you follow', body: 'Deep Sky Notes: Saturn rings\nDeep Sky Notes: Moon map' }]);
+  await arrive(seed.keys.blog, ['Late news']);
+  await checkAt(day(15));
+  assert.equal((await notices()).length, before + 1, 'once a day');
   // Settings, Notifications: this device allowed, and the source listed.
   await page.goto(served.origin + '/settings/notifications', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-notify-list li');
   assert.deepEqual(await page.locator('.fr-notify-list .fr-rows__title').allInnerTexts(), ['Deep Sky Notes']);
-  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*Quiet hours/);
+  assert.match(await page.locator('.fr-setcard', { hasText: 'Quiet hours' }).innerText(), /Several at once[\s\S]*When to tell you[\s\S]*Quiet hours/);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -2646,6 +2660,27 @@ test('Undo stays as long as Settings, General says; Advanced has how long to wai
   await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.selectOption('#setting-advanced-timeout', '60');
   await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'advanced.timeout' && x.value === '60')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Check sources, in Settings, General: a source without its own waits that long after a check, and its page says what the usual is (12.2)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const notes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: served.origin + '/__feed.xml', format: 'RSS', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), notes.changes);
+  assert.equal(await page.locator('#setting-general-checkEvery').inputValue(), '60', 'every hour, unless changed');
+  await page.selectOption('#setting-general-checkEvery', '1440');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  const due = (/** @type {number} */ hours) => page.evaluate(([k, h]) => /** @type {any} */ (window).seymour.library.query('checker.due', { now: Date.now() + Number(h) * 3600_000 })
+    .then((/** @type {any[]} */ r) => r.some((x) => x.key === k)), [notes.key, hours]);
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.lastFetchedAt > 0), notes.key);
+  assert.equal(await due(2), false, 'not in two hours');
+  assert.equal(await due(25), true, 'in a day');
+  // Its page: the first choice is the usual, as Settings has it.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, notes.key);
+  const pick = page.locator('label:has-text("Check it") select');
+  await pick.waitFor();
+  assert.equal(await pick.locator('option').first().innerText(), 'Once a day (the usual)');
   assert.deepEqual(errors, []);
   await context.close();
 });
