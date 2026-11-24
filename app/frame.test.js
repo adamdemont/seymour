@@ -22,6 +22,7 @@ import { sqlite } from '../db/testing.js';
 import { zipOf } from '../scripts/zip-testing.js';
 import { readZip } from '../core/zip.js';
 import { GROUPS } from './settings-list.js';
+import { holidaysBetween } from '../core/holidays.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -3873,6 +3874,28 @@ test('Events\' depth: Settings, Sections has Events\' settings; the occasion swi
   await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty__title:has-text("No events yet"), .fr-empty__title:has-text("Nothing coming up")');
   assert.equal(await page.locator('.fr-events-table').count(), 0);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Public holidays (7.8): the United States\' federal holidays of the coming three months as whole days in Events, worked out on the device; None takes them out', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors, outside } = await open('/events');
+  const day = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const coming = holidaysBetween('US', day(Date.now()), day(Date.now() + 90 * 86_400_000));
+  assert.ok(coming.length >= 2, 'there are always some in three months');
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  const before = outside.length;
+  await page.selectOption('#setting-events-holidays', 'US');
+  await page.goto(served.origin + '/events', { waitUntil: 'networkidle' });
+  for (const h of coming) await page.waitForSelector(`.fr-events-table tbody th a:has-text("${h.name.replace(/"/g, '\\"')}")`);
+  assert.equal(outside.length, before, 'nothing asked of anyone');
+  // Each is a whole day, kept as one on every device.
+  const made = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('occasions.made')));
+  assert.equal(made.filter((m) => String(m.externalId).startsWith('holiday:US:')).length, coming.length);
+  // None: they go.
+  await page.goto(served.origin + '/settings/sections', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-events-holidays', 'off');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('occasions.made').then((/** @type {any[]} */ r) => r.length === 0));
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });
