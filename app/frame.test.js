@@ -6857,6 +6857,8 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   await speed.selectOption('2');
   await page.locator('button', { hasText: 'Reset to default' }).click();
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((/** @type {any} */ r) => r && !JSON.parse(r.options ?? '{}').speed), show.key);
+  // The page draws the choice again a moment after the change lands.
+  for (let i = 0; i < 30 && (await speed.inputValue()) !== ''; i += 1) await page.waitForTimeout(100);
   assert.equal(await speed.inputValue(), '');
   // Settings, Connections: what else Seymour reaches, with on or off where a setting decides.
   await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
