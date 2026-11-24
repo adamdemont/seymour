@@ -6,10 +6,11 @@ import { t } from '@core/catalog.js';
 import { useQuery } from './library.js';
 import { href } from './router.js';
 import { permission, allow } from './notify.js';
+import { pref } from './prefs.js';
 
 export function NotifyCard() {
   const [state, setState] = useState(permission());
-  const sources = /** @type {{ key: string, name: string, section: string }[]} */ (useQuery('notify.sources').result.value ?? []);
+  const sources = /** @type {{ key: string, name: string, section: string }[]} */ (useQuery('notify.sources', { podcasts: Boolean(pref('podcasts.notify')) }).result.value ?? []);
   return (
     <section class="fr-setcard" aria-labelledby="fr-notify-what">
       <div class="fr-setrow">

@@ -47,7 +47,11 @@ per-show auto-queue and one picker for new episodes (10.3); downloads with per-s
 (0.3.2); Favorite and Moments (bookmarks, one note per episode, 10.7); People for hosts
 and guests; Occasions for schedules; muted words; keep newest N unplayed, skip trailers,
 mark played at 95% (10.4); quiet feeds and duplicates (10.4.1). Relay: Podcast Index,
-Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11).
+Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11): when an episode
+counts as played (90 or 95 percent, or the very end), new episodes into Up next, and told
+about new episodes, each for every show unless its page says otherwise. Settings →
+Playback (12.5): a sleep timer started as you press play, and favorite episodes kept on
+the device waiting for Wi-Fi, where the browser can tell.
 
 ## Checks
 
@@ -57,6 +61,12 @@ Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11).
   people (10.2).
 - Smart resume rewinds a little, more after a long break; played at 95% marks the
   episode and autoplay moves to the next in Up next (10.2.1, 10.4).
+- Played at 90 percent when Settings says so; Start a sleep timer sets one as you press
+  play, and one turned off by hand stays off until a pause; with new episodes into Up next
+  on, a show's first check queues nothing and each later new episode goes to the end, unless
+  the show's page turns it off; Tell me about new episodes lists every show under Settings,
+  Notifications; on mobile data, Download episodes on Wi-Fi only keeps a favorite's audio
+  until Wi-Fi (10.11, 12.5).
 - Per-show speed, skip seconds, auto-queue, auto-download and trailer skipping override
   the defaults and show Default (value) when inherited (10.5).
 - A private feed with a token follows, shows as locked, and its token never leaves the

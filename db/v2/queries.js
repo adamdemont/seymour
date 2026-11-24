@@ -467,7 +467,7 @@ export const QUERIES = {
   'checker.due': {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
         HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
-        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Options, '$.boards') AS boards
+        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Rules, '$.queue') AS queue, json_extract(Options, '$.boards') AS boards
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
         -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too.
         AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND (Section = 'Social' OR Platform = 'TMDB')))
@@ -743,18 +743,21 @@ export const QUERIES = {
   'notify.new': {
     sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt
       FROM Items i JOIN Sources s ON s.ID = i.SourceID
-      WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL AND json_extract(s.Rules, '$.notify') = 1
+      WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL
+        -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes).
+        AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN ?3 ELSE 0 END) = 1
       ORDER BY i.CreatedAt LIMIT 50`,
     tables: ['Items', 'Sources'],
-    bind: (p) => [p.since ?? 0],
+    bind: (p) => [p.since ?? 0, p.podcasts ? 1 : 0, p.videos ? 1 : 0],
     shape: 'rows',
   },
   // Notifications: the sources you asked to hear about (Settings, Notifications).
   'notify.sources': {
     sql: `SELECT s.Key AS key, s.Name AS name, lower(s.Section) AS section FROM Sources s
-      WHERE s.TrashedAt IS NULL AND json_extract(s.Rules, '$.notify') = 1 ORDER BY s.Name COLLATE NOCASE`,
+      WHERE s.TrashedAt IS NULL AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?1 WHEN 'Videos' THEN ?2 ELSE 0 END) = 1
+      ORDER BY s.Name COLLATE NOCASE`,
     tables: ['Sources'],
-    bind: () => [],
+    bind: (p) => [p?.podcasts ? 1 : 0, p?.videos ? 1 : 0],
     shape: 'rows',
   },
   'events.reminders': {

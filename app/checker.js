@@ -12,6 +12,7 @@ import { cleanForLibrary } from '@core/clean.js';
 import * as store from '@db/v2/store.js';
 import { FROM_FEED, videoIdOf, threadGrew, postMoved } from '@db/v2/from-feed.js';
 import { urlKey } from '@db/v2/links.js';
+import { between } from '@db/v2/position.js';
 import { postsByThread, threadTitle } from '@core/forum-platform.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
@@ -26,6 +27,9 @@ const MINUTE = 60_000;
 const usual = () => (Number(pref('general.checkEvery')) || 60) * MINUTE;
 const AT_ONCE = 4;
 const BATCH = 200;
+const WEEK = 7 * 86_400_000;
+/** The setting that queues a section's new arrivals, for sources without their own rule. @type {Record<string, string>} */
+const QUEUE_DEFAULT = { Podcasts: 'podcasts.autoQueue' };
 /** Failures in a row before a source shows in Needs attention. */
 export const BROKEN_AFTER = 3;
 
@@ -74,7 +78,7 @@ export function fetchText(job) {
 
 /* ------------------------------------------------------------------ one source */
 
-/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, taskEach?: number | null, boards?: string | string[] | null }} Due */
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, taskEach?: number | null, queue?: number | null, boards?: string | string[] | null }} Due */
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
@@ -139,6 +143,8 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
   const about = { sourceKind: source.kind, forum: source.name ?? null, platform: source.platform ?? null,
     network: source.platform ?? 'Web', account: source.platformId ?? source.name ?? source.address ?? '' };
   const known = new Set(again ? [] : /** @type {{ id: string }[]} */ (await library.query('checker.known', { key: source.key })).map((r) => r.id));
+  // A source's first check brings its back catalog, which isn't news.
+  const first = !again && known.size === 0;
   // An article you already added by hand from its link isn't brought in again.
   const pages = (feed.items ?? []).map((/** @type {any} */ i) => urlKey(i.url ?? null)).filter(Boolean);
   const yours = new Set(pages.length ? /** @type {{ url: string }[]} */ (await library.query('checker.addedUrls', { urls: pages })).map((r) => r.url) : []);
@@ -209,6 +215,19 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
       return store.addTask({ title: base.title, estimateMinutes: base.estimateMinutes, dueAt: base.dueAt, fromItemKey: /** @type {string} */ (c.k), fromSourceKey: source.key, now }).changes;
     });
     for (let i = 0; i < made.length; i += BATCH) await library.change(made.slice(i, i + BATCH));
+  }
+  // Its rule, else its section's (Settings, Sections): new episodes into Up next, at the end, oldest
+  // first (10.11). Not on a source's first check, which brings its back catalog, nor what's a week old.
+  const queueRule = /** @type {any} */ (source).queue;
+  const queueOn = queueRule != null ? Boolean(queueRule) : Boolean(QUEUE_DEFAULT[section] && pref(QUEUE_DEFAULT[section]));
+  if (!again && !first && queueOn && fresh.length) {
+    const arrived = fresh.filter((c) => c.o === 'put' && c.t === 'Items').map((c) => ({ key: String(c.k), at: Number(/** @type {any} */ (c.v)?.PublishedAt) || now }))
+      .filter((x) => x.at >= now - WEEK).sort((a, b) => a.at - b.at);
+    if (arrived.length) {
+      const list = /** @type {{ position: string }[]} */ (await library.query('upnext.list'));
+      let last = list.at(-1)?.position ?? null;
+      await library.change(arrived.flatMap((x) => { last = between(last, null); return store.queue(x.key, last, now); }));
+    }
   }
   // The posts a grouped feed brought, kept with what this device already had of each thread.
   if (grouped) await keepFeedPosts(source.key, grouped, clean).catch((e) => console.warn('Thread posts', e));
@@ -283,7 +302,8 @@ export function checkFromPage(s) {
   const rules = parse(s.rules);
   const options = parse(s.options);
   return checkSource({ key: s.key, section: s.section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
-    errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0, boards: options.boards ?? null });
+    errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0,
+    queue: rules.queue == null ? null : rules.queue ? 1 : 0, boards: options.boards ?? null });
 }
 
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */

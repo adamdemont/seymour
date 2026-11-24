@@ -72,6 +72,14 @@ export const SETTINGS = [
   // Round 19: Up next plays on, and back a few seconds after a long pause.
   { key: 'playback.continue', group: 'playback', kind: 'switch', fallback: true },
   { key: 'playback.smartResume', group: 'playback', kind: 'switch', fallback: true },
+  // A sleep timer started as you press play (10.11, 12.5; app/player.js): off, minutes, or -1, the end of the episode.
+  { key: 'playback.sleepDefault', group: 'playback', kind: 'select', fallback: 0, options: [0, 15, 30, 45, 60, -1] },
+  // Episodes kept offline wait for Wi-Fi, where the browser can tell (12.5; app/offline.js, app/mobile-data.js); on this device.
+  { key: 'playback.wifiDownloads', group: 'playback', kind: 'switch', fallback: false, device: true },
+  // Podcasts (10.11): when an episode counts as played; new episodes into Up next, and told about, for every show unless its page says otherwise.
+  { key: 'podcasts.playedAt', group: 'sections', kind: 'select', fallback: 95, options: [90, 95, 100] },
+  { key: 'podcasts.autoQueue', group: 'sections', kind: 'switch', fallback: false },
+  { key: 'podcasts.notify', group: 'sections', kind: 'switch', fallback: false },
   { key: 'videos.sponsorBlock', group: 'sections', kind: 'switch', fallback: false },
   { key: 'articles.olderThan', group: 'sections', kind: 'select', fallback: 0, options: [0, 7, 14, 30, 90] },
   { key: 'events.addTo', group: 'sections', kind: 'select', fallback: 'file', options: ['file', 'google', 'outlook'] },
