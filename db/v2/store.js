@@ -376,6 +376,8 @@ export function trash(/** @type {string} */ table, /** @type {string} */ key, /*
   return out;
 }
 const TRASHED_WITH = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
+/** Several items into the Trash at once, each on its own (the most kept from a source, 12.15). @param {string[]} keys @param {number} now */
+export const trashItems = (keys, now) => (keys.length ? /** @type {Change[]} */ ([{ o: 'set', t: 'Items', ...many(keys), v: { TrashedAt: now, TrashedWith: null } }]) : []);
 /** Restoring and emptying, from what db/v2/trash.js changed on this device: sets and deletes for the rest. */
 export const restored = (/** @type {Record<string, string[]>} */ byTable) => Object.entries(byTable).map(([t, keys]) =>
   /** @type {Change} */ ({ o: 'set', t, ...many(keys), v: TRASHED_WITH.has(t) ? { TrashedAt: null, TrashedWith: null } : { TrashedAt: null } }));

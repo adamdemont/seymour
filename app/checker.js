@@ -28,6 +28,8 @@ const usual = () => (Number(pref('general.checkEvery')) || 60) * MINUTE;
 const AT_ONCE = 4;
 const BATCH = 200;
 const WEEK = 7 * 86_400_000;
+/** The sections the most kept from a source applies to (12.15). */
+const CAPPED = new Set(['Articles', 'Podcasts', 'Videos', 'Social']);
 /** The setting that queues a section's new arrivals, for sources without their own rule. @type {Record<string, string>} */
 const QUEUE_DEFAULT = { Podcasts: 'podcasts.autoQueue', Videos: 'videos.autoQueue' };
 /** Failures in a row before a source shows in Needs attention. */
@@ -237,6 +239,13 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
   if (!again && section === 'Videos' && keepNewest > 0 && fresh.length) {
     const past = /** @type {{ key: string }[]} */ (await library.query('backlog.keys', { section: 'Videos', keep: keepNewest })).map((r) => r.key);
     for (let i = 0; i < past.length; i += BATCH) await library.change(store.markRead(past.slice(i, i + BATCH), now));
+  }
+  // The most kept from a source (Settings, Advanced, 12.15): past its newest few, the read ones with
+  // nothing of yours on them go to the Trash. Events and Forums keep theirs (dates; threads you follow).
+  const cap = Number(pref('advanced.keepPerSource')) || 0;
+  if (!again && cap > 0 && fresh.length && CAPPED.has(section)) {
+    const over = /** @type {{ key: string }[]} */ (await library.query('checker.overCap', { key: source.key, keep: cap })).map((r) => r.key);
+    for (let i = 0; i < over.length; i += BATCH) await library.change(store.trashItems(over.slice(i, i + BATCH), now));
   }
   // The posts a grouped feed brought, kept with what this device already had of each thread.
   if (grouped) await keepFeedPosts(source.key, grouped, clean).catch((e) => console.warn('Thread posts', e));

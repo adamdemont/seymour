@@ -12,7 +12,8 @@ it says; "partly" says what's missing.
 ## Built since the audit
 
 Everything the audit listed as buildable, apart from the rows under "Still missing" below,
-went in on November 24.
+went in on November 24, with what a second look that day found (7.2, 10.11, 12.5, 11.12,
+11.3.3).
 
 | Row | What | PR |
 | --- | --- | --- |
@@ -38,16 +39,15 @@ went in on November 24.
 | 7.2.8 | The weather line on an in-person event's page, from MET Norway | #317 |
 | 7.1.1 | Events' Map view, with OpenFreeMap's map pictures | #318 |
 | 0.2.3, 12.9 | On mobile data, sync as usual or wait for Wi-Fi | #319 |
+| 7.2 | The map on an event's page: Show the map, or always | #321 |
+| 10.11, 12.5 | Podcasts' and the player's settings: played at, new episodes into Up next and told about, a sleep timer as you press play, downloads on Wi-Fi only | #322 |
+| 12.15 | Most items kept from each source (Settings, Advanced): older read items with nothing of yours go to the Trash after a check | #324 |
+| 11.12, 11.3.3 | Videos' settings (speed, watched at, the next video, captions, Shorts, unwatched kept per channel, Up next, streams and premieres told about); frames as you point and the data saver | #323 |
 
 ## Still missing, buildable in the web app
 
 | Row | What's missing | Size | Why it waits |
 | --- | --- | --- | --- |
-| 10.11, 12.5 | Podcasts' and the player's settings as defaults: sleep timer default, mark-played threshold, auto-queue default, notify on new episodes, downloads on Wi-Fi only. The things themselves are in the player and the episode menus; the settings to choose their defaults aren't. (The audit counted these as present; a second look on November 24 found them missing.) | Medium | Next round |
-| 11.12 | Videos' settings: default speed for videos, autoplay next, hide Shorts by default, mark watched at, keep newest N, auto-queue default, captions on by default and their language, notify for live and premieres, the shortcuts sheet. Only SponsorBlock is a setting today. (Also missed by the audit.) | Medium | Next round |
-| 7.2 | The map snippet in an event's header: Directions is there, the small map isn't. With the Map view's MapLibre and OpenFreeMap in place, it can show on a tap (Show the map), so opening an event still sends nothing anywhere | Small | Next round |
-| 11.3.3 | Hover previews on a computer, and the data saver that stops them and autoplay on mobile data | Small | Next round; it uses the same check as sync's Wait for Wi-Fi (app/mobile-data.js) |
-| 12.15 | Most items kept per source | Small | It deletes things, so it gets a design pass first: only read items, never favorites or ones with notes, highlights or tasks, through the Trash |
 | 0.2.1, 12.9 | What syncs, as switches | Medium | Turning a kind of data off on one device and on on another has to settle cleanly; it needs its own design |
 
 ## Decided November 24
