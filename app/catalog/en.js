@@ -1402,7 +1402,7 @@ export default {
   'frame.source.broken': 'Seymour hasn’t been able to read it since {when}. It keeps trying, less often.',
   'frame.source.settings': 'Settings for this source',
   'frame.source.checkEvery': 'Check it',
-  'frame.source.every.0': 'Every hour (the usual)',
+  'frame.source.every.0': '{every} (the usual)',
   'frame.source.every.30': 'Every 30 minutes',
   'frame.source.every.60': 'Every hour',
   'frame.source.every.360': 'Every 6 hours',
