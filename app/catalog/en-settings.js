@@ -50,6 +50,8 @@ export default {
   'frame.setting.appearance.density.compact': 'Compact',
   'frame.setting.appearance.density.standard': 'Standard',
   'frame.setting.appearance.density.roomy': 'Roomy',
+  'frame.setting.appearance.iconLabels.label': 'Labels on icons',
+  'frame.setting.appearance.iconLabels.help': 'Words beside the buttons that are only a picture, at the top of each screen and in the reader, on this device.',
   'frame.setting.reading.theme.label': 'Reader colors',
   'frame.setting.reading.theme.help': "An article's page in its own colors, on this device.",
   'frame.setting.reading.theme.app': "Seymour's",

@@ -445,6 +445,27 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
+/**
+ * Playwright's Firefox: a page load that hangs under the tests' routing now and then (the
+ * reason Firefox runs weekly, not on every change) gets one more try; and since its network
+ * seldom goes quiet while screens load in the background, "networkidle" waits for load
+ * there. Chromium is untouched.
+ * @param {any} page
+ */
+function steady(page) {
+  for (const name of /** @type {const} */ (['goto', 'reload'])) {
+    const real = page[name].bind(page);
+    const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
+    page[name] = async (/** @type {any[]} */ ...args) => {
+      const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
+      try { return await call(); } catch (e) {
+        if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
+        return call();
+      }
+    };
+  }
+}
+
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
@@ -460,9 +481,16 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
+  if (ENGINE === 'firefox') steady(page);
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 }).catch((/** @type {any} */ e) => {
+  const opened = () => page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await opened().catch(async (/** @type {any} */ first) => {
+    // Playwright's Firefox now and then leaves a load hanging under the tests' routing: once more.
+    if (ENGINE !== 'firefox') throw first;
+    await page.reload();
+    await opened();
+  }).catch((/** @type {any} */ e) => {
     throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
   });
   return { page, context, outside, errors };
@@ -562,6 +590,7 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  await page.waitForSelector('.fr-panel .fr-entry--source .fr-health--bad');
   assert.equal(await page.locator('.fr-panel .fr-entry--source .fr-health--bad').count(), 1);
   // Reading an item takes it off every count.
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.markRead(seed.keys.a1, NOW));
@@ -1913,7 +1942,12 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await page.keyboard.press('Enter');
   await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => JSON.parse(r.rules).skip?.[0] === 'note 2'), notes.key);
   await page.locator('button', { hasText: 'Show all its posts' }).click();
-  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “note 2” · Field Notes Weekly")');
+  // Now and then on CI this line never shows (not seen here): say what the list held instead.
+  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “note 2” · Field Notes Weekly")').catch(async (e) => {
+    const seen = await page.evaluate(() => ({ path: location.pathname, list: document.querySelector('.fr-art-table, .fr-art-rows, .fr-main')?.textContent?.replace(/\s+/g, ' ').slice(0, 600) }));
+    const rows = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => ({ name: r.name, rules: r.rules })), notes.key);
+    throw new Error(`${e.message}\nThe page: ${JSON.stringify(seen)}\nThe source: ${JSON.stringify(rows)}`);
+  });
   assert.equal(await page.locator('.fr-art-table tbody th a').count(), 2);
   // Unfollow, from its page; Undo brings it back.
   await page.goto(served.origin + `/articles/source/${encodeURIComponent(notes.key)}`, { waitUntil: 'networkidle' });
@@ -2615,6 +2649,24 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.density', 'roomy'));
   await page.waitForFunction(() => document.documentElement.dataset.density === 'roomy');
   assert.equal(await cell(), 14);
+  // Labels on icons: the switch in Appearance; then the screen's icon-only buttons show their names, and the reader's bar too.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/appearance'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('#setting-appearance-iconLabels').check();
+  await page.waitForFunction(() => document.documentElement.dataset.labels === 'on');
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  const stats = page.locator('.fr-head button[aria-label="Reading stats"]');
+  await stats.waitFor();
+  assert.equal(await stats.evaluate((b) => getComputedStyle(b, '::after').content), '"Reading stats"');
+  assert.ok((await stats.evaluate((b) => b.getBoundingClientRect().width)) > 100, 'wide enough for its words');
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
+  await page.waitForSelector('.fr-reader__bar .fr-iconbtn');
+  assert.match(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), /^"Previous/);
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast', 'button-name', 'target-size'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ x) => `labels on: ${x.id}`), []);
+  // Off again, the buttons are round icons.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.iconLabels', false));
+  await page.waitForFunction(() => document.documentElement.dataset.labels === undefined);
+  assert.equal(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), 'none');
   await context.close();
 });
 
@@ -2924,6 +2976,37 @@ test('Keys in the players and the reader: space or k, j and l, ← and →, < an
   await whole(false);
   await page.keyboard.press('f');
   await whole(true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Clip a moment in the full player: from 30 seconds back to where you are, changeable, as a link to that stretch of the audio; a backward clip is refused', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'clip1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-player__controls');
+  await page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); a.pause(); a.currentTime = 20; });
+  await page.waitForFunction(() => document.querySelector('.fr-player__times span')?.textContent === '0:20');
+  await page.locator('button', { hasText: 'Clip' }).click();
+  const clip = page.locator('.fr-clip');
+  assert.equal(await clip.locator('input').nth(0).inputValue(), '0:00');
+  assert.equal(await clip.locator('input').nth(1).inputValue(), '0:20');
+  await clip.locator('input').nth(0).fill('0:05');
+  await clip.locator('button', { hasText: /Copy the link|Share…/ }).click();
+  if (await page.evaluate(() => typeof navigator.share !== 'function')) {
+    await page.waitForSelector('.fr-toast:has-text("Copied the clip’s link")');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, `“Owls and questions” from The Quiet Hour, 0:05 to 0:20: ${new URL('/__audio/30', page.url()).href}#t=5,20`);
+  }
+  // Backward: refused.
+  await clip.locator('input').nth(0).fill('0:25');
+  await clip.locator('[role="alert"]').waitFor();
+  assert.equal(await clip.locator('button', { hasText: 'Play the clip' }).isDisabled(), true);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -5049,6 +5132,48 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await context.close();
 });
 
+test('Listening stats: this week and month from how far into each episode you got, time saved at each show\'s speed, the streak, shows listened to most and Recently played (10.8)', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const fast = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const plain = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Plain Talk', address: `${served.origin}/__plain.rss`, format: 'RSS', now: NOW });
+  const ep = (/** @type {any} */ show, /** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: NOW - DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: secs } }, NOW);
+  const [whole, skipped, half, old] = await Promise.all([ep(fast, 'n1', 'Owls at dusk', 3600), ep(fast, 'n2', 'Comets', 1800), ep(plain, 'p1', 'On short sentences', 2400), ep(plain, 'p2', 'Old news', 900)]);
+  // All today's a second apart, so the streak holds in the page's time zone (not this machine's).
+  await lib([...fast.changes, ...plain.changes, ...[whole, skipped, half, old].map((e) => e.change),
+    ...store.editSource(fast.key, { options: { speed: 2 } }),
+    // Heard to the end at 2×; marked played without listening; halfway at the Playback setting's 1.5×; last month's.
+    ...store.progress(whole.key, 3600, NOW - 1000), ...store.markRead(whole.key, NOW - 1000),
+    ...store.markRead(skipped.key, NOW),
+    ...store.progress(half.key, 1200, NOW),
+    ...store.progress(old.key, 900, NOW - 40 * DAY), ...store.markRead(old.key, NOW - 40 * DAY)]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('playback.speed', 1.5));
+  await page.locator('button[aria-label="Listening stats"]').click();
+  await page.waitForSelector('dialog[open] .fr-stat');
+  const tile = (/** @type {string} */ label) => page.locator('dialog[open] .fr-stat', { has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd').innerText();
+  // An hour and twenty minutes heard; the marked-played one counts nothing, last month's isn't this week's.
+  await page.waitForFunction(() => document.querySelector('dialog[open] .fr-stat dd')?.textContent === '1 hr 20 min');
+  assert.equal(await tile('Listened this week'), '1 hr 20 min');
+  assert.equal(await tile('This month'), '1 hr 20 min', 'forty days ago is never this month');
+  // At 2× the hour took 30 minutes; at 1.5× the 20 minutes took 13⅓.
+  assert.equal(await tile('Saved by speed this month'), '37 min');
+  assert.equal(await tile('Streak'), '1 day');
+  assert.deepEqual(await entries(page, '#fr-listen-most ~ .fr-rows li'), ['Night Sky 1 hr', 'Plain Talk 20 min']);
+  const recent = await entries(page, '#fr-listen-recent ~ .fr-rows li');
+  assert.deepEqual(recent.map((x) => x.split(' · ')[0]), ['On short sentences Plain Talk', 'Owls at dusk Night Sky', 'Old news Plain Talk']);
+  assert.match(recent[0], /20 min left$/);
+  assert.match(recent[1], /Played$/);
+  // It passes the accessibility checks, then a recent one opens its episode.
+  await page.addScriptTag({ content: AXE });
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ v) => `Listening stats: ${v.id}`), []);
+  await page.locator('dialog[open] a', { hasText: 'Owls at dusk' }).click();
+  await page.waitForFunction(() => location.pathname.startsWith('/podcasts/item/') && !document.querySelector('dialog[open]'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
@@ -6268,6 +6393,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   await page.waitForSelector('.fr-toast:has-text("Added “Replace the UPS battery”")');
+  assert.equal(await page.locator('.fr-toast').count(), 1, 'in one place only, the sheet that closed keeping none');
   await page.locator('.fr-toast button', { hasText: 'Open' }).click();
   await page.waitForSelector('.fr-task-page__title');
   const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));

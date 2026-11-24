@@ -26,6 +26,8 @@ export const SETTINGS = [
   // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
   { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'green', options: ['green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
   { key: 'appearance.density', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'roomy'] },
+  // Labels on icons (12.3): words beside the buttons that are only a picture, on this device.
+  { key: 'appearance.iconLabels', group: 'appearance', kind: 'switch', fallback: false, device: true },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
