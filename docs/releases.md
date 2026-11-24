@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Where it's discussed (November 24, 2026)
+
+- **Where it's discussed** (Settings, Reading; off until you turn it on): at the end of
+  an article, its threads on Hacker News and Lemmy, the most commented first, with how
+  many comments each has. Turned on, opening an article sends its address to Hacker
+  News's search and to lemmy.world; the privacy page and Settings, Connections say so.
+
 ## Article summaries (November 24, 2026)
 
 - **Summarize** a long article: a few points under its title, by your browser's own

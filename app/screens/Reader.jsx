@@ -23,6 +23,7 @@ import { AddTaskButton, addTaskFrom } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { TranslateButton } from '../TranslateButton.jsx';
 import { Summary } from '../Summary.jsx';
+import { Discussions } from '../Discussions.jsx';
 import { articleText, ARTICLE_AT_LEAST } from '../thread-summary.js';
 import { canTranslate, languageName } from '../translate.js';
 import { exportArticle, download, fileName, speak } from '../reading.js';
@@ -354,6 +355,8 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           </details>
         </div>
         <ArticleMoments a={a} moments={moments} text={() => textRef.current} html={html} focusNote={focusNote} setFocusNote={setFocusNote} />
+        {/* Where it's discussed (6.7), when Settings, Reading says to look. */}
+        <Discussions url={a.url ?? null} />
         <Related itemKey={a.key} />
         {next && <a class="fr-btn fr-btn--primary fr-reader__next" href={href(articlePath(next))} onClick={(e) => { e.preventDefault(); go(next); }}>{t('frame.reader.nextArticle')}<Icon name="next" /></a>}
       </div>

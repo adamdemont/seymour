@@ -1360,8 +1360,8 @@
   {
     "id": "6.7",
     "name": "Where it's discussed",
-    "description": "Hacker News, Lobsters and Lemmy links with comment counts at the end of an article",
-    "release": "Later",
+    "description": "At the end of an article, its Hacker News and Lemmy threads, found by its address, the most commented first, with their comments; off by default (Settings, Reading), since looking sends the article's address. Lobsters comes later",
+    "release": "v1",
     "group": true
   },
   {

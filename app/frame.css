@@ -657,6 +657,7 @@ button.fr-link { min-height: 24px; }
 .fr-thread__readbar { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: var(--radius-md); background: var(--surface-2); color: var(--ink-2); text-align: start; }
 .fr-thread__newline { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; color: var(--accent-text); font-weight: 700; font-size: 0.85rem; }
 .fr-thread__summarize, .fr-reader__summarize { margin: var(--space-2) 0; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.fr-discussions { margin: var(--space-4) 0; }
 .fr-thread__summary, .fr-reader__summary { margin: var(--space-2) 0 var(--space-4); padding: var(--space-3) var(--space-4); background: var(--surface-2); border-radius: var(--radius-lg); }
 .fr-thread__summary ul, .fr-reader__summary ul { margin: var(--space-2) 0; padding-left: 1.2em; display: grid; gap: var(--space-1); }
 .fr-thread__newline::before, .fr-thread__newline::after { content: ''; flex: 1; border-top: 1px solid currentColor; }
