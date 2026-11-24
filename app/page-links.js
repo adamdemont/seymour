@@ -92,7 +92,12 @@ export async function checkPageList(s, every, options, now = Date.now()) {
       changes.push((await store.storeFetched({ key: s.key, section: 'Articles' }, { externalId: entryId(e.url), title: e.title, url: e.url, publishedAt: e.when ?? now - i * 1000, summary: e.summary }, now)).change);
     } catch (err) { console.warn('Skipped a link', err); }
   }
-  await library.change([...changes, ...store.editSource(s.key, { options: { ...options, links: { path: list.path, seen: c.seen, at: now } } })]);
+  // What's kept changes only when the list did: a check that found the same links writes
+  // nothing that syncs (how it went is this device's own, noteChecked).
+  const sameSeen = Array.isArray(kept.seen) && kept.seen.length === c.seen.length && kept.seen.every((/** @type {string} */ p, /** @type {number} */ i) => p === c.seen[i]);
+  if (changes.length || !sameSeen || kept.path !== list.path) {
+    await library.change([...changes, ...store.editSource(s.key, { options: { ...options, links: { path: list.path, seen: c.seen, at: now } } })]);
+  }
   await noteChecked(s.key, {}, now, s, every);
   return { ok: true, added: changes.length };
 }

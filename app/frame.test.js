@@ -7290,10 +7290,13 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
     await page.waitForSelector(':text("Road closure on Elm Street next Tuesday")', { timeout: 20_000 });
     assert.equal((await titles()).length, 4);
     assert.ok((await titles()).includes('Road closure on Elm Street next Tuesday'));
-    // Checked again with nothing new: nothing more.
+    // Checked again with nothing new: nothing more, and nothing written that would sync.
+    const kept = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.options', { key: k }).then((/** @type {any} */ r) => r?.options ?? null), town.key);
+    const before = await kept();
     await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
     await page.waitForTimeout(1500);
     assert.equal((await titles()).length, 4);
+    assert.equal(await kept(), before, 'the same links: its options untouched');
     // Its page says what's followed, and changes it: the page itself, from now on, as it is now first.
     await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, town.key);
     const what = page.locator('.fr-setrow:has-text("What to follow") select');
