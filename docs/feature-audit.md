@@ -66,7 +66,7 @@ round's.
 | 12.8 | Weather, maps and on-device translation listed in Connections with what each is for; granted scopes with Reduce | Build the list: small. Reduce where an API allows: with each connection |
 | 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Build: medium. Thumbnails aren't kept (they load from their sites), so that one is reworded |
 | 12.12 | Optional anonymous crash reports | Reword to "no crash reports": there's no server to send them to |
-| 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Focus ring and transcript-first: build, small. The rest: captions are styled by the platform's own player, targets are 44 px everywhere with Large controls, and hints are in the labels, so reword |
+| 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Focus ring and transcript-first: build, small. Captions size: YouTube's player styles its own, so it's for transcripts only. Tap target size is Large controls, already there; screen-reader hints get their own pass with TalkBack |
 
 ## Decided November 24
 
