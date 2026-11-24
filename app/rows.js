@@ -9,6 +9,7 @@
 // The menu, the bar and their words load the first time they're needed. Single-key shortcuts can be
 // turned off (Settings, Keyboard), as WCAG 2.1.4 asks.
 
+import { keyOf } from './keymap.js';
 import { signal, effect } from '@preact/signals';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
@@ -123,15 +124,16 @@ export function startRows() {
     }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]') || !singleKeys() || !driving()) return;
     const row = rowFor(cursor.value);
+    // Each key as Settings, Keyboard has it (0.15.3; app/keymap.js).
     const act = /** @type {Record<string, () => void>} */ ({
-      j: () => move(1),
-      k: () => move(-1),
+      [keyOf('list.next')]: () => move(1),
+      [keyOf('list.prev')]: () => move(-1),
       ...(row ? {
         Enter: () => openRow(row),
-        o: () => openRow(row),
-        s: () => { rowDo(row.dataset.item ?? '', row.dataset.itemSection ?? '', 'fav'); },
-        m: () => { rowDo(row.dataset.item ?? '', row.dataset.itemSection ?? '', 'read'); },
-        x: () => pick(row.dataset.item ?? ''),
+        [keyOf('list.open')]: () => openRow(row),
+        [keyOf('list.favorite')]: () => { rowDo(row.dataset.item ?? '', row.dataset.itemSection ?? '', 'fav'); },
+        [keyOf('list.read')]: () => { rowDo(row.dataset.item ?? '', row.dataset.itemSection ?? '', 'read'); },
+        [keyOf('list.pick')]: () => pick(row.dataset.item ?? ''),
       } : {}),
     })[e.key];
     // Enter on a focused link or button is that control's own.

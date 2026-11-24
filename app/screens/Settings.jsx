@@ -5,7 +5,7 @@
 // screens of their own, linked under the groups.
 
 import { OutsideServices } from '../OutsideServices.jsx';
-import { useState, useEffect } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { useWords } from '../words.js';
 import { feedbackHref, installed, versionWords } from '@core/feedback.js';
@@ -24,7 +24,9 @@ import { LinkSites } from '../LinkSites.jsx';
 import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
-import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
+import { PICTURE_KEYS } from '../Help.jsx';
+import { BINDINGS, keyOf, refuse, bind, resetKeys } from '../keymap.js';
+import { say } from '../toast.jsx';
 import { voiceFor } from '../reading.js';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
@@ -128,20 +130,68 @@ function DiagnosticsMount() {
   return Diag ? <Diag /> : null;
 }
 
-/** Keyboard: every key, grouped by where it works (12.13; round 15), from the ? sheet's lists. */
+/** Keys shown as they are, not changeable. */
+const GO_KEYS = 'Ctrl K · ⌘K';
+const NUMBER_KEYS = '1 – 9';
+
+/**
+ * Keyboard: every key, grouped by where it works (12.13; round 15), and each single key
+ * changeable (0.15.3; app/keymap.js): Change, then the new key; Esc keeps it as it was.
+ */
 function KeyMap() {
-  const groups = /** @type {[string, string[][]][]} */ ([['everywhere', SHORTCUTS], ['lists', LIST_KEYS], ['reader', READER_KEYS], ['pictures', PICTURE_KEYS]]);
+  const [asking, setAsking] = useState(/** @type {string | null} */ (null));
+  const [note, setNote] = useState('');
+  // Which key is being changed, read by one listener for the card's life: set as Change is
+  // pressed, so a key pressed straight after is caught.
+  const want = useRef(/** @type {string | null} */ (null));
+  const ask = (/** @type {string | null} */ id) => { want.current = id; setAsking(id); setNote(''); };
+  useEffect(() => {
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      const id = want.current;
+      if (!id || ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') { ask(null); return; }
+      if (e.ctrlKey || e.metaKey || e.altKey) { setNote(t('frame.setting.keys.notOne')); return; }
+      const no = refuse(id, e.key);
+      if (no) { setNote(no.why === 'taken' ? t('frame.setting.keys.taken', { key: e.key, what: t(/** @type {any} */ (no.by).words) }) : t(no.why === 'reserved' ? 'frame.setting.keys.reserved' : 'frame.setting.keys.notOne')); return; }
+      want.current = null;
+      bind(id, e.key).then(() => { say(t('frame.setting.keys.set', { key: e.key })); ask(null); });
+    };
+    addEventListener('keydown', onKey, true);
+    return () => removeEventListener('keydown', onKey, true);
+  }, []);
+  const changed = BINDINGS.some((b) => keyOf(b.id) !== b.key);
   return (
     <section class="fr-setcard" aria-labelledby="group-keys">
       <h2 class="fr-setcard__title" id="group-keys">{t('frame.setting.keys.title')}</h2>
-      {groups.map(([id, keys]) => (
-        <div key={id}>
-          <h3 class="fr-setcard__sub">{t(`frame.setting.keys.${id}`)}</h3>
+      <p class="fr-setrow__help">{t('frame.setting.keys.how')}</p>
+      {(/** @type {const} */ (['everywhere', 'lists', 'reader'])).map((scope) => (
+        <div key={scope}>
+          <h3 class="fr-setcard__sub">{t(`frame.setting.keys.${scope}`)}</h3>
           <dl class="fr-keys">
-            {keys.map(([k, words]) => <div key={k} class="fr-keys__row"><dt><kbd>{k}</kbd></dt><dd>{t(words)}</dd></div>)}
+            {scope === 'everywhere' && <div class="fr-keys__row"><dt><kbd>{NUMBER_KEYS}</kbd></dt><dd>{t('frame.keys.numbers')}</dd></div>}
+            {BINDINGS.filter((b) => b.scope === scope).map((b) => (
+              <div key={b.id} class="fr-keys__row">
+                <dt><kbd>{keyOf(b.id)}</kbd></dt>
+                <dd>
+                  {t(b.words)}{' '}
+                  <button type="button" class="fr-link" aria-pressed={asking === b.id} aria-label={t('frame.setting.keys.change', { what: t(b.words), key: keyOf(b.id) })}
+                    onClick={() => ask(asking === b.id ? null : b.id)}>{asking === b.id ? t('frame.setting.keys.pressOne') : t('frame.setting.keys.changeShort')}</button>
+                </dd>
+              </div>
+            ))}
+            {scope === 'everywhere' && <div class="fr-keys__row"><dt><kbd>{GO_KEYS}</kbd></dt><dd>{t('frame.keys.goAnywhere')}</dd></div>}
+            {scope !== 'everywhere' && <div class="fr-keys__row"><dt><kbd>{scope === 'lists' ? 'Enter · Esc' : '+ · −'}</kbd></dt><dd>{t(scope === 'lists' ? 'frame.setting.keys.enterEsc' : 'frame.keys.reader.size')}</dd></div>}
           </dl>
         </div>
       ))}
+      {note && <p class="fr-error" role="status">{note}</p>}
+      {changed && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => resetKeys().then(() => say(t('frame.setting.keys.resetDone')))}>{t('frame.setting.keys.reset')}</button>}
+      <h3 class="fr-setcard__sub">{t('frame.setting.keys.pictures')}</h3>
+      <dl class="fr-keys">
+        {PICTURE_KEYS.map(([k, words]) => <div key={k} class="fr-keys__row"><dt><kbd>{k}</kbd></dt><dd>{t(words)}</dd></div>)}
+      </dl>
     </section>
   );
 }

@@ -30,6 +30,7 @@ export const DEFAULTS = {
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {
+  'keyboard.map': {}, // Rebinding keys (0.15.3; app/keymap.js): the keys you changed, on this device
   'notify.log': [], // Recent notifications (12.7; app/notify-log.js): what this device showed lately
   'notify.since': 0, // notifications (round 9; app/notify.js): this device told you about what arrived up to here
   'notify.digestShown': 0, // notifications: when this device last gave the day's digest (12.7)

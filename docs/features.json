@@ -499,8 +499,8 @@
   {
     "id": "0.15.3",
     "name": "Rebinding",
-    "description": "Change any key from Settings",
-    "release": "Later",
+    "description": "Change any single key from Settings, Keyboard, on this device: the frame's (g, /, a, r, ?), the lists' (j, k, o, s, m, x) and the reader's; a key already used where it works, a number, Enter, Esc, Space, + or − is refused, saying why; the ? sheet and the lists follow; every key as it comes again in one press",
+    "release": "v1",
     "group": false
   },
   {

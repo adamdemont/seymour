@@ -10,17 +10,18 @@ import { Icon } from './Icon.jsx';
 import { feedbackHref, installed } from '@core/feedback.js';
 import { wordsFor, haveWords } from './words.js';
 import { singleKeys } from './rows.js';
+import { keyOf } from './keymap.js';
 
 export const helpOpen = signal(false);
 
-/** The frame's keys (app/keys.js), and the catalog key that says what each does. */
-export const SHORTCUTS = [
+/** The frame's keys (app/keys.js), as Settings, Keyboard has them (app/keymap.js), and the catalog key that says what each does. */
+export const shortcuts = () => [
   ['1 – 9', 'frame.keys.numbers'],
-  ['g h · g a · g ,', 'frame.keys.go'],
-  ['/', 'frame.keys.search'],
-  ['a', 'frame.keys.add'],
-  ['r', 'frame.keys.refresh'],
-  ['?', 'frame.keys.help'],
+  [`${keyOf('go')} h · ${keyOf('go')} a · ${keyOf('go')} ,`, 'frame.keys.go'],
+  [keyOf('search'), 'frame.keys.search'],
+  [keyOf('add'), 'frame.keys.add'],
+  [keyOf('refresh'), 'frame.keys.refresh'],
+  [keyOf('help'), 'frame.keys.help'],
   ['Ctrl K · ⌘K', 'frame.keys.goAnywhere'],
 ];
 
@@ -31,21 +32,22 @@ const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'brin
   'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post', 'watch', 'show', 'title', 'tmdb', 'tmdbPerson',
   'connectSocial', 'connectDone']);
 
-/** A content section's list keys (round 15; app/rows.js). */
-export const LIST_KEYS = [['j · k', 'frame.keys.list.move'], ['Enter · o', 'frame.keys.list.open'], ['s', 'frame.keys.list.favorite'], ['m', 'frame.keys.list.read'],
-  ['x', 'frame.keys.list.pick'], ['Esc', 'frame.keys.list.letGo']];
-/** The reader's keys, and the picture viewer's (round 14). */
-export const READER_KEYS = [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen'],
-  ['f', 'frame.keys.reader.whole'], ['t', 'frame.keys.reader.task'], ['v', 'frame.keys.reader.view'], ['+ · −', 'frame.keys.reader.size']];
+/** A content section's list keys (round 15; app/rows.js), as set. */
+export const listKeys = () => [[`${keyOf('list.next')} · ${keyOf('list.prev')}`, 'frame.keys.list.move'], [`Enter · ${keyOf('list.open')}`, 'frame.keys.list.open'], [keyOf('list.favorite'), 'frame.keys.list.favorite'],
+  [keyOf('list.read'), 'frame.keys.list.read'], [keyOf('list.pick'), 'frame.keys.list.pick'], ['Esc', 'frame.keys.list.letGo']];
+/** The reader's keys, and the picture viewer's (round 14), as set. */
+export const readerKeys = () => [[`${keyOf('reader.next')} · ${keyOf('reader.prev')}`, 'frame.keys.reader.move'], [keyOf('reader.open'), 'frame.keys.reader.open'], [keyOf('reader.favorite'), 'frame.keys.reader.favorite'],
+  [keyOf('reader.unread'), 'frame.keys.reader.unread'], [keyOf('reader.highlight'), 'frame.keys.reader.highlight'], [keyOf('reader.listen'), 'frame.keys.reader.listen'],
+  [keyOf('reader.whole'), 'frame.keys.reader.whole'], [keyOf('reader.task'), 'frame.keys.reader.task'], [keyOf('reader.view'), 'frame.keys.reader.view'], ['+ · −', 'frame.keys.reader.size']];
 /** The players' keys (0.15.2; app/player-keys.js), YouTube's. */
 export const PLAYER_KEYS = [['Space · k', 'frame.keys.player.play'], ['j · l', 'frame.keys.player.skip'], ['← · →', 'frame.keys.player.nudge'], ['< · >', 'frame.keys.player.speed'], ['t', 'frame.keys.player.transcript']];
 export const VIDEO_KEYS = [['Space · k', 'frame.keys.player.play'], ['j · l', 'frame.keys.player.skip'], ['← · →', 'frame.keys.player.nudge'], ['< · >', 'frame.keys.player.speed'], ['f', 'frame.keys.player.full'], ['c', 'frame.keys.player.captions']];
 export const PICTURE_KEYS = [['← · →', 'frame.keys.picture.move'], ['+ · − · 0', 'frame.keys.picture.zoom'], ['Esc', 'frame.keys.picture.close']];
 
 /** A screen's own keys, shown before the frame's. */
-const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
-  reader: READER_KEYS, player: PLAYER_KEYS, video: VIDEO_KEYS,
-  articles: LIST_KEYS, podcasts: LIST_KEYS, videos: LIST_KEYS, forums: LIST_KEYS, social: LIST_KEYS,
+const SCREEN_KEYS = /** @type {Record<string, () => string[][]>} */ ({
+  reader: readerKeys, player: () => PLAYER_KEYS, video: () => VIDEO_KEYS,
+  articles: listKeys, podcasts: listKeys, videos: listKeys, forums: listKeys, social: listKeys,
 });
 
 /** The help page (app/public/help/) for each screen; the rest open the index. */
@@ -79,7 +81,7 @@ export function HelpSheet() {
   }, [open]);
   const close = () => { helpOpen.value = false; };
   const screen = helpFor(route.value);
-  const keys = [...(SCREEN_KEYS[screen] ?? []), ...SHORTCUTS];
+  const keys = [...(SCREEN_KEYS[screen]?.() ?? []), ...shortcuts()];
   return (
     <dialog ref={ref} class="fr-sheet" aria-labelledby="fr-help-title" onClose={close} onCancel={close}>
       <div class="fr-sheet__head">
