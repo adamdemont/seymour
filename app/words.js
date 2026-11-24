@@ -25,6 +25,7 @@ const FILES = {
     starters: () => import('./catalog/en-starters.js'),
     pile: () => import('./catalog/en-pile.js'),
     rows: () => import('./catalog/en-rows.js'),
+    menus: () => import('./catalog/en-menus.js'),
   },
 };
 

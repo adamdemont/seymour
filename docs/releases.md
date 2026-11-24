@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Make and manage categories and tags, from the panel (November 23, 2026)
+
+- **New category and New tag** in the panel's Taxonomy tab, and New category… in a
+  source's Category list. Until now a category could only come with an import or a
+  starter set.
+- **A menu on everything in the panel.** Right-click a section, category, tag or source
+  (or press and hold it on a phone's More screen): rename a category or tag, make a
+  subcategory, mark everything in it read, check a source now, unfollow it, or move a
+  category or tag to the Trash, each with Undo. A category's or tag's page has the same
+  menu behind More.
+
 ## Diagnostics, the developer log, and What's new (November 23, 2026)
 
 - **Settings, Advanced, Diagnostics** says which version of Seymour this is, on what

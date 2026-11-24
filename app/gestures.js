@@ -12,6 +12,7 @@ import { route } from './router.js';
 import { say } from './toast.jsx';
 import { checkDue } from './checker.js';
 import { rowDo, openMenu, rowMenu } from './rows.js';
+import { panelMenu, openPanelMenu } from './panel-menu.js';
 
 /** Where pulling down checks: Home, each content section, a source's and a view's lists. */
 const PULLS = new Set(['home', 'section', 'source', 'category', 'tag', 'unfiled']);
@@ -132,14 +133,15 @@ function startHold(main) {
   main.addEventListener('touchstart', (e) => {
     stop();
     if (e.touches.length !== 1) return;
-    const row = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('[data-item]') : null);
+    const row = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('[data-item], [data-menu]') : null);
     if (!row) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
     timer = setTimeout(() => {
       timer = 0;
-      if (rowMenu.value) return;
+      if (rowMenu.value || panelMenu.value) return;
       heldAt = Date.now();
-      openMenu(row, x0, y0);
+      // A row's menu, or (on the More screen) a section's, category's, tag's or source's (round 18).
+      if (row.dataset.menu) openPanelMenu(row, x0, y0); else openMenu(row, x0, y0);
       navigator.vibrate?.(10);
     }, holdMs());
   }, { passive: true });

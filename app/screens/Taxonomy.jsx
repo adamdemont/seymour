@@ -13,6 +13,8 @@ import { route, href } from '../router.js';
 import { contentOrder } from '../sections.js';
 import { pref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
+import { Icon } from '../Icon.jsx';
+import { menuOf, openPanelMenu } from '../panel-menu.js';
 import { itemPath } from './Saved.jsx';
 
 const MORE = 50;
@@ -44,7 +46,14 @@ export function TaxonomyScreen() {
   const more = rows.length === limit && limit < 1000;
   return (
     <div class="fr-screen fr-taxonomy">
-      <ScreenHead title={title} sub={gone ? undefined : t('frame.taxonomy.sub', { n: total, unread })} />
+      <ScreenHead title={title} sub={gone ? undefined : t('frame.taxonomy.sub', { n: total, unread })}
+        actions={kind !== 'unfiled' && !gone ? (
+          // The same menu as the panel's (round 18): rename, a new subcategory, mark read, move to the Trash.
+          <button type="button" class="fr-btn" {...menuOf({ kind: /** @type {'category' | 'tag'} */ (kind), key })} aria-haspopup="menu"
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openPanelMenu(e.currentTarget, r.left, r.bottom + 4); }}>
+            <Icon name="more" />{t('frame.taxonomy.menu')}
+          </button>
+        ) : undefined} />
       {gone ? <Empty title={t('frame.taxonomy.gone')} text={t('frame.taxonomy.goneText')} /> : (
         <>
           {shown.length > 0 && (

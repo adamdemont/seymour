@@ -1350,3 +1350,10 @@ tr[data-item][data-cursor] { box-shadow: none; }
 .fr-log__entry.is-warning .fr-log__level { color: var(--warn); font-weight: 600; }
 .fr-log__entry.is-error .fr-log__level { color: var(--danger); font-weight: 600; }
 @media (max-width: 599px) { .fr-log__entry { grid-template-columns: auto auto 1fr; } .fr-log__text { grid-column: 1 / -1; } }
+
+/* The panel's menus and naming (round 18; app/PanelMenu.jsx). */
+.fr-entry--new { width: 100%; color: var(--muted); text-align: left; }
+.fr-entry--new:hover { color: var(--ink); }
+.fr-namesheet { width: min(420px, calc(100vw - 24px)); }
+.fr-namesheet input[type="text"] { width: 100%; min-height: 40px; padding: var(--space-2) var(--space-3); border: 1px solid var(--rule-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); }
+.fr-namesheet .fr-toolbar { margin-top: var(--space-3); }
