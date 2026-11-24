@@ -378,6 +378,11 @@ button.fr-link { min-height: 24px; }
   .fr-reader__text { font-size: calc(var(--read-size, 1.125rem) - 0.0625rem); }
 }
 @media (prefers-reduced-motion: reduce) { .fr-reader__progress i { transition: none; } }
+/* Labels on icons (12.3; Settings, Appearance; app/looks.js): each icon-only button at the top of a screen, in the reader's bar
+   and the phone's header shows its name beside the icon; the reader's own labels stay on a phone too. */
+[data-labels="on"] :is(.fr-head, .fr-reader__bar, .fr-header) .fr-iconbtn { width: auto; min-width: 36px; padding: 0 12px 0 8px; gap: 6px; border-radius: 18px; }
+[data-labels="on"] :is(.fr-head, .fr-reader__bar, .fr-header) .fr-iconbtn::after { content: attr(aria-label); font-size: 0.85rem; white-space: nowrap; }
+@media (max-width: 599px) { [data-labels="on"] .fr-reader__label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } }
 
 /* Add, for Articles: two ways in, then the one-article form. */
 .fr-back { align-self: flex-start; margin: 0 0 -6px 14px; }

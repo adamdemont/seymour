@@ -14,6 +14,7 @@ import { current, playing, waiting, time, length, problem, toggle, skip, seek, s
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
+import { ClipPanel } from '../ClipPanel.jsx';
 import { usePlayerKeys, nextSpeed } from '../player-keys.js';
 
 /** Up next, everything in it. */
@@ -170,6 +171,7 @@ function SleepTimer() {
 export function PlayerScreen() {
   const p = current.value;
   const isQueue = route.value.screen === 'queue';
+  const [clipping, setClipping] = useState(false);
   const live = /** @type {any} */ (useQuery('player.item', { key: p?.key ?? '' }).result.value);
   // The player's keys (0.15.2), YouTube's.
   usePlayerKeys(!p || isQueue ? {} : {
@@ -224,8 +226,10 @@ export function PlayerScreen() {
         )}
         <SleepTimer />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={async () => { await bookmark(); say(t('frame.player.bookmarked', { at: clock(time.value) })); }}><Icon name="saved" />{t('frame.player.bookmark')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={clipping} onClick={() => setClipping(!clipping)}>{t('frame.clip.button')}</button>
         <a class="fr-btn fr-btn--quiet" href={href(`/${p.section}/item/${encodeURIComponent(p.key)}`)}>{t('frame.player.episodePage')}</a>
       </div>
+      {clipping && <ClipPanel key={p.key} p={p} length={d} onClose={() => setClipping(false)} />}
       <Chapters />
       <Bookmarks itemKey={p.key} title={p.title} section={p.section} />
       <Transcript />

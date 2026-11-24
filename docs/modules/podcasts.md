@@ -67,8 +67,11 @@ Apple Podcasts lookup, feed moves. Settings → Sections → Podcasts (10.11).
   line keeps the quote and timestamp (10.7).
 - Most-listened episodes stay off until turned on, and are labeled as from the open index
   (10.5.1).
-- Listening stats show time this week and month, shows most listened, time saved and
-  streak (10.8).
+- Listening stats (the chart button on Podcasts) show time this week and month, episodes,
+  time saved by speed, streak, the shows listened to most this month and Recently played
+  (10.8). Time heard is how far into each episode you got, so it counts every device and
+  an episode marked played without listening counts nothing; time saved is at each show's
+  speed as it's set now.
 - Ad-skip memory (10.2.3): a stretch skipped by hand (one skip or a run of them, or a drag
   of the slider, at least 15 seconds) in two episodes of a show, starting and ending within
   20 seconds of each other, is offered as Always skip; the part both skipped is what's
