@@ -8,7 +8,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
-import { pref, setPref } from '../prefs.js';
+import { pref, setPref, loaded } from '../prefs.js';
 import { href, navigate } from '../router.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -57,13 +57,19 @@ export function ProjectsScreen() {
   const [q, setQ] = useState('');
   const rows = /** @type {any[] | undefined} */ (useQuery('projects.list', { today: at.today, archived, q }).result.value);
   const loose = /** @type {Record<string, number> | undefined} */ (useQuery('tasks.counts', at).result.value);
-  // Archive rules (4.4): done a month ago, archived; its tasks stay searchable.
+  // Archive rules (4.4): done this long ago (Settings, Sections; a month unless you say),
+  // archived; its tasks stay searchable. Never leaves them be.
+  // Once settings are read, so Never is never taken for the default.
+  const ready = loaded.value;
   useEffect(() => {
-    library.query('projects.toArchive', { before: Date.now() - 30 * DAY }).then((r) => {
+    if (!ready) return;
+    const days = Number(pref('projects.archiveAfter') ?? 30);
+    if (!days) return;
+    library.query('projects.toArchive', { before: Date.now() - days * DAY }).then((r) => {
       const keys = /** @type {any[]} */ (r).map((x) => x.key);
       if (keys.length) library.change(keys.flatMap((k) => store.editProject(k, { status: 'Archived' })));
     }).catch(() => 0);
-  }, []);
+  }, [ready]);
   const view = VIEWS.includes(pref('projects.view')) ? pref('projects.view') : 'table';
   const all = rows ?? [];
   const tops = all.filter((p) => !p.parentKey || !all.some((x) => x.key === p.parentKey));

@@ -88,6 +88,8 @@ export const SETTINGS = [
   { key: 'tasks.overdue', group: 'sections', kind: 'select', fallback: 'stay', options: ['stay', 'today'] },
   { key: 'tasks.sounds', group: 'sections', kind: 'switch', fallback: false },
   { key: 'tasks.weeklyReview', group: 'sections', kind: 'switch', fallback: false },
+  // Archive rules (4.4): a done project archived after this many days, or never; its tasks stay searchable.
+  { key: 'projects.archiveAfter', group: 'sections', kind: 'select', fallback: 30, options: [30, 90, 365, 0] },
   { key: 'journal.newStatus', group: 'sections', kind: 'select', fallback: 'Final', options: ['Final', 'Draft'] },
   { key: 'journal.onThisDay', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
@@ -102,6 +104,8 @@ export const SETTINGS = [
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
+  // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
+  { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },
   { key: 'social.replies', group: 'sections', kind: 'switch', fallback: true },

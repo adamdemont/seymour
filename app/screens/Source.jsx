@@ -6,7 +6,9 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { when, exact } from '@core/time.js';
+import { when, exact, hourLabel } from '@core/time.js';
+import { learnSchedule } from '@core/schedule.js';
+import { getFormatLocale } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href, navigate } from '../router.js';
@@ -33,6 +35,17 @@ const NEW = '\u0000new';
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : {}; } catch { return {}; } };
+
+/**
+ * Its schedule in words (11.6): "usually Tue and Fri, around 3 PM", "most days", or nothing.
+ * @param {ReturnType<typeof learnSchedule>} sch
+ */
+function scheduleWords(sch) {
+  if (!sch) return null;
+  const short = new Intl.DateTimeFormat(getFormatLocale(), { weekday: 'short' });
+  const days = sch.mostDays ? t('frame.source.mostDays') : new Intl.ListFormat(getFormatLocale(), { type: 'conjunction' }).format(sch.days.map((d) => short.format(new Date(2026, 0, 4 + d))));
+  return sch.hour == null ? t('frame.source.usually', { days }) : t('frame.source.usuallyAt', { days, hour: hourLabel(sch.hour) });
+}
 
 /** A suggestion for how often to check, from how often it posts. @param {number} perWeek */
 function cadenceHint(perWeek) {
@@ -81,6 +94,7 @@ export function SourceScreen() {
   const section = route.value.path.split('/')[1];
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const s = /** @type {any} */ (useQuery('source.page', { key, now }).result.value);
+  const times = (/** @type {{ at: number }[]} */ (useQuery('source.times', { key, since: now - 120 * 86_400_000 }).result.value ?? [])).map((r) => r.at);
   const latest = /** @type {any[]} */ (useQuery('source.latest', { key, limit: 10 }).result.value ?? []);
   const cats = /** @type {{ key: string, parentKey: string | null, name: string }[]} */ (useQuery('panel.categories').result.value ?? []);
   const [name, setName] = useState('');
@@ -105,6 +119,7 @@ export function SourceScreen() {
   const options = parse(s.options);
   const rules = parse(s.rules);
   const perWeek = Math.round((s.lastEightWeeks / 8) * 10) / 10;
+  const schedule = scheduleWords(learnSchedule(times));
   const health = healthOf(s, now);
   const change = (/** @type {any[]} */ c) => library.change(c);
   const rename = () => { if (name.trim() && name.trim() !== s.name) change(store.editSource(s.key, { name })); else setName(s.name); };
@@ -140,6 +155,7 @@ export function SourceScreen() {
     t(`frame.following.h.${health}`),
     s.lastSuccessAt ? t('frame.source.checked', { when: when(s.lastSuccessAt, now) }) : null,
     t('frame.source.perWeek', { n: perWeek }),
+    schedule,
     t('frame.source.unreadOf', { n: s.unread, of: s.items }),
   ].filter(Boolean).join(' · ');
   return (

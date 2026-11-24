@@ -398,6 +398,12 @@ export class Library {
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logEvent', { code, params, extra }, { write: true }); }
   logProblem(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { return this.request('logProblem', { code, params, extra }, { write: true }); }
   logClear(/** @type {string} */ signal, /** @type {any} */ extra) { return this.request('logClear', { signal, extra }, { write: true }); }
+  /** One request that left the device, for the requests log (0.18.2; db/logbook.js request). */
+  logRequest(/** @type {any} */ details) { return this.request('logRequest', { details }, { write: true }); }
+  /** Old log entries and requests let go (db/logbook.js purge). */
+  logPurge(/** @type {any} */ opts) { return this.request('logPurge', { opts }, { write: true }); }
+  /** The requests log emptied. */
+  logClearRequests() { return this.request('logClearRequests', {}, { write: true }); }
   /* Sync (docs/sync.md; R14): the place is the sign-in or folder this browser keeps for the library. */
   /** What the place just chosen holds: { libraries: [{ name, locked, devices }] } or an error. */
   syncPeek() { return this.request('syncPeek', {}, { write: true }); }
