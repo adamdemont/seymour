@@ -5156,6 +5156,28 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.locator('button', { hasText: 'Show all its episodes' }).click();
   await page.waitForFunction(() => location.pathname === '/podcasts' && !location.search);
   await page.waitForFunction(() => [...document.querySelectorAll('.fr-ep-list .fr-rows__title a')].map((a) => a.textContent).sort().join('|') === 'Comets|Owls at dusk');
+  // On a phone, the full player has no bar under it repeating it; every other screen has the bar.
+  await page.locator('button[aria-label="Play Owls at dusk"]').click();
+  await page.waitForSelector('.fr-pbar');
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-player__scrub');
+  assert.equal(await page.locator('.fr-pbar').isVisible(), false);
+  await page.locator('.fr-player button[aria-label="Pause"], .fr-player__big').first().click();
+  await page.goBack();
+  await page.waitForSelector('.fr-pbar', { state: 'visible' });
+  // Add's hint fits a phone.
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-header button[aria-label="Add"]').click();
+  const hint = page.locator('dialog[open] input[aria-label]').first();
+  assert.ok(await hint.evaluate((el) => {
+    const i = /** @type {HTMLInputElement} */ (el);
+    const s = getComputedStyle(i);
+    const c = document.createElement('canvas').getContext('2d');
+    if (!c) return false;
+    c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    return c.measureText(i.placeholder).width <= i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  }), 'the placeholder isn\'t cut off');
+  await page.keyboard.press('Escape');
   // Events' Week and Month: two different pictures.
   await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();

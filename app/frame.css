@@ -489,6 +489,8 @@ button.fr-link { min-height: 24px; }
 
 /* The player (R4): the bar on every screen, the full player, Up next, episodes. */
 .fr-pbar { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--rule); min-height: 60px; }
+/* On a phone, the full player is the bar's screen: the bar would only repeat it in the little room there is. */
+@media (max-width: 599px) { .fr--player .fr-pbar { display: none; } }
 .fr-pbar__line { position: absolute; left: 0; top: -1px; height: 2px; background: var(--accent); }
 .fr-pbar__art { width: 44px; height: 44px; border-radius: var(--radius-md); object-fit: cover; flex: none; background: var(--surface-2); }
 .fr-pbar__art--none { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }

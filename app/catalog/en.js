@@ -501,7 +501,7 @@ export default {
   'frame.add.startersIn': 'Starter sets: {section}',
   'frame.add.lead': 'Type a name, or paste a link to a site, a feed, a calendar, a forum, a podcast or a channel. Seymour finds what’s there and puts it in its section.',
   'frame.add.leadIn': 'Type a name or paste a link. Seymour finds what’s there and puts it in {section}.',
-  'frame.add.placeholder': 'A name, example.com, or a feed’s address',
+  'frame.add.placeholder': 'A name or a link',
   'frame.add.what': 'What to add',
   'frame.add.find': 'Find',
   'frame.add.finding': 'Finding…',

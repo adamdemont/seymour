@@ -303,7 +303,7 @@ export function Frame() {
   }, [r.path]);
   const collapsed = !!pref('panel.collapsed');
   return (
-    <div class={`fr ${collapsed ? 'fr--collapsed' : ''}`} style={{ '--fr-nav-w': `${collapsed ? 64 : pref('panel.width')}px` }}>
+    <div class={`fr ${collapsed ? 'fr--collapsed' : ''} ${r.screen === 'player' ? 'fr--player' : ''}`} style={{ '--fr-nav-w': `${collapsed ? 64 : pref('panel.width')}px` }}>
       <a class="fr-skip" href="#fr-main">{t('frame.skip')}</a>
       <Panel />
       <header class="fr-header">
