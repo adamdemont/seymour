@@ -2360,6 +2360,10 @@ test('Listening and playing: Listen\'s voice and speed with Hear it; Play Up nex
     return { was, now };
   });
   assert.ok(at.was - at.now >= 4.5 && at.was - at.now <= 5.5, `went back 5 seconds (${at.was} to ${at.now})`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The panel\'s menus: New category and New tag; a category renamed, given a subcategory, marked read and moved to the Trash with Undo; a source checked and unfollowed with Undo; a section\'s menu; a category\'s page has the same menu; a source filed under a new category', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
