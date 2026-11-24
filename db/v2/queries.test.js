@@ -511,3 +511,22 @@ test('Movies and shows: a show\'s next episode and what\'s left, movies on the w
   assert.deepEqual(d.ops.query('videos.list', { unwatched: false }).filter((v) => ['Episode', 'Movie', 'Special'].includes(v.kind)), []);
   assert.deepEqual(d.ops.query('videos.channels', {}), []);
 });
+
+test('private categories (0.19): what is filed in one, or under it, is kept off Home, and flagged for notifications', async () => {
+  const { d, hobbies, blog, plain, a3 } = await library();
+  const newest = () => d.ops.query('home.newest', { filter: null, limit: 10 }).map((r) => r.title);
+  assert.deepEqual(newest(), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences']);
+  // Hobbies is private: Astronomy, under it, too.
+  d.change([{ o: 'put', t: 'Settings', k: 'privacy.privateCategories', v: { SettingValue: JSON.stringify([hobbies.key]), CreatedAt: NOW } }]);
+  assert.deepEqual(newest(), ['On short sentences']);
+  assert.deepEqual(d.ops.query('home.section', { filter: null, limit: 5, section: 'Articles', now: NOW }).map((r) => r.key), [a3.key]);
+  assert.deepEqual(d.ops.query('home.picks', { since: NOW - 60 * DAY, fresh: NOW - 7 * DAY, limit: 10 }).map((r) => r.key).filter((k) => k !== a3.key), []);
+  assert.ok(!d.ops.query('home.byCategory').some((r) => r.key === hobbies.key));
+  // Notifications: from a private category, flagged; from elsewhere, not.
+  d.change([...store.editSource(blog.key, { rules: { notify: true } }), ...store.editSource(plain.key, { rules: { notify: true } })]);
+  const flags = Object.fromEntries(d.ops.query('notify.new', { since: 0 }).map((r) => [r.title, Boolean(r.private)]));
+  assert.deepEqual(flags, { 'Seeing the Ring Nebula': true, 'Choosing an eyepiece': true, 'On short sentences': false });
+  // No longer private: back on Home.
+  d.change([{ o: 'set', t: 'Settings', k: 'privacy.privateCategories', v: { SettingValue: '[]' } }]);
+  assert.equal(newest().length, 3);
+});

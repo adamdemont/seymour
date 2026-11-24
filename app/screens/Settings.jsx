@@ -21,6 +21,7 @@ import { SyncSettings } from '../SyncSettings.jsx';
 import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 import { AppLock } from '../AppLock.jsx';
+import { PrivateCategories } from '../PrivateCategories.jsx';
 import { LinkSites } from '../LinkSites.jsx';
 import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
@@ -247,6 +248,7 @@ function SettingsScreenHere() {
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}
+        {group === 'privacy' && <PrivateCategories />}
         {group === 'privacy' && <AppLock />}
         {group === 'privacy' && <RequestsLog />}
         {group === 'privacy' && <PrivacyClear />}

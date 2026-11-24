@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Private categories (November 24, 2026)
+
+- **Private categories** (Settings, Privacy): choose categories whose things stay off
+  Home. What's filed in one, or in a category under it, still shows in its section and on
+  the category's own page, but not in Home's widgets, and its notifications say only that
+  something's new. The choice follows you to your other devices.
+
 ## Lock Seymour (November 24, 2026)
 
 - **Lock Seymour** (Settings, Privacy): set a passcode, and Seymour asks for it when it

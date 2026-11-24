@@ -68,8 +68,10 @@ export async function checkNotify(now = Date.now()) {
     if ((Number(pref('notify.digestShown')) || 0) >= slot) return;
     await setPref('notify.digestShown', now);
   }
-  const rows = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')), videos: Boolean(pref('videos.notify')) }));
-  if (!rows.length) return;
+  const found = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')), videos: Boolean(pref('videos.notify')) }));
+  if (!found.length) return;
+  // From a private category (0.19): only that something's new, not what or from where.
+  const rows = found.map((r) => (r.private ? { ...r, title: t('frame.notify.private'), sourceName: t('frame.notify.privateFrom'), sourceKey: 'private' } : r));
   await setPref('notify.since', Math.max(...rows.map((r) => Number(r.arrivedAt) || 0), since));
   if (daily) {
     show({ title: t('frame.notify.digest', { n: rows.length }), body: rows.slice(0, 3).map((r) => `${r.sourceName ? `${r.sourceName}: ` : ''}${r.title}`).join('\n') + (rows.length > 3 ? `\n${t('frame.notify.more', { n: rows.length - 3, from: new Set(rows.map((r) => r.sourceName)).size })}` : ''), path: '/home', tag: 'new:digest' });

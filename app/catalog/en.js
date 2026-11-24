@@ -113,6 +113,8 @@ export default {
   'frame.notify.several': { one: '{n} new from what you follow', other: '{n} new from what you follow' },
   'frame.notify.more': { one: 'and {n} more', other: 'and {n} more' },
   'frame.notify.untitled': 'Something new',
+  'frame.notify.private': 'Something new.',
+  'frame.notify.privateFrom': 'A private category',
   'frame.since.note': { one: '{n} new since you were last here, {last}.', other: '{n} new since you were last here, {last}.' },
   'frame.since.whenOn': '{when} on {device}',
   'frame.since.jump': 'Jump to where I left off',

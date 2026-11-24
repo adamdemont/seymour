@@ -192,6 +192,14 @@ const WIDGET_FILTER = `(?1 IS NULL
   OR (?1 LIKE 'tag:%' AND i.ID IN (SELECT it.ItemID FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE g.Key = substr(?1, 5)))
   OR (?1 LIKE 'src:%' AND i.SourceID = (SELECT ID FROM Sources WHERE Key = substr(?1, 5))))`;
 
+/** The private categories (0.19; Settings, Privacy), as IDs: the ones named, and their subcategories. Read from
+ * the synced setting itself, so every query that leaves them out follows it when it changes. */
+const PRIVATE_KEYS = `(SELECT value FROM json_each(coalesce((SELECT SettingValue FROM Settings WHERE SettingKey = 'privacy.privateCategories'), '[]')))`;
+const PRIVATE_IDS = `(SELECT pc.ID FROM Categories pc WHERE pc.Key IN ${PRIVATE_KEYS}
+    UNION SELECT ct.ID FROM CategoryTree ct JOIN Categories pc ON pc.ID = ct.ShownParentID WHERE pc.Key IN ${PRIVATE_KEYS})`;
+/** An item that isn't in a private category. @param {string} a the item's alias */
+const NOT_PRIVATE = (a) => `(${a}.CategoryShown IS NULL OR ${a}.CategoryShown NOT IN ${PRIVATE_IDS})`;
+
 /** A favorite as Saved's lists show it (R9): its section, source, tags and Why I saved it. */
 const SAVED_COLS = `i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt,
     s.Name AS sourceName,
@@ -765,14 +773,14 @@ export const QUERIES = {
   // Notifications for what you pick (round 9, item 6; app/notify.js): what arrived since this
   // device last told you, from the sources you asked to hear about, oldest first.
   'notify.new': {
-    sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt
+    sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, s.Key AS sourceKey, s.Name AS sourceName, i.CreatedAt AS arrivedAt, NOT ${NOT_PRIVATE('i')} AS private
       FROM Items i JOIN Sources s ON s.ID = i.SourceID
       WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND i.ReadAt IS NULL AND s.TrashedAt IS NULL
         -- A source's own choice, else its section's (Settings, Sections: Podcasts tells you about new episodes,
         -- Videos about streams and premieres).
         AND coalesce(json_extract(s.Rules, '$.notify'), CASE s.Section WHEN 'Podcasts' THEN ?2 WHEN 'Videos' THEN (?3 AND i.Kind IN ('Live', 'Premiere')) ELSE 0 END) = 1
       ORDER BY i.CreatedAt LIMIT 50`,
-    tables: ['Items', 'Sources'],
+    tables: ['Items', 'Sources', 'Settings', 'Categories'],
     bind: (p) => [p.since ?? 0, p.podcasts ? 1 : 0, p.videos ? 1 : 0],
     shape: 'rows',
   },
@@ -1439,9 +1447,9 @@ export const QUERIES = {
         coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
       FROM Items i INDEXED BY ItemsInProgress LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-      WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.Progress > 0
+      WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.Progress > 0 AND ${NOT_PRIVATE('i')}
       ORDER BY coalesce(i.ProgressAt, 0) DESC LIMIT 8`,
-    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails'],
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'Settings', 'Categories'],
     bind: () => [],
     shape: 'rows',
   },
@@ -1457,7 +1465,7 @@ export const QUERIES = {
   'home.picks': {
     sql: `WITH fresh AS (
         SELECT i.Key, i.Section, i.Title, i.PublishedAt, i.SourceID, row_number() OVER (PARTITION BY i.SourceID ORDER BY i.PublishedAt DESC) AS n
-        FROM Items i WHERE i.IsUnread AND i.Section IN ('Articles', 'Forums', 'Social', 'Podcasts', 'Videos') AND i.PublishedAt >= ?2 AND i.SourceID IS NOT NULL),
+        FROM Items i WHERE i.IsUnread AND i.Section IN ('Articles', 'Forums', 'Social', 'Podcasts', 'Videos') AND i.PublishedAt >= ?2 AND i.SourceID IS NOT NULL AND ${NOT_PRIVATE('i')}),
       firsts AS (SELECT * FROM fresh WHERE n = 1),
       stats AS (
         SELECT x.SourceID, count(*) AS got, sum(x.ReadAt IS NOT NULL) AS read, sum(coalesce(x.Progress, 0) > 0 OR x.FavoritedAt IS NOT NULL) AS kept
@@ -1468,7 +1476,7 @@ export const QUERIES = {
       FROM firsts f JOIN Sources s ON s.ID = f.SourceID AND s.TrashedAt IS NULL AND s.Status <> 'Muted'
       LEFT JOIN stats r ON r.SourceID = f.SourceID
       ORDER BY score DESC, f.PublishedAt DESC LIMIT ?3`,
-    tables: ['Items', 'Sources'],
+    tables: ['Items', 'Sources', 'Settings', 'Categories'],
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
     shape: 'rows',
   },
@@ -1572,9 +1580,9 @@ export const QUERIES = {
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
-      WHERE i.Section <> 'Events' AND NOT i.InTrash AND ${WIDGET_FILTER}
+      WHERE i.Section <> 'Events' AND NOT i.InTrash AND ${WIDGET_FILTER} AND ${NOT_PRIVATE('i')}
       ORDER BY i.PublishedAt DESC LIMIT ?2`,
-    tables: ['Items', 'Sources', 'ItemTags', 'Tags', 'Categories'],
+    tables: ['Items', 'Sources', 'ItemTags', 'Tags', 'Categories', 'Settings'],
     bind: (p) => [p.filter || null, p.limit ?? 10],
     shape: 'rows',
   },
@@ -1586,10 +1594,10 @@ export const QUERIES = {
       FROM ${p.section === 'Events' ? 'EventDetails ev CROSS JOIN Items i ON i.ID = ev.ItemID' : 'Items i LEFT JOIN EventDetails ev ON ev.ItemID = i.ID'}
         LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-      WHERE i.Section = ?3 AND NOT i.InTrash AND ${WIDGET_FILTER}
+      WHERE i.Section = ?3 AND NOT i.InTrash AND ${WIDGET_FILTER} AND ${NOT_PRIVATE('i')}
         AND ${p.section === 'Events' ? "ev.StartsAt >= ?4 AND ev.Status <> 'Canceled'" : "i.IsUnread AND (?3 <> 'Videos' OR i.Kind <> 'Short') AND ?4 IS NOT NULL"}
       ORDER BY ${p.section === 'Events' ? 'ev.StartsAt' : 'i.PublishedAt DESC'} LIMIT ?2`,
-    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'EventDetails', 'ItemTags', 'Tags', 'Categories'],
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'EventDetails', 'ItemTags', 'Tags', 'Categories', 'Settings'],
     bind: (p) => [p.filter || null, p.limit ?? 5, p.section ?? 'Articles', p.now ?? 0],
     shape: 'rows',
   },
@@ -1606,8 +1614,8 @@ export const QUERIES = {
   'home.byCategory': {
     sql: `SELECT top.Key AS key, top.Name AS name, top.Color AS color, sum(t.Unread) AS unread
       FROM TotalsCategory t JOIN CategoryTree ct ON ct.ID = t.CategoryID JOIN Categories top ON top.ID = coalesce(ct.ShownParentID, ct.ID)
-      WHERE top.TrashedAt IS NULL GROUP BY top.ID HAVING sum(t.Unread) > 0 ORDER BY sum(t.Unread) DESC LIMIT 8`,
-    tables: ['TotalsCategory', 'Categories'],
+      WHERE top.TrashedAt IS NULL AND top.ID NOT IN ${PRIVATE_IDS} GROUP BY top.ID HAVING sum(t.Unread) > 0 ORDER BY sum(t.Unread) DESC LIMIT 8`,
+    tables: ['TotalsCategory', 'Categories', 'Settings'],
     bind: () => [],
     shape: 'rows',
   },
@@ -1633,9 +1641,9 @@ export const QUERIES = {
             ELSE coalesce(e.DurationSeconds, v.DurationSeconds) - coalesce(i.Progress, 0) END AS seconds
         FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
           LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-        WHERE i.IsUnread AND i.Section IN ('Articles', 'Podcasts', 'Videos') AND (i.Section <> 'Videos' OR i.Kind NOT IN ('Short', 'Upcoming', 'Live', 'Premiere')))
+        WHERE i.IsUnread AND i.Section IN ('Articles', 'Podcasts', 'Videos') AND ${NOT_PRIVATE('i')} AND (i.Section <> 'Videos' OR i.Kind NOT IN ('Short', 'Upcoming', 'Live', 'Premiere')))
       WHERE seconds > 0 AND seconds <= ?1 ORDER BY seconds LIMIT 40`,
-    tables: ['Items', 'Sources', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails'],
+    tables: ['Items', 'Sources', 'ArticleDetails', 'EpisodeDetails', 'VideoDetails', 'Settings', 'Categories'],
     bind: (p) => [(p.minutes ?? 20) * 60],
     shape: 'rows',
   },

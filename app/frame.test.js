@@ -7309,6 +7309,35 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
   await context.close();
 });
 
+test('Private categories (0.19): one chosen in Settings, Privacy, and the ones under it, are kept off Home; chosen no longer, back', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const card = page.locator('.fr-setcard:has-text("Private categories")');
+  const box = (/** @type {string} */ name) => card.locator('label.fr-check', { hasText: name }).locator('input');
+  await box('Hobbies').check();
+  await card.locator('[role="status"]', { hasText: '1 category is private.' }).waitFor();
+  assert.equal(await box('Astronomy').isChecked(), true, 'the one under it too');
+  assert.equal(await box('Astronomy').isDisabled(), true);
+  assert.deepEqual(await axeFinds(page, 'Private categories'), []);
+  const go = (/** @type {string} */ to) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, to);
+  await go('/home');
+  const newest = '.fr-widget:has(h2:has-text("Newest")) .fr-wrow__title';
+  await page.waitForSelector(`${newest}:has-text("On short sentences")`);
+  assert.deepEqual(await entries(page, newest), ['On short sentences']);
+  assert.ok(!(await page.locator('#fr-main').innerText()).includes('Ring Nebula'), 'nowhere on Home');
+  // Still in its section.
+  await go('/articles');
+  await page.waitForSelector('#fr-main :text("Seeing the Ring Nebula")');
+  // Private no longer: back on Home.
+  await go('/settings/privacy');
+  await box('Hobbies').uncheck();
+  await go('/home');
+  await page.waitForSelector(`${newest}:has-text("Seeing the Ring Nebula")`);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when Seymour opens, the app behind out of reach; a wrong one refused; Lock now, and away longer than chosen; off again with the passcode', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
   const card = page.locator('.fr-setcard:has-text("Lock Seymour")');
