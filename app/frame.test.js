@@ -6952,6 +6952,49 @@ test('Article summaries (6.9): a long article in a few points by the browser\'s 
   await context.close();
 });
 
+test('Where it\'s discussed (6.7): off, nothing is asked; on, an article\'s Hacker News and Lemmy threads at its end, with their comments', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const ring = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'ring', title: 'The Ring in June', url: 'https://deepsky.example/ring-in-june', publishedAt: NOW - 600_000, content: '<p>Look south.</p>' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ring.change]);
+  /** @type {string[]} */ const asked = [];
+  const cors = { 'access-control-allow-origin': '*' };
+  await context.route('https://hn.algolia.com/api/v1/search?**', (/** @type {any} */ route) => { asked.push(route.request().url()); return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ hits: [
+    { objectID: '9001', title: 'The Ring in June', url: 'https://deepsky.example/ring-in-june', points: 120, num_comments: 48, created_at_i: Math.floor(NOW / 1000) - 7200 },
+    { objectID: '9002', title: 'Something else', url: 'https://other.example/', points: 9, num_comments: 300 },
+  ] }) }); });
+  await context.route('https://lemmy.world/api/v3/search?**', (/** @type {any} */ route) => { asked.push(route.request().url()); return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ posts: [
+    { post: { id: 5, name: 'Ring Nebula season', url: 'https://www.deepsky.example/ring-in-june?utm_source=lemmy', ap_id: 'https://lemmy.example/post/5', published: new Date(NOW - 86_400_000).toISOString() }, counts: { comments: 7, score: 30 }, community: { name: 'astronomy' } },
+  ] }) }); });
+  const read = () => page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, ring.key);
+  await read();
+  await page.waitForSelector('.fr-reader__text:has-text("Look south.")');
+  await page.waitForTimeout(800);
+  assert.deepEqual(asked, [], 'off by default: nothing asked');
+  assert.equal(await page.locator('.fr-discussions').count(), 0);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.discussions', true));
+  await page.waitForSelector('.fr-discussions h2:has-text("Where it’s discussed")');
+  await page.waitForSelector('.fr-discussions li');
+  // The most commented first; when each was posted after (its words depend on the hour this runs).
+  const rows = await entries(page, '.fr-discussions li');
+  assert.equal(rows.length, 2);
+  assert.match(rows[0], /^The Ring in June Hacker News · 48 comments · \S/);
+  assert.match(rows[1], /^Ring Nebula season Lemmy !astronomy · 7 comments · \S/);
+  assert.equal(await page.locator('.fr-discussions a', { hasText: 'The Ring in June' }).getAttribute('href'), 'https://news.ycombinator.com/item?id=9001');
+  assert.equal(asked.length, 2);
+  assert.ok(asked.every((u) => u.includes(encodeURIComponent('https://deepsky.example/ring-in-june'))));
+  // Asked once a session: back on the article, it's shown again without asking.
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await read();
+  await page.waitForSelector('.fr-discussions li');
+  assert.equal(asked.length, 2);
+  // Listed with what else Seymour reaches, on.
+  await page.goto(served.origin + '/settings/connections', { waitUntil: 'networkidle' });
+  assert.equal(await page.locator('.fr-setcard', { hasText: 'What else Seymour reaches' }).locator('.fr-setrow', { hasText: 'Hacker News and Lemmy' }).locator('a').innerText(), 'On');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');

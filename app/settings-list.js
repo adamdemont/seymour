@@ -46,6 +46,8 @@ export const SETTINGS = [
   // Notifications with the device's sound, or silent (12.7; app/notify-log.js), on this device.
   { key: 'notify.sound', group: 'notifications', kind: 'switch', fallback: true, device: true },
   { key: 'reading.fullText', group: 'reading', kind: 'switch', fallback: true },
+  // Where it's discussed (6.7; core/discussions.js): an article's Hacker News and Lemmy threads at its end. Off: asking sends its address.
+  { key: 'reading.discussions', group: 'reading', kind: 'switch', fallback: false },
   // Links inside what you read (0.14.3; app/link-open.js): the site, Seymour's preview, or the reader; a site can have its own way.
   { key: 'reading.links', group: 'reading', kind: 'select', fallback: 'browser', options: ['browser', 'preview', 'reader'] },
   { key: 'reading.markRead', group: 'reading', kind: 'select', fallback: 'open', options: ['open', 'end', 'hand'] },

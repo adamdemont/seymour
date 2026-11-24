@@ -108,7 +108,8 @@ discussed, 6.8 Archived copies of dead links, 6.9 Article summaries, 6.10 Pages 
 feeds, 6.11 Topic feeds (GDELT), 7.7 Leave-by reminders, 7.8 Public holidays, 7.9 Mobilizon
 search, 10.12 Skip silence and volume boost, 11.13 Better titles and thumbnails (DeArrow),
 13.9 A shared library. Already built: starter packs (as starter sets).
-Brought forward and built since: 6.9 Article summaries (#333).
+Brought forward and built since: 6.9 Article summaries (#333), 6.7 Where it's discussed
+(#334, Hacker News and Lemmy; Lobsters later).
 
 Dropped, on the plan's Excluded tab:
 

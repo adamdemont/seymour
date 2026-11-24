@@ -145,6 +145,8 @@ export default {
   'frame.setting.storage.warnAt.95': '95 percent',
   'frame.setting.storage.pauseWhenFull.label': 'Downloads wait when nearly full',
   'frame.setting.storage.pauseWhenFull.help': 'Past the warning, no new audio or pictures are kept until there’s room again. Articles’ text still is: it’s small.',
+  'frame.setting.reading.discussions.label': 'Where it’s discussed',
+  'frame.setting.reading.discussions.help': 'At the end of an article, its threads on Hacker News and Lemmy, with their comments. Looking sends the article’s address to Hacker News’s search and to lemmy.world.',
   'frame.setting.notify.sound.label': 'With a sound',
   'frame.setting.notify.sound.help': 'Notifications make this device’s notification sound, or come silently. Some devices decide this themselves.',
   'frame.setting.access.focus.label': 'Where the keyboard is',
