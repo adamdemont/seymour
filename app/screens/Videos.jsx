@@ -226,7 +226,7 @@ export function VideosScreen() {
   const chip = (/** @type {'unwatched' | 'shorts' | 'inProgress' | 'favorites'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.videos.filter.${id}`)}</button>
   );
-  const sub = totals ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t('frame.videos.toWatch', { time: clock(left) }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = totals ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen fr-videos">
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>

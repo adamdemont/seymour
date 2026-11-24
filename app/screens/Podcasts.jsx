@@ -28,6 +28,7 @@ import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
+import { minutesWords } from '../articles.js';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -48,7 +49,8 @@ const kept = signal(/** @type {string[]} */ ([]));
 const episodePath = (/** @type {string} */ key) => `/podcasts/item/${encodeURIComponent(key)}`;
 const showPath = (/** @type {string} */ key) => `/podcasts/source/${encodeURIComponent(key)}`;
 /** Minutes, or hours and minutes, for a length in seconds. */
-const lengthWords = (/** @type {number | null} */ s) => (s ? (s >= 3600 ? t('frame.hours', { h: Math.floor(s / 3600), m: Math.round((s % 3600) / 60) }) : t('frame.minutes', { n: Math.max(1, Math.round(s / 60)) })) : '');
+// Rounded to the minute first, so 1:59:40 is "2 hr", never "1 hr 60 min" (found November 23).
+const lengthWords = (/** @type {number | null} */ s) => (s ? minutesWords(Math.max(1, Math.round(s / 60))) : '');
 
 /** Play or pause this episode, from a row. @param {{ e: any }} props */
 function PlayButton({ e }) {
@@ -209,7 +211,7 @@ export function PodcastsScreen() {
   const chip = (/** @type {'unplayed' | 'inProgress' | 'favorites'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.podcasts.filter.${id}`)}</button>
   );
-  const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t('frame.podcasts.toListen', { time: lengthWords(left) }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
+  const sub = totals ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t(more ? 'frame.podcasts.toListenSome' : 'frame.podcasts.toListen', { time: lengthWords(left), n: rows.length }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
       <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
