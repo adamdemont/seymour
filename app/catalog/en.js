@@ -1276,6 +1276,7 @@ export default {
   'frame.reader.fetch': 'Fetch the whole article',
   'frame.reader.tryAgain': 'Try again',
   'frame.reader.nextArticle': 'Next article',
+  'frame.reader.related': 'Earlier in your library',
   'frame.addArticle.heading': 'Add one article from a link',
   'frame.addArticle.followHeading': 'Follow a blog or newsletter',
   'frame.addArticle.allWays': 'All ways to add',

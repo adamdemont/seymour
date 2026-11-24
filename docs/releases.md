@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Earlier in your library (November 24, 2026)
+
+- **At the end of an article,** up to three earlier articles of yours that share the
+  words of its title, to read next. Found on the device from your own library, nothing
+  from outside; nothing shows when none match closely.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
