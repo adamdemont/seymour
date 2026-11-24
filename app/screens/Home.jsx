@@ -6,7 +6,7 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
-import { when, exact, formatDate, localDay } from '@core/time.js';
+import { when, exact, formatDate, localDay, partOfDay } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
@@ -736,7 +736,7 @@ export function HomeScreen() {
     say(t('frame.home.caughtUp', { n: keys.length }), () => library.change(store.markRead(keys, null)), t('frame.undo'));
   };
   const today = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date());
-  const greet = hour < 12 ? t('frame.home.morning') : hour < 18 ? t('frame.home.afternoon') : t('frame.home.evening');
+  const greet = t(`frame.home.${partOfDay(hour)}`);
   const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
     queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftOf(x.duration, x.progress), 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
   const offline = !online.value;

@@ -51,6 +51,12 @@ export function formatDate(options, date, order = getDateOrder()) {
   return parts.slice(0, first).map((p) => p.value).join('') + text + parts.slice(last + 1).map((p) => p.value).join('');
 }
 
+/** Days since 1970 on this device's calendar (a summer-time day is still one day). @param {number} ms */
+const dayNumber = (ms) => { const d = new Date(ms); return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / DAY); };
+
+/** Home's greeting for an hour of the day: the small hours are still the evening, not "Good morning" at 1 am. @param {number} hour 0 to 23 */
+export const partOfDay = (hour) => (hour < 4 || hour >= 18 ? 'evening' : hour < 12 ? 'morning' : 'afternoon');
+
 /** @param {number} ms a time in milliseconds since 1970 */
 export function when(ms, now = Date.now()) {
   if (!ms) return '';
@@ -58,9 +64,13 @@ export function when(ms, now = Date.now()) {
   // Relative words are the language's own; only the dates take the region's form.
   const rel = new Intl.RelativeTimeFormat(getLocale(), { numeric: 'auto', style: 'narrow' });
   if (diff < MINUTE) return rel.format(0, 'minute').replace(/^in /, '');
-  if (diff < HOUR) return rel.format(-Math.round(diff / MINUTE), 'minute');
-  if (diff < DAY && new Date(ms).getDate() === new Date(now).getDate()) return rel.format(-Math.round(diff / HOUR), 'hour');
-  if (diff < 2 * DAY) return rel.format(-1, 'day');
+  // Whole minutes and hours gone, as a clock counts them: 59 minutes until it's an hour (not
+  // "60 min. ago"); and yesterday is the day before today on the calendar, not "within two
+  // days" (Sunday night isn't yesterday on Tuesday morning).
+  if (diff < HOUR) return rel.format(-Math.floor(diff / MINUTE), 'minute');
+  const days = dayNumber(now) - dayNumber(ms);
+  if (days === 0) return rel.format(-Math.floor(diff / HOUR), 'hour');
+  if (days === 1) return rel.format(-1, 'day');
   const then = new Date(ms);
   const sameYear = then.getFullYear() === new Date(now).getFullYear();
   return formatDate(sameYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }, then);

@@ -16,6 +16,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
 import { VideoSeries } from '../VideoSeries.jsx';
@@ -197,6 +198,7 @@ function viewNow() {
 
 export function VideosScreen() {
   useFromSaved(setFilters, { unwatched: false });
+  useSourceLink('videos', (source) => setFilters({ ...START, unwatched: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
@@ -229,7 +231,8 @@ export function VideosScreen() {
   const chip = (/** @type {'unwatched' | 'shorts' | 'inProgress' | 'favorites'} */ id) => (
     <button type="button" class={`fr-chip ${f[id] ? 'is-on' : ''}`} aria-pressed={f[id]} onClick={() => setFilters({ [id]: !f[id], limit: MORE })}>{f[id] && <Icon name="check" />}{t(`frame.videos.filter.${id}`)}</button>
   );
-  const sub = totals ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !f.shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen fr-videos">
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>

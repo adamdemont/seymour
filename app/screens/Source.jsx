@@ -35,6 +35,8 @@ import { permission, allow } from '../notify.js';
 const NEW = '\u0000new';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
+/** Mark all, and what it says after, where a section has its own words (else read, as Articles). */
+const MARK = /** @type {Record<string, [string, string]>} */ ({ articles: ['frame.articles.markAll', 'frame.articles.markedRead'], podcasts: ['frame.podcasts.markAll', 'frame.podcasts.markedPlayed'], videos: ['frame.videos.markAll', 'frame.videos.markedWatched'] });
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : {}; } catch { return {}; } };
 
@@ -135,11 +137,16 @@ export function SourceScreen() {
     const words = skip.split(',').map((w) => w.trim()).filter(Boolean);
     if (JSON.stringify(words) !== JSON.stringify(rules.skip ?? [])) setRule('skip', words.length ? words : null);
   };
+  // Its posts, read or not, in its section's list (app/source-link.js).
+  const showAll = () => {
+    if (section === 'articles') { setFilters({ ...FILTERS_START, unread: false, source: s.key }); navigate('/articles'); return; }
+    navigate(`/${section}?source=${encodeURIComponent(s.key)}`);
+  };
   const markAll = async () => {
     const keys = /** @type {{ key: string }[]} */ (await library.query('source.unreadKeys', { key: s.key })).map((r) => r.key);
     if (!keys.length) return;
     await change(store.markRead(keys, Date.now()));
-    say(t('frame.articles.markedRead', { n: keys.length }), () => change(store.markRead(keys, null)));
+    say(t(MARK[section]?.[1] ?? 'frame.source.markedRead', { n: keys.length }), () => change(store.markRead(keys, null)));
   };
   const unfollow = async () => {
     await change(store.unfollow(s.key, Date.now()));
@@ -161,9 +168,9 @@ export function SourceScreen() {
   const sub = [
     t(`frame.following.h.${health}`),
     s.lastSuccessAt ? t('frame.source.checked', { when: when(s.lastSuccessAt, now) }) : null,
-    t('frame.source.perWeek', { n: perWeek }),
+    t(`frame.source.perWeek.${section}`, { n: perWeek }),
     schedule,
-    t('frame.source.unreadOf', { n: s.unread, of: s.items }),
+    t(section === 'podcasts' ? 'frame.source.unplayedOf' : section === 'videos' ? 'frame.source.unwatchedOf' : 'frame.source.unreadOf', { n: s.unread, of: s.items }),
   ].filter(Boolean).join(' · ');
   return (
     <div class="fr-screen fr-source">
@@ -176,13 +183,13 @@ export function SourceScreen() {
           <p class="fr-head__sub">{sub}</p>
         </div>
         <div class="fr-toolbar">
-          {Boolean(s.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
+          {Boolean(s.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t(MARK[section]?.[0] ?? 'frame.articles.markAll')}</button>}
           <button type="button" class="fr-btn" disabled={checking} onClick={checkNow}>{checking ? t('frame.source.checking') : t('frame.source.checkNow')}</button>
         </div>
       </div>
       <ClashNote table="Sources" rowKey={s.key} />
       <div class="fr-toolbar">
-        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { setFilters({ ...FILTERS_START, unread: false, source: s.key }); navigate(`/${section}`); }}><Icon name={section} />{t('frame.source.showAll')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={showAll}><Icon name={section} />{t(`frame.source.showAll.${section}`)}</button>
         {s.website && <a class="fr-btn fr-btn--quiet" href={s.website} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.source.site')}</a>}
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Paused'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Paused' ? 'Following' : 'Paused'))}>{s.status === 'Paused' ? t('frame.following.resume') : t('frame.following.pause')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Muted'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Muted' ? 'Following' : 'Muted'))}>{s.status === 'Muted' ? t('frame.following.unmute') : t('frame.following.mute')}</button>

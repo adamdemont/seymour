@@ -441,6 +441,16 @@ before(async () => {
   if (skip) return;
   if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
   [browser, served] = await Promise.all([launch({ engine: ENGINE }), serveDist()]);
+  // Every page in Firefox, the ones tests make for themselves too, is steadied (below).
+  if (ENGINE === 'firefox') {
+    const make = browser.newContext.bind(browser);
+    browser.newContext = async (/** @type {any} */ o) => {
+      const c = await make(o);
+      const newPage = c.newPage.bind(c);
+      c.newPage = async () => steady(await newPage());
+      return c;
+    };
+  }
 });
 after(async () => { await browser?.close(); await served?.close(); });
 
@@ -453,17 +463,39 @@ after(async () => { await browser?.close(); await served?.close(); });
  * @param {any} page
  */
 function steady(page) {
+  if (page.steadied) return page;
+  page.steadied = true;
+  // What the page last wrote reaches the library before it goes: Firefox drops a write still
+  // on its way when the page is replaced (a setting changed just before a reload).
+  const written = () => Promise.race([
+    page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('home.stats', { since: Date.now() })).catch(() => null),
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
+  // What "networkidle" gave Chromium's tests, without waiting on a network that never goes
+  // quiet: a quiet moment if one comes soon, the library open, and the settings read (the
+  // page's own first read of them is ahead of this one in the library's queue).
+  const ready = async () => {
+    await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => { const s = /** @type {any} */ (window).seymour; return !s || s.library?.state?.value?.open === true; }, null, { timeout: 10_000 }).catch(() => {});
+    await page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('settings.all')).catch(() => {});
+    await page.waitForTimeout(100);
+  };
   for (const name of /** @type {const} */ (['goto', 'reload'])) {
     const real = page[name].bind(page);
     const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
     page[name] = async (/** @type {any[]} */ ...args) => {
+      await written();
       const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
-      try { return await call(); } catch (e) {
+      let answer;
+      try { answer = await call(); } catch (e) {
         if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
-        return call();
+        answer = await call();
       }
+      if ((name === 'goto' ? args[1] : args[0])?.waitUntil === 'networkidle') await ready();
+      return answer;
     };
   }
+  return page;
 }
 
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
@@ -481,7 +513,6 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
-  if (ENGINE === 'firefox') steady(page);
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
   const opened = () => page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
@@ -2607,8 +2638,9 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await change.waitFor();
   assert.match(await change.innerText(), /From This device’s to Light/);
   await change.locator('button', { hasText: 'Undo' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.theme !== 'daylight');
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
+  // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
+  await page.waitForFunction(() => document.documentElement.dataset.theme === (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight'));
   // A settings file: saved with what's changed, then one brought in (a key Seymour doesn't know, and a value a setting doesn't take, left out).
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.justify', true));
   const saving = page.waitForEvent('download');
@@ -5262,6 +5294,79 @@ test('Listening stats: this week and month from how far into each episode you go
   await page.waitForFunction(() => location.pathname.startsWith('/podcasts/item/') && !document.querySelector('dialog[open]'));
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episodes lists only its own, played or not; the list says what\'s left after a dot; Week and Month look different', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const sky = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
+  const talk = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Plain Talk', address: `${served.origin}/__plain.rss`, format: 'RSS', now: NOW });
+  const ep = (/** @type {any} */ show, /** @type {string} */ title, /** @type {number} */ i) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: title, title, publishedAt: NOW - i * DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 3000 } }, NOW);
+  const [owls, comets, words] = await Promise.all([ep(sky, 'Owls at dusk', 1), ep(sky, 'Comets', 2), ep(talk, 'On short sentences', 1)]);
+  await lib([...sky.changes, ...talk.changes, owls.change, comets.change, words.change, ...store.progress(owls.key, 600, NOW), ...store.markRead(comets.key, NOW)]);
+  // The list: the length, then what's left, each after a dot.
+  await page.waitForSelector('.fr-ep-list .fr-rows__meta');
+  assert.match(await page.locator('.fr-ep-list li', { hasText: 'Owls at dusk' }).locator('.fr-rows__meta').innerText(), /· 50 min · 40 min left$/);
+  // The show's page: episodes, unplayed, and Mark all played.
+  await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(sky.key)}`);
+  await page.waitForSelector('.fr-source .fr-head__sub');
+  const sub = await page.locator('.fr-source .fr-head__sub').innerText();
+  assert.match(sub, /episodes? a week/);
+  assert.match(sub, /1 unplayed of 2/);
+  assert.equal(await page.locator('.fr-source .fr-head .fr-btn', { hasText: 'Mark all played' }).count(), 1);
+  // Show all its episodes: only Night Sky's, the played one too.
+  await page.locator('button', { hasText: 'Show all its episodes' }).click();
+  await page.waitForFunction(() => location.pathname === '/podcasts' && !location.search);
+  await page.waitForFunction(() => [...document.querySelectorAll('.fr-ep-list .fr-rows__title a')].map((a) => a.textContent).sort().join('|') === 'Comets|Owls at dusk');
+  // On a phone, the full player has no bar under it repeating it; every other screen has the bar.
+  await page.locator('button[aria-label="Play Owls at dusk"]').click();
+  await page.waitForSelector('.fr-pbar');
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-player__scrub');
+  assert.equal(await page.locator('.fr-pbar').isVisible(), false);
+  await page.locator('.fr-player button[aria-label="Pause"], .fr-player__big').first().click();
+  await page.goBack();
+  await page.waitForSelector('.fr-pbar', { state: 'visible' });
+  // Add's hint fits a phone.
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-header button[aria-label="Add"]').click();
+  const hint = page.locator('dialog[open] input[aria-label]').first();
+  assert.ok(await hint.evaluate((el) => {
+    const i = /** @type {HTMLInputElement} */ (el);
+    const s = getComputedStyle(i);
+    const c = document.createElement('canvas').getContext('2d');
+    if (!c) return false;
+    c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    return c.measureText(i.placeholder).width <= i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  }), 'the placeholder isn\'t cut off');
+  await page.keyboard.press('Escape');
+  // Saved's long Import button stays inside its card.
+  await page.evaluate(() => { history.pushState(null, '', '/saved'); dispatchEvent(new PopStateEvent('popstate')); });
+  const inside = await page.locator('.fr-saved-more .fr-btn', { hasText: 'Import bookmarks' }).evaluate((b) => b.getBoundingClientRect().right <= /** @type {HTMLElement} */ (b.closest('.fr-setcard')).getBoundingClientRect().right);
+  assert.ok(inside, 'the Import button fits its card');
+  // An address that leads nowhere has a way Home.
+  await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('a', { hasText: 'Go to Home' }).click();
+  await page.waitForFunction(() => location.pathname === '/home');
+  // Events' Week and Month: two different pictures.
+  await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
+  const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
+  await page.waitForSelector('[role="radio"][aria-label="Week"]');
+  assert.notEqual(await icon('Week'), await icon('Month'));
+  // Search says what the keys do with a keyboard, not on a touch screen.
+  await page.evaluate(() => { history.pushState(null, '', '/search'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-keys-hint', { state: 'attached' });
+  assert.equal(await page.locator('.fr-keys-hint').isVisible(), true, 'a mouse and keyboard');
+  assert.deepEqual(errors, []);
+  await context.close();
+  // (Chromium's touch emulation says it has no mouse; Playwright's Firefox doesn't.)
+  if (ENGINE !== 'chromium') return;
+  const touch = await open('/search', { width: 390, height: 844, touch: true });
+  await touch.page.waitForSelector('.fr-keys-hint', { state: 'attached' });
+  assert.equal(await touch.page.locator('.fr-keys-hint').isVisible(), false, 'a touch screen');
+  assert.deepEqual(touch.errors, []);
+  await touch.context.close();
 });
 
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {
