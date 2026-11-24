@@ -26,7 +26,7 @@ import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
 import { pileOpen } from './pile-open.js';
 import { AddForms } from './AddForms.jsx';
-import { online, updateReady, reloadNow, storageFull, STORAGE_WARN } from './app-shell.js';
+import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -295,7 +295,7 @@ function AppNotice() {
     );
   }
   const full = storageFull.value;
-  if (full != null && full >= STORAGE_WARN) {
+  if (full != null && full >= warnAt(pref('storage.warnAt'))) {
     return (
       <div class="fr-appnote fr-appnote--off" role="status">
         <Icon name="warn" /><span>{t('frame.app.storageLow', { n: Math.round(full * 100) })}</span>

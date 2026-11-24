@@ -390,6 +390,8 @@ export class Library {
   deviceWrite(/** @type {{ table: string, key: string, values: Record<string, unknown> }[]} */ writes) { return this.request('deviceWrite', { writes }, { write: true }); }
   /** This device's offline copies (OfflineCopies; never synced): put, set and del, as workers/library-ops.js takes them. */
   offline(/** @type {any[]} */ writes) { return this.request('offline', { writes }, { write: true }); }
+  /** Fetched transcripts and read articles' whole text let go on this device (Settings, Storage). */
+  clearFetched(/** @type {{ transcripts?: boolean, wholeText?: boolean }} */ what) { return this.request('clearFetched', { what }, { write: true }); }
   /** The dates events happen on, worked out on this device (EventDates). */
   eventDates(/** @type {{ item: string, dates: [number, number | null][] }[]} */ writes) { return this.request('eventDates', { writes }, { write: true }); }
   /** A thread's posts as this device read them (ThreadPosts; never synced), each write replacing one thread's. */

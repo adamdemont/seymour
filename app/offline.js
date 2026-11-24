@@ -1,7 +1,9 @@
 // What a favorite keeps on this device (R9 step 5; modules/saved.md 0.3.1, 3.6): an
 // article its whole text, an episode its audio, as Settings, Sections, Saved says. Each
 // copy is an OfflineCopies row (this device's, never synced); an episode's audio is in the
-// browser's cache, and played from there. Unfavorited, or Done for 30 days, a copy is let go.
+// browser's cache, and played from there. Unfavorited, or Done for 30 days (Settings,
+// Storage says another), or past the newest N of its section if Storage says so, a copy is
+// let go. Nearly full, new audio and pictures wait, unless Storage says not to.
 // Threads keep the posts you read and posts their row, as they always do; a video keeps its
 // page, since the platforms don't allow saving the file. An article's pictures and a
 // favorited post's are kept too (Quality step 1), and the service worker (app/sw.js) shows
@@ -11,6 +13,7 @@ import { effect } from '@preact/signals';
 import { library } from './library.js';
 import { onMobileData } from './mobile-data.js';
 import { pref, loaded } from './prefs.js';
+import { checkStorage, warnAt } from './app-shell.js';
 import { picturesIn, pictureAliases } from '@core/pictures.js';
 
 const CACHE = 'seymour-offline';
@@ -126,6 +129,13 @@ function stored(k, v) {
   return null;
 }
 
+/** Past Settings, Storage's warning, and downloads should wait then. */
+async function nearlyFull() {
+  if (pref('storage.pauseWhenFull') === false) return false;
+  const e = await checkStorage();
+  return Boolean(e?.quota) && (e?.usage ?? 0) / Number(e?.quota) >= warnAt(pref('storage.warnAt'));
+}
+
 let running = false;
 /** Keeps what favorites should have, and lets go of what they no longer need. */
 export async function keepFavorites(now = Date.now()) {
@@ -134,16 +144,21 @@ export async function keepFavorites(now = Date.now()) {
   try {
     const articles = Boolean(pref('saved.keepArticles'));
     const episodes = Boolean(pref('saved.keepEpisodes'));
-    const doneBefore = now - 30 * DAY;
-    const free = /** @type {any[]} */ (await library.query('offline.toFree', { doneBefore, articles, episodes }));
+    // A finished favorite's downloads go after Storage's days (0: never); only the newest few of a section when it says so.
+    const days = Number(pref('storage.cleanDone') ?? 30);
+    const doneBefore = days > 0 ? now - days * DAY : 0;
+    const keepNewest = Math.max(0, Number(pref('storage.keepNewest')) || 0);
+    const free = /** @type {any[]} */ (await library.query('offline.toFree', { doneBefore, articles, episodes, keep: keepNewest }));
     if (free.length) {
       const cache = await caches.open(CACHE);
       for (const c of free) if (c.path) await (c.kind === 'Images' ? freePictures(c.path) : cache.delete(c.path));
       await library.offline([{ o: 'del', ids: free.map((c) => c.id) }]);
     }
-    const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY }));
-    // An episode's audio waits for Wi-Fi when Settings, Playback says so and the browser says mobile data.
-    const wait = Boolean(pref('playback.wifiDownloads')) && onMobileData(/** @type {any} */ (navigator).connection);
+    const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY, keep: keepNewest }));
+    // An episode's audio waits for Wi-Fi when Settings, Playback says so and the browser says mobile data,
+    // and audio and pictures wait while the device is nearly full, unless Settings, Storage says not to.
+    const full = await nearlyFull();
+    const wait = (Boolean(pref('playback.wifiDownloads')) && onMobileData(/** @type {any} */ (navigator).connection)) || full;
     for (const x of wanted) if (!(wait && x.section === 'podcasts')) await keep(x);
     // Pictures kept before their other sizes were listed are kept again, once.
     if (stored('seymour.picturesKept') !== PICTURES_WAY) {
@@ -152,7 +167,8 @@ export async function keepFavorites(now = Date.now()) {
       if (all.length) await library.offline([{ o: 'del', ids: all.map((c) => c.id) }]);
       stored('seymour.picturesKept', PICTURES_WAY);
     }
-    const pictures = /** @type {any[]} */ (await library.query('offline.picturesWanted', { doneBefore, retryAfter: now - HOUR, articles, since: now - 30 * DAY }));
+    if (full) return;
+    const pictures = /** @type {any[]} */ (await library.query('offline.picturesWanted', { doneBefore, retryAfter: now - HOUR, articles, since: now - 30 * DAY, keep: keepNewest }));
     for (const x of pictures) await keepPictures(x).catch(() => {});
   } catch (e) {
     console.error('Keeping favorites offline', e);
@@ -183,7 +199,7 @@ export function startKeeping() {
     started = true;
     keepFavorites();
     timer = window.setInterval(() => keepFavorites(), HOUR);
-    library.onChange((tables) => { if (tables.includes('Items') || tables.includes('Settings')) later(); });
+    library.onChange((tables) => { if (tables.includes('Items') || tables.includes('Settings') || tables.includes('DeviceSettings')) later(); });
     // Back on Wi-Fi, what waited for it.
     /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => { if (pref('playback.wifiDownloads')) later(); });
   });

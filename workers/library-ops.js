@@ -772,6 +772,42 @@ export class LibraryOps {
     });
   }
 
+  /**
+   * Lets fetched words go on this device (Settings, Storage; 12.10): every transcript, and
+   * the whole text of articles you've read, except a favorite's or one with a highlight or
+   * note. They're fetched again when wanted. Written straight to this device's library, not
+   * as changes, so other devices keep theirs; the file is compacted after, so the room shows.
+   * @param {string} requestId
+   * @param {{ transcripts?: boolean, wholeText?: boolean }} what
+   */
+  clearFetched(requestId, { transcripts = false, wholeText = false } = {}) {
+    const out = this.tx(() => {
+      this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
+      if (this.db.changes() === 0) return { applied: false, tables: [], cleared: 0, bytes: 0 };
+      const kept = `ItemID NOT IN (SELECT ID FROM Items WHERE IsFavorite)
+        AND ItemID NOT IN (SELECT ItemID FROM Moments WHERE ItemID IS NOT NULL AND TrashedAt IS NULL)`;
+      let cleared = 0;
+      let bytes = 0;
+      if (transcripts) {
+        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(Transcript AS BLOB))), 0) FROM ItemBodies WHERE Transcript IS NOT NULL AND ${kept}`)) || 0;
+        this.db.exec(`UPDATE ItemBodies SET Transcript = NULL WHERE Transcript IS NOT NULL AND ${kept}`);
+        cleared += this.db.changes();
+      }
+      if (wholeText) {
+        const read = `${kept} AND ItemID IN (SELECT ID FROM Items WHERE NOT IsUnread)`;
+        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(FullContent AS BLOB))), 0) FROM ItemBodies WHERE FullContent IS NOT NULL AND ${read}`)) || 0;
+        this.db.exec(`UPDATE ItemBodies SET FullContent = NULL WHERE FullContent IS NOT NULL AND ${read}`);
+        cleared += this.db.changes();
+        this.db.exec(`DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND Kind = 'Text' AND ItemID NOT IN (SELECT ItemID FROM ItemBodies WHERE FullContent IS NOT NULL)
+          AND ItemID IN (SELECT ID FROM Items WHERE NOT IsUnread)`);
+      }
+      return { applied: true, tables: cleared ? ['ItemBodies', 'Items', 'OfflineCopies'] : [], cleared, bytes };
+    });
+    // The pages freed go back to the device.
+    if (out.cleared) { try { this.db.exec('VACUUM'); } catch { /* the room comes back as the library grows into it */ } }
+    return out;
+  }
+
   /* ------------------------------------------------------------------ the logbook */
 
   logEvent(/** @type {string} */ code, /** @type {any} */ params, /** @type {any} */ extra) { this.log.event(code, params, extra); return { applied: true, tables: ['Logs'] }; }
