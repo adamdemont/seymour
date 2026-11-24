@@ -2416,6 +2416,57 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
   }
 });
 
+test('Settings\' housekeeping: history cleared by kind with Undo (searches, how far you read, where you were); Recent changes with Undo; a settings file saved and brought in', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate(async ([c, a1]) => {
+    const s = /** @type {any} */ (window).seymour;
+    await s.library.change(c);
+    await s.library.change([{ o: 'set', t: 'Items', k: a1, v: { Progress: 420, ProgressAt: Date.now() } }]);
+    await s.setPref('search.recent', ['owls', 'ring nebula']);
+  }, [seed.changes, seed.keys.a1]);
+  const row = (/** @type {string} */ label) => page.locator('.fr-setrow', { has: page.locator('.fr-setrow__label', { hasText: label }) });
+  await row('Recent searches').locator('.fr-setrow__help', { hasText: '2 kept on this device' }).waitFor();
+  await row('How far you’ve read').locator('.fr-setrow__help', { hasText: 'One article reopens where you stopped' }).waitFor();
+  assert.equal(await row('Where you were in episodes and videos').locator('button').isDisabled(), true, 'nothing to clear');
+  // How far you read: forgotten, the article still unread; Undo puts it back.
+  await row('How far you’ve read').locator('button', { hasText: 'Clear' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Forgot how far you’d read in one article")');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('privacy.progress', { sections: ['Articles'] }).then((/** @type {any[]} */ r) => r.length === 0));
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('privacy.progress', { sections: ['Articles'] }).then((/** @type {any[]} */ r) => r.length === 1 && r[0].progress === 420));
+  // Recent searches: cleared.
+  await row('Recent searches').locator('button', { hasText: 'Clear' }).click();
+  await row('Recent searches').locator('.fr-setrow__help', { hasText: 'None kept on this device.' }).waitFor();
+  // Recent changes: a theme changed, then put back from Advanced.
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-appearance-theme', 'light');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  const change = page.locator('.fr-history li', { hasText: 'Theme' });
+  await change.waitFor();
+  assert.match(await change.innerText(), /From This device’s to Light/);
+  await change.locator('button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme !== 'daylight');
+  await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
+  // A settings file: saved with what's changed, then one brought in (a key Seymour doesn't know, and a value a setting doesn't take, left out).
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.justify', true));
+  const saving = page.waitForEvent('download');
+  await page.locator('button', { hasText: 'Save a settings file' }).click();
+  const saved = JSON.parse(readFileSync(await (await saving).path(), 'utf8'));
+  assert.equal(saved.format, 'seymour-settings');
+  assert.equal(saved.settings['reading.justify'], true);
+  const bringing = page.waitForEvent('filechooser');
+  await page.locator('button', { hasText: 'Bring in a settings file…' }).click();
+  await (await bringing).setFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'seymour-settings', version: 1,
+    settings: { 'reading.justify': false, 'playback.speed': 1.5, 'no.such.setting': 1, 'playback.back': 999 } })) });
+  await page.waitForSelector('.fr-toast:has-text("Brought in 2 settings")');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'playback.speed' && x.value === '1.5')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Accent and density: chosen in Settings, Appearance, the accent toned for each theme passes the color checks, and density moves the rows closer or apart', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true, serviceWorkers: 'block' });
