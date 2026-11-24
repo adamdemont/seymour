@@ -6911,6 +6911,45 @@ test('Every screen passes the accessibility checks (WCAG 2.2 AA and best practic
   assert.deepEqual(found, []);
 });
 
+test('Article summaries (6.9): a long article in a few points by the browser\'s own summarizer, on the device; a short one offers none; none without a summarizer', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const long = `<p>${Array.from({ length: 360 }, (_, i) => (i % 40 === 0 ? 'Nebula.' : 'word')).join(' ')}</p>`;
+  await page.evaluate(([c, k, k2, html]) => /** @type {any} */ (window).seymour.library.change([...c,
+    { o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': html } }, { o: 'set', t: 'Items', k: k2, v: { 'ItemBodies.FullContent': '<p>Just a few words here.</p>' } }]), [seed.changes, seed.keys.a1, seed.keys.a2, long]);
+  const go = (/** @type {string} */ k) => page.evaluate((x) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(x)}`); dispatchEvent(new PopStateEvent('popstate')); }, k);
+  // No summarizer in this browser: no button.
+  await go(seed.keys.a1);
+  await page.waitForSelector('.fr-reader__text:has-text("Nebula.")');
+  assert.equal(await page.locator('.fr-reader__summarize').count(), 0);
+  // A stand-in for the browser's own, as Chrome and Edge have it.
+  await page.evaluate(() => {
+    /** @type {any} */ (window).Summarizer = {
+      availability: async () => 'available',
+      create: async (/** @type {any} */ o) => ({ summarize: async (/** @type {string} */ text) => { /** @type {any} */ (window).summarized = { text, o }; return '- The ring is easy to find\n- A small scope is enough'; }, destroy() {} }),
+    };
+  });
+  await go(seed.keys.a2);
+  await page.waitForSelector('.fr-reader__text:has-text("Just a few words")');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.fr-reader__summarize').count(), 0, 'a short article reads quickly enough');
+  await go(seed.keys.a1);
+  await page.locator('.fr-reader__summarize button', { hasText: 'Summarize' }).click();
+  await page.waitForSelector('.fr-reader__summary h2:has-text("In short")');
+  assert.deepEqual(await page.locator('.fr-reader__summary li').allInnerTexts(), ['The ring is easy to find', 'A small scope is enough']);
+  const asked = await page.evaluate(() => /** @type {any} */ (window).summarized);
+  assert.equal(asked.o.type, 'key-points');
+  assert.match(asked.o.sharedContext, /Seeing the Ring Nebula/);
+  assert.match(asked.text, /^Nebula\. word word/, 'the words as the reader shows them');
+  assert.doesNotMatch(asked.text, /<p>/);
+  // Another article starts over.
+  await go(seed.keys.a3);
+  await page.waitForSelector('.fr-reader h1:has-text("On short sentences")');
+  await page.waitForFunction(() => !document.querySelector('.fr-reader__summary'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');

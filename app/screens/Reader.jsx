@@ -22,6 +22,8 @@ import { ArticleMoments } from '../ArticleMoments.jsx';
 import { AddTaskButton, addTaskFrom } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { TranslateButton } from '../TranslateButton.jsx';
+import { Summary } from '../Summary.jsx';
+import { articleText, ARTICLE_AT_LEAST } from '../thread-summary.js';
 import { canTranslate, languageName } from '../translate.js';
 import { exportArticle, download, fileName, speak } from '../reading.js';
 import { AaPanel } from '../ReadingLook.jsx';
@@ -274,6 +276,8 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // next article, shows the original.
   const translated = translatedAs && translatedAs.key === a.key && translatedAs.html === html ? translatedAs.from : null;
   const words = a.words ?? wordsIn(html);
+  // Long enough to be worth a summary (6.9).
+  const summarizable = Boolean(html) && words >= ARTICLE_AT_LEAST;
   const m = readMinutes(words);
   const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
   return (
@@ -323,6 +327,12 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           {t('frame.reader.translated', { language: languageName(translated) })}
           <button type="button" class="fr-link" onClick={untranslate}>{t('frame.reader.untranslate')}</button>
         </p>
+      )}
+      {/* Summarize, on the device, where the browser can (6.9): a long article in a few points, the whole of it below. */}
+      {summarizable && (
+        <Summary on={`${a.key}:${version}:${translated ? 'translated' : ''}`} context={`An article titled "${a.title}"${a.sourceName ? ` from ${a.sourceName}` : ''}`}
+          text={() => articleText(textRef.current?.innerText ?? '')} cls="fr-reader" titleId={inline ? 'fr-reader-summary-title-inline' : 'fr-reader-summary-title'}
+          words={{ button: t('frame.reader.summarize'), working: t('frame.thread.summarizing'), title: t('frame.reader.summaryTitle'), note: t('frame.reader.summaryNote') }} />
       )}
       <Body key={`${a.key}:${version}`} a={a} html={html} onDepth={onDepth} scroller={scroller} textRef={textRef} />
       {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}

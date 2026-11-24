@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Article summaries (November 24, 2026)
+
+- **Summarize** a long article: a few points under its title, by your browser's own
+  summarizer, on this device, with the whole article still below. Chrome and Edge on a
+  computer have one; where the browser doesn't, there's no button. Nothing is sent
+  anywhere.
+
 ## Checked for accessibility, every screen (November 24, 2026)
 
 - Every screen, each Settings group, the keys sheet, the reader's Aa and the full player
