@@ -1400,3 +1400,11 @@ tr[data-item][data-cursor] { box-shadow: none; }
 /* The requests log (0.18.2). */
 .fr-requests__where { font-weight: 400; overflow-wrap: anywhere; max-width: 320px; }
 .fr-requests td .fr-hint { display: block; }
+/* A video's series (11.5.2). */
+.fr-series { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); }
+.fr-series__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.fr-series__list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fr-series__list li { display: flex; gap: 10px; align-items: baseline; }
+.fr-series__list li.is-now { font-weight: 700; }
+.fr-series__list li.is-read a { color: var(--ink-2); }
+.fr-series__n { min-width: 4.5em; color: var(--muted); }
