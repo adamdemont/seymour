@@ -54,6 +54,9 @@ export function formatDate(options, date, order = getDateOrder()) {
 /** Days since 1970 on this device's calendar (a summer-time day is still one day). @param {number} ms */
 const dayNumber = (ms) => { const d = new Date(ms); return Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / DAY); };
 
+/** Home's greeting for an hour of the day: the small hours are still the evening, not "Good morning" at 1 am. @param {number} hour 0 to 23 */
+export const partOfDay = (hour) => (hour < 4 || hour >= 18 ? 'evening' : hour < 12 ? 'morning' : 'afternoon');
+
 /** @param {number} ms a time in milliseconds since 1970 */
 export function when(ms, now = Date.now()) {
   if (!ms) return '';

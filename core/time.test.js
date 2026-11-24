@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localDay, when } from './time.js';
+import { localDay, when, partOfDay } from './time.js';
 
 // File names and "today" checks use the device's day. 9 pm in Florida is already the next
 // day in UTC, which is what toISOString() gives.
@@ -34,4 +34,8 @@ test('when() counts whole minutes and hours, and yesterday by the calendar', () 
   } finally {
     if (was === undefined) delete process.env.TZ; else process.env.TZ = was;
   }
+});
+
+test('Home greets the small hours as evening', () => {
+  assert.deepEqual([0, 1, 3, 4, 11, 12, 17, 18, 23].map(partOfDay), ['evening', 'evening', 'evening', 'morning', 'morning', 'afternoon', 'afternoon', 'evening', 'evening']);
 });
