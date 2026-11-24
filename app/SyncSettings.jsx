@@ -40,7 +40,8 @@ export function SyncSettings() {
         <div class="fr-setrow">
           <span class="fr-setrow__text">
             <span class="fr-setrow__label">{t('frame.sync.connectedTo', { place: placeName(s.folder.provider), library: s.folder.library })}</span>
-            <span class="fr-setrow__help">{[s.folder.deviceName, s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet'), t(s.folder.locked ? 'frame.sync.locked' : 'frame.sync.unlocked', { place: placeName(s.folder.provider) })].join(' · ')}</span>
+            <span class="fr-setrow__help">{[s.folder.deviceName, s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet'), t(s.folder.locked ? 'frame.sync.locked' : 'frame.sync.unlocked', { place: placeName(s.folder.provider) }),
+              s.held ? t('frame.sync.held', { n: s.held }) : ''].filter(Boolean).join(' · ')}</span>
             {s.error && <span class="fr-setrow__help fr-error fr-sync-error" role="status">{t(`frame.sync.error.${s.error.code}`, { place: placeName(s.folder.provider) })}</span>}
             {/* What the cloud actually answered, for a person to read or send with feedback (November 23). */}
             {s.error?.detail && (

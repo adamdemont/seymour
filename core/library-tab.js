@@ -411,6 +411,8 @@ export class Library {
   syncConnect(/** @type {{ provider: string, deviceName?: string, passphrase?: string, name?: string }} */ how) { return this.request('syncConnect', how, { write: true }); }
   /** Sends what's waiting and reads what's new. */
   sync() { return this.request('sync', {}, { write: true }); }
+  /** What syncs, as switches: the kinds this device keeps to itself; one turned back on settles. @param {string[]} kinds */
+  syncHold(kinds) { return this.request('syncHold', { kinds }, { write: true }); }
   /** Stops syncing; this device keeps its library. */
   syncDisconnect() { return this.request('syncDisconnect', {}, { write: true }); }
   /** Removes another device from the library it syncs: it stops syncing the next time it opens. */

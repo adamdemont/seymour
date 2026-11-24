@@ -477,4 +477,12 @@ export default {
   'frame.setting.sync.mobileData.wifi': 'Wait for Wi-Fi',
   'frame.setting.sync.conflicts.label': 'Tell me when two devices change the same thing',
   'frame.setting.sync.conflicts.help': 'For names, titles, dates and what you wrote. The later change is kept either way; with this on, Needs attention shows the other for 30 days, to compare and choose. Read, played and favorite marks, positions and settings just take the later change.',
+  'frame.setting.sync.reading.label': 'Sync your reading',
+  'frame.setting.sync.reading.help': 'What you’ve read, played or watched, favorites and Done, where you are in an episode or video, and Up next. Off: kept on this device only. Turned back on, what changed here goes out and what changed elsewhere comes in.',
+  'frame.setting.sync.tasks.label': 'Sync tasks and projects',
+  'frame.setting.sync.tasks.help': 'Off: tasks and projects made or changed here stay here, and other devices’ wait. Turned back on, both settle, the newer change winning.',
+  'frame.setting.sync.journal.label': 'Sync the journal',
+  'frame.setting.sync.journal.help': 'Off: entries written here stay on this device, for one you’d rather keep to itself. Turned back on, what changed here goes out and what changed elsewhere comes in.',
+  'frame.setting.sync.settings.label': 'Sync settings',
+  'frame.setting.sync.settings.help': 'Off: settings changed here stay here, and other devices’ wait. Those marked This device never sync anyway.',
 };

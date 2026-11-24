@@ -10,6 +10,7 @@
 
 import { Merger } from '../sync/merge.js';
 import { columnsOf, linksTo } from '../sync/spec.js';
+import { kindOf, knownKinds } from '../sync/kinds.js';
 import { V2 } from '../db/v2/profile.js';
 import { COUNTED, conflictKey, differs, clash } from '../db/v2/conflicts.js';
 
@@ -31,6 +32,9 @@ const FLOORS_KEPT = 32;
 // The library a folder holds when this device makes one (docs/flows.md, "Connecting cloud
 // storage"); choosing among several comes with that flow.
 const FIRST_LIBRARY = 'Personal';
+/** An outbox row's mark for a change to a kind this device keeps to itself (What syncs, as switches). */
+const HELD = 'held:';
+const NOT_HELD = "(Coalesce IS NULL OR Coalesce NOT LIKE 'held:%')";
 /** A new library's name as its folder can hold it: no characters a file system refuses, 60 at most. @param {string} name */
 export const libraryNameOf = (name) => String(name ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 60).trim() || FIRST_LIBRARY;
 
@@ -305,6 +309,7 @@ export class LibraryOps {
     this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
     if (this.db.changes() === 0) return { applied: false, tables: [] };
     const tables = new Set(['SyncOutbox']);
+    const held = this.heldKinds();
     for (const c of changes) {
       if (!this.profile.spec[c.t]) throw new Error(`${c.t} doesn't sync`);
       let v = c.v;
@@ -319,7 +324,7 @@ export class LibraryOps {
       // change it would refuse itself.
       checkChange(change, this.profile.spec);
       this.merger.apply(change);
-      this.outbox(change);
+      this.outbox(change, held);
       tables.add(c.t);
       // A change to a row's parts (ItemBodies.*) touches that table too.
       for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
@@ -358,11 +363,59 @@ export class LibraryOps {
 
   // A change to an often-changing group replaces an unsent one to the same row and group
   // (SyncOutbox.Coalesce), so one playback position goes per sync.
-  outbox(/** @type {any} */ change) {
+  // A change to a kind this device keeps to itself (What syncs, as switches; sync/kinds.js)
+  // waits here marked held ("held:<kind>"), is never sent, and goes once the kind is back on.
+  outbox(/** @type {any} */ change, /** @type {Set<string>} */ held = this.heldKinds()) {
     const groups = change.v ? [...new Set(Object.keys(change.v).map((col) => columnsOf(change.t, this.profile.spec).get(col)))] : [];
-    const tag = change.o === 'set' && change.k && groups.length === 1 && this.profile.spec[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
-    if (tag) this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Coalesce = ?', bind: [tag] });
+    const coalesced = change.o === 'set' && change.k && groups.length === 1 && this.profile.spec[change.t].coalesce?.includes(groups[0]) ? `${change.t} ${change.k} ${groups[0]}` : null;
+    const kind = held.size ? kindOf(change) : null;
+    const tag = kind && held.has(kind) ? `${HELD}${kind}${coalesced ? ` ${coalesced}` : ''}` : coalesced;
+    // Only a change to an often-changing group replaces the one before it: every other held change stays.
+    if (coalesced && tag) this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Coalesce = ?', bind: [tag] });
     this.db.exec({ sql: 'INSERT INTO SyncOutbox (Change, Coalesce) VALUES (?, ?)', bind: [JSON.stringify(change), tag] });
+  }
+
+  /* ------------------------------------------------------------------ what syncs, as switches (docs/sync.md) */
+
+  /** The kinds this device keeps to itself for now. @returns {Set<string>} */
+  heldKinds() {
+    try { return new Set(knownKinds(JSON.parse(String(this.state('heldKinds') ?? '[]')))); } catch { return new Set(); }
+  }
+
+  /**
+   * Which kinds this device keeps to itself (sync/kinds.js). A kind turned back on settles:
+   * its changes made here go out, numbered after everything sent so far, and the changes
+   * other devices made to it merge here, oldest first, as they would have on time.
+   * Returns the tables that changed.
+   * @param {string[]} kinds
+   */
+  syncHold(kinds) {
+    this.ensureOpen();
+    const next = new Set(knownKinds(kinds));
+    const was = this.heldKinds();
+    if ([...next].sort().join() === [...was].sort().join()) return { applied: false, tables: /** @type {string[]} */ ([]) };
+    return this.tx(() => {
+      const tables = new Set(['SyncOutbox', 'SyncState']);
+      for (const kind of was) {
+        if (next.has(kind)) continue;
+        const mine = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects('SELECT Seq, Change FROM SyncOutbox WHERE Coalesce = ? OR Coalesce LIKE ? ORDER BY Seq', [`${HELD}${kind}`, `${HELD}${kind} %`]));
+        for (const r of mine) {
+          this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Seq = ?', bind: [r.Seq] });
+          this.db.exec({ sql: 'INSERT INTO SyncOutbox (Change, Coalesce) VALUES (?, NULL)', bind: [r.Change] });
+        }
+        const theirs = /** @type {{ ID: number, Change: string }[]} */ (this.db.selectObjects('SELECT ID, Change FROM SyncHeldIn WHERE Kind = ? ORDER BY Stamp, ID', [kind]));
+        for (const r of theirs) {
+          const c = JSON.parse(r.Change);
+          this.clock.observe(c.h);
+          this.merger.apply(c);
+          for (const t of /** @type {string[]} */ (touches(this.profile).get(c.t) ?? [c.t])) tables.add(t);
+        }
+        this.db.exec({ sql: 'DELETE FROM SyncHeldIn WHERE Kind = ?', bind: [kind] });
+      }
+      this.setState('heldKinds', JSON.stringify([...next]));
+      this.setState('clock', JSON.stringify(this.clock.state()));
+      return { applied: true, tables: [...tables] };
+    });
   }
 
   /* ------------------------------------------------------------------ changed on two devices (R16; docs/r16-plan.md) */
@@ -782,7 +835,7 @@ export class LibraryOps {
    */
   outboxBatch(limit) {
     const sent = this.sentSeq();
-    const rows = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects('SELECT Seq, Change FROM SyncOutbox WHERE Seq > ? ORDER BY Seq LIMIT ?', [sent, limit]));
+    const rows = /** @type {{ Seq: number, Change: string }[]} */ (this.db.selectObjects(`SELECT Seq, Change FROM SyncOutbox WHERE Seq > ? AND ${NOT_HELD} ORDER BY Seq LIMIT ?`, [sent, limit]));
     if (!rows.length) return null;
     const known = (/** @type {any} */ c) => {
       if (c.o !== 'put' || !c.v || !this.profile.spec[c.t]) return c;
@@ -803,7 +856,7 @@ export class LibraryOps {
     this.tx(() => {
       const before = this.sentSeq();
       const sent = Math.max(last, before);
-      this.db.exec({ sql: 'DELETE FROM SyncOutbox WHERE Seq <= ?', bind: [sent] });
+      this.db.exec({ sql: `DELETE FROM SyncOutbox WHERE Seq <= ? AND ${NOT_HELD}`, bind: [sent] });
       this.setState('sentSeq', sent);
       if (this.applied(this.deviceId) >= before) this.db.exec({ sql: 'INSERT OR REPLACE INTO SyncApplied (DeviceID, Seq) VALUES (?, ?)', bind: [this.deviceId, sent] });
     });
@@ -842,9 +895,16 @@ export class LibraryOps {
         : Number.isInteger(info.first) && last - Number(info.first) + 1 === changes.length ? changes.map((_, i) => Number(info.first) + i) : null;
       const seen = info.seen && typeof info.seen === 'object' ? /** @type {Record<string, string>} */ (info.seen) : null;
       let newest = '';
+      const held = this.heldKinds();
       for (const [i, c] of /** @type {[number, any][]} */ ([...changes.entries()])) {
         this.clock.observe(c.h);
         if (c.h > newest) newest = c.h;
+        // A kind this device keeps to itself: kept as it came, merged when it's back on.
+        const kind = held.size ? kindOf(c) : null;
+        if (kind && held.has(kind)) {
+          this.db.exec({ sql: 'INSERT INTO SyncHeldIn (Kind, Stamp, Change) VALUES (?, ?, ?)', bind: [kind, c.h, JSON.stringify(c)] });
+          continue;
+        }
         const watched = c.o === 'set' && COUNTED[c.t] ? this.watchClashes(c) : null;
         try { this.merger.apply(c); } catch (e) {
           throw new DamagedFile(`a change to ${c.t} ${c.k ?? ''} couldn't be applied: ${/** @type {any} */ (e)?.message ?? e}`);
@@ -909,6 +969,11 @@ export class LibraryOps {
   /** Drops stamps older than the library's horizon (sync/merge.js). Returns whether it did. @param {string} horizon */
   prune(horizon) {
     this.ensureOpen();
+    // Never past a change held here, either way: once merged or sent, it must still count as
+    // made when it was (What syncs, as switches).
+    for (const held of [this.db.selectValue('SELECT min(Stamp) FROM SyncHeldIn'), this.db.selectValue("SELECT min(json_extract(Change, '$.h')) FROM SyncOutbox WHERE Coalesce LIKE 'held:%'")]) {
+      if (held && horizon > held) horizon = String(held);
+    }
     if (!horizon || horizon <= this.merger.horizon) return false;
     this.tx(() => this.merger.prune(horizon));
     return true;
@@ -963,6 +1028,8 @@ export class LibraryOps {
     if (!this.files) return null;
     // A backup is what this device has, sent or not; a snapshot only what the folder's logs hold.
     if (!backup && Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'))) return null;
+    // Nor while it keeps a kind to itself: its copy of that kind isn't everyone's.
+    if (!backup && (this.heldKinds().size || Number(this.db.selectValue('SELECT count(*) FROM SyncHeldIn')))) return null;
     const files = this.files;
     const name = 'snapshot-out.db';
     files.remove(name);
@@ -1131,6 +1198,7 @@ export class LibraryOps {
     next.exec('BEGIN');
     try {
       copy('SyncState');
+      copy('SyncHeldIn');
       copy('DeviceSettings');
       copy('AppliedRequests');
       copy('Imports');
@@ -1526,6 +1594,7 @@ export class LibraryOps {
     this.tx(() => {
       this.db.exec('DELETE FROM SyncOutbox');
       this.db.exec("DELETE FROM sqlite_sequence WHERE name = 'SyncOutbox'");
+      this.db.exec('DELETE FROM SyncHeldIn');
       this.db.exec('DELETE FROM SyncApplied');
       this.db.exec("DELETE FROM SyncState WHERE Key IN ('sentSeq', 'published', 'snapshotWanted', 'syncDevices', 'restoring')");
       this.setState('epoch', epoch);
@@ -1939,7 +2008,7 @@ export class LibraryOps {
         wrote = true;
       }
       if (error) {
-        const waiting = Number(this.db.selectValue('SELECT count(*) FROM SyncOutbox'));
+        const waiting = Number(this.db.selectValue(`SELECT count(*) FROM SyncOutbox WHERE ${NOT_HELD}`));
         if (error.code === 'permission') this.log.problem('sync.signed-out', { provider }, { detail: error.detail });
         else if (error.code === 'full') this.log.problem('sync.full', { provider }, { detail: error.detail });
         else if (error.code === 'locked') this.log.problem('sync.locked', {}, { detail: error.detail });
@@ -1978,7 +2047,9 @@ export class LibraryOps {
       deviceId: this.deviceId,
       items: this.db.selectValue('SELECT count(*) FROM Items'),
       feeds: this.db.selectValue(`SELECT count(*) FROM ${this.profile.sources}`),
-      outbox: this.db.selectValue('SELECT count(*) FROM SyncOutbox'),
+      outbox: this.db.selectValue(`SELECT count(*) FROM SyncOutbox WHERE ${NOT_HELD}`),
+      // Changes kept on this device while a kind is off (What syncs, as switches): made here, and come in.
+      held: Number(this.db.selectValue(`SELECT count(*) FROM SyncOutbox WHERE NOT ${NOT_HELD}`)) + Number(this.db.selectValue('SELECT count(*) FROM SyncHeldIn')),
       schema: this.db.selectValue('PRAGMA user_version'),
     };
   }

@@ -325,7 +325,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,
 `OfflineCopies`, `TitleCache`, the logs, the running totals, and the sync bookkeeping tables
-(`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`), which
+(`SyncClock`, `SyncHeld`, `SyncWaiting`, `SyncApplied`, `SyncSeen`, `SyncOutbox`, `SyncState`,
+`SyncHeldIn`, which keeps what other devices sent to a kind this device keeps to itself), which
 work as [sync.md](sync.md) describes. A test checks that every column of a synced table
 either has a rule or is listed as the device's own, so a new column can't be forgotten.
 

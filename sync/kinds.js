@@ -1,0 +1,34 @@
+// What syncs, as switches (Features 0.2.1, 12.9; docs/sync.md, "What syncs, as switches"):
+// the four kinds a device can keep to itself, and which kind a change belongs to. A change
+// to a kind that's off waits on this device, either way, until it's back on. Pure.
+
+export const KINDS = /** @type {const} */ (['reading', 'tasks', 'journal', 'settings']);
+
+/** @type {Record<string, string>} */
+const TABLES = {
+  Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskEvents: 'tasks',
+  ProjectOptions: 'tasks', ProjectTemplates: 'tasks',
+  JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal',
+  Settings: 'settings',
+  UpNext: 'reading',
+};
+/** Your reading: what's read, played or watched, favorites and Done, and where you are. */
+const READING = new Set(['ReadAt', 'Progress', 'ProgressAt', 'FavoritedAt', 'DoneAt']);
+
+/**
+ * The kind a change belongs to, or null for the ones that always sync (sources, items,
+ * categories, tags, people, moments: the rest hangs off them).
+ * @param {{ o: string, t: string, v?: Record<string, unknown> }} change
+ */
+export function kindOf(change) {
+  const kind = TABLES[change.t];
+  if (kind) return kind;
+  if (change.t === 'Items' && change.o === 'set' && change.v) {
+    const cols = Object.keys(change.v);
+    if (cols.length && cols.every((c) => READING.has(c))) return 'reading';
+  }
+  return null;
+}
+
+/** Only the kinds this version knows, once each. @param {unknown} kinds @returns {string[]} */
+export const knownKinds = (kinds) => (Array.isArray(kinds) ? KINDS.filter((k) => kinds.includes(k)) : []);

@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## What syncs, as switches (November 24, 2026)
+
+- **Choose what this device syncs** (Settings, Sync and devices, on this device): your
+  reading (read, played or watched, favorites, where you are, Up next), tasks and
+  projects, the journal, and settings. Turn one off and it stays on this device, and what
+  other devices change waits too; turn it back on and both settle, the newer change
+  winning wherever it was made. Sync and devices says how many changes are kept.
+
 ## Settings for Podcasts and Videos, and an event's map (November 24, 2026)
 
 - **The map on an event's page.** Show the map on an in-person event: a small map with
