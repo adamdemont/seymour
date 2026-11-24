@@ -1350,3 +1350,7 @@ tr[data-item][data-cursor] { box-shadow: none; }
 .fr-log__entry.is-warning .fr-log__level { color: var(--warn); font-weight: 600; }
 .fr-log__entry.is-error .fr-log__level { color: var(--danger); font-weight: 600; }
 @media (max-width: 599px) { .fr-log__entry { grid-template-columns: auto auto 1fr; } .fr-log__text { grid-column: 1 / -1; } }
+
+/* Listen's voice (round 19): the list and Hear it, side by side. */
+.fr-voicepick { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; max-width: 100%; }
+.fr-voicepick .fr-select { max-width: 280px; }

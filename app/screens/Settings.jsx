@@ -21,6 +21,7 @@ import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
 import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
+import { voiceFor } from '../reading.js';
 
 /** @typedef {import('../settings-list.js').SettingDef} SettingDef */
 
@@ -30,6 +31,42 @@ const label = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.label`)
 const help = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.help`);
 const optionWords = (/** @type {SettingDef} */ d, /** @type {any} */ o) => t(`${d.words ?? `frame.setting.${d.key}`}.${o}`);
 
+/**
+ * Listen's voice (round 19): the browser's own voices, those for this language first, and
+ * Hear it, which says a sentence in the voice and speed chosen.
+ * @param {{ id: string, value: string, onPick: (v: string) => void }} props
+ */
+function VoicePick({ id, value, onPick }) {
+  const synth = globalThis.speechSynthesis;
+  const [voices, setVoices] = useState(() => synth?.getVoices() ?? []);
+  useEffect(() => {
+    if (!synth) return undefined;
+    const got = () => setVoices(synth.getVoices());
+    synth.addEventListener?.('voiceschanged', got);
+    got();
+    return () => synth.removeEventListener?.('voiceschanged', got);
+  }, []);
+  const lang = (navigator.language || 'en').slice(0, 2);
+  const sorted = [...voices].sort((a, b) => Number(b.lang.startsWith(lang)) - Number(a.lang.startsWith(lang)) || a.name.localeCompare(b.name));
+  const hear = () => {
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(t('frame.setting.reading.voice.sample'));
+    u.lang = navigator.language || 'en-US';
+    voiceFor(u, null);
+    synth.speak(u);
+  };
+  return (
+    <span class="fr-voicepick">
+      <select class="fr-select" id={id} value={value} aria-describedby={`${id}-help`} onChange={(e) => onPick(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+        <option value="">{t('frame.setting.reading.voice.device')}</option>
+        {sorted.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{`${v.name} (${v.lang})`}</option>)}
+      </select>
+      {synth && <button type="button" class="fr-btn fr-btn--quiet" onClick={hear}>{t('frame.setting.reading.voice.hear')}</button>}
+    </span>
+  );
+}
+
 /** One setting: its name, help and control, and Reset when it isn't at its default. @param {{ def: SettingDef }} props */
 function Row({ def }) {
   const value = pref(def.key);
@@ -38,6 +75,8 @@ function Row({ def }) {
   let control;
   if (def.kind === 'switch') {
     control = <input type="checkbox" role="switch" class="fr-switch" id={id} checked={!!value} aria-describedby={`${id}-help`} onChange={(e) => setPref(def.key, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />;
+  } else if (def.kind === 'voice') {
+    control = <VoicePick id={id} value={String(value ?? '')} onPick={(v) => setPref(def.key, v)} />;
   } else if (def.kind === 'seg') {
     control = (
       <div class="fr-seg" role="radiogroup" aria-labelledby={`${id}-label`}>

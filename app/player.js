@@ -53,6 +53,10 @@ let savedAt = 0;
 let lastSaved = -1;
 let markedPlayed = false;
 let resumeAt = 0;
+/** When the episode was paused, for going back a little after a long pause. */
+let pausedAt = 0;
+const RESUME_AFTER_MS = 60_000;
+const RESUME_BACK_S = 5;
 /** Where the next play starts, when it was asked for (a bookmark in Notes). */
 let startFrom = /** @type {number | null} */ (null);
 let viaRelay = false;
@@ -98,12 +102,20 @@ function speedFor(p) {
   return Number(o.speed) || Number(pref('playback.speed')) || 1;
 }
 
+/** The audio element now, if any (the tests' handle, window.seymour.media). */
+export const mediaElement = () => audio;
+
 function element() {
   if (audio) return audio;
   const a = document.createElement('audio');
   a.preload = 'none';
   a.addEventListener('playing', () => { playing.value = true; waiting.value = false; problem.value = null; tabs?.postMessage({ tab: TAB }); positionState(); });
-  a.addEventListener('pause', () => { playing.value = false; save(true); positionState(); });
+  // Back a few seconds after a long pause (Settings, Playback, round 19), to pick up the thread.
+  a.addEventListener('play', () => {
+    if (pausedAt && Date.now() - pausedAt >= RESUME_AFTER_MS && pref('playback.smartResume') !== false && a.currentTime > RESUME_BACK_S) a.currentTime -= RESUME_BACK_S;
+    pausedAt = 0;
+  });
+  a.addEventListener('pause', () => { playing.value = false; if (!a.ended) pausedAt = Date.now(); save(true); positionState(); });
   a.addEventListener('waiting', () => { waiting.value = true; });
   a.addEventListener('canplay', () => { waiting.value = false; });
   a.addEventListener('loadedmetadata', () => {
@@ -125,7 +137,8 @@ function element() {
     if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); }
   });
   a.addEventListener('seeked', () => { time.value = a.currentTime; save(true); positionState(); });
-  a.addEventListener('ended', () => { save(true); played(); if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } next(); });
+  // Up next plays on, unless Settings, Playback says to stop at the end of each (round 19).
+  a.addEventListener('ended', () => { save(true); played(); if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } if (pref('playback.continue') === false) return; next(); });
   a.addEventListener('error', () => {
     const p = current.value;
     // Some hosts refuse a page's request but not the relay's: try once through it.

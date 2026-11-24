@@ -1,3 +1,5 @@
+import { pref } from './prefs.js';
+
 // What the reader does with the text on screen (modules/articles.md, The reader; R3 step 7):
 // finds a highlight's words again and paints them (the CSS Custom Highlight API, so the
 // sanitized text is never changed), reads the article aloud with the browser's own voice,
@@ -152,6 +154,22 @@ export const fileName = (/** @type {string} */ title, /** @type {string} */ ext)
 
 /* ------------------------------------------------------------------ listen */
 
+/**
+ * The voice and speed Settings, Reading chose on this device (round 19), for an utterance in
+ * this language: the chosen voice when it speaks the language (or none is known), else the
+ * browser's own for it.
+ * @param {SpeechSynthesisUtterance} u @param {string | null} lang
+ */
+export function voiceFor(u, lang) {
+  u.rate = Number(pref('reading.rate')) || 1;
+  const want = pref('reading.voice');
+  if (!want) return;
+  const voice = globalThis.speechSynthesis?.getVoices().find((v) => v.voiceURI === want);
+  if (voice && (!lang || voice.lang.slice(0, 2).toLowerCase() === lang.slice(0, 2).toLowerCase())) {
+    try { u.voice = voice; } catch { /* a voice the browser no longer has */ }
+  }
+}
+
 /** Reads the text aloud with the browser's own voice; returns a way to stop. @param {Element} text @param {string | null} lang @param {() => void} onEnd */
 export function speak(text, lang, onEnd) {
   const synth = globalThis.speechSynthesis;
@@ -163,6 +181,7 @@ export function speak(text, lang, onEnd) {
   parts.forEach((p, n) => {
     const u = new SpeechSynthesisUtterance(p);
     if (lang) u.lang = lang;
+    voiceFor(u, lang);
     if (n === parts.length - 1) u.onend = () => { if (!stopped) onEnd(); };
     synth.speak(u);
   });

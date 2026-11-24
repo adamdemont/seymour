@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Listen's voice and speed, and the player's manners (November 23, 2026)
+
+- **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
+  has, with Hear it to try one.
+- **Up next can stop at the end of each** (Settings, Playback, Play Up next on).
+- **Back 5 seconds after a long pause:** playing again after a minute or more starts a
+  little back, so you pick up the thread.
+
 ## Diagnostics, the developer log, and What's new (November 23, 2026)
 
 - **Settings, Advanced, Diagnostics** says which version of Seymour this is, on what
