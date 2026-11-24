@@ -2066,6 +2066,14 @@ export const QUERIES = {
     shape: 'rows',
   },
   // A source's unread items, for its Mark all as read.
+  // A source's learned schedule (11.6; core/schedule.js): when its last posts came out.
+  'source.times': {
+    sql: `SELECT i.PublishedAt AS at FROM Items i WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?1) AND i.PublishedAt >= ?2
+      ORDER BY i.PublishedAt DESC LIMIT 300`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.key, p.since ?? 0],
+    shape: 'rows',
+  },
   'source.unreadKeys': {
     sql: 'SELECT i.Key AS key FROM Items i JOIN Sources s ON s.ID = i.SourceID WHERE s.Key = ?1 AND i.IsUnread',
     tables: ['Items', 'Sources'],

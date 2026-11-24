@@ -283,6 +283,8 @@ export function EventsScreen() {
           ))}
         </div>
         {view === 'table' && <ColumnsMenu />}
+        {/* A printable agenda for a week or a trip (7.4): what's shown, without the controls. */}
+        {(view === 'agenda' || view === 'week') && Boolean(rows.length) && <button type="button" class="fr-btn fr-btn--quiet fr-events__print" onClick={() => print()}>{t('frame.events.print')}</button>}
       </div>
       <div class="fr-toolbar fr-chips">
         {Boolean(f.day) && !calendarView && (
