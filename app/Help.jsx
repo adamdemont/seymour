@@ -35,12 +35,16 @@ const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'brin
 export const LIST_KEYS = [['j · k', 'frame.keys.list.move'], ['Enter · o', 'frame.keys.list.open'], ['s', 'frame.keys.list.favorite'], ['m', 'frame.keys.list.read'],
   ['x', 'frame.keys.list.pick'], ['Esc', 'frame.keys.list.letGo']];
 /** The reader's keys, and the picture viewer's (round 14). */
-export const READER_KEYS = [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen']];
+export const READER_KEYS = [['j · k', 'frame.keys.reader.move'], ['o', 'frame.keys.reader.open'], ['s', 'frame.keys.reader.favorite'], ['m', 'frame.keys.reader.unread'], ['h', 'frame.keys.reader.highlight'], ['l', 'frame.keys.reader.listen'],
+  ['f', 'frame.keys.reader.whole'], ['t', 'frame.keys.reader.task'], ['v', 'frame.keys.reader.view'], ['+ · −', 'frame.keys.reader.size']];
+/** The players' keys (0.15.2; app/player-keys.js), YouTube's. */
+export const PLAYER_KEYS = [['Space · k', 'frame.keys.player.play'], ['j · l', 'frame.keys.player.skip'], ['← · →', 'frame.keys.player.nudge'], ['< · >', 'frame.keys.player.speed'], ['t', 'frame.keys.player.transcript']];
+export const VIDEO_KEYS = [['Space · k', 'frame.keys.player.play'], ['j · l', 'frame.keys.player.skip'], ['← · →', 'frame.keys.player.nudge'], ['< · >', 'frame.keys.player.speed'], ['f', 'frame.keys.player.full'], ['c', 'frame.keys.player.captions']];
 export const PICTURE_KEYS = [['← · →', 'frame.keys.picture.move'], ['+ · − · 0', 'frame.keys.picture.zoom'], ['Esc', 'frame.keys.picture.close']];
 
 /** A screen's own keys, shown before the frame's. */
 const SCREEN_KEYS = /** @type {Record<string, string[][]>} */ ({
-  reader: READER_KEYS,
+  reader: READER_KEYS, player: PLAYER_KEYS, video: VIDEO_KEYS,
   articles: LIST_KEYS, podcasts: LIST_KEYS, videos: LIST_KEYS, forums: LIST_KEYS, social: LIST_KEYS,
 });
 

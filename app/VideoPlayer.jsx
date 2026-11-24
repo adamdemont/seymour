@@ -13,7 +13,9 @@ import { t } from '@core/catalog.js';
 import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { navigate } from './router.js';
-import { current as audioCurrent, playing as audioPlaying, toggle as audioToggle } from './player.js';
+import { current as audioCurrent, playing as audioPlaying, toggle as audioToggle, SPEEDS, back, forward } from './player.js';
+import { nextSpeed } from './player-keys.js';
+import { singleKeys } from './rows.js';
 import { Icon } from './Icon.jsx';
 import { pref } from './prefs.js';
 import { say } from './toast.jsx';
@@ -87,6 +89,9 @@ export function VideoPlayer({ v, nextKey }) {
     /** @type {[number, number][]} */ let skips = [];
     if (pref('videos.sponsorBlock')) sponsorSegments(v.videoId).then((x) => { skips = x; });
     let skippedAt = -1;
+    let state = -1; // the embed's: 1 playing, 2 paused
+    let rate = 1;
+    let captions = false;
     const send = (/** @type {any} */ msg) => frame.current?.contentWindow?.postMessage(JSON.stringify(msg), '*');
     const save = (/** @type {boolean} */ now) => {
       if (Math.floor(latest) === Math.floor(saved) || latest < 1) return;
@@ -111,6 +116,8 @@ export function VideoPlayer({ v, nextKey }) {
           if (seg && skippedAt !== seg[0]) { skippedAt = seg[0]; send({ event: 'command', func: 'seekTo', args: [seg[1], true] }); say(t('frame.videos.skippedSponsor')); }
         }
         if (!watched && length && latest / length >= WATCHED_AT) { watched = true; library.change(store.markRead(v.key, Date.now())).catch(() => {}); }
+        if (Number.isFinite(info.playerState)) state = info.playerState;
+        if (Number.isFinite(info.playbackRate)) rate = info.playbackRate;
         if (info.playerState === 1 && audioCurrent.value && audioPlaying.value) audioToggle();
         if (info.playerState === 0) {
           save(true);
@@ -122,6 +129,29 @@ export function VideoPlayer({ v, nextKey }) {
       }
     };
     addEventListener('message', onMessage);
+    // The player's keys (0.15.2) while focus is on the page; inside the embed, YouTube's own.
+    const go = (/** @type {number} */ to) => { latest = Math.max(0, length ? Math.min(length, to) : to); send({ event: 'command', func: 'seekTo', args: [latest, true] }); videoTime.value = latest; };
+    /** @type {Record<string, () => void>} */
+    const acts = {
+      k: () => send({ event: 'command', func: state === 1 ? 'pauseVideo' : 'playVideo', args: [] }),
+      j: () => go(latest - back()), l: () => go(latest + forward()), ArrowLeft: () => go(latest - 5), ArrowRight: () => go(latest + 5),
+      '<': () => { rate = nextSpeed(SPEEDS, rate, -1); send({ event: 'command', func: 'setPlaybackRate', args: [rate] }); say(t('frame.videos.speed', { speed: rate })); },
+      '>': () => { rate = nextSpeed(SPEEDS, rate, 1); send({ event: 'command', func: 'setPlaybackRate', args: [rate] }); say(t('frame.videos.speed', { speed: rate })); },
+      f: () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else frame.current?.requestFullscreen?.().catch(() => {}); },
+      c: () => { captions = !captions; send({ event: 'command', func: captions ? 'loadModule' : 'unloadModule', args: ['captions'] }); },
+    };
+    const onKey = (/** @type {KeyboardEvent} */ e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+      const el = /** @type {HTMLElement | null} */ (e.target);
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (e.key === ' ' && el?.closest?.('button, a, summary, [role="button"]')) return;
+      if (e.key.length === 1 && e.key !== ' ' && !singleKeys()) return;
+      const act = acts[e.key === ' ' ? 'k' : e.key];
+      if (!act) return;
+      e.preventDefault();
+      act();
+    };
+    addEventListener('keydown', onKey);
     // The embed tells its state only once something asks it to listen.
     const hello = () => send({ event: 'listening', id: 1, channel: 'widget' });
     const el = frame.current;
@@ -133,6 +163,7 @@ export function VideoPlayer({ v, nextKey }) {
       if (shownFrame === frame.current) shownFrame = null;
       save(true);
       removeEventListener('message', onMessage);
+      removeEventListener('keydown', onKey);
       el?.removeEventListener('load', hello);
       clearInterval(timer);
       document.removeEventListener('visibilitychange', hidden);

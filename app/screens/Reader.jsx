@@ -19,7 +19,7 @@ import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone } from '../favorites.jsx';
 import { say } from '../toast.jsx';
 import { ArticleMoments } from '../ArticleMoments.jsx';
-import { AddTaskButton } from '../AddTask.jsx';
+import { AddTaskButton, addTaskFrom } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import { exportArticle, download, fileName, speak } from '../reading.js';
 import { AaPanel } from '../ReadingLook.jsx';
@@ -190,7 +190,10 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // listener for the reader's life, reading the latest of everything, so a key pressed
   // while the next article loads isn't lost.
   const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
-  latest.current = { j: () => go(next), k: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), ...(aa ? { Escape: () => setAa(false) } : {}), ...(a ? { o: openSite, s: favorite, m: unread, l: listen } : {}) };
+  // f, t and v (6.2.8): the whole article or the feed's version, Add Task, and Aa.
+  const whole = () => { if (a?.fullContent) library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': a.fullTextChoice === 'Summary' ? 'Full text' : 'Summary' } }]); };
+  latest.current = { j: () => go(next), k: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), v: () => setAa(!aa), ...(aa ? { Escape: () => setAa(false) } : {}),
+    ...(a ? { o: openSite, s: favorite, m: unread, l: listen, f: whole, t: () => addTaskFrom({ key: a.key, title: a.title, section: 'articles', words: a.words ?? wordsIn(a.fullContent ?? a.content ?? a.summary) }) } : {}) };
   useEffect(() => {
     const onKey = (/** @type {KeyboardEvent} */ e) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]') || (e.key.length === 1 && !singleKeys())) return;
