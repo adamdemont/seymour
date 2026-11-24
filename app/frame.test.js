@@ -2583,8 +2583,9 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await change.waitFor();
   assert.match(await change.innerText(), /From This device’s to Light/);
   await change.locator('button', { hasText: 'Undo' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.theme !== 'daylight');
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
+  // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
+  await page.waitForFunction(() => document.documentElement.dataset.theme === (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight'));
   // A settings file: saved with what's changed, then one brought in (a key Seymour doesn't know, and a value a setting doesn't take, left out).
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.justify', true));
   const saving = page.waitForEvent('download');
