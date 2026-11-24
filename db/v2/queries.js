@@ -1307,9 +1307,11 @@ export const QUERIES = {
         AND ((i.Section = 'Articles' AND ?3 AND i.FavoritedAt >= ?5) OR (i.Section = 'Podcasts' AND e.AudioURL IS NOT NULL AND ?4))
         AND NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = CASE i.Section WHEN 'Podcasts' THEN 'Audio' ELSE 'Text' END
           AND (o.Status = 'Done' OR o.UpdatedAt > ?2))
+        -- Only the newest ?6 favorites of a section, when Settings, Storage says so (12.10).
+        AND (?6 = 0 OR (SELECT count(*) FROM Items j WHERE j.Section = i.Section AND j.IsFavorite AND NOT j.InTrash AND (j.DoneAt IS NULL OR j.DoneAt >= ?1) AND j.FavoritedAt > i.FavoritedAt) < ?6)
       ORDER BY i.FavoritedAt DESC LIMIT 5`,
     tables: ['Items', 'ItemBodies', 'EpisodeDetails', 'OfflineCopies'],
-    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0, p.since ?? 0],
+    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0, p.since ?? 0, Math.max(0, Math.floor(Number(p.keep) || 0))],
     shape: 'rows',
   },
   // Favorites whose pictures this device should keep (Quality step 1): an article once its
@@ -1322,9 +1324,10 @@ export const QUERIES = {
         AND ((i.Section = 'Articles' AND ?3 AND EXISTS (SELECT 1 FROM OfflineCopies t WHERE t.ItemID = i.ID AND t.Kind = 'Text' AND t.Status = 'Done'))
           OR i.Section = 'Social')
         AND NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = 'Images' AND (o.Status = 'Done' OR o.UpdatedAt > ?2))
+        AND (?5 = 0 OR (SELECT count(*) FROM Items j WHERE j.Section = i.Section AND j.IsFavorite AND NOT j.InTrash AND (j.DoneAt IS NULL OR j.DoneAt >= ?1) AND j.FavoritedAt > i.FavoritedAt) < ?5)
       ORDER BY i.FavoritedAt DESC LIMIT 5`,
     tables: ['Items', 'ItemBodies', 'OfflineCopies'],
-    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.since ?? 0],
+    bind: (p) => [p.doneBefore ?? 0, p.retryAfter ?? 0, p.articles ? 1 : 0, p.since ?? 0, Math.max(0, Math.floor(Number(p.keep) || 0))],
     shape: 'rows',
   },
   // Every favorite's kept pictures, to keep again when how they're kept changes.
@@ -1334,14 +1337,16 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
-  // Copies kept for a favorite that's no longer one, or Done more than 30 days ago (?1), or
-  // whose section's setting is off (?2 articles, ?3 episodes).
+  // Copies kept for a favorite that's no longer one, or Done before ?1 (Settings, Storage:
+  // 30 days unless it says otherwise; 0 is never), or whose section's setting is off (?2
+  // articles, ?3 episodes), or past the newest ?4 favorites of its section (0 is no limit).
   'offline.toFree': {
     sql: `SELECT o.ID AS id, o.Kind AS kind, o.Path AS path FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID
       WHERE o.Reason = 'Favorite' AND (NOT i.IsFavorite OR i.InTrash OR i.DoneAt < ?1 OR (o.Kind = 'Text' AND NOT ?2) OR (o.Kind = 'Audio' AND NOT ?3)
-        OR (o.Kind = 'Images' AND i.Section = 'Articles' AND NOT ?2))`,
+        OR (o.Kind = 'Images' AND i.Section = 'Articles' AND NOT ?2)
+        OR NOT (?4 = 0 OR (SELECT count(*) FROM Items j WHERE j.Section = i.Section AND j.IsFavorite AND NOT j.InTrash AND (j.DoneAt IS NULL OR j.DoneAt >= ?1) AND j.FavoritedAt > i.FavoritedAt) < ?4))`,
     tables: ['OfflineCopies', 'Items'],
-    bind: (p) => [p.doneBefore ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0],
+    bind: (p) => [p.doneBefore ?? 0, p.articles ? 1 : 0, p.episodes ? 1 : 0, Math.max(0, Math.floor(Number(p.keep) || 0))],
     shape: 'rows',
   },
   // What favorites keep on this device, per section, for Saved's Kept offline.
@@ -1368,6 +1373,27 @@ export const QUERIES = {
     tables: ['OfflineCopies', 'Items'],
     bind: () => [],
     shape: 'rows',
+  },
+  // What favorites keep on this device, by kind (Settings, Storage; 12.10).
+  'offline.byKind': {
+    sql: `SELECT Kind AS kind, count(*) AS n, coalesce(sum(Bytes), 0) AS bytes FROM OfflineCopies WHERE Status = 'Done' GROUP BY Kind`,
+    tables: ['OfflineCopies'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Fetched words this device can let go (Settings, Storage; 12.10): transcripts, and whole
+  // articles you've read, except a favorite's or one with a highlight or note, which keep theirs.
+  'storage.fetched': {
+    sql: `SELECT
+        count(b.Transcript) AS transcripts, coalesce(sum(length(CAST(b.Transcript AS BLOB))), 0) AS transcriptBytes,
+        count(CASE WHEN NOT i.IsUnread THEN b.FullContent END) AS articles,
+        coalesce(sum(CASE WHEN NOT i.IsUnread THEN length(CAST(b.FullContent AS BLOB)) END), 0) AS articleBytes
+      FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID
+      WHERE (b.Transcript IS NOT NULL OR b.FullContent IS NOT NULL) AND NOT i.IsFavorite
+        AND NOT EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL)`,
+    tables: ['ItemBodies', 'Items', 'Moments'],
+    bind: () => [],
+    shape: 'row',
   },
   'offline.textBytes': {
     sql: `SELECT length(coalesce(b.FullContent, b.Content, '')) FROM ItemBodies b WHERE b.ItemID = (SELECT ID FROM Items WHERE Key = ?)`,

@@ -53,8 +53,7 @@ Nothing from the audit's first two looks. The Settings rows the third look found
 
 The second look found settings missing in Podcasts and Videos, so every row of group 12 was
 checked again, phrase by phrase, against the settings list (app/settings-list.js) and the
-catalog. These promises weren't in the app. None needs Adam; each is built or reworded now,
-except Storage's clean-up, which is next.
+catalog. These promises weren't in the app. None needs Adam; each is built or reworded now.
 
 | Row | Not built yet | Done |
 | --- | --- | --- |
@@ -63,7 +62,7 @@ except Storage's clean-up, which is next.
 | 12.5 | A captions language fallback order (one language is chosen, #323) | Reworded to "captions language" |
 | 12.7 | Each kind of notification on or off and how (badge, notification or the digest); a log of recent notifications | Built: recent notifications on the device, with Clear, and With a sound (#328). Reworded to what's there: per source, each section's defaults, the digest, the badge |
 | 12.8 | Weather, maps and on-device translation listed in Connections with what each is for; granted scopes with Reduce | Built: What else Seymour reaches, in Connections (#328). Reworded: the accounts that exist (Mastodon, Bluesky); scopes are already the fewest each asks |
-| 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Next. Thumbnails and video aren't kept (they load from their sites), so those are taken out |
+| 12.10 | A ceiling on downloads per section; auto-clean of finished downloads; Clear thumbnails, Clear the transcripts index, Clear everything downloaded except favorites | Built: the most kept per section, a finished favorite's downloads let go after the days set, downloads waiting while nearly full, the warning's threshold, downloads by kind, Clear transcripts and Clear read articles' whole text, on this device only (#329). Reworded: thumbnails and video aren't kept (they load from their sites), and only favorites download, so "except favorites" became what each Clear keeps |
 | 12.12 | Optional anonymous crash reports | Reworded to "no crash reports": there's no server to send them to |
 | 12.14 | Captions size and background; transcript as the primary view; focus ring; tap target size; screen-reader hints | Built: the focus ring always, transcripts first (#328). Reworded: tap targets are Large controls; captions are styled by the video's player; screen readers' own hints setting |
 

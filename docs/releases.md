@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Storage's clean-up (November 24, 2026)
+
+- **Settings, Storage** now says what favorites keep offline by kind (episodes' audio,
+  pictures, whole articles), and on this device:
+  - **Let a finished favorite's downloads go** after a day, a week, 30 days or never.
+  - **Most kept in each section:** only your newest 10 to 100 favorites keep downloads.
+  - **Warn when this full:** 75, 85 or 95 percent.
+  - **Downloads wait when nearly full:** no new audio or pictures until there's room.
+- **Clear transcripts** and **Clear** the whole text of articles you've read: both come
+  back when wanted. A favorite's, or one with a highlight or note, stays, and your other
+  devices keep theirs.
+
 ## How dates read, recent notifications and what Seymour reaches (November 24, 2026)
 
 - **Dates and times your way** (Settings, General): as in the United States, or as this

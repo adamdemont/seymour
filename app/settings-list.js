@@ -127,6 +127,12 @@ export const SETTINGS = [
   { key: 'saved.share', group: 'sections', kind: 'select', fallback: 'guess', options: ['guess', 'ask'] },
   { key: 'saved.keepArticles', group: 'sections', kind: 'switch', fallback: true },
   { key: 'saved.keepEpisodes', group: 'sections', kind: 'switch', fallback: true },
+  // Settings, Storage (12.10; app/offline.js), on this device: when a finished favorite's downloads go, the most kept per
+  // section, when nearly full warns, and whether downloads wait then.
+  { key: 'storage.cleanDone', group: 'storage', kind: 'select', fallback: 30, device: true, options: [1, 7, 30, 0] },
+  { key: 'storage.keepNewest', group: 'storage', kind: 'select', fallback: 0, device: true, options: [10, 25, 50, 100, 0] },
+  { key: 'storage.warnAt', group: 'storage', kind: 'select', fallback: 85, device: true, options: [75, 85, 95] },
+  { key: 'storage.pauseWhenFull', group: 'storage', kind: 'switch', fallback: true, device: true },
   { key: 'tasks.badge', group: 'sections', kind: 'select', fallback: 'today', options: ['today', 'overdue', 'none'] },
   { key: 'tasks.weekStart', group: 'sections', kind: 'select', fallback: 0, options: [0, 1, 6] },
   { key: 'tasks.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 10, 60, 1440] },

@@ -191,7 +191,7 @@ function SettingsScreenHere() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <LinkSites />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}

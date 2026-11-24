@@ -2172,7 +2172,7 @@
   {
     "id": "12.10",
     "name": "Storage",
-    "description": "Total by kind (article text, images, audio, the library) and by section and source; Keep offline rules; keep newest N downloaded per section as a ceiling; auto-clean (downloads of finished items after a day, a week or never); low-space behavior; Clear the transcripts index, Clear everything downloaded except favorites; a warning threshold",
+    "description": "The room used and the library's parts; what favorites keep offline by kind (audio, pictures, whole text) and by section; Keep offline rules (with Saved's settings); the most kept in each section, the newest favorites first; a finished favorite's downloads let go after a day, a week, 30 days or never; downloads waiting while nearly full; Clear transcripts and Clear the whole text of articles you've read, a favorite's and a highlighted one's kept, on this device only; the warning's threshold",
     "release": "v1",
     "group": true
   },

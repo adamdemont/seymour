@@ -15,8 +15,10 @@ export const online = signal(typeof navigator === 'undefined' || navigator.onLin
 export const updateReady = signal(false);
 /** How full this device's storage for Seymour is, 0 to 1; null while unknown. */
 export const storageFull = signal(/** @type {number | null} */ (null));
-/** Past this, every screen warns before the browser runs out of room (Settings, Storage says more). */
+/** Past this share, every screen warns before the browser runs out of room, unless Settings, Storage says another (12.10). */
 export const STORAGE_WARN = 0.85;
+/** The warning's share, as Settings, Storage says. @param {unknown} percent the storage.warnAt setting */
+export const warnAt = (percent) => (Number(percent) > 0 && Number(percent) < 100 ? Number(percent) / 100 : STORAGE_WARN);
 
 /** What the browser says Seymour uses of what it allows. */
 export async function checkStorage() {

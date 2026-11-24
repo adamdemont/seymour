@@ -6147,7 +6147,7 @@ test('Movies and shows: a show found as you type and followed from where you are
   await context.close();
 });
 
-test('Settings, Storage: the room used, the library\'s parts and sections, Keep it; nearly full warns on every screen', { skip, timeout: 90_000 }, async () => {
+test('Settings, Storage: the room used, the library\'s parts and sections, Keep it; transcripts and read articles\' whole text cleared; nearly full warns on every screen, at the share set', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/settings/storage');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
@@ -6157,12 +6157,26 @@ test('Settings, Storage: the room used, the library\'s parts and sections, Keep 
   await page.waitForSelector('.fr-storage .fr-rows__row:has-text("Articles")');
   await page.waitForSelector('.fr-storage:has-text("Keep Seymour’s storage")');
   assert.equal(await page.locator('.fr-appnote').count(), 0);
+  // Fetched words let go on this device (12.10): a transcript, and an article's whole text once it's read.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { 'ItemBodies.Transcript': '0|Ana|Welcome back', 'ItemBodies.FullContent': '<p>The whole article.</p>', ReadAt: Date.now() } }]), seed.keys.a1);
+  const row = (/** @type {string} */ label) => page.locator('.fr-storage .fr-setrow', { hasText: label });
+  await row('Transcripts').locator('button', { hasText: 'Clear transcripts' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Your other devices keep theirs")');
+  await row('Transcripts').locator(':text("None to let go.")').waitFor();
+  await row('Whole articles you’ve read').locator('button', { hasText: 'Clear them' }).click();
+  await row('Whole articles you’ve read').locator(':text("None to let go.")').waitFor();
+  // Storage's settings follow the card.
+  for (const label of ['Let a finished favorite’s downloads go', 'Most kept in each section', 'Warn when this full', 'Downloads wait when nearly full']) await page.locator('.fr-setrow__label', { hasText: label }).waitFor();
   // A device nearly out of room: every screen says so, and the card does too.
   await context.addInitScript(() => { /** @type {any} */ (navigator.storage).estimate = async () => ({ usage: 92, quota: 100 }); });
   await page.goto(served.origin + '/home');
   await page.waitForSelector('.fr-appnote:has-text("running out of room for Seymour (92% used)")');
   await page.locator('.fr-appnote a', { hasText: 'See what uses it' }).click();
   await page.waitForSelector('.fr-storage [role="alert"]:has-text("Nearly full")');
+  // Warn at 95 percent instead: 92 isn't nearly full.
+  await page.selectOption('#setting-storage-warnAt', '95');
+  await page.waitForSelector('.fr-storage [role="alert"]', { state: 'detached' });
+  await page.waitForSelector('.fr-appnote', { state: 'detached' });
   assert.deepEqual(errors, []);
   await context.close();
 });

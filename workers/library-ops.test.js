@@ -217,6 +217,56 @@ test('the recent-reading cache keeps the newest unread items\' text, as many as 
   ops.close(); db.close();
 });
 
+test('Storage (12.10): only the newest few favorites of a section keep their downloads; a finished one lets them go after the days set, or never', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => NOW });
+  ops.change('r1', [source('f1'), ...[1, 2, 3, 4].map((n) => item(`i${n}`, 'f1', n)),
+    ...[1, 2, 3, 4].map((n) => ({ o: 'set', t: 'Items', k: `i${n}`, v: { FavoritedAt: NOW - 10_000 + n } }))]);
+  ops.offline('o1', [1, 2, 3, 4].map((n) => ({ o: 'put', item: `i${n}`, kind: 'Text', v: { Reason: 'Favorite', Status: 'Done', Bytes: 12 } })));
+  const toFree = (/** @type {any} */ p) => ops.query('offline.toFree', { articles: true, episodes: true, ...p }).map((/** @type {any} */ c) => db.selectValue('SELECT i.Key FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE o.ID = ?', [c.id])).sort();
+  const wanted = (/** @type {any} */ p) => ops.query('offline.wanted', { articles: true, episodes: true, since: 0, retryAfter: NOW, ...p }).map((/** @type {any} */ x) => x.key);
+  assert.deepEqual(toFree({ doneBefore: NOW - 30 * 86_400_000 }), [], 'no limit: all four keep theirs');
+  assert.deepEqual(toFree({ doneBefore: NOW - 30 * 86_400_000, keep: 2 }), ['i1', 'i2'], 'the newest two keep theirs');
+  // A finished one: after a day, not yet at 30 days, never with 0.
+  ops.change('r2', [{ o: 'set', t: 'Items', k: 'i4', v: { DoneAt: NOW - 2 * 86_400_000 } }]);
+  assert.deepEqual(toFree({ doneBefore: NOW - 86_400_000 }), ['i4']);
+  assert.deepEqual(toFree({ doneBefore: NOW - 30 * 86_400_000 }), []);
+  assert.deepEqual(toFree({ doneBefore: 0 }), []);
+  // Let go, a finished one no longer counts among the newest: i2 is in the newest two again.
+  assert.deepEqual(toFree({ doneBefore: NOW - 86_400_000, keep: 2 }), ['i1', 'i4']);
+  // What's wanted: a newer favorite within the ceiling, not one past it.
+  ops.offline('o2', [{ o: 'del', ids: db.selectValues("SELECT o.ID FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID WHERE i.Key IN ('i1', 'i3')") }]);
+  assert.deepEqual(wanted({ doneBefore: 0 }).sort(), ['i1', 'i3']);
+  assert.deepEqual(wanted({ doneBefore: 0, keep: 2 }), ['i3'], 'i1 is past the newest two (i4 and i3)');
+  ops.close(); db.close();
+});
+
+test('Storage (12.10): Clear transcripts and the whole text of articles read lets them go on this device only, keeping a favorite\'s and a highlighted one\'s', async () => {
+  const db = await openLibrary();
+  const ops = new LibraryOps(db, { now: () => NOW });
+  ops.change('r1', [source('f1'), ...[1, 2, 3, 4].map((n) => item(`i${n}`, 'f1', n)),
+    ...[1, 2, 3, 4].map((n) => ({ o: 'set', t: 'Items', k: `i${n}`, v: { 'ItemBodies.FullContent': `<p>The whole of ${n}, owls</p>`, 'ItemBodies.Transcript': `0||Words of ${n}` } })),
+    { o: 'set', t: 'Items', k: 'i1', v: { ReadAt: 1 } }, { o: 'set', t: 'Items', k: 'i2', v: { ReadAt: 1, FavoritedAt: 2 } },
+    { o: 'set', t: 'Items', k: 'i3', v: { ReadAt: 1 } },
+    { o: 'put', t: 'Moments', k: 'm1', v: { Kind: 'Highlight', ItemID: 'i3', Quote: 'owls', CreatedAt: 1 } }]);
+  const before = db.selectValue('SELECT count(*) FROM SyncOutbox');
+  assert.deepEqual(ops.query('storage.fetched', {}), { transcripts: 2, transcriptBytes: 26, articles: 1, articleBytes: 27 });
+  let r = ops.clearFetched('x1', { transcripts: true });
+  assert.equal(r.cleared, 2);
+  assert.equal(r.bytes, 26);
+  const bodies = () => db.selectObjects("SELECT i.Key AS k, b.FullContent IS NOT NULL AS whole, b.Transcript IS NOT NULL AS transcript FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID ORDER BY i.Key");
+  assert.deepEqual(bodies().map((b) => [b.k, b.transcript]), [['i1', 0], ['i2', 1], ['i3', 1], ['i4', 0]], 'the favorite and the highlighted one keep theirs');
+  r = ops.clearFetched('x2', { wholeText: true });
+  assert.equal(r.cleared, 1);
+  assert.deepEqual(bodies().map((b) => [b.k, b.whole]), [['i1', 0], ['i2', 1], ['i3', 1], ['i4', 1]], 'only the read one, unfavorited and unmarked; i4 is unread');
+  assert.equal(db.selectValue("SELECT Content FROM ItemBodies WHERE ItemID = (SELECT ID FROM Items WHERE Key = 'i1')"), '<p>Hello</p>', 'its feed’s text stays');
+  // Search no longer finds the words that went; nothing went to the outbox; the same request again does nothing.
+  assert.equal(db.selectValue("SELECT count(*) FROM ItemSearch WHERE ItemSearch MATCH 'Transcript:words'"), 2);
+  assert.equal(db.selectValue('SELECT count(*) FROM SyncOutbox'), before, 'other devices keep theirs');
+  assert.equal(ops.clearFetched('x2', { wholeText: true }).applied, false);
+  ops.close(); db.close();
+});
+
 test('event dates (4.1.1): each write replaces one event\'s dates, stays out of the outbox, and passes over an item that isn\'t there', async () => {
   const db = await openLibrary();
   const ops = new LibraryOps(db, { now: () => NOW });
