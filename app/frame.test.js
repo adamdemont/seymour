@@ -2577,6 +2577,27 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await context.close();
 });
 
+test('Undo stays as long as Settings, General says; Advanced has how long to wait for an answer', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.selectOption('#setting-general-undoFor', '5');
+  await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Mark all as read' }).click();
+  const toast = page.locator('.fr-toast', { has: page.locator('button', { hasText: 'Undo' }) });
+  await toast.waitFor();
+  const shown = Date.now();
+  await toast.waitFor({ state: 'detached', timeout: 9000 });
+  const lasted = Date.now() - shown;
+  assert.ok(lasted > 3500 && lasted < 7000, `about five seconds (${lasted} ms)`);
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.selectOption('#setting-advanced-timeout', '60');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'advanced.timeout' && x.value === '60')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));

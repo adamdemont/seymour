@@ -9,6 +9,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
+import { pref } from './prefs.js';
 
 /** @typedef {{ text: string, undo?: () => unknown, label?: string, id: number }} Note */
 
@@ -39,7 +40,8 @@ export function Toast() {
   const n = note.value;
   useEffect(() => {
     if (!n) return undefined;
-    const timer = setTimeout(() => { if (note.value?.id === n.id) note.value = null; }, n.undo ? 8000 : 4000);
+    // Undo stays as long as Settings, General says (0.1.2); a plain note, four seconds.
+    const timer = setTimeout(() => { if (note.value?.id === n.id) note.value = null; }, n.undo ? (Number(pref('general.undoFor')) || 8) * 1000 : 4000);
     return () => clearTimeout(timer);
   }, [n?.id]);
   // While it shows, it follows sheets opening, closing and going away (a sheet taken off the
