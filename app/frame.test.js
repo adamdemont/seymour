@@ -441,6 +441,16 @@ before(async () => {
   if (skip) return;
   if (!existsSync(join(dist, 'index.html'))) execFileSync('node', [join(root, 'scripts/build.mjs')], { stdio: 'inherit' });
   [browser, served] = await Promise.all([launch({ engine: ENGINE }), serveDist()]);
+  // Every page in Firefox, the ones tests make for themselves too, is steadied (below).
+  if (ENGINE === 'firefox') {
+    const make = browser.newContext.bind(browser);
+    browser.newContext = async (/** @type {any} */ o) => {
+      const c = await make(o);
+      const newPage = c.newPage.bind(c);
+      c.newPage = async () => steady(await newPage());
+      return c;
+    };
+  }
 });
 after(async () => { await browser?.close(); await served?.close(); });
 
@@ -453,17 +463,39 @@ after(async () => { await browser?.close(); await served?.close(); });
  * @param {any} page
  */
 function steady(page) {
+  if (page.steadied) return page;
+  page.steadied = true;
+  // What the page last wrote reaches the library before it goes: Firefox drops a write still
+  // on its way when the page is replaced (a setting changed just before a reload).
+  const written = () => Promise.race([
+    page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('home.stats', { since: Date.now() })).catch(() => null),
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
+  // What "networkidle" gave Chromium's tests, without waiting on a network that never goes
+  // quiet: a quiet moment if one comes soon, the library open, and the settings read (the
+  // page's own first read of them is ahead of this one in the library's queue).
+  const ready = async () => {
+    await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => { const s = /** @type {any} */ (window).seymour; return !s || s.library?.state?.value?.open === true; }, null, { timeout: 10_000 }).catch(() => {});
+    await page.evaluate(() => /** @type {any} */ (window).seymour?.library?.query('settings.all')).catch(() => {});
+    await page.waitForTimeout(100);
+  };
   for (const name of /** @type {const} */ (['goto', 'reload'])) {
     const real = page[name].bind(page);
     const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
     page[name] = async (/** @type {any[]} */ ...args) => {
+      await written();
       const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
-      try { return await call(); } catch (e) {
+      let answer;
+      try { answer = await call(); } catch (e) {
         if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
-        return call();
+        answer = await call();
       }
+      if ((name === 'goto' ? args[1] : args[0])?.waitUntil === 'networkidle') await ready();
+      return answer;
     };
   }
+  return page;
 }
 
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
@@ -481,7 +513,6 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
-  if (ENGINE === 'firefox') steady(page);
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
   const opened = () => page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
@@ -2607,8 +2638,9 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await change.waitFor();
   assert.match(await change.innerText(), /From This device’s to Light/);
   await change.locator('button', { hasText: 'Undo' }).click();
-  await page.waitForFunction(() => document.documentElement.dataset.theme !== 'daylight');
   await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
+  // Back to the device's own (dark in Chromium's tests; Playwright's Firefox says light, the same as Light).
+  await page.waitForFunction(() => document.documentElement.dataset.theme === (matchMedia('(prefers-color-scheme: dark)').matches ? 'midnight' : 'daylight'));
   // A settings file: saved with what's changed, then one brought in (a key Seymour doesn't know, and a value a setting doesn't take, left out).
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.justify', true));
   const saving = page.waitForEvent('download');
