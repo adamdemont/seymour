@@ -109,7 +109,7 @@ feeds, 6.11 Topic feeds (GDELT), 7.7 Leave-by reminders, 7.8 Public holidays, 7.
 search, 10.12 Skip silence and volume boost, 11.13 Better titles and thumbnails (DeArrow),
 13.9 A shared library. Already built: starter packs (as starter sets).
 Brought forward and built since: 6.9 Article summaries (#333), 6.7 Where it's discussed
-(#334, Hacker News and Lemmy; Lobsters later), 0.20 A pop-out player (#335), 6.8 Archived copies of dead links (#336), 0.21 Category suggestions (#337), 7.8 Public holidays (#338, the United States' for now), 6.11 Topic feeds (#339), 11.13 Better titles and thumbnails (#340), 0.15.3 Rebinding (#343), 6.10 Watching a page (#344) and part of a page as a feed (#345), 0.19 Lock Seymour (#346) and private categories kept off Home (#348; blurred in lists, and pausing history, later).
+(#334, Hacker News and Lemmy; Lobsters later), 0.20 A pop-out player (#335), 6.8 Archived copies of dead links (#336), 0.21 Category suggestions (#337), 7.8 Public holidays (#338, the United States' for now), 6.11 Topic feeds (#339), 11.13 Better titles and thumbnails (#340), 0.15.3 Rebinding (#343), 6.10 Watching a page (#344) and part of a page as a feed (#345), 0.19 Lock Seymour (#346) and private categories, kept off Home (#348) and blurred in the lists (#349; pausing history later).
 
 Dropped, on the plan's Excluded tab:
 

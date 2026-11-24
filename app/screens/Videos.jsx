@@ -129,7 +129,7 @@ function VideoGrid({ rows, now }) {
   return (
     <ul class="fr-vgrid">
       {withLine(rows, newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" />, (v) => (
-        <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos')}>
+        <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos', v.private)}>
           <Thumb v={v} />
           <div class="fr-vcard__body">
             <p class="fr-vcard__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></p>
@@ -165,7 +165,7 @@ function VideoTable({ rows, now }) {
         </thead>
         <tbody>
           {withLine(rows, newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" cols={COLUMNS.length + 1} />, (v) => (
-            <tr key={v.key} class={`${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos')}>
+            <tr key={v.key} class={`${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos', v.private)}>
               <th scope="row" class="fr-table__title fr-art__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></th>
               <td>{v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}</td>
               <td class="fr-muted"><time dateTime={new Date(v.publishedAt).toISOString()} title={exact(v.publishedAt)}>{when(v.publishedAt, now)}</time></td>
@@ -184,7 +184,7 @@ function VideoList({ rows, now, channel = true }) {
   return (
     <ul class="fr-rows fr-vlist">
       {withLine(rows, channel && newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" />, (v) => (
-        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} data-swipe={v.key} data-swipe-section="videos" {...rowOf(v.key, 'videos')}>
+        <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} data-swipe={v.key} data-swipe-section="videos" {...rowOf(v.key, 'videos', v.private)}>
           <Thumb v={v} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></p>

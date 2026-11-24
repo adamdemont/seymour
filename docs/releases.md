@@ -7,9 +7,10 @@ done, then here.
 ## Private categories (November 24, 2026)
 
 - **Private categories** (Settings, Privacy): choose categories whose things stay off
-  Home. What's filed in one, or in a category under it, still shows in its section and on
-  the category's own page, but not in Home's widgets, and its notifications say only that
-  something's new. The choice follows you to your other devices.
+  Home. What's filed in one, or in a category under it, isn't in Home's widgets; in its
+  section and on the category's own page it's blurred until you point at it or move to
+  it; and its notifications say only that something's new. The choice follows you to
+  your other devices.
 
 ## Lock Seymour (November 24, 2026)
 

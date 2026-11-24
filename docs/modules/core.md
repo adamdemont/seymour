@@ -215,9 +215,9 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   wrong tries in a row make it wait; Lock now; notifications say only that something's
   new while a passcode is set (0.19).
 - Private categories, chosen in Settings, Privacy and synced: what's filed in one, or in a
-  category under it, is kept off Home's widgets, and its notifications say only that
-  something's new; it still shows in its section and on its category's page (0.19).
-  Blurring them in lists, and pausing history, come later.
+  category under it, is kept off Home's widgets, blurred in the lists until you point at
+  it or move to it, and its notifications say only that something's new (0.19). Pausing
+  history comes later.
 
 ### 0.20 A pop-out player (November 24)
 

@@ -165,7 +165,7 @@ function ThreadTable({ rows, now }) {
           {rows.map((x) => {
             if (x.mutedBy) return <tr key={x.key} class="fr-art-folded-row"><td colSpan={shown.length + 1}><Folded x={x} as="div" /></td></tr>;
             return (
-            <tr key={x.key} class={`${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`} {...rowOf(x.key, 'forums')}>
+            <tr key={x.key} class={`${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`} {...rowOf(x.key, 'forums', x.private)}>
               <th scope="row" class="fr-table__title"><ThreadBadges x={x} /><TitleLink x={x} /></th>
               {shown.map(([id]) => <Cell key={id}>{cell(x, id)}</Cell>)}
             </tr>
@@ -187,7 +187,7 @@ function ThreadList({ rows, now, forum = true }) {
       {rows.map((x) => {
         if (x.mutedBy) return <Folded key={x.key} x={x} />;
         return (
-        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`} data-swipe={x.key} data-swipe-section="forums" {...rowOf(x.key, 'forums')}>
+        <li key={x.key} class={`fr-rows__row ${x.readAt || x.mutedAt ? 'is-read' : 'is-unread'}${newClass('forums', x.arrivedAt)}`} data-swipe={x.key} data-swipe-section="forums" {...rowOf(x.key, 'forums', x.private)}>
           <div class="fr-rows__body">
             <p class="fr-rows__title"><ThreadBadges x={x} /><TitleLink x={x} /></p>
             <p class="fr-rows__meta">
