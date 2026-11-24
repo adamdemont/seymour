@@ -12,6 +12,8 @@ October 25 to November 7) is replaced slice by slice on the engine it proved.
   Tasks, Articles, Events, Forums, Social, Podcasts, Videos, Settings. Articles through
   Videos are the six content sections; each has its own table with its own columns,
   views, default filter and count. Nothing else ever enters the navigation panel.
+  Amended November 14: Journal joined as the thirteenth, after Tasks (Features group 14);
+  Movies and shows came later as a part of Videos, not a section of its own.
 - **Dropped kinds:** Software releases, Recipes, Alerts and status pages, Images, Books,
   Music, the Entertainment tab and its lists, Papers and Collections, Shopping. They don't
   fit the new direction and are not folded into other sections; their modules, settings,

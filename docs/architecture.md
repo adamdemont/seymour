@@ -13,7 +13,7 @@ brought up to date for the rebuild on November 20.
 | [docs/data-model.md](data-model.md) | Schema version 2: every table, what syncs, the Context panel's queries |
 | [docs/sync.md](sync.md) | How a library syncs through the person's own cloud storage |
 | [docs/security.md](security.md) | The sanitizer, the page's security rules, the encrypted store |
-| [docs/logs.md](logs.md) | The Logs tab and its catalog |
+| [docs/logs.md](logs.md) | The problem catalog behind Needs attention, and the developer log |
 | [docs/api-access.md](api-access.md) | Seymour's keys for outside services |
 | [spikes/README.md](../spikes/README.md) | What each spike proved, with results from real devices |
 | [docs/decisions/](decisions/) | Decision records 1 to 11 |
