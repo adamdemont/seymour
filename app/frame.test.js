@@ -6426,7 +6426,8 @@ test('Automatic backups: connecting Dropbox makes the first in backups/; Setting
   await until(page, (d) => /** @type {any} */ (window).seymour.library.cloudBackups({}).then((/** @type {any} */ r) => r?.backups?.[0]?.day === d), today, { timeout: 30_000 });
   for (let i = 0; i < 50 && !clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`); i += 1) await new Promise((r) => setTimeout(r, 100));
   assert.ok(clouds.dropbox.file(`Personal/backups/Seymour backup ${today}.seymour`), 'beside the library, in backups/');
-  await page.goto(served.origin + '/settings/io', { waitUntil: 'networkidle' });
+  // Sync keeps talking to the cloud, so the network may not go quiet for long: the list showing is what matters.
+  await page.goto(served.origin + '/settings/io', { waitUntil: 'load' });
   await page.waitForSelector('.fr-backups li');
   assert.equal(await page.locator('#fr-backup-auto').isChecked(), true);
   assert.equal(await page.locator('[aria-labelledby="fr-backup-every"] [aria-checked="true"]').innerText(), 'Weekly');
