@@ -1986,10 +1986,12 @@ test('Smaller promises kept: a source\'s usual days and hour on its page; Events
   const seed = await seedChanges();
   // Tuesdays and Fridays around 3 PM, on this machine's clock (the browser's too).
   const local = (/** @type {number} */ weeksAgo, /** @type {number} */ weekday) => { const d = new Date(NOW - weeksAgo * 7 * 86_400_000); d.setDate(d.getDate() - d.getDay() + weekday); d.setHours(15, 5, 0, 0); return d.getTime(); };
-  const posts = await Promise.all([1, 2, 3, 4].flatMap((w) => [2, 5].map((day) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
+  // A source of their own: the seed's post, at whatever hour the test runs, would move the usual hour.
+  const weekly = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Twice Weekly', address: 'https://twice.example/feed', format: 'RSS', now: NOW });
+  const posts = await Promise.all([1, 2, 3, 4].flatMap((w) => [2, 5].map((day) => store.storeFetched({ key: weekly.key, section: 'Articles' },
     { externalId: `sched-${w}-${day}`, title: `Week ${w}, day ${day}`, publishedAt: local(w, day) }, NOW))));
-  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...posts.map((p) => p.change)]);
-  await page.goto(served.origin + `/articles/source/${encodeURIComponent(seed.keys.plain)}`, { waitUntil: 'networkidle' });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...weekly.changes, ...posts.map((p) => p.change)]);
+  await page.goto(served.origin + `/articles/source/${encodeURIComponent(weekly.key)}`, { waitUntil: 'networkidle' });
   const tue = await page.evaluate(() => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(2026, 0, 6)));
   await page.waitForSelector(`.fr-head__sub:has-text("usually ${tue} and")`);
   assert.match(await page.locator('.fr-head__sub').innerText(), /usually \S+ and \S+, around 3\s?PM/);
