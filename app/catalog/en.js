@@ -2518,6 +2518,8 @@ export default {
   'frame.tasks.io.as.ics': 'As iCalendar (to-dos for a calendar)',
   'frame.tasks.io.import': 'Import from another app…',
   'frame.source.taskEach': 'Make a task of each new post',
+  'frame.source.queue': 'New episodes into Up next',
+  'frame.source.queueHelp': 'At the end of Up next as they arrive, oldest first. Settings, Sections sets this for every show without its own.',
   'frame.source.taskEachHelp': 'Off unless you turn it on: each new post brings a task to read, listen to, watch or prepare for.',
   'frame.account.title': 'The account',
   'frame.account.followThere': 'Follow on {network} too',

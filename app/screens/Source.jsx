@@ -93,6 +93,11 @@ function MoveSection({ s, section }) {
   );
 }
 
+/** Rules a section has a default for (Settings, Sections). */
+const HAS_DEFAULT = new Set(['notify', 'queue']);
+/** The setting that queues a section's new arrivals: the sections that have the rule. @type {Record<string, string>} */
+const QUEUE_DEFAULT = { podcasts: 'podcasts.autoQueue' };
+
 export function SourceScreen() {
   const key = route.value.params.id;
   const section = route.value.path.split('/')[1];
@@ -132,7 +137,10 @@ export function SourceScreen() {
   const health = healthOf(s, now);
   const change = (/** @type {any[]} */ c) => library.change(c);
   const rename = () => { if (name.trim() && name.trim() !== s.name) change(store.editSource(s.key, { name })); else setName(s.name); };
-  const setRule = (/** @type {string} */ k, /** @type {any} */ v) => change(store.editSource(s.key, { rules: { ...rules, [k]: v || undefined } }));
+  // A rule its section has a default for keeps a no as well as a yes (Settings, Sections).
+  const setRule = (/** @type {string} */ k, /** @type {any} */ v) => change(store.editSource(s.key, { rules: { ...rules, [k]: HAS_DEFAULT.has(k) && typeof v === 'boolean' ? v : v || undefined } }));
+  const notifyOn = rules.notify ?? Boolean(section === 'podcasts' && pref('podcasts.notify'));
+  const queueOn = rules.queue ?? Boolean(QUEUE_DEFAULT[section] && pref(QUEUE_DEFAULT[section]));
   const saveSkip = () => {
     const words = skip.split(',').map((w) => w.trim()).filter(Boolean);
     if (JSON.stringify(words) !== JSON.stringify(rules.skip ?? [])) setRule('skip', words.length ? words : null);
@@ -280,8 +288,14 @@ export function SourceScreen() {
         </label>
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t(`frame.notify.on.${section}`)}</span><span class="fr-setrow__help">{t('frame.notify.onHelp')}</span></span>
-          <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.notify} onChange={(e) => { const on = /** @type {HTMLInputElement} */ (e.currentTarget).checked; setRule('notify', on); if (on && permission() === 'default') allow(); }} />
+          <input type="checkbox" role="switch" class="fr-switch" checked={!!notifyOn} onChange={(e) => { const on = /** @type {HTMLInputElement} */ (e.currentTarget).checked; setRule('notify', on); if (on && permission() === 'default') allow(); }} />
         </label>
+        {QUEUE_DEFAULT[section] && (
+          <label class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.queue')}</span><span class="fr-setrow__help">{t('frame.source.queueHelp')}</span></span>
+            <input type="checkbox" role="switch" class="fr-switch" checked={!!queueOn} onChange={(e) => setRule('queue', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+          </label>
+        )}
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.taskEach')}</span><span class="fr-setrow__help">{t('frame.source.taskEachHelp')}</span></span>
           <input type="checkbox" role="switch" class="fr-switch" checked={!!rules.taskEach} onChange={(e) => setRule('taskEach', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />

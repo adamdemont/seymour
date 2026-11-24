@@ -3,8 +3,8 @@
 // screen. Up next is one list for everything playable (the UpNext table, in your order);
 // playing something takes it off. Where you are is kept every five seconds while playing
 // and whenever it pauses or the page is hidden, as seconds into the item (Items.Progress);
-// it syncs, so another device picks up there. Played at 95 percent marks it played, and the
-// end moves on to the next in Up next.
+// it syncs, so another device picks up there. Played at 95 percent marks it played (Settings
+// can make it 90, or the very end), and the end moves on to the next in Up next.
 //
 // The element is never in the page and loads nothing until you press play. It has no
 // crossorigin: the page never reads the audio, so a podcast host needs no CORS, only
@@ -46,7 +46,8 @@ export const transcriptState = signal(/** @type {'none' | 'loading' | 'ready' | 
 export const sleep = signal(/** @type {number | 'end' | null} */ (null));
 
 const SAVE_EVERY = 5_000;
-const PLAYED_AT = 0.95;
+/** How far in an episode counts as played (Settings, Sections, Podcasts: 90 or 95 percent, or 100, the very end). */
+const playedAt = () => { const v = Number(pref('podcasts.playedAt')); return v >= 100 ? Infinity : (v > 0 ? v : 95) / 100; };
 const SPEEDS = [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3];
 export { SPEEDS };
 
@@ -58,6 +59,8 @@ let resumeAt = 0;
 /** When the episode was paused, for going back a little after a long pause. */
 let pausedAt = 0;
 const RESUME_AFTER_MS = 60_000;
+/** Sleep timer turned off by hand: Settings' timer isn't started again until a pause of a minute or more. */
+let sleepOffByHand = false;
 const RESUME_BACK_S = 5;
 /** Where the next play starts, when it was asked for (a bookmark in Notes). */
 let startFrom = /** @type {number | null} */ (null);
@@ -119,7 +122,12 @@ function element() {
   a.addEventListener('playing', () => { playing.value = true; waiting.value = false; problem.value = null; tabs?.postMessage({ tab: TAB }); positionState(); });
   // Back a few seconds after a long pause (Settings, Playback, round 19), to pick up the thread.
   a.addEventListener('play', () => {
-    if (pausedAt && Date.now() - pausedAt >= RESUME_AFTER_MS && pref('playback.smartResume') !== false && a.currentTime > RESUME_BACK_S) a.currentTime -= RESUME_BACK_S;
+    const rested = pausedAt && Date.now() - pausedAt >= RESUME_AFTER_MS;
+    if (rested && pref('playback.smartResume') !== false && a.currentTime > RESUME_BACK_S) a.currentTime -= RESUME_BACK_S;
+    // A sleep timer as you press play (Settings, Playback), unless you turned it off and haven't stopped since.
+    if (rested) sleepOffByHand = false;
+    const z = Number(pref('playback.sleepDefault'));
+    if (sleep.value == null && z && !sleepOffByHand) sleep.value = z < 0 ? 'end' : Date.now() + z * 60_000;
     pausedAt = 0;
   });
   a.addEventListener('pause', () => { playing.value = false; if (!a.ended) pausedAt = Date.now(); save(true); positionState(); });
@@ -135,7 +143,7 @@ function element() {
     time.value = a.currentTime;
     if (!a.paused) save(false);
     const d = length.value || current.value?.duration || 0;
-    if (d && !markedPlayed && a.currentTime / d >= PLAYED_AT) played();
+    if (d && !markedPlayed && a.currentTime / d >= playedAt()) played();
     // A stretch the show skips (ad-skip memory, 10.2.3), when playing on comes into it.
     const s = a.paused ? null : landing(skipsOf(showOptions(current.value)), heard, a.currentTime, d, spared);
     heard = a.currentTime;
@@ -244,6 +252,7 @@ async function loadExtras(p) {
 /** Sets the sleep timer: minutes from now, the end of this episode, or off. @param {number | 'end' | null} v */
 export function setSleep(v) {
   sleep.value = typeof v === 'number' ? Date.now() + v * 60_000 : v;
+  sleepOffByHand = v == null;
 }
 
 /** Bookmarks this moment, with an optional note. @param {string | null} [note] */

@@ -31,7 +31,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -95,7 +95,9 @@ function serveDist() {
       const here = `http://${req.headers.host}`;
       if (url.pathname === '/__show.xml') {
         res.writeHead(200, { 'content-type': 'application/rss+xml; charset=utf-8', 'cache-control': 'no-store' });
-        res.end(rss('Night Sky Radio', [1, 2, 3].map((n) => `<item><guid>nsr-${n}</guid><title>Night sky ${n}</title><pubDate>${new Date(Date.now() - n * DAY).toUTCString()}</pubDate><enclosure url="${here}/__audio/20" type="audio/wav" length="160044"/></item>`).join('')));
+        // site.showMore: new episodes since, minutes old, for checks that bring something new.
+        const fresh = Array.from({ length: site.showMore }, (_, i) => `<item><guid>nsr-new-${i + 1}</guid><title>Night sky new ${i + 1}</title><pubDate>${new Date(Date.now() - (site.showMore - i) * 60_000).toUTCString()}</pubDate><enclosure url="${here}/__audio/20" type="audio/wav" length="160044"/></item>`);
+        res.end(rss('Night Sky Radio', [...fresh.reverse(), ...[1, 2, 3].map((n) => `<item><guid>nsr-${n}</guid><title>Night sky ${n}</title><pubDate>${new Date(Date.now() - n * DAY).toUTCString()}</pubDate><enclosure url="${here}/__audio/20" type="audio/wav" length="160044"/></item>`)].join('')));
         return;
       }
       if (url.pathname === '/__episode') {
@@ -2948,6 +2950,89 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Podcasts\' settings (10.11, 12.5): played at 90 percent; a sleep timer as you press play, off by hand staying off; downloads waiting for Wi-Fi; new episodes into Up next and told about, unless a show says otherwise', { skip: notIn('firefox', 'audio doesn\'t play in headless Firefox'), timeout: 180_000 }, async (t) => {
+  const { page, context, errors } = await open('/podcasts');
+  // The browser says mobile data, as Chrome on Android does.
+  await context.addInitScript(() => { Object.defineProperty(navigator, 'connection', { configurable: true, value: Object.assign(new EventTarget(), { type: 'cellular', saveData: false }) }); });
+  await page.reload({ waitUntil: 'networkidle' });
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const setPref = (/** @type {string} */ k, /** @type {any} */ v) => page.evaluate(([key, value]) => /** @type {any} */ (window).seymour.setPref(key, value), [k, v]);
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const ep = (/** @type {string} */ id, /** @type {string} */ title) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, AudioType: 'audio/wav', DurationSeconds: 30 } }, NOW);
+  const [one, two] = await Promise.all([ep('q1', 'Owls at dusk'), ep('q2', 'Comets')]);
+  await lib('change', [...show.changes, one.change, two.change]);
+  await page.locator(`button[aria-label="Play Owls at dusk"]`).click();
+  await page.waitForSelector('.fr-pbar .fr-pbar__title:has-text("Owls at dusk")');
+  const media = (/** @type {number | null} */ at) => page.evaluate((x) => { const a = /** @type {any} */ (window).seymour.media(); a.pause(); if (x != null) a.currentTime = x; }, at);
+  const readAt = async (/** @type {string} */ k) => (await lib('query', 'player.item', { key: k }))?.readAt;
+  // Played: at 92 percent it isn't, by default; Settings' 90 percent makes it so.
+  await media(27.6);
+  await page.waitForTimeout(600);
+  assert.equal(await readAt(one.key), null, '95 percent by default');
+  await setPref('podcasts.playedAt', 90);
+  await media(27.7);
+  await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => r?.readAt), one.key);
+  // A sleep timer as you press play.
+  await setPref('playback.sleepDefault', 15);
+  await media(5);
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('h1#fr-title:has-text("Owls at dusk")');
+  await page.locator('.fr-player__big').click();
+  const sleepPick = page.locator('select:has(option:has-text("Sleep timer off"))');
+  await page.waitForFunction(() => [...document.querySelectorAll('select option')].some((o) => /** @type {HTMLOptionElement} */ (o).selected && /Pausing in 1[45] minutes/.test(o.textContent ?? '')));
+  // Off by hand: pausing and playing again straight away doesn't start another.
+  await sleepPick.selectOption('');
+  await media(null);
+  await page.locator('.fr-player__big').click();
+  await page.waitForTimeout(500);
+  assert.equal(await sleepPick.inputValue(), '', 'stays off');
+  await media(null);
+  // Downloads on Wi-Fi only: a favorite episode waits on mobile data, and comes once on Wi-Fi.
+  await setPref('playback.wifiDownloads', true);
+  await lib('change', store.favorite(two.key, NOW));
+  await page.waitForTimeout(6000);
+  assert.ok(!((await lib('query', 'offline.summary')) ?? []).some((/** @type {any} */ r) => r.section === 'podcasts'), 'nothing downloaded on mobile data');
+  await page.evaluate(() => { const c = /** @type {any} */ (navigator).connection; c.type = 'wifi'; c.dispatchEvent(new Event('change')); });
+  await until(page, async () => ((await /** @type {any} */ (window).seymour.library.query('offline.summary')) ?? []).some((/** @type {any} */ r) => r.section === 'podcasts' && r.n === 1), null, { timeout: 40_000 });
+  // New episodes into Up next: not a show's first episodes, then each new one at the end.
+  site.showMore = 0;
+  t.after(() => { site.showMore = 0; });
+  const night = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky Radio', address: `${served.origin}/__show.xml`, format: 'RSS', now: NOW });
+  await lib('change', night.changes);
+  await setPref('podcasts.autoQueue', true);
+  const known = (/** @type {string} */ id) => until(page, ([k, x]) => /** @type {any} */ (window).seymour.library.query('checker.known', { key: k }).then((/** @type {any[]} */ r) => r.some((y) => y.id === x)), [night.key, id]);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await known('nsr-3');
+  const queued = async () => (/** @type {any[]} */ (await lib('query', 'upnext.list'))).map((r) => r.title);
+  assert.deepEqual(await queued(), [], 'its first episodes stay out');
+  site.showMore = 1;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('upnext.list').then((/** @type {any[]} */ r) => r.some((x) => x.title === 'Night sky new 1')));
+  // Its page: on, from Settings; turned off there, the next one stays out.
+  await page.evaluate((k) => { history.pushState(null, '', `/podcasts/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, night.key);
+  const queueSwitch = page.locator('.fr-setrow:has-text("New episodes into Up next") input[role="switch"]');
+  await queueSwitch.waitFor();
+  assert.equal(await queueSwitch.isChecked(), true);
+  await queueSwitch.uncheck();
+  await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((/** @type {any} */ r) => JSON.parse(r?.rules ?? '{}').queue === false), night.key);
+  site.showMore = 2;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await known('nsr-new-2');
+  await page.waitForTimeout(500);
+  assert.deepEqual(await queued(), ['Night sky new 1']);
+  // Told about new episodes: every show, from Settings, unless its page says otherwise.
+  const notifySwitch = page.locator('.fr-setrow:has-text("Notify me of new episodes") input[role="switch"]');
+  assert.equal(await notifySwitch.isChecked(), false);
+  await setPref('podcasts.notify', true);
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ ([...document.querySelectorAll('.fr-setrow')].find((r) => r.textContent?.includes('Notify me of new episodes'))?.querySelector('input[role="switch"]'))?.checked === true);
+  await page.evaluate(() => { history.pushState(null, '', '/settings/notifications'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-notify-list a:has-text("Night Sky Radio")');
+  assert.deepEqual(await entries(page, '.fr-notify-list .fr-rows__title'), ['Night Sky Radio', 'The Quiet Hour']);
   assert.deepEqual(errors, []);
   await context.close();
 });

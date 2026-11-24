@@ -9,6 +9,7 @@
 
 import { effect } from '@preact/signals';
 import { library } from './library.js';
+import { onMobileData } from './mobile-data.js';
 import { pref, loaded } from './prefs.js';
 import { picturesIn, pictureAliases } from '@core/pictures.js';
 
@@ -141,7 +142,9 @@ export async function keepFavorites(now = Date.now()) {
       await library.offline([{ o: 'del', ids: free.map((c) => c.id) }]);
     }
     const wanted = /** @type {any[]} */ (await library.query('offline.wanted', { doneBefore, retryAfter: now - HOUR, articles, episodes, since: now - 30 * DAY }));
-    for (const x of wanted) await keep(x);
+    // An episode's audio waits for Wi-Fi when Settings, Playback says so and the browser says mobile data.
+    const wait = Boolean(pref('playback.wifiDownloads')) && onMobileData(/** @type {any} */ (navigator).connection);
+    for (const x of wanted) if (!(wait && x.section === 'podcasts')) await keep(x);
     // Pictures kept before their other sizes were listed are kept again, once.
     if (stored('seymour.picturesKept') !== PICTURES_WAY) {
       const all = /** @type {any[]} */ (await library.query('offline.allPictures'));
@@ -181,6 +184,8 @@ export function startKeeping() {
     keepFavorites();
     timer = window.setInterval(() => keepFavorites(), HOUR);
     library.onChange((tables) => { if (tables.includes('Items') || tables.includes('Settings')) later(); });
+    // Back on Wi-Fi, what waited for it.
+    /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => { if (pref('playback.wifiDownloads')) later(); });
   });
   return () => { stop(); clearInterval(timer); clearTimeout(soon); };
 }
