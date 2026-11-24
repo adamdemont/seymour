@@ -42,19 +42,25 @@ export function Toast() {
     const timer = setTimeout(() => { if (note.value?.id === n.id) note.value = null; }, n.undo ? 8000 : 4000);
     return () => clearTimeout(timer);
   }, [n?.id]);
-  // While it shows, it follows sheets opening and closing.
+  // While it shows, it follows sheets opening, closing and going away (a sheet taken off the
+  // page while open never loses its open attribute).
   const [, looked] = useState(0);
+  const shownIn = useRef(/** @type {HTMLDialogElement | null} */ (null));
   useEffect(() => {
     if (!n) return undefined;
-    const watch = new MutationObserver(() => looked((x) => x + 1));
-    watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+    const check = () => { if (topSheet() !== shownIn.current) looked((x) => x + 1); };
+    const watch = new MutationObserver(check);
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    check(); // a sheet that went while this rendered
     return () => watch.disconnect();
   }, [n?.id]);
   const sheet = n ? topSheet() : null;
+  shownIn.current = sheet;
   const box = useMemo(() => (sheet ? document.createElement('div') : null), [sheet]);
   const ready = useRef(false);
   useEffect(() => {
     if (!sheet || !box) return undefined;
+    if (!sheet.isConnected) { looked((x) => x + 1); return undefined; }
     box.className = 'fr-toast-wrap fr-toast-wrap--sheet';
     box.setAttribute('role', 'status');
     box.setAttribute('aria-live', 'polite');
