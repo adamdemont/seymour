@@ -15,6 +15,7 @@ import { urlKey } from '@db/v2/links.js';
 import { postsByThread, threadTitle } from '@core/forum-platform.js';
 import workerUrl from '@workers/fetch.js?worker&url';
 import { library } from './library.js';
+import { pref } from './prefs.js';
 import { noteRequest } from './requests-log.js';
 import { refreshEventDates } from './event-dates.js';
 import { syncOccasions } from './occasions.js';
@@ -48,7 +49,7 @@ export function fetchFeed(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
     calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Source', r); resolve(r); });
-    fetcher().postMessage({ ...job, id, op: 'feed', relay: '', device: library.info?.deviceId ?? '' });
+    fetcher().postMessage({ ...job, id, op: 'feed', relay: '', device: library.info?.deviceId ?? '', timeout: Number(pref('advanced.timeout')) || 30 });
   });
 }
 
@@ -57,7 +58,7 @@ export function fetchPage(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
     calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Page', r); resolve(r); });
-    fetcher().postMessage({ ...job, id, op: 'page', relay: '', device: library.info?.deviceId ?? '' });
+    fetcher().postMessage({ ...job, id, op: 'page', relay: '', device: library.info?.deviceId ?? '', timeout: Number(pref('advanced.timeout')) || 30 });
   });
 }
 
@@ -66,7 +67,7 @@ export function fetchText(job) {
   return new Promise((resolve) => {
     const id = (seq += 1);
     calls.set(id, (/** @type {any} */ r) => { noted(job.url, 'Media', r); resolve(r); });
-    fetcher().postMessage({ ...job, id, op: 'text', relay: '', device: library.info?.deviceId ?? '' });
+    fetcher().postMessage({ ...job, id, op: 'text', relay: '', device: library.info?.deviceId ?? '', timeout: Number(pref('advanced.timeout')) || 30 });
   });
 }
 

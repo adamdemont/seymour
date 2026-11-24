@@ -1926,6 +1926,43 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await context.close();
 });
 
+test('Translate in the reader: with the browser\'s own translator, paragraph by paragraph, then Show the original; the same language says so; without one, no button', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const french = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'fr-1', title: 'La nébuleuse de l’Anneau', publishedAt: NOW - 3600_000,
+    summary: '<p>La nébuleuse est une coquille de gaz.</p><p>On la voit en juin.</p>', language: 'fr-FR' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, french.change]);
+  // No translator in this browser: no button.
+  await context.addInitScript(() => { delete (/** @type {any} */ (window)).Translator; delete (/** @type {any} */ (window)).LanguageDetector; });
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(french.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  assert.equal(await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).count(), 0);
+  // A stand-in for the browser's translator, as Chrome has it.
+  await context.addInitScript(() => {
+    /** @type {any} */ (window).Translator = {
+      availability: async (/** @type {any} */ o) => (o.sourceLanguage === 'fr' && o.targetLanguage === 'en' ? 'available' : 'unavailable'),
+      create: async (/** @type {any} */ o) => ({ translate: async (/** @type {string} */ text) => `[${o.sourceLanguage}→${o.targetLanguage}] ${text}`, destroy() {} }),
+    };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Translated from French on this device.")');
+  assert.deepEqual(await page.locator('.fr-reader__text p').allInnerTexts(), ['[fr→en] La nébuleuse est une coquille de gaz.', '[fr→en] On la voit en juin.']);
+  await page.locator('.fr-reader__note button', { hasText: 'Show the original' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-reader__text p')?.textContent === 'La nébuleuse est une coquille de gaz.');
+  assert.equal(await page.locator('.fr-reader__note:has-text("Translated")').count(), 0);
+  // An English article: already in English.
+  const english = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'en-1', title: 'Rings of gas', publishedAt: NOW - 7200_000,
+    summary: '<p>The nebula is a shell of gas.</p>', language: 'en-US' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [english.change]);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(english.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-toast:has-text("It’s already in English.")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Related at the end of an article: earlier articles of yours that share its title\'s words, opening in the reader; none, nothing shown', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
@@ -2581,6 +2618,27 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await context.close();
 });
 
+test('Undo stays as long as Settings, General says; Advanced has how long to wait for an answer', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.selectOption('#setting-general-undoFor', '5');
+  await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Mark all as read' }).click();
+  const toast = page.locator('.fr-toast', { has: page.locator('button', { hasText: 'Undo' }) });
+  await toast.waitFor();
+  const shown = Date.now();
+  await toast.waitFor({ state: 'detached', timeout: 9000 });
+  const lasted = Date.now() - shown;
+  assert.ok(lasted > 3500 && lasted < 7000, `about five seconds (${lasted} ms)`);
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.selectOption('#setting-advanced-timeout', '60');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'advanced.timeout' && x.value === '60')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Settings, Advanced: Diagnostics says which Seymour, the device, the library, sync and the server, and copies it for a report; the developer log, all or only problems', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
@@ -3043,6 +3101,32 @@ test('YouTube’s details are fetched again within 30 days: a length brought up 
   page.on('request', (/** @type {any} */ r) => { if (r.url().includes('full=1')) asked.push(r.url()); });
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue());
   assert.deepEqual(asked, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('A series in a channel: a video naming its part lists the parts in order, and Watch in order puts the rest in Up next one after another', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Builds', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const put = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => store.storeFetched({ key: ch.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, publishedAt: NOW - ago, kind: 'Video', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: 100 } }, NOW);
+  const vids = await Promise.all([put('shedpart001', 'Building a shed, part 1', 3 * 86_400_000), put('shedpart002', 'Building a Shed (Part 2)', 2 * 86_400_000),
+    put('shedpart003', 'Building a shed, part 3: the roof', 86_400_000), put('telescope01', 'A telescope review', 3600_000)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+  const series = page.locator('.fr-series');
+  await series.locator('h2', { hasText: 'Part 1 of a series of 3' }).waitFor();
+  assert.deepEqual((await series.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), ['Part 1 Building a shed, part 1', 'Part 2 Building a Shed (Part 2)', 'Part 3 Building a shed, part 3: the roof']);
+  await series.locator('button', { hasText: 'Watch the next 2 in order' }).click();
+  await page.waitForSelector('.fr-toast:has-text("The next 2 parts are in Up next, in order")');
+  const queue = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('upnext.list'));
+  assert.deepEqual(queue.map((/** @type {any} */ q) => q.key), [vids[1].key, vids[2].key]);
+  // A video with no part has no series.
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[3].key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('h1#fr-title:has-text("A telescope review")');
+  assert.equal(await page.locator('.fr-series').count(), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });

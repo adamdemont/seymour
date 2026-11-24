@@ -2015,6 +2015,15 @@ export const QUERIES = {
     shape: 'rows',
   },
   // One Up next for everything playable, in your order.
+  // A channel's videos by title, for a series in it (11.5.2; core/series.js).
+  'videos.ofChannel': {
+    sql: `SELECT i.Key AS key, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID) AS queued
+      FROM Items i WHERE i.SourceID = (SELECT ID FROM Sources WHERE Key = ?1) AND i.Section = 'Videos' AND NOT i.InTrash
+      ORDER BY i.PublishedAt DESC LIMIT 500`,
+    tables: ['Items', 'Sources', 'UpNext'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'rows',
+  },
   'upnext.list': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, u.Position AS position, s.Name AS sourceName,
         coalesce(b.ImageURL, s.ImageURL) AS imageUrl, coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
