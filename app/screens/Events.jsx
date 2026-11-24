@@ -10,6 +10,7 @@ import { t } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -81,7 +82,9 @@ function TitleLink({ e }) {
 function EventTable({ rows, now, clashes }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('events.columns'));
-  const shown = COLUMNS.filter(([id]) => cols.includes(id));
+  const shown = orderedCols(cols, COLUMNS);
+  /** @param {string} sort */
+  const sorting = (sort) => ({ asc: f.sort === sort ? f.asc : null, set: (/** @type {boolean} */ asc) => setFilters({ sort, asc }) });
   /** @param {any} e @param {string} id */
   const cell = (e, id) => {
     switch (id) {
@@ -113,13 +116,14 @@ function EventTable({ rows, now, clashes }) {
         <caption class="sy-visually-hidden">{t('frame.section.events')}</caption>
         <thead>
           <tr>
-            <th scope="col" aria-sort={f.sort === 'title' ? (f.asc ? 'ascending' : 'descending') : undefined}>
+            <th scope="col" aria-sort={f.sort === 'title' ? (f.asc ? 'ascending' : 'descending') : undefined} {...colHead({ id: 'title', sort: sorting('title') })}>
               <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === 'title' ? { asc: !f.asc } : { sort: 'title', asc: true })}>
                 {t('frame.events.col.title')}{f.sort === 'title' && <Icon name={f.asc ? 'up' : 'down'} />}
               </button>
             </th>
             {shown.map(([id, sort, up]) => (
-              <th key={id} scope="col" class={id === 'duration' ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}>
+              <th key={id} scope="col" class={id === 'duration' ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}
+                {...colHead({ id, prefKey: 'events.columns', sort: sort ? sorting(sort) : undefined })}>
                 {sort ? (
                   <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === sort ? { asc: !f.asc } : { sort, asc: up })}>
                     {t(`frame.events.col.${id}`)}{f.sort === sort && <Icon name={f.asc ? 'up' : 'down'} />}
@@ -174,11 +178,11 @@ function Agenda({ rows, now, clashes }) {
 /** Which columns the table shows, on this device. */
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('events.columns'));
-  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('events.columns', on ? COLUMNS.map(([c]) => c).filter((c) => c === id || cols.includes(c)) : cols.filter((c) => c !== id));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('events.columns', on ? shownWith(cols, id, COLUMNS.map(([c]) => c)) : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   return (
-    <details class="fr-menu" ref={ref}>
+    <details class="fr-menu" ref={ref} data-columns-menu>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
       <fieldset class="fr-menu__body">
         <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>

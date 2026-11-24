@@ -15,6 +15,7 @@ import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { holdPictures, showPictures } from '../pictures.js';
@@ -282,7 +283,9 @@ const cellWords = (p) => (p.cw && pref('social.cwOpen') !== true ? t('frame.soci
 function PostTable({ rows, now }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('social.columns'));
-  const shown = COLUMNS.filter(([id]) => cols.includes(id));
+  const shown = orderedCols(cols, COLUMNS);
+  /** @param {string} sort */
+  const sorting = (sort) => ({ asc: f.sort === sort ? f.asc : null, set: (/** @type {boolean} */ asc) => setFilters({ sort, asc }) });
   const sortButton = (/** @type {string} */ sort, /** @type {boolean} */ up, /** @type {string} */ words) => (
     <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === sort ? { asc: !f.asc } : { sort, asc: up })}>
       {words}{f.sort === sort && <Icon name={f.asc ? 'up' : 'down'} />}
@@ -317,9 +320,10 @@ function PostTable({ rows, now }) {
         <caption class="sy-visually-hidden">{t('frame.section.social')}</caption>
         <thead>
           <tr>
-            <th scope="col">{t('frame.social.col.post')}</th>
+            <th scope="col" {...colHead({ id: 'post' })}>{t('frame.social.col.post')}</th>
             {shown.map(([id, sort, up]) => (
-              <th key={id} scope="col" class={['boosts', 'likes', 'replies'].includes(id) ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}>
+              <th key={id} scope="col" class={['boosts', 'likes', 'replies'].includes(id) ? 'fr-num' : undefined} aria-sort={sort && f.sort === sort ? (f.asc ? 'ascending' : 'descending') : undefined}
+                {...colHead({ id, prefKey: 'social.columns', sort: sort ? sorting(sort) : undefined })}>
                 {sort ? sortButton(sort, up, t(`frame.social.col.${id}`)) : t(`frame.social.col.${id}`)}
               </th>
             ))}
@@ -433,11 +437,11 @@ function Conversations({ rows, now }) {
 /** Which columns the table shows, on this device. */
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('social.columns'));
-  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('social.columns', on ? COLUMNS.map(([c]) => c).filter((c) => c === id || cols.includes(c)) : cols.filter((c) => c !== id));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('social.columns', on ? shownWith(cols, id, COLUMNS.map(([c]) => c)) : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   return (
-    <details class="fr-menu" ref={ref}>
+    <details class="fr-menu" ref={ref} data-columns-menu>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
       <fieldset class="fr-menu__body">
         <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>

@@ -12,6 +12,7 @@ import { download } from '../reading.js';
 import { useMenuDismiss } from '../ui.jsx';
 import { route, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead } from '../col-menu.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath } from '../journal.js';
@@ -174,7 +175,8 @@ function Table({ rows }) {
   const key = SORTS[sort];
   const sorted = [...rows].sort((a, b) => { const x = key(a); const y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1); });
   const head = (/** @type {string} */ id, /** @type {boolean} */ num = false) => (
-    <th scope="col" class={num ? 'fr-num' : ''} aria-sort={sort === id ? (asc ? 'ascending' : 'descending') : undefined}>
+    <th scope="col" class={num ? 'fr-num' : ''} aria-sort={sort === id ? (asc ? 'ascending' : 'descending') : undefined}
+      {...colHead({ id, sort: { asc: sort === id ? asc : null, set: (up) => { setSort(id); setAsc(up); } } })}>
       <button type="button" class="fr-sort" onClick={() => { if (sort === id) setAsc(!asc); else { setSort(id); setAsc(id === 'title'); } }}>
         {t(`frame.journal.col.${id}`)}{sort === id && <Icon name={asc ? 'up' : 'down'} />}
       </button>

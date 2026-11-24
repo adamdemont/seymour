@@ -18,6 +18,7 @@ import { AddSheet, addOpen } from './Add.jsx';
 import { viewing } from './pictures.js';
 import { rowMenu, picked } from './rows.js';
 import { panelMenu, naming } from './panel-menu.js';
+import { colMenu } from './col-menu.js';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
@@ -129,6 +130,18 @@ function RowsMount() {
   if (!parts) return null;
   const { RowMenu, PickedBar } = parts;
   return <><PickedBar /><RowMenu /></>;
+}
+
+/** A column header's menu, loaded the first time one opens (app/ColumnMenu.jsx; 0.6.4). */
+function ColumnMenuMount() {
+  const [parts, setParts] = useState(/** @type {any} */ (null));
+  const wanted = Boolean(colMenu.value);
+  useEffect(() => {
+    if (wanted && !parts) import('./ColumnMenu.jsx').then((m) => setParts(() => m)).catch((e) => { console.warn('Menu:', e?.message ?? String(e)); colMenu.value = null; });
+  }, [wanted]);
+  if (!parts) return null;
+  const { ColumnMenu } = parts;
+  return <ColumnMenu />;
 }
 
 /** The panel's menus and the name sheet, loaded the first time either is needed (app/PanelMenu.jsx, round 18). */
@@ -315,6 +328,7 @@ export function Frame() {
       <PictureMount />
       <RowsMount />
       <PanelMenuMount />
+      <ColumnMenuMount />
       <PileMount />
       <AddForms />
       <Toast />

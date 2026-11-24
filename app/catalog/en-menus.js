@@ -4,6 +4,14 @@
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
+  'frame.menu.col.title': 'Column {name}',
+  'frame.menu.col.asc': 'Sort ascending',
+  'frame.menu.col.desc': 'Sort descending',
+  'frame.menu.col.left': 'Move left',
+  'frame.menu.col.right': 'Move right',
+  'frame.menu.col.hide': 'Hide this column',
+  'frame.menu.col.hidden': 'Hid the column {name}',
+  'frame.menu.col.choose': 'Choose columns…',
   'frame.menu.title': 'What to do with this',
   'frame.menu.open': 'Open',
   'frame.menu.addTo': 'Add to {section}',
