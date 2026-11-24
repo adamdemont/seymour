@@ -226,7 +226,7 @@ Some duplicates can't merge by key:
 - two devices rename different categories to the same name at the same time
 - the same feed added under two addresses (with and without `www`, say)
 
-When one arrives, the device opens a problem in the Logs tab ([`feed.duplicate` and
+When one arrives, the device opens a problem in Needs attention ([`feed.duplicate` and
 `organize.duplicate-name`](logs.md#the-catalog)) with a **Merge them** button.
 
 - **Merging two categories or tags** moves every item, feed, title, child and tag from one
@@ -478,7 +478,7 @@ merged in as changes: a row deleted since the backup can never be put back under
   it reaches the library and the outbox. Until then it's only hidden, and Undo just
   cancels it. Other actions (marking read, filing) are undone with ordinary new changes.
 - **Problems** (access expired, the cloud full, no connection for a day) open problems in
-  the Logs tab with their fixes ([`sync.*`](logs.md#sync)).
+  Needs attention with their fixes ([`sync.*`](logs.md#sync)).
 
 ## Versions
 
