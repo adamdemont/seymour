@@ -12,6 +12,7 @@ import { useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { ShowDone, DoneMark, doneOf, useFromSaved } from '../favorites.jsx';
@@ -31,7 +32,7 @@ const arrived = (x) => x.arrivedAt;
 const MORE = 300;
 const VIEWS = ['table', 'agenda', 'week', 'month', 'cards', 'year'];
 const CALENDAR_VIEWS = ['week', 'month', 'year'];
-const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', agenda: 'rows', week: 'events', month: 'events', cards: 'cards', year: 'stats' });
+const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', agenda: 'rows', week: 'week', month: 'month', cards: 'cards', year: 'stats' });
 const STATUSES = ['Confirmed', 'Canceled', 'Rescheduled', 'Moved online'];
 /** The table's columns after Title, and which way each sorts first. */
 const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
@@ -212,6 +213,7 @@ function viewNow() {
 
 export function EventsScreen() {
   useFromSaved(setFilters, { upcoming: false });
+  useSourceLink('events', (source) => setFilters({ ...START, upcoming: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';

@@ -14,6 +14,7 @@ import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
+import { useSourceLink } from '../source-link.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { rowOf } from '../rows.js';
@@ -266,6 +267,7 @@ function viewNow() {
 
 export function ForumsScreen() {
   useFromSaved(setFilters, { unread: false, quiet: false });
+  useSourceLink('forums', (source) => setFilters({ ...START, unread: false, quiet: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
@@ -298,7 +300,8 @@ export function ForumsScreen() {
   const shownAll = rows[0]?.shown ?? 0;
   const more = Math.max(0, shownAll - rows.length);
   const narrowed = Boolean(f.q.trim() || f.favorites || f.following || f.mine || f.solved || f.source || f.board);
-  const sub = totals ? [
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [
     f.unread ? t('frame.forums.subUnread', { n: shownAll }) : t('frame.forums.sub', { n: shownAll }),
     totals.following ? t('frame.forums.followingCount', { n: totals.following }) : '',
     totals.mine ? t('frame.forums.mineCount', { n: totals.mine }) : '',

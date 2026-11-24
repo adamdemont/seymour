@@ -97,7 +97,7 @@ export default {
   'frame.imp.land.doneDropped': 'Brought in done, or dropped if they were given up on',
   'frame.imp.land.archived': 'Put away there: they come in dropped (or done, if they were) only if you bring them',
   'frame.imp.land.links': 'Under Added by you, each in its section',
-  'frame.imp.history.opmlOnly': 'An OPML file holds your sources only: read and starred states come in another export (Switching from…, soon).',
+  'frame.imp.history.opmlOnly': 'An OPML file holds your sources only: read and starred states come in another export from the same app (Switching from another app… says which).',
   'frame.imp.history.done': 'Completed tasks come in done',
   'frame.imp.history.repeats': 'Repeats, read back in Seymour’s words',
   'frame.imp.history.subtasks': 'Subtasks under their tasks',

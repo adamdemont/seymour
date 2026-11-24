@@ -158,6 +158,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-head__sub { margin: 4px 0 0; color: var(--muted); }
 .fr-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .fr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px; border-radius: var(--radius-full); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 0.88rem; min-height: 36px; white-space: nowrap; }
+/* A button whose words are long (Saved's Import…) wraps on a phone rather than run out of its card. */
+.fr-btn--wrap { white-space: normal; max-width: 100%; text-align: center; }
 .fr-btn:hover { background: var(--surface-2); }
 .fr-btn--primary:hover { background: var(--accent); filter: brightness(0.94); }
 .fr-btn--danger:hover { background: var(--danger); filter: brightness(0.94); }
@@ -180,6 +182,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-chip.is-warn { color: var(--warn); border-color: var(--warn); }
 .fr-picked { background: var(--accent-soft); border-radius: var(--radius-lg); padding: 6px 10px; }
 .fr-hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
+/* What the keys do, said where there's a keyboard: a touch screen with no mouse has none to press. */
+@media (hover: none) and (pointer: coarse) { .fr-keys-hint { display: none; } }
 .fr-muted { color: var(--muted); }
 .fr-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -492,6 +496,8 @@ button.fr-link { min-height: 24px; }
 
 /* The player (R4): the bar on every screen, the full player, Up next, episodes. */
 .fr-pbar { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--rule); min-height: 60px; }
+/* On a phone, the full player is the bar's screen: the bar would only repeat it in the little room there is. */
+@media (max-width: 599px) { .fr--player .fr-pbar { display: none; } }
 .fr-pbar__line { position: absolute; left: 0; top: -1px; height: 2px; background: var(--accent); }
 .fr-pbar__art { width: 44px; height: 44px; border-radius: var(--radius-md); object-fit: cover; flex: none; background: var(--surface-2); }
 .fr-pbar__art--none { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }

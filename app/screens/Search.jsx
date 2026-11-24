@@ -313,7 +313,7 @@ export function SearchScreen() {
       )}
       {typed.trim() && <TaskFromWords text={typed} />}
       {typed.trim() && <CouldAdd text={typed} />}
-      <p class="fr-hint">{t('frame.search.keys')}</p>
+      <p class="fr-hint fr-keys-hint">{t('frame.search.keys')}</p>
     </div>
   );
 }

@@ -477,7 +477,8 @@ export function ArticlesScreen() {
   );
   // The reading time covers the rows loaded: when there are more, it says it's for these (found November 23: "13 hr" for 1,000+).
   const readingWords = !reading ? '' : more ? t('frame.articles.readingSome', { time: minutesWords(reading), n: rows.length }) : t('frame.articles.reading', { time: minutesWords(reading) });
-  const sub = totals ? [t('frame.articles.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), readingWords].filter(Boolean).join(' · ') : '';
+  // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
+  const sub = totals?.items ? [t('frame.articles.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), readingWords].filter(Boolean).join(' · ') : '';
   return (
     <div class="fr-screen">
       <ArticleStats />
