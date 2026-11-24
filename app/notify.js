@@ -3,7 +3,9 @@
 // system notification while Seymour is open in a browser, which each device allows on its
 // own. Several at once are one notice ("3 new from what you follow") unless you'd rather
 // have each; nothing in quiet hours (the same as event reminders), and what came then
-// arrives as one notice after. Seymour has no server to wake a closed browser.
+// arrives as one notice after. Or, if you'd rather, once a day: a digest at an hour you pick
+// (12.7), what came since in one notice; reminders for events and tasks still come on time.
+// Seymour has no server to wake a closed browser.
 
 import { effect } from '@preact/signals';
 import { t } from '@core/catalog.js';
@@ -41,22 +43,46 @@ export function noticesFor(rows, grouped) {
   }];
 }
 
+/**
+ * The latest time a daily digest was due at this hour, on this device's clock, up to now.
+ * @param {number} hour @param {number} now
+ */
+export function digestSlot(hour, now) {
+  const d = new Date(now);
+  const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour).getTime();
+  return at <= now ? at : new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, hour).getTime();
+}
+
 /** Shows what's new, if anything (every half minute; the tests call it directly). */
-export async function checkNotify() {
+export async function checkNotify(now = Date.now()) {
   if (permission() !== 'granted') return;
-  const now = Date.now();
   const since = Number(pref('notify.since')) || 0;
   if (!since) { await setPref('notify.since', now); return; } // from now on, not what was already here
   if (inQuietHours(pref('events.quietHours'), now)) return; // held: they arrive together after
+  // Once a day: nothing until the hour picked, then what came since, in one notice.
+  const hour = Number(pref('notify.digest'));
+  const daily = pref('notify.digest') !== 'now' && Number.isFinite(hour);
+  if (daily) {
+    const slot = digestSlot(hour, now);
+    if ((Number(pref('notify.digestShown')) || 0) >= slot) return;
+    await setPref('notify.digestShown', now);
+  }
   const rows = /** @type {any[]} */ (await library.query('notify.new', { since }));
   if (!rows.length) return;
   await setPref('notify.since', Math.max(...rows.map((r) => Number(r.arrivedAt) || 0), since));
-  for (const n of noticesFor(rows, pref('notify.group') !== 'each')) {
-    try {
-      const shown = new Notification(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' });
-      shown.onclick = () => { window.focus(); navigate(n.path); shown.close(); };
-    } catch { /* this browser shows them only from a service worker: nothing to do while open */ }
+  if (daily) {
+    show({ title: t('frame.notify.digest', { n: rows.length }), body: rows.slice(0, 3).map((r) => `${r.sourceName ? `${r.sourceName}: ` : ''}${r.title}`).join('\n') + (rows.length > 3 ? `\n${t('frame.notify.more', { n: rows.length - 3, from: new Set(rows.map((r) => r.sourceName)).size })}` : ''), path: '/home', tag: 'new:digest' });
+    return;
   }
+  for (const n of noticesFor(rows, pref('notify.group') !== 'each')) show(n);
+}
+
+/** One notice, opening its screen when tapped. @param {{ title: string, body: string, path: string, tag: string }} n */
+function show(n) {
+  try {
+    const shown = new Notification(n.title, { body: n.body, tag: n.tag, icon: '/icon-192.png' });
+    shown.onclick = () => { window.focus(); navigate(n.path); shown.close(); };
+  } catch { /* this browser shows them only from a service worker: nothing to do while open */ }
 }
 
 /** Checks every half minute while this tab is in charge, and once something new arrives. */
