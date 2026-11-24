@@ -1795,6 +1795,43 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await context.close();
 });
 
+test('Translate in the reader: with the browser\'s own translator, paragraph by paragraph, then Show the original; the same language says so; without one, no button', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const french = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'fr-1', title: 'La nébuleuse de l’Anneau', publishedAt: NOW - 3600_000,
+    summary: '<p>La nébuleuse est une coquille de gaz.</p><p>On la voit en juin.</p>', language: 'fr-FR' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, french.change]);
+  // No translator in this browser: no button.
+  await context.addInitScript(() => { delete (/** @type {any} */ (window)).Translator; delete (/** @type {any} */ (window)).LanguageDetector; });
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(french.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  assert.equal(await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).count(), 0);
+  // A stand-in for the browser's translator, as Chrome has it.
+  await context.addInitScript(() => {
+    /** @type {any} */ (window).Translator = {
+      availability: async (/** @type {any} */ o) => (o.sourceLanguage === 'fr' && o.targetLanguage === 'en' ? 'available' : 'unavailable'),
+      create: async (/** @type {any} */ o) => ({ translate: async (/** @type {string} */ text) => `[${o.sourceLanguage}→${o.targetLanguage}] ${text}`, destroy() {} }),
+    };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Translated from French on this device.")');
+  assert.deepEqual(await page.locator('.fr-reader__text p').allInnerTexts(), ['[fr→en] La nébuleuse est une coquille de gaz.', '[fr→en] On la voit en juin.']);
+  await page.locator('.fr-reader__note button', { hasText: 'Show the original' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-reader__text p')?.textContent === 'La nébuleuse est une coquille de gaz.');
+  assert.equal(await page.locator('.fr-reader__note:has-text("Translated")').count(), 0);
+  // An English article: already in English.
+  const english = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'en-1', title: 'Rings of gas', publishedAt: NOW - 7200_000,
+    summary: '<p>The nebula is a shell of gas.</p>', language: 'en-US' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [english.change]);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(english.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-toast:has-text("It’s already in English.")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Reading settings: Aa in the reader changes the size, width, font and spacing in place; + and − too; kept on this device and in Settings, Reading', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

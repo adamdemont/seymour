@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Translate, on your own device (November 24, 2026)
+
+- **Translate** in the reader and on a social post's page puts the words in your device's
+  language, paragraph by paragraph, then Show the original puts them back. It uses the
+  browser's own translator, on the device: nothing is sent to Seymour or anyone else.
+  Chrome and Edge on a computer have one; elsewhere there's no Translate button.
+
 ## Listen's voice and speed, and the player's manners (November 23, 2026)
 
 - **Choose Listen's voice and speed** in Settings, Reading, from the voices your browser
