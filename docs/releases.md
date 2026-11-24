@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Summarize a thread's new replies (November 24, 2026)
+
+- **Summarize the new replies** on a thread with three or more: a few points by your
+  browser's own summarizer, on the device, with the replies all still below. Chrome on a
+  computer has one; the first time, it asks before downloading it (a few gigabytes).
+  Elsewhere there's no button.
+
 ## Keys for the players, more for the reader (November 24, 2026)
 
 - **The players answer YouTube's keys.** On the full player and a video's page: space or k

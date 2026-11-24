@@ -3278,11 +3278,26 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
       { id: 104, type: 'comment', author: 'sam', text: '<p>Does it do keep-alive?</p>', created_at_i: now - 2000, children: [] },
     ] }) }));
   await followForumFromAdd(page, served.origin + '/__forum/latest.rss');
+  // A stand-in for the browser's own summarizer, as Chrome has it (8.2.2).
+  await page.evaluate(() => {
+    /** @type {any} */ (window).Summarizer = {
+      availability: async () => 'available',
+      create: async (/** @type {any} */ o) => ({ summarize: async (/** @type {string} */ text) => { /** @type {any} */ (window).summarized = { text, o }; return '* Most say a UPS is worth it\n* Runtime matters more than brand'; }, destroy() {} }),
+    };
+  });
   await page.locator('.fr-forums-table a', { hasText: 'Is a UPS worth it?' }).click();
   // Read whole from the forum: the first post and its 12 replies, every one new.
   await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post').length === 13);
   assert.match(await page.locator('.fr-post').first().innerText(), /member2[\s\S]*OP[\s\S]*Is a UPS worth it for a small home server\?/);
   await page.waitForSelector('.fr-thread__newline:has-text("New replies start here")');
+  // Summarize the new replies, on the device: a few points, the replies all still below.
+  await page.locator('.fr-thread__summarize button', { hasText: 'Summarize the 12 new replies' }).click();
+  await page.waitForSelector('.fr-thread__summary h2:has-text("The 12 new replies, in short")');
+  assert.deepEqual(await page.locator('.fr-thread__summary li').allInnerTexts(), ['Most say a UPS is worth it', 'Runtime matters more than brand']);
+  const asked = await page.evaluate(() => /** @type {any} */ (window).summarized);
+  assert.equal(asked.o.type, 'key-points');
+  assert.match(asked.text, /^replier1: /m, 'each reply with who wrote it');
+  assert.doesNotMatch(asked.text, /<p>/, 'words, not markup');
   await page.waitForSelector('.fr-thread__solution:has-text("Accepted answer · replier6") a:has-text("Jump to solution")');
   await page.waitForSelector('#post-2003 .fr-post__inreply:has-text("In reply to replier2")');
   await page.waitForSelector('#post-2005 details summary:has-text("Quote")');
@@ -3305,14 +3320,28 @@ test('A thread\'s page: the whole conversation from Discourse, OP marked, an acc
   await page.waitForSelector('.fr-thread__readbar:has-text("12 replies you’ve read")');
   await page.waitForSelector('.fr-thread__newline:has-text("New replies start here")');
   await page.waitForFunction(() => document.querySelectorAll('.fr-thread .fr-post.is-new').length === 2);
+  assert.equal(await page.locator('.fr-thread__summarize').count(), 0, 'two new replies are quick to read');
+  // A summarizer still to download: asked first, then its progress, then the points.
+  await page.evaluate(() => {
+    const S = /** @type {any} */ (window).Summarizer;
+    S.availability = async () => 'downloadable';
+    const make = S.create;
+    S.create = async (/** @type {any} */ o) => { const t = new EventTarget(); o.monitor?.(t); const e = new Event('downloadprogress'); /** @type {any} */ (e).loaded = 0.5; t.dispatchEvent(e); return make(o); };
+  });
   await page.waitForSelector('.fr-reader__byline:has-text("14 replies · 2 new")');
   await page.locator('.fr-thread__readbar').click();
   await page.waitForSelector('#post-2001');
+  await page.evaluate(() => { /** @type {any} */ (window).summarized = null; });
   // Hacker News: replies that answer one another nest, and a branch folds.
   await page.locator('a[href="/forums"]').first().click();
   await followForumFromAdd(page, served.origin + '/__hn.rss');
   await page.locator('.fr-forums-table a', { hasText: 'A tiny web server in C' }).click();
   await page.waitForSelector('#post-103');
+  await page.locator('.fr-thread__summarize button', { hasText: 'Summarize the 3 new replies' }).click();
+  await page.waitForSelector('.fr-thread__summarize:has-text("first it has to download its summarizer")');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).summarized), null, 'nothing downloaded until you say so');
+  await page.locator('.fr-thread__summarize button', { hasText: 'Download it and summarize' }).click();
+  await page.waitForSelector('.fr-thread__summary li:has-text("Runtime matters more than brand")');
   assert.match(await page.locator('#post-103').getAttribute('style') ?? '', /margin-inline-start: 18px/);
   assert.match(await page.locator('#post-103').innerText(), /ada[\s\S]*OP/);
   await page.locator('#post-102 button', { hasText: 'Fold this branch' }).click();
