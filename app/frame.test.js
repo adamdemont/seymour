@@ -7112,6 +7112,38 @@ test('Category suggestions (0.21): a source not filed yet is offered the categor
   await context.close();
 });
 
+test('Topic feeds (6.11): a few words followed across world news, as the feed GDELT makes, arriving in Articles like any blog\'s', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  /** @type {string[]} */ const asked = [];
+  const rss = (/** @type {number} */ n) => `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>GDELT DOC API</title><link>https://gdeltproject.org/</link><description>Search results</description>${
+    Array.from({ length: n }, (_, i) => `<item><title>Webb sees a new galaxy ${i + 1}</title><link>https://news${i}.example/webb-${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><guid>https://news${i}.example/webb-${i}</guid></item>`).join('')}</channel></rss>`;
+  await context.route('https://api.gdeltproject.org/api/v2/doc/doc?**', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    asked.push(u.searchParams.get('query') ?? '');
+    return route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' }, body: rss(u.searchParams.get('query')?.startsWith('nothing') ? 0 : 3) });
+  });
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a topic across world news' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Follow a topic across world news")');
+  const words = page.locator('dialog[open] input[type="search"]');
+  // Words no news uses: it says so, and nothing is followed.
+  await words.fill('nothing like this');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("No news this week uses those words")');
+  await words.fill('"James Webb"  telescope');
+  await page.locator('dialog[open] button', { hasText: 'Follow' }).click();
+  await page.locator('dialog[open] .fr-sheet__lead', { hasText: 'telescope” in Articles.' }).waitFor({ timeout: 10_000 }).catch(async (e) => { console.log('DIALOG', await page.locator('dialog[open]').innerText()); throw e; });
+  assert.equal(await page.locator('dialog[open] .fr-sheet__lead').innerText(), 'Following “"James Webb" telescope” in Articles.');
+  assert.equal(asked.at(-1), '"James Webb" telescope sourcelang:eng', 'in English unless asked');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.fr-art-table, .fr-art-rows');
+  await page.waitForSelector(':text("Webb sees a new galaxy 1")');
+  const sources = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sources')));
+  assert.ok(sources.some((x) => x.name === '"James Webb" telescope'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');

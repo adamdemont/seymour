@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Topic feeds (November 24, 2026)
+
+- **Follow a topic across world news** (Add, in Articles): a few words, and the newest
+  articles from news sites everywhere that use them arrive in Articles like any blog's,
+  as the GDELT Project finds them. Quotes, OR and -word work; English-language news
+  unless you ask for every language.
+
 ## Public holidays (November 24, 2026)
 
 - **Public holidays in Events** (Settings, Sections, Events: public holidays): the United

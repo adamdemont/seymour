@@ -1388,8 +1388,8 @@
   {
     "id": "6.11",
     "name": "Topic feeds",
-    "description": "A keyword followed across world news, from GDELT",
-    "release": "Later",
+    "description": "Follow a topic across world news (Add for Articles): a few words, with quotes, OR and -word, become a source whose articles are the newest from news sites everywhere that use them, as GDELT's DOC API finds them; English-language news unless you ask for every language",
+    "release": "v1",
     "group": true
   },
   {
