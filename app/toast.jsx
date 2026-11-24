@@ -6,9 +6,10 @@
 
 import { render } from 'preact';
 import { signal } from '@preact/signals';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
+import { pref } from './prefs.js';
 
 /** @typedef {{ text: string, undo?: () => unknown, label?: string, id: number }} Note */
 
@@ -39,7 +40,8 @@ export function Toast() {
   const n = note.value;
   useEffect(() => {
     if (!n) return undefined;
-    const timer = setTimeout(() => { if (note.value?.id === n.id) note.value = null; }, n.undo ? 8000 : 4000);
+    // Undo stays as long as Settings, General says (0.1.2); a plain note, four seconds.
+    const timer = setTimeout(() => { if (note.value?.id === n.id) note.value = null; }, n.undo ? (Number(pref('general.undoFor')) || 8) * 1000 : 4000);
     return () => clearTimeout(timer);
   }, [n?.id]);
   // While it shows, it follows sheets opening, closing and going away (a sheet taken off the
@@ -58,7 +60,9 @@ export function Toast() {
   shownIn.current = sheet;
   const box = useMemo(() => (sheet ? document.createElement('div') : null), [sheet]);
   const ready = useRef(false);
-  useEffect(() => {
+  // In step with the render (layout effects), so the note never shows in two places at once
+  // while a sheet closes: a plain effect waits a frame to take the old one away.
+  useLayoutEffect(() => {
     if (!sheet || !box) return undefined;
     if (!sheet.isConnected) { looked((x) => x + 1); return undefined; }
     box.className = 'fr-toast-wrap fr-toast-wrap--sheet';
@@ -70,7 +74,7 @@ export function Toast() {
     const frame = requestAnimationFrame(() => { ready.current = true; if (note.value) render(<Line n={note.value} />, box); });
     return () => { cancelAnimationFrame(frame); render(null, box); box.remove(); };
   }, [box]);
-  useEffect(() => { if (box && ready.current) render(n ? <Line n={n} /> : null, box); });
+  useLayoutEffect(() => { if (box && ready.current) render(n ? <Line n={n} /> : null, box); });
   return (
     <div class="fr-toast-wrap" role="status" aria-live="polite">
       {n && !sheet && <Line n={n} />}

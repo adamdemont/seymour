@@ -19,6 +19,8 @@ import { StorageCard } from '../StorageCard.jsx';
 import { SyncSettings } from '../SyncSettings.jsx';
 import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
+import { RequestsLog } from '../RequestsLog.jsx';
+import { SettingsHistory } from '../SettingsHistory.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
 import { SHORTCUTS, LIST_KEYS, READER_KEYS, PICTURE_KEYS } from '../Help.jsx';
 import { voiceFor } from '../reading.js';
@@ -187,11 +189,13 @@ function SettingsScreenHere() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <SocialAccounts /> : group === 'advanced' ? <DiagnosticsMount /> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <SocialAccounts /> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <StorageCard /> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}
         {group === 'notifications' && <NotifyCard />}
+        {group === 'privacy' && <RequestsLog />}
         {group === 'privacy' && <PrivacyClear />}
+        {group === 'advanced' && <SettingsHistory />}
       </>
     );
   }

@@ -16,6 +16,8 @@ import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
+import { TaskStats, taskStatsOpen } from '../TaskStats.jsx';
+import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, snoozeChanges, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
@@ -328,7 +330,12 @@ export function TasksScreen() {
   return (
     <div class="fr-screen fr-tasks">
       <ScreenHead title={t('frame.section.tasks')} sub={sub}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>} />
+        actions={<>
+          <button type="button" class="fr-iconbtn" aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" /></button>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
+        </>} />
+      <TaskStats />
+      <TimerPill />
       <NewTask at={at} />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">

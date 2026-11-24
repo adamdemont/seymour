@@ -13,6 +13,7 @@ import { library, useQuery } from '../library.js';
 import { route, href, navigate } from '../router.js';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
+import { TimerButton } from '../TaskTimer.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, snoozeChanges, PRIORITIES, STATUSES } from '../tasks.js';
@@ -170,6 +171,7 @@ export function TaskScreen() {
         <button type="button" class={`fr-btn ${isDone(x) ? '' : 'fr-btn--primary'}`} aria-pressed={isDone(x)} onClick={() => toggleDone(x)}>
           <Icon name="check" />{isDone(x) ? t('frame.tasks.completedButton') : t('frame.tasks.completeButton')}
         </button>
+        {!isDone(x) && <TimerButton task={{ key: x.key, title: x.title }} />}
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favorite)} onClick={() => library.change(store.favoriteTask(x.key, !x.favorite, Date.now()))}>
           <Icon name="saved" />{t('frame.reader.favorite')}
         </button>
@@ -280,7 +282,7 @@ export function TaskScreen() {
         <ul class="fr-hint">
           {events.map((e, i) => {
             const d = parse(e.detail);
-            return <li key={i}><time dateTime={new Date(e.at).toISOString()} title={exact(e.at)}>{when(e.at)}</time>{` · ${t(`frame.tasks.event.${e.kind}`, { on: d?.on ?? '', due: d?.due ? dueWords({ dueAt: d.due }, at) : t('frame.tasks.noDue') })}`}</li>;
+            return <li key={i}><time dateTime={new Date(e.at).toISOString()} title={exact(e.at)}>{when(e.at)}</time>{` · ${t(`frame.tasks.event.${e.kind}`, { on: d?.on ?? '', due: d?.due ? dueWords({ dueAt: d.due }, at) : t('frame.tasks.noDue'), time: d?.minutes ? minutesWords(d.minutes) : '' })}`}</li>;
           })}
         </ul>
       </details>

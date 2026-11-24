@@ -21,6 +21,8 @@ import { say } from '../toast.jsx';
 import { ArticleMoments } from '../ArticleMoments.jsx';
 import { AddTaskButton, addTaskFrom } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
+import { TranslateButton } from '../TranslateButton.jsx';
+import { canTranslate, languageName } from '../translate.js';
 import { exportArticle, download, fileName, speak } from '../reading.js';
 import { AaPanel } from '../ReadingLook.jsx';
 import { stepSize } from '../reading-look.js';
@@ -143,6 +145,11 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const [focusNote, setFocusNote] = useState(/** @type {string | null} */ (null));
   const [listening, setListening] = useState(false);
   const [aa, setAa] = useState(false); // the Aa panel, open
+  // Translate (0.14.5): the language it was translated from, while it shows so; a new
+  // version of the text puts the original back.
+  const [translatedAs, setTranslated] = useState(/** @type {{ from: string, html: string | null, key: string } | null} */ (null));
+  const [version, setVersion] = useState(0);
+  const untranslate = () => { setTranslated(null); setVersion((v) => v + 1); };
   const stopListening = useRef(/** @type {(() => void) | null} */ (null));
   const textRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const exportMenu = useRef(/** @type {HTMLDetailsElement | null} */ (null));
@@ -263,6 +270,9 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   const feedText = a.content ?? a.summary;
   const original = a.fullTextChoice === 'Summary' || !a.fullContent;
   const html = original ? feedText : a.fullContent;
+  // A translation holds for the words it was made from: the whole article arriving, or the
+  // next article, shows the original.
+  const translated = translatedAs && translatedAs.key === a.key && translatedAs.html === html ? translatedAs.from : null;
   const words = a.words ?? wordsIn(html);
   const m = readMinutes(words);
   const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
@@ -285,6 +295,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
           <button type="button" class="fr-btn fr-btn--quiet" onClick={unread}><Icon name="unread" /><span class="fr-reader__label">{t('frame.reader.unread')}</span></button>
           <AddTaskButton item={{ key: a.key, title: a.title, section: 'articles', words }} short />
           <WriteAboutButton item={{ key: a.key, title: a.title }} within={() => textRef.current} short />
+          {canTranslate() && html && <TranslateButton language={a.language} text={() => textRef.current} translated={translated} done={(from) => setTranslated({ from, html, key: a.key })} original={untranslate} />}
           {canSpeak && <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={listening} onClick={listen}><Icon name="speaker" /><span class="fr-reader__label">{listening ? t('frame.reader.stop') : t('frame.reader.listen')}</span></button>}
           {a.url && <a class="fr-btn fr-btn--quiet" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" /><span class="fr-reader__label">{t('frame.reader.open')}</span></a>}
         </div>
@@ -307,7 +318,13 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
       </header>
       {a.paywalled ? <p class="fr-reader__note">{t('frame.reader.paywall')}</p> : null}
       {fetching && <p class="fr-reader__note" role="status">{t('frame.reader.fetching')}</p>}
-      <Body key={a.key} a={a} html={html} onDepth={onDepth} scroller={scroller} textRef={textRef} />
+      {translated && (
+        <p class="fr-reader__note" role="status">
+          {t('frame.reader.translated', { language: languageName(translated) })}
+          <button type="button" class="fr-link" onClick={untranslate}>{t('frame.reader.untranslate')}</button>
+        </p>
+      )}
+      <Body key={`${a.key}:${version}`} a={a} html={html} onDepth={onDepth} scroller={scroller} textRef={textRef} />
       {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}
       <div class="fr-reader__foot">
         {failed && <p class="fr-reader__note" role="status">{t('frame.reader.failed')}</p>}

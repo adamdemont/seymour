@@ -445,6 +445,27 @@ before(async () => {
 after(async () => { await browser?.close(); await served?.close(); });
 
 /** A fresh browser profile (its own storage, so its own library) at a frame address. */
+/**
+ * Playwright's Firefox: a page load that hangs under the tests' routing now and then (the
+ * reason Firefox runs weekly, not on every change) gets one more try; and since its network
+ * seldom goes quiet while screens load in the background, "networkidle" waits for load
+ * there. Chromium is untouched.
+ * @param {any} page
+ */
+function steady(page) {
+  for (const name of /** @type {const} */ (['goto', 'reload'])) {
+    const real = page[name].bind(page);
+    const settle = (/** @type {any} */ o) => ({ ...o, waitUntil: o?.waitUntil === 'networkidle' ? 'load' : o?.waitUntil, timeout: o?.timeout ?? 20_000 });
+    page[name] = async (/** @type {any[]} */ ...args) => {
+      const call = () => (name === 'goto' ? real(args[0], settle(args[1])) : real(settle(args[0])));
+      try { return await call(); } catch (e) {
+        if (!/Timeout/i.test(String(/** @type {any} */ (e)?.message))) throw e;
+        return call();
+      }
+    };
+  }
+}
+
 async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
@@ -460,9 +481,16 @@ async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', b
   const said = /** @type {string[]} */ ([]); // warnings too, to say why when the library doesn't open
   page.on('console', (/** @type {any} */ m) => { if (m.type() === 'error') errors.push(m.text()); if (m.type() === 'error' || m.type() === 'warning') said.push(m.text()); });
   page.on('pageerror', (/** @type {any} */ e) => { errors.push(String(e)); said.push(String(e)); });
+  if (ENGINE === 'firefox') steady(page);
   // Firefox's network seldom goes quiet for long while screens load in the background; the library opening is what matters.
   await page.goto(served.origin + path, { waitUntil: ENGINE === 'chromium' ? 'networkidle' : 'load' });
-  await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 }).catch((/** @type {any} */ e) => {
+  const opened = () => page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
+  await opened().catch(async (/** @type {any} */ first) => {
+    // Playwright's Firefox now and then leaves a load hanging under the tests' routing: once more.
+    if (ENGINE !== 'firefox') throw first;
+    await page.reload();
+    await opened();
+  }).catch((/** @type {any} */ e) => {
     throw new Error(`The library didn't open in ${ENGINE}: ${said.slice(0, 5).join(' | ') || 'nothing logged'}`, { cause: e });
   });
   return { page, context, outside, errors };
@@ -562,6 +590,7 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
   await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
+  await page.waitForSelector('.fr-panel .fr-entry--source .fr-health--bad');
   assert.equal(await page.locator('.fr-panel .fr-entry--source .fr-health--bad').count(), 1);
   // Reading an item takes it off every count.
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.markRead(seed.keys.a1, NOW));
@@ -1927,7 +1956,12 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   await page.keyboard.press('Enter');
   await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => JSON.parse(r.rules).skip?.[0] === 'note 2'), notes.key);
   await page.locator('button', { hasText: 'Show all its posts' }).click();
-  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “note 2” · Field Notes Weekly")');
+  // Now and then on CI this line never shows (not seen here): say what the list held instead.
+  await page.waitForSelector('.fr-art-folded:has-text("Hidden: mentions “note 2” · Field Notes Weekly")').catch(async (e) => {
+    const seen = await page.evaluate(() => ({ path: location.pathname, list: document.querySelector('.fr-art-table, .fr-art-rows, .fr-main')?.textContent?.replace(/\s+/g, ' ').slice(0, 600) }));
+    const rows = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => ({ name: r.name, rules: r.rules })), notes.key);
+    throw new Error(`${e.message}\nThe page: ${JSON.stringify(seen)}\nThe source: ${JSON.stringify(rows)}`);
+  });
   assert.equal(await page.locator('.fr-art-table tbody th a').count(), 2);
   // Unfollow, from its page; Undo brings it back.
   await page.goto(served.origin + `/articles/source/${encodeURIComponent(notes.key)}`, { waitUntil: 'networkidle' });
@@ -1936,6 +1970,43 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   assert.equal(new URL(page.url()).pathname, '/articles');
   await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
   await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('source.page', { key: k }).then((r) => r.trashedAt === null), notes.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Translate in the reader: with the browser\'s own translator, paragraph by paragraph, then Show the original; the same language says so; without one, no button', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  const seed = await seedChanges();
+  const french = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'fr-1', title: 'La nébuleuse de l’Anneau', publishedAt: NOW - 3600_000,
+    summary: '<p>La nébuleuse est une coquille de gaz.</p><p>On la voit en juin.</p>', language: 'fr-FR' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, french.change]);
+  // No translator in this browser: no button.
+  await context.addInitScript(() => { delete (/** @type {any} */ (window)).Translator; delete (/** @type {any} */ (window)).LanguageDetector; });
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(french.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  assert.equal(await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).count(), 0);
+  // A stand-in for the browser's translator, as Chrome has it.
+  await context.addInitScript(() => {
+    /** @type {any} */ (window).Translator = {
+      availability: async (/** @type {any} */ o) => (o.sourceLanguage === 'fr' && o.targetLanguage === 'en' ? 'available' : 'unavailable'),
+      create: async (/** @type {any} */ o) => ({ translate: async (/** @type {string} */ text) => `[${o.sourceLanguage}→${o.targetLanguage}] ${text}`, destroy() {} }),
+    };
+  });
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-reader__text');
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-reader__note:has-text("Translated from French on this device.")');
+  assert.deepEqual(await page.locator('.fr-reader__text p').allInnerTexts(), ['[fr→en] La nébuleuse est une coquille de gaz.', '[fr→en] On la voit en juin.']);
+  await page.locator('.fr-reader__note button', { hasText: 'Show the original' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-reader__text p')?.textContent === 'La nébuleuse est une coquille de gaz.');
+  assert.equal(await page.locator('.fr-reader__note:has-text("Translated")').count(), 0);
+  // An English article: already in English.
+  const english = await store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: 'en-1', title: 'Rings of gas', publishedAt: NOW - 7200_000,
+    summary: '<p>The nebula is a shell of gas.</p>', language: 'en-US' }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [english.change]);
+  await page.goto(served.origin + `/articles/item/${encodeURIComponent(english.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('.fr-reader__tools button', { hasText: 'Translate' }).click();
+  await page.waitForSelector('.fr-toast:has-text("It’s already in English.")');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -2430,6 +2501,90 @@ test('Paper and Sepia, each also with more contrast, pass the color checks on a 
   }
 });
 
+test('The requests log: off until you turn it on; then each request that leaves, what for, where (no query, keys hidden) and how it went; Clear the log', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const count = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('privacy.requests', {}).then((/** @type {any[]} */ r) => r.length));
+  // Off: a check of every source leaves nothing noted.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.waitForTimeout(1500);
+  assert.equal(await count(), 0);
+  assert.equal(await page.locator('section[aria-labelledby="group-requests"]').count(), 0, 'nothing shown while off and empty');
+  // On: the sources' checks, and the page's own requests, with the address cleaned.
+  await page.locator('.fr-setrow', { hasText: 'Keep a log of what leaves this device' }).locator('input').check();
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+  await page.evaluate(() => fetch('/api/fetch?url=' + encodeURIComponent('https://example.org/feed/0123456789abcdef0123?token=secret'), { method: 'HEAD' }).catch(() => null));
+  await page.locator('section[aria-labelledby="group-requests"] tbody tr').first().waitFor();
+  await page.waitForSelector('section[aria-labelledby="group-requests"] td:has-text("Checking a source")');
+  const looked = page.locator('section[aria-labelledby="group-requests"] tbody tr', { hasText: 'example.org' });
+  await looked.waitFor();
+  assert.match(await looked.innerText(), /A page or picture[\s\S]*through Seymour’s relay[\s\S]*example\.org\/feed\/•••/);
+  assert.doesNotMatch(await page.locator('section[aria-labelledby="group-requests"]').innerText(), /secret|token/);
+  // Clear the log.
+  await page.locator('section[aria-labelledby="group-requests"] button', { hasText: 'Clear the log' }).click();
+  await page.waitForSelector('section[aria-labelledby="group-requests"]:has-text("Nothing yet.")');
+  assert.equal(await count(), 0);
+  // Off again: nothing more noted.
+  await page.locator('.fr-setrow', { hasText: 'Keep a log of what leaves this device' }).locator('input').uncheck();
+  await page.evaluate(() => fetch('/api/config').catch(() => null));
+  await page.waitForTimeout(800);
+  assert.equal(await count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Settings\' housekeeping: history cleared by kind with Undo (searches, how far you read, where you were); Recent changes with Undo; a settings file saved and brought in', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  const seed = await seedChanges();
+  await page.evaluate(async ([c, a1]) => {
+    const s = /** @type {any} */ (window).seymour;
+    await s.library.change(c);
+    await s.library.change([{ o: 'set', t: 'Items', k: a1, v: { Progress: 420, ProgressAt: Date.now() } }]);
+    await s.setPref('search.recent', ['owls', 'ring nebula']);
+  }, [seed.changes, seed.keys.a1]);
+  const row = (/** @type {string} */ label) => page.locator('.fr-setrow', { has: page.locator('.fr-setrow__label', { hasText: label }) });
+  await row('Recent searches').locator('.fr-setrow__help', { hasText: '2 kept on this device' }).waitFor();
+  await row('How far you’ve read').locator('.fr-setrow__help', { hasText: 'One article reopens where you stopped' }).waitFor();
+  assert.equal(await row('Where you were in episodes and videos').locator('button').isDisabled(), true, 'nothing to clear');
+  // How far you read: forgotten, the article still unread; Undo puts it back.
+  await row('How far you’ve read').locator('button', { hasText: 'Clear' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Forgot how far you’d read in one article")');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('privacy.progress', { sections: ['Articles'] }).then((/** @type {any[]} */ r) => r.length === 0));
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('privacy.progress', { sections: ['Articles'] }).then((/** @type {any[]} */ r) => r.length === 1 && r[0].progress === 420));
+  // Recent searches: cleared.
+  await row('Recent searches').locator('button', { hasText: 'Clear' }).click();
+  await row('Recent searches').locator('.fr-setrow__help', { hasText: 'None kept on this device.' }).waitFor();
+  // Recent changes: a theme changed, then put back from Advanced.
+  await page.goto(served.origin + '/settings/appearance', { waitUntil: 'networkidle' });
+  await page.selectOption('#setting-appearance-theme', 'light');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'daylight');
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  const change = page.locator('.fr-history li', { hasText: 'Theme' });
+  await change.waitFor();
+  assert.match(await change.innerText(), /From This device’s to Light/);
+  await change.locator('button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme !== 'daylight');
+  await page.waitForSelector('.fr-toast:has-text("Put Theme back")');
+  // A settings file: saved with what's changed, then one brought in (a key Seymour doesn't know, and a value a setting doesn't take, left out).
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('reading.justify', true));
+  const saving = page.waitForEvent('download');
+  await page.locator('button', { hasText: 'Save a settings file' }).click();
+  const saved = JSON.parse(readFileSync(await (await saving).path(), 'utf8'));
+  assert.equal(saved.format, 'seymour-settings');
+  assert.equal(saved.settings['reading.justify'], true);
+  const bringing = page.waitForEvent('filechooser');
+  await page.locator('button', { hasText: 'Bring in a settings file…' }).click();
+  await (await bringing).setFiles({ name: 'mine.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ format: 'seymour-settings', version: 1,
+    settings: { 'reading.justify': false, 'playback.speed': 1.5, 'no.such.setting': 1, 'playback.back': 999 } })) });
+  await page.waitForSelector('.fr-toast:has-text("Brought in 2 settings")');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'playback.speed' && x.value === '1.5')));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Accent and density: chosen in Settings, Appearance, the accent toned for each theme passes the color checks, and density moves the rows closer or apart', { skip: skip || ENGINE !== 'chromium', timeout: 240_000 }, async () => {
   const seed = await seedChanges();
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, bypassCSP: true, serviceWorkers: 'block' });
@@ -2467,6 +2622,27 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.density', 'roomy'));
   await page.waitForFunction(() => document.documentElement.dataset.density === 'roomy');
   assert.equal(await cell(), 14);
+  await context.close();
+});
+
+test('Undo stays as long as Settings, General says; Advanced has how long to wait for an answer', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/general');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.selectOption('#setting-general-undoFor', '5');
+  await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Mark all as read' }).click();
+  const toast = page.locator('.fr-toast', { has: page.locator('button', { hasText: 'Undo' }) });
+  await toast.waitFor();
+  const shown = Date.now();
+  await toast.waitFor({ state: 'detached', timeout: 9000 });
+  const lasted = Date.now() - shown;
+  assert.ok(lasted > 3500 && lasted < 7000, `about five seconds (${lasted} ms)`);
+  await context.route('**/api/health', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' }));
+  await page.evaluate(() => { history.pushState(null, '', '/settings/advanced'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.selectOption('#setting-advanced-timeout', '60');
+  await until(page, () => /** @type {any} */ (window).seymour.library.query('settings.all').then((/** @type {any[]} */ r) => r.some((x) => x.key === 'advanced.timeout' && x.value === '60')));
+  assert.deepEqual(errors, []);
   await context.close();
 });
 
@@ -2759,6 +2935,37 @@ test('Keys in the players and the reader: space or k, j and l, ← and →, < an
   await context.close();
 });
 
+test('Clip a moment in the full player: from 30 seconds back to where you are, changeable, as a link to that stretch of the audio; a backward clip is refused', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'clip1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.locator('.fr-pbar__text').click();
+  await page.waitForSelector('.fr-player__controls');
+  await page.evaluate(() => { const a = /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()); a.pause(); a.currentTime = 20; });
+  await page.waitForFunction(() => document.querySelector('.fr-player__times span')?.textContent === '0:20');
+  await page.locator('button', { hasText: 'Clip' }).click();
+  const clip = page.locator('.fr-clip');
+  assert.equal(await clip.locator('input').nth(0).inputValue(), '0:00');
+  assert.equal(await clip.locator('input').nth(1).inputValue(), '0:20');
+  await clip.locator('input').nth(0).fill('0:05');
+  await clip.locator('button', { hasText: /Copy the link|Share…/ }).click();
+  if (await page.evaluate(() => typeof navigator.share !== 'function')) {
+    await page.waitForSelector('.fr-toast:has-text("Copied the clip’s link")');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(copied, `“Owls and questions” from The Quiet Hour, 0:05 to 0:20: ${new URL('/__audio/30', page.url()).href}#t=5,20`);
+  }
+  // Backward: refused.
+  await clip.locator('input').nth(0).fill('0:25');
+  await clip.locator('[role="alert"]').waitFor();
+  assert.equal(await clip.locator('button', { hasText: 'Play the clip' }).isDisabled(), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The full player: chapters to jump between, a transcript that follows along and is kept for search, bookmarks, the sleep timer, and a show that skips its intro', { skip: notIn('firefox', 'audio doesn’t play in headless Firefox'), timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/podcasts');
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
@@ -2932,6 +3139,32 @@ test('YouTube’s details are fetched again within 30 days: a length brought up 
   page.on('request', (/** @type {any} */ r) => { if (r.url().includes('full=1')) asked.push(r.url()); });
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue());
   assert.deepEqual(asked, []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('A series in a channel: a video naming its part lists the parts in order, and Watch in order puts the rest in Up next one after another', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/videos');
+  await page.route('https://www.youtube-nocookie.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'text/html', body: FAKE_EMBED }));
+  await page.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Builds', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const put = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => store.storeFetched({ key: ch.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, publishedAt: NOW - ago, kind: 'Video', details: { Platform: 'YouTube', VideoID: id, DurationSeconds: 100 } }, NOW);
+  const vids = await Promise.all([put('shedpart001', 'Building a shed, part 1', 3 * 86_400_000), put('shedpart002', 'Building a Shed (Part 2)', 2 * 86_400_000),
+    put('shedpart003', 'Building a shed, part 3: the roof', 86_400_000), put('telescope01', 'A telescope review', 3600_000)]);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[0].key)}`, { waitUntil: 'networkidle' });
+  const series = page.locator('.fr-series');
+  await series.locator('h2', { hasText: 'Part 1 of a series of 3' }).waitFor();
+  assert.deepEqual((await series.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ')), ['Part 1 Building a shed, part 1', 'Part 2 Building a Shed (Part 2)', 'Part 3 Building a shed, part 3: the roof']);
+  await series.locator('button', { hasText: 'Watch the next 2 in order' }).click();
+  await page.waitForSelector('.fr-toast:has-text("The next 2 parts are in Up next, in order")');
+  const queue = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('upnext.list'));
+  assert.deepEqual(queue.map((/** @type {any} */ q) => q.key), [vids[1].key, vids[2].key]);
+  // A video with no part has no series.
+  await page.goto(served.origin + `/videos/item/${encodeURIComponent(vids[3].key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('h1#fr-title:has-text("A telescope review")');
+  assert.equal(await page.locator('.fr-series').count(), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -4062,6 +4295,40 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, '/settings/sections');
   await page.waitForSelector('.fr-setrow:has-text("Social: the count beside it")');
   assert.equal(await page.locator('.fr-setrow', { hasText: 'Social:' }).count(), 7);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('The task timer and Tasks\' stats: Start timer on a task, shown in the panel, Stop logs the minutes in its history; the stats sheet counts what was completed, by its due date, from posts, by project, and where the time went', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  const shed = store.addProject({ name: 'Shed', now: NOW });
+  const task = store.addTask({ title: 'Fix the shed door', projectKey: shed.key, dueAt: new Date().setHours(0, 0, 0, 0), now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...shed.changes, ...task.changes]);
+  await page.goto(served.origin + `/tasks/${encodeURIComponent(task.key)}`, { waitUntil: 'networkidle' });
+  await page.locator('button', { hasText: 'Start timer' }).click();
+  const pill = page.locator('.fr-panel .fr-timer');
+  await pill.waitFor();
+  assert.match(await pill.innerText(), /Fix the shed door\s*0:0\d/);
+  // 25 minutes in: Stop logs them.
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.setPref('tasks.timer', { key: k, title: 'Fix the shed door', startedAt: Date.now() - 25 * 60_000 }), task.key);
+  await page.locator('.fr-toolbar button', { hasText: 'Stop timer' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Logged 25 minutes on Fix the shed door")');
+  await pill.waitFor({ state: 'detached' });
+  await page.locator('.fr-task-history summary').click();
+  await page.waitForSelector('.fr-task-history li:has-text("Time logged: 25 min")');
+  // Completed today, by its due date; the stats sheet adds it up.
+  await page.locator('button', { hasText: 'Complete' }).first().click();
+  await page.goto(served.origin + '/tasks', { waitUntil: 'networkidle' });
+  await page.locator('button[aria-label="Tasks’ stats"]').click();
+  const sheet = page.locator('dialog[open]', { has: page.locator('#fr-taskstats-title') });
+  await sheet.locator('.fr-stat', { hasText: 'Completed' }).locator('dd', { hasText: '1' }).waitFor();
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'By their due date' }).innerText(), /100%/);
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'Time logged' }).innerText(), /25 min/);
+  assert.match(await sheet.locator('.fr-stat', { hasText: 'From posts' }).innerText(), /0 of 1/);
+  assert.match(await sheet.locator('section', { hasText: 'Busiest projects' }).innerText(), /Shed\s*1 completed/);
+  assert.match(await sheet.locator('section', { hasText: 'Where did my time go' }).innerText(), /Shed\s*25 min/);
+  await sheet.locator('[role="radio"]', { hasText: 'The last 30 days' }).click();
+  await sheet.locator('[role="radio"][aria-checked="true"]', { hasText: 'The last 30 days' }).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -6039,6 +6306,7 @@ test('The new task form: every detail at once over the list; a click outside kee
   await page.locator('dialog[open] button[type="submit"]').click();
   await page.waitForFunction(() => !document.querySelector('dialog[open]'));
   await page.waitForSelector('.fr-toast:has-text("Added “Replace the UPS battery”")');
+  assert.equal(await page.locator('.fr-toast').count(), 1, 'in one place only, the sheet that closed keeping none');
   await page.locator('.fr-toast button', { hasText: 'Open' }).click();
   await page.waitForSelector('.fr-task-page__title');
   const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));

@@ -6,7 +6,7 @@
 // network gives one (Mastodon's context, Bluesky's thread). Like, Boost and Reply open the
 // network until an account is connected (step 5). Opening a post marks it read.
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
 import { extrasOf } from '@core/social-post.js';
@@ -17,6 +17,8 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { route, href, navigate } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
+import { TranslateButton } from '../TranslateButton.jsx';
+import { canTranslate, languageName } from '../translate.js';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone } from '../favorites.jsx';
@@ -89,6 +91,12 @@ export function PostScreen() {
   const [versions, setVersions] = useState(/** @type {{ at: number, html: string }[] | null} */ (null));
   const [nets, setNets] = useState(/** @type {Set<string>} */ (new Set()));
   const [done, setDone] = useState(/** @type {Set<string>} */ (new Set()));
+  // Translate (9.9): the post's words in this device's language, on the device.
+  const textBox = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const [translatedAs, setTranslated] = useState(/** @type {{ from: string, key: string } | null} */ (null));
+  const [version, setVersion] = useState(0);
+  const translated = translatedAs && translatedAs.key === x?.key ? translatedAs.from : null;
+  const untranslate = () => { setTranslated(null); setVersion((v) => v + 1); };
   const [replying, setReplying] = useState(false);
   const [reply, setReply] = useState('');
   const [acting, setActing] = useState('');
@@ -169,6 +177,7 @@ export function PostScreen() {
         </button>
         <AddTaskButton item={{ key: x.key, title: x.title, section: 'social' }} />
         <WriteAboutButton item={{ key: x.key, title: x.title }} />
+        {canTranslate() && (x.content ?? x.summary) && <TranslateButton language={x.language} text={() => textBox.current} translated={translated} done={(from) => setTranslated({ from, key: x.key })} original={untranslate} />}
         {x.url && <a class="fr-btn fr-btn--quiet" href={x.url} {...out}><Icon name="ext" />{t('frame.post.openOn', { network })}</a>}
       </div>
       {!mine.length && <p class="sy-visually-hidden">{t('frame.post.actsHelp', { network })}</p>}
@@ -185,7 +194,13 @@ export function PostScreen() {
       {extras.replyTo && <p class="fr-hint">{extras.replyTo.url ? <a class="fr-link" href={extras.replyTo.url} {...out}>{t('frame.social.replyingTo', { who: extras.replyTo.handle ?? '' })}</a> : t('frame.social.replyingTo', { who: extras.replyTo.handle ?? '' })}</p>}
       <div class="fr-post-page__body">
         <Warned p={x}>
-          <ItemText html={x.content ?? x.summary} base={x.url} class="fr-post-page__text" />
+          {translated && (
+            <p class="fr-reader__note" role="status">
+              {t('frame.reader.translated', { language: languageName(translated) })}
+              <button type="button" class="fr-link" onClick={untranslate}>{t('frame.reader.untranslate')}</button>
+            </p>
+          )}
+          <div ref={textBox} key={`${x.key}:${version}`}><ItemText html={x.content ?? x.summary} base={x.url} class="fr-post-page__text" /></div>
           <Pictures pictures={extras.pictures} full />
           {extras.poll && <Poll poll={extras.poll} />}
           {extras.quote && <Quoted quote={extras.quote} />}

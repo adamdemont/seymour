@@ -8,6 +8,7 @@ import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
+import { TimerPill } from './TaskTimer.jsx';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
 import { say } from './toast.jsx';
@@ -446,6 +447,7 @@ export function Panel() {
         </button>
       </div>
       <PanelTabs where="panel" />
+      <TimerPill />
       <div class="fr-panel__foot">
         <StatusLine />
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} title={t('frame.add.title')} onClick={() => { addOpen.value = {}; }}><Icon name="plus" /></button>
