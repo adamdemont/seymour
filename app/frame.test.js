@@ -5187,8 +5187,19 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
   await page.waitForSelector('[role="radio"][aria-label="Week"]');
   assert.notEqual(await icon('Week'), await icon('Month'));
+  // Search says what the keys do with a keyboard, not on a touch screen.
+  await page.evaluate(() => { history.pushState(null, '', '/search'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-keys-hint', { state: 'attached' });
+  assert.equal(await page.locator('.fr-keys-hint').isVisible(), true, 'a mouse and keyboard');
   assert.deepEqual(errors, []);
   await context.close();
+  // (Chromium's touch emulation says it has no mouse; Playwright's Firefox doesn't.)
+  if (ENGINE !== 'chromium') return;
+  const touch = await open('/search', { width: 390, height: 844, touch: true });
+  await touch.page.waitForSelector('.fr-keys-hint', { state: 'attached' });
+  assert.equal(await touch.page.locator('.fr-keys-hint').isVisible(), false, 'a touch screen');
+  assert.deepEqual(touch.errors, []);
+  await touch.context.close();
 });
 
 test('Home: its widgets from every section, each opening its table; Needs attention only when something\'s wrong; Continue and Up next with time left; Tasks; Coming up; I have N minutes; Car mode', { skip, timeout: 120_000 }, async () => {

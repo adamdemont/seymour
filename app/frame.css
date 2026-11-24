@@ -182,6 +182,8 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-chip.is-warn { color: var(--warn); border-color: var(--warn); }
 .fr-picked { background: var(--accent-soft); border-radius: var(--radius-lg); padding: 6px 10px; }
 .fr-hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
+/* What the keys do, said where there's a keyboard: a touch screen with no mouse has none to press. */
+@media (hover: none) and (pointer: coarse) { .fr-keys-hint { display: none; } }
 .fr-muted { color: var(--muted); }
 .fr-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
