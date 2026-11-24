@@ -4,6 +4,80 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## What the Features tab promised (November 24, 2026)
+
+- **Your accent color** in Settings, Appearance: green, blue, purple, rose, orange or
+  teal, each toned for every theme so buttons, links and switches stay easy to read. And
+  **Density**: Compact, Standard or Roomy rows in tables and lists, on this device.
+- **Labels on icons** (Settings, Appearance, on this device): the buttons that are only a
+  picture, at the top of each screen and in the reader, show their names beside them.
+- **A menu on every column header.** Right-click a header (or press the menu key on it)
+  to sort by it either way, move it left or right, hide it with Undo, or choose columns.
+  Drag a header onto another to put the column there; the order is kept on this device.
+- **Earlier in your library:** at the end of an article, up to three earlier articles of
+  yours that share the words of its title. Found on the device, nothing from outside.
+- **Translate** in the reader and on a social post's page, by your browser's own
+  translator on the device (Chrome and Edge on a computer), then Show the original.
+- **Summarize the new replies** on a thread with three or more, by your browser's own
+  summarizer on the device; the first time, it asks before the large download.
+- **The task timer and Tasks' stats.** Start timer on a task; the panel shows it, and
+  Stop logs the minutes in its history. Tasks' stats (the chart button on Tasks): what you
+  completed each day, how many by their due date, the busiest projects, and where your
+  time went.
+- **A series in a channel:** a video that names its part ("part 3") lists the series in
+  order, with Watch the next ones in order into Up next.
+- **Listening stats** (the chart button on Podcasts): time listened this week and this
+  month, episodes, the time a faster speed saved you, your streak, the shows you listened
+  to most, and Recently played. It counts how far into each episode you got, on all your
+  devices.
+- **Links in what you read** go where you choose (Settings, Reading): the site in a new
+  tab, Seymour's preview, or Seymour's reader (kept in Articles). The preview has Save to
+  Articles, Open on the site, and Always open links to a site on the site; Settings lists
+  the sites with their own way. Ctrl-click or Cmd-click always opens the site.
+- **Skip a show's ads for you.** Skip the same stretch by hand in two episodes of a show (a
+  sponsor read where it always falls, a long intro) and Seymour offers Always skip. From
+  then on it's skipped, with Undo, and the show's page lists it with Remove.
+- **Clip a moment** in an episode: a link to that stretch of the episode's audio, to
+  share or copy, which plays in any browser.
+- **Notifications once a day**, if you'd rather: Settings, Notifications, When to tell
+  you.
+- **A source's usual days and hour** on its page ("usually Tue and Fri, around 3 PM").
+- **Events' agenda and week print** without the controls.
+- **Settings' housekeeping.** Privacy, Clear: recent searches, how far you've read and
+  where you were in episodes and videos, each with Undo. Advanced: Recent changes, the
+  last 20 settings you changed with Undo; and your settings as a file to bring into
+  another browser. Also in Advanced: how long to wait for an answer.
+- **What left this device:** an optional log in Settings, Privacy of every request that
+  leaves (off unless you turn it on), with Clear the log.
+- **Undo stays as long as you like**, and **Check sources** as often as you like (every 30
+  minutes to once a day; less often saves data and battery): Settings, General.
+- **Archive done projects** after a month, three months, a year, or never.
+
+## Fixes from a glitch hunt (November 24, 2026)
+
+- Clear the pile now counts the whole pile past the 300 cards it loads at once, brings
+  the next cards after the last, and Mark the rest read marks all of it.
+- A message raised while a sheet was open (an Undo, Copied) sat behind the sheet, out
+  of reach; it shows in the sheet now. Its close button is called Dismiss.
+- Files you export, and Coming soon, used tomorrow's date in the evening because they
+  went by Greenwich time; they use your own day now.
+- Customize on a phone gives each widget's name its own line.
+- In Firefox, the menu key and Shift+F10 on a column header open its menu.
+- "Show all its episodes" (or videos, events, threads, posts) on a show's, channel's,
+  calendar's, forum's or account's page opened the whole section; it opens just that
+  source now. Those pages also speak of episodes and unplayed, videos and unwatched, and so
+  on, with Mark all played or watched to match.
+- Times read "60m ago" for something 59 and a half minutes old, and Sunday night was
+  "yesterday" on Tuesday morning; minutes and hours count whole now, and yesterday is the
+  day before today.
+- On a phone: the full player no longer has the player bar under it repeating it; Add's
+  hint fits; Saved's Import button stays inside its card; an episode's time left has a
+  dot before it; Events' Week and Month look different; Projects shows cards; and Search's
+  keyboard tips stay off a touch screen.
+- Home says Good evening in the small hours, not Good morning at 1 am.
+- Not found has a Go to Home button, and Tasks' empty screen no longer says Add Task is
+  coming soon.
+
 ## Keys for the players, more for the reader (November 24, 2026)
 
 - **The players answer YouTube's keys.** On the full player and a video's page: space or k
