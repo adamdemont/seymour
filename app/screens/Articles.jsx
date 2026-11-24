@@ -136,7 +136,7 @@ function ArticleTable({ rows, now, line = -1 }) {
           {withLine(rows, line, <SinceLine key="fr-since" section="articles" cols={shownCols.length + 1} />, (a) => {
             if (a.mutedBy) return <tr key={a.key} class="fr-art-folded-row"><td colSpan={shownCols.length + 1}><Folded a={a} as="div" /></td></tr>;
             return (
-            <tr key={a.key} class={`${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} {...rowOf(a.key, 'articles')}>
+            <tr key={a.key} class={`${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} {...rowOf(a.key, 'articles', a.private)}>
               <th scope="row" class="fr-table__title fr-art__title">
                 <Badge a={a} />
                 <a href={href(articlePath(a.key))}>{a.title}</a>
@@ -203,7 +203,7 @@ function ArticleRows({ rows, now, line = -1 }) {
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles" {...rowOf(a.key, 'articles')}>
+          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles" {...rowOf(a.key, 'articles', a.private)}>
             <div class="fr-rows__body">
               <h2 class="fr-rows__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
               {a.excerpt && <p class="fr-art__excerpt">{a.excerpt}</p>}
@@ -258,7 +258,7 @@ function ArticleCards({ rows, now, line = -1 }) {
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} />;
         return (
-        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles" {...rowOf(a.key, 'articles')}>
+        <li key={a.key} class={`fr-art-card ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} data-swipe={a.key} data-swipe-section="articles" {...rowOf(a.key, 'articles', a.private)}>
           <Picture a={a} />
           <div class="fr-art-card__body">
             <h2 class="fr-art-card__title"><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
@@ -280,7 +280,7 @@ function ArticleMagazine({ rows, now }) {
   const rest = rows.filter((_, i) => i !== at);
   return (
     <div class="fr-art-mag">
-      <article class={`fr-art-card fr-art-card--lead ${lead.readAt ? 'is-read' : 'is-unread'}${newClass('articles', lead.fetchedAt)}`} {...rowOf(lead.key, 'articles')}>
+      <article class={`fr-art-card fr-art-card--lead ${lead.readAt ? 'is-read' : 'is-unread'}${newClass('articles', lead.fetchedAt)}`} {...rowOf(lead.key, 'articles', lead.private)}>
         <Picture a={lead} big />
         <div class="fr-art-card__body">
           <h2 class="fr-art-card__title fr-art-card__title--lead"><Badge a={lead} /><a href={href(articlePath(lead.key))}>{lead.title}</a><Fav a={lead} /></h2>
@@ -334,7 +334,7 @@ function ArticleDigest({ rows, now, line = -1 }) {
       {withLine(rows, line, <SinceLine key="fr-since" section="articles" as="div" />, (a) => {
         if (a.mutedBy) return <Folded key={a.key} a={a} as="div" />;
         return (
-        <article key={a.key} class={`fr-art-dig ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} aria-labelledby={`dig-${a.key}`} {...rowOf(a.key, 'articles')}>
+        <article key={a.key} class={`fr-art-dig ${a.readAt ? 'is-read' : 'is-unread'}${newClass('articles', a.fetchedAt)}`} data-key={a.key} data-unread={a.readAt ? '0' : '1'} aria-labelledby={`dig-${a.key}`} {...rowOf(a.key, 'articles', a.private)}>
           <Meta a={a} now={now} />
           <h2 class="fr-art-dig__title" id={`dig-${a.key}`}><Badge a={a} /><a href={href(articlePath(a.key))}>{a.title}</a><Fav a={a} /></h2>
           {a.excerpt && <p class="fr-art-dig__text">{a.excerpt}</p>}
@@ -364,7 +364,7 @@ function ArticleSplit({ rows, now, line = -1 }) {
         {withLine(rows, line, <SinceLine key="fr-since" section="articles" />, (a) => {
           if (a.mutedBy) return <Folded key={a.key} a={a} />;
           return (
-          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'} ${a.key === current ? 'is-current' : ''}${newClass('articles', a.fetchedAt)}`} {...rowOf(a.key, 'articles')}>
+          <li key={a.key} class={`fr-rows__row ${a.readAt ? 'is-read' : 'is-unread'} ${a.key === current ? 'is-current' : ''}${newClass('articles', a.fetchedAt)}`} {...rowOf(a.key, 'articles', a.private)}>
             <div class="fr-rows__body">
               <h2 class="fr-rows__title">
                 <Badge a={a} />

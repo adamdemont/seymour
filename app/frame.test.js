@@ -7309,7 +7309,7 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
   await context.close();
 });
 
-test('Private categories (0.19): one chosen in Settings, Privacy, and the ones under it, are kept off Home; chosen no longer, back', { skip, timeout: 60_000 }, async () => {
+test('Private categories (0.19): one chosen in Settings, Privacy, and the ones under it, are kept off Home and blurred in their section until pointed at; chosen no longer, back', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
@@ -7326,9 +7326,16 @@ test('Private categories (0.19): one chosen in Settings, Privacy, and the ones u
   await page.waitForSelector(`${newest}:has-text("On short sentences")`);
   assert.deepEqual(await entries(page, newest), ['On short sentences']);
   assert.ok(!(await page.locator('#fr-main').innerText()).includes('Ring Nebula'), 'nowhere on Home');
-  // Still in its section.
+  // Still in its section, blurred until you point at it or move to it.
   await go('/articles');
   await page.waitForSelector('#fr-main :text("Seeing the Ring Nebula")');
+  const ring = page.locator('[data-item][data-private]', { hasText: 'Seeing the Ring Nebula' }).first();
+  await ring.waitFor();
+  assert.equal(await page.locator('[data-item][data-private]', { hasText: 'On short sentences' }).count(), 0);
+  const blur = () => ring.evaluate((el) => getComputedStyle(/** @type {Element} */ (el.firstElementChild)).filter);
+  assert.equal(await blur(), 'blur(6px)');
+  await ring.hover();
+  assert.equal(await blur(), 'none');
   // Private no longer: back on Home.
   await go('/settings/privacy');
   await box('Hobbies').uncheck();

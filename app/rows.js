@@ -30,8 +30,12 @@ export const rowMenu = signal(/** @type {null | { key: string, section: string, 
 const LISTS = new Set(['section', 'source', 'category', 'tag', 'unfiled']);
 export const SECTIONS = new Set(['articles', 'podcasts', 'videos', 'forums', 'social']);
 
-/** The data attributes a row carries. @param {string} key @param {string} section */
-export const rowOf = (key, section) => ({ 'data-item': key, 'data-item-section': section });
+/**
+ * The data attributes a row carries; one from a private category (0.19) is marked so, and
+ * blurred until you point at it or move to it (app/frame.css).
+ * @param {string} key @param {string} section @param {unknown} [priv]
+ */
+export const rowOf = (key, section, priv) => ({ 'data-item': key, 'data-item-section': section, ...(priv ? { 'data-private': '' } : {}) });
 
 /** Whether single-key shortcuts are on (Settings, Keyboard). */
 export const singleKeys = () => pref('keyboard.single') !== false;

@@ -177,7 +177,7 @@ export function Warned({ p, children }) {
 function PostCard({ p, now }) {
   const x = extrasOf(p.media);
   return (
-    <article class={`fr-post-cardrow ${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`} aria-labelledby={`post-${p.key}`} {...rowOf(p.key, 'social')}>
+    <article class={`fr-post-cardrow ${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`} aria-labelledby={`post-${p.key}`} {...rowOf(p.key, 'social', p.private)}>
       {p.boostedBy && <p class="fr-hint fr-post-boostline">{`↻ ${t('frame.social.boostedBy', { who: p.boostedBy })}`}</p>}
       <header class="fr-post-head">
         <span class="fr-post-head__who">
@@ -334,7 +334,7 @@ function PostTable({ rows, now }) {
           {withLine(rows, f.sort === 'when' && !f.asc ? lineAt('social', rows, arrived) : -1, <SinceLine key="fr-since" section="social" cols={shown.length + 1} />, (p) => {
             if (p.mutedBy) return <tr key={p.key} class="fr-art-folded-row"><td colSpan={shown.length + 1}><Folded p={p} /></td></tr>;
             return (
-              <tr key={p.key} class={`${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`} {...rowOf(p.key, 'social')}>
+              <tr key={p.key} class={`${p.readAt ? 'is-read' : 'is-unread'}${newClass('social', p.arrivedAt)}`} {...rowOf(p.key, 'social', p.private)}>
                 <th scope="row" class="fr-table__title"><PostBadges p={p} /><a href={href(postPath(p.key))} onClick={() => keepPost(p.key)}>{cellWords(p)}</a></th>
                 {shown.map(([id]) => <Cell key={id}>{cell(p, id)}</Cell>)}
               </tr>
@@ -357,7 +357,7 @@ function MediaGrid({ rows }) {
   return (
     <ul class="fr-media-grid">
       {cells.map(({ p, pic }) => (
-        <li key={p.key} {...rowOf(p.key, 'social')}>
+        <li key={p.key} {...rowOf(p.key, 'social', p.private)}>
           <a href={href(postPath(p.key))} onClick={() => keepPost(p.key)} title={p.title}>
             <img src={pic.url} alt={pic.alt ?? t('frame.social.pictureBy', { who: p.author ?? p.account })} loading="lazy" referrerPolicy="no-referrer" />
             <span class="fr-badge fr-badge--net">{networkShort(p.network)}</span>

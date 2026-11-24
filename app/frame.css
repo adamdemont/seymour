@@ -1476,3 +1476,5 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-private { border: 0; margin: var(--space-2) 0 0; padding: 0; }
 .fr-private .fr-check { margin: var(--space-2) 0; }
 .fr-private__under { padding-left: var(--space-6); }
+/* A row from a private category: blurred until you point at it or move to it (0.19). */
+[data-private]:not(:hover):not(:focus-within):not([data-cursor]) > * { filter: blur(6px); }
