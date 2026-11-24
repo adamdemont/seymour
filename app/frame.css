@@ -503,6 +503,15 @@ button.fr-link { min-height: 24px; }
 .fr-pbar { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--rule); min-height: 60px; }
 /* On a phone, the full player is the bar's screen: the bar would only repeat it in the little room there is. */
 @media (max-width: 599px) { .fr--player .fr-pbar { display: none; } }
+/* The pop-out player (0.20; app/popout.jsx), in its own small window. */
+.fr-mini-body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--font-ui, system-ui); }
+.fr-mini { display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 84px; box-sizing: border-box; }
+.fr-mini__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-mini__line { display: block; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; margin-top: 4px; }
+.fr-mini__line i { display: block; height: 100%; background: var(--accent); }
+.fr-mini__controls { display: flex; align-items: center; gap: 2px; flex: none; }
+.fr-mini__none { margin: 0; padding: 16px; color: var(--muted); }
+@media (max-width: 899px) { .fr-pbar__pop { display: none; } }
 .fr-pbar__line { position: absolute; left: 0; top: -1px; height: 2px; background: var(--accent); }
 .fr-pbar__art { width: 44px; height: 44px; border-radius: var(--radius-md); object-fit: cover; flex: none; background: var(--surface-2); }
 .fr-pbar__art--none { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }

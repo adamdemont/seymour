@@ -6993,6 +6993,45 @@ test('Where it\'s discussed (6.7): off, nothing is asked; on, an article\'s Hack
   await context.close();
 });
 
+test('A pop-out player (0.20): where the browser has Document Picture-in-Picture, the player in its own small window, with Seymour\'s look, its controls the same player\'s; closed, nothing changes', { skip: skip || ENGINE !== 'chromium', timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  const one = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'k1', title: 'Owls and questions', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, one.change]);
+  await page.locator('button[aria-label="Play Owls and questions"]').click();
+  await page.waitForFunction(() => !(/** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused));
+  // Chromium's own Document Picture-in-Picture, opened by the click.
+  const pop = page.locator('.fr-pbar button[aria-label="Pop out the player"]');
+  await pop.click();
+  const pip = (/** @type {(w: Window) => any} */ fn) => page.evaluate((f) => { const w = /** @type {any} */ (window).documentPictureInPicture?.window; return w ? new Function('w', `return (${f})(w)`)(w) : null; }, String(fn));
+  await page.waitForFunction(() => /** @type {any} */ (window).documentPictureInPicture?.window?.document.querySelector('.fr-mini'));
+  assert.match(await pip((w) => w.document.querySelector('.fr-mini').textContent), /^Owls and questionsThe Quiet Hour · 0:\d\d \/ 0:30$/);
+  assert.equal(await pop.getAttribute('aria-pressed'), 'true');
+  // Seymour's styles and look went with it: the bar's colors, the same theme, its fonts.
+  assert.equal(await pip((w) => w.document.documentElement.dataset.theme ?? null), await page.evaluate(() => document.documentElement.dataset.theme ?? null));
+  assert.equal(await pip((w) => getComputedStyle(w.document.body).backgroundColor), await page.evaluate(() => getComputedStyle(/** @type {Element} */ (document.querySelector('.fr-pbar'))).backgroundColor));
+  assert.equal(await pip((w) => getComputedStyle(w.document.querySelector('.fr-mini')).display), 'flex');
+  // Its controls are the player's: Pause there pauses here, and both say Play.
+  await pip((w) => w.document.querySelector('button[aria-label="Pause"]').click());
+  await page.waitForFunction(() => /** @type {HTMLAudioElement} */ (/** @type {any} */ (window).seymour.media()).paused);
+  await page.locator('.fr-pbar button[aria-label="Play"]').waitFor();
+  assert.equal(await pip((w) => Boolean(w.document.querySelector('button[aria-label="Play"]'))), true);
+  // Open already, Pop out brings it forward instead of a second one.
+  await pop.click();
+  // Closed: the player goes on as it was, and the button can open it again.
+  await pip((w) => w.close());
+  await page.waitForFunction(() => document.querySelector('.fr-pbar button[aria-label="Pop out the player"]')?.getAttribute('aria-pressed') === 'false');
+  assert.equal(await page.locator('.fr-pbar__title').innerText(), 'Owls and questions');
+  // A browser without it: no button.
+  await page.evaluate(() => Object.defineProperty(window, 'documentPictureInPicture', { value: undefined, configurable: true }));
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('h1:has-text("Home"), main h1');
+  assert.equal(await pop.count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');
