@@ -2608,6 +2608,24 @@ test('Accent and density: chosen in Settings, Appearance, the accent toned for e
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.density', 'roomy'));
   await page.waitForFunction(() => document.documentElement.dataset.density === 'roomy');
   assert.equal(await cell(), 14);
+  // Labels on icons: the switch in Appearance; then the screen's icon-only buttons show their names, and the reader's bar too.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/appearance'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('#setting-appearance-iconLabels').check();
+  await page.waitForFunction(() => document.documentElement.dataset.labels === 'on');
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  const stats = page.locator('.fr-head button[aria-label="Reading stats"]');
+  await stats.waitFor();
+  assert.equal(await stats.evaluate((b) => getComputedStyle(b, '::after').content), '"Reading stats"');
+  assert.ok((await stats.evaluate((b) => b.getBoundingClientRect().width)) > 100, 'wide enough for its words');
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.a1);
+  await page.waitForSelector('.fr-reader__bar .fr-iconbtn');
+  assert.match(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), /^"Previous/);
+  const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document, { runOnly: ['color-contrast', 'button-name', 'target-size'] }));
+  assert.deepEqual(r.violations.map((/** @type {any} */ x) => `labels on: ${x.id}`), []);
+  // Off again, the buttons are round icons.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('appearance.iconLabels', false));
+  await page.waitForFunction(() => document.documentElement.dataset.labels === undefined);
+  assert.equal(await page.locator('.fr-reader__bar .fr-iconbtn').first().evaluate((b) => getComputedStyle(b, '::after').content), 'none');
   await context.close();
 });
 
