@@ -1,0 +1,36 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the panel's menus and
+// the sheet that asks for a name rather than in the first download (app/words.js; round 18,
+// app/PanelMenu.jsx).
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.menu.title': 'What to do with this',
+  'frame.menu.open': 'Open',
+  'frame.menu.addTo': 'Add to {section}',
+  'frame.menu.markAll': 'Mark everything as read',
+  'frame.menu.markedAll': { one: 'Marked 1 as read', other: 'Marked {n} as read' },
+  'frame.menu.nothingUnread': 'Nothing unread there',
+  'frame.menu.pile': 'Clear the pile',
+  'frame.menu.checkAll': 'Check every source now',
+  'frame.menu.rename': 'Rename…',
+  'frame.menu.rename.save': 'Rename',
+  'frame.menu.renameCategory': 'Rename the category',
+  'frame.menu.renameTag': 'Rename the tag',
+  'frame.menu.newSub': 'New subcategory…',
+  'frame.menu.newSubTitle': 'A new subcategory of {name}',
+  'frame.menu.newCategoryTitle': 'A new category',
+  'frame.menu.newTagTitle': 'A new tag',
+  'frame.menu.make': 'Make it',
+  'frame.menu.madeCategory': 'Made the category {name}',
+  'frame.menu.madeTag': 'Made the tag {name}',
+  'frame.menu.trash': 'Move to Trash',
+  'frame.menu.trashed': '{name} is in the Trash',
+  'frame.menu.sourcePage': 'Open its page',
+  'frame.menu.site': 'Open its site',
+  'frame.menu.checkNow': 'Check now',
+  'frame.menu.checking': 'Checking {name}…',
+  'frame.menu.unfollow': 'Unfollow',
+  'frame.menu.unfollowed': 'Unfollowed {name}',
+  'frame.menu.name': 'Name',
+  'frame.menu.cancel': 'Cancel',
+};

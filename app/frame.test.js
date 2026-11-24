@@ -549,7 +549,7 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   // Taxonomy: the tree, folded until opened; tags; Unfiled.
   await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
   await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("weekend")');
-  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'Unfiled 1 unread']);
+  assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'New category', 'New tag', 'Unfiled 1 unread']);
   await page.locator('.fr-panel button[aria-label="Expand Hobbies"]').click();
   await page.locator('.fr-panel button[aria-label="Expand Astronomy"]').click();
   assert.deepEqual((await entries(page, '.fr-panel .fr-tabpanel .fr-entry')).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
@@ -2360,6 +2360,83 @@ test('Listening and playing: Listen\'s voice and speed with Hear it; Play Up nex
     return { was, now };
   });
   assert.ok(at.was - at.now >= 4.5 && at.was - at.now <= 5.5, `went back 5 seconds (${at.was} to ${at.now})`);
+test('The panel\'s menus: New category and New tag; a category renamed, given a subcategory, marked read and moved to the Trash with Undo; a source checked and unfollowed with Undo; a section\'s menu; a category\'s page has the same menu; a source filed under a new category', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const lib = (/** @type {string} */ q, /** @type {any} */ p) => page.evaluate(([qq, pp]) => /** @type {any} */ (window).seymour.library.query(qq, pp), [q, p]);
+  const menu = page.locator('.fr-rowmenu[role="menu"]');
+  const items = async () => { await menu.locator('[role="menuitem"]').last().waitFor(); await page.waitForTimeout(100); return menu.locator('[role="menuitem"]').allInnerTexts(); };
+  const choose = async (/** @type {string} */ words) => { await menu.locator('[role="menuitem"]', { hasText: words }).waitFor(); await menu.locator('[role="menuitem"]', { hasText: words }).click(); };
+  const name = async (/** @type {string} */ typed) => {
+    await page.waitForSelector('dialog.fr-namesheet[open] input');
+    await page.fill('dialog.fr-namesheet[open] input', typed);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog.fr-namesheet[open]', { state: 'detached' }).catch(() => {});
+  };
+  // The Taxonomy tab: New category, New tag.
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-panel button', { hasText: 'New category' }).click();
+  await name('Gardening');
+  await page.waitForSelector('[role="status"]:has-text("Made the category Gardening")');
+  await page.locator('.fr-panel button', { hasText: 'New tag' }).click();
+  await name('later');
+  await page.waitForSelector('[role="status"]:has-text("Made the tag later")');
+  // A category's menu: Rename, New subcategory.
+  const cat = page.locator('.fr-panel a[data-menu="category"]', { hasText: 'Gardening' }).first();
+  await cat.waitFor();
+  await cat.click({ button: 'right' });
+  await choose('Rename…');
+  await name('Garden');
+  await page.waitForSelector('.fr-panel a[data-menu="category"]:has-text("Garden")');
+  const garden = page.locator('.fr-panel a[data-menu="category"]', { hasText: 'Garden' }).first();
+  await garden.click({ button: 'right' });
+  assert.deepEqual(await items(), ['Open', 'Mark everything as read', 'Rename…', 'New subcategory…', 'Move to Trash']);
+  await choose('New subcategory…');
+  await name('Seeds');
+  await page.waitForSelector('[role="status"]:has-text("Made the category Seeds")');
+  // A source filed under a new category, from its page's picker.
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, seed.keys.plain);
+  const picker = page.locator('.fr-setrow:has-text("Category") select');
+  await picker.waitFor();
+  await picker.selectOption({ label: 'New category…' });
+  await name('Writing');
+  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('source.page', { key: k })).categoryKey !== null, seed.keys.plain);
+  const filed = await lib('source.page', { key: seed.keys.plain });
+  const writing = await lib('panel.thing', { kind: 'category', key: filed.categoryKey });
+  assert.equal(writing.name, 'Writing');
+  // Its page's More is the same menu: everything there marked read, with Undo.
+  await page.evaluate((k) => { history.pushState(null, '', `/cat/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, filed.categoryKey);
+  await page.locator('.fr-head button', { hasText: 'More' }).click();
+  await choose('Mark everything as read');
+  await page.waitForSelector('[role="status"]:has-text("Marked 1 as read")');
+  assert.ok((await lib('swipe.item', { key: seed.keys.a3 })).readAt);
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k })).readAt === null, seed.keys.a3);
+  // Move to Trash takes its subcategories; Undo brings both back.
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await garden.click({ button: 'right' });
+  await choose('Move to Trash');
+  await page.waitForSelector('[role="status"]:has-text("Garden is in the Trash")');
+  await page.waitForFunction(() => ![...document.querySelectorAll('.fr-panel a[data-menu="category"]')].some((a) => /Garden|Seeds/.test(a.textContent ?? '')));
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-panel a[data-menu="category"]:has-text("Garden")');
+  // A source's menu: Check now, then Unfollow with Undo.
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sources' }).click();
+  const src = page.locator('.fr-panel a[data-menu="source"]', { hasText: 'Plain Words' });
+  await src.click({ button: 'right' });
+  assert.deepEqual(await items(), ['Open its page', 'Check now', 'Mark everything as read', 'Unfollow']);
+  await choose('Unfollow');
+  await page.waitForSelector('[role="status"]:has-text("Unfollowed Plain Words")');
+  await src.waitFor({ state: 'detached' });
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await src.waitFor();
+  // A section's menu.
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
+  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now']);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
   assert.deepEqual(errors, []);
   await context.close();
 });

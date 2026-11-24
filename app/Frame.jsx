@@ -17,6 +17,7 @@ import { Toast } from './toast.jsx';
 import { AddSheet, addOpen } from './Add.jsx';
 import { viewing } from './pictures.js';
 import { rowMenu, picked } from './rows.js';
+import { panelMenu, naming } from './panel-menu.js';
 import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
@@ -128,6 +129,18 @@ function RowsMount() {
   if (!parts) return null;
   const { RowMenu, PickedBar } = parts;
   return <><PickedBar /><RowMenu /></>;
+}
+
+/** The panel's menus and the name sheet, loaded the first time either is needed (app/PanelMenu.jsx, round 18). */
+function PanelMenuMount() {
+  const [parts, setParts] = useState(/** @type {any} */ (null));
+  const wanted = Boolean(panelMenu.value) || Boolean(naming.value);
+  useEffect(() => {
+    if (wanted && !parts) import('./PanelMenu.jsx').then((m) => setParts(() => m)).catch((e) => { console.warn('Menu:', e?.message ?? String(e)); panelMenu.value = null; naming.value?.done(null); });
+  }, [wanted]);
+  if (!parts) return null;
+  const { PanelMenu, NameSheet } = parts;
+  return <><PanelMenu /><NameSheet /></>;
 }
 
 function MoreScreen() {
@@ -301,6 +314,7 @@ export function Frame() {
       <GoMount />
       <PictureMount />
       <RowsMount />
+      <PanelMenuMount />
       <PileMount />
       <AddForms />
       <Toast />

@@ -268,6 +268,18 @@ export async function youtubeDetails(items, platform) {
   }
 }
 
+/**
+ * Check now, for a source as its page knows it (the query source.page): its page's button and
+ * the panel's menu (round 18). @param {any} s
+ */
+export function checkFromPage(s) {
+  const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : {}; } catch { return {}; } };
+  const rules = parse(s.rules);
+  const options = parse(s.options);
+  return checkSource({ key: s.key, section: s.section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
+    errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0, boards: options.boards ?? null });
+}
+
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
 export async function checkSource(s) {
   const now = Date.now();

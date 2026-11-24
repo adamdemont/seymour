@@ -11,6 +11,16 @@ done, then here.
 - **Up next can stop at the end of each** (Settings, Playback, Play Up next on).
 - **Back 5 seconds after a long pause:** playing again after a minute or more starts a
   little back, so you pick up the thread.
+## Make and manage categories and tags, from the panel (November 23, 2026)
+
+- **New category and New tag** in the panel's Taxonomy tab, and New category… in a
+  source's Category list. Until now a category could only come with an import or a
+  starter set.
+- **A menu on everything in the panel.** Right-click a section, category, tag or source
+  (or press and hold it on a phone's More screen): rename a category or tag, make a
+  subcategory, mark everything in it read, check a source now, unfollow it, or move a
+  category or tag to the Trash, each with Undo. A category's or tag's page has the same
+  menu behind More.
 
 ## Diagnostics, the developer log, and What's new (November 23, 2026)
 

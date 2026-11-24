@@ -21,6 +21,7 @@ import { addOpen } from './Add.jsx';
 import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
 import { SECTIONS, FIXED, contentOrder, moved } from './sections.js';
+import { menuOf } from './panel-menu.js';
 
 /* ------------------------------------------------------------------ shared pieces */
 
@@ -104,7 +105,7 @@ function SectionEntry({ id, counts, fold = null, drag = {} }) {
   const { class: dragClass = '', ...dragProps } = drag;
   return (
     <div class={`fr-row ${dragClass} ${lit ? 'is-drop' : ''}`}>
-      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id}
+      <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id} {...menuOf({ kind: 'section', key: id })}
         title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps} {...drop}>
         <Icon name={id} />
         <span class="fr-entry__name">{name}</span>
@@ -154,7 +155,7 @@ function SectionsTab() {
             {open && inside.map((c) => {
               const to = `/${id}?cat=${encodeURIComponent(c.key)}`;
               return (
-                <a key={`${id}:${c.key}`} class="fr-entry fr-entry--sub" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}
+                <a key={`${id}:${c.key}`} class="fr-entry fr-entry--sub" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} {...menuOf({ kind: 'category', key: c.key })}
                   title={t('frame.categoryIn', { name: c.name, section: t(`frame.section.${id}`) })}>
                   <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
                   <span class="fr-entry__name">{c.name}</span>
@@ -210,7 +211,7 @@ function TaxonomyTab() {
     rows.push(
       <div key={c.key} class="fr-row">
         <Twisty open={open} name={c.name} onToggle={() => setFold(`category:${c.key}`, open)} />
-        <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+        <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} {...menuOf({ kind: 'category', key: c.key })}>
           <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
           <span class="fr-entry__name">{c.name}</span>
           <Count n={unreadOn([c.key, ...subs.map((s) => s.key)])} what={t('frame.count.unread')} />
@@ -225,7 +226,7 @@ function TaxonomyTab() {
       rows.push(
         <div key={s.key} class="fr-row fr-row--sub">
           {has ? <Twisty open={subOpen} name={s.name} onToggle={() => setFold(`category:${s.key}`, subOpen)} /> : <span class="fr-twisty" aria-hidden="true" />}
-          <a class="fr-entry" href={href(subTo)} aria-current={isCurrent(subTo) ? 'page' : undefined}>
+          <a class="fr-entry" href={href(subTo)} aria-current={isCurrent(subTo) ? 'page' : undefined} {...menuOf({ kind: 'category', key: s.key })}>
             <span class="fr-entry__name">{s.name}</span>
             <Count n={unreadOn([s.key])} what={t('frame.count.unread')} />
           </a>
@@ -254,7 +255,7 @@ function TaxonomyTab() {
       {shownTags.map((g) => {
         const to = `/tag/${encodeURIComponent(g.key)}`;
         return (
-          <a key={g.key} class="fr-entry fr-entry--tag" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+          <a key={g.key} class="fr-entry fr-entry--tag" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} {...menuOf({ kind: 'tag', key: g.key })}>
             <span class="fr-hash" aria-hidden="true">#</span>
             <span class="fr-entry__name">{g.name}</span>
             <Count n={g.unread} what={t('frame.count.unread')} />
@@ -264,6 +265,13 @@ function TaxonomyTab() {
       {f && !rows.length && !shownTags.length && <p class="fr-note">{t('frame.taxonomy.noMatch', { q: filter.trim() })}</p>}
       {!f && (
         <>
+          {/* Making one (round 18): the name is asked for in a sheet (app/PanelMenu.jsx). */}
+          <button type="button" class="fr-entry fr-entry--new" onClick={() => { import('./PanelMenu.jsx').then((m) => m.newCategory()).catch(() => {}); }}>
+            <Icon name="plus" /><span class="fr-entry__name">{t('frame.taxonomy.newCategory')}</span>
+          </button>
+          <button type="button" class="fr-entry fr-entry--new" onClick={() => { import('./PanelMenu.jsx').then((m) => m.newTag()).catch(() => {}); }}>
+            <Icon name="plus" /><span class="fr-entry__name">{t('frame.taxonomy.newTag')}</span>
+          </button>
           <div class="fr-rule" role="presentation" />
           <a class="fr-entry" href={href('/unfiled')} aria-current={isCurrent('/unfiled') ? 'page' : undefined}>
             <span class="fr-swatch fr-swatch--none" />
@@ -314,7 +322,7 @@ function SourcesTab() {
               const h = health(s);
               const to = `/${id}/source/${encodeURIComponent(s.key)}`;
               return (
-                <a key={s.key} class="fr-entry fr-entry--source" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} title={h.words}>
+                <a key={s.key} class="fr-entry fr-entry--source" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined} title={h.words} {...menuOf({ kind: 'source', key: s.key, section: id })}>
                   <span class={`fr-health fr-health--${h.dot}`} />
                   <span class="fr-entry__name">{s.name}</span>
                   <span class="sy-visually-hidden">{`, ${h.words}`}</span>
