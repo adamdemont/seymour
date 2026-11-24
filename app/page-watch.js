@@ -3,7 +3,8 @@
 // its paragraphs differ from last time (core/page-watch.js), what changed arrives in
 // Articles as an item: the new paragraphs first, then the page as it is now. The first
 // check keeps the page as it was when you started watching. The fingerprints are kept in
-// the source's options, so every device agrees on what's new.
+// the source's options, so every device agrees on what's new. A page whose list of links
+// is followed instead (part of a page as a feed) is checked by app/page-links.js.
 
 import { t } from '@core/catalog.js';
 import { cleanForLibrary } from '@core/clean.js';
@@ -12,8 +13,12 @@ import * as store from '@db/v2/store.js';
 import { library } from './library.js';
 import { fetchPage, noteChecked } from './checker.js';
 
-/** The page's text as Seymour keeps it: its article, or all of it cleaned. @param {string} url */
-export async function readPage(url) {
+/**
+ * The page's text as Seymour keeps it: its article, or all of it cleaned; with `lists`, the
+ * likeliest list of links on it too (app/page-links.js).
+ * @param {string} url
+ */
+export async function readPage(url, { lists = false } = {}) {
   const r = await fetchPage({ url });
   if (!r.ok || !r.html) return { ok: false, code: r.code ?? 'unreachable' };
   const finalUrl = r.finalUrl ?? url;
@@ -23,7 +28,8 @@ export async function readPage(url) {
   if (!clean.html) return { ok: false, code: 'empty' };
   // Its title: the article's, else the page's own <title>.
   const own = /<title[^>]*>([^<]{1,200})<\/title>/i.exec(r.html)?.[1]?.replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim() || null;
-  return { ok: true, html: clean.html, title: article?.title || own, finalUrl };
+  const list = lists ? await import('./page-links.js').then((m) => m.listsOfPage(r.html ?? '', finalUrl)[0] ?? null) : null;
+  return { ok: true, html: clean.html, title: article?.title || own, finalUrl, list };
 }
 
 const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -35,12 +41,14 @@ const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, 
  * @param {number} every until the next check
  */
 export async function checkWatchedPage(s, every, now = Date.now()) {
-  const page = await readPage(s.address);
-  if (!page.ok) return { ok: false, code: page.code, added: 0 };
   const row = /** @type {any} */ (await library.query('source.options', { key: s.key }));
+  /** @type {Record<string, any>} */
   let options = {};
   try { options = row?.options ? JSON.parse(row.options) : {}; } catch { /* written again whole */ }
-  const watch = /** @type {any} */ (options).watch ?? {};
+  if (options.links) return import('./page-links.js').then((m) => m.checkPageList(s, every, options, now));
+  const page = await readPage(s.address);
+  if (!page.ok) return { ok: false, code: page.code, added: 0 };
+  const watch = options.watch ?? {};
   const paragraphs = paragraphsOfHtml(page.html ?? '');
   const c = compare(watch.prints, paragraphs);
   if (c.same) { await noteChecked(s.key, {}, now, s, every); return { ok: true, added: 0 }; }

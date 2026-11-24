@@ -14,7 +14,7 @@ import { inertDocument } from './inert.js';
 
 /** Makes the page's own addresses whole, against where it came from. (A <base> would do it, but
  * Seymour's policy allows no base address, even in a document that's never shown.) */
-function absolutize(/** @type {Document} */ doc, /** @type {string} */ url) {
+export function absolutize(/** @type {Document} */ doc, /** @type {string} */ url) {
   const whole = (/** @type {string} */ v) => { try { return new URL(v.trim(), url).href; } catch { return v; } };
   // Scripts and plugins go first: they're never shown, and under the policy their
   // addresses can't be set anyway.

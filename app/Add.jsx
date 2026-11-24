@@ -56,7 +56,7 @@ const WELL_KNOWN = ['/feed', '/rss', '/feed.xml', '/rss.xml', '/atom.xml', '/ind
 /** @typedef {{ url: string, feed: any, result: any, section: string, platform: string | null, following: { key: string, section: string } | null, name?: string }} Found */
 /** @typedef {Awaited<ReturnType<typeof searchByName>> & { forums: import('./forum-finder.js').NamedForum[], people: Awaited<ReturnType<typeof accountsNamed>> }} Named */
 
-/** Watch a page for changes (6.10; app/AddPageWatch.jsx), loaded when it's chosen. @param {{ onClose: () => void }} props */
+/** Watch a page for changes (6.10; app/AddPageWatch.jsx), loaded when it's chosen. @param {{ onClose: () => void, start?: string }} props */
 function LazyPage(props) {
   const [C, setC] = useState(/** @type {any} */ (null));
   useEffect(() => { import('./AddPageWatch.jsx').then((m) => setC(() => m.AddPageWatch)).catch((e) => console.error('Watch a page', e)); }, []);
@@ -250,8 +250,9 @@ export function AddSheet() {
   // one article from a link), Podcasts (a show, or one episode from a link).
   const [mode, setMode] = useState(/** @type {'pick' | 'feed' | 'article' | 'topic' | 'page' | 'show' | 'episode' | 'event' | 'forum' | 'thread' | 'account' | 'post' | 'import' | 'movie' | 'starters'} */ ('feed'));
   const [threadStart, setThreadStart] = useState('');
+  const [pageStart, setPageStart] = useState('');
   const [socialStart, setSocialStart] = useState('');
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setMode(addOpen.value?.mode ?? (PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed')); };
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setFound([]); setDone(null); setNamed(null); setEventQuery(''); setSocialStart(''); setPageStart(''); setMode(addOpen.value?.mode ?? (PICKS[addOpen.value?.section ?? ''] ? 'pick' : 'feed')); };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -422,7 +423,7 @@ export function AddSheet() {
       {mode === 'show' && <FollowShow onClose={close} onFollow={followShow} />}
       {mode === 'episode' && <AddEpisode onClose={close} onFollow={followShow} />}
       {mode === 'event' && <AddEvent onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'events', platform: null, following: null })} />}
-      {mode === 'page' && <LazyPage onClose={close} />}
+      {mode === 'page' && <LazyPage onClose={close} start={pageStart} />}
       {mode === 'topic' && <LazyTopic onClose={close} onFollow={(/** @type {string} */ url, /** @type {any} */ feed, /** @type {any} */ result, /** @type {string} */ name) => followFound({ url, feed, result, section: 'articles', platform: null, following: null, name })} />}
       {mode === 'article' && <AddArticle start={text} onClose={close} onFollow={(url, feed, result) => followFound({ url, feed, result, section: 'articles', platform: null, following: null })} />}
       {mode !== 'feed' ? null : phase === 'done' && done ? (
@@ -448,7 +449,12 @@ export function AddSheet() {
           {!section && !text.trim() && !named && !found.length && (
             <p class="fr-add__starters"><span class="fr-hint">{t('frame.add.notSure')}</span> <button type="button" class="fr-link" onClick={() => setMode('starters')}>{t('frame.add.starters')}</button></p>
           )}
-          {error === 'none' && <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>}
+          {error === 'none' && (
+            <div class="fr-toolbar">
+              <button type="button" class="fr-btn" onClick={() => setMode('article')}>{t('frame.addArticle.instead')}</button>
+              <button type="button" class="fr-btn" onClick={() => { setPageStart(text); setMode('page'); }}>{t('frame.addArticle.pageInstead')}</button>
+            </div>
+          )}
           {Boolean(eventQuery) && !found.length && (
             <EventsByName q={eventQuery} busy={busy} quiet={!addOpen.value?.section}
               onDone={(n) => setCalendarsFound(n)}

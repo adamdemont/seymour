@@ -1381,7 +1381,7 @@
   {
     "id": "6.10",
     "name": "Pages without feeds",
-    "description": "Watch a page for changes (Add for Articles): a page with no feed, read whole on each check as its article (or all of it, cleaned); when its paragraphs change, an article with what's new first, then the page as it is now; the first check keeps the page as it was. Turning part of a page into a feed comes later",
+    "description": "Watch a page for changes (Add for Articles): a page with no feed, read whole on each check as its article (or all of it, cleaned); when its paragraphs change, an article with what's new first, then the page as it is now; the first check keeps the page as it was. Or, where the page has a list of links (a blog's posts, a council's notices), that list followed like a feed: its newest links first, then each new one as an article, menus and footers passed over; Add offers it where it finds no feed",
     "release": "v1",
     "group": true
   },

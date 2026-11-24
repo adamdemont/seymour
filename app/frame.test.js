@@ -33,7 +33,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { watchV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -147,6 +147,20 @@ function serveDist() {
         <p>It is closed on public holidays, and the book drop stays open for returns at any hour of the day.</p>
         ${site.watchV ? '<p>New this month: late nights on Thursdays, until nine, with homework help for students.</p>' : ''}
         <p>Ask at the front desk about meeting rooms, which can be booked a week ahead by anyone with a card.</p></article></main></body></html>`);
+      return;
+    }
+    if (url.pathname === '/__links.html') {
+      // A page with no feed, but a list of notices on it (6.10), that grows when the test says; a menu and a footer to pass over.
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html lang="en"><head><title>Town notices</title></head><body>
+        <header><nav class="menu-main"><ul><li><a href="/">Home</a></li><li><a href="/about">About the town</a></li><li><a href="/contact">Contact the clerk</a></li><li><a href="/services">Town services and permits</a></li></ul></nav></header>
+        <main><h1>Town notices</h1><ul class="notices">
+        ${site.linksV ? '<li><h2><a href="/notices/road-closure">Road closure on Elm Street next Tuesday</a></h2><p>Crews will repave the street from eight in the morning until four.</p></li>' : ''}
+        <li><h2><a href="/notices/leaves">Leaf collection starts in November</a></h2><p>Bag the leaves and leave them at the curb by seven on your day.</p></li>
+        <li><h2><a href="/notices/budget">The budget hearing moves to the library</a></h2><p><time datetime="2026-11-10T18:00:00Z">November 10</time>, in the community room, open to everyone.</p></li>
+        <li><h2><a href="/notices/water">Water meter readings this week</a></h2><p>Readers will visit homes on the east side of the river.</p><p>By <a href="/people/clerk">the clerk</a> in <a href="/topics/water">Water</a> and <a href="/topics/homes">Homes</a>, <a href="/notices/water#comments">2 comments</a></p></li>
+        </ul></main>
+        <footer class="site-footer"><a href="/privacy">Privacy policy for the town site</a> <a href="/terms">Terms of use for the town site</a> <a href="/access">Accessibility statement for the town</a></footer></body></html>`);
       return;
     }
     if (url.pathname === '/__calendar.ics') {
@@ -7234,6 +7248,54 @@ test('Pages without feeds (6.10): a page watched for changes, the page as it is 
     assert.equal(count, 2, 'the first look and one change');
   } finally {
     site.watchV = 0;
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list of links is followed instead; its newest come first, then each new one, and nothing when nothing\'s new', { skip, timeout: 90_000 }, async () => {
+  site.linksV = 0;
+  const { page, context, errors } = await open('/articles', { bypassCSP: true }); // for the accessibility check
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Follow a blog or newsletter' }).click();
+  await page.fill('dialog[open] input.fr-input', served.origin + '/__links.html');
+  await page.locator('dialog[open] button', { hasText: 'Find' }).click();
+  await page.waitForSelector('dialog[open] [role="alert"]:has-text("No feed there")');
+  // Watch it instead: the page sheet looks at the same address straight away, and finds the notices, not the menu or the footer.
+  await page.locator('dialog[open] button', { hasText: 'Watch this page instead' }).click();
+  await page.waitForSelector('dialog[open] [role="radiogroup"]');
+  assert.equal(await page.locator('dialog[open] [role="radio"][aria-checked="true"]').innerText(), 'Changes to the page', 'the whole page, unless you choose the list');
+  await page.locator('dialog[open] [role="radio"]', { hasText: 'New links in its list' }).click();
+  await page.waitForSelector('dialog[open] :text("Seymour found a list of 3 links on it.")');
+  assert.deepEqual(await page.locator('dialog[open] .fr-watchpage__links li').allInnerTexts(), ['Leaf collection starts in November', 'The budget hearing moves to the library', 'Water meter readings this week']);
+  assert.equal(await page.locator('dialog[open] .fr-watchpage input').inputValue(), 'Town notices');
+  assert.deepEqual(await axeFinds(page, 'Follow a page\'s list'), []);
+  await page.locator('dialog[open] button', { hasText: 'Follow its list' }).click();
+  await page.waitForSelector('dialog[open] :text("Following the list on Town notices.")');
+  await page.waitForSelector('dialog[open] :text("Its newest 3 links are in Articles")');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(':text("Leaf collection starts in November")');
+  const sources = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sources')));
+  const town = sources.find((x) => x.name === 'Town notices');
+  assert.ok(town);
+  const titles = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 }).then((/** @type {any[]} */ r) => r.map((x) => x.title)), town.key);
+  // The words around a link are its summary, a post's own links (its author, topics, comments) and all.
+  const water = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 20 }).then((/** @type {any[]} */ r) => r.find((x) => x.title === 'Water meter readings this week')?.key), town.key);
+  const item = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('articles.item', { key: k }), water);
+  assert.match(item.summary, /^Readers will visit homes on the east side of the river\. By the clerk in Water and Homes, 2 comments$/);
+  // A new notice at the top of the list: the next check brings it, and only it.
+  site.linksV = 1;
+  try {
+    await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+    await page.waitForSelector(':text("Road closure on Elm Street next Tuesday")', { timeout: 20_000 });
+    assert.equal((await titles()).length, 4);
+    assert.ok((await titles()).includes('Road closure on Elm Street next Tuesday'));
+    // Checked again with nothing new: nothing more.
+    await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+    await page.waitForTimeout(1500);
+    assert.equal((await titles()).length, 4);
+  } finally {
+    site.linksV = 0;
   }
   assert.deepEqual(errors, []);
   await context.close();
