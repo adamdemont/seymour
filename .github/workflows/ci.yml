@@ -30,7 +30,9 @@ jobs:
   checks:
     # Pinned: ubuntu-latest moved to 26.04 on November 16, which Playwright's Chromium doesn't support yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # 30: the tests took 19 of the 20 minutes by November 24, and a run that passes all
+    # its tests shouldn't be cut off at the end.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
