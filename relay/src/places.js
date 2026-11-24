@@ -74,6 +74,38 @@ export async function wikidataPlaces(q) {
   } catch { return []; }
 }
 
+/**
+ * Where an event is, from its address or venue (7.1.1's map, 7.2.8's weather): Nominatim's
+ * best match, for an event whose calendar gives words but no coordinates. Kept a month in
+ * Cloudflare's cache, so each address is asked once.
+ *
+ *   GET /api/svc/places/locate?q=words  →  { lat, lon, credit } or { lat: null, lon: null }
+ */
+export async function placesLocate(request, env, ctx, url) {
+  const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!q) return answer({ error: 'invalid_request', error_description: 'Send the address or place as q.' }, 400);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/places/locate?v=1&q=${encodeURIComponent(q.toLowerCase())}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  let data;
+  try {
+    const r = await fetch(`${PLACES.api}?q=${encodeURIComponent(q)}&format=jsonv2&limit=1`, {
+      headers: { 'user-agent': USER_AGENT, accept: 'application/json', 'accept-language': 'en', referer: 'https://seymourfeeds.com/' },
+      signal: AbortSignal.timeout(PLACES.timeoutMs),
+    });
+    if (!r.ok) { r.body?.cancel(); return answer({ error: 'unavailable', error_description: "OpenStreetMap's search didn't answer." }, 502); }
+    data = await r.json();
+  } catch { return answer({ error: 'unavailable', error_description: "OpenStreetMap's search didn't answer." }, 502); }
+  const p = Array.isArray(data) ? data[0] : null;
+  const lat = Number(p?.lat);
+  const lon = Number(p?.lon);
+  const found = Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  const body = found ? { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, credit: OSM_CREDIT } : { lat: null, lon: null, credit: null };
+  if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${30 * 86_400}`)));
+  return answer(body);
+}
+
 export async function placesSearch(request, env, ctx, url) {
   const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!q) return answer({ error: 'invalid_request', error_description: 'Send the words to search for as q.' }, 400);

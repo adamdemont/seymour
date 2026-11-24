@@ -3,7 +3,8 @@ import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-i
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
-import { placesSearch } from './places.js';
+import { placesSearch, placesLocate } from './places.js';
+import { weatherForecast } from './weather.js';
 import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
@@ -103,6 +104,8 @@ function publicConfig(env) {
     marginalia: { ready: marginaliaReady(env) },
     // OpenStreetMap's place search needs no key.
     places: { ready: true },
+    // MET Norway's forecasts need no key either (7.2.8).
+    weather: { ready: true },
     youtube: { ready: youtubeReady(env) },
     tmdb: { ready: tmdbReady(env) },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
@@ -286,6 +289,21 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesSearch(request, env, ctx, url);
+    }
+    // Where an event is, for its map pin and weather (7.1.1, 7.2.8); the same allowance as place search.
+    if (url.pathname === '/api/svc/places/locate') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesLocate(request, env, ctx, url);
+    }
+    if (url.pathname === '/api/svc/weather') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'weather', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'weather'))) return slowDown();
+      return weatherForecast(request, env, ctx, url);
     }
     // Movies and shows (R13): Seymour's TMDB token, each device's own allowance.
     const tm = tmdbRoute(url.pathname);

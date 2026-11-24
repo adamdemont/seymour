@@ -305,6 +305,8 @@ export const going = (/** @type {string} */ key, /** @type {string | null} */ an
 /** Registered or Ticket bought, or neither (7.2.2). */
 export const ticket = (/** @type {string} */ key, /** @type {string | null} */ value) => setItems(key, { 'EventDetails.Ticket': value });
 /** An event's reminders, as minutes before it starts (7.2.3); empty for none. */
+/** Where an event is, found from its address (app/event-place.js), kept with it. @param {string} key @param {number} lat @param {number} lon */
+export const eventPlace = (key, lat, lon) => setItems(key, { 'EventDetails.Latitude': lat, 'EventDetails.Longitude': lon });
 export const eventReminders = (/** @type {string} */ key, /** @type {number[] | null} */ minutes) => setItems(key, { 'EventDetails.Reminders': minutes?.length ? JSON.stringify(minutes) : null });
 /** When it went into your calendar (7.2.1). */
 export const addedToCalendar = (/** @type {string} */ key, /** @type {number | null} */ at) => setItems(key, { 'EventDetails.AddedToCalendarAt': at });
