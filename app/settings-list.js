@@ -92,6 +92,8 @@ export const SETTINGS = [
   { key: 'podcasts.autoQueue', group: 'sections', kind: 'switch', fallback: false },
   { key: 'podcasts.notify', group: 'sections', kind: 'switch', fallback: false },
   { key: 'videos.sponsorBlock', group: 'sections', kind: 'switch', fallback: false },
+  // Better titles and thumbnails (11.13; app/dearrow.js): DeArrow's, through the relay by a scrambled number's first 4 characters.
+  { key: 'videos.dearrow', group: 'sections', kind: 'switch', fallback: false },
   // Videos (11.12; app/video-settings.js): the player's speed (0: as Playback says), when a video counts as watched,
   // whether the next plays, captions from the start and their language; Shorts shown or not; keeping the newest few
   // unwatched per channel; new videos into Up next, and told about streams and premieres, unless a channel says otherwise.
