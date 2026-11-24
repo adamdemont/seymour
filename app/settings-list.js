@@ -110,6 +110,8 @@ export const SETTINGS = [
   { key: 'movies.newSeasons', group: 'sections', kind: 'select', fallback: 'notify', options: ['notify', 'appear'] },
   // Sync and devices (R14): this device never syncs, even with a cloud connected.
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
+  // On mobile data, where the browser can tell (0.2.3, 12.9; app/mobile-data.js): sync as usual, or wait for Wi-Fi.
+  { key: 'sync.mobileData', group: 'sync', kind: 'select', fallback: 'always', device: true, options: ['always', 'wifi'] },
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
   // How long a source or page has to answer before it counts as not answering, in seconds (12.15).
   { key: 'advanced.timeout', group: 'advanced', kind: 'select', fallback: 30, options: [15, 30, 60, 120] },

@@ -58,7 +58,7 @@
   {
     "id": "0.2.3",
     "name": "Sync rules",
-    "description": "On cellular: on, Wi-Fi only, or favorites and tasks only; device-only mode for a shared device; an optional passphrase",
+    "description": "On mobile data, sync as usual or wait for Wi-Fi, where the browser can tell; device-only mode for a shared device; an optional passphrase",
     "release": "v1",
     "group": false
   },
@@ -565,6 +565,27 @@
     "description": "Your own API keys and tokens stored encrypted on the device and shown masked; private feed tokens the same",
     "release": "v1",
     "group": false
+  },
+  {
+    "id": "0.19",
+    "name": "Privacy options",
+    "description": "App lock, private categories blurred and kept off Home, and pausing history",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "0.20",
+    "name": "A pop-out player",
+    "description": "The player in its own small window on a computer, where the browser allows it",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "0.21",
+    "name": "Category suggestions",
+    "description": "A category offered for a new source, learned from where you file things, on the device",
+    "release": "Later",
+    "group": true
   },
   {
     "id": "1.1",
@@ -1192,7 +1213,7 @@
   {
     "id": "5.7",
     "name": "On the rest of Seymour",
-    "description": "Panel count: due today or overdue, split on hover; Home's Tasks widget; a Today widget for the phone's home screen when installed",
+    "description": "Panel count: due today or overdue, split on hover; Home's Tasks widget; a Tasks shortcut on the installed app's icon",
     "release": "v1",
     "group": true
   },
@@ -1337,6 +1358,41 @@
     "group": true
   },
   {
+    "id": "6.7",
+    "name": "Where it's discussed",
+    "description": "Hacker News, Lobsters and Lemmy links with comment counts at the end of an article",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "6.8",
+    "name": "Archived copies of dead links",
+    "description": "The Wayback Machine's copy (or another Memento archive's) when an article's page is gone",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "6.9",
+    "name": "Article summaries",
+    "description": "On the device, where the browser has a summarizer, as for a thread's new replies (8.2.2)",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "6.10",
+    "name": "Pages without feeds",
+    "description": "Watch a page for changes, or turn part of a page into a feed",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "6.11",
+    "name": "Topic feeds",
+    "description": "A keyword followed across world news, from GDELT",
+    "release": "Later",
+    "group": true
+  },
+  {
     "id": "7.1",
     "name": "The table",
     "description": "Title, When, Where, Source, Category, Ends, Duration, Tags, Favorite, Going, Reminder, Recurring, Cost, Organizer, Status (confirmed, canceled, rescheduled, moved online), Added to calendar, Tasks",
@@ -1381,7 +1437,7 @@
   {
     "id": "7.2.3",
     "name": "Reminders",
-    "description": "Opt-in; a leave-by reminder with travel time when you allow location; quiet hours",
+    "description": "Opt-in reminders at the times you choose, with the event's Directions; quiet hours (leave-by with travel time is Later, 7.7)",
     "release": "v1",
     "group": false
   },
@@ -1416,7 +1472,7 @@
   {
     "id": "7.2.8",
     "name": "Weather",
-    "description": "A weather line for outdoor events, off by default, from a source you choose",
+    "description": "A weather line on an in-person event's page in the next nine days, off by default, from MET Norway",
     "release": "v1",
     "group": false
   },
@@ -1484,6 +1540,27 @@
     "group": true
   },
   {
+    "id": "7.7",
+    "name": "Leave-by reminders",
+    "description": "A reminder with travel time when you allow location; needs a routing service",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "7.8",
+    "name": "Public holidays",
+    "description": "Your country's holidays in Events, from a library on the device",
+    "release": "Later",
+    "group": true
+  },
+  {
+    "id": "7.9",
+    "name": "Mobilizon search",
+    "description": "Events from Mobilizon instances, found by place or words",
+    "release": "Later",
+    "group": true
+  },
+  {
     "id": "8.1",
     "name": "The table",
     "description": "Title, Forum, Replies (total and new since you read, as 42 · 7 new), Last activity, Started by, Category, Board, Tags, Favorite, Following, Solved, You're in it, Activity (a seven-day sparkline), Muted, Tasks",
@@ -1528,14 +1605,14 @@
   {
     "id": "8.3",
     "name": "How threads stay current",
-    "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Reddit, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
+    "description": "The board feed discovers threads; the per-thread feed or endpoint (Discourse, phpBB, XenForo, Flarum, Lemmy and the other platforms Seymour recognizes) is polled for threads you open, follow or add; followed and open threads are checked more often, quiet ones taper off",
     "release": "v1",
     "group": true
   },
   {
     "id": "8.3.1",
     "name": "Platform detection",
-    "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Reddit, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes",
+    "description": "A forum recognized by its platform (Discourse, XenForo, phpBB, NodeBB, Flarum, Lemmy, PieFed, Mbin, Invision Community, vBulletin, Vanilla, MyBB, Simple Machines, Khoros, Hacker News, Lobsters, Stack Exchange), each fetched its best way; the source page says which features that platform exposes. Reddit isn't available (its feeds end November 13, 2026) and the Add sheet says so",
     "release": "v1",
     "group": false
   },
@@ -1766,8 +1843,8 @@
   {
     "id": "10.2.4",
     "name": "Even out the volume",
-    "description": "Per show",
-    "release": "v1",
+    "description": "Per show. Later: it needs the audio's samples, which most podcast hosts don't let a web page read",
+    "release": "Later",
     "group": false
   },
   {
@@ -1815,8 +1892,8 @@
   {
     "id": "10.5.1",
     "name": "Most-listened episodes",
-    "description": "From the open podcast index for a show you already follow, off by default and labeled: the one outside recommendation in Seymour",
-    "release": "v1",
+    "description": "From the open podcast index for a show you already follow, off by default and labeled. Later: no open source publishes how often each episode is played yet",
+    "release": "Later",
     "group": false
   },
   {
@@ -1836,7 +1913,7 @@
   {
     "id": "10.8",
     "name": "Stats and history",
-    "description": "Listening time this week and month, shows most listened to, time saved by speed and silence skipping, streak; Recently played in More",
+    "description": "Listening time this week and month, shows most listened to, time saved by speed, streak; Recently played",
     "release": "v1",
     "group": true
   },
@@ -1857,8 +1934,15 @@
   {
     "id": "10.11",
     "name": "Settings for Podcasts",
-    "description": "Default speed, skip intervals, skip silence, volume boost, sleep timer default, downloads, mark-played threshold, auto-queue default, notify on new episodes, headphone controls, car mode",
+    "description": "Default speed, skip intervals, sleep timer default, downloads, mark-played threshold, auto-queue default, notify on new episodes, headphone controls, car mode (skip silence and volume boost are Later, 10.12)",
     "release": "v1",
+    "group": true
+  },
+  {
+    "id": "10.12",
+    "name": "Skip silence and volume boost",
+    "description": "Per show and in Settings, where the show's host lets a web page read its audio",
+    "release": "Later",
     "group": true
   },
   {
@@ -1892,14 +1976,14 @@
   {
     "id": "11.3",
     "name": "The player",
-    "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where storyboards exist; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
+    "description": "The platform's embedded player inside Seymour with theater (the desktop default) and full screen; picture-in-picture while you browse (where allowed); speed including 0.25× and 0.5×; frame step; loop a section (A and B); chapters from description timestamps or the platform's own, with chapter thumbnails where the platform exposes storyboards; captions where provided; mirror and zoom for tutorials where the wrapper allows; autoplay the next in Up next or the playlist; Listen instead (audio only) for a video or a whole playlist where the platform allows",
     "release": "v1",
     "group": true
   },
   {
     "id": "11.3.1",
     "name": "Resume",
-    "description": "Position remembered, smart resume, and the platform's own history too, taking the later position and saying which",
+    "description": "Position remembered, smart resume, and a connected platform's own history where it exposes one (Twitch), taking the later position and saying which; YouTube gives apps no watch history, so Takeout is the only way in",
     "release": "v1",
     "group": false
   },
@@ -1913,7 +1997,7 @@
   {
     "id": "11.3.3",
     "name": "Hover previews and data saver",
-    "description": "Hover previews on desktop on Wi-Fi (off with reduced motion); a data saver that forces 480p and stops previews and autoplay on cellular",
+    "description": "Hover previews on desktop on Wi-Fi (off with reduced motion); a data saver that stops previews and autoplay on mobile data, where the browser can tell (YouTube's player doesn't let a page choose the quality)",
     "release": "v1",
     "group": false
   },
@@ -1969,7 +2053,7 @@
   {
     "id": "11.8",
     "name": "Transcripts and notes",
-    "description": "Captions as a readable, searchable transcript with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
+    "description": "Captions as a readable, searchable transcript where the platform publishes caption files (PeerTube, Vimeo; YouTube gives captions only to a video's owner, so they show in its player only), with tap to jump, a find box listing every match and Search inside captions across channels; a task from a line or a chapter; timestamped bookmarks; one note per video; export with chapters and bookmarks as Markdown; clip a range or share a chapter; captions size and background, an audio description track picker",
     "release": "v1",
     "group": true
   },
@@ -1983,7 +2067,7 @@
   {
     "id": "11.10",
     "name": "Menus and drag",
-    "description": "The standard menu plus Play, Play next, Add to Up next, Mark watched or unwatched, Picture in picture, Remind me, Share at this moment, Open on the platform, Hide this channel's Shorts; drag onto Up next, Tasks, a category or a tag",
+    "description": "The standard menu plus Play, Play next, Add to Up next, Mark watched or unwatched, Remind me, Share at this moment, Open on the platform, Hide this channel's Shorts; drag onto Up next, Tasks, a category or a tag (picture in picture is the player's own button)",
     "release": "v1",
     "group": true
   },
@@ -1997,8 +2081,15 @@
   {
     "id": "11.12",
     "name": "Settings for Videos",
-    "description": "Default quality (auto, data saver, highest), default speed, autoplay next, picture in picture on leaving, hide Shorts, mark watched at, keep newest N, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for live and premieres, Wi-Fi only for downloads, the shortcuts sheet",
+    "description": "Default speed, autoplay next, hide Shorts, mark watched at, keep newest N, auto-queue default, captions on by default and their language, SponsorBlock opt-in, notify for live and premieres, Wi-Fi only for downloads, the shortcuts sheet",
     "release": "v1",
+    "group": true
+  },
+  {
+    "id": "11.13",
+    "name": "Better titles and thumbnails",
+    "description": "DeArrow's crowd-sourced titles and thumbnails, opt-in",
+    "release": "Later",
     "group": true
   },
   {
@@ -2011,7 +2102,7 @@
   {
     "id": "12.2",
     "name": "General",
-    "description": "Opening screen; language; date and time format; week starts on; confirmations; undo duration; refresh schedule; catch-up rules per section; badge rules (counts on the app icon and which sections count); Bring your stuff again",
+    "description": "Opening screen; language; date and time format; week starts on; undo duration (Undo instead of confirmations); refresh schedule; catch-up rules per section; badge rules (counts on the app icon and which sections count); Bring your stuff again",
     "release": "v1",
     "group": true
   },
@@ -2039,7 +2130,7 @@
   {
     "id": "12.5",
     "name": "Playback",
-    "description": "Default speed, skip intervals, skip silence, volume boost, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, picture-in-picture on leaving, data saver on cellular, downloads on Wi-Fi only, captions language fallback order",
+    "description": "Default speed, skip intervals, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, downloads on Wi-Fi only, captions language fallback order (skip silence and volume boost are Later, 10.12)",
     "release": "v1",
     "group": true
   },
@@ -2074,7 +2165,7 @@
   {
     "id": "12.9",
     "name": "Sync and devices",
-    "description": "Local-first, no Seymour accounts; sync through your own cloud storage (13) with the optional passphrase; what syncs as switches; sync on cellular; device-only mode; last sync and status; conflicts; devices with Remove; disconnect with Clear on disconnect choices",
+    "description": "Local-first, no Seymour accounts; sync through your own cloud storage (13) with the optional passphrase; what syncs as switches; on mobile data, wait for Wi-Fi where the browser can tell; device-only mode; last sync and status; conflicts; devices with Remove; disconnect with Clear on disconnect choices",
     "release": "v1",
     "group": true
   },
@@ -2123,7 +2214,7 @@
   {
     "id": "12.15",
     "name": "Advanced and About",
-    "description": "Advanced (collapsed): relay address, request timeout, max items kept per source, developer log. About: version and what's new, licenses (AGPL-3.0), report a problem, Diagnostics (relay reachability, service worker version, storage quota), and the plain promise: no ads, nothing sold about you, and if a premium tier ever exists Seymour will say so plainly",
+    "description": "Advanced (collapsed): request timeout, max items kept per source, developer log. About: version and what's new, licenses (AGPL-3.0), report a problem, Diagnostics (relay reachability, service worker version, storage quota), and the plain promise: no ads, nothing sold about you, and if a premium tier ever exists Seymour will say so plainly. Running your own Seymour, app and relay, from its source replaces a relay address setting",
     "release": "v1",
     "group": true
   },
@@ -2229,6 +2320,13 @@
     "id": "13.8",
     "name": "iCloud",
     "description": "Through Apple's CloudKit, made with the iPhone and iPad apps",
+    "release": "Later",
+    "group": false
+  },
+  {
+    "id": "13.9",
+    "name": "A shared library",
+    "description": "One library shared by two people through a shared cloud folder",
     "release": "Later",
     "group": false
   },

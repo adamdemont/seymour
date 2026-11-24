@@ -45,5 +45,14 @@ Every pull request runs the tests, the types and the build; `main` deploys to
 seymourfeeds.com, and every other branch gets a preview. The Phase 1 spikes stay in the
 build at their original addresses (`/06-tabs/`), with their index at `/spikes/`.
 
+## Running your own
+
+The app and the relay are one Cloudflare Worker (`wrangler.jsonc`), and they go together:
+the relay answers only the pages of its own site, so it can't be used as an open proxy.
+To run your own copy, change the Worker's `name` and the public IDs under `vars` to your
+own, add the keys you want as secrets (the list is at the top of `wrangler.jsonc`), and
+`npx wrangler deploy`. Without a key, the service that needs it says it isn't set up; the
+rest works. Seymour is AGPL-3.0, so a copy you run for other people shares its source too.
+
 The layout, and the rules the tests enforce (no raw HTML outside the item component, no
 words outside the catalog, every catalog key used): [docs/architecture.md](docs/architecture.md#the-code).

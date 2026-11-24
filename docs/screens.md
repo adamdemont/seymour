@@ -385,8 +385,10 @@ no v1 row is missing from this section.
 | Settings → Sync and devices (the storage connectors) | 13.1, 13.2, 13.3, 13.4, 13.5 |
 | Journal, an entry, a day | 14.1, 14.1.1, 14.1.2, 14.2, 14.2.1, 14.3, 14.4 |
 
-Later rows (0.15.3, 0.17.1, 3.7, 13.6, 13.7, 13.8) land on the same screens when they
-ship.
+Later rows (0.15.3, 0.17.1, 0.19, 0.20, 0.21, 3.7, 6.7, 6.8, 6.9, 6.10, 6.11, 7.7, 7.8, 7.9,
+10.2.4, 10.5.1, 10.12, 11.13, 13.6, 13.7, 13.8, 13.9) land on the same screens when they
+ship. Those from November 24 came from the Features audit and the earlier ideas kept for
+later (docs/feature-audit.md).
 
 ## Decided here
 

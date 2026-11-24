@@ -6493,6 +6493,44 @@ async function withDropbox(page, clouds) {
   }
 }
 
+test('On mobile data, sync can wait for Wi-Fi (0.2.3): changes stay on the device until Wi-Fi or Sync now', { skip: skip || ENGINE !== 'chromium', timeout: 180_000 }, async () => {
+  const clouds = fakeClouds(served.origin);
+  const { page, context, errors } = await open('/settings/sync');
+  // The browser says mobile data, as Chrome on Android does.
+  await context.addInitScript(() => { Object.defineProperty(navigator, 'connection', { configurable: true, value: Object.assign(new EventTarget(), { type: 'cellular', saveData: false }) }); });
+  await page.reload({ waitUntil: 'networkidle' });
+  await withDropbox(page, clouds);
+  let uploads = 0;
+  page.on('request', (/** @type {any} */ r) => { if (r.url().includes('content.dropboxapi.com') && r.url().includes('/files/upload')) uploads += 1; });
+  await page.locator('button', { hasText: 'Connect a cloud' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Dropbox' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("A new library")', { timeout: 30_000 });
+  await page.fill('dialog[open] label:has-text("This device’s name") input', 'The phone');
+  await page.locator('dialog[open] button', { hasText: 'Start syncing' }).click();
+  await page.waitForSelector('.fr-setrow__label:has-text("Dropbox · library “Personal”")');
+  await page.selectOption('#setting-sync-mobileData', 'wifi');
+  await page.waitForTimeout(4000);
+  const before = uploads;
+  const task = store.addTask({ title: 'Water the tomatoes', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), task.changes);
+  await page.waitForTimeout(5000);
+  assert.equal(uploads, before, 'nothing goes out on mobile data');
+  // Back on Wi-Fi: it goes out.
+  await page.evaluate(() => { const c = /** @type {any} */ (navigator).connection; c.type = 'wifi'; c.dispatchEvent(new Event('change')); });
+  for (let i = 0; i < 50 && uploads === before; i += 1) await page.waitForTimeout(200);
+  assert.ok(uploads > before, 'on Wi-Fi, what changed went out');
+  // Sync now syncs even on mobile data.
+  await page.evaluate(() => { const c = /** @type {any} */ (navigator).connection; c.type = 'cellular'; });
+  const again = uploads;
+  const other = store.addTask({ title: 'Call the plumber', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), other.changes);
+  await page.locator('button', { hasText: 'Sync now' }).click();
+  for (let i = 0; i < 50 && uploads === again; i += 1) await page.waitForTimeout(200);
+  assert.ok(uploads > again, 'Sync now went out');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Automatic backups: connecting Dropbox makes the first in backups/; Settings lists it with Restore, which shows what\'s in it; Back up now, Weekly and Keep', { skip, timeout: 180_000 }, async () => {
   const clouds = fakeClouds(served.origin);
   const { page, context, errors } = await open('/settings/sync');
