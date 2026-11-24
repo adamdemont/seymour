@@ -201,6 +201,15 @@ function serveDist() {
       res.end(known ? JSON.stringify({ channelId: 'UCbackyard0000000000000000', title: 'Backyard Astronomy', image: null }) : '{"error":"not_found"}');
       return;
     }
+    if (url.pathname === '/api/svc/dearrow/branding') {
+      // DeArrow's answer for each prefix asked (relay/src/ajay.js): one video rewritten, one left as it was.
+      site.dearrowAsked = [...(site.dearrowAsked ?? []), ...(url.searchParams.get('prefixes') ?? '').split(',')];
+      const one = { vidbrand001: { titles: [{ title: 'How a >NASA mirror is polished', original: false, votes: 4 }], thumbnails: [{ timestamp: 12, original: false, votes: 2 }] },
+        vidbrand002: { titles: [{ title: 'Its own title stands', original: true, votes: 5 }], thumbnails: [{ original: true, votes: 1 }] } };
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(Object.fromEntries((url.searchParams.get('prefixes') ?? '').split(',').filter(Boolean).map((p) => [p, one]))));
+      return;
+    }
     if (url.pathname === '/api/svc/sponsorblock/segments') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify([{ videoID: 'vidsponsor1', segments: [{ category: 'sponsor', segment: [30, 50], UUID: 'x' }, { category: 'intro', segment: [0, 5], UUID: 'y' }] }]));
@@ -7141,6 +7150,36 @@ test('Topic feeds (6.11): a few words followed across world news, as the feed GD
   const sources = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sources')));
   assert.ok(sources.some((x) => x.name === '"James Webb" telescope'));
   assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Better titles and thumbnails (11.13): off, nothing asked; on, DeArrow\'s title and thumbnail for a YouTube video in place of its own, asked by scrambled prefixes, the original title kept on its page', { skip, timeout: 60_000 }, async () => {
+  site.dearrowAsked = [];
+  const { page, context, errors } = await open('/videos');
+  const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
+  const vids = await Promise.all([['vidbrand001', 'I polished a NASA mirror (GONE WRONG)'], ['vidbrand002', 'Saturn tonight']].map(([id, title], i) => store.storeFetched({ key: ch.key, section: 'Videos' },
+    { externalId: `yt:video:${id}`, title, kind: 'Video', publishedAt: NOW - (i + 1) * 3600_000, url: `https://www.youtube.com/watch?v=${id}`, details: { Platform: 'YouTube', VideoID: id } }, NOW)));
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...ch.changes, ...vids.map((v) => v.change)]);
+  await page.waitForSelector(':text("I polished a NASA mirror (GONE WRONG)")');
+  await page.waitForTimeout(400);
+  assert.deepEqual(site.dearrowAsked, [], 'off by default: nothing asked');
+  /** @type {string[]} */ const thumbs = [];
+  page.on('request', (/** @type {any} */ r) => { if (r.url().includes('dearrow-thumb')) thumbs.push(r.url()); });
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('videos.dearrow', true));
+  await page.waitForSelector('a:has-text("How a NASA mirror is polished")');
+  assert.equal(await page.locator(':text("I polished a NASA mirror (GONE WRONG)")').count(), 0);
+  await page.waitForSelector('a:has-text("Saturn tonight")');
+  // Asked once, by prefixes: four characters of a scrambled number, never a video's id.
+  assert.ok(site.dearrowAsked.length >= 1 && site.dearrowAsked.every((/** @type {string} */ p) => /^[0-9a-f]{4}$/.test(p)));
+  // Its thumbnail, asked through the relay; here the relay can't reach it, so the video's own comes back.
+  for (let i = 0; i < 30 && !thumbs.length; i += 1) await page.waitForTimeout(100);
+  assert.equal(thumbs[0], `${served.origin}/api/fetch?url=${encodeURIComponent('https://dearrow-thumb.ajay.app/api/v1/getThumbnail?videoID=vidbrand001&time=12')}`);
+  await page.waitForFunction(() => document.querySelector('.fr-vthumb img')?.getAttribute('src') === 'https://i.ytimg.com/vi/vidbrand001/mqdefault.jpg');
+  // The video's page: DeArrow's title, and its own kept in view.
+  await page.locator('a', { hasText: 'How a NASA mirror is polished' }).first().click();
+  await page.waitForSelector('h1#fr-title:has-text("How a NASA mirror is polished")');
+  assert.equal(await page.locator('.fr-player__original').innerText(), 'Its own title: I polished a NASA mirror (GONE WRONG)');
+  assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), []);
   await context.close();
 });
 

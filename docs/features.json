@@ -2088,8 +2088,8 @@
   {
     "id": "11.13",
     "name": "Better titles and thumbnails",
-    "description": "DeArrow's crowd-sourced titles and thumbnails, opt-in",
-    "release": "Later",
+    "description": "DeArrow's crowd-sourced titles and thumbnails for YouTube videos in place of clickbait, opt-in (Settings, Sections, Videos), asked through the relay by 4 characters of a scrambled video number; the original title stays on the video's page, and the original thumbnail comes back if DeArrow's won't load",
+    "release": "v1",
     "group": true
   },
   {

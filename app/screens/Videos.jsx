@@ -22,6 +22,7 @@ import { enqueue, dequeue, clock } from '../player.js';
 import { VideoSeries } from '../VideoSeries.jsx';
 import { ItemText } from '../components/ItemText.jsx';
 import { VideoPlayer, platformUrl, videoTime, videoSeek } from '../VideoPlayer.jsx';
+import { brandingOf, titleOf } from '../dearrow.js';
 import { descriptionChapters, atTime } from '@core/media-text.js';
 import { ScreenHead, Empty, SearchEverything } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -82,7 +83,10 @@ function Badge({ v }) {
 
 /** @param {{ v: any }} props */
 function Thumb({ v }) {
-  const src = thumbOf(v);
+  // DeArrow's thumbnail, where it chose one and Settings says so (11.13); the original if it doesn't load.
+  const [broken, setBroken] = useState(false);
+  const branded = brandingOf(v)?.thumb;
+  const src = branded && !broken ? branded : thumbOf(v);
   const pct = v.progress && v.duration && !v.readAt ? Math.min(100, (v.progress / v.duration) * 100) : 0;
   // Pointing at it on a computer: the video's frames in turn (11.3.3), as Settings, Sections, Videos allows.
   const [frame, setFrame] = useState(-1);
@@ -101,7 +105,7 @@ function Thumb({ v }) {
   const shown = frame >= 0 && frames ? frames[frame] : src;
   return (
     <a class={`fr-vthumb ${frame >= 0 ? 'is-previewing' : ''}`} href={href(videoPath(v.key))} tabIndex={-1} aria-hidden="true" onClick={() => keep(v.key)} onMouseEnter={point} onMouseLeave={leave}>
-      {shown ? <img src={shown} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
+      {shown ? <img src={shown} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { if (shown === branded) setBroken(true); }} /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
       {v.duration ? <span class="fr-vthumb__len fr-num">{clock(v.duration)}</span> : null}
       {pct ? <span class="fr-vthumb__bar"><i style={{ width: `${pct}%` }} /></span> : null}
     </a>
@@ -113,7 +117,7 @@ const keep = (/** @type {string} */ key) => { if (!kept.value.includes(key)) kep
 /** @param {{ v: any }} props */
 function QueueButton({ v }) {
   return (
-    <button type="button" class="fr-iconbtn" aria-pressed={!!v.queued} aria-label={v.queued ? t('frame.upnext.removeThis', { title: v.title }) : t('frame.upnext.add', { title: v.title })}
+    <button type="button" class="fr-iconbtn" aria-pressed={!!v.queued} aria-label={v.queued ? t('frame.upnext.removeThis', { title: titleOf(v) }) : t('frame.upnext.add', { title: titleOf(v) })}
       onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>
       <Icon name={v.queued ? 'check' : 'plus'} />
     </button>
@@ -128,7 +132,7 @@ function VideoGrid({ rows, now }) {
         <li key={v.key} class={`fr-vcard ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos')}>
           <Thumb v={v} />
           <div class="fr-vcard__body">
-            <p class="fr-vcard__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
+            <p class="fr-vcard__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></p>
             <p class="fr-rows__meta">{[v.sourceName, when(v.publishedAt, now)].filter(Boolean).join(' · ')}</p>
           </div>
           <QueueButton v={v} />
@@ -162,7 +166,7 @@ function VideoTable({ rows, now }) {
         <tbody>
           {withLine(rows, newestFirst() ? lineAt('videos', rows, arrived) : -1, <SinceLine key="fr-since" section="videos" cols={COLUMNS.length + 1} />, (v) => (
             <tr key={v.key} class={`${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} {...rowOf(v.key, 'videos')}>
-              <th scope="row" class="fr-table__title fr-art__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></th>
+              <th scope="row" class="fr-table__title fr-art__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></th>
               <td>{v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}</td>
               <td class="fr-muted"><time dateTime={new Date(v.publishedAt).toISOString()} title={exact(v.publishedAt)}>{when(v.publishedAt, now)}</time></td>
               <td class="fr-num fr-muted">{lengthWords(v.duration)}</td>
@@ -183,7 +187,7 @@ function VideoList({ rows, now, channel = true }) {
         <li key={v.key} class={`fr-rows__row ${v.readAt ? 'is-read' : 'is-unread'}${newClass('videos', v.arrivedAt)}`} data-swipe={v.key} data-swipe-section="videos" {...rowOf(v.key, 'videos')}>
           <Thumb v={v} />
           <div class="fr-rows__body">
-            <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{v.title}</a></p>
+            <p class="fr-rows__title"><Badge v={v} /><a href={href(videoPath(v.key))} onClick={() => keep(v.key)}>{titleOf(v)}</a></p>
             <p class="fr-rows__meta">{[channel ? v.sourceName : null, when(v.publishedAt, now), lengthWords(v.duration)].filter(Boolean).join(' · ')}</p>
           </div>
           <QueueButton v={v} />
@@ -370,7 +374,8 @@ export function VideoScreen() {
     <article class="fr-screen fr-videopage" aria-labelledby="fr-title">
       <VideoPlayer v={v} nextKey={nextInQueue} />
       <header class="fr-videopage__head">
-        <h1 class="fr-player__title" id="fr-title" tabIndex={-1}><Badge v={{ kind: v.kind }} />{v.title}</h1>
+        <h1 class="fr-player__title" id="fr-title" tabIndex={-1}><Badge v={{ kind: v.kind }} />{titleOf(v)}</h1>
+        {titleOf(v) !== v.title && <p class="fr-hint fr-player__original">{t('frame.videos.originalTitle', { title: v.title })}</p>}
         <p class="fr-reader__byline">
           {v.sourceKey ? <a class="fr-link fr-plain" href={href(channelPath(v.sourceKey))}>{v.sourceName}</a> : null}
           <time dateTime={new Date(v.publishedAt).toISOString()}>{exact(v.publishedAt)}</time>

@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Better titles and thumbnails (November 24, 2026)
+
+- **Videos: better titles and thumbnails** (Settings, Sections; off until you turn it
+  on): YouTube videos' titles and thumbnails as DeArrow's community rewrote them, in
+  place of clickbait. The video's own title stays on its page. DeArrow is asked through
+  Seymour's relay by 4 characters of a scrambled video number, so it sees neither you
+  nor which video.
+
 ## Topic feeds (November 24, 2026)
 
 - **Follow a topic across world news** (Add, in Articles): a few words, and the newest
