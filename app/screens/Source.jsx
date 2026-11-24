@@ -16,7 +16,7 @@ import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
-import { checkSource } from '../checker.js';
+import { checkFromPage } from '../checker.js';
 import { SPEEDS } from '../player.js';
 import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { ForumFacts } from '../ForumPage.jsx';
@@ -26,6 +26,9 @@ import { moveSource } from '../move-source.js';
 import { CONTENT } from '../sections.js';
 import { ClashNote } from '../Clashes.jsx';
 import { permission, allow } from '../notify.js';
+
+/** The category picker's New category… choice. */
+const NEW = '\u0000new';
 
 const CHECK_EVERY = [0, 30, 60, 360, 1440];
 const SKIPS = [0, 5, 10, 15, 20, 30, 45, 60, 90];
@@ -123,8 +126,7 @@ export function SourceScreen() {
   };
   const checkNow = async () => {
     setChecking(true);
-    await checkSource({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
-      errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0, boards: options.boards ?? null }).catch(() => null);
+    await checkFromPage({ ...s, section }).catch(() => null);
     setChecking(false);
   };
   const loadOlder = async () => {
@@ -204,8 +206,19 @@ export function SourceScreen() {
         )}
         <label class="fr-setrow">
           <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.addArticle.category')}</span><span class="fr-setrow__help">{t('frame.source.categoryHelp')}</span></span>
-          <select class="fr-select" value={s.categoryKey ?? ''} onChange={(e) => change(store.fileSource(s.key, /** @type {HTMLSelectElement} */ (e.currentTarget).value || null))}>
+          <select class="fr-select" value={s.categoryKey ?? ''} onChange={async (e) => {
+            const el = /** @type {HTMLSelectElement} */ (e.currentTarget);
+            // New category… (round 18): named in the sheet, then this source filed there.
+            if (el.value === NEW) {
+              el.value = s.categoryKey ?? '';
+              const made = await import('../PanelMenu.jsx').then((m) => m.newCategory()).catch(() => null);
+              if (made) change(store.fileSource(s.key, made));
+              return;
+            }
+            change(store.fileSource(s.key, el.value || null));
+          }}>
             <option value="">{t('frame.addArticle.unfiled')}</option>
+            <option value={NEW}>{t('frame.source.newCategory')}</option>
             {tops.flatMap((c) => [
               <option key={c.key} value={c.key}>{c.name}</option>,
               ...cats.filter((x) => x.parentKey === c.key).sort((a, b) => a.name.localeCompare(b.name)).map((x) => <option key={x.key} value={x.key}>{t('frame.addArticle.sub', { parent: c.name, name: x.name })}</option>),

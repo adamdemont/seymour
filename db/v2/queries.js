@@ -1418,6 +1418,31 @@ export const QUERIES = {
     bind: (p) => [p.since, p.fresh, p.limit ?? 6],
     shape: 'rows',
   },
+  // The panel's menus (round 18; app/PanelMenu.jsx): what a section, category, tag or source is now, for its menu.
+  'panel.thing': {
+    sql: `SELECT ?1 AS kind, ?2 AS key,
+        CASE ?1 WHEN 'category' THEN (SELECT Name FROM Categories WHERE Key = ?2) WHEN 'tag' THEN (SELECT Name FROM Tags WHERE Key = ?2)
+          WHEN 'source' THEN (SELECT Name FROM Sources WHERE Key = ?2) END AS name,
+        CASE WHEN ?1 = 'category' THEN (SELECT p.Key FROM Categories c JOIN Categories p ON p.ID = c.ParentID WHERE c.Key = ?2) END AS parentKey,
+        CASE WHEN ?1 = 'category' THEN (SELECT json_group_array(s.Key) FROM Categories s WHERE s.ParentID = (SELECT ID FROM Categories WHERE Key = ?2) AND s.TrashedAt IS NULL) END AS subKeys,
+        CASE WHEN ?1 = 'source' THEN (SELECT lower(Section) FROM Sources WHERE Key = ?2) END AS sourceSection,
+        CASE WHEN ?1 = 'source' THEN (SELECT WebsiteURL FROM Sources WHERE Key = ?2) END AS website`,
+    tables: ['Categories', 'Tags', 'Sources'],
+    bind: (p) => [p.kind ?? 'section', p.key ?? ''],
+    shape: 'row',
+  },
+  // Everything unread in a section, a category (with its subcategories) or from a source, for Mark all as read.
+  'panel.unreadKeys': {
+    sql: `SELECT i.Key AS key FROM Items i WHERE i.IsUnread AND NOT i.InTrash AND (
+        (?1 = 'section' AND i.Section = ?2)
+        OR (?1 = 'category' AND i.CategoryShown IN (SELECT c.ID FROM Categories c JOIN CategoryTree ct ON ct.ID = c.ID
+          WHERE c.Key = ?2 OR ct.ShownParentID = (SELECT ID FROM Categories WHERE Key = ?2)))
+        OR (?1 = 'tag' AND i.ID IN (SELECT it.ItemID FROM ItemTags it JOIN Tags g ON g.ID = it.TagID WHERE g.Key = ?2))
+        OR (?1 = 'source' AND i.SourceID = (SELECT ID FROM Sources WHERE Key = ?2)))`,
+    tables: ['Items', 'Categories', 'ItemTags', 'Tags', 'Sources'],
+    bind: (p) => [p.kind ?? 'section', p.key ?? ''],
+    shape: 'rows',
+  },
   // Settings, Advanced (round 17; app/Diagnostics.jsx): the developer log, newest first, all of it or only what went wrong.
   'logs.recent': {
     sql: `SELECT ID AS id, Timestamp AS at, LastAt AS lastAt, Count AS n, LogLevel AS level, Source AS area, Code AS code, Params AS params, Detail AS detail
