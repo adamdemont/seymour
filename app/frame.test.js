@@ -7301,6 +7301,96 @@ test('Part of a page as a feed (6.10): where Add finds no feed, the page\'s list
   await context.close();
 });
 
+test('Lock Seymour (0.19): a passcode set in Settings, Privacy is asked for when Seymour opens, the app behind out of reach; a wrong one refused; Lock now, and away longer than chosen; off again with the passcode', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy', { bypassCSP: true }); // for the accessibility check
+  const card = page.locator('.fr-setcard:has-text("Lock Seymour")');
+  await card.locator('button', { hasText: 'Set a passcode' }).click();
+  const fill = async (/** @type {string[]} */ codes) => { for (const [i, c] of codes.entries()) await card.locator('input[type="password"]').nth(i).fill(c); await card.locator('form button[type="submit"]').click(); };
+  await fill(['24', '24']);
+  await card.locator('[role="alert"]:has-text("At least 4 characters")').waitFor();
+  await fill(['2468', '2486']);
+  await card.locator('[role="alert"]:has-text("The two aren’t the same.")').waitFor();
+  await fill(['2468', '2468']);
+  await page.waitForSelector(':text("Locked with a passcode. Seymour asks for it when it opens.")');
+  await card.locator('.fr-setrow__label', { hasText: 'Locked with a passcode' }).waitFor();
+  assert.ok(!(await page.evaluate(() => localStorage.getItem('seymour.lock') ?? '')).includes('2468'), 'only a hash of it is kept');
+  // Opened again: the lock is up before Seymour, and the tab says only Seymour.
+  await page.reload();
+  const lockScreen = page.locator('dialog#fr-lock[open]');
+  await lockScreen.locator('h1', { hasText: 'Seymour is locked' }).waitFor();
+  assert.equal(await page.locator('#app').getAttribute('inert'), '');
+  await page.waitForFunction(() => document.title === 'Seymour');
+  assert.deepEqual(await axeFinds(page, 'Lock screen'), []);
+  // A key meant for Seymour does nothing behind it.
+  await page.keyboard.press('Control+k');
+  assert.equal(await page.locator('dialog.fr-go[open]').count(), 0);
+  // Wrong, then right. Five wrong in a row earn a wait, which a reload doesn't undo.
+  await lockScreen.locator('input').fill('1111');
+  await page.keyboard.press('Enter');
+  await lockScreen.locator('[role="alert"]', { hasText: 'That’s not it.' }).waitFor();
+  await page.evaluate(() => localStorage.setItem('seymour.lock.tries', JSON.stringify({ wrong: 5, until: Date.now() + 30_000 })));
+  await page.reload();
+  await lockScreen.locator('[role="alert"]', { hasText: /Try again in \d+ seconds/ }).waitFor();
+  assert.equal(await lockScreen.locator('input').isDisabled(), true);
+  await page.evaluate(() => localStorage.setItem('seymour.lock.tries', JSON.stringify({ wrong: 5, until: 0 })));
+  await page.reload();
+  await lockScreen.waitFor();
+  await lockScreen.locator('input').fill('2468');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#fr-lock', { state: 'detached' });
+  assert.equal(await page.locator('#app').getAttribute('inert'), null);
+  await page.waitForFunction(() => document.title !== 'Seymour');
+  // Lock now, from Go anywhere too. Esc doesn't take the lock screen away.
+  await page.keyboard.press('Control+k');
+  await page.locator('dialog.fr-go[open] input').fill('lock seymour');
+  await page.locator('dialog.fr-go[open] [role="option"]', { hasText: 'Lock Seymour now' }).waitFor();
+  await page.keyboard.press('Enter');
+  await lockScreen.waitFor();
+  await lockScreen.locator('input').fill('2468');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#fr-lock', { state: 'detached' });
+  await card.locator('button', { hasText: 'Lock now' }).click();
+  await lockScreen.waitFor();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  assert.equal(await lockScreen.count(), 1);
+  await lockScreen.locator('input').fill('2468');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#fr-lock', { state: 'detached' });
+  // Right away: away, even for a moment, locks it, over a sheet that was open.
+  await page.selectOption('#fr-lock-after', '0');
+  const away = (/** @type {'hidden' | 'visible'} */ state) => page.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s }); document.dispatchEvent(new Event('visibilitychange')); }, state);
+  await page.locator('h1').first().click();
+  await page.keyboard.press('a');
+  await page.waitForSelector('dialog[open].fr-sheet, dialog[open] .fr-sheet__body');
+  await away('hidden');
+  await away('visible');
+  await lockScreen.waitFor();
+  assert.ok(await page.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#fr-lock'))), 'the lock screen is above the sheet');
+  await lockScreen.locator('input').fill('2468');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#fr-lock', { state: 'detached' });
+  await page.keyboard.press('Escape');
+  // For 5 minutes: a moment away doesn't.
+  await page.selectOption('#fr-lock-after', '5');
+  await away('hidden');
+  await away('visible');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('#fr-lock').count(), 0);
+  // Off, with the passcode it has.
+  await card.locator('button', { hasText: 'Turn the lock off' }).click();
+  await fill(['0000']);
+  await card.locator('[role="alert"]:has-text("That’s not the passcode now.")').waitFor();
+  await fill(['2468']);
+  await page.waitForSelector(':text("The lock is off.")');
+  await page.reload();
+  await card.locator('button', { hasText: 'Set a passcode' }).waitFor();
+  assert.equal(await page.locator('#fr-lock').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Rebinding keys (0.15.3): Settings, Keyboard changes a key; one already used or kept for something else is refused; Esc keeps it; the list and the ? sheet follow; every key as it comes again', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/settings/keyboard');
   const seed = await seedChanges();

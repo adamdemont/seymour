@@ -27,6 +27,7 @@ import { goOpen } from './go.js';
 import { pileOpen } from './pile-open.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
+import { locked } from './lock.js';
 
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
@@ -309,7 +310,9 @@ function AppNotice() {
 export function Frame() {
   const r = route.value;
   const name = screenName(r);
-  useEffect(() => { document.title = t('frame.pageTitle', { name }); }, [name]);
+  // While it's locked, the tab's title says only Seymour (0.19).
+  const isLocked = locked.value;
+  useEffect(() => { document.title = isLocked ? t('frame.brand') : t('frame.pageTitle', { name }); }, [name, isLocked]);
   // A new screen starts at its top, and focus moves to its title for a screen reader.
   useEffect(() => {
     const main = document.getElementById('fr-main');

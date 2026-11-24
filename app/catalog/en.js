@@ -4,6 +4,15 @@
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.brand': 'Seymour',
+  'frame.lock.title': 'Seymour is locked',
+  'frame.lock.passcode': 'Passcode',
+  'frame.lock.unlock': 'Unlock',
+  'frame.lock.wrong': 'That’s not it. Try again.',
+  'frame.lock.wait': { one: 'That’s not it. Try again in 1 second.', other: 'That’s not it. Try again in {n} seconds.' },
+  'frame.lock.forgot': 'Forgot it?',
+  'frame.lock.forgotHow': 'Without the passcode, the only way in is to clear this site’s data in your browser’s settings, which takes Seymour’s library off this device. If sync is on, your library comes back from your cloud folder when you connect it again; if not, a backup brings it back.',
+  'frame.lock.notifyTitle': 'Seymour',
+  'frame.lock.notifyBody': 'Something new.',
   'frame.pageTitle': '{name} · Seymour',
   'frame.app.storageLow': 'This device is running out of room for Seymour ({n}% used).',
   'frame.app.storageLook': 'See what uses it',
@@ -126,6 +135,7 @@ export default {
   'frame.go.sync': 'Sync now',
   'frame.go.backup': 'Back up',
   'frame.go.help': 'Help for this screen',
+  'frame.go.lock': 'Lock Seymour now',
   'frame.go.searchFor': 'Search your library for “{q}”',
   'frame.go.searchAll': 'Search your library',
   'frame.go.none': 'No screen, setting, source or tag by that name. Search looks through your library.',

@@ -4,6 +4,8 @@
 // Settings, Notifications says.
 
 import { pref, setPref } from './prefs.js';
+import { t } from '@core/catalog.js';
+import { lockSet } from './lock.js';
 
 /** How many are kept. */
 export const KEPT = 30;
@@ -25,7 +27,9 @@ export const shownLately = () => /** @type {Shown[]} */ (Array.isArray(pref('not
  * @param {string} title @param {NotificationOptions} options @param {string | null} [path] what it opens
  */
 export function notice(title, options, path = null) {
-  const shown = new Notification(title, { ...options, silent: pref('notify.sound') === false });
+  // With a passcode set (0.19), a notification says only that something's new, not what.
+  const hide = lockSet.value;
+  const shown = new Notification(hide ? t('frame.lock.notifyTitle') : title, { ...options, ...(hide ? { body: t('frame.lock.notifyBody'), image: undefined } : {}), silent: pref('notify.sound') === false });
   noteShown({ title, body: options.body ?? '', path });
   return shown;
 }

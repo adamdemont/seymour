@@ -1459,3 +1459,15 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-event-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .fr-event-map .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .fr-event-map .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface); }
 .fr-event-map .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface); }
 .fr-event-map .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface); }
+
+/* Lock Seymour (0.19; app/lock.js): the lock screen covers everything, the app behind it inert. */
+.fr-lock[open] { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; display: grid; place-items: center; padding: var(--space-6); background: var(--canvas); color: var(--ink); overflow: auto; }
+.fr-lock::backdrop { background: var(--canvas); }
+.fr-lock__box { width: min(100%, 340px); display: grid; gap: var(--space-4); text-align: center; }
+.fr-lock__brand { margin: 0; font-family: var(--font-wordmark); font-size: 2rem; color: var(--ink); }
+.fr-lock__title { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--ink-2); }
+.fr-lock__form { display: grid; gap: var(--space-3); text-align: left; }
+.fr-lock__form .fr-btn { justify-self: stretch; min-height: var(--target-large); }
+.fr-lock__forgot { text-align: left; color: var(--ink-2); }
+.fr-lock__forgot summary { cursor: pointer; }
+.fr-lockform { display: grid; gap: var(--space-3); max-width: 360px; margin-top: var(--space-3); }

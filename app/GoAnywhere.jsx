@@ -16,6 +16,7 @@ import { helpOpen } from './Help.jsx';
 import { checkDue } from './checker.js';
 import { syncNow } from './sync.js';
 import { Icon } from './Icon.jsx';
+import { lockSet, lockEverywhere } from './lock.js';
 
 /** @typedef {{ group: string, name: string, sub?: string, hint?: string, path?: string, focus?: string, run?: () => void }} Place */
 
@@ -48,6 +49,8 @@ function places({ sources, categories, tags, settingWords }) {
     { group: 'do', name: t('frame.go.backup'), path: '/settings/io' },
     { group: 'do', name: t('frame.go.help'), hint: '?', run: () => { helpOpen.value = true; } },
   );
+  // With a passcode set (0.19), Lock now.
+  if (lockSet.value) out.push({ group: 'do', name: t('frame.go.lock'), run: () => { lockEverywhere(); } });
   for (const g of GROUPS) out.push({ group: 'settings', name: t(`frame.settings.group.${g}`), sub: t('frame.go.settingsGroup'), path: `/settings/${g}` });
   if (settingWords) {
     for (const d of SETTINGS) out.push({ group: 'settings', name: t(`frame.setting.${d.key}.label`), sub: t(`frame.settings.group.${d.group}`), path: `/settings/${d.group}`, focus: `setting-${d.key.replace(/\./g, '-')}` });

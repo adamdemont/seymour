@@ -207,6 +207,14 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   100 when on (0.18.2).
 - Your own keys and private feed tokens are stored encrypted and shown masked (0.18.3).
 
+### 0.19 Privacy options (November 24)
+
+- Lock Seymour: a passcode set in Settings, Privacy (this device's alone, only a hash of
+  it kept) is asked for when Seymour opens and after it's been away for the time chosen;
+  the app behind the lock screen can't be reached and the tab's title says only Seymour;
+  wrong tries in a row make it wait; Lock now; notifications say only that something's
+  new while a passcode is set (0.19). Private categories and pausing history come later.
+
 ### 0.20 A pop-out player (November 24)
 
 - Where the browser has Document Picture-in-Picture, Pop out opens what's playing in its

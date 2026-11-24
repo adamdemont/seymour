@@ -569,8 +569,8 @@
   {
     "id": "0.19",
     "name": "Privacy options",
-    "description": "App lock, private categories blurred and kept off Home, and pausing history",
-    "release": "Later",
+    "description": "Lock Seymour (Settings, Privacy): a passcode for this device, asked for when Seymour opens and after it's been away for the time chosen; the app behind the lock screen out of reach, the tab's title only Seymour, a wait after wrong tries, Lock now, and notifications that say only that something's new. Private categories blurred and kept off Home, and pausing history, come later",
+    "release": "v1",
     "group": true
   },
   {
