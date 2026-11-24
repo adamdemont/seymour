@@ -80,7 +80,7 @@ export function fetchText(job) {
 
 /* ------------------------------------------------------------------ one source */
 
-/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, taskEach?: number | null, queue?: number | null, boards?: string | string[] | null }} Due */
+/** @typedef {{ key: string, section: string, kind: string, name: string, address: string, platform: string | null, platformId: string | null, etag: string | null, modified: string | null, errors: number, health: string, checkEvery?: number | null, readOnArrival?: number | null, taskEach?: number | null, queue?: number | null, boards?: string | string[] | null, watchPage?: number | null }} Due */
 
 const SECTION = { articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' };
 
@@ -321,7 +321,7 @@ export function checkFromPage(s) {
   const options = parse(s.options);
   return checkSource({ key: s.key, section: s.section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, etag: null, modified: null,
     errors: s.errors, health: s.health, checkEvery: s.checkEvery, readOnArrival: rules.readOnArrival ? 1 : 0, taskEach: rules.taskEach ? 1 : 0,
-    queue: rules.queue == null ? null : rules.queue ? 1 : 0, boards: options.boards ?? null });
+    queue: rules.queue == null ? null : rules.queue ? 1 : 0, boards: options.boards ?? null, watchPage: options.watchPage ? 1 : 0 });
 }
 
 /** Checks one source now: reads it, stores what's new, and notes how it went. @param {Due} s */
@@ -338,6 +338,15 @@ export async function checkSource(s) {
     }
     await noteChecked(s.key, {}, now, s, (s.checkEvery ?? 720) * MINUTE);
     return { ok: true, added: r.added };
+  }
+  // A page watched for changes (6.10): read whole each time, an item when it changed.
+  const r0 = s.watchPage ? await import('./page-watch.js').then((m) => m.checkWatchedPage(s, s.checkEvery ? s.checkEvery * MINUTE : usual(), now)) : null;
+  if (r0?.ok) return r0;
+  if (r0 && !online.value) return { ok: false, code: 'app.offline', added: 0 };
+  if (r0) {
+    const errors = s.errors + 1;
+    await library.deviceWrite([{ table: 'Sources', key: s.key, values: { LastFetchedAt: now, ErrorCount: errors, Health: errors >= BROKEN_AFTER ? 'Broken' : s.health, NextFetchAt: now + Math.min(24 * 60, 15 * 2 ** Math.min(errors, 7)) * MINUTE } }]);
+    return r0;
   }
   // A social account read through its network where it can be, its feed where it can't (9.1).
   const api = s.section === 'social' ? await import('./social-reader.js').then((m) => m.readSocial(s)).catch((e) => { console.warn('Social', e); return null; }) : null;

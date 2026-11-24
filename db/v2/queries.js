@@ -467,10 +467,13 @@ export const QUERIES = {
   'checker.due': {
     sql: `SELECT Key AS key, lower(Section) AS section, SourceKind AS kind, Name AS name, Address AS address, Platform AS platform, PlatformID AS platformId,
         HttpETag AS etag, HttpLastModified AS modified, ErrorCount AS errors, Health AS health, CheckEveryMinutes AS checkEvery,
-        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Rules, '$.queue') AS queue, json_extract(Options, '$.boards') AS boards
+        json_extract(Rules, '$.readOnArrival') AS readOnArrival, json_extract(Rules, '$.taskEach') AS taskEach, json_extract(Rules, '$.queue') AS queue, json_extract(Options, '$.boards') AS boards,
+        json_extract(Options, '$.watchPage') AS watchPage
       FROM Sources WHERE TrashedAt IS NULL AND Status = 'Following' AND coalesce(NextFetchAt, 0) <= ?
-        -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too.
-        AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND (Section = 'Social' OR Platform = 'TMDB')))
+        -- A social account only its network reads (Nostr, a Bluesky feed or list: app/social-reader.js) is checked too,
+        -- and a page you watch for changes (6.10; app/page-watch.js).
+        AND (Format NOT IN ('API', 'Web page') OR (Format = 'API' AND (Section = 'Social' OR Platform = 'TMDB'))
+          OR (Format = 'Web page' AND json_extract(Options, '$.watchPage') = 1))
       ORDER BY coalesce(NextFetchAt, 0)`,
     tables: ['Sources'],
     bind: (p) => [p.now],

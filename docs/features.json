@@ -1381,8 +1381,8 @@
   {
     "id": "6.10",
     "name": "Pages without feeds",
-    "description": "Watch a page for changes, or turn part of a page into a feed",
-    "release": "Later",
+    "description": "Watch a page for changes (Add for Articles): a page with no feed, read whole on each check as its article (or all of it, cleaned); when its paragraphs change, an article with what's new first, then the page as it is now; the first check keeps the page as it was. Turning part of a page into a feed comes later",
+    "release": "v1",
     "group": true
   },
   {

@@ -33,7 +33,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { watchV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -139,6 +139,16 @@ function serveDist() {
       return;
     }
     // A YouTube channel's feed, and the relay's answer about its videos' lengths.
+    if (url.pathname === '/__watch.html') {
+      // A page with no feed (6.10), that changes when the test says.
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html lang="en"><head><title>Library hours</title></head><body><nav><a href="/">Home</a></nav><main><article><h1>Library hours</h1>
+        <p>The branch is open Monday to Friday, nine in the morning to five in the evening, every week of the year.</p>
+        <p>It is closed on public holidays, and the book drop stays open for returns at any hour of the day.</p>
+        ${site.watchV ? '<p>New this month: late nights on Thursdays, until nine, with homework help for students.</p>' : ''}
+        <p>Ask at the front desk about meeting rooms, which can be booked a week ahead by anyone with a card.</p></article></main></body></html>`);
+      return;
+    }
     if (url.pathname === '/__calendar.ics') {
       // Noon on days from today: a weekly series of three, a one-off that's free, one in Tokyo's time, and one that's past.
       // In this machine's own time (the browser's too), so "tomorrow" is tomorrow here.
@@ -7189,6 +7199,43 @@ test('Better titles and thumbnails (11.13): off, nothing asked; on, DeArrow\'s t
   await page.waitForSelector('h1#fr-title:has-text("How a NASA mirror is polished")');
   assert.equal(await page.locator('.fr-player__original').innerText(), 'Its own title: I polished a NASA mirror (GONE WRONG)');
   assert.deepEqual(errors.filter((e) => !/^Failed to load resource/.test(e)), []);
+  await context.close();
+});
+
+test('Pages without feeds (6.10): a page watched for changes, the page as it is first, then what changed, what\'s new first; nothing when it didn\'t', { skip, timeout: 90_000 }, async () => {
+  site.watchV = 0;
+  const { page, context, errors } = await open('/articles');
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Watch a page for changes' }).click();
+  await page.waitForSelector('dialog[open] h2:has-text("Watch a page for changes")');
+  await page.fill('dialog[open] input[type="url"]', served.origin + '/__watch.html');
+  await page.locator('dialog[open] button', { hasText: 'Look' }).click();
+  await page.waitForSelector('dialog[open] .fr-watchpage__lines:has-text("open Monday to Friday")');
+  assert.equal(await page.locator('dialog[open] .fr-watchpage input').inputValue(), 'Library hours');
+  await page.locator('dialog[open] button', { hasText: 'Watch it' }).click();
+  await page.waitForSelector('dialog[open] :text("Watching Library hours.")');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(':text("Library hours, as it is now")');
+  // The page changes: the next check brings what's new, first.
+  site.watchV = 1;
+  try {
+    await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+    await page.waitForSelector(':text("Library hours changed")', { timeout: 20_000 });
+    await page.locator('a', { hasText: 'Library hours changed' }).first().click();
+    await page.waitForSelector('.fr-reader__text :text("New on the page: 1 paragraph.")');
+    assert.match(await page.locator('.fr-reader__text blockquote').innerText(), /^New this month: late nights on Thursdays/);
+    // Checked again with nothing changed: nothing new.
+    await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
+    await page.waitForTimeout(1500);
+    const items = /** @type {any[]} */ (await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.sources')));
+    const watched = items.find((x) => x.name === 'Library hours');
+    assert.ok(watched);
+    const count = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('source.latest', { key: k, limit: 10 }).then((/** @type {any[]} */ r) => r.length), watched.key);
+    assert.equal(count, 2, 'the first look and one change');
+  } finally {
+    site.watchV = 0;
+  }
+  assert.deepEqual(errors, []);
   await context.close();
 });
 

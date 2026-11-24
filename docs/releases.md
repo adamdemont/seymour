@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Watch a page for changes (November 24, 2026)
+
+- **Watch a page for changes** (Add, in Articles): a page with no feed, such as opening
+  hours, a price or a notice board. Seymour reads it each time it checks your sources;
+  when its words change, an article arrives with what's new first, then the page as it
+  is now. The first one is the page as it was when you started watching.
+
 ## Change any key (November 24, 2026)
 
 - **Settings, Keyboard** now changes any single-key shortcut: press Change, then the key
