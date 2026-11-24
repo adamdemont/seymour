@@ -78,6 +78,8 @@ export const SETTINGS = [
   { key: 'events.autoAdd', group: 'sections', kind: 'switch', fallback: false },
   { key: 'events.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 15, 60, 1440], words: 'frame.event.remind' },
   { key: 'events.ownZone', group: 'sections', kind: 'switch', fallback: true },
+  // The weather line on an event's page (7.2.8; app/weather.js), off until you turn it on.
+  { key: 'events.weather', group: 'sections', kind: 'switch', fallback: false },
   { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },
   { key: 'events.occasions.anniversaries', group: 'sections', kind: 'switch', fallback: false },
   { key: 'forums.badge', group: 'sections', kind: 'select', fallback: 'unread', options: ['unread', 'followed'] },

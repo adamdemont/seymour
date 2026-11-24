@@ -30,9 +30,9 @@ import { newClass } from '../since.js';
 const arrived = (x) => x.arrivedAt;
 
 const MORE = 300;
-const VIEWS = ['table', 'agenda', 'week', 'month', 'cards', 'year'];
+const VIEWS = ['table', 'agenda', 'week', 'month', 'map', 'cards', 'year'];
 const CALENDAR_VIEWS = ['week', 'month', 'year'];
-const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', agenda: 'rows', week: 'week', month: 'month', cards: 'cards', year: 'stats' });
+const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', agenda: 'rows', week: 'week', month: 'month', map: 'map', cards: 'cards', year: 'stats' });
 const STATUSES = ['Confirmed', 'Canceled', 'Rescheduled', 'Moved online'];
 /** The table's columns after Title, and which way each sorts first. */
 const COLUMNS = /** @type {[string, string | null, boolean][]} */ ([
@@ -205,6 +205,13 @@ function periodName(kind, p, now) {
   return t('frame.events.weekOf', { from: dayWords(p.start, now), to: dayWords(p.end - DAY, now) });
 }
 
+/** The Map view (7.1.1), and MapLibre with it, load only when it's chosen. @param {{ rows: any[], now: number }} props */
+function MapMount({ rows, now }) {
+  const [Map, setMap] = useState(/** @type {any} */ (null));
+  useEffect(() => { import('../EventMap.jsx').then((m) => setMap(() => m.EventMap)).catch(() => {}); }, []);
+  return Map ? <Map rows={rows} now={now} /> : <div class="fr-event-map" aria-busy="true" />;
+}
+
 function viewNow() {
   const v = pref('events.view');
   if (VIEWS.includes(v)) return v;
@@ -331,6 +338,7 @@ export function EventsScreen() {
         : <Empty title={t('frame.events.nothingSoon')} text={t('frame.events.nothingSoonText')} />)}
       {Boolean(rows.length) && view === 'table' && <EventTable rows={rows} now={now} clashes={clashes} />}
       {Boolean(rows.length) && view === 'agenda' && <Agenda rows={rows} now={now} clashes={clashes} />}
+      {Boolean(rows.length) && view === 'map' && <MapMount rows={rows} now={now} />}
       {Boolean(rows.length) && view === 'cards' && <CardsView rows={rows} now={now} clashes={clashes} />}
       {Boolean(totals?.items) && view === 'week' && period && <WeekView rows={rows} start={period.start} now={now} clashes={clashes} />}
       {Boolean(totals?.items) && view === 'month' && period && <MonthView rows={rows} start={period.start} now={now} firstDay={firstDay} clashes={clashes} onDay={(day) => { setFilters({ day }); setPref('events.view', 'agenda'); }} />}

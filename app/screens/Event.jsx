@@ -22,6 +22,7 @@ import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown } f
 import { EventBadges, whereWords, eventPath, calendarPath } from './Events.jsx';
 import { askToNotify } from '../event-reminders.js';
 import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-export.js';
+import { WeatherLine } from '../WeatherLine.jsx';
 
 /** Reminder choices, as minutes before it starts; -1 = none. */
 export const REMIND = [-1, 0, 15, 60, 1440];
@@ -125,6 +126,7 @@ export function EventScreen() {
             {e.address && e.address !== e.place ? <><br /><span class="fr-hint">{e.address}</span></> : null}
           </dd>
         </div>
+        <WeatherLine e={e} at={date.startsAt} />
         {e.cost ? <div><dt>{t('frame.events.col.cost')}</dt><dd>{e.cost}</dd></div> : null}
         {e.organizer ? <div><dt>{t('frame.events.col.organizer')}</dt><dd>{e.organizer}</dd></div> : null}
         {e.category ? <div><dt>{t('frame.events.col.category')}</dt><dd>{e.category}</dd></div> : null}
