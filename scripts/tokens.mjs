@@ -8,6 +8,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
 const tokens = JSON.parse(readFileSync(new URL('design/tokens.json', root), 'utf8'));
+// The accents people can choose (0.16.1), worked out per theme by design/accents.py.
+const accents = JSON.parse(readFileSync(new URL('design/accents.json', root), 'utf8')).accents;
 const themes = tokens.color.themes.map((t) => t.id);
 
 const value = (v, theme) => (typeof v === 'string' ? v : (v[theme] ?? v[themes[0]]));
@@ -30,6 +32,13 @@ export function tokensCss() {
   for (const [k, v] of Object.entries(tokens.type.families)) fixed.push(`--font-${k}:${v}`);
   out.push(`:root{${themeBlock(themes[0])};${fixed.join(';')}}`);
   for (const theme of themes) out.push(`[data-theme="${theme}"]{${themeBlock(theme)}}`);
+  // A chosen accent on the page, and inside a part with its own theme (the reader's colors).
+  for (const [name, per] of Object.entries(accents)) {
+    for (const theme of themes) {
+      const props = Object.entries(per[theme]).map(([k, v]) => `--${k}:${v}`).join(';');
+      out.push(`[data-accent="${name}"][data-theme="${theme}"],[data-accent="${name}"] [data-theme="${theme}"]{${props}}`);
+    }
+  }
   for (const group of tokens.type.groups) {
     for (const s of group.styles) {
       const props = [`font-family:var(--font-${group.family})`, `font-size:${s.fontSize}`, `line-height:${s.lineHeight}`, `font-weight:${s.fontWeight}`];

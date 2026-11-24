@@ -180,7 +180,7 @@ export async function removeDevice(id) {
  * this device and no other stays: snoozes, recent searches, reminders shown, Device-only
  * mode, the recent-searches switch.
  */
-const NOT_COPIED = new Set(['attention.snoozed', 'search.recent', 'tasks.timer', 'events.reminded', 'home.lastLooked', 'home.sharedSeen', 'device.sharedSeen', 'sync.deviceOnly', 'privacy.recentSearches', 'calendar.written', 'share.written']);
+const NOT_COPIED = new Set(['attention.snoozed', 'search.recent', 'tasks.timer', 'settings.history', 'events.reminded', 'home.lastLooked', 'home.sharedSeen', 'device.sharedSeen', 'sync.deviceOnly', 'privacy.recentSearches', 'calendar.written', 'share.written']);
 export const COPIED = Object.keys(DEVICE_DEFAULTS).filter((k) => !NOT_COPIED.has(k));
 
 /** @param {string} from this device's name */

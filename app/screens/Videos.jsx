@@ -14,6 +14,7 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead } from '../col-menu.js';
 import { route, href, navigate } from '../router.js';
 import { WatchSwitch } from './WatchSwitch.jsx';
 import { enqueue, dequeue, clock } from '../player.js';
@@ -122,7 +123,8 @@ function VideoTable({ rows, now }) {
         <thead>
           <tr>
             {COLUMNS.map(([id, up]) => (
-              <th key={id} scope="col" class={id === 'length' ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}>
+              <th key={id} scope="col" class={id === 'length' ? 'fr-num' : undefined} aria-sort={f.sort === id ? (f.asc ? 'ascending' : 'descending') : undefined}
+                {...colHead({ id, sort: { asc: f.sort === id ? f.asc : null, set: (asc) => setFilters({ sort: id, asc }) } })}>
                 <button type="button" class="fr-sort" onClick={() => setFilters(f.sort === id ? { asc: !f.asc } : { sort: id, asc: up })}>
                   {t(`frame.videos.col.${id}`)}
                   {f.sort === id && <Icon name={f.asc ? 'up' : 'down'} />}

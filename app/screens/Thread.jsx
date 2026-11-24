@@ -21,6 +21,7 @@ import { pref } from '../prefs.js';
 import { ThreadBadges, forumPath, repliesWords, keepThread } from './Forums.jsx';
 import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
+import { ThreadSummary } from '../ThreadSummary.jsx';
 
 /** @typedef {{ id: string, parent: string | null, author: string | null, at: number, html: string, likes: number | null, original: any, position?: number }} Shown */
 
@@ -202,6 +203,7 @@ export function ThreadScreen() {
           {Boolean(newOnes.length) && (
             <p class="fr-thread__newline"><span>{t('frame.thread.newCount', { n: newOnes.length })}</span> <a class="fr-link" href={`#post-${newOnes[0].id}`}>{t('frame.thread.jumpNew')}</a></p>
           )}
+          <ThreadSummary title={x.title ?? ''} replies={newOnes} />
           {branches()}
         </>
       ) : (
@@ -210,6 +212,7 @@ export function ThreadScreen() {
             ? <><button type="button" class="fr-thread__readbar" aria-expanded="true" onClick={() => setShowRead(false)}><Icon name="up" />{t('frame.thread.foldRead', { n: read })}</button>{replies.slice(0, read).map((p) => post(p))}</>
             : <button type="button" class="fr-thread__readbar" aria-expanded="false" onClick={() => setShowRead(true)}><Icon name="chev" />{t('frame.thread.readCount', { n: read })}</button>)}
           {Boolean(newOnes.length) && <p class="fr-thread__newline"><span>{t('frame.thread.newStart')}</span></p>}
+          <ThreadSummary title={x.title ?? ''} replies={newOnes} />
           {newOnes.map((p) => post(p))}
           {!newOnes.length && Boolean(replies.length) && <p class="fr-thread__newline is-quiet"><span>{t('frame.thread.caughtUp')}</span></p>}
         </>

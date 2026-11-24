@@ -21,6 +21,9 @@ export const SETTINGS = [
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).
   { key: 'appearance.textSize', group: 'appearance', kind: 'select', fallback: 'normal', device: true, options: ['small', 'normal', 'large', 'larger'] },
+  // The accent (0.16.1): green, the themes' own, or another hue worked out for every theme (design/accents.py); and how close rows sit, on this device.
+  { key: 'appearance.accent', group: 'appearance', kind: 'select', fallback: 'green', options: ['green', 'blue', 'purple', 'rose', 'orange', 'teal'] },
+  { key: 'appearance.density', group: 'appearance', kind: 'seg', fallback: 'standard', device: true, options: ['compact', 'standard', 'roomy'] },
   { key: 'panel.showCounts', group: 'appearance', kind: 'switch', fallback: true },
   { key: 'panel.collapsed', group: 'appearance', kind: 'switch', fallback: false, device: true },
   // Notifications (round 9): several at once as one notice or each; quiet hours, shared with event and task reminders.
@@ -95,6 +98,8 @@ export const SETTINGS = [
   { key: 'sync.deviceOnly', group: 'sync', kind: 'switch', fallback: false, device: true },
   { key: 'sync.conflicts', group: 'sync', kind: 'switch', fallback: true },
   { key: 'privacy.recentSearches', group: 'privacy', kind: 'switch', fallback: true, device: true },
+  // The requests log (0.18.2; app/requests-log.js): every request that leaves this device, noted; off unless you turn it on.
+  { key: 'privacy.requestsLog', group: 'privacy', kind: 'switch', fallback: false, device: true },
   { key: 'social.cwOpen', group: 'sections', kind: 'switch', fallback: false },
   { key: 'social.boosts', group: 'sections', kind: 'switch', fallback: true },
   { key: 'social.replies', group: 'sections', kind: 'switch', fallback: true },

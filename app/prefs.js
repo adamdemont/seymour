@@ -5,7 +5,7 @@
 
 import { signal, computed } from '@preact/signals';
 import { library } from './library.js';
-import { SETTINGS } from './settings-list.js';
+import { SETTINGS, BY_KEY } from './settings-list.js';
 
 /** Defaults: synced ones, then this device's; with them, every setting the Settings screen shows (settings-list.js). */
 export const DEFAULTS = {
@@ -61,6 +61,7 @@ export const DEVICE_DEFAULTS = {
   'search.recent': [], // Search: recent searches, newest first, on this device only (Settings, Privacy turns them off)
   'events.reminded': {}, // Events: reminders already shown on this device, by event, date and minutes, with when
   'tasks.timer': null, // Tasks: the timer running on this device, { key, title, startedAt }, or null (5.1.1)
+  'settings.history': [], // Settings: the last 20 changes made in Settings on this device, newest first, with what each was (12.16)
   ...Object.fromEntries(SETTINGS.filter((d) => d.device).map((d) => [d.key, d.fallback])),
 };
 
@@ -71,6 +72,7 @@ const deviceValues = signal({});
 export const loaded = signal(false);
 
 const parse = (/** @type {string} */ v) => { try { return JSON.parse(v); } catch { return null; } };
+const HISTORY = 20;
 
 async function load() {
   const rows = /** @type {{ key: string, value: string, device: number }[]} */ (await library.query('settings.all'));
@@ -103,6 +105,12 @@ export const prefSignal = (/** @type {string} */ key) => computed(() => pref(key
  * @param {string} key @param {any} value
  */
 export async function setPref(key, value) {
+  // A setting in Settings changed here is remembered, so Recent changes can undo it (12.16).
+  if (BY_KEY[key] && JSON.stringify(pref(key)) !== JSON.stringify(value)) {
+    const was = pref(key);
+    const list = /** @type {any[]} */ (pref('settings.history') ?? []);
+    setPref('settings.history', [{ key, was, now: value, at: Date.now() }, ...list].slice(0, HISTORY));
+  }
   if (key in DEVICE_DEFAULTS) {
     deviceValues.value = { ...deviceValues.value, [key]: value };
     await library.deviceWrite([{ table: 'DeviceSettings', key, values: { value } }]);

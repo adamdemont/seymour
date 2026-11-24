@@ -11,6 +11,7 @@ import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
+import { colHead, orderedCols, shownWith } from '../col-menu.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { say } from '../toast.jsx';
@@ -70,8 +71,10 @@ export function DoneBox({ x }) {
 function TaskTable({ rows, at }) {
   const f = filters.value;
   const cols = /** @type {string[]} */ (pref('tasks.columns'));
-  const shown = COLUMNS.filter(([id]) => cols.includes(id));
+  const shown = orderedCols(cols, COLUMNS);
   const ascNow = f.asc ?? ['due', 'title', 'project', 'start'].includes(f.sort);
+  /** @param {string} sort */
+  const sorting = (sort) => ({ asc: f.sort === sort ? ascNow : null, set: (/** @type {boolean} */ asc) => setTaskFilters({ sort, asc }) });
   const sortButton = (/** @type {string} */ sort, /** @type {string} */ words) => (
     <button type="button" class="fr-sort" onClick={() => setTaskFilters(f.sort === sort ? { asc: !ascNow } : { sort, asc: undefined })}>
       {words}{f.sort === sort && <Icon name={ascNow ? 'up' : 'down'} />}
@@ -101,9 +104,10 @@ function TaskTable({ rows, at }) {
         <thead>
           <tr>
             <th scope="col" class="fr-task__checkcol"><span class="sy-visually-hidden">{t('frame.tasks.done')}</span></th>
-            <th scope="col" aria-sort={f.sort === 'title' ? (ascNow ? 'ascending' : 'descending') : undefined}>{sortButton('title', t('frame.tasks.col.task'))}</th>
+            <th scope="col" aria-sort={f.sort === 'title' ? (ascNow ? 'ascending' : 'descending') : undefined} {...colHead({ id: 'title', sort: sorting('title') })}>{sortButton('title', t('frame.tasks.col.task'))}</th>
             {shown.map(([id, sort]) => (
-              <th key={id} scope="col" aria-sort={sort && f.sort === sort ? (ascNow ? 'ascending' : 'descending') : undefined}>
+              <th key={id} scope="col" aria-sort={sort && f.sort === sort ? (ascNow ? 'ascending' : 'descending') : undefined}
+                {...colHead({ id, prefKey: 'tasks.columns', sort: sort ? sorting(sort) : undefined })}>
                 {sort ? sortButton(sort, t(`frame.tasks.col.${id}`)) : t(`frame.tasks.col.${id}`)}
               </th>
             ))}
@@ -168,11 +172,11 @@ function TaskList({ rows, at }) {
 
 function ColumnsMenu() {
   const cols = /** @type {string[]} */ (pref('tasks.columns'));
-  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('tasks.columns', on ? COLUMNS.map(([c]) => c).filter((c) => c === id || cols.includes(c)) : cols.filter((c) => c !== id));
+  const flip = (/** @type {string} */ id, /** @type {boolean} */ on) => setPref('tasks.columns', on ? shownWith(cols, id, COLUMNS.map(([c]) => c)) : cols.filter((c) => c !== id));
   const ref = useRef(/** @type {HTMLDetailsElement | null} */ (null));
   useMenuDismiss(ref);
   return (
-    <details class="fr-menu" ref={ref}>
+    <details class="fr-menu" ref={ref} data-columns-menu>
       <summary class="fr-btn fr-btn--quiet"><Icon name="columns" />{t('frame.articles.columns')}</summary>
       <fieldset class="fr-menu__body">
         <legend class="sy-visually-hidden">{t('frame.articles.columns')}</legend>

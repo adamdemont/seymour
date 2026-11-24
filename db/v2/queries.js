@@ -1505,6 +1505,16 @@ export const QUERIES = {
     bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 300],
     shape: 'rows',
   },
+  // The whole pile, past the 300 Clear the pile loads at once (glitch hunt 2, November 24):
+  // each one's key, title and author, for its count and Mark the rest read (muted words
+  // check the last two).
+  'pile.keys': {
+    sql: `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
+      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')`,
+    tables: ['Items', 'Sources'],
+    bind: (p) => [p.section ?? ''],
+    shape: 'rows',
+  },
   'home.newest': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, i.ReadAt AS readAt, s.Name AS sourceName
       FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
@@ -2281,6 +2291,23 @@ export const QUERIES = {
       WHERE e.Kind = 'Time' AND e.At >= ?1 AND t.TrashedAt IS NULL`,
     tables: ['TaskEvents', 'Tasks', 'Projects'],
     bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // The requests log (0.18.2): the last 100 requests that left this device, newest first.
+  'privacy.requests': {
+    sql: `SELECT ID AS id, Timestamp AS at, Purpose AS purpose, Via AS via, Host AS host, Path AS path, Status AS status, Failure AS failure, Ms AS ms, Bytes AS bytes
+      FROM Requests ORDER BY ID DESC LIMIT 100`,
+    tables: ['Requests'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Settings, Privacy, Clear (12.12): what has a place kept in it, by section, to forget it
+  // (and put it back with Undo).
+  'privacy.progress': {
+    sql: `SELECT i.Key AS key, i.Progress AS progress FROM Items i
+      WHERE i.Progress > 0 AND i.Section IN (SELECT value FROM json_each(?1)) AND NOT i.InTrash`,
+    tables: ['Items'],
+    bind: (p) => [JSON.stringify(p.sections ?? [])],
     shape: 'rows',
   },
   'journal.pick': {
