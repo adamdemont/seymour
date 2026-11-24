@@ -214,6 +214,22 @@ export function SourceScreen() {
             {CHECK_EVERY.map((m) => <option key={m} value={m}>{m ? t(`frame.source.every.${m}`) : usualEvery}</option>)}
           </select>
         </label>
+        {options.watchPage && (
+          // A page with no feed (6.10): its changes, or its list of links. Switched, it's checked at once:
+          // the list's newest links come, or the page as it is now.
+          <label class="fr-setrow">
+            <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.watch')}</span><span class="fr-setrow__help">{t('frame.source.watchHelp')}</span></span>
+            <select class="fr-select" value={options.links ? 'links' : 'page'} onChange={async (e) => {
+              const links = /** @type {HTMLSelectElement} */ (e.currentTarget).value === 'links';
+              const { links: _was, ...rest } = options;
+              await change(store.editSource(s.key, { options: links ? { ...rest, links: {} } : rest }));
+              checkNow();
+            }}>
+              <option value="page">{t('frame.source.watch.page')}</option>
+              <option value="links">{t('frame.source.watch.links')}</option>
+            </select>
+          </label>
+        )}
         {section === 'articles' && (
           <label class="fr-setrow">
             <span class="fr-setrow__text"><span class="fr-setrow__label">{t('frame.source.text')}</span><span class="fr-setrow__help">{t('frame.source.textHelp')}</span></span>
