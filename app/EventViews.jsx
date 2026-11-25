@@ -82,7 +82,7 @@ export function CardsView({ rows, now, clashes }) {
   return (
     <ul class="fr-vgrid fr-evcards">
       {rows.map((e) => (
-        <li key={dateKey(e)} class={`fr-evcard ${e.status === 'Canceled' ? 'fr-event--off' : ''}${newClass('events', e.arrivedAt)}`}>
+        <li key={dateKey(e)} data-private={e.private ? '' : undefined} class={`fr-evcard ${e.status === 'Canceled' ? 'fr-event--off' : ''}${newClass('events', e.arrivedAt)}`}>
           <p class="fr-evcard__soon">{countdown(e, now)}</p>
           <p class="fr-rows__title"><EventBadges e={e} clash={clashes.has(dateKey(e))} /><a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a></p>
           <p class="fr-rows__meta">{whenWords(e, now)}</p>
@@ -151,7 +151,7 @@ function OnThisDay({ now }) {
           {near.map((e) => {
             const years = today.getFullYear() - new Date(dayOf(e)).getFullYear();
             return (
-              <li key={dateKey(e)} class="fr-rows__row">
+              <li key={dateKey(e)} data-private={e.private ? '' : undefined} class="fr-rows__row">
                 <div class="fr-rows__body">
                   <p class="fr-rows__title"><a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a></p>
                   <p class="fr-rows__meta">{[dayWords(dayOf(e), now), t('frame.events.yearsAgo', { n: years }), e.goingNote].filter(Boolean).join(' · ')}</p>
@@ -180,7 +180,7 @@ export function FreeWeekend({ rows, now, onClose }) {
       {rows.length ? (
         <ul class="fr-rows">
           {rows.map((e) => (
-            <li key={dateKey(e)} class="fr-rows__row fr-event">
+            <li key={dateKey(e)} data-private={e.private ? '' : undefined} class="fr-rows__row fr-event">
               <span class="fr-event__time fr-num">{dayWords(dayOf(e), now)} · {timeWords(e)}</span>
               <div class="fr-rows__body">
                 <p class="fr-rows__title"><a href={href(eventPath(e.key, e.startsAt))}>{e.title}</a></p>

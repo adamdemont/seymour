@@ -530,3 +530,12 @@ test('private categories (0.19): what is filed in one, or under it, is kept off 
   d.change([{ o: 'set', t: 'Settings', k: 'privacy.privateCategories', v: { SettingValue: '[]' } }]);
   assert.equal(newest().length, 3);
 });
+
+test('private categories (0.19): favorites say which are private, for Home\'s Recent favorites', async () => {
+  const { d, hobbies, local, a1, a3, e1 } = await library();
+  d.change([...store.favorite([a1.key, a3.key], NOW)]);
+  d.change([{ o: 'put', t: 'Settings', k: 'privacy.privateCategories', v: { SettingValue: JSON.stringify([hobbies.key, local.key]), CreatedAt: NOW } }]);
+  const saved = Object.fromEntries(d.ops.query('saved.recent', { done: false, limit: 5 }).map((r) => [r.key, Boolean(r.private)]));
+  assert.deepEqual(saved, { [a1.key]: true, [a3.key]: false });
+  assert.ok(e1.key);
+});

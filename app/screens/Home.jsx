@@ -238,7 +238,8 @@ function Tasks() {
 
 function Coming() {
   const today = days().today;
-  const rows = /** @type {any[]} */ (useQuery('events.list', { lo: Math.floor(Date.now() / 600_000) * 600_000, hi: today + 7 * DAY, limit: 30 }).result.value ?? []);
+  // A private category's (0.19) are kept off Home, here and in the widgets below.
+  const rows = /** @type {any[]} */ (useQuery('events.list', { lo: Math.floor(Date.now() / 600_000) * 600_000, hi: today + 7 * DAY, limit: 30 }).result.value ?? []).filter((r) => !r.private);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.coming.empty')}</p>;
   /** @type {Map<number, any[]>} */ const byDay = new Map();
   // An all-day date is kept as midnight UTC: its own day, wherever you are.
@@ -390,7 +391,7 @@ function OnThisDayWidget() {
 /** Today's entry: what you've written today, or a start. */
 function TodayEntry() {
   const day = today();
-  const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []);
+  const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []).filter((r) => !r.private);
   return (
     <>
       {rows.length > 0 && (
@@ -411,7 +412,7 @@ function TodayEntry() {
 }
 
 function Saved() {
-  const rows = /** @type {any[]} */ (useQuery('saved.recent', { done: false, limit: 5 }).result.value ?? []);
+  const rows = /** @type {any[]} */ (useQuery('saved.recent', { done: false, limit: 5 }).result.value ?? []).filter((r) => !r.private);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.saved.empty')}</p>;
   const now = Date.now();
   return <ul class="fr-wlist">{rows.map((x) => <Row key={x.key} x={{ ...x, publishedAt: null }} now={now} extra={t('frame.saved.favoritedWhen', { when: when(x.favoritedAt, now) })} />)}</ul>;
@@ -433,7 +434,7 @@ function ByTag() {
 }
 
 function Notes() {
-  const rows = /** @type {any[]} */ (useQuery('notes.list', { limit: 4 }).result.value ?? []);
+  const rows = /** @type {any[]} */ (useQuery('notes.list', { limit: 4 }).result.value ?? []).filter((r) => !r.private);
   if (!rows.length) return <p class="fr-wempty">{t('frame.saved.noNotes')}</p>;
   return (
     <ul class="fr-wlist">
