@@ -26,7 +26,8 @@ first build.
   never red, with Move to today for all of them at once and Undo; the roll-to-today rule
   and Snooze keeping the original due (5.3.3); an amount on a task, for bills and renewals,
   typed in quick add or on its page, read back a month and a year when it repeats, and
-  carried to each repeat so the ones done are the payments made (5.3.4; the module
+  carried to each repeat so the ones done are the payments made, with a Bills list showing
+  the month's and year's totals and what was paid this month (5.3.4; the module
   research, Money top ideas 1 to 3: money on what you already track, no bank links); Add a
   free trial, on Tasks and in Bills due, makes a task to keep or cancel it two days before
   the trial ends, with the amount and the cancel link (5.3.5).

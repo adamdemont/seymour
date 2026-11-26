@@ -21,7 +21,7 @@ import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
-import { myCurrency, money, AddTrial } from '../TaskAmount.jsx';
+import { myCurrency, money, AddTrial, BillTotals } from '../TaskAmount.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
@@ -32,7 +32,7 @@ import { addForm, openTaskForm } from '../AddForms.jsx';
 const MORE = 300;
 const VIEWS = ['table', 'list', 'board', 'calendar', 'timeline', 'focus'];
 const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', list: 'rows', board: 'cards', calendar: 'events', timeline: 'stats', focus: 'eye' });
-export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'done'];
+export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'bills', 'done'];
 /** The table's columns after Task, and the sort each header gives (null: none). */
 const COLUMNS = /** @type {[string, string | null][]} */ ([
   ['due', 'due'], ['project', 'project'], ['priority', 'priority'], ['status', 'status'], ['start', 'start'], ['estimate', 'estimate'],
@@ -361,7 +361,8 @@ export function TasksScreen() {
         <TasksMore review={reviewDay} />
       </div>
       {(view === 'table' || view === 'list' || view === 'focus') && <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
-        {LISTS.map((id) => (
+        {/* Bills only once a task has an amount. */}
+        {LISTS.filter((id) => id !== 'bills' || counts?.bills || f.list === 'bills').map((id) => (
           <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''}`} aria-pressed={f.list === id}
             onClick={() => setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) })}>
             {t(`frame.tasks.list.${id}`)}{counts ? <span class="fr-num fr-muted">{` ${counts[id] ?? 0}`}</span> : null}
@@ -373,6 +374,7 @@ export function TasksScreen() {
         {tags.length > 0 && select('tag', t('frame.tasks.col.tags'), [['', t('frame.tasks.everyTag')], ...tags.map((g) => /** @type {[string, string]} */ ([g.key, `#${g.name}`]))])}
         {select('priority', t('frame.tasks.col.priority'), [['', t('frame.tasks.everyPriority')], ...[4, 3, 2, 1, 0].map((p) => /** @type {[string, string]} */ ([String(p), t(`frame.tasks.priority.${p}`)]))])}
       </div>
+      {f.list === 'bills' && <BillTotals />}
       {counts && total === 0 && <Empty title={t('frame.tasks.none')} text={t('frame.tasks.noneText')} />}
       {counts && total > 0 && !rows.length && (view === 'table' || view === 'list') && (narrowed
         ? <Empty title={t('frame.articles.noMatch')}><button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = { ...START, list: f.list }; }}>{t('frame.articles.clear')}</button></Empty>

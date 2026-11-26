@@ -1157,7 +1157,7 @@
   {
     "id": "5.3.4",
     "name": "Bills and renewals",
-    "description": "An amount on any task, in one of twelve currencies (yours set in Settings → Sections → Tasks; nothing converted): typed in quick add (\"Netflix $15.49 every month\") or on the task's page, shown beside its title; one that repeats reads back what it comes to a month and a year, and each repeat carries the amount on, so the ones done are the payments made. Syncs",
+    "description": "An amount on any task, in one of twelve currencies (yours set in Settings → Sections → Tasks; nothing converted): typed in quick add (\"Netflix $15.49 every month\") or on the task's page, shown beside its title; one that repeats reads back what it comes to a month and a year, and each repeat carries the amount on, so the ones done are the payments made. Tasks' Bills list (shown once a task has an amount): the open ones, with what the repeating ones come to a month and a year, and what was paid this month. Syncs",
     "release": "v1",
     "group": false
   },

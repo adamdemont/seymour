@@ -4992,6 +4992,12 @@ test('Bills: an amount typed in quick add is a chip and goes on the task, beside
   await box.press('Enter');
   await page.locator('.fr-amount .fr-hint:text-is("About $17.99 a month, $215.88 a year")').waitFor();
   assert.equal(await page.locator('#fr-task-amount-wrong').count(), 0);
+  // Tasks' Bills list: its totals; paid, the next one made with the same amount, and what was paid this month.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-chips button', { hasText: 'Bills' }).click();
+  await page.waitForSelector('.fr-bills__totals:text-is("Repeating bills: about $17.99 a month, $215.88 a year")');
+  await page.locator('input[aria-label="Complete Netflix"]').first().click();
+  await page.waitForSelector('.fr-bills__totals:text-is("Repeating bills: about $17.99 a month, $215.88 a year · Paid this month: $17.99")');
   // Home's Bills due.
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'bills', type: 'bills', on: true, size: 1 }]));
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
