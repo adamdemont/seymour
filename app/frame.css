@@ -1061,6 +1061,24 @@ button.fr-link { min-height: 24px; }
 .fr-jcal__day.has:hover { background: var(--hover); }
 .fr-jcal__day.has i { position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--accent-text); }
 .fr-jcal__day.is-today { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+/* A day's check-in (14.5): five calm hues, never red, from Rough to Great. */
+.fr-mood.is-1, .fr-checkin__level.is-1 { --mood: #8b7fc7; }
+.fr-mood.is-2, .fr-checkin__level.is-2 { --mood: #6f9bd1; }
+.fr-mood.is-3, .fr-checkin__level.is-3 { --mood: #9a9a9a; }
+.fr-mood.is-4, .fr-checkin__level.is-4 { --mood: #45a99a; }
+.fr-mood.is-5, .fr-checkin__level.is-5 { --mood: #56b15a; }
+.fr-jday__head .fr-mood { margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-full); font-weight: 600; font-size: 0.75rem; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--mood) 28%, var(--surface)); vertical-align: middle; }
+.fr-jcal__day.fr-mood { background: color-mix(in srgb, var(--mood) 30%, var(--surface)); color: var(--ink); border-color: color-mix(in srgb, var(--mood) 60%, var(--surface)); }
+.fr-checkin { display: grid; gap: 8px; margin: 0 0 12px; }
+.fr-checkin__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fr-checkin__label { min-width: 7.5em; }
+.fr-checkin__label { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+.fr-checkin__label--sub { font-weight: 500; color: var(--ink-2); }
+.fr-checkin__levels { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.fr-checkin__level { padding: 5px 10px; min-height: 32px; border-radius: var(--radius-full); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink-2); font-size: 0.82rem; }
+.fr-checkin__level:hover { border-color: var(--mood); }
+.fr-checkin__level[aria-pressed="true"] { background: color-mix(in srgb, var(--mood) 35%, var(--surface)); border-color: var(--mood); color: var(--ink); font-weight: 600; }
+.fr-checkin__note { margin: 0; }
 .fr-jpage { max-width: var(--reading-width); }
 .fr-jbody { margin: 14px 0; }
 .fr-jbody__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }

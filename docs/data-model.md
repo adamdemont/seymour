@@ -224,6 +224,9 @@ Added November 14 as the thirteenth section, after Projects and Tasks.
   `JournalLinks.LinkedAt`. An entry linked to an item shows in that item's Context under
   Yours.
 - **Search.** `JournalSearch` covers titles and text.
+- **A day's check-in (added November 26).** `DayCheckIns` holds how a day went and your
+  energy, each 1 to 5, keyed by the day, so a check-in made on two devices is one row. A
+  day without one has no row: nothing counts gaps.
 - **Reading.** `db/v2/journal.js` gives the timeline by day and "On this day" from past
   years.
 - **"Write about this"** (`writeAbout` in `db/v2/store.js`) starts a draft entry for today,
@@ -320,6 +323,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Tasks` | title, notes, status, dates, priority, estimate, project, parent, position, repeat, reminders, links, trash |
 | `JournalEntries` | title, body, date, status, filing, trash |
 | `JournalLinks` | linked |
+| `DayCheckIns` | mood, energy (its day is fixed) |
 | `JournalTags` | switched on and off |
 | `TaskEvents` | none: each event is written once |
 | `ProjectOptions` | parent, defaults, switched on and off |

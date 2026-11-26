@@ -817,6 +817,19 @@ CREATE INDEX IF NOT EXISTS JournalEntriesDate ON JournalEntries (EntryDate) WHER
 CREATE INDEX IF NOT EXISTS JournalEntriesMonthDay ON JournalEntries (substr(EntryDate, 6)) WHERE TrashedAt IS NULL; -- On this day
 CREATE INDEX IF NOT EXISTS JournalEntriesCategory ON JournalEntries (CategoryID) WHERE CategoryID IS NOT NULL;
 
+-- A day's check-in (14.5; the module research, Health top idea 1, added November 26): how the
+-- day went and your energy, each 1 to 5, one tap, beside what you wrote. Its key is the day,
+-- so a check-in from two devices is one row. A day with none stays blank: no gaps counted.
+CREATE TABLE IF NOT EXISTS DayCheckIns (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- the day, as Day
+  Day TEXT NOT NULL UNIQUE CHECK (Day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'), -- in your time zone, as a journal entry's
+  Mood INTEGER CHECK (Mood BETWEEN 1 AND 5),     -- 1 rough, 2 low, 3 okay, 4 good, 5 great
+  Energy INTEGER CHECK (Energy BETWEEN 1 AND 5), -- 1 drained to 5 full
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 CREATE TABLE IF NOT EXISTS JournalTags (
   EntryID INTEGER NOT NULL REFERENCES JournalEntries (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,

@@ -29,6 +29,7 @@ const FILES = {
     eventform: () => import('./catalog/en-eventform.js'),
     pdates: () => import('./catalog/en-pdates.js'),
     goals: () => import('./catalog/en-goals.js'),
+    checkin: () => import('./catalog/en-checkin.js'),
     rows: () => import('./catalog/en-rows.js'),
     menus: () => import('./catalog/en-menus.js'),
   },

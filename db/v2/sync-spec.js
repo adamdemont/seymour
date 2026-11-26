@@ -226,6 +226,12 @@ export const SPEC = {
     parents: ['EntryID', 'TagID'],
     toggle: true,
   },
+  // A day's check-in (14.5, added November 26): keyed by the day, so two devices' are one row.
+  DayCheckIns: {
+    key: 'Key', // "<YYYY-MM-DD>"
+    fixed: ['Day', 'CreatedAt'],
+    groups: { mood: g('Mood'), energy: g('Energy') },
+  },
   JournalLinks: {
     key: 'Key', // "<entry key> <table> <target key>": the same link from two devices is one row
     fixed: ['EntryID', 'TargetTable', 'TargetKey', 'CreatedAt'],
@@ -300,4 +306,4 @@ export const SPEC = {
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
   'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
-  'JournalEntries', 'JournalTags', 'JournalLinks', 'Conflicts'];
+  'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

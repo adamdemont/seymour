@@ -45,6 +45,18 @@ is looked for only in leap years; anything on a trashed item or in a private cat
 stays out. Home's On this day shows the same, and appears when either has something.
 Research: Journal and Knowledge Manager quick wins in the Seymour Module Research doc.
 
+## How's today? (14.5)
+
+A check-in for the day, one tap: how it went, Rough, Low, Okay, Good or Great, and your
+energy, Drained, Low, Okay, Good or Full, if you like. On a Journal day's page and on
+Home's Today's entry (energy shows there once you've tapped a mood). Tap another to change
+it, the same one to clear it. Rough gets a kind word back. The timeline shows the mood
+beside each day's date; the calendar tints the day, in five calm colors, never red, and a
+day with only a check-in opens too. Kept by the day in `DayCheckIns`, so a check-in from
+two devices is one. A day without one stays blank: no streak, no reminder, no gaps counted.
+Research: Health top idea 1 in the Seymour Module Research doc, which ranks a low-effort
+check-in that tolerates gaps first, with a one-tap rough day.
+
 ## Everywhere else (14.3, 14.4)
 
 - **Search** covers entries.
@@ -56,7 +68,8 @@ Research: Journal and Knowledge Manager quick wins in the Seymour Module Researc
 - **Export** all entries or a selection as Markdown with their links.
 - **The Trash.** Entries go to the Trash and come back with their links.
 - **Settings → Sections → Journal:** the status new entries start as, On this day on or
-  off, From your day on or off, and whether the timeline opens at today or at the newest entry.
+  off, From your day on or off, How's today? on or off, and whether the timeline opens at
+  today or at the newest entry.
 
 ## Checks
 

@@ -185,7 +185,9 @@ and it then shows in that item's Context under Yours (14.1.1). Write about this 
 starts a draft linked to it, quoting what you highlighted (14.1.2). On this day sits at the
 top of the timeline, with highlights and notes made on this day in earlier years (14.2.1). No panel count; Search, Home's optional Today's entry widget,
 Markdown export and the Trash cover it (14.3); its settings card holds the starting status,
-On this day and where the timeline opens (14.4). Spec: [modules/journal.md](modules/journal.md).
+On this day and where the timeline opens (14.4). How's today?, a one-tap check-in of the
+day's mood and energy, sits on a Journal day and Home's Today's entry, and shows beside
+each day in the timeline and calendar (14.5). Spec: [modules/journal.md](modules/journal.md).
 
 ## Articles (group 6)
 
@@ -386,7 +388,7 @@ no v1 row is missing from this section.
 | Videos, the player, a channel's page | 11.1, 11.2, 11.2.1, 11.2.2, 11.3, 11.3.1, 11.3.2, 11.3.3, 11.3.4, 11.4, 11.5, 11.5.1, 11.5.2, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12 |
 | Settings, Following, Needs attention, Trash, Bring your stuff | 12.1, 12.2, 12.3, 12.4, 12.4.1, 12.5, 12.6, 12.7, 12.8, 12.8.1, 12.9, 12.10, 12.11, 12.11.1, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17, 12.17.1, 12.18, 12.19, 12.20, 12.20.1 |
 | Settings → Sync and devices (the storage connectors) | 13.1, 13.2, 13.3, 13.4, 13.5 |
-| Journal, an entry, a day | 14.1, 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.2, 14.2.1, 14.3, 14.4 |
+| Journal, an entry, a day | 14.1, 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.2, 14.2.1, 14.3, 14.4, 14.5 |
 
 Later rows (0.15.3, 0.17.1, 0.19, 0.20, 0.21, 3.7, 6.7, 6.8, 6.9, 6.10, 6.11, 7.7, 7.8, 7.9,
 10.2.4, 10.5.1, 10.12, 11.13, 13.6, 13.7, 13.8, 13.9) land on the same screens when they
