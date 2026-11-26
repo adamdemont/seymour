@@ -6,6 +6,7 @@
 import { useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { eventFromForm, formFromEvent, REPEATS } from '@core/event-form.js';
+import { eventFromWords } from '@core/event-words.js';
 import { hereZone } from './events.js';
 import { Field } from './FormSheet.jsx';
 import { useWords } from './words.js';
@@ -28,6 +29,17 @@ function Form({ from, edit = false, onSave, onCancel }) {
   const [f, setF] = useState(() => (from ? formFromEvent(from) : null) ?? { title: '', date: todayIs(), allDay: false, start: '', end: '', place: '', notes: '', repeat: '' });
   const [error, setError] = useState(/** @type {string | null} */ (null));
   const set = (/** @type {Partial<typeof f>} */ v) => { setF({ ...f, ...v }); setError(null); };
+  // Describe it (adding only): a line of words fills the fields below, to check and save.
+  const [words, setWords] = useState('');
+  const [read, setRead] = useState(/** @type {'filled' | 'noDay' | null} */ (null));
+  const fill = (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const w = eventFromWords(words, Date.now());
+    if (!w) return;
+    setF({ ...f, title: w.title || f.title, date: w.date ?? f.date, allDay: w.date ? w.allDay : f.allDay, start: w.start, end: w.end, place: w.place || f.place, repeat: w.repeat || f.repeat });
+    setRead(w.date ? 'filled' : 'noDay');
+    setError(null);
+  };
   const value = (/** @type {Event} */ e) => /** @type {HTMLInputElement} */ (e.currentTarget).value;
   const save = (/** @type {Event} */ e) => {
     e.preventDefault();
@@ -36,6 +48,15 @@ function Form({ from, edit = false, onSave, onCancel }) {
     onSave(made);
   };
   return (
+    <>
+    {!edit && (
+      <form class="fr-addform fr-eventform__words" onSubmit={fill}>
+        <input class="fr-input" value={words} placeholder={t('frame.eventForm.wordsPlaceholder')} aria-label={t('frame.eventForm.words')}
+          onInput={(e) => { setWords(/** @type {HTMLInputElement} */ (e.currentTarget).value); setRead(null); }} />
+        <button type="submit" class="fr-btn" disabled={!words.trim()}>{t('frame.eventForm.fill')}</button>
+        {read && <p class="fr-hint" role="status">{t(`frame.eventForm.read.${read}`)}</p>}
+      </form>
+    )}
     <form class="fr-eventform" onSubmit={save}>
       <div class="fr-eventform__grid">
         <Field label={t('frame.eventForm.title')} wide>
@@ -75,5 +96,6 @@ function Form({ from, edit = false, onSave, onCancel }) {
         {onCancel && <button type="button" class="fr-btn fr-btn--quiet" onClick={onCancel}>{t('frame.eventForm.cancel')}</button>}
       </div>
     </form>
+    </>
   );
 }

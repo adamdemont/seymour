@@ -3920,6 +3920,35 @@ test('An event you type in yourself: in Add for Events, all day or with times, w
   await context.close();
 });
 
+test('Describe an event in plain words: one line fills what it is, the day, its times and where, to check and add; with no day in it, it says so', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const field = (/** @type {string} */ name, what = 'input') => page.locator(`dialog[open] .fr-eventform label:has(> .fr-label:text-is("${name}")) ${what}`);
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Type it in yourself' }).click();
+  const words = page.locator('dialog[open] input[aria-label="Describe it"]');
+  await words.fill('Coffee with Ana');
+  await words.press('Enter');
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("No day in that. Choose one below.")');
+  assert.equal(await field('What it is').inputValue(), 'Coffee with Ana');
+  await words.fill('Dinner with Sam Friday 7-9pm at Luigi’s');
+  await page.locator('dialog[open] button', { hasText: 'Fill in' }).click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Filled in below.")');
+  assert.deepEqual([await field('What it is').inputValue(), await field('Starts').inputValue(), await field('Ends').inputValue(), await field('Where').inputValue()],
+    ['Dinner with Sam', '19:00', '21:00', 'Luigi’s']);
+  const friday = await page.evaluate(() => { const d = new Date(); const n = ((5 - d.getDay() + 7) % 7) || 7; const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 5 ? 0 : n)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
+  assert.equal(await field('Day').inputValue(), friday);
+  await page.locator('dialog[open] .fr-eventform button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Dinner with Sam")');
+  await page.locator('dialog[open] button', { hasText: 'Open' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Dinner with Sam")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /7:00\s*PM.*9:00\s*PM[\s\S]*Luigi’s/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Add for Events: a public Google Calendar by its ID, the same events from two calendars shown once, Facebook says why not, one event from its page with its calendar, a calendar file, and a calendar\'s page', { skip, timeout: 150_000 }, async () => {
   site.calendarMoved = false;
   const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks

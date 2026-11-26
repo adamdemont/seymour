@@ -4,6 +4,11 @@
 
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
+  'frame.eventForm.words': 'Describe it',
+  'frame.eventForm.wordsPlaceholder': 'Describe it: Dinner with Sam Friday 7-9pm at Luigi’s',
+  'frame.eventForm.fill': 'Fill in',
+  'frame.eventForm.read.filled': 'Filled in below. Check it, then add it.',
+  'frame.eventForm.read.noDay': 'No day in that. Choose one below.',
   'frame.eventForm.title': 'What it is',
   'frame.eventForm.date': 'Day',
   'frame.eventForm.allDay': 'All day',
