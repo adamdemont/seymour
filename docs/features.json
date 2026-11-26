@@ -2130,7 +2130,7 @@
   {
     "id": "11.14",
     "name": "Your rating",
-    "description": "Five stars by half on a movie's or special's page once it's watched: a tap rates a star whole, the same star again half, again clears it; arrow keys go by half stars. Shown in Watched. A Letterboxd, IMDb or Trakt history brings its ratings (Letterboxd's ratings file over its diary), never over one you've given here. Syncs with your reading",
+    "description": "Five stars by half on a movie's or special's page once it's watched: a tap rates a star whole, the same star again half, again clears it; arrow keys go by half stars. Shown in Watched. A Letterboxd, IMDb or Trakt history brings its ratings (Letterboxd's ratings file over its diary), never over one you've given here. Save for Letterboxd, beside bringing a history in: your watched films with the day and your rating as the file Letterboxd's importer reads. Syncs with your reading",
     "release": "v1",
     "group": true
   },

@@ -8,6 +8,8 @@ done, then here.
 
 - **Your rating**, on a watched movie's or special's page: five stars, by half. Watched
   shows them, and your Letterboxd, IMDb or Trakt history brings its ratings with it.
+- **Save for Letterboxd**, in Movies and shows' Add: your watched films with the day and
+  your rating, as the file Letterboxd imports.
 
 ## Bills and renewals (November 26, 2026)
 

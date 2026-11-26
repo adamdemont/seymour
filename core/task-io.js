@@ -19,7 +19,7 @@
  */
 
 const day = (/** @type {number} */ ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const csvCell = (/** @type {unknown} */ v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+export const csvCell = (/** @type {unknown} */ v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const PRIORITY_WORDS = ['None', 'Low', 'Medium', 'High', 'Urgent'];
 
 /** Your tasks as CSV, one row each. @param {Row[]} rows */

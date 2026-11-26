@@ -1,11 +1,15 @@
 // Adding a movie or show (R13 step 3), in Videos' Add: results come as you type, from TMDB;
 // an IMDb or TMDB link finds its title at once. A show opens its page to follow it (with
 // where you are); a movie or special goes on your watchlist, or in as watched, from here.
-// Bring your history: Letterboxd, IMDb or Trakt export files (app/watch-import.js).
+// Bring your history: Letterboxd, IMDb or Trakt export files (app/watch-import.js). And take
+// it with you: your watched films with their days and ratings as Letterboxd's import file.
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
-import { useQuery } from './library.js';
+import { library, useQuery } from './library.js';
+import { letterboxdCsv } from '@core/watch-import.js';
+import { download } from './reading.js';
+import { dayValue } from './tasks.js';
 import { href, navigate } from './router.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
@@ -87,6 +91,15 @@ export function AddWatch({ onClose, start = '' }) {
   );
 }
 
+/** Your watched films as Letterboxd's import file (core/watch-import.js letterboxdCsv), saved. */
+async function saveForLetterboxd() {
+  const rows = /** @type {any[]} */ (await library.query('screen.titles', { which: 'watched', limit: 100_000 }));
+  const films = rows.filter((r) => r.readAt && String(r.videoId ?? '').startsWith('movie/'));
+  if (!films.length) { say(t('frame.watch.export.none')); return; }
+  download('seymour-for-letterboxd.csv', letterboxdCsv(films, (ms) => dayValue(ms)), 'text/csv');
+  say(t('frame.watch.export.saved', { n: films.length }));
+}
+
 /** Your history from another app: the files, what's in them, then in it comes. */
 function BringHistory() {
   const [found, setFound] = useState(/** @type {import('@core/watch-import.js').Found | null} */ (null));
@@ -119,6 +132,12 @@ function BringHistory() {
         <>
           <p class="fr-hint">{t('frame.watch.import.lead')}</p>
           <label class="fr-btn fr-file">{t('frame.watch.import.choose')}<input type="file" multiple accept=".zip,.csv,.json,application/zip,text/csv,application/json" onChange={read} /></label>
+        </>
+      )}
+      {!now && (
+        <>
+          <p class="fr-hint">{t('frame.watch.export.lead')}</p>
+          <button type="button" class="fr-btn" onClick={saveForLetterboxd}>{t('frame.watch.export.save')}</button>
         </>
       )}
       {bad && <p class="fr-error" role="alert">{t('frame.watch.import.notHistory')}</p>}

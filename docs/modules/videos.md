@@ -47,7 +47,9 @@ default (11.2.1). Filters with hide Shorts on by default (11.2.2).
 - **Your rating** (11.14): five stars by half on a watched movie's or special's page (tap a
   star whole, again for half, again to clear; arrows by half), in `ItemRatings`, shown in
   Watched; brought with a Letterboxd, IMDb or Trakt history, never over yours (the module
-  research, Library top idea 11, its first part: ratings; rewatches and export to come).
+  research, Library top idea 11, its first part: ratings; rewatches to come). Save for
+  Letterboxd, beside bringing a history in, writes your watched films with their days and
+  ratings as Letterboxd's import file (core/watch-import.js letterboxdCsv).
 
 ## Add
 

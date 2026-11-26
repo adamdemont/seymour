@@ -4,7 +4,7 @@
 // list of titles to look up on TMDB and add: watched, with the day when the app knew it,
 // or on your watchlist. Nothing here asks the network; app/watch-import.js does that.
 
-import { readCsv } from './task-io.js';
+import { readCsv, csvCell } from './task-io.js';
 
 /**
  * One title to bring in. tmdb or imdb when the app knew them, else found by name and year.
@@ -164,4 +164,25 @@ export function bestMatch(results, x) {
   if (!x.year) return same.find((r) => r.name.toLowerCase() === x.title.toLowerCase()) ?? same[0] ?? null;
   const near = same.filter((r) => r.year && Math.abs(Number(r.year) - /** @type {number} */ (x.year)) <= 1);
   return near.find((r) => Number(r.year) === x.year && r.name.toLowerCase() === x.title.toLowerCase()) ?? near.find((r) => Number(r.year) === x.year) ?? near[0] ?? null;
+}
+
+/**
+ * Your watched movies for Letterboxd's importer (letterboxd.com/import): TMDB's number, the
+ * title and year, the day you watched it (as it was there, a day of your own) and your
+ * rating out of 10, one row each. Seymour keeps one watch a film, so no rewatches yet.
+ * The year is the release's: a coming one's StartsAt, else its published day unless that's
+ * only when it was added (no release day known).
+ * @param {{ title: string, videoId: string | null, releaseAt: number | null, publishedAt?: number | null, createdAt?: number | null, readAt: number | null, stars: number | null }[]} rows
+ * @param {(ms: number) => string} day the day a time falls on, YYYY-MM-DD, where you are
+ */
+export function letterboxdCsv(rows, day) {
+  const lines = ['tmdbID,Title,Year,WatchedDate,Rating10'];
+  for (const r of rows) {
+    if (!r.readAt) continue;
+    const tmdb = /^movie\/(\d+)$/.exec(r.videoId ?? '')?.[1] ?? '';
+    const released = r.releaseAt ?? (r.publishedAt != null && r.publishedAt !== r.createdAt ? r.publishedAt : null);
+    const year = released ? new Date(released).getUTCFullYear() : '';
+    lines.push([tmdb, r.title, year, day(r.readAt), r.stars ?? ''].map(csvCell).join(','));
+  }
+  return `${lines.join('\n')}\n`;
 }
