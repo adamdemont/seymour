@@ -37,10 +37,25 @@ const nextDay = (day) => { const [y, m, d] = day.split('-').map(Number); return 
 /** The day an event falls on: an all-day one's own, a timed one's here. @param {{ startsAt: number, allDay: number | boolean }} e */
 const dayOfEvent = (e) => (e.allDay ? new Date(e.startsAt).toISOString().slice(0, 10) : dayValue(e.startsAt));
 
-/** Read fresh, so the row is made once. @param {string} key @param {any} v */
-async function saveTrip(key, v) {
-  const now = /** @type {any} */ (await library.query('projects.item', { key }));
-  await library.change(store.projectTrip(key, v, Boolean(now?.hasTrip), Date.now()));
+/** A trip's writes, one at a time, each on what the last one left. */
+let writes = Promise.resolve();
+/**
+ * Changes a trip: only what's given (startsOn, endsOn, place), the rest as it is now, read
+ * fresh, so two changes made in a row never undo each other; null for not a trip.
+ * @param {string} key @param {{ startsOn?: string | null, endsOn?: string | null, place?: string } | null} v
+ */
+function saveTrip(key, v) {
+  writes = writes.then(async () => {
+    const now = /** @type {any} */ (await library.query('projects.item', { key }));
+    const next = v === null ? null : {
+      startsOn: v.startsOn !== undefined ? v.startsOn : now?.tripStart ?? null,
+      endsOn: v.endsOn !== undefined ? v.endsOn : now?.tripEnd ?? null,
+      ...(v.place !== undefined ? { place: v.place } : {}),
+    };
+    if (next && next.startsOn && (!next.endsOn || next.endsOn < next.startsOn)) next.endsOn = next.startsOn;
+    await library.change(store.projectTrip(key, next, Boolean(now?.hasTrip), Date.now()));
+  }).catch((e) => console.warn('Trip', e));
+  return writes;
 }
 
 /** "A trip" on a project's page: its days and where. @param {{ p: any }} props */
@@ -50,7 +65,7 @@ export function TripRow({ p }) {
   const [on, setOn] = useState(Boolean(p.tripStart));
   useEffect(() => { setPlace(p.tripPlace ?? ''); setOn(Boolean(p.tripStart)); }, [p.key, p.tripPlace, p.tripStart]);
   if (!ready) return null;
-  const set = (/** @type {any} */ v) => saveTrip(p.key, { startsOn: p.tripStart ?? null, endsOn: p.tripEnd ?? null, ...v });
+  const set = (/** @type {any} */ v) => saveTrip(p.key, v);
   const toggle = (/** @type {boolean} */ yes) => {
     setOn(yes);
     if (!yes && p.tripStart) saveTrip(p.key, null);
@@ -69,7 +84,7 @@ export function TripRow({ p }) {
         </label>
         {on && (
           <>
-            <input class="fr-input" type="date" value={p.tripStart ?? ''} aria-label={t('frame.trip.from')} onChange={(e) => { const v = date(e); set({ startsOn: v, endsOn: p.tripEnd && v && p.tripEnd < v ? v : p.tripEnd ?? v }); }} />
+            <input class="fr-input" type="date" value={p.tripStart ?? ''} aria-label={t('frame.trip.from')} onChange={(e) => set({ startsOn: date(e) })} />
             <input class="fr-input" type="date" value={p.tripEnd ?? ''} min={p.tripStart ?? undefined} aria-label={t('frame.trip.to')} onChange={(e) => set({ endsOn: date(e) })} />
             <input class="fr-input" type="text" value={place} placeholder={t('frame.trip.wherePlaceholder')} aria-label={t('frame.trip.where')}
               onInput={(e) => setPlace(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={() => { if (place.trim() !== (p.tripPlace ?? '')) set({ place }); }} />
