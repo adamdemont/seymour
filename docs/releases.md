@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Describe an event in plain words (November 26, 2026)
+
+- **Type it in yourself**, in Events: describe it in one line, such as "Dinner with Sam
+  Friday 7-9pm at Luigi's", and **Fill in** sets what it is, the day, the times and where.
+
 ## Add a person yourself (November 26, 2026)
 
 - **People → Add a person**: a name, and a note if you like. Seymour asks when their name

@@ -1493,7 +1493,7 @@
   {
     "id": "7.3",
     "name": "Sources",
-    "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered, or type one in yourself (what, the day, all day or its times, where, notes, repeats every day, week, month or year) and edit it after on its page",
+    "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered, or type one in yourself (what, the day, all day or its times, where, notes, repeats every day, week, month or year; or describe it in plain words, \"Dinner with Sam Friday 7-9pm at Luigi's\", to fill those in) and edit it after on its page",
     "release": "v1",
     "group": true
   },
