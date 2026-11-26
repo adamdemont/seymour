@@ -15,6 +15,7 @@ export const PARTS = /** @type {const} */ ({
   eventform: 'frame.eventForm.',
   pdates: 'frame.pdates.',
   goals: 'frame.goals.',
+  checkin: 'frame.checkin.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## How's today? (November 26, 2026)
+
+- **One tap for how the day went**, from Rough to Great, and your energy if you like, on a
+  Journal day and in Today's entry on Home. The Journal's timeline and calendar show it
+  beside each day. Skipped days stay blank: no streak, no reminder.
+
 ## Goals (November 26, 2026)
 
 - **Projects → Add a goal**: what your projects add up to, such as "Run a half marathon",

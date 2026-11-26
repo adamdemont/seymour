@@ -8,7 +8,7 @@ export const KINDS = /** @type {const} */ (['reading', 'tasks', 'journal', 'sett
 const TABLES = {
   Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskEvents: 'tasks',
   ProjectOptions: 'tasks', ProjectTemplates: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks',
-  JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal',
+  JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal',
   Settings: 'settings',
   UpNext: 'reading',
 };

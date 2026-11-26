@@ -6579,6 +6579,51 @@ test('Prompts on a blank entry: a gentle question while it\'s empty; Another sho
   await context.close();
 });
 
+test('How\'s today?: one tap on Home records the day, energy then shows; the same tap clears it; a Journal day shows and changes it, and its date in the timeline and calendar carries it; off in Settings', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const seed = await seedChanges();
+  await lib('change', seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'journal', type: 'journal', on: true, size: 1 }]));
+  const day = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const checkin = page.locator('.fr-checkin');
+  await checkin.locator('.fr-checkin__label:text-is("How’s today?")').waitFor();
+  assert.equal(await checkin.locator('[aria-label="Energy"]').count(), 0, 'energy waits for a mood on Home');
+  // One tap: Rough. A kind word, and energy.
+  await checkin.locator('[aria-label="How the day went"] button', { hasText: 'Rough' }).click();
+  await checkin.locator('.fr-checkin__note:has-text("Rough days count too")').waitFor();
+  await until(page, async (d) => (await /** @type {any} */ (window).seymour.library.query('checkins.day', { day: d }))?.mood === 1, day);
+  await checkin.locator('[aria-label="Energy"] button', { hasText: 'Drained' }).click();
+  await until(page, async (d) => (await /** @type {any} */ (window).seymour.library.query('checkins.day', { day: d }))?.energy === 1, day);
+  // Changed to Good, then cleared by the same tap.
+  await checkin.locator('[aria-label="How the day went"] button', { hasText: 'Good' }).click();
+  await checkin.locator('[aria-label="How the day went"] button[aria-pressed="true"]', { hasText: 'Good' }).waitFor();
+  await checkin.locator('.fr-checkin__note').waitFor({ state: 'detached' });
+  await checkin.locator('[aria-label="How the day went"] button', { hasText: 'Good' }).click();
+  await until(page, async (d) => (await /** @type {any} */ (window).seymour.library.query('checkins.day', { day: d }))?.mood === null, day);
+  // A Journal day: shows it, changes it.
+  await go(`/journal/day/${day}`);
+  await checkin.locator('[aria-label="Energy"] button[aria-pressed="true"]', { hasText: 'Drained' }).waitFor();
+  await checkin.locator('[aria-label="How the day went"] button', { hasText: 'Great' }).click();
+  await checkin.locator('[aria-label="How the day went"] button[aria-pressed="true"]', { hasText: 'Great' }).waitFor();
+  // The timeline's date and the calendar's day carry it.
+  const entry = store.addJournalEntry({ date: day, body: 'A long walk.', status: 'Final', now: Date.now() });
+  await lib('change', entry.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('journal.view', 'timeline'));
+  await go('/journal');
+  await page.waitForSelector(`.fr-jday[data-day="${day}"] .fr-mood.is-5:text-is("Great")`);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('journal.view', 'calendar'));
+  await page.waitForSelector(`.fr-jcal__day.fr-mood.is-5[aria-label$=", Great"]`);
+  // Off in Settings: gone from the Journal day.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('journal.checkIn', false));
+  await go(`/journal/day/${day}`);
+  await page.waitForSelector('.fr-jday');
+  assert.equal(await page.locator('.fr-checkin').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('A line to today\'s entry from Home: the first starts today\'s entry; the next goes at its end as its own paragraph; Open from the toast', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/home');
   // A library (an empty one opens on Welcome), and Today's entry on Home (off at first) as the only widget.

@@ -2501,6 +2501,19 @@ export const QUERIES = {
     bind: (p) => [p.from ?? '', p.to ?? ''],
     shape: 'rows',
   },
+  // Check-ins (14.5): one day's, and a month's for the Journal's calendar.
+  'checkins.day': {
+    sql: `SELECT Day AS day, Mood AS mood, Energy AS energy, 1 AS saved FROM DayCheckIns WHERE Day = ?`,
+    tables: ['DayCheckIns'],
+    bind: (p) => [p.day ?? ''],
+    shape: 'row',
+  },
+  'checkins.range': {
+    sql: `SELECT Day AS day, Mood AS mood, Energy AS energy FROM DayCheckIns WHERE Day BETWEEN ?1 AND ?2 AND (Mood IS NOT NULL OR Energy IS NOT NULL) ORDER BY Day`,
+    tables: ['DayCheckIns'],
+    bind: (p) => [p.from ?? '', p.to ?? ''],
+    shape: 'rows',
+  },
   'journal.item': {
     sql: `SELECT j.Key AS key, j.Title AS title, j.Body AS body, j.EntryDate AS date, j.Status AS status, c.Key AS categoryKey,
         j.TrashedAt AS trashedAt, j.CreatedAt AS createdAt, j.UpdatedAt AS updatedAt

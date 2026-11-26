@@ -625,6 +625,26 @@ export const projectGoal = (projectKey, goalKey, exists, now) => (exists
   ? /** @type {Change[]} */ ([{ o: 'set', t: 'ProjectGoals', k: projectKey, v: { GoalID: goalKey } }])
   : toggle('ProjectGoals', projectKey, true, now, { GoalID: goalKey }));
 
+/* A day's check-in (14.5; added November 26). */
+const CHECK_IN = /** @type {Record<string, string>} */ ({ mood: 'Mood', energy: 'Energy' });
+/**
+ * How a day went: its mood or energy, 1 to 5, or null to clear one. The first time, the
+ * day's row is made, its key the day itself, so two devices checking in make one row.
+ * @param {string} day YYYY-MM-DD @param {{ mood?: number | null, energy?: number | null }} v @param {boolean} exists @param {number} now
+ */
+export function checkIn(day, v, exists, now) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a day: ${day}`);
+  /** @type {Record<string, number | null>} */ const out = {};
+  for (const [k, value] of Object.entries(v)) {
+    if (!CHECK_IN[k]) throw new Error(`Not part of a check-in: ${k}`);
+    if (value != null && !(Number.isInteger(value) && value >= 1 && value <= 5)) throw new Error(`A check-in is 1 to 5: ${value}`);
+    out[CHECK_IN[k]] = value ?? null;
+  }
+  return /** @type {Change[]} */ (exists
+    ? [{ o: 'set', t: 'DayCheckIns', k: day, v: out }]
+    : [{ o: 'put', t: 'DayCheckIns', k: day, v: { Day: day, Mood: null, Energy: null, ...out, CreatedAt: now } }]);
+}
+
 /** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
 export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
 /** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */

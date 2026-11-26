@@ -2413,5 +2413,12 @@
     "description": "Settings → Sections → Journal: the status new entries start as, On this day on or off, From your day on or off, and whether the timeline opens at today or at the newest entry",
     "release": "v1",
     "group": false
+  },
+  {
+    "id": "14.5",
+    "name": "How's today? (a check-in)",
+    "description": "One tap for how the day went, from Rough to Great, and your energy from Drained to Full if you like, on Home's Today's entry and on each Journal day; the same tap clears it. The timeline shows it beside each day's date and the calendar tints the day with it, in calm colors, never red. Days without one stay blank: no streak, no reminder. Syncs; off in Settings → Sections → Journal",
+    "release": "v1",
+    "group": false
   }
 ]

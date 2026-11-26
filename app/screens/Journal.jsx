@@ -20,6 +20,8 @@ import { sameDayBefore } from '@core/time.js';
 import { momentPath, momentText, kindWord } from '../notes.jsx';
 import { openEntryForm } from '../AddForms.jsx';
 import { ImportSheet, importing } from '../ImportSheet.jsx';
+import { useWords } from '../words.js';
+import { CheckIn, moodWord } from '../CheckIn.jsx';
 
 const VIEWS = ['timeline', 'calendar', 'table'];
 
@@ -125,12 +127,19 @@ function Timeline({ rows }) {
   /** @type {Map<string, any[]>} */ const days = new Map();
   for (const e of rows) { if (!days.has(e.date)) days.set(e.date, []); days.get(e.date)?.push(e); }
   const now = today();
+  // Each day's check-in (14.5), beside its date.
+  const dates = [...days.keys()].sort();
+  const words = useWords('checkin');
+  const checks = /** @type {any[]} */ (useQuery('checkins.range', { from: dates[0] ?? '', to: dates.at(-1) ?? '' }).result.value ?? []);
+  const moodOf = Object.fromEntries(checks.map((c) => [c.day, c.mood]));
+  const showMood = words && pref('journal.checkIn') !== false;
   return (
     <div class="fr-jtimeline">
       {[...days].map(([d, es]) => (
         <section key={d} class="fr-jday" data-day={d} aria-labelledby={`fr-jday-${d}`}>
           <h2 class="fr-jday__head" id={`fr-jday-${d}`}>
             <a class="fr-plain" href={href(`/journal/day/${d}`)}>{d === now ? t('frame.journal.todayIs', { day: dayWords(d) }) : dayWords(d)}</a>
+            {showMood && moodOf[d] ? <span class={`fr-mood is-${moodOf[d]}`}>{moodWord(moodOf[d])}</span> : null}
           </h2>
           {es.map((e) => <EntryCard key={e.key} e={e} />)}
         </section>
@@ -149,6 +158,10 @@ function Calendar() {
   const last = new Date(y, m, 0).getDate();
   const got = /** @type {any[]} */ (useQuery('journal.days', { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` }).result.value ?? []);
   const n = Object.fromEntries(got.map((r) => [r.date, r.n]));
+  // Each day's check-in (14.5) tints it, and a day with only a check-in opens too.
+  const words = useWords('checkin');
+  const checks = /** @type {any[]} */ (useQuery('checkins.range', { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` }).result.value ?? []);
+  const moodOf = words && pref('journal.checkIn') !== false ? Object.fromEntries(checks.filter((c) => c.mood).map((c) => [c.day, c.mood])) : {};
   const start = Number(pref('tasks.weekStart') ?? 0);
   const lead = (new Date(y, m - 1, 1).getDay() - start + 7) % 7;
   const names = Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 1 + ((start + i) % 7)).toLocaleDateString(getFormatLocale(), { weekday: 'short' }));
@@ -168,9 +181,11 @@ function Calendar() {
         {Array.from({ length: last }, (_, i) => {
           const day = `${month}-${String(i + 1).padStart(2, '0')}`;
           const count = n[day] ?? 0;
-          const cls = `fr-jcal__day ${count ? 'has' : ''} ${day === now ? 'is-today' : ''}`;
-          const label = count ? t('frame.journal.dayEntries', { day: dayWords(day), n: count }) : dayWords(day);
-          return count
+          const mood = moodOf[day];
+          const cls = `fr-jcal__day ${count ? 'has' : ''} ${mood ? `fr-mood is-${mood}` : ''} ${day === now ? 'is-today' : ''}`;
+          const named = count ? t('frame.journal.dayEntries', { day: dayWords(day), n: count }) : dayWords(day);
+          const label = mood ? t('frame.checkin.dayMood', { day: named, mood: moodWord(mood) }) : named;
+          return count || mood
             ? <a key={day} class={cls} href={href(`/journal/day/${day}`)} aria-label={label}>{i + 1}<i /></a>
             : <span key={day} class={cls} aria-label={label}>{i + 1}</span>;
         })}
@@ -252,6 +267,7 @@ export function JournalScreen() {
         </>
       )} />
       {day && <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>}
+      {day && <CheckIn day={day} today={day === today()} />}
       {(0 < total || day) && (
         <div class="fr-toolbar fr-journal__filters" role="search">
           <label class="fr-field">

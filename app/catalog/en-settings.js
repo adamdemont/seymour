@@ -518,6 +518,8 @@ export default {
   'frame.setting.journal.onThisDay.label': 'Journal: On this day',
   'frame.setting.journal.onThisDay.help': 'Entries about this day in earlier years, and highlights and notes you made on it, at the top of the timeline and in Home’s On this day.',
   'frame.setting.journal.prompts.label': 'Journal: Prompts on a blank entry',
+  'frame.setting.journal.checkIn.label': 'Journal: How’s today?',
+  'frame.setting.journal.checkIn.help': 'A one-tap check-in, from Rough to Great, and your energy if you like, on Home’s Today’s entry and on each Journal day. Days without one stay blank: nothing is counted against you.',
   'frame.setting.journal.prompts.help': 'A gentle question to start from while an entry is empty, with Use it and Another. They’re part of Seymour, so nothing is sent anywhere.',
   'frame.setting.journal.fromDay.label': 'Journal: From your day',
   'frame.setting.journal.fromDay.help': 'On an entry, what you read, heard, watched, kept, went to and finished that day, to link with a tap. Read from your library on this device; private categories stay out.',

@@ -158,6 +158,8 @@ export const SETTINGS = [
   { key: 'journal.fromDay', group: 'sections', kind: 'switch', fallback: true },
   // Prompts on a blank entry (14.1.4; app/screens/JournalEntry.jsx, Prompt).
   { key: 'journal.prompts', group: 'sections', kind: 'switch', fallback: true },
+  // A day's check-in (14.5; app/CheckIn.jsx), on Home and in the Journal.
+  { key: 'journal.checkIn', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
   // Movies and shows (R13): where to watch is for this country; 'auto' is your browser's region.
   { key: 'movies.country', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'ES', 'IT', 'NL', 'MX', 'BR', 'IN', 'JP'] },

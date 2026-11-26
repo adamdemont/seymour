@@ -31,6 +31,7 @@ import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
 import { singleKeys } from '../rows.js';
 import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
+import { CheckIn } from '../CheckIn.jsx';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -456,7 +457,6 @@ function OnThisDayWidget() {
   );
 }
 
-/** Today's entry: what you've written today, or a start. */
 /**
  * A quick line to today's entry (14.3; the module research, Journal quick wins): typed on
  * Home, it goes at the end of today's latest entry as a paragraph of its own, or starts
@@ -481,6 +481,7 @@ async function addLine(day, into, line) {
   return made.key;
 }
 
+/** Today's entry: how today's going, what you've written today, or a start. */
 function TodayEntry() {
   const day = today();
   const rows = /** @type {any[]} */ (useQuery('journal.list', { day, limit: 3 }).result.value ?? []).filter((r) => !r.private);
@@ -494,6 +495,7 @@ function TodayEntry() {
   };
   return (
     <>
+      <CheckIn day={day} today compact />
       <form class="fr-addform fr-wline" onSubmit={add}>
         <input class="fr-input" value={line} placeholder={t('frame.home.linePlaceholder')} aria-label={t('frame.home.line')}
           onInput={(e) => setLine(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
