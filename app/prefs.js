@@ -29,6 +29,8 @@ export const DEFAULTS = {
   'backlog.ok': null,
   // Private categories (0.19; Settings, Privacy): their keys; what's filed in them is kept off Home, and their notifications are quiet.
   'privacy.privateCategories': [],
+  // Counts off per section (the module research, Feed Manager quick wins; app/Panel.jsx): the sections whose counts the panel and the icon leave out, from Hide this count in a section's menu.
+  'panel.quietCounts': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

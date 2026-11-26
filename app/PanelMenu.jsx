@@ -18,6 +18,8 @@ import { checkDue, checkFromPage } from './checker.js';
 import { restoreRow } from './trash.js';
 import { CONTENT } from './sections.js';
 import { panelMenu, naming, askName } from './panel-menu.js';
+import { pref, setPref } from './prefs.js';
+import { quietCount } from './Panel.jsx';
 
 const PILES = new Set(['articles', 'forums', 'social', 'podcasts', 'videos']);
 const upper = (/** @type {string} */ s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -99,6 +101,13 @@ export function PanelMenu() {
         ...(PILES.has(id) ? [item(t('frame.menu.pile'), () => { navigate(`/${id}`); pileOpen.value = id; })] : []),
         item(t('frame.menu.checkAll'), () => { checkDue({ all: true }); say(t('frame.home.refreshing')); }),
       ] : []),
+      // Counts off for one section, so it never reads as a debt; they follow you to your other devices.
+      ...(pref('panel.showCounts') ? [item(quietCount(id) ? t('frame.menu.showCount') : t('frame.menu.hideCount'), () => {
+        const was = /** @type {string[]} */ (pref('panel.quietCounts')) ?? [];
+        const quiet = was.includes(id);
+        setPref('panel.quietCounts', quiet ? was.filter((x) => x !== id) : [...was, id]);
+        say(t(quiet ? 'frame.menu.countShown' : 'frame.menu.countHidden', { section: t(`frame.section.${id}`) }), () => setPref('panel.quietCounts', was), t('frame.undo'));
+      })] : []),
     ];
   } else if (thing?.kind === 'category' && thing.name != null) {
     const subs = /** @type {string[]} */ (thing.subKeys ? JSON.parse(thing.subKeys) : []);

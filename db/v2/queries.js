@@ -1447,7 +1447,7 @@ export const QUERIES = {
     shape: 'value',
   },
   'home.new': {
-    sql: `SELECT Key AS key FROM Items WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1`,
+    sql: `SELECT Key AS key, lower(Section) AS section FROM Items WHERE IsUnread AND Section <> 'Events' AND CreatedAt >= ?1`,
     tables: ['Items'],
     bind: (p) => [p.since ?? 0],
     shape: 'rows',

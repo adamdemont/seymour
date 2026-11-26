@@ -208,7 +208,7 @@ export default {
   'frame.setting.lock.changeDone': 'The passcode is changed.',
   'frame.setting.lock.offDone': 'The lock is off.',
   'frame.setting.panel.showCounts.label': 'Counts in the panel',
-  'frame.setting.panel.showCounts.help': 'The gray numbers beside sections, categories, tags and sources.',
+  'frame.setting.panel.showCounts.help': 'The gray numbers beside sections, categories, tags and sources. To hide one section’s, choose Hide this count in its menu in the panel (right-click it, or press and hold); that leaves it out of the icon’s count too.',
   'frame.setting.panel.collapsed.label': 'Panel collapsed to icons',
   'frame.setting.panel.collapsed.help': 'On a computer. A tablet always shows icons only.',
   'frame.setting.playback.speed.label': 'Speed',
