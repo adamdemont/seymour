@@ -1028,6 +1028,8 @@ button.fr-link { min-height: 24px; }
 .fr-jotd { max-width: var(--reading-width); margin: 8px 0 12px; }
 .fr-jotd__row { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .fr-jotd__row .fr-jentry { align-self: stretch; margin-bottom: 4px; }
+.fr-jotd__note { align-self: stretch; display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; }
+.fr-jotd__note:hover { border-color: var(--accent); }
 .fr-jcal { max-width: 560px; margin-top: 12px; }
 .fr-jcal__bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .fr-jcal__title { font: 600 1.05rem var(--font-display); margin: 0 6px; min-width: 10ch; text-align: center; }
@@ -1302,6 +1304,11 @@ img.is-broken { visibility: hidden; }
 .fr-pile__acts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
 .fr-pile__acts .fr-btn { justify-content: center; min-height: 44px; }
 .fr-pile__more { justify-content: center; }
+.fr-look__card { min-height: 0; }
+.fr-look__text { margin: 8px 0 0; font-size: 1.125rem; line-height: 1.55; white-space: pre-wrap; }
+.fr-look__note { margin: 10px 0 0; color: var(--ink-2); font-style: italic; white-space: pre-wrap; }
+.fr-wfrom { margin-top: 10px; }
+.fr-wfrom .fr-label { margin: 0 0 2px; }
 
 /* Busy sources you rarely open (round 13; Following). */
 .fr-busy { margin: 0 0 14px; gap: 4px; }

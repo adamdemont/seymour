@@ -131,6 +131,8 @@ export const SETTINGS = [
   { key: 'saved.showDone', group: 'sections', kind: 'switch', fallback: false },
   { key: 'saved.offerDone', group: 'sections', kind: 'switch', fallback: true },
   { key: 'saved.dusty', group: 'sections', kind: 'switch', fallback: false },
+  // Look again (3.5.3; app/LookAgain.jsx): how many older notes a day, or Off.
+  { key: 'notes.lookAgain', group: 'sections', kind: 'select', fallback: 5, options: [3, 5, 10, 15, 0] },
   { key: 'saved.badge', group: 'sections', kind: 'select', fallback: 'notdone', options: ['notdone', 'all'] },
   { key: 'saved.share', group: 'sections', kind: 'select', fallback: 'guess', options: ['guess', 'ask'] },
   { key: 'saved.keepArticles', group: 'sections', kind: 'switch', fallback: true },
