@@ -33,7 +33,10 @@ first build.
   the trial ends, with the amount and the cancel link (5.3.5); a task made a habit, so many
   times a week, with a Habits list of each one's week to mark Done, Skip or Rest and the
   weeks kept as a plain bar, never a streak, and a break whose weeks don't count (5.3.6; the
-  module research, Journal and routines top idea 14).
+  module research, Journal and routines top idea 14); Something that expires, a passport,
+  license, registration, insurance, warranty, domain or membership, made a task due early
+  enough for its kind and an all-day event on the day itself (5.3.7; the module research,
+  Asset top idea 2: dates that matter, without a section of their own).
 - **Views** (5.4): Table, List, Board, Calendar beside Events, Timeline, Focus; grouping
   (5.4.1); the built-in smart lists (5.4.2); Today planning and time blocking (5.4.3);
   Weekly review, off by default (5.4.4).

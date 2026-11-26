@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Something that expires (November 26, 2026)
+
+- **Something that expires**, in Tasks: a passport, a license, a registration, insurance,
+  a warranty, a domain or a membership, and the day it expires. Seymour makes a task to
+  deal with it early enough for its kind, nine months ahead for a passport, and puts the
+  day in Events.
+
 ## Gentle habits (November 26, 2026)
 
 - **A habit**, on any task's page: once to seven times a week. Tasks' Habits list shows
