@@ -568,7 +568,7 @@ export function ArticlesScreen() {
         <button type="button" class="fr-btn fr-more-btn" onClick={() => setFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>
       )}
       {/* The Digest has an end (module research: a finite read people can finish), never a count of what's left. */}
-      {view === 'digest' && shownRows.length > 0 && !more && !budget.value && (
+      {view === 'digest' && Boolean(shownRows.length) && !more && !budget.value && (
         <section class="fr-digest-end" aria-labelledby="fr-digest-end">
           <h2 class="fr-label" id="fr-digest-end">{t('frame.articles.digestEnd')}</h2>
           <p class="fr-hint">{t('frame.articles.digestEndText')}</p>
