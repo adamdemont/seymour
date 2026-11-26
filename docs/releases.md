@@ -11,6 +11,8 @@ done, then here.
 - **A person's page** says how often you've written about them, linking the latest.
 - **Share as text** on an event's page: what, when and where, to paste in a message.
 - **A canceled event** offers to drop the tasks you made from it.
+- **Clear the pile** is there whenever something is unread, not only past 20: a count is
+  never the cue.
 
 ## Plan a trip (November 26, 2026)
 
