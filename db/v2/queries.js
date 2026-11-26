@@ -1812,6 +1812,24 @@ export const QUERIES = {
     bind: (p) => [p.section || null, p.kind || null, p.fts || null, p.limit ?? 200],
     shape: 'rows',
   },
+  // Look again (3.5.3): a few of your older moments, a different few each day. Those with
+  // words (a quote or a note), made before today, on nothing trashed or private; shuffled
+  // by the day (?1), so the same few all day and others tomorrow. The shuffle squares a
+  // scramble of the ID, kept under 2^31 so the square fits SQLite's whole numbers.
+  // ?2 today's start, ?3 how many.
+  'notes.lookAgain': {
+    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section,
+        s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName
+      FROM (SELECT mm.*, (mm.ID * 7919 + ?1 * 104729) % 2147483647 AS x FROM Moments mm
+          WHERE mm.TrashedAt IS NULL AND mm.CreatedAt < ?2 AND (coalesce(mm.Quote, '') <> '' OR coalesce(mm.Note, '') <> '')) m
+        LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      WHERE (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')} AND (s.ID IS NULL OR s.TrashedAt IS NULL)
+      ORDER BY (m.x * m.x % 2147483647) * 48271 % 2147483647, m.ID LIMIT ?3`,
+    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    bind: (p) => [p.seed ?? 0, p.before ?? 0, p.limit ?? 5],
+    shape: 'rows',
+  },
   // ------------------------------------------------------------------ favorites (R9)
   // An item's tags (the Tags and note fields on its page), its Why I saved it, and what
   // Offer Done needs to know.
