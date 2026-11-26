@@ -31,7 +31,12 @@ Timeline by day (the default, newest first, each day a heading with its entries)
 with a dot on each day you wrote; Table with Title, Day, Status, Category, Tags, Links,
 Words. Filters: Draft or Final, tag, category, linked section, date range; a search box
 inside the journal. **On this day (14.2.1)** at the top of the timeline: entries from the
-same day in earlier years, each with how many years ago.
+same day in earlier years, each with how many years ago, then highlights and notes you
+made on this day in earlier years (up to five, the nearest year first), each a tap back to
+its paragraph or time. Made on this day means by the day here, not in UTC; a February 29
+is looked for only in leap years; anything on a trashed item or in a private category
+stays out. Home's On this day shows the same, and appears when either has something.
+Research: Journal and Knowledge Manager quick wins in the Seymour Module Research doc.
 
 ## Everywhere else (14.3, 14.4)
 
@@ -51,5 +56,6 @@ same day in earlier years, each with how many years ago.
   removes it there (14.1.1).
 - Write about this from the reader with text highlighted opens a draft dated today, linked
   to the article, starting with the quote (14.1.2).
-- An entry dated a year ago today shows in On this day with "1 year ago" (14.2.1).
+- An entry dated a year ago today shows in On this day with "1 year ago" (14.2.1), and so
+  does a highlight made a year ago today, on Home even with no entry for the day.
 - Searching a word from an entry finds it under Journal in Search's results (14.3).

@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## On this day, with your notes (November 26, 2026)
+
+- **On this day**, on Home and at the top of the Journal, now has the highlights and notes
+  you made on this date in earlier years, each a tap back to its paragraph or time. Home's
+  shows even on a day you didn't write.
+
 ## The Digest has an end (November 26, 2026)
 
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,

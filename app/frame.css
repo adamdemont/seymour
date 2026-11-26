@@ -1028,6 +1028,8 @@ button.fr-link { min-height: 24px; }
 .fr-jotd { max-width: var(--reading-width); margin: 8px 0 12px; }
 .fr-jotd__row { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .fr-jotd__row .fr-jentry { align-self: stretch; margin-bottom: 4px; }
+.fr-jotd__note { align-self: stretch; display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; }
+.fr-jotd__note:hover { border-color: var(--accent); }
 .fr-jcal { max-width: 560px; margin-top: 12px; }
 .fr-jcal__bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
 .fr-jcal__title { font: 600 1.05rem var(--font-display); margin: 0 6px; min-width: 10ch; text-align: center; }

@@ -2368,7 +2368,7 @@
   {
     "id": "14.2.1",
     "name": "On this day",
-    "description": "Entries from the same day in earlier years at the top of the timeline and as an optional Home widget, each showing how many years ago",
+    "description": "Entries from the same day in earlier years, and highlights and notes made on this day in earlier years, at the top of the timeline and as an optional Home widget, each showing how many years ago",
     "release": "v1",
     "group": false
   },
