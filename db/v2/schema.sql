@@ -745,6 +745,17 @@ CREATE TABLE IF NOT EXISTS Goals (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- A project that's a trip (4.7; the module research, Travel top idea 1, added November 26):
+-- its days, as journal entries' are (YYYY-MM-DD here), and where. Its page then shows the
+-- trip day by day: your events, its tasks, what you wrote and how each day went.
+CREATE TABLE IF NOT EXISTS ProjectTrips (
+  ProjectID INTEGER PRIMARY KEY REFERENCES Projects (ID) ON DELETE CASCADE,
+  StartsOn TEXT CHECK (StartsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  EndsOn TEXT CHECK (EndsOn GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Place TEXT,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
 -- The goal a project is under (4.6), one at most; kept beside Projects, as ProjectOptions
 -- is, since a table's columns are never added to.
 CREATE TABLE IF NOT EXISTS ProjectGoals (

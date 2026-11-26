@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Plan a trip (November 26, 2026)
+
+- **A trip**, on any project's page: its first and last day and where. The page then shows
+  it day by day, with your events, the project's tasks, what you wrote and how each day
+  went.
+
 ## Rate a movie (November 26, 2026)
 
 - **Your rating**, on a watched movie's or special's page: five stars, by half. Watched

@@ -269,6 +269,16 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: { name: g('Name'), why: g('Why'), area: g('Area'), due: g('DueAt'), status: g('Status'), position: g('Position'), trash: g('TrashedAt') },
   },
+  // A project that's a trip (4.7, added November 26): its days change together.
+  ProjectTrips: {
+    key: 'Key', // "<project key>"
+    linkKey: ['ProjectID'],
+    fixed: ['CreatedAt'],
+    groups: { days: g('StartsOn', 'EndsOn'), place: g('Place') },
+    refs: { ProjectID: 'Projects' },
+    parents: ['ProjectID'],
+    toggle: true,
+  },
   ProjectGoals: {
     key: 'Key', // "<project key>"
     linkKey: ['ProjectID'],
@@ -325,5 +335,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];
