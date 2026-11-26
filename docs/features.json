@@ -2352,6 +2352,13 @@
     "group": false
   },
   {
+    "id": "14.1.3",
+    "name": "From your day",
+    "description": "On an entry, what you did on its day, each a tap from being linked (Link all takes them together): what you read, heard or watched (with some progress made, so a list marked read in one go isn't offered), favorites and notes made that day, events you're going to, tasks done; read from your own library on the device, private categories left out",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "14.2",
     "name": "Journal views",
     "description": "Timeline by day (the default, newest first), Calendar with dots on days you wrote, and Table; filters for Draft or Final, tag, category, linked section and date range; search inside the journal",
@@ -2375,7 +2382,7 @@
   {
     "id": "14.4",
     "name": "Journal settings",
-    "description": "Settings → Sections → Journal: the status new entries start as, On this day on or off, and whether the timeline opens at today or at the newest entry",
+    "description": "Settings → Sections → Journal: the status new entries start as, On this day on or off, From your day on or off, and whether the timeline opens at today or at the newest entry",
     "release": "v1",
     "group": false
   }

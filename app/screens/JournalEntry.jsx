@@ -18,7 +18,8 @@ import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { TagsField } from '../favorites.jsx';
 import { ItemText } from '../components/ItemText.jsx';
-import { dayWords, entryTitle, linkPath, linkIcon, today } from '../journal.js';
+import { dayWords, dayBounds, entryTitle, fromDayWhy, linkPath, linkIcon, today } from '../journal.js';
+import { pref } from '../prefs.js';
 import { ClashNote } from '../Clashes.jsx';
 
 /** One labeled row of the page. @param {{ label: string, id: string, children: any }} props */
@@ -71,6 +72,42 @@ function LinkPicker({ entryKey, linked, onClose }) {
         {q && !rows.length && <p class="fr-muted">{t('frame.journal.pickNone')}</p>}
       </div>
     </dialog>
+  );
+}
+
+/**
+ * From your day (14.1.3): what you read, heard, watched, kept, noted, went to and finished on
+ * the entry's day, each a tap from being linked; Link all takes them together. Nothing leaves
+ * the device: it's your own library, read here. Off in Settings (Journal: From your day).
+ * @param {{ entryKey: string, day: string }} props
+ */
+function FromYourDay({ entryKey, day }) {
+  const [start, end] = dayBounds(day);
+  const rows = /** @type {any[]} */ (useQuery('journal.fromDay', { start, end, key: entryKey }).result.value ?? []);
+  if (!rows.length) return null;
+  const link = async (/** @type {any[]} */ list) => {
+    const now = Date.now();
+    await library.change(list.flatMap((r) => store.linkJournal(entryKey, r.tbl, r.key, true, now)));
+    say(list.length === 1 ? t('frame.journal.linked', { name: list[0].name }) : t('frame.journal.linkedAll', { n: list.length }));
+  };
+  return (
+    <section aria-labelledby="fr-jentry-fromday" class="fr-jfromday">
+      <h2 class="fr-label" id="fr-jentry-fromday">{t('frame.journal.fromDay')}</h2>
+      <p class="fr-hint">{t('frame.journal.fromDayHint')}</p>
+      <ul class="fr-rows">
+        {rows.map((r) => (
+          <li key={`${r.tbl}:${r.key}`} class="fr-rows__row">
+            <Icon name={linkIcon({ table: r.tbl, section: r.section })} />
+            <div class="fr-rows__body">
+              <p class="fr-rows__title"><a class="fr-plain" href={href(linkPath({ table: r.tbl, key: r.key, section: r.section }))}>{r.name}</a></p>
+              <p class="fr-rows__meta">{fromDayWhy(r)}</p>
+            </div>
+            <button type="button" class="fr-btn fr-btn--quiet" aria-label={t('frame.journal.linkOne', { name: r.name })} onClick={() => link([r])}><Icon name="plus" />{t('frame.journal.link')}</button>
+          </li>
+        ))}
+      </ul>
+      {rows.length > 1 && <div class="fr-toolbar"><button type="button" class="fr-btn" onClick={() => link(rows)}>{t('frame.journal.linkAll', { n: rows.length })}</button></div>}
+    </section>
   );
 }
 
@@ -196,6 +233,7 @@ export function JournalEntryScreen() {
         </div>
         <p class="fr-hint">{t('frame.journal.linkHint')}</p>
       </section>
+      {pref('journal.fromDay') !== false && <FromYourDay entryKey={x.key} day={x.date} />}
       <div class="fr-toolbar">
         <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={remove}><Icon name="trash" />{t('frame.journal.trash')}</button>
       </div>

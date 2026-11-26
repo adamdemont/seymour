@@ -19,6 +19,11 @@ after Adam approves its prototype (round 4).
 - **Write about this (14.1.2).** On any item (the reader, the player, an event's page, the
   right-click menu), it starts a draft for today, linked to the item and opening with the
   words you highlighted as a quote.
+- **From your day (14.1.3).** Under the links, what you did on the entry's day, each with
+  Link and together with Link all: what you read, heard or watched with some progress
+  made (marking a list read in one go isn't reading it), favorites and notes made that
+  day, events you're going to, and tasks done. It's read from your library on the device;
+  private categories stay out, and what you opened while history was paused left no trace.
 
 ## Views (14.2)
 
@@ -36,7 +41,7 @@ same day in earlier years, each with how many years ago.
 - **Export** all entries or a selection as Markdown with their links.
 - **The Trash.** Entries go to the Trash and come back with their links.
 - **Settings → Sections → Journal:** the status new entries start as, On this day on or
-  off, and whether the timeline opens at today or at the newest entry.
+  off, From your day on or off, and whether the timeline opens at today or at the newest entry.
 
 ## Checks
 
