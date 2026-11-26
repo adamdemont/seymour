@@ -172,6 +172,17 @@ export const SPEC = {
     refs: { ItemID: 'Items', SourceID: 'Sources' },
     parents: ['ItemID', 'SourceID'],
   },
+  // A highlight or note you're remembering (3.5.4, added November 26): an answer changes the
+  // review fields together; stopping is its own.
+  MomentCards: {
+    key: 'Key', // "<moment key>"
+    linkKey: ['MomentID'],
+    fixed: ['CreatedAt'],
+    groups: { review: g('GapDays', 'DueAt', 'Reps', 'Lapses', 'LastAt'), paused: g('PausedAt') },
+    refs: { MomentID: 'Moments' },
+    parents: ['MomentID'],
+    toggle: true,
+  },
   MomentTags: {
     key: 'Key', // "<moment key> <tag key>"
     linkKey: ['MomentID', 'TagID'],
@@ -343,5 +354,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

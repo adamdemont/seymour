@@ -1900,12 +1900,28 @@ export const QUERIES = {
         i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section,
         s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName
       FROM (SELECT mm.*, (mm.ID * 7919 + ?1 * 104729) % 2147483647 AS x FROM Moments mm
-          WHERE mm.TrashedAt IS NULL AND mm.CreatedAt < ?2 AND (coalesce(mm.Quote, '') <> '' OR coalesce(mm.Note, '') <> '')) m
+          WHERE mm.TrashedAt IS NULL AND mm.CreatedAt < ?2 AND (coalesce(mm.Quote, '') <> '' OR coalesce(mm.Note, '') <> '')
+            -- Ones you're remembering come back on their own day (cards.due), not at random.
+            AND NOT EXISTS (SELECT 1 FROM MomentCards c WHERE c.MomentID = mm.ID AND c.PausedAt IS NULL)) m
         LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
       WHERE (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')} AND (s.ID IS NULL OR s.TrashedAt IS NULL)
       ORDER BY (m.x * m.x % 2147483647) * 48271 % 2147483647, m.ID LIMIT ?3`,
-    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories', 'MomentCards'],
     bind: (p) => [p.seed ?? 0, p.before ?? 0, p.limit ?? 5],
+    shape: 'rows',
+  },
+  // Remember this (3.5.4): the ones due back by ?1 (the end of today here), longest waiting
+  // first, at most ?2; the rest wait for another day, never counted.
+  'cards.due': {
+    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section,
+        s.Key AS sourceKey, coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName,
+        c.GapDays AS gapDays, c.Reps AS reps, c.Lapses AS lapses, c.DueAt AS dueAt, 1 AS card
+      FROM MomentCards c JOIN Moments m ON m.ID = c.MomentID LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      WHERE c.PausedAt IS NULL AND c.DueAt < ?1 AND m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')}
+      ORDER BY c.DueAt, m.ID LIMIT ?2`,
+    tables: ['MomentCards', 'Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    bind: (p) => [p.before ?? 0, p.limit ?? 10],
     shape: 'rows',
   },
   // ------------------------------------------------------------------ favorites (R9)

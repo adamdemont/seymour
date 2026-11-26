@@ -1563,3 +1563,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-private__under { padding-left: var(--space-6); }
 /* A row from a private category: blurred until you point at it or move to it (0.19). */
 [data-private]:not(:hover):not(:focus-within):not([data-cursor]) > * { filter: blur(6px); }
+/* Remember this (3.5.4): the four answers side by side, each with when it's back. */
+.fr-look__answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.fr-look__answers .fr-btn { flex-direction: column; gap: 0; min-height: 52px; justify-content: center; }
+.fr-look__answers .fr-btn .fr-hint { font-size: 0.78rem; color: inherit; opacity: 0.8; }

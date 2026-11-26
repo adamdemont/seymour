@@ -394,6 +394,13 @@ export function watchedAgain(itemKey, at, now) {
 }
 /** A time watched again taken off, or put back (at null). @param {string} key @param {number | null} at */
 export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
+/* Remember this (3.5.4; added November 26). */
+/** A highlight or note to remember, first back on `dueAt` (tomorrow, here). @param {string} momentKey @param {number} dueAt @param {number} now */
+export const rememberMoment = (momentKey, dueAt, now) => toggle('MomentCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
+/** An answer: the card as core/recall.js nextReview leaves it. @param {string} momentKey @param {{ gapDays: number, dueAt: number, reps: number, lapses: number, lastAt: number }} r */
+export const reviewMoment = (momentKey, r) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { GapDays: r.gapDays, DueAt: r.dueAt, Reps: r.reps, Lapses: r.lapses, LastAt: r.lastAt } }]);
+/** Stop remembering it, or go on (at null). @param {string} momentKey @param {number | null} at */
+export const pauseMoment = (momentKey, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { PausedAt: at } }]);
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
   position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });

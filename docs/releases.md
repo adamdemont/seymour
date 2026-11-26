@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Remember this (November 26, 2026)
+
+- **Remember this**, in Look again: a highlight or note comes back the next day as a
+  question. Show it, then say how well you remembered it; each answer says when it'll be
+  back, longer the better you know it. No due count, ever.
+
 ## Small things (November 26, 2026)
 
 - **Over two weeks old to Someday**, beside Move to today in Tasks: the long-left tasks out
