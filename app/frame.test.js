@@ -6998,6 +6998,8 @@ test('Settings, the third look (12.2, 12.5, 12.8, 12.14): a 24-hour clock and th
   await card.waitFor();
   const text = await card.innerText();
   for (const name of ['Seymour’s relay', 'The open podcast index', 'YouTube', 'TMDB', 'OpenStreetMap', 'OpenFreeMap', 'MET Norway', 'SponsorBlock', 'Translate and Summarize']) assert.ok(text.includes(name), name);
+  // SponsorBlock's and DeArrow's data is CC BY-NC-SA 4.0: credited by name, author and license, as the terms say.
+  for (const name of ['SponsorBlock', 'DeArrow']) assert.match(await card.locator('.fr-setrow', { hasText: name }).innerText(), /by Ajay Ramachandran and its contributors, under CC BY-NC-SA 4\.0/);
   assert.equal(await card.locator('.fr-setrow', { hasText: 'OpenFreeMap' }).locator('a').innerText(), 'When you tap Show the map');
   assert.equal(await card.locator('.fr-setrow', { hasText: 'MET Norway' }).locator('a').innerText(), 'Off');
   await setPref('events.weather', true);
