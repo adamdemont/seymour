@@ -27,9 +27,9 @@
 // /api/config says so too, so every copy of Seymour pauses YouTube until then (0.11.3).
 
 import { USER_AGENT } from './fetcher.js';
-import { YOUTUBE_API, YOUTUBE_LIMITS, YOUTUBE_QUESTIONS, Refused, refusalOf, reasonIn, isoSeconds, kindOf } from './youtube-data.js';
+import { YOUTUBE_API, YOUTUBE_LIMITS, YOUTUBE_QUESTIONS, Refused, refusalOf, reasonIn, isoSeconds, kindOf, shapeOf } from './youtube-data.js';
 
-export { isoSeconds, kindOf };
+export { isoSeconds, kindOf, shapeOf };
 
 export const YOUTUBE = {
   api: YOUTUBE_API,

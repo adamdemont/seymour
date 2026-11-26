@@ -2018,7 +2018,7 @@
   {
     "id": "11.5",
     "name": "Noise",
-    "description": "Hide Shorts per channel or everywhere, skip premieres and trailers per channel, hide videos longer or shorter than N, mute words, keep only the newest N unwatched per channel (archived, never deleted), a daily cap per prolific channel, mark watched at 90%",
+    "description": "Hide Shorts per channel or everywhere (a Short is a tall video of up to three minutes, told by its player's shape; by length alone, a minute or less, when the shape isn't known), skip premieres and trailers per channel, hide videos longer or shorter than N, mute words, keep only the newest N unwatched per channel (archived, never deleted), a daily cap per prolific channel, mark watched at 90%",
     "release": "v1",
     "group": true
   },

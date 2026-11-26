@@ -282,7 +282,11 @@ export function eventChanged(was, f, now) {
   return { ...f, changedAt: forYou ? now : (was.changedAt ?? f.changedAt ?? null), details: { ...d, Status: status, PreviousStartsAt: previous } };
 }
 
-/** A video this short with no live state is taken for a Short (YouTube's feeds don't say). */
+/**
+ * With no answer on a video's shape, one this short with no live state is taken for a Short
+ * (YouTube's feeds don't say). When the relay knows its shape, it decides: a tall video up to
+ * three minutes is a Short, a wide one never is.
+ */
 export const SHORT_SECONDS = 60;
 
 /**
@@ -305,7 +309,7 @@ export async function youtubeDetails(items, platform) {
         const d = by.get(v?.id);
         if (!d) continue;
         if (Number.isFinite(d.duration)) i.duration = d.duration;
-        i.videoKind = d.kind ?? (Number.isFinite(d.duration) && d.duration > 0 && d.duration <= SHORT_SECONDS ? 'Short' : null);
+        i.videoKind = d.kind ?? (!d.shape && Number.isFinite(d.duration) && d.duration > 0 && d.duration <= SHORT_SECONDS ? 'Short' : null);
       }
     } catch { return; }
   }

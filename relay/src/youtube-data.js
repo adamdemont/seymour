@@ -60,17 +60,36 @@ export function isoSeconds(s) {
   return n > 0 ? n : null;
 }
 
+/** Shorts run up to three minutes (YouTube's rule since October 2024). */
+export const SHORT_MAX_SECONDS = 180;
+
+/**
+ * Which way up a video is, from the player shape the API gives when asked for a size
+ * (player.embedWidth and embedHeight, for the same 1 unit): tall, wide, or unknown.
+ * @param {any} v @returns {'tall' | 'wide' | null}
+ */
+export function shapeOf(v) {
+  const w = Number(v?.player?.embedWidth);
+  const h = Number(v?.player?.embedHeight);
+  if (!(w > 0 && h > 0)) return null;
+  return h > w ? 'tall' : 'wide';
+}
+
 /**
  * Live or Premiere, from a video's liveStreamingDetails: a premiere has its whole length
  * before and while it airs, a live stream none. Once either is over the API can't tell
- * them apart, so both read as Live.
+ * them apart, so both read as Live. Otherwise a tall video of three minutes or less is a
+ * Short (YouTube's feeds and API don't say so outright).
  * @param {any} v
  */
 export function kindOf(v) {
   const live = v?.liveStreamingDetails;
-  if (!live || typeof live !== 'object') return null;
-  if (!live.actualEndTime && isoSeconds(v.contentDetails?.duration)) return 'Premiere';
-  return 'Live';
+  if (live && typeof live === 'object') {
+    if (!live.actualEndTime && isoSeconds(v.contentDetails?.duration)) return 'Premiere';
+    return 'Live';
+  }
+  const s = isoSeconds(v?.contentDetails?.duration);
+  return s != null && s <= SHORT_MAX_SECONDS && shapeOf(v) === 'tall' ? 'Short' : null;
 }
 
 /** @typedef {(path: string, params: Record<string, string | number | null>) => Promise<any>} Call */
@@ -115,12 +134,16 @@ async function channel(call, q) {
  */
 async function details(call, ids, full = false) {
   if (!ids.length) return new Map();
-  const data = await call('videos', { part: `${full ? 'snippet,' : ''}contentDetails,liveStreamingDetails`, id: ids.join(','), maxResults: YOUTUBE_LIMITS.maxIds });
+  // The player part with a size gives each video's shape, which tells a Short (still 1 unit).
+  const data = await call('videos', { part: `${full ? 'snippet,' : ''}contentDetails,liveStreamingDetails,player`, id: ids.join(','), maxResults: YOUTUBE_LIMITS.maxIds, maxWidth: 360, maxHeight: 360 });
   const out = new Map();
   for (const v of Array.isArray(data?.items) ? data.items : []) {
     if (typeof v?.id !== 'string') continue;
     /** @type {{ id: string, duration: number | null, kind: string | null } & Record<string, unknown>} */
     const d = { id: v.id, duration: kindOf(v) === 'Live' && !v.liveStreamingDetails?.actualEndTime ? null : isoSeconds(v.contentDetails?.duration), kind: kindOf(v) };
+    // Only when known, so the app's own guess by length steps aside.
+    const shape = shapeOf(v);
+    if (shape) d.shape = shape;
     if (full) {
       const s = v.snippet ?? {};
       const at = Date.parse(s.publishedAt ?? '');
