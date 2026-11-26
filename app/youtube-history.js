@@ -37,7 +37,7 @@ export function entriesFrom(videos, now) {
       externalId: `yt:video:${v.id}`, url: `https://www.youtube.com/watch?v=${v.id}`, name: v.title ?? v.id, author: v.channel ?? null,
       publishedAt: v.publishedAt ?? now, updatedAt: null, summary: v.description ?? null, content: null, image: v.image ?? null,
       media: null, commentsUrl: null, categories: [], extra: { 'yt:videoId': v.id },
-      duration, videoKind: v.kind ?? (duration != null && duration > 0 && duration <= SHORT_SECONDS ? 'Short' : null),
+      duration, videoKind: v.kind ?? (!v.shape && duration != null && duration > 0 && duration <= SHORT_SECONDS ? 'Short' : null),
     };
   });
 }

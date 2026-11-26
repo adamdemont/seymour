@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Three-minute Shorts (November 26, 2026)
+
+- **Shorts up to three minutes** are found and hidden like the rest (YouTube allows them
+  since October 2024). Seymour tells one by its shape, tall rather than wide, so a short
+  wide video stays a video.
+
 ## From earlier, not overdue (November 26, 2026)
 
 - **Tasks whose day has passed** are under **From earlier**, never marked in red, on Tasks

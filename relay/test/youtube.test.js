@@ -6,7 +6,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { YOUTUBE, isoSeconds, kindOf, nextPacificMidnight, forgetQuota } from '../src/youtube.js';
+import { YOUTUBE, isoSeconds, kindOf, shapeOf, nextPacificMidnight, forgetQuota } from '../src/youtube.js';
 
 const O = 'https://seymourfeeds.com';
 const KEY = { YOUTUBE_API_KEY: 'yt-secret-key' };
@@ -105,7 +105,7 @@ test('a page of uploads brings each video with its length, live or premiere, lea
   const [items, lengths] = seen.map((s) => s.url);
   assert.equal(items.searchParams.get('maxResults'), '50');
   assert.equal(items.searchParams.get('playlistId'), `UU${UC.slice(2)}`);
-  assert.equal(lengths.searchParams.get('part'), 'contentDetails,liveStreamingDetails');
+  assert.equal(lengths.searchParams.get('part'), 'contentDetails,liveStreamingDetails,player');
   const two = await (await ask(`list?playlist=UU${UC.slice(2)}&page=P2`)).json();
   assert.deepEqual(two.videos.map((v) => [v.id, v.duration]), [['ccccccccccc', 3723]]);
   assert.equal(two.next, null);
@@ -135,10 +135,10 @@ test('full: the rest of what each video is, for fetching its details again, stil
     { id: 'ddddddddddd', duration: 900, kind: 'Premiere', title: 'Video d', description: 'What it is.', publishedAt: Date.parse('2026-10-01T12:00:00Z'), image: 'https://i.ytimg.com/vi/ddddddddddd/hqdefault.jpg', channel: 'Veritasium' },
   ]);
   assert.equal(seen.length, 1);
-  assert.equal(seen[0].url.searchParams.get('part'), 'snippet,contentDetails,liveStreamingDetails');
+  assert.equal(seen[0].url.searchParams.get('part'), 'snippet,contentDetails,liveStreamingDetails,player');
   // Without full, only what new items need, and the two aren't the same question to the cache.
   assert.equal((await ask('videos?ids=aaaaaaaaaaa')).status, 200);
-  assert.equal(seen[1].url.searchParams.get('part'), 'contentDetails,liveStreamingDetails');
+  assert.equal(seen[1].url.searchParams.get('part'), 'contentDetails,liveStreamingDetails,player');
 });
 
 test('the same question is answered from the cache: a channel a day, a page six hours, the newest page 15 minutes, lengths an hour', async () => {
@@ -235,6 +235,38 @@ test('lengths read from ISO durations, and live or premiere from the stream\'s d
   assert.equal(kindOf({ contentDetails: { duration: 'PT4M' } }), null);
   assert.equal(kindOf({ contentDetails: { duration: 'PT4M' }, liveStreamingDetails: { scheduledStartTime: 'x' } }), 'Premiere');
   assert.equal(kindOf({ contentDetails: { duration: 'P0D' }, liveStreamingDetails: { scheduledStartTime: 'x' } }), 'Live');
+});
+
+test('a Short is a tall video of three minutes or less, by the player\'s shape; a wide one never is, and no shape leaves it to the app', () => {
+  const tall = { embedWidth: 203, embedHeight: 360 };
+  const wide = { embedWidth: 360, embedHeight: 203 };
+  assert.equal(shapeOf({ player: tall }), 'tall');
+  assert.equal(shapeOf({ player: wide }), 'wide');
+  assert.equal(shapeOf({ player: { embedHtml: '<iframe>' } }), null, 'no size given');
+  assert.equal(kindOf({ contentDetails: { duration: 'PT2M30S' }, player: tall }), 'Short', 'two and a half minutes, tall');
+  assert.equal(kindOf({ contentDetails: { duration: 'PT3M' }, player: tall }), 'Short');
+  assert.equal(kindOf({ contentDetails: { duration: 'PT3M1S' }, player: tall }), null, 'past three minutes');
+  assert.equal(kindOf({ contentDetails: { duration: 'PT45S' }, player: wide }), null, 'short but wide');
+  assert.equal(kindOf({ contentDetails: { duration: 'PT45S' } }), null);
+  assert.equal(kindOf({ contentDetails: { duration: 'P0D' }, player: tall, liveStreamingDetails: { actualStartTime: 'x' } }), 'Live', 'a tall live stream is Live');
+});
+
+test('lengths ask for the player at a small size, so each answer carries the video\'s shape when YouTube knows it', async () => {
+  override = (url) => {
+    if (!url.pathname.endsWith('/videos')) return undefined;
+    assert.equal(url.searchParams.get('maxWidth'), '360');
+    assert.equal(url.searchParams.get('maxHeight'), '360');
+    const items = [
+      { id: 'sssssssssss', contentDetails: { duration: 'PT2M10S' }, player: { embedHtml: '', embedWidth: 203, embedHeight: 360 } },
+      { id: 'wwwwwwwwwww', contentDetails: { duration: 'PT50S' }, player: { embedHtml: '', embedWidth: 360, embedHeight: 203 } },
+    ];
+    return new Response(JSON.stringify({ items }), { headers: { 'content-type': 'application/json' } });
+  };
+  const body = await (await ask('videos?ids=sssssssssss,wwwwwwwwwww')).json();
+  assert.deepEqual(body.videos, [
+    { id: 'sssssssssss', duration: 130, kind: 'Short', shape: 'tall' },
+    { id: 'wwwwwwwwwww', duration: 50, kind: null, shape: 'wide' },
+  ]);
 });
 
 test('a channel\'s playlists for 1 unit: the empty ones left out, kept a day; a channel id is required', async () => {
