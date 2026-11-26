@@ -19,7 +19,7 @@ import { Icon } from '../Icon.jsx';
 import { TaskStats, taskStatsOpen } from '../TaskStats.jsx';
 import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
-import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, DUE_GROUPS } from '../tasks.js';
+import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, oldToSomeday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { myCurrency, money, AddTrial, BillTotals } from '../TaskAmount.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
@@ -381,7 +381,8 @@ export function TasksScreen() {
         : <Empty title={t(`frame.tasks.empty.${f.list}`)}>{f.list !== 'open' && <button type="button" class="fr-btn" onClick={() => setTaskFilters({ list: 'open' })}>{t('frame.tasks.list.open')}</button>}</Empty>)}
       {Boolean(counts?.overdue) && ['open', 'today', 'overdue'].includes(f.list) && (view === 'table' || view === 'list' || view === 'focus') && (
         <p class="fr-hint fr-earlier">{t('frame.tasks.earlier', { n: counts?.overdue ?? 0 })}
-          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => moveEarlierToToday(at)}>{t('frame.tasks.toToday')}</button></p>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => moveEarlierToToday(at)}>{t('frame.tasks.toToday')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => oldToSomeday(at)}>{t('frame.tasks.toSomeday')}</button></p>
       )}
       {f.list === 'today' && (view === 'table' || view === 'list') && counts && total > 0 && <TodayPlan rows={rows} />}
       {Boolean(rows.length) && view === 'table' && <TaskTable rows={rows} at={at} />}

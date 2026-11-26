@@ -18,6 +18,7 @@ import { refreshEventDates } from './event-dates.js';
 import { countdown } from './events.js';
 import { dueWords, taskPath, days } from './tasks.js';
 import { Icon } from './Icon.jsx';
+import { dayWords, entryPath } from './journal.js';
 
 /** How often to reach out: the rule the task repeats by (counted from when it's done), and its words. */
 export const EVERY = /** @type {[string, string][]} */ ([['', 'never'], ['FREQ=WEEKLY;INTERVAL=2', 'twoWeeks'], ['FREQ=MONTHLY', 'month'],
@@ -32,6 +33,7 @@ export function PersonDates({ p }) {
   const now = Math.floor(Date.now() / 600_000) * 600_000;
   const dates = /** @type {any[]} */ (useQuery('people.dates', { key: p.key, now }).result.value ?? []);
   const touch = /** @type {any} */ (useQuery('people.touch', { key: p.key }).result.value);
+  const written = /** @type {any} */ (useQuery('people.written', { key: p.key }).result.value);
   const [adding, setAdding] = useState(false);
   const [kind, setKind] = useState('Birthday');
   const [label, setLabel] = useState('');
@@ -114,6 +116,13 @@ export function PersonDates({ p }) {
           {EVERY.map(([r, w]) => <option key={w} value={r}>{t(`frame.pdates.every.${w}`)}</option>)}
         </select>
       </label>
+      {/* How often you've written about them (the module research, Contacts quick wins). */}
+      {written?.n > 0 && (
+        <p class="fr-hint fr-pdates__written">
+          {t('frame.pdates.written', { n: written.n })}
+          {written.lastKey ? <>{' · '}<a href={href(entryPath(written.lastKey))}>{t('frame.pdates.writtenLast', { day: dayWords(written.last) })}</a></> : null}
+        </p>
+      )}
     </section>
   );
 }

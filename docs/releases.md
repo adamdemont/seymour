@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Small things (November 26, 2026)
+
+- **Over two weeks old to Someday**, beside Move to today in Tasks: the long-left tasks out
+  of the way without losing them, with Undo.
+- **A person's page** says how often you've written about them, linking the latest.
+
 ## Plan a trip (November 26, 2026)
 
 - **A trip**, on any project's page: its first and last day and where. The page then shows

@@ -5327,6 +5327,36 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   await context.close();
 });
 
+test('Quick wins: tasks over two weeks old go to Someday with Undo, repeating ones stay; a person\'s page says how often you\'ve written about them, linking the latest', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const today = await page.evaluate(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); });
+  const old = store.addTask({ title: 'Sort the garage', dueAt: today - 20 * 86_400_000, now: NOW });
+  const weekly = store.addTask({ title: 'Water the ferns', dueAt: today - 21 * 86_400_000, now: NOW });
+  const recent = store.addTask({ title: 'Return the books', dueAt: today - 3 * 86_400_000, now: NOW });
+  await lib('change', [...old.changes, ...weekly.changes, ...store.editTask(weekly.key, { repeatRule: 'FREQ=WEEKLY' }, NOW).filter((c) => c.t === 'Tasks'), ...recent.changes]);
+  await page.waitForSelector('.fr-earlier:has-text("3 tasks are from earlier days.")');
+  await page.locator('.fr-earlier button', { hasText: 'Over two weeks old to Someday' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Moved 1 task from over two weeks ago to Someday")');
+  const gone = await lib('query', 'tasks.item', { key: old.key });
+  assert.deepEqual([gone.someday, gone.dueAt, gone.snoozedFrom], [1, null, today - 20 * 86_400_000]);
+  await page.waitForSelector('.fr-earlier:has-text("2 tasks are from earlier days.")');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-earlier:has-text("3 tasks are from earlier days.")');
+  // A person written about twice: how often, and the latest.
+  const sam = store.addPerson({ name: 'Sam Rivera', now: NOW });
+  const first = store.addJournalEntry({ date: '2026-11-02', body: 'Lunch with Sam.', status: 'Final', now: NOW });
+  const second = store.addJournalEntry({ date: '2026-11-20', body: 'Sam called about the trip.', status: 'Final', now: NOW });
+  await lib('change', [...sam.changes, ...first.changes, ...second.changes, ...store.linkJournal(first.key, 'People', sam.key, true, NOW), ...store.linkJournal(second.key, 'People', sam.key, true, NOW)]);
+  await go(`/people/${encodeURIComponent(sam.key)}`);
+  await page.waitForSelector('.fr-pdates__written:has-text("You’ve written about them 2 times")');
+  await page.locator('.fr-pdates__written a', { hasText: 'last on' }).click();
+  await page.waitForFunction((k) => location.pathname === `/journal/${encodeURIComponent(k)}`, second.key);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('From earlier: tasks whose day has passed are never red; Move to today takes them all, at their own time, first due kept, with Undo (5.3.3)', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   const today = new Date(); today.setHours(0, 0, 0, 0);

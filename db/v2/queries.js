@@ -1780,6 +1780,18 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
+  // How often you've written about a person (their page; the module research, Contacts quick
+  // wins): entries linked to them, and the latest.
+  'people.written': {
+    sql: `SELECT count(*) AS n, max(j.EntryDate) AS last,
+        (SELECT j2.Key FROM JournalLinks l2 JOIN JournalEntries j2 ON j2.ID = l2.EntryID
+          WHERE l2.TargetTable = 'People' AND l2.TargetKey = ?1 AND l2.LinkedAt IS NOT NULL AND j2.TrashedAt IS NULL ORDER BY j2.EntryDate DESC, j2.CreatedAt DESC LIMIT 1) AS lastKey
+      FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID
+      WHERE l.TargetTable = 'People' AND l.TargetKey = ?1 AND l.LinkedAt IS NOT NULL AND j.TrashedAt IS NULL`,
+    tables: ['JournalLinks', 'JournalEntries'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   // A person's dates (their page): the yearly events added for them, tied by ExternalID
   // ("person:<key>:…", store.addPersonDate), each with its next date from ?2 (today, as an
   // all-day date is kept: midnight UTC of the day here).
