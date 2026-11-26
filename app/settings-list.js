@@ -147,6 +147,8 @@ export const SETTINGS = [
   { key: 'storage.pauseWhenFull', group: 'storage', kind: 'switch', fallback: true, device: true },
   { key: 'tasks.badge', group: 'sections', kind: 'select', fallback: 'today', options: ['today', 'overdue', 'none'] },
   { key: 'tasks.weekStart', group: 'sections', kind: 'select', fallback: 0, options: [0, 1, 6] },
+  // The currency a task's new amount starts in, and $ in quick add (5.3.4; app/TaskAmount.jsx).
+  { key: 'tasks.currency', group: 'sections', kind: 'select', fallback: 'USD', options: ['USD', 'CAD', 'EUR', 'GBP', 'AUD', 'NZD', 'MXN', 'CHF', 'SEK', 'JPY', 'INR', 'BRL'] },
   { key: 'tasks.defaultReminder', group: 'sections', kind: 'select', fallback: -1, options: [-1, 0, 10, 60, 1440] },
   { key: 'tasks.overdue', group: 'sections', kind: 'select', fallback: 'stay', options: ['stay', 'today'] },
   { key: 'tasks.sounds', group: 'sections', kind: 'switch', fallback: false },

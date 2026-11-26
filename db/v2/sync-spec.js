@@ -277,6 +277,16 @@ export const SPEC = {
     parents: ['TaskID'],
     toggle: true,
   },
+  // A task's amount (5.3.4, added November 26): the amount and its currency change together.
+  TaskAmounts: {
+    key: 'Key', // "<task key>"
+    linkKey: ['TaskID'],
+    fixed: ['CreatedAt'],
+    groups: { amount: g('Amount', 'Currency') },
+    refs: { TaskID: 'Tasks' },
+    parents: ['TaskID'],
+    toggle: true,
+  },
   TaskEvents: {
     key: 'Key',
     fixed: ['TaskID', 'Kind', 'At', 'Detail', 'CreatedAt'],
@@ -305,5 +315,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
+  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

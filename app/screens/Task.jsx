@@ -21,6 +21,7 @@ import { RepeatRow, RemindersRow } from '../TaskRepeat.jsx';
 import { clockOf } from '../AddTask.jsx';
 import { TagsField } from '../favorites.jsx';
 import { ClashNote } from '../Clashes.jsx';
+import { AmountRow } from '../TaskAmount.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -229,6 +230,7 @@ export function TaskScreen() {
             {ESTIMATES.map((m) => <button key={m} type="button" role="radio" aria-checked={(x.estimate ?? 0) === m} onClick={() => edit({ estimateMinutes: m || null })}>{m ? minutesWords(m) : t('frame.tasks.noEstimate')}</button>)}
           </span>
         </Row>
+        <AmountRow x={x} />
         <Row label={t('frame.tasks.col.project')} id="fr-task-project">
           <select class="fr-select" value={x.projectKey ?? ''} aria-labelledby="fr-task-project" onChange={(e) => edit({ projectKey: /** @type {HTMLSelectElement} */ (e.currentTarget).value || null })}>
             <option value="">{t('frame.tasks.noProject')}</option>

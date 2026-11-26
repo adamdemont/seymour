@@ -1,0 +1,40 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the screens that
+// show it rather than in the first download (app/words.js). What a task costs, on its page,
+// and Home's Bills due (app/TaskAmount.jsx).
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.money.amount': 'Amount',
+  'frame.money.placeholder': '15.49',
+  'frame.money.currency': 'Currency',
+  'frame.money.wrong': 'That isn’t an amount. Try 15.49.',
+  'frame.money.comesTo': 'About {month} a month, {year} a year',
+  'frame.money.widgetEmpty': 'Give a task an amount, such as “Netflix $15.49 every month” in Tasks, and what’s due shows here.',
+  'frame.money.next30': 'Next 30 days: {total}',
+  'frame.money.noneSoon': 'Nothing due in the next 30 days',
+  'frame.money.aMonth': 'repeating, about {total} a month',
+  // A free trial (5.3.5).
+  'frame.money.trial.add': 'Add a free trial',
+  'frame.money.trial.title': 'A free trial',
+  'frame.money.trial.name': 'What it is',
+  'frame.money.trial.namePlaceholder': 'A streaming service',
+  'frame.money.trial.ends': 'The free trial ends',
+  'frame.money.trial.cost': 'Then it costs',
+  'frame.money.trial.after': 'How often',
+  'frame.money.trial.afterOption.FREQ=MONTHLY': 'Every month',
+  'frame.money.trial.afterOption.FREQ=YEARLY': 'Every year',
+  'frame.money.trial.afterOption.once': 'Once',
+  'frame.money.trial.every.FREQ=MONTHLY': '{amount} a month',
+  'frame.money.trial.every.FREQ=YEARLY': '{amount} a year',
+  'frame.money.trial.every.once': '{amount}',
+  'frame.money.trial.cancel': 'How to cancel',
+  'frame.money.trial.cancelHint': 'The page to cancel it on, if you have it.',
+  'frame.money.trial.how': 'Seymour makes a task to keep or cancel it, two days before the trial ends, with the amount and the link. Seymour can’t remind you while it’s closed: to have your phone’s calendar remind you too, use Tasks → More → Export → As iCalendar.',
+  'frame.money.trial.submit': 'Remind me',
+  'frame.money.trial.task': 'Keep or cancel {name}',
+  'frame.money.trial.notes': 'The free trial ends {day}.',
+  'frame.money.trial.notesCost': 'The free trial ends {day}. After that it’s {after}.',
+  'frame.money.trial.cancelLink': 'Cancel {name}',
+  'frame.money.trial.added': 'A task to keep or cancel it is due {when}',
+  'frame.money.trial.open': 'Open',
+};

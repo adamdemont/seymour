@@ -187,10 +187,12 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL) AS subs,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL AND s.Status = 'Done') AS subsDone,
     EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID) AS favorite,
+    (SELECT ta.Amount FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS amount, (SELECT ta.Currency FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL) AS currency,
+    EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS hasAmount,
     EXISTS (SELECT 1 FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Title AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers', 'TaskAmounts'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -1113,6 +1115,17 @@ export const QUERIES = {
     shape: 'row',
   },
   // One task, for its page.
+  // Bills due (1.1.17; 5.3.4): open tasks with an amount, due before ?1, and the ones that
+  // repeat (for what they come to a month), soonest first.
+  'tasks.amounts': {
+    sql: `SELECT t.Key AS key, t.Title AS title, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.IsSomeday AS someday, t.RepeatRule AS repeat, ta.Amount AS amount, ta.Currency AS currency
+      FROM Tasks t JOIN TaskAmounts ta ON ta.TaskID = t.ID AND ta.Amount IS NOT NULL AND ta.Currency IS NOT NULL
+      WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped') AND ((t.DueAt IS NOT NULL AND t.DueAt < ?1) OR t.RepeatRule IS NOT NULL)
+      ORDER BY t.DueAt IS NULL, t.DueAt, t.Title COLLATE NOCASE`,
+    tables: ['Tasks', 'TaskAmounts'],
+    bind: (p) => [p.until ?? 0],
+    shape: 'rows',
+  },
   'tasks.item': {
     sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt,
         par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, m.Quote AS momentQuote, m.AtSeconds AS momentAt, src.Key AS sourceKey, src.Name AS sourceName

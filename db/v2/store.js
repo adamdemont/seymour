@@ -682,7 +682,7 @@ export function placeholdersOf(tpl) {
  * open again, its tags, its reminders), due on the rule's next date; this one's history
  * says so. The repeat moves to the new task, so the done one no longer repeats.
  * @param {{ key: string, title: string, notes?: string | null, dueAt: number, dueHasTime?: boolean | number, startAt?: number | null, priority?: number,
- *   estimate?: number | null, projectKey?: string | null, section?: string | null, reminders?: string | null, webLinks?: string | null }} x
+ *   estimate?: number | null, projectKey?: string | null, section?: string | null, reminders?: string | null, webLinks?: string | null, amount?: number | null, currency?: string | null }} x
  * @param {{ dueAt: number, rule: string }} next
  * @param {{ subtasks: string[], tags: string[], favorite?: boolean, now: number }} more
  */
@@ -697,10 +697,22 @@ export function repeatTask(x, next, more) {
   more.subtasks.forEach((title, i) => changes.push(...addTask({ title, parentKey: made.key, position: String.fromCharCode(66 + Math.min(i, 60)), projectKey: x.projectKey ?? null, now: more.now }).changes));
   for (const tag of more.tags) changes.push(...tagTask(made.key, tag, true, more.now));
   if (more.favorite) changes.push(...favoriteTask(made.key, true, more.now));
+  // A bill's amount goes on to the next one (5.3.4).
+  if (x.amount != null && x.currency) changes.push(...taskAmount(made.key, { minor: x.amount, currency: x.currency }, false, more.now));
   changes.push({ o: 'set', t: 'Tasks', k: x.key, v: { RepeatRule: null } }, ...taskEvent(x.key, 'Repeated', more.now, { next: made.key, due: next.dueAt }));
   return { key: made.key, changes };
 }
 
+/**
+ * A task's amount (TaskAmounts, 5.3.4): what a bill, subscription or renewal costs, in the
+ * currency's smallest unit, or null to clear it. The first time, its row is made.
+ * @param {string} taskKey @param {{ minor: number, currency: string } | null} a @param {boolean} exists @param {number} now
+ */
+export function taskAmount(taskKey, a, exists, now) {
+  if (a && !(Number.isInteger(a.minor) && a.minor >= 0 && /^[A-Z]{3}$/.test(a.currency))) throw new Error(`Not an amount: ${JSON.stringify(a)}`);
+  const v = { Amount: a?.minor ?? null, Currency: a?.currency ?? null };
+  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'TaskAmounts', k: taskKey, v }]) : toggle('TaskAmounts', taskKey, true, now, v);
+}
 /** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
 export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */

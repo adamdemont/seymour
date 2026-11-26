@@ -21,6 +21,7 @@ import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
+import { myCurrency, money, AddTrial } from '../TaskAmount.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
@@ -48,10 +49,11 @@ export function PriorityMark({ p }) {
   return <span class={`fr-prio fr-prio--${p}`} title={t(`frame.tasks.priority.${p}`)}>{'!'.repeat(Math.min(p, 3))}<span class="sy-visually-hidden">{t(`frame.tasks.priority.${p}`)}</span></span>;
 }
 
-/** What's beside a task's title: its checklist done of all, favorite, blocked. @param {{ x: any }} props */
+/** What's beside a task's title: what it costs (5.3.4), its checklist done of all, favorite, blocked. @param {{ x: any }} props */
 function TitleMarks({ x }) {
   return (
     <>
+      {x.amount != null && x.currency ? <span class="fr-chip fr-chip--static fr-task__amount">{money(x.amount, x.currency)}</span> : null}
       {Boolean(x.subs) && <span class="fr-hint fr-num">{` ${x.subsDone}/${x.subs}`}</span>}
       {Boolean(x.favorite) && <span class="fr-task__fav" title={t('frame.reader.favorite')}><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.reader.favorite')}</span></span>}
       {Boolean(x.blocked) && <span class="fr-badge">{t('frame.tasks.blocked')}</span>}
@@ -203,7 +205,8 @@ function NewTask({ at }) {
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
   const f = filters.value;
   const ws = Number(pref('tasks.weekStart')) || 0;
-  const q = text.trim() ? parseQuick(text, Date.now(), { weekStart: ws || 1 }) : null;
+  const cur = myCurrency();
+  const q = text.trim() ? parseQuick(text, Date.now(), { weekStart: ws || 1, currency: cur }) : null;
   const add = async (/** @type {Event} */ e) => {
     e.preventDefault();
     if (!q?.title) return;
@@ -220,6 +223,7 @@ function NewTask({ at }) {
       status: f.list === 'doing' ? 'Doing' : 'Open', projectKey });
     changes.push(...a.changes);
     if (q.repeat) changes.push(...store.editTask(a.key, { repeatRule: q.repeat }, now).filter((c) => c.t === 'Tasks'));
+    if (q.amount) changes.push(...store.taskAmount(a.key, q.amount, false, now));
     if (dueAt != null && defaultReminders()) changes.push(...store.editTask(a.key, { reminders: defaultReminders() }, now));
     const tagKeys = new Set(f.tag ? [f.tag] : []);
     for (const name of q.tags) {
@@ -236,10 +240,10 @@ function NewTask({ at }) {
     const now = Date.now();
     /** @type {any[]} */ const changes = [];
     for (const line of lines) {
-      const p = parseQuick(line, now, { weekStart: ws || 1 });
+      const p = parseQuick(line, now, { weekStart: ws || 1, currency: cur });
       if (!p.title) continue;
       const a = store.addTask({ title: p.title, now, dueAt: p.dueAt, dueHasTime: p.dueHasTime, someday: p.someday, priority: p.priority, estimateMinutes: p.estimate, projectKey: f.project || null });
-      changes.push(...a.changes, ...(p.repeat ? store.editTask(a.key, { repeatRule: p.repeat }, now).filter((c) => c.t === 'Tasks') : []),
+      changes.push(...a.changes, ...(p.repeat ? store.editTask(a.key, { repeatRule: p.repeat }, now).filter((c) => c.t === 'Tasks') : []), ...(p.amount ? store.taskAmount(a.key, p.amount, false, now) : []),
         ...(p.dueAt != null && defaultReminders() ? store.editTask(a.key, { reminders: defaultReminders() }, now) : []));
     }
     await library.change(changes);
@@ -253,6 +257,7 @@ function NewTask({ at }) {
     if (part.kind === 'priority') return t(`frame.tasks.priority.${q.priority}`);
     if (part.kind === 'estimate') return minutesWords(q.estimate);
     if (part.kind === 'someday') return t('frame.tasks.someday');
+    if (part.kind === 'amount') return q.amount ? money(q.amount.minor, q.amount.currency) : part.text;
     return part.text;
   };
   return (
@@ -332,6 +337,7 @@ export function TasksScreen() {
       <ScreenHead title={t('frame.section.tasks')} sub={sub}
         actions={<>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" /></button>
+          <AddTrial quiet />
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />

@@ -1020,6 +1020,7 @@ export default {
   'frame.home.w.onthisday': 'On this day',
   'frame.home.w.journal': 'Today’s entry',
   'frame.home.w.countdown': 'Countdown',
+  'frame.home.w.bills': 'Bills due',
   'frame.home.countdown.empty': 'Favorite an event, or say you’re going, and it counts down here.',
   'frame.home.journalStart': 'Write today’s entry',
   'frame.home.journalMore': 'Another entry',

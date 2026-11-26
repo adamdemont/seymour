@@ -30,6 +30,7 @@ const FILES = {
     pdates: () => import('./catalog/en-pdates.js'),
     goals: () => import('./catalog/en-goals.js'),
     checkin: () => import('./catalog/en-checkin.js'),
+    money: () => import('./catalog/en-money.js'),
     rows: () => import('./catalog/en-rows.js'),
     menus: () => import('./catalog/en-menus.js'),
   },

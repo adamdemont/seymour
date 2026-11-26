@@ -273,6 +273,10 @@ sync, so it clears everywhere.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
+- **Amounts (added November 26).** `TaskAmounts` holds what a task costs, a bill, a
+  subscription or a renewal: `TaskAmounts.Amount` in the currency's smallest unit (cents)
+  and `TaskAmounts.Currency`. A repeat carries it to the next task, so the ones done are
+  the payments made.
 - **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
@@ -312,6 +316,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
 | `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
+| `TaskAmounts` | amount and currency together, switched on and off |
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
 | `People` | name, note, follow, trash |
