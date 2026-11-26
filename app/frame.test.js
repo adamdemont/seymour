@@ -6289,7 +6289,8 @@ test('Prompts on a blank entry: a gentle question while it\'s empty; Another sho
   await page.locator('.fr-jprompt button', { hasText: 'Use it' }).click();
   await page.waitForFunction(() => !document.querySelector('.fr-jprompt'));
   assert.equal(await page.locator('.fr-jpage textarea').inputValue(), `> ${second}\n\n`);
-  // Typed on from the line after it, and kept.
+  // Typed on from the line after it, and kept (once the box has the cursor: it's moved there after a frame).
+  await page.waitForFunction(() => document.activeElement?.matches('.fr-jpage textarea') && /** @type {HTMLTextAreaElement} */ (document.activeElement).selectionStart === /** @type {HTMLTextAreaElement} */ (document.activeElement).value.length);
   await page.keyboard.type('The pond froze.');
   await page.locator('h1#fr-title').evaluate((h) => /** @type {HTMLElement} */ (h).focus());
   await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.export', {})).some((/** @type {any} */ e) => e.title === 'Tuesday' && /^> .+\n\nThe pond froze\.$/.test(e.body)));
