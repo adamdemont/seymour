@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Times left at your speed (November 26, 2026)
+
+- **Continue** and **Up next** on Home say how long is left as you'll hear or watch it, at
+  a show's own speed or Settings → Playback's, such as "8 min left at 1.5×". Turn it off in
+  Settings → Playback to see times at 1×.
+
 ## Counts off for one section (November 26, 2026)
 
 - **Hide this count**, in a section's menu in the panel (right-click it, or press and hold

@@ -1337,6 +1337,8 @@ export default {
   'frame.home.continue.empty': 'Nothing half-finished. Start an episode, a video or a long article and it waits here.',
   'frame.home.leftInAll': '{time} left in all',
   'frame.home.left': '{time} left',
+  'frame.home.leftAt': '{time} left at {speed}×',
+  'frame.home.timeAt': '{time} at {speed}×',
   'frame.home.aMinute': 'a minute',
   'frame.home.upnext.empty': 'Nothing queued. Add an episode or a video to Up next.',
   'frame.home.queued': { one: '{n} queued · about {time}', other: '{n} queued · about {time}' },

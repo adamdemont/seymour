@@ -211,6 +211,8 @@ export default {
   'frame.setting.panel.showCounts.help': 'The gray numbers beside sections, categories, tags and sources. To hide one section’s, choose Hide this count in its menu in the panel (right-click it, or press and hold); that leaves it out of the icon’s count too.',
   'frame.setting.panel.collapsed.label': 'Panel collapsed to icons',
   'frame.setting.panel.collapsed.help': 'On a computer. A tablet always shows icons only.',
+  'frame.setting.playback.timeAtSpeed.label': 'Times left at your speed',
+  'frame.setting.playback.timeAtSpeed.help': 'Home’s Continue and Up next say how long is left as you’ll hear or watch it, at a show’s own speed or this one, such as 25 min left at 1.5×. Off, they’re at 1×.',
   'frame.setting.playback.speed.label': 'Speed',
   'frame.setting.playback.speed.help': 'For everything you play, unless a show has its own.',
   'frame.setting.playback.speed.0.8': '0.8×',

@@ -5,7 +5,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { when, exact, formatDate, localDay, partOfDay, sameDayBefore } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -20,6 +20,7 @@ import { useAttention } from '../attention.js';
 import { addOpen } from '../Add.jsx';
 import { play, clock, current, playing, toggle, skip, next, time, length } from '../player.js';
 import { today, entryTitle, entryPath, excerptOf } from '../journal.js';
+import { playSpeed, minutesLeftAt } from '../speed-time.js';
 import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { WORDS_A_MINUTE } from '../articles.js';
@@ -107,8 +108,27 @@ function Row({ x, now, extra }) {
   );
 }
 
-/** Left, in minutes. @param {number | null} duration @param {number | null} at */
-const leftOf = (duration, at) => Math.max(0, Math.round(((duration ?? 0) - (at ?? 0)) / 60));
+/**
+ * What's left of an episode, a video or an article, in minutes as you'll hear or watch it:
+ * at its speed (app/speed-time.js), unless Settings, Playback says times are at 1×.
+ * @param {{ section: string, duration: number | null, progress: number | null, sourceOptions?: string | null }} x
+ */
+const leftAt = (x) => {
+  const speed = pref('playback.timeAtSpeed') === false ? 1 : playSpeed(x, { playback: pref('playback.speed'), videos: pref('videos.speed') });
+  return { min: minutesLeftAt(x.duration, x.progress, speed), speed };
+};
+/** The same in words: "25 min left", or "25 min left at 1.5×" when the speed isn't 1×. @param {any} x */
+const leftWords = (x) => {
+  const l = leftAt(x);
+  const time = minutesWords(l.min) || t('frame.home.aMinute');
+  return l.speed === 1 ? t('frame.home.left', { time }) : t('frame.home.leftAt', { time, speed: num(l.speed) });
+};
+/** Up next's: "25 min", or "25 min at 1.5×". @param {any} x */
+const timeWords = (x) => {
+  const l = leftAt(x);
+  const time = minutesWords(l.min) || t('frame.home.aMinute');
+  return l.speed === 1 ? time : t('frame.home.timeAt', { time, speed: num(l.speed) });
+};
 
 function Attention() {
   const a = useAttention();
@@ -133,7 +153,7 @@ function Continue() {
   const since = new Date().setHours(0, 0, 0, 0) - 14 * 86_400_000;
   const rows = /** @type {any[]} */ (useQuery('home.continue', { wpm: WORDS_A_MINUTE, since }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.continue.empty')}</p>;
-  const total = rows.reduce((a, x) => a + leftOf(x.duration, x.progress), 0);
+  const total = rows.reduce((a, x) => a + leftAt(x).min, 0);
   return (
     <>
       <p class="fr-wsub">{t('frame.home.leftInAll', { time: minutesWords(total) })}</p>
@@ -144,7 +164,7 @@ function Continue() {
               <span class="fr-wcard__art">{x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Icon name={x.section} />}
                 <span class="fr-wcard__bar"><i style={{ width: `${Math.min(100, Math.round((x.progress / (x.duration || 1)) * 100))}%` }} /></span></span>
               <span class="fr-wrow__title">{x.title}</span>
-              <span class="fr-rows__meta">{x.sourceName ?? ''} · {t('frame.home.left', { time: minutesWords(leftOf(x.duration, x.progress)) || t('frame.home.aMinute') })}</span>
+              <span class="fr-rows__meta">{x.sourceName ?? ''} · {leftWords(x)}</span>
             </a>
           </li>
         ))}
@@ -156,11 +176,11 @@ function Continue() {
 function UpNext() {
   const rows = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.upnext.empty')}</p>;
-  const total = rows.reduce((a, x) => a + leftOf(x.duration, x.progress), 0);
+  const total = rows.reduce((a, x) => a + leftAt(x).min, 0);
   return (
     <>
       <p class="fr-wsub">{t('frame.home.queued', { n: rows.length, time: minutesWords(total) })}</p>
-      <ul class="fr-wlist">{rows.slice(0, 5).map((x) => <Row key={x.key} x={x} now={Date.now()} extra={minutesWords(leftOf(x.duration, x.progress))} />)}</ul>
+      <ul class="fr-wlist">{rows.slice(0, 5).map((x) => <Row key={x.key} x={x} now={Date.now()} extra={timeWords(x)} />)}</ul>
       <div class="fr-wfoot"><button type="button" class="fr-btn fr-btn--primary" onClick={() => play(rows[0].key)}><Icon name="play" />{t('frame.home.playAll')}</button></div>
     </>
   );
@@ -814,7 +834,7 @@ export function HomeScreen() {
   const today = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date());
   const greet = t(`frame.home.${partOfDay(hour)}`);
   const line = [t('frame.home.newItems', { n: fresh.length }), counts.tasks ? t('frame.home.tasksDue', { n: counts.tasks }) : '', counts.events ? t('frame.home.eventsSoon', { n: counts.events }) : '',
-    queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftOf(x.duration, x.progress), 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
+    queue.length ? t('frame.home.queuedLine', { time: minutesWords(queue.reduce((a, x) => a + leftAt(x).min, 0)) || t('frame.home.aMinute') }) : ''].filter(Boolean).join(', ');
   const offline = !online.value;
   const quiet = ['tasks', ...CONTENT].every((id) => !counts[id]);
   const offer = shared && shared.at > Number(pref('home.sharedSeen')) && JSON.stringify(shared.layout) !== JSON.stringify(list);
