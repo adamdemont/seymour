@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The sleep timer fades out (November 26, 2026)
+
+- **The sleep timer** now fades out over its last 30 seconds instead of stopping mid-word,
+  for minutes or the end of the episode. Turn it off in Settings → Playback. On an iPhone
+  or iPad it stops as before, since a web page can't change the volume there.
+
 ## The Digest has an end (November 26, 2026)
 
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,

@@ -85,6 +85,8 @@ export const SETTINGS = [
   { key: 'playback.smartResume', group: 'playback', kind: 'switch', fallback: true },
   // A sleep timer started as you press play (10.11, 12.5; app/player.js): off, minutes, or -1, the end of the episode.
   { key: 'playback.sleepDefault', group: 'playback', kind: 'select', fallback: 0, options: [0, 15, 30, 45, 60, -1] },
+  // The sleep timer fades out over its last 30 seconds (app/player.js, fadeFor).
+  { key: 'playback.sleepFade', group: 'playback', kind: 'switch', fallback: true },
   // Episodes kept offline wait for Wi-Fi, where the browser can tell (12.5; app/offline.js, app/mobile-data.js); on this device.
   { key: 'playback.wifiDownloads', group: 'playback', kind: 'switch', fallback: false, device: true },
   // Podcasts (10.11): when an episode counts as played; new episodes into Up next, and told about, for every show unless its page says otherwise.

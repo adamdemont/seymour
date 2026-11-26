@@ -1815,7 +1815,7 @@
   {
     "id": "10.2",
     "name": "The full player",
-    "description": "Artwork, tappable chapters, a synced transcript you can search and tap to jump, show notes with links, people, speed per show, skip silence, volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend), bookmark a moment with a note, Add Task from this moment, share with a timestamp, car mode",
+    "description": "Artwork, tappable chapters, a synced transcript you can search and tap to jump, show notes with links, people, speed per show, skip silence, volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend; fades out over its last 30 seconds), bookmark a moment with a note, Add Task from this moment, share with a timestamp, car mode",
     "release": "v1",
     "group": true
   },
@@ -2130,7 +2130,7 @@
   {
     "id": "12.5",
     "name": "Playback",
-    "description": "Default speed, skip intervals, smart resume, sleep timer default, headphone and lock-screen controls, autoplay the next in Up next, downloads on Wi-Fi only, captions language (with Videos' settings) (skip silence and volume boost are Later, 10.12)",
+    "description": "Default speed, skip intervals, smart resume, sleep timer default and its fade, headphone and lock-screen controls, autoplay the next in Up next, downloads on Wi-Fi only, captions language (with Videos' settings) (skip silence and volume boost are Later, 10.12)",
     "release": "v1",
     "group": true
   },
