@@ -539,3 +539,14 @@ test('private categories (0.19): favorites say which are private, for Home\'s Re
   assert.deepEqual(saved, { [a1.key]: true, [a3.key]: false });
   assert.ok(e1.key);
 });
+
+test('today\'s briefing (1.1.18): new and unread since it last ended, a few from each category, the newest group first; read ones and older ones left out', async () => {
+  const { d, a1, a2 } = await library();
+  const brief = (/** @type {number} */ since, each = 3) => d.ops.query('home.briefing', { since, each, limit: 15 }).map((r) => [r.grp, r.title]);
+  // Deep Sky Notes files under Astronomy; Plain Words has no category, so its section names it.
+  assert.deepEqual(brief(NOW - DAY), [['Astronomy', 'Seeing the Ring Nebula'], ['Astronomy', 'Choosing an eyepiece'], ['Articles', 'On short sentences']]);
+  assert.deepEqual(brief(NOW - DAY, 1), [['Astronomy', 'Seeing the Ring Nebula'], ['Articles', 'On short sentences']], 'capped in each group');
+  assert.deepEqual(brief(NOW - 2 * 3600_000 + 1), [['Astronomy', 'Seeing the Ring Nebula']], 'only since it last ended');
+  d.change(store.markRead([a1.key, a2.key], NOW));
+  assert.deepEqual(brief(NOW - DAY), [['Articles', 'On short sentences']], 'read ones are done');
+});

@@ -1021,6 +1021,7 @@ export default {
   'frame.home.w.journal': 'Today’s entry',
   'frame.home.w.countdown': 'Countdown',
   'frame.home.w.bills': 'Bills due',
+  'frame.home.w.briefing': 'Today’s briefing',
   'frame.home.countdown.empty': 'Favorite an event, or say you’re going, and it counts down here.',
   'frame.home.journalStart': 'Write today’s entry',
   'frame.home.journalMore': 'Another entry',

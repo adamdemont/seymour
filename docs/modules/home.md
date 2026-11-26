@@ -15,7 +15,10 @@ tag, Notes 1.1.9; By category (off) 1.1.10; Stats (off) 1.1.11; Quick add (off) 
 have N minutes 1.1.13; Car mode 1.1.14; Countdown (off) 1.1.16: the next events you're
 going to or favorited, however far off, with In 12 days (the module research, Events quick
 wins); Bills due (off) 1.1.17: tasks with an amount due in the next 30 days, the total, and
-what the repeating ones come to a month.
+what the repeating ones come to a month; Today's briefing (off) 1.1.18: what's new and unread
+in Articles, Forums and Social since the last one, up to three a category, today's tasks and
+events, then an end and Done, which marks them read (the module research, Feed top idea 10: a
+daily briefing with an ending; no count of what's left).
 
 ## Behavior (1.2)
 

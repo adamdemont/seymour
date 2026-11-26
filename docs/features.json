@@ -714,6 +714,13 @@
     "group": false
   },
   {
+    "id": "1.1.18",
+    "name": "Today's briefing",
+    "description": "A Home widget, off until switched on: what's new and unread in Articles, Forums and Social since the last briefing (or the last day), up to three from each category, newest group first; how many tasks are due today and what's on today; then an end, That's today's briefing, and Done, which marks the ones it showed read, with Undo; after that, a line saying it's read with What's new since; never a count of what's left",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "1.2",
     "name": "Behavior",
     "description": "Refreshes on its own with \"Updated 2 min ago\" and pull-to-refresh on a phone; an offline marker; a Today line under the title",

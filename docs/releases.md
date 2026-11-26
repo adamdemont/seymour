@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Today's briefing (November 26, 2026)
+
+- **Today's briefing**, a Home widget (switch it on with Customize): what's new in
+  Articles, Forums and Social since the last one, a few from each category, with today's
+  tasks and events. It ends, and Done marks what it showed as read.
+
 ## Something that expires (November 26, 2026)
 
 - **Something that expires**, in Tasks: a passport, a license, a registration, insurance,

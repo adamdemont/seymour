@@ -1678,6 +1678,22 @@ export const QUERIES = {
     bind: (p) => [p.filter || null, p.limit ?? 10],
     shape: 'rows',
   },
+  // Today's briefing (1.1.18; the module research, Feed top idea 10): what's new and unread in
+  // Articles, Forums and Social since ?1, a few from each category (or section, for ones with
+  // none), the groups with the newest first. Finite on purpose: no count of the rest.
+  'home.briefing': {
+    sql: `SELECT key, section, title, publishedAt, sourceName, grp FROM (
+        SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.PublishedAt AS publishedAt, s.Name AS sourceName,
+          coalesce(c.Name, i.Section) AS grp,
+          row_number() OVER (PARTITION BY coalesce(c.Name, i.Section) ORDER BY i.PublishedAt DESC, i.ID) AS n,
+          max(i.PublishedAt) OVER (PARTITION BY coalesce(c.Name, i.Section)) AS latest
+        FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN Categories c ON c.ID = i.CategoryShown
+        WHERE i.Section IN ('Articles', 'Forums', 'Social') AND i.IsUnread AND NOT i.InTrash AND ${NOT_PRIVATE('i')} AND i.PublishedAt >= ?1)
+      WHERE n <= ?2 ORDER BY latest DESC, grp, publishedAt DESC LIMIT ?3`,
+    tables: ['Items', 'Sources', 'Categories', 'Settings'],
+    bind: (p) => [p.since ?? 0, p.each ?? 3, p.limit ?? 15],
+    shape: 'rows',
+  },
   // A section's own widget (1.1.8): what's unread there, newest first (Events: what's next).
   // Two forms, so each reads its own index in order and stops at the limit.
   'home.section': {

@@ -5045,6 +5045,31 @@ test('Gentle habits: a task made a habit on its page; checked off in a list, tod
   await context.close();
 });
 
+test('Today\'s briefing: what\'s new by category, today\'s tasks and events, an end; Done marks them read, says so for the day with Undo, and what\'s new since is still there', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'briefing', type: 'briefing', on: true, size: 2 }]));
+  const w = page.locator('.fr-brief');
+  await w.locator('.fr-brief__end:text-is("That’s today’s briefing.")').waitFor();
+  assert.deepEqual(await w.locator('.fr-brief__head').allInnerTexts(), ['ASTRONOMY', 'ARTICLES']);
+  assert.deepEqual(await w.locator('.fr-wrow__title').allInnerTexts(), ['Seeing the Ring Nebula', 'Choosing an eyepiece', 'On short sentences']);
+  await w.locator('.fr-brief__today:text-is("No tasks for today · Nothing on today")').waitFor();
+  await w.locator('button', { hasText: 'Done: mark these read' }).click();
+  await w.locator('.fr-brief__end:text-is("You’ve read today’s briefing. There’s a new one tomorrow.")').waitFor();
+  const unread = () => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('home.briefing', { since: 0, each: 9, limit: 20 }).then((/** @type {any[]} */ r) => r.length), null);
+  assert.equal(await unread(), 0, 'the three are read');
+  // Undo: unread again, and the briefing is back.
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await w.locator('.fr-wrow__title', { hasText: 'On short sentences' }).waitFor();
+  assert.equal(await unread(), 3);
+  await w.locator('button', { hasText: 'Done: mark these read' }).click();
+  await w.locator('button', { hasText: 'What’s new since' }).click();
+  await w.locator('.fr-wempty:text-is("Nothing new to read since the last one.")').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Something that expires: a passport makes a task due nine months before, said in its notes, and an all-day event on the day; a warranty needs a name and a month ahead', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
