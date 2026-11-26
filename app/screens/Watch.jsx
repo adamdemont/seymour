@@ -315,6 +315,30 @@ export function ShowScreen() {
   );
 }
 
+/** A day as YYYY-MM-DD here. @param {number} at */
+const ymdOf = (at) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/**
+ * When you watched it (the module research, Library quick wins): Watched marks it now; the
+ * day can be changed to when it really was, for a diary that's right. Kept as noon that
+ * day here, so it never slips a day in another time zone; never later than today.
+ * @param {{ x: any, listed: boolean }} props
+ */
+function WatchedOn({ x, listed }) {
+  return (
+    <label class="fr-watch-on">
+      <span class="fr-muted">{t('frame.watch.watchedOn')}</span>
+      <input class="fr-input" type="date" value={ymdOf(x.readAt)} max={ymdOf(Date.now())} required onChange={(e) => {
+        const v = /** @type {HTMLInputElement} */ (e.currentTarget).value;
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+        if (!m) return;
+        const at = Math.min(Date.now(), new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12).getTime());
+        library.change(store.watched(x.key, at, listed));
+      }} />
+    </label>
+  );
+}
+
 /** Watchlist and Watched for a movie or special in your library. @param {{ x: any }} props */
 function TitleActions({ x }) {
   const listed = Boolean(x.favoritedAt);
@@ -326,6 +350,7 @@ function TitleActions({ x }) {
       <button type="button" class="fr-btn" aria-pressed={Boolean(x.readAt)} onClick={() => library.change(store.watched(x.key, x.readAt ? null : Date.now(), listed))}>
         <Icon name="check" />{x.readAt ? t('frame.watch.watchedWhen', { when: dayAt(x.readAt) }) : t('frame.watch.watched')}
       </button>
+      {x.readAt && <WatchedOn x={x} listed={listed} />}
       <WriteAboutButton item={{ key: x.key, title: x.title }} />
       <AddTaskButton item={{ key: x.key, title: x.title, section: 'videos', seconds: x.duration ?? null }} />
     </div>

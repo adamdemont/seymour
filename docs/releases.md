@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The day you watched it (November 26, 2026)
+
+- **A movie's or special's page**: once it's Watched, **Watched on** changes the day to
+  when you really watched it, so the Watched view reads as a diary.
+
 ## Times left at your speed (November 26, 2026)
 
 - **Continue** and **Up next** on Home say how long is left as you'll hear or watch it, at

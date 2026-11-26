@@ -16,7 +16,9 @@ Done, the Trash, categories, tags, Context, Search and sync already work.
   until then. Watched is read, as for any video.
 - **A movie or a stand-up special** is an item in Videos you added (kind Movie or
   Special), keyed by its TMDB id so two devices adding it make one. The watchlist is
-  Favorites; Watched is read, and Done when it was a favorite.
+  Favorites; Watched is read, and Done when it was a favorite. Its page's Watched on
+  changes the day (kept at noon that day here, never after today), so the Watched view is
+  a diary that's right (November 26; the module research, Library quick wins).
 - **A person you follow** (an actor, a director, a comedian) is a person in People with a
   TMDB identity (step 4b changed this from a source in Videos: People already links one
   person across bylines, podcasts and accounts, and Follow is already there). Their

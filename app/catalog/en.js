@@ -1147,6 +1147,7 @@ export default {
   'frame.watch.watched': 'Watched',
   'frame.watch.watchedOne': 'Watched {name} {code}',
   'frame.watch.watchedWhen': 'Watched {when}',
+  'frame.watch.watchedOn': 'Watched on',
   'frame.watch.special': 'Special',
   'frame.watch.out': 'Out {day}',
   'frame.watch.premieres': 'Season {s} premieres',

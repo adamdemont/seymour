@@ -1313,6 +1313,8 @@ img.is-broken { visibility: hidden; }
 .fr-wfrom { margin-top: 10px; }
 .fr-wline { display: flex; gap: 6px; margin: 0 0 8px; }
 .fr-wline .fr-input { flex: 1; min-width: 0; }
+.fr-watch-on { display: inline-flex; align-items: center; gap: 6px; }
+.fr-watch-on .fr-input { width: auto; }
 .fr-wfrom .fr-label { margin: 0 0 2px; }
 
 /* Busy sources you rarely open (round 13; Following). */
