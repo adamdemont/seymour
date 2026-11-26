@@ -21,6 +21,7 @@ export const PARTS = /** @type {const} */ ({
   trip: 'frame.trip.',
   habit: 'frame.habit.',
   expire: 'frame.expire.',
+  brief: 'frame.brief.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });
