@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A Countdown on Home (November 26, 2026)
+
+- **Countdown**, a Home widget (add it with Customize): the next events you're going to or
+  favorited, however far off, each with how long until it, such as "In 12 days".
+
 ## Write about a note (November 26, 2026)
 
 - **Notes**: each note has **Write about this**, which starts today's entry linked to what

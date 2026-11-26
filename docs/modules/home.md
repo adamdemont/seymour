@@ -12,7 +12,9 @@ summarizes. Default order: Needs attention (only when something is wrong) 1.1.1;
 Continue 1.1.2; Up next 1.1.3; Tasks 1.1.4; Coming up 1.1.5; Section counts 1.1.6;
 Newest 1.1.7; Per section (off except Videos and Podcasts) 1.1.8; Recent favorites, By
 tag, Notes 1.1.9; By category (off) 1.1.10; Stats (off) 1.1.11; Quick add (off) 1.1.12; I
-have N minutes 1.1.13; Car mode 1.1.14.
+have N minutes 1.1.13; Car mode 1.1.14; Countdown (off) 1.1.16: the next events you're
+going to or favorited, however far off, with In 12 days (the module research, Events quick
+wins).
 
 ## Behavior (1.2)
 

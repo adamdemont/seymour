@@ -25,7 +25,7 @@ import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
 import { WORDS_A_MINUTE } from '../articles.js';
 import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
-import { dayOf as eventDay } from '../events.js';
+import { dayOf as eventDay, countdown } from '../events.js';
 import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
@@ -68,6 +68,7 @@ export const WIDGETS = [
   { type: 'quickadd', on: false, size: 1 },
   { type: 'car', on: false, size: 1 },
   { type: 'journal', on: false, size: 1 },
+  { type: 'countdown', on: false, size: 1 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 
@@ -90,6 +91,7 @@ export function widgetPath(w) {
   return ({
     attention: '/needs-attention', continue: '/podcasts', picks: '/home', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
+    countdown: '/events',
   })[w.type] ?? '/home';
 }
 
@@ -257,6 +259,38 @@ function Tasks() {
       ) : <p class="fr-wempty">{t('frame.home.tasks.empty')}</p>}
       <div class="fr-wfoot"><a class="fr-btn fr-btn--quiet" href={href('/tasks')}><Icon name="plus" />{t('frame.home.addTask')}</a></div>
     </>
+  );
+}
+
+/**
+ * Countdown (the module research, Events quick wins): the next events you're going to or
+ * favorited, however far off, each with how long until it ("In 12 days") and its day. A
+ * private category's stay off Home; a canceled one drops out.
+ */
+function Countdown() {
+  const lo = Math.floor(Date.now() / 600_000) * 600_000;
+  const going = /** @type {any[]} */ (useQuery('events.list', { lo, going: true, limit: 20 }).result.value ?? []);
+  const favs = /** @type {any[]} */ (useQuery('events.list', { lo, favorites: true, limit: 20 }).result.value ?? []);
+  // Each event once, at its next date.
+  /** @type {Map<string, any>} */ const first = new Map();
+  for (const e of [...going, ...favs]) {
+    if (e.private || e.status === 'Canceled') continue;
+    if (!first.has(e.key) || e.startsAt < first.get(e.key).startsAt) first.set(e.key, e);
+  }
+  const rows = [...first.values()].sort((a, b) => a.startsAt - b.startsAt).slice(0, 5);
+  if (!rows.length) return <p class="fr-wempty">{t('frame.home.countdown.empty')}</p>;
+  const now = Date.now();
+  return (
+    <ul class="fr-wlist">
+      {rows.map((e) => (
+        <li key={e.key} class="fr-wrow">
+          <a href={href(`/events/item/${encodeURIComponent(e.key)}?at=${e.startsAt}`)}>
+            <span class="fr-wrow__title">{e.title}</span>
+            <span class="fr-rows__meta">{countdown(e, now)} · {formatDate({ weekday: 'short', month: 'short', day: 'numeric' }, new Date(eventDay(e)))}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -631,6 +665,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'people': return <People />;
     case 'onthisday': return <OnThisDayWidget />;
     case 'journal': return <TodayEntry />;
+    case 'countdown': return <Countdown />;
     case 'bytag': return <ByTag />;
     case 'notes': return <Notes />;
     case 'bycat': return <ByCategory />;

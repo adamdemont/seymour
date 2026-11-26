@@ -6379,6 +6379,32 @@ test('A line to today\'s entry from Home: the first starts today\'s entry; the n
   await context.close();
 });
 
+test('Countdown on Home: the next events you\'re going to or favorited, however far off, nearest first, with how long until each; not one you only follow, nor a canceled one', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Town hall', address: 'https://town.example/cal.ics', format: 'iCal', now: NOW });
+  // Noon here, 10, 40, 3 and 5 days from today.
+  const noon = /** @type {number[]} */ (await page.evaluate(() => [10, 40, 3, 5].map((n) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12).getTime(); })));
+  const ev = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ at, /** @type {string} */ status = 'Confirmed') => store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: id, title, publishedAt: NOW, details: { StartsAt: at, Status: status } }, NOW);
+  const [fair, concert, talk, gone] = await Promise.all([ev('c1', 'Harvest fair', noon[0]), ev('c2', 'Winter concert', noon[1]), ev('c3', 'Library talk', noon[2]), ev('c4', 'Called-off parade', noon[3], 'Canceled')]);
+  await lib('change', [...seed.changes, ...cal.changes, fair.change, concert.change, talk.change, gone.change,
+    ...store.going(fair.key, 'Going'), ...store.favorite(concert.key, NOW), ...store.favorite(gone.key, NOW)]);
+  await lib('eventDates', [fair, concert, talk, gone].map((x, i) => ({ item: x.key, dates: [[noon[i], noon[i] + 3600_000]] })));
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'countdown', type: 'countdown', on: true, size: 1 }]));
+  const w = '.fr-widget:has(h2:has-text("Countdown"))';
+  await page.waitForSelector(`${w} .fr-wrow`);
+  await until(page, () => document.querySelectorAll('.fr-widget .fr-wrow').length === 2);
+  assert.deepEqual(await entries(page, `${w} .fr-wrow__title`), ['Harvest fair', 'Winter concert'], 'going, then favorited; nearest first; not the talk you only follow, nor the canceled parade');
+  const meta = await entries(page, `${w} .fr-rows__meta`);
+  assert.match(meta[0], /^In 10 days · /);
+  assert.match(meta[1], /^In 40 days · /);
+  await page.locator(`${w} a`, { hasText: 'Winter concert' }).click();
+  await page.waitForFunction(() => location.pathname.startsWith('/events/item/'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();
