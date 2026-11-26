@@ -28,7 +28,7 @@ import { say } from '../toast.jsx';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
-import { pileOpen, pileFor } from '../pile-open.js';
+import { pileOpen } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { minutesWords } from '../articles.js';
 import { PodcastStats, listenStatsOpen } from '../PodcastStats.jsx';
@@ -225,7 +225,8 @@ export function PodcastsScreen() {
     <div class="fr-screen">
       <PodcastStats />
       <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
-        {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'podcasts'; }}>{t('frame.pileOpen')}</button>}
+        {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'podcasts'; }}>{t('frame.pileSort')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.podcasts.markAll')}</button>}
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>

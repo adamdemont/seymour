@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Sort the new ones (November 26, 2026)
+
+- **Podcasts and Videos → Sort the new ones**, whenever there's something new: each new
+  episode or video one at a time, to **Up next**, Played or Watched, Keep for later or Skip,
+  until it says **All caught up**. What's already in Up next stays out of it.
+
 ## How's today? (November 26, 2026)
 
 - **One tap for how the day went**, from Rough to Great, and your energy if you like, on a

@@ -974,6 +974,7 @@ export default {
   'frame.home.hint': 'Drag a widget to move it, or use Customize. Each widget’s menu sizes, filters, duplicates or hides it. j and k move between widgets, Enter opens one, r reads your sources now.',
   'frame.home.refreshing': 'Reading your sources now',
   'frame.pileOpen': 'Clear the pile',
+  'frame.pileSort': 'Sort the new ones',
   'frame.backlog.title.podcasts': 'Shows’ back catalogs',
   'frame.backlog.title.videos': 'Channels’ back catalogs',
   'frame.backlog.lead.podcasts': { one: '{n} older episode is unplayed. Keep the newest few from each show, and mark the rest played? Ones you’ve begun, favorited or put in Up next stay.', other: '{n} older episodes are unplayed, most from shows’ back catalogs. Keep the newest few from each show, and mark the rest played? Ones you’ve begun, favorited or put in Up next stay.' },

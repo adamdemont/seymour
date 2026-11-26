@@ -34,7 +34,7 @@ import { refreshEventDates } from '../event-dates.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
-import { pileOpen, pileFor } from '../pile-open.js';
+import { pileOpen } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { moveLess } from '../looks.js';
 import { previewsOn, framesOf } from '../video-settings.js';
@@ -265,7 +265,8 @@ export function VideosScreen() {
   return (
     <div class="fr-screen fr-videos">
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>
-        {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileOpen')}</button>}
+        {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
+        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileSort')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>

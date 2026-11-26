@@ -204,6 +204,8 @@ const WIDGET_FILTER = `(?1 IS NULL
 const PRIVATE_KEYS = `(SELECT value FROM json_each(coalesce((SELECT SettingValue FROM Settings WHERE SettingKey = 'privacy.privateCategories'), '[]')))`;
 const PRIVATE_IDS = `(SELECT pc.ID FROM Categories pc WHERE pc.Key IN ${PRIVATE_KEYS}
     UNION SELECT ct.ID FROM CategoryTree ct JOIN Categories pc ON pc.ID = ct.ShownParentID WHERE pc.Key IN ${PRIVATE_KEYS})`;
+/** An episode or video in Up next is out of the pile; other sections' items never are. Over i, the section ?1. */
+const NOT_QUEUED = "(?1 NOT IN ('Podcasts', 'Videos') OR NOT EXISTS (SELECT 1 FROM UpNext u WHERE u.ItemID = i.ID))";
 /** An item that isn't in a private category. @param {string} a the item's alias */
 const NOT_PRIVATE = (a) => `(${a}.CategoryShown IS NULL OR ${a}.CategoryShown NOT IN ${PRIVATE_IDS})`;
 
@@ -1584,13 +1586,15 @@ export const QUERIES = {
   },
   // Clear the pile (round 12; app/Pile.jsx): a section's unread, one at a time, newest or
   // oldest first. Shorts and muted sources stay out, as they do from the counts.
+  // Episodes and videos already in Up next are sorted: out of the pile (Sort the new ones,
+  // the module research, Feed: media top idea 2).
   'pile.list': {
     // The pile's items first, in the order the section's unread index keeps
     // (ItemsSectionUnread), then each one's card: its first lines are worked out only for
     // the ones listed (November 23).
     sql: (p) => `WITH pile AS (
         SELECT i.ID FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
-        WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')
+        WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted') AND ${NOT_QUEUED}
         ORDER BY i.PublishedAt ${p.order === 'oldest' ? 'ASC' : 'DESC'} LIMIT ?3)
       SELECT i.ID AS id, i.Key AS key, lower(i.Section) AS section, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt, i.URL AS url,
         s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 360) AS excerpt,
@@ -1599,7 +1603,7 @@ export const QUERIES = {
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
         LEFT JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN ThreadDetails t ON t.ItemID = i.ID
       ORDER BY i.PublishedAt ${p.order === 'oldest' ? 'ASC' : 'DESC'}`,
-    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'ArticleDetails', 'ThreadDetails'],
+    tables: ['Items', 'Sources', 'UpNext', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'ArticleDetails', 'ThreadDetails'],
     bind: (p) => [p.section, p.order ?? 'newest', p.limit ?? 300],
     shape: 'rows',
   },
@@ -1608,8 +1612,8 @@ export const QUERIES = {
   // check the last two).
   'pile.keys': {
     sql: `SELECT i.ID AS id, i.Key AS key, i.Title AS title, i.Author AS author FROM Items i LEFT JOIN Sources s ON s.ID = i.SourceID
-      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted')`,
-    tables: ['Items', 'Sources'],
+      WHERE i.Section = ?1 AND i.IsUnread AND (?1 <> 'Videos' OR i.Kind <> 'Short') AND (s.ID IS NULL OR s.Status <> 'Muted') AND ${NOT_QUEUED}`,
+    tables: ['Items', 'Sources', 'UpNext'],
     bind: (p) => [p.section ?? ''],
     shape: 'rows',
   },

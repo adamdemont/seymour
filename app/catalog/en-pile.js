@@ -25,4 +25,14 @@ export default {
   'frame.pile.done': 'All clear.',
   'frame.pile.summary': 'Read {read}, kept {kept} for later, skipped {skipped}.',
   'frame.pile.close': 'Done',
+  // Sort the new ones, for Podcasts and Videos (Up next as well).
+  'frame.pile.sortTitle.podcasts': 'Sort new episodes',
+  'frame.pile.sortTitle.videos': 'Sort new videos',
+  'frame.pile.queue': 'Up next',
+  'frame.pile.emptyMedia': 'Nothing new to sort. All caught up.',
+  'frame.pile.caughtUp': 'All caught up.',
+  'frame.pile.summary.podcasts': 'Up next {queued}, played {read}, kept {kept} for later, skipped {skipped}.',
+  'frame.pile.summary.videos': 'Up next {queued}, watched {read}, kept {kept} for later, skipped {skipped}.',
+  'frame.pile.keys.podcasts': 'Keys: Q up next, → or D played, K keep for later (in Saved), ↓ or S skip, O open, Z undo. On a touch screen, swipe the card right for played, left to keep it.',
+  'frame.pile.keys.videos': 'Keys: Q up next, → or D watched, K keep for later (in Saved), ↓ or S skip, O open, Z undo. On a touch screen, swipe the card right for watched, left to keep it.',
 };
