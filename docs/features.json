@@ -924,6 +924,13 @@
     "group": false
   },
   {
+    "id": "3.5.3",
+    "name": "Look again",
+    "description": "A few older highlights and notes a day (3, 5, 10 or 15, or off), one at a time, the same few all day and a different few the next: Next, Back, Go to it, Add Task, Write about this; ends with That's all for today and counts nothing; the first of the day's few on Home's Notes as From your notes",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "3.6",
     "name": "Import and export",
     "description": "Import a browser bookmarks file or a Pocket, Instapaper, Raindrop or Omnivore export, each link a favorite under Added by you with the section guessed; export favorites, a section's or a tag's as an HTML bookmarks file, Markdown, CSV or JSON; print a tag's favorites",

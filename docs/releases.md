@@ -10,6 +10,12 @@ done, then here.
   you made on this date in earlier years, each a tap back to its paragraph or time. Home's
   shows even on a day you didn't write.
 
+## Look again (November 26, 2026)
+
+- **Look again** on Notes, and **From your notes** on Home's Notes widget: a few of your
+  older highlights and notes, one at a time, a different few each day, ending with
+  **That's all for today**. Choose 3, 5, 10 or 15 a day, or Off, in Settings → Sections.
+
 ## The Digest has an end (November 26, 2026)
 
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,

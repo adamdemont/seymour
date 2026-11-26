@@ -5357,6 +5357,59 @@ test('Notes: every moment in one list, searched and narrowed by section and kind
   await context.close();
 });
 
+test('Look again: older notes one at a time, the same few all day, today\'s from tomorrow; Next, Back, keys, That\'s all for today; Go to it; From your notes on Home', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/saved/notes');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await page.waitForSelector('.fr-empty:has-text("No notes yet")');
+  const older = ['Planets drift against the stars', 'The ring is a shell of gas', 'Bring a red flashlight', 'Dark skies start an hour after sunset', 'Binoculars first, then a telescope', 'Jupiter rises late in spring'];
+  const marks = [
+    ...older.map((quote, n) => store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote, now: NOW - (n + 2) * DAY })),
+    // Made today, so Home's latest four are these and From your notes is always one of the older.
+    ...['Made just now', 'A second thought', 'A third', 'And a fourth'].map((note, n) => store.addMoment({ kind: 'Note', itemKey: seed.keys.a3, note, now: NOW - (n + 1) * 1000 })),
+  ];
+  await lib('change', [...seed.changes, ...marks.flatMap((m) => m.changes)]);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 10);
+  // Today's few, as the page's own day has them.
+  const day = await page.evaluate(() => { const d = new Date(); return { seed: Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000), before: new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() }; });
+  const few = /** @type {string[]} */ ((await lib('query', 'notes.lookAgain', { ...day, limit: 5 })).map((/** @type {any} */ r) => r.quote));
+  assert.equal(few.length, 5);
+  await page.locator('.fr-head button', { hasText: 'Look again' }).click();
+  await page.waitForSelector('dialog.fr-look[open] .fr-pile__count:has-text("1 of 5")');
+  const seen = [];
+  for (let n = 0; n < 5; n++) {
+    await page.waitForSelector(`dialog.fr-look .fr-pile__count:has-text("${n + 1} of 5")`);
+    seen.push(await page.locator('dialog.fr-look .fr-look__text').innerText());
+    assert.match(await page.locator('dialog.fr-look #fr-look-on').innerText(), /Highlight on Seeing the Ring Nebula · Articles · /);
+    if (n === 1) await page.keyboard.press('ArrowRight');
+    else await page.locator('dialog.fr-look button', { hasText: 'Next' }).click();
+  }
+  assert.deepEqual(seen, few, 'the same few, in the same order');
+  assert.ok(seen.every((x) => older.includes(x)), 'what you made today waits until tomorrow');
+  await page.waitForSelector('dialog.fr-look [role="status"]:has-text("That’s all for today.")');
+  assert.equal(await page.locator('dialog.fr-look .fr-pile__count').count(), 0, 'the end counts nothing');
+  // Back steps to the last one; ← goes back one more.
+  await page.locator('dialog.fr-look button', { hasText: 'Back' }).click();
+  await page.waitForSelector('dialog.fr-look .fr-pile__count:has-text("5 of 5")');
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForSelector('dialog.fr-look .fr-pile__count:has-text("4 of 5")');
+  assert.equal(await page.locator('dialog.fr-look .fr-look__text').innerText(), few[3]);
+  // Go to it: the paragraph in the article.
+  await page.locator('dialog.fr-look button', { hasText: 'Go to it' }).click();
+  await page.waitForFunction(() => /^#moment-/.test(location.hash) && location.pathname.startsWith('/articles/item/') && !document.querySelector('dialog.fr-look'));
+  // Home's Notes: the latest four (today's), then From your notes, the first of today's few.
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-wfrom .fr-label:has-text("From your notes")');
+  assert.deepEqual(await entries(page, '.fr-wlist .fr-note__text'), ['Made just now', 'A second thought', 'A third', 'And a fourth']);
+  assert.equal(await page.locator('.fr-wfrom .fr-note__text').innerText(), few[0]);
+  await page.locator('.fr-wfrom button', { hasText: 'Look again' }).click();
+  await page.waitForSelector('dialog.fr-look[open] .fr-pile__count:has-text("1 of 5")');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog.fr-look'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Bring and take: a bookmarks file and a Pocket export become favorites in their sections, with tags and notes, once each; Export; the share sheet; an episode kept on the device', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/saved');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
