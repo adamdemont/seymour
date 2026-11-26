@@ -6304,6 +6304,33 @@ test('Prompts on a blank entry: a gentle question while it\'s empty; Another sho
   await context.close();
 });
 
+test('A line to today\'s entry from Home: the first starts today\'s entry; the next goes at its end as its own paragraph; Open from the toast', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  // A library (an empty one opens on Welcome), and Today's entry on Home (off at first) as the only widget.
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'journal', type: 'journal', on: true, size: 1 }]));
+  const box = page.locator('.fr-wline input[aria-label="Add a line to today’s entry"]');
+  await box.waitFor();
+  assert.equal(await page.locator('.fr-wline button', { hasText: 'Add' }).isDisabled(), true, 'nothing to add yet');
+  await box.fill('Frost on the car this morning.');
+  await box.press('Enter');
+  await page.waitForSelector('.fr-toast:has-text("Added to today’s entry")');
+  const today = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('journal.export', {}));
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.export', {})).length === 1);
+  assert.equal((await today())[0].body, 'Frost on the car this morning.');
+  assert.equal(await box.inputValue(), '', 'the box is ready for the next line');
+  await page.waitForSelector('.fr-widget .fr-wrow__title');
+  await box.fill('  Soup for dinner.  ');
+  await page.locator('.fr-wline button', { hasText: 'Add' }).click();
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.export', {}))[0]?.body === 'Frost on the car this morning.\n\nSoup for dinner.');
+  assert.equal((await today()).length, 1, 'the same entry, not a new one');
+  await page.locator('.fr-toast button', { hasText: 'Open' }).click();
+  await page.waitForFunction(() => document.querySelector('.fr-jpage textarea') && /** @type {HTMLTextAreaElement} */ (document.querySelector('.fr-jpage textarea')).value.endsWith('Soup for dinner.'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

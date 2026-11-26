@@ -1311,6 +1311,8 @@ img.is-broken { visibility: hidden; }
 .fr-look__text { margin: 8px 0 0; font-size: 1.125rem; line-height: 1.55; white-space: pre-wrap; }
 .fr-look__note { margin: 10px 0 0; color: var(--ink-2); font-style: italic; white-space: pre-wrap; }
 .fr-wfrom { margin-top: 10px; }
+.fr-wline { display: flex; gap: 6px; margin: 0 0 8px; }
+.fr-wline .fr-input { flex: 1; min-width: 0; }
 .fr-wfrom .fr-label { margin: 0 0 2px; }
 
 /* Busy sources you rarely open (round 13; Following). */
