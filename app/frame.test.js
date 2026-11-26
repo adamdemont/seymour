@@ -6268,6 +6268,43 @@ test('On this day for your notes: a highlight from a year ago today on Home\'s O
   await context.close();
 });
 
+test('Prompts on a blank entry: a gentle question while it\'s empty; Another shows a different one; Use it puts it at the top as a quote, and the prompt goes; the setting turns them off', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/journal');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const day = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const blank = store.addJournalEntry({ date: day, title: 'Tuesday', body: '', now: NOW });
+  const written = store.addJournalEntry({ date: day, title: 'Already started', body: 'Some words.', now: NOW });
+  await lib('change', [...blank.changes, ...written.changes]);
+  await go(`/journal/${encodeURIComponent(written.key)}`);
+  await page.waitForSelector('.fr-jpage textarea');
+  assert.equal(await page.locator('.fr-jprompt').count(), 0, 'not on an entry with words');
+  await go(`/journal/${encodeURIComponent(blank.key)}`);
+  await page.waitForSelector('.fr-jprompt:has-text("Need a start?")');
+  const first = await page.locator('.fr-jprompt__q').innerText();
+  assert.match(first, /\?$|\.$/);
+  await page.locator('.fr-jprompt button', { hasText: 'Another' }).click();
+  await page.waitForFunction((q) => document.querySelector('.fr-jprompt__q')?.textContent !== q, first);
+  const second = await page.locator('.fr-jprompt__q').innerText();
+  await page.locator('.fr-jprompt button', { hasText: 'Use it' }).click();
+  await page.waitForFunction(() => !document.querySelector('.fr-jprompt'));
+  assert.equal(await page.locator('.fr-jpage textarea').inputValue(), `> ${second}\n\n`);
+  // Typed on from the line after it, and kept (once the box has the cursor: it's moved there after a frame).
+  await page.waitForFunction(() => document.activeElement?.matches('.fr-jpage textarea') && /** @type {HTMLTextAreaElement} */ (document.activeElement).selectionStart === /** @type {HTMLTextAreaElement} */ (document.activeElement).value.length);
+  await page.keyboard.type('The pond froze.');
+  await page.locator('h1#fr-title').evaluate((h) => /** @type {HTMLElement} */ (h).focus());
+  await until(page, async () => (await /** @type {any} */ (window).seymour.library.query('journal.export', {})).some((/** @type {any} */ e) => e.title === 'Tuesday' && /^> .+\n\nThe pond froze\.$/.test(e.body)));
+  // Off in Settings: no prompt on a blank entry.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('journal.prompts', false));
+  const other = store.addJournalEntry({ date: day, title: 'Later', body: '', now: NOW });
+  await lib('change', other.changes);
+  await go(`/journal/${encodeURIComponent(other.key)}`);
+  await page.waitForSelector('.fr-jpage textarea');
+  assert.equal(await page.locator('.fr-jprompt').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

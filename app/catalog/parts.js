@@ -11,6 +11,7 @@ export const PARTS = /** @type {const} */ ({
   starters: 'frame.start.',
   pile: 'frame.pile.',
   look: 'frame.look.',
+  prompts: 'frame.prompt.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

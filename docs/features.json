@@ -2366,6 +2366,13 @@
     "group": false
   },
   {
+    "id": "14.1.4",
+    "name": "Prompts on a blank entry",
+    "description": "While an entry is empty, a gentle question to start from (32 of them, part of Seymour), with Use it (the question at the top as a quote) and Another; nothing asks how much you did; off in Settings",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "14.2",
     "name": "Journal views",
     "description": "Timeline by day (the default, newest first), Calendar with dots on days you wrote, and Table; filters for Draft or Final, tag, category, linked section and date range; search inside the journal",

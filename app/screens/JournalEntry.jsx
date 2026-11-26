@@ -21,6 +21,35 @@ import { ItemText } from '../components/ItemText.jsx';
 import { dayWords, dayBounds, entryTitle, fromDayWhy, linkPath, linkIcon, today } from '../journal.js';
 import { pref } from '../prefs.js';
 import { ClashNote } from '../Clashes.jsx';
+import { useWords } from '../words.js';
+
+/** How many prompts there are (frame.prompt.q1 to q32, app/catalog/en-prompts.js). */
+export const PROMPTS = 32;
+/** A number from a string, so each entry starts on a prompt of its own. @param {string} s */
+const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+/**
+ * Prompts on a blank entry (14.1.4; the module research, Journal quick wins): a gentle
+ * question to start from, while the entry is empty. Use it puts it at the top as a quote;
+ * Another shows a different one. Nothing asks how much you did; nothing is sent anywhere.
+ * @param {{ seed: string, onUse: (q: string) => void }} props
+ */
+function Prompt({ seed, onUse }) {
+  const ready = useWords('prompts');
+  const [n, setN] = useState(() => hash(seed) % PROMPTS);
+  if (!ready) return null;
+  const q = t(`frame.prompt.q${n + 1}`);
+  return (
+    <p class="fr-jprompt">
+      <span class="fr-muted">{t('frame.prompt.lead')}</span>{' '}
+      <span class="fr-jprompt__q" aria-live="polite">{q}</span>
+      <span class="fr-jprompt__acts">
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => onUse(q)}>{t('frame.prompt.use')}</button>
+        <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setN((n + 1 + (hash(`${seed}${n}`) % (PROMPTS - 1))) % PROMPTS)}>{t('frame.prompt.another')}</button>
+      </span>
+    </p>
+  );
+}
 
 /** One labeled row of the page. @param {{ label: string, id: string, children: any }} props */
 function Row({ label, id, children }) {
@@ -130,6 +159,7 @@ export function JournalEntryScreen() {
   // What's in the boxes was last saved or loaded as this: news from another device only replaces what you haven't changed.
   const saved = useRef({ title: '', body: '', key: '' });
   const timer = useRef(0);
+  const area = useRef(/** @type {HTMLTextAreaElement | null} */ (null));
   useEffect(() => {
     if (!x) return;
     const s = saved.current;
@@ -167,6 +197,13 @@ export function JournalEntryScreen() {
     );
   }
   const typeBody = (/** @type {string} */ v) => { setBody(v); clearTimeout(timer.current); timer.current = window.setTimeout(() => flush(title, v), 800); };
+  // A prompt used: at the top as a quote, the cursor on the line after it.
+  const usePrompt = (/** @type {string} */ q) => {
+    const v = `> ${q}\n\n`;
+    setBody(v);
+    flush(title, v);
+    requestAnimationFrame(() => { const a = area.current; if (a) { a.focus(); a.setSelectionRange(v.length, v.length); } });
+  };
   const remove = async () => {
     flush();
     await library.change(store.trash('JournalEntries', x.key, Date.now()));
@@ -217,8 +254,13 @@ export function JournalEntryScreen() {
         </div>
         {preview
           ? (body.trim() ? <ItemText class="fr-jbody__preview" html={markdownToHtml(body)} /> : <p class="fr-muted">{t('frame.journal.nothingYet')}</p>)
-          : <textarea class="fr-input fr-jbody__text" rows={12} value={body} aria-labelledby="fr-jentry-text" placeholder={t('frame.journal.bodyPlaceholder')}
-              onInput={(e) => typeBody(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} onBlur={() => flush()} />}
+          : (
+            <>
+              {!body.trim() && pref('journal.prompts') !== false && <Prompt seed={x.key} onUse={usePrompt} />}
+              <textarea ref={area} class="fr-input fr-jbody__text" rows={12} value={body} aria-labelledby="fr-jentry-text" placeholder={t('frame.journal.bodyPlaceholder')}
+                onInput={(e) => typeBody(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} onBlur={() => flush()} />
+            </>
+          )}
       </section>
       <section aria-labelledby="fr-jentry-links">
         <h2 class="fr-label" id="fr-jentry-links">{t('frame.journal.linkedTo')}</h2>

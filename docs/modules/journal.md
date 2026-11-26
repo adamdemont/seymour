@@ -24,6 +24,13 @@ after Adam approves its prototype (round 4).
   made (marking a list read in one go isn't reading it), favorites and notes made that
   day, events you're going to, and tasks done. It's read from your library on the device;
   private categories stay out, and what you opened while history was paused left no trace.
+- **Prompts on a blank entry (14.1.4).** While an entry is empty, a gentle question to
+  start from ("What surprised you today?"), one of 32 that are part of Seymour, so nothing
+  is fetched or sent. Each entry starts on its own; Another shows a different one; Use it
+  puts the question at the top as a quote and the cursor on the line after. Nothing asks
+  how much you did, and nothing assumes a good or a bad day. Off in Settings → Sections.
+  Research: blank-page friction is the most-named reason people stop journaling (the
+  Seymour Module Research doc, Journal and routines).
 
 ## Views (14.2)
 

@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Prompts on a blank entry (November 26, 2026)
+
+- **Journal**: a blank entry offers a gentle question to start from, with **Use it** and
+  **Another**. Turn them off in Settings → Sections.
+
 ## Muted words show what they'd hide (November 26, 2026)
 
 - **Muted words**, in Settings → Reading: as you type a word or phrase, it says how many of
