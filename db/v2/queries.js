@@ -2407,10 +2407,12 @@ export const QUERIES = {
             OR i.ID IN (SELECT m.ItemID FROM Moments m WHERE m.ItemID IS NOT NULL AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2))
           AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL)
         ORDER BY at DESC LIMIT 16)
-      UNION ALL SELECT * FROM (SELECT 'Items', i.Key, i.Title, 'events', 'going', coalesce((SELECT min(d.StartsAt) FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?2), e.StartsAt) AS at
+      UNION ALL SELECT * FROM (SELECT 'Items', i.Key, i.Title, 'events', 'going', e.StartsAt AS at
         FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
         WHERE NOT i.InTrash AND e.Going = 'Going' AND e.Status <> 'Canceled' AND ${NOT_PRIVATE('i')}
-          AND ((e.StartsAt >= ?1 AND e.StartsAt < ?2) OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?2))
+          -- An all-day event's date is midnight UTC of its day: it's on this day by ?4 and ?5, the day written that way.
+          AND (CASE WHEN e.IsAllDay THEN (e.StartsAt >= ?4 AND e.StartsAt < ?5) OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?4 AND d.StartsAt < ?5)
+            ELSE (e.StartsAt >= ?1 AND e.StartsAt < ?2) OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?2) END)
           AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL)
         ORDER BY at LIMIT 6)
       UNION ALL SELECT * FROM (SELECT 'Tasks', t.Key, t.Title, NULL, 'done', t.CompletedAt FROM Tasks t
@@ -2418,7 +2420,7 @@ export const QUERIES = {
           AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Tasks' AND l.TargetKey = t.Key AND l.LinkedAt IS NOT NULL)
         ORDER BY t.CompletedAt DESC LIMIT 10)`,
     tables: ['Items', 'Moments', 'EventDetails', 'EventDates', 'Tasks', 'JournalLinks', 'JournalEntries', 'Settings', 'Categories'],
-    bind: (p) => [p.start ?? 0, p.end ?? 0, p.key ?? ''],
+    bind: (p) => [p.start ?? 0, p.end ?? 0, p.key ?? '', allDayOf(p.start ?? 0), (allDayOf(p.start ?? 0) ?? 0) + 86_400_000],
     shape: 'rows',
   },
   'journal.links': {
