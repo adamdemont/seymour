@@ -34,7 +34,11 @@ N minutes (0.8.3). No data of its own beyond the layout per device.
 - Every widget opens the table it summarizes at the right filter (1.1).
 - Needs attention is absent when nothing is wrong (1.1.1).
 - Continue shows episodes, videos and long articles you're partway through, and Up next
-  what's queued, with time left and totals (1.1.2, 1.1.3).
+  what's queued, with time left and totals (1.1.2, 1.1.3). Times for episodes and videos
+  are at the speed you'll play them (a show's own, else Settings → Playback's; Videos' own,
+  as YouTube allows), saying so ("8 min left at 1.5×"); reading is as before. Settings →
+  Playback, Times left at your speed, turns it off (app/speed-time.js; the module research,
+  Podcasts quick wins).
 - Tasks shows those from earlier days (never in red), then today, then the next few days, with a checkbox that completes
   with undo and Add Task (1.1.4).
 - Coming up groups the next seven days by day with conflicts and Going (1.1.5).

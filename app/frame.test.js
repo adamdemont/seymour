@@ -5958,6 +5958,18 @@ test('Home: its widgets from every section, each opening its table; Needs attent
   await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("26 min left in all")');
   assert.match(await page.locator('.fr-widget:has(h2:has-text("Continue")) .fr-wcard', { hasText: 'A ten-minute read' }).innerText(), /6 min left/);
   assert.equal(await page.locator('.fr-widget:has(h2:has-text("Continue")) .fr-wcard', { hasText: 'Read to the end' }).count(), 0);
+  // At 2× (Settings, Playback), the episodes' time left is halved and says so; reading isn't; off, it's at 1× again.
+  const setPref = (/** @type {string} */ k, /** @type {any} */ v) => page.evaluate(([key, value]) => /** @type {any} */ (window).seymour.setPref(key, value), [k, v]);
+  await setPref('playback.speed', 2);
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("16 min left in all")');
+  assert.ok((await entries(page, '.fr-widget:has(h2:has-text("Continue")) .fr-wcard .fr-rows__meta')).some((x) => /10 min left at 2×$/.test(x)));
+  assert.match(await page.locator('.fr-widget:has(h2:has-text("Continue")) .fr-wcard', { hasText: 'A ten-minute read' }).innerText(), /6 min left$/m);
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Up next")) .fr-wsub:has-text("1 queued · about 5 min")');
+  assert.match(await page.locator('.fr-widget:has(h2:has-text("Up next")) .fr-wlist').innerText(), /5 min at 2×/);
+  await setPref('playback.timeAtSpeed', false);
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("26 min left in all")');
+  await setPref('playback.timeAtSpeed', true);
+  await setPref('playback.speed', 1);
   // Tasks: overdue first, then the next few days; ticking one completes it.
   await page.waitForFunction(() => [...document.querySelectorAll('.fr-widget:has(h2 a[href$="/tasks"]) .fr-wrow__title')].map((x) => x.textContent).join('|') === 'Return the library books|Clean the telescope');
   await page.locator('input[aria-label="Complete Return the library books"]').check();

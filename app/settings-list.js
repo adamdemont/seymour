@@ -78,6 +78,8 @@ export const SETTINGS = [
   // Single-key shortcuts (round 15; WCAG 2.1.4): on, or off for speech input and anyone they get in the way of.
   { key: 'keyboard.single', group: 'keyboard', kind: 'switch', fallback: true },
   { key: 'playback.speed', group: 'playback', kind: 'select', fallback: 1, options: [0.8, 1, 1.2, 1.5, 1.8, 2, 2.5, 3] },
+  // Times left at your speed on Home's Continue and Up next (app/speed-time.js).
+  { key: 'playback.timeAtSpeed', group: 'playback', kind: 'switch', fallback: true },
   { key: 'playback.back', group: 'playback', kind: 'select', fallback: 15, options: [5, 10, 15, 30] },
   { key: 'playback.forward', group: 'playback', kind: 'select', fallback: 30, options: [15, 30, 45, 60] },
   // Round 19: Up next plays on, and back a few seconds after a long pause.

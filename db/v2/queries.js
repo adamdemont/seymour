@@ -1458,17 +1458,17 @@ export const QUERIES = {
   // opened by default, so the ones read since ?2 that you stopped partway (3% to 95%) are
   // asked for too, by when they were read; past 95% it's finished.
   'home.continue': {
-    sql: `SELECT key, section, title, sourceName, imageUrl, duration, progress FROM (
+    sql: `SELECT key, section, title, sourceName, imageUrl, duration, progress, sourceOptions FROM (
       SELECT * FROM (SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
           CASE WHEN i.Section = 'Articles' THEN a.WordCount * 60 / ?1 ELSE coalesce(e.DurationSeconds, v.DurationSeconds) END AS duration,
-          CASE WHEN i.Section = 'Articles' THEN a.WordCount * 60 / ?1 * i.Progress / 1000 ELSE i.Progress END AS progress, coalesce(i.ProgressAt, 0) AS at
+          CASE WHEN i.Section = 'Articles' THEN a.WordCount * 60 / ?1 * i.Progress / 1000 ELSE i.Progress END AS progress, coalesce(i.ProgressAt, 0) AS at, s.Options AS sourceOptions
         FROM Items i INDEXED BY ItemsInProgress LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
           LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
         WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND NOT i.InTrash AND i.Progress > 0 AND ${NOT_PRIVATE('i')}
           AND (i.Section IN ('Podcasts', 'Videos') OR (i.Section = 'Articles' AND i.Progress < 950 AND a.WordCount >= 300))
         ORDER BY at DESC LIMIT 8)
       UNION ALL SELECT * FROM (SELECT i.Key, 'articles', i.Title, s.Name, coalesce(b.ImageURL, s.ImageURL),
-          a.WordCount * 60 / ?1, a.WordCount * 60 / ?1 * i.Progress / 1000, i.ProgressAt
+          a.WordCount * 60 / ?1, a.WordCount * 60 / ?1 * i.Progress / 1000, i.ProgressAt, s.Options
         FROM Items i INDEXED BY ItemsReadWhen JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         WHERE i.ReadAt >= ?2 AND i.Section = 'Articles' AND i.Progress BETWEEN 30 AND 949 AND i.ProgressAt >= ?2 AND a.WordCount >= 300 AND NOT i.InTrash AND ${NOT_PRIVATE('i')}
         ORDER BY i.ProgressAt DESC LIMIT 8))
@@ -2140,7 +2140,7 @@ export const QUERIES = {
   },
   'upnext.list': {
     sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, u.Position AS position, s.Name AS sourceName,
-        coalesce(b.ImageURL, s.ImageURL) AS imageUrl, coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
+        coalesce(b.ImageURL, s.ImageURL) AS imageUrl, coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress, s.Options AS sourceOptions
       FROM UpNext u CROSS JOIN Items i ON i.ID = u.ItemID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
         LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
       WHERE NOT i.InTrash ORDER BY u.Position, u.CreatedAt`,
