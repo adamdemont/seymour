@@ -800,7 +800,7 @@
   {
     "id": "2.3.1",
     "name": "Operators",
-    "description": "source:, tag:, in:videos, before:, after:, is:unread, is:saved and quotes, with a Help link; dates in words (yesterday, last week, in October)",
+    "description": "source:, tag:, in:videos (or in:notes, in:tasks, in:journal), is:highlight, is:note and is:bookmark, before:, after:, is:unread, is:saved and quotes, with a Help link; dates in words (yesterday, last week, in October)",
     "release": "v1",
     "group": false
   },

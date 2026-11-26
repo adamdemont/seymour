@@ -20,6 +20,7 @@ import { useQuery } from '../library.js';
 import { useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { CouldAdd, TaskFromWords, addTaskFromWords } from '../SearchAdd.jsx';
+import { momentText } from '../notes.jsx';
 import { dayWords, entryTitle, entryPath, excerptOf } from '../journal.js';
 
 const MORE = 50;
@@ -107,7 +108,7 @@ function ViewsMenu({ typed, onPick }) {
   );
 }
 
-const OPERATORS = ['source', 'tag', 'in', 'unread', 'saved', 'dates', 'phrase'];
+const OPERATORS = ['source', 'tag', 'in', 'group', 'kind', 'unread', 'saved', 'dates', 'phrase'];
 
 export function SearchScreen() {
   const typed0 = route.value.query.get('q') ?? '';
@@ -275,7 +276,7 @@ export function SearchScreen() {
                 {r.notes.map((/** @type {any} */ m) => (
                   <li key={m.key} class="fr-rows__row">
                     <a class="fr-sres__link" href={href(m.itemKey ? `/${m.section}/item/${encodeURIComponent(m.itemKey)}${m.section === 'articles' ? `#moment-${encodeURIComponent(m.key)}` : m.atSeconds != null ? `?t=${m.atSeconds}` : ''}` : '/saved/notes')}>
-                      <span class="fr-sres__title"><Marked text={m.quote || m.note || ''} terms={terms} /></span>
+                      <span class="fr-sres__title"><Marked text={momentText(m)} terms={terms} /></span>
                       <span class="fr-rows__meta">{m.itemTitle ? t('frame.notes.on', { what: m.itemTitle }) : ''}</span>
                     </a>
                   </li>

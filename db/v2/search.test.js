@@ -55,6 +55,21 @@ test('library search: grouped by section, newest first, context, filters, and yo
   assert.deepEqual(searchLibrary(db, '"restore drill"').items.map((x) => x.id), [a]);
   assert.deepEqual(searchLibrary(db, 'in:podcasts restore').items.map((x) => x.id), [p]);
   assert.deepEqual(searchLibrary(db, '').items, [], 'nothing typed, nothing found');
+  // in:notes, in:tasks, in:journal: that group alone; is:highlight and the other kinds of note, with words or without.
+  add(db, 'Moments', { Key: 'n', Kind: 'Note', ItemID: p, Note: 'Ask about restore costs' });
+  add(db, 'Moments', { Key: 'b', Kind: 'Bookmark', ItemID: p, AtSeconds: 90 });
+  const notesOnly = searchLibrary(db, 'in:notes restore');
+  assert.deepEqual([notesOnly.items, notesOnly.tasks, notesOnly.journal, notesOnly.things], [[], [], [], []], 'only notes');
+  assert.deepEqual(notesOnly.notes.map((m) => m.key).sort(), ['m', 'n']);
+  assert.deepEqual(searchLibrary(db, 'is:highlight restore').notes.map((m) => m.key), ['m']);
+  assert.deepEqual(searchLibrary(db, 'is:note').notes.map((m) => m.key), ['n'], 'no words: every note of that kind');
+  assert.deepEqual(searchLibrary(db, 'is:bookmark').notes.map((m) => m.key), ['b']);
+  assert.equal(searchLibrary(db, 'in:notes').notes.length, 3, 'in:notes alone: your latest notes');
+  const tasksOnly = searchLibrary(db, 'in:tasks restore');
+  assert.deepEqual([tasksOnly.items.length, tasksOnly.notes.length, tasksOnly.tasks.map((t) => t.title)], [0, 0, ['Set up a restore test']]);
+  assert.deepEqual(searchLibrary(db, 'in:journal restore').notes, []);
+  assert.equal(parseQuery('in:tasks').group, 'tasks');
+  assert.deepEqual([parseQuery('is:highlights').moment, parseQuery('is:highlights').group], ['Highlight', 'notes']);
 });
 
 test('dates in words: today, last week, a month by name, and in the box', () => {
