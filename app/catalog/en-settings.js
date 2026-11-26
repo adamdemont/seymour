@@ -111,6 +111,8 @@ export default {
   'frame.setting.playback.sleepDefault.45': 'For 45 minutes',
   'frame.setting.playback.sleepDefault.60': 'For an hour',
   'frame.setting.playback.sleepDefault.-1': 'Until the end of the episode',
+  'frame.setting.playback.sleepFade.label': 'Fade out before the sleep timer stops',
+  'frame.setting.playback.sleepFade.help': 'The last 30 seconds grow quieter, so you aren’t woken by the stop. On an iPhone or iPad a web page can’t change the volume, so there it stops without fading.',
   'frame.setting.playback.wifiDownloads.label': 'Download episodes on Wi-Fi only',
   'frame.setting.playback.wifiDownloads.help': 'Favorite episodes kept on this device wait for Wi-Fi when the browser says you’re on mobile data (Chrome and Edge on Android say; others don’t). Playing still streams.',
   'frame.setting.reading.justify.label': 'Justify text',

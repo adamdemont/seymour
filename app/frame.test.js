@@ -3302,9 +3302,19 @@ test('The full player: chapters to jump between, a transcript that follows along
   await page.locator('.fr-bookmark__note').fill('Ask about owl boxes');
   await page.locator('h1#fr-title').click();
   await page.waitForFunction((k) => /** @type {any} */ (window).seymour.library.query('player.bookmarks', { key: k }).then((r) => r[0]?.note === 'Ask about owl boxes'), one.key);
-  // The sleep timer at the end of the episode: it stops there, nothing plays on.
-  await page.locator('select:has(option:has-text("Sleep timer off"))').selectOption('end');
-  await page.waitForFunction(() => document.querySelector('.fr-player__big')?.getAttribute('aria-label') === 'Play', null, { timeout: 20_000 });
+  // The sleep timer at the end of the episode: it fades out over the last 30 seconds (this
+  // one is 30 seconds long), and turned off mid-fade it's back to full volume; then it stops
+  // there, nothing plays on, and the next play is at full volume.
+  const volume = () => page.evaluate(() => /** @type {any} */ (window).seymour.media()?.volume ?? null);
+  const sleepPick = page.locator('select:has(option:has-text("Sleep timer off"))');
+  await sleepPick.selectOption('end');
+  await page.waitForFunction(() => (/** @type {any} */ (window).seymour.media()?.volume ?? 1) < 0.95, null, { timeout: 10_000 });
+  await sleepPick.selectOption('');
+  assert.equal(await volume(), 1, 'off mid-fade: full volume again');
+  await sleepPick.selectOption('end');
+  await page.waitForFunction(() => (/** @type {any} */ (window).seymour.media()?.volume ?? 1) < 0.95, null, { timeout: 10_000 });
+  await page.waitForFunction(() => document.querySelector('.fr-player__big')?.getAttribute('aria-label') === 'Play', null, { timeout: 30_000 });
+  assert.equal(await volume(), 1, 'stopped: back to full volume');
   // Search finds the transcript's word.
   await page.goto(served.origin + '/podcasts', { waitUntil: 'networkidle' });
   await page.locator('button', { hasText: 'Unplayed' }).click();
