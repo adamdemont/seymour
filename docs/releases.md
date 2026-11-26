@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The Digest has an end (November 26, 2026)
+
+- **Articles' Digest view** ends with **That's everything** once the whole list is there,
+  and a way back Home, never a count of what's left.
+
 ## Private categories in calendar feeds (November 26, 2026)
 
 - **Calendar feeds** show an event in a private category only as **Busy** at its time, with

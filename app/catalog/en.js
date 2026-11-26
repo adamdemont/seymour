@@ -695,6 +695,8 @@ export default {
   'frame.articles.readOn': 'Read on',
   'frame.articles.markRead': 'Mark as read',
   'frame.articles.digestHint': 'Scrolling past an article here marks it read. Only this view does.',
+  'frame.articles.digestEnd': 'That’s everything',
+  'frame.articles.digestEndText': 'Nothing more in this list for now. New posts come in as your sources publish them.',
   'frame.articles.col.title': 'Title',
   'frame.articles.col.source': 'Source',
   'frame.articles.col.published': 'Published',
