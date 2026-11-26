@@ -162,6 +162,8 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   doing: "t.Status = 'Doing'",
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
   favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
+  // Bills (5.3.4): open tasks with an amount.
+  bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
   done: "t.Status IN ('Done', 'Dropped')",
   // The Board: everything but dropped, with what was done this past week.
   board: `t.Status <> 'Dropped' AND (t.Status <> 'Done' OR t.CompletedAt >= ?1 - ${7 * DAY})`,
@@ -1110,11 +1112,10 @@ export const QUERIES = {
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskFavorites'],
+    tables: ['Tasks', 'TaskFavorites', 'TaskAmounts'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
   },
-  // One task, for its page.
   // Bills due (1.1.17; 5.3.4): open tasks with an amount, due before ?1, and the ones that
   // repeat (for what they come to a month), soonest first.
   'tasks.amounts': {
@@ -1126,6 +1127,16 @@ export const QUERIES = {
     bind: (p) => [p.until ?? 0],
     shape: 'rows',
   },
+  // The Bills list's totals (5.3.4): the open ones that repeat, and the ones done since ?1.
+  'tasks.billTotals': {
+    sql: `SELECT t.RepeatRule AS repeat, t.Status AS status, t.CompletedAt AS completedAt, ta.Amount AS amount, ta.Currency AS currency
+      FROM Tasks t JOIN TaskAmounts ta ON ta.TaskID = t.ID AND ta.Amount IS NOT NULL AND ta.Currency IS NOT NULL
+      WHERE t.TrashedAt IS NULL AND ((t.Status NOT IN ('Done', 'Dropped') AND t.RepeatRule IS NOT NULL) OR (t.Status = 'Done' AND t.CompletedAt >= ?1))`,
+    tables: ['Tasks', 'TaskAmounts'],
+    bind: (p) => [p.since ?? 0],
+    shape: 'rows',
+  },
+  // One task, for its page.
   'tasks.item': {
     sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt,
         par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, m.Quote AS momentQuote, m.AtSeconds AS momentAt, src.Key AS sourceKey, src.Name AS sourceName
@@ -1766,6 +1777,18 @@ export const QUERIES = {
   'people.item': {
     sql: `SELECT p.Key AS key, p.Name AS name, p.Note AS note, p.FollowedAt AS followedAt FROM People p WHERE p.Key = ? AND p.TrashedAt IS NULL`,
     tables: ['People'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // How often you've written about a person (their page; the module research, Contacts quick
+  // wins): entries linked to them, and the latest.
+  'people.written': {
+    sql: `SELECT count(*) AS n, max(j.EntryDate) AS last,
+        (SELECT j2.Key FROM JournalLinks l2 JOIN JournalEntries j2 ON j2.ID = l2.EntryID
+          WHERE l2.TargetTable = 'People' AND l2.TargetKey = ?1 AND l2.LinkedAt IS NOT NULL AND j2.TrashedAt IS NULL ORDER BY j2.EntryDate DESC, j2.CreatedAt DESC LIMIT 1) AS lastKey
+      FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID
+      WHERE l.TargetTable = 'People' AND l.TargetKey = ?1 AND l.LinkedAt IS NOT NULL AND j.TrashedAt IS NULL`,
+    tables: ['JournalLinks', 'JournalEntries'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },

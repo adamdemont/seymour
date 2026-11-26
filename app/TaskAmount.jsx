@@ -208,3 +208,20 @@ export function AddTrial({ quiet = false }) {
     </>
   );
 }
+
+/** The Bills list's totals (5.3.4): what the repeating ones come to, and what was paid this month. */
+export function BillTotals() {
+  const ready = useWords('money');
+  const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
+  const rows = /** @type {any[]} */ (useQuery('tasks.billTotals', { since: month.getTime() }).result.value ?? []);
+  if (!ready || !rows.length) return null;
+  const repeating = rows.filter((r) => r.repeat && r.status !== 'Done');
+  const paid = rows.filter((r) => r.status === 'Done');
+  const monthly = repeating.map((r) => ({ amount: perMonth(r.amount, r.repeat) ?? 0, currency: r.currency }));
+  const yearly = repeating.map((r) => ({ amount: perYear(r.amount, r.repeat) ?? 0, currency: r.currency }));
+  const parts = [
+    repeating.length ? t('frame.money.totals', { month: totals(monthly), year: totals(yearly) }) : '',
+    paid.length ? t('frame.money.paidThisMonth', { total: totals(paid) }) : '',
+  ].filter(Boolean);
+  return parts.length ? <p class="fr-hint fr-bills__totals" role="status">{parts.join(' · ')}</p> : null;
+}

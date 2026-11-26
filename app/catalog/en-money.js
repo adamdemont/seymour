@@ -13,6 +13,8 @@ export default {
   'frame.money.next30': 'Next 30 days: {total}',
   'frame.money.noneSoon': 'Nothing due in the next 30 days',
   'frame.money.aMonth': 'repeating, about {total} a month',
+  'frame.money.totals': 'Repeating bills: about {month} a month, {year} a year',
+  'frame.money.paidThisMonth': 'Paid this month: {total}',
   // A free trial (5.3.5).
   'frame.money.trial.add': 'Add a free trial',
   'frame.money.trial.title': 'A free trial',

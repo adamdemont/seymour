@@ -173,5 +173,19 @@ export async function moveEarlierToToday(at) {
   say(t('frame.tasks.movedToday', { n: late.length }), () => library.change(late.flatMap((x) => store.editTask(x.key, { dueAt: x.dueAt, snoozedFrom: x.snoozedFrom ?? null }))));
 }
 
+/**
+ * A fresh start for the long-left ones (5.3.3; the module research, Tasks quick wins): tasks
+ * from over two weeks ago to Someday, out of the way without being lost; repeating ones
+ * stay. Undo puts each back on its day.
+ * @param {{ today: number, tomorrow: number }} at
+ */
+export async function oldToSomeday(at) {
+  const late = /** @type {any[]} */ (await library.query('tasks.list', { ...at, list: 'overdue', limit: 500 }));
+  const old = late.filter((x) => x.dueAt != null && x.dueAt < at.today - 14 * 86_400_000 && !x.repeat);
+  if (!old.length) { say(t('frame.tasks.noneOld')); return; }
+  await library.change(old.flatMap((x) => store.editTask(x.key, { someday: true, dueAt: null, snoozedFrom: x.snoozedFrom ?? x.dueAt })));
+  say(t('frame.tasks.movedSomeday', { n: old.length }), () => library.change(old.flatMap((x) => store.editTask(x.key, { someday: false, dueAt: x.dueAt, snoozedFrom: x.snoozedFrom ?? null }))));
+}
+
 /** The colors a project can take (the panel's category colors). */
 export const PROJECT_COLORS = ['#d9534f', '#e8833a', '#d4a72c', '#4f9d5d', '#2f8f8f', '#3b7dd8', '#7a5cc8', '#b05595', '#7d8590'];

@@ -387,7 +387,7 @@
   {
     "id": "0.10",
     "name": "People",
-    "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; add a person yourself (a name and a note), and Seymour asks when their name turns up; on their page, their dates (a birthday, an anniversary, any yearly date: an all-day event every year, in Events, Coming up and Countdown, linking back to them) and Reach out every two weeks to every year (a task that comes back that long after each time you do); their work surfaces in every section",
+    "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; add a person yourself (a name and a note), and Seymour asks when their name turns up; on their page, their dates (a birthday, an anniversary, any yearly date: an all-day event every year, in Events, Coming up and Countdown, linking back to them) and Reach out every two weeks to every year (a task that comes back that long after each time you do), and how often you've written about them in the journal, linking the latest; their work surfaces in every section",
     "release": "v1",
     "group": true
   },
@@ -1150,14 +1150,14 @@
   {
     "id": "5.3.3",
     "name": "Overdue and snooze",
-    "description": "A task whose day has passed stays on it under From earlier (default) or rolls to today on its own; Move to today takes them all at once with Undo; nothing is marked late in red; Snooze to tomorrow, next week or a date keeps the original due in history",
+    "description": "A task whose day has passed stays on it under From earlier (default) or rolls to today on its own; Move to today takes them all at once with Undo, and Over two weeks old to Someday moves the long-left ones (not the repeating ones) out of the way, with Undo; nothing is marked late in red; Snooze to tomorrow, next week or a date keeps the original due in history",
     "release": "v1",
     "group": false
   },
   {
     "id": "5.3.4",
     "name": "Bills and renewals",
-    "description": "An amount on any task, in one of twelve currencies (yours set in Settings → Sections → Tasks; nothing converted): typed in quick add (\"Netflix $15.49 every month\") or on the task's page, shown beside its title; one that repeats reads back what it comes to a month and a year, and each repeat carries the amount on, so the ones done are the payments made. Syncs",
+    "description": "An amount on any task, in one of twelve currencies (yours set in Settings → Sections → Tasks; nothing converted): typed in quick add (\"Netflix $15.49 every month\") or on the task's page, shown beside its title; one that repeats reads back what it comes to a month and a year, and each repeat carries the amount on, so the ones done are the payments made. Tasks' Bills list (shown once a task has an amount): the open ones, with what the repeating ones come to a month and a year, and what was paid this month. Syncs",
     "release": "v1",
     "group": false
   },

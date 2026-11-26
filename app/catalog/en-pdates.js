@@ -34,4 +34,6 @@ export default {
   'frame.pdates.every.threeMonths': 'Every three months',
   'frame.pdates.every.sixMonths': 'Every six months',
   'frame.pdates.every.year': 'Every year',
+  'frame.pdates.written': { one: 'You’ve written about them once', other: 'You’ve written about them {n} times' },
+  'frame.pdates.writtenLast': 'last on {day}',
 };
