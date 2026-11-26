@@ -135,6 +135,14 @@ export const SPEC = {
     parents: ['ItemID'],
     toggle: true,
   },
+  // A movie or special watched again (11.15, added November 26): when is fixed; removed is set.
+  ItemViewings: {
+    key: 'Key',
+    fixed: ['ItemID', 'WatchedAt', 'CreatedAt'],
+    groups: { removed: g('RemovedAt') },
+    refs: { ItemID: 'Items' },
+    parents: ['ItemID'],
+  },
   // Your rating of a movie or special (11.14, added November 26).
   ItemRatings: {
     key: 'Key', // "<item key>"
@@ -335,5 +343,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

@@ -10,12 +10,13 @@ done, then here.
   it day by day, with your events, the project's tasks, what you wrote and how each day
   went.
 
-## Rate a movie (November 26, 2026)
+## Rate a movie, and count rewatches (November 26, 2026)
 
 - **Your rating**, on a watched movie's or special's page: five stars, by half. Watched
   shows them, and your Letterboxd, IMDb or Trakt history brings its ratings with it.
 - **Save for Letterboxd**, in Movies and shows' Add: your watched films with the day and
   your rating, as the file Letterboxd imports.
+- **Watched again**, on a watched movie's page: counts a rewatch on its day.
 
 ## Bills and renewals (November 26, 2026)
 

@@ -248,6 +248,9 @@ sync, so it clears everywhere.
   it (0.8).
 - `ItemRatings` holds your rating of a movie or special in half stars, 1 to 10 (11.14,
   added November 26).
+- `ItemViewings` holds each time you watched a movie or special again after the first
+  (`Items.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
+  `ItemViewings.RemovedAt` (11.15, added November 26).
 - `SavedViews` holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
@@ -326,6 +329,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
 | `ItemRatings` | rating, switched on and off |
+| `ItemViewings` | removed (when it was is fixed) |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |

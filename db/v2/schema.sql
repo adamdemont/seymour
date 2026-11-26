@@ -608,6 +608,19 @@ CREATE TABLE IF NOT EXISTS ItemRatings (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
+-- A movie or special watched again (11.15, added November 26): each time after the first
+-- (Items.ReadAt), on its day, for a diary that counts rewatches. Removing one keeps the
+-- row, so it stays removed on every device.
+CREATE TABLE IF NOT EXISTS ItemViewings (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- random
+  ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE,
+  WatchedAt INTEGER NOT NULL,
+  RemovedAt INTEGER,               -- empty = kept
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS ItemViewingsItem ON ItemViewings (ItemID, WatchedAt) WHERE RemovedAt IS NULL;
+
 -- The one queue the player plays from; each section's queue view is a slice of it (0.8).
 CREATE TABLE IF NOT EXISTS UpNext (
   ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,

@@ -2142,6 +2142,13 @@
     "group": true
   },
   {
+    "id": "11.15",
+    "name": "Watched again",
+    "description": "On a watched movie's or special's page, Watched again logs another time, today: Watched 3 times, each Again on its day with Take off and Undo; Watched shows how many times; Save for Letterboxd writes each one as a rewatch. Syncs with your reading",
+    "release": "v1",
+    "group": true
+  },
+  {
     "id": "11.13",
     "name": "Better titles and thumbnails",
     "description": "DeArrow's crowd-sourced titles and thumbnails for YouTube videos in place of clickbait, opt-in (Settings, Sections, Videos), asked through the relay by 4 characters of a scrambled video number; the original title stays on the video's page, and the original thumbnail comes back if DeArrow's won't load",
