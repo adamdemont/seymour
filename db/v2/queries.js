@@ -1570,6 +1570,16 @@ export const QUERIES = {
     bind: (p) => [p.key],
     shape: 'row',
   },
+  // A muted word's preview (0.12; app/MutedWords.jsx): the latest items in every section,
+  // with what the matching reads (title, author, first lines), so the page can say how many
+  // a phrase would fold before it's added. Newest first by the ItemsWhen index.
+  'muted.sample': {
+    sql: `SELECT i.ID AS id, i.Section AS section, i.Title AS title, i.Author AS author, substr(plain_text(coalesce(b.Summary, b.Content)), 1, 360) AS summary
+      FROM Items i LEFT JOIN ItemBodies b ON b.ItemID = i.ID WHERE NOT i.InTrash ORDER BY i.PublishedAt DESC LIMIT ?1`,
+    tables: ['Items', 'ItemBodies'],
+    bind: (p) => [p.limit ?? 300],
+    shape: 'rows',
+  },
   // Clear the pile (round 12; app/Pile.jsx): a section's unread, one at a time, newest or
   // oldest first. Shorts and muted sources stay out, as they do from the counts.
   'pile.list': {

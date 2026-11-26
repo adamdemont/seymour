@@ -157,7 +157,10 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   section; every source page has an Also by them block with Also follow (0.11, 0.11.1,
   0.11.2).
 - A muted word has a scope and an optional expiry, and matching items fold to one line in
-  every section (0.12).
+  every section (0.12). As you type one, Settings says how many of your latest 300 items it
+  would hide, with up to three of their titles, matching as the lists do (title, author,
+  first lines; whole words unless you untick it), so a word that catches too much is seen
+  before it's added (the module research, Feed Manager quick wins).
 - A date in a post, a premiere or stream, a podcast schedule and an anniversary of a
   favorite can each become an event, switched in Events (0.13).
 

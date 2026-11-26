@@ -103,6 +103,8 @@ export default {
   'frame.setting.playback.continue.help': 'When an episode or video ends, the next in Up next starts. Off: playing stops at the end of each.',
   'frame.setting.playback.smartResume.label': 'Back a little after a pause',
   'frame.setting.playback.smartResume.help': 'Paused for a minute or more, playing again starts 5 seconds back, so you pick up the thread.',
+  'frame.setting.mutedPreview.none': 'Matches nothing in your latest {of} items.',
+  'frame.setting.mutedPreview.some': { one: 'Would hide {n} of your latest {of} items: {titles}.', other: 'Would hide {n} of your latest {of} items, such as {titles}.' },
   'frame.setting.playback.sleepDefault.label': 'Start a sleep timer',
   'frame.setting.playback.sleepDefault.help': 'Each time you press play with no sleep timer running. Turned off in the player, it stays off until you stop listening for a minute or more.',
   'frame.setting.playback.sleepDefault.0': 'Off',

@@ -1977,9 +1977,18 @@ test('Articles’ columns and filters: a column added and sorted, More filters, 
     put({ externalId: 'x4', title: 'From last spring', publishedAt: NOW - 200 * DAY }),
   ]);
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...extra.map((x) => x.change)]);
-  // Mute a word in Settings > Reading.
+  // Mute a word in Settings > Reading. As you type, it says what it would hide; whole words
+  // unless you untick it.
+  const preview = page.locator('.fr-muted-preview');
+  await page.fill('input[aria-label="Word or phrase to mute"]', 'elect');
+  await page.waitForFunction(() => /^Matches nothing in your latest \d+ items\.$/.test(document.querySelector('.fr-muted-preview')?.textContent ?? ''));
+  await page.locator('label:has-text("Whole words only") input').uncheck();
+  await page.waitForFunction(() => /^Would hide 1 of your latest \d+ items: “Election night, explained”\.$/.test(document.querySelector('.fr-muted-preview')?.textContent ?? ''));
+  await page.locator('label:has-text("Whole words only") input').check();
   await page.fill('input[aria-label="Word or phrase to mute"]', 'election');
+  await page.waitForFunction(() => /^Would hide 1 of your latest \d+ items: “Election night, explained”\.$/.test(document.querySelector('.fr-muted-preview')?.textContent ?? ''));
   await page.locator('button', { hasText: 'Mute' }).click();
+  await preview.waitFor({ state: 'detached' });
   await page.waitForSelector('.fr-muted-list :text("election")');
   await page.goto(served.origin + '/articles', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-art-table tbody tr');
