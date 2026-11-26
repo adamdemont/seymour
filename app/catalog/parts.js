@@ -10,6 +10,7 @@ export const PARTS = /** @type {const} */ ({
   help: 'frame.help.about.',
   starters: 'frame.start.',
   pile: 'frame.pile.',
+  look: 'frame.look.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

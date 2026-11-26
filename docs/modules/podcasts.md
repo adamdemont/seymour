@@ -18,7 +18,10 @@ bands, date, kind, has transcript, has chapters, season, favorites (10.1.2).
 
 - **The full player** (10.2): artwork, tappable chapters, a synced transcript you can
   search and tap to jump, show notes with links, people, speed per show, skip silence,
-  volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend),
+  volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend;
+  it fades out over its last 30 seconds, by the clock or by what's left at this speed, with
+  Settings → Playback to turn the fade off; iPhones and iPads don't let a page set the
+  volume, so there it stops as before),
   bookmark a moment with a note, Add Task from this moment, share with a timestamp, car
   mode; smart resume (10.2.1); headphone and lock-screen controls with double-tap chapter
   skip, the chapter playing shown on the lock screen, and Previous back a chapter (10.2.2); ad-skip memory per show, opt-in, and intro and outro skip seconds

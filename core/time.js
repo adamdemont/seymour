@@ -22,6 +22,25 @@ export const localDay = (at = Date.now()) => {
 };
 
 /**
+ * On this day for your notes (14.2.1): this day's start and end here in each earlier year,
+ * with how many years ago, as notes.onThisDay asks for them (db/v2/queries.js). A February 29 is looked for
+ * only in leap years.
+ * @param {string} day YYYY-MM-DD
+ * @param {number} [years]
+ * @returns {[number, number, number][]}
+ */
+export function sameDayBefore(day, years = 30) {
+  const [y, m, d] = day.split('-').map(Number);
+  /** @type {[number, number, number][]} */ const out = [];
+  for (let n = 1; n <= years; n++) {
+    const start = new Date(y - n, m - 1, d);
+    if (start.getMonth() !== m - 1) continue;
+    out.push([start.getTime(), new Date(y - n, m - 1, d + 1).getTime(), n]);
+  }
+  return out;
+}
+
+/**
  * Formats with Intl, then puts the day, month and year in the chosen order, keeping the
  * rest (the time after them) as the locale writes it.
  * @param {Intl.DateTimeFormatOptions} options

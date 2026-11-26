@@ -9,6 +9,24 @@ done, then here.
 - **Muted words**, in Settings → Reading: as you type a word or phrase, it says how many of
   your latest 300 items it would hide, with a few of their titles, before you add it.
 
+## The sleep timer fades out (November 26, 2026)
+
+- **The sleep timer** now fades out over its last 30 seconds instead of stopping mid-word,
+  for minutes or the end of the episode. Turn it off in Settings → Playback. On an iPhone
+  or iPad it stops as before, since a web page can't change the volume there.
+
+## On this day, with your notes (November 26, 2026)
+
+- **On this day**, on Home and at the top of the Journal, now has the highlights and notes
+  you made on this date in earlier years, each a tap back to its paragraph or time. Home's
+  shows even on a day you didn't write.
+
+## Look again (November 26, 2026)
+
+- **Look again** on Notes, and **From your notes** on Home's Notes widget: a few of your
+  older highlights and notes, one at a time, a different few each day, ending with
+  **That's all for today**. Choose 3, 5, 10 or 15 a day, or Off, in Settings → Sections.
+
 ## The Digest has an end (November 26, 2026)
 
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,

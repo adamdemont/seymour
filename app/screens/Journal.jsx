@@ -16,6 +16,8 @@ import { colHead } from '../col-menu.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { today, dayWords, entryTitle, excerptOf, linkPath, linkIcon, linksOf, entryPath } from '../journal.js';
+import { sameDayBefore } from '@core/time.js';
+import { momentPath, momentText, kindWord } from '../notes.jsx';
 import { openEntryForm } from '../AddForms.jsx';
 import { ImportSheet, importing } from '../ImportSheet.jsx';
 
@@ -88,10 +90,12 @@ export function EntryCard({ e }) {
   );
 }
 
-/** On this day (14.2.1): entries about this day in earlier years. */
+/** On this day (14.2.1): entries about this day in earlier years, then highlights and notes made on it. */
 function OnThisDay() {
-  const rows = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: today() }).result.value ?? []);
-  if (!rows.length) return null;
+  const day = today();
+  const rows = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
+  const notes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
+  if (!rows.length && !notes.length) return null;
   return (
     <section class="fr-widget fr-jotd" aria-labelledby="fr-jotd">
       <header class="fr-widget__head"><h2 id="fr-jotd">{t('frame.journal.onThisDay')}</h2></header>
@@ -100,6 +104,15 @@ function OnThisDay() {
           <div key={e.key} class="fr-jotd__row">
             <span class="fr-chip">{t('frame.journal.yearsAgo', { n: e.yearsAgo })}</span>
             <EntryCard e={e} />
+          </div>
+        ))}
+        {notes.map((m) => (
+          <div key={m.key} class="fr-jotd__row">
+            <span class="fr-chip">{t('frame.journal.yearsAgo', { n: m.yearsAgo })}</span>
+            <a class="fr-jotd__note" href={href(momentPath(m))}>
+              <span class={`fr-note__text ${m.kind === 'Highlight' ? 'is-quote' : ''}`}>{momentText(m)}</span>
+              <span class="fr-rows__meta"><span class="fr-badge">{kindWord(m.kind)}</span>{m.itemTitle ?? m.sourceName ? ` ${t('frame.notes.on', { what: m.itemTitle ?? m.sourceName })}` : ''}</span>
+            </a>
           </div>
         ))}
       </div>

@@ -113,6 +113,24 @@ function speedFor(p) {
   return Number(o.speed) || Number(pref('playback.speed')) || 1;
 }
 
+/** How long the sleep timer fades out for, in seconds (playback.sleepFade). */
+const FADE_S = 30;
+/**
+ * The volume the sleep timer's fade asks for now (the module research, Podcasts quick
+ * wins): the last 30 seconds before it stops grow quieter, down to a tenth, by the clock
+ * for minutes and by what's left at this speed for the end of the episode. 1 with no
+ * timer, before the last 30 seconds, or with the fade off. iPhones and iPads don't let a
+ * page set the volume, so there it simply stops, as before.
+ * @param {HTMLAudioElement} a
+ */
+function fadeFor(a) {
+  const z = sleep.value;
+  if (z == null || pref('playback.sleepFade') === false) return 1;
+  const d = length.value || (Number.isFinite(a.duration) ? a.duration : 0);
+  const left = z === 'end' ? (d ? (d - a.currentTime) / (a.playbackRate || 1) : Infinity) : (z - Date.now()) / 1000;
+  return left >= FADE_S ? 1 : Math.max(0.1, left / FADE_S);
+}
+
 /** The audio element now, if any (the tests' handle, window.seymour.media). */
 export const mediaElement = () => audio;
 
@@ -158,13 +176,15 @@ function element() {
     // The show's outro is skipped: past it, the episode is over.
     const outro = Number(showOptions(current.value).skipOutro) || 0;
     if (outro && d && !a.paused && a.currentTime >= d - outro) { a.pause(); save(true); played(); next(); return; }
-    // The sleep timer.
+    // The sleep timer, fading out over its last 30 seconds; back to full volume once it stops.
     const z = sleep.value;
-    if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); }
+    if (typeof z === 'number' && Date.now() >= z) { sleep.value = null; a.pause(); a.volume = 1; return; }
+    const v = fadeFor(a);
+    if (Math.abs(a.volume - v) > 0.01) a.volume = v;
   });
   a.addEventListener('seeked', () => { time.value = a.currentTime; heard = a.currentTime; save(true); positionState(); });
   // Up next plays on, unless Settings, Playback says to stop at the end of each (round 19).
-  a.addEventListener('ended', () => { save(true); played(); if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } if (pref('playback.continue') === false) return; next(); });
+  a.addEventListener('ended', () => { save(true); played(); a.volume = 1; if (current.value) offerDone(current.value.key); if (sleep.value === 'end') { sleep.value = null; return; } if (pref('playback.continue') === false) return; next(); });
   a.addEventListener('error', () => {
     const p = current.value;
     // Some hosts refuse a page's request but not the relay's: try once through it.
@@ -255,6 +275,8 @@ async function loadExtras(p) {
 /** Sets the sleep timer: minutes from now, the end of this episode, or off. @param {number | 'end' | null} v */
 export function setSleep(v) {
   sleep.value = typeof v === 'number' ? Date.now() + v * 60_000 : v;
+  // A timer changed or turned off mid-fade: back to full volume (the next tick fades again if it's due).
+  if (audio) audio.volume = 1;
   sleepOffByHand = v == null;
 }
 
