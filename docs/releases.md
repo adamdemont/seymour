@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Chapters on the lock screen (November 26, 2026)
+
+- **Inside a chapter**, the lock screen, headphones and the car show the chapter's title
+  over the episode's, and **Previous** goes back to the chapter's start (or the one before,
+  when it has just begun).
+
 ## Continue reading (November 26, 2026)
 
 - **Continue** on Home now has long articles you stopped partway through, with the time

@@ -21,7 +21,7 @@ bands, date, kind, has transcript, has chapters, season, favorites (10.1.2).
   volume boost, sleep timer (minutes, end of episode or end of chapter, shake to extend),
   bookmark a moment with a note, Add Task from this moment, share with a timestamp, car
   mode; smart resume (10.2.1); headphone and lock-screen controls with double-tap chapter
-  skip (10.2.2); ad-skip memory per show, opt-in, and intro and outro skip seconds
+  skip, the chapter playing shown on the lock screen, and Previous back a chapter (10.2.2); ad-skip memory per show, opt-in, and intro and outro skip seconds
   (10.2.3); even out the volume (10.2.4); clips (10.2.5); the transcript as a primary view
   with a find box (10.2.6).
 - **A show's page** (10.5): artwork, description, host, website, cadence, counts,

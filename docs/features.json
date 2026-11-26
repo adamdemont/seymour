@@ -1829,7 +1829,7 @@
   {
     "id": "10.2.2",
     "name": "Headphone controls",
-    "description": "Lock-screen and headphone controls mapped; double-tap skips a chapter when there are chapters",
+    "description": "Lock-screen and headphone controls mapped; double-tap skips a chapter when there are chapters; inside a chapter the lock screen, headphones and car show its title over the episode's (and the whole chapter list where the browser takes one); Previous goes back to the chapter's start, or to the one before when it has just begun, and without chapters back by the skip length",
     "release": "v1",
     "group": false
   },

@@ -3284,6 +3284,9 @@ test('The full player: chapters to jump between, a transcript that follows along
   await page.locator('.fr-chapter', { hasText: 'Owls at dusk' }).click();
   await page.waitForSelector('.fr-chapter.is-now:has-text("Owls at dusk")');
   await page.waitForSelector('.fr-transcript__list li.is-now:has-text("The barn owl hunts at dusk.")');
+  // The lock screen, headphones and the car show the chapter over the episode.
+  await page.waitForFunction(() => navigator.mediaSession?.metadata?.title === 'Owls at dusk');
+  assert.equal(await page.evaluate(() => navigator.mediaSession.metadata?.artist), 'Owls and questions');
   // Find a line, then tap it to go there.
   await page.fill('input[aria-label="Find in the transcript"]', 'nesting');
   assert.deepEqual(await entries(page, '.fr-transcript__list li'), ['0:21 Ana: Now, your questions about nesting.']);

@@ -142,6 +142,7 @@ function element() {
   a.addEventListener('durationchange', () => { if (Number.isFinite(a.duration) && a.duration > 0) length.value = a.duration; });
   a.addEventListener('timeupdate', () => {
     time.value = a.currentTime;
+    chapterShown(a.currentTime);
     if (!a.paused) save(false);
     const d = length.value || current.value?.duration || 0;
     if (d && !markedPlayed && a.currentTime / d >= playedAt()) played();
@@ -224,6 +225,7 @@ export async function play(key) {
   viaRelay = Boolean(kept);
   a.playbackRate = speed.value;
   waiting.value = true;
+  shownChapter = -2;
   metadata(p);
   loadExtras(p);
   // Playing it takes it off Up next.
@@ -238,7 +240,7 @@ async function loadExtras(p) {
   transcriptState.value = transcript.value.length ? 'ready' : p.transcriptUrl ? 'loading' : 'none';
   if (p.chaptersUrl) {
     const r = await fetchText({ url: p.chaptersUrl });
-    if (current.value?.key === p.key && r.ok) chapters.value = parseChapters(r.text);
+    if (current.value?.key === p.key && r.ok) { chapters.value = parseChapters(r.text); shownChapter = -2; chapterShown(audio?.currentTime ?? 0); }
   }
   if (!transcript.value.length && p.transcriptUrl) {
     const r = await fetchText({ url: p.transcriptUrl });
@@ -387,10 +389,53 @@ export async function reorder(list, from, to) {
 
 /* ------------------------------------------------------------------ the lock screen */
 
-function metadata(/** @type {Playing} */ p) {
+/** The chapter playing at a time: the last to start at or before it, or -1 before the first. @param {Chapter[]} list @param {number} at */
+export function chapterIndex(list, at) {
+  let i = -1;
+  for (let n = 0; n < list.length && list[n].at <= at + 0.25; n += 1) i = n;
+  return i;
+}
+
+/** The chapter the lock screen shows (-2: none shown yet), so it changes only when the chapter does. */
+let shownChapter = -2;
+
+/**
+ * What the lock screen, headphones and the car show: the episode, or inside a chapter the
+ * chapter's title over the episode's (with its picture, if it has one). Where the browser
+ * takes a chapter list (MediaMetadata's chapterInfo, Chrome), the whole list goes with it.
+ * @param {Playing} p @param {Chapter | null} [ch]
+ */
+function metadata(p, ch = null) {
   const ms = navigator.mediaSession;
   if (!ms || typeof MediaMetadata !== 'function') return;
-  ms.metadata = new MediaMetadata({ title: p.title, artist: p.sourceName ?? '', album: p.sourceName ?? '', artwork: p.imageUrl ? [{ src: p.imageUrl, sizes: '512x512' }] : [] });
+  const art = ch?.image ?? p.imageUrl;
+  /** @type {any} */ const init = { title: ch?.title || p.title, artist: ch?.title ? p.title : (p.sourceName ?? ''), album: p.sourceName ?? '', artwork: art ? [{ src: art, sizes: '512x512' }] : [] };
+  const list = chapters.value;
+  if (list.length) init.chapterInfo = list.map((c) => ({ title: c.title, startTime: c.at, artwork: c.image ? [{ src: c.image, sizes: '512x512' }] : [] }));
+  try { ms.metadata = new MediaMetadata(init); } catch { ms.metadata = new MediaMetadata({ title: init.title, artist: init.artist, album: init.album }); }
+}
+
+/** Keeps the lock screen on the chapter playing. @param {number} at */
+function chapterShown(at) {
+  const p = current.value;
+  if (!p || !chapters.value.length) return;
+  const i = chapterIndex(chapters.value, at);
+  if (i === shownChapter) return;
+  shownChapter = i;
+  metadata(p, chapters.value[i] ?? null);
+}
+
+/**
+ * Previous on headphones, a car or the lock screen: back to the start of this chapter, or to
+ * the one before when it has only just begun; without chapters, back by the skip length.
+ */
+export function previous() {
+  const a = audio;
+  if (!a) return;
+  const list = chapters.value;
+  const i = chapterIndex(list, a.currentTime);
+  if (i < 0) { skip(-back()); return; }
+  seek(a.currentTime - list[i].at > 3 || i === 0 ? list[i].at : list[i - 1].at);
 }
 
 function positionState() {
@@ -410,6 +455,7 @@ function media() {
     ['seekforward', (d) => skip(d.seekOffset || forward())],
     ['seekto', (d) => { if (d.seekTime != null) seek(d.seekTime); }],
     ['nexttrack', () => { next(); }],
+    ['previoustrack', () => { previous(); }],
   ];
   for (const [action, fn] of handlers) { try { ms.setActionHandler(action, fn); } catch { /* not supported here */ } }
 }
