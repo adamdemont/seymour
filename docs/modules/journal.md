@@ -17,8 +17,8 @@ after Adam approves its prototype (round 4).
   post, an episode, a video, a person, a task, a project or a source. A linked entry shows
   in that item's Context panel under Yours, newest day first.
 - **Write about this (14.1.2).** On any item (the reader, the player, an event's page, the
-  right-click menu), it starts a draft for today, linked to the item and opening with the
-  words you highlighted as a quote.
+  right-click menu), and on any note in Notes and Look again, it starts a draft for today,
+  linked to the item and opening with the words you highlighted (or the note) as a quote.
 - **From your day (14.1.3).** Under the links, what you did on the entry's day, each with
   Link and together with Link all: what you read, heard or watched with some progress
   made (marking a list read in one go isn't reading it), favorites and notes made that

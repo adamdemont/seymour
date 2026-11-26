@@ -31,7 +31,8 @@ optional clear-30-days-after-Done rule per tag (3.4.2). Category tiles (3.4.3).
 ## Notes (3.5)
 
 Every Moment in one table: the note or quote, what it is on, section, kind, when, tags.
-Tap jumps to the moment; Search covers them; Add Task from any note; Copy quote; a Why I
+Tap jumps to the moment; Search covers them; Add Task and Write about this from any note;
+Copy quote; a Why I
 saved it note on any favorite (3.5.1). Export all or a selection as Markdown with links
 back (3.5.2).
 
