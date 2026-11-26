@@ -174,6 +174,13 @@ const TASK_SORT = /** @type {Record<string, string>} */ ({
   estimate: 'coalesce(t.EstimateMinutes, 0)', status: "CASE t.Status WHEN 'Doing' THEN 0 WHEN 'Open' THEN 1 WHEN 'Waiting' THEN 2 WHEN 'Done' THEN 3 ELSE 4 END",
   created: 't.CreatedAt', completed: 'coalesce(t.CompletedAt, 0)', start: 'coalesce(t.StartAt, 0)',
 });
+/**
+ * Midnight UTC of the day a moment falls on here: how an all-day event's date is kept
+ * (core/recurrence.js), so a range's ends can be compared with one by its day.
+ * @param {number | null | undefined} ms
+ */
+const allDayOf = (ms) => { if (ms == null) return null; const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+
 const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingOn AS waitingOn, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.StartAt AS startAt, t.SnoozedFrom AS snoozedFrom,
     t.IsSomeday AS someday, t.Priority AS priority, t.EstimateMinutes AS estimate, t.RepeatRule AS repeat, t.CreatedAt AS createdAt, t.CompletedAt AS completedAt,
     p.Key AS projectKey, p.Name AS project, p.Color AS projectColor, t.ProjectSection AS section,
@@ -685,7 +692,10 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Each date an event happens on in a range (lo: still on or ending after it; hi: starting
-  // before it), with what the table and the agenda show.
+  // before it), with what the table and the agenda show. An all-day event's date is kept as
+  // midnight UTC of its day (core/recurrence.js), so it's in the range by its day here (?11,
+  // ?12: lo's and hi's days, written the same way): tomorrow's holiday is still to come at 10 PM
+  // in New York, after its midnight UTC has passed (found November 25, the eve of Thanksgiving).
   'events.list': {
     sql: (p) => {
       const dir = p.asc === false ? 'DESC' : 'ASC';
@@ -703,7 +713,8 @@ export const QUERIES = {
         WHERE i.Section = 'Events' AND NOT i.InTrash
           -- The same event from two calendars shows once, from the first, "also in" the others (7.3.5).
           AND NOT EXISTS (SELECT 1 FROM ItemBodies b2 JOIN Items i2 ON i2.ID = b2.ItemID WHERE b2.ExternalID = b.ExternalID AND i2.ID < i.ID AND i2.Section = 'Events' AND NOT i2.InTrash)
-          AND (?1 IS NULL OR coalesce(d.EndsAt, d.StartsAt) >= ?1) AND (?2 IS NULL OR d.StartsAt < ?2)
+          AND (?1 IS NULL OR CASE WHEN e.IsAllDay THEN coalesce(d.EndsAt, d.StartsAt + 86400000) > ?11 ELSE coalesce(d.EndsAt, d.StartsAt) >= ?1 END)
+          AND (?2 IS NULL OR CASE WHEN e.IsAllDay THEN d.StartsAt < ?12 ELSE d.StartsAt < ?2 END)
           AND (?3 IS NULL OR i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?3))
           AND (?4 = 0 OR i.IsOpenFavorite OR (?4 = 2 AND i.IsFavorite)) AND (?5 = 0 OR e.Going IN ('Going', 'Maybe')) AND (?6 = 0 OR e.IsFree)
           AND (?7 = 0 OR e.OnlineURL IS NOT NULL OR lower(coalesce(e.Place, '')) IN ('online', 'virtual', 'zoom'))
@@ -711,7 +722,7 @@ export const QUERIES = {
         ORDER BY ${EVENT_SORT[p.sort] ?? EVENT_SORT.when} ${dir}, d.StartsAt ${dir}, i.ID LIMIT ?10`;
     },
     tables: ['EventDates', 'Items', 'EventDetails', 'ItemBodies', 'Sources', 'Categories', 'ItemTags', 'Tags', 'Settings'],
-    bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, favoritesBind(p), p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300],
+    bind: (p) => [p.lo ?? null, p.hi ?? null, p.fts || null, favoritesBind(p), p.going ? 1 : 0, p.free ? 1 : 0, p.online ? 1 : 0, p.status || null, p.source || null, p.limit ?? 300, allDayOf(p.lo), allDayOf(p.hi)],
     shape: 'rows',
   },
   // The heading's counts: events still to come, and how many of them you're going to.
@@ -719,9 +730,9 @@ export const QUERIES = {
     sql: `SELECT (SELECT count(*) FROM Items WHERE Section = 'Events' AND NOT InTrash) AS items,
         count(DISTINCT CASE WHEN e.Going = 'Going' THEN i.ID END) AS going
       FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
-      WHERE i.Section = 'Events' AND NOT i.InTrash AND coalesce(d.EndsAt, d.StartsAt) >= ?1`,
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND CASE WHEN e.IsAllDay THEN coalesce(d.EndsAt, d.StartsAt + 86400000) > ?2 ELSE coalesce(d.EndsAt, d.StartsAt) >= ?1 END`,
     tables: ['EventDates', 'Items', 'EventDetails'],
-    bind: (p) => [p.now ?? 0],
+    bind: (p) => [p.now ?? 0, allDayOf(p.now ?? 0)],
     shape: 'row',
   },
   // One event, with what its page shows.
