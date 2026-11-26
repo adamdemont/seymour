@@ -1,5 +1,5 @@
 // Listening stats (modules/podcasts.md, 10.8): time listened this week and this month, the
-// time a faster speed saved, episodes, your streak of days with something heard; the shows
+// time a faster speed saved, episodes, how many days this month you heard something; the shows
 // you listened to most this month; and what you played last. A sheet from the Podcasts
 // screen. It's worked out from how far into each episode you got, which syncs, so it counts
 // every device's listening (app/podcast-stats.js).
@@ -13,11 +13,10 @@ import { href } from './router.js';
 import { pref } from './prefs.js';
 import { minutesWords } from './articles.js';
 import { heardOf } from './podcast-stats.js';
-import { weekStart, monthStart, streak } from './stats-time.js';
+import { weekStart, monthStart, daysSince } from './stats-time.js';
 import { Icon } from './Icon.jsx';
 
 export const listenStatsOpen = signal(false);
-const DAY = 86_400_000;
 
 /** Seconds as words, rounded to the minute ("0 min" under half a minute). @param {number} s */
 const timeWords = (s) => minutesWords(Math.round(s / 60));
@@ -55,7 +54,7 @@ function Stats() {
   // From the start of a day or a month, so the queries' parameters hold still between renders.
   const thisWeek = /** @type {any[] | null} */ (useQuery('podcasts.listened', { since: week }).result.value);
   const thisMonth = /** @type {any[] | null} */ (useQuery('podcasts.listened', { since: month }).result.value);
-  const times = /** @type {{ at: number }[]} */ (useQuery('podcasts.listenTimes', { since: Math.min(week, month) - 400 * DAY }).result.value ?? []);
+  const times = /** @type {{ at: number }[]} */ (useQuery('podcasts.listenTimes', { since: month }).result.value ?? []);
   const recent = /** @type {any[]} */ (useQuery('podcasts.recent', { limit: 10 }).result.value ?? []);
   if (!thisWeek || !thisMonth) return <div class="fr-sheet__body" aria-busy="true" />;
   const fallback = Number(pref('playback.speed')) || 1;
@@ -66,7 +65,7 @@ function Stats() {
     [timeWords(m.seconds), t('frame.listen.month')],
     [num(m.episodes), t('frame.listen.episodes')],
     [timeWords(m.saved), t('frame.listen.saved')],
-    [t('frame.stats.days', { n: streak(times.map((x) => x.at)) }), t('frame.stats.streak')],
+    [t('frame.stats.days', { n: daysSince(times.map((x) => x.at), month) }), t('frame.listen.daysHeard')],
   ]);
   const shows = thisMonth.filter((x) => x.key).slice(0, 5);
   return (

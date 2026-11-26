@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## No streaks in stats (November 26, 2026)
+
+- **Reading stats and Listening stats** show how many days this month you read or listened,
+  in place of a streak of days in a row. Missing a day no longer resets anything.
+
 ## Pause history (November 24, 2026)
 
 - **Pause history** (Settings, Privacy): while it's on, what you open isn't marked read,

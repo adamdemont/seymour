@@ -2125,7 +2125,7 @@ export const QUERIES = {
     bind: (p) => [p.since ?? 0],
     shape: 'rows',
   },
-  // When you listened, for the streak: an episode's day is when you last listened to it.
+  // When you listened, for the days this month you heard something: an episode's day is when you last listened to it.
   'podcasts.listenTimes': {
     sql: `SELECT coalesce(ReadAt, ProgressAt) AS at FROM Items
       WHERE Section = 'Podcasts' AND Progress > 0 AND (ReadAt >= ?1 OR (ReadAt IS NULL AND ProgressAt >= ?1))`,
@@ -2291,7 +2291,7 @@ export const QUERIES = {
     shape: 'rows',
   },
   // Reading stats (6.4.2): what you've read since a time, the words in it, what's unread, and
-  // how many have your highlights; each source's read and total; when you read, for the streak.
+  // how many have your highlights; each source's read and total; when you read, for the days this month you read.
   'articles.stats': {
     sql: `SELECT (SELECT count(*) FROM Items WHERE Section = 'Articles' AND ReadAt >= ?1) AS readSince,
         (SELECT coalesce(sum(a.WordCount), 0) FROM Items i JOIN ArticleDetails a ON a.ItemID = i.ID WHERE i.Section = 'Articles' AND i.ReadAt >= ?1) AS wordsSince,

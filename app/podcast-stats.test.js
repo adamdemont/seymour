@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { speedOf, heardOf } from './podcast-stats.js';
-import { monthStart, streak } from './stats-time.js';
+import { monthStart, daysSince } from './stats-time.js';
 
 test("A show's own speed wins over the Playback setting's, which wins over 1×", () => {
   assert.equal(speedOf('{"speed":1.5}', 1.2), 1.5);
@@ -26,10 +26,11 @@ test('The month starts on its first day, at midnight here', () => {
   assert.deepEqual([at.getFullYear(), at.getMonth(), at.getDate(), at.getHours()], [2026, 10, 1, 0]);
 });
 
-test('A streak counts days in a row up to today, or up to yesterday before anything today', () => {
+test('Days this month count each day with something in it once, from the first of the month, never as a run', () => {
   const now = new Date(2026, 10, 24, 12);
   const day = (/** @type {number} */ back, h = 9) => new Date(2026, 10, 24 - back, h).getTime();
-  assert.equal(streak([day(0), day(1), day(2), day(4)], now), 3);
-  assert.equal(streak([day(1), day(2)], now), 2, 'nothing yet today keeps yesterday\'s run');
-  assert.equal(streak([day(2)], now), 0);
+  const month = monthStart(now);
+  assert.equal(daysSince([day(0), day(0, 20), day(1), day(4)], month), 3, 'two on one day is one day; a gap breaks nothing');
+  assert.equal(daysSince([day(1), day(30)], month), 1, 'last month\'s day isn\'t counted');
+  assert.equal(daysSince([], month), 0);
 });
