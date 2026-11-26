@@ -57,8 +57,8 @@ read when…; reading stats (6.4.2).
   favorite (6.4).
 - Newsletters issue a Seymour address, and issues arrive with the newsletter badge (6.5).
 - Every right-click item in 6.6 does what it says, with undo where it changes state.
-- Reading stats count time, sources most and least read, streak, and sources never opened
-  with one-tap unfollow (6.4.2).
+- Reading stats count time, sources most and least read, how many days this month you read
+  (never a streak), and sources never opened with one-tap unfollow (6.4.2).
 
 ## Decided here
 

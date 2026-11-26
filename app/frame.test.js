@@ -2313,7 +2313,7 @@ test('Reading extras: a highlight and a note kept and painted, exported as Markd
   await page.locator('button[aria-label="Reading stats"]').click();
   await page.waitForSelector('dialog[open] .fr-stat');
   assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'Read this week' }).innerText(), /\d/);
-  assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'Streak' }).innerText(), /1 day/);
+  assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'Days you read this month' }).innerText(), /1 day/);
   assert.match(await page.locator('dialog[open] .fr-stat', { hasText: 'With your highlights' }).innerText(), /1/);
   await page.keyboard.press('Escape');
   // Count as read at the end: opening doesn't mark it; reaching the end does.
@@ -5531,7 +5531,7 @@ test('Ad-skip memory: the same stretch skipped by hand in two episodes of a show
   await context.close();
 });
 
-test('Listening stats: this week and month from how far into each episode you got, time saved at each show\'s speed, the streak, shows listened to most and Recently played (10.8)', { skip, timeout: 90_000 }, async () => {
+test('Listening stats: this week and month from how far into each episode you got, time saved at each show\'s speed, days listened this month, shows listened to most and Recently played (10.8)', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { bypassCSP: true });
   const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
   const fast = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
@@ -5539,7 +5539,7 @@ test('Listening stats: this week and month from how far into each episode you go
   const ep = (/** @type {any} */ show, /** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ secs) => store.storeFetched({ key: show.key, section: 'Podcasts' },
     { externalId: id, title, publishedAt: NOW - DAY, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: secs } }, NOW);
   const [whole, skipped, half, old] = await Promise.all([ep(fast, 'n1', 'Owls at dusk', 3600), ep(fast, 'n2', 'Comets', 1800), ep(plain, 'p1', 'On short sentences', 2400), ep(plain, 'p2', 'Old news', 900)]);
-  // All today's a second apart, so the streak holds in the page's time zone (not this machine's).
+  // All today's a second apart, so they're one day in the page's time zone (not this machine's).
   await lib([...fast.changes, ...plain.changes, ...[whole, skipped, half, old].map((e) => e.change),
     ...store.editSource(fast.key, { options: { speed: 2 } }),
     // Heard to the end at 2×; marked played without listening; halfway at the Playback setting's 1.5×; last month's.
@@ -5557,7 +5557,7 @@ test('Listening stats: this week and month from how far into each episode you go
   assert.equal(await tile('This month'), '1 hr 20 min', 'forty days ago is never this month');
   // At 2× the hour took 30 minutes; at 1.5× the 20 minutes took 13⅓.
   assert.equal(await tile('Saved by speed this month'), '37 min');
-  assert.equal(await tile('Streak'), '1 day');
+  assert.equal(await tile('Days you listened this month'), '1 day', 'today counts once; forty days ago is never this month');
   assert.deepEqual(await entries(page, '#fr-listen-most ~ .fr-rows li'), ['Night Sky 1 hr', 'Plain Talk 20 min']);
   const recent = await entries(page, '#fr-listen-recent ~ .fr-rows li');
   assert.deepEqual(recent.map((x) => x.split(' · ')[0]), ['On short sentences Plain Talk', 'Owls at dusk Night Sky', 'Old news Plain Talk']);

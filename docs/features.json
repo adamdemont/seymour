@@ -1339,7 +1339,7 @@
   {
     "id": "6.4.2",
     "name": "Reading stats",
-    "description": "Per week, time, sources most and least read, streak, sources never opened with one-tap unfollow",
+    "description": "Per week, time, sources most and least read, how many days this month you read (never a streak), sources never opened with one-tap unfollow",
     "release": "v1",
     "group": false
   },
@@ -1913,7 +1913,7 @@
   {
     "id": "10.8",
     "name": "Stats and history",
-    "description": "Listening time this week and month, shows most listened to, time saved by speed, streak; Recently played",
+    "description": "Listening time this week and month, shows most listened to, time saved by speed, how many days this month you listened (never a streak); Recently played",
     "release": "v1",
     "group": true
   },
