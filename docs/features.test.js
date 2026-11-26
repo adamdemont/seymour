@@ -16,14 +16,15 @@ const core = readFileSync(new URL('./modules/core.md', import.meta.url), 'utf8')
 
 const ids = (text) => new Set(text.match(/\b\d+\.\d+(?:\.\d+)?\b/g) ?? []);
 
-test('the Features tab is 341 rows in 15 groups: 330 v1 and 11 Later', () => {
+test('the Features tab is 342 rows in 15 groups: 331 v1 and 11 Later', () => {
   // November 24: 10.2.4 and 10.5.1 moved to Later, and 14 Later rows added from the Features
   // audit and the earlier ideas kept for later (docs/feature-audit.md); then 6.9 Article
   // summaries, 6.7 Where it's discussed, 0.20 A pop-out player, 6.8 Archived copies
   // 0.21 Category suggestions, 7.8 Public holidays, 6.11 Topic feeds, 11.13 DeArrow, 0.15.3
   // Rebinding, 6.10 Watching a page and 0.19 Privacy options (its lock) brought forward and built.
-  assert.equal(features.length, 341);
-  assert.equal(v1.length, 330);
+  // November 26, from the module research: 14.1.3 From your day and 3.5.3 Look again.
+  assert.equal(features.length, 342);
+  assert.equal(v1.length, 331);
   assert.equal(later.length, 11);
   assert.equal(new Set(features.map((f) => f.id.split('.')[0])).size, 15);
   // Journal is group 14 (added November 14) though it sits after Tasks in the panel, so no

@@ -1380,6 +1380,8 @@ export default {
   'frame.notes.title': 'Notes',
   'frame.notes.sub': { one: '{n} moment: highlights, bookmarks and notes on anything, in one place', other: '{n} moments: highlights, bookmarks and notes on anything, in one place' },
   'frame.notes.export': 'Export as Markdown',
+  'frame.notes.lookAgain': 'Look again',
+  'frame.notes.fromNotes': 'From your notes',
   'frame.notes.exportPicked': 'Export {n} ticked as Markdown',
   'frame.notes.clearPicked': 'Untick all',
   'frame.notes.search': 'Search your notes and quotes',

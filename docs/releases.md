@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Look again (November 26, 2026)
+
+- **Look again** on Notes, and **From your notes** on Home's Notes widget: a few of your
+  older highlights and notes, one at a time, a different few each day, ending with
+  **That's all for today**. Choose 3, 5, 10 or 15 a day, or Off, in Settings → Sections.
+
 ## The Digest has an end (November 26, 2026)
 
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,

@@ -35,6 +35,19 @@ Tap jumps to the moment; Search covers them; Add Task from any note; Copy quote;
 saved it note on any favorite (3.5.1). Export all or a selection as Markdown with links
 back (3.5.2).
 
+**Look again (3.5.3).** A few of your older highlights and notes, one at a time: 5 a day
+by default (3, 10 or 15, or Off, in Settings → Sections). Older means made before today,
+so what you mark this evening comes back from tomorrow; bookmarks with only a time and
+anything on a trashed item or in a private category stay out. The few are shuffled by the
+day on this device, so they're the same all day and different tomorrow. Next and Back
+(→ and ←, or N and P), Go to it (the paragraph or the time), Add Task and Write about
+this. It ends with "That's all for today", never a count of what's left, and keeps
+nothing about you: no streak, no missed days, no reminders, nothing in the panel. It opens
+from Notes and from Home's Notes widget, which shows the first of the day's few as From
+your notes when it isn't one of the latest. Research: highlights are rarely revisited,
+and review backlogs make people quit (the Seymour Module Research doc, Knowledge Manager).
+Later: Less often and Not useful for a moment, which need a record of their own.
+
 ## Import and export (3.6)
 
 Import a browser bookmarks file or a Pocket, Instapaper, Raindrop or Omnivore export,

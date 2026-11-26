@@ -25,6 +25,7 @@ import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
 import { pileOpen } from './pile-open.js';
+import { lookOpen } from './look.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
 import { locked } from './lock.js';
@@ -103,6 +104,15 @@ function PileMount() {
   useEffect(() => {
     if (pileOpen.value && !Sheet) import('./Pile.jsx').then((m) => setSheet(() => m.PileSheet)).catch((e) => { console.warn('Clear the pile:', e?.message ?? String(e)); pileOpen.value = null; });
   }, [pileOpen.value]);
+  return Sheet ? <Sheet /> : null;
+}
+
+/** Look again: its sheet loads the first time it's opened (app/LookAgain.jsx). */
+function LookMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (lookOpen.value && !Sheet) import('./LookAgain.jsx').then((m) => setSheet(() => m.LookSheet)).catch((e) => { console.warn('Look again:', e?.message ?? String(e)); lookOpen.value = false; });
+  }, [lookOpen.value]);
   return Sheet ? <Sheet /> : null;
 }
 
@@ -359,6 +369,7 @@ export function Frame() {
       <LinkPreviewMount />
       <ColumnMenuMount />
       <PileMount />
+      <LookMount />
       <AddForms />
       <Toast />
     </div>

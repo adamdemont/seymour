@@ -29,6 +29,7 @@ import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
 import { singleKeys } from '../rows.js';
+import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -436,20 +437,41 @@ function ByTag() {
   );
 }
 
+/** Where a note on Home goes: its item's page, else Notes. @param {any} m */
+const notePath = (m) => (m.itemKey ? `/${m.section}/item/${encodeURIComponent(m.itemKey)}` : '/saved/notes');
+
 function Notes() {
   const rows = /** @type {any[]} */ (useQuery('notes.list', { limit: 4 }).result.value ?? []).filter((r) => !r.private);
+  // From your notes (3.5.3): the first of today's Look again, when it isn't among the latest.
+  const look = Number(pref('notes.lookAgain') ?? LOOK_COUNT);
+  const older = /** @type {any[]} */ (useQuery('notes.lookAgain', { ...lookDay(), limit: look ? 1 : 0 }).result.value ?? []);
+  const from = older[0] && !rows.some((r) => r.key === older[0].key) ? older[0] : null;
   if (!rows.length) return <p class="fr-wempty">{t('frame.saved.noNotes')}</p>;
   return (
-    <ul class="fr-wlist">
-      {rows.map((m) => (
-        <li key={m.key} class="fr-wrow">
-          <a href={href(m.itemKey ? `/${m.section}/item/${encodeURIComponent(m.itemKey)}` : '/saved/notes')}>
-            <span class={`fr-wrow__title fr-note__text ${m.kind === 'Highlight' ? 'is-quote' : ''}`}>{m.quote || m.note || ''}</span>
-            <span class="fr-rows__meta">{m.itemTitle ? t('frame.notes.on', { what: m.itemTitle }) : ''}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul class="fr-wlist">
+        {rows.map((m) => (
+          <li key={m.key} class="fr-wrow">
+            <a href={href(notePath(m))}>
+              <span class={`fr-wrow__title fr-note__text ${m.kind === 'Highlight' ? 'is-quote' : ''}`}>{m.quote || m.note || ''}</span>
+              <span class="fr-rows__meta">{m.itemTitle ? t('frame.notes.on', { what: m.itemTitle }) : ''}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {from && (
+        <div class="fr-wfrom">
+          <p class="fr-label">{t('frame.notes.fromNotes')}</p>
+          <div class="fr-wrow fr-wrow--split">
+            <a href={href(notePath(from))}>
+              <span class={`fr-wrow__title fr-note__text ${from.kind === 'Highlight' ? 'is-quote' : ''}`}>{from.quote || from.note || ''}</span>
+              <span class="fr-rows__meta">{from.itemTitle ? t('frame.notes.on', { what: from.itemTitle }) : ''}</span>
+            </a>
+            <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { lookOpen.value = true; }}>{t('frame.notes.lookAgain')}</button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

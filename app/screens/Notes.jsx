@@ -1,7 +1,8 @@
 // Notes (R9 step 4; modules/saved.md 3.5, prototype round 3): every Moment in one list:
 // highlights, bookmarks, notes on anything, Why I saved it, account notes. Search them,
 // narrow by section and kind; a tap goes back to the moment; Add Task and Copy quote on
-// each; Export as Markdown, all shown or the ones ticked, with links back.
+// each; Export as Markdown, all shown or the ones ticked, with links back; Look again,
+// a few older ones at a time (3.5.3; app/LookAgain.jsx).
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -16,6 +17,7 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { download } from '../reading.js';
 import { NoteRow, MOMENT_KINDS, kindWord, momentPath } from '../notes.jsx';
+import { lookOpen, LOOK_COUNT } from '../look.js';
 
 const MORE = 200;
 
@@ -45,7 +47,10 @@ export function NotesScreen() {
   return (
     <div class="fr-screen fr-notes">
       <ScreenHead title={t('frame.notes.title')} sub={sub} actions={(
-        <button type="button" class="fr-btn" disabled={!rows.length} onClick={out}>{picked.size ? t('frame.notes.exportPicked', { n: picked.size }) : t('frame.notes.export')}</button>
+        <>
+          {Boolean(rows.length) && !narrowed && Boolean(Number(pref('notes.lookAgain') ?? LOOK_COUNT)) && <button type="button" class="fr-btn" onClick={() => { lookOpen.value = true; }}>{t('frame.notes.lookAgain')}</button>}
+          <button type="button" class="fr-btn" disabled={!rows.length} onClick={out}>{picked.size ? t('frame.notes.exportPicked', { n: picked.size }) : t('frame.notes.export')}</button>
+        </>
       )} />
       <div class="fr-toolbar fr-notes__filters" role="search">
         <label class="fr-field">
