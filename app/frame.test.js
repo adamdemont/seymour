@@ -1036,7 +1036,7 @@ test('A video while offline: it says it plays when you\'re online, instead of th
   await context.close();
 });
 
-test('Clear the pile: a big unread pile one at a time; read, keep for later, skip, undo, open; oldest first; mark the rest read; offered only past 20', { skip, timeout: 90_000 }, async () => {
+test('Clear the pile: a big unread pile one at a time; read, keep for later, skip, undo, open; oldest first; mark the rest read; offered whenever there\'s something unread, never by a count', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();
   const many = await Promise.all(Array.from({ length: 22 }, (_, i) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' },
@@ -1087,7 +1087,7 @@ test('Clear the pile: a big unread pile one at a time; read, keep for later, ski
   await until(page, () => /** @type {any} */ (window).seymour.library.query('articles.totals').then((/** @type {any} */ r) => r.unread === 0));
   await sheet.locator('button', { hasText: 'Done' }).click();
   await page.waitForSelector('dialog.fr-pile[open]', { state: 'detached' });
-  // Under 20 unread, it isn't offered.
+  // Nothing unread: nothing offered.
   assert.equal(await page.locator('.fr-head button', { hasText: 'Clear the pile' }).count(), 0);
   assert.deepEqual(errors, []);
   await context.close();
