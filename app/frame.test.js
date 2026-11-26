@@ -6470,6 +6470,17 @@ test('Movies and shows: a show found as you type and followed from where you are
   await page.waitForSelector('.fr-watch-where .fr-watch-prov:has-text("Max")');
   await page.locator('.fr-watch-page button', { hasText: /^Watched$/ }).click();
   await page.waitForSelector('.fr-watch-page button[aria-pressed="true"]:has-text("Watched")');
+  // When you watched it: today, changed to three days ago (kept at noon there); never after today.
+  const onDay = page.locator('.fr-watch-on input[type="date"]');
+  const [todayIs, threeAgo] = await page.evaluate(() => { const f = (/** @type {Date} */ d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const d = new Date(); return [f(d), f(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 3))]; });
+  assert.equal(await onDay.inputValue(), todayIs);
+  assert.equal(await onDay.getAttribute('max'), todayIs);
+  await onDay.fill(threeAgo);
+  await page.waitForFunction((day) => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => {
+    const d = new Date(w.readAt ?? w.at ?? 0);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === day && d.getHours() === 12;
+  })), threeAgo);
+  assert.equal(await onDay.inputValue(), threeAgo);
   // A person: their movies and shows, those here marked.
   await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
   await page.waitForSelector('h1:has-text("Mae Okafor")');
