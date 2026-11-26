@@ -5045,6 +5045,46 @@ test('Gentle habits: a task made a habit on its page; checked off in a list, tod
   await context.close();
 });
 
+test('Something that expires: a passport makes a task due nine months before, said in its notes, and an all-day event on the day; a warranty needs a name and a month ahead', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  const form = page.locator('dialog[aria-labelledby="fr-expireform-title"]');
+  const field = (/** @type {string} */ label) => form.locator(`label:has(> .fr-label:text-is("${label}"))`);
+  const inMonths = (/** @type {number} */ n) => page.evaluate((k) => { const d = new Date(); d.setMonth(d.getMonth() + k, 15); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-15`; }, n);
+  const startOf = (/** @type {string} */ v) => page.evaluate((x) => { const [y, m, d] = x.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }, v);
+  await page.locator('.fr-head button', { hasText: 'Something that expires' }).click();
+  assert.equal(await field('Start on it').locator('select').inputValue(), '9m', 'a passport: nine months ahead');
+  const ends = await inMonths(12);
+  await field('It expires on').locator('input').fill(ends);
+  await form.locator('button[type="submit"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Added. The task is due")');
+  const title = page.locator('.fr-table__title, .fr-rows__title').filter({ hasText: 'Renew your passport' });
+  await title.locator('a').click();
+  await page.waitForFunction(() => /^\/tasks\/./.test(location.pathname));
+  const key = decodeURIComponent(await page.evaluate(() => location.pathname.split('/').pop() ?? ''));
+  const x = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }), key);
+  assert.equal(x.dueAt, await startOf(await inMonths(3)), 'nine months before');
+  assert.match(x.notes, /^It expires \w+day, \w+ 15, \d{4}\.$/);
+  const ev = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('events.list', { lo: 0, hi: Date.now() + 800 * 86_400_000, limit: 10 }));
+  const day = ends.split('-').map(Number);
+  assert.deepEqual(ev.filter((/** @type {any} */ e) => e.title === 'Your passport expires').map((/** @type {any} */ e) => [e.allDay, e.startsAt]), [[1, Date.UTC(day[0], day[1] - 1, day[2])]]);
+  // A warranty: a name is needed, and it's a month ahead.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-head button', { hasText: 'Something that expires' }).click();
+  await field('What it is').locator('select').selectOption('warranty');
+  assert.equal(await field('Start on it').locator('select').inputValue(), '1m');
+  await field('The warranty ends on').locator('input').fill(await inMonths(6));
+  assert.equal(await form.locator('button[type="submit"]').isDisabled(), true, 'no name yet');
+  await field('Name').locator('input').fill('The laptop');
+  await form.locator('input[type="checkbox"]').uncheck();
+  await form.locator('button[type="submit"]').click();
+  await page.locator('.fr-table__title, .fr-rows__title').filter({ hasText: 'Check The laptop before its warranty ends' }).waitFor();
+  const after = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('events.list', { lo: 0, hi: Date.now() + 800 * 86_400_000, limit: 10 }));
+  assert.equal(after.filter((/** @type {any} */ e) => /warranty/.test(e.title)).length, 0, 'not in Events when unticked');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('A free trial: from Tasks, what it is, when it ends, what it costs after and how to cancel make a task to keep or cancel it two days before, with the amount and the link; one ending tomorrow is due today', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');

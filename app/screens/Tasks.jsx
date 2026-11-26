@@ -23,6 +23,7 @@ import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, d
 import { parseQuick } from '@core/quick-add.js';
 import { myCurrency, money, AddTrial, BillTotals } from '../TaskAmount.jsx';
 import { Habits } from '../Habit.jsx';
+import { AddExpiring } from '../Expiring.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
@@ -343,6 +344,7 @@ export function TasksScreen() {
         actions={<>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" /></button>
           <AddTrial quiet />
+          <AddExpiring quiet />
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />

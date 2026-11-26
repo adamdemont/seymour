@@ -20,6 +20,7 @@ export const PARTS = /** @type {const} */ ({
   rate: 'frame.rate.',
   trip: 'frame.trip.',
   habit: 'frame.habit.',
+  expire: 'frame.expire.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

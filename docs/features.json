@@ -1183,6 +1183,13 @@
     "group": false
   },
   {
+    "id": "5.3.7",
+    "name": "Something that expires",
+    "description": "From Tasks: a passport, a driver's license, an ID card, a car registration, insurance, a warranty, a domain name, a membership or anything else, and the day it expires; Seymour makes a task to deal with it, due early enough for its kind (nine months for a passport, a month for a warranty, changeable), says the day in its notes, and puts the day itself in Events as an all-day event you can change; no new section, and the same note as a free trial on reminders while Seymour is closed",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "5.4",
     "name": "Views",
     "description": "Table, List, Board (by status, project, priority or due day), Calendar (month and week beside Events, drag to reschedule), Timeline for dated projects, Focus (one task with its notes, checklist, linked post and a timer); remembered per device",
