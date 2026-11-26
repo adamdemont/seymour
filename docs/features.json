@@ -1176,6 +1176,13 @@
     "group": false
   },
   {
+    "id": "5.3.6",
+    "name": "Gentle habits",
+    "description": "Make a task a habit on its page, once to seven times a week; Tasks' Habits list shows each one's week as seven days to mark Done, Skip or Rest (a skip or a rest day lowers that week's target by one), how many are done this week, and weeks kept of the last eight as a plain gray bar, never a streak; checking a habit off anywhere in Tasks marks today done, with Undo; a break, whose weeks don't count",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "5.4",
     "name": "Views",
     "description": "Table, List, Board (by status, project, priority or due day), Calendar (month and week beside Events, drag to reschedule), Timeline for dated projects, Focus (one task with its notes, checklist, linked post and a timer); remembered per device",

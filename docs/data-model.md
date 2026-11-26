@@ -289,6 +289,11 @@ sync, so it clears everywhere.
   subscription or a renewal: `TaskAmounts.Amount` in the currency's smallest unit (cents)
   and `TaskAmounts.Currency`. A repeat carries it to the next task, so the ones done are
   the payments made.
+- **Habits (added November 26).** `TaskHabits` makes a task a habit, so many times a week
+  (`TaskHabits.PerWeek`), with `TaskHabits.PausedAt` for a break and `TaskHabits.ResumedAt` for coming back (its
+  weeks count from there); `HabitDays` holds each
+  day marked Done, Skip or Rest, keyed by the task and the day (`HabitDays.Day`,
+  `HabitDays.Kind`). How it's going is worked out from them, never stored.
 - **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
@@ -329,6 +334,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
 | `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
 | `TaskAmounts` | amount and currency together, switched on and off |
+| `TaskHabits` | times a week; on a break and back together; switched on and off |
+| `HabitDays` | Done, Skip or Rest (its day is fixed) |
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
 | `ItemRatings` | rating, switched on and off |

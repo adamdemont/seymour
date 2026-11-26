@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Gentle habits (November 26, 2026)
+
+- **A habit**, on any task's page: once to seven times a week. Tasks' Habits list shows
+  each one's week to mark Done, Skip or Rest. A skip or a rest day lowers that week's target
+  by one, and how it's going is the weeks you kept, never a streak, so one bad week is just
+  one week. Take a break and those weeks don't count.
+
 ## Remember this (November 26, 2026)
 
 - **Remember this**, in Look again: a highlight or note comes back the next day as a

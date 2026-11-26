@@ -426,7 +426,7 @@ test('Tasks: smart lists, a blocked task, favorites, subtasks counted, tags, sea
   assert.equal(rows.find((r) => r.title === 'Plan the trip').blocked, 1, 'blocked while its blocker is open');
   d.change(store.taskStatus(free.key, 'Done', NOW + 2, null, 'Open'));
   assert.equal(d.ops.query('tasks.list', at).find((r) => r.title === 'Plan the trip').blocked, 0, 'and wakes when it completes');
-  assert.deepEqual(d.ops.query('tasks.counts', at), { open: 5, today: 2, overdue: 1, upcoming: 2, anytime: 0, someday: 1, waiting: 0, doing: 0, fromposts: 0, favorites: 0, bills: 0, done: 1 });
+  assert.deepEqual(d.ops.query('tasks.counts', at), { open: 5, today: 2, overdue: 1, upcoming: 2, anytime: 0, someday: 1, waiting: 0, doing: 0, fromposts: 0, favorites: 0, bills: 0, habits: 0, done: 1 });
   assert.deepEqual(d.ops.query('tasks.events', { key: free.key }).map((e) => e.kind), ['Done', 'Created']);
   d.change(store.taskStatus(free.key, 'Open', NOW + 3, null, 'Done'));
   assert.equal(d.ops.query('tasks.events', { key: free.key })[0].kind, 'Reopened');

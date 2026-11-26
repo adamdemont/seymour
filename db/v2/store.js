@@ -750,6 +750,21 @@ export function taskAmount(taskKey, a, exists, now) {
   const v = { Amount: a?.minor ?? null, Currency: a?.currency ?? null };
   return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'TaskAmounts', k: taskKey, v }]) : toggle('TaskAmounts', taskKey, true, now, v);
 }
+/* Habits (5.3.6; added November 26). */
+/** A task as a habit, so many times a week, or not (null). @param {string} taskKey @param {number | null} perWeek @param {boolean} exists @param {number} now */
+export function taskHabit(taskKey, perWeek, exists, now) {
+  if (perWeek != null && !(Number.isInteger(perWeek) && perWeek >= 1 && perWeek <= 7)) throw new Error(`A habit is 1 to 7 times a week: ${perWeek}`);
+  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'TaskHabits', k: taskKey, v: { PerWeek: perWeek } }]) : toggle('TaskHabits', taskKey, true, now, { PerWeek: perWeek, PausedAt: null, ResumedAt: null });
+}
+/** A habit on a break (on), or back from it, its weeks counted from now. @param {string} taskKey @param {boolean} on @param {number} now */
+export const pauseHabit = (taskKey, on, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'TaskHabits', k: taskKey, v: on ? { PausedAt: now, ResumedAt: null } : { PausedAt: null, ResumedAt: now } }]);
+/** A habit's day marked Done, Skip or Rest, or cleared (null). @param {string} taskKey @param {string} day YYYY-MM-DD @param {'Done' | 'Skip' | 'Rest' | null} kind @param {boolean} exists @param {number} now */
+export function markHabit(taskKey, day, kind, exists, now) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`Not a day: ${day}`);
+  if (kind != null && !['Done', 'Skip', 'Rest'].includes(kind)) throw new Error(`Not a habit mark: ${kind}`);
+  const k = `${taskKey} ${day}`;
+  return /** @type {Change[]} */ (exists ? [{ o: 'set', t: 'HabitDays', k, v: { Kind: kind } }] : [{ o: 'put', t: 'HabitDays', k, v: { TaskID: taskKey, Day: day, Kind: kind, CreatedAt: now } }]);
+}
 /** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
 export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */

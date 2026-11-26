@@ -164,6 +164,8 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
   // Bills (5.3.4): open tasks with an amount.
   bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
+  // Habits (5.3.6): open tasks that are habits.
+  habits: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskHabits h WHERE h.TaskID = t.ID AND h.PerWeek IS NOT NULL)`,
   done: "t.Status IN ('Done', 'Dropped')",
   // The Board: everything but dropped, with what was done this past week.
   board: `t.Status <> 'Dropped' AND (t.Status <> 'Done' OR t.CompletedAt >= ?1 - ${7 * DAY})`,
@@ -191,10 +193,11 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID) AS favorite,
     (SELECT ta.Amount FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS amount, (SELECT ta.Currency FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL) AS currency,
     EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS hasAmount,
+    (SELECT h.PerWeek FROM TaskHabits h WHERE h.TaskID = t.ID) AS perWeek, EXISTS (SELECT 1 FROM TaskHabits h WHERE h.TaskID = t.ID) AS hasHabit,
     EXISTS (SELECT 1 FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Title AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers', 'TaskAmounts'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers', 'TaskAmounts', 'TaskHabits'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -1112,7 +1115,7 @@ export const QUERIES = {
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskFavorites', 'TaskAmounts'],
+    tables: ['Tasks', 'TaskFavorites', 'TaskAmounts', 'TaskHabits'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
   },
@@ -1126,6 +1129,31 @@ export const QUERIES = {
     tables: ['Tasks', 'TaskAmounts'],
     bind: (p) => [p.until ?? 0],
     shape: 'rows',
+  },
+  // Habits (5.3.6): each with its days marked from ?1 to ?2, as {day: kind}, on a break last.
+  'habits.list': {
+    sql: `SELECT t.Key AS key, t.Title AS title, h.PerWeek AS perWeek, h.PausedAt AS pausedAt, max(h.CreatedAt, coalesce(h.ResumedAt, 0)) AS since,
+        (SELECT json_group_object(d.Day, d.Kind) FROM HabitDays d WHERE d.TaskID = t.ID AND d.Kind IS NOT NULL AND d.Day BETWEEN ?1 AND ?2) AS marks
+      FROM Tasks t JOIN TaskHabits h ON h.TaskID = t.ID AND h.PerWeek IS NOT NULL
+      WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')
+      ORDER BY h.PausedAt IS NOT NULL, t.Title COLLATE NOCASE`,
+    tables: ['Tasks', 'TaskHabits', 'HabitDays'],
+    bind: (p) => [p.from ?? '', p.to ?? ''],
+    shape: 'rows',
+  },
+  // A task's habit, and whether its row is made.
+  'habits.of': {
+    sql: `SELECT h.PerWeek AS perWeek, h.PausedAt AS pausedAt, 1 AS saved FROM TaskHabits h JOIN Tasks t ON t.ID = h.TaskID WHERE t.Key = ?`,
+    tables: ['Tasks', 'TaskHabits'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
+  // One habit's day, and whether it's been marked (its row made).
+  'habits.mark': {
+    sql: `SELECT Kind AS kind, 1 AS saved FROM HabitDays WHERE Key = ?`,
+    tables: ['HabitDays'],
+    bind: (p) => [`${p.key ?? ''} ${p.day ?? ''}`],
+    shape: 'row',
   },
   // The Bills list's totals (5.3.4): the open ones that repeat, and the ones done since ?1.
   'tasks.billTotals': {

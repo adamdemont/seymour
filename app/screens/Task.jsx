@@ -22,6 +22,7 @@ import { clockOf } from '../AddTask.jsx';
 import { TagsField } from '../favorites.jsx';
 import { ClashNote } from '../Clashes.jsx';
 import { AmountRow } from '../TaskAmount.jsx';
+import { HabitRow } from '../Habit.jsx';
 
 const ESTIMATES = [0, 5, 15, 30, 60, 120];
 const parse = (/** @type {string | null} */ v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
@@ -215,6 +216,7 @@ export function TaskScreen() {
           </Row>
         )}
         <RepeatRow x={x} />
+        <HabitRow x={x} />
         <RemindersRow x={x} />
         <Row label={t('frame.tasks.col.start')} id="fr-task-start">
           <input class="fr-input" type="date" value={dayValue(x.startAt)} aria-labelledby="fr-task-start" onChange={(e) => { const v = /** @type {HTMLInputElement} */ (e.currentTarget).value; edit({ startAt: v ? dayStart(v) : null }); }} />

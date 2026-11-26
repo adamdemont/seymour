@@ -5007,6 +5007,44 @@ test('Bills: an amount typed in quick add is a chip and goes on the task, beside
   await context.close();
 });
 
+test('Gentle habits: a task made a habit on its page; checked off in a list, today is done and it stays open; the Habits list marks days, a skip or a rest lowers the week\'s target; a break and back', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  await page.fill('.fr-task-new input', 'Walk');
+  await page.keyboard.press('Enter');
+  const title = page.locator('.fr-table__title, .fr-rows__title').filter({ hasText: 'Walk' });
+  await title.locator('a', { hasText: 'Walk' }).click();
+  await page.locator('select[aria-labelledby="fr-task-habit"]').selectOption('3');
+  await page.locator('.fr-task-field a', { hasText: 'See your habits' }).click();
+  // The Habits list, opened by the link.
+  const card = page.locator('.fr-habit').filter({ hasText: 'Walk' });
+  await card.locator('.fr-habit__now:text-is("0 of 3 this week")').waitFor();
+  assert.equal(await page.locator('.fr-chips button[aria-pressed="true"]', { hasText: 'Habits' }).count(), 1);
+  // Checked off in the Open list: today done, and it's still open.
+  await page.locator('.fr-chips button', { hasText: 'Open' }).first().click();
+  await title.locator('.fr-chip:text-is("3× a week")').waitFor();
+  await page.locator('input[aria-label="Complete Walk"]').first().click();
+  await page.waitForSelector('.fr-toast:has-text("Walk: done today")');
+  await page.locator('.fr-chips button', { hasText: 'Habits' }).click();
+  await card.locator('.fr-habit__now:text-is("1 of 3 this week")').waitFor();
+  assert.equal(await card.locator('.fr-habit__day.is-today.is-done').count(), 1);
+  // Today a rest day instead: the week's target is one less.
+  await card.locator('button', { hasText: 'Rest day' }).click();
+  await card.locator('.fr-habit__now:text-is("0 of 2 this week")').waitFor();
+  assert.match(String(await card.locator('.fr-habit__day.is-today').getAttribute('aria-label')), /: rest day$/);
+  await card.locator('button', { hasText: 'Done today' }).click();
+  await card.locator('.fr-habit__now:text-is("1 of 3 this week")').waitFor();
+  await card.locator('.fr-hint:text-is("Your first week. How it’s going shows once it’s over.")').waitFor();
+  // A break, and back.
+  await card.locator('button', { hasText: 'Take a break' }).click();
+  await card.locator('.fr-hint:text-is("On a break. Weeks on a break don’t count.")').waitFor();
+  assert.equal(await card.locator('.fr-habit__week').count(), 0);
+  await card.locator('button', { hasText: 'Back from the break' }).click();
+  await card.locator('.fr-habit__now:text-is("1 of 3 this week")').waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('A free trial: from Tasks, what it is, when it ends, what it costs after and how to cancel make a task to keep or cancel it two days before, with the amount and the link; one ending tomorrow is due today', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');

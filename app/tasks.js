@@ -123,6 +123,8 @@ export const taskPath = (/** @type {string} */ key) => `/tasks/${encodeURICompon
  * @param {{ key: string, title: string, status: string, waitingOn?: string | null, repeat?: string | null, dueAt?: number | null, fromKey?: string | null, fromSection?: string | null }} x
  */
 export async function toggleDone(x) {
+  // A habit (5.3.6) isn't completed: today is marked done.
+  if (/** @type {any} */ (x).perWeek != null && !isDone(x)) { const { habitToday } = await import('./Habit.jsx'); await habitToday(x); return; }
   const now = Date.now();
   const to = isDone(x) ? 'Open' : 'Done';
   /** @type {any[]} */ const changes = store.taskStatus(x.key, to, now, null, x.status);

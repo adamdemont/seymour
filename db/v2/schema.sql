@@ -814,6 +814,29 @@ CREATE TABLE IF NOT EXISTS TaskFavorites (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
+-- A habit (5.3.6; the module research, Journal and routines top idea 14, added November
+-- 26): a task you mean to do so many times a week, not every day. Its days are HabitDays.
+CREATE TABLE IF NOT EXISTS TaskHabits (
+  TaskID INTEGER PRIMARY KEY REFERENCES Tasks (ID) ON DELETE CASCADE,
+  PerWeek INTEGER CHECK (PerWeek BETWEEN 1 AND 7), -- none = not a habit now
+  PausedAt INTEGER,                -- on a break: no weeks counted
+  ResumedAt INTEGER,               -- back from the last break: weeks count from here
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
+-- A habit's day: Done, Skip (not today, on purpose) or Rest (a planned day off); a skip or
+-- a rest lowers that week's target by one (core/habit.js). Keyed by the task and the day,
+-- so the same day marked on two devices is one row.
+CREATE TABLE IF NOT EXISTS HabitDays (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<task key> <YYYY-MM-DD>"
+  TaskID INTEGER REFERENCES Tasks (ID) ON DELETE CASCADE,
+  Day TEXT NOT NULL CHECK (Day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  Kind TEXT CHECK (Kind IN ('Done', 'Skip', 'Rest')), -- none = cleared
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS HabitDaysTask ON HabitDays (TaskID, Day);
+
 -- A task's amount (5.3.4; the module research, Money top ideas 1 to 3, added November 26): a
 -- bill, a subscription or a renewal is a task with what it costs, in the currency's smallest
 -- unit (cents for dollars). Its repeats carry it on, so each one done is a payment logged.

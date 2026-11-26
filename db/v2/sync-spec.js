@@ -316,6 +316,24 @@ export const SPEC = {
     parents: ['TaskID'],
     toggle: true,
   },
+  // A habit (5.3.6, added November 26): how many a week, and on a break.
+  TaskHabits: {
+    key: 'Key', // "<task key>"
+    linkKey: ['TaskID'],
+    fixed: ['CreatedAt'],
+    groups: { target: g('PerWeek'), paused: g('PausedAt', 'ResumedAt') },
+    refs: { TaskID: 'Tasks' },
+    parents: ['TaskID'],
+    toggle: true,
+  },
+  // A habit's day: keyed by the task and the day, so two devices' marks are one row.
+  HabitDays: {
+    key: 'Key', // "<task key> <YYYY-MM-DD>"
+    fixed: ['TaskID', 'Day', 'CreatedAt'],
+    groups: { kind: g('Kind') },
+    refs: { TaskID: 'Tasks' },
+    parents: ['TaskID'],
+  },
   // A task's amount (5.3.4, added November 26): the amount and its currency change together.
   TaskAmounts: {
     key: 'Key', // "<task key>"
@@ -354,5 +372,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];
