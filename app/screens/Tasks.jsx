@@ -19,7 +19,7 @@ import { Icon } from '../Icon.jsx';
 import { TaskStats, taskStatsOpen } from '../TaskStats.jsx';
 import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
-import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, snoozeChanges, DUE_GROUPS } from '../tasks.js';
+import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
@@ -295,7 +295,7 @@ export function TasksScreen() {
     if (pref('tasks.overdue') !== 'today') return;
     library.query('tasks.list', { ...at, list: 'overdue', limit: 500 }).then((r) => {
       const late = /** @type {any[]} */ (r);
-      if (late.length) library.change(late.flatMap((x) => snoozeChanges(x, at.today + (x.dueHasTime ? x.dueAt - new Date(x.dueAt).setHours(0, 0, 0, 0) : 0))));
+      if (late.length) library.change(late.flatMap((x) => toTodayChanges(x, at.today)));
     }).catch(() => 0);
   }, [at.today, pref('tasks.overdue')]);
   // Weekly review (Settings): on the week's first day, Tasks opens with it.
@@ -371,6 +371,10 @@ export function TasksScreen() {
       {counts && total > 0 && !rows.length && (view === 'table' || view === 'list') && (narrowed
         ? <Empty title={t('frame.articles.noMatch')}><button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = { ...START, list: f.list }; }}>{t('frame.articles.clear')}</button></Empty>
         : <Empty title={t(`frame.tasks.empty.${f.list}`)}>{f.list !== 'open' && <button type="button" class="fr-btn" onClick={() => setTaskFilters({ list: 'open' })}>{t('frame.tasks.list.open')}</button>}</Empty>)}
+      {Boolean(counts?.overdue) && ['open', 'today', 'overdue'].includes(f.list) && (view === 'table' || view === 'list' || view === 'focus') && (
+        <p class="fr-hint fr-earlier">{t('frame.tasks.earlier', { n: counts?.overdue ?? 0 })}
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => moveEarlierToToday(at)}>{t('frame.tasks.toToday')}</button></p>
+      )}
       {f.list === 'today' && (view === 'table' || view === 'list') && counts && total > 0 && <TodayPlan rows={rows} />}
       {Boolean(rows.length) && view === 'table' && <TaskTable rows={rows} at={at} />}
       {Boolean(rows.length) && view === 'list' && <TaskList rows={rows} at={at} />}

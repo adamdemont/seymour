@@ -225,7 +225,7 @@ function Tasks() {
               <input type="checkbox" class="fr-task__check" checked={isDone(x)} aria-label={t('frame.tasks.complete', { title: x.title })} onChange={() => toggleDone(x)} />
               <a href={href(taskPath(x.key))}>
                 <span class="fr-wrow__title">{x.title}</span>
-                <span class={`fr-rows__meta ${x.dueAt < at.today ? 'fr-overdue' : ''}`}>{dueWords(x, at)}{x.project ? ` · ${x.project}` : ''}</span>
+                <span class={`fr-rows__meta ${x.dueAt < at.today ? 'is-late' : ''}`}>{dueWords(x, at)}{x.project ? ` · ${x.project}` : ''}</span>
               </a>
             </li>
           ))}

@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## From earlier, not overdue (November 26, 2026)
+
+- **Tasks whose day has passed** are under **From earlier**, never marked in red, on Tasks
+  and on Home. **Move to today** moves them all at once, each at its own time of day and
+  with its first due date kept; Undo puts them back.
+
 ## No streaks in stats (November 26, 2026)
 
 - **Reading stats and Listening stats** show how many days this month you read or listened,

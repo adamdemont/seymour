@@ -5080,6 +5080,36 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   await context.close();
 });
 
+test('From earlier: tasks whose day has passed are never red; Move to today takes them all, at their own time, first due kept, with Undo (5.3.3)', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const at3 = today.getTime() - 2 * 86_400_000 + 15 * 3600_000;
+  const day3 = today.getTime() - 3 * 86_400_000;
+  const timed = store.addTask({ title: 'Return the library books', dueAt: at3, dueHasTime: true, now: NOW });
+  const plain = store.addTask({ title: 'Water the ferns', dueAt: day3, now: NOW });
+  const due = store.addTask({ title: 'Call the plumber', dueAt: today.getTime() + 3600_000, now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...timed.changes, ...plain.changes, ...due.changes]);
+  await page.waitForSelector('.fr-earlier:has-text("2 tasks are from earlier days.")');
+  assert.match(await page.locator('.fr-chips .fr-chip', { hasText: 'From earlier' }).innerText(), /From earlier\s*2/);
+  const one = (/** @type {string} */ key) => page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }), key);
+  await page.locator('.fr-earlier button', { hasText: 'Move to today' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Moved 2 tasks to today")');
+  await page.waitForFunction(() => !document.querySelector('.fr-earlier'));
+  const moved = await one(timed.key);
+  assert.equal(moved.dueAt, today.getTime() + 15 * 3600_000, 'today, at its own 3:00 PM');
+  assert.equal(moved.snoozedFrom, at3, 'its first due date kept');
+  assert.equal((await one(plain.key)).dueAt, today.getTime());
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-earlier:has-text("2 tasks are from earlier days.")');
+  assert.equal((await one(timed.key)).dueAt, at3, 'Undo puts it back on its day');
+  assert.equal((await one(plain.key)).snoozedFrom, null);
+  // Never red: the late date is the quiet late color, on Tasks and on Home.
+  const red = await page.evaluate(() => [...document.querySelectorAll('.fr-overdue')].length);
+  assert.equal(red, 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Favorites and Done: a section opened from Saved at its Favorites, Show done, Done on an item\'s page with its tags and Why I saved it, Done offered at the end', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

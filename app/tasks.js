@@ -158,5 +158,20 @@ export async function toggleDone(x) {
 /** Snoozing a task: a new due date, the first one kept (5.3.3). @param {{ key: string, dueAt: number | null, snoozedFrom?: number | null }} x @param {number} to */
 export const snoozeChanges = (x, to) => store.editTask(x.key, { dueAt: to, ...(x.snoozedFrom == null && x.dueAt != null ? { snoozedFrom: x.dueAt } : {}) });
 
+/** A task whose day has passed, moved to today at its own time of day if it had one, its first due date kept (5.3.3). @param {any} x @param {number} today */
+export const toTodayChanges = (x, today) => snoozeChanges(x, today + (x.dueHasTime ? x.dueAt - new Date(x.dueAt).setHours(0, 0, 0, 0) : 0));
+
+/**
+ * A fresh start (5.3.3): every task from an earlier day moved to today at once, with Undo
+ * putting each back on its day. Nothing is marked late in red; the List calls them From earlier.
+ * @param {{ today: number, tomorrow: number }} at
+ */
+export async function moveEarlierToToday(at) {
+  const late = /** @type {any[]} */ (await library.query('tasks.list', { ...at, list: 'overdue', limit: 500 }));
+  if (!late.length) return;
+  await library.change(late.flatMap((x) => toTodayChanges(x, at.today)));
+  say(t('frame.tasks.movedToday', { n: late.length }), () => library.change(late.flatMap((x) => store.editTask(x.key, { dueAt: x.dueAt, snoozedFrom: x.snoozedFrom ?? null }))));
+}
+
 /** The colors a project can take (the panel's category colors). */
 export const PROJECT_COLORS = ['#d9534f', '#e8833a', '#d4a72c', '#4f9d5d', '#2f8f8f', '#3b7dd8', '#7a5cc8', '#b05595', '#7d8590'];
