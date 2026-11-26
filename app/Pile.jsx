@@ -4,6 +4,9 @@
 // Keys: → or d read, k keep, ↓ or s skip, o or Enter open, z undo. On a touch screen, a
 // card swiped right is read and left is kept, as a row is. Muted words leave an item out,
 // as do muted sources and Shorts. Ends with what was done, and Mark the rest read.
+// For Podcasts and Videos it's Sort the new ones (the module research, Feed: media top idea
+// 2, as Castro's and Unwatched's inbox): Up next (Q) as well, so each new one is queued,
+// played, kept or skipped, and what's in Up next is out of the pile; ends "All caught up".
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -18,13 +21,16 @@ import { Icon } from './Icon.jsx';
 import { pileOpen } from './pile-open.js';
 import { minutesWords } from './tasks.js';
 import { singleKeys } from './rows.js';
+import { enqueue, dequeue } from './player.js';
 
 /** An item's page. @param {{ section: string, key: string }} x */
 const pathOf = (x) => `/${x.section}/item/${encodeURIComponent(x.key)}`;
 const SECTION = /** @type {Record<string, string>} */ ({ articles: 'Articles', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' });
 const LOADED = 300; // cards loaded at once; the count and Mark the rest read cover the whole pile
+/** Sections sorted into Up next. */
+const MEDIA = new Set(['podcasts', 'videos']);
 
-/** @typedef {{ key: string, did: 'read' | 'keep' | 'skip', was: { readAt: number | null, favoritedAt: number | null } }} Step */
+/** @typedef {{ key: string, did: 'read' | 'keep' | 'skip' | 'queue', was: { readAt: number | null, favoritedAt: number | null } }} Step */
 
 export function PileSheet() {
   if (!useWords('pile') || !pileOpen.value) return null;
@@ -34,6 +40,7 @@ export function PileSheet() {
 /** @param {{ section: string }} props */
 function Pile({ section }) {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const media = MEDIA.has(section);
   const [order, setOrder] = useState(/** @type {'newest' | 'oldest'} */ ('newest'));
   // The pile as it was when opened (or reordered): reading it doesn't reshuffle it.
   const [list, setList] = useState(/** @type {any[] | null} */ (null));
@@ -105,13 +112,15 @@ function Pile({ section }) {
     return () => { alive = false; };
   }, [done, whole != null]);
 
-  const act = async (/** @type {'read' | 'keep' | 'skip'} */ did) => {
+  const act = async (/** @type {Step['did']} */ did) => {
     const card = list?.[atRef.current];
-    if (!card) return;
+    if (!card || (did === 'queue' && !media)) return;
     // Moved on at once, so the next key is about the next card; the change follows.
     const step = /** @type {Step} */ ({ key: card.key, did, was: { readAt: null, favoritedAt: null } });
     moveTo(atRef.current + 1, [...stepsRef.current, step]);
     if (did === 'skip') return;
+    // Up next, at the end; still new until played, but sorted, so out of the pile.
+    if (did === 'queue') { await enqueue(card.key, 'end'); return; }
     step.was = /** @type {any} */ (await library.query('swipe.item', { key: card.key })) ?? step.was;
     const now2 = Date.now();
     if (did === 'read') await library.change(store.markRead(card.key, now2));
@@ -121,7 +130,8 @@ function Pile({ section }) {
     const last = stepsRef.current[stepsRef.current.length - 1];
     if (!last) return;
     moveTo(Math.max(0, atRef.current - 1), stepsRef.current.slice(0, -1));
-    if (last.did !== 'skip') await library.change([...store.markRead(last.key, last.was.readAt), ...store.favorite(last.key, last.was.favoritedAt)]);
+    if (last.did === 'queue') await dequeue(last.key);
+    else if (last.did !== 'skip') await library.change([...store.markRead(last.key, last.was.readAt), ...store.favorite(last.key, last.was.favoritedAt)]);
   };
   const open = () => { if (!x) return; close(); navigate(pathOf(x)); };
   const rest = async () => {
@@ -143,7 +153,7 @@ function Pile({ section }) {
   onKey.current = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(/** @type {HTMLElement} */ (e.target)?.tagName ?? '') || (e.key.length === 1 && !singleKeys())) return;
     const k = e.key;
-    const run = k === 'ArrowRight' || k === 'd' ? () => act('read') : k === 'k' ? () => act('keep') : k === 'ArrowDown' || k === 's' ? () => act('skip')
+    const run = k === 'ArrowRight' || k === 'd' ? () => act('read') : k === 'k' ? () => act('keep') : k === 'ArrowDown' || k === 's' ? () => act('skip') : k === 'q' && media ? () => act('queue')
       : k === 'o' || (k === 'Enter' && !(/** @type {HTMLElement} */ (e.target)?.closest?.('button'))) ? open : k === 'z' || k === 'u' ? undo : null;
     if (!run) return;
     e.preventDefault();
@@ -182,15 +192,17 @@ function Pile({ section }) {
   return (
     <dialog ref={ref} class="fr-sheet fr-pile" aria-labelledby="fr-pile-title" onClose={close} onCancel={close}>
       <div class="fr-sheet__head">
-        <h2 class="fr-sheet__title" id="fr-pile-title">{t('frame.pile.title', { section: t(`frame.section.${section}`) })}</h2>
+        <h2 class="fr-sheet__title" id="fr-pile-title">{media ? t(`frame.pile.sortTitle.${section}`) : t('frame.pile.title', { section: t(`frame.section.${section}`) })}</h2>
         <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
       </div>
       <div class="fr-sheet__body">
-        {view === 'empty' && <p class="fr-sheet__lead" role="status">{t('frame.pile.empty')}</p>}
+        {view === 'empty' && <p class="fr-sheet__lead" role="status">{media ? t('frame.pile.emptyMedia') : t('frame.pile.empty')}</p>}
         {view === 'done' && (
           <div role="status">
-            <p class="fr-sheet__lead">{t('frame.pile.done')}</p>
-            <p>{t('frame.pile.summary', { read: count('read') + beyond.current, kept: count('keep'), skipped: count('skip') })}</p>
+            <p class="fr-sheet__lead">{media ? t('frame.pile.caughtUp') : t('frame.pile.done')}</p>
+            <p>{media
+              ? t(`frame.pile.summary.${section}`, { queued: count('queue'), read: count('read') + beyond.current, kept: count('keep'), skipped: count('skip') })
+              : t('frame.pile.summary', { read: count('read') + beyond.current, kept: count('keep'), skipped: count('skip') })}</p>
             <div class="fr-toolbar">
               <button type="button" class="fr-btn fr-btn--primary" onClick={close}>{t('frame.pile.close')}</button>
               {steps.length > 0 && <button type="button" class="fr-btn fr-btn--quiet" onClick={undo}>{t('frame.pile.undo')}</button>}
@@ -216,6 +228,7 @@ function Pile({ section }) {
               </article>
             )}
             <div class="fr-pile__acts">
+              {media && <button type="button" class="fr-btn" onClick={() => act('queue')}><Icon name="rows" />{t('frame.pile.queue')}</button>}
               <button type="button" class="fr-btn" onClick={() => act('keep')}><Icon name="saved" />{t('frame.pile.keep')}</button>
               <button type="button" class="fr-btn" onClick={() => act('skip')}><Icon name="down" />{t('frame.pile.skip')}</button>
               <button type="button" class="fr-btn fr-btn--primary" onClick={() => act('read')}><Icon name="check" />{t(`frame.pile.read.${section}`)}</button>
@@ -225,7 +238,7 @@ function Pile({ section }) {
               <button type="button" class="fr-btn fr-btn--quiet" disabled={!steps.length} onClick={undo}>{t('frame.pile.undo')}</button>
               <button type="button" class="fr-btn fr-btn--quiet" onClick={rest}>{t('frame.pile.rest', { n: left })}</button>
             </div>
-            <p class="fr-hint">{t('frame.pile.keys')}</p>
+            <p class="fr-hint">{media ? t(`frame.pile.keys.${section}`) : t('frame.pile.keys')}</p>
           </>
         )}
       </div>

@@ -50,6 +50,7 @@ const SITE = {
   '/__feed.xml': () => rss('Field Notes', Array.from({ length: site.items }, (_, i) => `<item><guid>fn-${i}</guid><title>Field note ${i + 1}</title><link>http://example.org/${i}</link><pubDate>${new Date(Date.now() - i * 3600_000).toUTCString()}</pubDate><description>&lt;p&gt;Note ${i + 1}&lt;/p&gt;</description></item>`).join('')),
   '/__pod.xml': () => rss('The Quiet Hour', '<item><guid>q1</guid><title>Episode one</title><enclosure url="http://example.org/e1.mp3" type="audio/mpeg" length="1000"/></item>'),
   '/__other.xml': () => rss('Plain Words', '<item><guid>p1</guid><title>On short sentences</title></item>'),
+  '/__pod-quiet.xml': () => rss('Slow Radio', ''),
 };
 
 function serveDist() {
@@ -1088,6 +1089,46 @@ test('Clear the pile: a big unread pile one at a time; read, keep for later, ski
   await page.waitForSelector('dialog.fr-pile[open]', { state: 'detached' });
   // Under 20 unread, it isn't offered.
   assert.equal(await page.locator('.fr-head button', { hasText: 'Clear the pile' }).count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Sort the new ones on Podcasts: whenever there are new episodes; Up next (and Q) queues one and takes it out of the pile, Undo takes it out of Up next; ends All caught up with what was done', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Slow Radio', address: served.origin + '/__pod-quiet.xml', format: 'RSS', now: NOW });
+  const ep = (/** @type {string} */ id, /** @type {string} */ title, /** @type {number} */ ago) => store.storeFetched({ key: show.key, section: 'Podcasts' },
+    { externalId: id, title, publishedAt: Date.now() - ago * 60_000, details: { AudioURL: `http://example.org/${id}.mp3`, AudioType: 'audio/mpeg', DurationSeconds: 1800 } }, NOW);
+  const eps = await Promise.all([ep('s1', 'Rain on a tin roof', 10), ep('s2', 'A night train', 20), ep('s3', 'Harbor at dawn', 30), ep('s4', 'Old radio plays', 40)]);
+  // Already in Up next: sorted, so not in the pile.
+  await lib('change', [...show.changes, ...eps.map((e) => e.change), ...store.queue(eps[3].key, 'a0', NOW)]);
+  await page.locator('.fr-head button', { hasText: 'Sort the new ones' }).click();
+  const sheet = page.locator('dialog.fr-pile');
+  await sheet.locator('h2:text-is("Sort new episodes")').waitFor();
+  await sheet.locator('.fr-pile__count:text-is("1 of 3")').waitFor();
+  await sheet.locator('.fr-pile__title:text-is("Rain on a tin roof")').waitFor();
+  // Up next: queued at the end, still new.
+  await sheet.locator('.fr-pile__acts button', { hasText: 'Up next' }).click();
+  await sheet.locator('.fr-pile__title:text-is("A night train")').waitFor();
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('upnext.list')).map((/** @type {any} */ x) => x.key).join() === k, [eps[3].key, eps[0].key].join());
+  // Undo takes it out of Up next again.
+  await sheet.locator('.fr-pile__more button', { hasText: 'Undo' }).click();
+  await sheet.locator('.fr-pile__title:text-is("Rain on a tin roof")').waitFor();
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('upnext.list')).map((/** @type {any} */ x) => x.key).join() === k, eps[3].key);
+  // Q for Up next, then Played and Skip.
+  await page.keyboard.press('q');
+  await sheet.locator('.fr-pile__title:text-is("A night train")').waitFor();
+  await sheet.locator('.fr-pile__acts button', { hasText: 'Played' }).click();
+  await sheet.locator('.fr-pile__title:text-is("Harbor at dawn")').waitFor();
+  await sheet.locator('.fr-pile__acts button', { hasText: 'Skip' }).click();
+  await sheet.locator('.fr-sheet__lead:text-is("All caught up.")').waitFor();
+  await sheet.locator('p:text-is("Up next 1, played 1, kept 0 for later, skipped 1.")').waitFor();
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('upnext.list')).map((/** @type {any} */ x) => x.key).join() === k, [eps[3].key, eps[0].key].join());
+  await sheet.locator('button', { hasText: 'Done' }).click();
+  // Opened again: only what was skipped.
+  await page.locator('.fr-head button', { hasText: 'Sort the new ones' }).click();
+  await sheet.locator('.fr-pile__count:text-is("1 of 1")').waitFor();
+  await sheet.locator('.fr-pile__title:text-is("Harbor at dawn")').waitFor();
   assert.deepEqual(errors, []);
   await context.close();
 });

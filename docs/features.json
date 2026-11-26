@@ -268,7 +268,7 @@
   {
     "id": "0.6.8",
     "name": "Clear the pile",
-    "description": "Past 20 unread in Articles, Forums, Social, Podcasts or Videos, Clear the pile goes through them one at a time, newest or oldest first: read, keep for later (a favorite, in Saved), skip, open, undo, or mark the rest read; keys, and a swipe on a touch screen",
+    "description": "Past 20 unread in Articles, Forums or Social, Clear the pile goes through them one at a time, newest or oldest first: read, keep for later (a favorite, in Saved), skip, open, undo, or mark the rest read; keys, and a swipe on a touch screen. In Podcasts and Videos it's Sort the new ones, offered whenever there's something new, with Up next (Q) as well: what's in Up next is out of the pile, and it ends All caught up",
     "release": "v1",
     "group": false
   },

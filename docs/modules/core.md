@@ -109,7 +109,10 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   five content sections' lists, with each row's menu (docs/r22-plan.md).
 - An empty table shows the section's Add and a line on what the section is for (0.6.7).
 - Past 20 unread, a content section offers Clear the pile: one at a time, read, keep for
-  later, skip, open, undo or mark the rest read, by button, key or swipe (0.6.8).
+  later, skip, open, undo or mark the rest read, by button, key or swipe (0.6.8). Podcasts
+  and Videos offer it as Sort the new ones whenever there's something new, with Up next
+  (Q) as well; what's in Up next is out of the pile, and it ends All caught up (the module
+  research, Feed: media top idea 2, as Castro's and Unwatched's inbox).
 
 ### 0.7 Add (R2)
 
