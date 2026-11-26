@@ -6989,6 +6989,17 @@ test('Movies and shows: a show found as you type and followed from where you are
   assert.equal(await page.locator('.fr-watch-season[open] .fr-watch-ep__title').nth(1).innerText(), 'Episode 2');
   await page.locator('.fr-watch-next button', { hasText: 'Watched' }).click();
   await page.waitForSelector('.fr-watch-next:has-text("S2 E2 · Salt")');
+  // Paused (Library quick win 4): out of Next to watch, still followed; then resumed.
+  const showUrl = await page.evaluate(() => location.pathname);
+  await page.locator('.fr-toolbar button', { hasText: 'Pause' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Paused The Lighthouse Keepers")');
+  await go('/videos/watch/next');
+  await page.waitForSelector('.fr-watch-views');
+  await page.waitForSelector('.fr-empty .fr-empty__title:text-is("All caught up")');
+  assert.equal(await page.locator('.fr-watch > .fr-watch-list .fr-watch-row:has-text("The Lighthouse Keepers")').count(), 0);
+  await go(showUrl);
+  await page.locator('.fr-toolbar button[aria-pressed="true"]', { hasText: 'Resume' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Resumed The Lighthouse Keepers")');
   // Movies and shows: Next to watch, and Coming soon.
   await go('/videos/watch/next');
   await page.waitForSelector('.fr-watch-row:has-text("The Lighthouse Keepers"):has-text("S2 E2")');

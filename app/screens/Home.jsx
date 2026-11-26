@@ -193,7 +193,8 @@ function UpNext() {
 
 /** Next to watch (R13): each show's next episode, Watched to tick it; then movies from your watchlist that are out. */
 function NextWatch() {
-  const shows = /** @type {any[]} */ (useQuery('screen.shows').result.value ?? []).filter((x) => x.nextKey);
+  // A paused show (the module research, Library quick win 4) waits out of it.
+  const shows = /** @type {any[]} */ (useQuery('screen.shows').result.value ?? []).filter((x) => x.nextKey && x.status !== 'Paused');
   const now = Date.now();
   const list = /** @type {any[]} */ (useQuery('screen.titles', { which: 'watchlist' }).result.value ?? []).filter((x) => !x.readAt && !(x.releaseAt > now)).slice(0, 2);
   if (!shows.length && !list.length) return <p class="fr-wempty">{t('frame.home.nextwatch.empty')}</p>;

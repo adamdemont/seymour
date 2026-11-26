@@ -2149,6 +2149,13 @@
     "group": true
   },
   {
+    "id": "11.16",
+    "name": "Pause a show",
+    "description": "Pause on a show's page: out of Next to watch (on Home too) and no new episodes looked for, still followed with everything you watched; Paused on its card; Resume, both with Undo",
+    "release": "v1",
+    "group": true
+  },
+  {
     "id": "11.13",
     "name": "Better titles and thumbnails",
     "description": "DeArrow's crowd-sourced titles and thumbnails for YouTube videos in place of clickbait, opt-in (Settings, Sections, Videos), asked through the relay by 4 characters of a scrambled video number; the original title stays on the video's page, and the original thumbnail comes back if DeArrow's won't load",

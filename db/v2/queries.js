@@ -2707,7 +2707,7 @@ export const QUERIES = {
         WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind = 'Episode'),
       per AS (SELECT SourceID, sum(ReadAt IS NULL) AS left, count(*) AS episodes, max(ReadAt) AS lastWatchedAt FROM eps GROUP BY SourceID),
       nxt AS (SELECT SourceID, ID FROM (SELECT SourceID, ID, row_number() OVER (PARTITION BY SourceID ORDER BY PublishedAt, ID) AS r FROM eps WHERE ReadAt IS NULL) WHERE r = 1)
-      SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview,
+      SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.Status AS status,
         coalesce(per.left, 0) AS left, coalesce(per.episodes, 0) AS episodes, per.lastWatchedAt AS lastWatchedAt,
         n.Key AS nextKey, n.Title AS nextTitle, v.VideoID AS nextVideoId, v.DurationSeconds AS nextDuration, n.PublishedAt AS nextAiredAt
       FROM Sources s LEFT JOIN per ON per.SourceID = s.ID LEFT JOIN nxt ON nxt.SourceID = s.ID
@@ -2721,7 +2721,7 @@ export const QUERIES = {
   // One show you follow, by its source's key.
   'screen.show': {
     sql: `SELECT s.Key AS key, s.Name AS name, s.ImageURL AS imageUrl, s.PlatformID AS platformId, s.Description AS overview, s.TrashedAt AS trashedAt,
-        s.CategoryID AS categoryId FROM Sources s WHERE s.Key = ?1 AND s.Platform = 'TMDB'`,
+        s.CategoryID AS categoryId, s.Status AS status FROM Sources s WHERE s.Key = ?1 AND s.Platform = 'TMDB'`,
     tables: ['Sources'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
