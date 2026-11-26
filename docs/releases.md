@@ -25,6 +25,7 @@ done, then here.
 - **Save for Letterboxd**, in Movies and shows' Add: your watched films with the day and
   your rating, as the file Letterboxd imports.
 - **Watched again**, on a watched movie's page: counts a rewatch on its day.
+- **Pause** a show: out of Next to watch without unfollowing; Resume brings it back.
 
 ## Bills and renewals (November 26, 2026)
 

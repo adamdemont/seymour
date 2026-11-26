@@ -139,7 +139,8 @@ export function WatchScreen() {
   const watched = /** @type {any[]} */ (useQuery('screen.watched', { limit: 100 }).result.value ?? []);
   const rateWords = useWords('rate');
   useShowsKnown(shows);
-  const next = shows.filter((s) => s.nextKey);
+  // A paused show is out of Next to watch, still followed (the module research, Library quick win 4).
+  const next = shows.filter((s) => s.nextKey && s.status !== 'Paused');
   const go = (/** @type {string} */ v) => { setPref('watch.view', v); navigate(`/videos/watch/${v}`, { replace: true }); };
   const counts = /** @type {Record<string, number>} */ ({ next: next.length, watchlist: list.length, coming: coming.length });
   const add = () => { addOpen.value = { section: 'videos', mode: 'movie' }; };
@@ -203,7 +204,7 @@ export function WatchScreen() {
         : <Empty title={t('frame.watch.watchedEmpty')} text="" />)}
       {!empty && view === 'all' && (
         <ul class="fr-watch-grid">
-          {shows.map((x) => <Card key={x.key} x={x} path={showPath(x.key)} sub={x.nextKey ? t('frame.watch.nextIs', { code: codeOf(seasonAndNumber(x.nextVideoId)) }) : t('frame.watch.caughtUp')} />)}
+          {shows.map((x) => <Card key={x.key} x={x} path={showPath(x.key)} sub={x.status === 'Paused' ? t('frame.watch.pausedShort') : x.nextKey ? t('frame.watch.nextIs', { code: codeOf(seasonAndNumber(x.nextVideoId)) }) : t('frame.watch.caughtUp')} />)}
           {all.map((x) => <Card key={x.key} x={x} path={titlePath(x.key)} sub={x.readAt ? t('frame.watch.watchedWhen', { when: when(x.readAt) }) : x.favoritedAt ? t('frame.watch.onList') : t(`frame.watch.kind.${x.kind}`)} />)}
         </ul>
       )}
@@ -289,6 +290,11 @@ export function ShowScreen() {
             <button type="button" class="fr-btn" aria-pressed="true" onClick={unfollow}><Icon name="check" />{t('frame.watch.following')}</button>
             <button type="button" class="fr-btn fr-btn--quiet" onClick={write}><Icon name="journal" />{t('frame.journal.writeAbout')}</button>
             <button type="button" class="fr-btn fr-btn--quiet" onClick={() => checkShow(show, { fresh: true })}>{t('frame.watch.checkNow')}</button>
+            <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={show.status === 'Paused'} onClick={() => {
+              const paused = show.status === 'Paused';
+              library.change(store.sourceStatus(show.key, paused ? 'Following' : 'Paused'));
+              say(paused ? t('frame.watch.resumed', { name: show.name }) : t('frame.watch.pausedSaid', { name: show.name }), () => library.change(store.sourceStatus(show.key, paused ? 'Paused' : 'Following')), t('frame.undo'));
+            }}>{show.status === 'Paused' ? t('frame.watch.resume') : t('frame.watch.pause')}</button>
           </div>
         </div>
       </div>

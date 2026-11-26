@@ -51,6 +51,8 @@ default (11.2.1). Filters with hide Shorts on by default (11.2.2).
   its day, in `ItemViewings`, taken off with Undo, counted in Watched. Save for
   Letterboxd, beside bringing a history in, writes your watched films with their days and
   ratings as Letterboxd's import file (core/watch-import.js letterboxdCsv).
+- **Pause a show** (11.16): out of Next to watch and not looked at for new episodes
+  (its source Paused), still followed; Resume (the module research, Library quick win 4).
 
 ## Add
 
