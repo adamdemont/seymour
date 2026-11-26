@@ -428,8 +428,9 @@ export const QUERIES = {
         UNION ALL SELECT 'JournalEntries', Key, coalesce(Title, EntryDate), NULL, TrashedAt, 0 FROM JournalEntries WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'Moments', Key, substr(coalesce(Note, Quote, ''), 1, 120), NULL, TrashedAt, 0 FROM Moments WHERE TrashedAt IS NOT NULL
         UNION ALL SELECT 'People', Key, Name, NULL, TrashedAt, 0 FROM People WHERE TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Goals', Key, Name, NULL, TrashedAt, 0 FROM Goals WHERE TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
-    tables: ['Sources', 'Items', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Moments', 'People'],
+    tables: ['Sources', 'Items', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Moments', 'People', 'Goals'],
     bind: () => [],
     shape: 'rows',
   },
@@ -465,12 +466,13 @@ export const QUERIES = {
         UNION ALL SELECT 5, 'SavedViews', Key FROM SavedViews WHERE TrashedAt < ?1
         UNION ALL SELECT 6, 'MutedWords', Key FROM MutedWords WHERE TrashedAt < ?1
         UNION ALL SELECT 7, 'Projects', Key FROM Projects WHERE TrashedAt < ?1
-        UNION ALL SELECT 8, 'People', Key FROM People WHERE TrashedAt < ?1
-        UNION ALL SELECT 9, 'Sources', Key FROM Sources WHERE TrashedAt < ?1
-        UNION ALL SELECT 10, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
-        UNION ALL SELECT 11, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Goals', Key FROM Goals WHERE TrashedAt < ?1
+        UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
+        UNION ALL SELECT 10, 'Sources', Key FROM Sources WHERE TrashedAt < ?1
+        UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
+        UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Sources', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2011,12 +2013,47 @@ export const QUERIES = {
     bind: (p) => [p.today ?? 0, p.archived ? 1 : 0, p.q?.trim() || null],
     shape: 'rows',
   },
+  // Goals (4.6; added November 26), at the top of Projects: each with its projects and
+  // its progress, counted as a project's is (top-level tasks, Done or Dropped of all),
+  // across its projects and the projects inside them, each counted once. Done goals only
+  // with archived projects shown.
+  'goals.list': {
+    sql: `WITH linked AS (
+        SELECT pg.GoalID AS gid, p.ID AS pid FROM ProjectGoals pg JOIN Projects p ON p.ID = pg.ProjectID AND p.TrashedAt IS NULL WHERE pg.GoalID IS NOT NULL
+      ), covered AS (
+        SELECT gid, pid FROM linked
+        UNION SELECT l.gid, o.ProjectID FROM linked l JOIN ProjectOptions o ON o.ParentID = l.pid JOIN Projects k ON k.ID = o.ProjectID AND k.TrashedAt IS NULL
+      ), counts AS (
+        SELECT c.gid, count(t.ID) AS total, coalesce(sum(t.Status IN ('Done', 'Dropped')), 0) AS done,
+          coalesce(sum(t.Status NOT IN ('Done', 'Dropped') AND t.DueAt < ?1), 0) AS overdue, max(t.CompletedAt) AS lastDone
+        FROM covered c JOIN Tasks t ON t.ProjectID = c.pid AND t.TrashedAt IS NULL AND t.ParentTaskID IS NULL GROUP BY c.gid
+      )
+      SELECT g.Key AS key, g.Name AS name, g.Why AS why, g.Area AS area, g.DueAt AS dueAt, g.Status AS status, g.Position AS position,
+        coalesce(n.total, 0) AS total, coalesce(n.done, 0) AS done, coalesce(n.total, 0) - coalesce(n.done, 0) AS open, coalesce(n.overdue, 0) AS overdue, n.lastDone AS lastDone,
+        (SELECT json_group_array(json_object('key', x.Key, 'name', x.Name, 'status', x.Status, 'color', x.Color)) FROM (
+          SELECT p.Key, p.Name, p.Status, p.Color FROM linked l JOIN Projects p ON p.ID = l.pid WHERE l.gid = g.ID ORDER BY p.Position = '', p.Position, p.Name COLLATE NOCASE) x) AS projects
+      FROM Goals g LEFT JOIN counts n ON n.gid = g.ID
+      WHERE g.TrashedAt IS NULL AND (?2 = 1 OR g.Status <> 'Done')
+      ORDER BY g.Status = 'Done', g.Status = 'Paused', g.Position = '', g.Position, g.DueAt IS NULL, g.DueAt, g.Name COLLATE NOCASE`,
+    tables: ['Goals', 'ProjectGoals', 'Projects', 'ProjectOptions', 'Tasks'],
+    bind: (p) => [p.today ?? 0, p.done ? 1 : 0],
+    shape: 'rows',
+  },
+  // The goals a project can be put under, on its page.
+  'goals.options': {
+    sql: `SELECT Key AS key, Name AS name, Status AS status FROM Goals WHERE TrashedAt IS NULL ORDER BY Status = 'Done', Name COLLATE NOCASE`,
+    tables: ['Goals'],
+    bind: () => [],
+    shape: 'rows',
+  },
   // One project, for its page.
   'projects.item': {
     sql: `SELECT p.Key AS key, p.Name AS name, p.Area AS area, p.Notes AS notes, p.Status AS status, p.DueAt AS dueAt, p.Color AS color, p.ProjectSections AS sections,
-        p.TrashedAt AS trashedAt, p.CreatedAt AS createdAt, o.ProjectID IS NOT NULL AS hasOptions, o.Defaults AS defaults, par.Key AS parentKey, par.Name AS parentName
-      FROM Projects p LEFT JOIN ProjectOptions o ON o.ProjectID = p.ID LEFT JOIN Projects par ON par.ID = o.ParentID AND par.TrashedAt IS NULL WHERE p.Key = ?`,
-    tables: ['Projects', 'ProjectOptions'],
+        p.TrashedAt AS trashedAt, p.CreatedAt AS createdAt, o.ProjectID IS NOT NULL AS hasOptions, o.Defaults AS defaults, par.Key AS parentKey, par.Name AS parentName,
+        pg.ProjectID IS NOT NULL AS hasGoal, gl.Key AS goalKey, gl.Name AS goalName
+      FROM Projects p LEFT JOIN ProjectOptions o ON o.ProjectID = p.ID LEFT JOIN Projects par ON par.ID = o.ParentID AND par.TrashedAt IS NULL
+        LEFT JOIN ProjectGoals pg ON pg.ProjectID = p.ID LEFT JOIN Goals gl ON gl.ID = pg.GoalID AND gl.TrashedAt IS NULL WHERE p.Key = ?`,
+    tables: ['Projects', 'ProjectOptions', 'ProjectGoals', 'Goals'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },

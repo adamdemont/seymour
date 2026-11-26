@@ -824,6 +824,24 @@ button.fr-link { min-height: 24px; }
 .fr-projects-table tr.is-inner .fr-table__title { padding-inline-start: 26px; }
 .fr-project-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .fr-project-card { border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: var(--radius-lg); padding: 10px 12px; display: grid; gap: 4px; }
+/* Goals (4.6), at the top of Projects: each a card with its progress and its projects. */
+.fr-goals { display: grid; gap: 8px; margin: 0 0 16px; }
+.fr-goals__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fr-goals__do { display: inline-flex; align-items: center; gap: 8px; }
+.fr-goal-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.fr-goal-card { border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: var(--radius-lg); padding: 10px 12px; display: grid; gap: 6px; align-content: start; background: var(--surface); }
+.fr-goal-card.is-paused, .fr-goal-card.is-done { border-left-color: var(--rule-strong); }
+.fr-goal-card.is-done .fr-goal-card__name { color: var(--ink-2); }
+.fr-goal-card.is-editing { padding: 0; border: 0; background: none; }
+.fr-goal-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fr-goal-card__name { margin: 0; font-size: 1rem; font-weight: 600; }
+.fr-goal-card__why { margin: 0; color: var(--ink-2); font-style: italic; }
+.fr-goal-card__projects { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.fr-goal-card__projects li { display: inline-flex; align-items: center; gap: 4px; }
+.fr-goal-card__do { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fr-goal-card__do .fr-iconbtn:last-child { margin-left: auto; }
+.fr-goal-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 12px; background: var(--surface); }
+.fr-goal-form__do { grid-column: 1 / -1; display: flex; gap: 8px; }
 .fr-project-card__name { font-weight: 600; color: var(--ink); text-decoration: none; }
 .fr-health-overdue { color: var(--warn); border-color: var(--warn); }
 .fr-health-risk { color: var(--warn); }

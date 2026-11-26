@@ -7,7 +7,7 @@
 // per table, which the library worker sends to the other devices as deletes or sets.
 
 /** Tables with a Trash, children before what they belong to, so links are cleared first. */
-const EMPTY_ORDER = ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'];
+const EMPTY_ORDER = ['JournalEntries', 'Moments', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Sources', 'Tags', 'Categories'];
 
 /**
  * Deletes for good what was put in the Trash before `before` (now, to empty it at once;

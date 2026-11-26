@@ -719,6 +719,32 @@ CREATE TABLE IF NOT EXISTS ProjectOptions (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS ProjectOptionsParent ON ProjectOptions (ParentID) WHERE ParentID IS NOT NULL;
 
+-- A goal (4.6; the module research, Task Manager top idea 2, added November 26): what your
+-- projects add up to: its name, why, an area, by when, and Active, Paused or Done. Its
+-- progress is its projects' tasks done; nothing of its own is counted.
+CREATE TABLE IF NOT EXISTS Goals (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Why TEXT,                        -- yours: what it's for
+  Area TEXT,                       -- a grouping, as a project's (Home, Work...)
+  DueAt INTEGER,                   -- by when, if it has a when
+  Status TEXT NOT NULL DEFAULT 'Active', -- Active, Paused, Done
+  Position TEXT NOT NULL DEFAULT '',
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- The goal a project is under (4.6), one at most; kept beside Projects, as ProjectOptions
+-- is, since a table's columns are never added to.
+CREATE TABLE IF NOT EXISTS ProjectGoals (
+  ProjectID INTEGER PRIMARY KEY REFERENCES Projects (ID) ON DELETE CASCADE,
+  GoalID INTEGER REFERENCES Goals (ID) ON DELETE SET NULL,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS ProjectGoalsGoal ON ProjectGoals (GoalID) WHERE GoalID IS NOT NULL;
+
 -- A project's template (4.3): its tasks, each a day before or after the day it's used, with
 -- {placeholders} asked for when it's used ("Trip to {where}"). Added in R8.
 CREATE TABLE IF NOT EXISTS ProjectTemplates (

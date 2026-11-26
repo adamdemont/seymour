@@ -1,0 +1,43 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the screens that
+// show it rather than in the first download (app/words.js). Goals, at the top of Projects
+// (app/Goals.jsx), and a project's goal on its page.
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.goals.title': 'Goals',
+  'frame.goals.add': 'Add a goal',
+  'frame.goals.none': 'What are your projects for? Add a goal, then put projects under it to see how far along it is.',
+  'frame.goals.name': 'Goal',
+  'frame.goals.namePlaceholder': 'Run a half marathon',
+  'frame.goals.why': 'Why it matters',
+  'frame.goals.whyPlaceholder': 'So you remember on the hard days',
+  'frame.goals.dueAt': 'By when',
+  'frame.goals.area': 'Area',
+  'frame.goals.status': 'Status',
+  'frame.goals.status.Active': 'Active',
+  'frame.goals.status.Paused': 'Paused',
+  'frame.goals.status.Done': 'Done',
+  'frame.goals.save': 'Save',
+  'frame.goals.cancel': 'Cancel',
+  'frame.goals.editOne': 'Change {name}',
+  'frame.goals.edit': 'Edit',
+  'frame.goals.markDone': 'Mark done',
+  'frame.goals.reopen': 'Reopen',
+  'frame.goals.delete': 'Delete {name}',
+  'frame.goals.added': 'Added the goal {name}',
+  'frame.goals.doneSaid': 'Done: {name}. Well done.',
+  'frame.goals.deleted': 'Moved the goal {name} to the Trash. Its projects stay.',
+  'frame.goals.by': 'by {when}',
+  'frame.goals.doneToo': { one: '{n} done', other: '{n} done' },
+  'frame.goals.projectsN': { one: '{n} project', other: '{n} projects' },
+  'frame.goals.noProjects': 'No projects under it yet.',
+  'frame.goals.allDone': 'Everything under it is done.',
+  'frame.goals.putProject': 'Put a project under {name}',
+  'frame.goals.putShort': 'Put a project under it',
+  'frame.goals.putSaid': '{project} is under {goal} now',
+  'frame.goals.takeOut': 'Take {name} out of this goal',
+  'frame.goals.tookOut': 'Took {project} out of {goal}',
+  'frame.goals.label': 'Goal',
+  'frame.goals.noGoal': 'No goal',
+  'frame.goals.help': 'What this project is for. Its tasks count toward the goal, on Projects.',
+};
