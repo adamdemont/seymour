@@ -6901,6 +6901,23 @@ test('Movies and shows: a show found as you type and followed from where you are
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === day && d.getHours() === 12;
   })), threeAgo);
   assert.equal(await onDay.inputValue(), threeAgo);
+  // Your rating (11.14): a star whole, the same star again half, then none; arrows by half.
+  const stars = page.locator('.fr-stars');
+  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
+  assert.equal(await stars.locator('button[aria-pressed="true"]').count(), 4);
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("3½ stars")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').press('ArrowRight');
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => w.title === 'Quiet Water' && w.stars === 10)));
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
   // A person: their movies and shows, those here marked.
   await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
   await page.waitForSelector('h1:has-text("Mae Okafor")');

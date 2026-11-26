@@ -599,6 +599,15 @@ END;
 
 -------------------------------------------------------------------------------- Lists and rules
 
+-- Your rating of a movie or special (11.14; the module research, Library top idea 11, added
+-- November 26): half stars, so 1 to 10 (7 is three and a half), as Letterboxd and IMDb
+-- give them. Kept beside Items, as UpNext is.
+CREATE TABLE IF NOT EXISTS ItemRatings (
+  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  Stars INTEGER CHECK (Stars BETWEEN 1 AND 10), -- half stars; none = cleared
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
 -- The one queue the player plays from; each section's queue view is a slice of it (0.8).
 CREATE TABLE IF NOT EXISTS UpNext (
   ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,

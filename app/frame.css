@@ -1069,6 +1069,15 @@ button.fr-link { min-height: 24px; }
 .fr-mood.is-5, .fr-checkin__level.is-5 { --mood: #56b15a; }
 .fr-jday__head .fr-mood { margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-full); font-weight: 600; font-size: 0.75rem; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--mood) 28%, var(--surface)); vertical-align: middle; }
 .fr-jcal__day.fr-mood { background: color-mix(in srgb, var(--mood) 30%, var(--surface)); color: var(--ink); border-color: color-mix(in srgb, var(--mood) 60%, var(--surface)); }
+/* Your rating (11.14): five stars, by half. */
+.fr-stars { display: inline-flex; align-items: center; gap: 2px; }
+.fr-stars > .fr-muted { margin-right: 6px; }
+.fr-star { width: 32px; height: 32px; display: inline-grid; place-items: center; font-size: 1.35rem; line-height: 1; color: var(--rule-strong); border-radius: var(--radius-sm); }
+.fr-star:hover, .fr-star:focus-visible { color: var(--ink-2); }
+.fr-star.is-full { color: #d4a72c; }
+.fr-star.is-half { background: linear-gradient(90deg, #d4a72c 50%, var(--rule-strong) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fr-stars__words { margin-left: 6px; color: var(--ink-2); font-size: 0.85rem; }
+.fr-stars__marks { color: #d4a72c; letter-spacing: 1px; }
 .fr-amount { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .fr-amount .fr-amount__box { width: 8em; flex: 0 0 auto; }
 .fr-task__amount { margin-left: 6px; vertical-align: middle; }

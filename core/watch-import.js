@@ -10,7 +10,8 @@ import { readCsv } from './task-io.js';
  * One title to bring in. tmdb or imdb when the app knew them, else found by name and year.
  * A show from Trakt carries the episodes you watched.
  * @typedef {{ kind: 'movie' | 'show', special?: boolean, title: string, year: number | null, tmdb: number | null, imdb: string | null,
- *   watchedAt: number | null, watchlist: boolean, episodes?: { season: number, episode: number, at: number | null }[] }} Title
+ *   watchedAt: number | null, watchlist: boolean, rating?: number | null, episodes?: { season: number, episode: number, at: number | null }[] }} Title
+ * rating: yours, in half stars from 1 to 10 (Letterboxd's 0.5 to 5 doubled; IMDb's and Trakt's 1 to 10 as they are).
  */
 
 /** @typedef {{ app: 'letterboxd' | 'imdb' | 'trakt', titles: Title[], skipped: number }} Found */
@@ -33,6 +34,8 @@ function timeOf(s) {
 }
 
 const yearOf = (/** @type {any} */ y) => { const n = Number(String(y ?? '').slice(0, 4)); return n > 1800 && n < 3000 ? n : null; };
+/** A rating out of `top`, as half stars 1 to 10; null when there's none. @param {any} v @param {number} top */
+const ratingOf = (v, top) => { const n = Number(String(v ?? '').trim()); if (!String(v ?? '').trim() || !Number.isFinite(n) || n <= 0) return null; const h = Math.round((n / top) * 10); return h >= 1 && h <= 10 ? h : null; };
 
 /** The same title once: by its ids, else its name and year; watched and watchlist joined, the latest watch kept. @param {Title[]} list */
 function merged(list) {
@@ -46,6 +49,8 @@ function merged(list) {
     if (x.episodes) was.episodes = [...(was.episodes ?? []), ...x.episodes];
     was.tmdb ??= x.tmdb;
     was.imdb ??= x.imdb;
+    // The rating read last wins: Letterboxd's ratings.csv is read after its diary.
+    if (x.rating != null) was.rating = x.rating;
   }
   for (const x of by.values()) {
     // On the watchlist and watched: watched wins, as the apps themselves do.
@@ -62,14 +67,15 @@ function merged(list) {
 /** Letterboxd: watched.csv, diary.csv (its Watched Date), ratings.csv, watchlist.csv. @param {{ name: string, text: string }[]} files */
 function letterboxd(files) {
   /** @type {Title[]} */ const out = [];
-  for (const f of files) {
-    const base = f.name.split('/').pop()?.toLowerCase() ?? '';
-    if (!['watched.csv', 'diary.csv', 'ratings.csv', 'watchlist.csv'].includes(base)) continue;
+  // Ratings last, so a rating changed since the diary entry is the one kept.
+  const order = ['watchlist.csv', 'watched.csv', 'diary.csv', 'ratings.csv'];
+  const base = (/** @type {{ name: string }} */ f) => f.name.split('/').pop()?.toLowerCase() ?? '';
+  for (const f of files.filter((x) => order.includes(base(x))).sort((a, b) => order.indexOf(base(a)) - order.indexOf(base(b)))) {
     for (const r of rows(f.text)) {
       if (!r.Name) continue;
-      const listed = base === 'watchlist.csv';
+      const listed = base(f) === 'watchlist.csv';
       out.push({ kind: 'movie', title: r.Name, year: yearOf(r.Year), tmdb: null, imdb: null, watchlist: listed,
-        watchedAt: listed ? null : timeOf(r['Watched Date'] || r.Date) });
+        watchedAt: listed ? null : timeOf(r['Watched Date'] || r.Date), rating: listed ? null : ratingOf(r.Rating, 5) });
     }
   }
   return out;
@@ -89,7 +95,7 @@ function imdb(files) {
       const movie = ['movie', 'tvmovie', 'tvspecial', 'video', 'short', ''].includes(type);
       if (!/^tt\d+$/.test(r.Const) || (!show && !movie)) { skipped += 1; continue; }
       out.push({ kind: show ? 'show' : 'movie', special: type === 'tvspecial', title: r.Title || r.Const, year: yearOf(r.Year), tmdb: null, imdb: r.Const,
-        watchlist, watchedAt: watchlist ? null : timeOf(r['Date Rated']) });
+        watchlist, watchedAt: watchlist ? null : timeOf(r['Date Rated']), rating: watchlist ? null : ratingOf(r['Your Rating'], 10) });
     }
   }
   return { titles: out, skipped };
@@ -109,7 +115,7 @@ function trakt(files) {
       if (!r || typeof r !== 'object') continue;
       if (r.movie?.title) {
         out.push({ kind: 'movie', title: r.movie.title, year: yearOf(r.movie.year), ...ids(r.movie), watchlist: listed,
-          watchedAt: listed ? null : timeOf(r.last_watched_at ?? r.watched_at) });
+          watchedAt: listed ? null : timeOf(r.last_watched_at ?? r.watched_at ?? r.rated_at), rating: listed ? null : ratingOf(r.rating, 10) });
       } else if (r.show?.title) {
         /** @type {{ season: number, episode: number, at: number | null }[]} */ const episodes = [];
         // watched-shows: seasons of episodes; history: one episode a row.

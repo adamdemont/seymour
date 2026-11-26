@@ -24,6 +24,8 @@ import { tmdbNumber, followShowFrom, addMovie, seasonAndNumber, checkShow } from
 import { today } from '../journal.js';
 import { codeOf, dayOf, comingWords, comingPath } from '@core/screen.js';
 import { syncOccasions } from '../occasions.js';
+import { Stars, starMarks, starsWords } from '../Stars.jsx';
+import { useWords } from '../words.js';
 
 const VIEWS = ['next', 'watchlist', 'coming', 'watched', 'all'];
 
@@ -135,6 +137,7 @@ export function WatchScreen() {
   const day = localDay();
   const coming = /** @type {any[]} */ (useQuery('screen.coming', { country: country(), today: day, now: Date.parse(day) }).result.value ?? []);
   const watched = /** @type {any[]} */ (useQuery('screen.watched', { limit: 100 }).result.value ?? []);
+  const rateWords = useWords('rate');
   useShowsKnown(shows);
   const next = shows.filter((s) => s.nextKey);
   const go = (/** @type {string} */ v) => { setPref('watch.view', v); navigate(`/videos/watch/${v}`, { replace: true }); };
@@ -188,7 +191,8 @@ export function WatchScreen() {
                   <Poster src={w.imageUrl} name={w.show ?? w.title} size="fr-poster--small" />
                   <span class="fr-watch-row__body">
                     <span class="fr-watch-row__title">{w.kind === 'Episode' ? w.show : w.title}</span>
-                    <span class="fr-rows__meta">{[w.kind === 'Episode' ? `${codeOf(seasonAndNumber(w.videoId))} · ${w.title}` : t(`frame.watch.kind.${w.kind}`), t('frame.watch.watchedWhen', { when: when(w.readAt) })].join(' · ')}</span>
+                    <span class="fr-rows__meta">{[w.kind === 'Episode' ? `${codeOf(seasonAndNumber(w.videoId))} · ${w.title}` : t(`frame.watch.kind.${w.kind}`), t('frame.watch.watchedWhen', { when: when(w.readAt) })].join(' · ')}
+                      {w.stars && rateWords ? <> · <span class="fr-stars__marks" aria-hidden="true">{starMarks(w.stars)}</span><span class="sy-visually-hidden">{starsWords(w.stars)}</span></> : null}</span>
                   </span>
                 </a>
               </li>
@@ -351,6 +355,7 @@ function TitleActions({ x }) {
         <Icon name="check" />{x.readAt ? t('frame.watch.watchedWhen', { when: dayAt(x.readAt) }) : t('frame.watch.watched')}
       </button>
       {x.readAt && <WatchedOn x={x} listed={listed} />}
+      {x.readAt && <Stars x={x} />}
       <WriteAboutButton item={{ key: x.key, title: x.title }} />
       <AddTaskButton item={{ key: x.key, title: x.title, section: 'videos', seconds: x.duration ?? null }} />
     </div>

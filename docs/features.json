@@ -2128,6 +2128,13 @@
     "group": true
   },
   {
+    "id": "11.14",
+    "name": "Your rating",
+    "description": "Five stars by half on a movie's or special's page once it's watched: a tap rates a star whole, the same star again half, again clears it; arrow keys go by half stars. Shown in Watched. A Letterboxd, IMDb or Trakt history brings its ratings (Letterboxd's ratings file over its diary), never over one you've given here. Syncs with your reading",
+    "release": "v1",
+    "group": true
+  },
+  {
     "id": "11.13",
     "name": "Better titles and thumbnails",
     "description": "DeArrow's crowd-sourced titles and thumbnails for YouTube videos in place of clickbait, opt-in (Settings, Sections, Videos), asked through the relay by 4 characters of a scrambled video number; the original title stays on the video's page, and the original thumbnail comes back if DeArrow's won't load",

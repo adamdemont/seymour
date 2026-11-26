@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Rate a movie (November 26, 2026)
+
+- **Your rating**, on a watched movie's or special's page: five stars, by half. Watched
+  shows them, and your Letterboxd, IMDb or Trakt history brings its ratings with it.
+
 ## Bills and renewals (November 26, 2026)
 
 - **An amount on a task**: type it in quick add ("Netflix $15.49 every month") or on the

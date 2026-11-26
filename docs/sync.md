@@ -417,7 +417,8 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
 - **Four switches, per device,** in Settings → Sync and devices, all on by default
   (sync/kinds.js says which change is which):
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
-    an episode or video (a change to Items that sets only those columns), and `UpNext`.
+    an episode or video (a change to Items that sets only those columns), `UpNext` and
+    `ItemRatings`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
     `TaskFavorites`, `TaskAmounts`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
     `ProjectGoals`.
