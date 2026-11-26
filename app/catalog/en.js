@@ -1327,7 +1327,7 @@ export default {
   'frame.home.health.Moved': 'Moved: its new address needs your OK.',
   'frame.home.look': 'Look',
   'frame.home.eventChanged': 'This event changed',
-  'frame.home.continue.empty': 'Nothing half-finished. Start an episode or a video and it waits here.',
+  'frame.home.continue.empty': 'Nothing half-finished. Start an episode, a video or a long article and it waits here.',
   'frame.home.leftInAll': '{time} left in all',
   'frame.home.left': '{time} left',
   'frame.home.aMinute': 'a minute',

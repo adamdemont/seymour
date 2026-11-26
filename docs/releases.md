@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Continue reading (November 26, 2026)
+
+- **Continue** on Home now has long articles you stopped partway through, with the time
+  left, beside episodes and videos.
+
 ## From your day (November 26, 2026)
 
 - **From your day** on a journal entry: what you read, heard or watched that day, the

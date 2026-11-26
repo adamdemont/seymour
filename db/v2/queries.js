@@ -1441,16 +1441,29 @@ export const QUERIES = {
     bind: (p) => [p.since ?? 0],
     shape: 'rows',
   },
-  // Continue (1.1.2): episodes and videos you're partway through, with the time left.
+  // Continue (1.1.2, 0.8.4): whatever you're partway through, with the time left. Episodes and
+  // videos by their seconds; articles of 300 words or more by how far you've read (tenths of a
+  // percent), their time from their words at ?1 a minute. An article counts as read when it's
+  // opened by default, so the ones read since ?2 that you stopped partway (3% to 95%) are
+  // asked for too, by when they were read; past 95% it's finished.
   'home.continue': {
-    sql: `SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
-        coalesce(e.DurationSeconds, v.DurationSeconds) AS duration, i.Progress AS progress
-      FROM Items i INDEXED BY ItemsInProgress LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-        LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID
-      WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND i.Section IN ('Podcasts', 'Videos') AND NOT i.InTrash AND i.Progress > 0 AND ${NOT_PRIVATE('i')}
-      ORDER BY coalesce(i.ProgressAt, 0) DESC LIMIT 8`,
-    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'Settings', 'Categories'],
-    bind: () => [],
+    sql: `SELECT key, section, title, sourceName, imageUrl, duration, progress FROM (
+      SELECT * FROM (SELECT i.Key AS key, lower(i.Section) AS section, i.Title AS title, s.Name AS sourceName, coalesce(b.ImageURL, s.ImageURL) AS imageUrl,
+          CASE WHEN i.Section = 'Articles' THEN a.WordCount * 60 / ?1 ELSE coalesce(e.DurationSeconds, v.DurationSeconds) END AS duration,
+          CASE WHEN i.Section = 'Articles' THEN a.WordCount * 60 / ?1 * i.Progress / 1000 ELSE i.Progress END AS progress, coalesce(i.ProgressAt, 0) AS at
+        FROM Items i INDEXED BY ItemsInProgress LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+          LEFT JOIN EpisodeDetails e ON e.ItemID = i.ID LEFT JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
+        WHERE i.Progress IS NOT NULL AND i.ReadAt IS NULL AND NOT i.InTrash AND i.Progress > 0 AND ${NOT_PRIVATE('i')}
+          AND (i.Section IN ('Podcasts', 'Videos') OR (i.Section = 'Articles' AND i.Progress < 950 AND a.WordCount >= 300))
+        ORDER BY at DESC LIMIT 8)
+      UNION ALL SELECT * FROM (SELECT i.Key, 'articles', i.Title, s.Name, coalesce(b.ImageURL, s.ImageURL),
+          a.WordCount * 60 / ?1, a.WordCount * 60 / ?1 * i.Progress / 1000, i.ProgressAt
+        FROM Items i INDEXED BY ItemsReadWhen JOIN ArticleDetails a ON a.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
+        WHERE i.ReadAt >= ?2 AND i.Section = 'Articles' AND i.Progress BETWEEN 30 AND 949 AND i.ProgressAt >= ?2 AND a.WordCount >= 300 AND NOT i.InTrash AND ${NOT_PRIVATE('i')}
+        ORDER BY i.ProgressAt DESC LIMIT 8))
+      ORDER BY at DESC LIMIT 8`,
+    tables: ['Items', 'Sources', 'ItemBodies', 'EpisodeDetails', 'VideoDetails', 'ArticleDetails', 'Settings', 'Categories'],
+    bind: (p) => [p.wpm ?? 230, p.since ?? 0],
     shape: 'rows',
   },
   // Newest (1.1.7): the latest from everything you follow but Events; ?1 a category, tag or

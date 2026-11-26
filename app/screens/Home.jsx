@@ -22,6 +22,7 @@ import { play, clock, current, playing, toggle, skip, next, time, length } from 
 import { today, entryTitle, entryPath, excerptOf } from '../journal.js';
 import { openEntryForm } from '../AddForms.jsx';
 import { days, dueWords, minutesWords, isDone, toggleDone, taskPath } from '../tasks.js';
+import { WORDS_A_MINUTE } from '../articles.js';
 import { codeOf, comingWords, comingPath, seasonAndNumber } from '@core/screen.js';
 import { dayOf as eventDay } from '../events.js';
 import { online } from '../app-shell.js';
@@ -127,7 +128,9 @@ function Attention() {
 }
 
 function Continue() {
-  const rows = /** @type {any[]} */ (useQuery('home.continue').result.value ?? []);
+  // From the start of a day, so the query's parameters hold still between renders.
+  const since = new Date().setHours(0, 0, 0, 0) - 14 * 86_400_000;
+  const rows = /** @type {any[]} */ (useQuery('home.continue', { wpm: WORDS_A_MINUTE, since }).result.value ?? []);
   if (!rows.length) return <p class="fr-wempty">{t('frame.home.continue.empty')}</p>;
   const total = rows.reduce((a, x) => a + leftOf(x.duration, x.progress), 0);
   return (
