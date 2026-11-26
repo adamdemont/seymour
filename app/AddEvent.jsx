@@ -1,6 +1,7 @@
 // Add, for Events: one event (modules/events.md, Add; 7.3). Paste an event's page, and
 // Seymour reads the event it describes for search engines; or a link to a calendar file
-// with one event; or open a calendar file you saved (a Facebook event's export is one).
+// with one event; or open a calendar file you saved (a Facebook event's export is one);
+// or type it in yourself (app/EventForm.jsx): a birthday, an appointment, plans.
 // A page that links its whole calendar offers to follow it too. Facebook and Eventbrite
 // don't share their events with other apps, and the sheet says so.
 
@@ -20,6 +21,7 @@ import { navigate } from './router.js';
 import { whenWords } from './events.js';
 import { eventPath } from './screens/Events.jsx';
 import { Icon } from './Icon.jsx';
+import { useEventForm } from './event-form-mount.js';
 
 /** @typedef {Parameters<typeof store.addEvent>[0]} NewEvent */
 
@@ -43,8 +45,20 @@ export function AddEvent({ onFollow, onClose }) {
   const [calendar, setCalendar] = useState(/** @type {{ url: string, feed: any, result: any } | null} */ (null));
   const [alsoFollow, setAlsoFollow] = useState(false);
   const [done, setDone] = useState(/** @type {{ keys: string[], first: NewEvent, followed: boolean } | null} */ (null));
+  const [typing, setTyping] = useState(false);
+  const EventForm = useEventForm(typing);
+  // One you typed in: kept like one from a link, with no link.
+  const addTyped = async (/** @type {any} */ ev) => {
+    const now = Date.now();
+    const made = await store.addEvent({ ...ev, url: null, uid: null, now });
+    await library.change(made.changes);
+    await refreshEventDates([made.key]).catch(() => 0);
+    setDone({ keys: [made.key], first: { ...ev, now }, followed: false });
+    setTyping(false);
+    setPhase('done');
+  };
 
-  const reset = () => { setText(''); setPhase('idle'); setError(null); setEvents([]); setCalendar(null); setAlsoFollow(false); setDone(null); };
+  const reset = () => { setText(''); setPhase('idle'); setError(null); setEvents([]); setCalendar(null); setAlsoFollow(false); setDone(null); setTyping(false); };
 
   const find = async (/** @type {Event} */ e) => {
     e.preventDefault();
@@ -142,10 +156,14 @@ export function AddEvent({ onFollow, onClose }) {
           onInput={(e) => setText(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         <button type="submit" class="fr-btn fr-btn--primary" disabled={phase === 'finding'}>{phase === 'finding' ? t('frame.add.finding') : t('frame.add.find')}</button>
       </form>
-      <label class="fr-btn fr-btn--quiet fr-filebtn">
-        <Icon name="events" />{t('frame.addEvent.file')}
-        <input type="file" accept=".ics,text/calendar" class="sy-visually-hidden" onChange={openFile} />
-      </label>
+      <div class="fr-toolbar">
+        <label class="fr-btn fr-btn--quiet fr-filebtn">
+          <Icon name="events" />{t('frame.addEvent.file')}
+          <input type="file" accept=".ics,text/calendar" class="sy-visually-hidden" onChange={openFile} />
+        </label>
+        <button type="button" class="fr-btn fr-btn--quiet" aria-expanded={typing} onClick={() => setTyping(!typing)}><Icon name="plus" />{t('frame.addEvent.typeIt')}</button>
+      </div>
+      {typing && EventForm && <EventForm onSave={addTyped} onCancel={() => setTyping(false)} />}
       {error && <p class="fr-error" id="fr-addev-error" role="alert">{t(`frame.addEvent.error.${error}`)}</p>}
       {phase === 'found' && events.length > 0 && (
         <>

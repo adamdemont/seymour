@@ -3861,6 +3861,65 @@ test('Events\' calendar views: Week and Month move by period and find tomorrow\'
   await context.close();
 });
 
+test('An event you type in yourself: in Add for Events, all day or with times, where, notes and a yearly repeat; its page shows your notes as you wrote them; Edit changes it; a time that ends before it starts is caught', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  await lib('change', seed.changes);
+  const inFive = await page.evaluate(() => { const d = new Date(); const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
+  const field = (/** @type {string} */ name, what = 'input') => page.locator(`dialog[open] .fr-eventform label:has(> .fr-label:text-is("${name}")) ${what}`);
+  await page.locator('.fr-head button', { hasText: 'Add' }).click();
+  await page.locator('dialog[open] .fr-option', { hasText: 'Add one event' }).click();
+  await page.locator('dialog[open] button', { hasText: 'Type it in yourself' }).click();
+  // Caught: no name; then a time that ends before it starts.
+  await page.locator('dialog[open] .fr-eventform button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("Give it a name.")');
+  await field('What it is').fill('Dentist');
+  await field('Starts').fill('10:00');
+  await field('Ends').fill('09:00');
+  await page.locator('dialog[open] .fr-eventform button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] .fr-error:has-text("It ends before it starts.")');
+  // A birthday: all day, every year, with notes.
+  await field('What it is').fill('Mom’s birthday');
+  await field('Day').fill(inFive);
+  await page.locator('dialog[open] .fr-eventform label.fr-formfield--check input').check();
+  assert.equal(await field('Starts').count(), 0, 'all day: no times');
+  await field('Where').fill('Her place');
+  await field('Repeats', 'select').selectOption('YEARLY');
+  await field('Notes', 'textarea').fill('Call her in the morning\nBring the cake');
+  await page.locator('dialog[open] .fr-eventform button[type="submit"]').click();
+  await page.waitForSelector('dialog[open] [role="status"]:has-text("Mom’s birthday")');
+  await page.locator('dialog[open] button', { hasText: 'Open' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Mom’s birthday")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /In 5 days|All day/);
+  assert.match(await page.locator('.fr-event-facts').innerText(), /Her place/);
+  assert.equal(await page.locator('.fr-event-page__notes').innerText(), 'Call her in the morning\nBring the cake');
+  // It comes back next year too.
+  const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
+  const dates = await lib('query', 'events.dates', { key, from: Date.now() - 86_400_000, limit: 3 });
+  assert.ok(dates.length >= 2, 'a yearly repeat has more than one date');
+  assert.ok(Math.abs(dates[1].startsAt - dates[0].startsAt - 365.25 * 86_400_000) < 2 * 86_400_000, 'a year apart');
+  // Edit: a new name, a time instead of all day.
+  await page.locator('.fr-toolbar button', { hasText: 'Edit' }).click();
+  const edit = (/** @type {string} */ name, what = 'input') => page.locator(`.fr-event-page .fr-eventform label:has(> .fr-label:text-is("${name}")) ${what}`);
+  assert.equal(await edit('What it is').inputValue(), 'Mom’s birthday');
+  assert.equal(await edit('Day').inputValue(), inFive);
+  await edit('What it is').fill('Mom’s 60th birthday');
+  await page.locator('.fr-event-page .fr-eventform label.fr-formfield--check input').uncheck();
+  await edit('Starts').fill('18:00');
+  await page.locator('.fr-event-page .fr-eventform button', { hasText: 'Save changes' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Saved")');
+  await page.waitForSelector('h1#fr-title:has-text("Mom’s 60th birthday")');
+  assert.match(await page.locator('.fr-event-facts').innerText(), /6:00/);
+  const row = await lib('query', 'events.item', { key });
+  assert.deepEqual([row.allDay, row.recurrence, row.place, row.addedBy, row.url], [0, 'RRULE:FREQ=YEARLY', 'Her place', 'You', null]);
+  // In the Events list.
+  await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('text=Mom’s 60th birthday');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Add for Events: a public Google Calendar by its ID, the same events from two calendars shown once, Facebook says why not, one event from its page with its calendar, a calendar file, and a calendar\'s page', { skip, timeout: 150_000 }, async () => {
   site.calendarMoved = false;
   const { page, context, errors } = await open('/events', { bypassCSP: true }); // for the accessibility checks
@@ -6073,6 +6132,31 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   await page.waitForFunction(() => !document.querySelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body'));
   await page.locator('button[aria-label="Open Tasks"]').click();
   await page.waitForSelector('.fr-widget:has(h2 a[href$="/tasks"]) .fr-widget__body');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Add a person yourself: a name and a note, their page opens; in People\'s list; when their name turns up as a byline, Seymour asks if it\'s them', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/people');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.waitForSelector('.fr-empty:has-text("No people yet")');
+  await page.locator('.fr-head button', { hasText: 'Add a person' }).click();
+  const add = page.locator('.fr-people__add button[type="submit"]');
+  assert.equal(await add.isDisabled(), true, 'a name first');
+  await page.fill('.fr-people__add input[aria-label="Name"]', '  Sam   Rivera ');
+  await page.fill('.fr-people__add input[aria-label="A note (optional)"]', 'Neighbor; has the long ladder');
+  await add.click();
+  await page.waitForSelector('.fr-toast:has-text("Added Sam Rivera")');
+  await page.waitForFunction(() => location.pathname.startsWith('/people/') && document.querySelector('h1')?.textContent?.includes('Sam Rivera'));
+  assert.equal(await page.locator('.fr-person textarea').inputValue(), 'Neighbor; has the long ladder');
+  await go('/people');
+  await page.waitForSelector('.fr-person-card:has-text("Sam Rivera")');
+  // Their name as a byline: asked about, not linked until you say so.
+  const site = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Town Crier', address: 'https://crier.example/feed', format: 'RSS', now: NOW });
+  const post = await store.storeFetched({ key: site.key, section: 'Articles' }, { externalId: 'r1', title: 'Ladders, safely', author: 'Sam Rivera', publishedAt: NOW - DAY }, NOW);
+  await lib('change', [...site.changes, post.change]);
+  await page.waitForSelector('.fr-people__ask:has-text("Sam Rivera")');
   assert.deepEqual(errors, []);
   await context.close();
 });

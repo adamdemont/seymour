@@ -738,7 +738,7 @@ export const QUERIES = {
   // One event, with what its page shows.
   'events.item': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.URL AS url, i.FavoritedAt AS favoritedAt, i.DoneAt AS doneAt, i.ReadAt AS readAt, i.ChangedAt AS changedAt, i.InTrash AS inTrash,
-        b.Summary AS summary, b.Content AS content, b.ImageURL AS imageUrl,
+        i.AddedBy AS addedBy, i.CreatedAt AS createdAt, i.PublishedAt AS publishedAt, b.ExternalID AS externalId, b.Summary AS summary, b.Content AS content, b.ImageURL AS imageUrl,
         e.StartsAt AS firstStartsAt, e.EndsAt AS firstEndsAt, e.IsAllDay AS allDay, e.TimeZone AS zone, e.Place AS place, e.Address AS address,
         e.Latitude AS lat, e.Longitude AS lon, e.OnlineURL AS onlineUrl, e.Cost AS cost, e.Organizer AS organizer, e.Status AS status,
         e.PreviousStartsAt AS previousStartsAt, e.Recurrence AS recurrence, e.Going AS going, e.GoingNote AS goingNote, e.Ticket AS ticket,

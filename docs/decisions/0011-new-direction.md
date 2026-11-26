@@ -39,7 +39,10 @@ October 25 to November 7) is replaced slice by slice on the engine it proved.
 - **Add** has two levels: the Add in every header takes a link, a handle or a name, works
   out what it is and opens that section's sheet prefilled; a section's own Add opens its
   sheet directly, with two choices in the section's words (follow a source; add one item
-  from a link). No write-it-yourself option. Added items carry an Added badge.
+  from a link). Added items carry an Added badge. (November 26, 2026: an earlier line here,
+  "No write-it-yourself option", is withdrawn. Adam asked for no separate Bookmarks or
+  manual-additions module, never for no manual additions; adding things yourself belongs
+  in each section, starting with typing in an event.)
 - **Home** is a dashboard of widgets that read only from what you follow, your tasks and
   your taxonomy. **Search** searches everything in the library and, in a separate group,
   finds things you could add. Nothing is recommended from outside, with one labeled

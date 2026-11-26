@@ -33,8 +33,12 @@ free only, going or maybe, recurring, status, kind, Past (7.1.2).
 Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or
 library site that publishes a feed; Eventbrite only through its API with your own key; a
 Facebook event only as its .ics export, and the sheet says so. Add one event from a link,
-with the calendar offered. Follow a place (a venue or a town) and the calendars it
-publishes (7.3.2).
+with the calendar offered, or type it in yourself: what it is, the day, all day or its
+times, where, notes, and whether it repeats every day, week, month or year (a birthday,
+an appointment, plans). One you typed in has Edit on its page; an all-day one is kept as
+midnight UTC of its day, like a calendar's, and a timed one at that time here with this
+device's time zone (core/event-form.js). Follow a place (a venue or a town) and the
+calendars it publishes (7.3.2).
 
 ## Uses from the core
 

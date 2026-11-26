@@ -11,7 +11,7 @@ import { AddTaskButton } from '../AddTask.jsx';
 import { WriteAboutButton } from '../WriteAbout.jsx';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
-import { route, href } from '../router.js';
+import { route, href, navigate } from '../router.js';
 import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -25,6 +25,8 @@ import { icsFor, googleLink, outlookLink, directionsLink } from '../calendar-exp
 import { WeatherLine } from '../WeatherLine.jsx';
 import { inPerson } from '../place-words.js';
 import { remembering } from '../history-pause.js';
+import { useEventForm } from '../event-form-mount.js';
+import { refreshEventDates } from '../event-dates.js';
 
 /** Reminder choices, as minutes before it starts; -1 = none. */
 export const REMIND = [-1, 0, 15, 60, 1440];
@@ -59,6 +61,10 @@ export function EventScreen() {
     key, start: date?.startsAt ?? 0, end: date ? (date.endsAt ?? date.startsAt + 3_600_000) : 0 }).result.value ?? []);
   const [note, setNote] = useState('');
   useEffect(() => { setNote(e?.goingNote ?? ''); }, [e?.key, e?.goingNote]);
+  // An event you typed in yourself: Edit changes what it is, when, where, notes and repeat.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { setEditing(false); }, [key]);
+  const EventForm = useEventForm(editing);
   // The map (7.2): when asked for, or always if Settings says so; per event as you go.
   const [mapShown, setMapShown] = useState(() => pref('events.map') === 'always');
   useEffect(() => { setMapShown(pref('events.map') === 'always'); }, [key]);
@@ -100,6 +106,8 @@ export function EventScreen() {
   const directions = e.place || e.address || e.lat != null ? directionsLink(e) : null;
   const zoneNote = ownZoneWords(date);
   const nextDates = upcoming.filter((d) => d.startsAt !== date.startsAt).slice(0, 5);
+  // Notes you typed in are plain text, kept as you wrote them; a page's or a calendar's are its own words.
+  const typedNotes = e.addedBy === 'You' && !e.url && Boolean(e.summary) && !e.content;
   return (
     <div class="fr-screen fr-event-page">
       <div class="fr-head fr-event-page__head">
@@ -145,7 +153,16 @@ export function EventScreen() {
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
         <WriteAboutButton item={{ key: e.key, title: e.title }} />
         <FavoriteBar x={e} change={change} words={[t('frame.event.favorite'), t('frame.event.favorited')]} />
+        {e.addedBy === 'You' && !e.url && !editing && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setEditing(true)}>{t('frame.event.edit')}</button>}
       </div>
+      {editing && EventForm && (
+        <section class="fr-setcard" aria-label={t('frame.event.edit')}>
+          <EventForm from={e} edit onCancel={() => setEditing(false)}
+            onSave={async (/** @type {any} */ v) => { await change(store.editEvent(e.key, v, e)); await refreshEventDates([e.key]).catch(() => 0); setEditing(false); say(t('frame.event.saved'));
+              // The page shows the date it was opened at: now the edited one.
+              navigate(eventPath(e.key, v.startsAt), { replace: true }); }} />
+        </section>
+      )}
       {!past && e.status !== 'Canceled' && (
         <section class="fr-setcard" aria-labelledby="ev-you">
           <h2 class="fr-setcard__title" id="ev-you">{t('frame.event.you')}</h2>
@@ -203,7 +220,8 @@ export function EventScreen() {
           )}
         </section>
       )}
-      {(e.content || e.summary) && <div class="fr-reader__text fr-event-page__text"><ItemText html={e.content ?? e.summary} base={e.url} /></div>}
+      {typedNotes && <p class="fr-event-page__notes">{e.summary}</p>}
+      {!typedNotes && (e.content || e.summary) && <div class="fr-reader__text fr-event-page__text"><ItemText html={e.content ?? e.summary} base={e.url} /></div>}
       {Boolean(e.recurrence) && (
         <section aria-labelledby="ev-dates">
           <h2 class="fr-label" id="ev-dates">{t('frame.event.otherDates')}</h2>
