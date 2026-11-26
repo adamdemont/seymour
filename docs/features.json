@@ -1122,7 +1122,7 @@
   {
     "id": "5.2.7",
     "name": "A live link",
-    "description": "The task's post stays live: updates and removals shown; event tasks move with the event",
+    "description": "The task's post stays live: updates and removals shown; event tasks move with the event, and a canceled event's page offers to drop the tasks still open from it, with Undo",
     "release": "v1",
     "group": false
   },
@@ -1465,7 +1465,7 @@
   {
     "id": "7.2",
     "name": "An event's page",
-    "description": "Header with a map snippet, directions and a countdown; description, links, tickets, image, people named; share and .ics export",
+    "description": "Header with a map snippet, directions and a countdown; description, links, tickets, image, people named; share and .ics export; Share as text: what, when and where with its page, through the phone's share sheet or copied, to paste in a message",
     "release": "v1",
     "group": true
   },
