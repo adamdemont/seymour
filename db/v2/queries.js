@@ -174,7 +174,7 @@ const TASK_SORT = /** @type {Record<string, string>} */ ({
   estimate: 'coalesce(t.EstimateMinutes, 0)', status: "CASE t.Status WHEN 'Doing' THEN 0 WHEN 'Open' THEN 1 WHEN 'Waiting' THEN 2 WHEN 'Done' THEN 3 ELSE 4 END",
   created: 't.CreatedAt', completed: 'coalesce(t.CompletedAt, 0)', start: 'coalesce(t.StartAt, 0)',
 });
-const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingOn AS waitingOn, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.StartAt AS startAt,
+const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingOn AS waitingOn, t.DueAt AS dueAt, t.DueHasTime AS dueHasTime, t.StartAt AS startAt, t.SnoozedFrom AS snoozedFrom,
     t.IsSomeday AS someday, t.Priority AS priority, t.EstimateMinutes AS estimate, t.RepeatRule AS repeat, t.CreatedAt AS createdAt, t.CompletedAt AS completedAt,
     p.Key AS projectKey, p.Name AS project, p.Color AS projectColor, t.ProjectSection AS section,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL) AS subs,
@@ -1099,7 +1099,7 @@ export const QUERIES = {
   },
   // One task, for its page.
   'tasks.item': {
-    sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt, t.SnoozedFrom AS snoozedFrom,
+    sql: `SELECT ${TASK_ROW}, t.Notes AS notes, t.Reminders AS reminders, t.WebLinks AS webLinks, t.TrashedAt AS trashedAt,
         par.Key AS parentKey, par.Title AS parentTitle, m.Key AS momentKey, m.Quote AS momentQuote, m.AtSeconds AS momentAt, src.Key AS sourceKey, src.Name AS sourceName
       FROM Tasks t LEFT JOIN Projects p ON p.ID = t.ProjectID LEFT JOIN Items i ON i.ID = t.FromItemID LEFT JOIN Tasks par ON par.ID = t.ParentTaskID
         LEFT JOIN Moments m ON m.ID = t.FromMomentID LEFT JOIN Sources src ON src.ID = t.FromSourceID

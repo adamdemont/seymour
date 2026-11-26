@@ -764,6 +764,7 @@ button.fr-link { min-height: 24px; }
 .fr-task.is-done .fr-rows__title a, .fr-tasks-table tr.is-done .fr-table__title a { text-decoration: line-through; color: var(--muted); }
 .fr-task.is-blocked .fr-rows__title a, .fr-tasks-table tr.is-blocked .fr-table__title a { color: var(--muted); }
 .fr-rows__meta.is-late { color: var(--warn); }
+.fr-earlier { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 10px; }
 .fr-prio { color: var(--warn); font-weight: 700; margin-inline-end: 4px; }
 .fr-prio--1, .fr-prio--2 { color: var(--muted); }
 .fr-task__fav { margin-inline-start: 6px; color: var(--accent-text); display: inline-flex; vertical-align: middle; }
@@ -954,7 +955,6 @@ button.fr-link { min-height: 24px; }
 .fr-stat__l { font-size: 0.8rem; color: var(--ink-2); }
 .fr-quickadd { display: flex; gap: 8px; }
 .fr-quickadd .fr-input { flex: 1; min-width: 0; }
-.fr-overdue { color: var(--danger, #b3261e); }
 .fr-badge--warn { background: var(--warn-soft, #fde8c8); color: var(--warn-ink, #6b4400); }
 .fr-wtimes { margin-left: 4px; }
 .fr-car { display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; padding-top: 24px; }

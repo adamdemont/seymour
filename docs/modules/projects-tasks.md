@@ -22,8 +22,9 @@ first build.
   exports (5.2.5); a rule per source, off by default (5.2.6); the post stays live (5.2.7).
 - **Dates, repeats and reminders** (5.3): repeats including Custom with a sentence
   reading the rule back and the next five dates (5.3.1); reminders, several per task,
-  snooze, one notice, quiet hours (5.3.2); overdue rule and Snooze keeping the original
-  due (5.3.3).
+  snooze, one notice, quiet hours (5.3.2); tasks whose day has passed under From earlier,
+  never red, with Move to today for all of them at once and Undo; the roll-to-today rule
+  and Snooze keeping the original due (5.3.3).
 - **Views** (5.4): Table, List, Board, Calendar beside Events, Timeline, Focus; grouping
   (5.4.1); the built-in smart lists (5.4.2); Today planning and time blocking (5.4.3);
   Weekly review, off by default (5.4.4).
@@ -32,7 +33,7 @@ first build.
   menu (5.5.3); completion sounds, off by default (5.5.4).
 - **Keeping it tidy** (5.6): searchable completed tasks, the Done log, history, Trash;
   stats (5.6.1); export as CSV, JSON, Markdown, iCalendar and a subscription URL (5.6.2).
-- **On the rest of Seymour** (5.7): the panel count (due today or overdue), Home's Tasks
+- **On the rest of Seymour** (5.7): the panel count (due today or earlier), Home's Tasks
   widget, the phone's Today widget. Settings → Sections → Tasks (5.8).
 
 ## Projects

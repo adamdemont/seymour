@@ -618,7 +618,7 @@
   {
     "id": "1.1.4",
     "name": "Tasks",
-    "description": "Overdue, then due today, then the next few days; a checkbox to complete; the post each came from; Add Task; an optional Today planning widget",
+    "description": "From earlier days, then due today, then the next few days, never in red; a checkbox to complete; the post each came from; Add Task; an optional Today planning widget",
     "release": "v1",
     "group": false
   },
@@ -1115,7 +1115,7 @@
   {
     "id": "5.3.3",
     "name": "Overdue and snooze",
-    "description": "Roll to today or leave marked (default); Snooze to tomorrow, next week or a date keeps the original due in history",
+    "description": "A task whose day has passed stays on it under From earlier (default) or rolls to today on its own; Move to today takes them all at once with Undo; nothing is marked late in red; Snooze to tomorrow, next week or a date keeps the original due in history",
     "release": "v1",
     "group": false
   },
@@ -1213,7 +1213,7 @@
   {
     "id": "5.7",
     "name": "On the rest of Seymour",
-    "description": "Panel count: due today or overdue, split on hover; Home's Tasks widget; a Tasks shortcut on the installed app's icon",
+    "description": "Panel count: due today or earlier, split on hover; Home's Tasks widget; a Tasks shortcut on the installed app's icon",
     "release": "v1",
     "group": true
   },

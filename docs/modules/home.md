@@ -35,7 +35,7 @@ N minutes (0.8.3). No data of its own beyond the layout per device.
 - Needs attention is absent when nothing is wrong (1.1.1).
 - Continue and Up next show podcasts and videos together with time left and totals
   (1.1.2, 1.1.3).
-- Tasks shows overdue, then today, then the next few days, with a checkbox that completes
+- Tasks shows those from earlier days (never in red), then today, then the next few days, with a checkbox that completes
   with undo and Add Task (1.1.4).
 - Coming up groups the next seven days by day with conflicts and Going (1.1.5).
 - A widget with a filter shows only that category, tag or source, and a duplicate keeps
