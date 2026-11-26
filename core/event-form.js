@@ -6,6 +6,10 @@
 // the same day wherever you are); one with a time is kept at that time here, with this
 // device's time zone. Repeats are kept as a calendar's are: RRULE:FREQ=WEEKLY and so on.
 
+import { yearlyFrom } from './yearly.js';
+
+export { yearlyFrom };
+
 /** How often it repeats, as the form offers it. */
 export const REPEATS = ['', 'DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 
@@ -21,14 +25,16 @@ const hm = (/** @type {string} */ s) => /^(\d{1,2}):(\d{2})$/.exec(s);
  * The form as an event, or what's wrong with it.
  * @param {EventFields} f
  * @param {string | null} zone this device's time zone
+ * @param {number} [now]
  * @returns {{ error: 'title' | 'date' | 'time' | 'endBeforeStart' } | { title: string, startsAt: number, endsAt: number | null, allDay: boolean, zone: string | null, place: string | null, summary: string | null, recurrence: string | null }}
  */
-export function eventFromForm(f, zone) {
+export function eventFromForm(f, zone, now = Date.now()) {
   const title = f.title.trim().replace(/\s+/g, ' ');
   if (!title) return { error: 'title' };
   const d = ymd(f.date);
   if (!d) return { error: 'date' };
-  const [y, m, day] = [Number(d[1]), Number(d[2]), Number(d[3])];
+  const [m, day] = [Number(d[2]), Number(d[3])];
+  const y = f.repeat === 'YEARLY' ? yearlyFrom(Number(d[1]), m, day, now) : Number(d[1]);
   const place = f.place.trim() || null;
   const summary = f.notes.trim() || null;
   const recurrence = REPEATS.includes(f.repeat) && f.repeat ? `RRULE:FREQ=${f.repeat}` : null;

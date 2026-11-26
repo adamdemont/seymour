@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Birthdays and keeping in touch (November 26, 2026)
+
+- **A person's page** has **Add a date**, for a birthday, an anniversary or another date,
+  every year in Events, Coming up and Countdown; and **Reach out**, a task to get in touch
+  every two weeks to every year, coming back that long after each time you do.
+- **A yearly event** typed with an old year, such as a birthday with the year someone was
+  born, now comes around from this year (before, it showed no dates).
+
 ## Describe an event in plain words (November 26, 2026)
 
 - **Type it in yourself**, in Events: describe it in one line, such as "Dinner with Sam

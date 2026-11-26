@@ -64,6 +64,9 @@ export function EventScreen() {
   // An event you typed in yourself: Edit changes what it is, when, where, notes and repeat.
   const [editing, setEditing] = useState(false);
   useEffect(() => { setEditing(false); }, [key]);
+  // A date of someone's, added on their page (store.addPersonDate): whose it is.
+  const personKey = String(e?.externalId ?? '').startsWith('person:') ? String(e.externalId).split(':')[1] : '';
+  const person = /** @type {any} */ (useQuery('people.item', { key: personKey }).result.value);
   const EventForm = useEventForm(editing);
   // The map (7.2): when asked for, or always if Settings says so; per event as you go.
   const [mapShown, setMapShown] = useState(() => pref('events.map') === 'always');
@@ -119,6 +122,7 @@ export function EventScreen() {
           <h1 id="fr-title" tabIndex={-1}>{e.title}</h1>
           <p class="fr-head__sub"><EventBadges e={{ ...e, repeats: Boolean(e.recurrence) }} clash={overlapping.length > 0 && going === 'Going'} />
             {[countdown(date, now), e.sourceName].filter(Boolean).join(' · ')}
+            {person ? <> · <a class="fr-link" href={href(`/people/${encodeURIComponent(person.key)}`)}><Icon name="people" />{person.name}</a></> : null}
           </p>
         </div>
       </div>

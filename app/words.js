@@ -27,6 +27,7 @@ const FILES = {
     look: () => import('./catalog/en-look.js'),
     prompts: () => import('./catalog/en-prompts.js'),
     eventform: () => import('./catalog/en-eventform.js'),
+    pdates: () => import('./catalog/en-pdates.js'),
     rows: () => import('./catalog/en-rows.js'),
     menus: () => import('./catalog/en-menus.js'),
   },

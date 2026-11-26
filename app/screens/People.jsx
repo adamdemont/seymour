@@ -12,6 +12,7 @@ import { route, href, navigate } from '../router.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
+import { PersonDates } from '../PersonDates.jsx';
 
 /** A person's initials, for their mark. @param {string} name */
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
@@ -172,6 +173,7 @@ export function PersonScreen() {
           onInput={(e) => setNote(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)}
           onBlur={() => { if (note != null && note !== (p.note ?? '')) library.change([{ o: 'set', t: 'People', k: key, v: { Note: note.trim() || null } }]); }} />
       </label>
+      <PersonDates p={p} />
       <section class="fr-saved__part" aria-labelledby="fr-person-where">
         <h2 class="fr-label" id="fr-person-where">{t('frame.people.where')}</h2>
         <ul class="fr-rows">

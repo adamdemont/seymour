@@ -34,3 +34,16 @@ test('an event back as the form, for Edit: the same fields it was typed with', (
     assert.deepEqual(formFromEvent({ title: e.title, firstStartsAt: e.startsAt, firstEndsAt: e.endsAt, allDay: e.allDay, place: e.place, summary: e.summary, recurrence: e.recurrence }), f);
   }
 });
+
+test('a yearly event given an old year (a birthday with the year they were born) starts this year; February 29 on the latest leap year', async () => {
+  const { yearlyFrom } = await import('./yearly.js');
+  const now = new Date(2026, 10, 26).getTime();
+  assert.equal(yearlyFrom(1990, 11, 25, now), 2026);
+  assert.equal(yearlyFrom(2025, 12, 31, now), 2025, 'last year stays');
+  assert.equal(yearlyFrom(2030, 1, 1, now), 2030, 'a later year stays');
+  assert.equal(yearlyFrom(1992, 2, 29, now), 2024);
+  const e = /** @type {any} */ (eventFromForm({ ...base, title: 'Sam’s birthday', date: '1990-11-25', allDay: true, start: '', end: '', repeat: 'YEARLY' }, null, now));
+  assert.equal(e.startsAt, Date.UTC(2026, 10, 25));
+  const once = /** @type {any} */ (eventFromForm({ ...base, date: '1990-11-25', allDay: true, start: '', end: '' }, null, now));
+  assert.equal(once.startsAt, Date.UTC(1990, 10, 25), 'one that doesn\'t repeat keeps its year');
+});

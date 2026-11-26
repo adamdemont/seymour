@@ -251,7 +251,10 @@ export function TaskScreen() {
           <ul class="fr-task-links">
             {links.map((l, i) => (
               <li key={`${l.url}-${i}`}>
-                <a class="fr-link" href={l.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{l.title || l.url}</a>
+                {/* A link to a page in Seymour (a person's, from Keep in touch) opens here. */}
+                {l.url.startsWith('/')
+                  ? <a class="fr-link" href={href(l.url)}><Icon name="people" />{l.title || l.url}</a>
+                  : <a class="fr-link" href={l.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{l.title || l.url}</a>}
                 <button type="button" class="fr-iconbtn" aria-label={t('frame.tasks.removeLink', { url: l.url })} onClick={() => edit({ webLinks: links.filter((_, j) => j !== i) })}><Icon name="close" /></button>
               </li>
             ))}
