@@ -5854,6 +5854,12 @@ test('Home: its widgets from every section, each opening its table; Needs attent
   // Continue: partway through, with the time left; Up next with its total.
   await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("20 min left in all")');
   await page.waitForSelector('.fr-widget:has(h2:has-text("Up next")) .fr-wsub:has-text("1 queued · about 10 min")');
+  // An article opened (so counted as read) and left at 40% of its ten minutes waits there too (0.8.4); one read to 97% is finished.
+  const [long, done] = await Promise.all([['c1', 'A ten-minute read'], ['c2', 'Read to the end']].map(([id, title]) => store.storeFetched({ key: seed.keys.plain, section: 'Articles' }, { externalId: id, title, publishedAt: NOW - 900_000, details: { WordCount: 2300 } }, NOW)));
+  await lib('change', [long.change, done.change, ...store.markRead(long.key, NOW), ...store.progress(long.key, 400, NOW), ...store.markRead(done.key, NOW), ...store.progress(done.key, 970, NOW)]);
+  await page.waitForSelector('.fr-widget:has(h2:has-text("Continue")) .fr-wsub:has-text("26 min left in all")');
+  assert.match(await page.locator('.fr-widget:has(h2:has-text("Continue")) .fr-wcard', { hasText: 'A ten-minute read' }).innerText(), /6 min left/);
+  assert.equal(await page.locator('.fr-widget:has(h2:has-text("Continue")) .fr-wcard', { hasText: 'Read to the end' }).count(), 0);
   // Tasks: overdue first, then the next few days; ticking one completes it.
   await page.waitForFunction(() => [...document.querySelectorAll('.fr-widget:has(h2 a[href$="/tasks"]) .fr-wrow__title')].map((x) => x.textContent).join('|') === 'Return the library books|Clean the telescope');
   await page.locator('input[aria-label="Complete Return the library books"]').check();
