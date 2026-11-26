@@ -49,7 +49,8 @@ read when…; reading stats (6.4.2).
   (6.2).
 - Progress survives a reload and appears on another device; archive at 80 percent is off
   until turned on (6.2.1).
-- The Digest view marks items read as you scroll past them, and only there (6.1.1).
+- The Digest view marks items read as you scroll past them, and only there, and ends with
+  That's everything once the whole list is there (6.1.1).
 - Two sources carrying the same story show one row with "also in" (6.4).
 - A muted word folds the row to one line with the word named; it never hides the row
   (6.4.1).

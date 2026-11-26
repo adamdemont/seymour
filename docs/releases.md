@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## The Digest has an end (November 26, 2026)
+
+- **Articles' Digest view** ends with **That's everything** once the whole list is there,
+  and a way back Home, never a count of what's left.
+
 ## Chapters on the lock screen (November 26, 2026)
 
 - **Inside a chapter**, the lock screen, headphones and the car show the chapter's title

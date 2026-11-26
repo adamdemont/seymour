@@ -1944,6 +1944,8 @@ test('Articles’ other views: cards, a magazine, the reader beside the list, an
   assert.equal(await page.locator('.fr-art-split__list [aria-current="true"]').innerText(), 'Long read 1');
   // The digest: scrolling past the first two marks them read; the rest stay unread.
   await view('Digest', '.fr-art-dig');
+  // It has an end when the whole list is here: no count of what's left, a way home.
+  assert.equal(await page.locator('.fr-digest-end').count(), (await page.locator('.fr-more-btn').count()) ? 0 : 1);
   const unread = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.totals').then((r) => r.unread));
   const before = await unread();
   await page.evaluate(() => {

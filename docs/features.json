@@ -1234,7 +1234,7 @@
   {
     "id": "6.1.1",
     "name": "Views",
-    "description": "Table; Rows; Cards; Reader (list left, open article right); Magazine (lead story large, the rest in a grid); Digest (today's unread as headline and first paragraph, marking read as you scroll)",
+    "description": "Table; Rows; Cards; Reader (list left, open article right); Magazine (lead story large, the rest in a grid); Digest (today's unread as headline and first paragraph, marking read as you scroll, and an end, That's everything, once the whole list is there)",
     "release": "v1",
     "group": false
   },
