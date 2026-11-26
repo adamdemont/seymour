@@ -421,7 +421,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
     `ItemRatings`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
     `TaskFavorites`, `TaskAmounts`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
-    `ProjectGoals`.
+    `ProjectGoals`, `ProjectTrips`.
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
   - **Settings:** `Settings` (DeviceSettings never sync anyway).
   Sources, items, categories, tags, people, moments and the notes about changes made on two

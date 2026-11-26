@@ -2056,6 +2056,28 @@ export const QUERIES = {
     bind: (p) => [p.today ?? 0, p.done ? 1 : 0],
     shape: 'rows',
   },
+  // A trip's days (4.7): your events on them (going, maybe, favorited or added by you), an
+  // all-day one by its own day (?3 to ?4, midnight UTC), a timed one by the time here (?1
+  // to ?2); each date of one that repeats.
+  'trips.events': {
+    sql: `SELECT i.Key AS key, i.Title AS title, d.StartsAt AS startsAt, d.EndsAt AS endsAt, e.IsAllDay AS allDay, e.Place AS place, e.Going AS going
+      FROM EventDates d JOIN Items i ON i.ID = d.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE i.Section = 'Events' AND NOT i.InTrash AND coalesce(e.Status, '') <> 'Canceled'
+        AND (e.Going IN ('Going', 'Maybe') OR i.FavoritedAt IS NOT NULL OR i.AddedBy = 'You')
+        AND ((e.IsAllDay AND d.StartsAt >= ?3 AND d.StartsAt < ?4) OR (NOT e.IsAllDay AND d.StartsAt >= ?1 AND d.StartsAt < ?2))
+      ORDER BY d.StartsAt LIMIT 300`,
+    tables: ['Items', 'EventDates', 'EventDetails'],
+    bind: (p) => [p.lo ?? 0, p.hi ?? 0, p.loDay ?? 0, p.hiDay ?? 0],
+    shape: 'rows',
+  },
+  // And what you wrote on them.
+  'trips.journal': {
+    sql: `SELECT Key AS key, Title AS title, EntryDate AS date, substr(Body, 1, 160) AS excerpt FROM JournalEntries
+      WHERE TrashedAt IS NULL AND EntryDate BETWEEN ?1 AND ?2 ORDER BY EntryDate, CreatedAt`,
+    tables: ['JournalEntries'],
+    bind: (p) => [p.from ?? '', p.to ?? ''],
+    shape: 'rows',
+  },
   // The goals a project can be put under, on its page.
   'goals.options': {
     sql: `SELECT Key AS key, Name AS name, Status AS status FROM Goals WHERE TrashedAt IS NULL ORDER BY Status = 'Done', Name COLLATE NOCASE`,
@@ -2067,10 +2089,12 @@ export const QUERIES = {
   'projects.item': {
     sql: `SELECT p.Key AS key, p.Name AS name, p.Area AS area, p.Notes AS notes, p.Status AS status, p.DueAt AS dueAt, p.Color AS color, p.ProjectSections AS sections,
         p.TrashedAt AS trashedAt, p.CreatedAt AS createdAt, o.ProjectID IS NOT NULL AS hasOptions, o.Defaults AS defaults, par.Key AS parentKey, par.Name AS parentName,
-        pg.ProjectID IS NOT NULL AS hasGoal, gl.Key AS goalKey, gl.Name AS goalName
+        pg.ProjectID IS NOT NULL AS hasGoal, gl.Key AS goalKey, gl.Name AS goalName,
+        pt.ProjectID IS NOT NULL AS hasTrip, pt.StartsOn AS tripStart, pt.EndsOn AS tripEnd, pt.Place AS tripPlace
       FROM Projects p LEFT JOIN ProjectOptions o ON o.ProjectID = p.ID LEFT JOIN Projects par ON par.ID = o.ParentID AND par.TrashedAt IS NULL
-        LEFT JOIN ProjectGoals pg ON pg.ProjectID = p.ID LEFT JOIN Goals gl ON gl.ID = pg.GoalID AND gl.TrashedAt IS NULL WHERE p.Key = ?`,
-    tables: ['Projects', 'ProjectOptions', 'ProjectGoals', 'Goals'],
+        LEFT JOIN ProjectGoals pg ON pg.ProjectID = p.ID LEFT JOIN Goals gl ON gl.ID = pg.GoalID AND gl.TrashedAt IS NULL
+        LEFT JOIN ProjectTrips pt ON pt.ProjectID = p.ID WHERE p.Key = ?`,
+    tables: ['Projects', 'ProjectOptions', 'ProjectGoals', 'Goals', 'ProjectTrips'],
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },

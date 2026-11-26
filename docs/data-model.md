@@ -275,6 +275,10 @@ sync, so it clears everywhere.
 - **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
   an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
   under, one at most. A goal's progress is counted from its projects' tasks, never stored.
+- **Trips (added November 26).** `ProjectTrips` makes a project a trip: its first and last
+  day (`ProjectTrips.StartsOn`, `ProjectTrips.EndsOn`) and where (`ProjectTrips.Place`).
+  The trip's day-by-day view is worked out from events, tasks, journal entries and
+  check-ins on those days; nothing is copied.
 - **Amounts (added November 26).** `TaskAmounts` holds what a task costs, a bill, a
   subscription or a renewal: `TaskAmounts.Amount` in the currency's smallest unit (cents)
   and `TaskAmounts.Currency`. A repeat carries it to the next task, so the ones done are
@@ -338,6 +342,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ProjectTemplates` | name, body, trash |
 | `Goals` | name, why, area, due, status, position, trash |
 | `ProjectGoals` | goal, switched on and off |
+| `ProjectTrips` | days (first and last together), place, switched on and off |
 | `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,

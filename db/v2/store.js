@@ -654,6 +654,20 @@ export function checkIn(day, v, exists, now) {
     : [{ o: 'put', t: 'DayCheckIns', k: day, v: { Day: day, Mood: null, Energy: null, ...out, CreatedAt: now } }]);
 }
 
+/**
+ * A project as a trip (ProjectTrips, 4.7): its first and last day and where, or null for
+ * not a trip (its days cleared). The first time, its row is made.
+ * @param {string} projectKey @param {{ startsOn: string | null, endsOn: string | null, place?: string | null } | null} v @param {boolean} exists @param {number} now
+ */
+export function projectTrip(projectKey, v, exists, now) {
+  const day = (/** @type {string | null | undefined} */ d) => { if (d != null && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`Not a day: ${d}`); return d ?? null; };
+  const startsOn = day(v?.startsOn);
+  let endsOn = day(v?.endsOn);
+  if (startsOn && endsOn && endsOn < startsOn) endsOn = startsOn;
+  /** @type {Record<string, any>} */ const out = { StartsOn: startsOn, EndsOn: endsOn };
+  if (v === null || v.place !== undefined) out.Place = v?.place?.trim() || null;
+  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ProjectTrips', k: projectKey, v: out }]) : toggle('ProjectTrips', projectKey, true, now, out);
+}
 /** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
 export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
 /** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */

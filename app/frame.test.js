@@ -6349,6 +6349,45 @@ test('A person\'s dates and keeping in touch: a birthday given with the year the
   await context.close();
 });
 
+test('A trip: a project given its days and where shows them day by day, with your events, its tasks and what you wrote on each; how long until; turned off, gone', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/projects');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const day = (/** @type {number} */ n, h = 0) => page.evaluate(([k, hr]) => { const d = new Date(); d.setHours(hr, 0, 0, 0); d.setDate(d.getDate() + k); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, d.getTime()]; }, [n, h]);
+  const [first, firstAt] = await day(2, 9);
+  const [, secondAt] = await day(3, 0);
+  const [last, dinnerAt] = await day(4, 19);
+  const trip = store.addProject({ name: 'Denver', now: NOW });
+  const pack = store.addTask({ title: 'Pack the boots', projectKey: trip.key, dueAt: secondAt, now: NOW });
+  const dinner = await store.addEvent({ title: 'Dinner at Bistro', startsAt: dinnerAt, endsAt: null, allDay: false, zone: null, place: 'Larimer Square', summary: null, recurrence: null, url: null, uid: null, now: NOW });
+  const flight = await store.addEvent({ title: 'Flight out', startsAt: firstAt, endsAt: null, allDay: false, zone: null, place: null, summary: null, recurrence: null, url: null, uid: null, now: NOW });
+  const entry = store.addJournalEntry({ date: first, body: 'Mountains out the window.', status: 'Final', now: NOW });
+  await lib('change', [...trip.changes, ...pack.changes, ...dinner.changes, ...flight.changes, ...entry.changes]);
+  await lib('eventDates', [{ item: dinner.key, dates: [[dinnerAt, null]] }, { item: flight.key, dates: [[firstAt, null]] }]);
+  await go(`/projects/${encodeURIComponent(trip.key)}`);
+  await page.locator('#fr-project-trip').waitFor();
+  await page.locator('label:has-text("A trip") input[type="checkbox"]').check();
+  await page.locator('input[aria-label="First day"]').fill(first);
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('projects.item', { key: k })).tripStart != null, trip.key);
+  await page.locator('input[aria-label="Last day"]').fill(last);
+  await page.locator('input[aria-label="Where"]').fill('Denver, Colorado');
+  await page.locator('input[aria-label="Where"]').blur();
+  const days = page.locator('.fr-trip__day');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-trip__day').length === 3);
+  await page.locator('.fr-trip .fr-hint:text-is("Denver, Colorado · In 2 days")').waitFor();
+  await days.nth(0).locator('a', { hasText: 'Flight out' }).waitFor();
+  await days.nth(0).locator('a', { hasText: 'Mountains out the window.' }).waitFor();
+  await days.nth(1).locator('a', { hasText: 'Pack the boots' }).waitFor();
+  await days.nth(2).locator('li:has-text("Dinner at Bistro") .fr-hint:has-text("Larimer Square")').waitFor();
+  // Not a trip any more: its days gone, and the day by day with them.
+  await page.locator('label:has-text("A trip") input[type="checkbox"]').uncheck();
+  await page.waitForFunction(() => !document.querySelector('.fr-trip'));
+  const p = await lib('query', 'projects.item', { key: trip.key });
+  assert.deepEqual([p.hasTrip, p.tripStart], [1, null]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Goals: added at the top of Projects with why and by when; projects put under it from the goal and from a project\'s page; progress from their tasks; one taken out with Undo; Mark done hides it until done ones are shown; Delete with Undo', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/projects');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);

@@ -18,6 +18,7 @@ import { DoneBox, PriorityMark } from './Tasks.jsx';
 import { TaskBoard } from '../TaskBoard.jsx';
 import { PROJECT_COLORS, Progress, healthOf, projectPath } from './Projects.jsx';
 import { setProjectGoal } from '../Goals.jsx';
+import { TripRow, TripDays } from '../Trip.jsx';
 import { useWords } from '../words.js';
 import { ClashNote } from '../Clashes.jsx';
 
@@ -158,6 +159,7 @@ export function ProjectScreen() {
             <span class="fr-hint">{t('frame.goals.help')}</span>
           </Row>
         )}
+        <TripRow p={p} />
         <Row label={t('frame.projects.defaults')} id="fr-project-defaults">
           <select class="fr-select" value={String(defaults.priority ?? 0)} aria-label={t('frame.projects.defaultPriority')} onChange={(e) => options({ defaults: { priority: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || undefined } })}>
             {PRIORITIES.map((n) => <option key={n} value={String(n)}>{t(`frame.tasks.priority.${n}`)}</option>)}
@@ -190,6 +192,7 @@ export function ProjectScreen() {
           </form>
         </Row>
       </section>
+      {p.tripStart && <TripDays p={p} tasks={tasks} />}
       <section aria-labelledby="fr-project-notes">
         <h2 class="fr-label" id="fr-project-notes">{t('frame.tasks.notes')}</h2>
         <textarea class="fr-input fr-task-notes" rows={3} value={notes} aria-labelledby="fr-project-notes" onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)}

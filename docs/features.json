@@ -1043,6 +1043,13 @@
     "group": true
   },
   {
+    "id": "4.7",
+    "name": "A trip",
+    "description": "Any project can be a trip: its first and last day and where, on its page. The page then shows it day by day: your events those days (going, maybe, favorited or typed in by you; an all-day one on its own day), the project's tasks due each day, what you wrote, and how each day went; how long until it, Day 2 of 5 during it with Write about today, Back home after. Nothing is copied. Syncs",
+    "release": "v1",
+    "group": true
+  },
+  {
     "id": "5.1",
     "name": "A task",
     "description": "Title; notes; status (open, doing, waiting with a waiting-on note, done, dropped); due with or without a time, a start date that hides it until then, someday; priority (none to urgent); an estimate; project and section; tags; a checklist of subtasks; a repeat rule; reminders; links to the posts, sources or events it came from; attachments and web links; history. Every one is a column to show, sort, group and filter by",
