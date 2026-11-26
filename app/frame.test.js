@@ -5669,6 +5669,47 @@ test('Notes: every moment in one list, searched and narrowed by section and kind
   await context.close();
 });
 
+test('Remember this: a note remembered from Look again comes back on its day as a question; Show it, then an answer that says when it\'s back; Stop remembering with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/saved/notes');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const marks = ['Bring a red flashlight', 'Dark skies start an hour after sunset', 'Binoculars first, then a telescope']
+    .map((quote, n) => store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote, note: n === 0 ? 'For the star party' : null, now: NOW - (n + 3) * DAY }));
+  await lib('change', [...seed.changes, ...marks.flatMap((m) => m.changes)]);
+  await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 3);
+  const today = await page.evaluate(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); });
+  // From Look again: Remember this.
+  await page.locator('.fr-head button', { hasText: 'Look again' }).click();
+  const sheet = page.locator('dialog.fr-look[open]');
+  await sheet.locator('.fr-pile__count:has-text("1 of 3")').waitFor();
+  await sheet.locator('button', { hasText: 'Remember this' }).click();
+  await page.waitForSelector('.fr-toast:has-text("It’ll come back tomorrow")');
+  await sheet.locator('.fr-hint:text-is("Remembering: back tomorrow")').waitFor();
+  await sheet.locator('button[aria-label="Close"]').click();
+  // Two due today (as if it were tomorrow): back first, as a question.
+  await lib('change', [...store.rememberMoment(marks[0].key, today, NOW), ...store.rememberMoment(marks[1].key, today, NOW)]);
+  await page.locator('.fr-head button', { hasText: 'Look again' }).click();
+  await sheet.locator('.fr-look__card-badge').first().waitFor();
+  await sheet.locator('.fr-sheet__lead:text-is("Do you remember it?")').waitFor();
+  await sheet.locator('.fr-look__note:text-is("For the star party")').waitFor();
+  assert.equal(await sheet.locator('.fr-note__text').count(), 0, 'the words wait');
+  await page.keyboard.press(' ');
+  await sheet.locator('.fr-note__text:has-text("Bring a red flashlight")').waitFor();
+  await sheet.locator('button[aria-label="Got it: back in 3 days"]').waitFor();
+  await sheet.locator('button[aria-label="Forgot: back tomorrow"]').waitFor();
+  await page.keyboard.press('3');
+  await sheet.locator('.fr-sheet__lead:text-is("Do you remember it?")').waitFor();
+  const r = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('cards.due', { before: Date.now() + 30 * 86_400_000, limit: 10 }));
+  assert.deepEqual(r.find((/** @type {any} */ x) => x.quote === 'Bring a red flashlight')?.gapDays, 3);
+  // The second: stopped, with Undo.
+  await sheet.locator('button', { hasText: 'Stop remembering this' }).click();
+  await page.waitForSelector('.fr-toast:has-text("It won’t come back on its own now.")');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await until(page, async (t0) => (await /** @type {any} */ (window).seymour.library.query('cards.due', { before: t0 + 86_400_000, limit: 10 })).map((/** @type {any} */ x) => x.quote).join() === 'Dark skies start an hour after sunset', today);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Look again: older notes one at a time, the same few all day, today\'s from tomorrow; Next, Back, keys, That\'s all for today; Go to it; From your notes on Home', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/saved/notes');
   const seed = await seedChanges();

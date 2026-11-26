@@ -945,6 +945,13 @@
     "group": false
   },
   {
+    "id": "3.5.4",
+    "name": "Remember this",
+    "description": "In Look again, Remember this on any highlight or note: it comes back the next day as a question (its own note as the hint), Show it, then Forgot, Hard, Got it or Easy, each saying when it'll be back (tomorrow, in 3 days, in 7 days, growing as you remember it, never past a year). Those due come first, at most 5, 10, 20 or 40 a day (Settings), the rest another day; no due count anywhere; Stop remembering this with Undo. Plain spacing on this device's days (core/recall.js); syncs",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "3.6",
     "name": "Import and export",
     "description": "Import a browser bookmarks file or a Pocket, Instapaper, Raindrop or Omnivore export, each link a favorite under Added by you with the section guessed; export favorites, a section's or a tag's as an HTML bookmarks file, Markdown, CSV or JSON; print a tag's favorites",

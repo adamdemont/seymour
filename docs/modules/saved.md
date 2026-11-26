@@ -46,6 +46,15 @@ nothing about you: no streak, no missed days, no reminders, nothing in the panel
 from Notes and from Home's Notes widget, which shows the first of the day's few as From
 your notes when it isn't one of the latest. Research: highlights are rarely revisited,
 and review backlogs make people quit (the Seymour Module Research doc, Knowledge Manager).
+
+**Remember this (3.5.4).** Any of Look again's few can be remembered (`MomentCards`). It
+comes back the next day as a question, its own note as the hint; Show it, then Forgot,
+Hard, Got it or Easy, each saying when it's back: Forgot tomorrow (its gap starts over),
+Hard a little longer, Got it about two and a half times, Easy four times; a first Got it
+is three days and a first Easy a week; never past a year (core/recall.js, plain spacing on
+this device's days rather than a fitted model). Those due come first, at most 10 a day
+(5, 20 or 40 in Settings → Sections), longest waiting first; the rest wait without being
+counted. Stop remembering this, with Undo. Keys: Space shows it, 1 to 4 answer.
 Later: Less often and Not useful for a moment, which need a record of their own.
 
 ## Import and export (3.6)

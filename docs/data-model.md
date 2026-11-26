@@ -208,6 +208,9 @@ say yes (decided November 11):
 A highlight, a timestamped bookmark, an item note, an event note, an account note and a
 "Why I saved it" are one record in `Moments` (0.9.4): one Notes table, one search
 (`MomentSearch`), one export, and a task can link to any of them (`Tasks.FromMomentID`).
+`MomentCards` holds the ones you're remembering (3.5.4, added November 26): when each
+comes back in Look again (`MomentCards.DueAt`), its gap, and how often it was answered and
+forgotten; stopping one sets `MomentCards.PausedAt`.
 
 ### Journal
 
@@ -333,6 +336,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
+| `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |

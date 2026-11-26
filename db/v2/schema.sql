@@ -573,6 +573,22 @@ CREATE INDEX IF NOT EXISTS MomentsItem ON Moments (ItemID) WHERE ItemID IS NOT N
 CREATE INDEX IF NOT EXISTS MomentsSource ON Moments (SourceID) WHERE SourceID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS MomentsCreated ON Moments (CreatedAt) WHERE TrashedAt IS NULL;
 
+-- A highlight or note you're remembering (3.5.4; the module research, Knowledge top idea 8,
+-- added November 26): when it comes back in Look again (core/recall.js), the gap it was
+-- given, how many times you've answered it and forgotten it. Stopped, it's kept with
+-- PausedAt, so it stays stopped on every device. No due count is ever shown.
+CREATE TABLE IF NOT EXISTS MomentCards (
+  MomentID INTEGER PRIMARY KEY REFERENCES Moments (ID) ON DELETE CASCADE,
+  GapDays INTEGER NOT NULL DEFAULT 0,
+  DueAt INTEGER,                   -- the start of the day it comes back, here
+  Reps INTEGER NOT NULL DEFAULT 0,
+  Lapses INTEGER NOT NULL DEFAULT 0,
+  LastAt INTEGER,
+  PausedAt INTEGER,                -- stopped; empty = remembering
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS MomentCardsDue ON MomentCards (DueAt) WHERE PausedAt IS NULL;
+
 CREATE TABLE IF NOT EXISTS MomentTags (
   MomentID INTEGER NOT NULL REFERENCES Moments (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
