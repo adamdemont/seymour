@@ -5539,6 +5539,14 @@ test('Search: as you type, grouped by section with words marked, your things as 
   await page.waitForFunction(() => document.querySelectorAll('.fr-sres .fr-sres__row').length === 1 && document.querySelector('.fr-sres__title')?.textContent === 'Seeing the Ring Nebula');
   await page.fill('.fr-bigsearch input', 'nebula last year');
   await page.waitForFunction(() => [...document.querySelectorAll('.fr-sres .fr-sres__title')].map((x) => x.textContent).join() === 'Nebula notes from last year');
+  // in:notes: your notes alone, not the articles or the task; is:bookmark on its own, every bookmark, a bare one by its time.
+  const marks = [store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The nebula is a shell of gas', now: NOW }), store.addMoment({ kind: 'Bookmark', itemKey: ep.key, atSeconds: 12, now: NOW })];
+  await lib('change', marks.flatMap((m) => m.changes));
+  await page.fill('.fr-bigsearch input', 'in:notes nebula');
+  await page.waitForFunction(() => document.querySelector('#fr-search-notes') && !document.querySelector('#fr-search-tasks') && !document.querySelector('.fr-sres .fr-sres__row'));
+  assert.deepEqual(await entries(page, '[aria-labelledby="fr-search-notes"] .fr-sres__title'), ['The nebula is a shell of gas']);
+  await page.fill('.fr-bigsearch input', 'is:bookmark');
+  await page.waitForFunction(() => [...document.querySelectorAll('[aria-labelledby="fr-search-notes"] .fr-sres__title')].map((x) => x.textContent).join() === 'Bookmark at 0:12');
   // Your things as chips: a source by its name.
   await page.fill('.fr-bigsearch input', 'deep sky');
   await page.waitForSelector('.fr-chips a.fr-chip:has-text("Deep Sky Notes")');

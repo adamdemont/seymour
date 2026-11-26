@@ -4,10 +4,16 @@
 // (feeds found through the relay) come with the Search slice.
 //
 // Operators: source:name, tag:name, in:section, before:2026-11-01, after:..., is:unread,
-// is:saved (favorites), and "quoted phrases". The last word matches as a prefix, so results
-// arrive as you type.
+// is:saved (favorites), and "quoted phrases". in:notes, in:tasks and in:journal keep to that
+// group alone, and is:highlight, is:note and is:bookmark to your notes of that kind, with
+// or without words (the module research, Knowledge Manager quick wins). The last word
+// matches as a prefix, so results arrive as you type.
 
 const SECTION_NAMES = /** @type {Record<string, string>} */ ({ articles: 'Articles', events: 'Events', forums: 'Forums', social: 'Social', podcasts: 'Podcasts', videos: 'Videos' });
+/** Search's other groups, for in: (in:notes, in:tasks, in:journal). */
+const GROUPS = new Set(['notes', 'tasks', 'journal']);
+/** Your notes' kinds, for is: (is:highlight, is:note, is:bookmark). */
+const MOMENT_KINDS = /** @type {Record<string, string>} */ ({ highlight: 'Highlight', highlights: 'Highlight', note: 'Note', notes: 'Note', bookmark: 'Bookmark', bookmarks: 'Bookmark' });
 
 /**
  * A query typed in the box, taken apart. dates: read "last week" and "in October" in the
@@ -15,8 +21,8 @@ const SECTION_NAMES = /** @type {Record<string, string>} */ ({ articles: 'Articl
  * @param {string} text
  */
 export function parseQuery(text, now = Date.now(), dates = false) {
-  /** @type {{ words: string[], phrases: string[], source: string | null, tag: string | null, section: string | null, before: number | null, after: number | null, unread: boolean, saved: boolean }} */
-  const q = { words: [], phrases: [], source: null, tag: null, section: null, before: null, after: null, unread: false, saved: false };
+  /** @type {{ words: string[], phrases: string[], source: string | null, tag: string | null, section: string | null, group: string | null, moment: string | null, before: number | null, after: number | null, unread: boolean, saved: boolean }} */
+  const q = { words: [], phrases: [], source: null, tag: null, section: null, group: null, moment: null, before: null, after: null, unread: false, saved: false };
   // Dates in words: "last week", "this month", "yesterday", "in October" (2.3.1), as a range.
   const said = dates ? datesIn(text, now) : null;
   if (said) { text = said.rest; q.after = said.after; q.before = said.before; }
@@ -27,6 +33,8 @@ export function parseQuery(text, now = Date.now(), dates = false) {
     else if (op === 'source') q.source = value;
     else if (op === 'tag') q.tag = value.replace(/^#/, '');
     else if (op === 'in' && SECTION_NAMES[value.toLowerCase()]) q.section = SECTION_NAMES[value.toLowerCase()];
+    else if (op === 'in' && GROUPS.has(value.toLowerCase())) q.group = value.toLowerCase();
+    else if (op === 'is' && MOMENT_KINDS[value.toLowerCase()]) { q.moment = MOMENT_KINDS[value.toLowerCase()]; q.group = 'notes'; }
     else if (op === 'before' && dateWord(value, now)) q.before = /** @type {any} */ (dateWord(value, now)).after;
     else if (op === 'after' && dateWord(value, now)) q.after = /** @type {any} */ (dateWord(value, now)).after;
     else if (op === 'is' && value === 'unread') q.unread = true;
@@ -110,6 +118,31 @@ export function contextLine(/** @type {string} */ text, /** @type {string[]} */ 
 }
 
 /**
+ * One of Search's other groups alone (in:notes, in:tasks, in:journal; is:highlight and the
+ * other kinds of note): what the words match there, or, for notes with no words, your
+ * latest of that kind.
+ * @param {any} db @param {ReturnType<typeof parseQuery>} q @param {string} fts
+ */
+function groupOnly(db, q, fts) {
+  const terms = [...q.phrases, ...q.words];
+  const kind = q.moment ? ' AND m.Kind = ?' : '';
+  const k = q.moment ? [q.moment] : [];
+  const notes = q.group !== 'notes' ? [] : fts
+    ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.ItemID AS itemId, m.AtSeconds AS atSeconds,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM MomentSearch s JOIN Moments m ON m.ID = s.rowid LEFT JOIN Items i ON i.ID = m.ItemID
+      WHERE MomentSearch MATCH ? AND m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, [fts, ...k])
+    : db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.ItemID AS itemId, m.AtSeconds AS atSeconds,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM Moments m LEFT JOIN Items i ON i.ID = m.ItemID
+      WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, k);
+  const tasks = q.group === 'tasks' && fts ? db.selectObjects(`SELECT t.ID AS id, t.Key AS key, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
+    WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 50`, [fts]) : [];
+  const journal = q.group === 'journal' && fts ? db.selectObjects(`SELECT j.ID AS id, j.Key AS key, j.Title AS title, j.EntryDate AS date, j.Status AS status, j.Body AS body FROM JournalSearch s
+    JOIN JournalEntries j ON j.ID = s.rowid WHERE JournalSearch MATCH ? AND j.TrashedAt IS NULL ORDER BY j.EntryDate DESC LIMIT 50`, [fts])
+    .map((/** @type {any} */ r) => ({ id: r.id, key: r.key, title: r.title, date: r.date, status: r.status, context: contextLine(r.body, terms) })) : [];
+  return { notes, tasks, journal };
+}
+
+/**
  * Everything in your library matching what was typed.
  * @param {any} db
  * @param {string} text
@@ -127,8 +160,10 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   if (q.after != null) { where.push('i.PublishedAt >= ?'); bind.push(q.after); }
   if (q.unread) where.push('i.IsUnread');
   if (q.saved) where.push('i.IsFavorite');
-  const hasQuery = fts || q.source || q.tag || q.before != null || q.after != null || q.unread || q.saved;
+  const hasQuery = fts || q.source || q.tag || q.before != null || q.after != null || q.unread || q.saved || q.moment || q.group === 'notes';
   if (!hasQuery) return { query: q, counts: {}, items: [], notes: [], tasks: [], journal: [], things: [] };
+  // in:notes, in:tasks, in:journal or is:highlight: that group alone.
+  if (q.group) return { query: q, counts: {}, items: [], things: [], didYouMean: null, ...groupOnly(db, q, fts) };
   const base = `FROM Items i WHERE ${where.join(' AND ')}`;
   const counts = Object.fromEntries(db.selectArrays(`SELECT i.Section, count(*) ${base} GROUP BY 1`, bind));
   const only = section ?? q.section;

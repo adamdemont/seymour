@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Search your notes, tasks or journal alone (November 26, 2026)
+
+- **Search**: `in:notes`, `in:tasks` and `in:journal` search only that; `is:highlight`,
+  `is:note` and `is:bookmark` only that kind of note, and on their own list them all,
+  newest first.
+
 ## The day you watched it (November 26, 2026)
 
 - **A movie's or special's page**: once it's Watched, **Watched on** changes the day to

@@ -24,7 +24,9 @@ typed, Shift+Enter too, parsed like quick add (2.2.4).
 
 ## Power (2.3)
 
-Operators: source:, tag:, in:videos, before:, after:, is:unread, is:saved and quotes, with
+Operators: source:, tag:, in:videos (or in:notes, in:tasks, in:journal for that group
+alone), is:highlight, is:note and is:bookmark (that kind of note, with words or without;
+the module research, Knowledge Manager quick wins), before:, after:, is:unread, is:saved and quotes, with
 a Help link; dates in words (2.3.1). Whole posts: text, show notes, descriptions,
 transcripts, captions, chapter titles and your notes, offline for what is on the device;
 hits in audio and video jump to the moment (2.3.2). Typo tolerance and stems with Did
