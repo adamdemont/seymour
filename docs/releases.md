@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## From your day (November 26, 2026)
+
+- **From your day** on a journal entry: what you read, heard or watched that day, the
+  favorites and notes you made, events you're going to and tasks you finished, each a tap
+  from being linked, or Link all. It's read from your library on this device; private
+  categories stay out. Off in Settings, Sections, Journal.
+
 ## Three-minute Shorts (November 26, 2026)
 
 - **Shorts up to three minutes** are found and hidden like the rest (YouTube allows them

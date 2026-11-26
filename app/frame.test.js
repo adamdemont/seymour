@@ -6100,6 +6100,59 @@ test('Journal: a first entry written, linked and tagged, in the timeline with On
   await context.close();
 });
 
+test('From your day: what you read, heard, kept, noted, went to and finished on an entry\'s day, linked one at a time or all; marking a list read isn\'t reading it (14.1.3)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/journal');
+  const seed = await seedChanges();
+  const lib = (/** @type {any[]} */ c) => page.evaluate((x) => /** @type {any} */ (window).seymour.library.change(x), c);
+  const go = (/** @type {string} */ path) => page.evaluate((x) => { history.pushState(null, '', x); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  // Noon today in the page's time zone, so every time below falls on the page's today.
+  const [day, now] = await page.evaluate(() => { const d = new Date(); return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime()]; });
+  const art = (/** @type {string} */ id, /** @type {string} */ title) => store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: id, title, publishedAt: now - 3600_000, content: `<p>${title}.</p>` }, now);
+  const [read, kept, noted, skimmed, old] = await Promise.all([art('fd1', 'Owls in winter'), art('fd2', 'A field guide to moss'), art('fd3', 'Comets explained'), art('fd4', 'Marked read in a batch'), art('fd5', 'Read last week')]);
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Parkside Library', address: 'https://library.example/fromday.ics', format: 'iCal', now: NOW });
+  const party = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'fd-e1', title: 'Star party', publishedAt: now - 86_400_000, details: { StartsAt: now + 3600_000 } }, now);
+  const task = store.addTask({ title: 'Clean the telescope', now: NOW });
+  const moment = store.addMoment({ kind: 'Highlight', itemKey: noted.key, quote: 'Comets explained', now });
+  const entry = store.addJournalEntry({ date: day, title: 'A good day', body: 'Clear skies.', now });
+  await lib([...seed.changes, ...[read, kept, noted, skimmed, old, party].map((x) => x.change), ...cal.changes, ...task.changes, ...moment.changes, ...entry.changes,
+    ...store.progress(read.key, 1000, now - 60_000), ...store.markRead(read.key, now - 60_000),
+    ...store.favorite(kept.key, now - 120_000),
+    ...store.markRead(skimmed.key, now - 30_000),
+    ...store.progress(old.key, 1000, now - 8 * 86_400_000), ...store.markRead(old.key, now - 8 * 86_400_000),
+    ...store.going(party.key, 'Going'),
+    ...store.taskStatus(task.key, 'Done', now - 10_000)]);
+  await go(`/journal/${encodeURIComponent(entry.key)}`);
+  await page.waitForSelector('#fr-jentry-fromday');
+  const offered = async () => (await page.locator('.fr-jfromday .fr-rows__row').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
+  await page.waitForFunction(() => document.querySelectorAll('.fr-jfromday .fr-rows__row').length === 5);
+  const list = await offered();
+  assert.ok(list.some((x) => /Owls in winter\s*Read/.test(x)), 'read to the end today');
+  assert.ok(list.some((x) => /A field guide to moss\s*Made a favorite/.test(x)));
+  assert.ok(list.some((x) => /Comets explained\s*You noted something in it/.test(x)));
+  assert.ok(list.some((x) => /Star party\s*Going/.test(x)));
+  assert.ok(list.some((x) => /Clean the telescope\s*Done/.test(x)));
+  assert.ok(!list.some((x) => /Marked read in a batch|Read last week/.test(x)), 'a batch marked read, or last week, isn\'t offered');
+  // One linked: it leaves the offer and joins Linked to.
+  await page.locator('.fr-jfromday button[aria-label="Link Owls in winter"]').click();
+  await page.waitForSelector('.fr-jpage .fr-jlink:has-text("Owls in winter")');
+  await page.waitForFunction(() => document.querySelectorAll('.fr-jfromday .fr-rows__row').length === 4);
+  // Link all: the rest together, and the offer goes.
+  await page.locator('.fr-jfromday button', { hasText: 'Link all 4' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Linked 4")');
+  await page.waitForFunction(() => !document.querySelector('#fr-jentry-fromday'));
+  assert.equal(await page.locator('.fr-jpage .fr-jlink').count(), 5);
+  // Off in Settings: no offer at all.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('journal.fromDay', false));
+  const other = store.addJournalEntry({ date: day, title: 'Later', body: 'More.', now: now + 1 });
+  await lib(other.changes);
+  await go(`/journal/${encodeURIComponent(other.key)}`);
+  await page.waitForSelector('.fr-jpage');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('#fr-jentry-fromday').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

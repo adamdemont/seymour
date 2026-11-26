@@ -149,6 +149,7 @@ export const SETTINGS = [
   { key: 'projects.archiveAfter', group: 'sections', kind: 'select', fallback: 30, options: [30, 90, 365, 0] },
   { key: 'journal.newStatus', group: 'sections', kind: 'select', fallback: 'Final', options: ['Final', 'Draft'] },
   { key: 'journal.onThisDay', group: 'sections', kind: 'switch', fallback: true },
+  { key: 'journal.fromDay', group: 'sections', kind: 'switch', fallback: true },
   { key: 'journal.opensAt', group: 'sections', kind: 'select', fallback: 'newest', options: ['newest', 'today'] },
   // Movies and shows (R13): where to watch is for this country; 'auto' is your browser's region.
   { key: 'movies.country', group: 'sections', kind: 'select', fallback: 'auto', options: ['auto', 'US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'DE', 'FR', 'ES', 'IT', 'NL', 'MX', 'BR', 'IN', 'JP'] },

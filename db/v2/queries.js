@@ -2378,6 +2378,38 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
+  // From your day (14.1.3): what you did on an entry's day, offered to link. ?1 and ?2 bound the
+  // day here; ?3 the entry, so what it already links is left out. Read, heard or watched means
+  // some progress made (marking a whole list read isn't reading it), or a favorite or a note
+  // made that day; events you said you're going to that fall on it; tasks done that day.
+  // Private categories stay out (0.19); what was opened while history was paused left no trace.
+  'journal.fromDay': {
+    sql: `SELECT * FROM (SELECT 'Items' AS tbl, i.Key AS key, i.Title AS name, lower(i.Section) AS section,
+          CASE WHEN i.FavoritedAt >= ?1 AND i.FavoritedAt < ?2 THEN 'favorite'
+            WHEN EXISTS (SELECT 1 FROM Moments m WHERE m.ItemID = i.ID AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2) THEN 'noted'
+            WHEN i.ReadAt >= ?1 AND i.ReadAt < ?2 THEN 'finished' ELSE 'partway' END AS why,
+          max(coalesce(i.ReadAt, 0), coalesce(i.ProgressAt, 0), coalesce(i.FavoritedAt, 0)) AS at
+        FROM Items i
+        WHERE NOT i.InTrash AND i.Section <> 'Events' AND ${NOT_PRIVATE('i')}
+          AND ((i.Progress > 0 AND ((i.ReadAt >= ?1 AND i.ReadAt < ?2) OR (i.ProgressAt >= ?1 AND i.ProgressAt < ?2)))
+            OR (i.FavoritedAt >= ?1 AND i.FavoritedAt < ?2)
+            OR i.ID IN (SELECT m.ItemID FROM Moments m WHERE m.ItemID IS NOT NULL AND m.TrashedAt IS NULL AND m.CreatedAt >= ?1 AND m.CreatedAt < ?2))
+          AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL)
+        ORDER BY at DESC LIMIT 16)
+      UNION ALL SELECT * FROM (SELECT 'Items', i.Key, i.Title, 'events', 'going', coalesce((SELECT min(d.StartsAt) FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?2), e.StartsAt) AS at
+        FROM Items i JOIN EventDetails e ON e.ItemID = i.ID
+        WHERE NOT i.InTrash AND e.Going = 'Going' AND e.Status <> 'Canceled' AND ${NOT_PRIVATE('i')}
+          AND ((e.StartsAt >= ?1 AND e.StartsAt < ?2) OR EXISTS (SELECT 1 FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?1 AND d.StartsAt < ?2))
+          AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Items' AND l.TargetKey = i.Key AND l.LinkedAt IS NOT NULL)
+        ORDER BY at LIMIT 6)
+      UNION ALL SELECT * FROM (SELECT 'Tasks', t.Key, t.Title, NULL, 'done', t.CompletedAt FROM Tasks t
+        WHERE t.TrashedAt IS NULL AND t.Status = 'Done' AND t.CompletedAt >= ?1 AND t.CompletedAt < ?2
+          AND NOT EXISTS (SELECT 1 FROM JournalLinks l JOIN JournalEntries j ON j.ID = l.EntryID WHERE j.Key = ?3 AND l.TargetTable = 'Tasks' AND l.TargetKey = t.Key AND l.LinkedAt IS NOT NULL)
+        ORDER BY t.CompletedAt DESC LIMIT 10)`,
+    tables: ['Items', 'Moments', 'EventDetails', 'EventDates', 'Tasks', 'JournalLinks', 'JournalEntries', 'Settings', 'Categories'],
+    bind: (p) => [p.start ?? 0, p.end ?? 0, p.key ?? ''],
+    shape: 'rows',
+  },
   'journal.links': {
     sql: `SELECT ${JOURNAL_LINK} AS link FROM JournalLinks l WHERE l.EntryID = (SELECT ID FROM JournalEntries WHERE Key = ?) AND l.LinkedAt IS NOT NULL ORDER BY l.CreatedAt`,
     tables: ['JournalLinks', 'JournalEntries', 'Items', 'People', 'Tasks', 'Projects', 'Sources'],

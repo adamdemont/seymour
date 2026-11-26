@@ -13,6 +13,19 @@ import { say } from './toast.jsx';
 export const ymd = (at) => { const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const today = () => ymd(Date.now());
 
+/** A day's start and the next day's, here. @param {string} day YYYY-MM-DD */
+export function dayBounds(day) {
+  const [y, m, d] = day.split('-').map(Number);
+  return [new Date(y, m - 1, d).getTime(), new Date(y, m - 1, d + 1).getTime()];
+}
+
+/** Why a thing is offered under From your day: what you did with it that day. @param {{ why: string, section?: string | null }} r */
+export function fromDayWhy(r) {
+  if (r.why === 'favorite' || r.why === 'noted' || r.why === 'going' || r.why === 'done') return t(`frame.journal.why.${r.why}`);
+  const verb = r.section === 'podcasts' ? 'heard' : r.section === 'videos' ? 'watched' : 'read';
+  return t(`frame.journal.why.${verb}${r.why === 'partway' ? 'Part' : ''}`);
+}
+
 /** A day's name: "Monday, November 16", with the year when it isn't this one. @param {string} day */
 export function dayWords(day) {
   const [y, m, d] = day.split('-').map(Number);

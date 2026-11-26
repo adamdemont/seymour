@@ -504,6 +504,8 @@ export default {
   'frame.setting.journal.newStatus.Draft': 'Draft',
   'frame.setting.journal.onThisDay.label': 'Journal: On this day',
   'frame.setting.journal.onThisDay.help': 'Entries about this day in earlier years, at the top of the timeline.',
+  'frame.setting.journal.fromDay.label': 'Journal: From your day',
+  'frame.setting.journal.fromDay.help': 'On an entry, what you read, heard, watched, kept, went to and finished that day, to link with a tap. Read from your library on this device; private categories stay out.',
   'frame.setting.journal.opensAt.label': 'Journal opens at',
   'frame.setting.journal.opensAt.help': 'The newest entry, or today when you’ve written about days ahead.',
   'frame.setting.journal.opensAt.newest': 'The newest entry',
