@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Counts off for one section (November 26, 2026)
+
+- **Hide this count**, in a section's menu in the panel (right-click it, or press and hold
+  on a phone's More screen), turns that section's gray numbers off, and leaves it out of
+  Seymour's icon. **Show this count** brings them back.
+
 ## A line to today's entry from Home (November 26, 2026)
 
 - **Today's entry** on Home has a box for a quick line: it goes at the end of today's entry

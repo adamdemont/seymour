@@ -73,9 +73,12 @@ function folded(/** @type {string} */ id, fallback = false) {
 }
 const setFold = (/** @type {string} */ id, /** @type {boolean} */ isFolded) => setPref('panel.folds', { ...pref('panel.folds'), [id]: isFolded });
 
-/** @param {{ n: number, what: string }} props */
-export function Count({ n, what }) {
-  if (!n || !pref('panel.showCounts')) return null;
+/** Whether a section's counts are off (Hide this count, in its menu; panel.quietCounts). @param {string} id */
+export const quietCount = (id) => (/** @type {string[]} */ (pref('panel.quietCounts')) ?? []).includes(id);
+
+/** @param {{ n: number, what: string, section?: string }} props section: whose count it is, when it's one section's */
+export function Count({ n, what, section }) {
+  if (!n || !pref('panel.showCounts') || (section && quietCount(section))) return null;
   return <span class="fr-count" title={`${num(n)} ${what}`}>{num(n)}<span class="sy-visually-hidden">{` ${what}`}</span></span>;
 }
 
@@ -107,10 +110,10 @@ function SectionEntry({ id, counts, fold = null, drag = {} }) {
   return (
     <div class={`fr-row ${dragClass} ${lit ? 'is-drop' : ''}`}>
       <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : inSection(to) ? 'true' : undefined} data-section={id} {...menuOf({ kind: 'section', key: id })}
-        title={pref('panel.collapsed') && n ? `${name} · ${n} ${what}` : undefined} {...dragProps} {...drop}>
+        title={pref('panel.collapsed') && n && !quietCount(id) ? `${name} · ${n} ${what}` : undefined} {...dragProps} {...drop}>
         <Icon name={id} />
         <span class="fr-entry__name">{name}</span>
-        <Count n={n} what={what} />
+        <Count n={n} what={what} section={id} />
       </a>
       {fold}
     </div>
@@ -160,7 +163,7 @@ function SectionsTab() {
                   title={t('frame.categoryIn', { name: c.name, section: t(`frame.section.${id}`) })}>
                   <span class="fr-swatch" style={c.color ? { background: c.color } : undefined} />
                   <span class="fr-entry__name">{c.name}</span>
-                  <Count n={c.unread} what={unreadWord(id)} />
+                  <Count n={c.unread} what={unreadWord(id)} section={id} />
                 </a>
               );
             })}
@@ -198,7 +201,7 @@ function TaxonomyTab() {
       <a key={`${key}:${s.id}`} class={`fr-entry fr-entry--sub fr-entry--d${depth}`} href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
         <Icon name={s.id} />
         <span class="fr-entry__name">{t(`frame.section.${s.id}`)}</span>
-        <Count n={s.unread} what={unreadWord(s.id)} />
+        <Count n={s.unread} what={unreadWord(s.id)} section={s.id} />
       </a>
     );
   });
@@ -327,7 +330,7 @@ function SourcesTab() {
                   <span class={`fr-health fr-health--${h.dot}`} />
                   <span class="fr-entry__name">{s.name}</span>
                   <span class="sy-visually-hidden">{`, ${h.words}`}</span>
-                  <Count n={s.unread} what={unreadWord(id)} />
+                  <Count n={s.unread} what={unreadWord(id)} section={id} />
                 </a>
               );
             })}

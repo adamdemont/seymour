@@ -206,6 +206,11 @@ are in brackets. `npm test` checks that every group 0 row appears here.
 - Every item is sanitized before display behind the strict Content Security Policy and
   Trusted Types; the hostile-items test passes (0.18).
 - Tracking parameters and pixels are stripped and counted (0.18.1).
+- Counts off per section: Hide this count, in a section's menu in the panel, turns that
+  section's gray numbers off beside it, its categories and its sources, and leaves it out
+  of the icon's count; it follows you to your other devices (panel.quietCounts), and Show
+  this count brings them back. So a section you dip into never reads as a debt (the module
+  research, Podcasts and Videos quick wins).
 - What leaves your device lists every outside call, and the requests log records the last
   100 when on (0.18.2).
 - Your own keys and private feed tokens are stored encrypted and shown masked (0.18.3).

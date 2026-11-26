@@ -3038,9 +3038,30 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   // A section's menu.
   await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
   await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now']);
+  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
+  // Hide this count: Articles' count goes, and its sources' (in Sources) with it; others stay; Undo; then Show this count.
+  const articlesCount = page.locator('.fr-panel a[data-section="articles"] .fr-count');
+  await articlesCount.waitFor();
+  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await choose('Hide this count');
+  await page.waitForSelector('[role="status"]:has-text("Counts hidden for Articles")');
+  await articlesCount.waitFor({ state: 'detached' });
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sources' }).click();
+  await page.waitForSelector('.fr-panel a[data-menu="source"]:has-text("Plain Words")');
+  assert.equal(await page.locator('.fr-panel a[data-menu="source"]', { hasText: 'Plain Words' }).locator('.fr-count').count(), 0, 'nor its sources');
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await articlesCount.waitFor();
+  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await choose('Hide this count');
+  await articlesCount.waitFor({ state: 'detached' });
+  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  assert.ok((await items()).includes('Show this count'));
+  await choose('Show this count');
+  await articlesCount.waitFor();
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('panel.quietCounts')), []);
   assert.deepEqual(errors, []);
   await context.close();
 });

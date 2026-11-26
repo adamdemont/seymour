@@ -12,16 +12,18 @@ const CONTENT = new Set(['articles', 'forums', 'social', 'podcasts', 'videos']);
 
 /** The number for this device's choice, or 0. @param {string} mode */
 export async function badgeCount(mode) {
+  // Sections whose counts you turned off in the panel stay out of the icon's too.
+  const quiet = new Set(/** @type {string[]} */ (pref('panel.quietCounts')) ?? []);
   if (mode === 'new') {
     if (document.visibilityState === 'visible') return 0;
-    return (/** @type {any[]} */ (await library.query('home.new', { since: Number(pref('badge.since')) || Date.now() }))).length;
+    return (/** @type {any[]} */ (await library.query('home.new', { since: Number(pref('badge.since')) || Date.now() }))).filter((r) => !quiet.has(r.section)).length;
   }
   if (mode !== 'unread' && mode !== 'due') return 0;
   const now = Date.now();
   const end = new Date(now);
   end.setHours(24, 0, 0, 0);
   const rows = /** @type {{ section: string, count: number }[]} */ (await library.query('panel.sectionCounts', { now, todayEnd: end.getTime() }));
-  return rows.filter((r) => (mode === 'due' ? r.section === 'tasks' : CONTENT.has(r.section))).reduce((n, r) => n + (Number(r.count) || 0), 0);
+  return rows.filter((r) => !quiet.has(r.section) && (mode === 'due' ? r.section === 'tasks' : CONTENT.has(r.section))).reduce((n, r) => n + (Number(r.count) || 0), 0);
 }
 
 /** Sets the icon's count now. */

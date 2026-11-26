@@ -205,7 +205,7 @@
   {
     "id": "0.5.4",
     "name": "Panel tree",
-    "description": "Categories collapse to subcategories, then to the sections that have items filed there, with counts; filter box, collapse and expand, drag to re-nest",
+    "description": "Categories collapse to subcategories, then to the sections that have items filed there, with counts (Hide this count in a section's menu turns one section's off, there, beside its sources and on the icon); filter box, collapse and expand, drag to re-nest",
     "release": "v1",
     "group": false
   },
