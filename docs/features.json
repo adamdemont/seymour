@@ -912,7 +912,7 @@
   {
     "id": "3.5.1",
     "name": "Acting on notes",
-    "description": "Tap jumps to the moment; Search covers them; Add Task from any note; Copy quote; a Why I saved it note on any favorite",
+    "description": "Tap jumps to the moment; Search covers them; Add Task and Write about this from any note; Copy quote; a Why I saved it note on any favorite",
     "release": "v1",
     "group": false
   },
@@ -2354,7 +2354,7 @@
   {
     "id": "14.1.2",
     "name": "Write about this",
-    "description": "On any item (the reader, the player, an event's page, the right-click menu): a draft entry for today, already linked to it, starting with the words you highlighted as a quote",
+    "description": "On any item (the reader, the player, an event's page, the right-click menu) and on any note in Notes and Look again: a draft entry for today, already linked to it, starting with the words you highlighted as a quote",
     "release": "v1",
     "group": false
   },

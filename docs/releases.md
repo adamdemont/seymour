@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Write about a note (November 26, 2026)
+
+- **Notes**: each note has **Write about this**, which starts today's entry linked to what
+  it's on, quoting it.
+
 ## Search your notes, tasks or journal alone (November 26, 2026)
 
 - **Search**: `in:notes`, `in:tasks` and `in:journal` search only that; `is:highlight`,

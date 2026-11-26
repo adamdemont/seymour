@@ -5393,6 +5393,12 @@ test('Notes: every moment in one list, searched and narrowed by section and kind
   await page.locator('.fr-note a', { hasText: 'The ring is a shell of gas' }).click();
   await page.waitForFunction(() => /^#moment-/.test(location.hash) && location.pathname.startsWith('/articles/item/'));
   await page.waitForSelector('.fr-reader');
+  // Write about this from a note: a draft for today, linked to the article, quoting it.
+  await page.evaluate(() => { history.pushState(null, '', '/saved/notes'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.locator('.fr-note', { hasText: 'shell of gas' }).locator('button[aria-label="Write about “The ring is a shell of gas”"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Draft started, linked to “Seeing the Ring Nebula”")');
+  await page.waitForSelector('.fr-jpage .fr-jlink:has-text("Seeing the Ring Nebula")');
+  assert.equal(await page.locator('.fr-jpage textarea').inputValue(), '> The ring is a shell of gas\n\n');
   assert.deepEqual(errors, []);
   await context.close();
 });
