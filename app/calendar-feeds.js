@@ -17,13 +17,21 @@ import { taskPath } from './tasks.js';
 export const FEEDS = /** @type {const} */ (['tasks', 'events']);
 const FILE = { tasks: 'seymour-tasks.ics', events: 'seymour-events.ics' };
 
+/**
+ * An event in a private category (Settings, Privacy, 0.19), as a feed shows it: Busy at its
+ * time, with no title, place or link, since anyone with a feed's link (or the calendar the
+ * file goes into) can read it. Take it all out, your own copy, keeps everything.
+ * @param {any} e
+ */
+export const asFeedEvent = (e) => (e.private ? { ...e, title: t('frame.cal.busy'), place: null, address: null, onlineUrl: null, url: null } : e);
+
 /** A feed's calendar file, as it is now. @param {'tasks' | 'events'} which */
 export async function feedText(which, now = Date.now()) {
   if (which === 'tasks') {
     const rows = /** @type {any[]} */ (await library.query('tasks.export', { done: false }));
     return tasksCalendar(rows.filter((r) => r.dueAt != null), { now, name: t('frame.cal.name.tasks'), link: (k) => new URL(taskPath(k), location.origin).href });
   }
-  return calendarFile(/** @type {any[]} */ (await library.query('takeout.events')), now, t('frame.cal.name.events'));
+  return calendarFile(/** @type {any[]} */ (await library.query('takeout.events')).map(asFeedEvent), now, t('frame.cal.name.events'));
 }
 
 /** What a feed holds, leaving out when it was written, which changes every time. @param {string} text */

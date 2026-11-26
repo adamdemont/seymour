@@ -9,6 +9,12 @@ done, then here.
 - **Articles' Digest view** ends with **That's everything** once the whole list is there,
   and a way back Home, never a count of what's left.
 
+## Private categories in calendar feeds (November 26, 2026)
+
+- **Calendar feeds** show an event in a private category only as **Busy** at its time, with
+  no title, place or link, since anyone with a feed's link can read it. Take it all out,
+  your own copy, keeps everything.
+
 ## Chapters on the lock screen (November 26, 2026)
 
 - **Inside a chapter**, the lock screen, headphones and the car show the chapter's title
