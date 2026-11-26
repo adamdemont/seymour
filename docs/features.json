@@ -415,7 +415,7 @@
   {
     "id": "0.12",
     "name": "Muted words",
-    "description": "One list for the whole app, each word with a scope (everywhere, or chosen sections) and an optional expiry; matching items fold to one line rather than vanish",
+    "description": "One list for the whole app, each word with a scope (everywhere, or chosen sections) and an optional expiry; matching items fold to one line rather than vanish; as you type one, how many of your latest 300 items it would hide, with a few of their titles",
     "release": "v1",
     "group": true
   },

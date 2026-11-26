@@ -4,6 +4,11 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Muted words show what they'd hide (November 26, 2026)
+
+- **Muted words**, in Settings → Reading: as you type a word or phrase, it says how many of
+  your latest 300 items it would hide, with a few of their titles, before you add it.
+
 ## The sleep timer fades out (November 26, 2026)
 
 - **The sleep timer** now fades out over its last 30 seconds instead of stopping mid-word,
