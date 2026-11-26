@@ -2389,7 +2389,7 @@
   {
     "id": "14.3",
     "name": "The journal everywhere else",
-    "description": "Search covers entries; an optional Today's entry widget on Home; no unread count in the panel; export all or a selection as Markdown with links; entries go to the Trash like everything else",
+    "description": "Search covers entries; an optional Today's entry widget on Home, with a box that adds a line to today's entry (or starts it) without leaving Home; no unread count in the panel; export all or a selection as Markdown with links; entries go to the Trash like everything else",
     "release": "v1",
     "group": false
   },

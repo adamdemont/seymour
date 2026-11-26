@@ -48,7 +48,10 @@ Research: Journal and Knowledge Manager quick wins in the Seymour Module Researc
 ## Everywhere else (14.3, 14.4)
 
 - **Search** covers entries.
-- **Home** gets an optional Today's entry widget (and On this day).
+- **Home** gets an optional Today's entry widget (and On this day). Its box adds a line to
+  today's latest entry, as a paragraph of its own at the end, or starts today's entry when
+  there's none, without leaving Home; the toast offers Open (the module research, Journal
+  quick wins).
 - **No unread count** in the panel.
 - **Export** all entries or a selection as Markdown with their links.
 - **The Trash.** Entries go to the Trash and come back with their links.
