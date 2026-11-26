@@ -6838,6 +6838,23 @@ test('Journal everywhere: Write about this from the reader with a quote, the ent
   await context.close();
 });
 
+test('Save for Letterboxd: watched films with their day and rating as Letterboxd\'s import file; the watchlist left out', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/videos/watch');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
+  const at = await page.evaluate(() => new Date(2026, 10, 20, 12).getTime());
+  const seen = await store.addTitle({ id: 603, name: 'Quiet Water', special: false, runtime: 104, overview: null, poster: null, releaseDay: '2024-03-01', watchlist: false, watchedAt: at, now: NOW });
+  const listed = await store.addTitle({ id: 605, name: 'Harbor Lights', special: false, runtime: 98, overview: null, poster: null, releaseDay: '2025-01-01', watchlist: true, watchedAt: null, now: NOW });
+  await lib('change', [...seen.changes, ...listed.changes, ...store.rate(seen.key, 9, false, NOW)]);
+  await page.locator('.fr-head button', { hasText: 'Add a movie or show' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Save for Letterboxd' }).click()]);
+  assert.equal(file.suggestedFilename(), 'seymour-for-letterboxd.csv');
+  const text = (await import('node:fs')).readFileSync(/** @type {string} */ (await file.path()), 'utf8');
+  assert.equal(text, 'tmdbID,Title,Year,WatchedDate,Rating10\n603,Quiet Water,2024,2026-11-20,9\n');
+  await page.waitForSelector('.fr-toast:has-text("Saved 1 film for Letterboxd")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Movies and shows: a show found as you type and followed from where you are, Next to watch, its seasons, Coming soon; a movie on the watchlist and watched; an IMDb link; a person; Channels without them', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/videos/watch');
   const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
@@ -6901,6 +6918,23 @@ test('Movies and shows: a show found as you type and followed from where you are
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` === day && d.getHours() === 12;
   })), threeAgo);
   assert.equal(await onDay.inputValue(), threeAgo);
+  // Your rating (11.14): a star whole, the same star again half, then none; arrows by half.
+  const stars = page.locator('.fr-stars');
+  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
+  assert.equal(await stars.locator('button[aria-pressed="true"]').count(), 4);
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("3½ stars")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').press('ArrowRight');
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await page.waitForFunction(() => /** @type {any} */ (window).seymour.library.query('screen.watched', { limit: 10 }).then((/** @type {any[]} */ r) => r.some((w) => w.title === 'Quiet Water' && w.stars === 10)));
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await stars.locator('button[aria-label="5 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
+  await stars.locator('button[aria-label="4 stars"]').click();
+  await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
   // A person: their movies and shows, those here marked.
   await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
   await page.waitForSelector('h1:has-text("Mae Okafor")');

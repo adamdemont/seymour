@@ -10,7 +10,7 @@ const TABLES = {
   ProjectOptions: 'tasks', ProjectTemplates: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks',
   JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal',
   Settings: 'settings',
-  UpNext: 'reading',
+  UpNext: 'reading', ItemRatings: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */
 const READING = new Set(['ReadAt', 'Progress', 'ProgressAt', 'FavoritedAt', 'DoneAt']);

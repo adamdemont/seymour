@@ -2,7 +2,7 @@
 // read on this device (core/watch-import.js, core/zip.js), then each title is found on
 // TMDB (by its TMDB or IMDb number when the app gave one, else by name and year) and
 // added: a movie watched on its day or on your watchlist, a show followed with the
-// episodes you watched. The relay allows so many questions a minute, so a long history
+// episodes you watched, and your rating of a movie (11.14) when it has none here. The relay allows so many questions a minute, so a long history
 // goes at that pace; you can keep using Seymour meanwhile.
 
 import { signal } from '@preact/signals';
@@ -68,6 +68,8 @@ export async function bringHistory(titles) {
           /** @type {any[]} */ const changes = [];
           if (x.watchedAt && !have.readAt) changes.push(...store.watched(have.key, x.watchedAt, Boolean(have.favoritedAt)));
           if (x.watchlist && !have.favoritedAt && !have.readAt) changes.push(...store.favorite(have.key, now));
+          // A rating you've given here stays yours.
+          if (x.rating != null && have.stars == null) changes.push(...store.rate(have.key, x.rating, Boolean(have.rated), now));
           if (changes.length) await library.change(changes);
           r.already += 1;
         } else {
@@ -75,8 +77,8 @@ export async function bringHistory(titles) {
           const d = m.poster || m.overview ? null : await details('movie', m.id);
           const a = await store.addTitle({ id: m.id, name: d?.name ?? m.name ?? x.title, special: Boolean(x.special || d?.special), runtime: d?.runtime ?? null, overview: d?.overview ?? m.overview ?? null,
             poster: d?.poster ?? m.poster ?? null, releaseDay: d?.releaseDay ?? null, watchlist: x.watchlist, watchedAt: x.watchedAt, now });
-          await library.change(a.changes);
-          movies.set(`movie/${m.id}`, { key: a.key, readAt: x.watchedAt, favoritedAt: x.watchlist ? now : null });
+          await library.change([...a.changes, ...(x.rating != null ? store.rate(a.key, x.rating, false, now) : [])]);
+          movies.set(`movie/${m.id}`, { key: a.key, readAt: x.watchedAt, favoritedAt: x.watchlist ? now : null, stars: x.rating ?? null, rated: x.rating != null });
           r.added += 1;
         }
       } else {

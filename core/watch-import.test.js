@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { zipOf } from '../scripts/zip-testing.js';
-import { readWatchHistory, bestMatch } from './watch-import.js';
+import { readWatchHistory, bestMatch, letterboxdCsv } from './watch-import.js';
 import { readZip, isZip } from './zip.js';
 
 test('Letterboxd: watched films with their diary day, the watchlist, one entry a film', () => {
@@ -74,4 +74,29 @@ test('a zip export is read: each file by name, its text inflated', async () => {
   const found = readWatchHistory(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))));
   assert.equal(found?.titles[0].title, 'Quiet Water');
   assert.throws(() => readZip(new Uint8Array(100)), /Not a zip/);
+});
+
+test('ratings come with them, as half stars 1 to 10: Letterboxd\'s doubled, its ratings file over the diary; IMDb\'s and Trakt\'s as they are', () => {
+  const lb = readWatchHistory([
+    { name: 'ratings.csv', text: 'Date,Name,Year,Letterboxd URI,Rating\n2024-02-01,Quiet Water,2024,https://boxd.it/a,4.5\n2024-02-01,Fog,2021,https://boxd.it/b,0.5\n' },
+    { name: 'diary.csv', text: 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n2024-01-06,Quiet Water,2024,https://boxd.it/c,3,,,2024-01-04\n2024-01-07,Plain,2020,https://boxd.it/e,,,,2024-01-07\n' },
+    { name: 'watchlist.csv', text: 'Date,Name,Year,Letterboxd URI\n2024-03-01,Harbor Lights,2025,https://boxd.it/d\n' },
+  ]);
+  const by = Object.fromEntries((lb?.titles ?? []).map((x) => [x.title, x]));
+  assert.deepEqual([by['Quiet Water'].rating, by.Fog.rating, by.Plain.rating ?? null, by['Harbor Lights'].rating ?? null], [9, 1, null, null]);
+  const im = readWatchHistory([{ name: 'ratings.csv', text: 'Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime (mins),Year\ntt0000603,8,2024-05-02,Quiet Water,,u,Movie,7.1,104,2024\n' }]);
+  assert.equal(im?.titles[0].rating, 8);
+  const tr = readWatchHistory([{ name: 'ratings-movies.json', text: JSON.stringify([{ rated_at: '2024-04-01T10:00:00.000Z', rating: 7, movie: { title: 'Quiet Water', year: 2024, ids: { tmdb: 603 } } }]) }]);
+  assert.deepEqual([tr?.titles[0].rating, tr?.titles[0].watchedAt], [7, Date.parse('2024-04-01T10:00:00.000Z')]);
+});
+
+test('watched movies out for Letterboxd: TMDB number, title, year, the day watched and the rating out of 10; the unwatched left out', () => {
+  const day = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10);
+  const csv = letterboxdCsv([
+    { title: 'Quiet Water', videoId: 'movie/603', releaseAt: Date.UTC(2024, 2, 1), readAt: Date.UTC(2026, 10, 23, 12), stars: 9 },
+    { title: 'Fog, Again', videoId: 'movie/604', releaseAt: null, publishedAt: Date.UTC(2026, 9, 1), createdAt: Date.UTC(2026, 9, 1), readAt: Date.UTC(2026, 10, 1, 12), stars: null },
+    { title: 'Old Pier', videoId: 'movie/606', releaseAt: null, publishedAt: Date.UTC(1999, 4, 1, 12), createdAt: Date.UTC(2026, 9, 1), readAt: Date.UTC(2026, 10, 2, 12), stars: 4 },
+    { title: 'Harbor Lights', videoId: 'movie/605', releaseAt: Date.UTC(2025, 0, 1), readAt: null, stars: null },
+  ], day);
+  assert.equal(csv, 'tmdbID,Title,Year,WatchedDate,Rating10\n603,Quiet Water,2024,2026-11-23,9\n604,"Fog, Again",,2026-11-01,\n606,Old Pier,1999,2026-11-02,4\n');
 });

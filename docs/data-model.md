@@ -246,6 +246,8 @@ sync, so it clears everywhere.
 
 - `UpNext` is the one queue the player plays from; each section's queue view is a slice of
   it (0.8).
+- `ItemRatings` holds your rating of a movie or special in half stars, 1 to 10 (11.14,
+  added November 26).
 - `SavedViews` holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
 - `MutedWords` holds a phrase with its scope (`MutedWords.Sections`, empty for everywhere)
@@ -319,6 +321,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `TaskAmounts` | amount and currency together, switched on and off |
 | `TagItemOrder` | position, switched on and off |
 | `UpNext` | position, switched on and off |
+| `ItemRatings` | rating, switched on and off |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |

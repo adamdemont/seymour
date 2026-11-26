@@ -135,6 +135,16 @@ export const SPEC = {
     parents: ['ItemID'],
     toggle: true,
   },
+  // Your rating of a movie or special (11.14, added November 26).
+  ItemRatings: {
+    key: 'Key', // "<item key>"
+    linkKey: ['ItemID'],
+    fixed: ['CreatedAt'],
+    groups: { rating: g('Stars') },
+    refs: { ItemID: 'Items' },
+    parents: ['ItemID'],
+    toggle: true,
+  },
   People: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -315,5 +325,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

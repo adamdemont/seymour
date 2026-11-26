@@ -17,6 +17,7 @@ export const PARTS = /** @type {const} */ ({
   goals: 'frame.goals.',
   checkin: 'frame.checkin.',
   money: 'frame.money.',
+  rate: 'frame.rate.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

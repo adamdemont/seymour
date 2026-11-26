@@ -378,6 +378,15 @@ export function tagPage(/** @type {string} */ key, /** @type {{ note?: string | 
   return /** @type {Change[]} */ ([{ o: 'set', t: 'Tags', k: key, v: out }]);
 }
 export const tagTask = (/** @type {string} */ taskKey, /** @type {string} */ tagKey, on = true, now = Date.now()) => toggle('TaskTags', `${taskKey} ${tagKey}`, on, now);
+/**
+ * Your rating of a movie or special (ItemRatings, 11.14): half stars, 1 to 10, or null to
+ * clear it. The first time, its row is made.
+ * @param {string} itemKey @param {number | null} stars @param {boolean} exists @param {number} now
+ */
+export function rate(itemKey, stars, exists, now) {
+  if (stars != null && !(Number.isInteger(stars) && stars >= 1 && stars <= 10)) throw new Error(`A rating is 1 to 10 half stars: ${stars}`);
+  return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ItemRatings', k: itemKey, v: { Stars: stars } }]) : toggle('ItemRatings', itemKey, true, now, { Stars: stars });
+}
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
   position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });
