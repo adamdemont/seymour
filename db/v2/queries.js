@@ -2716,31 +2716,34 @@ export const QUERIES = {
   'screen.titles': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, v.VideoID AS videoId, v.DurationSeconds AS duration,
         v.StartsAt AS releaseAt, i.PublishedAt AS publishedAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.CreatedAt AS createdAt,
-        r.Stars AS stars, r.ItemID IS NOT NULL AS rated
+        r.Stars AS stars, r.ItemID IS NOT NULL AS rated,
+        (SELECT json_group_array(x.WatchedAt) FROM (SELECT WatchedAt FROM ItemViewings WHERE ItemID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt) x) AS again
       FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN ItemRatings r ON r.ItemID = i.ID
       WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND NOT i.InTrash AND i.Kind IN ('Movie', 'Special')
         AND (?1 = 'all' OR (?1 = 'watchlist' AND i.FavoritedAt IS NOT NULL AND i.ReadAt IS NULL) OR (?1 = 'watched' AND i.ReadAt IS NOT NULL))
       ORDER BY CASE WHEN ?1 = 'watched' THEN -i.ReadAt WHEN ?1 = 'watchlist' THEN -i.FavoritedAt ELSE -i.CreatedAt END LIMIT ?2`,
-    tables: ['Items', 'VideoDetails', 'ItemBodies', 'ItemRatings'],
+    tables: ['Items', 'VideoDetails', 'ItemBodies', 'ItemRatings', 'ItemViewings'],
     bind: (p) => [p.which ?? 'all', p.limit ?? 300],
     shape: 'rows',
   },
   // One movie or special, by its item's key or by TMDB's number.
   'screen.title': {
     sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, b.ImageURL AS imageUrl, b.Summary AS overview, v.VideoID AS videoId, v.DurationSeconds AS duration,
-        v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, r.Stars AS stars, r.ItemID IS NOT NULL AS rated
+        v.StartsAt AS releaseAt, i.FavoritedAt AS favoritedAt, i.ReadAt AS readAt, i.DoneAt AS doneAt, i.InTrash AS inTrash, r.Stars AS stars, r.ItemID IS NOT NULL AS rated,
+        (SELECT json_group_array(json_object('key', x.Key, 'at', x.WatchedAt)) FROM (SELECT Key, WatchedAt FROM ItemViewings WHERE ItemID = i.ID AND RemovedAt IS NULL ORDER BY WatchedAt DESC) x) AS again
       FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN ItemRatings r ON r.ItemID = i.ID
       WHERE i.ID = coalesce((SELECT ID FROM Items WHERE Key = ?1), (SELECT ItemID FROM VideoDetails WHERE Platform = 'TMDB' AND VideoID = ?2)) AND i.Kind IN ('Movie', 'Special')`,
-    tables: ['Items', 'VideoDetails', 'ItemBodies', 'ItemRatings'],
+    tables: ['Items', 'VideoDetails', 'ItemBodies', 'ItemRatings', 'ItemViewings'],
     bind: (p) => [p.key ?? '', p.videoId ?? ''],
     shape: 'row',
   },
   // Watched lately: episodes and movies, newest first.
   'screen.watched': {
-    sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, i.ReadAt AS readAt, v.VideoID AS videoId, s.Key AS sourceKey, s.Name AS show, b.ImageURL AS imageUrl, r.Stars AS stars
+    sql: `SELECT i.Key AS key, i.Title AS title, i.Kind AS kind, i.ReadAt AS readAt, v.VideoID AS videoId, s.Key AS sourceKey, s.Name AS show, b.ImageURL AS imageUrl, r.Stars AS stars,
+        (SELECT count(*) FROM ItemViewings x WHERE x.ItemID = i.ID AND x.RemovedAt IS NULL) AS again
       FROM Items i JOIN VideoDetails v ON v.ItemID = i.ID LEFT JOIN Sources s ON s.ID = i.SourceID LEFT JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN ItemRatings r ON r.ItemID = i.ID
       WHERE i.Kind IN ('Episode', 'Movie', 'Special') AND i.ReadAt IS NOT NULL AND NOT i.InTrash ORDER BY i.ReadAt DESC LIMIT ?1`,
-    tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies', 'ItemRatings'],
+    tables: ['Items', 'VideoDetails', 'Sources', 'ItemBodies', 'ItemRatings', 'ItemViewings'],
     bind: (p) => [p.limit ?? 100],
     shape: 'rows',
   },

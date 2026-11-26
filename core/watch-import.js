@@ -169,20 +169,23 @@ export function bestMatch(results, x) {
 /**
  * Your watched movies for Letterboxd's importer (letterboxd.com/import): TMDB's number, the
  * title and year, the day you watched it (as it was there, a day of your own) and your
- * rating out of 10, one row each. Seymour keeps one watch a film, so no rewatches yet.
+ * rating out of 10, one row each, and a row for each time you watched it again (Rewatch).
  * The year is the release's: a coming one's StartsAt, else its published day unless that's
  * only when it was added (no release day known).
- * @param {{ title: string, videoId: string | null, releaseAt: number | null, publishedAt?: number | null, createdAt?: number | null, readAt: number | null, stars: number | null }[]} rows
+ * @param {{ title: string, videoId: string | null, releaseAt: number | null, publishedAt?: number | null, createdAt?: number | null, readAt: number | null, stars: number | null, again?: string | number[] | null }[]} rows
  * @param {(ms: number) => string} day the day a time falls on, YYYY-MM-DD, where you are
  */
 export function letterboxdCsv(rows, day) {
-  const lines = ['tmdbID,Title,Year,WatchedDate,Rating10'];
+  const lines = ['tmdbID,Title,Year,WatchedDate,Rating10,Rewatch'];
   for (const r of rows) {
     if (!r.readAt) continue;
+    /** @type {number[]} */ let again = [];
+    try { again = (typeof r.again === 'string' ? JSON.parse(r.again) : r.again ?? []).filter((/** @type {any} */ x) => Number.isFinite(x)); } catch { again = []; }
     const tmdb = /^movie\/(\d+)$/.exec(r.videoId ?? '')?.[1] ?? '';
     const released = r.releaseAt ?? (r.publishedAt != null && r.publishedAt !== r.createdAt ? r.publishedAt : null);
     const year = released ? new Date(released).getUTCFullYear() : '';
-    lines.push([tmdb, r.title, year, day(r.readAt), r.stars ?? ''].map(csvCell).join(','));
+    lines.push([tmdb, r.title, year, day(r.readAt), r.stars ?? '', ''].map(csvCell).join(','));
+    for (const at of again) lines.push([tmdb, r.title, year, day(at), r.stars ?? '', 'true'].map(csvCell).join(','));
   }
   return `${lines.join('\n')}\n`;
 }

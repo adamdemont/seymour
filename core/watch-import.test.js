@@ -93,10 +93,10 @@ test('ratings come with them, as half stars 1 to 10: Letterboxd\'s doubled, its 
 test('watched movies out for Letterboxd: TMDB number, title, year, the day watched and the rating out of 10; the unwatched left out', () => {
   const day = (/** @type {number} */ ms) => new Date(ms).toISOString().slice(0, 10);
   const csv = letterboxdCsv([
-    { title: 'Quiet Water', videoId: 'movie/603', releaseAt: Date.UTC(2024, 2, 1), readAt: Date.UTC(2026, 10, 23, 12), stars: 9 },
+    { title: 'Quiet Water', videoId: 'movie/603', releaseAt: Date.UTC(2024, 2, 1), readAt: Date.UTC(2026, 10, 23, 12), stars: 9, again: JSON.stringify([Date.UTC(2026, 10, 25, 12)]) },
     { title: 'Fog, Again', videoId: 'movie/604', releaseAt: null, publishedAt: Date.UTC(2026, 9, 1), createdAt: Date.UTC(2026, 9, 1), readAt: Date.UTC(2026, 10, 1, 12), stars: null },
     { title: 'Old Pier', videoId: 'movie/606', releaseAt: null, publishedAt: Date.UTC(1999, 4, 1, 12), createdAt: Date.UTC(2026, 9, 1), readAt: Date.UTC(2026, 10, 2, 12), stars: 4 },
     { title: 'Harbor Lights', videoId: 'movie/605', releaseAt: Date.UTC(2025, 0, 1), readAt: null, stars: null },
   ], day);
-  assert.equal(csv, 'tmdbID,Title,Year,WatchedDate,Rating10\n603,Quiet Water,2024,2026-11-23,9\n604,"Fog, Again",,2026-11-01,\n606,Old Pier,1999,2026-11-02,4\n');
+  assert.equal(csv, 'tmdbID,Title,Year,WatchedDate,Rating10,Rewatch\n603,Quiet Water,2024,2026-11-23,9,\n603,Quiet Water,2024,2026-11-25,9,true\n604,"Fog, Again",,2026-11-01,,\n606,Old Pier,1999,2026-11-02,4,\n');
 });

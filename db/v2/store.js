@@ -387,6 +387,13 @@ export function rate(itemKey, stars, exists, now) {
   if (stars != null && !(Number.isInteger(stars) && stars >= 1 && stars <= 10)) throw new Error(`A rating is 1 to 10 half stars: ${stars}`);
   return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ItemRatings', k: itemKey, v: { Stars: stars } }]) : toggle('ItemRatings', itemKey, true, now, { Stars: stars });
 }
+/** Watched again (ItemViewings, 11.15): a movie or special on another day. @param {string} itemKey @param {number} at @param {number} now */
+export function watchedAgain(itemKey, at, now) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'ItemViewings', k: key, v: { ItemID: itemKey, WatchedAt: at, RemovedAt: null, CreatedAt: now } }]) };
+}
+/** A time watched again taken off, or put back (at null). @param {string} key @param {number | null} at */
+export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
   position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });

@@ -6888,7 +6888,7 @@ test('Save for Letterboxd: watched films with their day and rating as Letterboxd
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Save for Letterboxd' }).click()]);
   assert.equal(file.suggestedFilename(), 'seymour-for-letterboxd.csv');
   const text = (await import('node:fs')).readFileSync(/** @type {string} */ (await file.path()), 'utf8');
-  assert.equal(text, 'tmdbID,Title,Year,WatchedDate,Rating10\n603,Quiet Water,2024,2026-11-20,9\n');
+  assert.equal(text, 'tmdbID,Title,Year,WatchedDate,Rating10,Rewatch\n603,Quiet Water,2024,2026-11-20,9,\n');
   await page.waitForSelector('.fr-toast:has-text("Saved 1 film for Letterboxd")');
   assert.deepEqual(errors, []);
   await context.close();
@@ -6974,6 +6974,14 @@ test('Movies and shows: a show found as you type and followed from where you are
   await stars.locator('.fr-stars__words:text-is("Not rated")').waitFor();
   await stars.locator('button[aria-label="4 stars"]').click();
   await stars.locator('.fr-stars__words:text-is("4 stars")').waitFor();
+  // Watched again (11.15): today, counted; taken off with Undo.
+  await page.locator('.fr-again button', { hasText: 'Watched again' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Watched again today")');
+  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
+  await page.locator('.fr-again__list button[aria-label^="Take off"]').click();
+  await page.waitForFunction(() => !document.querySelector('.fr-again__list'));
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.locator('.fr-again .fr-hint:text-is("Watched 2 times")').waitFor();
   // A person: their movies and shows, those here marked.
   await page.locator('.fr-watch-people a', { hasText: 'Mae Okafor' }).click();
   await page.waitForSelector('h1:has-text("Mae Okafor")');

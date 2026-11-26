@@ -24,7 +24,7 @@ import { tmdbNumber, followShowFrom, addMovie, seasonAndNumber, checkShow } from
 import { today } from '../journal.js';
 import { codeOf, dayOf, comingWords, comingPath } from '@core/screen.js';
 import { syncOccasions } from '../occasions.js';
-import { Stars, starMarks, starsWords } from '../Stars.jsx';
+import { Stars, Again, starMarks, starsWords } from '../Stars.jsx';
 import { useWords } from '../words.js';
 
 const VIEWS = ['next', 'watchlist', 'coming', 'watched', 'all'];
@@ -192,7 +192,8 @@ export function WatchScreen() {
                   <span class="fr-watch-row__body">
                     <span class="fr-watch-row__title">{w.kind === 'Episode' ? w.show : w.title}</span>
                     <span class="fr-rows__meta">{[w.kind === 'Episode' ? `${codeOf(seasonAndNumber(w.videoId))} · ${w.title}` : t(`frame.watch.kind.${w.kind}`), t('frame.watch.watchedWhen', { when: when(w.readAt) })].join(' · ')}
-                      {w.stars && rateWords ? <> · <span class="fr-stars__marks" aria-hidden="true">{starMarks(w.stars)}</span><span class="sy-visually-hidden">{starsWords(w.stars)}</span></> : null}</span>
+                      {w.stars && rateWords ? <> · <span class="fr-stars__marks" aria-hidden="true">{starMarks(w.stars)}</span><span class="sy-visually-hidden">{starsWords(w.stars)}</span></> : null}
+                      {w.again && rateWords ? ` · ${t('frame.rate.times', { n: w.again + 1 })}` : null}</span>
                   </span>
                 </a>
               </li>
@@ -347,18 +348,21 @@ function WatchedOn({ x, listed }) {
 function TitleActions({ x }) {
   const listed = Boolean(x.favoritedAt);
   return (
-    <div class="fr-toolbar">
-      <button type="button" class={`fr-btn ${listed ? '' : 'fr-btn--primary'}`} aria-pressed={listed} onClick={() => library.change(store.favorite(x.key, listed ? null : Date.now()))}>
-        <Icon name="saved" />{listed ? t('frame.watch.onList') : t('frame.watch.addToList')}
-      </button>
-      <button type="button" class="fr-btn" aria-pressed={Boolean(x.readAt)} onClick={() => library.change(store.watched(x.key, x.readAt ? null : Date.now(), listed))}>
-        <Icon name="check" />{x.readAt ? t('frame.watch.watchedWhen', { when: dayAt(x.readAt) }) : t('frame.watch.watched')}
-      </button>
-      {x.readAt && <WatchedOn x={x} listed={listed} />}
-      {x.readAt && <Stars x={x} />}
-      <WriteAboutButton item={{ key: x.key, title: x.title }} />
-      <AddTaskButton item={{ key: x.key, title: x.title, section: 'videos', seconds: x.duration ?? null }} />
-    </div>
+    <>
+      <div class="fr-toolbar">
+        <button type="button" class={`fr-btn ${listed ? '' : 'fr-btn--primary'}`} aria-pressed={listed} onClick={() => library.change(store.favorite(x.key, listed ? null : Date.now()))}>
+          <Icon name="saved" />{listed ? t('frame.watch.onList') : t('frame.watch.addToList')}
+        </button>
+        <button type="button" class="fr-btn" aria-pressed={Boolean(x.readAt)} onClick={() => library.change(store.watched(x.key, x.readAt ? null : Date.now(), listed))}>
+          <Icon name="check" />{x.readAt ? t('frame.watch.watchedWhen', { when: dayAt(x.readAt) }) : t('frame.watch.watched')}
+        </button>
+        {x.readAt && <WatchedOn x={x} listed={listed} />}
+        {x.readAt && <Stars x={x} />}
+        <WriteAboutButton item={{ key: x.key, title: x.title }} />
+        <AddTaskButton item={{ key: x.key, title: x.title, section: 'videos', seconds: x.duration ?? null }} />
+      </div>
+      <Again x={x} />
+    </>
   );
 }
 
