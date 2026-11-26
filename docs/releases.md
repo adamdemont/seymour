@@ -9,6 +9,8 @@ done, then here.
 - **Over two weeks old to Someday**, beside Move to today in Tasks: the long-left tasks out
   of the way without losing them, with Undo.
 - **A person's page** says how often you've written about them, linking the latest.
+- **Share as text** on an event's page: what, when and where, to paste in a message.
+- **A canceled event** offers to drop the tasks you made from it.
 
 ## Plan a trip (November 26, 2026)
 

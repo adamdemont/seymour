@@ -5327,6 +5327,40 @@ test('Tasks settings: the count beside it, the week\'s first day, a default remi
   await context.close();
 });
 
+test('An event: Share as text copies what, when and where with its page; a canceled one offers to drop the tasks made from it, with Undo', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/events');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (/** @type {string} */ x) => { /** @type {any} */ (window).__copied = x; } }, configurable: true });
+  });
+  const at = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); d.setHours(19, 0, 0, 0); return d.getTime(); });
+  const talk = await store.addEvent({ title: 'Book talk', startsAt: at, endsAt: null, allDay: false, zone: null, place: 'Main Library', summary: null, recurrence: null, url: null, uid: null, now: NOW });
+  const cal = await store.followSource({ section: 'Events', kind: 'Calendar', name: 'Parkside Library', address: 'https://library.example/events.ics', format: 'iCal', now: NOW });
+  const off = await store.storeFetched({ key: cal.key, section: 'Events' }, { externalId: 'gone1', title: 'Poetry night', publishedAt: NOW, details: { StartsAt: at, Status: 'Canceled' } }, NOW);
+  const prep = store.addTask({ title: 'Print the poems', fromItemKey: off.key, now: NOW });
+  await lib('change', [...talk.changes, ...cal.changes, off.change, ...prep.changes]);
+  await lib('eventDates', [{ item: talk.key, dates: [[at, null]] }, { item: off.key, dates: [[at, null]] }]);
+  await go(`/events/item/${encodeURIComponent(talk.key)}?at=${at}`);
+  await page.locator('button', { hasText: 'Share as text' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Copied: what it is, when and where")');
+  const copied = await page.evaluate(() => /** @type {any} */ (window).__copied);
+  assert.match(copied, /^Book talk\n\w{3}, \w{3} \d+ · 7:00 PM · Main Library$/);
+  // Canceled: its open task, dropped with Undo.
+  await go(`/events/item/${encodeURIComponent(off.key)}?at=${at}`);
+  await page.waitForSelector('.fr-event-tasks:has-text("Its task is still open: Print the poems.")');
+  await page.locator('.fr-event-tasks button', { hasText: 'Drop it' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Dropped 1 task")');
+  await page.waitForFunction(() => !document.querySelector('.fr-event-tasks'));
+  assert.equal((await lib('query', 'tasks.item', { key: prep.key })).status, 'Dropped');
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-event-tasks');
+  assert.equal((await lib('query', 'tasks.item', { key: prep.key })).status, 'Open');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Quick wins: tasks over two weeks old go to Someday with Undo, repeating ones stay; a person\'s page says how often you\'ve written about them, linking the latest', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);

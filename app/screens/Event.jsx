@@ -47,6 +47,27 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/**
+ * A canceled event's tasks (the module research, Tasks quick win 12): the ones still open
+ * that were made from it, with Drop them and Undo.
+ * @param {{ eventKey: string }} props
+ */
+function CanceledTasks({ eventKey }) {
+  const open = /** @type {any[]} */ (useQuery('tasks.fromItem', { key: eventKey }).result.value ?? []).filter((x) => x.status !== 'Done' && x.status !== 'Dropped');
+  if (!open.length) return null;
+  const drop = async () => {
+    const now = Date.now();
+    await library.change(open.flatMap((x) => store.taskStatus(x.key, 'Dropped', now, null, x.status)));
+    say(t('frame.event.tasksDropped', { n: open.length }), () => library.change(open.flatMap((x) => store.taskStatus(x.key, x.status, Date.now(), null, 'Dropped'))), t('frame.undo'));
+  };
+  return (
+    <p class="fr-reader__note fr-event-tasks" role="note">
+      {t('frame.event.canceledTasks', { n: open.length, titles: open.map((x) => x.title).join(', ') })}
+      {' '}<button type="button" class="fr-btn fr-btn--quiet" onClick={drop}>{t('frame.event.dropTasks', { n: open.length })}</button>
+    </p>
+  );
+}
+
 export function EventScreen() {
   const key = route.value.params.id;
   const now = Math.floor(Date.now() / 60_000) * 60_000;
@@ -105,6 +126,16 @@ export function EventScreen() {
   const addTo = (where) => {
     if (where === 'google' || where === 'outlook') { window.open(where === 'google' ? googleLink(exported) : outlookLink(exported), '_blank', 'noopener,noreferrer'); added(); } else saveIcs();
   };
+  // Share as text (the module research, Events quick win 12): "Sat, Mar 3 · 7 PM · Main
+  // Library", and its page; the phone's share sheet where there is one, else copied.
+  const share = async () => {
+    const day = new Date(dayOf(date)).toLocaleDateString(getFormatLocale(), { weekday: 'short', month: 'short', day: 'numeric' });
+    const text = [e.title, [day, e.allDay ? '' : timeWords({ ...date, allDay: false }), e.place].filter(Boolean).join(' · '), e.url ?? ''].filter(Boolean).join('\n');
+    try {
+      if (typeof navigator.share === 'function') { await navigator.share({ title: e.title, text }); return; }
+    } catch (err) { if (/** @type {any} */ (err)?.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text); say(t('frame.event.shareCopied')); } catch { say(t('frame.event.shareFailed')); }
+  };
   const saveIcs = () => { download(`${e.title.replace(/[^\w -]+/g, '').trim().slice(0, 60) || 'event'}.ics`, icsFor(exported), 'text/calendar'); added(); say(t('frame.event.icsSaved')); };
   const directions = e.place || e.address || e.lat != null ? directionsLink(e) : null;
   const zoneNote = ownZoneWords(date);
@@ -127,6 +158,7 @@ export function EventScreen() {
         </div>
       </div>
       {e.status === 'Canceled' && <p class="fr-reader__note fr-event-note--warn" role="note">{going === 'Going' ? t('frame.event.canceledGoing') : t('frame.event.canceled')}</p>}
+      {e.status === 'Canceled' && <CanceledTasks eventKey={e.key} />}
       {e.status === 'Rescheduled' && e.previousStartsAt && <p class="fr-reader__note" role="note">{t('frame.event.rescheduled', { when: whenWords({ startsAt: e.previousStartsAt, allDay: e.allDay }, now) })}</p>}
       {e.status === 'Moved online' && <p class="fr-reader__note" role="note">{t('frame.event.movedOnline')}</p>}
       {going === 'Going' && overlapping.length > 0 && (
@@ -204,6 +236,7 @@ export function EventScreen() {
               {calendarsInOrder(String(pref('events.addTo') ?? 'file')).map((where, i) => (where === 'file'
                 ? <button key={where} type="button" class={`fr-btn ${i ? 'fr-btn--quiet' : ''}`} onClick={saveIcs}><Icon name="events" />{t('frame.event.ics')}</button>
                 : <a key={where} class={`fr-btn ${i ? 'fr-btn--quiet' : ''}`} href={where === 'google' ? googleLink(exported) : outlookLink(exported)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" onClick={added}>{t(`frame.event.${where}`)}</a>))}
+              <button type="button" class="fr-btn fr-btn--quiet" onClick={share}>{t('frame.event.share')}</button>
             </div>
           </div>
         </section>
