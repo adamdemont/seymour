@@ -1026,6 +1026,9 @@ button.fr-link { min-height: 24px; }
 .fr-jlink a { display: inline-flex; align-items: center; gap: 6px; }
 .fr-jlink svg { width: 14px; height: 14px; flex: none; }
 .fr-jotd { max-width: var(--reading-width); margin: 8px 0 12px; }
+.fr-jprompt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 8px; max-width: var(--reading-width); }
+.fr-jprompt__q { font-style: italic; }
+.fr-jprompt__acts { display: inline-flex; gap: 4px; margin-left: auto; }
 .fr-jotd__row { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .fr-jotd__row .fr-jentry { align-self: stretch; margin-bottom: 4px; }
 .fr-jotd__note { align-self: stretch; display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); color: inherit; text-decoration: none; }
