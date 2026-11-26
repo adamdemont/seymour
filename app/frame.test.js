@@ -5001,6 +5001,42 @@ test('Bills: an amount typed in quick add is a chip and goes on the task, beside
   await context.close();
 });
 
+test('A free trial: from Tasks, what it is, when it ends, what it costs after and how to cancel make a task to keep or cancel it two days before, with the amount and the link; one ending tomorrow is due today', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  const dayIn = (/** @type {number} */ n) => page.evaluate((k) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  const startOf = (/** @type {string} */ v) => page.evaluate((x) => { const [y, m, d] = x.split('-').map(Number); return new Date(y, m - 1, d).getTime(); }, v);
+  const fill = async (/** @type {string} */ name, /** @type {string} */ ends, /** @type {string} */ cost, /** @type {string} */ cancel) => {
+    await page.locator('.fr-head button', { hasText: 'Add a free trial' }).click();
+    const form = page.locator('dialog[aria-labelledby="fr-trialform-title"]');
+    await form.locator('label:has(> .fr-label:text-is("What it is")) input').fill(name);
+    await form.locator('label:has(> .fr-label:text-is("The free trial ends")) input').fill(ends);
+    if (cost) await form.locator('label:has(> .fr-label:text-is("Then it costs")) input').fill(cost);
+    if (cancel) await form.locator('label:has(> .fr-label:text-is("How to cancel")) input').fill(cancel);
+    await form.locator('button[type="submit"]').click();
+  };
+  const ends = await dayIn(10);
+  await fill('Paramount+', ends, '7.99', 'https://example.org/cancel');
+  await page.waitForSelector('.fr-toast:has-text("A task to keep or cancel it is due")');
+  const title = page.locator('.fr-table__title, .fr-rows__title').filter({ hasText: 'Keep or cancel Paramount+' });
+  await title.locator('.fr-task__amount:text-is("$7.99")').waitFor();
+  await title.locator('a').click();
+  await page.waitForFunction(() => /^\/tasks\/./.test(location.pathname));
+  const key = decodeURIComponent(await page.evaluate(() => location.pathname.split('/').pop() ?? ''));
+  const x = await page.evaluate((k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }), key);
+  assert.equal(x.dueAt, (await startOf(ends)) - 2 * 86_400_000, 'two days before it ends');
+  assert.deepEqual([x.amount, x.currency, x.repeat], [799, 'USD', null]);
+  assert.match(x.notes, /^The free trial ends \w+day, \w+ \d+\. After that it’s \$7\.99 a month\.$/);
+  await page.locator('.fr-task-links a', { hasText: 'Cancel Paramount+' }).waitFor();
+  assert.equal(await page.locator('.fr-task-links a', { hasText: 'Cancel Paramount+' }).getAttribute('href'), 'https://example.org/cancel');
+  // Ending tomorrow: due today, not before it.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await fill('A news site', await dayIn(1), '', '');
+  await page.waitForSelector('.fr-toast:has-text("A task to keep or cancel it is due Today")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Tasks quick add, repeats and reminders: plain words to chips, a custom repeat read back, the next made when one is done, a reminder with Snooze', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');

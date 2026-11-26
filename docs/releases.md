@@ -11,6 +11,8 @@ done, then here.
   keeps the amount, so the ones done are what you paid.
 - **Bills due**, a Home widget (add it with Customize): what's due in the next 30 days,
   with the total.
+- **Add a free trial**, in Tasks: when it ends, what it costs after and how to cancel make
+  a task to keep or cancel it two days before, so you decide before you're charged.
 
 ## Sort the new ones (November 26, 2026)
 

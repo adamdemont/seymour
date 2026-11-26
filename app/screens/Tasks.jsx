@@ -21,7 +21,7 @@ import { TimerPill } from '../TaskTimer.jsx';
 import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
-import { myCurrency, money } from '../TaskAmount.jsx';
+import { myCurrency, money, AddTrial } from '../TaskAmount.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
@@ -337,6 +337,7 @@ export function TasksScreen() {
       <ScreenHead title={t('frame.section.tasks')} sub={sub}
         actions={<>
           <button type="button" class="fr-iconbtn" aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" /></button>
+          <AddTrial quiet />
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />

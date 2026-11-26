@@ -27,7 +27,9 @@ first build.
   and Snooze keeping the original due (5.3.3); an amount on a task, for bills and renewals,
   typed in quick add or on its page, read back a month and a year when it repeats, and
   carried to each repeat so the ones done are the payments made (5.3.4; the module
-  research, Money top ideas 1 to 3: money on what you already track, no bank links).
+  research, Money top ideas 1 to 3: money on what you already track, no bank links); Add a
+  free trial, on Tasks and in Bills due, makes a task to keep or cancel it two days before
+  the trial ends, with the amount and the cancel link (5.3.5).
 - **Views** (5.4): Table, List, Board, Calendar beside Events, Timeline, Focus; grouping
   (5.4.1); the built-in smart lists (5.4.2); Today planning and time blocking (5.4.3);
   Weekly review, off by default (5.4.4).

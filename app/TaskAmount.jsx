@@ -3,16 +3,23 @@
 // and its currency, and for one that repeats, what it comes to a month and a year. Its
 // repeats carry it on (db/v2/store.js repeatTask), so the ones done are the payments made.
 // Home's Bills due widget (1.1.17) lists what's due in the next 30 days with the total.
+// A free trial (5.3.5; Money top idea 3), from Bills due or Tasks: what it is, when the trial
+// ends, what it costs after and how to cancel, made a task to keep or cancel it two days
+// before, with the amount and the cancel link, so it's decided before it's charged.
 
 import { useEffect, useState } from 'preact/hooks';
+import { formatDate } from '@core/time.js';
 import { t, getFormatLocale } from '@core/catalog.js';
 import { CURRENCIES, toMinor, plainAmount, moneyWords, perYear, perMonth } from '@core/money.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
-import { href } from './router.js';
+import { href, navigate } from './router.js';
 import { useWords } from './words.js';
 import { pref } from './prefs.js';
-import { days, dueWords, taskPath } from './tasks.js';
+import { days, dueWords, taskPath, dayStart, defaultReminders } from './tasks.js';
+import { say } from './toast.jsx';
+import { FormSheet, Field } from './FormSheet.jsx';
+import { Icon } from './Icon.jsx';
 
 /** The currency a new amount starts in: yours, in Settings → Sections → Tasks. */
 export const myCurrency = () => { const c = String(pref('tasks.currency') ?? 'USD'); return CURRENCIES.includes(c) ? c : 'USD'; };
@@ -77,7 +84,7 @@ export function BillsDue() {
   if (!ready || !rows) return null;
   const due = rows.filter((r) => r.dueAt != null && until - r.dueAt > 0);
   const monthly = rows.filter((r) => r.repeat).map((r) => ({ amount: perMonth(r.amount, r.repeat) ?? 0, currency: r.currency }));
-  if (!rows.length) return <p class="fr-wempty">{t('frame.money.widgetEmpty')}</p>;
+  if (!rows.length) return <><p class="fr-wempty">{t('frame.money.widgetEmpty')}</p><AddTrial quiet /></>;
   return (
     <>
       {due.length > 0 && (
@@ -96,6 +103,108 @@ export function BillsDue() {
         {due.length ? t('frame.money.next30', { total: totals(due) }) : t('frame.money.noneSoon')}
         {monthly.length ? ` · ${t('frame.money.aMonth', { total: totals(monthly) })}` : ''}
       </p>
+      <AddTrial quiet />
+    </>
+  );
+}
+
+const DAY = 86_400_000;
+const AFTER = /** @type {const} */ (['FREQ=MONTHLY', 'FREQ=YEARLY', '']);
+
+/**
+ * The task a free trial makes: keep or cancel it, due two days before the trial ends (today
+ * if that's sooner), with what it costs after and how to cancel. Pure, for its tests.
+ * @param {{ name: string, ends: string, minor: number | null, currency: string, rule: string, cancel: string, today: number, endsWords: string, afterWords: string, words: (key: string, v?: any) => string }} p
+ */
+export function trialTask(p) {
+  const end = dayStart(p.ends) ?? p.today;
+  const dueAt = Math.max(p.today, end - 2 * DAY);
+  const notes = p.minor != null ? p.words('frame.money.trial.notesCost', { day: p.endsWords, after: p.afterWords }) : p.words('frame.money.trial.notes', { day: p.endsWords });
+  const url = p.cancel.trim();
+  return {
+    title: p.words('frame.money.trial.task', { name: p.name.trim() }),
+    dueAt,
+    notes,
+    amount: p.minor != null ? { minor: p.minor, currency: p.currency } : null,
+    webLinks: /^https?:\/\/\S+$/i.test(url) ? [{ title: p.words('frame.money.trial.cancelLink', { name: p.name.trim() }), url }] : [],
+  };
+}
+
+/**
+ * Add a free trial: a form over the screen. Its words load with it.
+ * @param {{ open: boolean, onClose: () => void }} props
+ */
+export function TrialForm({ open, onClose }) {
+  const ready = useWords('money');
+  const [name, setName] = useState('');
+  const [ends, setEnds] = useState('');
+  const [cost, setCost] = useState('');
+  const [currency, setCurrency] = useState(myCurrency());
+  const [rule, setRule] = useState('FREQ=MONTHLY');
+  const [cancel, setCancel] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!ready) return null;
+  const minor = cost.trim() ? toMinor(cost, currency) : null;
+  const can = Boolean(name.trim() && /^\d{4}-\d{2}-\d{2}$/.test(ends) && (!cost.trim() || minor != null));
+  const reset = () => { setName(''); setEnds(''); setCost(''); setCancel(''); setRule('FREQ=MONTHLY'); };
+  const add = async () => {
+    if (!can) return;
+    setBusy(true);
+    const now = Date.now();
+    const at = days();
+    const endsWords = formatDate({ weekday: 'long', month: 'long', day: 'numeric' }, new Date(dayStart(ends) ?? at.today));
+    const afterWords = minor != null ? t(`frame.money.trial.every.${rule || 'once'}`, { amount: money(minor, currency) }) : '';
+    const x = trialTask({ name, ends, minor, currency, rule, cancel, today: at.today, endsWords, afterWords, words: t });
+    const made = store.addTask({ title: x.title, notes: x.notes, dueAt: x.dueAt, now });
+    const changes = [...made.changes];
+    if (x.webLinks.length) changes.push(...store.editTask(made.key, { webLinks: x.webLinks }, now));
+    if (defaultReminders()) changes.push(...store.editTask(made.key, { reminders: defaultReminders() }, now));
+    if (x.amount) changes.push(...store.taskAmount(made.key, x.amount, false, now));
+    await library.change(changes);
+    setBusy(false);
+    reset();
+    onClose();
+    say(t('frame.money.trial.added', { when: dueWords({ dueAt: x.dueAt }, at) }), () => navigate(taskPath(made.key)), t('frame.money.trial.open'));
+  };
+  return (
+    <FormSheet open={open} onClose={onClose} id="fr-trialform" title={t('frame.money.trial.title')} onSubmit={add} onClear={reset}
+      submit={t('frame.money.trial.submit')} canSubmit={can} busy={busy}>
+      <Field label={t('frame.money.trial.name')} wide>
+        <input class="fr-input" type="text" value={name} placeholder={t('frame.money.trial.namePlaceholder')} autoComplete="off" onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </Field>
+      <Field label={t('frame.money.trial.ends')}>
+        <input class="fr-input" type="date" value={ends} onInput={(e) => setEnds(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </Field>
+      <Field label={t('frame.money.trial.cost')} hint={cost.trim() && minor == null ? t('frame.money.wrong') : undefined}>
+        <span class="fr-amount">
+          <input class="fr-input fr-amount__box" inputMode="decimal" value={cost} placeholder={t('frame.money.placeholder')} onInput={(e) => setCost(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+          <select class="fr-select" value={currency} aria-label={t('frame.money.currency')} onChange={(e) => setCurrency(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+            {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </span>
+      </Field>
+      <Field label={t('frame.money.trial.after')}>
+        <select class="fr-select" value={rule} onChange={(e) => setRule(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+          {AFTER.map((r) => <option key={r} value={r}>{t(`frame.money.trial.afterOption.${r || 'once'}`)}</option>)}
+        </select>
+      </Field>
+      <Field label={t('frame.money.trial.cancel')} wide hint={t('frame.money.trial.cancelHint')}>
+        <input class="fr-input" type="url" value={cancel} placeholder="https://" autoComplete="off" onInput={(e) => setCancel(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      </Field>
+      <p class="fr-hint fr-formfield is-wide">{t('frame.money.trial.how')}</p>
+    </FormSheet>
+  );
+}
+
+/** The button that opens it, with the form. @param {{ quiet?: boolean }} props */
+export function AddTrial({ quiet = false }) {
+  const ready = useWords('money');
+  const [open, setOpen] = useState(false);
+  if (!ready) return null;
+  return (
+    <>
+      <button type="button" class={`fr-btn ${quiet ? 'fr-btn--quiet' : ''}`} onClick={() => setOpen(true)}><Icon name="plus" />{t('frame.money.trial.add')}</button>
+      <TrialForm open={open} onClose={() => setOpen(false)} />
     </>
   );
 }

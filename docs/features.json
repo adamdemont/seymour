@@ -1155,6 +1155,13 @@
     "group": false
   },
   {
+    "id": "5.3.5",
+    "name": "A free trial",
+    "description": "Add a free trial, on Tasks and in Bills due: what it is, when the trial ends, what it costs after (once, a month or a year) and the page to cancel on make a task to keep or cancel it, due two days before the trial ends (today if that's sooner), with the amount, a note of when it ends and what it costs after, and the cancel link; the default reminder if you have one; a note that Seymour can't remind you while closed, with the way to put it in your phone's calendar",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "5.4",
     "name": "Views",
     "description": "Table, List, Board (by status, project, priority or due day), Calendar (month and week beside Events, drag to reschedule), Timeline for dated projects, Focus (one task with its notes, checklist, linked post and a timer); remembered per device",
