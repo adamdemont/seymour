@@ -24,7 +24,10 @@ first build.
   reading the rule back and the next five dates (5.3.1); reminders, several per task,
   snooze, one notice, quiet hours (5.3.2); tasks whose day has passed under From earlier,
   never red, with Move to today for all of them at once and Undo; the roll-to-today rule
-  and Snooze keeping the original due (5.3.3).
+  and Snooze keeping the original due (5.3.3); an amount on a task, for bills and renewals,
+  typed in quick add or on its page, read back a month and a year when it repeats, and
+  carried to each repeat so the ones done are the payments made (5.3.4; the module
+  research, Money top ideas 1 to 3: money on what you already track, no bank links).
 - **Views** (5.4): Table, List, Board, Calendar beside Events, Timeline, Focus; grouping
   (5.4.1); the built-in smart lists (5.4.2); Today planning and time blocking (5.4.3);
   Weekly review, off by default (5.4.4).

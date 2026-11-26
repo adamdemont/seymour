@@ -1069,6 +1069,10 @@ button.fr-link { min-height: 24px; }
 .fr-mood.is-5, .fr-checkin__level.is-5 { --mood: #56b15a; }
 .fr-jday__head .fr-mood { margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-full); font-weight: 600; font-size: 0.75rem; line-height: 1.5; color: var(--ink); background: color-mix(in srgb, var(--mood) 28%, var(--surface)); vertical-align: middle; }
 .fr-jcal__day.fr-mood { background: color-mix(in srgb, var(--mood) 30%, var(--surface)); color: var(--ink); border-color: color-mix(in srgb, var(--mood) 60%, var(--surface)); }
+.fr-amount { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.fr-amount .fr-amount__box { width: 8em; flex: 0 0 auto; }
+.fr-task__amount { margin-left: 6px; vertical-align: middle; }
+.fr-bills__sum { margin: 6px 0 0; }
 .fr-checkin { display: grid; gap: 8px; margin: 0 0 12px; }
 .fr-checkin__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .fr-checkin__label { min-width: 7.5em; }

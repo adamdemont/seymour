@@ -419,7 +419,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
     an episode or video (a change to Items that sets only those columns), and `UpNext`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
-    `TaskFavorites`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
+    `TaskFavorites`, `TaskAmounts`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
     `ProjectGoals`.
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
   - **Settings:** `Settings` (DeviceSettings never sync anyway).

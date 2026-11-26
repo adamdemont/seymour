@@ -14,7 +14,8 @@ Newest 1.1.7; Per section (off except Videos and Podcasts) 1.1.8; Recent favorit
 tag, Notes 1.1.9; By category (off) 1.1.10; Stats (off) 1.1.11; Quick add (off) 1.1.12; I
 have N minutes 1.1.13; Car mode 1.1.14; Countdown (off) 1.1.16: the next events you're
 going to or favorited, however far off, with In 12 days (the module research, Events quick
-wins).
+wins); Bills due (off) 1.1.17: tasks with an amount due in the next 30 days, the total, and
+what the repeating ones come to a month.
 
 ## Behavior (1.2)
 

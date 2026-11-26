@@ -707,6 +707,13 @@
     "group": false
   },
   {
+    "id": "1.1.17",
+    "name": "Bills due",
+    "description": "Off at first: tasks with an amount (5.3.4) due in the next 30 days, soonest first, each with its amount and day; the total for the 30 days, and what the repeating ones come to a month, by currency",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "1.2",
     "name": "Behavior",
     "description": "Refreshes on its own with \"Updated 2 min ago\" and pull-to-refresh on a phone; an offline marker; a Today line under the title",
@@ -1137,6 +1144,13 @@
     "id": "5.3.3",
     "name": "Overdue and snooze",
     "description": "A task whose day has passed stays on it under From earlier (default) or rolls to today on its own; Move to today takes them all at once with Undo; nothing is marked late in red; Snooze to tomorrow, next week or a date keeps the original due in history",
+    "release": "v1",
+    "group": false
+  },
+  {
+    "id": "5.3.4",
+    "name": "Bills and renewals",
+    "description": "An amount on any task, in one of twelve currencies (yours set in Settings → Sections → Tasks; nothing converted): typed in quick add (\"Netflix $15.49 every month\") or on the task's page, shown beside its title; one that repeats reads back what it comes to a month and a year, and each repeat carries the amount on, so the ones done are the payments made. Syncs",
     "release": "v1",
     "group": false
   },

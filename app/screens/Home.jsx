@@ -32,6 +32,7 @@ import { Welcome } from '../Starters.jsx';
 import { singleKeys } from '../rows.js';
 import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
 import { CheckIn } from '../CheckIn.jsx';
+import { BillsDue } from '../TaskAmount.jsx';
 
 const DAY = 86_400_000;
 const CONTENT = ['articles', 'events', 'forums', 'social', 'podcasts', 'videos'];
@@ -70,6 +71,7 @@ export const WIDGETS = [
   { type: 'car', on: false, size: 1 },
   { type: 'journal', on: false, size: 1 },
   { type: 'countdown', on: false, size: 1 },
+  { type: 'bills', on: false, size: 1 },
 ];
 export const WIDGET = Object.fromEntries(WIDGETS.map((w) => [w.type, w]));
 
@@ -92,7 +94,7 @@ export function widgetPath(w) {
   return ({
     attention: '/needs-attention', continue: '/podcasts', picks: '/home', nextwatch: '/videos/watch/next', comingsoon: '/videos/watch/coming', upnext: '/queue', tasks: '/tasks', coming: '/events', counts: '/home', newest: '/articles',
     saved: '/saved', bytag: '/saved', people: '/people', onthisday: '/journal', journal: '/journal', notes: '/saved/notes', bycat: '/home', stats: '/articles', quickadd: '/home', minutes: '/home', car: '/car',
-    countdown: '/events',
+    countdown: '/events', bills: '/tasks',
   })[w.type] ?? '/home';
 }
 
@@ -668,6 +670,7 @@ export function WidgetBody({ w, lastLooked }) {
     case 'onthisday': return <OnThisDayWidget />;
     case 'journal': return <TodayEntry />;
     case 'countdown': return <Countdown />;
+    case 'bills': return <BillsDue />;
     case 'bytag': return <ByTag />;
     case 'notes': return <Notes />;
     case 'bycat': return <ByCategory />;

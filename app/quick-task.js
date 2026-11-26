@@ -9,7 +9,7 @@ import { pref } from './prefs.js';
 import { defaultReminders } from './tasks.js';
 
 /** The words, read as quick add reads them. @param {string} text @param {number} [now] */
-export const readQuick = (text, now = Date.now()) => parseQuick(text, now, { weekStart: Number(pref('tasks.weekStart')) || 1 });
+export const readQuick = (text, now = Date.now()) => parseQuick(text, now, { weekStart: Number(pref('tasks.weekStart')) || 1, currency: String(pref('tasks.currency') ?? 'USD') });
 
 /**
  * Makes the task the words say.
@@ -30,6 +30,7 @@ export async function quickTask(text) {
   const a = store.addTask({ title: q.title, now, dueAt: q.dueAt, dueHasTime: q.dueHasTime, someday: q.someday, priority: q.priority, estimateMinutes: q.estimate, projectKey });
   changes.push(...a.changes);
   if (q.repeat) changes.push(...store.editTask(a.key, { repeatRule: q.repeat }, now).filter((c) => c.t === 'Tasks'));
+  if (q.amount) changes.push(...store.taskAmount(a.key, q.amount, false, now));
   if (q.dueAt != null && defaultReminders()) changes.push(...store.editTask(a.key, { reminders: defaultReminders() }, now));
   if (q.tags.length) {
     const tags = /** @type {any[]} */ (await library.query('panel.tags'));

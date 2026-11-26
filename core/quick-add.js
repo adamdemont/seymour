@@ -3,9 +3,11 @@
 // #shop ~20m @Workshop every month" is the title "Order sharpening stones", due Friday at
 // 5 PM, high priority, tagged shop, an estimate of 20 minutes, in the project Workshop,
 // repeating every month. English, as the rest of v1. Dates are this device's local days.
+// "Netflix $15.49 every month" has an amount too (5.3.4): $, €, £, ¥ or ₹ before it.
 // Pure: `now` is passed in.
 
 import { REPEATS } from './task-repeat.js';
+import { SYMBOLS, toMinor } from './money.js';
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const SHORT_DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -17,7 +19,8 @@ const PRIORITY = /** @type {Record<string, number>} */ ({ low: 1, medium: 2, med
 
 /**
  * @typedef {{ title: string, dueAt: number | null, dueHasTime: boolean, someday: boolean, priority: number, tags: string[], estimate: number | null,
- *   project: string | null, repeat: string | null, found: { kind: 'due' | 'priority' | 'tag' | 'estimate' | 'project' | 'repeat' | 'someday', text: string }[] }} Quick
+ *   project: string | null, repeat: string | null, amount: { minor: number, currency: string } | null,
+ *   found: { kind: 'due' | 'priority' | 'tag' | 'estimate' | 'project' | 'repeat' | 'someday' | 'amount', text: string }[] }} Quick
  */
 
 const weekdayIndex = (/** @type {string} */ w) => {
@@ -30,7 +33,7 @@ const addDays = (/** @type {number} */ ms, /** @type {number} */ n) => { const d
 
 /**
  * A task in plain words: its title and what the rest of the words said.
- * @param {string} text @param {number} now @param {{ weekStart?: number }} [o] the first day of the week (0 Sunday, 1 Monday), for "next week"
+ * @param {string} text @param {number} now @param {{ weekStart?: number, currency?: string }} [o] the first day of the week (0 Sunday, 1 Monday), for "next week"; the currency a $ means (USD unless said)
  * @returns {Quick}
  */
 export function parseQuick(text, now, o = {}) {
@@ -71,6 +74,13 @@ export function parseQuick(text, now, o = {}) {
       day = addDays(today, (wd - new Date(today).getDay() + 7) % 7);
     }
     found.push({ kind: 'repeat', text: m[0].trim() });
+  }
+  // An amount: "$15.49", "€9", "£1,200.50". The dollar is the one you use (o.currency).
+  /** @type {{ minor: number, currency: string } | null} */ let amount = null;
+  if ((m = take(/\s([$€£¥₹])\s?(\d[\d,]*(?:\.\d{1,2})?)(?=\s)/))) {
+    const currency = SYMBOLS[m[1]] ?? o.currency ?? 'USD';
+    const minor = toMinor(m[2], currency);
+    if (minor != null) { amount = { minor, currency }; found.push({ kind: 'amount', text: m[0].trim() }); }
   }
   if ((m = take(/\s(?:!(low|medium|med|high|urgent|[1-4])|(!{1,3}))(?=\s)/i))) {
     priority = m[1] ? PRIORITY[m[1].toLowerCase()] : m[2].length;
@@ -140,6 +150,6 @@ export function parseQuick(text, now, o = {}) {
   if (dueWords.length) found.unshift({ kind: 'due', text: dueWords.join(' ') });
   const title = rest.replace(/\s+/g, ' ').trim();
   const dueAt = someday || day == null ? null : new Date(day).setHours(Math.floor((minutes ?? 0) / 60), (minutes ?? 0) % 60, 0, 0);
-  return { title, dueAt, dueHasTime: !someday && minutes != null, someday, priority, tags, estimate, project, repeat, found };
+  return { title, dueAt, dueHasTime: !someday && minutes != null, someday, priority, tags, estimate, project, repeat, amount, found };
 }
 

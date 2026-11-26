@@ -76,3 +76,14 @@ test('a repeat read back as a sentence, its next five dates, and the next one wh
   assert.equal(nextRepeat('FREQ=WEEKLY;COUNT=1', due, due), null);
   assert.equal(nextRepeat('FREQ=WEEKLY;UNTIL=20261125', due, due), null);
 });
+
+test('an amount in quick add (5.3.4): a symbol before it; the dollar is yours; the rest still read', () => {
+  const q = parseQuick('Netflix $15.49 every month', NOW);
+  assert.deepEqual([q.title, q.amount, q.repeat], ['Netflix', { minor: 1549, currency: 'USD' }, 'FREQ=MONTHLY']);
+  assert.deepEqual(q.found.map((f) => [f.kind, f.text]), [['repeat', 'every month'], ['amount', '$15.49']]);
+  assert.deepEqual(parseQuick('Gym $40 tomorrow', NOW, { currency: 'CAD' }).amount, { minor: 4000, currency: 'CAD' });
+  assert.deepEqual(parseQuick('Insurance £1,200.50 yearly', NOW).amount, { minor: 120050, currency: 'GBP' });
+  assert.deepEqual(parseQuick('Train ¥1200 Friday', NOW).amount, { minor: 1200, currency: 'JPY' });
+  assert.equal(parseQuick('Buy 3 apples', NOW).amount, null);
+  assert.equal(parseQuick('Pay rent today at 9:30 pm', NOW).amount, null);
+});

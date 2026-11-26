@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Bills and renewals (November 26, 2026)
+
+- **An amount on a task**: type it in quick add ("Netflix $15.49 every month") or on the
+  task's page. A repeating one says what it comes to a month and a year, and each repeat
+  keeps the amount, so the ones done are what you paid.
+- **Bills due**, a Home widget (add it with Customize): what's due in the next 30 days,
+  with the total.
+
 ## Sort the new ones (November 26, 2026)
 
 - **Podcasts and Videos → Sort the new ones**, whenever there's something new: each new

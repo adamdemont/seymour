@@ -765,6 +765,16 @@ CREATE TABLE IF NOT EXISTS TaskFavorites (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
+-- A task's amount (5.3.4; the module research, Money top ideas 1 to 3, added November 26): a
+-- bill, a subscription or a renewal is a task with what it costs, in the currency's smallest
+-- unit (cents for dollars). Its repeats carry it on, so each one done is a payment logged.
+CREATE TABLE IF NOT EXISTS TaskAmounts (
+  TaskID INTEGER PRIMARY KEY REFERENCES Tasks (ID) ON DELETE CASCADE,
+  Amount INTEGER CHECK (Amount >= 0), -- smallest unit; none = cleared
+  Currency TEXT CHECK (Currency GLOB '[A-Z][A-Z][A-Z]'), -- ISO 4217, USD
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT, WITHOUT ROWID;
+
 -- What happened to a task, for its history (5.6) and the Done log: made, done, reopened,
 -- dropped, waiting, doing, a repeat completed (its next made), time logged (5.5). Each
 -- event is written once and never changed. Added in R8.

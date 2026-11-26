@@ -4970,6 +4970,37 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await context.close();
 });
 
+test('Bills: an amount typed in quick add is a chip and goes on the task, beside its title; its page reads it back a month and a year, takes a new one and says when it isn\'t one; Home\'s Bills due lists it with the total', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/tasks');
+  await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
+  await page.fill('.fr-task-new input', 'Netflix $15.49 every month');
+  await page.waitForSelector('.fr-task-new__found .fr-chip--amount:text-is("$15.49")');
+  await page.keyboard.press('Enter');
+  const title = page.locator('.fr-table__title, .fr-rows__title').filter({ hasText: 'Netflix' });
+  await title.locator('.fr-task__amount:text-is("$15.49")').waitFor();
+  // Its page: the amount, and what it comes to.
+  await title.locator('a', { hasText: 'Netflix' }).click();
+  const box = page.locator('input[aria-labelledby="fr-task-amount"]');
+  await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('input[aria-labelledby="fr-task-amount"]'))?.value === '15.49');
+  assert.equal(await page.locator('select[aria-label="Currency"]').inputValue(), 'USD');
+  await page.locator('.fr-amount .fr-hint:text-is("About $15.49 a month, $185.88 a year")').waitFor();
+  // Not an amount: said, and nothing saved.
+  await box.fill('a lot');
+  await box.press('Enter');
+  await page.locator('#fr-task-amount-wrong').waitFor();
+  await box.fill('17.99');
+  await box.press('Enter');
+  await page.locator('.fr-amount .fr-hint:text-is("About $17.99 a month, $215.88 a year")').waitFor();
+  assert.equal(await page.locator('#fr-task-amount-wrong').count(), 0);
+  // Home's Bills due.
+  await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'bills', type: 'bills', on: true, size: 1 }]));
+  await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-wrow:has-text("Netflix") .fr-rows__meta:has-text("$17.99")');
+  await page.waitForSelector('.fr-bills__sum:text-is("Next 30 days: $17.99 · repeating, about $17.99 a month")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Tasks quick add, repeats and reminders: plain words to chips, a custom repeat read back, the next made when one is done, a reminder with Snooze', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/tasks');
   await page.waitForSelector('.fr-empty__title:has-text("No tasks yet")');
