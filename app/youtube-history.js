@@ -27,7 +27,7 @@ export function youtubePlaylistOf(address) {
 
 /**
  * The list route's videos as entries of the channel's feed, so they're stored the same way.
- * @param {{ id: string, title: string, description?: string | null, publishedAt: number | null, image?: string | null, channel?: string | null, duration?: number | null, kind?: string | null }[]} videos
+ * @param {{ id: string, title: string, description?: string | null, publishedAt: number | null, image?: string | null, channel?: string | null, duration?: number | null, kind?: string | null, shape?: string | null }[]} videos
  * @param {number} now
  */
 export function entriesFrom(videos, now) {
