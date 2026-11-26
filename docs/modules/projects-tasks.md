@@ -41,8 +41,10 @@ first build.
 The table (Project, Area, Open, Progress, Due, Next task, Status; Cards; archived on
 request; nesting with rolled-up progress) (4.1); a project's page with sections, notes,
 health and task defaults (4.2, 4.2.1 to 4.2.4); templates with placeholders (4.3);
-archive rules (4.4); Add Project everywhere and Convert to project (4.5). The panel count
-is projects with a task due this week.
+archive rules (4.4); Add Project everywhere and Convert to project (4.5); Goals (4.6), what
+projects add up to, at the top of Projects: why, by when, progress counted from their
+projects' tasks as a project's is, projects put under one from the goal or the project's
+page. The panel count is projects with a task due this week.
 
 ## Uses from the core
 

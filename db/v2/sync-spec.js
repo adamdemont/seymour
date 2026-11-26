@@ -247,6 +247,21 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: { name: g('Name'), body: g('Body'), trash: g('TrashedAt') },
   },
+  // Goals (4.6, added November 26): each field its own group, as a project's.
+  Goals: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name'), why: g('Why'), area: g('Area'), due: g('DueAt'), status: g('Status'), position: g('Position'), trash: g('TrashedAt') },
+  },
+  ProjectGoals: {
+    key: 'Key', // "<project key>"
+    linkKey: ['ProjectID'],
+    fixed: ['CreatedAt'],
+    groups: { goal: g('GoalID') },
+    refs: { ProjectID: 'Projects', GoalID: 'Goals' },
+    parents: ['ProjectID'],
+    toggle: true,
+  },
   TaskFavorites: {
     key: 'Key', // "<task key>"
     linkKey: ['TaskID'],
@@ -284,5 +299,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Projects', 'ProjectOptions', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
+  'UpNext', 'Moments', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'Conflicts'];

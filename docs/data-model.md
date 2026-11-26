@@ -267,6 +267,9 @@ sync, so it clears everywhere.
 - **Projects inside projects, defaults and templates (added in R8).** `ProjectOptions` holds
   the project a project sits inside and the defaults its new tasks start with;
   `ProjectTemplates` holds templates, their tasks dated from the day one is used.
+- **Goals (added November 26).** `Goals` holds what your projects add up to: a name, why,
+  an area, by when, and Active, Paused or Done. `ProjectGoals` holds the goal a project is
+  under, one at most. A goal's progress is counted from its projects' tasks, never stored.
 - **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
@@ -321,6 +324,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `TaskEvents` | none: each event is written once |
 | `ProjectOptions` | parent, defaults, switched on and off |
 | `ProjectTemplates` | name, body, trash |
+| `Goals` | name, why, area, due, status, position, trash |
+| `ProjectGoals` | goal, switched on and off |
 | `Conflicts` | resolved (its versions are fixed) |
 
 Not synced: `DeviceSettings`, `ThreadPosts`, `EventDates`, `ItemOutLinks`, `EpisodePeople`,

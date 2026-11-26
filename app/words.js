@@ -28,6 +28,7 @@ const FILES = {
     prompts: () => import('./catalog/en-prompts.js'),
     eventform: () => import('./catalog/en-eventform.js'),
     pdates: () => import('./catalog/en-pdates.js'),
+    goals: () => import('./catalog/en-goals.js'),
     rows: () => import('./catalog/en-rows.js'),
     menus: () => import('./catalog/en-menus.js'),
   },

@@ -6241,6 +6241,69 @@ test('A person\'s dates and keeping in touch: a birthday given with the year the
   await context.close();
 });
 
+test('Goals: added at the top of Projects with why and by when; projects put under it from the goal and from a project\'s page; progress from their tasks; one taken out with Undo; Mark done hides it until done ones are shown; Delete with Undo', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/projects');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const plan = store.addProject({ name: 'Training plan', now: NOW });
+  const gear = store.addProject({ name: 'Gear', now: NOW });
+  const tasks = [store.addTask({ title: 'Run 5K', projectKey: plan.key, now: NOW }), store.addTask({ title: 'Run 10K', projectKey: plan.key, now: NOW }), store.addTask({ title: 'Buy shoes', projectKey: gear.key, now: NOW })];
+  await lib('change', [...plan.changes, ...gear.changes, ...tasks.flatMap((x) => x.changes), ...store.taskStatus(tasks[0].key, 'Done', NOW)]);
+  await page.waitForSelector('h2:has-text("Goals")');
+  await page.waitForSelector('.fr-goals .fr-hint:has-text("What are your projects for?")');
+  await page.locator('.fr-goals button', { hasText: 'Add a goal' }).click();
+  const form = page.locator('form.fr-goal-form');
+  await form.locator('label:has(> .fr-label:text-is("Goal")) input').fill('Run a half marathon');
+  await form.locator('label:has(> .fr-label:text-is("Why it matters")) input').fill('Feel strong at 40');
+  const by = await page.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 90); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  await form.locator('label:has(> .fr-label:text-is("By when")) input').fill(by);
+  await form.locator('button[type="submit"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Added the goal Run a half marathon")');
+  const card = page.locator('.fr-goal-card', { hasText: 'Run a half marathon' });
+  await card.locator('.fr-goal-card__why:text-is("Feel strong at 40")').waitFor();
+  await card.locator('.fr-hint', { hasText: 'No projects under it yet.' }).waitFor();
+  // From the goal: Training plan under it. Its progress: 1 of 2.
+  await card.locator('select[aria-label="Put a project under Run a half marathon"]').selectOption({ label: 'Training plan' });
+  await page.waitForSelector('.fr-toast:has-text("Training plan is under Run a half marathon now")');
+  await card.locator('.fr-goal-card__projects a', { hasText: 'Training plan' }).waitFor();
+  await card.locator('.fr-progress[aria-label="1 of 2 done"]').waitFor();
+  await card.locator('.fr-hint', { hasText: /by .*1 project/ }).waitFor();
+  // From Gear's page: its goal. Back on Projects, 1 of 3.
+  await go(`/projects/${encodeURIComponent(gear.key)}`);
+  await page.locator('#fr-project-goal').waitFor();
+  await page.locator('select[aria-labelledby="fr-project-goal"]').selectOption({ label: 'Run a half marathon' });
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('projects.item', { key: k })).goalName === 'Run a half marathon', gear.key);
+  await go('/projects');
+  await card.locator('.fr-progress[aria-label="1 of 3 done"]').waitFor();
+  // Gear taken out, with Undo.
+  await card.locator('button[aria-label="Take Gear out of this goal"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Took Gear out of Run a half marathon")');
+  await card.locator('.fr-progress[aria-label="1 of 2 done"]').waitFor();
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await card.locator('.fr-goal-card__projects a', { hasText: 'Gear' }).waitFor();
+  // Changed: Paused.
+  await card.locator('button[aria-label="Change Run a half marathon"]').click();
+  await page.locator('form.fr-goal-form label:has(> .fr-label:text-is("Status")) select').selectOption({ label: 'Paused' });
+  await page.locator('form.fr-goal-form button[type="submit"]').click();
+  await card.locator('.fr-badge:text-is("Paused")').waitFor();
+  // Mark done: gone, until archived ones are shown.
+  await card.locator('button', { hasText: 'Mark done' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Done: Run a half marathon. Well done.")');
+  await page.waitForFunction(() => !document.querySelector('.fr-goal-card'));
+  await page.locator('.fr-goals__head button', { hasText: '1 done' }).click();
+  await card.locator('.fr-badge:text-is("Done")').waitFor();
+  // Deleted, with Undo; its projects stay.
+  await card.locator('button[aria-label="Delete Run a half marathon"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Moved the goal Run a half marathon to the Trash. Its projects stay.")');
+  await page.waitForFunction(() => !document.querySelector('.fr-goal-card'));
+  assert.equal((await lib('query', 'projects.item', { key: plan.key })).goalKey, null);
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await card.waitFor();
+  assert.equal((await lib('query', 'projects.item', { key: plan.key })).goalName, 'Run a half marathon');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('People and Context: Same person? for a name in two places, a person\'s page with a note and where they appear, Follow to Home, the Context panel beside an item and behind a button on a phone', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/people');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);

@@ -1,6 +1,6 @@
 // A project's page (/projects/:key; modules/projects-tasks.md, 4.2; prototype round 2's
 // project sheet; R8 step 3): its name and color, progress and how it's doing; area, due
-// date, status, the project it's part of, the defaults its new tasks start with; its
+// date, status, the project it's part of, its goal, the defaults its new tasks start with; its
 // sections; notes; its tasks by section, as a list or a Board, with a new task typed in
 // straight into it; Save as a template, Archive, Delete with Undo.
 
@@ -17,6 +17,8 @@ import { days, dayStart, dayValue, dueWords, minutesWords, isDone, taskPath, PRI
 import { DoneBox, PriorityMark } from './Tasks.jsx';
 import { TaskBoard } from '../TaskBoard.jsx';
 import { PROJECT_COLORS, Progress, healthOf, projectPath } from './Projects.jsx';
+import { setProjectGoal } from '../Goals.jsx';
+import { useWords } from '../words.js';
 import { ClashNote } from '../Clashes.jsx';
 
 const STATUSES = ['Active', 'On hold', 'Done', 'Archived'];
@@ -43,6 +45,8 @@ export function ProjectScreen() {
   const children = /** @type {any[]} */ (useQuery('projects.children', { key }).result.value ?? []);
   const areas = /** @type {any[]} */ (useQuery('projects.areas').result.value ?? []);
   const tags = /** @type {any[]} */ (useQuery('panel.tags').result.value ?? []);
+  const goals = /** @type {any[]} */ (useQuery('goals.options').result.value ?? []);
+  const goalWords = useWords('goals');
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
   const [area, setArea] = useState('');
@@ -145,6 +149,15 @@ export function ProjectScreen() {
           </select>
           {children.length > 0 && <span class="fr-hint">{t('frame.projects.holds', { names: children.map((c) => c.name).join(', ') })}</span>}
         </Row>
+        {goalWords && (
+          <Row label={t('frame.goals.label')} id="fr-project-goal">
+            <select class="fr-select" value={p.goalKey ?? ''} aria-labelledby="fr-project-goal" onChange={(e) => setProjectGoal(p.key, /** @type {HTMLSelectElement} */ (e.currentTarget).value || null)}>
+              <option value="">{t('frame.goals.noGoal')}</option>
+              {goals.filter((g) => g.status !== 'Done' || g.key === p.goalKey).map((g) => <option key={g.key} value={g.key}>{g.name}</option>)}
+            </select>
+            <span class="fr-hint">{t('frame.goals.help')}</span>
+          </Row>
+        )}
         <Row label={t('frame.projects.defaults')} id="fr-project-defaults">
           <select class="fr-select" value={String(defaults.priority ?? 0)} aria-label={t('frame.projects.defaultPriority')} onChange={(e) => options({ defaults: { priority: Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value) || undefined } })}>
             {PRIORITIES.map((n) => <option key={n} value={String(n)}>{t(`frame.tasks.priority.${n}`)}</option>)}

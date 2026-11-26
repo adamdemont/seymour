@@ -4,6 +4,12 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Goals (November 26, 2026)
+
+- **Projects → Add a goal**: what your projects add up to, such as "Run a half marathon",
+  with why it matters and by when. Put projects under it and see how far along they are
+  together, and how it's doing. **Mark done** when you get there.
+
 ## Birthdays and keeping in touch (November 26, 2026)
 
 - **A person's page** has **Add a date**, for a birthday, an anniversary or another date,

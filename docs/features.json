@@ -1029,6 +1029,13 @@
     "group": true
   },
   {
+    "id": "4.6",
+    "name": "Goals",
+    "description": "What your projects add up to, at the top of Projects: a name, why it matters, by when, an area, and Active, Paused or Done. Each goal's progress is its projects' tasks, with the projects inside them, and how it's doing; projects put under it from the goal or from a project's page, one taken out with Undo; Mark done, done goals on request, Delete with Undo. Syncs",
+    "release": "v1",
+    "group": true
+  },
+  {
     "id": "5.1",
     "name": "A task",
     "description": "Title; notes; status (open, doing, waiting with a waiting-on note, done, dropped); due with or without a time, a start date that hides it until then, someday; priority (none to urgent); an estimate; project and section; tags; a checklist of subtasks; a repeat rule; reminders; links to the posts, sources or events it came from; attachments and web links; history. Every one is a column to show, sort, group and filter by",

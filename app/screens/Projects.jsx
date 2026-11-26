@@ -2,7 +2,8 @@
 // step 3): a table (Project, Area, Open, Progress, Due, Next task, Status) or cards, each
 // project with its open tasks, progress, next task and how it's doing; a project inside
 // another under it, its progress rolled up. Archived projects on request. Add Project, or
-// one from a template, its questions asked. Projects done a month ago are archived.
+// one from a template, its questions asked. Projects done a month ago are archived. Goals
+// above them (app/Goals.jsx).
 
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -14,42 +15,21 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { addForm } from '../AddForms.jsx';
 import { days, dueWords, dayStart, dayValue } from '../tasks.js';
+import { Progress, healthOf, projectPath } from '../ProjectProgress.jsx';
+import { GoalsPanel } from '../Goals.jsx';
 
 const DAY = 86_400_000;
 const VIEWS = ['table', 'cards'];
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : null;
-export const projectPath = (/** @type {string} */ key) => `/projects/${encodeURIComponent(key)}`;
+export { Progress, healthOf, projectPath } from '../ProjectProgress.jsx';
 export { PROJECT_COLORS } from '../tasks.js';
 
-/**
- * How a project is doing (4.2.2): overdue (its due date or a task's has passed), at risk
- * (due within a week with less than half done), stalled (open tasks, nothing done in two
- * weeks), or on track.
- * @param {any} p @param {ReturnType<typeof days>} at
- */
-export function healthOf(p, at) {
-  if (p.status === 'Done' || p.status === 'Archived' || !p.total) return null;
-  if (p.overdue || (p.dueAt != null && p.dueAt < at.today && p.open)) return 'overdue';
-  if (p.dueAt != null && p.dueAt < at.today + 7 * DAY && p.done / p.total < 0.5) return 'risk';
-  if (p.open && p.lastDone && p.lastDone < at.now - 14 * DAY) return 'stalled';
-  return 'onTrack';
-}
 /** Progress, with what's inside rolled up. @param {any} p @param {any[]} all */
 export function rolled(p, all) {
   const kids = all.filter((x) => x.parentKey === p.key);
   const total = p.total + kids.reduce((n, k) => n + k.total, 0);
   const done = p.done + kids.reduce((n, k) => n + k.done, 0);
   return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
-}
-
-/** A project's progress bar. @param {{ pct: number, label: string }} props */
-export function Progress({ pct, label }) {
-  return (
-    <span class="fr-progress" role="img" aria-label={label}>
-      <span class="fr-progress__bar"><i style={{ width: `${pct}%` }} /></span>
-      <span class="fr-num fr-muted" aria-hidden="true">{`${pct}%`}</span>
-    </span>
-  );
 }
 
 export function ProjectsScreen() {
@@ -83,6 +63,7 @@ export function ProjectsScreen() {
     <div class="fr-screen fr-projects">
       <ScreenHead title={t('frame.section.projects')} sub={sub}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'project'; }}><Icon name="plus" />{t('frame.form.newProject')}</button>} />
+      <GoalsPanel />
       <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />

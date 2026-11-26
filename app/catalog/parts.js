@@ -14,6 +14,7 @@ export const PARTS = /** @type {const} */ ({
   prompts: 'frame.prompt.',
   eventform: 'frame.eventForm.',
   pdates: 'frame.pdates.',
+  goals: 'frame.goals.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
 });

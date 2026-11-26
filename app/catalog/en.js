@@ -506,6 +506,7 @@ export default {
   'frame.trash.kind.JournalEntries': 'Journal entry',
   'frame.trash.kind.Moments': 'Note',
   'frame.trash.kind.People': 'Person',
+  'frame.trash.kind.Goals': 'Goal',
   'frame.trash.withItems': { one: 'with its {n} item', other: 'with its {n} items' },
   'frame.trash.withTasks': { one: 'with {n} task', other: 'with {n} tasks' },
   'frame.trash.withSubs': { one: 'with {n} subcategory', other: 'with {n} subcategories' },

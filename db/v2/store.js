@@ -598,6 +598,33 @@ export function projectOptions(key, v, exists, now) {
   if (v.defaults !== undefined) out.Defaults = v.defaults && Object.keys(v.defaults).length ? JSON.stringify(v.defaults) : null;
   return exists ? /** @type {Change[]} */ ([{ o: 'set', t: 'ProjectOptions', k: key, v: out }]) : toggle('ProjectOptions', key, true, now, out);
 }
+/* Goals (4.6; added November 26). */
+/** A goal: what your projects add up to. @param {{ name: string, why?: string | null, area?: string | null, dueAt?: number | null, now: number }} g */
+export function addGoal(g) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Goals', k: key, v: {
+    Name: g.name.trim().replace(/\s+/g, ' '), Why: g.why?.trim() || null, Area: g.area?.trim() || null, DueAt: g.dueAt ?? null, Status: 'Active', CreatedAt: g.now,
+  } })] };
+}
+const GOAL_FIELDS = /** @type {Record<string, string>} */ ({ name: 'Name', why: 'Why', area: 'Area', dueAt: 'DueAt', status: 'Status', position: 'Position' });
+/** Changing a goal: only what's given. @param {string} key @param {Partial<Record<keyof typeof GOAL_FIELDS, any>>} v */
+export function editGoal(key, v) {
+  /** @type {Record<string, any>} */ const out = {};
+  for (const [k, value] of Object.entries(v)) {
+    const col = GOAL_FIELDS[k];
+    if (!col) throw new Error(`Not a goal field: ${k}`);
+    out[col] = typeof value === 'string' ? (col === 'Name' ? value.trim().replace(/\s+/g, ' ') : value.trim() || null) : value;
+  }
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Goals', k: key, v: out }]);
+}
+/**
+ * The goal a project is under, or none (ProjectGoals). The first time, its row is made.
+ * @param {string} projectKey @param {string | null} goalKey @param {boolean} exists whether it has had one @param {number} now
+ */
+export const projectGoal = (projectKey, goalKey, exists, now) => (exists
+  ? /** @type {Change[]} */ ([{ o: 'set', t: 'ProjectGoals', k: projectKey, v: { GoalID: goalKey } }])
+  : toggle('ProjectGoals', projectKey, true, now, { GoalID: goalKey }));
+
 /** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
 export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
 /** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */
