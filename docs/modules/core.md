@@ -216,7 +216,8 @@ are in brackets. `npm test` checks that every group 0 row appears here.
   new while a passcode is set (0.19).
 - Private categories, chosen in Settings, Privacy and synced: what's filed in one, or in a
   category under it, is kept off Home's widgets, blurred in the lists until you point at
-  it or move to it, and its notifications say only that something's new (0.19).
+  it or move to it, its notifications say only that something's new, and calendar feeds
+  show its events only as Busy (0.19).
 - Pause history, on this device: what you open isn't marked read, played, watched or seen
   by itself, and where you stop isn't kept; every screen says it's paused, with Resume
   (0.19).

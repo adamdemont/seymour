@@ -7928,12 +7928,16 @@ test('Calendar feeds: without a cloud, a calendar file to download; with Dropbox
   const seed = await seedChanges();
   const task = store.addTask({ title: 'Renew the passport', dueAt: NOW + 3 * 86_400_000, now: NOW });
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...task.changes, ...store.going(seed.keys.e1, 'Going')]);
+  // The star party's calendar is filed under Local, made a private category: a feed shows it only as Busy.
+  const local = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('panel.categories').then((/** @type {any[]} */ r) => r.find((c) => c.name === 'Local')?.key));
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'put', t: 'Settings', k: 'privacy.privateCategories', v: { SettingValue: JSON.stringify([k]), CreatedAt: Date.now() } }]), local);
   await page.locator('button', { hasText: 'Set up…' }).click();
   await page.waitForSelector('dialog[open] h2:has-text("Calendar feeds")');
   await page.waitForSelector('dialog[open] :text("this library doesn’t sync")');
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('dialog[open] button', { hasText: 'Download a calendar file' }).click()]);
   const ics = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString('utf8'));
-  assert.match(ics, /^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Star party[\s\S]*SUMMARY:Renew the passport[\s\S]*END:VCALENDAR\r\n$/);
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Busy[\s\S]*SUMMARY:Renew the passport[\s\S]*END:VCALENDAR\r\n$/);
+  assert.doesNotMatch(ics, /Star party|library\.example/, 'no title, place or link from a private category');
   assert.equal((ics.match(/BEGIN:VCALENDAR/g) ?? []).length, 1, 'one calendar, both kinds in it');
   await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
 
@@ -7972,6 +7976,7 @@ test('Calendar feeds: without a cloud, a calendar file to download; with Dropbox
   assert.match(await page.locator('dialog[open] a', { hasText: 'Add to Apple Calendar' }).getAttribute('href') ?? '', /^webcal:\/\/www\.dropbox\.com\//);
   const feed = () => new TextDecoder().decode(clouds.dropbox.file('Personal/calendar/seymour-tasks.ics')?.bytes ?? new Uint8Array());
   assert.match(feed(), /SUMMARY:Renew the passport/);
+  await page.waitForSelector('dialog[open] :text("Events in a private category show only as Busy")');
 
   // A new dated task: the next sync writes the feed again.
   const later = store.addTask({ title: 'Pay the water bill', dueAt: NOW + 5 * 86_400_000, now: NOW });

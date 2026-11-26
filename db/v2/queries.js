@@ -1875,10 +1875,10 @@ export const QUERIES = {
   // Events you're going to, or might, for Take it all out's calendar file: each date (a repeating one's every date), or the event's own when its dates aren't worked out yet.
   'takeout.events': {
     sql: `SELECT i.Key AS key, i.Title AS title, coalesce(d.StartsAt, e.StartsAt) AS startsAt, CASE WHEN d.ItemID IS NULL THEN e.EndsAt ELSE d.EndsAt END AS endsAt, e.IsAllDay AS allDay,
-        e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, i.URL AS url
+        e.Place AS place, e.Address AS address, e.OnlineURL AS onlineUrl, i.URL AS url, ${NOT_PRIVATE('i')} = 0 AS private
       FROM Items i JOIN EventDetails e ON e.ItemID = i.ID LEFT JOIN EventDates d ON d.ItemID = i.ID
       WHERE i.Section = 'Events' AND NOT i.InTrash AND e.Going IN ('Going', 'Maybe') AND coalesce(d.StartsAt, e.StartsAt) IS NOT NULL ORDER BY 3, i.ID`,
-    tables: ['Items', 'EventDetails', 'EventDates'],
+    tables: ['Items', 'EventDetails', 'EventDates', 'Settings', 'Categories'],
     bind: () => [],
     shape: 'rows',
   },

@@ -569,7 +569,7 @@
   {
     "id": "0.19",
     "name": "Privacy options",
-    "description": "Lock Seymour (Settings, Privacy): a passcode for this device, asked for when Seymour opens and after it's been away for the time chosen; the app behind the lock screen out of reach, the tab's title only Seymour, a wait after wrong tries, Lock now, and notifications that say only that something's new. Private categories (Settings, Privacy, on every device): what's filed in one, or under it, kept off Home, blurred in the lists until you point at it or move to it, its notifications saying only that something's new. Pause history (this device): what you open isn't marked read, played, watched or seen by itself and where you stop isn't kept, said on every screen with Resume",
+    "description": "Lock Seymour (Settings, Privacy): a passcode for this device, asked for when Seymour opens and after it's been away for the time chosen; the app behind the lock screen out of reach, the tab's title only Seymour, a wait after wrong tries, Lock now, and notifications that say only that something's new. Private categories (Settings, Privacy, on every device): what's filed in one, or under it, kept off Home, blurred in the lists until you point at it or move to it, its notifications saying only that something's new, and its events only Busy in a calendar feed. Pause history (this device): what you open isn't marked read, played, watched or seen by itself and where you stop isn't kept, said on every screen with Resume",
     "release": "v1",
     "group": true
   },
