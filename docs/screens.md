@@ -182,7 +182,7 @@ Calendar and Table views and filters for status, tag, category, linked section a
 Final, a category and tags; Link connects it to any item, person, task, project or source,
 and it then shows in that item's Context under Yours (14.1.1). Write about this on any item
 starts a draft linked to it, quoting what you highlighted (14.1.2). On this day sits at the
-top of the timeline (14.2.1). No panel count; Search, Home's optional Today's entry widget,
+top of the timeline, with highlights and notes made on this day in earlier years (14.2.1). No panel count; Search, Home's optional Today's entry widget,
 Markdown export and the Trash cover it (14.3); its settings card holds the starting status,
 On this day and where the timeline opens (14.4). Spec: [modules/journal.md](modules/journal.md).
 

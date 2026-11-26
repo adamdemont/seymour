@@ -2405,6 +2405,22 @@ export const QUERIES = {
     bind: (p) => [p.today ?? ''],
     shape: 'rows',
   },
+  // On this day for your notes (14.2.1): highlights and notes with words made on this day in
+  // earlier years (?1: each year's start and end here, with how many years ago, from
+  // sameDayBefore in core/time.js), on nothing trashed or private; the nearest year first.
+  'notes.onThisDay': {
+    sql: `SELECT m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.AtSeconds AS atSeconds, m.CreatedAt AS createdAt,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(coalesce(i.Section, s.Section)) AS section, s.Key AS sourceKey,
+        coalesce(s.Name, (SELECT s2.Name FROM Sources s2 WHERE s2.ID = i.SourceID)) AS sourceName, json_extract(r.value, '$[2]') AS yearsAgo
+      FROM json_each(?1) r JOIN Moments m ON m.TrashedAt IS NULL AND m.CreatedAt >= json_extract(r.value, '$[0]') AND m.CreatedAt < json_extract(r.value, '$[1]')
+        LEFT JOIN Items i ON i.ID = m.ItemID LEFT JOIN Sources s ON s.ID = m.SourceID
+      WHERE (coalesce(m.Quote, '') <> '' OR coalesce(m.Note, '') <> '')
+        AND (i.ID IS NULL OR NOT i.InTrash) AND ${NOT_PRIVATE('i')} AND (s.ID IS NULL OR s.TrashedAt IS NULL)
+      ORDER BY yearsAgo, m.CreatedAt, m.ID LIMIT ?2`,
+    tables: ['Moments', 'Items', 'Sources', 'Settings', 'Categories'],
+    bind: (p) => [JSON.stringify(p.days ?? []), p.limit ?? 5],
+    shape: 'rows',
+  },
   // The Calendar's month: each day you wrote, with how many entries.
   'journal.days': {
     sql: `SELECT EntryDate AS date, count(*) AS n FROM JournalEntries WHERE TrashedAt IS NULL AND EntryDate BETWEEN ?1 AND ?2 GROUP BY EntryDate`,

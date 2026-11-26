@@ -6220,6 +6220,35 @@ test('From your day: what you read, heard, kept, noted, went to and finished on 
   await context.close();
 });
 
+test('On this day for your notes: a highlight from a year ago today on Home\'s On this day (with no entry for the day) and on Journal\'s, a tap back to its paragraph', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  // Noon, a year ago today, and noon yesterday a year ago, as the page's own day has them.
+  const [yearAgo, dayBefore] = await page.evaluate(() => { const d = new Date(); return [new Date(d.getFullYear() - 1, d.getMonth(), d.getDate(), 12).getTime(), new Date(d.getFullYear() - 1, d.getMonth(), d.getDate() - 1, 12).getTime()]; });
+  const marks = [
+    store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'The ring is a shell of gas', now: yearAgo }),
+    store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote: 'Not this one: the day before', now: dayBefore }),
+  ];
+  await lib('change', [...seed.changes, ...marks.flatMap((m) => m.changes)]);
+  const otd = '.fr-widget:has(h2:has-text("On this day"))';
+  await page.waitForSelector(`${otd} .fr-wrow--note .fr-note__text:has-text("The ring is a shell of gas")`);
+  assert.deepEqual(await entries(page, `${otd} .fr-wrow--note .fr-rows__meta`), ['1 year ago · on Seeing the Ring Nebula']);
+  assert.equal(await page.locator(`${otd} .fr-wrow`).count(), 1, 'only the one from this day');
+  // Journal's On this day, above today's entry.
+  const today = store.addJournalEntry({ date: await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }), title: 'Clear tonight', body: 'Maybe the nebula again.', now: NOW });
+  await lib('change', today.changes);
+  await go('/journal');
+  await page.waitForSelector('.fr-jotd .fr-jotd__note:has-text("The ring is a shell of gas")');
+  assert.equal(await page.locator('.fr-jotd .fr-chip').first().innerText(), '1 year ago');
+  assert.match(await page.locator('.fr-jotd__note .fr-rows__meta').innerText(), /^Highlight on Seeing the Ring Nebula$/);
+  await page.locator('.fr-jotd__note').click();
+  await page.waitForFunction(() => /^#moment-/.test(location.hash) && location.pathname.startsWith('/articles/item/'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Journal everywhere: Write about this from the reader with a quote, the entry in the article\'s Context, Search\'s Journal group, Home\'s On this day, Export', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

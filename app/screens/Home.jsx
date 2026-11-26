@@ -6,7 +6,7 @@ import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
-import { when, exact, formatDate, localDay, partOfDay } from '@core/time.js';
+import { when, exact, formatDate, localDay, partOfDay, sameDayBefore } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
@@ -375,9 +375,11 @@ function People() {
   return <ul class="fr-wlist">{rows.map((x) => <Row key={x.key} x={x} now={now} />)}</ul>;
 }
 
-/** On this day: journal entries about this day in earlier years. */
+/** On this day: journal entries about this day in earlier years, then highlights and notes made on it. */
 function OnThisDayWidget() {
-  const rows = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: today() }).result.value ?? []);
+  const day = today();
+  const rows = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
+  const notes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
   return (
     <ul class="fr-wlist">
       {rows.map((e) => (
@@ -385,6 +387,14 @@ function OnThisDayWidget() {
           <a href={href(entryPath(e.key))}>
             <span class="fr-wrow__title">{entryTitle(e)}</span>
             <span class="fr-rows__meta">{t('frame.journal.yearsAgo', { n: e.yearsAgo })}{excerptOf(e.excerpt ?? '') ? ` · ${excerptOf(e.excerpt ?? '').slice(0, 80)}` : ''}</span>
+          </a>
+        </li>
+      ))}
+      {notes.map((m) => (
+        <li key={m.key} class="fr-wrow fr-wrow--note">
+          <a href={href(m.itemKey ? `/${m.section}/item/${encodeURIComponent(m.itemKey)}` : '/saved/notes')}>
+            <span class={`fr-wrow__title fr-note__text ${m.kind === 'Highlight' ? 'is-quote' : ''}`}>{m.quote || m.note}</span>
+            <span class="fr-rows__meta">{t('frame.journal.yearsAgo', { n: m.yearsAgo })}{m.itemTitle ?? m.sourceName ? ` · ${t('frame.notes.on', { what: m.itemTitle ?? m.sourceName })}` : ''}</span>
           </a>
         </li>
       ))}
@@ -586,10 +596,13 @@ function useHidden() {
   const a = useAttention();
   // From people you follow: only once you follow someone whose work is here.
   const people = /** @type {any[]} */ (useQuery('home.people').result.value ?? []);
-  // On this day: only when you wrote about this day in an earlier year, and the setting is on.
-  const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: today() }).result.value ?? []);
+  // On this day: only when you wrote, highlighted or noted something on this day in an
+  // earlier year, and the setting is on.
+  const day = today();
+  const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
+  const otdNotes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
   return (/** @type {Placed} */ w) => (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
-    || (w.type === 'onthisday' && (!otd.length || pref('journal.onThisDay') === false));
+    || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false));
 }
 
 /** Saves this device's layout. @param {Placed[]} next */
