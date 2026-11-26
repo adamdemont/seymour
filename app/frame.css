@@ -1567,3 +1567,23 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-look__answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
 .fr-look__answers .fr-btn { flex-direction: column; gap: 0; min-height: 52px; justify-content: center; }
 .fr-look__answers .fr-btn .fr-hint { font-size: 0.78rem; color: inherit; opacity: 0.8; }
+/* Gentle habits (5.3.6): a week of days to mark, and the weeks kept as a plain gray bar, no streaks. */
+.fr-habits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.fr-habit { border: 1px solid var(--rule); border-radius: var(--radius-lg); padding: 10px 12px; display: grid; gap: 8px; align-content: start; background: var(--surface); }
+.fr-habit.is-paused { background: var(--surface-2); }
+.fr-habit__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.fr-habit__title { font-weight: 600; color: var(--ink); text-decoration: none; }
+.fr-habit__title:hover { text-decoration: underline; }
+.fr-habit__week { display: grid; grid-template-columns: repeat(7, minmax(32px, 1fr)); gap: 4px; }
+.fr-habit__day { min-height: 36px; border-radius: var(--radius-md); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 0.85rem; cursor: pointer; }
+.fr-habit__day.is-today { outline: 2px solid var(--ink-2); outline-offset: 1px; }
+.fr-habit__day.is-done { background: var(--accent); border-color: var(--accent); color: var(--canvas); font-weight: 600; }
+.fr-habit__day.is-skip { border-style: dashed; color: var(--muted); }
+.fr-habit__day.is-rest { background: var(--surface-2); border-style: dotted; color: var(--muted); }
+.fr-habit__day:disabled { opacity: 0.45; cursor: default; }
+.fr-habit__day:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-habit__now, .fr-habit__kept { margin: 0; }
+.fr-habit__today { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-habit__bar { display: block; height: 6px; margin-top: 4px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; }
+.fr-habit__bar > span { display: block; height: 100%; background: var(--rule-strong); }
+.fr-habit > .fr-btn { justify-self: start; }

@@ -12,7 +12,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { pref, setPref } from '../prefs.js';
 import { colHead, orderedCols, shownWith } from '../col-menu.js';
-import { href } from '../router.js';
+import { href, route } from '../router.js';
 import { ScreenHead, Empty, useMenuDismiss, SearchEverything } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
@@ -22,6 +22,7 @@ import { useFromSaved } from '../favorites.jsx';
 import { days, dueGroup, dueWords, minutesWords, toggleDone, isDone, taskPath, defaultReminders, toTodayChanges, moveEarlierToToday, oldToSomeday, DUE_GROUPS } from '../tasks.js';
 import { parseQuick } from '@core/quick-add.js';
 import { myCurrency, money, AddTrial, BillTotals } from '../TaskAmount.jsx';
+import { Habits } from '../Habit.jsx';
 import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
@@ -32,7 +33,7 @@ import { addForm, openTaskForm } from '../AddForms.jsx';
 const MORE = 300;
 const VIEWS = ['table', 'list', 'board', 'calendar', 'timeline', 'focus'];
 const VIEW_ICON = /** @type {Record<string, string>} */ ({ table: 'table', list: 'rows', board: 'cards', calendar: 'events', timeline: 'stats', focus: 'eye' });
-export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'bills', 'done'];
+export const LISTS = ['open', 'today', 'overdue', 'upcoming', 'anytime', 'someday', 'waiting', 'doing', 'fromposts', 'favorites', 'bills', 'habits', 'done'];
 /** The table's columns after Task, and the sort each header gives (null: none). */
 const COLUMNS = /** @type {[string, string | null][]} */ ([
   ['due', 'due'], ['project', 'project'], ['priority', 'priority'], ['status', 'status'], ['start', 'start'], ['estimate', 'estimate'],
@@ -49,11 +50,12 @@ export function PriorityMark({ p }) {
   return <span class={`fr-prio fr-prio--${p}`} title={t(`frame.tasks.priority.${p}`)}>{'!'.repeat(Math.min(p, 3))}<span class="sy-visually-hidden">{t(`frame.tasks.priority.${p}`)}</span></span>;
 }
 
-/** What's beside a task's title: what it costs (5.3.4), its checklist done of all, favorite, blocked. @param {{ x: any }} props */
+/** What's beside a task's title: what it costs (5.3.4), a habit's times a week (5.3.6), its checklist done of all, favorite, blocked. @param {{ x: any }} props */
 function TitleMarks({ x }) {
   return (
     <>
       {x.amount != null && x.currency ? <span class="fr-chip fr-chip--static fr-task__amount">{money(x.amount, x.currency)}</span> : null}
+      {x.perWeek != null ? <span class="fr-chip fr-chip--static">{t('frame.tasks.habitChip', { n: x.perWeek })}</span> : null}
       {Boolean(x.subs) && <span class="fr-hint fr-num">{` ${x.subsDone}/${x.subs}`}</span>}
       {Boolean(x.favorite) && <span class="fr-task__fav" title={t('frame.reader.favorite')}><Icon name="saved" /><span class="sy-visually-hidden">{t('frame.reader.favorite')}</span></span>}
       {Boolean(x.blocked) && <span class="fr-badge">{t('frame.tasks.blocked')}</span>}
@@ -292,6 +294,9 @@ function viewNow() {
 
 export function TasksScreen() {
   useFromSaved((v) => { if (v.favorites) setTaskFilters({ list: 'favorites' }); });
+  // A link can open a list: /tasks?list=habits.
+  const asked = route.value.query?.get('list') ?? '';
+  useEffect(() => { if (LISTS.includes(asked)) setTaskFilters({ list: asked, limit: MORE }); }, [asked]);
   const at = days();
   const f = filters.value;
   const fts = f.q.trim() ? ftsQuery(parseQuery(f.q)) : '';
@@ -361,8 +366,8 @@ export function TasksScreen() {
         <TasksMore review={reviewDay} />
       </div>
       {(view === 'table' || view === 'list' || view === 'focus') && <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
-        {/* Bills only once a task has an amount. */}
-        {LISTS.filter((id) => id !== 'bills' || counts?.bills || f.list === 'bills').map((id) => (
+        {/* Bills only once a task has an amount, Habits once one is a habit. */}
+        {LISTS.filter((id) => !['bills', 'habits'].includes(id) || counts?.[id] || f.list === id).map((id) => (
           <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''}`} aria-pressed={f.list === id}
             onClick={() => setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) })}>
             {t(`frame.tasks.list.${id}`)}{counts ? <span class="fr-num fr-muted">{` ${counts[id] ?? 0}`}</span> : null}
@@ -375,6 +380,7 @@ export function TasksScreen() {
         {select('priority', t('frame.tasks.col.priority'), [['', t('frame.tasks.everyPriority')], ...[4, 3, 2, 1, 0].map((p) => /** @type {[string, string]} */ ([String(p), t(`frame.tasks.priority.${p}`)]))])}
       </div>
       {f.list === 'bills' && <BillTotals />}
+      {f.list === 'habits' && (view === 'table' || view === 'list' || view === 'focus') && <Habits />}
       {counts && total === 0 && <Empty title={t('frame.tasks.none')} text={t('frame.tasks.noneText')} />}
       {counts && total > 0 && !rows.length && (view === 'table' || view === 'list') && (narrowed
         ? <Empty title={t('frame.articles.noMatch')}><button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = { ...START, list: f.list }; }}>{t('frame.articles.clear')}</button></Empty>
@@ -385,12 +391,12 @@ export function TasksScreen() {
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => oldToSomeday(at)}>{t('frame.tasks.toSomeday')}</button></p>
       )}
       {f.list === 'today' && (view === 'table' || view === 'list') && counts && total > 0 && <TodayPlan rows={rows} />}
-      {Boolean(rows.length) && view === 'table' && <TaskTable rows={rows} at={at} />}
-      {Boolean(rows.length) && view === 'list' && <TaskList rows={rows} at={at} />}
+      {Boolean(rows.length) && view === 'table' && f.list !== 'habits' && <TaskTable rows={rows} at={at} />}
+      {Boolean(rows.length) && view === 'list' && f.list !== 'habits' && <TaskList rows={rows} at={at} />}
       {counts && total > 0 && view === 'board' && <TaskBoard rows={rows} />}
       {counts && total > 0 && view === 'calendar' && <TaskCalendar rows={rows} />}
       {counts && total > 0 && view === 'timeline' && <TimelineView rows={rows} />}
-      {counts && total > 0 && view === 'focus' && <FocusView rows={rows} />}
+      {counts && total > 0 && view === 'focus' && f.list !== 'habits' && <FocusView rows={rows} />}
       {Boolean(more) && <button type="button" class="fr-btn fr-more-btn" onClick={() => setTaskFilters({ limit: f.limit + MORE })}>{t('frame.articles.more', { n: Math.min(MORE, more) })}</button>}
     </div>
   );

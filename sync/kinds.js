@@ -6,7 +6,7 @@ export const KINDS = /** @type {const} */ (['reading', 'tasks', 'journal', 'sett
 
 /** @type {Record<string, string>} */
 const TABLES = {
-  Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskAmounts: 'tasks', TaskEvents: 'tasks',
+  Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
   ProjectOptions: 'tasks', ProjectTemplates: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
   JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal',
   Settings: 'settings',
