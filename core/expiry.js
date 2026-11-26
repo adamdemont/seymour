@@ -29,15 +29,16 @@ export function before(day, lead) {
  * The task and the occasion for something that expires. Due so long before (today if that's
  * past); the occasion on the day itself, all day.
  * @param {{ kind: string, name: string, expires: number, lead: string, today: number, words: (key: string, v?: Record<string, string>) => string, expiresWords: string }} p
+ *   words: the words for a key in the expire part, without its prefix
  */
 export function expiryPlan(p) {
-  const name = p.name.trim() || (NAMED.includes(/** @type {any} */ (p.kind)) ? p.words(`frame.expire.yours.${p.kind}`) : '');
+  const name = p.name.trim() || (NAMED.includes(/** @type {any} */ (p.kind)) ? p.words(`yours.${p.kind}`) : '');
   const task = ['insurance', 'warranty', 'domain'].includes(p.kind) ? p.kind : 'renew';
-  const said = p.words(`frame.expire.occasion.${p.kind === 'warranty' ? 'warranty' : 'expires'}`, { name });
+  const said = p.words(`occasion.${p.kind === 'warranty' ? 'warranty' : 'expires'}`, { name });
   return {
-    title: p.words(`frame.expire.task.${task}`, { name }),
+    title: p.words(`task.${task}`, { name }),
     dueAt: Math.max(p.today, before(p.expires, p.lead)),
-    notes: p.words('frame.expire.notes', { day: p.expiresWords }),
+    notes: p.words('notes', { day: p.expiresWords }),
     occasion: { title: said.charAt(0).toUpperCase() + said.slice(1), startsAt: p.expires },
   };
 }

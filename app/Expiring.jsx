@@ -36,7 +36,7 @@ export function ExpiringForm({ open, onClose }) {
     const now = Date.now();
     const at = days();
     const day = dayStart(expires) ?? at.today;
-    const plan = expiryPlan({ kind, name, expires: day, lead, today: at.today, words: t, expiresWords: formatDate({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, new Date(day)) });
+    const plan = expiryPlan({ kind, name, expires: day, lead, today: at.today, words: (k, v) => t(`frame.expire.${k}`, v), expiresWords: formatDate({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, new Date(day)) });
     const made = store.addTask({ title: plan.title, notes: plan.notes, dueAt: plan.dueAt, now });
     const changes = [...made.changes];
     if (defaultReminders()) changes.push(...store.editTask(made.key, { reminders: defaultReminders() }, now));

@@ -16,10 +16,10 @@ test('so long before: weeks, months, and the end of a shorter month', () => {
 
 test('the plan: a task due ahead, today if that has passed, and the occasion on the day', () => {
   const p = expiryPlan({ kind: 'passport', name: '', expires: day(2027, 8, 3), lead: '9m', today: day(2026, 11, 26), words, expiresWords: 'Aug 3' });
-  assert.deepEqual(p, { title: 'frame.expire.task.renew|frame.expire.yours.passport', dueAt: day(2026, 11, 26), notes: 'frame.expire.notes|Aug 3',
-    occasion: { title: 'Frame.expire.occasion.expires|frame.expire.yours.passport', startsAt: day(2027, 8, 3) } });
+  assert.deepEqual(p, { title: 'task.renew|yours.passport', dueAt: day(2026, 11, 26), notes: 'notes|Aug 3',
+    occasion: { title: 'Occasion.expires|yours.passport', startsAt: day(2027, 8, 3) } });
   const w = expiryPlan({ kind: 'warranty', name: 'The laptop', expires: day(2027, 6, 1), lead: '1m', today: day(2026, 11, 26), words, expiresWords: 'June 1' });
-  assert.equal(w.title, 'frame.expire.task.warranty|The laptop');
+  assert.equal(w.title, 'task.warranty|The laptop');
   assert.equal(w.dueAt, day(2027, 5, 1));
-  assert.equal(w.occasion.title, 'Frame.expire.occasion.warranty|The laptop');
+  assert.equal(w.occasion.title, 'Occasion.warranty|The laptop');
 });
