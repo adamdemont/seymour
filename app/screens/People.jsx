@@ -8,7 +8,7 @@ import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
-import { route, href } from '../router.js';
+import { route, href, navigate } from '../router.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
@@ -91,11 +91,38 @@ function Questions() {
   );
 }
 
+/** Add a person yourself: a name, and a note if you like; their page opens. Seymour asks when their name turns up. */
+/** @param {{ onDone: () => void }} props */
+function AddPerson({ onDone }) {
+  const [name, setName] = useState('');
+  const [note, setNote] = useState('');
+  const add = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    const made = store.addPerson({ name, note, now: Date.now() });
+    await library.change(made.changes);
+    say(t('frame.people.added', { name: name.trim() }));
+    onDone();
+    navigate(`/people/${encodeURIComponent(made.key)}`);
+  };
+  return (
+    <form class="fr-addform fr-people__add" onSubmit={add}>
+      <input class="fr-input" value={name} placeholder={t('frame.people.addName')} aria-label={t('frame.people.addName')} onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      <input class="fr-input" value={note} placeholder={t('frame.people.addNote')} aria-label={t('frame.people.addNote')} onInput={(e) => setNote(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+      <button type="submit" class="fr-btn fr-btn--primary" disabled={!name.trim()}>{t('frame.people.addSave')}</button>
+    </form>
+  );
+}
+
 export function PeopleScreen() {
   const people = /** @type {any[] | undefined} */ (useQuery('people.list').result.value);
+  const [adding, setAdding] = useState(false);
   return (
     <div class="fr-screen fr-people">
-      <ScreenHead title={t('frame.people.title')} sub={t('frame.people.sub')} />
+      <ScreenHead title={t('frame.people.title')} sub={t('frame.people.sub')} actions={(
+        <button type="button" class="fr-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name="plus" />{t('frame.people.add')}</button>
+      )} />
+      {adding && <AddPerson onDone={() => setAdding(false)} />}
       <Questions />
       {people && !people.length && <Empty title={t('frame.people.empty')} text={t('frame.people.emptyText')} />}
       {people && people.length > 0 && (

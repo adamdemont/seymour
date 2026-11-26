@@ -4,6 +4,17 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Add a person yourself (November 26, 2026)
+
+- **People → Add a person**: a name, and a note if you like. Seymour asks when their name
+  turns up as a byline, a guest or an account.
+
+## Add an event yourself (November 26, 2026)
+
+- **Events → Add → Add one event → Type it in yourself**: what it is, the day, all day or
+  its times, where, notes, and whether it repeats every day, week, month or year. One you
+  typed in has **Edit** on its page.
+
 ## A Countdown on Home (November 26, 2026)
 
 - **Countdown**, a Home widget (add it with Customize): the next events you're going to or

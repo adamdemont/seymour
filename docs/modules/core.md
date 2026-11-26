@@ -115,8 +115,9 @@ are in brackets. `npm test` checks that every group 0 row appears here.
 
 - The header's Add routes a pasted link, handle or name to its section's sheet; a
   section's own Add opens its sheet directly (0.7).
-- Every sheet has exactly two cards in the section's words, follow a source and add one
-  item from a link, and no free-text item (0.7.1).
+- Every sheet has two cards in the section's words, follow a source and add one item; adding
+  one is from a link, or typed in yourself where that makes sense (an event). There's no
+  module for bookmarks or things added by hand: adding is part of each section (0.7.1).
 - Added items carry the badge and sit under their source or Added by you; the link path
   offers Also follow, unchecked (0.7.2).
 - The phone's share sheet favorites the item, places it, and offers a tag (0.7.3).
@@ -152,7 +153,8 @@ are in brackets. `npm test` checks that every group 0 row appears here.
 
 - A person record links a byline, a forum handle, social accounts, podcast appearances
   and a channel with one Follow; People lists under Sources; their work surfaces in
-  every section (0.10).
+  every section (0.10). Add a person yourself in People (a name, and a note): Seymour
+  then asks when their name turns up, as it does for anyone you have.
 - The same item from two sources, or cross-posted, shows once with "also in" in every
   section; every source page has an Also by them block with Also follow (0.11, 0.11.1,
   0.11.2).

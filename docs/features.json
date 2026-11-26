@@ -281,8 +281,8 @@
   },
   {
     "id": "0.7.1",
-    "name": "One sheet, two choices",
-    "description": "Follow a source, or add one item from a link, in the section's own words. No write-it-yourself option",
+    "name": "One sheet: follow, or add one yourself",
+    "description": "Follow a source, add one item from a link, or type one in yourself where that makes sense (an event in Events; tasks, projects and journal entries are always yours), in the section's own words. There's no module of its own for bookmarks or things added by hand: adding is part of each section",
     "release": "v1",
     "group": false
   },
@@ -387,7 +387,7 @@
   {
     "id": "0.10",
     "name": "People",
-    "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; their work surfaces in every section",
+    "description": "A person record (name, aliases, byline, forum handle, social accounts, podcast appearances, video channel) with one Follow; a People list under the Sources tab; add a person yourself (a name and a note), and Seymour asks when their name turns up; their work surfaces in every section",
     "release": "v1",
     "group": true
   },
@@ -1493,7 +1493,7 @@
   {
     "id": "7.3",
     "name": "Sources",
-    "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered",
+    "description": "Follow a calendar: iCal or webcal, a public Google Calendar, Meetup groups, a venue or library site that publishes a feed; Eventbrite only through its API with a key; a Facebook event only as its .ics export, and the Add sheet says so; add one event from a link with the calendar offered, or type one in yourself (what, the day, all day or its times, where, notes, repeats every day, week, month or year) and edit it after on its page",
     "release": "v1",
     "group": true
   },

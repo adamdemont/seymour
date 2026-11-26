@@ -263,6 +263,22 @@ export async function addEvent(e) {
 }
 
 /**
+ * An event you added, changed (Edit on its page): its title, when, where, notes and repeat.
+ * A put, as a checked source's item is written again, since its notes (ItemBodies) are only
+ * ever written whole; what you said about it (Going, a favorite, reminders) is in columns
+ * it leaves alone, and its key, link and when it was added stay as they were.
+ * @param {string} key
+ * @param {{ title: string, startsAt: number, endsAt: number | null, allDay: boolean, zone: string | null, place: string | null, summary: string | null, recurrence: string | null }} e
+ * @param {{ createdAt: number, publishedAt: number, externalId: string, url: string | null }} was what it was added with, kept
+ */
+export const editEvent = (key, e, was) => /** @type {Change[]} */ ([{ o: 'put', t: 'Items', k: key, v: {
+  SourceID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: was.url, AddedBy: 'You', PublishedAt: was.publishedAt, CreatedAt: was.createdAt,
+  'ItemBodies.ExternalID': was.externalId, 'ItemBodies.Summary': e.summary,
+  'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
+  'EventDetails.TimeZone': e.zone, 'EventDetails.Place': e.place, 'EventDetails.Recurrence': e.recurrence,
+} }]);
+
+/**
  * An occasion: an event made from a post, a premiere, a podcast's schedule or a favorite's
  * anniversary (0.13), linked back to where it came from; or a public holiday (7.8), with its
  * own externalId.
@@ -412,6 +428,11 @@ export async function answerPerson(a) {
     // A changed mind on another device is newer than the put: the answer is its own group.
     { o: 'set', t: 'PersonIdentities', k, v: { PersonID: personKey, Answer: a.answer } });
   return { personKey, changes };
+}
+/** A person you add yourself (People, Add a person): a friend, a contact, anyone; their name, and a note if you like. */
+export function addPerson(/** @type {{ name: string, note?: string | null, now: number }} */ p) {
+  const key = randomKey();
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'People', k: key, v: { Name: p.name.trim().replace(/\s+/g, ' '), Note: p.note?.trim() || null, CreatedAt: p.now } })] };
 }
 export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }]);
 

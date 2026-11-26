@@ -344,8 +344,9 @@ Screens of their own, reached from Settings, the status line and right-click men
 
 Two levels. The Add in every header takes a link, a handle or a name, works out what it
 is and opens that section's sheet prefilled (0.4.2). A section's own Add opens its sheet
-directly: one sheet, two choices in the section's words (follow a source; add one item
-from a link), the link path offering to follow the source too; no write-it-yourself.
+directly: one sheet, two choices in the section's words (follow a source; add one item,
+from a link or typed in yourself where that makes sense, such as an event), the link path
+offering to follow the source too.
 Added items carry an Added badge and sit under their source or under Added by you
 (0.7.2). The phone's share sheet does the same and offers a tag (0.7.3).
 
