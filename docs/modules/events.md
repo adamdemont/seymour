@@ -37,7 +37,9 @@ with the calendar offered, or type it in yourself: what it is, the day, all day 
 times, where, notes, and whether it repeats every day, week, month or year (a birthday,
 an appointment, plans). Describe it fills those in from plain words: "Dinner with Sam
 Friday 7-9pm at Luigi's" is the title, the day, 7 to 9 PM and the place, and "every year"
-is a repeat (core/event-words.js, on Quick add's dates). One you typed in has Edit on its page; an all-day one is kept as
+is a repeat (core/event-words.js, on Quick add's dates). A yearly one given an old year
+(a birthday with the year someone was born) starts this year, since a repeat is worked out
+for twenty years from its first date (core/yearly.js). One you typed in has Edit on its page; an all-day one is kept as
 midnight UTC of its day, like a calendar's, and a timed one at that time here with this
 device's time zone (core/event-form.js). Follow a place (a venue or a town) and the
 calendars it publishes (7.3.2).

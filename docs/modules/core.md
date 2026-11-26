@@ -154,7 +154,15 @@ are in brackets. `npm test` checks that every group 0 row appears here.
 - A person record links a byline, a forum handle, social accounts, podcast appearances
   and a channel with one Follow; People lists under Sources; their work surfaces in
   every section (0.10). Add a person yourself in People (a name, and a note): Seymour
-  then asks when their name turns up, as it does for anyone you have.
+  then asks when their name turns up, as it does for anyone you have. A person's page has
+  their dates and keeping in touch: a birthday, an anniversary or another date is an
+  all-day event repeating every year (in Events, Coming up and Countdown, its page linking
+  back to them), tied to them by its ExternalID, "person:<their key>:…"; a date given with
+  the year they were born starts this year, since a repeat is worked out for twenty years
+  from its first date (core/yearly.js). Reach out every two weeks, month, three or six
+  months, or year is a repeating task counted from when it's done, carrying a link to
+  their page (marked with their key) that each repeat keeps; their page shows when it's
+  next and when you last did; Not set drops it. The module research, Contacts top idea 4.
 - The same item from two sources, or cross-posted, shows once with "also in" in every
   section; every source page has an Also by them block with Also follow (0.11, 0.11.1,
   0.11.2).

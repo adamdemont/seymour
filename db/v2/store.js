@@ -11,6 +11,7 @@
 // changes in different orders still agree.
 
 import { keyFor, randomKey, storyHash } from '../keys.js';
+import { yearlyFrom } from '../../core/yearly.js';
 import { urlKey, linksIn } from './links.js';
 import { identityKey, identityValue } from './people.js';
 
@@ -433,6 +434,29 @@ export async function answerPerson(a) {
 export function addPerson(/** @type {{ name: string, note?: string | null, now: number }} */ p) {
   const key = randomKey();
   return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'People', k: key, v: { Name: p.name.trim().replace(/\s+/g, ' '), Note: p.note?.trim() || null, CreatedAt: p.now } })] };
+}
+/**
+ * A date of someone's, added on their page (a birthday, an anniversary): a yearly all-day
+ * event, tied to them by its ExternalID ("person:<their key>:…"), so their page lists it
+ * and its page says whose it is. Kept as midnight UTC of its day, as every all-day event is.
+ * @param {{ personKey: string, title: string, date: string, now: number }} p date: YYYY-MM-DD
+ */
+export function addPersonDate(p) {
+  const [born, m, d] = p.date.split('-').map(Number);
+  // A birthday given with the year they were born starts this year (core/yearly.js).
+  const y = yearlyFrom(born, m, d, p.now);
+  return addEvent({ title: p.title, startsAt: Date.UTC(y, m - 1, d), endsAt: null, allDay: true, recurrence: 'RRULE:FREQ=YEARLY',
+    uid: `person:${p.personKey}:${randomKey()}`, url: null, now: p.now });
+}
+/**
+ * Keep in touch: a task to reach out to someone, repeating every so often, counted from
+ * when you last did. Their page's link goes with it (and with each repeat, as a task's links
+ * do), marked with their key, so their page finds it.
+ * @param {{ personKey: string, name: string, title: string, rule: string, dueAt: number, now: number }} p
+ */
+export function keepInTouch(p) {
+  const made = addTask({ title: p.title, dueAt: p.dueAt, now: p.now });
+  return { key: made.key, changes: [...made.changes, ...editTask(made.key, { repeatRule: p.rule, webLinks: [{ title: p.name, url: `/people/${encodeURIComponent(p.personKey)}`, person: p.personKey }] }, p.now)] };
 }
 export const followPerson = (/** @type {string} */ personKey, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'People', k: personKey, v: { FollowedAt: at } }]);
 

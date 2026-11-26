@@ -1750,6 +1750,32 @@ export const QUERIES = {
     bind: (p) => [p.key ?? ''],
     shape: 'row',
   },
+  // A person's dates (their page): the yearly events added for them, tied by ExternalID
+  // ("person:<key>:…", store.addPersonDate), each with its next date from ?2 (today, as an
+  // all-day date is kept: midnight UTC of the day here).
+  'people.dates': {
+    sql: `SELECT i.Key AS key, i.Title AS title, e.StartsAt AS firstStartsAt, e.IsAllDay AS allDay,
+        (SELECT min(d.StartsAt) FROM EventDates d WHERE d.ItemID = i.ID AND d.StartsAt >= ?2) AS next
+      FROM ItemBodies b JOIN Items i ON i.ID = b.ItemID JOIN EventDetails e ON e.ItemID = i.ID
+      WHERE substr(b.ExternalID, 1, length(?1)) = ?1 AND NOT i.InTrash ORDER BY next IS NULL, next, i.Title COLLATE NOCASE`,
+    tables: ['Items', 'ItemBodies', 'EventDetails', 'EventDates'],
+    bind: (p) => [`person:${p.key ?? ''}:`, allDayOf(p.now ?? Date.now())],
+    shape: 'rows',
+  },
+  // Keep in touch (their page): the open task to reach out to them (store.keepInTouch), and
+  // when you last did one.
+  'people.touch': {
+    sql: `WITH mine AS (SELECT t.* FROM Tasks t WHERE t.TrashedAt IS NULL AND t.WebLinks IS NOT NULL
+          AND EXISTS (SELECT 1 FROM json_each(t.WebLinks) w WHERE json_extract(w.value, '$.person') = ?1))
+      SELECT (SELECT Key FROM mine WHERE Status NOT IN ('Done', 'Dropped') ORDER BY DueAt LIMIT 1) AS key,
+        (SELECT Title FROM mine WHERE Status NOT IN ('Done', 'Dropped') ORDER BY DueAt LIMIT 1) AS title,
+        (SELECT DueAt FROM mine WHERE Status NOT IN ('Done', 'Dropped') ORDER BY DueAt LIMIT 1) AS dueAt,
+        (SELECT RepeatRule FROM mine WHERE Status NOT IN ('Done', 'Dropped') ORDER BY DueAt LIMIT 1) AS rule,
+        (SELECT max(CompletedAt) FROM mine WHERE Status = 'Done') AS lastAt`,
+    tables: ['Tasks'],
+    bind: (p) => [p.key ?? ''],
+    shape: 'row',
+  },
   'people.identities': {
     sql: `SELECT x.Key AS key, x.Kind AS kind, x.Value AS value, x.Answer AS answer, s.Key AS sourceKey, s.Name AS sourceName, lower(s.Section) AS section
       FROM PersonIdentities x LEFT JOIN Sources s ON s.ID = x.SourceID WHERE x.PersonID = (SELECT ID FROM People WHERE Key = ?) ORDER BY x.Answer DESC, x.Kind, x.Value`,

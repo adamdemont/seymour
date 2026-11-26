@@ -6190,6 +6190,57 @@ test('Add a person yourself: a name and a note, their page opens; in People\'s l
   await context.close();
 });
 
+test('A person\'s dates and keeping in touch: a birthday given with the year they were born comes around every year, links back to them, and can be removed with Undo; reach out every month is a task that links to them; Not set stops it', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/people');
+  const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
+  const go = (/** @type {string} */ path) => page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
+  const sam = store.addPerson({ name: 'Sam Rivera', now: NOW });
+  await lib('change', sam.changes);
+  await go(`/people/${encodeURIComponent(sam.key)}`);
+  await page.waitForSelector('h2:has-text("Dates and keeping in touch")');
+  // Three days from now, in 1990.
+  const born = await page.evaluate(() => { const d = new Date(); const x = new Date(1990, d.getMonth(), d.getDate() + 3); return `1990-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
+  await page.locator('.fr-pdates button', { hasText: 'Add a date' }).click();
+  await page.locator('.fr-pdates__add input[aria-label="The day"]').fill(born);
+  await page.locator('.fr-pdates__add button[type="submit"]').click();
+  await page.waitForSelector('.fr-toast:has-text("Added Sam Rivera’s birthday")');
+  await page.waitForSelector('.fr-pdates .fr-rows__row:has-text("Sam Rivera’s birthday")');
+  await page.waitForFunction(() => /In 3 days/.test(document.querySelector('.fr-pdates .fr-rows__row')?.textContent ?? ''));
+  // Its page says whose it is.
+  await page.locator('.fr-pdates .fr-rows__row a', { hasText: 'Sam Rivera’s birthday' }).click();
+  await page.waitForSelector('h1#fr-title:has-text("Sam Rivera’s birthday")');
+  await page.locator('.fr-head__sub a', { hasText: 'Sam Rivera' }).click();
+  await page.waitForSelector('h2:has-text("Dates and keeping in touch")');
+  // Reach out every month: a task due in a month, linking to them.
+  await page.locator('.fr-pdates__touch select').selectOption({ label: 'Every month' });
+  await page.waitForSelector('.fr-toast:has-text("A task to reach out to Sam Rivera is in Tasks")');
+  await page.waitForSelector('.fr-pdates__touch a:has-text("Next:")');
+  const task = (await lib('query', 'people.touch', { key: sam.key }));
+  assert.equal(task.title, 'Reach out to Sam Rivera');
+  assert.equal(task.rule, 'FREQ=MONTHLY;X-FROM=COMPLETION');
+  const due = new Date(task.dueAt); const want = await page.evaluate(() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + 1); return [d.getFullYear(), d.getMonth()]; });
+  assert.deepEqual([due.getFullYear(), due.getMonth()], want, 'about a month from today');
+  await page.locator('.fr-pdates__touch a', { hasText: 'Next:' }).click();
+  await page.waitForFunction(() => location.pathname.startsWith('/tasks/'));
+  const toThem = page.locator('.fr-task-links a', { hasText: 'Sam Rivera' });
+  assert.equal(await toThem.getAttribute('target'), null, 'their page opens here');
+  await toThem.click();
+  await page.waitForSelector('h2:has-text("Dates and keeping in touch")');
+  // Every three months instead, then Not set.
+  await page.locator('.fr-pdates__touch select').selectOption({ label: 'Every three months' });
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('people.touch', { key: k })).rule === 'FREQ=MONTHLY;INTERVAL=3;X-FROM=COMPLETION', sam.key);
+  await page.locator('.fr-pdates__touch select').selectOption({ label: 'Not set' });
+  await page.waitForSelector('.fr-toast:has-text("No more reminders to reach out to Sam Rivera")');
+  await until(page, async (k) => (await /** @type {any} */ (window).seymour.library.query('people.touch', { key: k })).key === null, sam.key);
+  // Removed, with Undo.
+  await page.locator('.fr-pdates button[aria-label="Remove Sam Rivera’s birthday"]').click();
+  await page.waitForFunction(() => !document.querySelector('.fr-pdates .fr-rows__row'));
+  await page.locator('.fr-toast button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-pdates .fr-rows__row:has-text("Sam Rivera’s birthday")');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('People and Context: Same person? for a name in two places, a person\'s page with a note and where they appear, Follow to Home, the Context panel beside an item and behind a button on a phone', { skip, timeout: 150_000 }, async () => {
   const { page, context, errors } = await open('/people');
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
