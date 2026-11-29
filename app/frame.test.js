@@ -1244,6 +1244,33 @@ test('A back catalog in Podcasts: keep the newest few from each show and mark th
   await context.close();
 });
 
+test('On a phone, a section\'s filters fold behind Filters, with a count of those changed; Tasks\' lists are one menu; on a computer they show in place', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 400, height: 800 });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...store.addTask({ title: 'Clean the lens', dueAt: Date.now() + 3600_000, now: Date.now() }).changes]);
+  // Articles: Unread only is folded away until Filters opens it.
+  const filtersBtn = page.locator('.fr-filters-btn');
+  await filtersBtn.waitFor();
+  assert.equal(await page.locator('.fr-screen .fr-chip', { hasText: 'Unread only' }).count(), 0);
+  await filtersBtn.click();
+  await page.locator('#fr-articles-filters .fr-chip', { hasText: 'Unread only' }).click();
+  await page.waitForSelector('.fr-filters-btn .fr-count:has-text("1")');
+  // Tasks: the lists are one menu, and Any priority sits behind Filters.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  const lists = page.locator('.fr-tasks select[aria-label="Lists"]');
+  await lists.waitFor();
+  assert.ok((await lists.locator('option').allInnerTexts()).some((o) => o.startsWith('Today')));
+  assert.equal(await page.locator('.fr-tasks .fr-chip', { hasText: 'Today' }).count(), 0);
+  await page.locator('.fr-tasks .fr-filters-btn').click();
+  await page.locator('#fr-tasks-filters select[aria-label="Priority"]').waitFor();
+  // A computer: no Filters button, the chips in place.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('.fr-tasks .fr-chip', { hasText: 'Today' }).waitFor();
+  assert.equal(await page.locator('.fr-filters-btn').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('On a phone, the header\'s + is the section\'s own Add, and the screen\'s head leaves out its Add button', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
   assert.equal(await page.locator('.fr-head .fr-head-add').isVisible(), false);

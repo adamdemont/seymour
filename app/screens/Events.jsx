@@ -25,6 +25,7 @@ import { clock } from '../player.js';
 import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.jsx';
 import { SinceNote } from '../Since.jsx';
 import { newClass } from '../since.js';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -299,22 +300,24 @@ export function EventsScreen() {
         {/* A printable agenda for a week or a trip (7.4): what's shown, without the controls. */}
         {(view === 'agenda' || view === 'week') && Boolean(rows.length) && <button type="button" class="fr-btn fr-btn--quiet fr-events__print" onClick={() => print()}>{t('frame.events.print')}</button>}
       </div>
-      <div class="fr-toolbar fr-chips">
-        {Boolean(f.day) && !calendarView && (
-          <button type="button" class="fr-chip is-on" aria-pressed="true" onClick={() => setFilters({ day: 0 })}><Icon name="close" />{t('frame.events.onlyDay', { day: dayWords(f.day, now) })}</button>
-        )}
-        {!calendarView && !f.day && chip('upcoming')}
-        {chip('favorites')}
-        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
-        {!calendarView && !f.day && select('range', t('frame.events.when'), [['', t('frame.events.range.any')], ['today', t('frame.events.range.today')], ['weekend', t('frame.events.range.weekend')], ['week', t('frame.events.range.week')], ['month', t('frame.events.range.month')]])}
-        {select('tod', t('frame.events.timeOfDay'), [['', t('frame.events.tod.any')], ['morning', t('frame.events.tod.morning')], ['afternoon', t('frame.events.tod.afternoon')], ['evening', t('frame.events.tod.evening')]])}
-        {chip('online')}
-        {chip('free')}
-        {chip('going')}
-        {select('status', t('frame.events.col.status'), [['', t('frame.events.anyStatus')], ...STATUSES.map((s) => /** @type {[string, string]} */ ([s, t(`frame.events.status.${s}`)]))])}
-        {calendars.length > 1 && select('source', t('frame.events.calendar'), [['', t('frame.events.everyCalendar')], ...calendars.map((c) => /** @type {[string, string]} */ ([c.key, c.name]))])}
-        {!calendarView && !f.day && chip('past')}
-      </div>
+      <Filters id="fr-events-filters" on={changedFilters(f, START)}>
+        <div class="fr-toolbar fr-chips">
+          {Boolean(f.day) && !calendarView && (
+            <button type="button" class="fr-chip is-on" aria-pressed="true" onClick={() => setFilters({ day: 0 })}><Icon name="close" />{t('frame.events.onlyDay', { day: dayWords(f.day, now) })}</button>
+          )}
+          {!calendarView && !f.day && chip('upcoming')}
+          {chip('favorites')}
+          <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
+          {!calendarView && !f.day && select('range', t('frame.events.when'), [['', t('frame.events.range.any')], ['today', t('frame.events.range.today')], ['weekend', t('frame.events.range.weekend')], ['week', t('frame.events.range.week')], ['month', t('frame.events.range.month')]])}
+          {select('tod', t('frame.events.timeOfDay'), [['', t('frame.events.tod.any')], ['morning', t('frame.events.tod.morning')], ['afternoon', t('frame.events.tod.afternoon')], ['evening', t('frame.events.tod.evening')]])}
+          {chip('online')}
+          {chip('free')}
+          {chip('going')}
+          {select('status', t('frame.events.col.status'), [['', t('frame.events.anyStatus')], ...STATUSES.map((s) => /** @type {[string, string]} */ ([s, t(`frame.events.status.${s}`)]))])}
+          {calendars.length > 1 && select('source', t('frame.events.calendar'), [['', t('frame.events.everyCalendar')], ...calendars.map((c) => /** @type {[string, string]} */ ([c.key, c.name]))])}
+          {!calendarView && !f.day && chip('past')}
+        </div>
+      </Filters>
       {period && (
         <div class="fr-toolbar fr-period">
           <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { periods.value = { ...periods.value, [view]: periods.value[/** @type {'week' | 'month' | 'year'} */ (view)] - 1 }; }}><Icon name="prev" />{t('frame.events.previous')}</button>

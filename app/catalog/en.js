@@ -298,6 +298,7 @@ export default {
   'frame.panel.resize': 'Panel width',
   'frame.tabbar.label': 'Sections',
   'frame.tabbar.more': 'More',
+  'frame.filters': 'Filters',
   // A section switched off (Settings, Sections; app/sections-on.js): its screen, the Undo line, and what else changes.
   'frame.off.title': '{name} is switched off',
   'frame.off.text': 'Everything in it is kept. Switch it on to see it again.',
