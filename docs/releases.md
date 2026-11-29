@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Marks and polish (November 29, 2026)
+
+- **Where things come from, at a glance**: YouTube, Mastodon, Bluesky, Reddit, Hacker News
+  and the other places Seymour reads show their own mark beside a source's name, on
+  Following, a source's page and Social's posts. Connecting a cloud shows Google Drive,
+  Dropbox, OneDrive and Box by their marks. (Marks from Font Awesome Free.)
+- **The reader, when a site holds back its article**: why, and the ways on (Open on the
+  site, Try again, an archived copy) sit together in one box.
+- **Context on a phone** opens from the foot of the page, where you finish reading.
+- Podcast episodes without artwork show the show's mark; task lists with nothing in them
+  step back.
+
 ## Older posts from a feed (November 29, 2026)
 
 - **Get older posts** on an Articles or Podcasts source's page (Get older episodes for a

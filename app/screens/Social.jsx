@@ -10,6 +10,7 @@ import { t, countWords } from '@core/catalog.js';
 import { LIST_CAP } from 'virtual:query-tables';
 import { when, exact } from '@core/time.js';
 import { extrasOf, networkShort } from '@core/social-post.js';
+import { Brand } from '../Brand.jsx';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { compileMutes, mutedFor } from '@db/v2/muted.js';
 import * as store from '@db/v2/store.js';
@@ -69,7 +70,7 @@ const hashtagsOf = (/** @type {any} */ p) => { try { return /** @type {string[]}
 export function PostBadges({ p }) {
   return (
     <>
-      <span class="fr-badge fr-badge--net" title={p.network}>{networkShort(p.network)}</span>
+      <span class="fr-badge fr-badge--net" title={p.network}><Brand name={p.network} />{networkShort(p.network)}</span>
       {['Boost', 'Reply', 'Quote', 'Poll', 'Link'].includes(p.kind) && <span class="fr-badge">{t(`frame.social.kind.${p.kind}`)}</span>}
     </>
   );
@@ -361,7 +362,7 @@ function MediaGrid({ rows }) {
         <li key={p.key} {...rowOf(p.key, 'social', p.private)}>
           <a href={href(postPath(p.key))} onClick={() => keepPost(p.key)} title={p.title}>
             <img src={pic.url} alt={pic.alt ?? t('frame.social.pictureBy', { who: p.author ?? p.account })} loading="lazy" referrerPolicy="no-referrer" />
-            <span class="fr-badge fr-badge--net">{networkShort(p.network)}</span>
+            <span class="fr-badge fr-badge--net"><Brand name={p.network} />{networkShort(p.network)}</span>
           </a>
         </li>
       ))}

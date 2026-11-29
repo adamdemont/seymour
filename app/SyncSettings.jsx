@@ -11,11 +11,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t } from '@core/catalog.js';
+import { Brand } from './Brand.jsx';
 import { when } from '@core/time.js';
 import { Icon } from './Icon.jsx';
 import { say } from './toast.jsx';
 import { navigate, route } from './router.js';
 import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn, shortPassphrase, passphrase, removeDevice, copyToOtherDevices } from './sync.js';
+
+/** Each place's own mark (Font Awesome Free; app/Brand.jsx). */
+const PLACE_MARK = /** @type {Record<string, string>} */ ({ google: 'Google Drive', dropbox: 'Dropbox', microsoft: 'OneDrive', box: 'Box', folder: 'Folder' });
 
 /** The Set or Change the passphrase sheet: closed, or which. */
 const passSheet = signal(/** @type {'set' | 'change' | 'remove' | null} */ (null));
@@ -411,7 +415,7 @@ function ConnectSheet() {
                 {places.map((p) => (
                   <li key={p}>
                     <button type="button" class="fr-option" disabled={busy} onClick={() => pick(p)}>
-                      <Icon name={p === 'folder' ? 'projects' : 'saved'} />
+                      <Brand name={PLACE_MARK[p]} class="fr-option__mark" />
                       <span class="fr-option__text"><span class="fr-option__title">{placeName(p)}</span><span class="fr-hint">{t(`frame.sync.reach.${p}`)}</span></span>
                     </button>
                   </li>

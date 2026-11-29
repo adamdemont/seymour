@@ -6,6 +6,7 @@ import { useState } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { library, useQuery } from '../library.js';
+import { Brand, brandOf } from '../Brand.jsx';
 import { href } from '../router.js';
 import { CONTENT } from '../sections.js';
 import { ScreenHead, Empty } from '../ui.jsx';
@@ -142,7 +143,7 @@ export function FollowingScreen() {
       {Boolean(rows.length) && !shown.length && <Empty title={t('frame.following.noMatch')} />}
       {shown.length > 0 && (
         <div class="fr-tablewrap">
-          <table class="fr-table">
+          <table class="fr-table fr-following-table">
             <caption class="sy-visually-hidden">{t('frame.screen.following')}</caption>
             <thead>
               <tr>
@@ -165,7 +166,7 @@ export function FollowingScreen() {
                 return (
                   <tr key={s.key} class={chosen.includes(s.key) ? 'is-picked' : undefined}>
                     <td class="fr-table__pick"><input type="checkbox" checked={chosen.includes(s.key)} aria-label={t('frame.following.pickOne', { name: s.name })} onChange={(e) => pick(s.key, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} /></td>
-                    <th scope="row" class="fr-table__title"><a href={href(`/${s.section}/source/${encodeURIComponent(s.key)}`)}>{s.name}</a></th>
+                    <th scope="row" class="fr-table__title"><a class="fr-marked" href={href(`/${s.section}/source/${encodeURIComponent(s.key)}`)}><Brand name={brandOf(s)} />{s.name}</a></th>
                     <td class="fr-muted">{t(`frame.section.${s.section}`)}</td>
                     <td class="fr-muted">{s.categoryName ?? ''}</td>
                     <td><span class={`fr-chip fr-chip--static ${NEEDS_YOU.has(h) ? 'is-warn' : h === 'fine' ? 'is-ok' : ''}`}>{t(`frame.following.h.${h}`)}</span></td>
