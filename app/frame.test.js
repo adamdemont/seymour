@@ -9757,3 +9757,20 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Home: a widget with nothing to show is one quiet row with its name and why; once it has something, it is a full card again', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
+  await page.waitForSelector('.fr-wgrid');
+  const tasks = page.locator('.fr-widget[data-widget="tasks"]');
+  await tasks.locator('.fr-wempty').waitFor();
+  const pad = () => tasks.evaluate((el) => getComputedStyle(el).paddingTop);
+  assert.equal(await pad(), '6px');
+  // The empty line keeps its way to add one.
+  await tasks.locator('.fr-wfoot a', { hasText: 'Add Task' }).waitFor();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Water the plants', dueAt: Date.now(), now: Date.now() }).changes);
+  await tasks.locator('.fr-wrow__title', { hasText: 'Water the plants' }).waitFor();
+  assert.equal(await pad(), '12px');
+  assert.deepEqual(errors, []);
+  await context.close();
+});

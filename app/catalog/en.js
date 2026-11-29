@@ -895,7 +895,7 @@ export default {
   'frame.share.as': 'Favorite in {section}',
   'frame.share.cancel': 'Cancel',
   'frame.share.keeping': 'Keeping it…',
-  'frame.search.placeholder': 'Everything you follow, your notes and your tasks',
+  'frame.search.placeholder': 'Search everything you follow',
   'frame.search.label': 'Search',
   'frame.search.what': 'Searches titles, text, show notes, descriptions, transcripts and your notes, in everything you follow.',
   'frame.search.found': { one: '{n} in your library', other: '{n} in your library' },
