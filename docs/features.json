@@ -149,7 +149,7 @@
   {
     "id": "0.4.5",
     "name": "Older than the feed file",
-    "description": "A source's back catalog fetched when you follow it (only new, or the latest N, or everything, chosen per source)",
+    "description": "A source's back catalog fetched when you follow it (only new, or the latest N, or everything, chosen per source); Get older posts on an Articles or Podcasts source's page, from the archive the feed names or its pages",
     "release": "v1",
     "group": false
   },

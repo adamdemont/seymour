@@ -9774,3 +9774,29 @@ test('Home: a widget with nothing to show is one quiet row with its name and why
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Get older posts: a feed with no archive link pages by ?paged=, a page at a time, and says when that is everything', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const item = (/** @type {string} */ id) => `<item><title>Post ${id}</title><link>https://older.example/${id}</link><guid>older-${id}</guid><pubDate>Mon, 0${id.length} Jun 2026 10:00:00 GMT</pubDate></item>`;
+  const rss = (/** @type {string[]} */ ids) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Older</title><link>https://older.example/</link>${ids.map(item).join('')}</channel></rss>`;
+  const asked = /** @type {string[]} */ ([]);
+  await context.route('https://older.example/**', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    asked.push(u.search);
+    const body = u.searchParams.get('paged') === '2' ? rss(['c', 'd']) : u.searchParams.get('paged') === '3' ? rss(['c', 'd']) : rss(['a', 'b']);
+    return route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' }, body });
+  });
+  const src = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Older Blog', address: 'https://older.example/feed', format: 'RSS', now: Date.now() });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), src.changes);
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, src.key);
+  const older = page.locator('.fr-source__older');
+  await older.locator('button', { hasText: 'Get older posts' }).click();
+  await older.locator('[role="status"]', { hasText: 'Added 2 older ones.' }).waitFor();
+  assert.ok(asked.includes('?paged=2'));
+  // Page 3 is page 2 again: nothing new, so that's everything.
+  await older.locator('button', { hasText: 'Get older posts' }).click();
+  await older.locator('[role="status"]', { hasText: 'That’s everything this feed keeps.' }).or(older.locator('[role="status"]', { hasText: "That's everything this feed keeps." })).waitFor();
+  await older.locator('button').waitFor({ state: 'detached' });
+  assert.deepEqual(errors, []);
+  await context.close();
+});

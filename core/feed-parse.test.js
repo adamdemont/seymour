@@ -224,3 +224,14 @@ test('an item with a cover image listed before its audio keeps the audio as its 
   assert.equal(items[1].enclosure?.url, 'https://show.example/ep2.mp3');
   assert.equal(items[2].enclosure, null);
 });
+
+test('a feed that names where its older entries are (RFC 5005): an archive first, else a paged feed\'s next', () => {
+  const rss = parseFeed(`<?xml version="1.0"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>T</title><link>https://t.example/</link>
+    <atom:link rel="self" href="https://t.example/feed"/><atom:link rel="next" href="/feed?page=2"/><item><title>One</title><link>https://t.example/1</link></item></channel></rss>`, { url: 'https://t.example/feed' });
+  assert.equal(rss.older, 'https://t.example/feed?page=2');
+  const atom = parseFeed(`<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>A</title><id>x</id><link href="https://a.example/"/>
+    <link rel="next" href="https://a.example/p2"/><link rel="prev-archive" href="https://a.example/2025.xml"/><entry><id>1</id><title>E</title></entry></feed>`, { url: 'https://a.example/feed' });
+  assert.equal(atom.older, 'https://a.example/2025.xml');
+  const plain = parseFeed(`<?xml version="1.0"?><rss version="2.0"><channel><title>P</title><link>https://p.example/</link><item><title>One</title></item></channel></rss>`, { url: 'https://p.example/feed' });
+  assert.equal(plain.older, null);
+});
