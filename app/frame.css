@@ -1607,3 +1607,5 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-widget:has(> .fr-widget__body > .fr-wempty:first-child) .fr-widget__head h2 { font-weight: 500; color: var(--ink-2); }
 .fr-widget__body > .fr-wempty:first-child { margin: 0 0 2px; font-size: 0.82rem; }
 .fr-widget__body > .fr-wempty:first-child ~ .fr-wfoot { margin-top: 2px; }
+/* Its name stays a 24-pixel target when the row is quiet (WCAG 2.5.8). */
+.fr-widget:has(> .fr-widget__body > .fr-wempty:first-child) .fr-widget__head h2 a { display: inline-block; min-height: 24px; line-height: 24px; }

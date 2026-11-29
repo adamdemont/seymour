@@ -8313,6 +8313,9 @@ test('Topic feeds (6.11): a few words followed across world news, as the feed GD
 test('Better titles and thumbnails (11.13): off, nothing asked; on, DeArrow\'s title and thumbnail for a YouTube video in place of its own, asked by scrambled prefixes, the original title kept on its page', { skip, timeout: 60_000 }, async () => {
   site.dearrowAsked = [];
   const { page, context, errors } = await open('/videos');
+  // YouTube's own thumbnail loads here (one that doesn't load either gives way to the placeholder).
+  await context.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
   const vids = await Promise.all([['vidbrand001', 'I polished a NASA mirror (GONE WRONG)'], ['vidbrand002', 'Saturn tonight']].map(([id, title], i) => store.storeFetched({ key: ch.key, section: 'Videos' },
     { externalId: `yt:video:${id}`, title, kind: 'Video', publishedAt: NOW - (i + 1) * 3600_000, url: `https://www.youtube.com/watch?v=${id}`, details: { Platform: 'YouTube', VideoID: id } }, NOW)));
