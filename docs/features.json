@@ -2366,6 +2366,13 @@
     "group": false
   },
   {
+    "id": "12.21",
+    "name": "Sections you use",
+    "description": "The module manager: switch off any section but Home, Search, Saved and Settings, from Settings, Sections or the section's menu. Off is synced to every device; the section is hidden from the panel, the bottom bar, Home, Search and Saved, its sources aren't checked and nothing in it notifies; what else changes is named first; what's in it is kept, and its screen offers Switch it on",
+    "release": "v1",
+    "group": false
+  },
+  {
     "id": "13.1",
     "name": "Google Drive",
     "description": "A Seymour folder you choose",

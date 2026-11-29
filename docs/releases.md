@@ -17,6 +17,13 @@ done, then here.
   and Tasks, the filters fold behind one Filters button, with a count of those you've
   changed. Tasks' lists (All open, Today, Upcoming and the rest) are one menu. On a
   computer, nothing moves.
+## Sections you use (November 29, 2026)
+
+- **Switch off a section you don't use**, in Settings, Sections or from its menu in the
+  panel. It's hidden on every device, its sources aren't checked and nothing in it
+  notifies you; what's in it is kept, and Undo or Switch it on brings it back. Home,
+  Search, Saved and Settings stay on.
+- **A shorter panel**: a section's categories start folded. Open one and it stays open.
 
 ## Today's briefing (November 26, 2026)
 

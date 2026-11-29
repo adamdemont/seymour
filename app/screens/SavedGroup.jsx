@@ -13,7 +13,7 @@ import { between } from '@db/v2/position.js';
 import { library, useQuery } from '../library.js';
 import { route, href } from '../router.js';
 import { pref } from '../prefs.js';
-import { contentOrder } from '../sections.js';
+import { myContent } from '../sections-on.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
@@ -30,7 +30,7 @@ const dateOf = (v) => { const [y, m, d] = v.split('-').map(Number); return y && 
 /** Favorites grouped by section, each group under its name. @param {{ rows: any[], now: number }} props */
 function BySection({ rows, now }) {
   // In the panel's order of sections.
-  /** @type {Map<string, any[]>} */ const groups = new Map(contentOrder(pref('panel.sectionOrder')).map((id) => [id, []]));
+  /** @type {Map<string, any[]>} */ const groups = new Map(myContent().map((id) => [id, []]));
   for (const x of rows) groups.set(x.section, [...(groups.get(x.section) ?? []), x]);
   for (const [id, list] of groups) if (!list.length) groups.delete(id);
   return (

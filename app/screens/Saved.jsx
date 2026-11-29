@@ -12,7 +12,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
 import { pref } from '../prefs.js';
-import { contentOrder } from '../sections.js';
+import { myContent } from '../sections-on.js';
 import { ScreenHead, Empty, useMenuDismiss } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { say } from '../toast.jsx';
@@ -172,7 +172,7 @@ function SavedMore() {
   const [busy, setBusy] = useState(false);
   const rows = /** @type {any[]} */ (useQuery('saved.all', { section: section || null }).result.value ?? []);
   const kept = /** @type {any[]} */ (useQuery('offline.summary').result.value ?? []);
-  const order = contentOrder(pref('panel.sectionOrder'));
+  const order = myContent();
   const bring = async (/** @type {Event} */ e) => {
     const input = /** @type {HTMLInputElement} */ (e.currentTarget);
     const file = input.files?.[0];
@@ -236,7 +236,7 @@ export function SavedScreen() {
   const used = useStorage();
   const [more, setMore] = useState(false);
   const bySection = Object.fromEntries(sections.map((s) => [s.section, s]));
-  const order = contentOrder(pref('panel.sectionOrder'));
+  const order = myContent();
   const open = summary?.open ?? 0;
   const doneCount = (summary?.favorites ?? 0) - open;
   const sub = summary ? [`${t('frame.saved.sub', { n: open })} ${t('frame.saved.across', { n: summary.sections })}`, t('frame.saved.subDone', { n: doneCount }), used ? t('frame.saved.subStored', { size: sizeWords(used) }) : ''].filter(Boolean).join(' · ') : '';

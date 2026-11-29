@@ -652,6 +652,10 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   // Sections: counts, and the categories inside a section (a subcategory rolls up).
   await page.waitForSelector('.fr-panel a[data-section="articles"] .fr-count');
   assert.deepEqual(await entries(page, '.fr-panel a[data-section="articles"], .fr-panel a[data-section="events"]'), ['Articles 3 unread', 'Events 1 coming up this week']);
+  // A section's categories start folded, so the panel stays short; Expand opens them (UX review, November 29).
+  assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), []);
+  await page.locator('.fr-panel button[aria-label="Expand Articles"]').click();
+  await page.locator('.fr-panel button[aria-label="Expand Events"]').click();
   assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Hobbies 2 unread', 'Local 1 unread']);
   await page.locator('.fr-panel button[aria-label="Collapse Articles"]').click();
   await page.waitForSelector('.fr-panel button[aria-label="Expand Articles"]');
@@ -3106,7 +3110,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   // A section's menu.
   await page.locator('.fr-tabs [role="tab"]', { hasText: 'Sections' }).click();
   await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
-  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count']);
+  assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this section']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
   // Hide this count: Articles' count goes, and its sources' (in Sources) with it; others stay; Undo; then Show this count.
@@ -3130,6 +3134,46 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await choose('Show this count');
   await articlesCount.waitFor();
   assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('panel.quietCounts')), []);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Sections you use (the module manager): a section switched off from its menu is hidden and quiet everywhere, its screen says so and switches it back on; Settings, Sections switches one off and Undo brings it back; on a phone the bottom bar leaves it out', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  const off = () => page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.off'));
+  const menu = page.locator('.fr-rowmenu[role="menu"]');
+  // From Articles' menu: gone from the panel, with what else changes named on the Undo line.
+  await page.waitForSelector('.fr-panel a[data-section="articles"]');
+  await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
+  await menu.locator('[role="menuitem"]', { hasText: 'Switch off this section' }).click();
+  await page.waitForSelector('[role="status"]:has-text("Articles is off. What’s in it is kept")');
+  await page.locator('.fr-panel a[data-section="articles"]').waitFor({ state: 'detached' });
+  assert.deepEqual(await off(), ['articles']);
+  // Its screen says it's off, and Switch it on brings it back with what was in it.
+  await page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-empty:has-text("Articles is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-art-table tbody tr');
+  await page.waitForSelector('.fr-panel a[data-section="articles"]');
+  assert.deepEqual(await off(), []);
+  // Settings, Sections: Events off, then Undo.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/sections'); dispatchEvent(new PopStateEvent('popstate')); });
+  const events = page.locator('.fr-sections-on label', { hasText: 'Events' }).locator('input');
+  await events.waitFor();
+  assert.equal(await events.isChecked(), true);
+  await events.uncheck();
+  await page.locator('.fr-panel a[data-section="events"]').waitFor({ state: 'detached' });
+  assert.deepEqual(await off(), ['events']);
+  await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="events"]');
+  assert.equal(await events.isChecked(), true);
+  // Tasks off: the phone's bottom bar leaves it out.
+  await events.page().locator('.fr-sections-on label', { hasText: 'Tasks' }).locator('input').uncheck();
+  await page.setViewportSize({ width: 400, height: 800 });
+  await page.waitForSelector('.fr-tabbar');
+  assert.deepEqual(await page.locator('.fr-tabbar a span:not(.fr-count)').allInnerTexts(), ['Home', 'Search', 'Saved', 'More']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -8808,6 +8852,7 @@ test('A category under a section keeps the list to it, subcategories included, w
   const titles = () => entries(page, '.fr-art-table tbody th a');
   assert.equal((await titles()).length, 3);
   // Hobbies: what's filed under Astronomy, its subcategory, and not the unfiled one.
+  await page.locator('.fr-panel button[aria-label="Expand Articles"]').click();
   await page.locator('.fr-panel a.fr-entry--sub', { hasText: 'Hobbies' }).first().click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-art-table tbody tr').length === 2);
   assert.deepEqual(await titles(), ['Seeing the Ring Nebula', 'Choosing an eyepiece']);

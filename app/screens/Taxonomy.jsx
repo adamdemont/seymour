@@ -10,7 +10,7 @@ import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { useQuery } from '../library.js';
 import { route, href } from '../router.js';
-import { contentOrder } from '../sections.js';
+import { myContent } from '../sections-on.js';
 import { pref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -35,7 +35,7 @@ export function TaxonomyScreen() {
   const sections = /** @type {{ section: string, items: number, unread: number }[]} */ (useQuery('taxonomy.sections', { kind, key }).result.value ?? []);
   const got = /** @type {any[] | undefined} */ (useQuery('taxonomy.items', { kind, key, section: section || null, limit }).result.value);
   const rows = got ?? [];
-  const order = contentOrder(pref('panel.sectionOrder'));
+  const order = myContent();
   const bySection = new Map(sections.map((s) => [s.section, s]));
   const shown = order.filter((id) => bySection.has(id));
   const total = sections.reduce((n, s) => n + s.items, 0);
