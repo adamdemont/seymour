@@ -7,7 +7,8 @@
 // (0.15.3; app/keymap.js).
 
 import { navigate, route } from './router.js';
-import { SECTIONS, FIXED, contentOrder } from './sections.js';
+import { SECTIONS } from './sections.js';
+import { myContent, myFixed } from './sections-on.js';
 import { pref } from './prefs.js';
 import { helpOpen } from './Help.jsx';
 import { addOpen } from './Add.jsx';
@@ -36,7 +37,7 @@ export function startKeys() {
     }
     if (k === keyOf('go')) { waitingForG = Date.now(); return; }
     if (/^[1-9]$/.test(k)) {
-      const order = [...FIXED, ...contentOrder(pref('panel.sectionOrder')), 'settings'];
+      const order = [...myFixed(), ...myContent(), 'settings'];
       const id = order[Number(k) - 1];
       if (id) { e.preventDefault(); navigate(`/${id}`); }
       return;

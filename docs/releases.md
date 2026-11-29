@@ -4,6 +4,14 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Sections you use (November 29, 2026)
+
+- **Switch off a section you don't use**, in Settings, Sections or from its menu in the
+  panel. It's hidden on every device, its sources aren't checked and nothing in it
+  notifies you; what's in it is kept, and Undo or Switch it on brings it back. Home,
+  Search, Saved and Settings stay on.
+- **A shorter panel**: a section's categories start folded. Open one and it stays open.
+
 ## Today's briefing (November 26, 2026)
 
 - **Today's briefing**, a Home widget (switch it on with Customize): what's new in

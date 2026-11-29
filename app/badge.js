@@ -13,7 +13,8 @@ const CONTENT = new Set(['articles', 'forums', 'social', 'podcasts', 'videos']);
 /** The number for this device's choice, or 0. @param {string} mode */
 export async function badgeCount(mode) {
   // Sections whose counts you turned off in the panel stay out of the icon's too.
-  const quiet = new Set(/** @type {string[]} */ (pref('panel.quietCounts')) ?? []);
+  // So do the sections switched off (Settings, Sections).
+  const quiet = new Set([...(/** @type {string[]} */ (pref('panel.quietCounts')) ?? []), ...(/** @type {string[]} */ (pref('sections.off')) ?? [])]);
   if (mode === 'new') {
     if (document.visibilityState === 'visible') return 0;
     return (/** @type {any[]} */ (await library.query('home.new', { since: Number(pref('badge.since')) || Date.now() }))).filter((r) => !quiet.has(r.section)).length;

@@ -11,7 +11,7 @@ import { notesMarkdown } from '@core/saved-io.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import { useQuery } from '../library.js';
 import { href } from '../router.js';
-import { contentOrder } from '../sections.js';
+import { myContent } from '../sections-on.js';
 import { pref } from '../prefs.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -59,7 +59,7 @@ export function NotesScreen() {
         </label>
         <select class="fr-select" value={section} aria-label={t('frame.notes.section')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <option value="">{t('frame.notes.everySection')}</option>
-          {contentOrder(pref('panel.sectionOrder')).map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
+          {myContent().map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
         </select>
         <select class="fr-select" value={kind} aria-label={t('frame.notes.kind')} onChange={(e) => setKind(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <option value="">{t('frame.notes.everyKind')}</option>

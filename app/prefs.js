@@ -31,6 +31,8 @@ export const DEFAULTS = {
   'privacy.privateCategories': [],
   // Counts off per section (the module research, Feed Manager quick wins; app/Panel.jsx): the sections whose counts the panel and the icon leave out, from Hide this count in a section's menu.
   'panel.quietCounts': [],
+  // Sections switched off (Settings, Sections; the module manager, app/sections-on.js): hidden and quiet on every device, what's in them kept.
+  'sections.off': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

@@ -10,7 +10,9 @@ import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
 import { library, useQuery, queryTrouble } from './library.js';
 import { pref, setPref } from './prefs.js';
 import { route, href } from './router.js';
-import { TAB_BAR, BY_ID } from './sections.js';
+import { BY_ID, sectionOfScreen } from './sections.js';
+import { isOn, myTabBar } from './sections-on.js';
+import { ScreenHead, Empty } from './ui.jsx';
 import { lazyScreen } from './lazy.js';
 import { ConnectSocialScreen } from './SocialAccounts.jsx';
 import { PlayerBar } from './PlayerBar.jsx';
@@ -196,7 +198,24 @@ function MoreScreen() {
   );
 }
 
+/** A section switched off (Settings, Sections): what's in it is kept; one tap brings it back. @param {{ id: string }} props */
+function SectionOff({ id }) {
+  const name = t(`frame.section.${id}`);
+  const on = () => setPref('sections.off', (/** @type {string[]} */ (pref('sections.off') ?? [])).filter((x) => x !== id));
+  return (
+    <div class="fr-screen">
+      <ScreenHead title={name} />
+      <Empty title={t('frame.off.title', { name })} text={t('frame.off.text')}>
+        <button type="button" class="fr-btn fr-btn--primary" onClick={on}>{t('frame.off.on')}</button>
+        {' '}<a class="fr-btn" href={href('/settings/sections')}>{t('frame.off.choose')}</a>
+      </Empty>
+    </div>
+  );
+}
+
 function Screen() {
+  const off = sectionOfScreen(route.value.screen, route.value.params);
+  if (off && !isOn(off)) return <SectionOff id={off} />;
   switch (route.value.screen) {
     case 'more': return <MoreScreen />;
     case 'following': return <FollowingScreen />;
@@ -249,14 +268,14 @@ function TabBar() {
   const here = route.value.screen;
   return (
     <nav class="fr-tabbar" aria-label={t('frame.tabbar.label')}>
-      {TAB_BAR.map((id) => (
+      {myTabBar().map((id) => (
         <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : undefined}>
           <Icon name={id} />
           <span>{t(`frame.section.${id}`)}</span>
           <Count n={counts[id] ?? 0} what={t(`frame.count.${id}`)} />
         </a>
       ))}
-      <a href={href('/more')} aria-current={!TAB_BAR.includes(here) ? 'page' : undefined}>
+      <a href={href('/more')} aria-current={!myTabBar().includes(here) ? 'page' : undefined}>
         <Icon name="more" />
         <span>{t('frame.tabbar.more')}</span>
       </a>

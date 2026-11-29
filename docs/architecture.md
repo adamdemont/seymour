@@ -351,8 +351,13 @@ code of the section's own:
   the catalog, every catalog key used.
 - **Loaded when used:** each screen is a piece of its own, fetched in the background a few
   seconds after the app opens, so the first download stays under 250 KB.
-- **Nothing is switched off.** A content section you don't use is simply empty, and you
-  can drag it to the bottom. There is no module manager and no `modules_off` setting.
+- **Sections you use** (the module manager, decided November 29 by the Development
+  Runbook): any section but Home, Search, Saved and Settings can be switched off, from
+  Settings, Sections or its menu in the panel. The list is one synced setting,
+  `sections.off`, read through `app/sections-on.js`: an off section is left out of the
+  panel, the bottom bar, Home, Search and Saved; its sources aren't checked and nothing in
+  it notifies. Its data stays in the library (sync, backup and Trash keep covering it), and
+  its screen offers Switch it on.
 
 ### Adding a section later
 

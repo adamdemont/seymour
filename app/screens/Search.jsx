@@ -12,7 +12,7 @@ import { when, exact } from '@core/time.js';
 import { library } from '../library.js';
 import { route, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';
-import { contentOrder } from '../sections.js';
+import { myContent } from '../sections-on.js';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import * as store from '@db/v2/store.js';
@@ -147,7 +147,7 @@ export function SearchScreen() {
   const terms = termsOf(r?.query);
   const counts = /** @type {Record<string, number>} */ (r?.counts ?? {});
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const order = contentOrder(pref('panel.sectionOrder'));
+  const order = myContent();
   const sectionOf = (/** @type {string} */ id) => order.find((s) => s === id.toLowerCase()) ?? id.toLowerCase();
   const now = Math.floor(Date.now() / 60_000) * 60_000;
   const recent = /** @type {string[]} */ (pref('search.recent') ?? []);
