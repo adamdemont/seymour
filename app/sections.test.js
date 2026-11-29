@@ -1,0 +1,30 @@
+// Sections you use (the module manager, 12.21): which sections can be switched off, which
+// are on, and the section a screen belongs to, so an off section's screens say so.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SWITCHABLE, FIXED, CONTENT, onOnly, sectionOfScreen } from './sections.js';
+
+test('every section can be switched off but Home, Search, Saved and Settings', () => {
+  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', ...CONTENT]);
+  for (const id of ['home', 'search', 'saved', 'settings']) assert.ok(!SWITCHABLE.includes(id), id);
+});
+
+test('onOnly leaves out those switched off, ignoring any that can\'t be and anything not a list', () => {
+  assert.deepEqual(onOnly(FIXED, ['tasks']), ['home', 'search', 'saved', 'projects', 'journal']);
+  assert.deepEqual(onOnly(FIXED, ['home', 'search']), FIXED, 'Home and Search stay on');
+  assert.deepEqual(onOnly(CONTENT, null), CONTENT);
+  assert.deepEqual(onOnly(CONTENT, 'articles'), CONTENT);
+});
+
+test('a screen\'s section: content screens by their section, Tasks, Projects and Journal by name, Movies and shows under Videos', () => {
+  assert.equal(sectionOfScreen('section', { section: 'articles' }), 'articles');
+  assert.equal(sectionOfScreen('item', { section: 'events' }), 'events');
+  assert.equal(sectionOfScreen('source', { section: 'forums' }), 'forums');
+  assert.equal(sectionOfScreen('task', {}), 'tasks');
+  assert.equal(sectionOfScreen('project', {}), 'projects');
+  assert.equal(sectionOfScreen('journalEntry', {}), 'journal');
+  assert.equal(sectionOfScreen('tmdbPerson', {}), 'videos');
+  assert.equal(sectionOfScreen('home', {}), null);
+  assert.equal(sectionOfScreen('settings', {}), null);
+});

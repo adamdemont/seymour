@@ -329,7 +329,11 @@ General, Appearance, Reading, Playback, Sections, Notifications, Connections, Sy
 devices, Storage, Import and export, Privacy, Keyboard, Accessibility, Advanced
 (collapsed), About (12.2 to 12.15). Overrides per section and per source show Default
 (value) when inherited (12.1). Housekeeping: Changed from default, settings history with
-undo, Export and Import settings, Copy to my other devices (12.16).
+undo, Export and Import settings, Copy to my other devices (12.16). Sections starts with
+Sections you use (12.21): a switch for every section but Home, Search, Saved and Settings,
+each with what else changes; off is synced, hidden everywhere and quiet, and what's in it
+is kept. A section's menu in the panel has Switch off this section too, and an off
+section's address shows Switch it on.
 
 Screens of their own, reached from Settings, the status line and right-click menus:
 
@@ -390,7 +394,7 @@ no v1 row is missing from this section.
 | Social, a post's page, an account's page | 9.1, 9.2, 9.2.1, 9.2.2, 9.3, 9.3.1, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11 |
 | Podcasts, the player, a show's page | 10.1, 10.1.1, 10.1.2, 10.2, 10.2.1, 10.2.2, 10.2.3, 10.2.4, 10.2.5, 10.2.6, 10.3, 10.4, 10.4.1, 10.5, 10.5.1, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11 |
 | Videos, the player, a channel's page | 11.1, 11.2, 11.2.1, 11.2.2, 11.3, 11.3.1, 11.3.2, 11.3.3, 11.3.4, 11.4, 11.5, 11.5.1, 11.5.2, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.14, 11.15, 11.16 |
-| Settings, Following, Needs attention, Trash, Bring your stuff | 12.1, 12.2, 12.3, 12.4, 12.4.1, 12.5, 12.6, 12.7, 12.8, 12.8.1, 12.9, 12.10, 12.11, 12.11.1, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17, 12.17.1, 12.18, 12.19, 12.20, 12.20.1 |
+| Settings, Following, Needs attention, Trash, Bring your stuff | 12.1, 12.2, 12.3, 12.4, 12.4.1, 12.5, 12.6, 12.7, 12.8, 12.8.1, 12.9, 12.10, 12.11, 12.11.1, 12.12, 12.13, 12.14, 12.15, 12.16, 12.17, 12.17.1, 12.18, 12.19, 12.20, 12.20.1, 12.21 |
 | Settings → Sync and devices (the storage connectors) | 13.1, 13.2, 13.3, 13.4, 13.5 |
 | Journal, an entry, a day | 14.1, 14.1.1, 14.1.2, 14.1.3, 14.1.4, 14.2, 14.2.1, 14.3, 14.4, 14.5 |
 

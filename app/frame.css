@@ -1595,3 +1595,6 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-habit > .fr-btn { justify-self: start; }
 /* A section's filters folded behind one button on a phone (app/Filters.jsx). */
 .fr-filters { flex-basis: 100%; }
+/* Settings, Sections: Sections you use (app/SectionsOnOff.jsx). */
+.fr-sections-on .fr-check { margin: var(--space-2) 0 0; }
+.fr-sections-on__also { margin: 0 0 var(--space-2); padding-left: 30px; }

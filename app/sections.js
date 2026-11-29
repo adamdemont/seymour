@@ -39,3 +39,26 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
   out.splice(at === -1 ? out.length : order.indexOf(to) > order.indexOf(id) ? at + 1 : at, 0, id);
   return out;
 }
+
+/**
+ * The sections you can switch off (Settings, Sections; the module manager, Development
+ * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
+ * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
+ */
+export const SWITCHABLE = ['projects', 'tasks', 'journal', ...CONTENT];
+
+/** The ids in `ids` that are on, given the synced list of those switched off. @param {string[]} ids @param {unknown} off */
+export function onOnly(ids, off) {
+  const out = new Set(Array.isArray(off) ? off.filter((id) => SWITCHABLE.includes(id)) : []);
+  return ids.filter((id) => !out.has(id));
+}
+
+/** The section a screen belongs to, for the screens you can switch off; null for the rest. @param {string} screen @param {Record<string, string>} params */
+export function sectionOfScreen(screen, params) {
+  if (screen === 'section' || screen === 'item' || screen === 'source') return params.section ?? null;
+  if (screen === 'tasks' || screen === 'task') return 'tasks';
+  if (screen === 'projects' || screen === 'project') return 'projects';
+  if (screen.startsWith('journal')) return 'journal';
+  if (['watch', 'show', 'title', 'tmdb', 'tmdbPerson'].includes(screen)) return 'videos';
+  return null;
+}
