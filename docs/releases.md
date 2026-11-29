@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Fewer buttons on a phone (November 29, 2026)
+
+- **A tidier header on a phone**: the less-used buttons sit behind More. That's Tasks'
+  stats, Add a free trial and Something that expires; Articles' reading budget, Clear the
+  pile and stats; and Sort the new ones and Mark all in Podcasts and Videos. Add, Mark all
+  as read and Up next stay in view. On a computer, nothing moves.
+
 ## Filters on a phone (November 29, 2026)
 
 - **More of the list on a phone**: in Articles, Events, Forums, Social, Podcasts, Videos

@@ -28,7 +28,8 @@ import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { remembering } from '../history-pause.js';
-import { Filters, changedFilters } from '../Filters.jsx';
+import { Filters, changedFilters, phone } from '../Filters.jsx';
+import { HeadMore } from '../HeadMore.jsx';
 
 /** When an article arrived in the library (New since you were last here). @param {any} a */
 const arrived = (a) => a.fetchedAt;
@@ -488,11 +489,14 @@ export function ArticlesScreen() {
         title={titleWith('articles', cat.name)}
         sub={sub}
         actions={<>
-          <BudgetMenu />
-          {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'articles'; }}>{t('frame.pileOpen')}</button>}
+          <HeadMore>
+            <BudgetMenu />
+            {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'articles'; }}>{t('frame.pileOpen')}</button>}
+            {phone.value && <button type="button" class="fr-btn" onClick={() => { statsOpen.value = true; }}><Icon name="stats" />{t('frame.stats.title')}</button>}
+          </HeadMore>
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
           <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
-          <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>
+          {!phone.value && <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>}
         </>}
       />
       <CategoryChip section="articles" name={cat.name} />

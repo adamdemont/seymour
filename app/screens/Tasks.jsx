@@ -29,6 +29,7 @@ import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
 import { addForm, openTaskForm } from '../AddForms.jsx';
 import { Filters, changedFilters, phone } from '../Filters.jsx';
+import { HeadMore } from '../HeadMore.jsx';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
 
@@ -350,9 +351,11 @@ export function TasksScreen() {
     <div class="fr-screen fr-tasks">
       <ScreenHead title={t('frame.section.tasks')} sub={sub}
         actions={<>
-          <button type="button" class="fr-iconbtn" aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" /></button>
-          <AddTrial quiet />
-          <AddExpiring quiet />
+          <HeadMore>
+            <button type="button" class={phone.value ? 'fr-btn' : 'fr-iconbtn'} aria-label={t('frame.taskStats.title')} title={t('frame.taskStats.title')} onClick={() => { taskStatsOpen.value = true; }}><Icon name="stats" />{phone.value && t('frame.taskStats.title')}</button>
+            <AddTrial quiet />
+            <AddExpiring quiet />
+          </HeadMore>
           <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'task'; }}><Icon name="plus" />{t('frame.form.newTask')}</button>
         </>} />
       <TaskStats />
