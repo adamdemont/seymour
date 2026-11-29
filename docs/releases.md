@@ -4,6 +4,20 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Older posts from a feed (November 29, 2026)
+
+- **Get older posts** on an Articles or Podcasts source's page (Get older episodes for a
+  show): a feed lists only its newest few, so this reaches back a page at a time, from the
+  archive the feed names or its numbered pages, and says when that's everything it keeps.
+
+## A quieter Home (November 29, 2026)
+
+- **Empty widgets step back**: a Home widget with nothing to show is one quiet row, its
+  name and why, so the ones with something in them stand out. It's a full card again as
+  soon as there's something to show.
+- **Videos without a picture** show the channel's name in place of a broken image.
+- **Search's box** says "Search everything you follow", short enough for a phone.
+
 ## Fewer buttons on a phone (November 29, 2026)
 
 - **A tidier header on a phone**: the less-used buttons sit behind More. That's Tasks'

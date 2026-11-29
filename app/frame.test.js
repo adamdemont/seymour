@@ -8313,6 +8313,9 @@ test('Topic feeds (6.11): a few words followed across world news, as the feed GD
 test('Better titles and thumbnails (11.13): off, nothing asked; on, DeArrow\'s title and thumbnail for a YouTube video in place of its own, asked by scrambled prefixes, the original title kept on its page', { skip, timeout: 60_000 }, async () => {
   site.dearrowAsked = [];
   const { page, context, errors } = await open('/videos');
+  // YouTube's own thumbnail loads here (one that doesn't load either gives way to the placeholder).
+  await context.route('https://i.ytimg.com/**', (/** @type {any} */ route) => route.fulfill({ status: 200, contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64') }));
   const ch = await store.followSource({ section: 'Videos', kind: 'Channel', name: 'Backyard Astronomy', address: served.origin + '/__channel.xml', format: 'Atom', platform: 'YouTube', now: NOW });
   const vids = await Promise.all([['vidbrand001', 'I polished a NASA mirror (GONE WRONG)'], ['vidbrand002', 'Saturn tonight']].map(([id, title], i) => store.storeFetched({ key: ch.key, section: 'Videos' },
     { externalId: `yt:video:${id}`, title, kind: 'Video', publishedAt: NOW - (i + 1) * 3600_000, url: `https://www.youtube.com/watch?v=${id}`, details: { Platform: 'YouTube', VideoID: id } }, NOW)));
@@ -9754,6 +9757,49 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   const moss = (await items()).find((/** @type {any} */ i) => i.title === 'A field guide to moss');
   assert.equal(moss?.by, 'You');
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Sources'] }).then((/** @type {any} */ d) => d.Sources.some((/** @type {any} */ s) => /moss/.test(s.v.Address)))), false, 'the feed offered stays unfollowed');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Home: a widget with nothing to show is one quiet row with its name and why; once it has something, it is a full card again', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
+  await page.waitForSelector('.fr-wgrid');
+  const tasks = page.locator('.fr-widget[data-widget="tasks"]');
+  await tasks.locator('.fr-wempty').waitFor();
+  const pad = () => tasks.evaluate((el) => getComputedStyle(el).paddingTop);
+  assert.equal(await pad(), '6px');
+  // The empty line keeps its way to add one.
+  await tasks.locator('.fr-wfoot a', { hasText: 'Add Task' }).waitFor();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.addTask({ title: 'Water the plants', dueAt: Date.now(), now: Date.now() }).changes);
+  await tasks.locator('.fr-wrow__title', { hasText: 'Water the plants' }).waitFor();
+  assert.equal(await pad(), '12px');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Get older posts: a feed with no archive link pages by ?paged=, a page at a time, and says when that is everything', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  const item = (/** @type {string} */ id) => `<item><title>Post ${id}</title><link>https://older.example/${id}</link><guid>older-${id}</guid><pubDate>Mon, 0${id.length} Jun 2026 10:00:00 GMT</pubDate></item>`;
+  const rss = (/** @type {string[]} */ ids) => `<?xml version="1.0"?><rss version="2.0"><channel><title>Older</title><link>https://older.example/</link>${ids.map(item).join('')}</channel></rss>`;
+  const asked = /** @type {string[]} */ ([]);
+  await context.route('https://older.example/**', (/** @type {any} */ route) => {
+    const u = new URL(route.request().url());
+    asked.push(u.search);
+    const body = u.searchParams.get('paged') === '2' ? rss(['c', 'd']) : u.searchParams.get('paged') === '3' ? rss(['c', 'd']) : rss(['a', 'b']);
+    return route.fulfill({ status: 200, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' }, body });
+  });
+  const src = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Older Blog', address: 'https://older.example/feed', format: 'RSS', now: Date.now() });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), src.changes);
+  await page.evaluate((k) => { history.pushState(null, '', `/articles/source/${encodeURIComponent(k)}`); dispatchEvent(new PopStateEvent('popstate')); }, src.key);
+  const older = page.locator('.fr-source__older');
+  await older.locator('button', { hasText: 'Get older posts' }).click();
+  await older.locator('[role="status"]', { hasText: 'Added 2 older ones.' }).waitFor();
+  assert.ok(asked.includes('?paged=2'));
+  // Page 3 is page 2 again: nothing new, so that's everything.
+  await older.locator('button', { hasText: 'Get older posts' }).click();
+  await older.locator('[role="status"]', { hasText: 'That’s everything this feed keeps.' }).or(older.locator('[role="status"]', { hasText: "That's everything this feed keeps." })).waitFor();
+  await older.locator('button').waitFor({ state: 'detached' });
   assert.deepEqual(errors, []);
   await context.close();
 });

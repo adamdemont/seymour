@@ -64,6 +64,7 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} [generator] the software that made it, as the feed says (RSS's and Atom's generator), for type detection
  * @property {ParsedItem[]} items
  * @property {string[]} problems items that couldn't be read fully, in plain words
+ * @property {string | null} [older] where the feed's older entries are, as it says itself (RFC 5005: prev-archive, or a paged feed's next)
  */
 
 export class NotAFeed extends Error {
@@ -293,7 +294,7 @@ function rss(/** @type {any} */ root, /** @type {string | null} */ base) {
   return /** @type {ParsedFeed} */ ({
     format: 'RSS', title: nonEmpty(text(ch.title)) ?? '', description: nonEmpty(text(ch.description)), link, generator: nonEmpty(text(ch.generator)),
     image: abs(nonEmpty(text(ch.image?.url)) ?? ch['itunes:image']?.['@href'], link), language: nonEmpty(text(ch.language)),
-    namespaces: namespaces(root.rss ?? root), items, problems,
+    namespaces: namespaces(root.rss ?? root), items, problems, older: olderLink(ch['atom:link'], link),
   });
 }
 
@@ -328,6 +329,12 @@ function rdf(/** @type {any} */ root, /** @type {string | null} */ base) {
 }
 
 /* ------------------------------------------------------------------------ Atom */
+
+/** Where a feed's older entries are, as its own links say (RFC 5005): an archive before it, or a paged feed's next page. @param {any} links @param {string | null} base */
+function olderLink(links, base) {
+  const list = /** @type {any[]} */ ([]).concat(links ?? []);
+  return atomLink(list, base, 'prev-archive') ?? atomLink(list, base, 'next');
+}
 
 /** The href of the best <link> of a kind. */
 function atomLink(/** @type {any[]} */ links, /** @type {string | null} */ base, rel = 'alternate') {
@@ -372,7 +379,7 @@ function atom(/** @type {any} */ root, /** @type {string | null} */ base) {
     format: 'Atom', title: nonEmpty(text(f.title)) ?? '', description: nonEmpty(text(f.subtitle)), link,
     generator: nonEmpty([text(f.generator), typeof f.generator === 'object' ? f.generator?.['@uri'] ?? '' : ''].filter(Boolean).join(' ')),
     image: abs(nonEmpty(text(f.logo)) ?? nonEmpty(text(f.icon)), xmlBase), language: nonEmpty(f['@xml:lang']),
-    namespaces: namespaces(f), items, problems,
+    namespaces: namespaces(f), items, problems, older: olderLink(f.link, xmlBase),
   });
 }
 

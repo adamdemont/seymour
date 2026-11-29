@@ -86,9 +86,12 @@ function Badge({ v }) {
 /** @param {{ v: any }} props */
 function Thumb({ v }) {
   // DeArrow's thumbnail, where it chose one and Settings says so (11.13); the original if it doesn't load.
+  // And when the original doesn't load either, the placeholder, never a broken image (UX review, round 4).
   const [broken, setBroken] = useState(false);
+  const [lost, setLost] = useState(/** @type {string | null} */ (null));
   const branded = brandingOf(v)?.thumb;
-  const src = branded && !broken ? branded : thumbOf(v);
+  const own = thumbOf(v);
+  const src = branded && !broken ? branded : own && lost === own ? null : own;
   const pct = v.progress && v.duration && !v.readAt ? Math.min(100, (v.progress / v.duration) * 100) : 0;
   // Pointing at it on a computer: the video's frames in turn (11.3.3), as Settings, Sections, Videos allows.
   const [frame, setFrame] = useState(-1);
@@ -107,7 +110,8 @@ function Thumb({ v }) {
   const shown = frame >= 0 && frames ? frames[frame] : src;
   return (
     <a class={`fr-vthumb ${frame >= 0 ? 'is-previewing' : ''}`} href={href(videoPath(v.key))} tabIndex={-1} aria-hidden="true" onClick={() => keep(v.key)} onMouseEnter={point} onMouseLeave={leave}>
-      {shown ? <img src={shown} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { if (shown === branded) setBroken(true); }} /> : <span class="fr-vthumb__none"><Icon name="videos" /></span>}
+      {shown ? <img src={shown} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => { if (shown === branded) setBroken(true); else if (frame < 0) setLost(shown); }} />
+        : <span class="fr-vthumb__none"><Icon name="videos" />{v.sourceName ? <span class="fr-vthumb__from">{v.sourceName}</span> : null}</span>}
       {v.duration ? <span class="fr-vthumb__len fr-num">{clock(v.duration)}</span> : null}
       {pct ? <span class="fr-vthumb__bar"><i style={{ width: `${pct}%` }} /></span> : null}
     </a>

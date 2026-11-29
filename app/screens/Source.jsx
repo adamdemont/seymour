@@ -27,6 +27,7 @@ import { CalendarFacts, ComingUp } from '../CalendarPage.jsx';
 import { ForumFacts } from '../ForumPage.jsx';
 import { AccountFacts } from '../AccountPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
+import { loadOlderPosts } from '../feed-history.js';
 import { moveSource } from '../move-source.js';
 import { CONTENT } from '../sections.js';
 import { ClashNote } from '../Clashes.jsx';
@@ -169,10 +170,17 @@ export function SourceScreen() {
   };
   const loadOlder = async () => {
     setOlder({ busy: true });
+    if (!youtube) {
+      const p = await loadOlderPosts({ key: s.key, section, kind: s.kind, name: s.name, address: s.address, platform: s.platform ?? null, platformId: s.platformId ?? null, cursor: s.cursor });
+      setOlder({ said: !p.ok ? t('frame.source.olderPosts.error') : [p.added ? t('frame.source.olderPosts.added', { n: p.added }) : '', p.more ? '' : t('frame.source.olderPosts.all')].filter(Boolean).join(' ') || t('frame.source.olderPosts.none') });
+      return;
+    }
     const r = await loadYouTubeVideos({ key: s.key, name: s.name, address: s.address, cursor: s.cursor }, { older: true });
     setOlder({ said: !r.ok ? t(`frame.source.olderError.${r.error ?? 'unavailable'}`) : r.added ? `${t('frame.source.olderAdded', { n: r.added })}${r.more ? '' : ` ${t('frame.source.olderAll')}`}` : t('frame.source.olderAll') });
   };
   const youtube = section === 'videos' && Boolean(youtubePlaylistOf(s.address));
+  // A plain feed's older posts (Articles, Podcasts): what the feed names, or its pages.
+  const paged = (section === 'articles' || section === 'podcasts') && !parse(s.options).watchPage && /^https?:/.test(String(s.address ?? ''));
   const tops = cats.filter((c) => !c.parentKey).sort((a, b) => a.name.localeCompare(b.name));
   const sub = [
     t(`frame.following.h.${health}`),
@@ -344,13 +352,13 @@ export function SourceScreen() {
           </ul>
         ) : <p class="fr-hint">{t('frame.source.nothingYet')}</p>}
       </section>}
-      {youtube && (
+      {(youtube || paged) && (
         <section class="fr-source__older" aria-labelledby="src-older">
-          <p class="fr-hint" id="src-older">{t('frame.source.olderHelp')}</p>
+          <p class="fr-hint" id="src-older">{t(youtube ? 'frame.source.olderHelp' : `frame.source.olderPosts.help.${section}`)}</p>
           <div class="fr-toolbar">
-            {s.cursor !== END && <button type="button" class="fr-btn" disabled={Boolean(older?.busy)} onClick={loadOlder}>{older?.busy ? t('frame.source.olderBusy') : t('frame.source.older')}</button>}
+            {s.cursor !== END && <button type="button" class="fr-btn" disabled={Boolean(older?.busy)} onClick={loadOlder}>{older?.busy ? t(youtube ? 'frame.source.olderBusy' : 'frame.source.olderPosts.busy') : t(youtube ? 'frame.source.older' : `frame.source.olderPosts.button.${section}`)}</button>}
             {Boolean(older?.said) && <p class="fr-hint" role="status">{older?.said}</p>}
-            {s.cursor === END && !older?.said && <p class="fr-hint">{t('frame.source.olderAll')}</p>}
+            {s.cursor === END && !older?.said && <p class="fr-hint">{t(youtube ? 'frame.source.olderAll' : 'frame.source.olderPosts.all')}</p>}
           </div>
         </section>
       )}
