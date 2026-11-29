@@ -298,6 +298,7 @@ export default {
   'frame.panel.resize': 'Panel width',
   'frame.tabbar.label': 'Sections',
   'frame.tabbar.more': 'More',
+  'frame.filters': 'Filters',
   'frame.cancel': 'Cancel',
   'frame.following.sub': '{n} of {of} sources',
   'frame.following.busy.title': 'Busy sources you rarely open',

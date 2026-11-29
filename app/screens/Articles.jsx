@@ -28,6 +28,7 @@ import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { remembering } from '../history-pause.js';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When an article arrived in the library (New since you were last here). @param {any} a */
 const arrived = (a) => a.fetchedAt;
@@ -502,6 +503,7 @@ export function ArticlesScreen() {
           <input type="search" value={q} placeholder={t('frame.articles.search')} aria-label={t('frame.articles.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
+        <Filters id="fr-articles-filters" on={changedFilters(f, FILTERS_START)}>
         {chip('unread')}
         {chip('favorites')}
         <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
@@ -514,6 +516,7 @@ export function ArticlesScreen() {
           {t('frame.articles.moreFilters')}
           {Boolean(activeMore) && <span class="fr-count">{activeMore}</span>}
         </button>
+        </Filters>
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.filter((v) => v !== 'reader' || !narrow?.matches).map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.articles.view.${v}`)} title={t(`frame.articles.view.${v}`)} onClick={() => setPref('articles.view', v)}>

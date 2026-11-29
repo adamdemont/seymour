@@ -28,7 +28,8 @@ document and the prototype disagree, the New direction tab wins and both are fix
   conversation, a post, an episode or video in the player).
 - **Phone:** the panel becomes a bottom bar (Home, Search, Saved, Tasks, More); More opens
   the panel's three tabs as a sheet; tables become each section's phone view (List,
-  Agenda, Timeline, Grid); the player bar sits above the bottom bar.
+  Agenda, Timeline, Grid), with their filters folded behind one Filters button (Tasks' lists
+  as one menu) so the list starts near the top; the player bar sits above the bottom bar.
 
 ## The frame
 

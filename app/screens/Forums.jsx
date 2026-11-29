@@ -25,6 +25,7 @@ import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.j
 import { SinceNote } from '../Since.jsx';
 import { newClass } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -344,17 +345,19 @@ export function ForumsScreen() {
         {select('sort', t('frame.forums.sortBy'), SORTS.map((s) => /** @type {[string, string]} */ ([s, t(`frame.forums.sort.${s}`)])))}
         {view === 'table' && <ColumnsMenu />}
       </div>
-      <div class="fr-toolbar fr-chips">
-        {chip('unread')}
-        {chip('favorites')}
-        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
-        {chip('following')}
-        {chip('mine')}
-        {select('solved', t('frame.forums.col.solved'), [['', t('frame.forums.solvedAny')], ['solved', t('frame.forums.solved')], ['open', t('frame.forums.stillOpen')]])}
-        {forums.length > 1 && select('source', t('frame.forums.forum'), [['', t('frame.forums.everyForum')], ...forums.map((s) => /** @type {[string, string]} */ ([s.key, s.name]))])}
-        {quietDays > 0 && chip('quiet')}
-        {boards.length > 1 && select('board', t('frame.forums.col.board'), [['', t('frame.forums.everyBoard')], ...boards.map((b) => /** @type {[string, string]} */ ([b.board, b.board]))])}
-      </div>
+      <Filters id="fr-forums-filters" on={changedFilters(f, START)}>
+        <div class="fr-toolbar fr-chips">
+          {chip('unread')}
+          {chip('favorites')}
+          <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
+          {chip('following')}
+          {chip('mine')}
+          {select('solved', t('frame.forums.col.solved'), [['', t('frame.forums.solvedAny')], ['solved', t('frame.forums.solved')], ['open', t('frame.forums.stillOpen')]])}
+          {forums.length > 1 && select('source', t('frame.forums.forum'), [['', t('frame.forums.everyForum')], ...forums.map((s) => /** @type {[string, string]} */ ([s.key, s.name]))])}
+          {quietDays > 0 && chip('quiet')}
+          {boards.length > 1 && select('board', t('frame.forums.col.board'), [['', t('frame.forums.everyBoard')], ...boards.map((b) => /** @type {[string, string]} */ ([b.board, b.board]))])}
+        </div>
+      </Filters>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.forums.none')} text={t('frame.forums.noneText')}>
           <span class="fr-toolbar fr-empty__actions">

@@ -30,6 +30,7 @@ import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.j
 import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -542,18 +543,20 @@ export function SocialScreen() {
         </div>
         {view === 'table' && <ColumnsMenu />}
       </div>
-      <div class="fr-toolbar fr-chips">
-        {chip('unread')}
-        {chip('favorites')}
-        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
-        {networks.length > 1 && select('network', t('frame.social.col.network'), [['', t('frame.social.everyNetwork')], ...networks.map((n) => /** @type {[string, string]} */ ([n.value, n.value]))])}
-        {accounts.length > 1 && select('source', t('frame.social.col.account'), [['', t('frame.social.everyAccount')], ...accounts.map((a) => /** @type {[string, string]} */ ([a.key, a.name]))])}
-        {select('kind', t('frame.social.col.kind'), [['', t('frame.social.everyKind')], ...KINDS.map((k) => /** @type {[string, string]} */ ([k, t(`frame.social.kindFilter.${k}`)]))])}
-        {select('cw', t('frame.social.col.cw'), [['', t('frame.social.cwAny')], ['none', t('frame.social.cwNone')], ['only', t('frame.social.cwOnly')]])}
-        {langs.length > 1 && select('lang', t('frame.social.col.language'), [['', t('frame.social.everyLanguage')], ...langs.map((l) => /** @type {[string, string]} */ ([l.value, l.value.toUpperCase()]))])}
-        {(tags.length > 0 || Boolean(f.hashtag)) && select('hashtag', t('frame.social.col.hashtags'), [['', t('frame.social.everyHashtag')], ...(f.hashtag && !tags.some((x) => x.value === f.hashtag) ? [/** @type {[string, string]} */ ([f.hashtag, `#${f.hashtag}`])] : []), ...tags.map((x) => /** @type {[string, string]} */ ([x.value, `#${x.value}`]))])}
-        {chip('mentions')}
-      </div>
+      <Filters id="fr-social-filters" on={changedFilters(f, START)}>
+        <div class="fr-toolbar fr-chips">
+          {chip('unread')}
+          {chip('favorites')}
+          <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
+          {networks.length > 1 && select('network', t('frame.social.col.network'), [['', t('frame.social.everyNetwork')], ...networks.map((n) => /** @type {[string, string]} */ ([n.value, n.value]))])}
+          {accounts.length > 1 && select('source', t('frame.social.col.account'), [['', t('frame.social.everyAccount')], ...accounts.map((a) => /** @type {[string, string]} */ ([a.key, a.name]))])}
+          {select('kind', t('frame.social.col.kind'), [['', t('frame.social.everyKind')], ...KINDS.map((k) => /** @type {[string, string]} */ ([k, t(`frame.social.kindFilter.${k}`)]))])}
+          {select('cw', t('frame.social.col.cw'), [['', t('frame.social.cwAny')], ['none', t('frame.social.cwNone')], ['only', t('frame.social.cwOnly')]])}
+          {langs.length > 1 && select('lang', t('frame.social.col.language'), [['', t('frame.social.everyLanguage')], ...langs.map((l) => /** @type {[string, string]} */ ([l.value, l.value.toUpperCase()]))])}
+          {(tags.length > 0 || Boolean(f.hashtag)) && select('hashtag', t('frame.social.col.hashtags'), [['', t('frame.social.everyHashtag')], ...(f.hashtag && !tags.some((x) => x.value === f.hashtag) ? [/** @type {[string, string]} */ ([f.hashtag, `#${f.hashtag}`])] : []), ...tags.map((x) => /** @type {[string, string]} */ ([x.value, `#${x.value}`]))])}
+          {chip('mentions')}
+        </div>
+      </Filters>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.social.none')} text={t('frame.social.noneText')}>
           <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>

@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { t } from '@core/catalog.js';
+import { t, num } from '@core/catalog.js';
 import { parseQuery, ftsQuery } from '@db/v2/search.js';
 import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
@@ -28,6 +28,7 @@ import { repeatSentence } from '@core/task-repeat.js';
 import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
 import { addForm, openTaskForm } from '../AddForms.jsx';
+import { Filters, changedFilters, phone } from '../Filters.jsx';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
 
@@ -338,6 +339,13 @@ export function TasksScreen() {
       {options.map(([v, w]) => <option key={v} value={v}>{w}</option>)}
     </select>
   );
+  const selects = (
+    <>
+      {projects.length > 0 && select('project', t('frame.tasks.col.project'), [['', t('frame.tasks.everyProject')], ...projects.map((p) => /** @type {[string, string]} */ ([p.key, p.name]))])}
+      {tags.length > 0 && select('tag', t('frame.tasks.col.tags'), [['', t('frame.tasks.everyTag')], ...tags.map((g) => /** @type {[string, string]} */ ([g.key, `#${g.name}`]))])}
+      {select('priority', t('frame.tasks.col.priority'), [['', t('frame.tasks.everyPriority')], ...[4, 3, 2, 1, 0].map((p) => /** @type {[string, string]} */ ([String(p), t(`frame.tasks.priority.${p}`)]))])}
+    </>
+  );
   return (
     <div class="fr-screen fr-tasks">
       <ScreenHead title={t('frame.section.tasks')} sub={sub}
@@ -367,20 +375,27 @@ export function TasksScreen() {
         {view === 'table' && <ColumnsMenu />}
         <TasksMore review={reviewDay} />
       </div>
-      {(view === 'table' || view === 'list' || view === 'focus') && <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
-        {/* Bills only once a task has an amount, Habits once one is a habit. */}
+      {/* Bills only once a task has an amount, Habits once one is a habit. On a phone, the lists are one
+          menu and the rest fold behind Filters, so the tasks start near the top (UX review, November 29). */}
+      {(view === 'table' || view === 'list' || view === 'focus') && (phone.value ? (
+        <div class="fr-toolbar">
+          <select class="fr-select" value={f.list} aria-label={t('frame.tasks.lists')}
+            onChange={(e) => { const id = /** @type {HTMLSelectElement} */ (e.currentTarget).value; setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) }); }}>
+            {LISTS.filter((id) => !['bills', 'habits'].includes(id) || counts?.[id] || f.list === id).map((id) => (
+              <option key={id} value={id}>{t(`frame.tasks.list.${id}`)}{counts ? ` (${num(counts[id] ?? 0)})` : ''}</option>
+            ))}
+          </select>
+          <Filters id="fr-tasks-filters" on={changedFilters({ ...f, list: START.list }, START)}>{selects}</Filters>
+        </div>
+      ) : <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
         {LISTS.filter((id) => !['bills', 'habits'].includes(id) || counts?.[id] || f.list === id).map((id) => (
           <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''}`} aria-pressed={f.list === id}
             onClick={() => setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) })}>
             {t(`frame.tasks.list.${id}`)}{counts ? <span class="fr-num fr-muted">{` ${counts[id] ?? 0}`}</span> : null}
           </button>
         ))}
-      </div>}
-      <div class="fr-toolbar fr-chips">
-        {projects.length > 0 && select('project', t('frame.tasks.col.project'), [['', t('frame.tasks.everyProject')], ...projects.map((p) => /** @type {[string, string]} */ ([p.key, p.name]))])}
-        {tags.length > 0 && select('tag', t('frame.tasks.col.tags'), [['', t('frame.tasks.everyTag')], ...tags.map((g) => /** @type {[string, string]} */ ([g.key, `#${g.name}`]))])}
-        {select('priority', t('frame.tasks.col.priority'), [['', t('frame.tasks.everyPriority')], ...[4, 3, 2, 1, 0].map((p) => /** @type {[string, string]} */ ([String(p), t(`frame.tasks.priority.${p}`)]))])}
-      </div>
+      </div>)}
+      {!(phone.value && (view === 'table' || view === 'list' || view === 'focus')) && <div class="fr-toolbar fr-chips">{selects}</div>}
       {f.list === 'bills' && <BillTotals />}
       {f.list === 'habits' && (view === 'table' || view === 'list' || view === 'focus') && <Habits />}
       {counts && total === 0 && <Empty title={t('frame.tasks.none')} text={t('frame.tasks.noneText')} />}

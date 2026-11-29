@@ -32,6 +32,7 @@ import { pileOpen } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { minutesWords } from '../articles.js';
 import { PodcastStats, listenStatsOpen } from '../PodcastStats.jsx';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -241,14 +242,16 @@ export function PodcastsScreen() {
           <input type="search" value={q} placeholder={t('frame.podcasts.search')} aria-label={t('frame.podcasts.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        {chip('unplayed')}
-        {chip('inProgress')}
-        {chip('favorites')}
-        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
-        <select class="fr-select" value={f.source} aria-label={t('frame.podcasts.show')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
-          <option value="">{t('frame.podcasts.everyShow')}</option>
-          {shows.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
-        </select>
+        <Filters id="fr-podcasts-filters" on={changedFilters(f, START)}>
+          {chip('unplayed')}
+          {chip('inProgress')}
+          {chip('favorites')}
+          <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
+          <select class="fr-select" value={f.source} aria-label={t('frame.podcasts.show')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+            <option value="">{t('frame.podcasts.everyShow')}</option>
+            {shows.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
+          </select>
+        </Filters>
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.podcasts.view.${v}`)} title={t(`frame.podcasts.view.${v}`)} onClick={() => setPref('podcasts.view', v)}>

@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Filters on a phone (November 29, 2026)
+
+- **More of the list on a phone**: in Articles, Events, Forums, Social, Podcasts, Videos
+  and Tasks, the filters fold behind one Filters button, with a count of those you've
+  changed. Tasks' lists (All open, Today, Upcoming and the rest) are one menu. On a
+  computer, nothing moves.
+
 ## Today's briefing (November 26, 2026)
 
 - **Today's briefing**, a Home widget (switch it on with Customize): what's new in

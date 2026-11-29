@@ -38,6 +38,7 @@ import { pileOpen } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { moveLess } from '../looks.js';
 import { previewsOn, framesOf } from '../video-settings.js';
+import { Filters, changedFilters } from '../Filters.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -281,15 +282,17 @@ export function VideosScreen() {
           <input type="search" value={q} placeholder={t('frame.videos.search')} aria-label={t('frame.videos.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        {chip('unwatched')}
-        {chip('shorts')}
-        {chip('inProgress')}
-        {chip('favorites')}
-        <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
-        <select class="fr-select" value={f.source} aria-label={t('frame.videos.channel')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
-          <option value="">{t('frame.videos.everyChannel')}</option>
-          {channels.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
-        </select>
+        <Filters id="fr-videos-filters" on={changedFilters(f, START)}>
+          {chip('unwatched')}
+          {chip('shorts')}
+          {chip('inProgress')}
+          {chip('favorites')}
+          <ShowDone f={f} set={(v) => setFilters({ ...v, limit: MORE })} />
+          <select class="fr-select" value={f.source} aria-label={t('frame.videos.channel')} onChange={(e) => setFilters({ source: /** @type {HTMLSelectElement} */ (e.currentTarget).value, limit: MORE })}>
+            <option value="">{t('frame.videos.everyChannel')}</option>
+            {channels.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
+          </select>
+        </Filters>
         <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
           {VIEWS.map((v) => (
             <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.videos.view.${v}`)} title={t(`frame.videos.view.${v}`)} onClick={() => setPref('videos.view', v)}>
