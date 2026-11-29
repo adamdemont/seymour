@@ -19,6 +19,8 @@ done, then here.
   icon, and a starter set's YouTube channels and Stack Exchange sites show their marks.
 - Empty Saved and Journal lose their dead and doubled buttons; checkboxes and menus match
   the theme you chose, not the phone's dark setting; a phone's Tasks has one More.
+- **Home on a computer packs its widgets**: a short widget no longer leaves a gap beside a
+  tall one; the next widget moves up to fill it.
 
 ## Older posts from a feed (November 29, 2026)
 
