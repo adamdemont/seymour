@@ -19,6 +19,7 @@ import { setPref } from './prefs.js';
 import { addOpen } from './Add.jsx';
 import { navigate } from './router.js';
 import { Icon } from './Icon.jsx';
+import { Brand, brandOf } from './Brand.jsx';
 import { INTERESTS } from './starters.js';
 
 /** @typedef {import('./starters.js').Starter & { interest: string }} Picked */
@@ -106,7 +107,7 @@ function Picker({ onFollowed, children, section = null }) {
       <div class="fr-start__chips" role="group" aria-label={t('frame.start.pickLabel')}>
         {interests.map((i) => (
           <button key={i.id} type="button" class={`fr-chip ${chosen.includes(i.id) ? 'is-on' : ''}`} aria-pressed={chosen.includes(i.id)} onClick={() => toggle(i.id)}>
-            {chosen.includes(i.id) && <Icon name="check" />}{t(`frame.start.interest.${i.id}`)}
+            {chosen.includes(i.id) ? <Icon name="check" /> : <Brand name={`topic:${i.id}`} class="fr-start__topic" />}{t(`frame.start.interest.${i.id}`)}
           </button>
         ))}
       </div>
@@ -123,7 +124,8 @@ function Picker({ onFollowed, children, section = null }) {
                       <label class="fr-start__row">
                         <input type="checkbox" checked={have.has(s.url) || !off.has(s.url)} disabled={have.has(s.url)}
                           onChange={(e) => tick(s.url, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
-                        <Icon name={s.section.toLowerCase()} />
+                        {/* Its platform's mark where it has one (YouTube, Stack Exchange...), else its section's icon. */}
+                        {brandOf({ address: s.url }) ? <Brand name={brandOf({ address: s.url })} class="fr-start__mark" /> : <Icon name={s.section.toLowerCase()} />}
                         <span class="fr-start__name">{s.name}</span>
                         {have.has(s.url) ? <span class="fr-badge">{t('frame.start.following')}</span> : <span class="fr-rows__meta">{t(`frame.section.${s.section.toLowerCase()}`)}</span>}
                       </label>

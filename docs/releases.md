@@ -15,6 +15,10 @@ done, then here.
 - **Context on a phone** opens from the foot of the page, where you finish reading.
 - Podcast episodes without artwork show the show's mark; task lists with nothing in them
   step back.
+- **Welcome's interests have pictures**: News, Space, Cooking and the rest each carry an
+  icon, and a starter set's YouTube channels and Stack Exchange sites show their marks.
+- Empty Saved and Journal lose their dead and doubled buttons; checkboxes and menus match
+  the theme you chose, not the phone's dark setting; a phone's Tasks has one More.
 
 ## Older posts from a feed (November 29, 2026)
 

@@ -10,7 +10,7 @@ import { signal } from '@preact/signals';
 const KNOWN = new Set(['YouTube', 'Vimeo', 'Twitch', 'Mastodon', 'Bluesky', 'Threads', 'Tumblr', 'Pinterest', 'Flickr', 'Reddit', 'Discourse',
   'Hacker News', 'Stack Exchange', 'GitHub', 'Medium', 'Dropbox', 'Google Drive', 'OneDrive', 'Box', 'Folder', 'Feed']);
 
-/** The marks themselves, about 5 KB, loaded the first time one is shown (app/brand-marks.js). */
+/** The marks themselves, about 7 KB, loaded the first time one is shown (app/brand-marks.js). */
 const marks = signal(/** @type {Record<string, [number, number, string]> | null} */ (null));
 let loading = false;
 function load() {
