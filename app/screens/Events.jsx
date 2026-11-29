@@ -338,7 +338,11 @@ export function EventsScreen() {
             <button type="button" class="fr-btn" onClick={() => { setQ(''); filters.value = START; }}>{t('frame.articles.clear')}</button>
           </Empty>
         )
-        : <Empty title={t('frame.events.nothingSoon')} text={t('frame.events.nothingSoonText')} />)}
+        : (
+          <Empty title={t('frame.events.nothingSoon')} text={t('frame.events.nothingSoonText')}>
+            <button type="button" class="fr-btn" onClick={() => setFilters({ upcoming: false, limit: MORE })}>{t('frame.events.showAll')}</button>
+          </Empty>
+        ))}
       {Boolean(rows.length) && view === 'table' && <EventTable rows={rows} now={now} clashes={clashes} />}
       {Boolean(rows.length) && view === 'agenda' && <Agenda rows={rows} now={now} clashes={clashes} />}
       {Boolean(rows.length) && view === 'map' && <MapMount rows={rows} now={now} />}

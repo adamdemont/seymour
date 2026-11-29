@@ -829,6 +829,10 @@ const customizing = signal(/** @type {string | boolean | null} */ (null));
 
 const narrow = typeof matchMedia === 'function' ? matchMedia('(max-width: 899px)') : null;
 
+/** The packed grid's row, and the gap kept under each widget, in pixels (frame.css, .fr-wgrid.is-packed). */
+const ROW_UNIT = 2;
+const ROW_GAP = 14;
+
 export function HomeScreen() {
   const [lastLooked] = useState(() => Number(pref('home.lastLooked')) || 0);
   const [phone, setPhone] = useState(Boolean(narrow?.matches));
@@ -852,6 +856,24 @@ export function HomeScreen() {
   const shown = (pref('home.timeOfDay') ? byTimeOfDay(list, hour) : list).filter((w) => w.on && !hidden(w));
   const filterName = namer(cats, tags, srcs);
   const countOf = (/** @type {Placed} */ w) => (w.type.startsWith('section-') ? counts[w.type.slice(8)] ?? 0 : w.type === 'tasks' ? counts.tasks ?? 0 : w.type === 'upnext' ? queue.length : null);
+  // On a computer, each widget takes the height it needs and the next one fills in under a
+  // short one, so a quiet row beside a long list leaves no hole (design review, November 29).
+  const grid = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useEffect(() => {
+    const g = grid.current;
+    if (!g || phone || typeof ResizeObserver !== 'function') return;
+    const fit = (/** @type {HTMLElement} */ slot) => {
+      const w = /** @type {HTMLElement | null} */ (slot.firstElementChild);
+      if (w) slot.style.gridRowEnd = `span ${Math.max(1, Math.ceil((w.getBoundingClientRect().height + ROW_GAP) / ROW_UNIT))}`;
+    };
+    const seen = new ResizeObserver((all) => { for (const e of all) fit(/** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).parentElement)); });
+    const watch = () => { for (const slot of /** @type {HTMLElement[]} */ ([...g.children])) { fit(slot); if (slot.firstElementChild) seen.observe(slot.firstElementChild); } };
+    watch();
+    g.classList.add('is-packed');
+    const added = new MutationObserver(watch);
+    added.observe(g, { childList: true });
+    return () => { seen.disconnect(); added.disconnect(); g.classList.remove('is-packed'); for (const slot of /** @type {HTMLElement[]} */ ([...g.children])) slot.style.gridRowEnd = ''; };
+  }, [phone, newcomer]);
   // Drag a widget to move it, on a computer.
   const dragged = useRef(/** @type {string | null} */ (null));
   const drop = (/** @type {string} */ onto) => {
@@ -911,7 +933,7 @@ export function HomeScreen() {
       )}
       {newcomer && <Welcome />}
       {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
-      {!newcomer && <div class="fr-wgrid">
+      {!newcomer && <div class="fr-wgrid" ref={grid}>
         {shown.map((w, i) => (
           <div key={w.id} class="fr-wslot" style={{ '--w-size': String(w.size) }} draggable={!phone}
             onDragStart={(e) => { dragged.current = w.id; e.dataTransfer?.setData('text/x-seymour-widget', w.id); }}

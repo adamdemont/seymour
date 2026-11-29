@@ -6538,7 +6538,8 @@ test('Customizing Home: widgets off, sized, moved and filtered, a duplicate, Cat
   await page.locator('dialog[open] button[aria-label="Close"]').click();
   await page.waitForSelector('.fr-widget h2:has-text("Newest: #weekend")');
   assert.ok(!(await names()).includes('Recent favorites'));
-  assert.equal(await page.locator('.fr-wslot', { has: page.locator('h2:has-text("Up next")') }).getAttribute('style'), '--w-size: 2;');
+  // Its size is the slot's --w-size; on a computer the packed grid adds the rows it spans.
+  assert.match(String(await page.locator('.fr-wslot', { has: page.locator('h2:has-text("Up next")') }).getAttribute('style')), /^--w-size: 2;/);
   const order = await names();
   assert.ok(order.indexOf('Tasks') < order.indexOf('Up next'), 'Tasks moved up');
   assert.deepEqual(await entries(page, '.fr-widget:has(h2:has-text("Newest")) .fr-wrow__title'), ['Seeing the Ring Nebula']);
@@ -8919,9 +8920,10 @@ test('The new task form: every detail at once over the list; a click outside kee
   assert.equal(await field('Title').inputValue(), '');
   await page.keyboard.press('Escape');
   // Each form passes the accessibility checks.
-  for (const [path, button] of [['/tasks', 'New task'], ['/projects', 'New project'], ['/journal', 'New entry']]) {
+  for (const [path, button] of [['/tasks', 'New task'], ['/projects', 'New project'], ['/journal', 'Write your first entry']]) {
     await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, path);
-    await page.locator('.fr-head button', { hasText: button }).click();
+    // An empty Journal offers its first entry from the empty state, not a second New entry.
+    await page.locator('.fr-head button, .fr-empty button', { hasText: button }).first().click();
     await page.waitForSelector('dialog[open] .fr-formsheet__foot');
     await page.addScriptTag({ content: AXE });
     const r = await page.evaluate(() => /** @type {any} */ (window).axe.run(document.querySelector('dialog[open]'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }));

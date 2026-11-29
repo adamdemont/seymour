@@ -204,13 +204,14 @@ function SavedMore() {
       </div>
       <p class="fr-hint">{t('frame.saved.importHint')}</p>
       <SaveAnywhere />
-      <div class="fr-toolbar">
+      {/* Export only once there's something to take (design review, November 29). */}
+      {(rows.length > 0 || section !== '') && <div class="fr-toolbar">
         <select class="fr-select" value={section} aria-label={t('frame.saved.exportWhich')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <option value="">{t('frame.saved.exportAll')}</option>
           {order.map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
         </select>
         <ExportMenu rows={rows} title={title} file={`seymour-favorites${section ? `-${section}` : ''}`} />
-      </div>
+      </div>}
       <h3 class="fr-label">{t('frame.saved.keptOffline')}</h3>
       <ul class="fr-rows">
         {order.map((id) => {
