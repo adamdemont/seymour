@@ -343,14 +343,24 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
       <Body key={`${a.key}:${version}`} a={a} html={html} onDepth={onDepth} scroller={scroller} textRef={textRef} />
       {!html && !fetching && <p class="fr-reader__note">{t('frame.reader.noText')}</p>}
       <div class="fr-reader__foot">
-        {failed && <p class="fr-reader__note" role="status">{t('frame.reader.failed')}</p>}
+        {/* The page wouldn't give its text: why, and the ways on, together, apart from the
+            everyday actions below (design review, November 29). */}
+        {failed && (
+          <div class="fr-reader__note fr-reader__recover" role="status">
+            <p>{t('frame.reader.failed')}</p>
+            <div class="fr-toolbar">
+              {a.url && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
+              {!a.fullContent && a.url && !fetching && <button type="button" class="fr-btn" onClick={fetchWhole}>{t('frame.reader.tryAgain')}</button>}
+              {/* The Wayback Machine's copy, if it has one (6.8). */}
+              {a.url && <ArchivedCopy url={a.url} />}
+            </div>
+          </div>
+        )}
         <div class="fr-toolbar">
           {a.fullContent && original && <button type="button" class="fr-btn" onClick={() => showChoice('Full text')}>{t('frame.reader.showWhole')}</button>}
           {a.fullContent && !original && <button type="button" class="fr-btn" onClick={() => showChoice('Summary')}>{t('frame.reader.showOriginal')}</button>}
-          {!a.fullContent && a.url && !fetching && <button type="button" class="fr-btn" onClick={fetchWhole}>{failed ? t('frame.reader.tryAgain') : t('frame.reader.fetch')}</button>}
-          {/* The page wouldn't give its text: the Wayback Machine's copy, if it has one (6.8). */}
-          {failed && a.url && <ArchivedCopy url={a.url} />}
-          {a.url && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
+          {!a.fullContent && a.url && !fetching && !failed && <button type="button" class="fr-btn" onClick={fetchWhole}>{t('frame.reader.fetch')}</button>}
+          {a.url && !failed && <a class="fr-btn" href={a.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.reader.open')}</a>}
           <button type="button" class="fr-btn fr-btn--quiet" onClick={a.readAt ? unread : () => markReadNow(a)}>{a.readAt ? t('frame.reader.unread') : t('frame.articles.markRead')}</button>
           <button type="button" class="fr-btn fr-btn--quiet" onClick={newNote}>{t('frame.moments.newNote')}</button>
           <details class="fr-menu fr-menu--up" ref={exportMenu}>
