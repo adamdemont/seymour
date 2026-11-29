@@ -96,8 +96,10 @@ function Badges({ e }) {
 
 /** The artwork, or a plain square. @param {{ e: any, size?: string }} props */
 function Art({ e, size = '' }) {
-  if (!e.imageUrl) return <span class={`fr-ep__art fr-ep__art--none ${size}`} />;
-  return <img class={`fr-ep__art ${size}`} src={e.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />;
+  // No artwork, or it won't load: the show's mark, never an empty box (design review, November 29).
+  const [lost, setLost] = useState(/** @type {string | null} */ (null));
+  if (!e.imageUrl || lost === e.imageUrl) return <span class={`fr-ep__art fr-ep__art--none ${size}`} aria-hidden="true"><Icon name="podcasts" /></span>;
+  return <img class={`fr-ep__art ${size}`} src={e.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setLost(e.imageUrl)} />;
 }
 
 /** @param {{ rows: any[], now: number }} props */

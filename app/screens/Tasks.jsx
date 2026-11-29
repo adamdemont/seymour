@@ -392,9 +392,9 @@ export function TasksScreen() {
         </div>
       ) : <div class="fr-toolbar fr-chips" role="group" aria-label={t('frame.tasks.lists')}>
         {LISTS.filter((id) => !['bills', 'habits'].includes(id) || counts?.[id] || f.list === id).map((id) => (
-          <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''}`} aria-pressed={f.list === id}
+          <button key={id} type="button" class={`fr-chip ${f.list === id ? 'is-on' : ''} ${counts && !counts[id] && f.list !== id ? 'is-empty' : ''}`} aria-pressed={f.list === id}
             onClick={() => setTaskFilters({ list: id, limit: MORE, ...(id === 'done' ? { sort: 'completed', asc: undefined } : f.sort === 'completed' ? { sort: 'due', asc: undefined } : {}) })}>
-            {t(`frame.tasks.list.${id}`)}{counts ? <span class="fr-num fr-muted">{` ${counts[id] ?? 0}`}</span> : null}
+            {t(`frame.tasks.list.${id}`)}{counts?.[id] ? <span class="fr-num fr-muted">{` ${counts[id]}`}</span> : null}
           </button>
         ))}
       </div>)}

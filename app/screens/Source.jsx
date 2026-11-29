@@ -28,6 +28,7 @@ import { ForumFacts } from '../ForumPage.jsx';
 import { AccountFacts } from '../AccountPage.jsx';
 import { youtubePlaylistOf, loadYouTubeVideos, END } from '../youtube-history.js';
 import { loadOlderPosts } from '../feed-history.js';
+import { Brand, brandOf } from '../Brand.jsx';
 import { moveSource } from '../move-source.js';
 import { CONTENT } from '../sections.js';
 import { ClashNote } from '../Clashes.jsx';
@@ -194,9 +195,12 @@ export function SourceScreen() {
       <div class="fr-head">
         <div class="fr-source__name">
           <h1 class="sy-visually-hidden" id="fr-title" tabIndex={-1}>{s.name}</h1>
-          <input class="fr-source__input" value={name} aria-label={t('frame.source.name')}
-            onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={rename}
-            onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); if (e.key === 'Escape') setName(s.name); }} />
+          <span class="fr-source__title">
+            <Brand name={brandOf({ ...s, section })} class="fr-mark--lg" />
+            <input class="fr-source__input" value={name} aria-label={t('frame.source.name')}
+              onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} onBlur={rename}
+              onKeyDown={(e) => { if (e.key === 'Enter') /** @type {HTMLInputElement} */ (e.currentTarget).blur(); if (e.key === 'Escape') setName(s.name); }} />
+          </span>
           <p class="fr-head__sub">{sub}</p>
         </div>
         <div class="fr-toolbar">
