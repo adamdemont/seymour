@@ -2758,6 +2758,7 @@ export default {
   'frame.tasks.review.waiting': { one: '{n} task waiting', other: '{n} tasks waiting' },
   'frame.tasks.review.clear': 'None.',
   'frame.tasks.more': 'More',
+  'frame.tasks.moreTools': 'Import, export and the weekly review',
   'frame.tasks.io.export': 'Export',
   'frame.tasks.io.as.csv': 'As CSV (a spreadsheet)',
   'frame.tasks.io.as.json': 'As JSON (Seymour reads it back)',

@@ -1627,3 +1627,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-source__title .fr-source__input { flex: 1; min-width: 0; }
 .fr-badge--net { display: inline-flex; align-items: center; gap: 4px; }
 .fr-option__mark { width: 24px; height: 24px; color: var(--accent-text); }
+/* Native controls (checkboxes, selects, scrollbars) follow the chosen theme, not the
+   device's light or dark setting: a Paper page on a phone set to dark had dark controls. */
+[data-theme="midnight"] { color-scheme: dark; }
+[data-theme="daylight"], [data-theme="paper"], [data-theme="sepia"] { color-scheme: light; }

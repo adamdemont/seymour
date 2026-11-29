@@ -11,6 +11,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from './library.js';
 import { href } from './router.js';
 import { Icon } from './Icon.jsx';
+import { phone } from './Filters.jsx';
 import { useMenuDismiss } from './ui.jsx';
 import { download } from './reading.js';
 import { ImportSheet, importing } from './ImportSheet.jsx';
@@ -153,7 +154,8 @@ export function TasksMore({ review: reviewDay = false }) {
   return (
     <>
       <details class="fr-menu" ref={ref}>
-        <summary class="fr-btn fr-btn--quiet"><Icon name="more" />{t('frame.tasks.more')}</summary>
+        {/* On a phone, the header's More is the one with words; this one is its icon, named (design review, November 29). */}
+        <summary class={phone.value ? 'fr-iconbtn' : 'fr-btn fr-btn--quiet'} aria-label={phone.value ? t('frame.tasks.moreTools') : undefined} title={phone.value ? t('frame.tasks.moreTools') : undefined}><Icon name="more" />{!phone.value && t('frame.tasks.more')}</summary>
         <div class="fr-menu__body">
           <p class="fr-menu__head">{t('frame.tasks.io.export')}</p>
           {(/** @type {const} */ (['csv', 'json', 'md', 'ics'])).map((k) => <button key={k} type="button" class="fr-menu__item" onClick={() => exportAs(k)}>{t(`frame.tasks.io.as.${k}`)}</button>)}
