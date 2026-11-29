@@ -1624,6 +1624,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-mark { width: 1em; height: 1em; flex: none; vertical-align: -0.125em; }
 .fr-marked, .fr-table__title a.fr-marked { display: inline-flex; align-items: center; gap: 8px; }
 .fr-marked .fr-mark { color: var(--ink-2); }
+.fr-icon.fr-mark--line { stroke-width: 2.25; }
 .fr-mark--lg { width: 22px; height: 22px; color: var(--ink-2); }
 .fr-source__title { display: flex; align-items: center; gap: 10px; }
 .fr-source__title .fr-source__input { flex: 1; min-width: 0; }
@@ -1637,3 +1638,10 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-start__chips .fr-chip { display: inline-flex; align-items: center; gap: 6px; }
 .fr-start__topic { width: 14px; height: 14px; color: var(--accent-text); }
 .fr-start__mark { width: 18px; height: 18px; color: var(--ink-2); }
+
+/* Following on a phone: the source, its health and what's unread; the section filter and a
+   source's page say the rest, so names keep a line of their own. */
+@media (max-width: 640px) {
+  .fr-following-table { min-width: 0; }
+  .fr-following-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8)) { display: none; }
+}

@@ -21,6 +21,10 @@ done, then here.
   the theme you chose, not the phone's dark setting; a phone's Tasks has one More.
 - **Home on a computer packs its widgets**: a short widget no longer leaves a gap beside a
   tall one; the next widget moves up to fill it.
+- **Following on a phone** shows each source on one line with its health and what's unread;
+  every source carries a mark, its section's icon when it has no brand of its own.
+- Events with nothing ahead offers **Show past events too** instead of telling you which
+  switch to turn off.
 
 ## Older posts from a feed (November 29, 2026)
 

@@ -5,6 +5,7 @@
 // The paths are generated from @fortawesome/free-brands-svg-icons and free-solid-svg-icons into app/brand-marks.js.
 
 import { signal } from '@preact/signals';
+import { Icon } from './Icon.jsx';
 
 /** The marks there are, so a source can be matched before they've loaded. */
 const KNOWN = new Set(['YouTube', 'Vimeo', 'Twitch', 'Mastodon', 'Bluesky', 'Threads', 'Tumblr', 'Pinterest', 'Flickr', 'Reddit', 'Discourse',
@@ -45,4 +46,10 @@ export function Brand({ name, class: cls = '' }) {
   return (
     <svg class={`fr-mark ${cls}`} viewBox={`0 0 ${m[0]} ${m[1]}`} fill="currentColor" aria-hidden="true" focusable="false"><path d={m[2]} /></svg>
   );
+}
+
+/** A source's mark, or its section's line icon when it has none, so names in a list line up. @param {{ source: { platform?: string | null, address?: string | null, section?: string | null }, class?: string }} props */
+export function SourceMark({ source, class: cls = '' }) {
+  const name = brandOf(source);
+  return name ? <Brand name={name} class={cls} /> : <Icon name={String(source.section ?? '')} class={`fr-mark fr-mark--line ${cls}`} />;
 }
