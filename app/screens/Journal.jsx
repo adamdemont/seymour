@@ -263,7 +263,8 @@ export function JournalScreen() {
       <ScreenHead title={day ? dayWords(day) : t('frame.section.journal')} sub={sub} actions={(
         <>
           {0 < total && <ExportMenu shown={narrowed && rows.length ? rows.map((e) => e.key) : null} />}
-          <button type="button" class="fr-btn fr-btn--primary" onClick={() => openEntryForm(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>
+          {/* With nothing written, the empty page's own button is the one (design review, November 29). */}
+          {0 < total && <button type="button" class="fr-btn fr-btn--primary" onClick={() => openEntryForm(day ?? undefined)}><Icon name="plus" />{t('frame.journal.new')}</button>}
         </>
       )} />
       {day && <p class="fr-hint"><a class="fr-link" href={href('/journal')}><Icon name="back" />{t('frame.section.journal')}</a></p>}
