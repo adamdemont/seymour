@@ -21,6 +21,7 @@ import { noteRequest } from './requests-log.js';
 import { refreshEventDates } from './event-dates.js';
 import { syncOccasions } from './occasions.js';
 import { keepStorage, online } from './app-shell.js';
+import { isOn } from './sections-on.js';
 
 const MINUTE = 60_000;
 /** Until a source's next check, without its own: Settings, General (12.2), an hour unless changed. */
@@ -392,7 +393,8 @@ export async function checkDue({ all = false } = {}) {
   if (running) { asked = { all: all || Boolean(asked?.all) }; return 0; }
   running = true;
   try {
-    const due = /** @type {Due[]} */ (await library.query('checker.due', { now: all ? Number.MAX_SAFE_INTEGER : Date.now() }));
+    // A section switched off is quiet: its sources wait until it's on again (Settings, Sections).
+    const due = /** @type {Due[]} */ (await library.query('checker.due', { now: all ? Number.MAX_SAFE_INTEGER : Date.now() })).filter((d) => isOn(d.section));
     let i = 0;
     const next = async () => { while (i < due.length) { const s = due[(i += 1) - 1]; await checkSource(s).catch((e) => console.error('Checking', s.address, e)); } };
     await Promise.all(Array.from({ length: Math.min(AT_ONCE, due.length) }, next));

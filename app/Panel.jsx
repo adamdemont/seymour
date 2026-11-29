@@ -21,7 +21,8 @@ import { when } from '@core/time.js';
 import { addOpen } from './Add.jsx';
 import { helpOpen } from './Help.jsx';
 import { route, href } from './router.js';
-import { SECTIONS, FIXED, contentOrder, moved } from './sections.js';
+import { SECTIONS, contentOrder, moved } from './sections.js';
+import { myContent, myFixed } from './sections-on.js';
 import { menuOf } from './panel-menu.js';
 
 /* ------------------------------------------------------------------ shared pieces */
@@ -125,17 +126,19 @@ function SectionsTab() {
   const countRows = /** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []);
   const cats = /** @type {any[]} */ (useQuery('panel.sectionCategories').result.value ?? []);
   /** @type {Record<string, number>} */ const counts = Object.fromEntries(countRows.map((r) => [r.section, r.count]));
-  const order = contentOrder(pref('panel.sectionOrder'));
+  // The sections switched off aren't shown, but keep their place in your order (sections-on.js).
+  const order = myContent();
   const [dragging, setDragging] = useState(/** @type {string | null} */ (null));
   const [over, setOver] = useState(/** @type {string | null} */ (null));
-  const move = (/** @type {string} */ id, /** @type {string} */ to) => { if (id !== to) setPref('panel.sectionOrder', moved(order, id, to)); };
+  const move = (/** @type {string} */ id, /** @type {string} */ to) => { if (id !== to) setPref('panel.sectionOrder', moved(contentOrder(pref('panel.sectionOrder')), id, to)); };
   return (
     <div class="fr-list">
-      {FIXED.map((id) => <SectionEntry key={id} id={id} counts={counts} />)}
+      {myFixed().map((id) => <SectionEntry key={id} id={id} counts={counts} />)}
       <div class="fr-rule" role="presentation" />
       {order.map((id, i) => {
         const inside = ordered(`section:${id}`, cats.filter((c) => c.section === id));
-        const open = inside.length > 0 && !folded(`section:${id}`);
+        // A section's categories start folded, so the panel stays short; opening one is remembered (UX review, November 29).
+        const open = inside.length > 0 && !folded(`section:${id}`, true);
         const drag = {
           draggable: true,
           'aria-describedby': 'fr-reorder-hint',
@@ -307,7 +310,7 @@ function health(s) {
 function SourcesTab() {
   const sources = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
   const questions = useQuery('panel.peopleQuestions').result.value ?? 0;
-  const order = contentOrder(pref('panel.sectionOrder'));
+  const order = myContent();
   return (
     <div class="fr-list">
       {order.map((id) => {

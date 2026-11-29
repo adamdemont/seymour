@@ -11,7 +11,7 @@ import * as store from '@db/v2/store.js';
 import { library, useQuery } from '../library.js';
 import { href, navigate } from '../router.js';
 import { pref, setPref } from '../prefs.js';
-import { contentOrder } from '../sections.js';
+import { myContent, isOn } from '../sections-on.js';
 import { Icon } from '../Icon.jsx';
 import { useMenuDismiss } from '../ui.jsx';
 import { say } from '../toast.jsx';
@@ -343,7 +343,7 @@ function Counts() {
   const counts = Object.fromEntries(/** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []).map((r) => [r.section, r.count]));
   return (
     <div class="fr-tiles">
-      {['tasks', ...contentOrder(pref('panel.sectionOrder'))].map((id) => (
+      {[...(isOn('tasks') ? ['tasks'] : []), ...myContent()].map((id) => (
         <a key={id} class="fr-tile" href={href(`/${id}`)}>
           <span class="fr-tile__name"><Icon name={id} />{t(`frame.section.${id}`)}</span>
           <span class="fr-tile__big fr-num">{counts[id] ?? 0}</span>
@@ -693,6 +693,12 @@ export function widgetName(w, filterName) {
 }
 
 /** Needs attention shows only when something's wrong (1.1.1). */
+/** The section a widget shows, so it hides while that section is switched off (Settings, Sections); Home for the rest. @param {Placed} w */
+function sectionOfWidget(w) {
+  if (w.type.startsWith('section-')) return w.type.slice(8);
+  return /** @type {Record<string, string>} */ ({ tasks: 'tasks', bills: 'tasks', journal: 'journal', coming: 'events', nextwatch: 'videos', comingsoon: 'videos' })[w.type] ?? 'home';
+}
+
 function useHidden() {
   const a = useAttention();
   // From people you follow: only once you follow someone whose work is here.
@@ -702,7 +708,7 @@ function useHidden() {
   const day = today();
   const otd = /** @type {any[]} */ (useQuery('journal.onThisDay', { today: day }).result.value ?? []);
   const otdNotes = /** @type {any[]} */ (useQuery('notes.onThisDay', { days: sameDayBefore(day), limit: 5 }).result.value ?? []);
-  return (/** @type {Placed} */ w) => (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
+  return (/** @type {Placed} */ w) => !isOn(sectionOfWidget(w)) || (w.type === 'attention' && !a.count) || (w.type === 'people' && !people.length)
     || (w.type === 'onthisday' && ((!otd.length && !otdNotes.length) || pref('journal.onThisDay') === false));
 }
 

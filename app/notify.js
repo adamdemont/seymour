@@ -14,6 +14,7 @@ import { pref, setPref } from './prefs.js';
 import { notice } from './notify-log.js';
 import { navigate } from './router.js';
 import { inQuietHours } from './events.js';
+import { isOn } from './sections-on.js';
 
 /** Where a new thing opens. @param {{ key: string, section: string }} x */
 export const pathOf = (x) => (x.section === 'articles' ? `/articles/item/${encodeURIComponent(x.key)}` : `/${x.section}/item/${encodeURIComponent(x.key)}`);
@@ -68,7 +69,8 @@ export async function checkNotify(now = Date.now()) {
     if ((Number(pref('notify.digestShown')) || 0) >= slot) return;
     await setPref('notify.digestShown', now);
   }
-  const found = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')), videos: Boolean(pref('videos.notify')) }));
+  // Nothing from a section switched off (Settings, Sections).
+  const found = /** @type {any[]} */ (await library.query('notify.new', { since, podcasts: Boolean(pref('podcasts.notify')), videos: Boolean(pref('videos.notify')) })).filter((r) => isOn(r.section));
   if (!found.length) return;
   // From a private category (0.19): only that something's new, not what or from where.
   const rows = found.map((r) => (r.private ? { ...r, title: t('frame.notify.private'), sourceName: t('frame.notify.privateFrom'), sourceKey: 'private' } : r));

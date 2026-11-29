@@ -176,6 +176,8 @@ export default {
   'frame.setting.privacy.recentSearches.help': 'Shown under the empty search box, on this device only. Turned off, the ones kept are cleared.',
   'frame.setting.privacy.requestsLog.label': 'Keep a log of what leaves this device',
   'frame.setting.privacy.requestsLog.help': 'Every request to Seymour’s relay or another site, noted here: when, what for, the address (without anything after a ?, and with what looks like a key hidden), and how it went. The last 100 show below. Off unless you turn it on.',
+  'frame.setting.sectionsOn.title': 'Sections you use',
+  'frame.setting.sectionsOn.help': 'Switch off a section you don’t use and it’s hidden on every device: its sources aren’t checked and nothing in it notifies you. What’s in it is kept until you delete it.',
   'frame.setting.private.title': 'Private categories',
   'frame.setting.private.help': 'What’s filed in a private category, or one under it, is kept off Home, and its notifications say only that something’s new. In its section and on its category’s own page, it’s blurred until you point at it or move to it. On every device.',
   'frame.setting.private.none': 'No categories yet. Make one from the panel’s menu, then come back.',

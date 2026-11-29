@@ -22,6 +22,7 @@ import { ImportExport } from '../ImportExport.jsx';
 import { PrivacyClear } from '../PrivacyClear.jsx';
 import { AppLock } from '../AppLock.jsx';
 import { PrivateCategories } from '../PrivateCategories.jsx';
+import { SectionsOnOff } from '../SectionsOnOff.jsx';
 import { LinkSites } from '../LinkSites.jsx';
 import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
@@ -243,7 +244,7 @@ function SettingsScreenHere() {
   } else {
     content = (
       <>
-        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'io' ? <ImportExport /> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><SectionsOnOff /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
         {group === 'reading' && <LinkSites />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}

@@ -16,7 +16,8 @@ import { addOpen } from './Add.jsx';
 import { pileOpen } from './pile-open.js';
 import { checkDue, checkFromPage } from './checker.js';
 import { restoreRow } from './trash.js';
-import { CONTENT } from './sections.js';
+import { CONTENT, SWITCHABLE } from './sections.js';
+import { switchOff } from './sections-on.js';
 import { panelMenu, naming, askName } from './panel-menu.js';
 import { pref, setPref } from './prefs.js';
 import { quietCount } from './Panel.jsx';
@@ -108,6 +109,8 @@ export function PanelMenu() {
         setPref('panel.quietCounts', quiet ? was.filter((x) => x !== id) : [...was, id]);
         say(t(quiet ? 'frame.menu.countShown' : 'frame.menu.countHidden', { section: t(`frame.section.${id}`) }), () => setPref('panel.quietCounts', was), t('frame.undo'));
       })] : []),
+      // Switch off (the module manager, Settings, Sections): hidden and quiet everywhere, what's in it kept; Undo brings it back.
+      ...(SWITCHABLE.includes(id) ? [item(t('frame.menu.switchOff'), () => switchOff(id))] : []),
     ];
   } else if (thing?.kind === 'category' && thing.name != null) {
     const subs = /** @type {string[]} */ (thing.subKeys ? JSON.parse(thing.subKeys) : []);
