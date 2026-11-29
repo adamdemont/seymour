@@ -39,6 +39,7 @@ import { BacklogNote } from '../Backlog.jsx';
 import { moveLess } from '../looks.js';
 import { previewsOn, framesOf } from '../video-settings.js';
 import { Filters, changedFilters } from '../Filters.jsx';
+import { HeadMore } from '../HeadMore.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -267,8 +268,10 @@ export function VideosScreen() {
     <div class="fr-screen fr-videos">
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
-        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileSort')}</button>}
-        {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
+        <HeadMore>
+          {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'videos'; }}>{t('frame.pileSort')}</button>}
+          {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.videos.markAll')}</button>}
+        </HeadMore>
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'videos' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
       </>} />

@@ -1595,3 +1595,5 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-habit > .fr-btn { justify-self: start; }
 /* A section's filters folded behind one button on a phone (app/Filters.jsx). */
 .fr-filters { flex-basis: 100%; }
+/* A screen's less-used header actions behind More (app/HeadMore.jsx): each a full-width row. */
+.fr-headmore .fr-menu__body > .fr-btn, .fr-headmore .fr-menu__body > .fr-iconbtn { width: 100%; justify-content: flex-start; border: 0; }

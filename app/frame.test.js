@@ -6233,6 +6233,8 @@ test('A note sits above the player bar while something plays, on a phone and a c
     await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
     await page.locator('button[aria-label="Play Owls"]').click();
     await page.waitForSelector('.fr-pbar');
+    // On a phone, Mark all played is behind the header's More (app/HeadMore.jsx).
+    if (width < 600) await page.locator('.fr-headmore summary').click();
     await page.locator('button', { hasText: 'Mark all played' }).click();
     await page.waitForSelector('.fr-toast');
     const g = await page.evaluate(() => ({ toast: document.querySelector('.fr-toast')?.getBoundingClientRect().bottom ?? 0, bar: document.querySelector('.fr-pbar')?.getBoundingClientRect().top ?? 0 }));
@@ -6243,6 +6245,23 @@ test('A note sits above the player bar while something plays, on a phone and a c
     assert.deepEqual(errors, []);
     await context.close();
   }
+});
+
+test('On a phone, a screen\'s less-used header actions sit behind More, which closes after a plain action and stays open while a sheet it opened is open; on a computer they show in place', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/tasks', { width: 400, height: 800 });
+  const more = page.locator('.fr-headmore');
+  await more.locator('summary').click();
+  await more.locator('button', { hasText: 'Add a free trial' }).click();
+  await page.waitForSelector('dialog[open]');
+  assert.equal(await more.evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), true, 'open while its sheet is');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  await page.waitForFunction(() => !(/** @type {HTMLDetailsElement | null} */ (document.querySelector('.fr-headmore')))?.open);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('.fr-head button', { hasText: 'Add a free trial' }).waitFor();
+  assert.equal(await page.locator('.fr-headmore').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 test('Links among words look like links: About\'s Send feedback, What\'s new, Help, Privacy and Terms', { skip, timeout: 60_000 }, async () => {
