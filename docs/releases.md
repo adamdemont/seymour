@@ -19,6 +19,10 @@ done, then here.
 - Events' agenda on a phone lines each time up over its title, and an event's page keeps
   its main actions in one row.
 - Home on a computer, and Welcome on a phone, no longer jump as they open.
+- **Forms and sheets on a phone** fill the screen's width, put short fields two to a row,
+  and a new journal entry asks for its words right after its title.
+- Settings offers "Changed from default" only when something is; an empty Trash and an
+  empty Up next say what they're for, with a way on instead of buttons for nothing.
 - Movies and shows, with nothing in it yet, offers one way to add, without a row of zeros.
 - A task's date and time take the width they need.
 
