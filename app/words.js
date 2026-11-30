@@ -38,6 +38,9 @@ const FILES = {
     trip: () => import('./catalog/en-trip.js'),
     rows: () => import('./catalog/en-rows.js'),
     menus: () => import('./catalog/en-menus.js'),
+    services: () => import('./catalog/en-services.js'),
+    source: () => import('./catalog/en-source.js'),
+    social: () => import('./catalog/en-social.js'),
   },
 };
 

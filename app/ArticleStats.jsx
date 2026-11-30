@@ -13,6 +13,7 @@ import { minutesWords, WORDS_A_MINUTE } from './articles.js';
 import { restoreRow } from './trash.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
+import { useWords } from './words.js';
 import { weekStart, monthStart, daysSince } from './stats-time.js';
 
 export const statsOpen = signal(false);
@@ -40,6 +41,7 @@ export function ArticleStats() {
 }
 
 function Stats() {
+  useWords('source'); // the Unfollow toast's words (app/catalog/en-source.js)
   const since = weekStart();
   const month = monthStart();
   const s = /** @type {any} */ (useQuery('articles.stats', { since }).result.value);

@@ -6,6 +6,7 @@
 // network gives one (Mastodon's context, Bluesky's thread). Like, Boost and Reply open the
 // network until an account is connected (step 5). Opening a post marks it read.
 
+import { useWords } from '../words.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
@@ -85,7 +86,12 @@ function Said({ p, depth, base }) {
   );
 }
 
+/** A post's page, once its words are in (app/catalog/en-social.js). */
 export function PostScreen() {
+  return useWords('social') ? <PostScreenHere /> : null;
+}
+
+function PostScreenHere() {
   const key = route.value.params.id;
   const x = /** @type {any} */ (useQuery('social.item', { key }).result.value);
   const [convo, setConvo] = useState(/** @type {{ posts: any[], editedAt: number | null, history: boolean } | null | undefined} */ (undefined));

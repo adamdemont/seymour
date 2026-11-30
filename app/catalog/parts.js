@@ -24,4 +24,7 @@ export const PARTS = /** @type {const} */ ({
   brief: 'frame.brief.',
   rows: 'frame.rows.',
   menus: 'frame.menu.',
+  services: 'frame.services.',
+  source: 'frame.source.',
+  social: 'frame.social.',
 });

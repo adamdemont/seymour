@@ -226,7 +226,7 @@ export function PodcastsScreen() {
   // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
   const sub = totals?.items ? [t('frame.podcasts.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), left ? t(more ? 'frame.podcasts.toListenSome' : 'frame.podcasts.toListen', { time: lengthWords(left), n: rows.length }) : '', totals.inProgress ? t('frame.podcasts.inProgress', { n: totals.inProgress }) : ''].filter(Boolean).join(' · ') : '';
   return (
-    <div class="fr-screen">
+    <div class={`fr-screen${totals?.items === 0 ? ' is-blank' : ''}`}>
       <PodcastStats />
       <ScreenHead title={titleWith('podcasts', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}

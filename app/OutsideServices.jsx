@@ -5,6 +5,7 @@
 import { t } from '@core/catalog.js';
 import { href } from './router.js';
 import { pref } from './prefs.js';
+import { useWords } from './words.js';
 
 /** Each service: its words' key, and the setting that turns it on, if one does. */
 const SERVICES = /** @type {{ id: string, setting?: string, where?: string }[]} */ ([
@@ -30,7 +31,12 @@ function stateOf(key) {
   return t(v === true ? 'frame.services.on' : 'frame.services.off');
 }
 
+/** What else Seymour reaches, once its words are in (app/catalog/en-services.js). */
 export function OutsideServices() {
+  return useWords('services') ? <OutsideServicesHere /> : null;
+}
+
+function OutsideServicesHere() {
   return (
     <section class="fr-setcard" aria-labelledby="fr-services-title">
       <h2 class="fr-setcard__title" id="fr-services-title">{t('frame.services.title')}</h2>

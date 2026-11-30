@@ -269,7 +269,7 @@ export function VideosScreen() {
   // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
   const sub = totals?.items ? [t('frame.videos.sub', { n: shown, of: totals.items }), left ? t(more ? 'frame.videos.toWatchSome' : 'frame.videos.toWatch', { time: clock(left), n: rows.length }) : '', !shorts && totals.shorts ? t('frame.videos.shortsHidden', { n: totals.shorts }) : ''].filter(Boolean).join(' · ') : '';
   return (
-    <div class="fr-screen fr-videos">
+    <div class={`fr-screen fr-videos${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ScreenHead title={titleWith('videos', cat.name)} sub={sub} actions={<>
         {/* Sort the new ones (Pile.jsx), whenever there's something new. */}
         <HeadMore>
