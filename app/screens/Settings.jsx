@@ -40,6 +40,31 @@ const label = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.label`)
 const help = (/** @type {SettingDef} */ d) => t(`frame.setting.${d.key}.help`);
 const optionWords = (/** @type {SettingDef} */ d, /** @type {any} */ o) => t(`${d.words ?? `frame.setting.${d.key}`}.${o}`);
 
+/** Each group's icon in the list on a computer, drawn here so the first download doesn't carry them. */
+/** @type {Record<string, import('preact').JSX.Element>} */
+const GROUP_ICONS = {
+  general: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
+  appearance: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></>,
+  reading: <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />,
+  playback: <><circle cx="12" cy="12" r="9" /><path d="M10 8l6 4-6 4z" /></>,
+  sections: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>,
+  notifications: <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" />,
+  connections: <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />,
+  sync: <path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M3 21v-5h5" />,
+  storage: <><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></>,
+  io: <path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />,
+  privacy: <><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>,
+  keyboard: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 15h8" /></>,
+  accessibility: <><circle cx="12" cy="4.5" r="1.5" /><path d="M5 8l7 1.5L19 8M12 9.5V15M9 21l3-6 3 6" /></>,
+  advanced: <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" />,
+  about: <><circle cx="12" cy="12" r="9" /><path d="M12 16v-4M12 8h.01" /></>,
+};
+
+/** @param {{ g: string }} props */
+function GroupIcon({ g }) {
+  return <svg class="fr-icon fr-snav__gicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{GROUP_ICONS[g] ?? null}</svg>;
+}
+
 /**
  * Listen's voice (round 19): the browser's own voices, those for this language first, and
  * Hear it, which says a sentence in the voice and speed chosen.
@@ -282,7 +307,7 @@ function SettingsScreenHere() {
         <nav class="fr-snav" aria-label={t('frame.settings.groups')}>
           {GROUPS.map((g) => (
             <a key={g} class="fr-snav__item" href={href(`/settings/${g}`)} aria-current={!needle && !onlyChanged && g === group ? 'page' : undefined}
-              onClick={() => { setQ(''); setOnlyChanged(false); }}>{t(`frame.settings.group.${g}`)}</a>
+              onClick={() => { setQ(''); setOnlyChanged(false); }}><GroupIcon g={g} />{t(`frame.settings.group.${g}`)}</a>
           ))}
           <div class="fr-rule" role="presentation" />
           {link('/following', 'eye', t('frame.screen.following'))}
