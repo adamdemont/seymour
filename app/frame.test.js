@@ -6262,10 +6262,11 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('a', { hasText: 'Go to Home' }).click();
   await page.waitForFunction(() => location.pathname === '/home');
-  // Events' Week and Month: two different pictures.
+  // Events' Week and Month: two different pictures. (Events here has nothing yet, so its views
+  // are put away once it knows that: the pictures are read whether they show or not.)
   await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
-  await page.waitForSelector('[role="radio"][aria-label="Week"]');
+  await page.waitForSelector('[role="radio"][aria-label="Week"]', { state: 'attached' });
   assert.notEqual(await icon('Week'), await icon('Month'));
   // Search says what the keys do with a keyboard, not on a touch screen.
   await page.evaluate(() => { history.pushState(null, '', '/search'); dispatchEvent(new PopStateEvent('popstate')); });
