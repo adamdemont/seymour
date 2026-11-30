@@ -969,7 +969,14 @@ function CarControls({ queue }) {
   if (!p) {
     return queue.length
       ? <button type="button" class="fr-car__big" onClick={() => play(queue[0].key)}><Icon name="play" /><span>{t('frame.home.car.playNext', { title: queue[0].title })}</span></button>
-      : <p class="fr-wempty">{t('frame.home.upnext.empty')}</p>;
+      : (
+        <>
+          <p class="fr-wempty">{t('frame.home.upnext.empty')}</p>
+          {/* Big, easy targets to go and find something, as everything else in car mode is. */}
+          <a class="fr-car__big" href={href('/podcasts')}><Icon name="podcasts" /><span>{t('frame.section.podcasts')}</span></a>
+          <a class="fr-car__big" href={href('/videos')}><Icon name="videos" /><span>{t('frame.section.videos')}</span></a>
+        </>
+      );
   }
   const left = Math.max(0, (length.value || 0) - (time.value || 0));
   const back = Number(pref('playback.back'));

@@ -29,6 +29,10 @@ done, then here.
   in a message shows a card with its name and mark.
 - A return visit asks for less: Seymour's files are kept until a new version replaces them.
 - A task's date and time take the width they need.
+- **An address that leads nowhere** offers Search as well as Home.
+- Empty Notes, People and Car mode say what they're for with a way on: Notes and Car mode
+  go straight to Articles, Podcasts or Videos, and People doesn't repeat itself while it's
+  asking about a name. An empty category or Unfiled drops its row of zeros.
 
 ## A lighter start (November 30, 2026)
 

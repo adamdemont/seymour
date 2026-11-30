@@ -5802,6 +5802,9 @@ test('Notes: every moment in one list, searched and narrowed by section and kind
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   await page.waitForSelector('.fr-empty:has-text("No notes yet")');
+  // With nothing yet, no count, Export or filters: just the way to the places notes come from.
+  assert.equal(await page.locator('.fr-notes__filters, .fr-head button:has-text("Export as Markdown"), .fr-head__sub').count(), 0);
+  assert.deepEqual(await page.locator('.fr-empty__actions a').allInnerTexts(), ['Articles', 'Podcasts', 'Videos']);
   const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Night Sky', address: `${served.origin}/__night.rss`, format: 'RSS', now: NOW });
   const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'n1', title: 'Owls at dusk', publishedAt: NOW, details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 30 } }, NOW);
   const marks = [

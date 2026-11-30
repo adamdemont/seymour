@@ -46,7 +46,7 @@ export function TaxonomyScreen() {
   const more = rows.length === limit && limit < 1000;
   return (
     <div class="fr-screen fr-taxonomy">
-      <ScreenHead title={title} sub={gone ? undefined : t('frame.taxonomy.sub', { n: total, unread })}
+      <ScreenHead title={title} sub={gone || !total ? undefined : t('frame.taxonomy.sub', { n: total, unread })}
         actions={kind !== 'unfiled' && !gone ? (
           // The same menu as the panel's (round 18): rename, a new subcategory, mark read, move to the Trash.
           <button type="button" class="fr-btn" {...menuOf({ kind: /** @type {'category' | 'tag'} */ (kind), key })} aria-haspopup="menu"
