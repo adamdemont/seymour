@@ -5639,8 +5639,11 @@ test('Favorites and Done: a section opened from Saved at its Favorites, Show don
   await page.locator('[role="status"] button', { hasText: 'Done' }).click();
   await until(page, async (k) => Boolean((await /** @type {any} */ (window).seymour.library.query('items.favoriteState', { key: k }))?.doneAt), seed.keys.a2);
   // The other sections open at their Favorites from Saved too.
+  // A section with nothing in it yet shows its start instead of filters for nothing.
   for (const [path, label] of [['/podcasts', 'Favorites'], ['/videos', 'Favorites'], ['/events', 'Favorites'], ['/forums', 'Favorites'], ['/social', 'Favorites']]) {
     await go(`${path}?favorites=1`);
+    const blank = await page.evaluate((p) => /** @type {any} */ (window).seymour.library.query(`${p.slice(1)}.totals`, { now: Date.now() }).then((/** @type {any} */ r) => r?.items === 0), path);
+    if (blank) { await page.waitForSelector('.fr-screen.is-blank .fr-empty'); continue; }
     await page.waitForSelector(`.fr-chip[aria-pressed="true"]:has-text("${label}")`);
     await page.waitForSelector('.fr-chip:has-text("Show done")');
   }

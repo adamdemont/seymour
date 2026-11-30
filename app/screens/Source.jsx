@@ -4,6 +4,7 @@
 // rules (mark read on arrival; words that fold its posts to one line). Mark all as read,
 // Pause, Mute and Unfollow (with Undo). Its latest items at the foot.
 
+import { useWords } from '../words.js';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { suggestCategory } from '@core/category-suggest.js';
@@ -101,7 +102,12 @@ const HAS_DEFAULT = new Set(['notify', 'queue']);
 /** The setting that queues a section's new arrivals: the sections that have the rule. @type {Record<string, string>} */
 const QUEUE_DEFAULT = { podcasts: 'podcasts.autoQueue', videos: 'videos.autoQueue' };
 
+/** A source's page, once its words are in (app/catalog/en-source.js). */
 export function SourceScreen() {
+  return useWords('source') ? <SourceScreenHere /> : null;
+}
+
+function SourceScreenHere() {
   const key = route.value.params.id;
   const section = route.value.path.split('/')[1];
   const now = Math.floor(Date.now() / 60_000) * 60_000;

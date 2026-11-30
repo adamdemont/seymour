@@ -483,7 +483,7 @@ export function ArticlesScreen() {
   // Nothing in the section yet: its empty screen says so, without "0 of 0" above it.
   const sub = totals?.items ? [t('frame.articles.sub', { n: countWords(shown, LIST_CAP), of: totals.items }), readingWords].filter(Boolean).join(' · ') : '';
   return (
-    <div class="fr-screen">
+    <div class={`fr-screen${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ArticleStats />
       <ScreenHead
         title={titleWith('articles', cat.name)}

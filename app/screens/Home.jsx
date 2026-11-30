@@ -344,7 +344,7 @@ function Counts() {
   return (
     <div class="fr-tiles">
       {[...(isOn('tasks') ? ['tasks'] : []), ...myContent()].map((id) => (
-        <a key={id} class="fr-tile" href={href(`/${id}`)}>
+        <a key={id} class={`fr-tile ${(counts[id] ?? 0) === 0 ? 'is-zero' : ''}`} href={href(`/${id}`)}>
           <span class="fr-tile__name"><Icon name={id} />{t(`frame.section.${id}`)}</span>
           <span class="fr-tile__big fr-num">{counts[id] ?? 0}</span>
           <span class="fr-tile__sub">{t(`frame.count.${id}`)}</span>

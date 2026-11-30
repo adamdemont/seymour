@@ -320,7 +320,7 @@ export function ForumsScreen() {
   );
   const add = () => { addOpen.value = { section: 'forums' }; };
   return (
-    <div class="fr-screen fr-forums">
+    <div class={`fr-screen fr-forums${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ScreenHead title={titleWith('forums', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'forums'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}

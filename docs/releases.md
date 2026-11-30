@@ -4,6 +4,19 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A lighter start (November 30, 2026)
+
+- **A section you haven't started** shows what it's for and how to add to it, without a search box,
+  views and filters for nothing yet.
+- Search results line their section's icon up with the words beside it.
+- Seymour's first download is about 3.6 KB smaller: the words for Social, a source's page
+  and Settings' list of outside services now come with those screens.
+- **A first visit opens sooner on a slow connection**: the library downloads first, and the
+  other screens and the offline copy wait until it's open (about 1.5 seconds sooner on a
+  slow 4G phone, measured).
+- Home's section counts show a zero quietly, and a project's empty progress bar is easier
+  to see.
+
 ## Marks and polish (November 29, 2026)
 
 - **Where things come from, at a glance**: YouTube, Mastodon, Bluesky, Reddit, Hacker News

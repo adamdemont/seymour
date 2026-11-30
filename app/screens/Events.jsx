@@ -275,7 +275,7 @@ export function EventsScreen() {
   );
   const add = () => { addOpen.value = { section: 'events' }; };
   return (
-    <div class="fr-screen fr-events">
+    <div class={`fr-screen fr-events${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ScreenHead title={titleWith('events', cat.name)} sub={sub} actions={<>
         <button type="button" class="fr-btn" aria-pressed={freeOpen.value} onClick={() => { freeOpen.value = !freeOpen.value; }}>{t('frame.events.free')}</button>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={add}><Icon name="plus" />{t('frame.add.title')}</button>

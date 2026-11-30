@@ -36,12 +36,12 @@ import { locked } from './lock.js';
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
 const TrashScreen = lazyScreen(() => import('./screens/Trash.jsx').then((m) => m.TrashScreen));
-const SettingsScreen = lazyScreen(() => import('./screens/Settings.jsx').then((m) => m.SettingsScreen), ['settings', 'imports', 'takeout', 'switching']);
+const SettingsScreen = lazyScreen(() => import('./screens/Settings.jsx').then((m) => m.SettingsScreen), ['settings', 'imports', 'takeout', 'switching', 'services']);
 const ConnectDoneScreen = lazyScreen(() => import('./SyncSettings.jsx').then((m) => m.ConnectDoneScreen));
 const BringScreen = lazyScreen(() => import('./screens/Bring.jsx').then((m) => m.BringScreen), ['imports', 'switching']);
 const ArticlesScreen = lazyScreen(() => import('./screens/Articles.jsx').then((m) => m.ArticlesScreen));
 const ReaderScreen = lazyScreen(() => import('./screens/Reader.jsx').then((m) => m.ReaderScreen));
-const SourceScreen = lazyScreen(() => import('./screens/Source.jsx').then((m) => m.SourceScreen));
+const SourceScreen = lazyScreen(() => import('./screens/Source.jsx').then((m) => m.SourceScreen), ['source']);
 const PodcastsScreen = lazyScreen(() => import('./screens/Podcasts.jsx').then((m) => m.PodcastsScreen));
 const EpisodeScreen = lazyScreen(() => import('./screens/Podcasts.jsx').then((m) => m.EpisodeScreen));
 const PlayerScreen = lazyScreen(() => import('./screens/Player.jsx').then((m) => m.PlayerScreen));
@@ -51,7 +51,7 @@ const EventsScreen = lazyScreen(() => import('./screens/Events.jsx').then((m) =>
 const EventScreen = lazyScreen(() => import('./screens/Event.jsx').then((m) => m.EventScreen));
 const ForumsScreen = lazyScreen(() => import('./screens/Forums.jsx').then((m) => m.ForumsScreen));
 const ThreadScreen = lazyScreen(() => import('./screens/Thread.jsx').then((m) => m.ThreadScreen));
-const PostScreen = lazyScreen(() => import('./screens/Post.jsx').then((m) => m.PostScreen));
+const PostScreen = lazyScreen(() => import('./screens/Post.jsx').then((m) => m.PostScreen), ['social']);
 const TasksScreen = lazyScreen(() => import('./screens/Tasks.jsx').then((m) => m.TasksScreen), ['imports', 'switching']);
 const TaskScreen = lazyScreen(() => import('./screens/Task.jsx').then((m) => m.TaskScreen));
 const ProjectsScreen = lazyScreen(() => import('./screens/Projects.jsx').then((m) => m.ProjectsScreen));
@@ -73,7 +73,7 @@ const PersonScreen = lazyScreen(() => import('./screens/People.jsx').then((m) =>
 const ContextPanel = lazyScreen(() => import('./Context.jsx').then((m) => m.ContextPanel));
 const SearchScreen = lazyScreen(() => import('./screens/Search.jsx').then((m) => m.SearchScreen));
 const ProjectScreen = lazyScreen(() => import('./screens/Project.jsx').then((m) => m.ProjectScreen));
-const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen));
+const SocialScreen = lazyScreen(() => import('./screens/Social.jsx').then((m) => m.SocialScreen), ['social']);
 const TaxonomyScreen = lazyScreen(() => import('./screens/Taxonomy.jsx').then((m) => m.TaxonomyScreen));
 
 /** The name of the screen showing, for the phone's header and the page's title. */

@@ -4,6 +4,7 @@
 // account, or by conversation. Content warnings stay closed until tapped; a daily cap per
 // account folds the rest into one line; muted words and hashtags fold posts as in Articles.
 
+import { useWords } from '../words.js';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, countWords } from '@core/catalog.js';
@@ -465,7 +466,12 @@ function viewNow() {
   return narrow?.matches ? 'timeline' : 'table';
 }
 
+/** Social, once its words are in (app/catalog/en-social.js). */
 export function SocialScreen() {
+  return useWords('social') ? <SocialScreenHere /> : null;
+}
+
+function SocialScreenHere() {
   useFromSaved(setFilters, { unread: false });
   useSourceLink('social', (source) => setFilters({ ...START, unread: false, source }));
   const now = Math.floor(Date.now() / 60_000) * 60_000;
@@ -520,7 +526,7 @@ export function SocialScreen() {
   );
   const add = () => { addOpen.value = { section: 'social' }; };
   return (
-    <div class="fr-screen fr-social">
+    <div class={`fr-screen fr-social${totals?.items === 0 ? ' is-blank' : ''}`}>
       <ScreenHead title={titleWith('social', cat.name)} sub={sub} actions={<>
         {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'social'; }}>{t('frame.pileOpen')}</button>}
         {Boolean(totals?.unread) && <button type="button" class="fr-btn" onClick={() => markAllRead(f.source || null, cat.key)}>{t('frame.forums.markAll')}</button>}
