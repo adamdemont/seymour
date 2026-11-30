@@ -8,11 +8,17 @@ done, then here.
 
 - **An item's page on a phone** keeps its main actions in one row (Play, Add to Up next,
   Favorite; Follow; Complete) and puts the rest behind More: a forum thread, a podcast
-  episode, a video, a task and a source's page.
+  episode, a video, an event, a task and a source's page.
 - **A project's page leads with its tasks**, then its notes, then its details, so what you
   came for is at the top.
 - **Events another device added** show on Events as soon as they sync, instead of after
   Seymour next starts.
+- **What you type stays put**: on a task, project or source page, a note saving as you
+  moved on could put back the old title you were typing over. Not anymore.
+- **People's "Same person?"** reads properly on a phone, with its answers under the question.
+- Events' agenda on a phone lines each time up over its title, and an event's page keeps
+  its main actions in one row.
+- Home on a computer, and Welcome on a phone, no longer jump as they open.
 - Movies and shows, with nothing in it yet, offers one way to add, without a row of zeros.
 - A task's date and time take the width they need.
 
