@@ -11,6 +11,11 @@ done, then here.
 - Search results line their section's icon up with the words beside it.
 - Seymour's first download is about 3.6 KB smaller: the words for Social, a source's page
   and Settings' list of outside services now come with those screens.
+- **A first visit opens sooner on a slow connection**: the library downloads first, and the
+  other screens and the offline copy wait until it's open (about 1.5 seconds sooner on a
+  slow 4G phone, measured).
+- Home's section counts show a zero quietly, and a project's empty progress bar is easier
+  to see.
 
 ## Marks and polish (November 29, 2026)
 
