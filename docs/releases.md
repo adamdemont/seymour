@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Tidier pages on a phone (November 30, 2026)
+
+- **An item's page on a phone** keeps its main actions in one row (Play, Add to Up next,
+  Favorite; Follow; Complete) and puts the rest behind More: a forum thread, a podcast
+  episode, a video, a task and a source's page.
+- **A project's page leads with its tasks**, then its notes, then its details, so what you
+  came for is at the top.
+- **Events another device added** show on Events as soon as they sync, instead of after
+  Seymour next starts.
+- Movies and shows, with nothing in it yet, offers one way to add, without a row of zeros.
+- A task's date and time take the width they need.
+
 ## A lighter start (November 30, 2026)
 
 - **A section you haven't started** shows what it's for and how to add to it, without a search box,
