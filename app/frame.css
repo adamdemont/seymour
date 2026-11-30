@@ -1392,6 +1392,9 @@ img.is-broken { visibility: hidden; }
 @media (max-width: 599px) {
   .fr-task-new .fr-addform > .fr-icon { display: none; }
   .fr-task-new .fr-addform > .fr-input { flex-basis: 100%; }
+  /* Its Add and Details come up once there's something to add, not as two greyed buttons. */
+  .fr-task-new:has(.fr-addform > .fr-input:placeholder-shown) .fr-addform > .fr-btn { display: none; }
+  .fr-task-new:has(.fr-addform > .fr-input:placeholder-shown) .fr-task-new__found { min-height: 0; }
 }
 
 /* Clear the pile (round 12; app/Pile.jsx): one card at a time. */
