@@ -604,7 +604,8 @@ button.fr-link { min-height: 24px; }
 .fr-agenda__head { display: flex; gap: var(--space-2); align-items: baseline; margin: 0 0 var(--space-1); }
 .fr-event { align-items: baseline; gap: var(--space-3); }
 .fr-event__time { flex: 0 0 9.5em; color: var(--ink-2); font-size: 0.88rem; }
-@media (max-width: 599px) { .fr-event { flex-wrap: wrap; } .fr-event__time { flex-basis: 100%; } }
+/* On a phone the time sits over the title, lined up with it, not off at the right. */
+@media (max-width: 599px) { .fr-event { flex-wrap: wrap; row-gap: 2px; } .fr-event__time { flex-basis: 100%; text-align: start; } }
 .fr-events-table td { vertical-align: top; }
 .fr-event-page__head { align-items: center; gap: var(--space-4); justify-content: flex-start; }
 .fr-event-page__title h1 { margin: 0; }
