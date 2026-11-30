@@ -303,6 +303,8 @@ button.fr-link { min-height: 24px; }
 .fr-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; color: inherit; }
 .fr-sort .fr-icon { width: 14px; height: 14px; }
 .fr-seg .fr-icon { width: 18px; height: 18px; }
+/* A choice in a card keeps its own width (an event's Going, Maybe, Not going stretched across the page). */
+.fr-setcard > .fr-seg { align-self: flex-start; }
 .fr-table th[aria-sort] { color: var(--ink); }
 .fr-art-table .fr-art__title { max-width: 520px; }
 .fr-art-table .fr-art__title a, .fr-art-rows .fr-rows__title a { overflow-wrap: anywhere; }
