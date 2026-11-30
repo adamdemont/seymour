@@ -2690,6 +2690,8 @@ test('How Seymour looks: Paper and Sepia, a larger text size, more contrast, les
   const root = (/** @type {string} */ name) => page.evaluate((n) => document.documentElement.dataset[n] ?? null, name);
   await page.selectOption('#setting-appearance-theme', 'sepia');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
+  // The phone's bar above the page takes the theme's background.
+  assert.equal(await page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')), await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()));
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(230, 220, 200)');
   await page.selectOption('#setting-appearance-theme', 'paper');
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'paper');

@@ -16,6 +16,11 @@ export function applyLooks() {
   const root = document.documentElement;
   const chosen = pref('appearance.theme');
   root.dataset.theme = THEMES[chosen] ?? (dark.matches ? 'midnight' : 'daylight');
+  // The phone's own bar above the page takes the theme's background, so it runs into the header
+  // (it stayed Midnight's navy on the light themes).
+  const bar = document.querySelector('meta[name="theme-color"]');
+  const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+  if (bar && canvas) bar.setAttribute('content', canvas);
   root.style.fontSize = SIZES[pref('appearance.textSize')] ?? '';
   const contrast = pref('access.contrast') === 'more' || moreContrast.matches;
   if (contrast) root.dataset.contrast = 'more'; else delete root.dataset.contrast;
