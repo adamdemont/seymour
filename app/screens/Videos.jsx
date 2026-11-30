@@ -397,10 +397,13 @@ export function VideoScreen() {
         {from != null && <button type="button" class="fr-btn fr-btn--primary" onClick={() => videoSeek(from)}><Icon name="play" />{t('frame.notes.playFrom', { time: clock(from) })}</button>}
         <button type="button" class="fr-btn" aria-pressed={!!v.queued} onClick={() => (v.queued ? dequeue(v.key) : enqueue(v.key))}>{v.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
         <FavoriteBar x={v} />
+        {/* On a phone, the rest sit behind More, so the video's details start higher up the screen. */}
+        <HeadMore>
         <AddTaskButton item={{ key: v.key, title: v.title, section: 'videos', seconds: v.videoDuration ?? null }} />
         <WriteAboutButton item={{ key: v.key, title: v.title }} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(v.key, v.readAt ? null : Date.now()))}>{v.readAt ? t('frame.videos.markUnwatched') : t('frame.videos.markWatched')}</button>
         <a class="fr-btn fr-btn--quiet" href={platformUrl(v)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.videos.openOn', { platform: v.platform ?? '' })}</a>
+        </HeadMore>
         {nextKey && <a class="fr-btn fr-btn--quiet" href={href(videoPath(nextKey))}>{t('frame.videos.next')}<Icon name="next" /></a>}
       </div>
       {upcoming && (
