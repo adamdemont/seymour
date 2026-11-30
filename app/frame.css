@@ -239,7 +239,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-storage__bar.is-full span { background: var(--danger); }
 .fr-setcard > .fr-setrow__help + .fr-setrow__help { margin-top: 6px; }
 .fr-setrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
-.fr-setrow:last-child { border-bottom: 0; }
+.fr-setrow:last-child, .fr-setrow:has(+ dialog:last-child) { border-bottom: 0; } /* a sheet after the last row is out of sight */
 .fr-setrow__text { flex: 1 1 260px; min-width: 0; }
 .fr-setrow__label { font-weight: 600; margin-right: 8px; }
 .fr-setrow__help { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
