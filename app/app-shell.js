@@ -45,8 +45,14 @@ export async function keepStorage() {
 /** @type {ServiceWorker | null} */ let waiting = null;
 let asked = false;
 
-/** Starts the worker, and watches the connection and for new versions. */
-export function startAppShell() {
+/**
+ * Starts the worker, and watches the connection and for new versions. On a first visit the
+ * worker waits until the library is open: installing it fetches every one of the app's
+ * files, which on a slow connection would share the line with the library's own download
+ * (speed pass, November 30).
+ * @param {Promise<unknown>} [libraryOpen]
+ */
+export function startAppShell(libraryOpen = Promise.resolve()) {
   checkStorage();
   setInterval(checkStorage, HOUR);
   addEventListener('online', () => { online.value = true; });
@@ -60,7 +66,7 @@ export function startAppShell() {
     if (asked) location.reload();
     else if (had) updateReady.value = true;
   });
-  sw.register(scriptURL('/sw.js')).then((reg) => {
+  const register = () => sw.register(scriptURL('/sw.js')).then((reg) => {
     if (!reg) return; // a test browser that blocks workers answers with nothing
     /** @param {ServiceWorker | null} w */
     const watch = (w) => {
@@ -78,6 +84,8 @@ export function startAppShell() {
     setInterval(look, HOUR);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
   }).catch((e) => console.warn('The service worker', e));
+  if (had) register();
+  else libraryOpen.then(register, register);
 }
 
 /** Reload into the new version. */

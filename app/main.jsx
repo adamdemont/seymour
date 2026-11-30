@@ -53,7 +53,12 @@ startTrashEmptying();
 startRequestsLog();
 startTagClearing();
 startKeeping();
-preloadScreens();
+// Once the library is open: what can wait for it (the other screens, the offline copy).
+const libraryOpen = new Promise((done) => {
+  const stop = effect(() => { if (library.state.value?.open) { done(undefined); queueMicrotask(() => stop()); } });
+  setTimeout(done, 30000); // a library that never opens still gets its screens
+});
+preloadScreens(libraryOpen);
 startChecking();
 startReminders();
 startNotify();
@@ -63,7 +68,7 @@ startKeys();
 startRows();
 startPanelMenu();
 startSince();
-startAppShell();
+startAppShell(libraryOpen);
 startSyncing();
 startDeviceCopy();
 startClearListening();

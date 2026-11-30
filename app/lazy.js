@@ -46,9 +46,16 @@ export function lazyScreen(load, words = []) {
   return Lazy;
 }
 
-/** Fetches every screen, and the catalog's parts, while the app is idle, a few seconds after it opens. */
-export function preloadScreens() {
+/**
+ * Fetches every screen, and the catalog's parts, while the app is idle, a few seconds after
+ * the library has opened: on a first visit over a slow connection, fetching them sooner
+ * shares the line with the library's own download and holds back the first screen's
+ * contents by seconds (speed pass, November 30).
+ * @param {Promise<unknown>} [ready] settles once the library is open
+ */
+export function preloadScreens(ready = Promise.resolve()) {
   const go = () => { for (const get of all) get().catch(() => {}); preloadWords(); };
   const idle = /** @type {any} */ (globalThis).requestIdleCallback;
-  setTimeout(() => (idle ? idle(go) : go()), 4000);
+  const later = () => setTimeout(() => (idle ? idle(go) : go()), 2000);
+  ready.then(later, later);
 }
