@@ -37,6 +37,9 @@ done, then here.
   and one that's gone quiet says nothing new in eight weeks.
 - **Switching from another app** on Bring your stuff looks like the button it is, and an
   all-quiet Needs attention says so once.
+- **Following on a phone** folds its section, health and quick filters behind one Filters
+  button, as the sections do, so the list starts near the top. Settings' search box takes
+  the phone's full width.
 
 ## A lighter start (November 30, 2026)
 

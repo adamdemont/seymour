@@ -13,6 +13,7 @@ import { ScreenHead, Empty } from '../ui.jsx';
 import { pref, setPref } from '../prefs.js';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
+import { Filters } from '../Filters.jsx';
 import * as store from '@db/v2/store.js';
 
 const DAY = 86_400_000;
@@ -119,6 +120,8 @@ export function FollowingScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.following.search')} aria-label={t('frame.following.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
+        {/* On a phone these fold behind one Filters button, as in every section. */}
+        <Filters id="fr-following-filters" on={[section, health, quick].filter(Boolean).length}>
         <select class="fr-select" value={section} aria-label={t('frame.following.section')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
           <option value="">{t('frame.following.everySection')}</option>
           {CONTENT.map((id) => <option key={id} value={id}>{t(`frame.section.${id}`)}</option>)}
@@ -130,6 +133,7 @@ export function FollowingScreen() {
         {quickChip('quiet')}
         {quickChip('never')}
         {quickChip('broken')}
+        </Filters>
       </div>
       {chosen.length > 0 && (
         <div class="fr-toolbar fr-picked" role="group" aria-label={t('frame.following.picked', { n: chosen.length })}>
