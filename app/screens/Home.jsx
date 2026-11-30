@@ -745,7 +745,7 @@ function Widget({ w, list, count, lastLooked, name, index, phone }) {
       <header class="fr-widget__head">
         <h2 id={`fr-w-${w.id}`}><a href={href(widgetPath(w))}>{name}</a></h2>
         {count ? <span class="fr-count fr-num" aria-label={t('frame.home.countOf', { n: count })}>{count}</span> : null}
-        {phone && <button type="button" class="fr-iconbtn" aria-expanded={!folded} aria-label={folded ? t('frame.home.unfold', { name }) : t('frame.home.fold', { name })} onClick={fold}><Icon name={folded ? 'expand' : 'collapse'} /></button>}
+        {phone && <button type="button" class="fr-iconbtn" aria-expanded={!folded} aria-label={folded ? t('frame.home.unfold', { name }) : t('frame.home.fold', { name })} onClick={fold}><Icon name="chev" class={`fr-foldchev${folded ? '' : ' is-open'}`} /></button>}
         <details class="fr-menu" ref={menu}>
           <summary class="fr-iconbtn" aria-label={t('frame.home.menu', { name })}><Icon name="more" /></summary>
           <div class="fr-menu__body" role="group" aria-label={t('frame.home.menu', { name })}>

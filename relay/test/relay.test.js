@@ -395,3 +395,13 @@ test('an app page is HTTPS-only over https, and never over plain http (a local s
   const local = await worker.fetch(new Request('http://localhost:8787/settings'), { ...env, ...page }, {});
   assert.equal(local.headers.get('strict-transport-security'), null);
 });
+
+test('the build\'s hashed files are kept a year; the page and anything else are checked each time', async () => {
+  const files = { ASSETS: { fetch: async (/** @type {Request} */ r) => (new URL(r.url).pathname === '/missing.js' ? new Response('', { status: 404 }) : new Response('x', { headers: { 'content-type': 'text/javascript' } })) } };
+  const get = async (/** @type {string} */ p) => (await worker.fetch(new Request(`${O}${p}`), { ...env, ...files }, {})).headers.get('cache-control');
+  assert.equal(await get('/assets/index-Bj8b-EFy.js'), 'public, max-age=31536000, immutable');
+  assert.equal(await get('/assets/sqlite3-k2cTanUO.wasm'), 'public, max-age=31536000, immutable');
+  assert.match(await get('/') ?? '', /max-age=0/);
+  assert.match(await get('/manifest.webmanifest') ?? '', /max-age=0/);
+  assert.match(await get('/assets/plain.js') ?? '', /max-age=0/, 'a name without a hash is checked');
+});
