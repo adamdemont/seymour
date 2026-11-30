@@ -29,6 +29,7 @@ const PATHS = {
   warn: <path d="M12 3l10 18H2zM12 10v4M12 17.5v.5" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   devices: <><rect x="2" y="4" width="13" height="10" rx="1.5" /><path d="M6 18h5M8.5 14v4" /><rect x="16" y="8" width="6" height="12" rx="1.5" /><path d="M18.5 17.5h1" /></>,
+  swap: <path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />,
   translate: <><path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c-.5 3.5-3 7-6.5 8.5" /><path d="M13 21l4-9 4 9M14.5 18h5" /></>,
   eye: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></>,
   people: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6" /></>,

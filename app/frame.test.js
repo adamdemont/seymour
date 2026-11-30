@@ -1377,7 +1377,7 @@ test('Changed on two devices: Needs attention shows both versions; Compare marks
   await page.goto(served.origin + '/settings/sync', { waitUntil: 'networkidle' });
   await page.getByLabel('Tell me when two devices change the same thing').uncheck();
   await page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
-  await page.waitForSelector('.fr-head__sub');
+  await page.waitForSelector('.fr-head__sub, .fr-empty');
   assert.equal(await page.locator('.fr-clashrow').count(), 0);
   await page.goto(served.origin + '/settings/sync', { waitUntil: 'networkidle' });
   await page.getByLabel('Tell me when two devices change the same thing').check();
@@ -6230,7 +6230,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(sky.key)}`);
   await page.waitForSelector('.fr-source .fr-head__sub');
   const sub = await page.locator('.fr-source .fr-head__sub').innerText();
-  assert.match(sub, /episodes? a week/);
+  assert.match(sub, /about 1 episode a month/, 'under one a week reads by the month');
   assert.match(sub, /1 unplayed of 2/);
   assert.equal(await page.locator('.fr-source .fr-head .fr-btn', { hasText: 'Mark all played' }).count(), 1);
   // Show all its episodes: only Night Sky's, the played one too.
@@ -9108,7 +9108,7 @@ test('Changed on two devices, for real (checkpoint 14): a task renamed on the ph
   await synced(computer.page);
   await until(computer.page, (k) => /** @type {any} */ (window).seymour.library.query('tasks.item', { key: k }).then((/** @type {any} */ r) => r?.title === 'Weekly review and planning'), task.key);
   await computer.page.goto(served.origin + '/needs-attention', { waitUntil: 'networkidle' });
-  await computer.page.waitForSelector('.fr-head__sub');
+  await computer.page.waitForSelector('.fr-head__sub, .fr-empty');
   assert.equal(await computer.page.locator('.fr-clashrow').count(), 0);
   assert.deepEqual(computer.errors, []);
   await computer.context.close();

@@ -195,7 +195,10 @@ function SourceScreenHere() {
   const sub = [
     t(`frame.following.h.${health}`),
     s.lastSuccessAt ? t('frame.source.checked', { when: when(s.lastSuccessAt, now) }) : null,
-    t(`frame.source.perWeek.${section}`, { n: perWeek }),
+    // Under one a week reads better by the month ("about 1 post a month", not "0.3 a week").
+    perWeek >= 1 ? t(`frame.source.perWeek.${section}`, { n: perWeek })
+      : s.lastEightWeeks ? t(`frame.source.perMonth.${section}`, { n: Math.max(1, Math.round((s.lastEightWeeks * 30.4) / 56)) })
+      : t('frame.source.quietEight'),
     schedule,
     t(section === 'podcasts' ? 'frame.source.unplayedOf' : section === 'videos' ? 'frame.source.unwatchedOf' : 'frame.source.unreadOf', { n: s.unread, of: s.items }),
   ].filter(Boolean).join(' · ');

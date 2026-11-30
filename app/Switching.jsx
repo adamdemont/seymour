@@ -20,7 +20,7 @@ export function SwitchingButton() {
 
 /** Opens the sheet. */
 function SwitchingButtonHere() {
-  return <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { switching.value = 'list'; }}>{t('frame.sw.open')}</button>;
+  return <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { switching.value = 'list'; }}><Icon name="swap" />{t('frame.sw.open')}</button>;
 }
 
 /** Drawn once its words are in (app/words.js). */

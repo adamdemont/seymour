@@ -53,7 +53,7 @@ export function NeedsAttentionScreen() {
   const provider = s.folder?.provider ?? '';
   return (
     <div class="fr-screen">
-      <ScreenHead title={t('frame.screen.needsAttention')} sub={count ? t('frame.attention.sub', { n: count }) : t('frame.attention.subNone')} />
+      <ScreenHead title={t('frame.screen.needsAttention')} sub={count ? t('frame.attention.sub', { n: count }) : undefined} />
       {clashes.length > 0 && (
         <section aria-labelledby="fr-clashes">
           <h2 class="fr-label" id="fr-clashes">{t('frame.clash.group')}</h2>
