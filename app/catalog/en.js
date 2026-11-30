@@ -326,7 +326,6 @@ export default {
   'frame.following.col.unread': 'Unread',
   'frame.following.never': 'Not yet',
   'frame.attention.sub': { one: '{n} thing to look at', other: '{n} things to look at' },
-  'frame.attention.subNone': 'Nothing needs you',
   'frame.attention.broken': '{name} can’t be read',
   'frame.attention.brokenText': 'The last tries to read it didn’t work. The site may have moved its feed.',
   'frame.attention.moved': '{name} moved its feed',
