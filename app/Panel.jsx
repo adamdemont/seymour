@@ -446,7 +446,7 @@ export function Panel() {
   return (
     <nav class="fr-panel" aria-label={t('frame.panel.label')}>
       <div class="fr-panel__top">
-        <a class="fr-brand" href={href('/home')}><Icon name="leaf" /><span>{t('frame.brand')}</span></a>
+        <a class="fr-brand" href={href('/home')}><img class="fr-brand__mark" src="/favicon.svg" alt="" width="28" height="28" /><span>{t('frame.brand')}</span></a>
         <button type="button" class="fr-iconbtn fr-wide-only" aria-label={collapsed ? t('frame.panel.expand') : t('frame.panel.collapse')} title={collapsed ? t('frame.panel.expand') : t('frame.panel.collapse')}
           onClick={() => setPref('panel.collapsed', !collapsed)}>
           <Icon name={collapsed ? 'expand' : 'collapse'} />

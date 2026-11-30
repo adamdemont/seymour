@@ -49,6 +49,8 @@ input { font: inherit; color: inherit; }
 .fr-panel__top { display: flex; align-items: center; gap: 8px; padding: 14px 12px 6px; }
 .fr-brand { display: flex; align-items: center; gap: 10px; font: 600 1.3rem/1 var(--font-display); padding: 2px 6px; flex: 1; min-width: 0; }
 .fr-brand .fr-icon { color: var(--accent-text); width: 24px; height: 24px; }
+/* Seymour's own mark (brand/README.md: the small one for 16 to 32 px), on its cream tile. */
+.fr-brand__mark { width: 28px; height: 28px; border-radius: 7px; flex: none; }
 .fr-tabs { display: flex; margin: 4px 12px 8px; border-bottom: 1px solid var(--rule); }
 .fr-tabs [role="tab"] { flex: 1; padding: 8px 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .fr-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-color: var(--accent-text); }
