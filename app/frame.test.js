@@ -8838,6 +8838,8 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
   await second.page.waitForSelector('dialog[open] li.is-done:has-text("Search is ready")', { timeout: 60_000 });
   await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await until(second.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+  // Its events have their dates on this device too, which never sync, so they're on Events.
+  await until(second.page, () => /** @type {any} */ (window).seymour.library.query('events.list', { limit: 50 }).then((/** @type {any[]} */ r) => r.some((x) => x.title === 'Star party')));
 
   // Disconnect on the second: it keeps what it has, and says so.
   await second.page.locator('button', { hasText: 'Disconnect…' }).click();
