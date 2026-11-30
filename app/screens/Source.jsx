@@ -4,6 +4,7 @@
 // rules (mark read on arrival; words that fold its posts to one line). Mark all as read,
 // Pause, Mute and Unfollow (with Undo). Its latest items at the foot.
 
+import { HeadMore } from '../HeadMore.jsx';
 import { useWords } from '../words.js';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
@@ -217,10 +218,12 @@ function SourceScreenHere() {
       <ClashNote table="Sources" rowKey={s.key} />
       <div class="fr-toolbar">
         <button type="button" class="fr-btn fr-btn--quiet" onClick={showAll}><Icon name={section} />{t(`frame.source.showAll.${section}`)}</button>
-        {s.website && <a class="fr-btn fr-btn--quiet" href={s.website} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.source.site')}</a>}
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Paused'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Paused' ? 'Following' : 'Paused'))}>{s.status === 'Paused' ? t('frame.following.resume') : t('frame.following.pause')}</button>
-        <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Muted'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Muted' ? 'Following' : 'Muted'))}>{s.status === 'Muted' ? t('frame.following.unmute') : t('frame.following.mute')}</button>
-        <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={unfollow}>{t('frame.following.unfollow')}</button>
+        <HeadMore>
+          {s.website && <a class="fr-btn fr-btn--quiet" href={s.website} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.source.site')}</a>}
+          <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Paused'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Paused' ? 'Following' : 'Paused'))}>{s.status === 'Paused' ? t('frame.following.resume') : t('frame.following.pause')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={s.status === 'Muted'} onClick={() => change(store.sourceStatus(s.key, s.status === 'Muted' ? 'Following' : 'Muted'))}>{s.status === 'Muted' ? t('frame.following.unmute') : t('frame.following.mute')}</button>
+          <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={unfollow}>{t('frame.following.unfollow')}</button>
+        </HeadMore>
       </div>
       {health === 'broken' && <p class="fr-reader__note">{t('frame.source.broken', { when: s.lastSuccessAt ? exact(s.lastSuccessAt) : t('frame.following.never') })}</p>}
       <section class="fr-setcard" aria-labelledby="src-settings">
