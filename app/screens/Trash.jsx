@@ -28,16 +28,17 @@ export function TrashScreen() {
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.screen.trash')}
-        sub={`${t('frame.trash.count', { n: rows.length })} · ${days ? t('frame.trash.after', { n: days }) : t('frame.trash.never')}`}
+        sub={[rows.length ? t('frame.trash.count', { n: rows.length }) : '', days ? t('frame.trash.after', { n: days }) : t('frame.trash.never')].filter(Boolean).join(' · ')}
         actions={(
           <>
             <select class="fr-select" value={String(days)} aria-label={t('frame.trash.emptyAfter')} onChange={(e) => setPref('trash.emptyAfterDays', Number(/** @type {HTMLSelectElement} */ (e.currentTarget).value))}>
               {DAYS.map((d) => <option key={d} value={String(d)}>{d ? t('frame.trash.afterOption', { n: d }) : t('frame.trash.neverOption')}</option>)}
             </select>
-            <ConfirmButton label={t('frame.trash.empty')} confirm={t('frame.trash.emptyConfirm')} disabled={!rows.length} onConfirm={() => emptyBefore()} />
+            {/* Empty, there's nothing to empty, and the empty state says what the Trash is for. */}
+            {rows.length > 0 && <ConfirmButton label={t('frame.trash.empty')} confirm={t('frame.trash.emptyConfirm')} onConfirm={() => emptyBefore()} />}
           </>
         )} />
-      <p class="fr-hint">{t('frame.trash.explain')}</p>
+      {rows.length > 0 && <p class="fr-hint">{t('frame.trash.explain')}</p>}
       {rows.length ? (
         <ul class="fr-rows">
           {rows.map((r) => (
