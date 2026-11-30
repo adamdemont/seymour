@@ -40,6 +40,8 @@ done, then here.
 - **Following on a phone** folds its section, health and quick filters behind one Filters
   button, as the sections do, so the list starts near the top. Settings' search box takes
   the phone's full width.
+- **Settings on a computer** shows an icon beside each group, so the list is quicker to scan.
+- On a phone, an event's date tile sits beside its title again (it briefly covered it).
 
 ## A lighter start (November 30, 2026)
 
