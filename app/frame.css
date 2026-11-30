@@ -1647,10 +1647,9 @@ span.fr-map-pin { display: block; cursor: default; }
   .fr-following-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8)) { display: none; }
 }
 
-/* A section with nothing followed yet: its empty state says what it's for and holds the one
-   Add, so search, views, filters and the header's Add wait until there's something to sort. */
+/* A section with nothing followed yet: its empty state says what it's for, beside the
+   header's Add, and search, views and filters wait until there's something to sort. */
 .fr-screen.is-blank > .fr-toolbar[role="search"],
 .fr-screen.is-blank > .fr-filters-btn,
 .fr-screen.is-blank > .fr-filters,
-.fr-screen.is-blank > .fr-toolbar.fr-chips,
-.fr-screen.is-blank .fr-head-add { display: none; }
+.fr-screen.is-blank > .fr-toolbar.fr-chips { display: none; }

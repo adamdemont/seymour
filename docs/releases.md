@@ -6,7 +6,7 @@ done, then here.
 
 ## A lighter start (November 30, 2026)
 
-- **A section you haven't started** shows what it's for and one Add, without a search box,
+- **A section you haven't started** shows what it's for and how to add to it, without a search box,
   views and filters for nothing yet.
 - Search results line their section's icon up with the words beside it.
 - Seymour's first download is about 3.6 KB smaller: the words for Social, a source's page
