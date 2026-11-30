@@ -123,7 +123,48 @@ export function ProjectScreen() {
         {left ? <span class="fr-muted">{t('frame.projects.left', { time: minutesWords(left) })}</span> : null}
         {health && <span class={`fr-badge fr-health-${health}`}>{t(`frame.projects.health.${health}`)}</span>}
       </p>
-      <section class="fr-setcard" aria-label={t('frame.tasks.details')}>
+      {p.tripStart && <TripDays p={p} tasks={tasks} />}
+      <section aria-labelledby="fr-project-tasks">
+        <div class="fr-toolbar fr-project-tasks__head">
+          <h2 class="fr-label" id="fr-project-tasks">{t('frame.section.tasks')}</h2>
+          <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={board} onClick={() => setBoard(!board)}><Icon name="cards" />{t('frame.tasks.view.board')}</button>
+        </div>
+        <form class="fr-addform" onSubmit={addTask}>
+          <input class="fr-input" type="text" value={title} placeholder={t('frame.projects.taskPlaceholder')} aria-label={t('frame.projects.newTask')} onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+          {sections.length > 0 && (
+            <select class="fr-select" value={section} aria-label={t('frame.projects.inSection')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
+              <option value="">{t('frame.projects.noSection')}</option>
+              {sections.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          )}
+          <button type="submit" class="fr-btn fr-btn--primary" disabled={!title.trim()}>{t('frame.tasks.add')}</button>
+        </form>
+        {board ? <TaskBoard rows={tasks} sections={sections} /> : groups.map(([s, l]) => (
+          <div key={String(s) || '-'}>
+            {sections.length > 0 && <h3 class="fr-label">{s || t('frame.projects.noSection')} <span class="fr-muted fr-num">{/** @type {any[]} */ (l).filter((x) => !isDone(x)).length}</span></h3>}
+            <ul class="fr-rows">
+              {/** @type {any[]} */ (l).map((x) => (
+                <li key={x.key} class={`fr-rows__row fr-task ${isDone(x) ? 'is-done' : ''} ${x.blocked ? 'is-blocked' : ''}`}>
+                  <DoneBox x={x} />
+                  <div class="fr-rows__body">
+                    <p class="fr-rows__title"><PriorityMark p={x.priority} /><a href={href(taskPath(x.key))}>{x.title}</a></p>
+                    <p class="fr-rows__meta">{[dueWords(x, at), minutesWords(x.estimate)].filter(Boolean).join(' · ')}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {!tasks.length && <p class="fr-hint">{t('frame.projects.noTasks')}</p>}
+        {children.length > 0 && <p class="fr-hint">{t('frame.projects.inside')} {children.map((c, i) => <a key={c.key} class="fr-link" href={href(projectPath(c.key))}>{`${i ? ', ' : ''}${c.name}`}</a>)}</p>}
+      </section>
+      <section aria-labelledby="fr-project-notes">
+        <h2 class="fr-label" id="fr-project-notes">{t('frame.tasks.notes')}</h2>
+        <textarea class="fr-input fr-task-notes" rows={3} value={notes} aria-labelledby="fr-project-notes" onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)}
+          onBlur={() => { if (notes !== (p.notes ?? '')) edit({ notes: notes || null }); }} />
+      </section>
+      <h2 class="fr-label" id="fr-project-details">{t('frame.tasks.details')}</h2>
+      <section class="fr-setcard" aria-labelledby="fr-project-details">
         <Row label={t('frame.projects.color')} id="fr-project-color">
           <span class="fr-colors" role="radiogroup" aria-labelledby="fr-project-color">
             {PROJECT_COLORS.map((c) => <button key={c} type="button" role="radio" aria-checked={p.color === c} aria-label={c} class="fr-colors__one" style={{ background: c }} onClick={() => edit({ color: c })} />)}
@@ -191,46 +232,6 @@ export function ProjectScreen() {
             <button type="submit" class="fr-btn">{t('frame.tasks.add')}</button>
           </form>
         </Row>
-      </section>
-      {p.tripStart && <TripDays p={p} tasks={tasks} />}
-      <section aria-labelledby="fr-project-notes">
-        <h2 class="fr-label" id="fr-project-notes">{t('frame.tasks.notes')}</h2>
-        <textarea class="fr-input fr-task-notes" rows={3} value={notes} aria-labelledby="fr-project-notes" onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)}
-          onBlur={() => { if (notes !== (p.notes ?? '')) edit({ notes: notes || null }); }} />
-      </section>
-      <section aria-labelledby="fr-project-tasks">
-        <div class="fr-toolbar fr-project-tasks__head">
-          <h2 class="fr-label" id="fr-project-tasks">{t('frame.section.tasks')}</h2>
-          <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={board} onClick={() => setBoard(!board)}><Icon name="cards" />{t('frame.tasks.view.board')}</button>
-        </div>
-        <form class="fr-addform" onSubmit={addTask}>
-          <input class="fr-input" type="text" value={title} placeholder={t('frame.projects.taskPlaceholder')} aria-label={t('frame.projects.newTask')} onInput={(e) => setTitle(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
-          {sections.length > 0 && (
-            <select class="fr-select" value={section} aria-label={t('frame.projects.inSection')} onChange={(e) => setSection(/** @type {HTMLSelectElement} */ (e.currentTarget).value)}>
-              <option value="">{t('frame.projects.noSection')}</option>
-              {sections.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          )}
-          <button type="submit" class="fr-btn fr-btn--primary" disabled={!title.trim()}>{t('frame.tasks.add')}</button>
-        </form>
-        {board ? <TaskBoard rows={tasks} sections={sections} /> : groups.map(([s, l]) => (
-          <div key={String(s) || '-'}>
-            {sections.length > 0 && <h3 class="fr-label">{s || t('frame.projects.noSection')} <span class="fr-muted fr-num">{/** @type {any[]} */ (l).filter((x) => !isDone(x)).length}</span></h3>}
-            <ul class="fr-rows">
-              {/** @type {any[]} */ (l).map((x) => (
-                <li key={x.key} class={`fr-rows__row fr-task ${isDone(x) ? 'is-done' : ''} ${x.blocked ? 'is-blocked' : ''}`}>
-                  <DoneBox x={x} />
-                  <div class="fr-rows__body">
-                    <p class="fr-rows__title"><PriorityMark p={x.priority} /><a href={href(taskPath(x.key))}>{x.title}</a></p>
-                    <p class="fr-rows__meta">{[dueWords(x, at), minutesWords(x.estimate)].filter(Boolean).join(' · ')}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        {!tasks.length && <p class="fr-hint">{t('frame.projects.noTasks')}</p>}
-        {children.length > 0 && <p class="fr-hint">{t('frame.projects.inside')} {children.map((c, i) => <a key={c.key} class="fr-link" href={href(projectPath(c.key))}>{`${i ? ', ' : ''}${c.name}`}</a>)}</p>}
       </section>
       <div class="fr-toolbar">
         <button type="button" class="fr-btn fr-btn--quiet" onClick={saveTemplate}>{t('frame.projects.saveTemplate')}</button>

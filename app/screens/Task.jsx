@@ -14,6 +14,7 @@ import { route, href, navigate } from '../router.js';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { TimerButton } from '../TaskTimer.jsx';
+import { HeadMore } from '../HeadMore.jsx';
 import { say } from '../toast.jsx';
 import { restoreRow } from '../trash.js';
 import { days, dayStart, dayValue, timeValue, dueWords, minutesWords, toggleDone, isDone, taskPath, snoozeChanges, PRIORITIES, STATUSES } from '../tasks.js';
@@ -173,12 +174,14 @@ export function TaskScreen() {
         <button type="button" class={`fr-btn ${isDone(x) ? '' : 'fr-btn--primary'}`} aria-pressed={isDone(x)} onClick={() => toggleDone(x)}>
           <Icon name="check" />{isDone(x) ? t('frame.tasks.completedButton') : t('frame.tasks.completeButton')}
         </button>
-        {!isDone(x) && <TimerButton task={{ key: x.key, title: x.title }} />}
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.favorite)} onClick={() => library.change(store.favoriteTask(x.key, !x.favorite, Date.now()))}>
           <Icon name="saved" />{t('frame.reader.favorite')}
         </button>
-        {Boolean(x.subs) && !x.parentKey && <button type="button" class="fr-btn fr-btn--quiet" onClick={convert}>{t('frame.tasks.convert')}</button>}
-        <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={remove}><Icon name="trash" />{t('frame.tasks.delete')}</button>
+        <HeadMore>
+          {!isDone(x) && <TimerButton task={{ key: x.key, title: x.title }} />}
+          {Boolean(x.subs) && !x.parentKey && <button type="button" class="fr-btn fr-btn--quiet" onClick={convert}>{t('frame.tasks.convert')}</button>}
+          <button type="button" class="fr-btn fr-btn--quiet fr-btn--dangerText" onClick={remove}><Icon name="trash" />{t('frame.tasks.delete')}</button>
+        </HeadMore>
       </div>
       <section class="fr-setcard" aria-label={t('frame.tasks.details')}>
         <Row label={t('frame.tasks.col.status')} id="fr-task-status">

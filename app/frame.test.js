@@ -5294,7 +5294,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   for (const [title, section] of [['Test a restore', 'Backups'], ['Label the cables', 'Network'], ['Buy a UPS', '']]) {
     await page.fill('input[aria-label="A new task in this project"]', title);
     await page.selectOption('select[aria-label="In the section"]', section ? { label: section } : { value: '' });
-    await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+    await page.locator('form:has(input[aria-label="A new task in this project"]) button', { hasText: 'Add' }).click();
     await page.waitForSelector(`.fr-project-page .fr-rows a:has-text("${title}")`);
   }
   assert.deepEqual((await entries(page, '.fr-project-page h3')).map((s) => s.toLowerCase()), ['backups 1', 'network 1', 'no section 1']);
@@ -5314,7 +5314,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await page.selectOption('select[aria-labelledby="fr-project-parent"]', { label: 'Home lab' });
   await page.waitForSelector('a:has-text("Part of Home lab")');
   await page.fill('input[aria-label="A new task in this project"]', 'Order drives');
-  await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+  await page.locator('form:has(input[aria-label="A new task in this project"]) button', { hasText: 'Add' }).click();
   await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Order drives")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-projects-table tr.is-inner:has-text("NAS rebuild")');
