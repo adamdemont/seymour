@@ -43,16 +43,18 @@ export function NotesScreen() {
     const md = notesMarkdown(chosen.map((m) => ({ ...m, link: new URL(momentPath(m), location.origin).href })));
     download(`seymour-notes-${localDay()}.md`, md, 'text/markdown');
   };
-  const sub = loaded ? t('frame.notes.sub', { n: shown }) : '';
+  // With no notes at all, the count, Export and filters have nothing to work on.
+  const none = loaded && !rows.length && !narrowed;
+  const sub = loaded && !none ? t('frame.notes.sub', { n: shown }) : '';
   return (
     <div class="fr-screen fr-notes">
       <ScreenHead title={t('frame.notes.title')} sub={sub} actions={(
         <>
           {Boolean(rows.length) && !narrowed && Boolean(Number(pref('notes.lookAgain') ?? LOOK_COUNT)) && <button type="button" class="fr-btn" onClick={() => { lookOpen.value = true; }}>{t('frame.notes.lookAgain')}</button>}
-          <button type="button" class="fr-btn" disabled={!rows.length} onClick={out}>{picked.size ? t('frame.notes.exportPicked', { n: picked.size }) : t('frame.notes.export')}</button>
+          {!none && <button type="button" class="fr-btn" disabled={!rows.length} onClick={out}>{picked.size ? t('frame.notes.exportPicked', { n: picked.size }) : t('frame.notes.export')}</button>}
         </>
       )} />
-      <div class="fr-toolbar fr-notes__filters" role="search">
+      {!none && <div class="fr-toolbar fr-notes__filters" role="search">
         <label class="fr-field">
           <Icon name="search" />
           <input type="search" value={typed} placeholder={t('frame.notes.search')} aria-label={t('frame.notes.search')} onInput={(e) => setTyped(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
@@ -66,12 +68,20 @@ export function NotesScreen() {
           {MOMENT_KINDS.map((k) => <option key={k} value={k}>{kindWord(k)}</option>)}
         </select>
         {picked.size > 0 && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPicked(new Set())}>{t('frame.notes.clearPicked')}</button>}
-      </div>
+      </div>}
       {loaded && rows.length > 0 && <ul class="fr-rows">{rows.map((m) => <NoteRow key={m.key} m={m} now={now} picked={picked.has(m.key)} onPick={(on) => pick(m.key, on)} />)}</ul>}
       {rows.length < shown && <button type="button" class="fr-btn" onClick={() => setLimit(limit + MORE)}>{t('frame.notes.more')}</button>}
       {loaded && rows.length > 0 && <p class="fr-hint">{t('frame.notes.hint')}</p>}
       {loaded && !rows.length && narrowed && <Empty title={t('frame.notes.noneFound')} text={t('frame.notes.noneFoundText')} />}
-      {loaded && !rows.length && !narrowed && <Empty title={t('frame.notes.empty')} text={t('frame.notes.emptyText')}><a class="fr-btn" href={href('/articles')}>{t('frame.section.articles')}</a></Empty>}
+      {none && (
+        <Empty title={t('frame.notes.empty')} text={t('frame.notes.emptyText')}>
+          <div class="fr-toolbar fr-empty__actions">
+            <a class="fr-btn" href={href('/articles')}><Icon name="articles" />{t('frame.section.articles')}</a>
+            <a class="fr-btn" href={href('/podcasts')}><Icon name="podcasts" />{t('frame.section.podcasts')}</a>
+            <a class="fr-btn" href={href('/videos')}><Icon name="videos" />{t('frame.section.videos')}</a>
+          </div>
+        </Empty>
+      )}
     </div>
   );
 }

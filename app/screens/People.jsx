@@ -118,6 +118,8 @@ function AddPerson({ onDone }) {
 export function PeopleScreen() {
   const people = /** @type {any[] | undefined} */ (useQuery('people.list').result.value);
   const [adding, setAdding] = useState(false);
+  // While Seymour is asking about a name, the empty box would only repeat the intro above it.
+  const asking = Boolean(useQuery('people.questions').result.value?.length || useQuery('people.candidates').result.value?.length);
   return (
     <div class="fr-screen fr-people">
       <ScreenHead title={t('frame.people.title')} sub={t('frame.people.sub')} actions={(
@@ -125,7 +127,7 @@ export function PeopleScreen() {
       )} />
       {adding && <AddPerson onDone={() => setAdding(false)} />}
       <Questions />
-      {people && !people.length && <Empty title={t('frame.people.empty')} text={t('frame.people.emptyText')} />}
+      {people && !people.length && !asking && <Empty title={t('frame.people.empty')} text={t('frame.people.emptyText')} />}
       {people && people.length > 0 && (
         <ul class="fr-people__grid">
           {people.map((p) => (
