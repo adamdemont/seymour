@@ -260,6 +260,7 @@ function SettingsScreenHere() {
   const link = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ words) => (
     <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>
   );
+  const offerChanged = moved.length > 0 || onlyChanged;
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.section.settings')} sub={moved.length ? t('frame.settings.sub', { n: moved.length }) : t('frame.settings.subNone')}
@@ -269,9 +270,12 @@ function SettingsScreenHere() {
               <Icon name="search" />
               <input type="search" value={q} placeholder={t('frame.settings.search')} aria-label={t('frame.settings.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
             </label>
-            <button type="button" class={`fr-btn ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
-              {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{num(moved.length)}</span>}
-            </button>
+            {/* With everything at its default there's nothing to show it (the line above says so). */}
+            {offerChanged && (
+              <button type="button" class={`fr-btn ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
+                {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{num(moved.length)}</span>}
+              </button>
+            )}
           </>
         )} />
       <div class="fr-settings">

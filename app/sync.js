@@ -238,6 +238,9 @@ export async function syncNow() {
     // What follows needs the cloud: with none connected, a sync does nothing, and neither do they
     // (found November 23: an automatic backup was asked for, and refused, after every change).
     if (r && r.connected === false) return r;
+    // Events another device added or changed get their dates here, which never sync
+    // (app/event-dates.js): without this they stayed off Events until the next start.
+    if (r && !r.error && r.tables?.includes('EventDetails')) import('./event-dates.js').then((m) => m.refreshEventDates()).catch(() => {});
     // Calendar feeds that are on are written again when they changed (app/calendar-feeds.js).
     if (r && !r.error && pref('calendar.feeds')) import('./calendar-feeds.js').then((m) => m.keepFeeds()).catch(() => {});
     if (r && !r.error && (pref('share.lists') || Object.keys(pref('share.written') ?? {}).length)) import('./reading-lists.js').then((m) => m.keepLists()).catch(() => {});

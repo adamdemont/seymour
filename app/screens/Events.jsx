@@ -166,7 +166,7 @@ function Agenda({ rows, now, clashes }) {
                 <span class="fr-event__time fr-num">{timeWords(e)}</span>
                 <div class="fr-rows__body">
                   <p class="fr-rows__title"><EventBadges e={e} clash={clashes.has(dateKey(e))} /><TitleLink e={e} /></p>
-                  <p class="fr-rows__meta">{[whereWords(e), e.sourceName, ownZoneWords(e)].filter(Boolean).join(' · ')}</p>
+                  <p class="fr-rows__meta">{[...new Set([whereWords(e), e.sourceName, ownZoneWords(e)])].filter(Boolean).join(' · ')}</p>
                 </div>
               </li>
             ))}

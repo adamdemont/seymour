@@ -239,7 +239,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-storage__bar.is-full span { background: var(--danger); }
 .fr-setcard > .fr-setrow__help + .fr-setrow__help { margin-top: 6px; }
 .fr-setrow { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
-.fr-setrow:last-child { border-bottom: 0; }
+.fr-setrow:last-child, .fr-setrow:has(+ dialog:last-child) { border-bottom: 0; } /* a sheet after the last row is out of sight */
 .fr-setrow__text { flex: 1 1 260px; min-width: 0; }
 .fr-setrow__label { font-weight: 600; margin-right: 8px; }
 .fr-setrow__help { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
@@ -272,6 +272,7 @@ button.fr-link { min-height: 24px; }
 .fr-sheet__body { padding: 4px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .fr-sheet__lead { margin: 0; font-weight: 600; }
 .fr-addform { display: flex; gap: 8px; flex-wrap: wrap; }
+.fr-addform + .fr-rows, .fr-addform + div > .fr-rows:first-child { margin-top: 10px; }
 .fr-input { flex: 1 1 240px; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); padding: 8px 14px; background: var(--canvas); color: var(--ink); font: inherit; min-height: 40px; }
 .fr-error { margin: 0; color: var(--danger); font-weight: 600; }
 .fr-rows__meta { overflow-wrap: anywhere; }
@@ -303,6 +304,8 @@ button.fr-link { min-height: 24px; }
 .fr-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; text-transform: inherit; letter-spacing: inherit; font-weight: inherit; color: inherit; }
 .fr-sort .fr-icon { width: 14px; height: 14px; }
 .fr-seg .fr-icon { width: 18px; height: 18px; }
+/* A choice in a card keeps its own width (an event's Going, Maybe, Not going stretched across the page). */
+.fr-setcard > .fr-seg { align-self: flex-start; }
 .fr-table th[aria-sort] { color: var(--ink); }
 .fr-art-table .fr-art__title { max-width: 520px; }
 .fr-art-table .fr-art__title a, .fr-art-rows .fr-rows__title a { overflow-wrap: anywhere; }
@@ -604,7 +607,8 @@ button.fr-link { min-height: 24px; }
 .fr-agenda__head { display: flex; gap: var(--space-2); align-items: baseline; margin: 0 0 var(--space-1); }
 .fr-event { align-items: baseline; gap: var(--space-3); }
 .fr-event__time { flex: 0 0 9.5em; color: var(--ink-2); font-size: 0.88rem; }
-@media (max-width: 599px) { .fr-event { flex-wrap: wrap; } .fr-event__time { flex-basis: 100%; } }
+/* On a phone the time sits over the title, lined up with it, not off at the right. */
+@media (max-width: 599px) { .fr-event { flex-wrap: wrap; row-gap: 2px; } .fr-event__time { flex-basis: 100%; text-align: start; } }
 .fr-events-table td { vertical-align: top; }
 .fr-event-page__head { align-items: center; gap: var(--space-4); justify-content: flex-start; }
 .fr-event-page__title h1 { margin: 0; }
@@ -781,6 +785,7 @@ button.fr-link { min-height: 24px; }
   border-radius: var(--radius-md); padding: 4px 6px; margin-inline-start: -6px; width: 100%; }
 .fr-task-page__title:hover, .fr-task-page__title:focus { border-color: var(--rule-strong); }
 .fr-task-field__value { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.fr-task-field__value > .fr-input:is([type="date"], [type="time"]) { width: auto; flex: 0 0 auto; }
 .fr-task-inline { display: inline-flex; gap: 6px; align-items: center; }
 .fr-task-subs, .fr-task-links { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; }
 .fr-task-subs li, .fr-task-links li { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-bottom: 1px solid var(--rule); padding: 4px 0; }
@@ -1028,6 +1033,12 @@ button.fr-link { min-height: 24px; }
 .fr-person__name { display: flex; align-items: center; }
 .fr-people__asks { margin: 8px 0 16px; }
 .fr-people__ask { gap: 10px; }
+/* Its words keep a readable width; on a phone the two answers go under them (they were squeezed to a word a line). */
+.fr-people__ask .fr-saved-row__body { flex-basis: 220px; }
+/* A list inside a card is the card's rows, not a second box in it. */
+.fr-setcard .fr-rows { border: 0; background: none; padding: 0; border-radius: 0; }
+/* Its headings line up with its words and buttons. */
+:is(.fr-setcard, .fr-formfield) .fr-label:not(.fr-label--sub) { margin-inline: 0; }
 .fr-people__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .fr-person-card__head { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
 .fr-person-card__head > span { display: flex; flex-direction: column; }
@@ -1220,11 +1231,13 @@ button.fr-link { min-height: 24px; }
 /* ------------------------------------------------------------------ Add forms as overlays */
 .fr-formsheet { width: min(720px, calc(100vw - 24px)); }
 .fr-formsheet__form { display: flex; flex-direction: column; max-height: inherit; }
-.fr-formsheet__body { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px 16px; overflow-y: auto; }
+.fr-formsheet__body { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 14px 16px; overflow-y: auto; }
 .fr-formfield { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .fr-formfield.is-wide { grid-column: 1 / -1; }
 .fr-formfield .fr-input, .fr-formfield .fr-select, .fr-formfield textarea { width: 100%; max-width: none; box-sizing: border-box; }
 .fr-formfield textarea { min-height: 120px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); padding: 10px 12px; background: var(--canvas); color: var(--ink); font: inherit; resize: vertical; }
+/* A box of several lines keeps the gentler corner of a card, not a pill's (a project's or a task's notes). */
+textarea.fr-input { border-radius: var(--radius-md); }
 .fr-formfield--check { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 .fr-eventform { display: grid; gap: 12px; margin-top: 8px; }
 .fr-eventform__words { margin-top: 8px; flex-wrap: wrap; }
@@ -1639,6 +1652,8 @@ span.fr-map-pin { display: block; cursor: default; }
 /* Welcome's interests, each with its picture (Font Awesome Free), the check once chosen. */
 .fr-start__chips .fr-chip { display: inline-flex; align-items: center; gap: 6px; }
 .fr-start__topic { width: 14px; height: 14px; color: var(--accent-text); }
+.fr-mark--wait { display: inline-block; flex: none; }
+.fr-empty__actions { justify-content: center; }
 .fr-start__mark { width: 18px; height: 18px; color: var(--ink-2); }
 
 /* Following on a phone: the source, its health and what's unread; the section filter and a
@@ -1654,3 +1669,10 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-screen.is-blank > .fr-filters-btn,
 .fr-screen.is-blank > .fr-filters,
 .fr-screen.is-blank > .fr-toolbar.fr-chips { display: none; }
+
+/* On a phone every bottom sheet is the phone's full width. Kept last: a sheet's own width
+   (a form's, a clash's, a name's) came later than the phone rule and left a strip of page
+   showing at the right. */
+@media (max-width: 599px) {
+  .fr-sheet:not(.fr-go) { width: 100vw; max-width: 100vw; }
+}

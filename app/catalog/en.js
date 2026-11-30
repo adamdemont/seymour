@@ -1586,7 +1586,7 @@ export default {
   'frame.upnext.title': 'Up next',
   'frame.upnext.sub': { one: '{n} item · {time}', other: '{n} items · {time}' },
   'frame.upnext.empty': 'Up next is empty',
-  'frame.upnext.emptyText': 'Add episodes with the plus on any row, and they play one after another.',
+  'frame.upnext.emptyText': 'Add episodes and videos with the plus on any row, and they play one after another.',
   'frame.upnext.up': 'Move {title} up',
   'frame.upnext.down': 'Move {title} down',
   'frame.upnext.remove': 'Take {title} off Up next',

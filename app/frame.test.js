@@ -5013,6 +5013,16 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.fill('.fr-task-page__title', 'Order whetstones');
   await page.keyboard.press('Enter');
   await page.waitForSelector('h1:has-text("Order whetstones")');
+  // Its note saved while its title is being typed leaves the typing alone (on CI, November 30,
+  // the note's save landed after the title was typed and put the old title back).
+  const whetstones = decodeURIComponent(new URL(page.url()).pathname.split('/').pop() ?? '');
+  await page.fill('.fr-task-page__title', 'Order the whetstones');
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.editTask(whetstones, { notes: 'The 1000 and 6000 grit, soon' }, Date.now()));
+  await page.waitForFunction(() => /** @type {HTMLTextAreaElement} */ (document.querySelector('.fr-task-notes'))?.value.endsWith('soon'));
+  assert.equal(await page.inputValue('.fr-task-page__title'), 'Order the whetstones');
+  await page.fill('.fr-task-page__title', 'Order whetstones');
+  await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
+  await page.locator('.fr-task-page__title').click();
   await page.locator('.fr-task-history summary').click();
   assert.match(await page.locator('.fr-task-history').innerText(), /Due date set[\s\S]*Made/);
   // Back in the list: its marks; the blocker done wakes it.
@@ -5294,7 +5304,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   for (const [title, section] of [['Test a restore', 'Backups'], ['Label the cables', 'Network'], ['Buy a UPS', '']]) {
     await page.fill('input[aria-label="A new task in this project"]', title);
     await page.selectOption('select[aria-label="In the section"]', section ? { label: section } : { value: '' });
-    await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+    await page.locator('form:has(input[aria-label="A new task in this project"]) button', { hasText: 'Add' }).click();
     await page.waitForSelector(`.fr-project-page .fr-rows a:has-text("${title}")`);
   }
   assert.deepEqual((await entries(page, '.fr-project-page h3')).map((s) => s.toLowerCase()), ['backups 1', 'network 1', 'no section 1']);
@@ -5314,7 +5324,7 @@ test('Projects: added, its page with sections, defaults, a parent, progress roll
   await page.selectOption('select[aria-labelledby="fr-project-parent"]', { label: 'Home lab' });
   await page.waitForSelector('a:has-text("Part of Home lab")');
   await page.fill('input[aria-label="A new task in this project"]', 'Order drives');
-  await page.locator('.fr-project-page form button', { hasText: 'Add' }).last().click();
+  await page.locator('form:has(input[aria-label="A new task in this project"]) button', { hasText: 'Add' }).click();
   await page.waitForSelector('.fr-project-page .fr-rows a:has-text("Order drives")');
   await page.evaluate(() => { history.pushState(null, '', '/projects'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-projects-table tr.is-inner:has-text("NAS rebuild")');
@@ -6252,10 +6262,11 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.evaluate(() => { history.pushState(null, '', '/no-such-place'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.locator('a', { hasText: 'Go to Home' }).click();
   await page.waitForFunction(() => location.pathname === '/home');
-  // Events' Week and Month: two different pictures.
+  // Events' Week and Month: two different pictures. (Events here has nothing yet, so its views
+  // are put away once it knows that: the pictures are read whether they show or not.)
   await page.evaluate(() => { history.pushState(null, '', '/events'); dispatchEvent(new PopStateEvent('popstate')); });
   const icon = (/** @type {string} */ name) => page.locator(`[role="radio"][aria-label="${name}"] svg`).innerHTML();
-  await page.waitForSelector('[role="radio"][aria-label="Week"]');
+  await page.waitForSelector('[role="radio"][aria-label="Week"]', { state: 'attached' });
   assert.notEqual(await icon('Week'), await icon('Month'));
   // Search says what the keys do with a keyboard, not on a touch screen.
   await page.evaluate(() => { history.pushState(null, '', '/search'); dispatchEvent(new PopStateEvent('popstate')); });
@@ -8838,6 +8849,8 @@ test('Sync: a first device connects Dropbox and makes a library; a second joins 
   await second.page.waitForSelector('dialog[open] li.is-done:has-text("Search is ready")', { timeout: 60_000 });
   await second.page.locator('dialog[open] button', { hasText: 'Done' }).click();
   await until(second.page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => Boolean(r)), seed.keys.a1);
+  // Its events have their dates on this device too, which never sync, so they're on Events.
+  await until(second.page, () => /** @type {any} */ (window).seymour.library.query('events.list', { limit: 50 }).then((/** @type {any[]} */ r) => r.some((x) => x.title === 'Star party')));
 
   // Disconnect on the second: it keeps what it has, and says so.
   await second.page.locator('button', { hasText: 'Disconnect…' }).click();

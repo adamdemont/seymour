@@ -147,8 +147,9 @@ export function WatchScreen() {
   const empty = !shows.length && !all.length && !coming.length;
   return (
     <div class="fr-screen fr-watch">
-      <ScreenHead title={t('frame.section.videos')} sub={t('frame.watch.sub', { n: shows.length, next: next.length, list: list.length, coming: coming.length })}
-        actions={<button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.watch.add')}</button>} />
+      {/* Empty, the empty state's own Add is the one way in, with no row of zeros above it. */}
+      <ScreenHead title={t('frame.section.videos')} sub={empty ? undefined : t('frame.watch.sub', { n: shows.length, next: next.length, list: list.length, coming: coming.length })}
+        actions={empty ? undefined : <button type="button" class="fr-btn fr-btn--primary" onClick={add}><Icon name="plus" />{t('frame.watch.add')}</button>} />
       <WatchSwitch on="watch" />
       {!empty && (
         <div class="fr-seg fr-watch-views" role="radiogroup" aria-label={t('frame.watch.view')}>

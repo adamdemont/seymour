@@ -5,6 +5,7 @@
 // quotes fold, replies that answer one another nest in a tree that folds by branch, and an
 // accepted answer is copied to the top. Reaching the last reply marks it read.
 
+import { HeadMore } from '../HeadMore.jsx';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when, exact } from '@core/time.js';
@@ -172,6 +173,8 @@ export function ThreadScreen() {
           <Icon name="eye" />{x.followedAt ? t('frame.forums.following') : t('frame.thread.follow')}
         </button>
         <FavoriteBar x={x} />
+        {/* On a phone, the rest sit behind More, so the thread starts higher up the screen. */}
+        <HeadMore>
         <button type="button" class="fr-btn fr-btn--quiet" aria-pressed={Boolean(x.mutedAt)} onClick={() => library.change(store.mute(x.key, x.mutedAt ? null : Date.now()))}>{x.mutedAt ? t('frame.thread.unmute') : t('frame.thread.mute')}</button>
         <button type="button" class="fr-btn fr-btn--quiet"
           onClick={() => library.change(unread ? store.threadsRead([{ key: x.key, replies: Math.max(x.replies ?? 0, replies.length), lastPostId: lastReply?.id ?? null }], Date.now()) : store.markRead(x.key, null))}>
@@ -180,6 +183,7 @@ export function ThreadScreen() {
         <AddTaskButton item={{ key: x.key, title: x.title, section: 'forums' }} />
         <WriteAboutButton item={{ key: x.key, title: x.title }} />
         {x.url && <a class="fr-btn fr-btn--quiet" href={where ? postUrl(where, null) : x.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.thread.openThere')}</a>}
+        </HeadMore>
       </div>
       <p class="fr-hint" role="status" aria-live="polite">
         {reading ? t('frame.thread.reading', { site: site ?? '' }) : problem ? null : !where && stored.length < 2 ? t('frame.thread.feedOnly') : ''}

@@ -16,6 +16,7 @@ import { ItemText } from '../components/ItemText.jsx';
 import { Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
 import { FavoriteBar, offerDone } from '../favorites.jsx';
+import { HeadMore } from '../HeadMore.jsx';
 import { say } from '../toast.jsx';
 import { pref } from '../prefs.js';
 import { DAY, dayOf, dayWords, timeWords, whenWords, ownZoneWords, countdown } from '../events.js';
@@ -185,11 +186,13 @@ export function EventScreen() {
         {inPerson(e) ? <button type="button" class="fr-btn" aria-expanded={mapShown} onClick={() => setMapShown(!mapShown)}><Icon name="map" />{mapShown ? t('frame.event.map.hide') : t('frame.event.map.show')}</button> : null}
         {directions ? <a class="fr-btn" href={directions} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.directions')}</a> : null}
         {e.onlineUrl ? <a class="fr-btn" href={e.onlineUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.join')}</a> : null}
-        {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
-        <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
-        <WriteAboutButton item={{ key: e.key, title: e.title }} />
         <FavoriteBar x={e} change={change} words={[t('frame.event.favorite'), t('frame.event.favorited')]} />
-        {e.addedBy === 'You' && !e.url && !editing && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setEditing(true)}>{t('frame.event.edit')}</button>}
+        <HeadMore>
+          {e.url ? <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.event.page')}</a> : null}
+          <AddTaskButton item={{ key: e.key, title: e.title, section: 'events', startsAt: at || null }} />
+          <WriteAboutButton item={{ key: e.key, title: e.title }} />
+          {e.addedBy === 'You' && !e.url && !editing && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setEditing(true)}>{t('frame.event.edit')}</button>}
+        </HeadMore>
       </div>
       {editing && EventForm && (
         <section class="fr-setcard" aria-label={t('frame.event.edit')}>

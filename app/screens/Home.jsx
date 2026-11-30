@@ -3,7 +3,7 @@
 // recommended: everything comes from what you follow, your tasks and your taxonomy.
 
 import { Fragment } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { t, num } from '@core/catalog.js';
 import { when, exact, formatDate, localDay, partOfDay, sameDayBefore } from '@core/time.js';
@@ -858,8 +858,9 @@ export function HomeScreen() {
   const countOf = (/** @type {Placed} */ w) => (w.type.startsWith('section-') ? counts[w.type.slice(8)] ?? 0 : w.type === 'tasks' ? counts.tasks ?? 0 : w.type === 'upnext' ? queue.length : null);
   // On a computer, each widget takes the height it needs and the next one fills in under a
   // short one, so a quiet row beside a long list leaves no hole (design review, November 29).
+  // Packed before the first paint, so the widgets don't jump into place (a layout shift of 0.1 on a computer).
   const grid = useRef(/** @type {HTMLDivElement | null} */ (null));
-  useEffect(() => {
+  useLayoutEffect(() => {
     const g = grid.current;
     if (!g || phone || typeof ResizeObserver !== 'function') return;
     const fit = (/** @type {HTMLElement} */ slot) => {

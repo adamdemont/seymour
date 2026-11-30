@@ -325,12 +325,15 @@ export function EpisodeScreen() {
         {from != null && <button type="button" class="fr-btn fr-btn--primary" onClick={() => playFrom(e.key, from)}><Icon name="play" />{t('frame.notes.playFrom', { time: clock(from) })}</button>}
         <button type="button" class={`fr-btn ${from == null ? 'fr-btn--primary' : ''}`} onClick={() => play(e.key)}><Icon name={here && playing.value ? 'pause' : 'play'} />{label}</button>
         <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
+        <FavoriteBar x={e} />
+        {/* On a phone, the rest sit behind More, so the show notes start higher up the screen. */}
+        <HeadMore>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>
         <AddTaskButton item={{ key: e.key, title: e.title, section: 'podcasts', seconds: e.duration ?? null }} />
         <WriteAboutButton item={{ key: e.key, title: e.title }} />
-        <FavoriteBar x={e} />
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => library.change(store.markRead(e.key, e.readAt ? null : Date.now()))}>{e.readAt ? t('frame.podcasts.markUnplayed') : t('frame.podcasts.markPlayed')}</button>
         {e.url && <a class="fr-btn fr-btn--quiet" href={e.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"><Icon name="ext" />{t('frame.podcasts.page')}</a>}
+        </HeadMore>
       </div>
       <h2 class="fr-label">{t('frame.podcasts.notes')}</h2>
       <div class="fr-reader__text fr-episode__notes"><ItemText html={e.content ?? e.summary} base={e.url} /></div>
