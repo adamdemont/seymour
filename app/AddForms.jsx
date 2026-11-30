@@ -270,6 +270,10 @@ function EntryForm() {
       <Field label={t('frame.form.titleOptional')} wide>
         <input class="fr-input" type="text" value={d.title ?? ''} onInput={set('title')} autoComplete="off" autoFocus />
       </Field>
+      {/* What you write comes next to its title; the day, status, category and tags after it. */}
+      <Field label={t('frame.form.text')} wide hint={t('frame.form.textHint')}>
+        <textarea class="fr-formfield__long" value={d.body ?? ''} onInput={set('body')} />
+      </Field>
       <Field label={t('frame.form.day')}>
         <input class="fr-input" type="date" value={d.date ?? dayValue(Date.now())} onChange={set('date')} />
       </Field>
@@ -287,9 +291,6 @@ function EntryForm() {
       </Field>
       <Field label={t('frame.tasks.col.tags')} hint={t('frame.form.tagsHint')}>
         <input class="fr-input" type="text" value={d.tags ?? ''} onInput={set('tags')} autoComplete="off" list="fr-form-tags" />
-      </Field>
-      <Field label={t('frame.form.text')} wide hint={t('frame.form.textHint')}>
-        <textarea class="fr-formfield__long" value={d.body ?? ''} onInput={set('body')} />
       </Field>
     </FormSheet>
   );

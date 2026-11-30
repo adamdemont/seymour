@@ -1038,7 +1038,7 @@ button.fr-link { min-height: 24px; }
 /* A list inside a card is the card's rows, not a second box in it. */
 .fr-setcard .fr-rows { border: 0; background: none; padding: 0; border-radius: 0; }
 /* Its headings line up with its words and buttons. */
-.fr-setcard .fr-label:not(.fr-label--sub) { margin-inline: 0; }
+:is(.fr-setcard, .fr-formfield) .fr-label:not(.fr-label--sub) { margin-inline: 0; }
 .fr-people__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .fr-person-card__head { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; }
 .fr-person-card__head > span { display: flex; flex-direction: column; }
@@ -1669,3 +1669,10 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-screen.is-blank > .fr-filters-btn,
 .fr-screen.is-blank > .fr-filters,
 .fr-screen.is-blank > .fr-toolbar.fr-chips { display: none; }
+
+/* On a phone every bottom sheet is the phone's full width. Kept last: a sheet's own width
+   (a form's, a clash's, a name's) came later than the phone rule and left a strip of page
+   showing at the right. */
+@media (max-width: 599px) {
+  .fr-sheet:not(.fr-go) { width: 100vw; max-width: 100vw; }
+}
