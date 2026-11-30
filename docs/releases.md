@@ -24,6 +24,10 @@ done, then here.
 - Settings offers "Changed from default" only when something is; an empty Trash and an
   empty Up next say what they're for, with a way on instead of buttons for nothing.
 - Movies and shows, with nothing in it yet, offers one way to add, without a row of zeros.
+- **Seymour's own mark**, the pitcher plant, heads the side panel in place of a plain leaf.
+- On a phone, the bar above Seymour takes your theme's color, and a link to Seymour shared
+  in a message shows a card with its name and mark.
+- A return visit asks for less: Seymour's files are kept until a new version replaces them.
 - A task's date and time take the width they need.
 
 ## A lighter start (November 30, 2026)
