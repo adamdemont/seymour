@@ -272,6 +272,7 @@ button.fr-link { min-height: 24px; }
 .fr-sheet__body { padding: 4px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
 .fr-sheet__lead { margin: 0; font-weight: 600; }
 .fr-addform { display: flex; gap: 8px; flex-wrap: wrap; }
+.fr-addform + .fr-rows, .fr-addform + div > .fr-rows:first-child { margin-top: 10px; }
 .fr-input { flex: 1 1 240px; min-width: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); padding: 8px 14px; background: var(--canvas); color: var(--ink); font: inherit; min-height: 40px; }
 .fr-error { margin: 0; color: var(--danger); font-weight: 600; }
 .fr-rows__meta { overflow-wrap: anywhere; }
@@ -1235,6 +1236,8 @@ button.fr-link { min-height: 24px; }
 .fr-formfield.is-wide { grid-column: 1 / -1; }
 .fr-formfield .fr-input, .fr-formfield .fr-select, .fr-formfield textarea { width: 100%; max-width: none; box-sizing: border-box; }
 .fr-formfield textarea { min-height: 120px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); padding: 10px 12px; background: var(--canvas); color: var(--ink); font: inherit; resize: vertical; }
+/* A box of several lines keeps the gentler corner of a card, not a pill's (a project's or a task's notes). */
+textarea.fr-input { border-radius: var(--radius-md); }
 .fr-formfield--check { display: flex; align-items: center; gap: 8px; min-height: 24px; }
 .fr-eventform { display: grid; gap: 12px; margin-top: 8px; }
 .fr-eventform__words { margin-top: 8px; flex-wrap: wrap; }
