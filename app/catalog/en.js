@@ -124,6 +124,7 @@ export default {
   'frame.notFound.title': 'Not found',
   'frame.notFound.text': 'Nothing is at this address.',
   'frame.notFound.home': 'Go to Home',
+  'frame.notFound.search': 'Search for it',
   'frame.section.home': 'Home',
   'frame.section.search': 'Search',
   'frame.section.saved': 'Saved',
