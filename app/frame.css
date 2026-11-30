@@ -1684,4 +1684,9 @@ span.fr-map-pin { display: block; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .fr-foldchev { transition: none; } }
 /* On a phone the page title lives in the top bar; with no line under it, the head's actions
    start at the left like every other row, instead of hanging off the right. */
-@media (max-width: 599px) { .fr-head > div:first-child:not(:has(.fr-head__sub)) { position: absolute; } }
+@media (max-width: 599px) {
+  .fr-head > div:first-child:has(> .fr-head__title):not(:has(.fr-head__sub)) { position: absolute; }
+  /* A search box in a head takes the phone's full width, like every other search box. */
+  .fr-head > .fr-toolbar:has(> .fr-field) { flex: 1 1 100%; }
+  .fr-head > .fr-toolbar > .fr-field { flex: 1 1 100%; max-width: none; }
+}

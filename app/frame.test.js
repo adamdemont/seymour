@@ -4008,6 +4008,12 @@ test('An event you type in yourself: in Add for Events, all day or with times, w
   assert.match(await page.locator('.fr-event-facts').innerText(), /In 5 days|All day/);
   assert.match(await page.locator('.fr-event-facts').innerText(), /Her place/);
   assert.equal(await page.locator('.fr-event-page__notes').innerText(), 'Call her in the morning\nBring the cake');
+  // On a phone the date tile sits beside the title, never over it.
+  const wide = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [tile, title] = await Promise.all(['.fr-datebox', 'h1#fr-title'].map((sel) => page.locator(sel).boundingBox()));
+  assert.ok(tile && title && tile.x + tile.width <= title.x, 'the title starts after the date tile');
+  if (wide) await page.setViewportSize(wide);
   // It comes back next year too.
   const key = await page.evaluate(() => decodeURIComponent(location.pathname.split('/').pop() ?? ''));
   const dates = await lib('query', 'events.dates', { key, from: Date.now() - 86_400_000, limit: 3 });
