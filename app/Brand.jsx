@@ -42,7 +42,8 @@ export function brandOf(s) {
 export function Brand({ name, class: cls = '' }) {
   const m = name ? marks.value?.[name] : null;
   if (name && !marks.value) load();
-  if (!m) return null;
+  // While the marks load, an empty space their size, so what's beside them doesn't move (Welcome's chips wrapped a line late).
+  if (!m) return name && !marks.value ? <span class={`fr-mark fr-mark--wait ${cls}`} aria-hidden="true" /> : null;
   return (
     <svg class={`fr-mark ${cls}`} viewBox={`0 0 ${m[0]} ${m[1]}`} fill="currentColor" aria-hidden="true" focusable="false"><path d={m[2]} /></svg>
   );
