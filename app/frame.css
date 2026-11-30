@@ -1650,6 +1650,7 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-start__chips .fr-chip { display: inline-flex; align-items: center; gap: 6px; }
 .fr-start__topic { width: 14px; height: 14px; color: var(--accent-text); }
 .fr-mark--wait { display: inline-block; flex: none; }
+.fr-empty__actions { justify-content: center; }
 .fr-start__mark { width: 18px; height: 18px; color: var(--ink-2); }
 
 /* Following on a phone: the source, its health and what's unread; the section filter and a

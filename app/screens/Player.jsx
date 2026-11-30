@@ -21,7 +21,14 @@ import { usePlayerKeys, nextSpeed } from '../player-keys.js';
 /** Up next, everything in it. */
 export function UpNextList() {
   const list = /** @type {any[]} */ (useQuery('upnext.list').result.value ?? []);
-  if (!list.length) return <Empty title={t('frame.upnext.empty')} text={t('frame.upnext.emptyText')} />;
+  if (!list.length) return (
+    <Empty title={t('frame.upnext.empty')} text={t('frame.upnext.emptyText')}>
+      <div class="fr-toolbar fr-empty__actions">
+        <a class="fr-btn" href={href('/podcasts')}><Icon name="podcasts" />{t('frame.section.podcasts')}</a>
+        <a class="fr-btn" href={href('/videos')}><Icon name="videos" />{t('frame.section.videos')}</a>
+      </div>
+    </Empty>
+  );
   const total = list.reduce((n, x) => n + Math.max(0, (x.duration ?? 0) - (x.progress ?? 0)), 0);
   return (
     <section aria-labelledby="fr-upnext-title" class="fr-upnext">
