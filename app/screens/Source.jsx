@@ -120,7 +120,9 @@ function SourceScreenHere() {
   const [skip, setSkip] = useState('');
   const [checking, setChecking] = useState(false);
   const [older, setOlder] = useState(/** @type {{ busy?: boolean, said?: string } | null} */ (null));
-  useEffect(() => { if (s) { setName(s.name); setSkip((parse(s.rules).skip ?? []).join(', ')); } }, [s?.key, s?.name, s?.rules]);
+  // Each box follows its own field only, so one saved doesn't put back what's being typed in the other.
+  useEffect(() => { if (s) setName(s.name); }, [s?.key, s?.name]);
+  useEffect(() => { if (s) setSkip((parse(s.rules).skip ?? []).join(', ')); }, [s?.key, s?.rules]);
   // A show you follow (R13) has its own page.
   useEffect(() => { if (s?.platform === 'TMDB' && s.kind === 'Series') navigate(`/videos/show/${encodeURIComponent(s.key)}`, { replace: true }); }, [s?.key]);
 

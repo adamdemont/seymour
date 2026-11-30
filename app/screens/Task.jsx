@@ -117,7 +117,10 @@ export function TaskScreen() {
   const [notes, setNotes] = useState('');
   const [waiting, setWaiting] = useState('');
   const [link, setLink] = useState('');
-  useEffect(() => { if (x) { setTitle(x.title); setNotes(x.notes ?? ''); setWaiting(x.waitingOn ?? ''); } }, [x?.key, x?.title, x?.notes, x?.waitingOn]);
+  // Each box follows its own field only: one saved (a note, on leaving it) mustn't put back what's being typed in another.
+  useEffect(() => { if (x) setTitle(x.title); }, [x?.key, x?.title]);
+  useEffect(() => { if (x) setNotes(x.notes ?? ''); }, [x?.key, x?.notes]);
+  useEffect(() => { if (x) setWaiting(x.waitingOn ?? ''); }, [x?.key, x?.waitingOn]);
 
   if (x === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (x === null || x.trashedAt) {

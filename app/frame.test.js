@@ -5013,6 +5013,16 @@ test('Tasks: typed in, smart lists with counts, the table and the list, complete
   await page.fill('.fr-task-page__title', 'Order whetstones');
   await page.keyboard.press('Enter');
   await page.waitForSelector('h1:has-text("Order whetstones")');
+  // Its note saved while its title is being typed leaves the typing alone (on CI, November 30,
+  // the note's save landed after the title was typed and put the old title back).
+  const whetstones = decodeURIComponent(new URL(page.url()).pathname.split('/').pop() ?? '');
+  await page.fill('.fr-task-page__title', 'Order the whetstones');
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.editTask(whetstones, { notes: 'The 1000 and 6000 grit, soon' }, Date.now()));
+  await page.waitForFunction(() => /** @type {HTMLTextAreaElement} */ (document.querySelector('.fr-task-notes'))?.value.endsWith('soon'));
+  assert.equal(await page.inputValue('.fr-task-page__title'), 'Order the whetstones');
+  await page.fill('.fr-task-page__title', 'Order whetstones');
+  await page.fill('.fr-task-notes', 'The 1000 and 6000 grit');
+  await page.locator('.fr-task-page__title').click();
   await page.locator('.fr-task-history summary').click();
   assert.match(await page.locator('.fr-task-history').innerText(), /Due date set[\s\S]*Made/);
   // Back in the list: its marks; the blocker done wakes it.

@@ -54,7 +54,10 @@ export function ProjectScreen() {
   const [section, setSection] = useState('');
   const [title, setTitle] = useState('');
   const [board, setBoard] = useState(false);
-  useEffect(() => { if (p) { setName(p.name); setNotes(p.notes ?? ''); setArea(p.area ?? ''); } }, [p?.key, p?.name, p?.notes, p?.area]);
+  // Each box follows its own field only, so one saved doesn't put back what's being typed in another.
+  useEffect(() => { if (p) setName(p.name); }, [p?.key, p?.name]);
+  useEffect(() => { if (p) setNotes(p.notes ?? ''); }, [p?.key, p?.notes]);
+  useEffect(() => { if (p) setArea(p.area ?? ''); }, [p?.key, p?.area]);
 
   if (p === undefined) return <div class="fr-screen" aria-busy="true" />;
   if (p === null || p.trashedAt) {
