@@ -33,6 +33,10 @@ done, then here.
 - Empty Notes, People and Car mode say what they're for with a way on: Notes and Car mode
   go straight to Articles, Podcasts or Videos, and People doesn't repeat itself while it's
   asking about a name. An empty category or Unfiled drops its row of zeros.
+- A source that posts less than once a week says so by the month ("about 1 post a month"),
+  and one that's gone quiet says nothing new in eight weeks.
+- **Switching from another app** on Bring your stuff looks like the button it is, and an
+  all-quiet Needs attention says so once.
 
 ## A lighter start (November 30, 2026)
 

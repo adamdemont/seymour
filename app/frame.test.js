@@ -6230,7 +6230,7 @@ test('Glitch hunt 3: a show\'s page speaks of episodes, and Show all its episode
   await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/podcasts/source/${encodeURIComponent(sky.key)}`);
   await page.waitForSelector('.fr-source .fr-head__sub');
   const sub = await page.locator('.fr-source .fr-head__sub').innerText();
-  assert.match(sub, /episodes? a week/);
+  assert.match(sub, /about 1 episode a month/, 'under one a week reads by the month');
   assert.match(sub, /1 unplayed of 2/);
   assert.equal(await page.locator('.fr-source .fr-head .fr-btn', { hasText: 'Mark all played' }).count(), 1);
   // Show all its episodes: only Night Sky's, the played one too.
