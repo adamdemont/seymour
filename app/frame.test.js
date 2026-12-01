@@ -5129,7 +5129,7 @@ test('Bills: an amount typed in quick add is a chip and goes on the task, beside
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('home.layout', [{ id: 'bills', type: 'bills', on: true, size: 1 }]));
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-wrow:has-text("Netflix") .fr-rows__meta:has-text("$17.99")');
-  await page.waitForSelector('.fr-bills__sum:text-is("Next 30 days: $17.99 · repeating, about $17.99 a month")');
+  await page.waitForSelector('.fr-bills__sum:text-is("Due within a month: $17.99 · repeating, about $17.99 a month")');
   assert.deepEqual(errors, []);
   await context.close();
 });
