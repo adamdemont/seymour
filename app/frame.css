@@ -565,6 +565,8 @@ button.fr-link { min-height: 24px; }
 .fr-plain:hover { text-decoration: underline; }
 .fr-episode__notes { font-size: 1rem; }
 @media (max-width: 599px) { .fr-player__art { width: 96px; height: 96px; } .fr-player__top { gap: 12px; } }
+/* An episode's row on a phone: Play, Up next, Favorite and More on one line at 390px (Adam, December 1). */
+@media (max-width: 599px) { .fr-episode > .fr-toolbar { gap: 6px; } .fr-episode > .fr-toolbar > .fr-btn, .fr-episode > .fr-toolbar > .fr-headmore > summary { padding-inline: 10px; } }
 
 /* The full player's depth (R4 step 2): chapter marks, chapters, the transcript, bookmarks. */
 .fr-player__scrub { position: relative; }

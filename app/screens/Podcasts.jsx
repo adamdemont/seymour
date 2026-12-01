@@ -32,7 +32,7 @@ import { pileOpen } from '../pile-open.js';
 import { BacklogNote } from '../Backlog.jsx';
 import { minutesWords } from '../articles.js';
 import { PodcastStats, listenStatsOpen } from '../PodcastStats.jsx';
-import { Filters, changedFilters } from '../Filters.jsx';
+import { Filters, changedFilters, phone } from '../Filters.jsx';
 import { HeadMore } from '../HeadMore.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
@@ -324,8 +324,11 @@ export function EpisodeScreen() {
       <div class="fr-toolbar">
         {from != null && <button type="button" class="fr-btn fr-btn--primary" onClick={() => playFrom(e.key, from)}><Icon name="play" />{t('frame.notes.playFrom', { time: clock(from) })}</button>}
         <button type="button" class={`fr-btn ${from == null ? 'fr-btn--primary' : ''}`} onClick={() => play(e.key)}><Icon name={here && playing.value ? 'pause' : 'play'} />{label}</button>
-        <button type="button" class="fr-btn" aria-pressed={!!e.queued} onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : t('frame.upnext.addShort')}</button>
-        <FavoriteBar x={e} />
+        {/* On a phone, "Add to Up next" reads "Up next" and Favorite is its icon (as in the reader's bar), so Play, Up next, Favorite and
+            More fit one row at 390px, queued or not (Adam, December 1). Up next's name still says Add to Up next. */}
+        <button type="button" class="fr-btn" aria-pressed={!!e.queued} aria-label={!e.queued && phone.value ? t('frame.upnext.addShort') : undefined}
+          onClick={() => (e.queued ? dequeue(e.key) : enqueue(e.key))}>{e.queued ? t('frame.upnext.inIt') : phone.value ? t('frame.upnext.addPhone') : t('frame.upnext.addShort')}</button>
+        <FavoriteBar x={e} reader />
         {/* On a phone, the rest sit behind More, so the show notes start higher up the screen. */}
         <HeadMore>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => enqueue(e.key, 'next')}>{t('frame.upnext.next')}</button>

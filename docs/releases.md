@@ -44,6 +44,8 @@ done, then here.
 - On a phone, Tasks' quick-add box shows its Add and Details once you start typing, instead
   of two greyed-out buttons.
 - On a phone, an event's date tile sits beside its title again (it briefly covered it).
+- On a phone, a podcast episode's Play, Up next, Favorite and More fit one row: Add to Up next
+  reads "Up next" there, and Favorite shows its icon, as in the reader.
 
 ## A lighter start (November 30, 2026)
 

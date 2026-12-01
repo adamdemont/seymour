@@ -1593,6 +1593,7 @@ export default {
   'frame.upnext.removeThis': 'Take {title} off Up next',
   'frame.upnext.add': 'Add {title} to Up next',
   'frame.upnext.addShort': 'Add to Up next',
+  'frame.upnext.addPhone': 'Up next',
   'frame.upnext.inIt': 'In Up next',
   'frame.upnext.next': 'Play next',
   'frame.podcasts.sub': '{n} of {of} episodes',
