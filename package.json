@@ -22,6 +22,7 @@
     "dev:relay": "wrangler dev",
     "build": "node scripts/build.mjs",
     "preview": "vite preview",
+    "screenshots": "node scripts/screenshots.mjs",
     "types": "tsc -p jsconfig.json",
     "check": "npm test && npm run types && npm run build",
     "tokens": "node scripts/tokens.mjs"

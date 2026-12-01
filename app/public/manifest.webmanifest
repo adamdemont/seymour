@@ -43,6 +43,50 @@
       "purpose": "maskable"
     }
   ],
+  "screenshots": [
+    {
+      "src": "/screenshots/phone-home.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Home: pick up where you left off, and today’s picks from your feeds"
+    },
+    {
+      "src": "/screenshots/phone-articles.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Articles from the news, science and technology sites you follow"
+    },
+    {
+      "src": "/screenshots/phone-episode.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "A podcast episode, ready to play"
+    },
+    {
+      "src": "/screenshots/phone-following.png",
+      "sizes": "1080x2340",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Everything you follow, in one list"
+    },
+    {
+      "src": "/screenshots/computer-home.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Home on a computer: what to finish, what’s queued, today’s picks and tasks"
+    },
+    {
+      "src": "/screenshots/computer-articles.png",
+      "sizes": "1920x1200",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Articles on a computer, laid out like a magazine"
+    }
+  ],
   "share_target": {
     "action": "/share",
     "method": "GET",
