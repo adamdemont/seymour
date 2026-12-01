@@ -1708,4 +1708,6 @@ span.fr-map-pin { display: block; cursor: default; }
   /* A search box in a head takes the phone's full width, like every other search box. */
   .fr-head > .fr-toolbar:has(> .fr-field) { flex: 1 1 100%; }
   .fr-head > .fr-toolbar > .fr-field { flex: 1 1 100%; max-width: none; }
+  /* Settings' Changed from default, on its own row under the search: a button with an edge, lined up with the box above. */
+  .fr-settings__changed.fr-btn--quiet { border-color: var(--rule-strong); background: var(--surface); }
 }

@@ -306,7 +306,7 @@ function SettingsScreenHere() {
             </label>
             {/* With everything at its default there's nothing to show it (the line above says so). */}
             {offerChanged && (
-              <button type="button" class={`fr-btn ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
+              <button type="button" class={`fr-btn fr-settings__changed ${onlyChanged ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={onlyChanged} onClick={() => setOnlyChanged(!onlyChanged)}>
                 {t('frame.settings.changed')}{moved.length > 0 && <span class="fr-count">{num(moved.length)}</span>}
               </button>
             )}
