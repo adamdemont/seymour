@@ -1,8 +1,9 @@
-// The demo library the install screenshots show (scripts/screenshots.mjs): twenty well-known
-// public feeds (news, science, technology, three podcasts, four YouTube channels and a
-// calendar), a few tasks and events. Written out here rather than fetched, so every capture
-// shows the same library: the headlines are stand-ins in each source's own beat, not its
-// real stories, and every time is counted back from the moment of capture. Pictures are
+// The demo library the install screenshots show (scripts/screenshots.mjs): twenty sources
+// (news, science, technology, three podcasts, four YouTube channels and a calendar), a few
+// tasks and events. Every source is made up, with its address on a .example domain, so
+// the shots never put invented stories under a real outlet's name. Written out here
+// rather than fetched, so every capture shows the same library, and every time is counted
+// back from the moment of capture. Pictures are
 // drawn by the capture script (scripts/screenshots/pictures.js), never downloaded.
 
 import * as store from '../../db/v2/store.js';
@@ -13,89 +14,89 @@ const DAY = 24 * HOUR;
 /** The library's sources, each with its items: [hours ago, title, summary?]. */
 export const SOURCES = [
   // News
-  { section: 'Articles', name: 'NPR News', address: 'https://feeds.npr.org/1001/rss.xml', website: 'https://www.npr.org/', category: 'News', items: [
+  { section: 'Articles', name: 'The Daily Lantern', address: 'https://dailylantern.example/feed.xml', website: 'https://dailylantern.example/', category: 'News', items: [
     [0.4, 'Why city trees are getting a second look from planners', 'Cities are counting their trees again, block by block, and finding shade where they least expected it.'],
     [3, 'The quiet comeback of the public library', 'Branches are adding repair cafés, seed libraries and late hours, and the crowds are following.'],
     [9, 'What a year of four-day weeks taught one small town'],
     [27, 'How the night shift keeps a hospital running'],
   ] },
-  { section: 'Articles', name: 'BBC News', address: 'https://feeds.bbci.co.uk/news/rss.xml', website: 'https://www.bbc.co.uk/news', category: 'News', items: [
+  { section: 'Articles', name: 'Harbor City Herald', address: 'https://harborherald.example/rss', website: 'https://harborherald.example/', category: 'News', items: [
     [1.2, 'The village that runs on its own river', 'A hydro scheme built by neighbors now lights every home in the valley.'],
     [5, 'Inside the race to save Europe’s oldest orchards'],
     [14, 'Why sea glass is getting harder to find'],
   ] },
-  { section: 'Articles', name: 'The Guardian', address: 'https://www.theguardian.com/world/rss', website: 'https://www.theguardian.com/', category: 'News', items: [
+  { section: 'Articles', name: 'World Desk', address: 'https://worlddesk.example/feed', website: 'https://worlddesk.example/', category: 'News', items: [
     [2.1, 'The long walk: retracing a pilgrim route across northern Spain', 'Eight hundred kilometers, one notebook, and a lot of shared bread.'],
     [11, 'Meet the people mapping every bench in London'],
   ] },
-  { section: 'Articles', name: 'Reuters', address: 'https://www.reutersagency.com/feed/', website: 'https://www.reuters.com/', category: 'News', items: [
+  { section: 'Articles', name: 'Morning Ledger', address: 'https://morningledger.example/feed', website: 'https://morningledger.example/', category: 'News', items: [
     [4, 'Shipping lines test sails again as fuel costs bite'],
     [19, 'A guide to how weather satellites see a storm form'],
   ] },
   // Science
-  { section: 'Articles', name: 'NASA', address: 'https://www.nasa.gov/feed/', website: 'https://www.nasa.gov/', category: 'Science', items: [
-    [0.8, 'Webb looks deep into a stellar nursery', 'New infrared images show young stars still wrapped in the dust they formed from.'],
+  { section: 'Articles', name: 'Orbit Weekly', address: 'https://orbitweekly.example/feed', website: 'https://orbitweekly.example/', category: 'Science', items: [
+    [0.8, 'A deep look into a stellar nursery', 'New infrared images show young stars still wrapped in the dust they formed from.'],
     [7, 'How astronauts grow lettuce in orbit'],
     [30, 'Tracking the solar wind from a million miles away'],
   ] },
-  { section: 'Articles', name: 'Smithsonian Magazine', address: 'https://www.smithsonianmag.com/rss/latest_articles/', website: 'https://www.smithsonianmag.com/', category: 'Science', items: [
+  { section: 'Articles', name: 'Field & Fossil', address: 'https://fieldandfossil.example/rss', website: 'https://fieldandfossil.example/', category: 'Science', items: [
     [6, 'The surprising history of the humble pencil', 'Graphite, cedar and a little clay: how a simple tool changed how the world writes.'],
     [22, 'Why octopuses dream, maybe'],
   ] },
-  { section: 'Articles', name: 'Atlas Obscura', address: 'https://www.atlasobscura.com/feeds/latest', website: 'https://www.atlasobscura.com/', category: 'Science', items: [
+  { section: 'Articles', name: 'Curious Places', address: 'https://curiousplaces.example/feed', website: 'https://curiousplaces.example/', category: 'Science', items: [
     [8, 'A lighthouse keeper’s logbook, two centuries on'],
     [36, 'The underground river you can kayak in Mexico'],
   ] },
   // Technology
-  { section: 'Articles', name: 'The Verge', address: 'https://www.theverge.com/rss/index.xml', website: 'https://www.theverge.com/', category: 'Technology', items: [
+  { section: 'Articles', name: 'Circuit Notes', address: 'https://circuitnotes.example/feed', website: 'https://circuitnotes.example/', category: 'Technology', items: [
     [1.6, 'The best e-readers to give this year', 'Warm lights, waterproof bodies and pages that turn faster than ever.'],
     [10, 'Why repairable phones are finally catching on'],
   ] },
-  { section: 'Articles', name: 'Ars Technica', address: 'https://feeds.arstechnica.com/arstechnica/index', website: 'https://arstechnica.com/', category: 'Technology', items: [
+  { section: 'Articles', name: 'The Patch Bay', address: 'https://patchbay.example/feed', website: 'https://patchbay.example/', category: 'Technology', items: [
     [2.8, 'How a forty-year-old file format still runs the world'],
     [16, 'Inside the data center that heats a swimming pool'],
   ] },
-  { section: 'Articles', name: 'Wired', address: 'https://www.wired.com/feed/rss', website: 'https://www.wired.com/', category: 'Technology', items: [
+  { section: 'Articles', name: 'Open Signal', address: 'https://opensignal.example/rss', website: 'https://opensignal.example/', category: 'Technology', items: [
     [12, 'The slow, steady case for RSS', 'Feeds never went away. They just waited for the rest of the web to come back around.'],
   ] },
-  { section: 'Articles', name: 'Hacker News', address: 'https://hnrss.org/frontpage', website: 'https://news.ycombinator.com/', category: 'Technology', items: [
-    [0.6, 'Show HN: A tiny weather station built from spare parts'],
+  { section: 'Articles', name: 'Tinker Board', address: 'https://tinkerboard.example/feed', website: 'https://tinkerboard.example/', category: 'Technology', items: [
+    [0.6, 'A tiny weather station built from spare parts'],
     [3.5, 'Writing a text editor in a weekend'],
   ] },
-  { section: 'Articles', name: 'MDN Blog', address: 'https://developer.mozilla.org/en-US/blog/rss.xml', website: 'https://developer.mozilla.org/en-US/blog/', category: 'Technology', items: [
+  { section: 'Articles', name: 'Web Platform Journal', address: 'https://webplatform.example/feed', website: 'https://webplatform.example/', category: 'Technology', items: [
     [40, 'Making web apps that work offline'],
   ] },
 ];
 
 /** Podcasts: [hours ago, title, minutes, summary]. */
 export const SHOWS = [
-  { name: '99% Invisible', address: 'https://feeds.simplecast.com/BqbsxVfO', website: 'https://99percentinvisible.org/', items: [
+  { name: 'Small Design', address: 'https://smalldesign.example/podcast.xml', website: 'https://smalldesign.example/', items: [
     [5, 'The Sidewalk Ballet', 41, 'Curb cuts, crosswalk buttons and the small pieces of design that choreograph every walk to work. We follow one block from dawn to dark and meet the people who planned every step of it.',
       ['Why the curb cut helps far more people than it was made for', 'The crosswalk button that may not do anything', 'Benches, awnings and the art of lingering', 'What a good block feels like at night']],
     [7 * 24, 'Lost in the Map Room', 38, 'How old maps got the world wrong, and why some of their mistakes are still on the map today.'],
   ] },
-  { name: 'Radiolab', address: 'https://feeds.simplecast.com/EmVW7VGp', website: 'https://radiolab.org/', items: [
+  { name: 'Sound Lab Radio', address: 'https://soundlab.example/podcast.xml', website: 'https://soundlab.example/', items: [
     [20, 'The Language of Bees', 52, 'Bees dance to tell each other where the flowers are. What else are they saying?'],
     [6 * 24, 'Echoes', 47, 'A story about sound, memory and the canyon that talks back.'],
   ] },
-  { name: 'Hidden Brain', address: 'https://feeds.npr.org/510308/podcast.xml', website: 'https://hiddenbrain.org/', items: [
+  { name: 'The Inner Voice', address: 'https://innervoice.example/podcast.xml', website: 'https://innervoice.example/', items: [
     [30, 'The Comfort of Routines', 49, 'Why small daily habits can steady us when everything else feels uncertain.'],
   ] },
 ];
 
 /** YouTube channels: [hours ago, title, video id, seconds]. */
 export const CHANNELS = [
-  { name: 'SmarterEveryDay', channelId: 'UC6107grRI4m0o2-emgoDnAA', items: [[2, 'A sunrise over the Pacific, in slow motion', 'demoSmar001', 412], [50, 'How a helicopter really flies', 'demoSmar002', 506]] },
-  { name: 'Veritasium', channelId: 'UCHnyfMqiRRG1u-2MsSQLbXA', items: [[18, 'Why does ice float?', 'demoVeri001', 1103]] },
-  { name: 'Kurzgesagt – In a Nutshell', channelId: 'UCsXVk37bltHxD1rDPwtNM8Q', items: [[60, 'What if the Moon were twice as close?', 'demoKurz001', 618]] },
-  { name: 'Mark Rober', channelId: 'UCY1kMZp36IQSyNx_9h4mpCg', items: [[90, 'Building the world’s gentlest egg drop', 'demoRobe001', 1288]] },
+  { name: 'Slow Motion Lab', channelId: 'UCdemoSlowMotionLab00001', items: [[2, 'A sunrise over the Pacific, in slow motion', 'demoSmar001', 412], [50, 'How a helicopter really flies', 'demoSmar002', 506]] },
+  { name: 'Deep Field', channelId: 'UCdemoDeepField000000001', items: [[18, 'Why does ice float?', 'demoVeri001', 1103]] },
+  { name: 'Nutshell Science', channelId: 'UCdemoNutshellScience001', items: [[60, 'What if the Moon were twice as close?', 'demoNuts001', 618]] },
+  { name: 'Backyard Engineering', channelId: 'UCdemoBackyardEngineer01', items: [[90, 'Building the world’s gentlest egg drop', 'demoRobe001', 1288]] },
 ];
 
 /** A calendar of events: [days from now, hour, title, place]. */
-export const CALENDAR = { name: 'Smithsonian Events', address: 'https://www.si.edu/events/ical', website: 'https://www.si.edu/events', items: [
-  [1, 19, 'Stargazing on the National Mall', 'National Air and Space Museum'],
-  [3, 11, 'Family Day: Animals of the Night', 'National Zoo'],
-  [6, 14, 'Gallery talk: Pencils, pens and paper', 'Cooper Hewitt'],
+export const CALENDAR = { name: 'City Museum Events', address: 'https://citymuseum.example/events.ics', website: 'https://citymuseum.example/events', items: [
+  [1, 19, 'Stargazing on the Museum Lawn', 'City Museum of Flight'],
+  [3, 11, 'Family Day: Animals of the Night', 'Riverside Zoo'],
+  [6, 14, 'Gallery talk: Pencils, pens and paper', 'City Museum of Design'],
 ] };
 
 /** Tasks: title, due (days from now, or null), priority, project. */
@@ -204,6 +205,6 @@ export async function demoChanges(now, picture) {
   // evening out you said yes to.
   changes.push(...store.progress(keys['The Language of Bees'], 1250, now - 3 * HOUR), ...store.progress(keys['Why does ice float?'], 410, now - 20 * HOUR),
     ...store.queue(keys['The Comfort of Routines'], 'a0', now - 5 * HOUR), ...store.queue(keys['A sunrise over the Pacific, in slow motion'], 'a1', now - 4 * HOUR),
-    ...store.going(keys['Stargazing on the National Mall'], 'Going'));
+    ...store.going(keys['Stargazing on the Museum Lawn'], 'Going'));
   return { changes, keys };
 }
