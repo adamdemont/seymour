@@ -257,7 +257,7 @@ export function JournalScreen() {
     if (at && at !== document.querySelector('.fr-jday')) at.scrollIntoView({ block: 'start' });
   }, [got?.length]);
   const total = counts?.total ?? 0;
-  const sub = day ? '' : total ? t('frame.journal.sub', { n: total, drafts: counts?.drafts ?? 0 }) : ''; // empty: the empty state says it (polish pass)
+  const sub = day ? '' : total ? t('frame.journal.sub', { n: total, drafts: t('frame.journal.drafts', { n: counts?.drafts ?? 0 }) }) : ''; // empty: the empty state says it (polish pass)
   return (
     <div class="fr-screen fr-journal">
       <ScreenHead title={day ? dayWords(day) : t('frame.section.journal')} sub={sub} actions={(

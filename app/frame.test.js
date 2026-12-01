@@ -3462,7 +3462,7 @@ test('The full player: chapters to jump between, a transcript that follows along
   // Search finds the transcript's word.
   await page.goto(served.origin + '/podcasts', { waitUntil: 'networkidle' });
   await page.locator('button', { hasText: 'Unplayed' }).click();
-  await page.fill('input[aria-label="Search episodes and show notes"]', 'barn');
+  await page.fill('input[aria-label="Search episodes"]', 'barn');
   await page.waitForSelector('.fr-ep-table tbody tr:has-text("Owls and questions")');
   // The show skips its first 8 seconds: a fresh episode starts there.
   await page.goto(served.origin + `/podcasts/source/${encodeURIComponent(show.key)}`, { waitUntil: 'networkidle' });
@@ -6120,6 +6120,38 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   await page.locator('a', { hasText: 'Search everything for “eyepiece”' }).click();
   await page.waitForSelector('.fr-sres__row:has-text("Choosing an eyepiece")');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Search and Settings on a phone: no table, the section chips on one line, the count only on its chip, how to narrow below the results; Settings brings the open group\'s chip into view; Saved hides zero tiles with no favorites', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/search', { width: 390, height: 844, touch: true });
+  const seed = await seedChanges();
+  const ep = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'Ring Radio', address: 'https://ring.example/feed', format: 'RSS', now: NOW });
+  const item = await store.storeFetched({ key: ep.key, section: 'Podcasts' }, { externalId: 'r1', title: 'The Ring Nebula, heard', publishedAt: NOW - DAY, details: { AudioURL: 'https://ring.example/1.mp3' } }, NOW);
+  const note = store.addMoment({ kind: 'Note', itemKey: seed.keys.a1, note: 'Look again in March', now: NOW });
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...seed.changes, ...ep.changes, item.change, ...note.changes]);
+  // Before typing: how to narrow a search is under the box.
+  await page.waitForSelector('.fr-bigsearch + .fr-hint + .fr-search__ops');
+  assert.equal(await page.locator('button', { hasText: 'Open as a table' }).count(), 0);
+  await page.fill('.fr-bigsearch input', 'ring');
+  await page.waitForSelector('.fr-sres__row');
+  assert.equal(await page.locator('#fr-search-count').evaluate((e) => e.classList.contains('sy-visually-hidden')), true);
+  const chips = page.locator('[aria-label="By section"]');
+  assert.equal(await chips.evaluate((e) => getComputedStyle(e).flexWrap), 'nowrap');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll on the page');
+  // After the results, not between the box and them.
+  assert.equal(await page.locator('.fr-search__ops').evaluate((d) => Boolean(d.previousElementSibling?.matches('div[aria-busy]'))), true);
+  // Settings: Privacy, near the end of the row, is in view.
+  await page.evaluate(() => { history.pushState(null, '', '/settings/privacy'); dispatchEvent(new PopStateEvent('popstate')); });
+  const chip = page.locator('.fr-snav__item[aria-current="page"]');
+  await chip.waitFor();
+  await page.waitForFunction(() => { const c = document.querySelector('.fr-snav__item[aria-current="page"]'); const r = c?.getBoundingClientRect(); return Boolean(r && r.left >= 0 && r.right <= innerWidth); });
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  // Saved with a note but no favorites: no grid of zeros.
+  await page.evaluate(() => { history.pushState(null, '', '/saved'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-saved .fr-hint');
+  assert.equal(await page.locator('.fr-saved .fr-tiles .fr-tile:has-text("Podcasts")').count(), 0);
+  assert.deepEqual(errors, []);
   await context.close();
 });
 
