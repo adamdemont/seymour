@@ -58,6 +58,15 @@ root. The real app's manifest (Phase 3) should list:
 ]
 ```
 
+## Shared links
+
+A link to Seymour shared in a chat or a post shows a wide card:
+[`app/public/share.jpg`](../app/public/share.jpg), 1200 × 630, with the app icon on
+Midnight's colors, the name and "Everything you follow, in one place". It's drawn from the
+icon, the app's fonts and Midnight's colors by `node scripts/share-image.mjs`; run that
+again after any of them change. It's a JPEG so it stays well under the 300 KB some chat
+apps allow for a preview.
+
 ## Colors
 
 | Color | Hex | Used for |
