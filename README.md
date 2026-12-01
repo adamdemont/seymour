@@ -37,6 +37,7 @@ npm test            # every test, including the browser ones in Chromium
 npm run types       # the types, written as JSDoc and checked by TypeScript
 npm run build       # dist/, what Cloudflare serves, with the 250 KB check
 npm run tokens      # app/styles/tokens.css from design/tokens.json
+npm run screenshots # the install screenshots (app/public/screenshots), after a build
 ```
 
 The browser tests need Chromium: set `SEYMOUR_CHROMIUM` to its path, or run
