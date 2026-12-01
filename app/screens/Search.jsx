@@ -22,6 +22,7 @@ import { say } from '../toast.jsx';
 import { CouldAdd, TaskFromWords, addTaskFromWords } from '../SearchAdd.jsx';
 import { momentText } from '../notes.jsx';
 import { dayWords, entryTitle, entryPath, excerptOf } from '../journal.js';
+import { phone } from '../Filters.jsx';
 
 const MORE = 50;
 
@@ -117,7 +118,9 @@ export function SearchScreen() {
   const [limit, setLimit] = useState(MORE);
   const [r, setR] = useState(/** @type {any} */ (null));
   const [busy, setBusy] = useState(false);
-  const [table, setTable] = useState(false);
+  const [tableOn, setTable] = useState(false);
+  // A table needs the width: on a phone the results are always the list.
+  const table = tableOn && !phone.value;
   const box = useRef(/** @type {HTMLInputElement | null} */ (null));
   const listRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   useEffect(() => { box.current?.focus(); }, []);
@@ -176,12 +179,19 @@ export function SearchScreen() {
     if (e.key === 'ArrowUp' && i === 0) { box.current?.focus(); return; }
     /** @type {HTMLElement | undefined} */ (links[e.key === 'ArrowDown' ? Math.min(i + 1, links.length - 1) : i - 1])?.focus();
   };
+  // How to narrow a search: under the box before you type, after the results once you have them.
+  const ops = (
+    <details class="fr-search__ops">
+      <summary class="fr-link">{t('frame.search.operators')}</summary>
+      <ul>{OPERATORS.map((o) => <li key={o}><code>{t(`frame.search.op.${o}.code`)}</code> {t(`frame.search.op.${o}`)}</li>)}</ul>
+    </details>
+  );
   return (
     <div class="fr-screen fr-search">
       <ScreenHead title={t('frame.section.search')} actions={(
         <>
           <ViewsMenu typed={typed} onPick={(q) => { setTyped(q); setLimit(MORE); }} />
-          <button type="button" class={`fr-btn ${table ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={table} onClick={() => setTable(!table)}><Icon name="table" />{t('frame.search.asTable')}</button>
+          {!phone.value && <button type="button" class={`fr-btn ${table ? 'is-on' : 'fr-btn--quiet'}`} aria-pressed={table} onClick={() => setTable(!table)}><Icon name="table" />{t('frame.search.asTable')}</button>}
         </>
       )} />
       <form class="fr-bigsearch" role="search" onSubmit={(e) => { e.preventDefault(); remember(typed); }}>
@@ -189,11 +199,9 @@ export function SearchScreen() {
         <input ref={box} type="search" value={typed} placeholder={t('frame.search.placeholder')} aria-label={t('frame.search.label')} autoComplete="off"
           aria-describedby="fr-search-count" onInput={(e) => { setTyped(/** @type {HTMLInputElement} */ (e.currentTarget).value); setLimit(MORE); }} onKeyDown={onKey} />
       </form>
-      <p class="fr-hint" id="fr-search-count" aria-live="polite">{r && typed.trim() ? t('frame.search.found', { n: total }) : t('frame.search.what')}</p>
-      <details class="fr-search__ops">
-        <summary class="fr-link">{t('frame.search.operators')}</summary>
-        <ul>{OPERATORS.map((o) => <li key={o}><code>{t(`frame.search.op.${o}.code`)}</code> {t(`frame.search.op.${o}`)}</li>)}</ul>
-      </details>
+      {/* With results, the count is on the In your library chip, so this line is for screen readers only. */}
+      <p class={`fr-hint ${r && typed.trim() ? 'sy-visually-hidden' : ''}`} id="fr-search-count" aria-live="polite">{r && typed.trim() ? t('frame.search.found', { n: total }) : t('frame.search.what')}</p>
+      {!typed.trim() && ops}
       {!typed.trim() && (
         <section class="fr-saved__part" aria-labelledby="fr-search-recent">
           <h2 class="fr-label" id="fr-search-recent">{t('frame.search.recent')}</h2>
@@ -214,13 +222,13 @@ export function SearchScreen() {
       {r && typed.trim() && (
         <div ref={listRef} onKeyDown={onListKey} aria-busy={busy}>
           {r.things.length > 0 && (
-            <ul class="fr-chips" aria-label={t('frame.search.things')}>
+            <ul class="fr-chips fr-search__scroll" aria-label={t('frame.search.things')}>
               {r.things.map((/** @type {any} */ c) => (
                 <li key={`${c.kind}:${c.key}`}><a class="fr-chip" href={href(thingPath(c))}>{c.section ? <Icon name={String(c.section).toLowerCase()} /> : null}<span class="sy-visually-hidden">{t(`frame.search.kind.${c.kind}`)} </span>{c.kind === 'Tag' ? `#${c.name}` : c.name}</a></li>
               ))}
             </ul>
           )}
-          <div class="fr-chips" role="group" aria-label={t('frame.search.bySection')}>
+          <div class="fr-chips fr-search__scroll" role="group" aria-label={t('frame.search.bySection')}>
             <button type="button" class={`fr-chip ${!section ? 'is-on' : ''}`} aria-pressed={!section} onClick={() => setSection(null)}>{t('frame.search.inLibrary')} <b class="fr-num">{total}</b></button>
             {order.filter((s) => counts[s[0].toUpperCase() + s.slice(1)]).map((s) => {
               const id = s[0].toUpperCase() + s.slice(1);
@@ -312,6 +320,7 @@ export function SearchScreen() {
           )}
         </div>
       )}
+      {typed.trim() && ops}
       {typed.trim() && <TaskFromWords text={typed} />}
       {typed.trim() && <CouldAdd text={typed} />}
       <p class="fr-hint fr-keys-hint">{t('frame.search.keys')}</p>

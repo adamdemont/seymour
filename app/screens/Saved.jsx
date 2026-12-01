@@ -261,10 +261,11 @@ export function SavedScreen() {
       )} />
       {more && <SavedMore />}
       <p class="fr-hint">{t('frame.saved.intro')}</p>
-      <div class="fr-tiles">
+      {/* With no favorites yet (only notes or tasks), a grid of zero tiles is noise: the line above says how it fills. */}
+      {(summary?.favorites || tasks?.n) ? <div class="fr-tiles">
         <Tile id="tasks" n={tasks?.n ?? 0} newest={tasks?.newest} />
         {order.map((id) => <Tile key={id} id={id} n={bySection[id]?.n ?? 0} newest={bySection[id]?.newest} unread={bySection[id]?.unread ?? 0} />)}
-      </div>
+      </div> : null}
       <section class="fr-saved__part" aria-labelledby="fr-saved-recent">
         <h2 class="fr-label" id="fr-saved-recent">{t('frame.saved.recent')}</h2>
         {recent.length ? <ul class="fr-rows">{recent.map((x) => <SavedRow key={x.key} x={x} now={now} />)}</ul> : <p class="fr-muted">{t('frame.saved.noRecent')}</p>}

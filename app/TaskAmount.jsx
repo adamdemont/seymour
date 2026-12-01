@@ -79,7 +79,10 @@ function totals(rows) {
 export function BillsDue() {
   const ready = useWords('money');
   const at = days();
-  const until = at.today + 31 * 86_400_000;
+  // A calendar month ahead, through that day's end, so a monthly bill paid today still shows its next one.
+  const ahead = new Date(at.today);
+  ahead.setMonth(ahead.getMonth() + 1, ahead.getDate() + 1);
+  const until = ahead.getTime();
   const rows = /** @type {any[] | undefined} */ (useQuery('tasks.amounts', { until }).result.value);
   if (!ready || !rows) return null;
   const due = rows.filter((r) => r.dueAt != null && until - r.dueAt > 0);
