@@ -807,7 +807,7 @@ export default {
   'frame.search.label': 'Search',
   'frame.search.what': 'Searches titles, text, show notes, descriptions, transcripts and your notes, in everything you follow.',
   'frame.search.found': { one: '{n} in your library', other: '{n} in your library' },
-  'frame.search.operators': 'Operators',
+  'frame.search.operators': 'Ways to narrow a search',
   'frame.search.op.source.code': 'source:name',
   'frame.search.op.source': 'only from sources with that name',
   'frame.search.op.tag.code': 'tag:name',
