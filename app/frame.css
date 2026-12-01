@@ -261,7 +261,7 @@ button.fr-link { min-height: 24px; }
 .fr-seg [role="radio"][aria-checked="true"] { background: var(--ink); color: var(--canvas); font-weight: 600; }
 @media (max-width: 799px) {
   .fr-settings { grid-template-columns: minmax(0, 1fr); }
-  .fr-snav { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .fr-snav { position: static; flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 4px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
   .fr-snav .fr-rule { display: none; }
   .fr-snav__item { white-space: nowrap; border: 1px solid var(--rule-strong); border-radius: var(--radius-full); flex: none; }
   .fr-snav__gicon { display: none; }
@@ -950,6 +950,17 @@ button.fr-link { min-height: 24px; }
 .fr-search__ops code { font-size: 0.85em; }
 .fr-search .fr-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
 .fr-search__recent { gap: 2px; padding-right: 2px; }
+/* The box's own field fills its height, so a tap anywhere in it lands (WCAG 2.5.8). */
+.fr-bigsearch { padding-block: 4px; }
+.fr-bigsearch input { min-height: 40px; }
+.fr-search__ops summary { padding-block: 6px; width: fit-content; }
+@media (max-width: 599px) {
+  /* On a phone the section chips stay on one line and scroll sideways, so results start higher. */
+  .fr-search .fr-chips.fr-search__scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .fr-search__scroll > * { flex: none; }
+  .fr-search__scroll .fr-chip { white-space: nowrap; }
+}
+@media (pointer: coarse) { .fr-sres__link { min-height: 44px; justify-content: center; } }
 .fr-search__recent .fr-iconbtn { width: 28px; height: 28px; }
 .fr-sres__link { display: flex; flex-direction: column; gap: 3px; color: inherit; text-decoration: none; flex: 1; min-width: 0; padding: 2px 0; }
 .fr-sres__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

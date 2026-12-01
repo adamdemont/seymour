@@ -286,6 +286,15 @@ function SettingsScreenHere() {
     <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>
   );
   const offerChanged = moved.length > 0 || onlyChanged;
+  // On a phone the groups are one sideways row: the open group's chip is brought into view,
+  // so Privacy or About aren't left off the edge (sideways only; the page doesn't move).
+  const nav = useRef(/** @type {HTMLElement | null} */ (null));
+  useEffect(() => {
+    const row = nav.current;
+    const on = row?.querySelector('[aria-current="page"]');
+    if (!row || !(on instanceof HTMLElement) || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+  }, [group]);
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.section.settings')} sub={moved.length ? t('frame.settings.sub', { n: moved.length }) : t('frame.settings.subNone')}
@@ -304,7 +313,7 @@ function SettingsScreenHere() {
           </>
         )} />
       <div class="fr-settings">
-        <nav class="fr-snav" aria-label={t('frame.settings.groups')}>
+        <nav class="fr-snav" ref={nav} aria-label={t('frame.settings.groups')}>
           {GROUPS.map((g) => (
             <a key={g} class="fr-snav__item" href={href(`/settings/${g}`)} aria-current={!needle && !onlyChanged && g === group ? 'page' : undefined}
               onClick={() => { setQ(''); setOnlyChanged(false); }}><GroupIcon g={g} />{t(`frame.settings.group.${g}`)}</a>
