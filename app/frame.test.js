@@ -3511,6 +3511,44 @@ test('Add for Podcasts: a show found by name with its past episodes played, and 
   await context.close();
 });
 
+test('An episode\'s page on a 390px phone: Play, Up next, Favorite and More fit one row, queued or not; Up next is still named Add to Up next; a computer shows the full label', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/podcasts', { width: 390, height: 844 });
+  const show = await store.followSource({ section: 'Podcasts', kind: 'Show', name: 'The Quiet Hour', address: served.origin + '/__pod.xml', format: 'RSS', now: NOW });
+  // A long one with Resume showing, the widest the first button gets.
+  const ep = await store.storeFetched({ key: show.key, section: 'Podcasts' }, { externalId: 'row1', title: 'The row on a phone', publishedAt: NOW - 60_000,
+    details: { AudioURL: `${served.origin}/__audio/30`, DurationSeconds: 7_200 } }, NOW);
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...show.changes, ep.change]);
+  await page.goto(served.origin + `/podcasts/item/${encodeURIComponent(ep.key)}`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.fr-episode .fr-headmore summary');
+  /** Each control's top in the row, and whether the page scrolls sideways. */
+  const row = () => page.evaluate(() => ({
+    tops: [...document.querySelectorAll('.fr-episode .fr-toolbar > button, .fr-episode .fr-toolbar > .fr-headmore')].map((b) => Math.round(b.getBoundingClientRect().top)),
+    wide: document.documentElement.scrollWidth,
+  }));
+  const queue = page.locator('.fr-episode .fr-toolbar > button[aria-pressed]').first();
+  assert.equal(await queue.innerText(), 'Up next');
+  assert.equal(await queue.getAttribute('aria-label'), 'Add to Up next', 'its name still says what it does');
+  await page.getByRole('button', { name: 'Add to Up next', exact: true }).waitFor();
+  let r = await row();
+  assert.equal(r.tops.length, 4, 'Play, Up next, Favorite and More');
+  assert.equal(new Set(r.tops).size, 1, `one row: ${r.tops.join(', ')}`);
+  assert.equal(r.wide, 390, 'nothing scrolls sideways');
+  await page.getByRole('button', { name: 'Favorite', exact: true }).waitFor();
+  // Queued, it reads In Up next, and still fits.
+  await queue.click();
+  await page.waitForSelector('.fr-episode button[aria-pressed="true"]:has-text("In Up next")');
+  r = await row();
+  assert.equal(new Set(r.tops).size, 1, `one row when queued: ${r.tops.join(', ')}`);
+  // A computer keeps the full label, with no separate name.
+  await queue.click();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForSelector('.fr-episode .fr-toolbar > button[aria-pressed="false"]:text-is("Add to Up next")');
+  assert.equal(await page.locator('.fr-episode .fr-toolbar > button[aria-pressed="false"]:text-is("Add to Up next")').getAttribute('aria-label'), null);
+  assert.equal(await page.locator('.fr-episode .fr-toolbar > button[aria-pressed="false"]:has-text("Favorite")').isVisible(), true, 'Favorite keeps its word on a computer');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 // YouTube's embed, played by a stand-in that talks the same messages: it says where it is,
 // fast, from where it was asked to start, and that it ended.
 const FAKE_EMBED = `<!doctype html><html><body style="background:#000;color:#fff">Video<script>
