@@ -75,13 +75,11 @@ function totals(rows) {
   return [...by].map(([c, n]) => money(n, c)).join(' + ');
 }
 
-/** Home's Bills due (1.1.17): what's due within a month, the total, and the repeating ones a month. */
+/** Home's Bills due (1.1.17): what's due in the next 30 days, the total, and the repeating ones a month. */
 export function BillsDue() {
   const ready = useWords('money');
   const at = days();
-  // Through the same day next month, so a monthly bill just paid still shows in a 31-day month (it hid for a day as "next 30 days").
-  const d = new Date(at.today);
-  const until = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate() + 1).getTime();
+  const until = at.today + 31 * 86_400_000;
   const rows = /** @type {any[] | undefined} */ (useQuery('tasks.amounts', { until }).result.value);
   if (!ready || !rows) return null;
   const due = rows.filter((r) => r.dueAt != null && until - r.dueAt > 0);

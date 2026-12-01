@@ -823,7 +823,7 @@ button.fr-link { min-height: 24px; }
 .fr-cal__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .fr-cal__dow { font-size: 0.75rem; color: var(--muted); text-align: center; padding: 4px 0; }
 .fr-cal__day { min-height: 92px; border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-.fr-cal__day.is-out { background: var(--surface-2); border-style: dashed; }
+.fr-cal__day.is-out { opacity: 0.55; }
 .fr-cal__day.is-today { border-color: var(--accent-text); }
 .fr-cal__day.is-over { background: var(--accent-soft); }
 .fr-cal__n { font-size: 0.75rem; color: var(--muted); }

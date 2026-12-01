@@ -46,9 +46,6 @@ done, then here.
 - On a phone, an event's date tile sits beside its title again (it briefly covered it).
 - On a phone, a podcast episode's Play, Up next, Favorite and More fit one row: Add to Up next
   reads "Up next" there, and Favorite shows its icon, as in the reader.
-- **Home's Bills due** looks a month ahead, so a monthly bill you just paid still shows in a
-  31-day month. Tasks' calendar shades the days from the month before or after instead of
-  fading them, so they stay readable.
 
 ## A lighter start (November 30, 2026)
 
