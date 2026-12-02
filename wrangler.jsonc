@@ -42,9 +42,9 @@
   // "Turning on feedback by email"): Email Routing on for seymourfeeds.com, the inbox it goes to
   // verified there and saved as the FEEDBACK_TO variable in the dashboard, then this uncommented.
   // "send_email": [{ "name": "FEEDBACK_EMAIL" }],
-  // Usage counts (relay/src/feedback.js), off until Adam approves them and the privacy policy
-  // says what they are (docs/beta-plan.md, "Usage counts"). Then uncomment this.
-  // "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "seymour_usage" }],
+  // Usage counts (relay/src/feedback.js): opt-in per device, approved by Adam on December 2,
+  // 2026, and described in the privacy policy's Usage counts section (/privacy#usage).
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "seymour_usage" }],
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",

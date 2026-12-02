@@ -39,10 +39,10 @@ row: testers, fixes, the approvals finished, the privacy policy current, help pa
 Notes arrive from feedback@seymourfeeds.com, with the tester's address as Reply-To when they
 gave one, so Reply answers them. Each device and network address can send 5 a minute.
 
-## Usage counts (built, off, waiting on Adam)
+## Usage counts (opt-in; Adam approved December 2, 2026)
 
-[Decision 5](decisions/0005-security.md) says "No analytics", so these are built but switched
-off everywhere until Adam says yes and the privacy policy describes them:
+[Decision 5](decisions/0005-security.md) said "No analytics"; Adam approved these opt-in counts
+on December 2, 2026, to go on once the privacy policy describes them:
 
 - **Opt-in, per device.** Settings → Privacy → Send usage counts appears only once the relay
   takes counts, and starts off. Nothing is counted or kept while it's off.
