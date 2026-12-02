@@ -239,7 +239,7 @@ export function PodcastsScreen() {
         </HeadMore>
         <a class="fr-btn" href={href('/queue')}>{t('frame.upnext.title')}</a>
         <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'podcasts' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
-        <button type="button" class="fr-iconbtn" aria-label={t('frame.listen.title')} title={t('frame.listen.title')} onClick={() => { listenStatsOpen.value = true; }}><Icon name="stats" /></button>
+        {Boolean(totals?.items) && <button type="button" class="fr-iconbtn" aria-label={t('frame.listen.title')} title={t('frame.listen.title')} onClick={() => { listenStatsOpen.value = true; }}><Icon name="stats" /></button>}
       </>} />
       <CategoryChip section="podcasts" name={cat.name} />
       {!f.source && !cat.key && <BacklogNote section="podcasts" />}

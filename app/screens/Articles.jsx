@@ -490,14 +490,15 @@ export function ArticlesScreen() {
         title={titleWith('articles', cat.name)}
         sub={sub}
         actions={<>
+          {/* With nothing in the section yet, "I have..." and the stats have nothing to work with. */}
           <HeadMore>
-            <BudgetMenu />
+            {Boolean(totals?.items) && <BudgetMenu />}
             {pileFor(totals?.unread) && <button type="button" class="fr-btn" onClick={() => { pileOpen.value = 'articles'; }}>{t('frame.pileOpen')}</button>}
-            {phone.value && <button type="button" class="fr-btn" onClick={() => { statsOpen.value = true; }}><Icon name="stats" />{t('frame.stats.title')}</button>}
+            {phone.value && Boolean(totals?.items) && <button type="button" class="fr-btn" onClick={() => { statsOpen.value = true; }}><Icon name="stats" />{t('frame.stats.title')}</button>}
           </HeadMore>
           {anyUnread && <button type="button" class="fr-btn" onClick={markAll}>{t('frame.articles.markAll')}</button>}
           <button type="button" class="fr-btn fr-btn--primary fr-head-add" onClick={() => { addOpen.value = { section: 'articles' }; }}><Icon name="plus" />{t('frame.add.title')}</button>
-          {!phone.value && <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>}
+          {!phone.value && Boolean(totals?.items) && <button type="button" class="fr-iconbtn" aria-label={t('frame.stats.title')} title={t('frame.stats.title')} onClick={() => { statsOpen.value = true; }}><Icon name="stats" /></button>}
         </>}
       />
       <CategoryChip section="articles" name={cat.name} />
