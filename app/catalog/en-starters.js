@@ -5,6 +5,7 @@
 /** @type {Record<string, import('../../core/catalog.js').Entry>} */
 export default {
   'frame.start.title': 'Welcome to Seymour',
+  'frame.start.legal': 'No account, no ads, no tracking.',
   'frame.start.lead': 'Sites, podcasts, videos, forums and more, all in one place and kept on this device. Pick a few things you’re into and Home fills up in a minute.',
   'frame.start.sheetLead': 'A few good sources for each of these, picked by hand. Choose one or more, untick any you don’t want, and follow them all at once.',
   'frame.start.pickLabel': 'Things you’re into',

@@ -233,7 +233,7 @@ function About() {
       <p class="fr-setrow__help">{versionWords(__APP_VERSION__, __BUILT_AT__)}</p>
       <p class="fr-setrow__help">{t('frame.about.license')}</p>
       <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/about', installed: installed() })}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
-      <p class="fr-setrow__help"><a href="/help/whats-new">{t('frame.about.whatsNew')}</a> · <a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a></p>
+      <p class="fr-setrow__help"><a href="/help/whats-new">{t('frame.about.whatsNew')}</a> · <a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a> · <a href="/about">{t('frame.about.page')}</a></p>
       <h3 class="fr-setcard__sub">{t('frame.about.credits')}</h3>
       <p class="fr-setrow__help">{t('frame.watch.credit')}</p>
     </section>

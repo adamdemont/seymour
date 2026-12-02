@@ -96,6 +96,11 @@ export function HelpSheet() {
             <a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a>
             <a href={feedbackHref({ screen: route.value.path, installed: installed() })}>{t('frame.feedback.send')}</a>
           </p>
+          <p class="fr-help-links">
+            <a href="/privacy" target="_blank" rel="noopener">{t('frame.about.privacy')}</a>
+            <a href="/terms" target="_blank" rel="noopener">{t('frame.about.terms')}</a>
+            <a href="/about" target="_blank" rel="noopener">{t('frame.about.page')}</a>
+          </p>
         </section>
         <section aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>
