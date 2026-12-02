@@ -1592,6 +1592,38 @@ test('Starter sets: an empty Home welcomes you with interests to pick; what each
   await context.close();
 });
 
+test('Welcome on a phone: no Customize; Not sure picks a popular mix; what comes with it starts folded; Follow stays in view and lands on a full Home', { skip, timeout: 90_000 }, async () => {
+  const { page, context, errors } = await open('/home', { width: 390, height: 844, touch: true });
+  await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
+    const host = new URL(route.request().url()).hostname;
+    return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
+      body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><link>https://${host}/</link><item><guid>${host}-1</guid><title>${host} story</title><link>https://${host}/1</link><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>` });
+  });
+  const welcome = page.locator('.fr-welcome');
+  await welcome.locator('h2', { hasText: 'Welcome to Seymour' }).waitFor();
+  assert.equal(await page.locator('.fr-head button', { hasText: 'Customize' }).count(), 0, 'nothing to arrange yet');
+  await welcome.locator('button', { hasText: 'Not sure? Start with News, Technology and Science' }).click();
+  assert.deepEqual(await welcome.locator('.fr-start__chips button[aria-pressed="true"]').allInnerTexts(), ['News', 'Technology', 'Science']);
+  const review = welcome.locator('details.fr-start__review');
+  assert.equal(await review.evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), false, 'folded on a phone');
+  assert.equal(await welcome.locator('.fr-start__row').first().isVisible(), false);
+  const go = welcome.locator('.fr-start__go button', { hasText: 'Follow these 21' });
+  assert.ok(await go.isVisible());
+  // Unfolded, the list runs past the screen, and Follow stays at its foot.
+  await review.locator('summary').click();
+  await welcome.locator('.fr-start__row', { hasText: 'Radiolab' }).waitFor();
+  await page.locator('.fr-main').evaluate((m) => m.scrollTo(0, 300));
+  const box = await go.boundingBox();
+  const bar = await page.locator('.fr-tabbar').boundingBox();
+  assert.ok(box && bar && box.y + box.height <= bar.y && box.y > bar.y - 120, `Follow sits just above the tab bar (${box?.y}, ${bar?.y})`);
+  await go.click();
+  await page.waitForSelector('.fr-wgrid');
+  assert.equal(await page.locator('.fr-main').evaluate((m) => m.scrollTop), 0, 'back at the top of Home');
+  await page.locator('.fr-head button', { hasText: 'Customize' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Starter sets: Not now puts Welcome away for good, and Home shows its widgets; a library with anything in it gets no Welcome', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();

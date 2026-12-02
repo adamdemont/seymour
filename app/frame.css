@@ -1377,7 +1377,26 @@ tr.fr-since-line > td { padding: 6px 0; border: 0; }
 .fr-start__chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .fr-start__chips .fr-chip { cursor: pointer; font-size: 0.9rem; min-height: 36px; padding: 6px 14px; }
 .fr-start__chips .fr-chip .fr-icon { width: 15px; height: 15px; }
-.fr-start__sum { margin: 6px 0 0; }
+.fr-start__sum { flex: 1; min-width: 0; }
+/* What comes with each pick: folded under its count on a phone, open on a wider screen (first-run polish, December 2). */
+.fr-start__review > summary { display: flex; align-items: baseline; gap: 12px; margin-top: 6px; padding: 6px 0; cursor: pointer; list-style: none; }
+.fr-start__review > summary::-webkit-details-marker { display: none; }
+.fr-start__see { flex: none; color: var(--accent-text); font-weight: 600; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; }
+.fr-start__see::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
+.fr-start__review[open] .fr-start__see::after { transform: translateY(1px) rotate(-135deg); }
+.fr-start__review > .fr-hint { margin: 8px 0 0; }
+.fr-start__none { margin: 2px 0 0; }
+.fr-start__mix { text-align: left; color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+/* Welcome's Follow stays at the foot of the screen while there's more of the card under it. */
+.fr-start__go { position: sticky; bottom: 0; z-index: 2; display: flex; padding: 10px 0; background: var(--surface); }
+.fr-start__go .fr-btn--primary { min-height: 44px; padding-inline: 22px; }
+.fr-start__other { padding-top: 12px; border-top: 1px solid var(--rule); }
+@media (max-width: 599px) {
+  .fr-welcome { padding: 16px; }
+  .fr-start__chips { gap: 6px; }
+  .fr-start__chips .fr-chip { padding: 6px 12px; }
+  .fr-start__go .fr-btn--primary { flex: 1; }
+}
 .fr-start__sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; }
 .fr-start__set .fr-label { margin: 6px 0 2px; }
 .fr-start__list { list-style: none; margin: 0; padding: 0; }

@@ -112,7 +112,10 @@ favorites, By category (off), Stats (off), Quick add (off), I have N minutes, Ca
 Countdown (off), Bills due (off), Today's briefing (off) (1.1.1 to 1.1.18). Every widget links to the table it summarizes. Today's picks orders
 what's new by how often you open each source, from your own library; it brings in nothing
 you don't follow. A library with nothing in it shows Welcome with Starter sets (12.20.1)
-in place of the widgets, until you follow something or choose Not now.
+in place of the widgets (and no Customize), until you follow something or choose Not now.
+Welcome is two taps from empty to full: pick an interest (or "Not sure?", which picks News,
+Technology and Science), then Follow, which stays at the foot of the screen. On a phone what
+each pick brings starts folded under its count; on a wider screen it starts open.
 
 Behavior (1.2): "Updated 2 min ago" with pull-to-refresh on a phone; an offline marker; a
 Today line under the title; an optional order by time of day; Catch up with undo; a
