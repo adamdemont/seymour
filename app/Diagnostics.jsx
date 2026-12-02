@@ -10,6 +10,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { t } from '@core/catalog.js';
 import { when } from '@core/time.js';
 import { browserWords, versionWords, installed, feedbackHref } from '@core/feedback.js';
+import { openFeedback } from './feedback-open.js';
 import { render, formatSize } from '@db/log-catalog.js';
 import { useQuery } from './library.js';
 import { useSync, placeName } from './sync.js';
@@ -82,7 +83,7 @@ export function Diagnostics() {
         <div class="fr-toolbar">
           <button type="button" class="fr-btn fr-btn--primary" onClick={copy}>{t('frame.setting.diag.copy')}</button>
           <button type="button" class="fr-btn" onClick={ask}>{t('frame.setting.diag.askAgain')}</button>
-          <a class="fr-btn fr-btn--quiet" href={feedbackHref({ screen: '/settings/advanced', installed: installed() })}>{t('frame.feedback.send')}</a>
+          <a class="fr-btn fr-btn--quiet" href={feedbackHref({ screen: '/settings/advanced', installed: installed() })} onClick={openFeedback('/settings/advanced')}>{t('frame.feedback.send')}</a>
         </div>
       </section>
       <section class="fr-setcard" aria-labelledby="group-log">

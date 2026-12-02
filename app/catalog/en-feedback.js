@@ -1,0 +1,36 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the screens that
+// show it rather than in the first download (app/words.js). Send feedback (app/FeedbackSheet.jsx).
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.fb.lead': 'Tell us what you found: something that went wrong, something that confused you, or something you’d like. Adam reads every note.',
+  'frame.fb.note': 'Your note',
+  'frame.fb.noteHint': 'If something went wrong: what you did, what you expected, and what happened instead.',
+  'frame.fb.tooLong': 'That’s longer than {n} characters. Please shorten it, or send it in two notes.',
+  'frame.fb.picture': 'Screenshot (optional)',
+  'frame.fb.picture.add': 'Add a screenshot',
+  'frame.fb.picture.hint': 'Take one with your device’s screenshot keys, then add it here or paste it. Check it shows nothing private.',
+  'frame.fb.picture.working': 'Getting the picture ready…',
+  'frame.fb.picture.failed': 'That picture couldn’t be used. Try another, or describe what you saw.',
+  'frame.fb.picture.alt': 'The screenshot you added',
+  'frame.fb.picture.remove': 'Remove',
+  'frame.fb.reply': 'Your email (optional)',
+  'frame.fb.replyHint': 'Only if you’d like an answer. It’s used for nothing else.',
+  'frame.fb.details': 'Include these details',
+  'frame.fb.howRelay': 'Send passes your note to Adam by email. Seymour keeps no copy, and nothing from your library goes with it.',
+  'frame.fb.howEmail': 'Your email app opens with your note and these details filled in. Nothing goes until you send it there.',
+  'frame.fb.send': 'Send',
+  'frame.fb.write': 'Write the email',
+  'frame.fb.useEmail': 'Use my email app instead',
+  'frame.fb.failed': 'It couldn’t be sent just now. Choose Write the email to send it from your own email app.',
+  'frame.fb.slow': 'That’s a lot of notes in a minute. Wait a moment, or choose Write the email.',
+  'frame.fb.sent': 'Thank you. Your note is on its way.',
+  'frame.fb.sentReply': 'Adam reads every one, and will answer at the address you gave.',
+  'frame.fb.sentNoReply': 'Adam reads every one.',
+  'frame.fb.done': 'Done',
+  'frame.fb.email.lead': 'Your email app should be open with your note.',
+  'frame.fb.email.text': 'Send it from there, to {address}. If no email app opened, write to that address yourself.',
+  'frame.fb.email.picture': 'Add your screenshot to the email: save it first, then attach it.',
+  'frame.fb.email.save': 'Save the screenshot',
+  'frame.fb.email.again': 'Open the email again',
+};

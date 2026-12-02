@@ -1711,3 +1711,13 @@ span.fr-map-pin { display: block; cursor: default; }
   /* Settings' Changed from default, on its own row under the search: a button with an edge, lined up with the box above. */
   .fr-settings__changed.fr-btn--quiet { border-color: var(--rule-strong); background: var(--surface); }
 }
+
+/* Send feedback (app/FeedbackSheet.jsx): the note, a screenshot shown small, the details as plain lines. */
+.fr-feedback__form { display: grid; gap: 16px; }
+.fr-feedback__form > .fr-sheet__lead { margin: 0; }
+.fr-feedback__add { justify-self: start; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.fr-feedback__add:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fr-feedback__picture { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fr-feedback__picture img { max-width: min(240px, 100%); max-height: 160px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); }
+.fr-feedback__details { margin: -8px 0 0; padding-inline-start: 28px; list-style: none; overflow-wrap: anywhere; }
+.fr-feedback .fr-toolbar { flex-wrap: wrap; }

@@ -27,6 +27,8 @@ import { HelpSheet, helpOpen } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
 import { pileOpen } from './pile-open.js';
+import { feedbackOpen } from './feedback-open.js';
+import { feedbackHref, installed } from '@core/feedback.js';
 import { lookOpen } from './look.js';
 import { AddForms } from './AddForms.jsx';
 import { online, updateReady, reloadNow, storageFull, warnAt } from './app-shell.js';
@@ -111,6 +113,21 @@ function PileMount() {
   useEffect(() => {
     if (pileOpen.value && !Sheet) import('./Pile.jsx').then((m) => setSheet(() => m.PileSheet)).catch((e) => { console.warn('Clear the pile:', e?.message ?? String(e)); pileOpen.value = null; });
   }, [pileOpen.value]);
+  return Sheet ? <Sheet /> : null;
+}
+
+/** Send feedback: its sheet loads the first time it's opened (app/FeedbackSheet.jsx). */
+function FeedbackMount() {
+  const [Sheet, setSheet] = useState(/** @type {any} */ (null));
+  useEffect(() => {
+    if (feedbackOpen.value && !Sheet) import('./FeedbackSheet.jsx').then((m) => setSheet(() => m.FeedbackSheet)).catch((e) => {
+      // Offline before the sheet was kept: the email from the person's own email app, as before.
+      console.warn('Send feedback:', e?.message ?? String(e));
+      const screen = feedbackOpen.value?.screen ?? location.pathname;
+      feedbackOpen.value = null;
+      location.href = feedbackHref({ screen, installed: installed() });
+    });
+  }, [feedbackOpen.value]);
   return Sheet ? <Sheet /> : null;
 }
 
@@ -393,6 +410,7 @@ export function Frame() {
       <LinkPreviewMount />
       <ColumnMenuMount />
       <PileMount />
+      <FeedbackMount />
       <LookMount />
       <AddForms />
       <Toast />
