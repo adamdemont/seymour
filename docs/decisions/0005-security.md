@@ -22,7 +22,8 @@ Decided October 23, 2026. The full design is in [docs/security.md](../security.m
   matches Seymour's exactly and it isn't damaged; every connection runs SQLite's
   defensive mode.
 - **No analytics.** Crash reports are opt-in, shown before sending, and carry nothing
-  from the library.
+  from the library. (December 2, 2026: Adam approved opt-in usage counts, daily totals
+  with no device number; see [the beta plan](../beta-plan.md).)
 
 ## Why
 
