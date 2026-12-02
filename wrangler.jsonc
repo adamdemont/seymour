@@ -34,8 +34,17 @@
   "ratelimits": [
     { "name": "LIMIT_DEVICE", "namespace_id": "1001", "simple": { "limit": 240, "period": 60 } },
     { "name": "LIMIT_IP", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } },
-    { "name": "LIMIT_SERVICE", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } }
+    { "name": "LIMIT_SERVICE", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
+    // Send feedback and usage counts (relay/src/feedback.js): 5 a minute per device and per network address.
+    { "name": "LIMIT_FEEDBACK", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } }
   ],
+  // Send feedback by email (relay/src/feedback.js), off until Adam turns it on (docs/beta-plan.md,
+  // "Turning on feedback by email"): Email Routing on for seymourfeeds.com, the inbox it goes to
+  // verified there and saved as the FEEDBACK_TO variable in the dashboard, then this uncommented.
+  // "send_email": [{ "name": "FEEDBACK_EMAIL" }],
+  // Usage counts (relay/src/feedback.js), off until Adam approves them and the privacy policy
+  // says what they are (docs/beta-plan.md, "Usage counts"). Then uncomment this.
+  // "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "seymour_usage" }],
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",
@@ -51,7 +60,8 @@
     "ratelimits": [
       { "name": "LIMIT_DEVICE", "namespace_id": "2001", "simple": { "limit": 240, "period": 60 } },
       { "name": "LIMIT_IP", "namespace_id": "2002", "simple": { "limit": 600, "period": 60 } },
-      { "name": "LIMIT_SERVICE", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } }
+      { "name": "LIMIT_SERVICE", "namespace_id": "2003", "simple": { "limit": 30, "period": 60 } },
+      { "name": "LIMIT_FEEDBACK", "namespace_id": "2004", "simple": { "limit": 5, "period": 60 } }
     ],
     "vars": {
       "DROPBOX_APP_KEY": "3nc39jija7iqier",

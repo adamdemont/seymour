@@ -27,4 +27,5 @@ export const PARTS = /** @type {const} */ ({
   services: 'frame.services.',
   source: 'frame.source.',
   social: 'frame.social.',
+  feedback: 'frame.fb.',
 });

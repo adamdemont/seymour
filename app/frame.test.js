@@ -9902,3 +9902,82 @@ test('Get older posts: a feed with no archive link pages by ?paged=, a page at a
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('Send feedback (beta, December 2026): a sheet with the note, a screenshot and the details shown; without the relay it writes the email', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/about');
+  await page.locator('.fr-setcard a', { hasText: 'Send feedback' }).click();
+  const sheet = page.locator('dialog.fr-feedback[open]');
+  await sheet.getByRole('heading', { name: 'Send feedback' }).waitFor();
+  await sheet.locator('.fr-feedback__details li', { hasText: 'Screen: /settings/about' }).waitFor();
+  assert.equal(await sheet.locator('input[type="email"]').count(), 0);
+  const write = sheet.getByRole('button', { name: 'Write the email' });
+  assert.equal(await write.isDisabled(), true);
+  await sheet.getByLabel('Your note').fill('The list jumped.');
+  assert.equal(await write.isDisabled(), false);
+  // Leaving the details out hides them, and they don't go.
+  await sheet.getByLabel('Include these details').uncheck();
+  assert.equal(await sheet.locator('.fr-feedback__details').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Send feedback through the relay: the note, the shrunk screenshot and the details go; the reply address only if given; then thanks', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles');
+  /** @type {any[]} */ const sent = [];
+  await page.route('**/api/config', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ feedback: { ready: true }, usage: { ready: false } }) }));
+  await page.route('**/api/feedback', (/** @type {any} */ r) => { sent.push(JSON.parse(r.request().postData())); r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
+  await page.evaluate(() => { /** @type {any} */ (document.querySelector('.fr-help')).click(); });
+  await page.locator('dialog[open] a', { hasText: 'Send feedback' }).click();
+  const sheet = page.locator('dialog.fr-feedback[open]');
+  await sheet.locator('input[type="email"]').waitFor();
+  await sheet.getByLabel('Your note').fill('Podcasts paused by itself.');
+  await sheet.getByLabel('Your email (optional)').fill('tester@example.org');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  await sheet.locator('input[type="file"]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: png });
+  await sheet.getByRole('img', { name: 'The screenshot you added' }).waitFor();
+  await sheet.getByRole('button', { name: 'Send', exact: true }).click();
+  await sheet.getByText('Thank you. Your note is on its way.').waitFor();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].note, 'Podcasts paused by itself.');
+  assert.equal(sent[0].email, 'tester@example.org');
+  assert.match(sent[0].picture, /^data:image\/jpeg;base64,/);
+  assert.ok(sent[0].details.includes('Screen: /articles'));
+  assert.deepEqual(Object.keys(sent[0]).sort(), ['details', 'email', 'note', 'picture']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Usage counts: no switch until the relay takes them; then off until turned on, and nothing sent while off', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/settings/privacy');
+  await page.locator('#group-privacy').waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.getByLabel('Send usage counts').count(), 0);
+  await context.close();
+  const again = await open('/home');
+  /** @type {string[]} */ const asked = [];
+  await again.page.route('**/api/config', (/** @type {any} */ r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ usage: { ready: true } }) }));
+  await again.page.route('**/api/usage', (/** @type {any} */ r) => { asked.push(r.request().postData()); r.fulfill({ status: 204 }); });
+  await again.page.evaluate(() => { history.pushState(null, '', '/settings/privacy'); dispatchEvent(new PopStateEvent('popstate')); });
+  const toggle = again.page.getByLabel('Send usage counts');
+  await toggle.waitFor();
+  assert.equal(await toggle.isChecked(), false);
+  // Off: nothing kept for the day.
+  await again.page.waitForTimeout(4500);
+  assert.equal(await again.page.evaluate(() => localStorage.getItem('seymour.usage')), null);
+  await toggle.check();
+  await again.page.evaluate(() => { history.pushState(null, '', '/articles'); dispatchEvent(new PopStateEvent('popstate')); });
+  await again.page.waitForFunction(() => JSON.parse(localStorage.getItem('seymour.usage') ?? '{}').places?.includes('articles'));
+  // A day that's over goes at the next screen, with nothing but the day's counts.
+  await again.page.evaluate(() => { const d = JSON.parse(/** @type {string} */ (localStorage.getItem('seymour.usage'))); const y = new Date(Date.now() - 86_400_000); d.day = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`; localStorage.setItem('seymour.usage', JSON.stringify(d)); history.pushState(null, '', '/tasks'); dispatchEvent(new PopStateEvent('popstate')); });
+  await again.page.waitForFunction(() => JSON.parse(localStorage.getItem('seymour.usage') ?? '{}').places?.join() === 'tasks');
+  await again.page.waitForTimeout(300);
+  assert.equal(asked.length, 1);
+  assert.deepEqual(Object.keys(JSON.parse(asked[0])).sort(), ['browser', 'day', 'form', 'installed', 'places', 'version']);
+  assert.ok(JSON.parse(asked[0]).places.includes('articles'));
+  // Off again: the day so far is let go.
+  await again.page.evaluate(() => { history.pushState(null, '', '/settings/privacy'); dispatchEvent(new PopStateEvent('popstate')); });
+  await again.page.getByLabel('Send usage counts').uncheck();
+  await again.page.waitForFunction(() => localStorage.getItem('seymour.usage') === null);
+  assert.deepEqual([...errors, ...again.errors], []);
+  await again.context.close();
+});

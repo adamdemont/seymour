@@ -1,7 +1,10 @@
-// Send feedback (beta; /beta, "Tell us what you find"): an email from the person's own
-// email app to dev@seymourfeeds.com, with what helps to understand it filled in: when this
-// build was made, the browser, and the screen they were on. Nothing about the library goes
-// in it, and nothing is sent until they send it, after reading and changing what they like.
+// Send feedback (beta; /beta, "Tell us what you find"): a note, with what helps to
+// understand it filled in: when this build was made, the browser, and the screen they were
+// on. Nothing about the library goes in it, and nothing is sent until they send it, after
+// reading and changing what they like. The Send feedback sheet (app/FeedbackSheet.jsx)
+// sends it through the relay when the relay is set up to pass it on by email
+// (relay/src/feedback.js); otherwise, and from a link, it's an email from the person's own
+// email app to dev@seymourfeeds.com.
 // The version is package.json's (1.0.0 from beta, review of November 20), and the build's
 // date tells two builds of one version apart.
 
@@ -26,10 +29,11 @@ export function browserWords(ua) {
  * @param {{ screen: string, ua?: string, version?: string, builtAt?: number, installed?: boolean }} o
  */
 export function feedbackHref({ screen, ua = globalThis.navigator?.userAgent ?? '', version = __APP_VERSION__, builtAt = __BUILT_AT__, installed = false }) {
-  const built = new Date(builtAt).toISOString().slice(0, 16).replace('T', ' ');
-  const body = t('frame.feedback.body', { version, built: `${built} UTC`, browser: browserWords(ua) + (installed ? t('frame.feedback.installed') : ''), screen });
+  const body = t('frame.feedback.body', { version, built: builtWords(builtAt), browser: browserWords(ua) + (installed ? t('frame.feedback.installed') : ''), screen });
   return `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(t('frame.feedback.subject'))}&body=${encodeURIComponent(body)}`;
 }
+
+export const builtWords = (/** @type {number} */ builtAt) => `${new Date(builtAt).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 
 /** Whether Seymour runs as an installed app here. */
 export const installed = () => Boolean(globalThis.matchMedia?.('(display-mode: standalone)').matches || /** @type {any} */ (globalThis.navigator)?.standalone);

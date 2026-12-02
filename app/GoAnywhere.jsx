@@ -13,6 +13,7 @@ import { useWords } from './words.js';
 import { goOpen } from './go.js';
 import { addOpen } from './Add.jsx';
 import { helpOpen } from './Help.jsx';
+import { feedbackOpen } from './feedback-open.js';
 import { checkDue } from './checker.js';
 import { syncNow } from './sync.js';
 import { Icon } from './Icon.jsx';
@@ -49,6 +50,7 @@ function places({ sources, categories, tags, settingWords }) {
     { group: 'do', name: t('frame.go.sync'), run: () => { syncNow(); } },
     { group: 'do', name: t('frame.go.backup'), path: '/settings/io' },
     { group: 'do', name: t('frame.go.help'), hint: '?', run: () => { helpOpen.value = true; } },
+    { group: 'do', name: t('frame.feedback.send'), run: () => { feedbackOpen.value = { screen: location.pathname }; } },
   );
   // With a passcode set (0.19), Lock now; and Pause history, or Resume it.
   if (lockSet.value) out.push({ group: 'do', name: t('frame.go.lock'), run: () => { lockEverywhere(); } });

@@ -91,3 +91,5 @@ document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageEle
 startLock();
 render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
 if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);
+// Usage counts (app/usage.js): loaded after the app opens; it sends nothing unless they're turned on.
+setTimeout(() => { import('./usage.js').then((m) => m.startUsage()).catch(() => {}); }, 4000);

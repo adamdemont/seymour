@@ -8,6 +8,7 @@ import { t } from '@core/catalog.js';
 import { route } from './router.js';
 import { Icon } from './Icon.jsx';
 import { feedbackHref, installed } from '@core/feedback.js';
+import { openFeedback } from './feedback-open.js';
 import { wordsFor, haveWords } from './words.js';
 import { singleKeys } from './rows.js';
 import { keyOf } from './keymap.js';
@@ -94,7 +95,7 @@ export function HelpSheet() {
           <p>{!words ? null : ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
           <p class="fr-help-links">
             <a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a>
-            <a href={feedbackHref({ screen: route.value.path, installed: installed() })}>{t('frame.feedback.send')}</a>
+            <a href={feedbackHref({ screen: route.value.path, installed: installed() })} onClick={(e) => { openFeedback(route.value.path)(e); if (e.defaultPrevented) helpOpen.value = false; }}>{t('frame.feedback.send')}</a>
           </p>
         </section>
         <section aria-labelledby="fr-help-keys">
