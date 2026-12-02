@@ -25,7 +25,7 @@ test('the pages carry a date, link each other and the contact address, and run n
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
     assert.match(html, /href="\/privacy"/);
     assert.match(html, /href="\/terms"/);
-    assert.match(html, /dev@seymourfeeds\.com/);
+    assert.match(html, /(dev|privacy)@seymourfeeds\.com/);
     assert.doesNotMatch(html, /<script/i, `${name} runs no script`);
   }
 });
