@@ -52,6 +52,7 @@ export function whatsNewPage(md) {
     <a href="/help/">Help</a>
     <a href="/privacy">Privacy policy</a>
     <a href="/terms">Terms of use</a>
+    <a href="/about">About</a>
   </nav>
 </header>
 <main id="help">
