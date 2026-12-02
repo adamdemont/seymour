@@ -29,6 +29,7 @@ import { TaskBoard, TaskCalendar } from '../TaskBoard.jsx';
 import { FocusView, TimelineView, TodayPlan, TasksMore } from '../TaskTools.jsx';
 import { addForm, openTaskForm } from '../AddForms.jsx';
 import { Filters, changedFilters, phone } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 import { HeadMore } from '../HeadMore.jsx';
 
 /** @typedef {import('@core/quick-add.js').Quick} Quick */
@@ -367,14 +368,16 @@ export function TasksScreen() {
           <input type="search" value={q} placeholder={t('frame.tasks.search')} aria-label={t('frame.tasks.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.tasks.view.${v}`)} title={t(`frame.tasks.view.${v}`)} onClick={() => setPref('tasks.view', v)}>
-              <Icon name={VIEW_ICON[v]} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.tasks.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={VIEW_ICON[view]} name={t(`frame.tasks.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.tasks.view.${v}`)} title={t(`frame.tasks.view.${v}`)} onClick={() => setPref('tasks.view', v)}>
+                <Icon name={VIEW_ICON[v]} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.tasks.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         {view === 'table' && <ColumnsMenu />}
         <TasksMore review={reviewDay} />
       </div>

@@ -33,6 +33,7 @@ import { BacklogNote } from '../Backlog.jsx';
 import { minutesWords } from '../articles.js';
 import { PodcastStats, listenStatsOpen } from '../PodcastStats.jsx';
 import { Filters, changedFilters, phone } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 import { HeadMore } from '../HeadMore.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
@@ -259,14 +260,16 @@ export function PodcastsScreen() {
             {shows.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
           </select>
         </Filters>
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.podcasts.view.${v}`)} title={t(`frame.podcasts.view.${v}`)} onClick={() => setPref('podcasts.view', v)}>
-              <Icon name={v === 'show' ? 'podcasts' : v === 'list' ? 'rows' : 'table'} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.podcasts.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={view === 'show' ? 'podcasts' : view === 'list' ? 'rows' : 'table'} name={t(`frame.podcasts.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.podcasts.view.${v}`)} title={t(`frame.podcasts.view.${v}`)} onClick={() => setPref('podcasts.view', v)}>
+                <Icon name={v === 'show' ? 'podcasts' : v === 'list' ? 'rows' : 'table'} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.podcasts.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
       </div>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.podcasts.none')} text={t('frame.podcasts.noneText')}>

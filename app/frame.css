@@ -804,6 +804,7 @@ button.fr-link { min-height: 24px; }
 @media (max-width: 599px) { .fr-task-field__value { justify-content: flex-start; } }
 .fr-task-new { display: grid; gap: 4px; }
 .fr-task-new .fr-addform > .fr-input { flex: 1; }
+.fr-task-new .fr-addform { align-items: center; }
 .fr-task-new__found { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; min-height: 1.4em; }
 .fr-chip--due, .fr-chip--repeat { border-color: var(--accent-text); }
 .fr-chip--priority { border-color: var(--warn); color: var(--warn); }
@@ -971,7 +972,8 @@ button.fr-link { min-height: 24px; }
 .fr-sres__title { font-weight: 600; }
 .fr-sres__row.is-read .fr-sres__title { font-weight: 400; color: var(--ink-2); }
 .fr-sres__context { color: var(--ink-2); font-size: 0.9rem; overflow-wrap: anywhere; }
-.fr-search mark, .fr-sres mark { background: var(--accent-soft); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+/* No side padding: a match inside a word ("tree" in "trees") mustn't open a gap in it. */
+.fr-search mark, .fr-sres mark { background: var(--accent-soft); color: var(--ink); border-radius: 2px; padding: 0; box-shadow: 0 0 0 1px var(--accent-soft); }
 
 .fr-could { margin-top: 18px; }
 .fr-task-words { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
@@ -1744,3 +1746,12 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-feedback__picture img { max-width: min(240px, 100%); max-height: 160px; border: 1px solid var(--rule-strong); border-radius: var(--radius-md); }
 .fr-feedback__details { margin: -8px 0 0; padding-inline-start: 28px; list-style: none; overflow-wrap: anywhere; }
 .fr-feedback .fr-toolbar { flex-wrap: wrap; }
+/* A list screen's views behind one View button on a phone (app/ViewMenu.jsx): the choices
+   stacked, each with its name; the open filters still take a row of their own below. */
+.fr-viewmenu .fr-menu__body { min-width: 190px; }
+.fr-viewmenu .fr-seg { flex-direction: column; border: 0; border-radius: 0; background: none; overflow: visible; }
+.fr-viewmenu .fr-seg [role="radio"] { width: 100%; justify-content: flex-start; gap: 10px; padding: 10px 12px; min-height: 44px; border-radius: var(--radius-md, 8px); }
+.fr-viewmenu .fr-art-views__name { display: inline; }
+.fr-toolbar > .fr-filters { order: 1; }
+.fr-toolbar:has(> .fr-viewmenu) > .fr-field { min-width: 0; flex: 1 1 120px; }
+.fr-viewmenu > summary { padding-inline: 10px; }

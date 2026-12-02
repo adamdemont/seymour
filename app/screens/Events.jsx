@@ -26,6 +26,7 @@ import { useCategoryFilter, CategoryChip, titleWith } from '../category-filter.j
 import { SinceNote } from '../Since.jsx';
 import { newClass } from '../since.js';
 import { Filters, changedFilters } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -289,14 +290,16 @@ export function EventsScreen() {
           <input type="search" value={q} placeholder={t('frame.events.search')} aria-label={t('frame.events.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.events.view.${v}`)} title={t(`frame.events.view.${v}`)} onClick={() => setPref('events.view', v)}>
-              <Icon name={VIEW_ICON[v]} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.events.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={VIEW_ICON[view]} name={t(`frame.events.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.events.view.${v}`)} title={t(`frame.events.view.${v}`)} onClick={() => setPref('events.view', v)}>
+                <Icon name={VIEW_ICON[v]} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.events.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         {view === 'table' && <ColumnsMenu />}
         {/* A printable agenda for a week or a trip (7.4): what's shown, without the controls. */}
         {(view === 'agenda' || view === 'week') && Boolean(rows.length) && <button type="button" class="fr-btn fr-btn--quiet fr-events__print" onClick={() => print()}>{t('frame.events.print')}</button>}
