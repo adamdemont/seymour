@@ -191,6 +191,7 @@ export function Welcome() {
         <button type="button" class="fr-btn" onClick={() => { addOpen.value = {}; }}>{t('frame.start.own')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPref('start.dismissed', true)}>{t('frame.start.notNow')}</button>
       </Picker>
+      <p class="fr-hint fr-welcome__legal">{t('frame.start.legal')} <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a> · <a href="/about">{t('frame.about.page')}</a></p>
     </section>
   );
 }

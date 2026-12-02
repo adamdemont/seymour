@@ -484,6 +484,7 @@ export default {
   'frame.about.whatsNew': 'What’s new',
   'frame.about.privacy': 'Privacy policy',
   'frame.about.terms': 'Terms',
+  'frame.about.page': 'About Seymour',
   'frame.about.credits': 'Credits',
   'frame.events.anniversary': { one: '{n} year since you saved “{title}”', other: '{n} years since you saved “{title}”' },
   'frame.close': 'Close',

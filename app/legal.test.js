@@ -20,7 +20,7 @@ test('the policy names the servers the page asks straight from the device for No
 // back with that screen (Settings, Connections), which lists them again.
 
 test('the pages carry a date, link each other and the contact address, and run no script', () => {
-  for (const name of ['privacy', 'terms', 'beta']) {
+  for (const name of ['privacy', 'terms', 'about', 'beta']) {
     const html = page(name);
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
     assert.match(html, /href="\/privacy"/);
@@ -65,4 +65,17 @@ test("the app's ? sheet sends each screen to a help page that exists", () => {
   const pages = [...sheet.slice(sheet.indexOf('const PAGE')).split('});')[0].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
   assert.ok(pages.length > 10);
   for (const p of pages) assert.ok(helpPages.includes(p), `${p} is a help page`);
+});
+
+test('the About page is a page of its own, linked from Help, Settings, Welcome and every policy and help page', () => {
+  const sw = readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
+  const router = readFileSync(new URL('./router.js', import.meta.url), 'utf8');
+  assert.match(sw, /privacy\|terms\|about\|/, 'the service worker leaves /about to the network');
+  assert.match(router, /PAGES = .*\|about\|/, 'the router opens /about as a page');
+  for (const file of ['./Help.jsx', './screens/Settings.jsx', './Starters.jsx']) {
+    const src = readFileSync(new URL(file, import.meta.url), 'utf8');
+    for (const to of ['/privacy', '/terms', '/about']) assert.ok(src.includes(`href="${to}"`), `${file} links ${to}`);
+  }
+  for (const name of ['privacy', 'terms', 'beta']) assert.match(page(name), /href="\/about"/, `${name} links /about`);
+  for (const name of helpPages) assert.match(help(name), /href="\/about"/, `help/${name} links /about`);
 });
