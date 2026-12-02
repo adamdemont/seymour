@@ -38,8 +38,17 @@ export function brandOf(s) {
   return s.section === 'articles' || s.section === 'podcasts' ? 'Feed' : null;
 }
 
-/** A brand mark, in the text color. @param {{ name: string | null | undefined, class?: string }} props */
+/** A plain feed's mark: the standard feed icon, its orange swapped for the logo's cranberry and cream (brand/icons/feed.svg). Drawn here, not loaded, as it's in color and on most lists. */
+const FEED = (/** @type {string} */ cls) => (
+  <svg class={`fr-mark fr-mark--feed ${cls}`} viewBox="0 0 256 256" aria-hidden="true" focusable="false">
+    <rect width="256" height="256" rx="55" fill="#B8282F" />
+    <g fill="#EFE5CF"><circle cx="68" cy="189" r="24" /><path d="M160 213h-34a82 82 0 0 0-82-82v-34a116 116 0 0 1 116 116zM184 213A140 140 0 0 0 44 73V38a175 175 0 0 1 175 175z" /></g>
+  </svg>
+);
+
+/** A brand mark, in the text color (a plain feed's, in its own colors). @param {{ name: string | null | undefined, class?: string }} props */
 export function Brand({ name, class: cls = '' }) {
+  if (name === 'Feed') return FEED(cls);
   const m = name ? marks.value?.[name] : null;
   if (name && !marks.value) load();
   // While the marks load, an empty space their size, so what's beside them doesn't move (Welcome's chips wrapped a line late).
