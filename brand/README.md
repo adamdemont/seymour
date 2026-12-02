@@ -33,6 +33,14 @@ outline so the black linework doesn't disappear, and the name turns cream.
 The small and tiny versions aren't just scaled down. They drop fine details (lid dots,
 veins, most ribs) and thicken the lines so the logo stays clear when it's small.
 
+## Feed icon
+
+A plain feed (one with no platform mark of its own) shows the standard feed icon, its
+orange swapped for the logo's colors: a cranberry square (`#B8282F`, the pitcher's red)
+with a cream dot and waves (`#EFE5CF`, the paper). The shape is the standard one,
+unchanged. File: [`icons/feed.svg`](icons/feed.svg); the app draws the same icon in
+`app/Brand.jsx`. Chosen December 2, 2026.
+
 ## App icons
 
 Every icon has the logo on cream paper (`#efe5cf`), sized to sit inside each platform's
