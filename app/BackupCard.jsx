@@ -17,6 +17,7 @@ import { useSync, syncNow, placeName } from './sync.js';
 import { pref, setPref } from './prefs.js';
 import { backupChoices, backupNow } from './cloud-backups.js';
 import { restoreWith } from './ImportSheet.jsx';
+import { refreshEventDates } from './event-dates.js';
 import { sizeWords } from './sizes.js';
 
 /** "Seymour backup 2026-11-19.seymour" @param {number} ms */
@@ -232,6 +233,8 @@ function RestoreSheet({ open, onClose }) {
     setBusy(false);
     if (!r?.applied) { setProblem(t(`frame.backup.error.${r?.error?.code ?? 'unreadable'}`)); return; }
     onClose();
+    // Event dates are worked out on each device and never kept in a backup: work them out for what came back.
+    refreshEventDates().catch(() => 0);
     say(t(r.everywhere ? 'frame.backup.restoredEverywhere' : 'frame.backup.restored'));
     if (r.everywhere) syncNow();
   };

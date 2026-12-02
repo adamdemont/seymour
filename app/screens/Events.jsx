@@ -258,7 +258,8 @@ export function EventsScreen() {
   const narrowed = Boolean(f.day || f.q.trim() || f.favorites || f.going || f.free || f.online || f.range || f.tod || f.status || f.source || f.past || !f.upcoming);
   const clashCount = new Set([...clashes].map((k) => k.split('@')[0])).size;
   const sub = totals ? [
-    f.past ? t('frame.events.subPast', { n: rows.length }) : t('frame.events.sub', { n: rows.length }),
+    // None at all: the empty card below says so, without "0 coming up" above it.
+    !rows.length ? '' : f.past ? t('frame.events.subPast', { n: rows.length }) : t('frame.events.sub', { n: rows.length }),
     totals.going ? t('frame.events.goingCount', { n: totals.going }) : '',
     clashCount ? t('frame.events.clashCount', { n: clashCount }) : '',
   ].filter(Boolean).join(' · ') : '';

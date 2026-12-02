@@ -173,7 +173,8 @@ export function FollowingScreen() {
                     <th scope="row" class="fr-table__title"><a class="fr-marked" href={href(`/${s.section}/source/${encodeURIComponent(s.key)}`)}><SourceMark source={s} />{s.name}</a></th>
                     <td class="fr-muted">{t(`frame.section.${s.section}`)}</td>
                     <td class="fr-muted">{s.categoryName ?? ''}</td>
-                    <td><span class={`fr-chip fr-chip--static ${NEEDS_YOU.has(h) ? 'is-warn' : h === 'fine' ? 'is-ok' : ''}`}>{t(`frame.following.h.${h}`)}</span></td>
+                    {/* Fine is the usual case, so it's quiet text; only a source that needs a look gets a chip, and stands out. */}
+                    <td>{h === 'fine' ? <span class="fr-muted">{t(`frame.following.h.${h}`)}</span> : <span class={`fr-chip fr-chip--static ${NEEDS_YOU.has(h) ? 'is-warn' : ''}`}>{t(`frame.following.h.${h}`)}</span>}</td>
                     <td class="fr-muted">{s.status === 'Paused' || !s.lastFetchedAt ? t('frame.following.never') : when(s.lastFetchedAt, now)}</td>
                     <td class="fr-muted">{s.lastItemAt ? when(s.lastItemAt, now) : t('frame.following.never')}</td>
                     <td class="fr-num fr-muted">{num(Math.round((s.lastEightWeeks / 8) * 10) / 10)}</td>
