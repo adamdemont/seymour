@@ -171,7 +171,7 @@ function Continue() {
               <span class="fr-wcard__art">{x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <Icon name={x.section} />}
                 <span class="fr-wcard__bar"><i style={{ width: `${Math.min(100, Math.round((x.progress / (x.duration || 1)) * 100))}%` }} /></span></span>
               <span class="fr-wrow__title">{x.title}</span>
-              <span class="fr-rows__meta">{x.sourceName ?? ''} · {leftWords(x)}</span>
+              <span class="fr-rows__meta">{x.sourceName ?? ''} · <span class="fr-keep">{leftWords(x)}</span></span>
             </a>
           </li>
         ))}

@@ -150,7 +150,9 @@ function EpisodeList({ rows, now, show = true }) {
           <Art e={e} />
           <div class="fr-rows__body">
             <p class="fr-rows__title"><Badges e={e} /><a href={href(episodePath(e.key))}>{e.title}</a></p>
-            <p class="fr-rows__meta">{[show ? e.sourceName : null, when(e.publishedAt, now), lengthWords(e.duration), leftWords(e)].filter(Boolean).join(' · ')}</p>
+            <p class="fr-rows__meta">{/* "41 min" or "yesterday" never splits across lines on a phone. */}
+              {[[show ? e.sourceName : null, undefined], [when(e.publishedAt, now), 'fr-keep'], [lengthWords(e.duration), 'fr-keep'], [leftWords(e), 'fr-keep']]
+                .filter(([w]) => w).map(([w, c], i) => <span key={i}>{i ? ' · ' : ''}<span class={c}>{w}</span></span>)}</p>
           </div>
           <QueueButton e={e} />
           <PlayButton e={e} />
