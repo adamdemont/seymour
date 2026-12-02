@@ -27,6 +27,12 @@ import { INTERESTS } from './starters.js';
 const KIND = /** @type {const} */ ({ Articles: 'Site', Forums: 'Forum', Social: 'Account', Podcasts: 'Show', Videos: 'Channel' });
 const SECTION_ORDER = ['Articles', 'Podcasts', 'Videos', 'Forums', 'Social'];
 const ALL = INTERESTS.flatMap((i) => i.sources.map((s) => s.url));
+// Not sure what to pick: the three most people start with, picked in one tap and then
+// changed like any other pick (first-run polish, December 2).
+const MIX = ['news', 'tech', 'science'];
+// On a phone, what each interest brings starts folded under its summary, so Follow is in
+// reach without scrolling past every source; on a wider screen it starts open.
+const roomy = () => typeof matchMedia !== 'function' || matchMedia('(min-width: 600px)').matches;
 
 /**
  * Follows the sources picked, each interest a category (one that's here already is used as
@@ -65,10 +71,11 @@ const kinds = (list) => SECTION_ORDER.map((s) => [s, list.filter((x) => x.sectio
 /**
  * The interests to pick, what each brings, and Follow these. onFollowed: after they're
  * followed (the toast with Undo is said here). section: only that section's sources, and
- * only the interests that have some (from a section's empty screen).
- * @param {{ onFollowed?: () => void, children?: any, section?: string | null }} props
+ * only the interests that have some (from a section's empty screen). welcome: Welcome's
+ * own touches, a popular mix to start from and Follow kept in view as you scroll.
+ * @param {{ onFollowed?: () => void, children?: any, section?: string | null, welcome?: boolean }} props
  */
-function Picker({ onFollowed, children, section = null }) {
+function Picker({ onFollowed, children, section = null, welcome = false }) {
   const wanted = section ? section[0].toUpperCase() + section.slice(1) : null;
   const interests = wanted ? INTERESTS.map((i) => ({ ...i, sources: i.sources.filter((s) => s.section === wanted) })).filter((i) => i.sources.length) : INTERESTS;
   const [chosen, setChosen] = useState(/** @type {string[]} */ ([]));
@@ -76,6 +83,7 @@ function Picker({ onFollowed, children, section = null }) {
   const [have, setHave] = useState(/** @type {Set<string>} */ (new Set()));
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState(roomy);
   useEffect(() => {
     library.query('search.followed', { addresses: ALL }).then((rows) => setHave(new Set(/** @type {{ address: string }[]} */ (rows).map((r) => r.address)))).catch(() => {});
   }, []);
@@ -111,9 +119,14 @@ function Picker({ onFollowed, children, section = null }) {
           </button>
         ))}
       </div>
-      {!sets.length ? <p class="fr-hint">{t('frame.start.none')}</p> : (
-        <>
-          <p class="fr-start__sum" aria-live="polite"><b>{t('frame.start.summary', { n: picked.length })}</b>{picked.length ? ` · ${kinds(picked)}` : ''}</p>
+      {!sets.length ? (
+        <p class="fr-hint fr-start__none">{t('frame.start.none')}
+          {welcome && <> <button type="button" class="fr-start__mix" onClick={() => setChosen(MIX)}>{t('frame.start.mix')}</button></>}
+        </p>
+      ) : (
+        <details class="fr-start__review" open={open} onToggle={(e) => setOpen(/** @type {HTMLDetailsElement} */ (e.currentTarget).open)}>
+          <summary><span class="fr-start__sum" aria-live="polite"><b>{t('frame.start.summary', { n: picked.length })}</b>{picked.length ? ` · ${kinds(picked)}` : ''}</span>
+            <span class="fr-start__see" aria-hidden="true">{t(open ? 'frame.start.hide' : 'frame.start.see')}</span></summary>
           <div class="fr-start__sets">
             {sets.map((i) => (
               <section key={i.id} class="fr-start__set" aria-label={t('frame.start.setLabel', { name: t(`frame.start.interest.${i.id}`) })}>
@@ -136,13 +149,17 @@ function Picker({ onFollowed, children, section = null }) {
             ))}
           </div>
           <p class="fr-hint">{t('frame.start.categoryNote')}</p>
-        </>
+        </details>
       )}
       {failed && <p class="fr-error" role="alert">{t('frame.start.failed')}</p>}
-      <div class="fr-toolbar">
-        {sets.length > 0 && <button type="button" class="fr-btn fr-btn--primary" disabled={busy || !picked.length} onClick={follow}>{busy ? t('frame.start.busy') : t('frame.start.follow', { n: picked.length })}</button>}
-        {children}
-      </div>
+      {/* On Welcome, Follow stays at the foot of the screen while you look through what comes with each pick. */}
+      {sets.length > 0 && (
+        <div class={welcome ? 'fr-start__go' : 'fr-toolbar'}>
+          <button type="button" class="fr-btn fr-btn--primary" disabled={busy || !picked.length} onClick={follow}>{busy ? t('frame.start.busy') : t('frame.start.follow', { n: picked.length })}</button>
+          {!welcome && children}
+        </div>
+      )}
+      {(welcome || !sets.length) && children && <div class="fr-toolbar fr-start__other">{children}</div>}
     </div>
   );
 }
@@ -168,7 +185,8 @@ export function Welcome() {
     <section class="fr-setcard fr-welcome" aria-labelledby="fr-welcome">
       <h2 class="fr-welcome__title" id="fr-welcome">{t('frame.start.title')}</h2>
       <p class="fr-welcome__lead">{t('frame.start.lead')}</p>
-      <Picker>
+      {/* Followed: back to the top, where Home is filling up. */}
+      <Picker welcome onFollowed={() => { document.querySelector('.fr-main')?.scrollTo({ top: 0 }); document.getElementById('fr-title')?.focus({ preventScroll: true }); }}>
         <button type="button" class="fr-btn" onClick={() => navigate('/bring')}>{t('frame.start.bring')}</button>
         <button type="button" class="fr-btn" onClick={() => { addOpen.value = {}; }}>{t('frame.start.own')}</button>
         <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setPref('start.dismissed', true)}>{t('frame.start.notNow')}</button>
