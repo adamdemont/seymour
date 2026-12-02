@@ -9,6 +9,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { t, num } from '@core/catalog.js';
 import { useWords } from '../words.js';
 import { feedbackHref, installed, versionWords } from '@core/feedback.js';
+import { openFeedback } from '../feedback-open.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
 import { GROUPS, SETTINGS } from '../settings-list.js';
@@ -224,6 +225,28 @@ function KeyMap() {
   );
 }
 
+/** Send usage counts (app/usage.js): offered only once the relay takes them, off until turned on, on this device. */
+function UsageCounts() {
+  const [offered, setOffered] = useState(false);
+  useEffect(() => { let on = true; import('../usage.js').then((m) => m.usageReady()).then((r) => { if (on) setOffered(r); }).catch(() => {}); return () => { on = false; }; }, []);
+  if (!offered && pref('privacy.usageCounts') !== true) return null;
+  const id = 'setting-privacy-usageCounts';
+  return (
+    <section class="fr-setcard" aria-labelledby="group-usage">
+      <h2 class="fr-setcard__title" id="group-usage">{t('frame.setting.usage.title')}</h2>
+      <div class="fr-setrow">
+        <div class="fr-setrow__text">
+          <label class="fr-setrow__label" for={id}>{t('frame.setting.usage.label')}</label>
+          <span class="fr-badge">{t('frame.settings.thisDevice')}</span>
+          <p class="fr-setrow__help" id={`${id}-help`}>{t('frame.setting.usage.help')} <a href="/privacy#usage">{t('frame.setting.usage.policy')}</a></p>
+        </div>
+        <input type="checkbox" role="switch" class="fr-switch" id={id} checked={pref('privacy.usageCounts') === true} aria-describedby={`${id}-help`}
+          onChange={(e) => setPref('privacy.usageCounts', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+      </div>
+    </section>
+  );
+}
+
 /** About: what Seymour is, its license and policies, and whose data it shows. */
 function About() {
   return (
@@ -232,7 +255,7 @@ function About() {
       <p class="fr-setrow__help">{t('frame.about.what')}</p>
       <p class="fr-setrow__help">{versionWords(__APP_VERSION__, __BUILT_AT__)}</p>
       <p class="fr-setrow__help">{t('frame.about.license')}</p>
-      <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/about', installed: installed() })}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
+      <p class="fr-setrow__help"><a href={feedbackHref({ screen: '/settings/about', installed: installed() })} onClick={openFeedback('/settings/about')}>{t('frame.feedback.send')}</a>: {t('frame.feedback.help')}</p>
       <p class="fr-setrow__help"><a href="/help/whats-new">{t('frame.about.whatsNew')}</a> · <a href="/help/">{t('frame.about.help')}</a> · <a href="/privacy">{t('frame.about.privacy')}</a> · <a href="/terms">{t('frame.about.terms')}</a> · <a href="/about">{t('frame.about.page')}</a></p>
       <h3 class="fr-setcard__sub">{t('frame.about.credits')}</h3>
       <p class="fr-setrow__help">{t('frame.watch.credit')}</p>
@@ -277,6 +300,7 @@ function SettingsScreenHere() {
         {group === 'privacy' && <PrivateCategories />}
         {group === 'privacy' && <AppLock />}
         {group === 'privacy' && <RequestsLog />}
+        {group === 'privacy' && <UsageCounts />}
         {group === 'privacy' && <PrivacyClear />}
         {group === 'advanced' && <SettingsHistory />}
       </>

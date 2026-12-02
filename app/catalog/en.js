@@ -554,7 +554,7 @@ export default {
   'frame.help.here': 'On this screen',
   'frame.help.more': 'More help with this, on the help pages',
   'frame.feedback.send': 'Send feedback',
-  'frame.feedback.help': 'Starts an email to us from your own email app, with the version, your browser and this screen filled in. Nothing goes until you send it.',
+  'frame.feedback.help': 'Write us a note, add a screenshot if it helps, and see the details that go with it (the version, your browser and this screen) before anything is sent.',
   'frame.feedback.subject': 'Seymour feedback',
   'frame.feedback.body': 'What I did:\n\n\nWhat I expected:\n\n\nWhat happened instead:\n\n\n(A screenshot helps, if you can attach one.)\n\n--\nSeymour {version}, built {built}\n{browser}\nScreen: {screen}\n',
   'frame.feedback.installed': ', installed as an app',

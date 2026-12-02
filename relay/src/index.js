@@ -7,6 +7,7 @@ import { placesSearch, placesLocate } from './places.js';
 import { weatherForecast } from './weather.js';
 import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
+import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
 import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
 
 // Seymour's relay (Cloudflare Worker).
@@ -111,6 +112,10 @@ function publicConfig(env) {
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
     // YouTube while this copy of the Worker knows Seymour's units are used up for the day.
     paused: pausedNow(env),
+    // Send feedback through the relay, by email (relay/src/feedback.js); otherwise from the person's own email app.
+    feedback: { ready: feedbackReady(env) },
+    // Usage counts (relay/src/feedback.js): only with the Analytics Engine binding; until then the app never offers them.
+    usage: { ready: usageReady(env) },
   };
 }
 
@@ -262,6 +267,17 @@ async function serviceAllowed(request, env, service) {
   return (await env.LIMIT_SERVICE.limit({ key: `${service}:${device}` })).success;
 }
 
+// Feedback and usage counts: a few a minute, from each device and from each network
+// address (LIMIT_FEEDBACK), so the inbox and the counts can't be flooded.
+async function sparing(request, env, which) {
+  if (!env.LIMIT_FEEDBACK) return true;
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const device = (request.headers.get('x-seymour-device') || '').slice(0, 64);
+  const checks = [env.LIMIT_FEEDBACK.limit({ key: `${which}:ip:${ip}` })];
+  if (device) checks.push(env.LIMIT_FEEDBACK.limit({ key: `${which}:device:${device}` }));
+  return (await Promise.all(checks)).every((r) => r.success);
+}
+
 async function api(request, env, ctx, url) {
   if (url.pathname.startsWith('/api/svc/')) {
     if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only answers Seymour.');
@@ -340,6 +356,16 @@ async function api(request, env, ctx, url) {
     if (url.pathname === '/api/fetch' && ['GET', 'HEAD', 'POST'].includes(request.method)) return fetchOne(request, env, ctx);
     if (url.pathname === '/api/fetch-batch' && request.method === 'POST') return fetchBatch(request, ctx, env);
     return fail(405, 'invalid_request', 'Wrong method.');
+  }
+  // Send feedback and usage counts (relay/src/feedback.js): from the app only, a few a minute
+  // from each device or network address, passed on and never kept here.
+  if (url.pathname === '/api/feedback' || url.pathname === '/api/usage') {
+    if (request.method !== 'POST') return fail(405, 'invalid_request', 'Use POST.');
+    if (!fromApp(request, env, url)) return fail(403, 'not_allowed', 'The relay only answers Seymour.');
+    if (!forData(request)) return fail(403, 'not_allowed', "The relay's answers can't be opened as a page or run as code.");
+    const which = url.pathname === '/api/feedback' ? 'feedback' : 'usage';
+    if (!(await withinLimits(request, env)) || !(await sparing(request, env, which))) return slowDown();
+    return which === 'feedback' ? sendFeedback(request, env) : countUsage(request, env);
   }
   if (url.pathname === '/api/health') {
     return json({ ok: true, service: 'seymour-relay', phase: 1, keys: keysSet(env) });

@@ -15,13 +15,59 @@ row: testers, fixes, the approvals finished, the privacy policy current, help pa
   the library goes in it, and nothing is sent until they send it. The privacy policy has a
   section for it ("Feedback you send").
 - **The help pages** at [/help/](help-outline.md).
+- **The Send feedback sheet** (December 2, 2026; [`app/FeedbackSheet.jsx`](../app/FeedbackSheet.jsx)):
+  every Send feedback link (the ? sheet, Settings' About and Advanced, and Go anywhere) now
+  opens a sheet with the note, an optional screenshot (added from a file or pasted, shrunk
+  to a JPEG under 1.5 MB on the device), an optional reply address, and the details that go
+  with it shown line by line, with a switch to leave them out. When the relay is set up to
+  pass notes on (below), Send emails it to Adam through Cloudflare Email Routing and nothing
+  is kept on the way ([`relay/src/feedback.js`](../relay/src/feedback.js)). Until then, or
+  if sending fails, it opens the same email in the tester's own email app as before, and
+  offers to save the screenshot so they can attach it.
+
+## Turning on feedback by email (Adam, about 5 minutes, free)
+
+1. Cloudflare dashboard → seymourfeeds.com → Email → Email Routing: make sure it's on (it
+   already forwards dev@seymourfeeds.com if that address works), and that the inbox notes
+   should reach is listed and verified under Destination addresses.
+2. Workers & Pages → seymour → Settings → Variables and Secrets: add `FEEDBACK_TO` (plain
+   text) with that verified inbox.
+3. In [`wrangler.jsonc`](../wrangler.jsonc), uncomment the `send_email` line (any Claude
+   thread can do this on request), and merge. /api/config then says feedback is ready, and
+   the sheet shows Send and the reply address instead of Write the email.
+
+Notes arrive from feedback@seymourfeeds.com, with the tester's address as Reply-To when they
+gave one, so Reply answers them. Each device and network address can send 5 a minute.
+
+## Usage counts (built, off, waiting on Adam)
+
+[Decision 5](decisions/0005-security.md) says "No analytics", so these are built but switched
+off everywhere until Adam says yes and the privacy policy describes them:
+
+- **Opt-in, per device.** Settings → Privacy → Send usage counts appears only once the relay
+  takes counts, and starts off. Nothing is counted or kept while it's off.
+- **What's sent:** once a day, a report of the day before: the date, the version, phone,
+  tablet or computer, installed or in a browser, the browser's name (Chrome, Edge, Firefox,
+  Safari, Samsung Internet, or another), and which sections or screens were opened (names
+  like "articles" or "settings", never what's in them). No device number, no network
+  address, no time of day, nothing from the library ([`app/usage.js`](../app/usage.js),
+  [`core/feedback-check.js`](../core/feedback-check.js)).
+- **Where it goes:** to Seymour's relay, which writes one row to Cloudflare Workers
+  Analytics Engine (part of the Workers plan Seymour already uses, free at this size).
+  Analytics Engine keeps rows three months and answers only in totals; the relay keeps
+  nothing.
+- **To turn on:** uncomment the `analytics_engine_datasets` line in `wrangler.jsonc` once the
+  privacy policy's Usage counts section is approved. Reading the totals takes an API token
+  with Account Analytics Read, used from Cloudflare's SQL API, for example
+  `SELECT blob1 AS day, SUM(_sample_interval) AS devices FROM seymour_usage GROUP BY day`.
 
 ## Decided here (Adam reviews later)
 
 - **Feedback by email, not a form.** A form needs somewhere to keep what's sent, and
   Seymour keeps nothing on its servers ([decision 1](decisions/0001-no-running-costs.md)).
   Email reaches Adam's inbox, keeps the tester's words theirs until they send them, and
-  lets them attach a screenshot.
+  lets them attach a screenshot. (December 2: the sheet keeps this. The relay only passes a
+  note on as an email, through Cloudflare's free Email Routing, and keeps nothing.)
 - **The version is the build's date,** since the app has no version number yet
   (`package.json` has none, so every device reports 0.0.0). Proposed for launch: number
   releases (1.0.0 and up) so sync's "newest version" rules and testers' reports both have

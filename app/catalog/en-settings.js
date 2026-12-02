@@ -621,4 +621,9 @@ export default {
   'frame.setting.sync.journal.help': 'Off: entries written here stay on this device, for one you’d rather keep to itself. Turned back on, what changed here goes out and what changed elsewhere comes in.',
   'frame.setting.sync.settings.label': 'Sync settings',
   'frame.setting.sync.settings.help': 'Off: settings changed here stay here, and other devices’ wait. Those marked This device never sync anyway.',
+  // Send usage counts (app/usage.js, Settings → Privacy): offered once the relay takes them.
+  'frame.setting.usage.title': 'Usage counts',
+  'frame.setting.usage.label': 'Send usage counts',
+  'frame.setting.usage.help': 'Helps Adam see which parts of Seymour get used while it’s being built. Once a day, this device sends the day, the version, phone or computer, your browser’s name and which sections you opened. Never what’s in them, no device number, and only totals are kept.',
+  'frame.setting.usage.policy': 'What’s sent, in the privacy policy',
 };

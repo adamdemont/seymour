@@ -518,7 +518,9 @@ This table is the basis for the privacy policy ([`app/public/privacy.html`](../a
 ## No analytics; crash reports only if you agree
 
 Seymour has no analytics, no tracking pixels of its own, and no outside code that could
-add them.
+add them. Opt-in usage counts are built but off until Adam decides on them
+([beta plan](beta-plan.md), "Usage counts"): only daily totals, no device number, offered
+only once the privacy policy describes them.
 
 Spike 5 found Cloudflare's Web Analytics adding its script to every page of
 seymourfeeds.com, though nothing in the repository asked for it. The policy refused it on

@@ -920,7 +920,8 @@ export function HomeScreen() {
         </div>
         <div class="fr-toolbar">
           {fresh.length > 0 && <button type="button" class="fr-btn" onClick={catchUp}><Icon name="check" />{t('frame.home.catchUp')}</button>}
-          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { customizing.value = true; }}><Icon name="settings" />{t('frame.home.customize')}</button>
+          {/* Nothing to arrange yet while Welcome is up. */}
+          {!newcomer && <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { customizing.value = true; }}><Icon name="settings" />{t('frame.home.customize')}</button>}
         </div>
       </div>
       {offer && (

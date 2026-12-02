@@ -6,7 +6,7 @@
 export default {
   'frame.start.title': 'Welcome to Seymour',
   'frame.start.legal': 'No account, no ads, no tracking.',
-  'frame.start.lead': 'Sites, podcasts, videos, forums and more, all in one place and kept on this device. Pick a few things you’re into and Home fills up in a minute.',
+  'frame.start.lead': 'Sites, podcasts, videos and forums in one place, kept on this device. Pick what you’re into, then Follow, and Home fills up in a minute.',
   'frame.start.sheetLead': 'A few good sources for each of these, picked by hand. Choose one or more, untick any you don’t want, and follow them all at once.',
   'frame.start.pickLabel': 'Things you’re into',
   'frame.start.interest.news': 'News',
@@ -25,6 +25,9 @@ export default {
   'frame.start.interest.books': 'Books',
   'frame.start.interest.music': 'Music',
   'frame.start.none': 'Pick one or more to see what comes with it.',
+  'frame.start.mix': 'Not sure? Start with News, Technology and Science',
+  'frame.start.see': 'See them',
+  'frame.start.hide': 'Hide',
   'frame.start.summary': { one: '{n} source to follow', other: '{n} sources to follow' },
   'frame.start.kind.Articles': { one: '{n} site', other: '{n} sites' },
   'frame.start.kind.Podcasts': { one: '{n} show', other: '{n} shows' },
