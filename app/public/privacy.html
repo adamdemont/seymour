@@ -21,12 +21,13 @@
 </header>
 <main id="policy">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated November 24, 2026</p>
+<p class="draft"><strong>Draft for review.</strong> Items marked "To confirm" are facts only Adam can settle, and a lawyer should check this page before Seymour's public launch on January 1, 2027.</p>
+<p class="updated">Last updated December 2, 2026</p>
 
 <p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no analytics.</p>
 
 <h2>Who runs Seymour</h2>
-<p>Seymour is a free, open-source feed reader made by Adam deMont in the United States. "We" here means him. Questions or complaints go to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a>.</p>
+<p>Seymour is a free feed reader made by Adam deMont <mark class="confirm">[To confirm: the legal name Seymour is run under: Adam deMont personally (proposed), or a company]</mark>, in Florida, United States <mark class="confirm">[To confirm: Florida (proposed)]</mark>. "We" here means him. He decides how the little information Seymour handles is used. Questions or complaints go to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> <mark class="confirm">[To confirm: dev@seymourfeeds.com as the public contact (proposed)]</mark>.</p>
 
 <h2>What stays on your device</h2>
 <ul>
@@ -36,7 +37,11 @@
   <li><strong>Sign-ins to your cloud storage and your own social accounts,</strong> if you connect them, encrypted with a key your browser won't let anyone read out. They never go into your library, a backup, an export or a log, and never pass through Seymour's relay.</li>
   <li><strong>A random device number</strong> Seymour makes the first time it runs, so your devices can tell their changes apart. The relay uses it for its fair-use limits (below). It identifies the device, not you.</li>
 </ul>
-<p>Seymour sets no cookies. It keeps a few small values in browser storage: how its offline pictures are kept, the day it last fetched YouTube's details again (below), and a sign-in that's in progress. Once your library holds something, Seymour asks the browser to keep its storage even when the device runs short of space; Firefox asks you first.</p>
+
+
+<h2 id="cookies">Cookies and browser storage</h2>
+<p>Seymour sets no cookies, and uses no storage for tracking or ads, so it doesn't ask you to accept cookies. What it keeps in your browser is only what it needs to work: your library (above), Seymour's own files so it opens offline, and a few small values such as how its offline pictures are kept, the day it last fetched YouTube's details again (below), and a sign-in that's in progress. Once your library holds something, Seymour asks the browser to keep its storage even when the device runs short of space; Firefox asks you first.</p>
+<p>The one exception is a YouTube video you play: YouTube's player may store information in your browser then (see <a href="#youtube">YouTube</a>). Nothing from YouTube loads until you press play.</p>
 
 <h2>Syncing through your own cloud storage</h2>
 <p>Sync is off until you turn it on. Then your library goes to a folder in your own Google Drive, OneDrive, Dropbox or Box account, or to a folder on your computer, and your device talks to that provider directly. With a passphrase, every file is encrypted on your device first (AES-256-GCM), so the provider can't read it. Without one, the provider can, under its own privacy policy.</p>
@@ -59,7 +64,7 @@
   <li>feeds, pages and other public answers a site won't let a web page read directly, including a favorite's pictures when their site won't let Seymour keep them;</li>
   <li>lookups made with Seymour's keys, such as podcast, YouTube and movie searches.</li>
 </ul>
-<p>Other pictures, in lists and as you read, load straight from their sites, with no referrer, so those sites see your network address but not which page you were on.</p>
+<p>Other pictures, in lists and as you read, load straight from their sites, with no referrer, so those sites see your network address but not which page you were on. That includes YouTube's thumbnails (from i.ytimg.com) and TMDB's posters and photos (from image.tmdb.org).</p>
 <p>The relay passes on no cookies, no referrer and not your network address, so sites see Cloudflare. It keeps no logs and stores nothing about you. To keep the free service fair, it counts each device's and each network address's requests for one minute. It may keep public answers, such as a feed or a podcast search, in Cloudflare's cache for a short time, shared by everyone who asks the same thing. A private address, such as a private calendar or a paid podcast feed, is never cached.</p>
 <p>Cloudflare runs the relay and this website, and handles your network address as requests pass, under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
 
@@ -78,18 +83,18 @@
     <tr><td>OpenStreetMap (its Nominatim search) and Wikidata</td><td data-label="When">When you search for a place by name in Add, to find its website and calendar. And, with an event's weather turned on, once for an event whose calendar gives its address but not its place on the map</td><td data-label="What it sees">The words you searched, or that event's address, from Cloudflare</td></tr>
     <tr><td>OpenFreeMap</td><td data-label="When">When you open Events' Map view, or the map on an event's page: the map's pictures and place names</td><td data-label="What it sees">Your network address and the part of the map you look at, asked straight from your device. OpenFreeMap sets no cookies and keeps no network addresses in its logs</td></tr>
     <tr><td>MET Norway</td><td data-label="When">When an event's page shows its weather, if you turned that on (off by default)</td><td data-label="What it sees">Where the event is, rounded to about a kilometer, from Cloudflare</td></tr>
-    <tr><td>YouTube</td><td data-label="When">When a video plays; when Seymour looks up a channel, its videos or their lengths, and when it fetches their details again (at least every 30 days)</td><td data-label="What it sees">Playing: your network address and the video. Lookups: Cloudflare, and the channel or videos</td></tr>
+    <tr><td>YouTube</td><td data-label="When">When a video plays; when Seymour looks up a channel, its videos or their lengths, and when it fetches their details again (at least every 30 days)</td><td data-label="What it sees">Playing, and thumbnails: your network address and the video. Lookups: Cloudflare, and the channel or videos</td></tr>
     <tr><td>SponsorBlock</td><td data-label="When">When a video plays, if you turned on skipping sponsor reads (off by default)</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video</td></tr>
     <tr><td>DeArrow</td><td data-label="When">If you turned on better titles and thumbnails (off by default): when Videos shows YouTube videos</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video. Its thumbnails come through Seymour's relay, so DeArrow's thumbnail server sees Cloudflare and the video, not you</td></tr>
     <tr><td>Bluesky, and the Mastodon servers of the accounts you follow (mastodon.social for a Threads account)</td><td data-label="When">When you follow an account there: Seymour reads its posts, reposts and replies, and its earlier posts. A Threads account that shares to the fediverse is read through mastodon.social, which hears most of them. When you type a handle in Add, to find its account: Bluesky, or the server the handle names</td><td data-label="What it sees">Your network address, and the account or handle (Cloudflare's address instead, for a server that doesn't let a web page ask it directly)</td></tr>
     <tr><td>The Nostr relays relay.damus.io and nos.lol</td><td data-label="When">When you follow a Nostr account, and each time Seymour checks it for new notes</td><td data-label="What it sees">Your network address, and the account's public key, asked straight from your device</td></tr>
-    <tr><td>Your own Mastodon server, or Bluesky</td><td data-label="When">Only if you connect your account (Settings → Connections): when you like, boost or repost, bookmark, reply or follow from Seymour, or bring in who you follow</td><td data-label="What it sees">Your account and what you did, from your network address, straight from your device. A Mastodon sign-in happens on your own server's page; a Bluesky app password is swapped for a sign-in at once and never kept. Disconnect ends the sign-in there, where the network allows it, and deletes it here</td></tr>
+    <tr><td>Your own Mastodon server, or Bluesky</td><td data-label="When">Only if you connect your account (Settings → Connections): when you like, boost or repost, bookmark, reply or follow from Seymour, or bring in who you follow</td><td data-label="What it sees">Your account and what you did, from your network address, straight from your device. A Mastodon sign-in happens on your own server's page; connecting Bluesky asks plc.directory, Bluesky's public directory, where your account is kept; a Bluesky app password is swapped for a sign-in at once and never kept. Disconnect ends the sign-in there, where the network allows it, and deletes it here</td></tr>
     <tr><td>Algolia's Hacker News search, Lobsters, and the Lemmy servers and Discourse forums you follow</td><td data-label="When">When you open a thread from one of them, to read its whole conversation; when you follow a Lemmy community or a Discourse forum, to bring its earlier threads</td><td data-label="What it sees">Your network address, and the thread or the community (Cloudflare's address instead, for a site that doesn't let a web page ask it directly)</td></tr>
     <tr><td>Algolia's Hacker News search, hnrss.org, lemmy.world and the Stack Exchange API</td><td data-label="When">When you search for forums by words and open that site's tab in Add; a Hacker News search you follow is a feed hnrss.org makes from your words</td><td data-label="What it sees">Your network address and the words you searched (Cloudflare's address instead, for a site that doesn't let a web page ask it directly)</td></tr>
     <tr><td>Algolia's Hacker News search and lemmy.world</td><td data-label="When">Only if you turn on Where it's discussed (Settings → Reading; off by default): when you open an article, to find its Hacker News and Lemmy threads</td><td data-label="What it sees">Your network address, and the article's address, asked straight from your device</td></tr>
     <tr><td>The Internet Archive (the Wayback Machine)</td><td data-label="When">Only when you press Look for an archived copy, on an article whose page wouldn't give its text</td><td data-label="What it sees">Your network address and the article's address, asked straight from your device (Cloudflare's address instead, if the archive doesn't let a web page ask it directly)</td></tr>
     <tr><td>The GDELT Project</td><td data-label="When">When you follow a topic across world news, and each time Seymour checks it</td><td data-label="What it sees">The topic's words, from Cloudflare's address or yours</td></tr>
-    <tr><td>TMDB (The Movie Database), and JustWatch through it</td><td data-label="When">When you search for a movie, show or person in Add, open one, or follow a show (Seymour checks each show you follow about twice a day)</td><td data-label="What it sees">Cloudflare, the words you searched or the title or person asked about, and your country for where to watch: not you. What TMDB answers is kept on that device only, and asked for again within days</td></tr>
+    <tr><td>TMDB (The Movie Database), and JustWatch through it</td><td data-label="When">When you search for a movie, show or person in Add, open one, or follow a show (Seymour checks each show you follow about twice a day)</td><td data-label="What it sees">Lookups: Cloudflare, the words you searched or the title or person asked about, and your country for where to watch: not you. Posters and photos: your network address, as they load straight from image.tmdb.org with no referrer. What TMDB answers is kept on that device only, and asked for again within days</td></tr>
     <tr><td>Your cloud provider</td><td data-label="When">When you sync</td><td data-label="What it sees">That you use Seymour, and the names, sizes and times of its files; their contents too, unless you set a passphrase. A calendar feed you turn on, or a reading list you share, is never encrypted, and anyone with its link can read it</td></tr>
     <tr><td>Whoever opens a shared reading list's link</td><td data-label="When">When they open the page</td><td data-label="What it sees">That list: each favorite's title, link and where it's from, and your "Why I saved it" notes if you included them. Not your library</td></tr>
     <tr><td>Calendar apps you add a feed to (Google Calendar, Apple Calendar, Outlook and others)</td><td data-label="When">When you add a calendar feed's link, and as often as the app checks it after that</td><td data-label="What it sees">What's in that feed, fetched from your cloud provider's link by the calendar app's own servers or your device: not your library</td></tr>
@@ -98,7 +103,7 @@
 </div>
 <p>When a new feature uses another service, it's added to this table before the feature reaches you.</p>
 
-<h2>YouTube</h2>
+<h2 id="youtube">YouTube</h2>
 <p>Seymour uses YouTube API Services. With Seymour's key, the relay looks up channels, their uploads and video lengths, and fetches videos' details again. Your YouTube data is also covered by the <a href="http://www.google.com/policies/privacy">Google Privacy Policy</a>.</p>
 <ul>
   <li><strong>The player:</strong> videos play in YouTube's own player inside Seymour, always from youtube-nocookie.com, YouTube's privacy-enhanced mode. YouTube may store information in your browser, such as cookies, under Google's privacy policy; in this mode, YouTube says it does so only once you play.</li>
@@ -110,11 +115,21 @@
 <h2>No analytics, no ads</h2>
 <p>Seymour has no analytics, no ads and no tracking of its own, and runs no outside code in its pages. It sends no crash reports today. If it ever does, it will ask you first and show you exactly what would be sent.</p>
 
+<h2>Done on your device</h2>
+<p><strong>Translate</strong> uses your browser's own translator, on the device; where the browser has none, there's no Translate button. <strong>Listen</strong> reads articles aloud with your browser's voices. Most run on the device, but some browsers offer online voices (Chrome's "Google" voices, for example), which send the words read to the browser's maker. Settings, Reading lets you pick the voice.</p>
+
+<h2 id="usage-counts">Usage counts</h2>
+<p><mark class="confirm">[To confirm: this section depends on the beta feedback work, and is replaced with exactly what's counted before any counting reaches seymourfeeds.com. Proposed rule: off until you turn it on, counts only (how many times a feature was used, never what you read, searched or follow), no device number or network address kept with them, sent through Seymour's relay and kept as totals for at most 12 months.]</mark></p>
+
 <h2>Feedback you send</h2>
 <p>Send feedback, in the app, starts an email from your own email app to dev@seymourfeeds.com, with the version of Seymour, your browser and the screen you were on filled in. Nothing is sent until you send it, and you can change or delete any of it first. Your message and email address are read by Adam deMont, used only to answer you and improve Seymour, and never shared or sold.</p>
 
 <h2>Deleting your data</h2>
 <p>Your library lives on your devices, and in your own cloud folder if you sync, so that's where you delete it. Clear seymourfeeds.com's site data in your browser's settings (or uninstall the installed app), and delete the Seymour folder in your cloud storage if you synced. Seymour holds no copy of its own to delete. If you'd like help, email <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> and you'll get an answer within 7 days.</p>
+
+<h2 id="rights">Your rights</h2>
+<p>Wherever you live, including the European Union, the United Kingdom and California, you can ask what Seymour holds about you, have it corrected or deleted, or object to its use. Because your library never leaves your devices and your own cloud, Seymour, the project, holds nothing about you except the emails you choose to send. Write to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> and you'll get an answer within 7 days. Seymour never sells or shares personal information, and doesn't use it for advertising. If you're in the EU or UK, you can also complain to your data protection authority.</p>
+<p>Where the law asks for a reason to handle information: Seymour passes requests through its relay and Cloudflare because you asked for them (to provide the service), and reads your feedback emails to answer them (a legitimate interest, or your consent when you send one).</p>
 
 <h2>Children</h2>
 <p>Seymour isn't made for children under 13, and it collects nothing about anyone.</p>

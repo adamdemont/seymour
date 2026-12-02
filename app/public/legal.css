@@ -72,3 +72,7 @@ ol.shared li { margin: 0 0 1em; }
 ol.shared li a { font-weight: 500; }
 ol.shared li span { display: block; color: var(--muted); font-size: 0.9375rem; }
 ol.shared li em { display: block; margin-top: 2px; }
+
+/* A draft's notice, and a fact still to confirm, until the owner's review. */
+.draft { padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--canvas); }
+mark.confirm { background: #fff3bf; color: #1a2029; padding: 0 3px; border-radius: 3px; }
