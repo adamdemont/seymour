@@ -24,7 +24,7 @@
 <p class="draft"><strong>Draft for review.</strong> Items marked "To confirm" are facts only Adam can settle, and a lawyer should check this page before Seymour's public launch on January 1, 2027.</p>
 <p class="updated">Last updated December 2, 2026</p>
 
-<p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no analytics.</p>
+<p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no tracking. Anonymous usage counts are off unless you turn them on.</p>
 
 <h2>Who runs Seymour</h2>
 <p>Seymour is a free feed reader made by Adam deMont <mark class="confirm">[To confirm: the legal name Seymour is run under: Adam deMont personally (proposed), or a company]</mark>, in Florida, United States <mark class="confirm">[To confirm: Florida (proposed)]</mark>. "We" here means him. He decides how the little information Seymour handles is used. Questions or complaints go to <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> <mark class="confirm">[To confirm: dev@seymourfeeds.com as the public contact (proposed)]</mark>.</p>
@@ -112,17 +112,26 @@
   <li><strong>Your YouTube account:</strong> Seymour doesn't connect to it today. If that's added, this policy will first say what Seymour reads. As well as deleting what Seymour keeps (below), you can always revoke an app's access to your Google data on Google's security settings page: <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>.</li>
 </ul>
 
-<h2>No analytics, no ads</h2>
-<p>Seymour has no analytics, no ads and no tracking of its own, and runs no outside code in its pages. It sends no crash reports today. If it ever does, it will ask you first and show you exactly what would be sent.</p>
+<h2>No tracking, no ads</h2>
+<p>Seymour has no ads and no tracking, and runs no outside code in its pages. The only counting is the <a href="#usage">usage counts</a> above, which are off unless you turn them on and carry nothing that identifies you. Seymour sends no crash reports today. If it ever does, it will ask you first and show you exactly what would be sent.</p>
 
 <h2>Done on your device</h2>
 <p><strong>Translate</strong> uses your browser's own translator, on the device; where the browser has none, there's no Translate button. <strong>Listen</strong> reads articles aloud with your browser's voices. Most run on the device, but some browsers offer online voices (Chrome's "Google" voices, for example), which send the words read to the browser's maker. Settings, Reading lets you pick the voice.</p>
 
-<h2 id="usage-counts">Usage counts</h2>
-<p><mark class="confirm">[To confirm: this section depends on the beta feedback work, and is replaced with exactly what's counted before any counting reaches seymourfeeds.com. Proposed rule: off until you turn it on, counts only (how many times a feature was used, never what you read, searched or follow), no device number or network address kept with them, sent through Seymour's relay and kept as totals for at most 12 months.]</mark></p>
+<h2 id="usage">Usage counts</h2>
+<p>Usage counts are <strong>off unless you turn them on</strong>, on each device (Settings → Privacy → Send usage counts). They help show which parts of Seymour people use, so effort goes where it helps. When they're on, once a day your device sends one report about the day before, with only:</p>
+<ul>
+  <li>the date, and Seymour's version;</li>
+  <li>whether the device is a phone, a tablet or a computer, and whether Seymour is installed or open in a browser;</li>
+  <li>the browser's name only (Chrome, Edge, Firefox, Safari, Samsung Internet, or another);</li>
+  <li>which sections and screens were opened, by name, such as "articles". Never what you read, searched, followed or wrote.</li>
+</ul>
+<p>A report carries no identifier: no device number, no network address, no cookie and no time of day, so reports can't be tied to you or to each other. Seymour's relay writes each one to Cloudflare Workers Analytics Engine, which keeps it for 3 months, and it's only ever read as totals. Until it's sent, the day so far is kept on your device, and it's deleted when you turn the switch off.</p>
 
-<h2>Feedback you send</h2>
-<p>Send feedback, in the app, starts an email from your own email app to dev@seymourfeeds.com, with the version of Seymour, your browser and the screen you were on filled in. Nothing is sent until you send it, and you can change or delete any of it first. Your message and email address are read by Adam deMont, used only to answer you and improve Seymour, and never shared or sold.</p>
+<h2 id="feedback">Feedback you send</h2>
+<p>Send feedback, in the app, opens a form with your note, a screenshot if you add one (made smaller on your device first), your email address if you want an answer, and details you can switch off: Seymour's version and build time, your browser and system, whether Seymour is installed, the screen's size, and the screen you were on. Nothing is sent until you press Send.</p>
+<p>Seymour's relay then emails it to Adam deMont through Cloudflare's email service, from feedback@seymourfeeds.com, and keeps nothing. To stop abuse, it counts requests from your network address for one minute only. If sending that way isn't available or fails, the form opens your own email app instead, to dev@seymourfeeds.com, with the same details filled in for you to change or delete.</p>
+<p>Your message, screenshot and email address are read by Adam deMont, used only to answer you and improve Seymour, never shared or sold, and deleted from his inbox once they're no longer needed.</p>
 
 <h2>Deleting your data</h2>
 <p>Your library lives on your devices, and in your own cloud folder if you sync, so that's where you delete it. Clear seymourfeeds.com's site data in your browser's settings (or uninstall the installed app), and delete the Seymour folder in your cloud storage if you synced. Seymour holds no copy of its own to delete. If you'd like help, email <a href="mailto:dev@seymourfeeds.com">dev@seymourfeeds.com</a> and you'll get an answer within 7 days.</p>
