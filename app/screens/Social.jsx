@@ -33,6 +33,7 @@ import { SinceNote, SinceLine, withLine } from '../Since.jsx';
 import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { Filters, changedFilters } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -540,14 +541,16 @@ function SocialScreenHere() {
           <input type="search" value={q} placeholder={t('frame.social.search')} aria-label={t('frame.social.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.social.view.${v}`)} title={t(`frame.social.view.${v}`)} onClick={() => setPref('social.view', v)}>
-              <Icon name={VIEW_ICON[v]} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.social.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={VIEW_ICON[view]} name={t(`frame.social.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.social.view.${v}`)} title={t(`frame.social.view.${v}`)} onClick={() => setPref('social.view', v)}>
+                <Icon name={VIEW_ICON[v]} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.social.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         {view === 'table' && <ColumnsMenu />}
       </div>
       <Filters id="fr-social-filters" on={changedFilters(f, START)}>

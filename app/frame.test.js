@@ -1929,6 +1929,30 @@ test('Articles on a phone: rows, with nothing scrolling sideways; with nothing f
   await context.close();
 });
 
+test('Views on a phone: one View button on the search row says which view you are in; it opens the views by name, and picking one switches and closes it', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/articles', { width: 390, height: 844 });
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.waitForSelector('.fr-art-rows li');
+  const button = page.locator('.fr-viewmenu > summary');
+  assert.equal(await button.getAttribute('aria-label'), 'View: Rows');
+  // On the search row, not a row of its own.
+  const [field, view] = await Promise.all([page.locator('.fr-toolbar[role="search"] > .fr-field').boundingBox(), button.boundingBox()]);
+  assert.ok(field && view && Math.abs(field.y + field.height / 2 - (view.y + view.height / 2)) < 4);
+  await button.click();
+  assert.deepEqual(await page.locator('.fr-viewmenu .fr-art-views__name').allInnerTexts(), ['Table', 'Rows', 'Cards', 'Magazine', 'Digest']);
+  await page.locator('.fr-viewmenu [role="radio"][aria-label="Cards"]').click();
+  await page.waitForSelector('.fr-art-cards .fr-art-card');
+  assert.equal(await page.locator('.fr-viewmenu').evaluate((d) => /** @type {HTMLDetailsElement} */ (d).open), false);
+  assert.equal(await button.getAttribute('aria-label'), 'View: Cards');
+  // On a computer the views show in place, as before.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForSelector('.fr-toolbar[role="search"] > .fr-art-views');
+  assert.equal(await page.locator('.fr-viewmenu').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('The reader: opening marks read, the whole article fetched with Show original, progress kept, j and k, s, and a site that refuses', { skip, timeout: 90_000 }, async () => {
   const { page, context, errors } = await open('/articles');
   const seed = await seedChanges();

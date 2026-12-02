@@ -29,6 +29,7 @@ import { newClass, lineAt } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { remembering } from '../history-pause.js';
 import { Filters, changedFilters, phone } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 import { HeadMore } from '../HeadMore.jsx';
 
 /** When an article arrived in the library (New since you were last here). @param {any} a */
@@ -521,14 +522,16 @@ export function ArticlesScreen() {
           {Boolean(activeMore) && <span class="fr-count">{activeMore}</span>}
         </button>
         </Filters>
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.filter((v) => v !== 'reader' || !narrow?.matches).map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.articles.view.${v}`)} title={t(`frame.articles.view.${v}`)} onClick={() => setPref('articles.view', v)}>
-              <Icon name={VIEW_ICON[v]} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.articles.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={VIEW_ICON[view]} name={t(`frame.articles.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.filter((v) => v !== 'reader' || !narrow?.matches).map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.articles.view.${v}`)} title={t(`frame.articles.view.${v}`)} onClick={() => setPref('articles.view', v)}>
+                <Icon name={VIEW_ICON[v]} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.articles.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         {view === 'table' && <ColumnsMenu />}
       </div>
       {moreOpen && (

@@ -26,6 +26,7 @@ import { SinceNote } from '../Since.jsx';
 import { newClass } from '../since.js';
 import { pileOpen, pileFor } from '../pile-open.js';
 import { Filters, changedFilters } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
 const arrived = (x) => x.arrivedAt;
@@ -334,14 +335,16 @@ export function ForumsScreen() {
           <input type="search" value={q} placeholder={t('frame.forums.search')} aria-label={t('frame.forums.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
         <SearchEverything q={q} />
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.forums.view.${v}`)} title={t(`frame.forums.view.${v}`)} onClick={() => setPref('forums.view', v)}>
-              <Icon name={VIEW_ICON[v]} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.forums.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={VIEW_ICON[view]} name={t(`frame.forums.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.forums.view.${v}`)} title={t(`frame.forums.view.${v}`)} onClick={() => setPref('forums.view', v)}>
+                <Icon name={VIEW_ICON[v]} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.forums.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         {select('sort', t('frame.forums.sortBy'), SORTS.map((s) => /** @type {[string, string]} */ ([s, t(`frame.forums.sort.${s}`)])))}
         {view === 'table' && <ColumnsMenu />}
       </div>

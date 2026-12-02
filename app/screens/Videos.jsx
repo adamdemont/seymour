@@ -39,6 +39,7 @@ import { BacklogNote } from '../Backlog.jsx';
 import { moveLess } from '../looks.js';
 import { previewsOn, framesOf } from '../video-settings.js';
 import { Filters, changedFilters } from '../Filters.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 import { HeadMore } from '../HeadMore.jsx';
 
 /** When something arrived in the library (New since you were last here). @param {any} x */
@@ -300,14 +301,16 @@ export function VideosScreen() {
             {channels.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
           </select>
         </Filters>
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.videos.view.${v}`)} title={t(`frame.videos.view.${v}`)} onClick={() => setPref('videos.view', v)}>
-              <Icon name={v === 'grid' ? 'cards' : v === 'channel' ? 'videos' : v === 'list' ? 'rows' : 'table'} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.videos.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={view === 'grid' ? 'cards' : view === 'channel' ? 'videos' : view === 'list' ? 'rows' : 'table'} name={t(`frame.videos.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.videos.view.${v}`)} title={t(`frame.videos.view.${v}`)} onClick={() => setPref('videos.view', v)}>
+                <Icon name={v === 'grid' ? 'cards' : v === 'channel' ? 'videos' : v === 'list' ? 'rows' : 'table'} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.videos.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
       </div>
       {totals && totals.items === 0 && (
         <Empty title={t('frame.videos.none')} text={t('frame.videos.noneText')}>

@@ -17,6 +17,7 @@ import { addForm } from '../AddForms.jsx';
 import { days, dueWords, dayStart, dayValue } from '../tasks.js';
 import { Progress, healthOf, projectPath } from '../ProjectProgress.jsx';
 import { GoalsPanel } from '../Goals.jsx';
+import { ViewMenu } from '../ViewMenu.jsx';
 
 const DAY = 86_400_000;
 const VIEWS = ['table', 'cards'];
@@ -69,14 +70,16 @@ export function ProjectsScreen() {
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.projects.search')} aria-label={t('frame.projects.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
         </label>
-        <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
-          {VIEWS.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.projects.view.${v}`)} title={t(`frame.projects.view.${v}`)} onClick={() => setPref('projects.view', v)}>
-              <Icon name={v === 'table' ? 'table' : 'cards'} />
-              <span class="fr-art-views__name" aria-hidden="true">{t(`frame.projects.view.${v}`)}</span>
-            </button>
-          ))}
-        </div>
+        <ViewMenu icon={view === 'table' ? 'table' : 'cards'} name={t(`frame.projects.view.${view}`)}>
+          <div class="fr-seg fr-art-views" role="radiogroup" aria-label={t('frame.articles.view')}>
+            {VIEWS.map((v) => (
+              <button key={v} type="button" role="radio" aria-checked={view === v} aria-label={t(`frame.projects.view.${v}`)} title={t(`frame.projects.view.${v}`)} onClick={() => setPref('projects.view', v)}>
+                <Icon name={v === 'table' ? 'table' : 'cards'} />
+                <span class="fr-art-views__name" aria-hidden="true">{t(`frame.projects.view.${v}`)}</span>
+              </button>
+            ))}
+          </div>
+        </ViewMenu>
         <button type="button" class={`fr-chip ${archived ? 'is-on' : ''}`} aria-pressed={archived} onClick={() => setArchived(!archived)}>{archived && <Icon name="check" />}{t('frame.projects.showArchived')}</button>
       </div>
       {rows && !all.length && <Empty title={q ? t('frame.articles.noMatch') : t('frame.projects.none')} text={q ? undefined : t('frame.projects.noneText')} />}

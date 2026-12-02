@@ -613,6 +613,7 @@ export default {
   'frame.articles.source': 'Source',
   'frame.articles.everySource': 'Every source',
   'frame.articles.view': 'View',
+  'frame.viewMenu': 'View: {name}',
   'frame.articles.view.table': 'Table',
   'frame.articles.view.rows': 'Rows',
   'frame.articles.view.cards': 'Cards',
