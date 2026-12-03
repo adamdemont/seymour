@@ -35,7 +35,7 @@ async function show() {
       if (!title) continue;
       const li = document.createElement('li');
       const a = document.createElement(url ? 'a' : 'strong'); // a favorite with no link of its own (an episode, a note) is just its title
-      if (url && a instanceof HTMLAnchorElement) { a.href = url; a.rel = 'noopener noreferrer'; }
+      if (url && a instanceof HTMLAnchorElement) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
       a.textContent = title;
       li.append(a);
       if (it.source) { const s = document.createElement('span'); s.textContent = String(it.source).slice(0, 120); li.append(s); }

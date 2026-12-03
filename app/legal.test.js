@@ -79,3 +79,22 @@ test('the About page is a page of its own, linked from Help, Settings, Welcome a
   for (const name of ['privacy', 'terms', 'beta']) assert.match(page(name), /href="\/about"/, `${name} links /about`);
   for (const name of helpPages) assert.match(help(name), /href="\/about"/, `help/${name} links /about`);
 });
+
+test('every link to another site on the policies and help pages opens in a new tab (Adam, December 3)', () => {
+  const pages = [...['privacy', 'terms', 'about', 'beta'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
+  for (const [name, html] of pages) {
+    for (const m of html.matchAll(/<a\s[^>]*href="https?:\/\/[^"]*"[^>]*>/g)) {
+      assert.match(m[0], /target="_blank"/, `${name}: ${m[0]} opens in a new tab`);
+      assert.match(m[0], /rel="[^"]*noopener/, `${name}: ${m[0]} has rel=noopener`);
+    }
+  }
+  assert.match(readFileSync(new URL('./public/list.js', import.meta.url), 'utf8'), /a\.target = '_blank'/, 'a shared list opens its links in a new tab');
+});
+
+test('the privacy policy says how to end Seymour\'s access at every cloud Seymour syncs to', () => {
+  const policy = page('privacy');
+  const at = policy.indexOf('id="end-access"');
+  assert.ok(at > 0);
+  const part = policy.slice(at, policy.indexOf('<h2', at));
+  for (const p of ['Google Drive', 'OneDrive', 'Dropbox', 'Box', 'A folder on your computer']) assert.ok(part.includes(`<strong>${p}`), `it covers ${p}`);
+});

@@ -1624,6 +1624,29 @@ test('Welcome on a phone: no Customize; Not sure picks a popular mix; what comes
   await context.close();
 });
 
+test('a link to another site opens in a new tab and Seymour stays where it was; its own links stay in the tab (Adam, December 3)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await context.route(/^https:\/\/example\.com\//, (/** @type {any} */ route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/html' }, body: '<p>Elsewhere</p>' }));
+  await page.locator('.fr-welcome').waitFor();
+  await page.evaluate(() => {
+    const a = document.createElement('a'); a.href = 'https://example.com/story'; a.textContent = 'Somewhere else'; a.id = 'away';
+    const b = document.createElement('a'); b.href = '/saved'; b.textContent = 'Saved here'; b.id = 'here';
+    document.getElementById('fr-main')?.prepend(a, b);
+  });
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('#away').click()]);
+  await popup.waitForLoadState();
+  assert.equal(popup.url(), 'https://example.com/story');
+  assert.match(page.url(), /\/home$/, 'Seymour stays on Home');
+  assert.equal(await page.locator('#away').getAttribute('target'), '_blank');
+  assert.match(String(await page.locator('#away').getAttribute('rel')), /noopener/);
+  await popup.close();
+  await page.locator('#here').click();
+  await page.waitForURL(/\/saved$/);
+  assert.equal(context.pages().length, 1, 'its own link opened no tab');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('Starter sets: Not now puts Welcome away for good, and Home shows its widgets; a library with anything in it gets no Welcome', { skip, timeout: 60_000 }, async () => {
   const { page, context, errors } = await open('/home');
   await page.locator('.fr-welcome button', { hasText: 'Not now' }).click();
