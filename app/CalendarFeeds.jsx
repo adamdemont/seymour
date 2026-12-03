@@ -16,7 +16,7 @@ import { FEEDS, turnOn, turnOff, oneOffFile, subscribeLinks } from './calendar-f
 export const feedsOpen = signal(false);
 
 /** Clouds that make a link with what Seymour may do: Dropbox once it's asked for one more permission. */
-const LINKS = new Set(['google', 'dropbox', 'box']);
+const LINKS = new Set(['google', 'dropbox']);
 
 export function CalendarFeedsSheet() {
   const ref = useRef(/** @type {HTMLDialogElement | null} */ (null));

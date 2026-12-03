@@ -2394,13 +2394,6 @@
     "group": false
   },
   {
-    "id": "13.4",
-    "name": "Box",
-    "description": "A Seymour folder",
-    "release": "v1",
-    "group": false
-  },
-  {
     "id": "13.5",
     "name": "A folder on your computer",
     "description": "Any folder, carried to your other devices by your own sync app (Syncthing, Nextcloud's, iCloud for Windows, Box Drive and others); Chrome and Edge on computers",

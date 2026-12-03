@@ -84,7 +84,7 @@ on the plan's Waiting on you tab, ticked, with what was decided.
 
 | Row | Why |
 | --- | --- |
-| 13.1, 13.3, 13.4 | Google Drive, OneDrive and Box sync need app registrations in Adam's name (later, by his choice). |
+| 13.1, 13.3, 13.4 | Google Drive and OneDrive sync need app registrations in Adam's name (later, by his choice). |
 
 ## Not possible in a web app as written
 

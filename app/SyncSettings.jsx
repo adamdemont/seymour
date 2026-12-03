@@ -19,7 +19,7 @@ import { navigate, route } from './router.js';
 import { useSync, placeName, connectSheet, availablePlaces, signInTo, pickLocalFolder, lookAt, connect, disconnect, syncNow, syncing, deviceNameGuess, pendingPlace, forgetPending, finishCloudReturn, shortPassphrase, passphrase, removeDevice, copyToOtherDevices } from './sync.js';
 
 /** Each place's own mark (Font Awesome Free; app/Brand.jsx). */
-const PLACE_MARK = /** @type {Record<string, string>} */ ({ google: 'Google Drive', dropbox: 'Dropbox', microsoft: 'OneDrive', box: 'Box', folder: 'Folder' });
+const PLACE_MARK = /** @type {Record<string, string>} */ ({ google: 'Google Drive', dropbox: 'Dropbox', microsoft: 'OneDrive', folder: 'Folder' });
 
 /** The Set or Change the passphrase sheet: closed, or which. */
 const passSheet = signal(/** @type {'set' | 'change' | 'remove' | null} */ (null));
@@ -46,6 +46,8 @@ export function SyncSettings() {
             <span class="fr-setrow__label">{t('frame.sync.connectedTo', { place: placeName(s.folder.provider), library: s.folder.library })}</span>
             <span class="fr-setrow__help">{[s.folder.deviceName, s.syncedAt ? t('frame.sync.syncedWhen', { when: when(s.syncedAt) }) : t('frame.sync.notYet'), t(s.folder.locked ? 'frame.sync.locked' : 'frame.sync.unlocked', { place: placeName(s.folder.provider) }),
               s.held ? t('frame.sync.held', { n: s.held }) : ''].filter(Boolean).join(' · ')}</span>
+            {/* A library still connected to Box, which Seymour stopped offering before launch (December 3, 2026). */}
+            {s.folder.provider === 'box' && <span class="fr-setrow__help fr-error" role="status">{t('frame.sync.boxGone')}</span>}
             {s.error && <span class="fr-setrow__help fr-error fr-sync-error" role="status">{t(`frame.sync.error.${s.error.code}`, { place: placeName(s.folder.provider) })}</span>}
             {/* What the cloud actually answered, for a person to read or send with feedback (November 23). */}
             {s.error?.detail && (

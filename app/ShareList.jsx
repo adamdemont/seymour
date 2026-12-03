@@ -13,7 +13,7 @@ import { download } from './reading.js';
 import { sharedFrom, shareList, stopSharing, listFile } from './reading-lists.js';
 
 /** Clouds that can make a link anyone can open (as for calendar feeds). */
-const LINKS = new Set(['google', 'dropbox', 'box']);
+const LINKS = new Set(['google', 'dropbox']);
 
 /** The button, and its sheet. @param {{ from: 'tag' | 'cat', listKey: string, name: string, count: number }} props */
 export function ShareListButton({ from, listKey, name, count }) {

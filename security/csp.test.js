@@ -52,7 +52,6 @@ test('cloud storage needs nothing more: its APIs are allowed requests, and no pr
     'https://www.googleapis.com/drive/v3/files', 'https://www.googleapis.com/upload/drive/v3/files', 'https://oauth2.googleapis.com/revoke',
     'https://api.dropboxapi.com/2/files/list_folder', 'https://content.dropboxapi.com/2/files/upload', 'https://api.dropboxapi.com/oauth2/token',
     'https://graph.microsoft.com/v1.0/me/drive/special/approot', 'https://my.microsoftpersonalcontent.com/upload',
-    'https://api.box.com/2.0/folders/0/items', 'https://upload.box.com/api/2.0/files/content', 'https://dl.boxcloud.com/d/1/abc/download',
   ];
   for (const url of apis) assert.ok(allows(APP['connect-src'], url), url);
   // The sign-in pages are where the page goes, not something it loads.
@@ -62,7 +61,7 @@ test('cloud storage needs nothing more: its APIs are allowed requests, and no pr
     }
   }
   // Every frame Seymour may show is YouTube's player; no provider's picker or sign-in window.
-  for (const host of ['https://apis.google.com', 'https://docs.google.com', 'https://www.dropbox.com', 'https://login.microsoftonline.com', 'https://account.box.com']) {
+  for (const host of ['https://apis.google.com', 'https://docs.google.com', 'https://www.dropbox.com', 'https://login.microsoftonline.com']) {
     assert.ok(!allows(APP['frame-src'], host) && !allows(APP['script-src'], host), host);
   }
 });

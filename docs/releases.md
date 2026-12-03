@@ -23,6 +23,10 @@ done, then here.
 - **Links to other sites open in a new tab**, so Seymour stays where you were.
 - The privacy policy says how to end Seymour's access at every cloud it syncs to, not just
   Google.
+- **Box is no longer a sync choice.** It could only offer Seymour access to all your
+  files, so Seymour now syncs with Google Drive, OneDrive, Dropbox or a folder on your
+  computer (Box Drive's folder works there). A device still connected to Box says so in
+  Settings, Sync and devices; everything stays on the device.
 
 ## Tidier pages on a phone (November 30, 2026)
 

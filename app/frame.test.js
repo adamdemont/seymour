@@ -193,7 +193,7 @@ function serveDist() {
     // The relay's settings: Dropbox is set up (R14's tests sign in to a stand-in for it).
     if (url.pathname === '/api/config') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ dropbox: { appKey: 'dbx-test', ready: true }, google: null, microsoft: null, box: null }));
+      res.end(JSON.stringify({ dropbox: { appKey: 'dbx-test', ready: true }, google: null, microsoft: null }));
       return;
     }
     if (url.pathname === '/api/svc/marginalia/search') {

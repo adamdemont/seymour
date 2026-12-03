@@ -17,7 +17,6 @@ const CONFIG = {
   google: { clientId: 'google-id', ready: true },
   microsoft: { clientId: 'microsoft-id', ready: true },
   dropbox: { appKey: 'dropbox-key', ready: true },
-  box: { clientId: 'box-id', ready: true },
 };
 
 function setup() {
@@ -42,7 +41,6 @@ test('each provider is sent the right sign-in address: its own page, Seymour\'s 
     google: 'https://accounts.google.com/o/oauth2/v2/auth',
     dropbox: 'https://www.dropbox.com/oauth2/authorize',
     microsoft: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
-    box: 'https://account.box.com/api/oauth2/authorize',
   };
   for (const kind of KINDS) {
     const u = new URL(await startSignIn(kind, { library: 'default', config: CONFIG }, env));
@@ -55,14 +53,8 @@ test('each provider is sent the right sign-in address: its own page, Seymour\'s 
     const started = JSON.parse(session.getItem(`seymour-signin:${q.state}`));
     assert.equal(started.kind, kind);
     assert.equal(started.library, 'default');
-    if (kind === 'box') {
-      // Box's reference names no code_challenge, so none is sent.
-      assert.equal(q.code_challenge, undefined);
-      assert.equal(started.verifier, null);
-    } else {
-      assert.equal(q.code_challenge_method, 'S256');
-      assert.equal(q.code_challenge, await challengeFor(started.verifier));
-    }
+    assert.equal(q.code_challenge_method, 'S256');
+    assert.equal(q.code_challenge, await challengeFor(started.verifier));
   }
   const google = Object.fromEntries(new URL(await startSignIn('google', { library: 'default', config: CONFIG }, env)).searchParams);
   assert.equal(google.scope, 'https://www.googleapis.com/auth/drive.file');
@@ -73,7 +65,9 @@ test('each provider is sent the right sign-in address: its own page, Seymour\'s 
   assert.equal(microsoft.scope, 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read offline_access');
   assert.equal(microsoft.response_mode, 'query');
   // Only providers the relay says are ready.
-  await assert.rejects(startSignIn('box', { library: 'default', config: { ...CONFIG, box: { clientId: 'box-id', ready: false } } }, env), (e) => e instanceof SignInRefused && e.code === 'not-ready');
+  await assert.rejects(startSignIn('google', { library: 'default', config: { ...CONFIG, google: { clientId: 'google-id', ready: false } } }, env), (e) => e instanceof SignInRefused && e.code === 'not-ready');
+  // Box was dropped before launch (December 3, 2026): it isn't offered at all.
+  await assert.rejects(startSignIn('box', { library: 'default', config: { ...CONFIG, box: { clientId: 'box-id', ready: true } } }, env), { code: 'not-ready' });
   await assert.rejects(startSignIn('icloud', { library: 'default', config: CONFIG }, env), { code: 'not-ready' });
 });
 
@@ -147,8 +141,8 @@ test('tokens: kept while they last, refreshed near the end under one lock, a ref
     assert.notEqual(got[0], t.access_token);
     assert.equal(f.server.refreshes, 1);
     const kept = await store.get('sync:default');
-    // Microsoft and Box send a new refresh token each time, and the old one stops working.
-    if (kind === 'microsoft' || kind === 'box') assert.notEqual(kept.refresh_token, t.refresh_token);
+    // Microsoft sends a new refresh token each time, and the old one stops working.
+    if (kind === 'microsoft') assert.notEqual(kept.refresh_token, t.refresh_token);
     else assert.equal(kept.refresh_token, t.refresh_token);
     if (kind === 'microsoft') assert.match(kept.scope, /Files\.ReadWrite\.AppFolder/);
     // The provider refused the token just given: refreshed, even with time left.

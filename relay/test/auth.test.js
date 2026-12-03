@@ -67,57 +67,34 @@ assert.ok(sent.body.scope.includes('User.Read'));
 
 });
 
-test('Box signs in through the relay like Google and Microsoft; /api/config says ready only with both its id and its secret', async () => {
+test('Box is gone (December 3, 2026): /api/config offers no Box, and the relay passes no code or refresh to Box; Google and Microsoft still sign in through it', async () => {
   const O = 'https://seymourfeeds.com';
   const base = { GOOGLE_CLIENT_ID: 'gid', MICROSOFT_CLIENT_ID: 'mid', DROPBOX_APP_KEY: 'dbx', ASSETS: { fetch: async () => new Response('asset 404', { status: 404 }) } };
   const config = async (env) => (await worker.fetch(new Request(`${O}/api/config`), env)).json();
 
-  // Each provider that needs a secret is ready only when the relay holds it.
+  // Each provider that needs a secret is ready only when the relay holds it; Box isn't offered even with its old keys set.
   let c = await config(base);
   assert.equal(c.google.ready, false);
   assert.equal(c.microsoft.ready, false);
   assert.equal(c.dropbox.ready, true);
-  assert.equal(c.box, null);
-  c = await config({ ...base, BOX_CLIENT_ID: 'box-id' });
-  assert.deepEqual(c.box, { clientId: 'box-id', ready: false });
+  assert.equal(c.box, undefined);
   c = await config({ ...base, GOOGLE_CLIENT_SECRET: 'g', MICROSOFT_CLIENT_SECRET: 'm', BOX_CLIENT_ID: 'box-id', BOX_CLIENT_SECRET: 'box-secret' });
   assert.equal(c.google.ready, true);
   assert.equal(c.microsoft.ready, true);
-  assert.deepEqual(c.box, { clientId: 'box-id', ready: true });
-  assert.ok(!JSON.stringify(c).includes('box-secret'));
+  assert.equal(c.box, undefined);
+  assert.ok(!JSON.stringify(c).includes('box-id') && !('box' in c));
 
   const env = { ...base, BOX_CLIENT_ID: 'box-id', BOX_CLIENT_SECRET: 'box-secret' };
   let sent = null;
-  globalThis.fetch = async (url, init) => { sent = { url, body: Object.fromEntries(new URLSearchParams(init.body.toString())) }; return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r2', expires_in: 3600, token_type: 'bearer', restricted_to: [] }), { status: 200 }); };
+  globalThis.fetch = async (url, init) => { sent = { url, body: Object.fromEntries(new URLSearchParams(init.body.toString())) }; return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r2', expires_in: 3600, token_type: 'bearer' }), { status: 200 }); };
   const call = async (body, e = env, origin = O) => {
     const res = await worker.fetch(new Request(`${O}/api/auth/token`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) }), e);
     return { status: res.status, body: await res.json() };
   };
-
-  // A code: Box takes no PKCE verifier and no return address, so neither is sent on.
   let r = await call({ provider: 'box', grant_type: 'authorization_code', code: 'c', redirect_uri: `${O}/connect/done` });
-  assert.equal(r.status, 200);
-  assert.deepEqual(r.body, { access_token: 'a', refresh_token: 'r2', expires_in: 3600, token_type: 'bearer' });
-  assert.equal(sent.url, 'https://api.box.com/oauth2/token');
-  assert.deepEqual(sent.body, { client_id: 'box-id', client_secret: 'box-secret', grant_type: 'authorization_code', code: 'c' });
-  // A verifier sent anyway isn't passed on.
-  await call({ provider: 'box', grant_type: 'authorization_code', code: 'c', code_verifier: 'v', redirect_uri: `${O}/connect/done` });
-  assert.equal(sent.body.code_verifier, undefined);
-  // A refresh.
+  assert.equal(r.status, 400);
   r = await call({ provider: 'box', grant_type: 'refresh_token', refresh_token: 'r1' });
-  assert.equal(r.status, 200);
-  assert.deepEqual(sent.body, { client_id: 'box-id', client_secret: 'box-secret', grant_type: 'refresh_token', refresh_token: 'r1' });
-
-  // Refused: another site's return address, another site's page, no code, and no secret yet.
-  sent = null;
-  r = await call({ provider: 'box', grant_type: 'authorization_code', code: 'c', redirect_uri: 'https://evil.example/connect/done' });
   assert.equal(r.status, 400);
-  r = await call({ provider: 'box', grant_type: 'authorization_code', code: 'c', redirect_uri: `${O}/connect/done` }, env, 'https://evil.example');
-  assert.equal(r.status, 403);
-  r = await call({ provider: 'box', grant_type: 'authorization_code', redirect_uri: `${O}/connect/done` });
-  assert.equal(r.status, 400);
-  r = await call({ provider: 'box', grant_type: 'refresh_token', refresh_token: 'r1' }, { ...env, BOX_CLIENT_SECRET: '' });
-  assert.equal(r.status, 503);
   assert.equal(sent, null, 'nothing reached Box');
 
   // Google and Microsoft still need a verifier with a code, and take the app's own return

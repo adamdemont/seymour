@@ -15,7 +15,6 @@ import { FolderError } from '../folder.js';
 import { SIZES as GOOGLE } from './google.js';
 import { SIZES as DROPBOX } from './dropbox.js';
 import { SIZES as ONEDRIVE } from './onedrive.js';
-import { SIZES as BOX } from './box.js';
 import { writeInPieces } from '../folder.js';
 import { syncDevice, source, item } from '../testing.js';
 import { totalsMismatches } from '../../db/testing.js';
@@ -30,26 +29,22 @@ const waited = [];
 TIMING.sleep = async (ms) => { waited.push(ms); };
 
 // Small uploads, so large files go up in many pieces: 256 KiB for Drive and Dropbox, 320
-// KiB for OneDrive, whose chunks must be multiples of that; Box chooses its part size,
-// and the fake says 256 KiB.
+// KiB for OneDrive, whose chunks must be multiples of that.
 Object.assign(GOOGLE, { SIMPLE_MAX: 256 * KiB, CHUNK: 256 * KiB });
 Object.assign(DROPBOX, { SINGLE_MAX: 256 * KiB, CHUNK: 256 * KiB });
 Object.assign(ONEDRIVE, { SIMPLE_MAX: 320 * KiB, CHUNK: 320 * KiB });
-Object.assign(BOX, { CHUNKED_MIN: 600 * KiB });
 
 /** Where each fake takes the pieces of a large upload. */
 const PIECE = {
   google: (r) => r.method === 'PUT' && r.url.searchParams.has('upload_id') && !/\*/.test(r.headers.get('content-range')),
   dropbox: (r) => r.url.pathname === '/2/files/upload_session/append_v2',
   microsoft: (r) => r.method === 'PUT' && r.url.hostname === 'upload.onedrive.test',
-  box: (r) => r.method === 'PUT' && r.url.pathname.startsWith('/api/2.0/files/upload_sessions/'),
 };
 /** Any request to the provider's own API. */
 const API = {
   google: (r) => r.url.pathname.startsWith('/drive/'),
   dropbox: (r) => r.url.hostname === 'api.dropboxapi.com' && r.url.pathname !== '/oauth2/token',
   microsoft: (r) => r.url.hostname === 'graph.microsoft.com',
-  box: (r) => r.url.hostname === 'api.box.com' && r.url.pathname !== '/oauth2/token',
 };
 /** True for the nth request that matches (1 is the first). */
 const nth = (match, n) => { let seen = 0; return (r) => match(r) && (seen += 1) === n; };
@@ -98,7 +93,6 @@ const opened = (d) => d.problems().map((p) => render(p.code, JSON.parse(p.params
 async function withFakes(fn) {
   const real = globalThis.fetch;
   const f = fakeClouds(ORIGIN);
-  Object.assign(f.box, { chunkedMin: BOX.CHUNKED_MIN, partSize: 256 * KiB });
   globalThis.fetch = f.fetch;
   try { await fn(f); } finally { globalThis.fetch = real; }
 }
@@ -282,22 +276,6 @@ test('Google Drive: a rate limit spelled as 403 is waited out; two devices makin
   } finally { globalThis.fetch = real; }
 }));
 
-test('Box: a file uploaded a moment ago is waited for, and a commit Box is still putting together is tried again', () => withFakes(async (f) => {
-  const [a, b] = await signedIn(f, 'box');
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  await a.ops.sync(a.place);
-  const log = f.box.file(`Personal/logs/${a.id}-0000000001-0000000001.seylog`);
-  f.box.notReady.add(log.id);
-  waited.length = 0;
-  assert.equal((await b.ops.sync(b.place)).received, 1);
-  assert.ok(waited.includes(1000));
-  f.box.commitWaits = 2;
-  const size = MiB;
-  await b.place.library('Personal').writePieces?.('snapshots/s.seysnap', pieces(size, 4, 300 * KiB), size);
-  assert.deepEqual(await a.place.library('Personal').read('snapshots/s.seysnap'), await whole(pieces(size, 4)));
-  a.close(); b.close();
-}));
-
 test('requests: backoff doubles, Retry-After is obeyed unless it asks too much, a refused token is refreshed once, and failures become the folder\'s errors', async () => {
   const real = globalThis.fetch;
   const answers = [];
@@ -351,10 +329,10 @@ test('requests: backoff doubles, Retry-After is obeyed unless it asks too much, 
   } finally { globalThis.fetch = real; }
 });
 
-test('calendar feeds: each feed written beside the library and a link made where the cloud can (Drive, Box, Dropbox with its sharing permission); OneDrive and syncing say why not; off deletes the file', () => withFakes(async (f) => {
+test('calendar feeds: each feed written beside the library and a link made where the cloud can (Drive, Dropbox with its sharing permission); OneDrive and syncing say why not; off deletes the file', () => withFakes(async (f) => {
   const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n';
   const write = [{ name: 'seymour-tasks.ics', text: ics }, { name: '../escape.ics', text: ics }];
-  for (const [kind, link] of /** @type {const} */ ([['google', /^https:\/\/drive\.google\.com\/uc\?export=download&id=id\d+$/], ['box', /^https:\/\/app\.box\.com\/shared\/static\/x\w+\.ics$/]])) {
+  for (const [kind, link] of /** @type {const} */ ([['google', /^https:\/\/drive\.google\.com\/uc\?export=download&id=id\d+$/]])) {
     const [a] = await signedIn(f, kind, 1);
     const r = await a.ops.calendarFeeds(a.place, { write, share: true });
     assert.equal(r.applied, true, JSON.stringify(r.error));
@@ -385,7 +363,7 @@ test('calendar feeds: each feed written beside the library and a link made where
 }));
 
 test('automatic backups: made in backups/ when due, once a day at most, the oldest past Keep deleted, seen from another device, read back for Restore; locked with the library\'s key when it has a passphrase', () => withFakes(async (f) => {
-  for (const kind of /** @type {const} */ (['google', 'dropbox', 'microsoft', 'box'])) {
+  for (const kind of /** @type {const} */ (['google', 'dropbox', 'microsoft'])) {
     const [a, b] = await signedIn(f, kind, 2);
     a.put('Sources', 'F', source('https://x.example/feed'));
     for (let i = 0; i < 5; i += 1) a.put('Items', `I${i}`, item('F', i));
