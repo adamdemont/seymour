@@ -8,7 +8,7 @@ import { t } from '@core/catalog.js';
 import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
 import { library, useQuery, queryTrouble } from './library.js';
-import { pref, setPref } from './prefs.js';
+import { pref, setPref, loaded } from './prefs.js';
 import { route, href } from './router.js';
 import { BY_ID, sectionOfScreen } from './sections.js';
 import { isOn, myTabBar } from './sections-on.js';
@@ -23,7 +23,7 @@ import { rowMenu, picked } from './rows.js';
 import { panelMenu, naming } from './panel-menu.js';
 import { colMenu } from './col-menu.js';
 import { linkPreview } from './link-open.js';
-import { HelpSheet, helpOpen } from './Help.jsx';
+import { HelpSheet, helpOpen, tipAsked } from './Help.jsx';
 import { ClashSheet } from './Clashes.jsx';
 import { goOpen } from './go.js';
 import { pileOpen } from './pile-open.js';
@@ -205,6 +205,18 @@ function PanelMenuMount() {
   if (!parts) return null;
   const { PanelMenu, NameSheet } = parts;
   return <><PanelMenu /><NameSheet /></>;
+}
+
+/** Tips (app/Tips.jsx): loaded a moment after the app opens while they're on, or when the ? sheet asks for one. */
+function TipsMount() {
+  const [Tips, setTips] = useState(/** @type {any} */ (null));
+  const wanted = (loaded.value && pref('help.tips') !== false) || tipAsked.value > 0;
+  useEffect(() => {
+    if (!wanted || Tips) return;
+    const timer = setTimeout(() => import('./Tips.jsx').then((m) => setTips(() => m.Tips), (e) => console.warn('Tips:', e?.message ?? String(e))), tipAsked.value ? 0 : 1500);
+    return () => clearTimeout(timer);
+  }, [wanted]);
+  return Tips ? <Tips /> : null;
 }
 
 function MoreScreen() {
@@ -393,6 +405,8 @@ export function Frame() {
         {r.screen !== 'search' && <a class="fr-iconbtn" href={href('/search')} aria-label={t('frame.section.search')}><Icon name="search" /></a>}
         {/* On a section's screen, its own Add, which the screen's head leaves to this one on a phone (polish pass, November 23). */}
         <button type="button" class="fr-iconbtn" aria-label={t('frame.add.title')} onClick={() => { addOpen.value = r.screen === 'section' && r.params.section ? { section: r.params.section } : {}; }}><Icon name="plus" /></button>
+        {/* Help with this screen, one tap away on every screen of a phone (Adam's review, December 3). */}
+        <button type="button" class="fr-iconbtn fr-help" aria-label={t('frame.help.title')} onClick={() => { helpOpen.value = true; }}><span aria-hidden="true">?</span></button>
       </header>
       <main class="fr-main" id="fr-main" tabIndex={-1}>
         <AppNotice />
@@ -413,6 +427,7 @@ export function Frame() {
       <FeedbackMount />
       <LookMount />
       <AddForms />
+      <TipsMount />
       <Toast />
     </div>
   );

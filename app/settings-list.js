@@ -25,6 +25,8 @@ export const SETTINGS = [
   { key: 'general.clock', group: 'general', kind: 'select', fallback: 'auto', options: ['auto', 'h12', 'h23'] },
   { key: 'general.dateOrder', group: 'general', kind: 'select', fallback: 'auto', options: ['auto', 'mdy', 'dmy', 'ymd'] },
   // How often sources are checked, for those without their own (12.2; app/checker.js); each source's page can set its own.
+  // Tips (December 3; app/Tips.jsx): a short tip the first time each screen opens; on until turned off.
+  { key: 'help.tips', group: 'general', kind: 'switch', fallback: true },
   { key: 'general.checkEvery', group: 'general', kind: 'select', fallback: 60, options: [30, 60, 360, 1440] },
   { key: 'appearance.theme', group: 'appearance', kind: 'select', fallback: 'system', device: true, options: ['system', 'light', 'dark', 'paper', 'sepia'] },
   // How big Seymour's own words are, on this device (round 16; app/looks.js); the reader's size is its own (Reading).

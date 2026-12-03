@@ -1,6 +1,7 @@
 // Seymour starts here (docs/r2-plan.md): the catalog, the styles, the theme the device asks
 // for, the frame's settings, then the frame, on schema version 2.
 
+import './install-offer.js';
 import { render } from 'preact';
 import { setCatalog } from '@core/catalog.js';
 import en from './catalog/en.js';
@@ -93,3 +94,5 @@ render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
 if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);
 // Usage counts (app/usage.js): loaded after the app opens; it sends nothing unless they're turned on.
 setTimeout(() => { import('./usage.js').then((m) => m.startUsage()).catch(() => {}); }, 4000);
+// Getting started and the tips (app/guide-watch.js): loaded after the app opens.
+setTimeout(() => { import('./guide-watch.js').then((m) => m.startGuideWatch()).catch(() => {}); }, 1200);

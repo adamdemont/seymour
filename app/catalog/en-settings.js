@@ -157,6 +157,8 @@ export default {
   'frame.setting.events.holidays.US': 'The United States’ federal holidays',
   'frame.setting.videos.dearrow.label': 'Videos: better titles and thumbnails',
   'frame.setting.videos.dearrow.help': 'YouTube videos’ titles and thumbnails as DeArrow’s community rewrote them, in place of clickbait; the original title stays on the video’s page. Asked through Seymour’s relay with 4 characters of a scrambled video number: DeArrow sees neither you nor which video.',
+  'frame.setting.help.tips.label': 'Show tips',
+  'frame.setting.help.tips.help': 'A short tip the first time you open each screen, about what you can do there. The ? at the top of every screen has more.',
   'frame.setting.notify.sound.label': 'With a sound',
   'frame.setting.notify.sound.help': 'Notifications make this device’s notification sound, or come silently. Some devices decide this themselves.',
   'frame.setting.access.focus.label': 'Where the keyboard is',

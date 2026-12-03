@@ -66,6 +66,8 @@ const picture = (/** @type {string} */ seed, /** @type {'wide' | 'square'} */ ki
 /** @param {any} browser @param {string} origin @param {'narrow' | 'wide'} form */
 async function device(browser, origin, form) {
   const context = await browser.newContext({ ...DEVICES[form], colorScheme: 'dark', reducedMotion: 'reduce', serviceWorkers: 'block', locale: 'en-US', timezoneId: 'America/New_York' });
+  // The app's own screens, without Getting started or a tip (app/guide-watch.js, quietGuide).
+  await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* no storage */ } });
   await context.route('**/*', (/** @type {any} */ route) => {
     const u = new URL(route.request().url());
     if (u.hostname === '127.0.0.1') return route.continue();

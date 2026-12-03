@@ -28,6 +28,7 @@ import { LinkSites } from '../LinkSites.jsx';
 import { RequestsLog } from '../RequestsLog.jsx';
 import { SettingsHistory } from '../SettingsHistory.jsx';
 import { NotifyCard } from '../NotifyCard.jsx';
+import { GuideCard } from '../Guide.jsx';
 import { PICTURE_KEYS } from '../Help.jsx';
 import { BINDINGS, keyOf, refuse, bind, resetKeys } from '../keymap.js';
 import { say } from '../toast.jsx';
@@ -293,6 +294,7 @@ function SettingsScreenHere() {
     content = (
       <>
         {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><SectionsOnOff /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
+        {group === 'general' && <GuideCard />}
         {group === 'reading' && <LinkSites />}
         {group === 'reading' && <MutedWords />}
         {group === 'keyboard' && <KeyMap />}

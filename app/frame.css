@@ -1755,3 +1755,52 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-toolbar > .fr-filters { order: 1; }
 .fr-toolbar:has(> .fr-viewmenu) > .fr-field { min-width: 0; flex: 1 1 120px; }
 .fr-viewmenu > summary { padding-inline: 10px; }
+
+/* Getting started on Home (app/Guide.jsx): numbered steps, one open at a time, with a bar for how far along. */
+.fr-guide { gap: 8px; max-width: 760px; margin-bottom: 16px; }
+.fr-guide__head { display: flex; align-items: center; gap: 10px; }
+.fr-guide__title { margin: 0; font: 600 1.25rem/1.2 var(--font-display); display: flex; align-items: center; gap: 8px; }
+.fr-guide__title .fr-icon { color: var(--accent-text); }
+.fr-guide__progress { color: var(--muted); font-size: 0.88rem; margin-right: auto; }
+.fr-guide__bar { height: 6px; border-radius: var(--radius-full); background: var(--surface-2); overflow: hidden; }
+.fr-guide__bar span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width 0.3s ease; }
+@media (prefers-reduced-motion: reduce) { .fr-guide__bar span { transition: none; } }
+.fr-guide__lead { margin: 0; color: var(--ink-2); }
+.fr-guide__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fr-guide__step { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); align-items: flex-start; }
+.fr-guide__step:first-child { border-top: 0; }
+.fr-guide__mark { flex: none; width: 28px; height: 28px; border-radius: var(--radius-full); display: grid; place-items: center; font-weight: 700; font-size: 0.9rem; border: 2px solid var(--rule-strong); color: var(--ink-2); }
+.fr-guide__step.is-open .fr-guide__mark { border-color: var(--accent); color: var(--accent-text); }
+.fr-guide__step.is-done .fr-guide__mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fr-guide__mark .fr-icon { width: 16px; height: 16px; }
+.fr-guide__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fr-guide__name { margin: 0; font-size: 1rem; line-height: 28px; font-weight: 600; }
+.fr-guide__step.is-done .fr-guide__name { color: var(--muted); font-weight: 400; }
+.fr-guide__pick { all: unset; cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.fr-guide__pick:hover { text-decoration: underline; }
+.fr-guide__pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.fr-guide__text { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.fr-guide .fr-setrow { padding: 6px 0; }
+.fr-guide .fr-btn .fr-icon { width: 14px; height: 14px; }
+
+/* A tip (app/Tips.jsx): at the foot of the screen, above the phone's bottom bar and the player, never over what you're reading for long. */
+.fr-tip { position: fixed; z-index: 29; left: 12px; right: 12px; bottom: calc(var(--fr-bar-h) + env(safe-area-inset-bottom, 0px) + 12px); display: flex; gap: 12px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); border-left: 4px solid var(--accent); border-radius: var(--radius-lg); box-shadow: var(--shadow-float); padding: 12px 14px; max-width: 440px; margin: 0 auto; }
+.fr:has(.fr-pbar) .fr-tip { bottom: calc(var(--fr-bar-h) + 64px + env(safe-area-inset-bottom, 0px) + 12px); }
+@media (min-width: 600px) { .fr-tip { left: auto; right: 24px; bottom: 24px; margin: 0; } .fr:has(.fr-pbar) .fr-tip { bottom: 88px; } }
+.fr-tip__mark { flex: none; color: var(--accent-text); }
+.fr-tip__mark .fr-icon { width: 22px; height: 22px; }
+.fr-tip__body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fr-tip__text { margin: 0; line-height: 1.45; }
+.fr-tip__do { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fr-tip__do .fr-link { margin-left: auto; }
+
+/* Help search in the ? sheet (app/HelpSearch.jsx). */
+.fr-helpsearch { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.fr-helpsearch__field { display: flex; align-items: center; gap: 8px; }
+.fr-helpsearch__field .fr-icon { color: var(--muted); flex: none; }
+.fr-helpsearch__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.fr-helpsearch__list summary { cursor: pointer; padding: 6px 0; font-weight: 600; min-height: 32px; }
+.fr-helpsearch__list details p { margin: 0 0 6px; color: var(--ink-2); font-size: 0.92rem; }
+.fr-helpsearch__list .fr-link { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.fr-helpsearch__list .fr-icon, .fr-btn .fr-icon[data-ext] { width: 14px; height: 14px; }
