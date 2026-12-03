@@ -1395,7 +1395,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   assert.equal((await entries(page, '.fr-snav__item')).length, 19, 'fifteen groups and four screens');
-  assert.equal(await page.locator('.fr-setcard__title').textContent(), 'General');
+  assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'General');
   assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
   await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
