@@ -44,7 +44,7 @@ const BASE = {
 
 // The app (Phase 3). connect-src can't be narrow: Seymour reads feeds straight from the
 // sites that allow it (docs/decisions/0001), and talks to the cloud providers directly
-// (Google Drive, Dropbox, OneDrive and Box: sync/cloud/). Signing in to them adds nothing
+// (Google Drive, Dropbox and OneDrive: sync/cloud/). Signing in to them adds nothing
 // here: their sign-in pages are where the page goes (a top-level navigation, which the
 // policy doesn't govern), not something it loads, and no provider's script, style, frame
 // or window runs in Seymour. security/csp.test.js holds the policy to exactly this.

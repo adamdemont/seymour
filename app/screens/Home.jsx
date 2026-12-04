@@ -29,6 +29,7 @@ import { dayOf as eventDay, countdown } from '../events.js';
 import { online } from '../app-shell.js';
 import { country } from '../tmdb.js';
 import { Welcome } from '../Starters.jsx';
+import { Guide } from '../Guide.jsx';
 import { singleKeys } from '../rows.js';
 import { lookOpen, lookDay, LOOK_COUNT } from '../look.js';
 import { CheckIn } from '../CheckIn.jsx';
@@ -934,6 +935,8 @@ export function HomeScreen() {
         </div>
       )}
       {newcomer && <Welcome />}
+      {/* Getting started (app/Guide.jsx): after Welcome, until its steps are done or it's hidden. */}
+      {!newcomer && <Guide />}
       {quiet && !newcomer && <p class="fr-caughtup"><Icon name="check" /> <span><b>{t('frame.home.nothingNew')}</b> {t('frame.home.nothingNewText')}</span></p>}
       {!newcomer && <div class="fr-wgrid" ref={grid}>
         {shown.map((w, i) => (

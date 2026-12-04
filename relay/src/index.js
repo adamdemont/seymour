@@ -16,12 +16,12 @@ import { headers as appHeaders, HTTPS_ONLY } from '../../security/csp.js';
 // It stores nothing about anyone: no accounts, no logs of requests, no tokens. Spike 2
 // added the sign-in helper below; spike 3 adds fetching feeds and pages (feeds.js).
 //
-// Sign-in helper: Google, Microsoft and Box only hand out long-lived sign-ins to apps
+// Sign-in helper: Google and Microsoft only hand out long-lived sign-ins to apps
 // that can prove who they are with a secret, and a secret can't be kept inside a web
 // page. So the page signs the person in directly with the provider, then passes the
 // one-time code (or a later refresh) through here; the relay adds Seymour's secret,
 // forwards the request to the provider, and hands the answer straight back. Files never
-// pass through the relay; the app talks to Google Drive, Dropbox, OneDrive and Box
+// pass through the relay; the app talks to Google Drive, Dropbox and OneDrive
 // directly (sync/cloud/).
 
 const PROVIDERS = {
@@ -41,14 +41,6 @@ const PROVIDERS = {
     allowedScopes: ['https://graph.microsoft.com/Files.ReadWrite.AppFolder', 'https://graph.microsoft.com/User.Read', 'offline_access', 'openid', 'profile', 'email'],
     // For refreshes that don't say: the one scope every Seymour sign-in has.
     refreshScope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder offline_access',
-  },
-  box: {
-    tokenUrl: 'https://api.box.com/oauth2/token',
-    clientId: (env) => env.BOX_CLIENT_ID,
-    secret: (env) => env.BOX_CLIENT_SECRET,
-    // Box's token request takes only the code and the app's own id and secret: no PKCE
-    // verifier and no return address (its API reference names neither).
-    pkce: false,
   },
 };
 
@@ -80,8 +72,6 @@ const KEYS = {
   stackExchange: ['STACKEXCHANGE_KEY'],
   marginalia: ['MARGINALIA_API_KEY'],
   tmdb: ['TMDB_READ_TOKEN'],
-  // Box's sign-in (PROVIDERS above); /api/config says the same as ready.
-  box: ['BOX_CLIENT_ID', 'BOX_CLIENT_SECRET'],
 };
 const keysSet = (env) => Object.fromEntries(Object.entries(KEYS).map(([name, vars]) => [name, vars.every((v) => Boolean(env[v]))]));
 
@@ -98,8 +88,6 @@ function publicConfig(env) {
       ready: Boolean(env.MICROSOFT_CLIENT_SECRET),
     } : null,
     dropbox: env.DROPBOX_APP_KEY ? { appKey: env.DROPBOX_APP_KEY, ready: true } : null,
-    // Ready only with both: the id goes into the sign-in address, the secret only to Box.
-    box: env.BOX_CLIENT_ID ? { clientId: env.BOX_CLIENT_ID, ready: Boolean(env.BOX_CLIENT_SECRET) } : null,
     // Keyed services the app may call (/api/svc/...): whether Seymour's key is set, never the key.
     podcastIndex: { ready: podcastIndexReady(env) },
     marginalia: { ready: marginaliaReady(env) },

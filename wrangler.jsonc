@@ -9,8 +9,6 @@
 //   YOUTUBE_API_KEY, PODCASTINDEX_KEY, PODCASTINDEX_SECRET, STACKEXCHANGE_KEY,
 //   MARGINALIA_API_KEY, TMDB_READ_TOKEN: Seymour's keys for outside services
 //   (docs/api-access.md); TICKETMASTER_API_KEY waits there for Ticketmaster's answer
-//   BOX_CLIENT_ID, BOX_CLIENT_SECRET: sign-in to Box (/api/config says it's ready only
-//   with both)
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "seymour",

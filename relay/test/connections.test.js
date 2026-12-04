@@ -137,7 +137,7 @@ test('a signature that can\'t be one, or is too old, is refused; Podcast Index r
 
 // Every secret the relay holds, each a distinctive value that can be looked for.
 const SECRETS = {
-  GOOGLE_CLIENT_SECRET: 'sec-google-1', MICROSOFT_CLIENT_SECRET: 'sec-microsoft-2', BOX_CLIENT_SECRET: 'sec-box-3',
+  GOOGLE_CLIENT_SECRET: 'sec-google-1', MICROSOFT_CLIENT_SECRET: 'sec-microsoft-2',
   YOUTUBE_API_KEY: 'sec-youtube-4', PODCASTINDEX_KEY: 'sec-pikey-5', PODCASTINDEX_SECRET: 'sec-pisecret-6',
   TICKETMASTER_API_KEY: 'sec-tm-7', SEATGEEK_CLIENT_ID: 'sec-sg-8', SEATGEEK_CLIENT_SECRET: 'sec-sg-9', STACKEXCHANGE_KEY: 'sec-se-10',
   MARGINALIA_API_KEY: 'sec-marg-11', TMDB_READ_TOKEN: 'sec-tmdb-12', IGDB_CLIENT_ID: 'sec-igdb-13', IGDB_CLIENT_SECRET: 'sec-igdb-14',

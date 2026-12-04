@@ -1,7 +1,7 @@
 // Calendar feeds (R15 step 6; prototype round 7): your dated tasks and the events you're
 // going to, as calendar files kept in the library's cloud folder (calendar/), written
 // again after a sync whenever they change, and subscribed to by the link the cloud makes.
-// Google Drive and Box make one with the permission Seymour already has; Dropbox needs
+// Google Drive makes one with the permission Seymour already has; Dropbox needs
 // sharing.write, asked for the first time a feed is turned on; OneDrive and a folder on
 // this computer can't make one, so they (and a library that doesn't sync) get a calendar
 // file to download instead, which doesn't update. Anyone with a link can read what's in

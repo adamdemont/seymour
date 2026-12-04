@@ -231,12 +231,12 @@ test('per-minute limits answer 429', async () => {
 test('health says which outside-service keys are set, never their values', async () => {
   const withKeys = {
     ...env, YOUTUBE_API_KEY: 'yt-secret', PODCASTINDEX_KEY: 'pk', TICKETMASTER_API_KEY: 'tm-secret',
-    TMDB_READ_TOKEN: 'tmdb-secret', IGDB_CLIENT_ID: 'igdb-id', IGDB_CLIENT_SECRET: 'igdb-secret', BOX_CLIENT_ID: 'box-id',
+    TMDB_READ_TOKEN: 'tmdb-secret', IGDB_CLIENT_ID: 'igdb-id', IGDB_CLIENT_SECRET: 'igdb-secret', BOX_CLIENT_ID: 'box-id', BOX_CLIENT_SECRET: 'box-secret',
   };
   const res = await worker.fetch(new Request(`${O}/api/health`), withKeys, {});
   const text = await res.text();
   assert.deepEqual(JSON.parse(text).keys, {
-    youtube: true, podcastIndex: false, stackExchange: false, marginalia: false, tmdb: true, box: false,
+    youtube: true, podcastIndex: false, stackExchange: false, marginalia: false, tmdb: true,
   });
   assert.ok(!/secret|pk"|-id"/.test(text));
 });

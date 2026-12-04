@@ -28,4 +28,5 @@ export const PARTS = /** @type {const} */ ({
   source: 'frame.source.',
   social: 'frame.social.',
   feedback: 'frame.fb.',
+  guide: 'frame.guide.',
 });

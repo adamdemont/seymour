@@ -102,6 +102,16 @@ export function navigate(/** @type {string} */ path, { replace = false } = {}) {
   route.value = read();
 }
 
+/**
+ * Whether a link goes to another site (http or https, another origin) and would replace
+ * Seymour in this tab: no target of its own and not a download.
+ * @param {HTMLAnchorElement} a
+ */
+export function opensElsewhere(a) {
+  if (a.hasAttribute('target') || a.hasAttribute('download') || !/^https?:$/.test(a.protocol)) return false;
+  return a.origin !== location.origin;
+}
+
 if (typeof addEventListener !== 'undefined') {
   // The bare page opens Home, with an address of its own, until the Opening screen setting
   // is read (app/main.jsx).
@@ -112,6 +122,10 @@ if (typeof addEventListener !== 'undefined') {
   addEventListener('click', (/** @type {MouseEvent} */ e) => {
     const a = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('a[href]') : null);
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // A link to another site opens in a new tab, wherever it is (Adam, December 3), so
+    // Seymour stays where you were; Settings, Reading can still send links in what you read
+    // to the preview or the reader (app/link-open.js), which handle the click before this.
+    if (a instanceof HTMLAnchorElement && opensElsewhere(a)) { a.target = '_blank'; if (!/\bnoopener\b/.test(a.rel)) a.rel = `${a.rel} noopener`.trim(); return; }
     const to = a.getAttribute('href') || '';
     if (!to.startsWith(BASE + '/') || to.startsWith('//') || PAGES.test(to.slice(BASE.length)) || a.getAttribute('target') === '_blank' || a.hasAttribute('download')) return;
     e.preventDefault();

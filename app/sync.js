@@ -22,7 +22,7 @@ import { KINDS } from '@sync/kinds.js';
 /** The library this browser keeps (core/library-tab.js), whose sign-in and folder are kept under its name. */
 export const LIBRARY = 'default';
 /** In the order Connect a cloud offers them (decided with round 6). */
-export const PLACES = ['google', 'dropbox', 'microsoft', 'box', 'folder'];
+export const PLACES = ['google', 'dropbox', 'microsoft', 'folder'];
 /** A sign-in or folder chosen, waiting for its library to connect (this tab's session storage). */
 const PENDING = 'seymour-sync-pending';
 const MINUTE = 60_000;

@@ -187,7 +187,7 @@ with the network off.
 ## Connecting cloud storage (0.2, 13)
 
 1. Settings → Sync and devices, or the card in Bring your stuff: pick Google Drive,
-   Dropbox, OneDrive, Box, or a folder your own app keeps in sync; sign in; Seymour asks
+   Dropbox, OneDrive, or a folder your own app keeps in sync; sign in; Seymour asks
    for the narrowest permission the provider offers and says what it is.
 2. Optionally set a passphrase; Seymour says plainly that a lost passphrase means a lost
    cloud copy.

@@ -18,7 +18,7 @@ money ([decision 1](decisions/0001-no-running-costs.md)). Which services, and wh
 | Marginalia Search | Finding blogs by name | Free key for non-commercial use, by email | Set up October 30 |
 | TMDB | Movies, TV and stand-up: details, posters, where to watch | Free key for non-commercial use; the commercial plan is $149 a month | Set up November 17 (personal use); asked by email on October 25 and November 7 whether a free public app qualifies |
 | IGDB, through Twitch | Games: details and covers | Free with a Twitch app; 4 requests a second | Dropped from the rebuild; its keys were removed from Cloudflare November 18 |
-| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Set up October 27; sign-in built November 3 (its return address is to add, below) |
+| Box | Sync to Box, like Google Drive and OneDrive | Free app registration | Dropped December 3, 2026, before launch: `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` can be deleted from Cloudflare, and the Box app from Box's developer console |
 | Kagi Small Web | Finding blogs and YouTube channels by name | An open list, MIT license, no key | Nothing to do |
 | Wikidata | A city's, library's or venue's official website, for finding its calendar by name | No key; CC0; Wikimedia asks for an app that says who it is | Nothing to do |
 | OpenStreetMap Nominatim | Finding a library, venue, park or city by name in Events, for its website and then its calendar; and an event's place on the map from its address, for the weather line and the map (`/api/svc/places/locate`) | No key; its usage policy asks for a named app, light use (at most one request a second) and cached answers, credited "© OpenStreetMap contributors" | Nothing to do; the relay names Seymour, caches each search for a week (each address for a month) and limits each device |
@@ -263,23 +263,13 @@ Not used by the rebuild; kept here as a record of how it was set up.
 
 ### 9. Box
 
-1. Sign in at https://www.box.com with the Seymour address (a free account works), then
-   open https://app.box.com/developers/console.
-2. Create a new app with **user authentication (OAuth 2.0)**, named `Seymour`.
-3. On its **Configuration** tab:
-   - OAuth 2.0 Redirect URIs: `https://seymourfeeds.com/connect/done` (the app's own,
-     [below](#return-addresses-for-cloud-storage)), and
-     `https://seymourfeeds.com/02-sync/callback.html` if it's there already
-   - Application Scopes: **Read and write all files and folders stored in Box** (Box has
-     nothing narrower; Seymour uses only its `Seymour` folder)
-   - CORS Domains: `https://seymourfeeds.com`
-   - **Save Changes**
-4. Copy the **Client ID** and **Client Secret** into Cloudflare as **`BOX_CLIENT_ID`** and
-   **`BOX_CLIENT_SECRET`**.
+Dropped December 3, 2026, before launch (Box offers no permission narrower than all your
+files). Delete `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` from Cloudflare, and the Seymour app
+in https://app.box.com/developers/console.
 
 ## Return addresses for cloud storage
 
-Signing in to Google Drive, OneDrive, Dropbox and Box sends you to the provider's own page,
+Signing in to Google Drive, OneDrive and Dropbox sends you to the provider's own page,
 which sends you back to Seymour at its return address. A provider only sends you back to
 an address its console lists, so each lists the app's own,
 **`https://seymourfeeds.com/connect/done`**, beside spike 2's,
@@ -327,18 +317,6 @@ the client ids are already in `wrangler.jsonc`, and the secrets already in Cloud
    calendar feed signs in to Dropbox once more asking for that one permission with the
    ones already given (`scope=sharing.write`, `include_granted_scopes=user`). Until it's
    ticked, Dropbox refuses that sign-in, and the feed can't be turned on.
-
-### Box
-
-1. Open https://app.box.com/developers/console and choose Seymour.
-2. On the **Configuration** tab, under **OAuth 2.0 Redirect URIs**, add
-   `https://seymourfeeds.com/connect/done` (keep the spike's address if it's there), and
-   check **CORS Domains** has `https://seymourfeeds.com`.
-3. **Save Changes.**
-4. Check that `BOX_CLIENT_ID` and `BOX_CLIENT_SECRET` are in Cloudflare
-   ([Before you start](#before-you-start)): https://seymourfeeds.com/api/config shows
-   `"box": { ..., "ready": true }` once both are there. Until then Settings doesn't offer
-   Box.
 
 ## What comes after
 

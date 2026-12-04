@@ -193,7 +193,7 @@ function serveDist() {
     // The relay's settings: Dropbox is set up (R14's tests sign in to a stand-in for it).
     if (url.pathname === '/api/config') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
-      res.end(JSON.stringify({ dropbox: { appKey: 'dbx-test', ready: true }, google: null, microsoft: null, box: null }));
+      res.end(JSON.stringify({ dropbox: { appKey: 'dbx-test', ready: true }, google: null, microsoft: null }));
       return;
     }
     if (url.pathname === '/api/svc/marginalia/search') {
@@ -549,9 +549,11 @@ function steady(page) {
   return page;
 }
 
-async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false } = {}) {
+async function open(path = '/', { width = 1280, height = 800, scheme = 'dark', bypassCSP = false, worker = false, touch = false, guide = false } = {}) {
   // The service worker answers requests the tests' fakes need to see, so it's off unless a test is about it.
   const context = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, bypassCSP, serviceWorkers: worker ? 'allow' : 'block', hasTouch: touch });
+  // Getting started and the tips stay away unless a test is about them (app/guide-watch.js, quietGuide).
+  if (!guide) await context.addInitScript(() => { try { localStorage.setItem('seymour.quiet', '1'); } catch { /* a page without storage */ } });
   const outside = /** @type {string[]} */ ([]);
   const errors = /** @type {string[]} */ ([]);
   await context.route('**/*', (/** @type {any} */ route) => {
@@ -1393,7 +1395,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   assert.equal((await entries(page, '.fr-snav__item')).length, 19, 'fifteen groups and four screens');
-  assert.equal(await page.locator('.fr-setcard__title').textContent(), 'General');
+  assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'General');
   assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
   await page.locator('.fr-snav a', { hasText: 'Appearance' }).click();
@@ -1620,6 +1622,93 @@ test('Welcome on a phone: no Customize; Not sure picks a popular mix; what comes
   await page.waitForSelector('.fr-wgrid');
   assert.equal(await page.locator('.fr-main').evaluate((m) => m.scrollTop), 0, 'back at the top of Home');
   await page.locator('.fr-head button', { hasText: 'Customize' }).waitFor();
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Getting started after Welcome: steps done by doing or skipping, tips once a screen with a way to turn them off, and help search in the ? sheet (Adam, December 3)', { skip, timeout: 120_000 }, async () => {
+  const { page, context, errors } = await open('/home', { width: 390, height: 844, touch: true, guide: true });
+  await context.route(/^https:\/\/(?!127\.0\.0\.1)/, (/** @type {any} */ route) => {
+    const host = new URL(route.request().url()).hostname;
+    return route.fulfill({ status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8', 'access-control-allow-origin': '*' },
+      body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${host}</title><item><guid>${host}-1</guid><title>${host} story</title><link>https://${host}/1</link></item></channel></rss>` });
+  });
+  // No tip over Welcome.
+  await page.locator('.fr-welcome').waitFor();
+  await page.waitForTimeout(2000);
+  assert.equal(await page.locator('.fr-tip').count(), 0, 'no tip over Welcome');
+  await page.locator('.fr-welcome button', { hasText: 'Not sure?' }).click();
+  await page.locator('.fr-start__go button').click();
+  const guide = page.locator('.fr-guide');
+  await guide.waitFor();
+  assert.match(await guide.locator('.fr-guide__progress').innerText(), /1 of 5 done/);
+  assert.match(await guide.locator('.fr-guide__step.is-open').innerText(), /Open something/);
+  // The first tip says where help is, once the toast has gone; Got it puts it away.
+  const tip = page.locator('.fr-tip');
+  await tip.waitFor({ timeout: 30_000 });
+  assert.match(await tip.innerText(), /Tap \? at the top of any screen/);
+  await tip.locator('button', { hasText: 'Got it' }).click();
+  assert.equal(await tip.count(), 0);
+  // Skipped steps count; Install offers the help page for this device, in a new tab.
+  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
+  const how = guide.locator('.fr-guide__step.is-open a', { hasText: 'Show me how' });
+  assert.match(String(await how.getAttribute('href')), /^\/help\/install#(android|iphone|computer)$/);
+  assert.equal(await how.getAttribute('target'), '_blank');
+  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
+  assert.match(await guide.locator('.fr-guide__step.is-open').innerText(), /Keep your library safe/);
+  await guide.locator('.fr-guide__step.is-open button', { hasText: 'Skip' }).click();
+  // Choose: tips on to start; usage counts only where they're taken, and off.
+  const tips = guide.locator('#guide-tips');
+  assert.equal(await tips.isChecked(), true);
+  if (await guide.locator('#guide-usage').count()) assert.equal(await guide.locator('#guide-usage').isChecked(), false, 'usage counts start off');
+  await guide.locator('button', { hasText: 'Done' }).click();
+  await guide.locator('text=You’re all set').waitFor();
+  await guide.locator('button', { hasText: 'Close' }).click();
+  assert.equal(await guide.count(), 0);
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('guide.hidden')), true);
+  // A screen's own tip, the first time it opens; Turn off tips turns them off.
+  await page.locator('.fr-tabbar a', { hasText: 'Saved' }).click();
+  await tip.waitFor({ timeout: 10_000 });
+  assert.match(await tip.innerText(), /Everything you make a favorite lands here/);
+  await tip.locator('button', { hasText: 'Turn off tips' }).click();
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('help.tips')), false);
+  await page.locator('.fr-tabbar a', { hasText: 'Tasks' }).click();
+  await page.waitForTimeout(2500);
+  assert.equal(await tip.count(), 0, 'no tips once they are off');
+  // Help is one tap away on a phone; it finds answers without leaving the screen, and shows this screen's tip on request.
+  await page.locator('.fr-header button[aria-label="Help"]').click();
+  const sheet = page.locator('dialog[open]');
+  await sheet.locator('#fr-helpsearch-q').fill('unfollow');
+  await sheet.locator('.fr-helpsearch__list summary', { hasText: 'Pause, mute or unfollow' }).click();
+  await sheet.locator('.fr-helpsearch__list details[open] p', { hasText: 'Unfollow' }).waitFor();
+  assert.match(String(await sheet.locator('.fr-helpsearch__list details[open] a').getAttribute('href')), /^\/help\/following#/);
+  await sheet.locator('button', { hasText: 'Show this screen’s tip' }).click();
+  await tip.waitFor();
+  assert.match(await tip.innerText(), /Quick add understands plain words/);
+  assert.match(page.url(), /\/tasks$/, 'still where they were');
+  assert.deepEqual(errors.filter((e) => !/502|Failed to load resource/.test(e)), []);
+  await context.close();
+});
+
+test('a link to another site opens in a new tab and Seymour stays where it was; its own links stay in the tab (Adam, December 3)', { skip, timeout: 60_000 }, async () => {
+  const { page, context, errors } = await open('/home');
+  await context.route(/^https:\/\/example\.com\//, (/** @type {any} */ route) => route.fulfill({ status: 200, headers: { 'content-type': 'text/html' }, body: '<p>Elsewhere</p>' }));
+  await page.locator('.fr-welcome').waitFor();
+  await page.evaluate(() => {
+    const a = document.createElement('a'); a.href = 'https://example.com/story'; a.textContent = 'Somewhere else'; a.id = 'away';
+    const b = document.createElement('a'); b.href = '/saved'; b.textContent = 'Saved here'; b.id = 'here';
+    document.getElementById('fr-main')?.prepend(a, b);
+  });
+  const [popup] = await Promise.all([context.waitForEvent('page'), page.locator('#away').click()]);
+  await popup.waitForLoadState();
+  assert.equal(popup.url(), 'https://example.com/story');
+  assert.match(page.url(), /\/home$/, 'Seymour stays on Home');
+  assert.equal(await page.locator('#away').getAttribute('target'), '_blank');
+  assert.match(String(await page.locator('#away').getAttribute('rel')), /noopener/);
+  await popup.close();
+  await page.locator('#here').click();
+  await page.waitForURL(/\/saved$/);
+  assert.equal(context.pages().length, 1, 'its own link opened no tab');
   assert.deepEqual(errors, []);
   await context.close();
 });

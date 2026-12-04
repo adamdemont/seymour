@@ -9,7 +9,7 @@ import { Icon } from './Icon.jsx';
 
 /** The marks there are, so a source can be matched before they've loaded. */
 const KNOWN = new Set(['YouTube', 'Vimeo', 'Twitch', 'Mastodon', 'Bluesky', 'Threads', 'Tumblr', 'Pinterest', 'Flickr', 'Reddit', 'Discourse',
-  'Hacker News', 'Stack Exchange', 'GitHub', 'Medium', 'Dropbox', 'Google Drive', 'OneDrive', 'Box', 'Folder', 'Feed']);
+  'Hacker News', 'Stack Exchange', 'GitHub', 'Medium', 'Dropbox', 'Google Drive', 'OneDrive', 'Folder', 'Feed']);
 
 /** The marks themselves, about 7 KB, loaded the first time one is shown (app/brand-marks.js). */
 const marks = signal(/** @type {Record<string, [number, number, string]> | null} */ (null));

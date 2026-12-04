@@ -48,7 +48,7 @@ undo), Export and Import settings, Copy to my other devices.
 ## Storage connectors (group 13)
 
 Google Drive (a folder you choose) 13.1, Dropbox (Apps/Seymour) 13.2, OneDrive
-(Apps/Seymour) 13.3, Box (a Seymour folder) 13.4, a folder on your computer kept in sync
+(Apps/Seymour) 13.3, a folder on your computer kept in sync
 by your own app (Chrome and Edge on computers) 13.5; Nextcloud and WebDAV 13.6, S3 13.7
 and iCloud 13.8 later. Listed in Sync and devices in that order. The sync engine does the
 merging; a connector only reads and writes the library's files.

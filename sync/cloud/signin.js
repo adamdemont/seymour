@@ -7,18 +7,17 @@
 //   2. The provider comes back to Seymour's return address, /connect/done, with a one-time
 //      code. takeReturn takes the code out of the address bar at once.
 //   3. finishSignIn checks the state is one this tab started, and not long ago, then swaps
-//      the code for tokens. Dropbox swaps it directly with the page. Google, Microsoft and
-//      Box only give lasting sign-ins to apps holding a secret, so their swap goes through
-//      Seymour's relay (relay/src/index.js), which adds the secret and keeps nothing. Box
-//      doesn't take PKCE (its reference names no code_challenge), so its return rests on
-//      the state, the secret and a code that lasts 30 seconds.
+//      the code for tokens. Dropbox swaps it directly with the page. Google and Microsoft
+//      only give lasting sign-ins to apps holding a secret, so their swap goes through
+//      Seymour's relay (relay/src/index.js), which adds the secret and keeps nothing.
+//      (Box was dropped before launch, December 3, 2026: it could only be given every file.)
 //
 // Tokens are kept in this device's encrypted store (security/secrets.js), one entry per
 // library, never in the library, the cloud folder, a backup or an export. Where to go
 // afterwards is always Settings → Sync and data, never read from the address.
 //
 // tokensFor gives the library worker (or the page) a valid access token, refreshing it
-// when it's about to run out. Microsoft and Box hand out a new refresh token each time and
+// when it's about to run out. Microsoft hands out a new refresh token each time and
 // refuse the old one, so a refresh happens under a lock every tab and worker shares, and
 // whoever waited reads the new tokens instead of refreshing again. A refresh the provider
 // refuses ends the sign-in (SignedOut): the Logs show sync.signed-out with Reconnect.
@@ -71,17 +70,9 @@ export const CLOUDS = {
     params: (c) => ({ client_id: c.clientId, scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read offline_access', response_mode: 'query', prompt: 'select_account' }),
     clientId: (c) => c.clientId,
   },
-  box: {
-    label: 'Box',
-    authorize: 'https://account.box.com/api/oauth2/authorize',
-    relay: true,
-    pkce: false,
-    params: (c) => ({ client_id: c.clientId }),
-    clientId: (c) => c.clientId,
-  },
 };
 /** In the order Settings offers them. */
-export const KINDS = ['google', 'dropbox', 'microsoft', 'box'];
+export const KINDS = ['google', 'dropbox', 'microsoft'];
 const label = (/** @type {string | undefined} */ kind) => CLOUDS[kind ?? '']?.label ?? 'cloud storage';
 
 /** Why a return to /connect/done wasn't accepted: other-tab, stale, declined, failed, no-lasting or not-ready. */
@@ -278,7 +269,7 @@ const kept = (kind, clientId, data, previous, now) => ({
   clientId,
   account: previous?.account ?? null,
   access_token: String(data.access_token),
-  // Dropbox and Google keep the same refresh token; Microsoft and Box send a new one each time.
+  // Dropbox and Google keep the same refresh token; Microsoft sends a new one each time.
   refresh_token: data.refresh_token || previous?.refresh_token || null,
   expires_at: now + (Number(data.expires_in) || 3600) * 1000,
   scope: data.scope || previous?.scope || '', // what this sign-in was allowed; Microsoft's refreshes ask for the same

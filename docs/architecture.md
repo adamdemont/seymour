@@ -57,7 +57,7 @@ flowchart LR
   relay[Relay<br/>Cloudflare Worker]
   sites[Feeds and sites]
   services[Outside services<br/>YouTube, Podcast Index...]
-  cloud[(The person's cloud<br/>Drive, Dropbox, OneDrive, Box, a folder)]
+  cloud[(The person's cloud<br/>Drive, Dropbox, OneDrive, a folder)]
   ui <--> lib
   other <-- BroadcastChannel --> lib
   fetch --> lib
@@ -151,7 +151,7 @@ A dedicated worker in the tab in charge, as spikes 1 and 6 proved.
 - **Sync runs here too:** the merge needs the database, and the cloud requests are
   ordinary `fetch` calls. Spike 2's transport runs here now
   ([`sync/syncer.js`](../sync/syncer.js)), through a folder on this computer or through
-  Google Drive, Dropbox, OneDrive or Box ([`sync/cloud/`](../sync/cloud/)), whose sign-in
+  Google Drive, Dropbox or OneDrive ([`sync/cloud/`](../sync/cloud/)), whose sign-in
   the worker reads from the device's encrypted store. With a passphrase, every change
   file and snapshot is encrypted before it leaves the device (R14, docs/sync.md).
 - **The logbook runs here,** writing `Problems`, `Logs` and `Requests` (docs/logs.md).

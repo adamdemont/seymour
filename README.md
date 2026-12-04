@@ -55,5 +55,9 @@ own, add the keys you want as secrets (the list is at the top of `wrangler.jsonc
 `npx wrangler deploy`. Without a key, the service that needs it says it isn't set up; the
 rest works. Seymour is AGPL-3.0, so a copy you run for other people shares its source too.
 
+Contributions are welcome under the terms in [CONTRIBUTING.md](CONTRIBUTING.md): AGPL-3.0 for
+everyone, and a license to the project to offer Seymour under other terms too, such as in
+phone app stores.
+
 The layout, and the rules the tests enforce (no raw HTML outside the item component, no
 words outside the catalog, every catalog key used): [docs/architecture.md](docs/architecture.md#the-code).

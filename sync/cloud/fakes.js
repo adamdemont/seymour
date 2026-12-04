@@ -417,176 +417,12 @@ export class FakeOneDrive extends Fake {
   }
 }
 
-/* ------------------------------------------------------------------ Box */
-
-export class FakeBox extends Fake {
-  constructor() {
-    super(['api.box.com', 'upload.box.com']);
-    this.items = new Map([['0', { id: '0', type: 'folder', name: 'All Files', parent: null, visibleAt: 0 }]]);
-    this.n = 100;
-    this.sessions = new Map();
-    this.partSize = 1024 * 1024; // Box says; real accounts get 8 MiB or more
-    this.chunkedMin = 20_000_000;
-    this.notReady = new Set(); // file ids that answer 202 once, as if just uploaded
-    this.commitWaits = 0; // commits that answer 202 first
-  }
-
-  add(meta) { const id = String((this.n += 1)); this.items.set(id, { id, visibleAt: meta.type === 'file' ? this.later() : this.time, ...meta }); return id; }
-
-  /** Puts a file straight into a library's folder (path from the Seymour folder), as another device's upload would. */
-  putFile(path, bytes) {
-    const parts = path.split('/');
-    const name = parts.pop();
-    const parent = this.file(parts.join('/'));
-    const old = this.named(parent.id, name);
-    if (old) { this.saveVersion(old, bytes); return; }
-    const id = String((this.n += 1));
-    this.items.set(id, { id, type: 'file', name, parent: parent.id, visibleAt: this.time });
-    this.saveVersion(this.items.get(id), bytes);
-  }
-  childrenOf(id) { return [...this.items.values()].filter((i) => i.parent === id); }
-  named(parent, name) { return this.childrenOf(parent).find((i) => i.name.toLowerCase() === name.toLowerCase()); }
-
-  /** A library's file by path from the Seymour folder. */
-  file(path) {
-    let at = this.named('0', 'Seymour');
-    for (const name of path.split('/')) { if (!at) return undefined; at = this.named(at.id, name); }
-    return at;
-  }
-
-  needsToken(req) { return req.url.pathname !== '/oauth2/token'; }
-  unauthorized() { return new Response(null, { status: 401, headers: { 'www-authenticate': 'Bearer realm="Service", error="invalid_token"' } }); }
-  quota() { return json({ type: 'error', status: 403, code: 'storage_limit_exceeded', message: 'Account storage limit reached' }, 403); }
-  inUse(item) { return json({ type: 'error', status: 409, code: 'item_name_in_use', context_info: { conflicts: item.type === 'folder' ? [{ type: 'folder', id: item.id, name: item.name }] : { type: 'file', id: item.id, name: item.name } } }, 409); }
-  entry(i) { return { type: i.type, id: i.id, name: i.name, ...(i.type === 'file' ? { size: i.bytes.length } : {}) }; }
-
-  async form(req) {
-    const form = await new Response(req.bytes, { headers: { 'content-type': req.type || req.headers.get('content-type') } }).formData();
-    const names = [...form.keys()];
-    if (names.indexOf('attributes') > names.indexOf('file')) return { error: json({ type: 'error', status: 400, code: 'metadata_after_file_contents' }, 400) };
-    return { attributes: JSON.parse(form.get('attributes')), bytes: new Uint8Array(await form.get('file').arrayBuffer()) };
-  }
-
-  saveVersion(item, bytes) { item.bytes = bytes; item.sha1 = sha1(bytes).toString('hex'); }
-
-  async handle(req) {
-    const { url: u, method } = req;
-    if (u.pathname === '/oauth2/token') return this.tokenServer.box(req);
-    let m;
-    if (u.hostname === 'api.box.com') {
-      if (u.pathname === '/2.0/users/me') return json({ type: 'user', id: '9', name: 'Test Person', login: 'test@example.com' });
-      if ((m = /^\/2\.0\/files\/(\w+)$/.exec(u.pathname)) && method === 'PUT' && u.searchParams.get('fields') === 'shared_link') {
-        const item = this.items.get(m[1]);
-        if (!item) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        item.shared = req.json().shared_link;
-        return json({ type: 'file', id: m[1], shared_link: { url: `https://app.box.com/s/x${m[1]}`, download_url: `https://app.box.com/shared/static/x${m[1]}.ics`, access: 'open' } });
-      }
-      if ((m = /^\/2\.0\/folders\/(\w+)\/items$/.exec(u.pathname))) {
-        if (!this.items.has(m[1]) || this.items.get(m[1]).type !== 'folder') return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        if (u.searchParams.get('usemarker') !== 'true') throw new Error('fake Box: use marker paging');
-        const all = this.childrenOf(m[1]).filter((i) => this.visible(i));
-        const start = Number(u.searchParams.get('marker') || 0);
-        return json({ entries: all.slice(start, start + PAGE).map((i) => this.entry(i)), limit: PAGE, ...(all.length > start + PAGE ? { next_marker: String(start + PAGE) } : {}) });
-      }
-      if (u.pathname === '/2.0/folders' && method === 'POST') {
-        const { name, parent } = req.json();
-        if (!this.items.has(parent.id)) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        const there = this.named(parent.id, name);
-        if (there) return this.inUse(there);
-        return json({ type: 'folder', id: this.add({ type: 'folder', name, parent: parent.id }) }, 201);
-      }
-      if ((m = /^\/2\.0\/files\/(\w+)\/content$/.exec(u.pathname))) {
-        const f = this.items.get(m[1]);
-        if (!f || f.type !== 'file') return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        if (this.notReady.delete(m[1])) return new Response(null, { status: 202, headers: { 'retry-after': '1' } });
-        return new Response(f.bytes);
-      }
-      if ((m = /^\/2\.0\/files\/(\w+)$/.exec(u.pathname))) {
-        const f = this.items.get(m[1]);
-        if (!f || f.type !== 'file') return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        if (method === 'DELETE') { this.items.delete(m[1]); return new Response(null, { status: 204 }); }
-        return json({ type: 'file', id: f.id, size: f.bytes.length, sha1: f.sha1 });
-      }
-    }
-    if (u.hostname === 'upload.box.com') {
-      if (u.pathname === '/api/2.0/files/content' && method === 'POST') {
-        const { error, attributes, bytes } = await this.form(req);
-        if (error) return error;
-        if (this.full) return this.quota();
-        const there = this.named(attributes.parent.id, attributes.name);
-        if (there) return this.inUse(there);
-        const id = this.add({ type: 'file', name: attributes.name, parent: attributes.parent.id });
-        this.saveVersion(this.items.get(id), bytes);
-        return json({ total_count: 1, entries: [this.entry(this.items.get(id))] }, 201);
-      }
-      if ((m = /^\/api\/2\.0\/files\/(\w+)\/content$/.exec(u.pathname)) && method === 'POST') {
-        const f = this.items.get(m[1]);
-        if (!f) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        const { error, bytes } = await this.form(req);
-        if (error) return error;
-        if (this.full) return this.quota();
-        this.saveVersion(f, bytes);
-        return json({ total_count: 1, entries: [this.entry(f)] }, 201);
-      }
-      const startSession = (meta) => {
-        if (meta.size < this.chunkedMin) return json({ type: 'error', status: 400, code: 'file_size_too_small' }, 400);
-        if (this.full) return this.quota();
-        const id = `S${this.sessions.size + 1}`;
-        const base = `https://upload.box.com/api/2.0/files/upload_sessions/${id}`;
-        this.sessions.set(id, { ...meta, parts: [] });
-        return json({ type: 'upload_session', id, part_size: this.partSize, total_parts: Math.ceil(meta.size / this.partSize), num_parts_processed: 0,
-          session_endpoints: { upload_part: base, commit: `${base}/commit`, list_parts: `${base}/parts`, abort: base, status: base, log_event: `${base}/log` } }, 201);
-      };
-      if (u.pathname === '/api/2.0/files/upload_sessions' && method === 'POST') {
-        const { folder_id: parent, file_size: size, file_name: name } = req.json();
-        const there = this.named(parent, name);
-        if (there) return this.inUse(there);
-        return startSession({ parent, size, name, file: null });
-      }
-      if ((m = /^\/api\/2\.0\/files\/(\w+)\/upload_sessions$/.exec(u.pathname)) && method === 'POST') {
-        const f = this.items.get(m[1]);
-        if (!f) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        return startSession({ parent: f.parent, size: req.json().file_size, name: f.name, file: f.id });
-      }
-      if ((m = /^\/api\/2\.0\/files\/upload_sessions\/(\w+)(\/parts|\/commit)?$/.exec(u.pathname))) {
-        const s = this.sessions.get(m[1]);
-        if (!s) return json({ type: 'error', status: 404, code: 'not_found' }, 404);
-        if (m[2] === '/parts') return json({ entries: s.parts, total_count: s.parts.length, limit: 1000, offset: 0 });
-        if (m[2] === '/commit') {
-          if (this.commitWaits > 0) { this.commitWaits -= 1; return new Response(null, { status: 202, headers: { 'retry-after': '1' } }); }
-          const listed = req.json().parts;
-          const parts = [...s.parts].sort((a, b) => a.offset - b.offset);
-          let at = 0;
-          for (const p of parts) { if (p.offset !== at) return json({ type: 'error', status: 400, code: 'missing_parts' }, 400); at += p.size; }
-          if (at !== s.size || listed.length !== parts.length || listed.some((p, i) => p.part_id !== parts[i].part_id)) return json({ type: 'error', status: 400, code: 'parts_mismatch' }, 400);
-          const bytes = parts.reduce((all, p) => join(all, p.bytes), new Uint8Array(0));
-          if (req.headers.get('digest') !== `sha=${sha1(bytes).toString('base64')}`) return json({ type: 'error', status: 412, code: 'sha1_mismatch' }, 412);
-          const id = s.file ?? this.add({ type: 'file', name: s.name, parent: s.parent });
-          this.saveVersion(this.items.get(id), bytes);
-          this.sessions.delete(m[1]);
-          return json({ total_count: 1, entries: [this.entry(this.items.get(id))] }, 201);
-        }
-        if (method === 'PUT') {
-          const [, start, end, total] = /bytes (\d+)-(\d+)\/(\d+)/.exec(req.headers.get('content-range')).map(Number);
-          if (total !== s.size || start % this.partSize || req.bytes.length !== end - start + 1 || (req.bytes.length !== this.partSize && end + 1 !== total)) return json({ type: 'error', status: 416, code: 'range_not_satisfiable' }, 416);
-          if (req.headers.get('digest') !== `sha=${sha1(req.bytes).toString('base64')}`) return json({ type: 'error', status: 412, code: 'sha1_mismatch' }, 412);
-          if (s.parts.some((p) => p.offset === start)) return json({ type: 'error', status: 416, code: 'range_overlaps_existing_part' }, 416);
-          const part = { part_id: `P${start}`, offset: start, size: req.bytes.length, sha1: sha1(req.bytes).toString('hex') };
-          s.parts.push({ ...part, bytes: req.bytes });
-          return json({ part });
-        }
-      }
-    }
-    throw new Error(`fake Box: no route ${method} ${u.href}`);
-  }
-}
-
 /* ------------------------------------------------------------------ signing in */
 
 /**
  * The providers' sign-in and Seymour's relay, as far as Seymour sees them: codes swapped
  * for tokens (checked against the PKCE challenge where there is one), refreshes, and
- * Microsoft's and Box's new refresh token on each. Tokens it hands out are the ones the
+ * Microsoft's new refresh token on each. Tokens it hands out are the ones the
  * matching fake accepts.
  */
 export class FakeTokenServer {
@@ -607,7 +443,7 @@ export class FakeTokenServer {
     const n = (this.n += 1);
     const access = `access-${kind}-${n}`;
     this.clouds[kind].tokens.add(access);
-    const rotate = kind === 'microsoft' || kind === 'box';
+    const rotate = kind === 'microsoft';
     let refresh = previous;
     if (!previous || rotate) { if (previous) this.refresh.delete(previous); refresh = `refresh-${kind}-${n}`; this.refresh.set(refresh, kind); }
     return { access_token: access, token_type: 'bearer', expires_in: 3600, ...(previous && !rotate ? {} : { refresh_token: refresh }), ...(kind === 'microsoft' ? { scope: 'https://graph.microsoft.com/Files.ReadWrite.AppFolder https://graph.microsoft.com/User.Read' } : {}) };
@@ -634,12 +470,11 @@ export class FakeTokenServer {
   revokeAll(kind) { for (const [r, k] of this.refresh) if (k === kind) this.refresh.delete(r); this.clouds[kind].tokens.clear(); }
 
   dropbox(req) { return this.swap('dropbox', Object.fromEntries(new URLSearchParams(req.text()))); }
-  box(req) { return this.swap('box', Object.fromEntries(new URLSearchParams(req.text()))); }
 
-  /** Seymour's relay: /api/auth/token, for Google, Microsoft and Box. */
+  /** Seymour's relay: /api/auth/token, for Google and Microsoft. */
   relay(req) {
     const body = req.json();
-    if (!['google', 'microsoft', 'box'].includes(body.provider)) return json({ error: 'invalid_request' }, 400);
+    if (!['google', 'microsoft'].includes(body.provider)) return json({ error: 'invalid_request' }, 400);
     if (body.grant_type === 'authorization_code' && body.redirect_uri !== `${this.origin}/connect/done`) return json({ error: 'invalid_request', error_description: 'redirect_uri not allowed' }, 400);
     return this.swap(body.provider, body);
   }
@@ -653,7 +488,7 @@ export class FakeTokenServer {
  * belongs. origin is Seymour's own (the relay's address).
  */
 export function fakeClouds(origin = 'https://seymourfeeds.com') {
-  const clouds = { google: new FakeGoogleDrive(), dropbox: new FakeDropbox(), microsoft: new FakeOneDrive(), box: new FakeBox() };
+  const clouds = { google: new FakeGoogleDrive(), dropbox: new FakeDropbox(), microsoft: new FakeOneDrive() };
   const server = new FakeTokenServer(clouds, origin);
   const fetch = async (url, init = {}) => {
     const u = new URL(url);

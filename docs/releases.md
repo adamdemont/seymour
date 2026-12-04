@@ -4,6 +4,30 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Getting started, tips and help (December 3, 2026)
+
+- **Getting started** on Home, after Welcome: five short steps (follow a few things, open
+  one, put Seymour on your device, keep your library safe, and choose how Seymour helps),
+  one open at a time, each done by doing it or skipped. Hide it any time; the ? sheet and
+  Settings, General bring it back.
+- **Usage counts can be turned on in Getting started**, beside tips. They stay off unless
+  you turn them on, as in Settings, Privacy.
+- **Install Seymour** from Getting started: one tap where the browser offers it (Chrome
+  and Edge), and elsewhere a new help page, Install Seymour as an app, with pictures for
+  Android and iPhone.
+- **Tips**: the first time you open a screen, one short tip about what you can do there.
+  Turn them off on any tip or in Settings, General (Show tips); Show tips again there.
+- **Help when you're stuck**: a ? at the top of every screen on a phone, and a search at
+  the top of the ? sheet that finds the answer in the help pages and shows it right there,
+  over the screen you were on.
+- **Links to other sites open in a new tab**, so Seymour stays where you were.
+- The privacy policy says how to end Seymour's access at every cloud it syncs to, not just
+  Google.
+- **Box is no longer a sync choice.** It could only offer Seymour access to all your
+  files, so Seymour now syncs with Google Drive, OneDrive, Dropbox or a folder on your
+  computer (Box Drive's folder works there). A device still connected to Box says so in
+  Settings, Sync and devices; everything stays on the device.
+
 ## Tidier pages on a phone (November 30, 2026)
 
 - **An item's page on a phone** keeps its main actions in one row (Play, Add to Up next,

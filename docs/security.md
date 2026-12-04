@@ -410,31 +410,26 @@ provider takes it, as spike 2 built ([`sync/cloud/signin.js`](../sync/cloud/sign
   draws, so it isn't left in the browser's history or on screen.
 - **Where to go afterwards** is always Settings → Sync and devices, never read from the
   address.
-- **The swap.** Google, Microsoft and Box only give lasting sign-ins to apps that hold a
+- **The swap.** Google and Microsoft only give lasting sign-ins to apps that hold a
   secret, so their code is swapped through the relay, which adds Seymour's secret,
   forwards the request, passes back only the tokens, and keeps nothing. Dropbox's swap
   goes direct from the page.
-- **Box takes no PKCE:** its API reference names no code challenge or verifier, so the
-  relay sends Box only the code. Its return rests on the state, the secret only the relay
-  holds, and a code that lasts 30 seconds and is swapped at once.
 - **Tokens** are kept in the device's [encrypted store](#secrets-on-the-device), one
   sign-in per library on the device, never in the library, the cloud folder, a backup, an
   export or a log. The library worker reads them there, and refreshes one two minutes
-  before it runs out, under a lock every tab and the worker share, since Microsoft and Box
-  refuse a refresh token once it's been used.
+  before it runs out, under a lock every tab and the worker share, since Microsoft refuses
+  a refresh token once it's been used.
 - **A refused refresh ends the sign-in:** its tokens are deleted (which provider and
   account stay, for Reconnect), changes wait on the device, and the Logs show
   `sync.signed-out` with **Reconnect**, which signs in again.
 - **Sign out** ends the sign-in at Google and Dropbox (their revoke requests), then
-  deletes it here. Ending it at Box needs the secret, so it waits for a relay route;
-  Microsoft has no way to end a single sign-in.
+  deletes it here. Microsoft has no way to end a single sign-in.
 
 | Provider | Permission | What Seymour can reach |
 | --- | --- | --- |
 | Google Drive | `drive.file` | Only files and folders Seymour created. Google classes it as non-sensitive, so it needs only basic verification, no security assessment |
 | Dropbox | App folder | Only `Apps/Seymour`, plus your account name to show who's connected |
 | OneDrive | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` | Only `Apps/Seymour`, plus your account name |
-| Box | Read and write all files and folders | Box offers no narrower permission for apps that sign people in. Seymour looks only in its `Seymour` folder, and Settings says so before you sign in |
 
 ## The relay
 
@@ -573,11 +568,11 @@ few lines of code rather than Sentry's script.
 - **Vendored files** (SQLite, Argon2, DOMPurify) are recorded with their versions and
   licenses.
 - **The accounts are the keys to every user's Seymour.** Anyone who can push to `main` on
-  GitHub ships code to everyone within minutes, and the Cloudflare, Google Cloud, Dropbox,
-  Microsoft and Box accounts control the site and the sign-ins. Each should use a passkey or
+  GitHub ships code to everyone within minutes, and the Cloudflare, Google Cloud, Dropbox and
+  Microsoft accounts control the site and the sign-ins. Each should use a passkey or
   two-factor sign-in.
 - **Secrets** (the sign-in secrets, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET`,
-  `BOX_CLIENT_SECRET`, and Seymour's keys for outside services, listed in
+  and Seymour's keys for outside services, listed in
   [api-access.md](api-access.md)) live only in Cloudflare as encrypted secrets, never in
   the repository or a chat. Public values (client ids) are plain variables in
   `wrangler.jsonc`. A secret no longer used is deleted from Cloudflare, and a key it
@@ -593,7 +588,7 @@ few lines of code rather than Sentry's script.
 - Sync and backups in the rebuild, with the sign-in rules above, before more people keep
   a library in Seymour.
 - Each account that can ship or sign in for Seymour (GitHub, Cloudflare, Google Cloud,
-  Dropbox, Microsoft, Box) uses a passkey or two-factor sign-in.
+  Dropbox, Microsoft) uses a passkey or two-factor sign-in.
 - `security.txt` expires November 18, 2027: renew it before then.
 
 ## Still to do
@@ -601,7 +596,7 @@ few lines of code rather than Sentry's script.
 - The image proxy, or a decision to leave pictures direct; either way the policy says
   what happens.
 - The crash reporter and its consent screen.
-- Box's revocation, through the relay; "Forget this device".
+- "Forget this device".
 - Per-site relay limits, after measuring the limit calls' cost.
 
 ## How it was checked

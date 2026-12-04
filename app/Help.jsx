@@ -14,6 +14,8 @@ import { singleKeys } from './rows.js';
 import { keyOf } from './keymap.js';
 
 export const helpOpen = signal(false);
+/** Asked for this screen's tip, from the sheet (app/Tips.jsx): a count, so asking again asks again. */
+export const tipAsked = signal(0);
 
 /** The frame's keys (app/keys.js), as Settings, Keyboard has them (app/keymap.js), and the catalog key that says what each does. */
 export const shortcuts = () => [
@@ -64,7 +66,7 @@ const PAGE = /** @type {Record<string, string>} */ ({
 /** Each section's item page, by the words that describe it. */
 const ITEM = /** @type {Record<string, string>} */ ({ articles: 'reader', podcasts: 'player', videos: 'video', events: 'event', forums: 'thread', social: 'post' });
 /** Which help a route gets: a section's list by its name, an item by its section's page. @param {import('./router.js').Route} r */
-const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? ITEM[r.params.section] ?? 'reader'
+export const helpFor = (r) => (r.screen === 'section' ? r.params.section : r.screen === 'item' ? ITEM[r.params.section] ?? 'reader'
   : r.screen === 'saved' && (r.params.tag || r.params.cat) ? 'savedGroup' : r.screen);
 
 export function HelpSheet() {
@@ -74,6 +76,9 @@ export function HelpSheet() {
   // (app/words.js), so it stays out of the first download.
   const [words, setWords] = useState(() => haveWords(['help']));
   useEffect(() => { if (open && !words) wordsFor('help').then(() => setWords(true), (e) => console.error('Loading words', e)); }, [open, words]);
+  // Help search, this screen's tip and Getting started (app/HelpSearch.jsx), loaded the first time the sheet opens.
+  const [Extra, setExtra] = useState(/** @type {any} */ (null));
+  useEffect(() => { if (open && !Extra) import('./HelpSearch.jsx').then((m) => setExtra(() => m.HelpSearch), (e) => console.warn('Help search:', e?.message ?? String(e))); }, [open]);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -90,6 +95,7 @@ export function HelpSheet() {
         <button type="button" class="fr-iconbtn" aria-label={t('frame.close')} onClick={close}><Icon name="close" /></button>
       </div>
       <div class="fr-sheet__body">
+        {Extra && open && <Extra onClose={close} />}
         <section aria-labelledby="fr-help-here">
           <h3 class="fr-label" id="fr-help-here">{t('frame.help.here')}</h3>
           <p>{!words ? null : ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
