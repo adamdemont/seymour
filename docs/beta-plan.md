@@ -56,8 +56,11 @@ on December 2, 2026, to go on once the privacy policy describes them:
   Analytics Engine (part of the Workers plan Seymour already uses, free at this size).
   Analytics Engine keeps rows three months and answers only in totals; the relay keeps
   nothing.
-- **To turn on:** uncomment the `analytics_engine_datasets` line in `wrangler.jsonc` once the
-  privacy policy's Usage counts section is approved. Reading the totals takes an API token
+- **To turn on:** Analytics Engine must first be set up for the Cloudflare account
+  (Storage & databases > Analytics Engine > Set up Analytics Engine); without that the
+  production deploy fails with "You need to enable Analytics Engine" (code 10089). Then the
+  `analytics_engine_datasets` line in `wrangler.jsonc` is on (December 5, 2026). The dataset
+  is created by the first write, so there is nothing to create by hand. Reading the totals takes an API token
   with Account Analytics Read, used from Cloudflare's SQL API, for example
   `SELECT blob1 AS day, SUM(_sample_interval) AS devices FROM seymour_usage GROUP BY day`.
 
