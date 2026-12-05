@@ -42,10 +42,11 @@
   // "send_email": [{ "name": "FEEDBACK_EMAIL" }],
   // Usage counts (relay/src/feedback.js): opt-in per device, approved by Adam on December 2,
   // 2026, and described in the privacy policy's Usage counts section (/privacy#usage).
-  // Off again December 4: with this binding, Cloudflare's production deploy failed from
-  // PR #421 on (previews, which don't have it, passed). Without it the relay says usage counts
-  // aren't ready, so the switch stays hidden. Uncomment once the deploy takes it.
-  // "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "seymour_usage" }],
+  // Analytics Engine has to be turned on for the account first (dashboard: Storage &
+  // databases > Analytics Engine > Set up), or the deploy fails with code 10089. The dataset
+  // is created on the first write. Previews don't have this binding, so the switch stays
+  // hidden there.
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "seymour_usage" }],
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",
