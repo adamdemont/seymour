@@ -118,7 +118,8 @@ export function HelpSheet() {
             <a href="/terms" target="_blank" rel="noopener">{t('frame.about.terms')}</a>
           </p>
         </section>
-        <section aria-labelledby="fr-help-keys">
+        {/* Keys are for a keyboard: a touch-only phone leaves them out (December 10), as it does the keys hint. */}
+        <section class="fr-help-keys" aria-labelledby="fr-help-keys">
           <h3 class="fr-label" id="fr-help-keys">{t('frame.help.keys')}</h3>
           {!singleKeys() && <p class="fr-hint">{t('frame.keys.singleOff')}</p>}
           <dl class="fr-keys">

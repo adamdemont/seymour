@@ -755,7 +755,11 @@ test('on a phone: a header, the bottom bar, and More with the panel\'s tabs; not
   assert.equal(await page.locator('.fr-more [role="tab"][aria-selected="true"]').textContent(), 'Sections');
   await page.locator('.fr-more a[data-section="podcasts"]').click();
   assert.equal(await page.locator('.fr-header__title').textContent(), 'Podcasts');
-  assert.equal(await page.locator('.fr-tabbar a[aria-current="page"]').textContent(), 'More');
+  // Podcasts lives under More: More is lit, as the place you're in, not as this page.
+  assert.equal(await page.locator('.fr-tabbar a[aria-current="true"]').textContent(), 'More');
+  // A task lights Tasks (December 10), not More.
+  await page.evaluate(() => { history.pushState(null, '', '/tasks/x'); dispatchEvent(new PopStateEvent('popstate')); });
+  assert.equal(await page.locator('.fr-tabbar a[aria-current]').textContent(), 'Tasks');
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= 390, `the page is ${width} pixels wide`);
   assert.deepEqual(errors, []);

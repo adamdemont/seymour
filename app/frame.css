@@ -28,7 +28,7 @@ input { font: inherit; color: inherit; }
 .fr-main { overflow: auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); min-width: 0; outline: none; }
 .fr-tabbar { display: flex; border-top: 1px solid var(--rule); background: var(--surface); padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px)); height: calc(var(--fr-bar-h) + env(safe-area-inset-bottom, 0px)); }
 .fr-tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.72rem; color: var(--muted); font-weight: 600; position: relative; min-height: 44px; }
-.fr-tabbar a[aria-current="page"] { color: var(--accent-text); }
+.fr-tabbar a[aria-current] { color: var(--accent-text); }
 .fr-tabbar .fr-count { position: absolute; top: 4px; left: calc(50% + 6px); font-size: 0.66rem; padding: 0 5px; }
 
 @media (min-width: 600px) {
@@ -188,7 +188,7 @@ button.fr-twisty:hover { background: var(--surface-2); color: var(--ink); }
 .fr-picked { background: var(--accent-soft); border-radius: var(--radius-lg); padding: 6px 10px; }
 .fr-hint { margin: 0; color: var(--muted); font-size: 0.88rem; }
 /* What the keys do, said where there's a keyboard: a touch screen with no mouse has none to press. */
-@media (hover: none) and (pointer: coarse) { .fr-keys-hint { display: none; } }
+@media (hover: none) and (pointer: coarse) { .fr-keys-hint, .fr-help-keys { display: none; } }
 .fr-muted { color: var(--muted); }
 .fr-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 

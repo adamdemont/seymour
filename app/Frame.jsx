@@ -101,6 +101,7 @@ function Soon() {
         <p class="fr-toolbar">
           <a class="fr-btn" href={href('/home')}>{t('frame.notFound.home')}</a>
           <a class="fr-btn fr-btn--quiet" href={href('/search')}>{t('frame.notFound.search')}</a>
+          <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { helpOpen.value = true; }}>{t('frame.help.entry')}</button>
         </p>
       )}
     </div>
@@ -294,21 +295,29 @@ function Screen() {
   }
 }
 
+/** Which of the bottom bar's tabs a path is under, or null for More's. @param {string} path @param {string[]} tabs */
+export function tabOf(path, tabs) {
+  const first = path.split('/')[1] ?? '';
+  return tabs.find((id) => id === first) ?? null;
+}
+
 /** The phone's bottom bar: Home, Search, Saved, Tasks and More (screens.md, At a glance). */
 function TabBar() {
   const { now, todayEnd } = clock();
   const counts = Object.fromEntries(/** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []).map((r) => [r.section, r.count]));
   const here = route.value.screen;
+  // The tab you're under: a task or a tag in Saved lights Tasks or Saved, not More (December 10).
+  const under = tabOf(route.value.path, myTabBar());
   return (
     <nav class="fr-tabbar" aria-label={t('frame.tabbar.label')}>
       {myTabBar().map((id) => (
-        <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : undefined}>
+        <a key={id} href={href(`/${id}`)} aria-current={here === id ? 'page' : under === id ? 'true' : undefined}>
           <Icon name={id} />
           <span>{t(`frame.section.${id}`)}</span>
           <Count n={counts[id] ?? 0} what={t(`frame.count.${id}`)} />
         </a>
       ))}
-      <a href={href('/more')} aria-current={!myTabBar().includes(here) ? 'page' : undefined}>
+      <a href={href('/more')} aria-current={here === 'more' ? 'page' : !under ? 'true' : undefined}>
         <Icon name="more" />
         <span>{t('frame.tabbar.more')}</span>
       </a>
