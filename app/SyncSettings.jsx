@@ -28,11 +28,15 @@ export function SyncSettings() {
   const s = useSync();
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
-  // Back from a cloud's sign-in page, or a folder picked: carry on connecting.
+  // Back from a cloud's sign-in page, or a folder picked: carry on connecting. Once the
+  // status is in: a library already connected (back from giving Dropbox one more
+  // permission) has nothing to carry on, so Connect a cloud doesn't open over it.
   useEffect(() => {
+    if (!s.loaded) return;
     const p = pendingPlace();
-    if (p && !s.connected && !connectSheet.value) lookAt(p.provider);
-  }, [s.connected]);
+    if (p && s.connected) forgetPending();
+    else if (p && !connectSheet.value) lookAt(p.provider);
+  }, [s.loaded, s.connected]);
   const now = async () => { setBusy(true); const r = await syncNow(); setBusy(false); say(r?.error ? t(`frame.sync.error.${r.error.code}`, { place: placeName(s.folder?.provider ?? 'folder') }) : t('frame.sync.synced')); };
 
   return (
