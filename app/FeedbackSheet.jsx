@@ -174,7 +174,7 @@ function Feedback({ screen }) {
               <button type="submit" class="fr-btn fr-btn--primary" disabled={!note.trim() || long || state === 'sending'} aria-busy={state === 'sending'}>
                 {byRelay ? t('frame.fb.send') : t('frame.fb.write')}
               </button>
-              {byRelay && <a class="fr-btn fr-btn--quiet" href={mailto()} onClick={() => setState('email')}>{t('frame.fb.useEmail')}</a>}
+              {/* The form is the way to reach Adam (December 10): no email or phone offered beside it. Email stays only as the fallback while the form can't deliver. */}
             </div>
           </form>
         )}

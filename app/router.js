@@ -22,6 +22,8 @@ const PATTERNS = [
   ['/car', 'car'],
   ['/connect/social', 'connectSocial'],
   ['/connect/done', 'connectDone'],
+  // Send feedback's own address, for the help and policy pages (December 10): Home, with the form open.
+  ['/feedback', 'feedback'],
   ['/search', 'search'],
   ['/saved', 'saved'],
   ['/share', 'share'],

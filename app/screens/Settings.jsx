@@ -316,9 +316,6 @@ function SettingsScreenHere() {
   } else {
     content = <>{(PARTS[group] ?? [group]).map((g) => <div key={g} id={`part-${g}`} class="fr-setpart"><GroupCards group={g} /></div>)}</>;
   }
-  const link = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ words) => (
-    <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>
-  );
   const offerChanged = moved.length > 0 || onlyChanged;
   // On a phone the groups are one sideways row: the open group's chip is brought into view,
   // so Privacy or About aren't left off the edge (sideways only; the page doesn't move).
@@ -356,11 +353,6 @@ function SettingsScreenHere() {
             <a key={g} class="fr-snav__item" href={href(`/settings/${g}`)} aria-current={!needle && !onlyChanged && g === group ? 'page' : undefined}
               onClick={() => { setQ(''); setOnlyChanged(false); }}><GroupIcon g={g} />{t(PARTS[g] ? `frame.settings.shown.${g}` : `frame.settings.group.${g}`)}</a>
           ))}
-          <div class="fr-rule" role="presentation" />
-          {link('/following', 'eye', t('frame.screen.following'))}
-          {link('/needs-attention', 'warn', t('frame.screen.needsAttention'))}
-          {link('/trash', 'trash', t('frame.screen.trash'))}
-          {link('/bring', 'plus', t('frame.screen.bring'))}
         </nav>
         <div class="fr-settings__content">{content}</div>
       </div>

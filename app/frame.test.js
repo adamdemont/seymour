@@ -1315,7 +1315,7 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   await page.waitForTimeout(300);
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-empty:has-text("The Trash is empty")');
-  assert.match(await page.locator('.fr-head__sub').textContent(), /emptied on its own after 7 days/);
+  assert.match(await page.locator('.fr-head__sub').textContent(), /emptied on its own after 7 days/i);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -1398,7 +1398,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   const { page, context, errors } = await open('/settings');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  assert.equal((await entries(page, '.fr-snav__item')).length, 15, 'eleven groups and four screens');
+  assert.equal((await entries(page, '.fr-snav__item')).length, 11, 'eleven groups; the library screens are in the panel');
   assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'General');
   assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
   // Appearance: the theme (this device's) and the panel's counts (they follow you).

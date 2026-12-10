@@ -121,6 +121,24 @@ function SectionEntry({ id, counts, fold = null, drag = {} }) {
   );
 }
 
+/** Following, People, Trash and Bring your stuff: looking after the library, not reading it. */
+function LibraryEntries() {
+  const questions = useQuery('panel.peopleQuestions').result.value ?? 0;
+  const entry = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ name, /** @type {any} */ extra = null) => (
+    <a class="fr-entry" href={href(to)} aria-current={isCurrent(to) ? 'page' : undefined}>
+      <Icon name={icon} /><span class="fr-entry__name">{name}</span>{extra}
+    </a>
+  );
+  return (
+    <>
+      {entry('/following', 'eye', t('frame.screen.following'))}
+      {entry('/people', 'people', t('frame.screen.people'), <Count n={questions} what={t('frame.count.people')} />)}
+      {entry('/trash', 'trash', t('frame.screen.trash'))}
+      {entry('/bring', 'plus', t('frame.screen.bring'))}
+    </>
+  );
+}
+
 function SectionsTab() {
   const { now, todayEnd } = clock();
   const countRows = /** @type {any[]} */ (useQuery('panel.sectionCounts', { now, todayEnd }).result.value ?? []);
@@ -174,11 +192,11 @@ function SectionsTab() {
         );
       })}
       <div class="fr-rule" role="presentation" />
-      {/* Looking after what you follow, Settings and Help sit together at the foot, the same
-          on a computer and in a phone's More (site reorganization, December 10). */}
-      <a class="fr-entry" href={href('/following')} aria-current={isCurrent('/following') ? 'page' : undefined}>
-        <Icon name="eye" /><span class="fr-entry__name">{t('frame.screen.following')}</span>
-      </a>
+      {/* Your library's own screens, then Settings and Help, at the foot, the same on a
+          computer and in a phone's More (site reorganization, December 10; Adam's review: People
+          and the screens that were only under Settings come here). */}
+      <LibraryEntries />
+      <div class="fr-rule" role="presentation" />
       <SectionEntry id="settings" counts={counts} />
       <button type="button" class="fr-entry fr-entry--btn" onClick={() => { helpOpen.value = true; }} aria-haspopup="dialog">
         <Icon name="help" /><span class="fr-entry__name">{t('frame.help.entry')}</span>
@@ -317,7 +335,6 @@ function health(s) {
 
 function SourcesTab() {
   const sources = /** @type {any[]} */ (useQuery('panel.sources').result.value ?? []);
-  const questions = useQuery('panel.peopleQuestions').result.value ?? 0;
   const order = myContent();
   return (
     <div class="fr-list">
@@ -352,10 +369,6 @@ function SourcesTab() {
       <div class="fr-rule" role="presentation" />
       <a class="fr-entry" href={href('/following')} aria-current={isCurrent('/following') ? 'page' : undefined}>
         <Icon name="eye" /><span class="fr-entry__name">{t('frame.sources.manage')}</span>
-      </a>
-      <a class="fr-entry" href={href('/people')} aria-current={isCurrent('/people') ? 'page' : undefined}>
-        <Icon name="people" /><span class="fr-entry__name">{t('frame.sources.people')}</span>
-        <Count n={questions} what={t('frame.count.people')} />
       </a>
     </div>
   );

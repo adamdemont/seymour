@@ -10,6 +10,7 @@ import { SourceMark } from '../Brand.jsx';
 import { href } from '../router.js';
 import { CONTENT } from '../sections.js';
 import { ScreenHead, Empty } from '../ui.jsx';
+import { addOpen } from '../Add.jsx';
 import { pref, setPref } from '../prefs.js';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
@@ -84,7 +85,10 @@ function BusySources() {
 
 export function FollowingScreen() {
   const now = Math.floor(Date.now() / 60_000) * 60_000;
-  const rows = /** @type {any[]} */ (useQuery('frame.following', { now }).result.value ?? []);
+  const result = /** @type {any[] | undefined} */ (useQuery('frame.following', { now }).result.value);
+  const rows = result ?? [];
+  // Nothing followed: no count, search or filters to show over nothing (December 10, empty-state pass).
+  const none = result !== undefined && rows.length === 0;
   const [q, setQ] = useState('');
   const [section, setSection] = useState('');
   const [health, setHealth] = useState('');
@@ -113,9 +117,9 @@ export function FollowingScreen() {
   );
   return (
     <div class="fr-screen">
-      <ScreenHead title={t('frame.screen.following')} sub={t('frame.following.sub', { n: shown.length, of: rows.length })} />
+      <ScreenHead title={t('frame.screen.following')} sub={rows.length ? t('frame.following.sub', { n: shown.length, of: rows.length }) : undefined} />
       <BusySources />
-      <div class="fr-toolbar" role="search">
+      {!none && <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.following.search')} aria-label={t('frame.following.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
@@ -134,7 +138,7 @@ export function FollowingScreen() {
         {quickChip('never')}
         {quickChip('broken')}
         </Filters>
-      </div>
+      </div>}
       {chosen.length > 0 && (
         <div class="fr-toolbar fr-picked" role="group" aria-label={t('frame.following.picked', { n: chosen.length })}>
           <span>{t('frame.following.picked', { n: chosen.length })}</span>
@@ -143,7 +147,12 @@ export function FollowingScreen() {
           <button type="button" class="fr-btn" onClick={() => act(chosen.flatMap((k) => store.unfollow(k, Date.now())))}>{t('frame.following.unfollow')}</button>
         </div>
       )}
-      {rows.length === 0 && <Empty title={t('frame.following.none')} text={t('frame.following.noneText')} />}
+      {none && (
+        <Empty title={t('frame.following.none')} text={t('frame.following.noneText')}>
+          <button type="button" class="fr-btn fr-btn--primary" onClick={() => { addOpen.value = {}; }}><Icon name="plus" />{t('frame.add.title')}</button>
+          {' '}<button type="button" class="fr-btn" onClick={() => { addOpen.value = { mode: 'starters' }; }}>{t('frame.add.starters')}</button>
+        </Empty>
+      )}
       {Boolean(rows.length) && !shown.length && <Empty title={t('frame.following.noMatch')} />}
       {shown.length > 0 && (
         <div class="fr-tablewrap">
