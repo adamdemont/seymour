@@ -101,12 +101,21 @@ export function HelpSheet() {
           <p>{!words ? null : ABOUT.has(screen) ? t(`frame.help.about.${screen}`) : t('frame.help.about.soon')}</p>
           <p class="fr-help-links">
             <a href={`/help/${PAGE[screen] ?? ''}`} target="_blank" rel="noopener">{t('frame.help.more')}</a>
+          </p>
+        </section>
+        {/* Everything else Help used to scatter (site reorganization, December 10): the help
+            pages, what's new and feedback on one line; who runs Seymour and its policies on the next. */}
+        <section aria-labelledby="fr-help-else">
+          <h3 class="fr-label" id="fr-help-else">{t('frame.help.else')}</h3>
+          <p class="fr-help-links">
+            <a href="/help/" target="_blank" rel="noopener">{t('frame.help.all')}</a>
+            <a href="/help/whats-new" target="_blank" rel="noopener">{t('frame.about.whatsNew')}</a>
             <a href={feedbackHref({ screen: route.value.path, installed: installed() })} onClick={(e) => { openFeedback(route.value.path)(e); if (e.defaultPrevented) helpOpen.value = false; }}>{t('frame.feedback.send')}</a>
           </p>
           <p class="fr-help-links">
+            <a href="/about" target="_blank" rel="noopener">{t('frame.about.page')}</a>
             <a href="/privacy" target="_blank" rel="noopener">{t('frame.about.privacy')}</a>
             <a href="/terms" target="_blank" rel="noopener">{t('frame.about.terms')}</a>
-            <a href="/about" target="_blank" rel="noopener">{t('frame.about.page')}</a>
           </p>
         </section>
         <section aria-labelledby="fr-help-keys">

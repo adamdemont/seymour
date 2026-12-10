@@ -98,3 +98,26 @@ test('the privacy policy says how to end Seymour\'s access at every cloud Seymou
   const part = policy.slice(at, policy.indexOf('<h2', at));
   for (const p of ['Google Drive', 'OneDrive', 'Dropbox', 'Box', 'A folder on your computer']) assert.ok(part.includes(`<strong>${p}`), `it covers ${p}`);
 });
+
+test('no link on a page or in the app leads nowhere: help pages and their headings, the policies, and Settings groups (December 10)', async () => {
+  const { GROUPS } = await import('./settings-list.js');
+  const ids = (/** @type {string} */ html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const helpIds = Object.fromEntries(helpPages.map((n) => [n, ids(help(n))]));
+  const pageIds = Object.fromEntries(['privacy', 'terms', 'about', 'beta'].map((n) => [n, ids(page(n))]));
+  /** @param {string} where @param {string} src */
+  const check = (where, src) => {
+    for (const m of src.matchAll(/href=["'`{]+\/help\/([a-z-]*)(?:#([a-z-]+))?["'`]/g)) {
+      const to = m[1] || 'index';
+      assert.ok(helpPages.includes(to), `${where} links /help/${m[1]}, a page that exists`);
+      if (m[2]) assert.ok(helpIds[to].has(m[2]), `${where} links /help/${m[1]}#${m[2]}, a heading that exists`);
+    }
+    for (const m of src.matchAll(/href=["'`{]+\/(privacy|terms|about|beta)(?:#([a-z-]+))?["'`]/g)) {
+      if (m[2]) assert.ok(pageIds[m[1]].has(m[2]), `${where} links /${m[1]}#${m[2]}, a heading that exists`);
+    }
+    for (const m of src.matchAll(/['"`]\/settings\/([a-z]+)['"`]/g)) assert.ok(GROUPS.includes(m[1]), `${where} links /settings/${m[1]}, a group that exists`);
+  };
+  for (const name of ['privacy', 'terms', 'about', 'beta']) check(name, page(name));
+  for (const name of helpPages) check(`help/${name}`, help(name));
+  const walk = (/** @type {URL} */ dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'public' || e.name === 'catalog' ? [] : walk(new URL(`${e.name}/`, dir))) : /\.jsx?$/.test(e.name) && !e.name.endsWith('.test.js') ? [new URL(e.name, dir)] : []));
+  for (const file of walk(new URL('./', import.meta.url))) check(file.pathname.split('/app/')[1], readFileSync(file, 'utf8'));
+});

@@ -174,7 +174,15 @@ function SectionsTab() {
         );
       })}
       <div class="fr-rule" role="presentation" />
+      {/* Looking after what you follow, Settings and Help sit together at the foot, the same
+          on a computer and in a phone's More (site reorganization, December 10). */}
+      <a class="fr-entry" href={href('/following')} aria-current={isCurrent('/following') ? 'page' : undefined}>
+        <Icon name="eye" /><span class="fr-entry__name">{t('frame.screen.following')}</span>
+      </a>
       <SectionEntry id="settings" counts={counts} />
+      <button type="button" class="fr-entry fr-entry--btn" onClick={() => { helpOpen.value = true; }} aria-haspopup="dialog">
+        <Icon name="help" /><span class="fr-entry__name">{t('frame.help.entry')}</span>
+      </button>
       <p id="fr-reorder-hint" class="sy-visually-hidden">{t('frame.reorder.hint')}</p>
     </div>
   );

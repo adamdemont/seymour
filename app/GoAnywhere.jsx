@@ -8,7 +8,7 @@ import { t } from '@core/catalog.js';
 import { navigate } from './router.js';
 import { useQuery } from './library.js';
 import { SECTIONS } from './sections.js';
-import { GROUPS, SETTINGS } from './settings-list.js';
+import { GROUPS, SETTINGS, PARTS } from './settings-list.js';
 import { useWords } from './words.js';
 import { goOpen } from './go.js';
 import { addOpen } from './Add.jsx';
@@ -56,6 +56,8 @@ function places({ sources, categories, tags, settingWords }) {
   if (lockSet.value) out.push({ group: 'do', name: t('frame.go.lock'), run: () => { lockEverywhere(); } });
   const paused = Boolean(pref('privacy.pauseHistory'));
   out.push({ group: 'do', name: t(paused ? 'frame.go.resumeHistory' : 'frame.go.pauseHistory'), run: () => { setPref('privacy.pauseHistory', !paused); } });
+  // The shared Settings pages by their own names too (Reading and listening, Sync and data, Accessibility and keys).
+  for (const g of Object.keys(PARTS)) out.push({ group: 'settings', name: t(`frame.settings.shown.${g}`), sub: t('frame.go.settingsGroup'), path: `/settings/${g}` });
   for (const g of GROUPS) out.push({ group: 'settings', name: t(`frame.settings.group.${g}`), sub: t('frame.go.settingsGroup'), path: `/settings/${g}` });
   if (settingWords) {
     for (const d of SETTINGS) out.push({ group: 'settings', name: t(`frame.setting.${d.key}.label`), sub: t(`frame.settings.group.${d.group}`), path: `/settings/${d.group}`, focus: `setting-${d.key.replace(/\./g, '-')}` });

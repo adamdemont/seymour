@@ -227,7 +227,6 @@ function MoreScreen() {
       <PanelTabs where="more" />
       <div class="fr-rule" role="presentation" />
       <StatusLine />
-      <button type="button" class="fr-btn fr-btn--quiet" onClick={() => { helpOpen.value = true; }}>{t('frame.help.title')}</button>
     </div>
   );
 }

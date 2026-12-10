@@ -9,7 +9,7 @@ export default {
   'frame.help.about.trash': 'What you deleted waits here. Restore brings it back with what went with it; Delete now and Empty Trash ask once more first.',
   'frame.help.about.settings': 'Every setting, by group. Search finds one by name; Changed from default shows what you changed and lets you put it back.',
   'frame.help.about.bring': 'Bring your sources from another app, or start empty. You can come back here any time from Settings.',
-  'frame.help.about.more': 'The panel’s three tabs: Sections, your Taxonomy of categories and tags, and your Sources.',
+  'frame.help.about.more': 'The panel’s three tabs: Sections, your Categories (and tags), and your Sources.',
   'frame.help.about.articles': 'Every post from the blogs, news sites and newsletters you follow, unread and newest first. Search, filter by source or Favorites, sort by a column, or switch to rows. Open one to read it.',
   'frame.help.about.reader': 'The article, whole when Seymour could fetch it from its page. Show original goes back to what the feed sent. How far you’ve read is kept as you go.',
   'frame.help.about.podcasts': 'Episodes from the shows you follow, unplayed and newest first. Press play on any row; the player stays at the foot of every screen. Add episodes to Up next, or see them by show.',

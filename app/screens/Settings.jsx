@@ -12,7 +12,7 @@ import { feedbackHref, installed, versionWords } from '@core/feedback.js';
 import { openFeedback } from '../feedback-open.js';
 import { pref, setPref } from '../prefs.js';
 import { route, href } from '../router.js';
-import { GROUPS, SETTINGS } from '../settings-list.js';
+import { GROUPS, SETTINGS, SHOWN, PARTS, shownGroup } from '../settings-list.js';
 import { SocialAccounts } from '../SocialAccounts.jsx';
 import { ScreenHead, Empty } from '../ui.jsx';
 import { Icon } from '../Icon.jsx';
@@ -264,6 +264,27 @@ function About() {
   );
 }
 
+/** One group's cards: its settings and the cards of its own. @param {{ group: string }} props */
+function GroupCards({ group }) {
+  const card = <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />;
+  return (
+    <>
+      {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <>{card}<DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard />{card}</> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><SectionsOnOff />{card}</> : group === 'sync' ? <><SyncSettings />{card}</> : card}
+      {group === 'general' && <GuideCard />}
+      {group === 'reading' && <LinkSites />}
+      {group === 'reading' && <MutedWords />}
+      {group === 'keyboard' && <KeyMap />}
+      {group === 'notifications' && <NotifyCard />}
+      {group === 'privacy' && <PrivateCategories />}
+      {group === 'privacy' && <AppLock />}
+      {group === 'privacy' && <RequestsLog />}
+      {group === 'privacy' && <UsageCounts />}
+      {group === 'privacy' && <PrivacyClear />}
+      {group === 'advanced' && <SettingsHistory />}
+    </>
+  );
+}
+
 /** Drawn once its words are in (app/words.js). */
 export function SettingsScreen() {
   return useWords('settings') ? <SettingsScreenHere /> : null;
@@ -272,7 +293,9 @@ export function SettingsScreen() {
 function SettingsScreenHere() {
   const [q, setQ] = useState('');
   const [onlyChanged, setOnlyChanged] = useState(false);
-  const group = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'general';
+  // The group the address names, and the page it's on (a group folded into another opens that page at its part).
+  const asked = GROUPS.includes(route.value.params.group) ? route.value.params.group : 'general';
+  const group = shownGroup(asked);
   const moved = changed();
   const needle = q.trim().toLowerCase();
   const matches = (/** @type {SettingDef} */ d) => `${label(d)} ${help(d)}`.toLowerCase().includes(needle);
@@ -291,22 +314,7 @@ function SettingsScreenHere() {
     const cards = GROUPS.map((g) => ({ g, defs: SETTINGS.filter((d) => d.group === g && matches(d)) })).filter((c) => c.defs.length);
     content = cards.length ? <>{cards.map((c) => <Card key={c.g} group={c.g} defs={c.defs} searching />)}</> : <Empty title={t('frame.settings.noMatch', { q: q.trim() })} />;
   } else {
-    content = (
-      <>
-        {group === 'connections' ? <><SocialAccounts /><OutsideServices /></> : group === 'advanced' ? <><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /><DiagnosticsMount /></> : group === 'about' ? <About /> : group === 'storage' ? <><StorageCard /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'io' ? <ImportExport /> : group === 'sections' ? <><SectionsOnOff /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : group === 'sync' ? <><SyncSettings /><Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} /></> : <Card group={group} defs={SETTINGS.filter((d) => d.group === group)} searching={false} />}
-        {group === 'general' && <GuideCard />}
-        {group === 'reading' && <LinkSites />}
-        {group === 'reading' && <MutedWords />}
-        {group === 'keyboard' && <KeyMap />}
-        {group === 'notifications' && <NotifyCard />}
-        {group === 'privacy' && <PrivateCategories />}
-        {group === 'privacy' && <AppLock />}
-        {group === 'privacy' && <RequestsLog />}
-        {group === 'privacy' && <UsageCounts />}
-        {group === 'privacy' && <PrivacyClear />}
-        {group === 'advanced' && <SettingsHistory />}
-      </>
-    );
+    content = <>{(PARTS[group] ?? [group]).map((g) => <div key={g} id={`part-${g}`} class="fr-setpart"><GroupCards group={g} /></div>)}</>;
   }
   const link = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ words) => (
     <a class="fr-snav__item" href={href(to)}><Icon name={icon} />{words}</a>
@@ -321,6 +329,10 @@ function SettingsScreenHere() {
     if (!row || !(on instanceof HTMLElement) || row.scrollWidth <= row.clientWidth) return;
     row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
   }, [group]);
+  // A folded-in group's address (/settings/io, an older link) lands on its part of the page.
+  useEffect(() => {
+    if (asked !== group) requestAnimationFrame(() => document.getElementById(`part-${asked}`)?.scrollIntoView({ block: 'start' }));
+  }, [asked]);
   return (
     <div class="fr-screen">
       <ScreenHead title={t('frame.section.settings')} sub={moved.length ? t('frame.settings.sub', { n: moved.length }) : t('frame.settings.subNone')}
@@ -340,9 +352,9 @@ function SettingsScreenHere() {
         )} />
       <div class="fr-settings">
         <nav class="fr-snav" ref={nav} aria-label={t('frame.settings.groups')}>
-          {GROUPS.map((g) => (
+          {SHOWN.map((g) => (
             <a key={g} class="fr-snav__item" href={href(`/settings/${g}`)} aria-current={!needle && !onlyChanged && g === group ? 'page' : undefined}
-              onClick={() => { setQ(''); setOnlyChanged(false); }}><GroupIcon g={g} />{t(`frame.settings.group.${g}`)}</a>
+              onClick={() => { setQ(''); setOnlyChanged(false); }}><GroupIcon g={g} />{t(PARTS[g] ? `frame.settings.shown.${g}` : `frame.settings.group.${g}`)}</a>
           ))}
           <div class="fr-rule" role="presentation" />
           {link('/following', 'eye', t('frame.screen.following'))}
