@@ -109,6 +109,7 @@ export function HelpSheet() {
           <h3 class="fr-label" id="fr-help-else">{t('frame.help.else')}</h3>
           <p class="fr-help-links">
             <a href="/help/" target="_blank" rel="noopener">{t('frame.help.all')}</a>
+            <a href="/blog/" target="_blank" rel="noopener">{t('frame.help.blog')}</a>
             <a href="/help/whats-new" target="_blank" rel="noopener">{t('frame.about.whatsNew')}</a>
             <a href={feedbackHref({ screen: route.value.path, installed: installed() })} onClick={(e) => { openFeedback(route.value.path)(e); if (e.defaultPrevented) helpOpen.value = false; }}>{t('frame.feedback.send')}</a>
           </p>

@@ -9,7 +9,7 @@ import { CONTENT } from './sections.js';
 export const BASE = '';
 
 /** Addresses that are pages of their own (app/public), opened as pages: the policies, the beta page and the help pages. */
-export const PAGES = /^\/(privacy|terms|about|beta|help|list)(\/[a-z-]*)?\/?(?:[?#]|$)/;
+export const PAGES = /^\/(privacy|terms|about|beta|help|blog|list)(\/[a-z-]*)?\/?(?:[?#]|$)/;
 
 /** Whether this tab opened at the bare address, so the Opening screen setting decides where it lands. */
 export let openedBare = false;

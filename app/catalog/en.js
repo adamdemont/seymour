@@ -563,6 +563,7 @@ export default {
   'frame.help.here': 'On this screen',
   'frame.help.else': 'More help, news and policies',
   'frame.help.all': 'All help pages',
+  'frame.help.blog': 'Blog',
   'frame.help.entry': 'Help and feedback',
   'frame.help.more': 'More about this screen, on the help pages',
   'frame.feedback.send': 'Send feedback',
