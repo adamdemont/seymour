@@ -139,6 +139,10 @@ export default {
   'frame.section.videos': 'Videos',
   'frame.section.settings': 'Settings',
   'frame.screen.savedNotes': 'Notes',
+  // The tab's title on these screens (December 10: they said their catalog key).
+  'frame.screen.share': 'Shared to Seymour',
+  'frame.screen.connectSocial': 'Your social accounts',
+  'frame.screen.connectDone': 'Connecting your cloud',
   'frame.screen.project': 'Project',
   'frame.screen.task': 'Task',
   'frame.screen.journalEntry': 'Journal entry',
