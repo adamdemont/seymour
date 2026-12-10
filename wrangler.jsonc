@@ -36,10 +36,11 @@
     // Send feedback and usage counts (relay/src/feedback.js): 5 a minute per device and per network address.
     { "name": "LIMIT_FEEDBACK", "namespace_id": "1004", "simple": { "limit": 5, "period": 60 } }
   ],
-  // Send feedback by email (relay/src/feedback.js), off until Adam turns it on (docs/beta-plan.md,
-  // "Turning on feedback by email"): Email Routing on for seymourfeeds.com, the inbox it goes to
-  // verified there and saved as the FEEDBACK_TO variable in the dashboard, then this uncommented.
-  // "send_email": [{ "name": "FEEDBACK_EMAIL" }],
+  // Send feedback by email (relay/src/feedback.js, docs/beta-plan.md "Feedback by email"):
+  // Cloudflare Email Sending (not Email Routing, which would take over MX from Exchange) is on
+  // for seymourfeeds.com, and help@seymourfeeds.com is a verified destination address. The
+  // binding can only send there, and FEEDBACK_TO below says where. Turned on December 10, 2026.
+  "send_email": [{ "name": "FEEDBACK_EMAIL", "destination_address": "help@seymourfeeds.com" }],
   // Usage counts (relay/src/feedback.js): opt-in per device, approved by Adam on December 2,
   // 2026, and described in the privacy policy's Usage counts section (/privacy#usage).
   // Analytics Engine has to be turned on for the account first (dashboard: Storage &
@@ -50,7 +51,8 @@
   "vars": {
     "DROPBOX_APP_KEY": "3nc39jija7iqier",
     "MICROSOFT_CLIENT_ID": "150f56bf-734d-4efa-a46b-7edc9cbd0f6e",
-    "GOOGLE_CLIENT_ID": "881834065620-v4ar1emcs8e6ja7iv6522d8hcrjd2n44.apps.googleusercontent.com"
+    "GOOGLE_CLIENT_ID": "881834065620-v4ar1emcs8e6ja7iv6522d8hcrjd2n44.apps.googleusercontent.com",
+    "FEEDBACK_TO": "help@seymourfeeds.com"
   },
   // Branch previews (npx wrangler preview, run by Workers Builds for every branch other
   // than main). Previews take nothing from the settings above, so the public IDs are

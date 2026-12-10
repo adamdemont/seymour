@@ -20,21 +20,23 @@ row: testers, fixes, the approvals finished, the privacy policy current, help pa
   opens a sheet with the note, an optional screenshot (added from a file or pasted, shrunk
   to a JPEG under 1.5 MB on the device), an optional reply address, and the details that go
   with it shown line by line, with a switch to leave them out. When the relay is set up to
-  pass notes on (below), Send emails it to Adam through Cloudflare Email Routing and nothing
+  pass notes on (below), Send emails it to help@seymourfeeds.com through Cloudflare Email Sending and nothing
   is kept on the way ([`relay/src/feedback.js`](../relay/src/feedback.js)). Until then, or
   if sending fails, it opens the same email in the tester's own email app as before, and
   offers to save the screenshot so they can attach it.
 
-## Turning on feedback by email (Adam, about 5 minutes, free)
+## Feedback by email (on since December 10, 2026)
 
-1. Cloudflare dashboard → seymourfeeds.com → Email → Email Routing: make sure it's on (it
-   already forwards dev@seymourfeeds.com if that address works), and that the inbox notes
-   should reach is listed and verified under Destination addresses.
-2. Workers & Pages → seymour → Settings → Variables and Secrets: add `FEEDBACK_TO` (plain
-   text) with that verified inbox.
-3. In [`wrangler.jsonc`](../wrangler.jsonc), uncomment the `send_email` line (any Claude
-   thread can do this on request), and merge. /api/config then says feedback is ready, and
-   the sheet shows Send and the reply address instead of Write the email.
+- Cloudflare **Email Sending** is on for seymourfeeds.com (dashboard: Email Service →
+  Email Sending; its SPF and DKIM records are in DNS). Don't turn on **Email Routing** for
+  the zone: it replaces the MX records, and mail for the Exchange mailboxes would stop.
+- help@seymourfeeds.com (an Exchange shared mailbox) is a verified destination address
+  (Email Service → Email Routing → Destination addresses). On the Workers Free plan Email
+  Sending only delivers to verified addresses.
+- [`wrangler.jsonc`](../wrangler.jsonc) has the `send_email` binding, limited to that
+  address, and `FEEDBACK_TO` in its vars. To change the inbox, verify the new address
+  first, then change both. Branch previews have neither, so feedback there opens the
+  email app instead.
 
 Notes arrive from feedback@seymourfeeds.com, with the tester's address as Reply-To when they
 gave one, so Reply answers them. Each device and network address can send 5 a minute.
@@ -70,7 +72,7 @@ on December 2, 2026, to go on once the privacy policy describes them:
   Seymour keeps nothing on its servers ([decision 1](decisions/0001-no-running-costs.md)).
   Email reaches Adam's inbox, keeps the tester's words theirs until they send them, and
   lets them attach a screenshot. (December 2: the sheet keeps this. The relay only passes a
-  note on as an email, through Cloudflare's free Email Routing, and keeps nothing.)
+  note on as an email, through Cloudflare's free Email Sending, and keeps nothing.)
 - **The version is the build's date,** since the app has no version number yet
   (`package.json` has none, so every device reports 0.0.0). Proposed for launch: number
   releases (1.0.0 and up) so sync's "newest version" rules and testers' reports both have

@@ -1,8 +1,8 @@
 // Send feedback and usage counts (beta, December 2026), passed on and never kept.
 //
 // Feedback (POST /api/feedback): a tester's note, with the details and screenshot they chose
-// to send, goes on as one email to Seymour's own inbox through Cloudflare Email Routing's
-// send_email binding (FEEDBACK_EMAIL), then is gone from here. Until that binding and
+// to send, goes on as one email to Seymour's own inbox (help@seymourfeeds.com) through Cloudflare
+// Email Sending's send_email binding (FEEDBACK_EMAIL), then is gone from here. Until that binding and
 // FEEDBACK_TO (the verified address it goes to) are set, /api/config says feedback isn't
 // ready and the app starts an email from the person's own email app instead.
 //
