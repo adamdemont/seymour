@@ -12,7 +12,7 @@ document and the prototype disagree, the New direction tab wins and both are fix
 ## At a glance
 
 - **One frame for everything:** the navigation panel on the left, the main area, and the
-  player bar at the foot. The panel has three tabs (Sections, Taxonomy, Sources); the
+  player bar at the foot. The panel has three tabs (Sections, Categories, Sources); the
   main area shows one screen at a time; the player bar appears when anything is playing.
 - **Thirteen sections, always present:** Home, Search, Saved, Projects, Tasks, Journal,
   Articles, Events, Forums, Social, Podcasts, Videos, Settings. The six content sections
@@ -44,7 +44,7 @@ them; warning color only on Needs attention (0.5.4, 0.6.5, 0.15.1).
   menu). Articles through Videos are collapsible; inside each is the list of categories
   with items in that section, each with its count, opening that section's table filtered
   to the category.
-- **Taxonomy.** Your categories, each collapsible to its subcategories, each of those to
+- **Categories** (the Taxonomy tab in code). Your categories, each collapsible to its subcategories, each of those to
   the sections that have items filed there, with counts; tags below. Choosing a category
   or tag opens a table of everything filed under it across every section, with a section
   filter at the top. The same tree is what File under uses (0.5.1 to 0.5.4). Filter box,
@@ -328,9 +328,12 @@ notes (11.8); downloads where allowed (11.9); right-click (11.10).
 One screen with groups down the left (stacked on a phone) and a search box that filters
 every setting by name. Each group is a card of plain rows with a line of explanation,
 per-device settings say so, and each group has Reset to defaults. Groups in order:
-General, Appearance, Reading, Playback, Sections, Notifications, Connections, Sync and
-devices, Storage, Import and export, Privacy, Keyboard, Accessibility, Advanced
-(collapsed), About (12.2 to 12.15). Overrides per section and per source show Default
+General, Appearance, Reading and listening (Reading, Playback), Sections, Notifications,
+Connections, Sync and data (Sync and devices, Storage, Import and export), Privacy,
+Accessibility and keys (Accessibility, Keyboard), Advanced (collapsed), About (12.2 to
+12.15). The fifteen groups of the plan share eleven pages since December 10, 2026
+(app/settings-list.js SHOWN and PARTS); each part keeps its own card heading and its own
+address, which opens the shared page at that part. Overrides per section and per source show Default
 (value) when inherited (12.1). Housekeeping: Changed from default, settings history with
 undo, Export and Import settings, Copy to my other devices (12.16). Sections starts with
 Sections you use (12.21): a switch for every section but Home, Search, Saved and Settings,

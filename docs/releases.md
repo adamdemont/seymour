@@ -4,6 +4,21 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## A simpler way around (December 10, 2026)
+
+- **Following, Settings and Help and feedback** now sit together at the foot of the
+  panel, on a computer and in More on a phone, so managing what you follow and getting
+  help are one tap from anywhere.
+- **The panel's Taxonomy tab is now Categories**: your categories and tags, as before.
+- **Settings has 11 groups instead of 15.** Reading and listening holds Reading and
+  Playback; Sync and data holds Sync, Storage, and Import and export; Accessibility and
+  keys holds Accessibility and Keyboard. Old links to Settings, Playback (and the rest)
+  still work and open the right part of the page.
+- **The ? sheet** puts all help pages, What's new and Send feedback together, then About,
+  Privacy and Terms.
+- **The help index** groups its pages by what you want to do: get started, read and
+  listen, organize, and your data and questions.
+
 ## Getting started, tips and help (December 3, 2026)
 
 - **Getting started** on Home, after Welcome: five short steps (follow a few things, open

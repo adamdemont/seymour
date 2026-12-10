@@ -10,6 +10,20 @@ export const GROUPS = ['general', 'appearance', 'reading', 'playback', 'sections
   'privacy', 'keyboard', 'accessibility', 'advanced', 'about'];
 
 /**
+ * The groups Settings lists (site reorganization, December 10): fifteen were too many to
+ * scan, so the small ones that answer the same question share a page. Playback is with
+ * Reading (how you read and listen); Storage and Import and export are with Sync (where
+ * your library lives); Keyboard is with Accessibility (how you work Seymour). Their own
+ * addresses (/settings/playback, /settings/io and the rest) still work: they open the
+ * shared page at their part.
+ */
+export const SHOWN = ['general', 'appearance', 'reading', 'sections', 'notifications', 'connections', 'sync', 'privacy', 'accessibility', 'advanced', 'about'];
+/** What each shown group holds, in order: itself and the groups folded into it. */
+export const PARTS = /** @type {Record<string, string[]>} */ ({ reading: ['reading', 'playback'], sync: ['sync', 'storage', 'io'], accessibility: ['accessibility', 'keyboard'] });
+/** The shown group a group's address opens. @param {string} g */
+export const shownGroup = (g) => SHOWN.find((s) => (PARTS[s] ?? [s]).includes(g)) ?? 'general';
+
+/**
  * @typedef {{ key: string, group: string, kind: 'switch' | 'select' | 'seg' | 'voice', fallback: any, options?: any[], device?: boolean, words?: string }} SettingDef
  * words: where its options' names are in the catalog, when not under frame.setting.<key>.
  */

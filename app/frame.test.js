@@ -663,7 +663,7 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   await page.waitForSelector('.fr-panel button[aria-label="Expand Articles"]');
   assert.deepEqual(await entries(page, '.fr-panel .fr-entry--sub'), ['Local 1 unread']);
   // Taxonomy: the tree, folded until opened; tags; Unfiled.
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
   await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("weekend")');
   assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Hobbies 2 unread', 'Local 1 unread', '# weekend 1 unread', 'New category', 'New tag', 'Unfiled 1 unread']);
   await page.locator('.fr-panel button[aria-label="Expand Hobbies"]').click();
@@ -693,7 +693,7 @@ test('A category, a tag and Unfiled: everything filed there from every section, 
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
   // From the panel's Taxonomy tab: a category takes in its subcategory's items.
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
   await page.locator('.fr-panel .fr-tabpanel a.fr-entry', { hasText: 'Hobbies' }).first().click();
   await page.waitForSelector('.fr-taxonomy .fr-rows__row');
   assert.equal(await page.locator('#fr-title').innerText(), 'Hobbies');
@@ -1394,7 +1394,7 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   const { page, context, errors } = await open('/settings');
   const seed = await seedChanges();
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-  assert.equal((await entries(page, '.fr-snav__item')).length, 19, 'fifteen groups and four screens');
+  assert.equal((await entries(page, '.fr-snav__item')).length, 15, 'eleven groups and four screens');
   assert.equal(await page.locator('.fr-setcard__title').first().textContent(), 'General');
   assert.equal(await page.locator('.fr-head__sub').textContent(), 'Everything at its default');
   // Appearance: the theme (this device's) and the panel's counts (they follow you).
@@ -1507,7 +1507,7 @@ test('Bring your stuff: an OPML file brings its sources into their sections and 
   await page.waitForSelector('dialog[open] :text("Brought in 2 sources.")');
   await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   await page.waitForSelector('.fr-panel a[data-section="podcasts"] .fr-count:has-text("1")');
-  await page.locator('.fr-panel [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-panel [role="tab"]', { hasText: 'Categories' }).click();
   await page.waitForSelector('.fr-panel .fr-tabpanel .fr-entry:has-text("Tech")');
   await page.locator('a', { hasText: 'Finish' }).click();
   assert.equal(new URL(page.url()).pathname, '/home');
@@ -3198,7 +3198,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
     await page.waitForSelector('dialog.fr-namesheet[open]', { state: 'detached' }).catch(() => {});
   };
   // The Taxonomy tab: New category, New tag.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Categories' }).click();
   await page.locator('.fr-panel button', { hasText: 'New category' }).click();
   await name('Gardening');
   await page.waitForSelector('[role="status"]:has-text("Made the category Gardening")');
@@ -3237,7 +3237,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   await page.locator('[role="status"] button', { hasText: 'Undo' }).click();
   await page.waitForFunction(async (k) => (await /** @type {any} */ (window).seymour.library.query('swipe.item', { key: k })).readAt === null, seed.keys.a3);
   // Move to Trash takes its subcategories; Undo brings both back.
-  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Taxonomy' }).click();
+  await page.locator('.fr-tabs [role="tab"]', { hasText: 'Categories' }).click();
   await garden.click({ button: 'right' });
   await choose('Move to Trash');
   await page.waitForSelector('[role="status"]:has-text("Garden is in the Trash")');
@@ -8105,7 +8105,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
         }
       }
       await page.waitForSelector('[data-section="articles"] .fr-count', { state: 'attached' });
-      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Taxonomy', 'Sources'] : ['Sections'];
+      const tabs = path === '/home' || path === '/more' ? ['Sections', 'Categories', 'Sources'] : ['Sections'];
       for (const tab of tabs) {
         if (width !== 760 && tabs.length > 1) await page.locator('[role="tab"]:visible', { hasText: tab }).click();
         await page.waitForTimeout(150);
