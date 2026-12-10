@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Seymour's blog</title>
+<link>https://seymourfeeds.com/blog/</link>
+<atom:link href="https://seymourfeeds.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
+<description>How to get the most from Seymour, where to find feeds, and news.</description>
+<language>en-us</language>
+
+</channel>
+</rss>

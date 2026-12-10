@@ -14,6 +14,8 @@ done, then here.
   Privacy and Terms. There is no phone support.
 - **Questions and When something goes wrong are one help page**, Questions and problems.
   The old address still works.
+- **A blog** at seymourfeeds.com/blog, with an RSS feed you can follow in Seymour, for
+  how-tos and news. It's linked from Help, the ? sheet and every page's footer.
 - **Empty screens are quieter**: Following and Projects don't show a count, a search or
   filters over nothing, Following offers Add and starter sets, and Events leaves out Free
   this weekend until there are events.

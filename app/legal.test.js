@@ -127,7 +127,7 @@ test('every help and policy page ends with the same footer: the app, help, what\
   const pages = [...['privacy', 'terms', 'about', 'beta'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
   for (const [name, html] of pages) {
     const foot = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? '';
-    for (const to of ['/', '/help/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
+    for (const to of ['/', '/help/', '/blog/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
     assert.doesNotMatch(foot, /mailto:|tel:/, `${name}'s footer offers the form, not an email address or a phone number`);
   }
 });
