@@ -58,7 +58,9 @@ export function ProjectsScreen() {
   const tops = all.filter((p) => !p.parentKey || !all.some((x) => x.key === p.parentKey));
   const ordered = tops.flatMap((p) => [p, ...all.filter((x) => x.parentKey === p.key)]);
   const open = all.reduce((n, p) => n + p.open, 0);
-  const sub = rows && (all.length || q || archived) ? [t('frame.projects.sub', { n: all.length }), t('frame.projects.subOpen', { n: open }), loose ? t('frame.projects.subLoose', { n: Math.max(0, loose.open - all.filter((p) => p.status !== 'Archived').reduce((n, p) => n + p.open, 0)) }) : ''].filter(Boolean).join(' · ') : '';
+  // No projects at all and nothing asked: no count, search or view over nothing (December 10).
+  const searchable = Boolean(all.length || q || archived);
+  const sub = rows && searchable ? [t('frame.projects.sub', { n: all.length }), t('frame.projects.subOpen', { n: open }), loose ? t('frame.projects.subLoose', { n: Math.max(0, loose.open - all.filter((p) => p.status !== 'Archived').reduce((n, p) => n + p.open, 0)) }) : ''].filter(Boolean).join(' · ') : '';
   const health = (/** @type {any} */ p) => { const h = healthOf(p, at); return h ? <span class={`fr-badge fr-health-${h}`}>{t(`frame.projects.health.${h}`)}</span> : null; };
   return (
     <div class="fr-screen fr-projects">
@@ -66,7 +68,7 @@ export function ProjectsScreen() {
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'project'; }}><Icon name="plus" />{t('frame.form.newProject')}</button>} />
       <GoalsPanel />
       {/* No projects at all: no search or view to show over nothing (December 10, empty-state pass). */}
-      {(all.length > 0 || q || archived) && <div class="fr-toolbar" role="search">
+      {searchable && <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.projects.search')} aria-label={t('frame.projects.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
