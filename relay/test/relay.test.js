@@ -405,3 +405,11 @@ test('the build\'s hashed files are kept a year; the page and anything else are 
   assert.match(await get('/manifest.webmanifest') ?? '', /max-age=0/);
   assert.match(await get('/assets/plain.js') ?? '', /max-age=0/, 'a name without a hash is checked');
 });
+
+test('an address that moved answers with a permanent redirect to where its page is now (December 10)', async () => {
+  for (const path of ['/help/problems', '/help/problems/', '/help/problems.html']) {
+    const res = await get(path);
+    assert.equal(res.status, 301, path);
+    assert.equal(res.headers.get('location'), `${O}/help/questions#problems`);
+  }
+});

@@ -4,6 +4,20 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Your library in the menu, and one way to reach us (December 10, 2026)
+
+- **Following, People, Trash and Bring your stuff** sit together in the menu, above
+  Settings and Help and feedback. They're no longer listed inside Settings.
+- **Send feedback is the way to reach us**: a short form in the app. Help and policy pages
+  link to it (seymourfeeds.com/feedback opens it), and every one of those pages now ends
+  with the same links: Open Seymour, All help pages, What's new, Send feedback, About,
+  Privacy and Terms. There is no phone support.
+- **Questions and When something goes wrong are one help page**, Questions and problems.
+  The old address still works.
+- **Empty screens are quieter**: Following and Projects don't show a count, a search or
+  filters over nothing, Following offers Add and starter sets, and Events leaves out Free
+  this weekend until there are events.
+
 ## A simpler way around (December 10, 2026)
 
 - **Following, Settings and Help and feedback** now sit together at the foot of the

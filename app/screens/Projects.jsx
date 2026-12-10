@@ -58,14 +58,17 @@ export function ProjectsScreen() {
   const tops = all.filter((p) => !p.parentKey || !all.some((x) => x.key === p.parentKey));
   const ordered = tops.flatMap((p) => [p, ...all.filter((x) => x.parentKey === p.key)]);
   const open = all.reduce((n, p) => n + p.open, 0);
-  const sub = rows ? [t('frame.projects.sub', { n: all.length }), t('frame.projects.subOpen', { n: open }), loose ? t('frame.projects.subLoose', { n: Math.max(0, loose.open - all.filter((p) => p.status !== 'Archived').reduce((n, p) => n + p.open, 0)) }) : ''].filter(Boolean).join(' · ') : '';
+  // No projects at all and nothing asked: no count, search or view over nothing (December 10).
+  const searchable = Boolean(all.length || q || archived);
+  const sub = rows && searchable ? [t('frame.projects.sub', { n: all.length }), t('frame.projects.subOpen', { n: open }), loose ? t('frame.projects.subLoose', { n: Math.max(0, loose.open - all.filter((p) => p.status !== 'Archived').reduce((n, p) => n + p.open, 0)) }) : ''].filter(Boolean).join(' · ') : '';
   const health = (/** @type {any} */ p) => { const h = healthOf(p, at); return h ? <span class={`fr-badge fr-health-${h}`}>{t(`frame.projects.health.${h}`)}</span> : null; };
   return (
     <div class="fr-screen fr-projects">
       <ScreenHead title={t('frame.section.projects')} sub={sub}
         actions={<button type="button" class="fr-btn fr-btn--primary" onClick={() => { addForm.value = 'project'; }}><Icon name="plus" />{t('frame.form.newProject')}</button>} />
       <GoalsPanel />
-      <div class="fr-toolbar" role="search">
+      {/* No projects at all: no search or view to show over nothing (December 10, empty-state pass). */}
+      {searchable && <div class="fr-toolbar" role="search">
         <label class="fr-field">
           <Icon name="search" />
           <input type="search" value={q} placeholder={t('frame.projects.search')} aria-label={t('frame.projects.search')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
@@ -81,7 +84,7 @@ export function ProjectsScreen() {
           </div>
         </ViewMenu>
         <button type="button" class={`fr-chip ${archived ? 'is-on' : ''}`} aria-pressed={archived} onClick={() => setArchived(!archived)}>{archived && <Icon name="check" />}{t('frame.projects.showArchived')}</button>
-      </div>
+      </div>}
       {rows && !all.length && <Empty title={q ? t('frame.articles.noMatch') : t('frame.projects.none')} text={q ? undefined : t('frame.projects.noneText')} />}
       {Boolean(all.length) && view === 'table' && (
         <div class="fr-tablewrap">

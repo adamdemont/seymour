@@ -9,7 +9,7 @@ import { Icon } from './Icon.jsx';
 import { Panel, PanelTabs, StatusLine, Count, clock } from './Panel.jsx';
 import { library, useQuery, queryTrouble } from './library.js';
 import { pref, setPref, loaded } from './prefs.js';
-import { route, href } from './router.js';
+import { route, href, navigate } from './router.js';
 import { BY_ID, sectionOfScreen } from './sections.js';
 import { isOn, myTabBar } from './sections-on.js';
 import { ScreenHead, Empty } from './ui.jsx';
@@ -232,6 +232,12 @@ function MoreScreen() {
   );
 }
 
+/** /feedback, from a help or policy page: Home underneath, with Send feedback's form open (Adam: the web form is the way to reach him). */
+function FeedbackRoute() {
+  useEffect(() => { navigate('/home', { replace: true }); feedbackOpen.value = { screen: '/feedback' }; }, []);
+  return null;
+}
+
 /** A section switched off (Settings, Sections): what's in it is kept; one tap brings it back. @param {{ id: string }} props */
 function SectionOff({ id }) {
   const name = t(`frame.section.${id}`);
@@ -251,6 +257,7 @@ function Screen() {
   const off = sectionOfScreen(route.value.screen, route.value.params);
   if (off && !isOn(off)) return <SectionOff id={off} />;
   switch (route.value.screen) {
+    case 'feedback': return <FeedbackRoute />;
     case 'more': return <MoreScreen />;
     case 'following': return <FollowingScreen />;
     case 'needsAttention': return <NeedsAttentionScreen />;

@@ -378,7 +378,15 @@ async function api(request, env, ctx, url) {
 // headers in dist/_headers, since the older ones predate the policy.
 const SPIKES = /^\/(0\d-[a-z-]+|spikes)(\/|$)/;
 
+// Addresses that moved, kept working (site reorganization, December 10, 2026): the old
+// address answers with a permanent redirect to where its page is now.
+export const MOVED = /** @type {Record<string, string>} */ ({
+  '/help/problems': '/help/questions#problems',
+});
+
 async function app(request, env, url) {
+  const moved = MOVED[url.pathname.replace(/\.html$|\/$/, '')];
+  if (moved) return Response.redirect(new URL(moved, url).href, 301);
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404 || /\.[a-z0-9]+$/i.test(url.pathname)) return asset;
   // A screen's address: serve the app's page at that address (it routes itself). Cloudflare

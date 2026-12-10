@@ -25,7 +25,8 @@ test('the pages carry a date, link each other and the contact address, and run n
     assert.match(html, /<p class="updated">Last updated (January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, 20\d\d<\/p>/, `${name} has its Last updated date`);
     assert.match(html, /href="\/privacy"/);
     assert.match(html, /href="\/terms"/);
-    assert.match(html, /(dev|privacy)@seymourfeeds\.com/);
+    // A way to reach us: the privacy address, or the feedback form (Adam, December 10: the web form, no phone).
+    assert.match(html, /(dev|privacy)@seymourfeeds\.com|href="\/feedback"/);
     assert.doesNotMatch(html, /<script/i, `${name} runs no script`);
   }
 });
@@ -120,4 +121,13 @@ test('no link on a page or in the app leads nowhere: help pages and their headin
   for (const name of helpPages) check(`help/${name}`, help(name));
   const walk = (/** @type {URL} */ dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'public' || e.name === 'catalog' ? [] : walk(new URL(`${e.name}/`, dir))) : /\.jsx?$/.test(e.name) && !e.name.endsWith('.test.js') ? [new URL(e.name, dir)] : []));
   for (const file of walk(new URL('./', import.meta.url))) check(file.pathname.split('/app/')[1], readFileSync(file, 'utf8'));
+});
+
+test('every help and policy page ends with the same footer: the app, help, what\'s new, the feedback form and the policies (December 10)', () => {
+  const pages = [...['privacy', 'terms', 'about', 'beta'].map((n) => [n, page(n)]), ...helpPages.map((n) => [`help/${n}`, help(n)])];
+  for (const [name, html] of pages) {
+    const foot = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+    for (const to of ['/', '/help/', '/help/whats-new', '/feedback', '/about', '/privacy', '/terms']) assert.ok(foot.includes(`href="${to}"`), `${name}'s footer links ${to}`);
+    assert.doesNotMatch(foot, /mailto:|tel:/, `${name}'s footer offers the form, not an email address or a phone number`);
+  }
 });
