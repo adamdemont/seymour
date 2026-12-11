@@ -2,7 +2,7 @@
 // which jobs match what you're looking for, the stages a job moves through, and the CSV of
 // what you're tracking. Pure, so tests run it in Node.
 
-export const BOARDS = /** @type {const} */ (['greenhouse', 'lever', 'ashby']);
+export const BOARDS = /** @type {const} */ (['greenhouse', 'lever', 'ashby', 'smartrecruiters', 'workable']);
 
 /** Stages in order; the first four are still going. */
 export const STAGES = /** @type {const} */ (['Saved', 'Applied', 'Interviewing', 'Offer', 'Accepted', 'Declined', 'Rejected', 'Withdrawn']);
@@ -12,12 +12,13 @@ export const isStage = (/** @type {unknown} */ s) => STAGES.includes(/** @type {
 /**
  * A company's board from a careers link (or "greenhouse:acme"): Greenhouse's
  * boards.greenhouse.io/acme or job-boards.greenhouse.io/acme, Lever's jobs.lever.co/acme,
- * Ashby's jobs.ashbyhq.com/acme. Null for anything else.
+ * Ashby's jobs.ashbyhq.com/acme, SmartRecruiters' jobs.smartrecruiters.com/Acme, Workable's
+ * apply.workable.com/acme. Null for anything else.
  * @param {string} text @returns {{ ats: string, org: string } | null}
  */
 export function boardOf(text) {
   const s = String(text ?? '').trim();
-  const pair = /^(greenhouse|lever|ashby)\s*[:/]\s*([a-z0-9][a-z0-9._-]*)$/i.exec(s);
+  const pair = /^(greenhouse|lever|ashby|smartrecruiters|workable)\s*[:/]\s*([a-z0-9][a-z0-9._-]*)$/i.exec(s);
   if (pair) return { ats: pair[1].toLowerCase(), org: pair[2].toLowerCase() };
   let u;
   try { u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
@@ -28,6 +29,8 @@ export function boardOf(text) {
   if (host === 'boards.greenhouse.io' || host === 'job-boards.greenhouse.io' || host === 'boards.eu.greenhouse.io' || host === 'job-boards.eu.greenhouse.io') return { ats: 'greenhouse', org: org.toLowerCase() };
   if (host === 'jobs.lever.co' || host === 'jobs.eu.lever.co') return { ats: 'lever', org: org.toLowerCase() };
   if (host === 'jobs.ashbyhq.com') return { ats: 'ashby', org: org.toLowerCase() };
+  if (host === 'jobs.smartrecruiters.com' || host === 'careers.smartrecruiters.com') return { ats: 'smartrecruiters', org: org.toLowerCase() };
+  if (host === 'apply.workable.com' && org !== 'j' && org !== 'api') return { ats: 'workable', org: org.toLowerCase() };
   return null;
 }
 

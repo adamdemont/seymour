@@ -60,5 +60,12 @@ test('Lever and Ashby answers trimmed the same way', () => {
   assert.equal(ashby.jobs[0].kind, 'remote');
   assert.equal(ashby.jobs[0].type, 'Full-Time');
   assert.equal(ashby.jobs[0].pay, '$150K – $180K');
+  const sr = trimmedBoard('smartrecruiters', 'boschgroup', { totalFound: 1, content: [{ id: '74', name: 'Electrical Engineer', company: { identifier: 'BoschGroup', name: 'Bosch Group' },
+    location: { fullLocation: 'Roseville, CA, United States', remote: false, hybrid: true }, function: { label: 'Engineering' }, typeOfEmployment: { label: 'Full-time' }, releasedDate: '2026-12-11T22:03:47Z' }] });
+  assert.equal(sr.company, 'Bosch Group');
+  assert.deepEqual(sr.jobs[0], { id: '74', title: 'Electrical Engineer', where: 'Roseville, CA, United States', kind: 'hybrid', team: 'Engineering', pay: null, type: 'Full-time', posted: Date.parse('2026-12-11T22:03:47Z'), url: 'https://jobs.smartrecruiters.com/BoschGroup/74' });
+  const wk = trimmedBoard('workable', 'skroutz', { name: 'Skroutz', jobs: [{ title: 'Forklift Operator', shortcode: 'C58', city: 'Aspropyrgos', state: 'Attica', country: 'Greece', telecommuting: false, department: 'FBS', employment_type: 'Full-time', published_on: '2026-12-02', url: 'https://apply.workable.com/j/C58' }] });
+  assert.equal(wk.company, 'Skroutz');
+  assert.deepEqual([wk.jobs[0].where, wk.jobs[0].kind, wk.jobs[0].url], ['Aspropyrgos, Attica, Greece', null, 'https://apply.workable.com/j/C58']);
   assert.equal(boardUrl('ashby', 'x'), 'https://api.ashbyhq.com/posting-api/job-board/x?includeCompensation=true');
 });

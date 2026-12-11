@@ -16,7 +16,8 @@ done, then here.
 ## Jobs (December 11, 2026)
 
 - **Jobs**, a new section you turn on in Getting started or Settings, Sections. **Find
-  jobs**: follow a company by pasting a link to its jobs on Greenhouse, Lever or Ashby, then
+  jobs**: follow a company by pasting a link to its jobs on Greenhouse, Lever, Ashby, SmartRecruiters or
+  Workable, then
   search all their open jobs by title words, place, remote only, how new and company. New
   jobs since you last looked are marked New. Each job opens the company's own page.
 - **My applications**: track a job from Find jobs or add one you found anywhere, then move

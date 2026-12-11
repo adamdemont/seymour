@@ -1,16 +1,18 @@
 // Jobs (December 11; docs/modules/jobs.md): a company's open jobs from the job board it
-// publishes, for the Jobs section. Greenhouse, Lever and Ashby each publish a public list of
+// publishes, for the Jobs section. Greenhouse, Lever, Ashby, SmartRecruiters and Workable each publish a public list of
 // a company's open jobs with no key, meant for careers pages and job sites to show. The
 // relay asks once an hour for each board (Cloudflare's cache), names Seymour, and answers
 // with every job cut to what Jobs shows: title, where, remote or not, team, pay when the
 // board gives it, when it was posted, and its page. Nothing about who asked is sent.
 //
-//   GET /api/svc/jobs/board?ats=greenhouse|lever|ashby&org=slug  →  { company, jobs: [...], credit }
+//   GET /api/svc/jobs/board?ats=greenhouse|lever|ashby|smartrecruiters|workable&org=slug  →  { company, jobs: [...], credit }
 
 import { USER_AGENT } from './fetcher.js';
 
 export const JOBS = { cacheSeconds: 3600, keep: 1500, timeoutMs: 15_000 };
-export const ATS = /** @type {const} */ (['greenhouse', 'lever', 'ashby']);
+export const ATS = /** @type {const} */ (['greenhouse', 'lever', 'ashby', 'smartrecruiters', 'workable']);
+/** SmartRecruiters answers 100 jobs a page: at most this many pages. */
+const SR_PAGES = 10;
 
 const answer = (body, status = 200, cache = 'no-store') => new Response(JSON.stringify(body), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache },
@@ -26,6 +28,8 @@ export function boardUrl(ats, org) {
   const o = encodeURIComponent(org);
   if (ats === 'greenhouse') return `https://boards-api.greenhouse.io/v1/boards/${o}/jobs`;
   if (ats === 'lever') return `https://api.lever.co/v0/postings/${o}?mode=json`;
+  if (ats === 'smartrecruiters') return `https://api.smartrecruiters.com/v1/companies/${o}/postings?limit=100`;
+  if (ats === 'workable') return `https://apply.workable.com/api/v1/widget/accounts/${o}`;
   return `https://api.ashbyhq.com/posting-api/job-board/${o}?includeCompensation=true`;
 }
 
@@ -56,6 +60,24 @@ export function trimmedBoard(ats, org, data) {
       const pay = r && Number.isFinite(r.min) && Number.isFinite(r.max) ? `${r.currency ?? ''} ${Math.round(r.min).toLocaleString('en-US')} – ${Math.round(r.max).toLocaleString('en-US')}${r.interval ? ` ${String(r.interval).replace(/-/g, ' ')}` : ''}`.trim() : null;
       jobs.push({ id: String(j.id), title, where: str(c.location, 200), kind: placeKind(j.workplaceType), team: str(c.team, 120), pay, type: str(c.commitment, 60), posted: when(j.createdAt), url: https(j.hostedUrl) });
     }
+  } else if (ats === 'smartrecruiters') {
+    for (const j of Array.isArray(data?.content) ? data.content : []) {
+      const title = str(j?.name, 200);
+      if (!title || !j?.id) continue;
+      company ??= str(j.company?.name, 120);
+      const l = j.location ?? {};
+      jobs.push({ id: String(j.id), title, where: str(l.fullLocation ?? [l.city, l.region, l.country?.toUpperCase()].filter(Boolean).join(', '), 200),
+        kind: l.remote ? 'remote' : l.hybrid ? 'hybrid' : 'onsite', team: str(j.department?.label ?? j.function?.label, 120), pay: null,
+        type: str(j.typeOfEmployment?.label, 60), posted: when(j.releasedDate), url: `https://jobs.smartrecruiters.com/${encodeURIComponent(j.company?.identifier ?? org)}/${encodeURIComponent(String(j.id))}` });
+    }
+  } else if (ats === 'workable') {
+    company = str(data?.name, 120);
+    for (const j of Array.isArray(data?.jobs) ? data.jobs : []) {
+      const title = str(j?.title, 200);
+      if (!title || !j?.shortcode) continue;
+      jobs.push({ id: String(j.shortcode), title, where: str([j.city, j.state, j.country].filter(Boolean).join(', '), 200), kind: j.telecommuting ? 'remote' : null,
+        team: str(j.department, 120), pay: null, type: str(j.employment_type, 60), posted: when(j.published_on ?? j.created_at), url: https(j.url ?? j.shortlink) });
+    }
   } else {
     for (const j of Array.isArray(data?.jobs) ? data.jobs : []) {
       const title = str(j?.title, 200);
@@ -71,7 +93,7 @@ export function trimmedBoard(ats, org, data) {
 export async function jobsBoard(request, env, ctx, url) {
   const ats = url.searchParams.get('ats') ?? '';
   const org = (url.searchParams.get('org') ?? '').trim().toLowerCase();
-  if (!ATS.includes(/** @type {any} */ (ats)) || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(org)) return answer({ error: 'invalid_request', error_description: 'Send ats (greenhouse, lever or ashby) and the board’s name as org.' }, 400);
+  if (!ATS.includes(/** @type {any} */ (ats)) || !/^[a-z0-9][a-z0-9._-]{0,79}$/.test(org)) return answer({ error: 'invalid_request', error_description: 'Send ats (greenhouse, lever, ashby, smartrecruiters or workable) and the board’s name as org.' }, 400);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const key = new Request(`${url.origin}/api/svc/jobs/board?v=1&ats=${ats}&org=${encodeURIComponent(org)}`);
   const kept = cache ? await cache.match(key) : null;
@@ -82,8 +104,19 @@ export async function jobsBoard(request, env, ctx, url) {
   } catch { return answer({ error: 'unavailable', error_description: 'The job board didn’t answer.' }, 502); }
   if (r.status === 404) { r.body?.cancel(); return answer({ error: 'not_found', error_description: 'No job board by that name.' }, 404); }
   if (!r.ok) { r.body?.cancel(); return answer({ error: 'unavailable', error_description: `The job board answered ${r.status}.` }, 502); }
-  const trimmed = trimmedBoard(ats, org, await r.json().catch(() => null));
-  const body = { ...trimmed, credit: { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby' }[ats] };
+  let data = await r.json().catch(() => null);
+  // SmartRecruiters answers a page at a time: ask for the rest, up to SR_PAGES pages.
+  if (ats === 'smartrecruiters' && data && Array.isArray(data.content)) {
+    const total = Math.min(Number(data.totalFound) || 0, SR_PAGES * 100);
+    for (let offset = 100; offset < total; offset += 100) {
+      const more = await fetch(`${boardUrl(ats, org)}&offset=${offset}`, { headers: { 'user-agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(JOBS.timeoutMs) })
+        .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      if (!Array.isArray(more?.content) || !more.content.length) break;
+      data = { ...data, content: [...data.content, ...more.content] };
+    }
+  }
+  const trimmed = trimmedBoard(ats, org, data);
+  const body = { ...trimmed, credit: { greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', smartrecruiters: 'SmartRecruiters', workable: 'Workable' }[ats] };
   if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${JOBS.cacheSeconds}`)));
   return answer(body);
 }
