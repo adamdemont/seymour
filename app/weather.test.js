@@ -54,3 +54,11 @@ test('the Weather section (December 11): days from today with highs, lows, rain 
   assert.equal(offsetFor(135, t0) % (30 * 60_000), 0);
   assert.deepEqual([compass(0), compass(95), compass(359), compass(null)], ['n', 'e', 'n', null]);
 });
+
+test('Watches (December 11): words become a LIKE pattern taken literally, and sections a list the query reads', async () => {
+  const { likeOf, sectionsOf } = await import('./watch-match.js');
+  assert.equal(likeOf('  Hurricane   Milton '), '%hurricane milton%');
+  assert.equal(likeOf('50% off_now'), '%50\\% off\\_now%');
+  assert.equal(sectionsOf(['articles', 'forums']), '|articles|forums|');
+  assert.equal(sectionsOf([]), null);
+});

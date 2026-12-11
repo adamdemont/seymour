@@ -689,6 +689,25 @@ CREATE TABLE IF NOT EXISTS Places (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
+-- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
+-- titles with those words), and what it has already told you about, so each thing is told
+-- once on every device. Checked while Seymour is open. Removing one deletes it.
+CREATE TABLE IF NOT EXISTS Watches (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL CHECK (Kind IN ('Weather', 'Words')),
+  Name TEXT NOT NULL,
+  Target TEXT NOT NULL CHECK (json_valid(Target)),
+  PausedAt INTEGER,                -- paused: not checked; empty = on
+  Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)), -- the ids it has told you about, newest last, at most 200
+  Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)), -- what it found lately, newest first, at most 20: [{at, title, path}]
+  CheckedAt INTEGER,               -- when any device last checked it
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

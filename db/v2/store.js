@@ -239,6 +239,20 @@ export const placePosition = (/** @type {string} */ key, /** @type {number} */ p
 export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Places', k: key }]);
 
 /**
+ * A watch (Watches, December 11): Weather's warnings for a place, or new titles with some
+ * words. Removing one deletes it.
+ * @param {{ kind: 'Weather' | 'Words', name: string, target: Record<string, unknown>, now: number }} w
+ */
+export function addWatch(w) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Watches', k: key, v: { Kind: w.kind, Name: w.name.trim().slice(0, 120), Target: JSON.stringify(w.target), Seen: '[]', Hits: '[]', CheckedAt: w.now, Position: w.now, CreatedAt: w.now } }]) };
+}
+export const pauseWatch = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { PausedAt: at } }]);
+export const removeWatch = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Watches', k: key }]);
+/** What a check found: the ids now told, the latest hits, and when. @param {string} key @param {string[]} seen @param {unknown[]} hits @param {number} now */
+export const watchChecked = (key, seen, hits, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { Seen: JSON.stringify(seen.slice(-200)), Hits: JSON.stringify(hits.slice(0, 20)), CheckedAt: now } }]);
+
+/**
  * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
  * said, with no show.
  * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,

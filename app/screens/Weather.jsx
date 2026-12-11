@@ -15,6 +15,7 @@ import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
 import { say } from '../toast.jsx';
 import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
+import { allow, permission } from '../notify.js';
 import { skyOf, tempIn, windIn, rainIn, offsetFor, daysOf, hoursOf, compass } from '../weather-math.js';
 import '../weather.css';
 
@@ -38,7 +39,8 @@ export function WeatherScreen() {
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState(false);
   const ready = useWords('weather');
-  if (places === null || !ready) return <div class="fr-screen fr-wx" />;
+  const watchWords = useWords('watches');
+  if (places === null || !ready || !watchWords) return <div class="fr-screen fr-wx" />;
   const first = places.find((p) => p.key === pref('weather.place')) ?? places[0];
   const wanted = route.value.params.id;
   const place = (wanted && places.find((p) => p.key === wanted)) || first;
@@ -260,6 +262,7 @@ function Forecast({ place }) {
   return (
     <div class="fr-wx__body">
       {inUS && <Warnings alerts={alerts} failed={alertsFailed} time={time} />}
+      {inUS && <WarnMe place={place} />}
       {now && (
         <section class="fr-setcard fr-wx__now" aria-labelledby="wx-now">
           <h2 class="sy-visually-hidden" id="wx-now">{t('frame.wx.now')}</h2>
@@ -371,5 +374,24 @@ function Glyph({ symbol, big = false, label }) {
       role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : 'true'}>
       {kind ? draw[kind] : cloud}
     </svg>
+  );
+}
+
+/** "Tell me about new warnings here": a Weather watch for this place (app/watches.js), on or off. @param {{ place: Place }} props */
+function WarnMe({ place }) {
+  const watches = /** @type {{ key: string, kind: string, target: string }[]} */ (useQuery('watches.list').result.value ?? []);
+  const mine = watches.find((w) => { try { return w.kind === 'Weather' && JSON.parse(w.target).place === place.key; } catch { return false; } });
+  const on = async () => {
+    library.change(store.addWatch({ kind: 'Weather', name: t('frame.watches.weatherName', { place: place.name }), target: { place: place.key }, now: Date.now() }).changes);
+    say(t('frame.watches.weatherAdded', { place: place.name }));
+    if (permission() === 'default') await allow();
+  };
+  return (
+    <div class="fr-toolbar">
+      {mine
+        ? <button type="button" class="fr-btn" onClick={() => library.change(store.removeWatch(mine.key))}><Icon name="bell" />{t('frame.watches.weatherOff')}</button>
+        : <button type="button" class="fr-btn" onClick={on}><Icon name="bell" />{t('frame.watches.weatherOn')}</button>}
+      <a class="fr-btn fr-btn--quiet" href={href('/watches')}>{t('frame.screen.watches')}</a>
+    </div>
   );
 }

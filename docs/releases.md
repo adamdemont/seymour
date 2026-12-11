@@ -13,6 +13,10 @@ done, then here.
 - **My places**: add home, work or anywhere by city, town or ZIP code, or with Use my
   location (kept to about a kilometer). Rename them, pick which comes first, and choose
   °F or °C. Your places sync with the rest of your library.
+- **Watches**, in the menu under People: "tell me when" for new titles with words you pick,
+  in the sections you pick, and for new weather warnings at a US place (Tell me about new
+  warnings here, on its Weather page). Each is told once, as a notification where you
+  allow them, while Seymour is open. See [Watches](../app/public/help/watches.html).
 
 ## Your library in the menu, and one way to reach us (December 10, 2026)
 

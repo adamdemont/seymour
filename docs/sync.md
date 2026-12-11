@@ -422,7 +422,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
     `TaskFavorites`, `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
     `ProjectGoals`, `ProjectTrips`.
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
-  - **Settings:** `Settings` and `Places` (DeviceSettings never sync anyway).
+  - **Settings:** `Settings`, `Places` and `Watches` (DeviceSettings never sync anyway).
   Sources, items, categories, tags, people, moments and the notes about changes made on two
   devices always sync: everything else hangs off them.
 - **Off means neither way, and nothing is lost.** A change this device makes to a kind

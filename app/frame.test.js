@@ -3355,6 +3355,47 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   assert.deepEqual(errors, []);
 });
 
+test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/watches');
+  await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
+  await page.locator('.fr-empty button', { hasText: 'Add a watch' }).click();
+  await page.fill('#watch-words', 'ring nebula');
+  await page.locator('.fr-wx__units label', { hasText: 'Articles' }).click();
+  await page.getByRole('button', { name: 'Watch for these words' }).click();
+  await page.waitForSelector('.fr-watches li:has-text("New titles with “ring nebula” in Articles")');
+  // Something arrives with the words; the watch finds it once.
+  const [w] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watches.list'));
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { CheckedAt: 0 } }]), w.key);
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  await page.waitForSelector('.fr-watches__hits a:has-text("Seeing the Ring Nebula")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  assert.equal(await page.locator('.fr-watches__hits li').count(), 1, 'told once');
+  // Pause and resume, then remove.
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForSelector('.fr-watches .fr-chip:has-text("Paused")');
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await page.locator('.fr-watches .fr-chip:has-text("Paused")').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove “ring nebula”' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
+  // From Weather: a US place's warnings.
+  await page.evaluate(() => {
+    const s = /** @type {any} */ (window).seymour;
+    s.setPref('sections.on', ['weather']);
+    s.library.change([{ o: 'put', t: 'Places', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Lat: 26.64, Lon: -81.87, Country: 'US', Position: 1, CreatedAt: Date.now() } }]);
+    history.pushState(null, '', '/weather/fm'); dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await page.getByRole('button', { name: 'Tell me about new warnings here' }).click();
+  await page.waitForSelector('button:has-text("Stop telling me about warnings here")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  await page.evaluate(() => { history.pushState(null, '', '/watches'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-watches li:has-text("Weather warnings for Fort Myers")');
+  await page.waitForSelector('.fr-watches__hits a:has-text("Coastal Flood Advisory")');
+  assert.deepEqual(errors, []);
+});
+
 test('Sections you use (the module manager): a section switched off from its menu is hidden and quiet everywhere, its screen says so and switches it back on; Settings, Sections switches one off and Undo brings it back; on a phone the bottom bar leaves it out', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/home');
   const seed = await seedChanges();

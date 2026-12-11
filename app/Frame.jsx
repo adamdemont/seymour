@@ -37,7 +37,8 @@ import { locked } from './lock.js';
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
-const WeatherScreen = lazyScreen(() => import('./screens/Weather.jsx').then((m) => m.WeatherScreen), ['weather']);
+const WeatherScreen = lazyScreen(() => import('./screens/Weather.jsx').then((m) => m.WeatherScreen), ['weather', 'watches']);
+const WatchesScreen = lazyScreen(() => import('./screens/Watches.jsx').then((m) => m.WatchesScreen), ['watches']);
 const TrashScreen = lazyScreen(() => import('./screens/Trash.jsx').then((m) => m.TrashScreen));
 const SettingsScreen = lazyScreen(() => import('./screens/Settings.jsx').then((m) => m.SettingsScreen), ['settings', 'imports', 'takeout', 'switching', 'services']);
 const ConnectDoneScreen = lazyScreen(() => import('./SyncSettings.jsx').then((m) => m.ConnectDoneScreen));
@@ -263,6 +264,7 @@ function Screen() {
     case 'following': return <FollowingScreen />;
     case 'needsAttention': return <NeedsAttentionScreen />;
     case 'trash': return <TrashScreen />;
+    case 'watches': return <WatchesScreen />;
     case 'settings': return <SettingsScreen />;
     case 'bring': return <BringScreen />;
     case 'connectSocial': return <ConnectSocialScreen />;

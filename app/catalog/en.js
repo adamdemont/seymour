@@ -160,6 +160,7 @@ export default {
   'frame.screen.needsAttention': 'Needs attention',
   'frame.screen.trash': 'Trash',
   'frame.screen.bring': 'Bring your stuff',
+  'frame.screen.watches': 'Watches',
   'frame.screen.more': 'More',
   'frame.count.saved': 'open favorites',
   'frame.count.projects': 'with a task due this week',

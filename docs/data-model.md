@@ -266,6 +266,10 @@ sync, so it clears everywhere.
   (`Places.Lat`, `Places.Lon`), and its country (`Places.Country`), which decides whether
   Weather asks the US National Weather Service for warnings. Weather reads them now; Jobs
   and Places will later. Removing one deletes it.
+- `Watches` holds "tell me when" (added December 11): its kind (`Watches.Kind`: Weather's
+  warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
+  paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
+  `Watches.CheckedAt`), so each thing is told once on every device.
 
 ### Projects and Tasks
 
@@ -349,6 +353,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
 | `Places` | name; where (label, coordinates and country together); position |
+| `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |

@@ -39,3 +39,6 @@
 .fr-wx__desc { white-space: pre-line; }
 .fr-wx__calm { margin: 0; }
 .fr-wx__list .fr-chip--static { margin-inline-start: 8px; }
+.fr-watches > li { list-style: none; }
+.fr-watches h2.fr-setrow__label { margin: 0; font-size: 1rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fr-watches__hits { margin: 8px 0 0; padding-inline-start: 18px; display: grid; gap: 4px; }

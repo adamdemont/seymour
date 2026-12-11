@@ -208,6 +208,12 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: { name: g('Name'), where: g('Label', 'Lat', 'Lon', 'Country'), position: g('Position') },
   },
+  // Watches (December 11): what it watches, paused, and what it told you about (with when it last looked) together.
+  Watches: {
+    key: 'Key',
+    fixed: ['Kind', 'CreatedAt'],
+    groups: { name: g('Name'), target: g('Target'), paused: g('PausedAt'), seen: g('Seen', 'Hits', 'CheckedAt'), position: g('Position') },
+  },
   Projects: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -378,5 +384,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];
