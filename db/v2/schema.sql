@@ -708,6 +708,45 @@ CREATE TABLE IF NOT EXISTS Watches (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Job boards (December 11; docs/modules/jobs.md): the companies whose open jobs you follow,
+-- by the public board they publish (Ats: greenhouse, lever or ashby, checked in the app so a
+-- new board kind needs no new table) and its name there (Org). Removing one deletes it.
+CREATE TABLE IF NOT EXISTS JobBoards (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Company TEXT NOT NULL,
+  Ats TEXT NOT NULL,
+  Org TEXT NOT NULL,
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Job applications (December 11): the jobs you're tracking, from a board or typed in, and
+-- where each one stands (Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined,
+-- Rejected, Withdrawn, checked in the app), with every stage change and when (History), your
+-- next step and its date, notes and who you talked to. Removing one deletes it.
+CREATE TABLE IF NOT EXISTS JobApplications (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Title TEXT NOT NULL,
+  Company TEXT,
+  Location TEXT,
+  Url TEXT,
+  Pay TEXT,
+  BoardJob TEXT,                   -- "ats:org:id" when it came from a followed board, so the board shows it as tracked
+  Stage TEXT NOT NULL DEFAULT 'Saved',
+  StageAt INTEGER,                 -- when it reached its stage
+  AppliedAt INTEGER,
+  History TEXT CHECK (History IS NULL OR json_valid(History)), -- [{stage, at}], oldest first
+  NextStep TEXT,
+  NextAt INTEGER,
+  Contact TEXT,
+  Notes TEXT,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

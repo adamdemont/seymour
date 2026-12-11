@@ -4,6 +4,18 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Jobs (December 11, 2026)
+
+- **Jobs**, a new section you turn on in Getting started or Settings, Sections. **Find
+  jobs**: follow a company by pasting a link to its jobs on Greenhouse, Lever or Ashby, then
+  search all their open jobs by title words, place, remote only, how new and company. New
+  jobs since you last looked are marked New. Each job opens the company's own page.
+- **My applications**: track a job from Find jobs or add one you found anywhere, then move
+  it along (Saved, Applied, Interviewing, Offer, Accepted, Declined, Not selected,
+  Withdrawn). Keep your next step and its date, who you talked to and notes; Coming up
+  lists next steps in date order. Export it all as a spreadsheet (CSV). It syncs with your
+  library. See [Jobs](../app/public/help/jobs.html).
+
 ## Weather for your places (December 11, 2026)
 
 - **Weather**, a new section you turn on in Getting started or Settings, Sections: now,

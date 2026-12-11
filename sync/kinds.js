@@ -9,7 +9,7 @@ const TABLES = {
   Projects: 'tasks', Tasks: 'tasks', TaskTags: 'tasks', TaskBlockers: 'tasks', TaskFavorites: 'tasks', TaskAmounts: 'tasks', TaskHabits: 'tasks', HabitDays: 'tasks', TaskEvents: 'tasks',
   ProjectOptions: 'tasks', ProjectTemplates: 'tasks', Goals: 'tasks', ProjectGoals: 'tasks', ProjectTrips: 'tasks',
   JournalEntries: 'journal', JournalTags: 'journal', JournalLinks: 'journal', DayCheckIns: 'journal',
-  Settings: 'settings', Places: 'settings', Watches: 'settings',
+  Settings: 'settings', Places: 'settings', Watches: 'settings', JobBoards: 'settings', JobApplications: 'tasks',
   UpNext: 'reading', ItemRatings: 'reading', ItemViewings: 'reading',
 };
 /** Your reading: what's read, played or watched, favorites and Done, and where you are. */

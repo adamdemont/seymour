@@ -1,0 +1,28 @@
+/* Jobs (December 11; app/screens/Jobs.jsx). */
+.fr-jobs > * { min-width: 0; }
+.fr-jobs__count { display: inline-block; min-width: 1.4em; margin-inline-start: 6px; padding: 0 5px; border-radius: 999px; background: var(--chip-count, rgba(127,127,127,.18)); font-size: .85em; text-align: center; }
+.fr-jobs__filters { display: grid; gap: 10px; }
+.fr-jobs__row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
+.fr-jobs__field { display: grid; gap: 4px; min-width: 0; }
+.fr-jobs__label { font-size: .875rem; font-weight: 600; color: var(--ink); }
+.fr-jobs__field .fr-input, .fr-jobs__field .fr-select { width: 100%; box-sizing: border-box; }
+.fr-jobs__field textarea.fr-input { border-radius: var(--radius-md); }
+.fr-jobs__remote { align-self: center; }
+.fr-jobs__list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.fr-jobs__job { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.fr-jobs__main { min-width: 0; flex: 1; }
+.fr-jobs__title { margin: 0; font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+.fr-jobs__title .fr-chip--static { margin-inline-start: 6px; vertical-align: 1px; }
+.fr-jobs__new { color: var(--accent-text); }
+.fr-jobs__link { flex: 1 1 260px; min-width: 0; }
+.fr-jobs__stage { flex: 0 0 auto; }
+.fr-jobs__nextline { margin: 4px 0 0; font-size: .9rem; }
+.fr-jobs__nextline.is-late, .fr-jobs__next .is-late { color: var(--danger); }
+.fr-jobs__next ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; }
+.fr-jobs__more { margin-top: 8px; }
+.fr-jobs__more > summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.fr-jobs__form { display: grid; gap: 10px; margin-top: 10px; }
+.fr-jobs__history { margin: 10px 0 0; padding-inline-start: 18px; color: var(--muted); font-size: .9rem; }
+.fr-jobs__mine--offer, .fr-jobs__mine--accepted { border-inline-start: 3px solid var(--accent-text); }
+.fr-jobs__mine--rejected, .fr-jobs__mine--withdrawn, .fr-jobs__mine--declined { opacity: .8; }
+@media (max-width: 599px) { .fr-jobs__job { flex-direction: column; } .fr-jobs__stage { align-self: stretch; } }

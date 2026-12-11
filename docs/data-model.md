@@ -270,6 +270,16 @@ sync, so it clears everywhere.
   warnings for a place, or new titles with some words), what it watches (`Watches.Target`),
   paused (`Watches.PausedAt`), and what it has told you about (`Watches.Seen`, `Watches.Hits`,
   `Watches.CheckedAt`), so each thing is told once on every device.
+- `JobBoards` holds the companies whose open jobs you follow in Jobs (added December 11):
+  the company's name (`JobBoards.Company`), its public board's kind (`JobBoards.Ats`:
+  greenhouse, lever or ashby) and its name there (`JobBoards.Org`).
+- `JobApplications` holds the jobs you're tracking (added December 11): the job
+  (`JobApplications.Title`, `JobApplications.Company`, `JobApplications.Location`,
+  `JobApplications.Url`, `JobApplications.Pay`), the board job it came from
+  (`JobApplications.BoardJob`), where it stands (`JobApplications.Stage`,
+  `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
+  next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
+  (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
 
 ### Projects and Tasks
 
@@ -354,6 +364,8 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Moments` | text, anchor, color, trash |
 | `Places` | name; where (label, coordinates and country together); position |
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
+| `JobBoards` | company; position (which board is fixed) |
+| `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |

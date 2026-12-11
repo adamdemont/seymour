@@ -2580,6 +2580,23 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Jobs (December 11): the boards you follow, in your order, and the jobs you track, newest change first.
+  'jobs.boards': {
+    sql: `SELECT Key AS key, Company AS company, Ats AS ats, Org AS org FROM JobBoards ORDER BY Position, CreatedAt`,
+    tables: ['JobBoards'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'jobs.tracked': {
+    sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
+        Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,
+        Contact AS contact, Notes AS notes, CreatedAt AS createdAt
+      FROM JobApplications ORDER BY COALESCE(StageAt, CreatedAt) DESC`,
+    tables: ['JobApplications'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // Watches (December 11): in your order.
   'watches.list': {
     sql: `SELECT Key AS key, Kind AS kind, Name AS name, Target AS target, PausedAt AS pausedAt, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt

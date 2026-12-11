@@ -253,6 +253,46 @@ export const removeWatch = (/** @type {string} */ key) => /** @type {Change[]} *
 export const watchChecked = (key, seen, hits, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { Seen: JSON.stringify(seen.slice(-200)), Hits: JSON.stringify(hits.slice(0, 20)), CheckedAt: now } }]);
 
 /**
+ * Jobs (December 11; docs/modules/jobs.md): a company's board you follow, and the jobs you
+ * track with where each stands. Removing either deletes it.
+ * @param {{ company: string, ats: string, org: string, now: number }} b
+ */
+export function addJobBoard(b) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobBoards', k: key, v: { Company: b.company.trim().slice(0, 120) || b.org, Ats: b.ats, Org: b.org.toLowerCase(), Position: b.now, CreatedAt: b.now } }]) };
+}
+export const renameJobBoard = (/** @type {string} */ key, /** @type {string} */ company) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobBoards', k: key, v: { Company: company.trim().slice(0, 120) } }]);
+export const removeJobBoard = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobBoards', k: key }]);
+
+const cut = (/** @type {unknown} */ v, /** @type {number} */ max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+/** The job itself, cut to size. @param {{ title?: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null }} j */
+const jobOf = (j) => ({ Title: cut(j.title, 200) ?? 'A job', Company: cut(j.company, 120), Location: cut(j.location, 200), Url: cut(j.url, 2000), Pay: cut(j.pay, 120) });
+/**
+ * @param {{ title: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, stage?: string, now: number }} j
+ */
+export function addJobApplication(j) {
+  const key = randomKey();
+  const stage = j.stage ?? 'Saved';
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobApplications', k: key, v: {
+    ...jobOf(j), BoardJob: j.boardJob ?? null, Stage: stage, StageAt: j.now, AppliedAt: stage === 'Saved' ? null : j.now,
+    History: JSON.stringify([{ stage, at: j.now }]), CreatedAt: j.now,
+  } }]) };
+}
+export const editJobApplication = (/** @type {string} */ key, /** @type {Parameters<typeof jobOf>[0]} */ j) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: jobOf(j) }]);
+/**
+ * A job moves to a stage: when, added to its history, and the day you applied the first
+ * time it leaves Saved.
+ * @param {string} key @param {{ stage: string, history: { stage: string, at: number }[], appliedAt: number | null }} was @param {string} stage @param {number} now
+ */
+export const jobStage = (key, was, stage, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: {
+  Stage: stage, StageAt: now, AppliedAt: was.appliedAt ?? (stage === 'Saved' ? null : now), History: JSON.stringify([...was.history, { stage, at: now }].slice(-50)),
+} }]);
+export const jobNext = (/** @type {string} */ key, /** @type {string | null} */ step, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: { NextStep: cut(step, 300), NextAt: at } }]);
+export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */ contact, /** @type {string | null} */ notes) => /** @type {Change[]} */ ([
+  { o: 'set', t: 'JobApplications', k: key, v: { Contact: cut(contact, 300), Notes: cut(notes, 10000) } }]);
+export const removeJobApplication = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobApplications', k: key }]);
+
+/**
  * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
  * said, with no show.
  * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,
