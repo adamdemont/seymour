@@ -5,13 +5,13 @@
 import { t } from '@core/catalog.js';
 import { pref } from './prefs.js';
 import { SWITCHABLE } from './sections.js';
-import { switchOff } from './sections-on.js';
+import { switchOff, isOn } from './sections-on.js';
 import { useWords } from './words.js';
 
 export function SectionsOnOff() {
   const ready = useWords('settings');
   if (!ready) return null;
-  const off = new Set(/** @type {string[]} */ (pref('sections.off') ?? []));
+  pref('sections.off'); pref('sections.on'); // read, so this redraws when either changes
   return (
     <section class="fr-setcard" aria-labelledby="group-sections-on">
       <h2 class="fr-setcard__title" id="group-sections-on">{t('frame.setting.sectionsOn.title')}</h2>
@@ -21,7 +21,7 @@ export function SectionsOnOff() {
         {SWITCHABLE.map((id) => (
           <div key={id} class="fr-sections-on">
             <label class="fr-check">
-              <input type="checkbox" checked={!off.has(id)} aria-describedby={`sections-on-${id}`}
+              <input type="checkbox" checked={isOn(id)} aria-describedby={`sections-on-${id}`}
                 onChange={(e) => switchOff(id, /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
               <span>{t(`frame.section.${id}`)}</span>
             </label>

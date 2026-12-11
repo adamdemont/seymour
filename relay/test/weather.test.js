@@ -37,8 +37,8 @@ test('the forecast: coordinates to two decimals, Seymour named, each time\'s tem
   const res = await get('/api/svc/weather?lat=27.950612&lon=-82.457177');
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { updated: Date.parse('2026-11-24T10:00:00Z'), credit: MET_CREDIT, series: [
-    { at: Date.parse('2026-11-24T12:00:00Z'), temp: 18.4, symbol: 'partlycloudy_day', rain: 0 },
-    { at: Date.parse('2026-11-25T18:00:00Z'), temp: 12, symbol: 'lightrain', rain: 1.2 },
+    { at: Date.parse('2026-11-24T12:00:00Z'), temp: 18.4, symbol: 'partlycloudy_day', rain: 0, wind: null, gust: null, from: null, humid: null },
+    { at: Date.parse('2026-11-25T18:00:00Z'), temp: 12, symbol: 'lightrain', rain: 1.2, wind: null, gust: null, from: null, humid: null },
   ] });
   const call = new URL(seen[0].url);
   assert.equal(call.origin + call.pathname, WEATHER.api);
@@ -65,4 +65,56 @@ test('only Seymour may ask, and /api/config says weather is ready', async () => 
   assert.equal((await get('/api/svc/weather?lat=1&lon=1', outside)).status, 403);
   assert.equal((await get('/api/svc/places/locate?q=x', outside)).status, 403);
   assert.deepEqual((await (await worker.fetch(new Request(`${O}/api/config`), env, {})).json()).weather, { ready: true });
+});
+
+test('weather warnings (December 11): the Weather Service asked for the point to two decimals, worst first, tests and cancels left out', async () => {
+  const { ALERTS, NWS_CREDIT } = await import('../src/weather.js');
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), h: new Headers(init?.headers) });
+    if (String(url).includes('point=0,0')) return new Response('{"title":"Invalid"}', { status: 400 });
+    return Response.json({ features: [
+      { properties: { id: 'a1', event: 'Heat Advisory', severity: 'Moderate', onset: '2026-12-11T15:00:00Z', ends: '2026-12-11T23:00:00Z', headline: 'Heat Advisory until 6 PM', areaDesc: 'Lee' } },
+      { properties: { id: 'a2', event: 'Tornado Warning', severity: 'Extreme', instruction: 'Take shelter now.' } },
+      { properties: { id: 'a3', event: 'Test Message', status: 'Test' } },
+      { properties: { id: 'a2', event: 'Tornado Warning', severity: 'Extreme' } },
+    ] });
+  };
+  const body = await (await get('/api/svc/weather/alerts?lat=26.6406&lon=-81.8723')).json();
+  assert.deepEqual(body.alerts.map((a) => a.event), ['Tornado Warning', 'Heat Advisory']);
+  assert.equal(body.alerts[1].ends, Date.parse('2026-12-11T23:00:00Z'));
+  assert.equal(body.credit, NWS_CREDIT);
+  const call = new URL(seen[0].url);
+  assert.equal(call.origin + call.pathname, ALERTS.api);
+  assert.equal(call.searchParams.get('point'), '26.64,-81.87');
+  assert.match(seen[0].h.get('user-agent') ?? '', /^Seymour\//);
+  assert.deepEqual((await (await get('/api/svc/weather/alerts?lat=0&lon=0')).json()).alerts, [], 'outside the US: no warnings, not a failure');
+  assert.equal((await get('/api/svc/weather/alerts?lat=x&lon=1')).status, 400);
+});
+
+test('My places (December 11): a city or a ZIP by name, or the town at a point, each to two decimals with its country', async () => {
+  globalThis.fetch = async (url, init) => {
+    seen.push({ url: String(url), h: new Headers(init?.headers) });
+    const u = new URL(String(url));
+    if (u.pathname === '/reverse') return Response.json({ lat: '26.6406', lon: '-81.8723', name: 'Fort Myers', address: { city: 'Fort Myers', state: 'Florida', country: 'United States', country_code: 'us' } });
+    return Response.json([
+      { lat: '26.6406', lon: '-81.8723', name: 'Fort Myers', address: { city: 'Fort Myers', state: 'Florida', country: 'United States', country_code: 'us' } },
+      { lat: '51.5072', lon: '-0.1276', name: 'London', address: { city: 'London', state: 'England', country: 'United Kingdom', country_code: 'gb' } },
+      { lat: 'x', lon: '1' },
+    ]);
+  };
+  const byName = await (await get('/api/svc/places/find?q=Fort%20Myers')).json();
+  assert.deepEqual(byName.results, [
+    { name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.64, lon: -81.87, country: 'US' },
+    { name: 'London', label: 'London, England, United Kingdom', lat: 51.51, lon: -0.13, country: 'GB' },
+  ]);
+  assert.equal(new URL(seen[0].url).searchParams.get('featureType'), 'settlement');
+  const zip = await (await get('/api/svc/places/find?q=33901')).json();
+  assert.equal(zip.results[0].label, '33901 · Fort Myers, Florida, US');
+  assert.equal(new URL(seen[1].url).searchParams.get('postalcode'), '33901');
+  assert.equal(new URL(seen[1].url).searchParams.get('countrycodes'), 'us');
+  const here = await (await get('/api/svc/places/find?lat=26.612345&lon=-81.854321')).json();
+  assert.deepEqual(here.results, [{ name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.61, lon: -81.85, country: 'US' }]);
+  const asked = new URL(seen[2].url);
+  assert.deepEqual([asked.searchParams.get('lat'), asked.searchParams.get('lon')], ['26.61', '-81.85'], 'the point leaves Seymour rounded');
+  assert.equal((await get('/api/svc/places/find')).status, 400);
 });

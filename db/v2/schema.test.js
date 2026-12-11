@@ -415,3 +415,21 @@ test('emptying the Trash keeps favorites of an unfollowed source; restoring brin
   assert.equal(item(db, recent).InTrash, 1, 'not yet 30 days in the Trash');
   assert.deepEqual(totalsMismatches(db), []);
 });
+
+/* ------------------------------------------------------------------ Watches (December 11) */
+
+test('a words watch finds titles that arrived since, holding the words in any case, in its sections, with % taken literally', async () => {
+  const { QUERIES } = await import('./queries.js');
+  const { likeOf, sectionsOf } = await import('../../app/watch-match.js');
+  const db = await openLibrary();
+  addItem(db, { Title: 'Hurricane Milton nears the coast', CreatedAt: T0 + 10 });
+  addItem(db, { Title: 'An old HURRICANE story', CreatedAt: T0 - 10 });
+  addItem(db, { section: 'Forums', Title: 'hurricane prep thread', CreatedAt: T0 + 20 });
+  addItem(db, { Title: '50% off everything', CreatedAt: T0 + 30 });
+  addItem(db, { Title: '500 off nothing', CreatedAt: T0 + 30 });
+  const q = /** @type {any} */ (QUERIES)['watches.words'];
+  const run = (/** @type {any} */ p) => db.selectObjects(q.sql, q.bind(p)).map((/** @type {any} */ r) => r.title);
+  assert.deepEqual(run({ since: T0, like: likeOf('Hurricane'), sections: null }), ['Hurricane Milton nears the coast', 'hurricane prep thread']);
+  assert.deepEqual(run({ since: T0, like: likeOf('hurricane'), sections: sectionsOf(['forums']) }), ['hurricane prep thread']);
+  assert.deepEqual(run({ since: T0, like: likeOf('50% off'), sections: null }), ['50% off everything']);
+});

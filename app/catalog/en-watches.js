@@ -1,0 +1,41 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the screens that
+// show it rather than in the first download (app/words.js). Watches (December 11;
+// app/screens/Watches.jsx, app/watches.js) and Weather's "Tell me about warnings here".
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.watches.sub': 'Seymour looks for these while it’s open and tells you once.',
+  'frame.watches.add': 'Add a watch',
+  'frame.watches.addTitle': 'Tell me about new titles with these words',
+  'frame.watches.addHelp': 'Anything that arrives from what you follow with these words in its title. Pick sections, or leave them all unticked to look everywhere.',
+  'frame.watches.wordsLabel': 'Words to watch for',
+  'frame.watches.wordsPlaceholder': 'hurricane, layoffs, new album…',
+  'frame.watches.where': 'Look in',
+  'frame.watches.save': 'Watch for these words',
+  'frame.watches.cancel': 'Cancel',
+  'frame.watches.wordsName': '“{words}”',
+  'frame.watches.added': 'Seymour will tell you about new titles with “{words}”.',
+  'frame.watches.empty.title': 'Nothing watched yet',
+  'frame.watches.empty.text': 'A watch tells you when something happens: new titles with words you pick, or a weather warning for one of your places.',
+  'frame.watches.empty.weather': 'Weather warnings',
+  'frame.watches.allowText': 'Let this device show notifications, so a watch can tell you as soon as it finds something.',
+  'frame.watches.allow': 'Allow notifications',
+  'frame.watches.denied': 'This browser blocks Seymour’s notifications, so what watches find is only listed here. You can allow them in the browser’s site settings.',
+  'frame.watches.line.weather': 'Weather warnings for {place}',
+  'frame.watches.line.words': 'New titles with “{words}” in {where}',
+  'frame.watches.everywhere': 'every section',
+  'frame.watches.gonePlace': 'a place you removed',
+  'frame.watches.paused': 'Paused',
+  'frame.watches.pause': 'Pause',
+  'frame.watches.resume': 'Resume',
+  'frame.watches.remove': 'Remove',
+  'frame.watches.removeConfirm': 'Remove {name}',
+  'frame.watches.removed': '{name} is no longer watched.',
+  'frame.watches.found': 'What {name} found',
+  'frame.watches.nothingYet': 'Nothing found yet.',
+  'frame.watches.notifySeveral': '{name}: {n} new',
+  'frame.watches.weatherName': 'Warnings for {place}',
+  'frame.watches.weatherOn': 'Tell me about new warnings here',
+  'frame.watches.weatherOff': 'Stop telling me about warnings here',
+  'frame.watches.weatherAdded': 'Seymour will tell you about new warnings for {place} while it’s open.',
+};

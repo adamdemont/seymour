@@ -439,6 +439,19 @@ function serveDist() {
       res.end(JSON.stringify({ updated: start, credit: 'MET Norway (CC BY 4.0)', series: Array.from({ length: 240 }, (_, i) => ({ at: start + i * 3600_000, temp: 18, symbol: 'partlycloudy_day', rain: 0 })) }));
       return;
     }
+    // My places and Weather's warnings (December 11): Fort Myers by name, and one advisory there.
+    if (url.pathname === '/api/svc/places/find') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ credit: '© OpenStreetMap contributors', results: url.searchParams.get('q') === 'Nowhere' ? []
+        : [{ name: 'Fort Myers', label: 'Fort Myers, Florida, US', lat: 26.64, lon: -81.87, country: 'US' }, { name: 'London', label: 'London, England, United Kingdom', lat: 51.51, lon: -0.13, country: 'GB' }] }));
+      return;
+    }
+    if (url.pathname === '/api/svc/weather/alerts') {
+      site.alertsAsked = (site.alertsAsked ?? 0) + 1;
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify({ credit: 'US National Weather Service', alerts: [{ id: 'a1', event: 'Coastal Flood Advisory', severity: 'Moderate', urgency: 'Expected', headline: 'Coastal Flood Advisory until 4 AM', description: 'Up to one foot of water.', instruction: 'Move valuables to higher ground.', area: 'Coastal Lee', sender: 'NWS Tampa Bay', onset: Date.now() - 3600_000, ends: Date.now() + 36_000_000 }] }));
+      return;
+    }
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -3287,6 +3300,100 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('panel.quietCounts')), []);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Weather (December 11): off until turned on; a place found by name goes into My places, with the forecast, the hours, nine days and US warnings; units switch; renamed and removed', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/weather');
+  // Off for everyone at first: its screen says so, and the panel leaves it out.
+  await page.waitForSelector('.fr-empty:has-text("Weather is switched off")');
+  assert.equal(await page.locator('.fr-panel a[data-section="weather"]').count(), 0);
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="weather"]');
+  assert.deepEqual(await page.evaluate(() => /** @type {any} */ (window).seymour.pref('sections.on')), ['weather']);
+  // No places yet: find one by name.
+  await page.waitForSelector('.fr-empty:has-text("Add a place to see its weather")');
+  await page.fill('#wx-q', 'Nowhere');
+  await page.click('.fr-wx__find button[type="submit"]');
+  await page.waitForSelector('.fr-wx__note:has-text("No town or ZIP code matches")');
+  await page.fill('#wx-q', 'Fort Myers');
+  await page.click('.fr-wx__find button[type="submit"]');
+  await page.getByRole('button', { name: 'Add Fort Myers, Florida, US' }).click();
+  await page.waitForSelector('.fr-wx__temp');
+  assert.match(page.url(), /\/weather\/[^/]+$/);
+  const places = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('places.list'));
+  assert.deepEqual(places.map((/** @type {any} */ p) => [p.name, p.lat, p.lon, p.country]), [['Fort Myers', 26.64, -81.87, 'US']]);
+  // Now in °F, the hours, nine days, and the warning first.
+  assert.equal(await page.locator('.fr-wx__temp').textContent(), '64°F');
+  assert.equal(await page.locator('.fr-wx__hours li').count(), 24);
+  assert.equal(await page.locator('.fr-wx__days li').count(), 9);
+  await page.waitForSelector('.fr-wx__alert:has-text("Coastal Flood Advisory")');
+  await page.locator('.fr-wx__alert summary').click();
+  await page.waitForSelector('.fr-wx__do:has-text("Move valuables to higher ground.")');
+  // Units: °C everywhere on the page.
+  await page.getByRole('button', { name: 'Manage places' }).click();
+  await page.locator('.fr-wx__units label', { hasText: '°C' }).click();
+  await page.waitForSelector('.fr-wx__temp:has-text("18°C")');
+  // A place outside the US gets no warnings asked for; switching between places.
+  await page.getByRole('button', { name: 'Add a place' }).click();
+  await page.fill('#wx-q', 'London');
+  await page.click('.fr-wx__find button[type="submit"]');
+  await page.getByRole('button', { name: 'Add London, England, United Kingdom' }).click();
+  await page.waitForSelector('.fr-wx__places a[aria-current="page"]:has-text("London")');
+  await page.waitForSelector('.fr-wx__temp');
+  assert.equal(await page.locator('.fr-wx__alerts, .fr-wx__calm').count(), 0, 'no US warnings for London');
+  // Rename and remove.
+  await page.getByRole('button', { name: 'Manage places' }).click();
+  const london = page.locator('.fr-wx__list li', { hasText: 'London, England' });
+  await london.getByRole('button', { name: 'Rename' }).click();
+  await page.locator('.fr-wx__list input.fr-input').fill('Gran\u2019s');
+  await page.locator('.fr-wx__list').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-wx__places a:has-text("Gran’s")');
+  await page.locator('.fr-wx__list li', { hasText: 'London, England' }).getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove Gran’s' }).click();
+  await page.waitForSelector('.fr-wx__places', { state: 'detached' });
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('places.list'))).length, 1);
+  assert.deepEqual(errors, []);
+});
+
+test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/watches');
+  await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
+  await page.locator('.fr-empty button', { hasText: 'Add a watch' }).click();
+  await page.fill('#watch-words', 'ring nebula');
+  await page.locator('.fr-wx__units label', { hasText: 'Articles' }).click();
+  await page.getByRole('button', { name: 'Watch for these words' }).click();
+  await page.waitForSelector('.fr-watches li:has-text("New titles with “ring nebula” in Articles")');
+  // Something arrives with the words; the watch finds it once.
+  const [w] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('watches.list'));
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Watches', k, v: { CheckedAt: 0 } }]), w.key);
+  const seed = await seedChanges();
+  await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  await page.waitForSelector('.fr-watches__hits a:has-text("Seeing the Ring Nebula")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  assert.equal(await page.locator('.fr-watches__hits li').count(), 1, 'told once');
+  // Pause and resume, then remove.
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.waitForSelector('.fr-watches .fr-chip:has-text("Paused")');
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await page.locator('.fr-watches .fr-chip:has-text("Paused")').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('button', { name: 'Remove “ring nebula”' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');
+  // From Weather: a US place's warnings.
+  await page.evaluate(() => {
+    const s = /** @type {any} */ (window).seymour;
+    s.setPref('sections.on', ['weather']);
+    s.library.change([{ o: 'put', t: 'Places', k: 'fm', v: { Name: 'Fort Myers', Label: 'Fort Myers, Florida, US', Lat: 26.64, Lon: -81.87, Country: 'US', Position: 1, CreatedAt: Date.now() } }]);
+    history.pushState(null, '', '/weather/fm'); dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await page.getByRole('button', { name: 'Tell me about new warnings here' }).click();
+  await page.waitForSelector('button:has-text("Stop telling me about warnings here")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkWatches());
+  await page.evaluate(() => { history.pushState(null, '', '/watches'); dispatchEvent(new PopStateEvent('popstate')); });
+  await page.waitForSelector('.fr-watches li:has-text("Weather warnings for Fort Myers")');
+  await page.waitForSelector('.fr-watches__hits a:has-text("Coastal Flood Advisory")');
+  assert.deepEqual(errors, []);
 });
 
 test('Sections you use (the module manager): a section switched off from its menu is hidden and quiet everywhere, its screen says so and switches it back on; Settings, Sections switches one off and Undo brings it back; on a phone the bottom bar leaves it out', { skip, timeout: 120_000 }, async () => {

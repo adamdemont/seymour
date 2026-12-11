@@ -2571,6 +2571,35 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // My places (December 11): in your order.
+  'places.list': {
+    sql: `SELECT Key AS key, Name AS name, Label AS label, Lat AS lat, Lon AS lon, Country AS country, Position AS position
+      FROM Places ORDER BY Position, CreatedAt`,
+    tables: ['Places'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
+  // Watches (December 11): in your order.
+  'watches.list': {
+    sql: `SELECT Key AS key, Kind AS kind, Name AS name, Target AS target, PausedAt AS pausedAt, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt
+      FROM Watches ORDER BY Position, CreatedAt`,
+    tables: ['Watches'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // A words watch: titles that arrived after ?1 holding the words (?2, a LIKE pattern, lower
+  // case), in the sections named in ?3 ('|articles|forums|', or none for all); never a private category's.
+  'watches.words': {
+    sql: `SELECT i.Key AS key, i.Title AS title, lower(i.Section) AS section, i.CreatedAt AS at FROM Items i
+      WHERE i.CreatedAt > ?1 AND NOT i.InTrash AND lower(i.Title) LIKE ?2 ESCAPE '\\'
+        AND (?3 IS NULL OR instr(?3, '|' || lower(i.Section) || '|') > 0) AND ${NOT_PRIVATE('i')}
+      ORDER BY i.CreatedAt LIMIT 50`,
+    tables: ['Items'],
+    bind: (p) => [p.since ?? 0, p.like, p.sections ?? null],
+    shape: 'rows',
+  },
+
   // ------------------------------------------------------------------ the Journal (R12)
   // Entries newest day first: searched (JournalSearch), by status, one day, a tag, or a span of days.
   'journal.list': {

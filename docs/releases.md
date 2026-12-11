@@ -4,6 +4,20 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Weather for your places (December 11, 2026)
+
+- **Weather**, a new section you turn on in Getting started or Settings, Sections: now,
+  the next 24 hours and nine days for each of your places, from MET Norway, with US
+  weather warnings from the National Weather Service first. See
+  [Weather and My places](../app/public/help/weather.html).
+- **My places**: add home, work or anywhere by city, town or ZIP code, or with Use my
+  location (kept to about a kilometer). Rename them, pick which comes first, and choose
+  °F or °C. Your places sync with the rest of your library.
+- **Watches**, in the menu under People: "tell me when" for new titles with words you pick,
+  in the sections you pick, and for new weather warnings at a US place (Tell me about new
+  warnings here, on its Weather page). Each is told once, as a notification where you
+  allow them, while Seymour is open. See [Watches](../app/public/help/watches.html).
+
 ## Your library in the menu, and one way to reach us (December 10, 2026)
 
 - **Following, People, Trash and Bring your stuff** sit together in the menu, above

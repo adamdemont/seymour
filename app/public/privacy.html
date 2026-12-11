@@ -21,7 +21,7 @@
 </header>
 <main id="policy">
 <h1>Privacy policy</h1>
-<p class="updated">Last updated December 3, 2026</p>
+<p class="updated">Last updated December 11, 2026</p>
 
 <p class="short"><strong>The short version:</strong> Seymour keeps your library on your devices, and in your own cloud storage if you choose to sync. Seymour, the project, never receives it. There are no accounts, no ads and no tracking. Anonymous usage counts are off unless you turn them on.</p>
 
@@ -89,7 +89,9 @@
     <tr><td>Marginalia Search</td><td data-label="When">When you search for a blog or site by name in Add</td><td data-label="What it sees">The words you searched, from Cloudflare</td></tr>
     <tr><td>OpenStreetMap (its Nominatim search) and Wikidata</td><td data-label="When">When you search for a place by name in Add, to find its website and calendar. And, with an event's weather turned on, once for an event whose calendar gives its address but not its place on the map</td><td data-label="What it sees">The words you searched, or that event's address, from Cloudflare</td></tr>
     <tr><td>OpenFreeMap</td><td data-label="When">When you open Events' Map view, or the map on an event's page: the map's pictures and place names</td><td data-label="What it sees">Your network address and the part of the map you look at, asked straight from your device. OpenFreeMap sets no cookies and keeps no network addresses in its logs</td></tr>
-    <tr><td>MET Norway</td><td data-label="When">When an event's page shows its weather, if you turned that on (off by default)</td><td data-label="What it sees">Where the event is, rounded to about a kilometer, from Cloudflare</td></tr>
+    <tr><td>MET Norway</td><td data-label="When">When an event's page shows its weather, if you turned that on (off by default); and when Weather shows one of your places, if you turned Weather on (off by default)</td><td data-label="What it sees">Where the event or the place is, rounded to about a kilometer, from Cloudflare</td></tr>
+    <tr><td>The US National Weather Service</td><td data-label="When">When Weather shows one of your places in the United States, for its weather warnings</td><td data-label="What it sees">Where the place is, rounded to about a kilometer, from Cloudflare</td></tr>
+    <tr><td>OpenStreetMap (its Nominatim search), for My places</td><td data-label="When">When you add a place in Weather: by the words or ZIP code you type, or, if you choose Use my location, the town at your location</td><td data-label="What it sees">The words you typed, or your location rounded to about a kilometer on your device first, from Cloudflare</td></tr>
     <tr><td>YouTube</td><td data-label="When">When a video plays; when Seymour looks up a channel, its videos or their lengths, and when it fetches their details again (at least every 30 days)</td><td data-label="What it sees">Playing, and thumbnails: your network address and the video. Lookups: Cloudflare, and the channel or videos</td></tr>
     <tr><td>SponsorBlock</td><td data-label="When">When a video plays, if you turned on skipping sponsor reads (off by default)</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video</td></tr>
     <tr><td>DeArrow</td><td data-label="When">If you turned on better titles and thumbnails (off by default): when Videos shows YouTube videos</td><td data-label="What it sees">Cloudflare, and 4 characters of a scrambled video number, shared by about one video in 65,000: not you, and not which video. Its thumbnails come through Seymour's relay, so DeArrow's thumbnail server sees Cloudflare and the video, not you</td></tr>
@@ -109,6 +111,10 @@
 </table>
 </div>
 <p>When a new feature uses another service, it's added to this table before the feature reaches you.</p>
+
+<h2 id="places">My places and your location</h2>
+<p>The places you add in Weather (a name you choose, the town, and where it is to about a kilometer) are part of your library: on your devices and, if you sync, in your own cloud storage. Seymour never receives them. Your device's location is asked for only when you choose Use my location, through your browser's own permission prompt; it's rounded to about a kilometer on your device before it's used or kept, and Seymour never follows your location afterward. Remove a place, or turn Weather off, in Weather's Manage places and Settings, Sections.</p>
+<!-- Lawyer review (December 2026): My places and Use my location, added December 11. -->
 
 <h2 id="youtube">YouTube</h2>
 <p>Seymour uses YouTube API Services. With Seymour's key, the relay looks up channels, their uploads and video lengths, and fetches videos' details again. Your YouTube data is also covered by the <a href="http://www.google.com/policies/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>.</p>

@@ -1,0 +1,36 @@
+# Weather and My places
+
+Added December 11, 2026, as the first step of the "See More" expansion (the plan is the
+Claude Doc "Seymour: See More expansion plan"). Weather is a section that starts off
+(`OPT_IN` in [app/sections.js](../../app/sections.js); the synced `sections.on` setting
+holds it once turned on) and is offered in Getting started's last step.
+
+## My places
+
+- Stored in the synced `Places` table ([data-model.md](../data-model.md)), sync kind
+  Settings: a name you choose, the label the search found, coordinates to two decimals
+  (about a kilometer) and the country.
+- Found by city, town or five-digit US ZIP code, or the town at "Use my location", through
+  the relay's `/api/svc/places/find` (OpenStreetMap Nominatim; cached a month). The device
+  rounds its location before sending it; the browser is asked only when the button is tapped.
+- The first place is the `weather.place` setting, else the first by position.
+- Jobs (distance), Places (local news and events) and the daily briefing will read the
+  same table.
+
+## Weather
+
+- Forecast: MET Norway Locationforecast through `/api/svc/weather` (the same route as an
+  event's weather line), trimmed to temperature, sky, rain, wind, gusts, wind direction and
+  humidity. Open-Meteo is not used: its free tier is for non-commercial use only.
+- Warnings: the US National Weather Service's active alerts for the point, through
+  `/api/svc/weather/alerts` (cached five minutes), asked only for places whose country is US.
+- The page: warnings first (worst first, with the Weather Service's instructions), now, the
+  next 24 hours, and the next nine days (high, low, rain, the worst daytime sky; the
+  arithmetic is in [app/weather-math.js](../../app/weather-math.js)). Times are the place's
+  own: the device's zone when the place is within two hours of it by the sun, else sun time.
+- Units: `weather.units`, `us` (°F, mph, inches, the default) or `metric`.
+
+## Later
+
+Radar (a lazy map, RainViewer or NOAA tiles), a Home card for the first place, warnings
+outside the US (MeteoAlarm), and warnings as watches once the Watches engine exists.

@@ -137,6 +137,8 @@ export const SETTINGS = [
   { key: 'events.ownZone', group: 'sections', kind: 'switch', fallback: true },
   // The weather line on an event's page (7.2.8; app/weather.js), off until you turn it on.
   { key: 'events.weather', group: 'sections', kind: 'switch', fallback: false },
+  // The Weather section (December 11; app/screens/Weather.jsx): °F, mph and inches, or °C, km/h and mm.
+  { key: 'weather.units', group: 'sections', kind: 'select', fallback: 'us', options: ['us', 'metric'] },
   // The map on an event's page (7.2; app/EventMapSnippet.jsx): when you tap Show the map, or always; on this device.
   { key: 'events.map', group: 'sections', kind: 'select', fallback: 'tap', device: true, options: ['tap', 'always'] },
   { key: 'events.occasions.premieres', group: 'sections', kind: 'switch', fallback: true },

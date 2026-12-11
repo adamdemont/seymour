@@ -84,7 +84,8 @@ effect(() => {
 // On a touch screen, pulling a list down and swiping a row (round 11): loaded once the app
 // has opened, and never on a computer without one.
 const gestures = () => import('./gestures.js').then((m) => { m.startGestures(); return m; });
-/** @type {any} */ (window).seymour = { library, checkDue, pref, setPref, checkNotify, updateBadge, gestures, media: mediaElement };
+/** @type {any} */ (window).seymour = { library, checkDue, pref, setPref, checkNotify, updateBadge, gestures, media: mediaElement,
+  checkWatches: () => import('./watches.js').then((m) => m.checkWatches()) };
 // A picture that doesn't arrive (offline, or gone from its site) leaves its space empty,
 // not a broken-picture mark (polish pass, November 21).
 document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('is-broken'); }, true);
@@ -94,5 +95,7 @@ render(<Frame />, /** @type {HTMLElement} */ (document.getElementById('app')));
 if (globalThis.matchMedia?.('(pointer: coarse)').matches) setTimeout(() => { gestures().catch(() => {}); }, 1500);
 // Usage counts (app/usage.js): loaded after the app opens; it sends nothing unless they're turned on.
 setTimeout(() => { import('./usage.js').then((m) => m.startUsage()).catch(() => {}); }, 4000);
+// Watches (app/watches.js): loaded after the app opens; checks only when there are watches.
+setTimeout(() => { import('./watches.js').then((m) => m.startWatches()).catch(() => {}); }, 6000);
 // Getting started and the tips (app/guide-watch.js): loaded after the app opens.
 setTimeout(() => { import('./guide-watch.js').then((m) => m.startGuideWatch()).catch(() => {}); }, 1200);

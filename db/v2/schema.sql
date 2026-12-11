@@ -672,6 +672,42 @@ CREATE TABLE IF NOT EXISTS MutedWords (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- My places (December 11; docs/modules/weather.md): somewhere you care about, found by a
+-- city, town or ZIP search or "Use my location", for Weather and, later, Jobs and Places.
+-- Coordinates are kept to two decimals (about a kilometer), never closer. Removing one
+-- deletes it. Which is first is the weather.place setting.
+CREATE TABLE IF NOT EXISTS Places (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,              -- what you call it: Home, Work, Mom's
+  Label TEXT,                      -- where it is, as the search found it: "Fort Myers, Florida, US"
+  Lat REAL NOT NULL CHECK (Lat BETWEEN -90 AND 90),
+  Lon REAL NOT NULL CHECK (Lon BETWEEN -180 AND 180),
+  Country TEXT,                    -- two letters, upper case, when known: US gets the National Weather Service's warnings
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
+-- Watches (December 11; docs/modules/watches.md): "tell me when". A kind, what it watches
+-- (Target: {"place": key} for Weather's warnings, {"words": "...", "sections": [...]} for new
+-- titles with those words), and what it has already told you about, so each thing is told
+-- once on every device. Checked while Seymour is open. Removing one deletes it.
+CREATE TABLE IF NOT EXISTS Watches (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Kind TEXT NOT NULL CHECK (Kind IN ('Weather', 'Words')),
+  Name TEXT NOT NULL,
+  Target TEXT NOT NULL CHECK (json_valid(Target)),
+  PausedAt INTEGER,                -- paused: not checked; empty = on
+  Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)), -- the ids it has told you about, newest last, at most 200
+  Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)), -- what it found lately, newest first, at most 20: [{at, title, path}]
+  CheckedAt INTEGER,               -- when any device last checked it
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

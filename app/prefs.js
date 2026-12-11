@@ -35,6 +35,8 @@ export const DEFAULTS = {
   'panel.quietCounts': [],
   // Sections switched off (Settings, Sections; the module manager, app/sections-on.js): hidden and quiet on every device, what's in them kept.
   'sections.off': [],
+  // Sections that start off, turned on (Weather, December 11; app/sections.js OPT_IN): on every device.
+  'sections.on': [],
   ...Object.fromEntries(SETTINGS.filter((d) => !d.device).map((d) => [d.key, d.fallback])),
 };
 export const DEVICE_DEFAULTS = {

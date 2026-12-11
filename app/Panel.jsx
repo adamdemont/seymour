@@ -121,7 +121,7 @@ function SectionEntry({ id, counts, fold = null, drag = {} }) {
   );
 }
 
-/** Following, People, Trash and Bring your stuff: looking after the library, not reading it. */
+/** Following, People, Watches, Trash and Bring your stuff: looking after the library, not reading it. */
 function LibraryEntries() {
   const questions = useQuery('panel.peopleQuestions').result.value ?? 0;
   const entry = (/** @type {string} */ to, /** @type {string} */ icon, /** @type {string} */ name, /** @type {any} */ extra = null) => (
@@ -133,6 +133,7 @@ function LibraryEntries() {
     <>
       {entry('/following', 'eye', t('frame.screen.following'))}
       {entry('/people', 'people', t('frame.screen.people'), <Count n={questions} what={t('frame.count.people')} />)}
+      {entry('/watches', 'bell', t('frame.screen.watches'))}
       {entry('/trash', 'trash', t('frame.screen.trash'))}
       {entry('/bring', 'plus', t('frame.screen.bring'))}
     </>

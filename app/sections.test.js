@@ -3,16 +3,21 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SWITCHABLE, FIXED, CONTENT, onOnly, sectionOfScreen } from './sections.js';
+import { SWITCHABLE, FIXED, CONTENT, OPT_IN, onOnly, sectionOfScreen } from './sections.js';
 
 test('every section can be switched off but Home, Search, Saved and Settings', () => {
-  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', ...CONTENT]);
+  assert.deepEqual(SWITCHABLE, ['projects', 'tasks', 'journal', 'weather', ...CONTENT]);
+  for (const id of OPT_IN) assert.ok(SWITCHABLE.includes(id), `${id} can be switched off again`);
   for (const id of ['home', 'search', 'saved', 'settings']) assert.ok(!SWITCHABLE.includes(id), id);
 });
 
 test('onOnly leaves out those switched off, ignoring any that can\'t be and anything not a list', () => {
   assert.deepEqual(onOnly(FIXED, ['tasks']), ['home', 'search', 'saved', 'projects', 'journal']);
-  assert.deepEqual(onOnly(FIXED, ['home', 'search']), FIXED, 'Home and Search stay on');
+  assert.deepEqual(onOnly(FIXED, ['home', 'search']), FIXED.filter((id) => id !== 'weather'), 'Home and Search stay on');
+  // Weather (December 11) starts off: on only once it's in sections.on, and off again when it's in sections.off too.
+  assert.deepEqual(onOnly(FIXED, [], ['weather']), FIXED);
+  assert.deepEqual(onOnly(FIXED, ['weather'], ['weather']), FIXED.filter((id) => id !== 'weather'));
+  assert.equal(sectionOfScreen('weather', { id: 'x' }), 'weather');
   assert.deepEqual(onOnly(CONTENT, null), CONTENT);
   assert.deepEqual(onOnly(CONTENT, 'articles'), CONTENT);
 });

@@ -222,6 +222,37 @@ export function addMutedWord(m) {
 export const removeMutedWord = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'MutedWords', k: key }]);
 
 /**
+ * A place of yours (My places, December 11): what you call it and where it is, kept to two
+ * decimals (about a kilometer). Removing one deletes it.
+ * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, position?: number, now: number }} p
+ */
+export function addPlace(p) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } }]) };
+}
+/** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
+const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,
+  Country: typeof p.country === 'string' && /^[a-z]{2}$/i.test(p.country) ? p.country.toUpperCase() : null });
+export const renamePlace = (/** @type {string} */ key, /** @type {string} */ name) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Name: name.trim().slice(0, 80) } }]);
+export const movePlace = (/** @type {string} */ key, /** @type {{ label?: string | null, lat: number, lon: number, country?: string | null }} */ p) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: placeWhere(p) }]);
+export const placePosition = (/** @type {string} */ key, /** @type {number} */ position) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Position: position } }]);
+export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Places', k: key }]);
+
+/**
+ * A watch (Watches, December 11): Weather's warnings for a place, or new titles with some
+ * words. Removing one deletes it.
+ * @param {{ kind: 'Weather' | 'Words', name: string, target: Record<string, unknown>, now: number }} w
+ */
+export function addWatch(w) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Watches', k: key, v: { Kind: w.kind, Name: w.name.trim().slice(0, 120), Target: JSON.stringify(w.target), Seen: '[]', Hits: '[]', CheckedAt: w.now, Position: w.now, CreatedAt: w.now } }]) };
+}
+export const pauseWatch = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { PausedAt: at } }]);
+export const removeWatch = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Watches', k: key }]);
+/** What a check found: the ids now told, the latest hits, and when. @param {string} key @param {string[]} seen @param {unknown[]} hits @param {number} now */
+export const watchChecked = (key, seen, hits, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { Seen: JSON.stringify(seen.slice(-200)), Hits: JSON.stringify(hits.slice(0, 20)), CheckedAt: now } }]);
+
+/**
  * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
  * said, with no show.
  * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,

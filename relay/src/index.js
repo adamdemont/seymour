@@ -3,8 +3,8 @@ import { podcastIndexSearch, podcastIndexReady, ownSignature } from './podcast-i
 import { youtube, youtubeReady, youtubeRoute, youtubeQuotaUntil } from './youtube.js';
 import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
-import { placesSearch, placesLocate } from './places.js';
-import { weatherForecast } from './weather.js';
+import { placesSearch, placesLocate, placesFind } from './places.js';
+import { weatherForecast, weatherAlerts } from './weather.js';
 import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
@@ -301,6 +301,22 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesLocate(request, env, ctx, url);
+    }
+    // My places (December 11): a city, town or ZIP, or the town at a point; the same allowance as place search.
+    if (url.pathname === '/api/svc/places/find') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'places', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
+      return placesFind(request, env, ctx, url);
+    }
+    // US warnings for the Weather section (December 11): the National Weather Service; the same allowance as forecasts.
+    if (url.pathname === '/api/svc/weather/alerts') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'weather', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'weather'))) return slowDown();
+      return weatherAlerts(request, env, ctx, url);
     }
     if (url.pathname === '/api/svc/weather') {
       if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');

@@ -26,7 +26,7 @@ const ORDER = ['screens', 'do', 'settings', 'sources', 'taxonomy'];
 const MOST = 12;
 
 /** Screens that aren't sections, by where they are. */
-const MORE_SCREENS = [['needsAttention', '/needs-attention'], ['following', '/following'], ['people', '/people'], ['unfiled', '/unfiled'], ['bring', '/bring'], ['trash', '/trash']];
+const MORE_SCREENS = [['needsAttention', '/needs-attention'], ['following', '/following'], ['people', '/people'], ['watches', '/watches'], ['unfiled', '/unfiled'], ['bring', '/bring'], ['trash', '/trash']];
 
 /** Brings a setting's row into view and focuses its control, once its group's screen is drawn (it may load first). @param {string} id */
 function focusWhenThere(id, tries = 40) {
