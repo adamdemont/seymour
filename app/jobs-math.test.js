@@ -26,6 +26,9 @@ test('matching: words, place (remote counts unless remote only), remote, posted 
   assert.deepEqual(ids({ q: 'cafe' }), ['2']);
   assert.deepEqual(ids({ where: 'austin' }), ['1', '2']);
   assert.deepEqual(ids({ where: 'austin', remote: true }), []);
+  assert.deepEqual(ids({ where: 'Texas', remote: true }), []);
+  assert.deepEqual(ids({ where: 'texas' }), ['1', '2']);
+  assert.deepEqual(ids({ where: 'new york' }), ['2', '3']);
   assert.deepEqual(ids({ remote: true }), ['2']);
   assert.deepEqual(ids({ days: 7 }), ['1', '3']);
   assert.deepEqual(ids({ board: 'a', q: 'design' }), ['3']);

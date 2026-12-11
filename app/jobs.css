@@ -3,7 +3,10 @@
 .fr-jobs__count { display: inline-block; min-width: 1.4em; margin-inline-start: 6px; padding: 0 5px; border-radius: 999px; background: var(--chip-count, rgba(127,127,127,.18)); font-size: .85em; text-align: center; }
 .fr-jobs__filters { display: grid; gap: 10px; }
 .fr-jobs__row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: end; }
-.fr-jobs__row .fr-field, .fr-jobs__form .fr-field { display: grid; gap: 4px; min-width: 0; }
+.fr-jobs__field { display: grid; gap: 4px; min-width: 0; }
+.fr-jobs__label { font-size: .875rem; font-weight: 600; color: var(--ink); }
+.fr-jobs__field .fr-input, .fr-jobs__field .fr-select { width: 100%; box-sizing: border-box; }
+.fr-jobs__field textarea.fr-input { border-radius: var(--radius-md); }
 .fr-jobs__remote { align-self: center; }
 .fr-jobs__list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
 .fr-jobs__job { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }

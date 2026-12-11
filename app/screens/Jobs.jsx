@@ -119,25 +119,25 @@ function Find({ boards, tracked }) {
       {managing && <Manage boards={boards} />}
       <form class="fr-setcard fr-jobs__filters" role="search" onSubmit={(e) => e.preventDefault()}>
         <div class="fr-jobs__row">
-          <label class="fr-field">
-            <span class="fr-field__label">{t('frame.jobs.q')}</span>
+          <label class="fr-jobs__field">
+            <span class="fr-jobs__label">{t('frame.jobs.q')}</span>
             <input class="fr-input" type="search" value={q} placeholder={t('frame.jobs.qPlaceholder')} onInput={(e) => { setQ(val(e)); setShown(50); }} />
           </label>
-          <label class="fr-field">
-            <span class="fr-field__label">{t('frame.jobs.where')}</span>
+          <label class="fr-jobs__field">
+            <span class="fr-jobs__label">{t('frame.jobs.where')}</span>
             <input class="fr-input" type="search" value={where} placeholder={t('frame.jobs.wherePlaceholder')} onInput={(e) => { setWhere(val(e)); setShown(50); }} />
           </label>
         </div>
         <div class="fr-jobs__row">
-          <label class="fr-field">
-            <span class="fr-field__label">{t('frame.jobs.posted')}</span>
+          <label class="fr-jobs__field">
+            <span class="fr-jobs__label">{t('frame.jobs.posted')}</span>
             <select class="fr-select" value={String(days)} onChange={(e) => setDays(Number(val(e)))}>
               {[0, 1, 7, 30].map((d) => <option key={d} value={String(d)}>{t(`frame.jobs.posted.${d}`)}</option>)}
             </select>
           </label>
           {boards.length > 1 && (
-            <label class="fr-field">
-              <span class="fr-field__label">{t('frame.jobs.company')}</span>
+            <label class="fr-jobs__field">
+              <span class="fr-jobs__label">{t('frame.jobs.company')}</span>
               <select class="fr-select" value={board} onChange={(e) => setBoard(val(e))}>
                 <option value="">{t('frame.jobs.allCompanies')}</option>
                 {boards.map((b) => <option key={b.key} value={b.key}>{b.company}</option>)}
@@ -355,7 +355,7 @@ function TrackedCard({ j, open }) {
           </p>
           {j.nextStep || j.nextAt ? <p class={`fr-jobs__nextline ${late ? 'is-late' : ''}`}>{t('frame.jobs.nextLine', { step: j.nextStep || t('frame.jobs.nextStep'), day: dayOf(j.nextAt) || '—' })}</p> : null}
         </div>
-        <label class="fr-field fr-jobs__stage">
+        <label class="fr-jobs__stage">
           <span class="sy-visually-hidden">{t('frame.jobs.stageLabel', { title: j.title })}</span>
           <select class="fr-select" value={j.stage} onChange={(e) => move(val(e))}>
             {STAGES.map((s) => <option key={s} value={s}>{t(`frame.jobs.stage.${s}`)}</option>)}
@@ -370,14 +370,14 @@ function TrackedCard({ j, open }) {
           say(t('frame.jobs.savedNotes'));
         }}>
           <div class="fr-jobs__row">
-            <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.nextStep')}</span>
+            <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.nextStep')}</span>
               <input class="fr-input" value={step} maxLength={300} placeholder={t('frame.jobs.nextPlaceholder')} onInput={(e) => setStep(val(e))} /></label>
-            <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.nextOn')}</span>
+            <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.nextOn')}</span>
               <input class="fr-input" type="date" value={stepDay} onInput={(e) => setStepDay(val(e))} /></label>
           </div>
-          <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.contact')}</span>
+          <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.contact')}</span>
             <input class="fr-input" value={contact} maxLength={300} placeholder={t('frame.jobs.contactPlaceholder')} onInput={(e) => setContact(val(e))} /></label>
-          <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.notes')}</span>
+          <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.notes')}</span>
             <textarea class="fr-input" rows={3} value={notes} onInput={(e) => setNotes(/** @type {HTMLTextAreaElement} */ (e.currentTarget).value)} /></label>
           <div class="fr-toolbar">
             <button type="submit" class="fr-btn fr-btn--primary">{t('frame.jobs.save')}</button>
@@ -421,21 +421,21 @@ function AddJob({ was, onDone }) {
     <form class={was ? 'fr-jobs__form' : 'fr-setcard fr-jobs__form'} onSubmit={save} aria-labelledby={id}>
       <h2 class="fr-setcard__title" id={id}>{t(was ? 'frame.jobs.editTitle' : 'frame.jobs.addTitle')}</h2>
       <div class="fr-jobs__row">
-        <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.title')}</span>
+        <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.title')}</span>
           <input class="fr-input" value={f.title} maxLength={200} required autoFocus={!was} onInput={set('title')} /></label>
-        <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.company')}</span>
+        <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.company')}</span>
           <input class="fr-input" value={f.company} maxLength={120} onInput={set('company')} /></label>
       </div>
       <div class="fr-jobs__row">
-        <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.location')}</span>
+        <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.location')}</span>
           <input class="fr-input" value={f.location} maxLength={200} onInput={set('location')} /></label>
-        <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.pay')}</span>
+        <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.pay')}</span>
           <input class="fr-input" value={f.pay} maxLength={120} onInput={set('pay')} /></label>
       </div>
-      <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.url')}</span>
+      <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.url')}</span>
         <input class="fr-input" type="url" inputMode="url" value={f.url} maxLength={2000} placeholder="https://" onInput={set('url')} /></label>
       {!was && (
-        <label class="fr-field"><span class="fr-field__label">{t('frame.jobs.f.stage')}</span>
+        <label class="fr-jobs__field"><span class="fr-jobs__label">{t('frame.jobs.f.stage')}</span>
           <select class="fr-select" value={f.stage} onChange={set('stage')}>{STAGES.map((s) => <option key={s} value={s}>{t(`frame.jobs.stage.${s}`)}</option>)}</select></label>
       )}
       <div class="fr-toolbar">

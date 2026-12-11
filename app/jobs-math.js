@@ -36,6 +36,16 @@ export const nameOf = (/** @type {string} */ org) => org.split(/[-_.]+/).filter(
 
 /** @typedef {{ id: string, title: string, where: string | null, kind: string | null, team: string | null, pay: string | null, type: string | null, posted: number | null, url: string | null, company?: string, board?: string }} Job */
 
+/** US states by name, so "florida" finds "Fort Myers, FL". */
+const STATES = Object.fromEntries('alabama al alaska ak arizona az arkansas ar california ca colorado co connecticut ct delaware de florida fl georgia ga hawaii hi idaho id illinois il indiana in iowa ia kansas ks kentucky ky louisiana la maine me maryland md massachusetts ma michigan mi minnesota mn mississippi ms missouri mo montana mt nebraska ne nevada nv new_hampshire nh new_jersey nj new_mexico nm new_york ny north_carolina nc north_dakota nd ohio oh oklahoma ok oregon or pennsylvania pa rhode_island ri south_carolina sc south_dakota sd tennessee tn texas tx utah ut vermont vt virginia va washington wa west_virginia wv wisconsin wi wyoming wy'
+  .split(' ').reduce((/** @type {string[][]} */ a, w, i, all) => (i % 2 ? a : [...a, [w.replace('_', ' '), all[i + 1]]]), []));
+/** Whether a place holds the words: each word, or a state's name as its two letters. @param {string} place @param {string} words */
+function placeHas(place, words) {
+  const state = STATES[words.trim()];
+  if (state && new RegExp(`(^|[^a-z])${state}([^a-z]|$)`).test(place)) return true;
+  return words.split(/[,\s]+/).filter(Boolean).every((w) => place.includes(w));
+}
+
 const fold = (/** @type {string | null | undefined} */ s) => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
 /**
@@ -46,7 +56,7 @@ const fold = (/** @type {string | null | undefined} */ s) => String(s ?? '').toL
  */
 export function matching(jobs, f) {
   const words = fold(f.q).split(/\s+/).filter(Boolean);
-  const where = fold(f.where).split(/[,\s]+/).filter(Boolean);
+  const where = fold(f.where).trim();
   const after = f.days ? (f.now ?? Date.now()) - f.days * 86_400_000 : 0;
   return jobs.filter((j) => {
     if (f.board && j.board !== f.board) return false;
@@ -54,9 +64,8 @@ export function matching(jobs, f) {
     if (after && (j.posted ?? 0) < after) return false;
     const about = fold(`${j.title} ${j.team ?? ''} ${j.company ?? ''} ${j.type ?? ''}`);
     if (!words.every((w) => about.includes(w))) return false;
-    if (where.length) {
-      const place = fold(j.where);
-      if (!where.every((w) => place.includes(w)) && !(j.kind === 'remote' && !f.remote)) return false;
+    if (where) {
+      if (!placeHas(fold(j.where), where) && !(j.kind === 'remote' && !f.remote)) return false;
     }
     return true;
   });
