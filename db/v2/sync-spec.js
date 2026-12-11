@@ -214,6 +214,20 @@ export const SPEC = {
     fixed: ['Kind', 'CreatedAt'],
     groups: { name: g('Name'), target: g('Target'), paused: g('PausedAt'), seen: g('Seen', 'Hits', 'CheckedAt'), position: g('Position') },
   },
+  // Jobs (December 11): which board is fixed; a job's stage, when and its history together.
+  JobBoards: {
+    key: 'Key',
+    fixed: ['Ats', 'Org', 'CreatedAt'],
+    groups: { company: g('Company'), position: g('Position') },
+  },
+  JobApplications: {
+    key: 'Key',
+    fixed: ['BoardJob', 'CreatedAt'],
+    groups: {
+      job: g('Title', 'Company', 'Location', 'Url', 'Pay'), stage: g('Stage', 'StageAt', 'AppliedAt', 'History'),
+      next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
+    },
+  },
   Projects: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -384,5 +398,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'JobBoards', 'JobApplications', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

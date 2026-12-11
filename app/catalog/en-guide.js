@@ -34,6 +34,8 @@ export default {
   'frame.guide.choose.tips': 'Show tips as I go',
   'frame.guide.choose.tipsHelp': 'A short tip the first time you open each screen.',
   'frame.guide.choose.weather': 'Show the weather for my places',
+  'frame.guide.choose.jobs': 'Help me find and track jobs',
+  'frame.guide.choose.jobsHelp': 'Adds Jobs to the menu: open jobs at companies you follow, and a tracker for where each application stands. Turn it off any time in Settings, Sections.',
   'frame.guide.choose.weatherHelp': 'Adds Weather to the menu: forecasts for home, work or anywhere you pick, with US weather warnings. Turn it off any time in Settings, Sections.',
   'frame.guide.choose.usage': 'Send usage counts to help improve Seymour',
   'frame.guide.choose.usageHelp': 'Off unless you turn it on. Once a day: which parts of Seymour you opened, never what’s in them, with no name or device number.',

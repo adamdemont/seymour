@@ -22,6 +22,7 @@ export const PARTS = /** @type {const} */ ({
   habit: 'frame.habit.',
   weather: 'frame.wx.',
   watches: 'frame.watches.',
+  jobs: 'frame.jobs.',
   expire: 'frame.expire.',
   brief: 'frame.brief.',
   rows: 'frame.rows.',

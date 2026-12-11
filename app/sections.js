@@ -1,5 +1,5 @@
 // The sections (docs/screens.md, At a glance), in the panel's default order: the fixed
-// ones (Weather, added December 11, is one you turn on), the six content sections you can drag into your own order, Settings.
+// ones (Weather and Jobs, added December 11, are ones you turn on), the six content sections you can drag into your own order, Settings.
 // Words are in the catalog under frame.section.<id>; `key` is the g-then-letter shortcut.
 
 /** @typedef {{ id: string, key: string, content?: boolean, v2?: string }} Section */
@@ -13,6 +13,7 @@ export const SECTIONS = [
   { id: 'tasks', key: 't' },
   { id: 'journal', key: 'l' },
   { id: 'weather', key: 'w' },
+  { id: 'jobs', key: 'b' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -46,13 +47,13 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', ...CONTENT];
 
 /**
  * Sections that start off and are turned on (Weather, December 11: new sections never just
  * appear for people already using Seymour). The synced sections.on list holds the ones turned on.
  */
-export const OPT_IN = ['weather'];
+export const OPT_IN = ['weather', 'jobs'];
 
 /** The ids in `ids` that are on, given the synced lists of those switched off and of those turned on. @param {string[]} ids @param {unknown} off @param {unknown} [on] */
 export function onOnly(ids, off, on = []) {
@@ -68,6 +69,7 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'projects' || screen === 'project') return 'projects';
   if (screen.startsWith('journal')) return 'journal';
   if (screen === 'weather') return 'weather';
+  if (screen === 'jobs') return 'jobs';
   if (['watch', 'show', 'title', 'tmdb', 'tmdbPerson'].includes(screen)) return 'videos';
   return null;
 }

@@ -5,6 +5,7 @@ import { ajay, ajayRoute } from './ajay.js';
 import { marginaliaSearch, marginaliaReady } from './marginalia.js';
 import { placesSearch, placesLocate, placesFind } from './places.js';
 import { weatherForecast, weatherAlerts } from './weather.js';
+import { jobsBoard } from './jobs.js';
 import { tmdb, tmdbReady, tmdbRoute } from './tmdb.js';
 import { pausedServices } from './paused.js';
 import { sendFeedback, countUsage, feedbackReady, usageReady } from './feedback.js';
@@ -95,6 +96,8 @@ function publicConfig(env) {
     places: { ready: true },
     // MET Norway's forecasts need no key either (7.2.8).
     weather: { ready: true },
+    // Company job boards (Greenhouse, Lever, Ashby) need no key either (Jobs, December 11).
+    jobs: { ready: true },
     youtube: { ready: youtubeReady(env) },
     tmdb: { ready: tmdbReady(env) },
     // Services paused for everyone (0.11.3): those the owner named in PAUSED_SERVICES, and
@@ -309,6 +312,14 @@ async function api(request, env, ctx, url) {
       if (paused) return paused;
       if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'places'))) return slowDown();
       return placesFind(request, env, ctx, url);
+    }
+    // A company's open jobs, for the Jobs section (December 11): the board it publishes, an hour at a time.
+    if (url.pathname === '/api/svc/jobs/board') {
+      if (request.method !== 'GET') return fail(405, 'invalid_request', 'Use GET.');
+      const paused = pausedAnswer(env, 'jobs', false);
+      if (paused) return paused;
+      if (!(await withinLimits(request, env)) || !(await serviceAllowed(request, env, 'jobs'))) return slowDown();
+      return jobsBoard(request, env, ctx, url);
     }
     // US warnings for the Weather section (December 11): the National Weather Service; the same allowance as forecasts.
     if (url.pathname === '/api/svc/weather/alerts') {

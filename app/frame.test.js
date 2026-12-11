@@ -452,6 +452,19 @@ function serveDist() {
       res.end(JSON.stringify({ credit: 'US National Weather Service', alerts: [{ id: 'a1', event: 'Coastal Flood Advisory', severity: 'Moderate', urgency: 'Expected', headline: 'Coastal Flood Advisory until 4 AM', description: 'Up to one foot of water.', instruction: 'Move valuables to higher ground.', area: 'Coastal Lee', sender: 'NWS Tampa Bay', onset: Date.now() - 3600_000, ends: Date.now() + 36_000_000 }] }));
       return;
     }
+    // Jobs (December 11): Acme's Greenhouse board, three open jobs; no board called nobody.
+    if (url.pathname === '/api/svc/jobs/board') {
+      const org = url.searchParams.get('org');
+      if (org !== 'acme') { res.writeHead(404, { 'content-type': 'application/json' }); res.end('{"error":"not_found"}'); return; }
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      const now = Date.now();
+      res.end(JSON.stringify({ company: 'Acme Rockets', credit: 'Greenhouse', jobs: [
+        { id: '3', title: 'Product Designer', where: 'New York, NY', kind: 'hybrid', team: 'Design', pay: null, type: null, posted: now - 3600_000, url: 'https://example.com/jobs/3' },
+        { id: '2', title: 'Senior Engineer', where: 'Remote - US', kind: 'remote', team: 'Platform', pay: '$150K – $180K', type: 'Full-time', posted: now - 2 * 86_400_000, url: 'https://example.com/jobs/2' },
+        { id: '1', title: 'Support Engineer', where: 'Austin, TX', kind: null, team: 'Support', pay: null, type: null, posted: now - 40 * 86_400_000, url: 'https://example.com/jobs/1' },
+      ] }));
+      return;
+    }
     if (url.pathname === '/api/svc/places/search') {
       const here = `http://${req.headers.host}`;
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -3353,6 +3366,81 @@ test('Weather (December 11): off until turned on; a place found by name goes int
   await page.waitForSelector('.fr-wx__places', { state: 'detached' });
   assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('places.list'))).length, 1);
   assert.deepEqual(errors, []);
+});
+
+test('Jobs (December 11): off until turned on; follow a company by its board link, search its jobs, track one and move it along with a next step; add one by hand; export; stop following', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/jobs');
+  await page.waitForSelector('.fr-empty:has-text("Jobs is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="jobs"]');
+  await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
+  // Links that aren't a board, and a board that isn't there, say so.
+  await page.fill('#jobs-link', 'https://example.com/careers');
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
+  await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever or Ashby jobs page")');
+  await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/nobody');
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
+  await page.waitForSelector('.fr-wx__note:has-text("doesn’t exist")');
+  await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/acme/jobs/2');
+  await page.getByRole('button', { name: 'Follow', exact: true }).click();
+  await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer")');
+  const boards = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.boards'));
+  assert.deepEqual(boards.map((/** @type {any} */ b) => [b.company, b.ats, b.org]), [['Acme Rockets', 'greenhouse', 'acme']]);
+  assert.equal(await page.locator('.fr-jobs__list > li').count(), 3);
+  // Search: words, a place (remote jobs count), remote only, posted within.
+  await page.getByLabel('Job title or words').fill('engineer');
+  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
+  await page.getByLabel('Where').fill('austin');
+  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
+  await page.getByLabel('Remote only').check();
+  await page.waitForSelector('.fr-hint:has-text("0 of 3 open jobs")');
+  await page.getByLabel('Where').fill('');
+  await page.waitForSelector('.fr-hint:has-text("1 of 3 open jobs")');
+  await page.getByLabel('Remote only').uncheck();
+  await page.getByLabel('Job title or words').fill('');
+  await page.getByLabel('Posted').selectOption('7');
+  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
+  assert.equal(await page.locator('.fr-jobs__title a[target="_blank"]').first().getAttribute('rel'), 'noopener noreferrer');
+  // Track one: it shows its stage there, and in My applications.
+  await page.getByRole('button', { name: 'Track Senior Engineer' }).click();
+  await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer") a.fr-chip:has-text("Saved")');
+  await page.locator('.fr-chips a', { hasText: 'My applications' }).click();
+  await page.waitForSelector('.fr-jobs__mine:has-text("Senior Engineer")');
+  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Applied');
+  await page.waitForSelector('.fr-jobs__mine .fr-setrow__help:has-text("applied")');
+  await page.getByLabel('Where “Senior Engineer” stands').selectOption('Interviewing');
+  await page.locator('.fr-jobs__mine summary').click();
+  await page.locator('.fr-jobs__mine').getByLabel('Next step', { exact: true }).fill('Phone screen');
+  await page.locator('.fr-jobs__mine').getByLabel('On', { exact: true }).fill('2030-01-05');
+  await page.locator('.fr-jobs__mine').getByLabel('Notes').fill('Ask about the team');
+  await page.locator('.fr-jobs__mine').getByRole('button', { name: 'Save', exact: true }).click();
+  await page.waitForSelector('.fr-jobs__next:has-text("Phone screen")');
+  await page.waitForSelector('.fr-jobs__history li:has-text("Interviewing")');
+  let [job] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'));
+  assert.equal(job.stage, 'Interviewing');
+  assert.ok(job.appliedAt, 'the day you applied is kept');
+  assert.deepEqual(JSON.parse(job.history).map((/** @type {any} */ h) => h.stage), ['Saved', 'Applied', 'Interviewing']);
+  assert.equal(job.notes, 'Ask about the team');
+  assert.equal(job.boardJob, 'greenhouse:acme:2');
+  // Add one found elsewhere, already applied.
+  await page.getByRole('button', { name: 'Add a job' }).click();
+  await page.getByLabel('Job title').fill('Data Analyst');
+  await page.getByLabel('Company', { exact: true }).fill('Harbor Health');
+  await page.getByLabel('Where it stands').selectOption('Applied');
+  await page.getByRole('button', { name: 'Add job' }).click();
+  await page.waitForSelector('.fr-jobs__mine:has-text("Data Analyst")');
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
+  // Export.
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export as spreadsheet (CSV)' }).click()]);
+  assert.match(file.suggestedFilename(), /^seymour-jobs-\d{4}-\d{2}-\d{2}\.csv$/);
+  // Stop following: tracked jobs stay.
+  await page.locator('.fr-chips a', { hasText: 'Find jobs' }).click();
+  await page.getByRole('button', { name: 'Companies' }).click();
+  await page.getByRole('button', { name: 'Stop following' }).click();
+  await page.getByRole('button', { name: /^Stop following Acme Rockets/ }).click();
+  await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
+  assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
+  assert.deepEqual(errors.filter((e) => !/^Failed to load resource.*404/.test(e)), [], 'only the board that isn’t there');
 });
 
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {

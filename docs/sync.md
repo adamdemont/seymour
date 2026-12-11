@@ -420,9 +420,9 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
     `ItemRatings` and `ItemViewings`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
     `TaskFavorites`, `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
-    `ProjectGoals`, `ProjectTrips`.
+    `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
-  - **Settings:** `Settings`, `Places` and `Watches` (DeviceSettings never sync anyway).
+  - **Settings:** `Settings`, `Places`, `Watches` and `JobBoards` (DeviceSettings never sync anyway).
   Sources, items, categories, tags, people, moments and the notes about changes made on two
   devices always sync: everything else hangs off them.
 - **Off means neither way, and nothing is lost.** A change this device makes to a kind
