@@ -280,6 +280,12 @@ sync, so it clears everywhere.
   `JobApplications.StageAt`, `JobApplications.AppliedAt`, `JobApplications.History`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
   (`JobApplications.Contact`) and notes (`JobApplications.Notes`).
+- `Products` holds the things you track prices for (added December 11): the page
+  (`Products.Url`), what it last said (`Products.Title`, `Products.Store`,
+  `Products.ImageUrl`, `Products.Price`, `Products.Currency`, `Products.InStock`), every
+  price it said (`Products.History`) and the lowest (`Products.Lowest`,
+  `Products.LowestAt`), the price to tell you under (`Products.Target`,
+  `Products.TargetToldAt`), and the last check (`Products.CheckedAt`, `Products.Problem`).
 
 ### Projects and Tasks
 
@@ -365,6 +371,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Places` | name; where (label, coordinates and country together); position |
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
+| `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |

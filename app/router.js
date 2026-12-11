@@ -42,6 +42,7 @@ const PATTERNS = [
   ['/weather/:id', 'weather'],
   ['/jobs', 'jobs'],
   ['/jobs/:id', 'jobs'],
+  ['/products', 'products'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

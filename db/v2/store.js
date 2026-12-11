@@ -293,6 +293,41 @@ export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */
 export const removeJobApplication = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobApplications', k: key }]);
 
 /**
+ * Products (December 11; docs/modules/products.md): a page whose price you track, and what
+ * each check found. Removing one deletes it.
+ * @param {{ url: string, title: string, store?: string | null, image?: string | null, price: number, currency?: string | null, inStock?: boolean | null, target?: number | null, now: number }} p
+ */
+export function addProduct(p) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Products', k: key, v: {
+    Url: p.url, Title: cut(p.title, 300) ?? p.url, Store: cut(p.store, 120), ImageUrl: cut(p.image, 2000), Price: p.price, Currency: cut(p.currency, 3),
+    InStock: p.inStock == null ? null : p.inStock ? 1 : 0, Lowest: p.price, LowestAt: p.now, History: JSON.stringify([{ at: p.now, price: p.price }]),
+    Target: p.target ?? null, CheckedAt: p.now, Position: p.now, CreatedAt: p.now,
+  } }]) };
+}
+/**
+ * What a check found: the price added to the history when it changed (or a day passed),
+ * the lowest kept; or why there was no price.
+ * @param {string} key
+ * @param {{ price: number | null, lowest: number | null, lowestAt: number | null, history: { at: number, price: number }[] }} was
+ * @param {{ price: number, currency?: string | null, inStock?: boolean | null, title?: string | null, image?: string | null } | { problem: string }} found
+ * @param {number} now
+ */
+export function productChecked(key, was, found, now) {
+  if ('problem' in found) return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { CheckedAt: now, Problem: found.problem.slice(0, 60) } }]);
+  const last = was.history[was.history.length - 1];
+  const history = last && last.price === found.price && now - last.at < 86_400_000 ? was.history : [...was.history, { at: now, price: found.price }].slice(-200);
+  const lower = was.lowest == null || found.price < was.lowest;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: {
+    Price: found.price, Currency: cut(found.currency, 3), InStock: found.inStock == null ? null : found.inStock ? 1 : 0,
+    Lowest: lower ? found.price : was.lowest, LowestAt: lower ? now : was.lowestAt, History: JSON.stringify(history), CheckedAt: now, Problem: null,
+  } }]);
+}
+export const productTarget = (/** @type {string} */ key, /** @type {number | null} */ target) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { Target: target, TargetToldAt: null } }]);
+export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);
+export const removeProduct = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Products', k: key }]);
+
+/**
  * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
  * said, with no show.
  * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,

@@ -31,6 +31,7 @@ export default {
   'frame.help.about.tasks': 'Everything you mean to do. Quick add at the top reads a day, a time, !priority, #tag, ~estimate, @project and repeats from one line.',
   'frame.help.about.task': 'One task: when it’s due, how it repeats, its reminders, project, tags, notes and steps, and what it came from.',
   'frame.help.about.watches': 'What Seymour is watching for you: new titles with words you pick, and weather warnings for your places. Each tells you once, while Seymour is open.',
+  'frame.help.about.products': 'Prices of things you might buy: the price now, the lowest it’s been and a chart, checked four times a day, with a note when it reaches your price.',
   'frame.help.about.jobs': 'Open jobs at the companies you follow, searched by words, place and remote, and My applications: where each job you’re going for stands, with next steps and notes.',
   'frame.help.about.weather': 'The forecast for each of your places: now, the next 24 hours and nine days, with US weather warnings first. Add, rename or reorder places with Manage places.',
   'frame.help.about.journal': 'What you’ve written, day by day, with On this day from earlier years. Switch to Calendar or Table, or search inside the journal.',

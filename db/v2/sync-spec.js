@@ -228,6 +228,15 @@ export const SPEC = {
       next: g('NextStep', 'NextAt'), contact: g('Contact'), notes: g('Notes'),
     },
   },
+  // Products (December 11): the page is fixed; what a check found travels together.
+  Products: {
+    key: 'Key',
+    fixed: ['Url', 'CreatedAt'],
+    groups: {
+      about: g('Title', 'Store', 'ImageUrl'), price: g('Price', 'Currency', 'InStock', 'Lowest', 'LowestAt', 'History', 'CheckedAt', 'Problem'),
+      target: g('Target', 'TargetToldAt'), position: g('Position'),
+    },
+  },
   Projects: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -398,5 +407,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'JobBoards', 'JobApplications', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'JobBoards', 'JobApplications', 'Products', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

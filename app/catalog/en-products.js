@@ -1,0 +1,42 @@
+// Seymour's words, English (US): one part of the catalog, loaded with the screens that
+// show it rather than in the first download (app/words.js). Products (December 11;
+// app/screens/Products.jsx, app/products.js).
+
+/** @type {Record<string, import('../../core/catalog.js').Entry>} */
+export default {
+  'frame.products.sub': 'Prices of things you might buy, checked four times a day while Seymour is open.',
+  'frame.products.add': 'Add a product',
+  'frame.products.addTitle': 'Track a product’s price',
+  'frame.products.addHelp': 'Paste a link to the product’s page at any store. Seymour reads the price the store publishes for search engines. Amazon doesn’t allow that, so it can’t be tracked.',
+  'frame.products.linkLabel': 'Product page link',
+  'frame.products.addGo': 'Track price',
+  'frame.products.reading': 'Reading the page…',
+  'frame.products.cancel': 'Cancel',
+  'frame.products.added': 'Tracking {title}: {price} now.',
+  'frame.products.empty.title': 'Track a price',
+  'frame.products.empty.text': 'Paste a product’s link and Seymour keeps an eye on its price: the lowest it’s been, a chart of every price, and a note when it drops to the price you want.',
+  'frame.products.problem.refused': 'Amazon doesn’t allow its prices to be read by apps, so Seymour can’t track it. Try the same product at another store.',
+  'frame.products.problem.unreachable': 'Seymour couldn’t open that page. Some big stores block apps from reading their pages. Check the link, or try the same product at another store.',
+  'frame.products.problem.no-price': 'That page doesn’t publish its price in a way Seymour can read. Try the product’s own page at the store, not a search or list.',
+  'frame.products.allowText': 'Allow notifications on this device to be told when a price drops to your target.',
+  'frame.products.allow': 'Allow notifications',
+  'frame.products.how': 'Prices are read from each store’s own page. Seymour never uses affiliate links and shows no ads.',
+  'frame.products.inStock': 'In stock',
+  'frame.products.outOfStock': 'Out of stock',
+  'frame.products.down': 'Down {n}%',
+  'frame.products.up': 'Up {n}%',
+  'frame.products.underTarget': 'At or under your price',
+  'frame.products.lowest': 'Lowest {price}, {day}',
+  'frame.products.checked': 'checked {day}',
+  'frame.products.chart': '{n} prices, from {low} to {high}',
+  'frame.products.target': 'Tell me when it’s at or under',
+  'frame.products.save': 'Save',
+  'frame.products.targetSet': 'Seymour will tell you when it’s {price} or less.',
+  'frame.products.targetOff': 'No target price.',
+  'frame.products.checkNow': 'Check now',
+  'frame.products.checkedNow': 'Checked: {price}.',
+  'frame.products.remove': 'Remove',
+  'frame.products.removeConfirm': 'Stop tracking {title}?',
+  'frame.products.removed': 'Stopped tracking {title}.',
+  'frame.products.notifyTitle': 'Price drop: {price}',
+};

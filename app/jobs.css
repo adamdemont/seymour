@@ -26,3 +26,13 @@
 .fr-jobs__mine--offer, .fr-jobs__mine--accepted { border-inline-start: 3px solid var(--accent-text); }
 .fr-jobs__mine--rejected, .fr-jobs__mine--withdrawn, .fr-jobs__mine--declined { opacity: .8; }
 @media (max-width: 599px) { .fr-jobs__job { flex-direction: column; } .fr-jobs__stage { align-self: stretch; } }
+/* Products (December 11; app/screens/Products.jsx). */
+.fr-products__img { flex: 0 0 auto; width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-md); background: #fff; }
+.fr-products__price { margin: 6px 0 2px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 1.15rem; }
+.fr-products__price .is-down { color: var(--accent-text); }
+.fr-products__price .is-up { color: var(--danger); }
+.fr-products__chart { flex: 0 0 auto; color: var(--accent-text); align-self: center; }
+.fr-products__target { margin-top: 10px; align-items: end; }
+.fr-products__target .fr-jobs__field { flex: 0 1 220px; }
+.fr-products__item.is-under { border-inline-start: 3px solid var(--accent-text); }
+@media (max-width: 599px) { .fr-products__chart { align-self: flex-start; } }

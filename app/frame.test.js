@@ -33,7 +33,7 @@ const notIn = (engine, why) => (ENGINE === engine ? `${why} (Playwright's ${engi
 const AXE = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 
 // Feeds and a page the tests publish on the same origin, so the fetch worker reads them directly.
-const site = { watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
+const site = { productPrice: 49.99, watchV: 0, linksV: 0, items: 3, showMore: 0, broken: false, calendarMoved: false, forumMore: 0, upsMore: 0, boardMore: 0, tmdbDown: false, tmdbAsked: 0, swBump: 0 };
 /** Follows a forum from Forums' Add, every board. @param {any} page @param {string} address */
 async function followForumFromAdd(page, address) {
   await page.locator('.fr-head button', { hasText: 'Add' }).click();
@@ -476,6 +476,17 @@ function serveDist() {
         : q.includes('coliseum') ? [{ name: 'Harbor Coliseum', url: `${here}/__venue`, kind: 'stadium', where: 'Harbor City' }]
         : q.includes('arena') ? [{ name: 'Harbor Arena', url: `${here}/__arena`, kind: 'arena', where: 'Harbor City' }]
         : q.includes('hall') ? [{ name: 'Harbor Hall', url: `${here}/__hall`, kind: 'theatre', where: 'Harbor City' }] : [] }));
+      return;
+    }
+    // Products (December 11): a store's product page publishing its price; one that doesn't.
+    if (url.pathname === '/__product') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(`<!doctype html><html><head><title>Kettle</title><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: 'Copper Kettle', offers: { '@type': 'Offer', price: String(site.productPrice ?? 49.99), priceCurrency: 'USD', availability: 'https://schema.org/InStock' } })}</script></head><body><h1>Copper Kettle</h1></body></html>`);
+      return;
+    }
+    if (url.pathname === '/__noprice') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end('<!doctype html><html><head><title>Kettles</title></head><body><h1>All kettles</h1></body></html>');
       return;
     }
     if (url.pathname === '/__library') {
@@ -3441,6 +3452,44 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
   await page.waitForSelector('.fr-empty:has-text("Follow a company to see its open jobs")');
   assert.equal((await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.tracked'))).length, 2);
   assert.deepEqual(errors.filter((e) => !/^Failed to load resource.*404/.test(e)), [], 'only the board that isn’t there');
+});
+
+test('Products (December 11): off until turned on; Amazon refused, a page without a price says so; a product tracked with its price, a target set, and a drop under it found by Check now', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/products');
+  await page.waitForSelector('.fr-empty:has-text("Products is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-panel a[data-section="products"]');
+  await page.waitForSelector('.fr-empty:has-text("Track a price")');
+  const origin = new URL(page.url()).origin;
+  await page.fill('#products-link', 'https://www.amazon.com/dp/B000TEST');
+  await page.getByRole('button', { name: 'Track price' }).click();
+  await page.waitForSelector('.fr-wx__note:has-text("Amazon doesn’t allow")');
+  await page.fill('#products-link', `${origin}/__noprice`);
+  await page.getByRole('button', { name: 'Track price' }).click();
+  await page.waitForSelector('.fr-wx__note:has-text("doesn’t publish its price")');
+  site.productPrice = 49.99;
+  await page.fill('#products-link', `${origin}/__product`);
+  await page.getByRole('button', { name: 'Track price' }).click();
+  await page.waitForSelector('.fr-products__item:has-text("Copper Kettle")');
+  await page.waitForSelector('.fr-products__price:has-text("$49.99")');
+  await page.waitForSelector('.fr-products__item:has-text("In stock")');
+  assert.equal(await page.locator('.fr-products__item a[target="_blank"]').getAttribute('rel'), 'noopener noreferrer');
+  await page.getByLabel('Tell me when it’s at or under').fill('45');
+  await page.locator('.fr-products__target').getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('.fr-toast:has-text("$45.00 or less")');
+  site.productPrice = 44;
+  await page.getByRole('button', { name: 'Check now' }).click();
+  await page.waitForSelector('.fr-products__price:has-text("$44.00")');
+  await page.waitForSelector('.fr-products__price:has-text("At or under your price")');
+  await page.waitForSelector('.fr-products__price:has-text("Down 12%")');
+  const [p] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('products.list'));
+  assert.deepEqual([p.price, p.lowest, p.target, JSON.parse(p.history).map((/** @type {any} */ h) => h.price)], [44, 44, 45, [49.99, 44]]);
+  assert.ok(p.toldAt, 'told once');
+  assert.equal(await page.locator('.fr-products__chart').count(), 1);
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop tracking Copper Kettle?' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Track a price")');
+  assert.deepEqual(errors, []);
 });
 
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {

@@ -4,6 +4,15 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Products (December 11, 2026)
+
+- **Products**, a new section you turn on in Getting started or Settings, Sections: paste
+  a product page's link from any store (not Amazon, which doesn't allow it) and Seymour
+  reads its price, picture and stock, then checks four times a day while it's open. See
+  the price now, up or down since you added it, the lowest seen and a chart of every price.
+  Set "Tell me when it's at or under" a price to be told once when it gets there. No
+  affiliate links, no ads. See [Products](../app/public/help/products.html).
+
 ## Jobs (December 11, 2026)
 
 - **Jobs**, a new section you turn on in Getting started or Settings, Sections. **Find

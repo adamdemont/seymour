@@ -82,7 +82,11 @@ let timer = 0;
 /** Starts checking: now, then every five minutes while the page is open. */
 export function startWatches() {
   if (timer) return;
-  const run = () => { checkWatches().catch((e) => console.warn('Watches', e)); };
+  const run = () => {
+    checkWatches().catch((e) => console.warn('Watches', e));
+    // Products' prices (December 11), four times a day: only when Products is on.
+    if (isOn('products')) import('./products.js').then((m) => m.checkProducts()).catch((e) => console.warn('Products', e));
+  };
   run();
   timer = window.setInterval(run, EVERY);
 }
