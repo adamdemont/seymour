@@ -261,6 +261,11 @@ sync, so it clears everywhere.
   word folds (title, author and summary, ignoring case and accents, whole words unless
   you ask otherwise), so nothing is stored per item and a word you add or remove applies
   at once.
+- `Places` holds My places (added December 11): what you call one (`Places.Name`), where
+  the search found it (`Places.Label`), its coordinates to two decimals, about a kilometer
+  (`Places.Lat`, `Places.Lon`), and its country (`Places.Country`), which decides whether
+  Weather asks the US National Weather Service for warnings. Weather reads them now; Jobs
+  and Places will later. Removing one deletes it.
 
 ### Projects and Tasks
 
@@ -343,6 +348,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
 | `Moments` | text, anchor, color, trash |
+| `Places` | name; where (label, coordinates and country together); position |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |

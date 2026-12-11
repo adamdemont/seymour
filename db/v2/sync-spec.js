@@ -202,6 +202,12 @@ export const SPEC = {
     fixed: ['CreatedAt'],
     groups: { phrase: g('Phrase', 'WholeWord'), scope: g('Sections'), expiry: g('ExpiresAt'), trash: g('TrashedAt') },
   },
+  // My places (December 11): the name, where it is (moved together), and the order.
+  Places: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: { name: g('Name'), where: g('Label', 'Lat', 'Lon', 'Country'), position: g('Position') },
+  },
   Projects: {
     key: 'Key',
     fixed: ['CreatedAt'],
@@ -372,5 +378,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

@@ -672,6 +672,23 @@ CREATE TABLE IF NOT EXISTS MutedWords (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- My places (December 11; docs/modules/weather.md): somewhere you care about, found by a
+-- city, town or ZIP search or "Use my location", for Weather and, later, Jobs and Places.
+-- Coordinates are kept to two decimals (about a kilometer), never closer. Removing one
+-- deletes it. Which is first is the weather.place setting.
+CREATE TABLE IF NOT EXISTS Places (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,              -- what you call it: Home, Work, Mom's
+  Label TEXT,                      -- where it is, as the search found it: "Fort Myers, Florida, US"
+  Lat REAL NOT NULL CHECK (Lat BETWEEN -90 AND 90),
+  Lon REAL NOT NULL CHECK (Lon BETWEEN -180 AND 180),
+  Country TEXT,                    -- two letters, upper case, when known: US gets the National Weather Service's warnings
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

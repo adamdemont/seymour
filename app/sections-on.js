@@ -6,19 +6,19 @@
 import { t } from '@core/catalog.js';
 import { pref, setPref } from './prefs.js';
 import { say } from './toast.jsx';
-import { FIXED, TAB_BAR, contentOrder, onOnly } from './sections.js';
+import { FIXED, TAB_BAR, OPT_IN, contentOrder, onOnly } from './sections.js';
 
 /** Whether a section is on. @param {string} id */
-export const isOn = (id) => onOnly([id], pref('sections.off')).length === 1;
+export const isOn = (id) => onOnly([id], pref('sections.off'), pref('sections.on')).length === 1;
 
 /** The content sections that are on, in your order. */
-export const myContent = () => onOnly(contentOrder(pref('panel.sectionOrder')), pref('sections.off'));
+export const myContent = () => onOnly(contentOrder(pref('panel.sectionOrder')), pref('sections.off'), pref('sections.on'));
 
 /** Home to Journal, without those switched off. */
-export const myFixed = () => onOnly(FIXED, pref('sections.off'));
+export const myFixed = () => onOnly(FIXED, pref('sections.off'), pref('sections.on'));
 
 /** The phone's bottom bar, without a section switched off. */
-export const myTabBar = () => onOnly(TAB_BAR, pref('sections.off'));
+export const myTabBar = () => onOnly(TAB_BAR, pref('sections.off'), pref('sections.on'));
 
 /**
  * Switches a section off or on, everywhere, with Undo; switching off names first what else
@@ -26,9 +26,13 @@ export const myTabBar = () => onOnly(TAB_BAR, pref('sections.off'));
  * @param {string} id @param {boolean} [on]
  */
 export function switchOff(id, on = false) {
-  const was = /** @type {string[]} */ (pref('sections.off') ?? []);
-  const next = on ? was.filter((x) => x !== id) : [...new Set([...was, id])];
-  setPref('sections.off', next);
+  // A section that starts off (OPT_IN) is on while it's in sections.on; the rest while they're not in sections.off.
+  const list = OPT_IN.includes(id) ? 'sections.on' : 'sections.off';
+  const was = /** @type {string[]} */ (pref(list) ?? []);
+  const add = OPT_IN.includes(id) ? on : !on;
+  const next = add ? [...new Set([...was, id])] : was.filter((x) => x !== id);
+  setPref(list, next);
+  if (OPT_IN.includes(id) && !on) setPref('sections.off', (/** @type {string[]} */ (pref('sections.off') ?? [])).filter((x) => x !== id));
   const section = t(`frame.section.${id}`);
-  say(on ? t('frame.off.isOn', { section }) : `${t('frame.off.isOff', { section })} ${t(`frame.off.also.${id}`)}`, () => setPref('sections.off', was), t('frame.undo'));
+  say(on ? t('frame.off.isOn', { section }) : `${t('frame.off.isOff', { section })} ${t(`frame.off.also.${id}`)}`, () => setPref(list, was), t('frame.undo'));
 }

@@ -139,3 +139,68 @@ export async function placesSearch(request, env, ctx, url) {
   if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${PLACES.cacheSeconds}`)));
   return answer(body);
 }
+
+/**
+ * A place for My places (December 11): a city, town or ZIP code by name, with where it is
+ * to two decimals and its country; or, for "Use my location", the town at a point (sent
+ * to two decimals, about a kilometer). Five-digit numbers are US ZIP codes. Kept a month.
+ *
+ *   GET /api/svc/places/find?q=words  →  { results: [{ name, label, lat, lon, country }], credit }
+ *   GET /api/svc/places/find?lat=..&lon=..  →  the same, one result at most
+ */
+export function trimmedTowns(data) {
+  const out = [];
+  const seen = new Set();
+  for (const p of Array.isArray(data) ? data : data?.lat ? [data] : []) {
+    const lat = Number(p?.lat);
+    const lon = Number(p?.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const a = p.address ?? {};
+    const town = str(a.city ?? a.town ?? a.village ?? a.hamlet ?? a.municipality ?? a.suburb ?? a.county, 80);
+    const country = typeof a.country_code === 'string' && /^[a-z]{2}$/i.test(a.country_code) ? a.country_code.toUpperCase() : null;
+    const name = town ?? str(p.name, 80) ?? str(a.postcode, 20) ?? str(a.state, 80);
+    if (!name) continue;
+    const label = [name, str(a.state, 80), country === 'US' ? 'US' : str(a.country, 80)].filter(Boolean).join(', ');
+    const r = { name, label, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100, country };
+    const k = `${r.label}|${r.lat}|${r.lon}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(r);
+  }
+  return out.slice(0, 6);
+}
+
+export async function placesFind(request, env, ctx, url) {
+  const q = (url.searchParams.get('q') || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const rawLat = url.searchParams.get('lat');
+  const rawLon = url.searchParams.get('lon');
+  const lat = rawLat !== null && rawLat.trim() !== '' && Math.abs(Number(rawLat)) <= 90 ? Math.round(Number(rawLat) * 100) / 100 : null;
+  const lon = rawLon !== null && rawLon.trim() !== '' && Math.abs(Number(rawLon)) <= 180 ? Math.round(Number(rawLon) * 100) / 100 : null;
+  const near = !q && lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon);
+  if (!q && !near) return answer({ error: 'invalid_request', error_description: 'Send a city, town or ZIP code as q, or lat and lon.' }, 400);
+  const cache = typeof caches !== 'undefined' ? caches.default : null;
+  const key = new Request(`${url.origin}/api/svc/places/find?v=1&${near ? `lat=${lat}&lon=${lon}` : `q=${encodeURIComponent(q.toLowerCase())}`}`);
+  const kept = cache ? await cache.match(key) : null;
+  if (kept) return new Response(kept.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-seymour-cache': 'hit' } });
+  const zip = /^\d{5}$/.test(q);
+  const ask = near
+    ? `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&zoom=10&format=jsonv2&addressdetails=1`
+    : zip ? `${PLACES.api}?postalcode=${q}&countrycodes=us&format=jsonv2&addressdetails=1&limit=3`
+      : `${PLACES.api}?q=${encodeURIComponent(q)}&featureType=settlement&format=jsonv2&addressdetails=1&limit=8`;
+  let data;
+  try {
+    const r = await fetch(ask, {
+      headers: { 'user-agent': USER_AGENT, accept: 'application/json', 'accept-language': 'en', referer: 'https://seymourfeeds.com/' },
+      signal: AbortSignal.timeout(PLACES.timeoutMs),
+    });
+    if (!r.ok) { r.body?.cancel(); return answer({ error: 'unavailable', error_description: "OpenStreetMap's search didn't answer." }, 502); }
+    data = await r.json();
+  } catch { return answer({ error: 'unavailable', error_description: "OpenStreetMap's search didn't answer." }, 502); }
+  let results = trimmedTowns(data);
+  // A reverse look-up names the point; keep the point you're at, not the town's middle.
+  if (near) results = results.slice(0, 1).map((r) => ({ ...r, lat, lon }));
+  if (zip) results = results.map((r) => ({ ...r, label: `${q} · ${r.label}` }));
+  const body = { results, credit: OSM_CREDIT };
+  if (cache) ctx?.waitUntil?.(cache.put(key, answer(body, 200, `public, max-age=${30 * 86_400}`)));
+  return answer(body);
+}

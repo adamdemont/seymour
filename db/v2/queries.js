@@ -2571,6 +2571,15 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // My places (December 11): in your order.
+  'places.list': {
+    sql: `SELECT Key AS key, Name AS name, Label AS label, Lat AS lat, Lon AS lon, Country AS country, Position AS position
+      FROM Places ORDER BY Position, CreatedAt`,
+    tables: ['Places'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // ------------------------------------------------------------------ the Journal (R12)
   // Entries newest day first: searched (JournalSearch), by status, one day, a tag, or a span of days.
   'journal.list': {

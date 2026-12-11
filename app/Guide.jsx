@@ -18,6 +18,7 @@ import { installOffer, justInstalled } from './install-offer.js';
 import { stepDone, quietGuide } from './guide-watch.js';
 import { say } from './toast.jsx';
 import { Icon } from './Icon.jsx';
+import { isOn, switchOff } from './sections-on.js';
 
 export const STEPS = ['follow', 'read', 'install', 'safe', 'choose'];
 
@@ -141,7 +142,7 @@ function Install() {
     : <a class="fr-btn fr-btn--primary" href={installHelp()} target="_blank" rel="noopener">{t('frame.guide.install.how')}<Icon name="ext" /></a>;
 }
 
-/** Tips, and usage counts where they're taken: one switch each, then Done. @param {{ offered: boolean }} props */
+/** Tips, the Weather section (December 11), and usage counts where they're taken: one switch each, then Done. @param {{ offered: boolean }} props */
 function Choose({ offered }) {
   const sw = (/** @type {string} */ key, /** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ helpKey, /** @type {any} */ more = null) => (
     <div class="fr-setrow">
@@ -157,6 +158,14 @@ function Choose({ offered }) {
     <>
       <p class="fr-guide__text">{t('frame.guide.choose.text')}</p>
       {sw('help.tips', 'guide-tips', 'frame.guide.choose.tips', 'frame.guide.choose.tipsHelp')}
+      <div class="fr-setrow">
+        <div class="fr-setrow__text">
+          <label class="fr-setrow__label" for="guide-weather">{t('frame.guide.choose.weather')}</label>
+          <p class="fr-setrow__help" id="guide-weather-help">{t('frame.guide.choose.weatherHelp')}</p>
+        </div>
+        <input type="checkbox" role="switch" class="fr-switch" id="guide-weather" checked={isOn('weather')} aria-describedby="guide-weather-help"
+          onChange={(e) => switchOff('weather', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+      </div>
       {offered && sw('privacy.usageCounts', 'guide-usage', 'frame.guide.choose.usage', 'frame.guide.choose.usageHelp',
         <> <a href="/privacy#usage" target="_blank" rel="noopener">{t('frame.guide.choose.policy')}</a></>)}
       <div class="fr-toolbar"><button type="button" class="fr-btn fr-btn--primary" onClick={() => stepDone('choose')}>{t('frame.guide.choose.go')}</button></div>

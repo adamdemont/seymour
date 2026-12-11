@@ -31,7 +31,7 @@ export const shortcuts = () => [
 /** Screens with words of their own in the sheet: every one (the review of November 20 wrote
  * the rest, which still said they were being built); an address that isn't a screen says so. */
 const ABOUT = new Set(['following', 'needsAttention', 'trash', 'settings', 'bring', 'more', 'articles', 'reader', 'podcasts', 'player', 'queue', 'source', 'videos', 'video',
-  'home', 'car', 'search', 'saved', 'savedGroup', 'savedNotes', 'share', 'projects', 'project', 'tasks', 'task', 'journal', 'journalDay', 'journalEntry',
+  'home', 'car', 'search', 'saved', 'savedGroup', 'savedNotes', 'share', 'projects', 'project', 'tasks', 'task', 'journal', 'journalDay', 'journalEntry', 'weather',
   'category', 'tag', 'unfiled', 'people', 'person', 'events', 'event', 'forums', 'thread', 'social', 'post', 'watch', 'show', 'title', 'tmdb', 'tmdbPerson',
   'connectSocial', 'connectDone']);
 
@@ -56,7 +56,7 @@ const SCREEN_KEYS = /** @type {Record<string, () => string[][]>} */ ({
 /** The help page (app/public/help/) for each screen; the rest open the index. */
 const PAGE = /** @type {Record<string, string>} */ ({
   home: 'home-and-search', search: 'home-and-search', saved: 'saved', savedNotes: 'saved', projects: 'tasks', project: 'tasks', tasks: 'tasks', task: 'tasks',
-  journal: 'journal', journalDay: 'journal', journalEntry: 'journal', articles: 'articles', reader: 'articles', events: 'events', forums: 'forums', social: 'social',
+  journal: 'journal', journalDay: 'journal', journalEntry: 'journal', weather: 'weather', articles: 'articles', reader: 'articles', events: 'events', forums: 'forums', social: 'social',
   podcasts: 'podcasts', player: 'podcasts', queue: 'podcasts', videos: 'videos', video: 'videos', watch: 'videos', show: 'videos', title: 'videos', tmdb: 'videos',
   people: 'people', person: 'people', following: 'following', needsAttention: 'questions', trash: 'following', source: 'following', bring: 'bring-and-take',
   event: 'events', thread: 'forums', post: 'social', car: 'podcasts', savedGroup: 'saved', share: 'saved', tmdbPerson: 'videos',

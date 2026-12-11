@@ -37,6 +37,8 @@ const PATTERNS = [
   ['/journal', 'journal'],
   ['/journal/day/:day', 'journalDay'],
   ['/journal/:id', 'journalEntry'],
+  ['/weather', 'weather'],
+  ['/weather/:id', 'weather'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

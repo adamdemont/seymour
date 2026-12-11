@@ -32,6 +32,7 @@ const FILES = {
     checkin: () => import('./catalog/en-checkin.js'),
     money: () => import('./catalog/en-money.js'),
     habit: () => import('./catalog/en-habit.js'),
+    weather: () => import('./catalog/en-weather.js'),
     expire: () => import('./catalog/en-expire.js'),
     brief: () => import('./catalog/en-brief.js'),
     rate: () => import('./catalog/en-rate.js'),

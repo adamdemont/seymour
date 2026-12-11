@@ -222,6 +222,23 @@ export function addMutedWord(m) {
 export const removeMutedWord = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'MutedWords', k: key }]);
 
 /**
+ * A place of yours (My places, December 11): what you call it and where it is, kept to two
+ * decimals (about a kilometer). Removing one deletes it.
+ * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, position?: number, now: number }} p
+ */
+export function addPlace(p) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } }]) };
+}
+/** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
+const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,
+  Country: typeof p.country === 'string' && /^[a-z]{2}$/i.test(p.country) ? p.country.toUpperCase() : null });
+export const renamePlace = (/** @type {string} */ key, /** @type {string} */ name) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Name: name.trim().slice(0, 80) } }]);
+export const movePlace = (/** @type {string} */ key, /** @type {{ label?: string | null, lat: number, lon: number, country?: string | null }} */ p) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: placeWhere(p) }]);
+export const placePosition = (/** @type {string} */ key, /** @type {number} */ position) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Position: position } }]);
+export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Places', k: key }]);
+
+/**
  * One episode you added from a link (modules/podcasts.md, Add): its audio, and what its page
  * said, with no show.
  * @param {{ audioUrl: string, pageUrl?: string | null, title: string, author?: string | null, publishedAt?: number | null, html?: string | null,

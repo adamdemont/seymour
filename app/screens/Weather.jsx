@@ -1,0 +1,375 @@
+// Weather (December 11; docs/modules/weather.md): a section you turn on, with one page per
+// place in My places. Now, the next 24 hours and the next nine days from MET Norway, and in
+// the United States the National Weather Service's warnings first, all through the relay
+// with the place rounded to about a kilometer (relay/src/weather.js). Places are found by
+// city, town or ZIP code, or by "Use my location", asked only when tapped
+// (relay/src/places.js), and kept in the synced Places table. Units: weather.units.
+
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { t, getFormatLocale } from '@core/catalog.js';
+import * as store from '@db/v2/store.js';
+import { library, useQuery } from '../library.js';
+import { route, navigate, href } from '../router.js';
+import { pref, setPref } from '../prefs.js';
+import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';
+import { say } from '../toast.jsx';
+import { Icon } from '../Icon.jsx';
+import { useWords } from '../words.js';
+import { skyOf, tempIn, windIn, rainIn, offsetFor, daysOf, hoursOf, compass } from '../weather-math.js';
+import '../weather.css';
+
+/** @typedef {{ key: string, name: string, label: string | null, lat: number, lon: number, country: string | null, position: number }} Place */
+/** @typedef {{ name: string, label: string, lat: number, lon: number, country: string | null }} Found */
+/** @typedef {import('../weather-math.js').FullPoint} FullPoint */
+/** @typedef {{ id: string, event: string, severity: string, urgency: string | null, headline: string | null, description: string | null, instruction: string | null, area: string | null, sender: string | null, onset: number | null, ends: number | null }} Alert */
+
+/** A relay service, asked as this device, never with cookies. @param {string} path */
+async function svc(path) {
+  const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+/** Whether to show °F, mph and inches (the default) or °C, km/h and mm. */
+const usUnits = () => pref('weather.units') !== 'metric';
+
+export function WeatherScreen() {
+  const places = /** @type {Place[] | null} */ (useQuery('places.list').result.value ?? null);
+  const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
+  const ready = useWords('weather');
+  if (places === null || !ready) return <div class="fr-screen fr-wx" />;
+  const first = places.find((p) => p.key === pref('weather.place')) ?? places[0];
+  const wanted = route.value.params.id;
+  const place = (wanted && places.find((p) => p.key === wanted)) || first;
+  const title = t('frame.section.weather');
+  if (!places.length) {
+    return (
+      <div class="fr-screen fr-wx">
+        <ScreenHead title={title} />
+        <Empty title={t('frame.wx.empty.title')} text={t('frame.wx.empty.text')} />
+        <FindPlace count={0} onDone={(key) => navigate(`/weather/${key}`)} />
+      </div>
+    );
+  }
+  const actions = (
+    <>
+      <button type="button" class="fr-btn" aria-expanded={adding} onClick={() => { setAdding(!adding); setManaging(false); }}><Icon name="plus" />{t('frame.wx.add')}</button>
+      <button type="button" class="fr-btn" aria-expanded={managing} onClick={() => { setManaging(!managing); setAdding(false); }}>{t('frame.wx.manage')}</button>
+    </>
+  );
+  return (
+    <div class="fr-screen fr-wx">
+      <ScreenHead title={title} sub={place?.label ?? undefined} actions={actions} />
+      {places.length > 1 && (
+        <nav class="fr-toolbar fr-chips fr-wx__places" aria-label={t('frame.wx.places')}>
+          {places.map((p) => (
+            <a key={p.key} class={`fr-chip ${p.key === place?.key ? 'is-on' : ''}`} href={href(`/weather/${p.key}`)} aria-current={p.key === place?.key ? 'page' : undefined}>{p.name}</a>
+          ))}
+        </nav>
+      )}
+      {adding && <FindPlace count={places.length} onDone={(key) => { setAdding(false); navigate(`/weather/${key}`); }} onCancel={() => setAdding(false)} />}
+      {managing && <ManagePlaces places={places} first={first?.key ?? null} />}
+      {place && <Forecast key={place.key} place={place} />}
+    </div>
+  );
+}
+
+/**
+ * Finding a place: words or a ZIP code, or this device's location when asked; the one
+ * picked goes into My places under its town's name.
+ * @param {{ count: number, onDone: (key: string) => void, onCancel?: () => void }} props
+ */
+function FindPlace({ count, onDone, onCancel }) {
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState(/** @type {Found[] | null} */ (null));
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const input = useRef(/** @type {HTMLInputElement | null} */ (null));
+  useEffect(() => { input.current?.focus(); }, []);
+  const add = (/** @type {Found} */ f, name = f.name) => {
+    const { key, changes } = store.addPlace({ name, label: f.label, lat: f.lat, lon: f.lon, country: f.country, position: count, now: Date.now() });
+    library.change(changes);
+    say(t('frame.wx.added', { place: name }));
+    onDone(key);
+  };
+  const search = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const words = q.trim();
+    if (!words) return;
+    setBusy(true); setNote(''); setFound(null);
+    try {
+      const r = await svc(`/api/svc/places/find?q=${encodeURIComponent(words)}`);
+      const list = /** @type {Found[]} */ (Array.isArray(r?.results) ? r.results : []);
+      setFound(list);
+      if (!list.length) setNote(t('frame.wx.find.none', { q: words }));
+    } catch { setNote(t('frame.wx.find.failed')); }
+    setBusy(false);
+  };
+  const here = () => {
+    if (!navigator.geolocation) { setNote(t('frame.wx.here.denied')); return; }
+    setBusy(true); setNote('');
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      // Rounded here, before it goes anywhere: about a kilometer.
+      const lat = Math.round(pos.coords.latitude * 100) / 100;
+      const lon = Math.round(pos.coords.longitude * 100) / 100;
+      try {
+        const r = await svc(`/api/svc/places/find?lat=${lat}&lon=${lon}`);
+        const f = /** @type {Found | undefined} */ (r?.results?.[0]);
+        add(f ?? { name: t('frame.wx.here.name'), label: `${lat}, ${lon}`, lat, lon, country: null });
+      } catch { add({ name: t('frame.wx.here.name'), label: `${lat}, ${lon}`, lat, lon, country: null }); }
+      setBusy(false);
+    }, () => { setBusy(false); setNote(t('frame.wx.here.denied')); }, { enableHighAccuracy: false, maximumAge: 600_000, timeout: 15_000 });
+  };
+  return (
+    <section class="fr-setcard fr-wx__find" aria-labelledby="wx-find">
+      <h2 class="fr-setcard__title" id="wx-find">{t('frame.wx.add')}</h2>
+      <form class="fr-toolbar" onSubmit={search} role="search">
+        <label class="sy-visually-hidden" for="wx-q">{t('frame.wx.find.label')}</label>
+        <input id="wx-q" ref={input} class="fr-input fr-wx__q" type="search" autoComplete="off" enterKeyHint="search" value={q}
+          placeholder={t('frame.wx.find.placeholder')} onInput={(e) => setQ(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+        <button type="submit" class="fr-btn fr-btn--primary" disabled={busy || !q.trim()}>{t('frame.wx.find.go')}</button>
+        <button type="button" class="fr-btn" disabled={busy} onClick={here} aria-describedby="wx-here-help"><Icon name="map" />{t('frame.wx.here')}</button>
+        {onCancel && <button type="button" class="fr-btn fr-btn--quiet" onClick={onCancel}>{t('frame.wx.cancel')}</button>}
+      </form>
+      <p class="fr-setrow__help" id="wx-here-help">{t('frame.wx.here.help')}</p>
+      {note && <p class="fr-wx__note" role="status">{note}</p>}
+      {found && found.length > 0 && (
+        <>
+          <ul class="fr-wx__found">
+            {found.map((f) => (
+              <li key={`${f.lat},${f.lon},${f.label}`}>
+                <button type="button" class="fr-btn" aria-label={t('frame.wx.find.add', { place: f.label })} onClick={() => add(f)}><Icon name="plus" />{f.label}</button>
+              </li>
+            ))}
+          </ul>
+          <p class="fr-hint">{t('frame.wx.find.credit')}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** My places: rename, make first, remove; and the units. @param {{ places: Place[], first: string | null }} props */
+function ManagePlaces({ places, first }) {
+  const [editing, setEditing] = useState(/** @type {string | null} */ (null));
+  const [name, setName] = useState('');
+  const us = usUnits();
+  return (
+    <section class="fr-setcard fr-wx__manage" aria-labelledby="wx-manage">
+      <h2 class="fr-setcard__title" id="wx-manage">{t('frame.wx.places')}</h2>
+      <ul class="fr-wx__list">
+        {places.map((p) => (
+          <li key={p.key} class="fr-setrow">
+            {editing === p.key ? (
+              <form class="fr-toolbar" onSubmit={(e) => { e.preventDefault(); if (name.trim()) library.change(store.renamePlace(p.key, name)); setEditing(null); }}>
+                <label class="sy-visually-hidden" for={`wx-name-${p.key}`}>{t('frame.wx.renameLabel', { place: p.name })}</label>
+                <input id={`wx-name-${p.key}`} class="fr-input" value={name} maxLength={80} autoFocus onInput={(e) => setName(/** @type {HTMLInputElement} */ (e.currentTarget).value)} />
+                <button type="submit" class="fr-btn fr-btn--primary">{t('frame.wx.save')}</button>
+                <button type="button" class="fr-btn fr-btn--quiet" onClick={() => setEditing(null)}>{t('frame.wx.cancel')}</button>
+              </form>
+            ) : (
+              <>
+                <div class="fr-setrow__text">
+                  <span class="fr-setrow__label">{p.name}{p.key === first && <span class="fr-chip fr-chip--static">{t('frame.wx.isFirst')}</span>}</span>
+                  {p.label && <p class="fr-setrow__help">{p.label}</p>}
+                </div>
+                <div class="fr-toolbar">
+                  <button type="button" class="fr-btn" onClick={() => { setEditing(p.key); setName(p.name); }}>{t('frame.wx.rename')}</button>
+                  {p.key !== first && <button type="button" class="fr-btn" onClick={() => setPref('weather.place', p.key)}>{t('frame.wx.first')}</button>}
+                  <ConfirmButton label={t('frame.wx.remove')} confirm={t('frame.wx.removeConfirm', { place: p.name })}
+                    onConfirm={() => { library.change(store.removePlace(p.key)); say(t('frame.wx.removed', { place: p.name })); if (route.value.params.id === p.key) navigate('/weather'); }} />
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <fieldset class="fr-wx__units">
+        <legend class="fr-setrow__label">{t('frame.wx.units')}</legend>
+        {['us', 'metric'].map((u) => (
+          <label key={u} class="fr-check">
+            <input type="radio" name="wx-units" checked={(u === 'us') === us} onChange={() => setPref('weather.units', u)} />
+            <span>{t(`frame.wx.units.${u}`)}</span>
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
+}
+
+/** Each place's forecast and warnings, asked once a page and again after half an hour. */
+const kept = new Map();
+/** @param {string} path @param {number} ms */
+function once(path, ms) {
+  const k = kept.get(path);
+  if (k && Date.now() - k.at < ms) return k.p;
+  const p = svc(path).catch((e) => { kept.delete(path); throw e; });
+  kept.set(path, { at: Date.now(), p });
+  return p;
+}
+
+/** One place's weather. @param {{ place: Place }} props */
+function Forecast({ place }) {
+  const [series, setSeries] = useState(/** @type {FullPoint[] | null} */ (null));
+  const [alerts, setAlerts] = useState(/** @type {Alert[] | null} */ (null));
+  const [failed, setFailed] = useState(false);
+  const [alertsFailed, setAlertsFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const us = usUnits();
+  const where = `lat=${place.lat.toFixed(2)}&lon=${place.lon.toFixed(2)}`;
+  const inUS = place.country === 'US';
+  useEffect(() => {
+    let live = true;
+    setFailed(false);
+    once(`/api/svc/weather?${where}`, 30 * 60_000)
+      .then((/** @type {any} */ r) => { if (live) setSeries(Array.isArray(r?.series) ? r.series : []); })
+      .catch(() => { if (live) setFailed(true); });
+    if (inUS) {
+      once(`/api/svc/weather/alerts?${where}`, 5 * 60_000)
+        .then((/** @type {any} */ r) => { if (live) { setAlerts(Array.isArray(r?.alerts) ? r.alerts : []); setAlertsFailed(false); } })
+        .catch(() => { if (live) setAlertsFailed(true); });
+    }
+    return () => { live = false; };
+  }, [where, tries]);
+  const locale = getFormatLocale();
+  const offset = offsetFor(place.lon);
+  const own = offset === -new Date().getTimezoneOffset() * 60_000;
+  const time = (/** @type {number} */ at, /** @type {Intl.DateTimeFormatOptions} */ o) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' }).format(new Date(at + offset));
+  const deg = (/** @type {number} */ c) => t(us ? 'frame.weather.f' : 'frame.weather.c', { n: tempIn(c, us) });
+  const sky = (/** @type {string | null} */ s) => { const k = skyOf(s); return k ? t(`frame.weather.sky.${k}`) : ''; };
+  const windUnit = t(us ? 'frame.wx.mph' : 'frame.wx.kmh');
+  const rainUnit = t(us ? 'frame.wx.in' : 'frame.wx.mm');
+
+  if (failed && !series) {
+    return (
+      <div class="fr-wx__body" role="status">
+        <p>{t('frame.wx.failed')}</p>
+        <button type="button" class="fr-btn" onClick={() => setTries(tries + 1)}>{t('frame.wx.retry')}</button>
+      </div>
+    );
+  }
+  if (!series) return <p class="fr-wx__body fr-muted" role="status">{t('frame.wx.loading')}</p>;
+  const hours = hoursOf(series, 24);
+  const now = hours[0];
+  const days = daysOf(series, offset).slice(0, 9);
+  const today = days[0];
+  const dir = now ? compass(now.from) : null;
+  const dayName = (/** @type {string} */ day, /** @type {number} */ i) => (i === 0 ? t('frame.wx.today') : i === 1 ? t('frame.wx.tomorrow')
+    : new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`)));
+  return (
+    <div class="fr-wx__body">
+      {inUS && <Warnings alerts={alerts} failed={alertsFailed} time={time} />}
+      {now && (
+        <section class="fr-setcard fr-wx__now" aria-labelledby="wx-now">
+          <h2 class="sy-visually-hidden" id="wx-now">{t('frame.wx.now')}</h2>
+          <div class="fr-wx__nowmain">
+            <Glyph symbol={now.symbol} big />
+            <span class="fr-wx__temp">{deg(now.temp)}</span>
+            <span class="fr-wx__sky">{sky(now.symbol)}</span>
+          </div>
+          <ul class="fr-wx__facts">
+            {today && <li>{t('frame.wx.hiLo', { hi: tempIn(today.hi, us), lo: tempIn(today.lo, us) })}</li>}
+            {now.wind != null && <li>{dir ? t('frame.wx.windFrom', { n: windIn(now.wind, us), unit: windUnit, dir: t(`frame.wx.dir.${dir}`) }) : t('frame.wx.wind', { n: windIn(now.wind, us), unit: windUnit })}
+              {now.gust != null && now.gust > now.wind + 2 ? `, ${t('frame.wx.gust', { n: windIn(now.gust, us) })}` : ''}</li>}
+            {now.humid != null && <li>{t('frame.wx.humid', { n: Math.round(now.humid) })}</li>}
+          </ul>
+        </section>
+      )}
+      {hours.length > 0 && (
+        <section class="fr-setcard" aria-labelledby="wx-hours">
+          <h2 class="fr-setcard__title" id="wx-hours">{t('frame.wx.hours')}</h2>
+          <ol class="fr-wx__hours" tabIndex={0} aria-labelledby="wx-hours">
+            {hours.map((p) => (
+              <li key={p.at}>
+                <span class="fr-wx__h">{time(p.at, { hour: 'numeric' })}</span>
+                <Glyph symbol={p.symbol} label={sky(p.symbol)} />
+                <span class="fr-wx__t">{`${tempIn(p.temp, us)}°`}</span>
+                <span class="fr-wx__r">{p.rain && rainIn(p.rain, us) > 0 ? `${rainIn(p.rain, us)} ${rainUnit}` : ''}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {days.length > 0 && (
+        <section class="fr-setcard" aria-labelledby="wx-days">
+          <h2 class="fr-setcard__title" id="wx-days">{t('frame.wx.days', { n: days.length })}</h2>
+          <ul class="fr-wx__days">
+            {days.map((d, i) => (
+              <li key={d.day}>
+                <span class="fr-wx__dname">{dayName(d.day, i)}</span>
+                <Glyph symbol={d.symbol} label={sky(d.symbol)} />
+                <span class="fr-wx__dsky">{sky(d.symbol)}</span>
+                <span class="fr-wx__drain">{d.rain >= 0.1 ? t('frame.wx.rainDay', { n: rainIn(d.rain, us), unit: rainUnit }) : t('frame.wx.dry')}</span>
+                <span class="fr-wx__dtemp"><strong>{`${tempIn(d.hi, us)}°`}</strong>{` / ${tempIn(d.lo, us)}°`}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p class="fr-hint">{t('frame.wx.credit')}{own ? '' : ` ${t('frame.wx.localTime')}`}</p>
+    </div>
+  );
+}
+
+/**
+ * The Weather Service's warnings, worst first: what, how bad, until when, and what to do.
+ * @param {{ alerts: Alert[] | null, failed: boolean, time: (at: number, o: Intl.DateTimeFormatOptions) => string }} props
+ */
+function Warnings({ alerts, failed, time }) {
+  if (failed && !alerts) return <p class="fr-wx__note" role="status">{t('frame.wx.alerts.failed')}</p>;
+  if (!alerts) return null;
+  if (!alerts.length) return <p class="fr-hint fr-wx__calm">{t('frame.wx.alerts.none')}</p>;
+  const when = (/** @type {number} */ at) => time(at, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return (
+    <section class="fr-wx__alerts" aria-labelledby="wx-alerts">
+      <h2 class="fr-setcard__title" id="wx-alerts">{t('frame.wx.alerts')}</h2>
+      {alerts.map((a) => (
+        <article key={a.id} class={`fr-wx__alert is-${a.severity.toLowerCase()}`}>
+          <h3 class="fr-wx__aname"><Icon name="warn" />{a.event} <span class="fr-chip fr-chip--static">{t(`frame.wx.alert.sev.${a.severity}`)}</span></h3>
+          {a.headline && <p>{a.headline}</p>}
+          <p class="fr-hint">{[a.onset && a.onset > Date.now() ? t('frame.wx.alert.from', { when: when(a.onset) }) : null, a.ends ? t('frame.wx.alert.until', { when: when(a.ends) }) : null, a.sender].filter(Boolean).join(' · ')}</p>
+          {(a.instruction || a.description) && (
+            <details>
+              <summary>{t('frame.wx.alert.more')}</summary>
+              {a.instruction && <p class="fr-wx__do">{a.instruction}</p>}
+              {a.description && <p class="fr-wx__desc">{a.description}</p>}
+            </details>
+          )}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+/**
+ * A small drawing of the sky (kept here, not in the first download's icons).
+ * @param {{ symbol: string | null, big?: boolean, label?: string }} props
+ */
+function Glyph({ symbol, big = false, label }) {
+  const kind = skyOf(symbol);
+  const night = (symbol ?? '').endsWith('_night');
+  const sun = night ? <path d="M15.5 4.5a6 6 0 1 0 4 9.5 5 5 0 0 1-4-9.5z" /> : <><circle cx="12" cy="10" r="3.5" /><path d="M12 3v1.5M12 15.5V17M5 10h1.5M17.5 10H19M7 5l1 1M16 14l1 1M7 15l1-1M16 6l1-1" /></>;
+  const cloud = <path d="M7 19h10a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 19z" />;
+  const drops = (/** @type {number} */ n) => <path d={['M9 21l-1 2', 'M13 21l-1 2', 'M17 21l-1 2'].slice(0, n).join(' ')} />;
+  /** @type {Record<string, any>} */
+  const draw = {
+    clearsky: sun,
+    fair: sun,
+    partlycloudy: <><g transform="translate(-3 -3) scale(.8)">{sun}</g>{cloud}</>,
+    cloudy: cloud,
+    fog: <path d="M4 9h16M6 13h12M4 17h16" />,
+    lightrain: <>{cloud}{drops(1)}</>,
+    rain: <>{cloud}{drops(2)}</>,
+    heavyrain: <>{cloud}{drops(3)}</>,
+    sleet: <>{cloud}<path d="M9 21l-1 2M14 22h.01" /></>,
+    snow: <>{cloud}<path d="M9 22h.01M13 22h.01M17 22h.01" /></>,
+    thunder: <>{cloud}<path d="M12 19l-2 3h3l-1 2" /></>,
+  };
+  return (
+    <svg class={`fr-wx__glyph ${big ? 'is-big' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+      role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : 'true'}>
+      {kind ? draw[kind] : cloud}
+    </svg>
+  );
+}

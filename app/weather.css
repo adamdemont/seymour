@@ -1,0 +1,41 @@
+/* The Weather section (December 11; app/screens/Weather.jsx): loaded with its screen. */
+.fr-wx__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.fr-wx__body > * { min-width: 0; }
+.fr-wx__find .fr-toolbar { flex-wrap: wrap; }
+.fr-wx__q { flex: 1; min-width: 12rem; max-width: 24rem; }
+.fr-wx__found, .fr-wx__list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.fr-wx__found .fr-btn { justify-content: flex-start; text-align: start; }
+.fr-wx__note { margin: 8px 0; color: var(--ink-2); }
+.fr-wx__places { flex-wrap: wrap; }
+.fr-wx__units { border: 0; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.fr-wx__now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; }
+.fr-wx__nowmain { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fr-wx__temp { font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.fr-wx__sky { font-size: 1.1rem; color: var(--ink-2); }
+.fr-wx__facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; color: var(--ink-2); }
+.fr-wx__glyph { width: 28px; height: 28px; flex: none; color: var(--accent-text); }
+.fr-wx__glyph.is-big { width: 56px; height: 56px; }
+.fr-wx__hours { list-style: none; margin: 0; padding: 4px 0 8px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; }
+.fr-wx__hours li { flex: none; min-width: 56px; display: grid; grid-template-rows: auto 28px auto 1.2em; justify-items: center; align-items: center; gap: 4px; padding: 6px 4px; border-radius: var(--radius-md); background: var(--surface-2); }
+.fr-wx__h, .fr-wx__r { font-size: 0.8rem; color: var(--muted); }
+.fr-wx__t { font-weight: 600; font-variant-numeric: tabular-nums; }
+.fr-wx__days { list-style: none; margin: 0; padding: 0; }
+.fr-wx__days li { display: grid; grid-template-columns: 7.5rem 28px 1fr auto auto; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.fr-wx__days li:first-child { border-top: 0; }
+.fr-wx__dname { font-weight: 600; }
+.fr-wx__dsky, .fr-wx__drain { color: var(--ink-2); }
+.fr-wx__drain { font-size: 0.85rem; }
+.fr-wx__dtemp { font-variant-numeric: tabular-nums; text-align: end; min-width: 5.5rem; }
+@media (max-width: 599px) {
+  .fr-wx__days li { grid-template-columns: 5.5rem 28px 1fr auto; }
+  .fr-wx__dsky { display: none; }
+}
+.fr-wx__alerts { display: grid; gap: 8px; }
+.fr-wx__alert { border: 1px solid var(--rule-strong); border-inline-start: 5px solid var(--warn); border-radius: var(--radius-md); padding: 10px 14px; background: var(--surface); }
+.fr-wx__alert.is-extreme, .fr-wx__alert.is-severe { border-inline-start-color: var(--danger); }
+.fr-wx__alert p { margin: 4px 0; }
+.fr-wx__aname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 1rem; }
+.fr-wx__do { font-weight: 600; }
+.fr-wx__desc { white-space: pre-line; }
+.fr-wx__calm { margin: 0; }
+.fr-wx__list .fr-chip--static { margin-inline-start: 8px; }
