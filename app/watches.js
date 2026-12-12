@@ -86,6 +86,8 @@ export function startWatches() {
     checkWatches().catch((e) => console.warn('Watches', e));
     // Products' prices (December 11), four times a day: only when Products is on.
     if (isOn('products')) import('./products.js').then((m) => m.checkProducts()).catch((e) => console.warn('Products', e));
+    // Jobs' saved searches (December 11), four times a day: only when Jobs is on.
+    if (isOn('jobs')) import('./job-watch.js').then((m) => m.checkJobSearches()).catch((e) => console.warn('Jobs', e));
   };
   run();
   timer = window.setInterval(run, EVERY);

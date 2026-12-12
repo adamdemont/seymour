@@ -85,7 +85,8 @@ effect(() => {
 // has opened, and never on a computer without one.
 const gestures = () => import('./gestures.js').then((m) => { m.startGestures(); return m; });
 /** @type {any} */ (window).seymour = { library, checkDue, pref, setPref, checkNotify, updateBadge, gestures, media: mediaElement,
-  checkWatches: () => import('./watches.js').then((m) => m.checkWatches()) };
+  checkWatches: () => import('./watches.js').then((m) => m.checkWatches()),
+  checkJobSearches: () => import('./job-watch.js').then((m) => m.checkJobSearches(Date.now(), { all: true })) };
 // A picture that doesn't arrive (offline, or gone from its site) leaves its space empty,
 // not a broken-picture mark (polish pass, November 21).
 document.addEventListener('error', (e) => { if (e.target instanceof HTMLImageElement) e.target.classList.add('is-broken'); }, true);

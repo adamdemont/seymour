@@ -220,6 +220,11 @@ export const SPEC = {
     fixed: ['Ats', 'Org', 'CreatedAt'],
     groups: { company: g('Company'), position: g('Position') },
   },
+  JobSearches: {
+    key: 'Key',
+    fixed: ['Query', 'CreatedAt'],
+    groups: { name: g('Name'), seen: g('Seen', 'Hits', 'CheckedAt') },
+  },
   JobApplications: {
     key: 'Key',
     fixed: ['BoardJob', 'CreatedAt'],
@@ -407,5 +412,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'JobBoards', 'JobApplications', 'Products', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'Products', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

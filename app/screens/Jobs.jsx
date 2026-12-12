@@ -16,30 +16,16 @@ import { Icon } from '../Icon.jsx';
 import { useWords } from '../words.js';
 import { download } from '../reading.js';
 import { boardOf, nameOf, matching, csvOf, STAGES, ACTIVE, isStage } from '../jobs-math.js';
+import { boardJobs, boardJobId } from '../job-boards.js';
+import { permission, allow } from '../notify.js';
 import '../jobs.css';
 
 /** @typedef {{ key: string, company: string, ats: string, org: string }} Board */
 /** @typedef {import('../jobs-math.js').Job} Job */
+/** @typedef {import('../job-watch.js').SearchRow} Search */
 /** @typedef {{ key: string, title: string, company: string | null, location: string | null, url: string | null, pay: string | null, boardJob: string | null, stage: string,
  *   stageAt: number | null, appliedAt: number | null, history: string | null, nextStep: string | null, nextAt: number | null, contact: string | null, notes: string | null, createdAt: number }} Tracked */
 
-/** A relay service, asked as this device, never with cookies. @param {string} path */
-async function svc(path) {
-  const r = await fetch(path, { credentials: 'omit', headers: { accept: 'application/json', 'x-seymour-device': library.info?.deviceId ?? '' } });
-  if (!r.ok) { const e = /** @type {any} */ (new Error(String(r.status))); e.status = r.status; throw e; }
-  return r.json();
-}
-/** Each board's jobs, asked once an hour a page (the relay keeps them an hour too). */
-const kept = new Map();
-/** @param {string} ats @param {string} org @returns {Promise<{ company: string | null, jobs: Job[] }>} */
-function boardJobs(ats, org) {
-  const path = `/api/svc/jobs/board?ats=${ats}&org=${encodeURIComponent(org)}`;
-  const k = kept.get(path);
-  if (k && Date.now() - k.at < 3600_000) return k.p;
-  const p = svc(path).catch((e) => { kept.delete(path); throw e; });
-  kept.set(path, { at: Date.now(), p });
-  return p;
-}
 const json = (/** @type {string | null} */ s, /** @type {any} */ fallback) => { try { return s ? JSON.parse(s) : fallback; } catch { return fallback; } };
 const dayOf = (/** @type {number | null} */ at) => (at ? new Intl.DateTimeFormat(getFormatLocale(), { month: 'short', day: 'numeric', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).format(new Date(at)) : '');
 const inputDay = (/** @type {number | null} */ at) => { if (!at) return ''; const d = new Date(at); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -84,6 +70,7 @@ function Find({ boards, tracked }) {
   const [days, setDays] = useState(0);
   const [board, setBoard] = useState('');
   const [shown, setShown] = useState(50);
+  const [perm, setPerm] = useState(permission());
   const seen = useMemo(() => Number(localStorage.getItem(SEEN)) || 0, []);
   useEffect(() => () => { try { localStorage.setItem(SEEN, String(Date.now())); } catch { /* private mode */ } }, []);
   const ids = boards.map((b) => b.key).join(',');
@@ -98,6 +85,18 @@ function Find({ boards, tracked }) {
   }, [ids]);
   const byJob = new Map(tracked.filter((j) => j.boardJob).map((j) => [j.boardJob, j]));
   const found = jobs ? matching(jobs, { q, where, remote, days, board: board || null }) : [];
+  const searches = /** @type {Search[]} */ (useQuery('jobs.searches').result.value ?? []);
+  const filtered = !!(q.trim() || where.trim() || remote || board);
+  const query = { q: q.trim(), where: where.trim(), remote, board: board || null };
+  const saved = searches.find((s) => s.query === JSON.stringify(query));
+  const apply = (/** @type {Search} */ s) => { const x = json(s.query, {}); setQ(x.q ?? ''); setWhere(x.where ?? ''); setRemote(!!x.remote); setBoard(x.board ?? ''); setDays(0); setShown(50); };
+  const watch = async () => {
+    const name = [query.q, query.where, remote ? t('frame.jobs.kind.remote') : '', boards.find((b) => b.key === board)?.company ?? ''].filter(Boolean).join(', ');
+    const all = jobs ? matching(jobs, { ...query, days: 0 }) : [];
+    const ids = all.map((j) => { const b = boards.find((x) => x.key === j.board); return b ? boardJobId(b, j) : ''; }).filter(Boolean);
+    await library.change(store.addJobSearch({ name, query, seen: ids, now: Date.now() }).changes);
+    say(t('frame.jobs.watching', { name }));
+  };
   const actions = (
     <div class="fr-toolbar">
       <button type="button" class="fr-btn" aria-expanded={following} onClick={() => { setFollowing(!following); setManaging(false); }}><Icon name="plus" />{t('frame.jobs.follow')}</button>
@@ -150,6 +149,18 @@ function Find({ boards, tracked }) {
           </label>
         </div>
       </form>
+      {(filtered || searches.length > 0) && (
+        <div class="fr-setcard fr-jobs__watch">
+          {filtered && jobs !== null && (saved
+            ? <p class="fr-hint">{t('frame.jobs.watchingThis')}</p>
+            : <button type="button" class="fr-btn" onClick={watch}><Icon name="bell" />{t('frame.jobs.watch')}</button>)}
+          {searches.length > 0 && perm === 'default' && (
+            <p class="fr-toolbar"><span>{t('frame.jobs.allowText')}</span>
+              <button type="button" class="fr-btn fr-btn--primary" onClick={async () => setPerm(await allow())}>{t('frame.jobs.allow')}</button></p>
+          )}
+          {searches.length > 0 && <Searches searches={searches} onApply={apply} />}
+        </div>
+      )}
       {failed.length > 0 && <p class="fr-hint" role="status">{t('frame.jobs.failed', { companies: failed.join(', ') })}</p>}
       {jobs === null ? <p class="fr-hint" role="status">{t('frame.jobs.loading')}</p> : (
         <>
@@ -166,6 +177,33 @@ function Find({ boards, tracked }) {
         </>
       )}
     </>
+  );
+}
+
+/** Saved searches: apply one, see what's new since you saved it, or stop. @param {{ searches: Search[], onApply: (s: Search) => void }} props */
+function Searches({ searches, onApply }) {
+  return (
+    <section aria-label={t('frame.jobs.searches')}>
+      <h2 class="fr-jobs__label">{t('frame.jobs.searches')}</h2>
+      <ul class="fr-jobs__searches">
+        {searches.map((s) => {
+          const hits = /** @type {{ at: number, title: string, company: string | null, url: string }[]} */ (json(s.hits, []));
+          return (
+            <li key={s.key}>
+              <button type="button" class="fr-link" onClick={() => onApply(s)}>{s.name || t('frame.jobs.allJobs')}</button>
+              <span class="fr-hint"> {hits.length ? t('frame.jobs.hits', { n: hits.length }) : t('frame.jobs.noHits')}</span>
+              {' '}<ConfirmButton class="fr-btn--quiet" label={t('frame.jobs.unwatch')} confirm={t('frame.jobs.unwatchConfirm', { name: s.name })}
+                onConfirm={() => library.change(store.removeJobSearch(s.key))} />
+              {hits.length > 0 && (
+                <ul class="fr-jobs__hits">
+                  {hits.slice(0, 5).map((h) => <li key={h.url}><a href={h.url} target="_blank" rel="noopener noreferrer">{h.title}</a>{h.company ? `, ${h.company}` : ''} <span class="fr-hint">{dayOf(h.at)}</span></li>)}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

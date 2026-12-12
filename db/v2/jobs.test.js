@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
-import { addJobBoard, addJobApplication, jobStage, jobNext, jobNotes, removeJobApplication } from './store-more.js';
+import { addJobBoard, addJobApplication, jobStage, jobNext, jobNotes, removeJobApplication, addJobSearch, jobSearchChecked, removeJobSearch } from './store-more.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind({})); };
 
@@ -55,4 +55,22 @@ test('a product syncs; checks keep its history and lowest; a target is told once
   b.receive(a.make([...productTarget(p.key, 42), ...productTold(p.key, T + 5000)]));
   [r] = rows(b, 'products.list');
   assert.deepEqual([r.target, r.toldAt], [42, T + 5000]);
+});
+
+test('a saved job search syncs; what it has told you syncs too, so another device doesn’t tell it again', async () => {
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const T = 1_800_000_000_000;
+  const s = addJobSearch({ name: 'engineer, Remote', query: { q: 'engineer', where: '', remote: true, board: null }, seen: ['greenhouse:acme:1'], now: T });
+  b.receive(a.make(s.changes));
+  let [r] = rows(b, 'jobs.searches');
+  assert.equal(r.name, 'engineer, Remote');
+  assert.deepEqual(JSON.parse(r.query), { q: 'engineer', where: '', remote: true, board: null });
+  assert.deepEqual(JSON.parse(r.seen), ['greenhouse:acme:1']);
+  b.receive(a.make(jobSearchChecked(s.key, ['greenhouse:acme:1', 'greenhouse:acme:2'], [{ at: T + 5, title: 'Engineer II', company: 'Acme', url: 'https://example.com/2' }], T + 5)));
+  [r] = rows(b, 'jobs.searches');
+  assert.deepEqual(JSON.parse(r.seen), ['greenhouse:acme:1', 'greenhouse:acme:2']);
+  assert.equal(JSON.parse(r.hits)[0].title, 'Engineer II');
+  assert.equal(r.checkedAt, T + 5);
+  b.receive(a.make(removeJobSearch(s.key)));
+  assert.deepEqual(rows(b, 'jobs.searches'), []);
 });

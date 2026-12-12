@@ -459,6 +459,7 @@ function serveDist() {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       const now = Date.now();
       res.end(JSON.stringify({ company: 'Acme Rockets', credit: 'Greenhouse', jobs: [
+        ...(site.moreJobs ? [{ id: '4', title: 'Staff Engineer', where: 'Remote', kind: 'remote', team: 'Platform', pay: null, type: null, posted: now, url: 'https://example.com/jobs/4' }] : []),
         { id: '3', title: 'Product Designer', where: 'New York, NY', kind: 'hybrid', team: 'Design', pay: null, type: null, posted: now - 3600_000, url: 'https://example.com/jobs/3' },
         { id: '2', title: 'Senior Engineer', where: 'Remote - US', kind: 'remote', team: 'Platform', pay: '$150K – $180K', type: 'Full-time', posted: now - 2 * 86_400_000, url: 'https://example.com/jobs/2' },
         { id: '1', title: 'Support Engineer', where: 'Austin, TX', kind: null, team: 'Support', pay: null, type: null, posted: now - 40 * 86_400_000, url: 'https://example.com/jobs/1' },
@@ -3412,6 +3413,25 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
   await page.getByLabel('Posted').selectOption('7');
   await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
   assert.equal(await page.locator('.fr-jobs__title a[target="_blank"]').first().getAttribute('rel'), 'noopener noreferrer');
+  // Watch a search: the jobs there now are already seen; a new one is told once, and kept on it.
+  await page.getByLabel('Posted').selectOption('0');
+  await page.getByLabel('Job title or words').fill('engineer');
+  await page.waitForSelector('.fr-hint:has-text("2 of 3 open jobs")');
+  await page.getByRole('button', { name: 'Tell me about new jobs like these' }).click();
+  await page.waitForSelector('.fr-jobs__watch:has-text("You’ll hear about new jobs like these.")');
+  await page.waitForSelector('.fr-jobs__searches li:has-text("engineer"):has-text("Nothing new yet")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
+  await page.waitForSelector('.fr-jobs__searches li:has-text("Nothing new yet")');
+  site.moreJobs = true;
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
+  await page.waitForSelector('.fr-jobs__searches li:has-text("1 new since you saved it")');
+  await page.waitForSelector('.fr-jobs__hits a[target="_blank"]:has-text("Staff Engineer")');
+  await page.evaluate(() => /** @type {any} */ (window).seymour.checkJobSearches());
+  const [search] = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('jobs.searches'));
+  assert.equal(JSON.parse(search.hits).length, 1, 'told once');
+  assert.deepEqual(JSON.parse(search.query), { q: 'engineer', where: '', remote: false, board: null });
+  site.moreJobs = false;
+  await page.getByLabel('Job title or words').fill('');
   // Track one: it shows its stage there, and in My applications.
   await page.getByRole('button', { name: 'Track Senior Engineer' }).click();
   await page.waitForSelector('.fr-jobs__job:has-text("Senior Engineer") a.fr-chip:has-text("Saved")');

@@ -273,6 +273,9 @@ sync, so it clears everywhere.
 - `JobBoards` holds the companies whose open jobs you follow in Jobs (added December 11):
   the company's name (`JobBoards.Company`), its public board's kind (`JobBoards.Ats`:
   greenhouse, lever or ashby) and its name there (`JobBoards.Org`).
+- `JobSearches` holds "tell me about new jobs like these" (added December 11): its name
+  (`JobSearches.Name`), the search (`JobSearches.Query`), and what it has told you about
+  (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
 - `JobApplications` holds the jobs you're tracking (added December 11): the job
   (`JobApplications.Title`, `JobApplications.Company`, `JobApplications.Location`,
   `JobApplications.Url`, `JobApplications.Pay`), the board job it came from
@@ -372,6 +375,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Watches` | name; target; paused; what it told you (seen, hits and when, together); position (its kind is fixed) |
 | `JobBoards` | company; position (which board is fixed) |
 | `Products` | about (title, store, picture); price (with stock, lowest, history, when checked and any problem, together); target; position (its page is fixed) |
+| `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition, position, trash |
