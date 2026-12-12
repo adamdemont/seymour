@@ -722,6 +722,21 @@ CREATE TABLE IF NOT EXISTS JobBoards (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Job searches (December 11): "tell me about new jobs like these" at the companies you
+-- follow: the search (Query: {q, where, remote, board}), the jobs already told (Seen, at most
+-- 1000 "ats:org:id"), what it found lately (Hits, at most 20), and when it last looked.
+CREATE TABLE IF NOT EXISTS JobSearches (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Name TEXT NOT NULL,
+  Query TEXT NOT NULL CHECK (json_valid(Query)),
+  Seen TEXT CHECK (Seen IS NULL OR json_valid(Seen)),
+  Hits TEXT CHECK (Hits IS NULL OR json_valid(Hits)),
+  CheckedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -- Job applications (December 11): the jobs you're tracking, from a board or typed in, and
 -- where each one stands (Stage: Saved, Applied, Interviewing, Offer, Accepted, Declined,
 -- Rejected, Withdrawn, checked in the app), with every stage change and when (History), your

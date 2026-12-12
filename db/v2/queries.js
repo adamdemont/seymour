@@ -2587,6 +2587,12 @@ export const QUERIES = {
     bind: () => [],
     shape: 'rows',
   },
+  'jobs.searches': {
+    sql: `SELECT Key AS key, Name AS name, Query AS query, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt FROM JobSearches ORDER BY CreatedAt`,
+    tables: ['JobSearches'],
+    bind: () => [],
+    shape: 'rows',
+  },
   'jobs.tracked': {
     sql: `SELECT Key AS key, Title AS title, Company AS company, Location AS location, Url AS url, Pay AS pay, BoardJob AS boardJob,
         Stage AS stage, StageAt AS stageAt, AppliedAt AS appliedAt, History AS history, NextStep AS nextStep, NextAt AS nextAt,

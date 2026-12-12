@@ -46,6 +46,14 @@ export function addJobBoard(b) {
   return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobBoards', k: key, v: { Company: b.company.trim().slice(0, 120) || b.org, Ats: b.ats, Org: b.org.toLowerCase(), Position: b.now, CreatedAt: b.now } }]) };
 }
 export const renameJobBoard = (/** @type {string} */ key, /** @type {string} */ company) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobBoards', k: key, v: { Company: company.trim().slice(0, 120) } }]);
+/** A saved job search that tells you about new matches. @param {{ name: string, query: Record<string, unknown>, seen: string[], now: number }} s */
+export function addJobSearch(s) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobSearches', k: key, v: { Name: s.name.trim().slice(0, 120), Query: JSON.stringify(s.query), Seen: JSON.stringify(s.seen.slice(-1000)), Hits: '[]', CheckedAt: s.now, CreatedAt: s.now } }]) };
+}
+/** @param {string} key @param {string[]} seen @param {unknown[]} hits @param {number} now */
+export const jobSearchChecked = (key, seen, hits, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobSearches', k: key, v: { Seen: JSON.stringify(seen.slice(-1000)), Hits: JSON.stringify(hits.slice(0, 20)), CheckedAt: now } }]);
+export const removeJobSearch = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobSearches', k: key }]);
 export const removeJobBoard = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobBoards', k: key }]);
 
 const cut = (/** @type {unknown} */ v, /** @type {number} */ max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);

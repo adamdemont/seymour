@@ -4,6 +4,13 @@ Each release lists what a person can now do, in plain words, and what's known no
 yet. The device checklist for a release is on the plan's Waiting on you tab until it's
 done, then here.
 
+## Jobs: new jobs like these (December 11, 2026)
+
+- **Tell me about new jobs like these**: in Jobs, save a search and Seymour checks the
+  companies you follow four times a day while it's open, then tells you about new jobs
+  that match, as a notification if you allow them. See
+  [Jobs](../app/public/help/jobs.html#new-jobs).
+
 ## Products (December 11, 2026)
 
 - **Products**, a new section you turn on in Getting started or Settings, Sections: paste

@@ -36,3 +36,8 @@
 .fr-products__target .fr-jobs__field { flex: 0 1 220px; }
 .fr-products__item.is-under { border-inline-start: 3px solid var(--accent-text); }
 @media (max-width: 599px) { .fr-products__chart { align-self: flex-start; } }
+/* Saved searches (December 11) */
+.fr-jobs__watch { display: grid; gap: 8px; margin: 8px 0; }
+.fr-jobs__watch > .fr-btn { justify-self: start; }
+.fr-jobs__searches, .fr-jobs__hits { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.fr-jobs__hits { padding-inline-start: 16px; font-size: 0.9rem; }

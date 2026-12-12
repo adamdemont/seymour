@@ -17,10 +17,16 @@ Added December 11, 2026 (the "See More" plan). A section you turn on (`OPT_IN` i
   Interviewing, Offer, Accepted, Declined, Rejected (shown as "Not selected"), Withdrawn.
   Each move is kept in `History`; the first move past Saved sets `AppliedAt`. Next step and
   date, contact and notes. Coming up lists next steps by date. CSV export (`csvOf`).
+- **Saved searches** ("Tell me about new jobs like these"). Saves the search (words, place,
+  remote only, company) with the ids (`ats:org:id`) of the jobs it matches now.
+  `app/job-watch.js` checks each search every six hours from the tab in charge while Jobs
+  is on (started by `app/watches.js`), keeps new matches as hits (newest 20) and tells
+  them once as a notification where allowed. Seen ids sync, so a second device doesn't
+  tell them again.
 
 ## Data
 
-`JobBoards` (sync kind settings) and `JobApplications` (sync kind tasks); see
+`JobBoards` and `JobSearches` (sync kind settings) and `JobApplications` (sync kind tasks); see
 [data-model.md](../data-model.md). Stage and board kind are checked in the app, not by a
 CHECK, so new stages or boards need no new table.
 
@@ -35,6 +41,4 @@ company's page to apply. No scraping of job sites (Indeed, LinkedIn) and no paid
 
 - USAJobs search once Adam registers a free key (admin@seymourfeeds.com).
 - More boards with public endpoints: Recruitee, Personio.
-- A Jobs watch ("tell me about new jobs matching…"): needs its own table, since
-  `Watches.Kind` is fixed by a CHECK.
 - Reminders for next steps through Tasks.
