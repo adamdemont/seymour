@@ -79,6 +79,8 @@ test('playing opens nothing else: plain-http addresses are upgraded, autoplay is
   assert.match(h['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com" "https:\/\/www\.youtube\.com"\)/);
   assert.match(h['Permissions-Policy'], /fullscreen=\(self "https:\/\/www\.youtube-nocookie\.com" "https:\/\/www\.youtube\.com"\)/);
   assert.match(h['Permissions-Policy'], /microphone=\(\)/);
+  // Use my location (My places) asks this page only, never a frame inside it.
+  assert.match(h['Permissions-Policy'], /geolocation=\(self\)/);
   assert.match(headers(SPIKE)['Permissions-Policy'], /autoplay=\(self "https:\/\/www\.youtube-nocookie\.com"\),/);
 });
 
