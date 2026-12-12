@@ -75,9 +75,10 @@ export const headers = (policy = APP) => {
     'X-Frame-Options': 'DENY',
     // Popups and other sites' pages can't reach back into Seymour's window.
     'Cross-Origin-Opener-Policy': 'same-origin',
-    // Seymour never uses these; the player may use what playing a video needs.
+    // Seymour never uses these; the player may use what playing a video needs. Location is
+    // Seymour's own, asked only when you tap Use my location (My places, December 11).
     'Permissions-Policy': [
-      'camera=()', 'microphone=()', 'geolocation=()', 'payment=()', 'usb=()', 'browsing-topics=()',
+      'camera=()', 'microphone=()', 'geolocation=(self)', 'payment=()', 'usb=()', 'browsing-topics=()',
       `autoplay=(self ${players})`, `fullscreen=(self ${players})`, `picture-in-picture=(self ${players})`, `encrypted-media=(self ${players})`,
     ].join(', '),
   };

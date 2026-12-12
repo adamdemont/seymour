@@ -1450,7 +1450,8 @@ test('Settings: groups, search, a theme, counts and the opening screen, Changed 
   await page.waitForSelector('.fr-panel [data-section="articles"] .fr-count');
   await page.locator('#setting-panel-showCounts').uncheck();
   await page.waitForFunction(() => !document.querySelector('.fr-panel .fr-count'));
-  assert.equal(await page.locator('.fr-head__sub').textContent(), '2 settings changed from their defaults');
+  // The count of changed settings follows once the pref is written, a moment after the panel.
+  await page.waitForSelector('.fr-head__sub:text-is("2 settings changed from their defaults")');
   // Search finds a setting in any group.
   await page.fill('input[aria-label="Search settings"]', 'trash');
   assert.deepEqual(await entries(page, '.fr-setrow__label'), ['Empty the Trash on its own', 'Most items kept from each source']);
