@@ -5,7 +5,7 @@
 // back over. Pages are fetched as any page Seymour reads (app/checker.js).
 
 import { t, getFormatLocale } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
+import * as store from '@db/v2/store-more.js';
 import { library } from './library.js';
 import { isOn } from './sections-on.js';
 import { permission } from './notify.js';

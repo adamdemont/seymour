@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDevice } from './testing.js';
 import { QUERIES } from './queries.js';
-import { addJobBoard, addJobApplication, jobStage, jobNext, jobNotes, removeJobApplication } from './store.js';
+import { addJobBoard, addJobApplication, jobStage, jobNext, jobNotes, removeJobApplication } from './store-more.js';
 
 const rows = (/** @type {any} */ d, /** @type {string} */ name) => { const q = /** @type {any} */ (QUERIES)[name]; return d.db.selectObjects(q.sql, q.bind({})); };
 
@@ -33,7 +33,7 @@ test('a followed board and a tracked job reach the other device; stages keep the
 });
 
 test('a product syncs; checks keep its history and lowest; a target is told once', async () => {
-  const { addProduct, productChecked, productTarget, productTold } = await import('./store.js');
+  const { addProduct, productChecked, productTarget, productTold } = await import('./store-more.js');
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   const T = 1_800_000_000_000;
   const p = addProduct({ url: 'https://shop.example/k', title: 'Kettle', store: 'shop.example', price: 50, currency: 'USD', inStock: true, now: T });

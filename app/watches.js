@@ -7,7 +7,7 @@
 // after Seymour opens (app/main.jsx); never in the first download.
 
 import { t } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
+import * as store from '@db/v2/store-more.js';
 import { library } from './library.js';
 import { isOn } from './sections-on.js';
 import { permission, pathOf } from './notify.js';

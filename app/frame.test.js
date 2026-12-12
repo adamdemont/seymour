@@ -3388,7 +3388,7 @@ test('Jobs (December 11): off until turned on; follow a company by its board lin
   // Links that aren't a board, and a board that isn't there, say so.
   await page.fill('#jobs-link', 'https://example.com/careers');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
-  await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever or Ashby jobs page")');
+  await page.waitForSelector('.fr-wx__note:has-text("isn’t a Greenhouse, Lever, Ashby, SmartRecruiters or Workable jobs page")');
   await page.fill('#jobs-link', 'https://job-boards.greenhouse.io/nobody');
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await page.waitForSelector('.fr-wx__note:has-text("doesn’t exist")');

@@ -1,0 +1,112 @@
+// The write layer for the "See More" sections (December 11): My places, Watches, Jobs and
+// Products, as changes like db/v2/store.js's. Kept apart so the first download, which loads
+// store.js, doesn't carry them: only those sections' screens and checks load this.
+
+import { randomKey } from '../keys.js';
+
+/** @typedef {import('./store.js').Change} Change */
+/**
+ * A place of yours (My places, December 11): what you call it and where it is, kept to two
+ * decimals (about a kilometer). Removing one deletes it.
+ * @param {{ name: string, label?: string | null, lat: number, lon: number, country?: string | null, position?: number, now: number }} p
+ */
+export function addPlace(p) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Places', k: key, v: { Name: p.name.trim().slice(0, 80) || (p.label ?? '').slice(0, 80), ...placeWhere(p), Position: p.position ?? p.now, CreatedAt: p.now } }]) };
+}
+/** Where a place is, rounded. @param {{ label?: string | null, lat: number, lon: number, country?: string | null }} p */
+const placeWhere = (p) => ({ Label: p.label?.trim().slice(0, 200) || null, Lat: Math.round(p.lat * 100) / 100, Lon: Math.round(p.lon * 100) / 100,
+  Country: typeof p.country === 'string' && /^[a-z]{2}$/i.test(p.country) ? p.country.toUpperCase() : null });
+export const renamePlace = (/** @type {string} */ key, /** @type {string} */ name) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Name: name.trim().slice(0, 80) } }]);
+export const movePlace = (/** @type {string} */ key, /** @type {{ label?: string | null, lat: number, lon: number, country?: string | null }} */ p) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: placeWhere(p) }]);
+export const placePosition = (/** @type {string} */ key, /** @type {number} */ position) => /** @type {Change[]} */ ([{ o: 'set', t: 'Places', k: key, v: { Position: position } }]);
+export const removePlace = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Places', k: key }]);
+
+/**
+ * A watch (Watches, December 11): Weather's warnings for a place, or new titles with some
+ * words. Removing one deletes it.
+ * @param {{ kind: 'Weather' | 'Words', name: string, target: Record<string, unknown>, now: number }} w
+ */
+export function addWatch(w) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Watches', k: key, v: { Kind: w.kind, Name: w.name.trim().slice(0, 120), Target: JSON.stringify(w.target), Seen: '[]', Hits: '[]', CheckedAt: w.now, Position: w.now, CreatedAt: w.now } }]) };
+}
+export const pauseWatch = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { PausedAt: at } }]);
+export const removeWatch = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Watches', k: key }]);
+/** What a check found: the ids now told, the latest hits, and when. @param {string} key @param {string[]} seen @param {unknown[]} hits @param {number} now */
+export const watchChecked = (key, seen, hits, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'Watches', k: key, v: { Seen: JSON.stringify(seen.slice(-200)), Hits: JSON.stringify(hits.slice(0, 20)), CheckedAt: now } }]);
+
+/**
+ * Jobs (December 11; docs/modules/jobs.md): a company's board you follow, and the jobs you
+ * track with where each stands. Removing either deletes it.
+ * @param {{ company: string, ats: string, org: string, now: number }} b
+ */
+export function addJobBoard(b) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobBoards', k: key, v: { Company: b.company.trim().slice(0, 120) || b.org, Ats: b.ats, Org: b.org.toLowerCase(), Position: b.now, CreatedAt: b.now } }]) };
+}
+export const renameJobBoard = (/** @type {string} */ key, /** @type {string} */ company) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobBoards', k: key, v: { Company: company.trim().slice(0, 120) } }]);
+export const removeJobBoard = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobBoards', k: key }]);
+
+const cut = (/** @type {unknown} */ v, /** @type {number} */ max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+/** The job itself, cut to size. @param {{ title?: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null }} j */
+const jobOf = (j) => ({ Title: cut(j.title, 200) ?? 'A job', Company: cut(j.company, 120), Location: cut(j.location, 200), Url: cut(j.url, 2000), Pay: cut(j.pay, 120) });
+/**
+ * @param {{ title: string, company?: string | null, location?: string | null, url?: string | null, pay?: string | null, boardJob?: string | null, stage?: string, now: number }} j
+ */
+export function addJobApplication(j) {
+  const key = randomKey();
+  const stage = j.stage ?? 'Saved';
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'JobApplications', k: key, v: {
+    ...jobOf(j), BoardJob: j.boardJob ?? null, Stage: stage, StageAt: j.now, AppliedAt: stage === 'Saved' ? null : j.now,
+    History: JSON.stringify([{ stage, at: j.now }]), CreatedAt: j.now,
+  } }]) };
+}
+export const editJobApplication = (/** @type {string} */ key, /** @type {Parameters<typeof jobOf>[0]} */ j) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: jobOf(j) }]);
+/**
+ * A job moves to a stage: when, added to its history, and the day you applied the first
+ * time it leaves Saved.
+ * @param {string} key @param {{ stage: string, history: { stage: string, at: number }[], appliedAt: number | null }} was @param {string} stage @param {number} now
+ */
+export const jobStage = (key, was, stage, now) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: {
+  Stage: stage, StageAt: now, AppliedAt: was.appliedAt ?? (stage === 'Saved' ? null : now), History: JSON.stringify([...was.history, { stage, at: now }].slice(-50)),
+} }]);
+export const jobNext = (/** @type {string} */ key, /** @type {string | null} */ step, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'JobApplications', k: key, v: { NextStep: cut(step, 300), NextAt: at } }]);
+export const jobNotes = (/** @type {string} */ key, /** @type {string | null} */ contact, /** @type {string | null} */ notes) => /** @type {Change[]} */ ([
+  { o: 'set', t: 'JobApplications', k: key, v: { Contact: cut(contact, 300), Notes: cut(notes, 10000) } }]);
+export const removeJobApplication = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'JobApplications', k: key }]);
+
+/**
+ * Products (December 11; docs/modules/products.md): a page whose price you track, and what
+ * each check found. Removing one deletes it.
+ * @param {{ url: string, title: string, store?: string | null, image?: string | null, price: number, currency?: string | null, inStock?: boolean | null, target?: number | null, now: number }} p
+ */
+export function addProduct(p) {
+  const key = randomKey();
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Products', k: key, v: {
+    Url: p.url, Title: cut(p.title, 300) ?? p.url, Store: cut(p.store, 120), ImageUrl: cut(p.image, 2000), Price: p.price, Currency: cut(p.currency, 3),
+    InStock: p.inStock == null ? null : p.inStock ? 1 : 0, Lowest: p.price, LowestAt: p.now, History: JSON.stringify([{ at: p.now, price: p.price }]),
+    Target: p.target ?? null, CheckedAt: p.now, Position: p.now, CreatedAt: p.now,
+  } }]) };
+}
+/**
+ * What a check found: the price added to the history when it changed (or a day passed),
+ * the lowest kept; or why there was no price.
+ * @param {string} key
+ * @param {{ price: number | null, lowest: number | null, lowestAt: number | null, history: { at: number, price: number }[] }} was
+ * @param {{ price: number, currency?: string | null, inStock?: boolean | null, title?: string | null, image?: string | null } | { problem: string }} found
+ * @param {number} now
+ */
+export function productChecked(key, was, found, now) {
+  if ('problem' in found) return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { CheckedAt: now, Problem: found.problem.slice(0, 60) } }]);
+  const last = was.history[was.history.length - 1];
+  const history = last && last.price === found.price && now - last.at < 86_400_000 ? was.history : [...was.history, { at: now, price: found.price }].slice(-200);
+  const lower = was.lowest == null || found.price < was.lowest;
+  return /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: {
+    Price: found.price, Currency: cut(found.currency, 3), InStock: found.inStock == null ? null : found.inStock ? 1 : 0,
+    Lowest: lower ? found.price : was.lowest, LowestAt: lower ? now : was.lowestAt, History: JSON.stringify(history), CheckedAt: now, Problem: null,
+  } }]);
+}
+export const productTarget = (/** @type {string} */ key, /** @type {number | null} */ target) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { Target: target, TargetToldAt: null } }]);
+export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);
+export const removeProduct = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Products', k: key }]);
