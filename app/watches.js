@@ -7,7 +7,7 @@
 // after Seymour opens (app/main.jsx); never in the first download.
 
 import { t } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
+import * as store from '@db/v2/store-more.js';
 import { library } from './library.js';
 import { isOn } from './sections-on.js';
 import { permission, pathOf } from './notify.js';
@@ -82,7 +82,11 @@ let timer = 0;
 /** Starts checking: now, then every five minutes while the page is open. */
 export function startWatches() {
   if (timer) return;
-  const run = () => { checkWatches().catch((e) => console.warn('Watches', e)); };
+  const run = () => {
+    checkWatches().catch((e) => console.warn('Watches', e));
+    // Products' prices (December 11), four times a day: only when Products is on.
+    if (isOn('products')) import('./products.js').then((m) => m.checkProducts()).catch((e) => console.warn('Products', e));
+  };
   run();
   timer = window.setInterval(run, EVERY);
 }

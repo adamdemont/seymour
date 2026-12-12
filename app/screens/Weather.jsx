@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t, getFormatLocale } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
+import * as store from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
 import { route, navigate, href } from '../router.js';
 import { pref, setPref } from '../prefs.js';

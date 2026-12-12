@@ -2597,6 +2597,16 @@ export const QUERIES = {
     shape: 'rows',
   },
 
+  // Products (December 11): newest first.
+  'products.list': {
+    sql: `SELECT Key AS key, Url AS url, Title AS title, Store AS store, ImageUrl AS image, Price AS price, Currency AS currency, InStock AS inStock,
+        Lowest AS lowest, LowestAt AS lowestAt, History AS history, Target AS target, TargetToldAt AS toldAt, CheckedAt AS checkedAt, Problem AS problem, CreatedAt AS createdAt
+      FROM Products ORDER BY Position DESC, CreatedAt DESC`,
+    tables: ['Products'],
+    bind: () => [],
+    shape: 'rows',
+  },
+
   // Watches (December 11): in your order.
   'watches.list': {
     sql: `SELECT Key AS key, Kind AS kind, Name AS name, Target AS target, PausedAt AS pausedAt, Seen AS seen, Hits AS hits, CheckedAt AS checkedAt, CreatedAt AS createdAt

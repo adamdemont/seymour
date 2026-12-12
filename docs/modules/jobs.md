@@ -7,7 +7,8 @@ Added December 11, 2026 (the "See More" plan). A section you turn on (`OPT_IN` i
 
 - **Find jobs.** Follow a company by pasting a link to its public job board on Greenhouse
   (`boards.greenhouse.io`, `job-boards.greenhouse.io`), Lever (`jobs.lever.co`) or Ashby
-  (`jobs.ashbyhq.com`); `boardOf` in `app/jobs-math.js` reads the link. The relay asks the
+  (`jobs.ashbyhq.com`), SmartRecruiters (`jobs.smartrecruiters.com`, 100 a page, up to
+  10 pages) or Workable (`apply.workable.com/<account>`); `boardOf` in `app/jobs-math.js` reads the link. The relay asks the
   board for its open jobs (`GET /api/svc/jobs/board?ats=&org=`, `relay/src/jobs.js`), cut
   to title, where, remote/hybrid/on-site, team, type, pay, posted and page, cached an
   hour. Search with words, place, remote only, posted within and company (`matching`).
@@ -33,7 +34,7 @@ company's page to apply. No scraping of job sites (Indeed, LinkedIn) and no paid
 ## Later
 
 - USAJobs search once Adam registers a free key (admin@seymourfeeds.com).
-- More boards with public endpoints: SmartRecruiters, Workable, Recruitee.
+- More boards with public endpoints: Recruitee, Personio.
 - A Jobs watch ("tell me about new jobs matching…"): needs its own table, since
   `Watches.Kind` is fixed by a CHECK.
 - Reminders for next steps through Tasks.

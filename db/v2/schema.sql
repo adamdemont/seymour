@@ -747,6 +747,32 @@ CREATE TABLE IF NOT EXISTS JobApplications (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
+-- Products (December 11; docs/modules/products.md): things you might buy, by their page
+-- (Url), with what the page last said (title, picture, price, currency, in stock), every
+-- price it has said (History, [{at, price}], at most 200), the lowest seen, the price to tell
+-- you under (Target), and when it was last checked or why it couldn't be. Removing one deletes it.
+CREATE TABLE IF NOT EXISTS Products (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  Url TEXT NOT NULL,
+  Title TEXT NOT NULL,
+  Store TEXT,
+  ImageUrl TEXT,
+  Price REAL,
+  Currency TEXT,
+  InStock INTEGER,                 -- 1 in stock, 0 out, empty when the page doesn't say
+  Lowest REAL,
+  LowestAt INTEGER,
+  History TEXT CHECK (History IS NULL OR json_valid(History)),
+  Target REAL,                     -- tell me when it's at or under this
+  TargetToldAt INTEGER,            -- when it last told you, so each drop under is told once
+  CheckedAt INTEGER,
+  Problem TEXT,                    -- why the last check found no price, if it didn't
+  Position REAL NOT NULL DEFAULT 0,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+
 -------------------------------------------------------------------------------- Projects and Tasks
 
 CREATE TABLE IF NOT EXISTS Projects (

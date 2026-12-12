@@ -8,6 +8,9 @@ test('a careers link to its board, and anything else to nothing', () => {
   assert.deepEqual(boardOf('jobs.lever.co/palantir'), { ats: 'lever', org: 'palantir' });
   assert.deepEqual(boardOf('https://jobs.ashbyhq.com/openai?x=1'), { ats: 'ashby', org: 'openai' });
   assert.deepEqual(boardOf('lever:netflix'), { ats: 'lever', org: 'netflix' });
+  assert.deepEqual(boardOf('https://jobs.smartrecruiters.com/BoschGroup/744000166746430-engineer'), { ats: 'smartrecruiters', org: 'boschgroup' });
+  assert.deepEqual(boardOf('https://apply.workable.com/skroutz/'), { ats: 'workable', org: 'skroutz' });
+  assert.equal(boardOf('https://apply.workable.com/j/C5803F4090'), null, 'a single job link doesn\'t name the company');
   assert.equal(boardOf('https://example.com/careers'), null);
   assert.equal(boardOf('jobs.lever.co/'), null);
   assert.equal(nameOf('acme-labs'), 'Acme Labs');

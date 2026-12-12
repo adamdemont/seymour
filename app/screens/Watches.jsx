@@ -5,7 +5,7 @@
 
 import { useState } from 'preact/hooks';
 import { t, getFormatLocale } from '@core/catalog.js';
-import * as store from '@db/v2/store.js';
+import * as store from '@db/v2/store-more.js';
 import { library, useQuery } from '../library.js';
 import { href } from '../router.js';
 import { ScreenHead, Empty, ConfirmButton } from '../ui.jsx';

@@ -174,6 +174,14 @@ function Choose({ offered }) {
         <input type="checkbox" role="switch" class="fr-switch" id="guide-jobs" checked={isOn('jobs')} aria-describedby="guide-jobs-help"
           onChange={(e) => switchOff('jobs', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
       </div>
+      <div class="fr-setrow">
+        <div class="fr-setrow__text">
+          <label class="fr-setrow__label" for="guide-products">{t('frame.guide.choose.products')}</label>
+          <p class="fr-setrow__help" id="guide-products-help">{t('frame.guide.choose.productsHelp')}</p>
+        </div>
+        <input type="checkbox" role="switch" class="fr-switch" id="guide-products" checked={isOn('products')} aria-describedby="guide-products-help"
+          onChange={(e) => switchOff('products', /** @type {HTMLInputElement} */ (e.currentTarget).checked)} />
+      </div>
       {offered && sw('privacy.usageCounts', 'guide-usage', 'frame.guide.choose.usage', 'frame.guide.choose.usageHelp',
         <> <a href="/privacy#usage" target="_blank" rel="noopener">{t('frame.guide.choose.policy')}</a></>)}
       <div class="fr-toolbar"><button type="button" class="fr-btn fr-btn--primary" onClick={() => stepDone('choose')}>{t('frame.guide.choose.go')}</button></div>

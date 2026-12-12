@@ -37,6 +37,7 @@ import { locked } from './lock.js';
 // Each screen loads when it's first opened, so the first download stays small (R10 step 0).
 const FollowingScreen = lazyScreen(() => import('./screens/Following.jsx').then((m) => m.FollowingScreen));
 const NeedsAttentionScreen = lazyScreen(() => import('./screens/NeedsAttention.jsx').then((m) => m.NeedsAttentionScreen));
+const ProductsScreen = lazyScreen(() => import('./screens/Products.jsx').then((m) => m.ProductsScreen), ['products']);
 const JobsScreen = lazyScreen(() => import('./screens/Jobs.jsx').then((m) => m.JobsScreen), ['jobs']);
 const WeatherScreen = lazyScreen(() => import('./screens/Weather.jsx').then((m) => m.WeatherScreen), ['weather', 'watches']);
 const WatchesScreen = lazyScreen(() => import('./screens/Watches.jsx').then((m) => m.WatchesScreen), ['watches']);
@@ -278,6 +279,7 @@ function Screen() {
     case 'journal': case 'journalDay': return <JournalScreen key={route.value.params.day ?? ''} />;
     case 'weather': return <WeatherScreen key={route.value.params.id ?? ''} />;
     case 'jobs': return <JobsScreen />;
+    case 'products': return <ProductsScreen />;
     case 'journalEntry': return <JournalEntryScreen key={route.value.params.id} />;
     case 'watch': return <WatchScreen />;
     case 'show': return <ShowScreen key={route.value.params.id} />;
