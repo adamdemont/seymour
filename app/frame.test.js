@@ -6348,7 +6348,8 @@ test('Look again: older notes one at a time, the same few all day, today\'s from
   const marks = [
     ...older.map((quote, n) => store.addMoment({ kind: 'Highlight', itemKey: seed.keys.a1, quote, now: NOW - (n + 2) * DAY })),
     // Made today, so Home's latest four are these and From your notes is always one of the older.
-    ...['Made just now', 'A second thought', 'A third', 'And a fourth'].map((note, n) => store.addMoment({ kind: 'Note', itemKey: seed.keys.a3, note, now: NOW - (n + 1) * 1000 })),
+    // Stamped by the clock now, not the suite's start: a run that crosses midnight would make them yesterday's.
+    ...['Made just now', 'A second thought', 'A third', 'And a fourth'].map((note, n) => store.addMoment({ kind: 'Note', itemKey: seed.keys.a3, note, now: Date.now() - (n + 1) * 1000 })),
   ];
   await lib('change', [...seed.changes, ...marks.flatMap((m) => m.changes)]);
   await page.waitForFunction(() => document.querySelectorAll('.fr-note').length === 10);
