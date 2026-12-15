@@ -344,10 +344,18 @@ export const SPEC = {
     parents: ['ProjectID'],
     toggle: true,
   },
-  ProjectTemplates: {
+  TaskTemplates: {
     key: 'Key',
     fixed: ['CreatedAt'],
-    groups: { name: g('Name'), body: g('Body'), trash: g('TrashedAt') },
+    groups: { name: g('Name'), about: g('Description'), active: g('IsActive'), sections: g('Sections'), trash: g('TrashedAt') },
+  },
+  // A template's tasks: made with it, and gone with it.
+  TaskTemplateItems: {
+    key: 'Key', // "<template key> <n>"
+    fixed: ['TaskTemplateID', 'ParentItemID', 'CreatedAt'],
+    groups: { task: g('Name', 'Description', 'Priority', 'DueOffsetDays', 'Section'), order: g('SortOrder'), trash: g('TrashedAt') },
+    refs: { TaskTemplateID: 'TaskTemplates', ParentItemID: 'TaskTemplateItems' },
+    parents: ['TaskTemplateID'],
   },
   // Goals (4.6, added November 26): each field its own group, as a project's.
   Goals: {
@@ -430,5 +438,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

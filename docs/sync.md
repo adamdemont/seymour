@@ -419,7 +419,7 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
     an episode or video (a change to Items that sets only those columns), `UpNext`,
     `ItemRatings` and `ItemViewings`.
   - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskDependencies`,
-    `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
+    `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `TaskTemplates`, `TaskTemplateItems`, `Goals`,
     `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
   - **Settings:** `Settings`, `Places`, `Watches`, `JobBoards`, `JobSearches` and `Products` (DeviceSettings never sync anyway).

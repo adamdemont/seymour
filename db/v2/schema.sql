@@ -965,15 +965,36 @@ CREATE INDEX IF NOT EXISTS ProjectGoalsGoal ON ProjectGoals (GoalID) WHERE GoalI
 
 -- A project's template (4.3): its tasks, each a day before or after the day it's used, with
 -- {placeholders} asked for when it's used ("Trip to {where}"). Added in R8.
-CREATE TABLE IF NOT EXISTS ProjectTemplates (
+-- A project template (4.3): commons' TaskTemplates and TaskTemplateItems (December 15). Sections
+-- is Seymour's own: the project's sections, as a JSON array. Each item is a task, due
+-- DueOffsetDays after the day the template is used; Section is the section it goes in.
+CREATE TABLE IF NOT EXISTS TaskTemplates (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Name TEXT NOT NULL,
-  Body TEXT NOT NULL CHECK (json_valid(Body)), -- {sections: [...], tasks: [{title, days, priority, section}]}
+  Description TEXT,
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  Sections TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(Sections)),
   TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
+CREATE TABLE IF NOT EXISTS TaskTemplateItems (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,        -- "<template key> <n>"
+  TaskTemplateID INTEGER NOT NULL REFERENCES TaskTemplates (ID) ON DELETE CASCADE,
+  ParentItemID INTEGER REFERENCES TaskTemplateItems (ID) ON DELETE CASCADE,
+  Name TEXT NOT NULL,
+  Description TEXT,
+  Priority TEXT NOT NULL DEFAULT 'None', -- None, Low, Medium, High, Urgent (a task's 0 to 4)
+  DueOffsetDays INTEGER,
+  SortOrder INTEGER NOT NULL DEFAULT 0,
+  Section TEXT,
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
+) STRICT;
+CREATE INDEX IF NOT EXISTS TaskTemplateItemsTemplate ON TaskTemplateItems (TaskTemplateID, SortOrder);
 
 -- A habit (5.3.6; the module research, Journal and routines top idea 14, added November
 -- 26): a task you mean to do so many times a week, not every day. Its days are HabitDays.

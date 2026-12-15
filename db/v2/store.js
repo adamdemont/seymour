@@ -684,11 +684,17 @@ export function projectTrip(projectKey, v, exists, now) {
 }
 /** A project to the Trash, with its tasks (and theirs), so restoring it brings them back. @param {string} key @param {string[]} taskKeys @param {number} now */
 export const trashProject = (key, taskKeys, now) => trash('Projects', key, now, { Tasks: taskKeys });
+/** A task's priority, 0 to 4, as commons' TaskTemplateItems.Priority names it. */
+export const PRIORITY_NAMES = ['None', 'Low', 'Medium', 'High', 'Urgent'];
 /** A template made from a project: its sections and tasks, dated from today. @param {{ name: string, sections: string[], tasks: { title: string, dueAt?: number | null, priority?: number, section?: string | null }[] }} p @param {number} today @param {number} now */
 export function addTemplate(p, today, now) {
   const key = randomKey();
-  const body = { sections: p.sections, tasks: p.tasks.map((x) => ({ title: x.title, days: x.dueAt != null ? Math.round((x.dueAt - today) / 86_400_000) : null, priority: x.priority ?? 0, section: x.section ?? null })) };
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'ProjectTemplates', k: key, v: { Name: p.name, Body: JSON.stringify(body), CreatedAt: now } })] };
+  /** @type {Change[]} */ const changes = [{ o: 'put', t: 'TaskTemplates', k: key, v: { Name: p.name, Sections: JSON.stringify(p.sections), CreatedAt: now } }];
+  p.tasks.forEach((x, i) => changes.push({ o: 'put', t: 'TaskTemplateItems', k: `${key} ${i}`, v: {
+    TaskTemplateID: key, Name: x.title, Priority: PRIORITY_NAMES[x.priority ?? 0] ?? 'None', SortOrder: i, Section: x.section ?? null,
+    DueOffsetDays: x.dueAt != null ? Math.round((x.dueAt - today) / 86_400_000) : null, CreatedAt: now,
+  } }));
+  return { key, changes };
 }
 /**
  * A project from a template (4.3): its placeholders filled ("Trip to {where}"), each task
