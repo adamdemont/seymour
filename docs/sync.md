@@ -418,8 +418,8 @@ kinds of data to itself, both ways, and nothing is lost when it stops.
   - **Your reading:** what's read, played or watched, favorites and Done, where you are in
     an episode or video (a change to Items that sets only those columns), `UpNext`,
     `ItemRatings` and `ItemViewings`.
-  - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskBlockers`,
-    `TaskFavorites`, `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
+  - **Tasks and projects:** `Projects`, `Tasks`, `TaskTags`, `TaskDependencies`,
+    `TaskAmounts`, `TaskHabits`, `HabitDays`, `TaskEvents`, `ProjectOptions`, `ProjectTemplates`, `Goals`,
     `ProjectGoals`, `ProjectTrips`, and the jobs you're tracking (`JobApplications`).
   - **Journal:** `JournalEntries`, `JournalTags`, `JournalLinks`, `DayCheckIns`.
   - **Settings:** `Settings`, `Places`, `Watches`, `JobBoards`, `JobSearches` and `Products` (DeviceSettings never sync anyway).

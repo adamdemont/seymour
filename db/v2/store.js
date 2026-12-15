@@ -765,12 +765,12 @@ export function markHabit(taskKey, day, kind, exists, now) {
   const k = `${taskKey} ${day}`;
   return /** @type {Change[]} */ (exists ? [{ o: 'set', t: 'HabitDays', k, v: { Kind: kind } }] : [{ o: 'put', t: 'HabitDays', k, v: { TaskID: taskKey, Day: day, Kind: kind, CreatedAt: now } }]);
 }
-/** Favorite on a task (TaskFavorites, added in R8): the Favorites list. */
-export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => toggle('TaskFavorites', key, on, now);
+/** Favorite on a task (commons' Tasks.IsFavorite): the Favorites list, newest first. */
+export const favoriteTask = (/** @type {string} */ key, on = true, now = Date.now()) => /** @type {Change[]} */ ([{ o: 'set', t: 'Tasks', k: key, v: { IsFavorite: on ? 1 : 0, FavoritedAt: on ? now : null } }]);
 /** Blocked by (5.1.2): `key` can't start until `blockerKey` is done. */
 export const blockTask = (/** @type {string} */ key, /** @type {string} */ blockerKey, on = true, now = Date.now()) => {
   if (key === blockerKey) throw new Error('A task can\'t block itself');
-  return toggle('TaskBlockers', `${key} ${blockerKey}`, on, now);
+  return toggle('TaskDependencies', `${key} ${blockerKey}`, on, now);
 };
 
 /* ------------------------------------------------------------------ movies and shows (R13) */

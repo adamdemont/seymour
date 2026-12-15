@@ -874,6 +874,8 @@ CREATE TABLE IF NOT EXISTS Tasks (
   SnoozedFrom INTEGER,             -- the original due, kept when snoozed (5.3.3)
   CompletedAt INTEGER,
   TrashedAt INTEGER,
+  IsFavorite INTEGER NOT NULL DEFAULT 0 CHECK (IsFavorite IN (0, 1)), -- commons' Tasks.IsFavorite: the Favorites list
+  FavoritedAt INTEGER,             -- when it was made a favorite: the newest first
   TrashedWith TEXT,                -- the Key of the project or parent task deleted with it
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -892,15 +894,20 @@ CREATE TABLE IF NOT EXISTS TaskTags (
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS TaskTagsTag ON TaskTags (TagID, TaskID);
 
--- Blocked by (5.1.2): TaskID can't start until BlockedByID is done.
-CREATE TABLE IF NOT EXISTS TaskBlockers (
+-- Blocked by (5.1.2), commons' TaskDependencies (December 15): TaskID can't start until
+-- BlockedByTaskID is done. Synced by its two tasks' keys; Key stays empty.
+CREATE TABLE IF NOT EXISTS TaskDependencies (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
   TaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
-  BlockedByID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  BlockedByTaskID INTEGER NOT NULL REFERENCES Tasks (ID) ON DELETE CASCADE,
+  Key TEXT UNIQUE,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (TaskID, BlockedByID),
-  CHECK (TaskID <> BlockedByID)
-) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS TaskBlockersBy ON TaskBlockers (BlockedByID);
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (TaskID, BlockedByTaskID),
+  CHECK (TaskID <> BlockedByTaskID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS TaskDependenciesBy ON TaskDependencies (BlockedByTaskID);
 
 -- What a project holds that Projects doesn't (R8, docs/r8-plan.md; the table's columns can't
 -- change once it's on devices): the project it sits inside (4.1), and the defaults its new
@@ -961,14 +968,6 @@ CREATE TABLE IF NOT EXISTS ProjectTemplates (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-
--- A task you favorited (R8, docs/r8-plan.md): Favorite is Seymour's one verb, so the
--- prototype's Starred list is Favorites. Added in R8: a table's columns can't change once
--- it's on devices, so what Tasks doesn't hold comes in tables of its own.
-CREATE TABLE IF NOT EXISTS TaskFavorites (
-  TaskID INTEGER PRIMARY KEY REFERENCES Tasks (ID) ON DELETE CASCADE,
-  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
-) STRICT, WITHOUT ROWID;
 
 -- A habit (5.3.6; the module research, Journal and routines top idea 14, added November
 -- 26): a task you mean to do so many times a week, not every day. Its days are HabitDays.
@@ -1431,4 +1430,4 @@ CREATE TABLE IF NOT EXISTS SyncHeldIn (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;

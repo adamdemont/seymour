@@ -315,7 +315,7 @@ sync, so it clears everywhere.
 - **Where it came from.** `Tasks.FromItemID`, `Tasks.FromMomentID` and
   `Tasks.FromSourceID` link back to the post, the moment or the source rule that made it,
   so the post can show the task's status (5.2.1).
-- **Blocked by.** `TaskBlockers` holds which tasks block which (5.1.2).
+- **Blocked by.** `TaskDependencies` (commons) holds which tasks block which (5.1.2).
 - **Search.** `TaskSearch` covers titles and notes.
 - **Projects inside projects, defaults and templates (added in R8).** `ProjectOptions` holds
   the project a project sits inside and the defaults its new tasks start with;
@@ -336,7 +336,7 @@ sync, so it clears everywhere.
   weeks count from there); `HabitDays` holds each
   day marked Done, Skip or Rest, keyed by the task and the day (`HabitDays.Day`,
   `HabitDays.Kind`). How it's going is worked out from them, never stored.
-- **Favorites and history (added in R8).** `TaskFavorites` holds the tasks you favorited.
+- **Favorites and history (added in R8).** `Tasks.IsFavorite` and `FavoritedAt` (commons, December 15) mark the tasks you favorited.
   `TaskEvents` records what happened to each task (made, done, reopened, dropped,
   waiting, doing, a repeat completed, time logged), each event written once, for its
   history and the Done log.
@@ -374,7 +374,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Tags` | name, color, note, clear after Done, position, trash |
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
-| `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskBlockers`, `TaskFavorites` | switched on and off |
+| `ItemTags`, `SourceTags`, `MomentTags`, `TaskTags`, `TaskDependencies` | switched on and off |
 | `TaskAmounts` | amount and currency together, switched on and off |
 | `TaskHabits` | times a week; on a break and back together; switched on and off |
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |

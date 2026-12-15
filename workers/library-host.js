@@ -22,6 +22,8 @@ import { LocalFolder, rememberedFolder } from '../sync/folder.js';
 import { openSecrets } from '../security/secrets.js';
 
 /** @type {string} */ let SCHEMA = '';
+/** The library format this schema makes (its PRAGMA user_version). */
+let FORMAT = 0;
 /** @type {string} */ let POOL = 'seymour';
 /** @type {import('./library-ops.js').SchemaProfile | undefined} */ let PROFILE;
 // The library, its write-ahead log, and a snapshot going out and one coming in, with room.
@@ -58,13 +60,21 @@ async function open({ library = 'default', record = 'Normal' } = {}) {
   pool = await retrying(() => { attempts += 1; return sqlite3.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 8, ...SAFE_RETRIES }); });
   await pool.reserveMinimumCapacity(POOL_FILES);
   db = new pool.OpfsSAHPoolDb(`/${library}.db`);
+  // A library in an older format starts afresh (format 3, December 15: Seymour's tables moved
+  // onto commons, and Seymour has one tester, so there's no migration; docs/data-model.md).
+  const was = Number(db.selectValue('PRAGMA user_version'));
+  if (was > 0 && was < FORMAT) {
+    db.close();
+    pool.unlink(`/${library}.db`);
+    db = new pool.OpfsSAHPoolDb(`/${library}.db`);
+  }
   harden(sqlite3, db);
   db.exec('PRAGMA locking_mode = EXCLUSIVE');
   db.selectValue('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON');
   registerPlainText(db);
-  // The schema is all CREATE IF NOT EXISTS, so running it brings any older library up to
-  // date; numbered migrations go here as they're needed (docs/data-model.md).
+  // The schema is all CREATE IF NOT EXISTS, so running it brings a library of this format up
+  // to date (docs/data-model.md).
   db.transaction(() => { db.exec(SCHEMA); });
   // The planner's statistics (Quality step 2): without them it can read every item for a
   // list an index answers in a moment. Brief, and only where they've gone stale.
@@ -242,6 +252,7 @@ async function wipe() {
  */
 export function hostLibrary({ schema, pool: poolName, profile }) {
   SCHEMA = schema;
+  FORMAT = Number(/PRAGMA user_version = (\d+)/.exec(schema)?.[1] ?? 0);
   POOL = poolName;
   PROFILE = profile;
   self.onmessage = onMessage;

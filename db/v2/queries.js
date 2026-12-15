@@ -161,7 +161,7 @@ export const TASK_LISTS = /** @type {Record<string, string>} */ ({
   waiting: "t.Status = 'Waiting'",
   doing: "t.Status = 'Doing'",
   fromposts: `${OPEN_T} AND t.FromItemID IS NOT NULL`,
-  favorites: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID)`,
+  favorites: `${OPEN_T} AND t.IsFavorite = 1`,
   // Bills (5.3.4): open tasks with an amount.
   bills: `${OPEN_T} AND EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL)`,
   // Habits (5.3.6): open tasks that are habits.
@@ -190,14 +190,14 @@ const TASK_ROW = `t.Key AS key, t.Title AS title, t.Status AS status, t.WaitingO
     p.Key AS projectKey, p.Name AS project, p.Color AS projectColor, t.ProjectSection AS section,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL) AS subs,
     (SELECT count(*) FROM Tasks s WHERE s.ParentTaskID = t.ID AND s.TrashedAt IS NULL AND s.Status = 'Done') AS subsDone,
-    EXISTS (SELECT 1 FROM TaskFavorites f WHERE f.TaskID = t.ID) AS favorite,
+    t.IsFavorite AS favorite,
     (SELECT ta.Amount FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS amount, (SELECT ta.Currency FROM TaskAmounts ta WHERE ta.TaskID = t.ID AND ta.Amount IS NOT NULL) AS currency,
     EXISTS (SELECT 1 FROM TaskAmounts ta WHERE ta.TaskID = t.ID) AS hasAmount,
     (SELECT h.PerWeek FROM TaskHabits h WHERE h.TaskID = t.ID) AS perWeek, EXISTS (SELECT 1 FROM TaskHabits h WHERE h.TaskID = t.ID) AS hasHabit,
-    EXISTS (SELECT 1 FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
+    EXISTS (SELECT 1 FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID WHERE b.TaskID = t.ID AND x.TrashedAt IS NULL AND x.Status NOT IN ('Done', 'Dropped')) AS blocked,
     i.Key AS fromKey, i.Title AS fromTitle, lower(i.Section) AS fromSection,
     (SELECT group_concat(g.Name, ', ') FROM TaskTags tt JOIN Tags g ON g.ID = tt.TagID WHERE tt.TaskID = t.ID AND g.TrashedAt IS NULL) AS tags`;
-const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskFavorites', 'TaskBlockers', 'TaskAmounts', 'TaskHabits'];
+const TASK_TABLES = ['Tasks', 'Projects', 'Items', 'TaskTags', 'Tags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits'];
 
 /** A Home widget's filter (1.2.4), as ?1: a category (with its subcategories), a tag or a source; empty = all. */
 const WIDGET_FILTER = `(?1 IS NULL
@@ -1115,7 +1115,7 @@ export const QUERIES = {
   'tasks.counts': {
     sql: () => `SELECT ${Object.entries(TASK_LISTS).filter(([k]) => k !== 'board' && k !== 'dated').map(([k, w]) => `coalesce(sum(CASE WHEN ${w} THEN 1 ELSE 0 END), 0) AS ${k}`).join(', ')}
       FROM Tasks t WHERE t.TrashedAt IS NULL AND t.ParentTaskID IS NULL`,
-    tables: ['Tasks', 'TaskFavorites', 'TaskAmounts', 'TaskHabits'],
+    tables: ['Tasks', 'TaskAmounts', 'TaskHabits'],
     bind: (p) => [p.today ?? 0, p.tomorrow ?? 0, p.now ?? Date.now()],
     shape: 'row',
   },
@@ -1185,11 +1185,11 @@ export const QUERIES = {
   },
   // What a task waits on (Blocked by, 5.1.2), and what waits on it.
   'tasks.blockers': {
-    sql: `SELECT 'by' AS way, x.Key AS key, x.Title AS title, x.Status AS status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.BlockedByID
+    sql: `SELECT 'by' AS way, x.Key AS key, x.Title AS title, x.Status AS status FROM TaskDependencies b JOIN Tasks x ON x.ID = b.BlockedByTaskID
         WHERE b.TaskID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL
-      UNION ALL SELECT 'of', x.Key, x.Title, x.Status FROM TaskBlockers b JOIN Tasks x ON x.ID = b.TaskID
-        WHERE b.BlockedByID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL`,
-    tables: ['TaskBlockers', 'Tasks'],
+      UNION ALL SELECT 'of', x.Key, x.Title, x.Status FROM TaskDependencies b JOIN Tasks x ON x.ID = b.TaskID
+        WHERE b.BlockedByTaskID = (SELECT ID FROM Tasks WHERE Key = ?1) AND x.TrashedAt IS NULL`,
+    tables: ['TaskDependencies', 'Tasks'],
     bind: (p) => [p.key ?? ''],
     shape: 'rows',
   },
@@ -1220,10 +1220,10 @@ export const QUERIES = {
     shape: 'rows',
   },
   'saved.tasks': {
-    sql: `SELECT count(*) AS n, (SELECT t2.Title FROM TaskFavorites f2 JOIN Tasks t2 ON t2.ID = f2.TaskID WHERE t2.TrashedAt IS NULL AND t2.Status NOT IN ('Done', 'Dropped')
-        ORDER BY f2.CreatedAt DESC LIMIT 1) AS newest
-      FROM TaskFavorites f JOIN Tasks t ON t.ID = f.TaskID WHERE t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')`,
-    tables: ['TaskFavorites', 'Tasks'],
+    sql: `SELECT count(*) AS n, (SELECT t2.Title FROM Tasks t2 WHERE t2.IsFavorite = 1 AND t2.TrashedAt IS NULL AND t2.Status NOT IN ('Done', 'Dropped')
+        ORDER BY t2.FavoritedAt DESC LIMIT 1) AS newest
+      FROM Tasks t WHERE t.IsFavorite = 1 AND t.TrashedAt IS NULL AND t.Status NOT IN ('Done', 'Dropped')`,
+    tables: ['Tasks'],
     bind: () => [],
     shape: 'row',
   },

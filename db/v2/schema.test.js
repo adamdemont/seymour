@@ -56,7 +56,7 @@ const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObjec
 
 test('version 2 loads, and says so', async () => {
   const db = await openLibrary();
-  assert.equal(db.selectValue('PRAGMA user_version'), 2);
+  assert.equal(db.selectValue('PRAGMA user_version'), 3);
   assert.equal(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'Feeds'"), 0, 'nothing from version 1');
 });
 
@@ -365,10 +365,10 @@ test('two devices merge version 2: details only for the item\'s own section, you
   const pk = await identityKey('Byline', 'r. hale');
   const people = [a.put('People', 'P', { Name: 'Rowan Hale' }), a.put('PersonIdentities', pk, { PersonID: 'P', Kind: 'Byline', Value: 'r. hale', Answer: 'Yes' })];
   const tasks = [a.put('Tasks', 'K1', { Title: 'Bring the kids', FromItemID: 'E' }), a.put('Tasks', 'K2', { Title: 'Check the time' }),
-    a.put('TaskBlockers', 'K1 K2', {})];
+    a.put('TaskDependencies', 'K1 K2', {})];
   b.receive([...people, ...tasks]);
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
-  assert.equal(b.db.selectValue('SELECT count(*) FROM TaskBlockers'), 1);
+  assert.equal(b.db.selectValue('SELECT count(*) FROM TaskDependencies'), 1);
 });
 
 /* ------------------------------------------------------------------ the doc */

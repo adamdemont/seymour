@@ -285,6 +285,7 @@ export const SPEC = {
       status: g('Status', 'WaitingOn', 'CompletedAt'),
       dates: g('DueAt', 'DueHasTime', 'StartAt', 'IsSomeday', 'SnoozedFrom'),
       priority: g('Priority'),
+      favorite: g('IsFavorite', 'FavoritedAt'),
       estimate: g('EstimateMinutes'),
       project: g('ProjectID', 'ProjectSection'),
       parent: g('ParentTaskID'),
@@ -373,15 +374,6 @@ export const SPEC = {
     parents: ['ProjectID'],
     toggle: true,
   },
-  TaskFavorites: {
-    key: 'Key', // "<task key>"
-    linkKey: ['TaskID'],
-    fixed: ['CreatedAt'],
-    groups: {},
-    refs: { TaskID: 'Tasks' },
-    parents: ['TaskID'],
-    toggle: true,
-  },
   // A habit (5.3.6, added November 26): how many a week, and on a break.
   TaskHabits: {
     key: 'Key', // "<task key>"
@@ -424,13 +416,13 @@ export const SPEC = {
     fixed: ['TableName', 'RowKey', 'GroupName', 'KeptStamp', 'KeptValues', 'OtherStamp', 'OtherValues', 'FoundAt', 'CreatedAt'],
     groups: { resolved: g('Resolution', 'ResolvedAt') },
   },
-  TaskBlockers: {
+  TaskDependencies: {
     key: 'Key', // "<task key> <blocking task key>"
-    linkKey: ['TaskID', 'BlockedByID'],
+    linkKey: ['TaskID', 'BlockedByTaskID'],
     fixed: ['CreatedAt'],
-    groups: {},
-    refs: { TaskID: 'Tasks', BlockedByID: 'Tasks' },
-    parents: ['TaskID', 'BlockedByID'],
+    groups: { trash: g('TrashedAt') },
+    refs: { TaskID: 'Tasks', BlockedByTaskID: 'Tasks' },
+    parents: ['TaskID', 'BlockedByTaskID'],
     toggle: true,
   },
 };
@@ -438,5 +430,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskBlockers', 'TaskFavorites', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];
