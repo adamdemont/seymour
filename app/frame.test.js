@@ -3806,6 +3806,53 @@ test('Contacts (December 15): off until turned on; a friend to call every 2 week
   assert.deepEqual(errors, []);
 });
 
+test('Bills (December 15): off until turned on; a bill due this week marked paid moves a month on (and back with Undo); a subscription with a price change, totals, a decide task, canceled and started again', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/bills');
+  await page.waitForSelector('.fr-empty:has-text("Bills is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No bills yet")');
+  const day = (/** @type {number} */ n) => page.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }, n);
+  await page.getByRole('button', { name: 'Add a bill' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a bill' });
+  await form.getByLabel('Who you pay').fill('Duke Energy');
+  await form.getByLabel('Amount, $').fill('142.50');
+  await form.getByLabel('Next due').fill(await day(3));
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Duke Energy"):has-text("$142.50"):has-text("In 3 days"):has-text("pay yourself")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Due this week"):has-text("$142.50"):has-text("1 bill · 1 to pay yourself")');
+  await page.getByRole('button', { name: 'Mark Duke Energy paid' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Marked Duke Energy paid")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Nothing due")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Duke Energy"):has-text("In 3 days")');
+  await page.locator('.fr-modtabs a', { hasText: 'Subscriptions' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No subscriptions yet")');
+  await page.getByRole('button', { name: 'Add a bill' }).click();
+  form = page.getByRole('dialog', { name: 'Add a bill' });
+  assert.equal(await form.getByRole('combobox', { name: /^Kind/ }).inputValue(), 'Subscription', 'the Subscriptions tab starts a subscription');
+  assert.equal(await form.getByLabel('Paid automatically (autopay)').isChecked(), true);
+  await form.getByLabel('Who you pay').fill('Streamline TV');
+  await form.getByLabel('Amount, $').fill('15.49');
+  await form.getByLabel('Next due').fill(await day(20));
+  await form.getByLabel('New price, $ (optional)').fill('17.99');
+  await form.getByLabel('Starting').fill(await day(30));
+  await form.getByRole('button', { name: 'Add it' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Streamline TV"):has-text("Going to $17.99")');
+  await page.waitForSelector('.fr-bills__stat:has-text("Per year"):has-text("$185.88")');
+  await page.getByRole('button', { name: 'Remind me to decide on Streamline TV before it renews' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Added a task to decide on Streamline TV")');
+  assert.ok(await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('tasks.list', { list: 'open', sort: 'due', limit: 50 }).then((/** @type {any[]} */ r) => r.some((x) => x.title === 'Decide: keep or cancel Streamline TV'))));
+  await page.locator('.fr-resume__row', { hasText: 'Streamline TV' }).getByRole('button', { name: 'Cancel it' }).click();
+  await page.getByRole('button', { name: 'No more payments?' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No subscriptions yet")');
+  await page.locator('.fr-modtabs a', { hasText: 'Canceled' }).click();
+  await page.locator('.fr-resume__row', { hasText: 'Streamline TV' }).getByRole('button', { name: 'Start again' }).click();
+  await page.waitForSelector('.fr-empty:has-text("Nothing canceled")');
+  await page.locator('.fr-modtabs a', { hasText: 'Upcoming' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 2);
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

@@ -21,6 +21,7 @@ export const SECTIONS = [
   { id: 'schools', key: 'y' },
   { id: 'courses', key: 'q' },
   { id: 'contacts', key: 'n' },
+  { id: 'bills', key: 'm' },
   { id: 'articles', key: 'a', content: true, v2: 'Articles' },
   { id: 'events', key: 'e', content: true, v2: 'Events' },
   { id: 'forums', key: 'f', content: true, v2: 'Forums' },
@@ -54,13 +55,13 @@ export function moved(/** @type {string[]} */ order, /** @type {string} */ id, /
  * Runbook, decided November 29): every one but Home, Search, Saved and Settings, which the
  * rest lean on. Off means hidden and quiet; what's in it is kept until you delete it.
  */
-export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', ...CONTENT];
+export const SWITCHABLE = ['projects', 'tasks', 'journal', 'weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills', ...CONTENT];
 
 /**
  * Sections that start off and are turned on (Weather, December 11: new sections never just
  * appear for people already using Seymour). The synced sections.on list holds the ones turned on.
  */
-export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts'];
+export const OPT_IN = ['weather', 'jobs', 'products', 'documents', 'lists', 'resume', 'schools', 'courses', 'contacts', 'bills'];
 
 /** The ids in `ids` that are on, given the synced lists of those switched off and of those turned on. @param {string[]} ids @param {unknown} off @param {unknown} [on] */
 export function onOnly(ids, off, on = []) {
@@ -84,6 +85,7 @@ export function sectionOfScreen(screen, params) {
   if (screen === 'schools') return 'schools';
   if (screen === 'courses') return 'courses';
   if (screen === 'contacts') return 'contacts';
+  if (screen === 'bills') return 'bills';
   if (['watch', 'show', 'title', 'tmdb', 'tmdbPerson'].includes(screen)) return 'videos';
   return null;
 }

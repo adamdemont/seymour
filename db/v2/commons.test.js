@@ -197,3 +197,21 @@ test('commons Contacts: a contact is one row per person on every device; times i
   a.receive(a.make([{ o: 'del', t: 'People', k: sam.personKey }]));
   assert.deepEqual([a.db.selectValue('SELECT count(*) FROM Contacts'), a.db.selectValue('SELECT count(*) FROM Interactions')], [0, 0]);
 });
+
+test('commons RecurringTransactions (Bills): a bill syncs signed as money out; Paid moves it on and a price change takes over on its date; undo puts it back', async () => {
+  const b = await import('./store-bills.js');
+  const [a, d] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const tv = b.addBill({ payee: 'Streamline TV', type: 'Subscription', amount: 15.494, frequency: 'Monthly', due: '2026-12-28', autopay: true, newAmount: 17.99, newAmountDate: '2027-01-01' }, T);
+  d.receive(a.make(tv.changes));
+  assert.deepEqual(d.db.selectObject('SELECT PayeeName, BillType, Amount, Frequency, NextDueDate, IsAutoPay, NewAmount, NewAmountDate FROM RecurringTransactions'),
+    { PayeeName: 'Streamline TV', BillType: 'Subscription', Amount: -15.49, Frequency: 'Monthly', NextDueDate: '2026-12-28', IsAutoPay: 1, NewAmount: -17.99, NewAmountDate: '2027-01-01' });
+  const paid = b.markPaid({ key: tv.key, due: '2026-12-28', frequency: 'Monthly', amount: -15.49, newAmount: -17.99, newAmountDate: '2027-01-01' });
+  d.receive(a.make(paid.changes));
+  assert.deepEqual(d.db.selectObject('SELECT Amount, NextDueDate, NewAmount FROM RecurringTransactions'), { Amount: -17.99, NextDueDate: '2027-01-28', NewAmount: null });
+  d.receive(a.make(paid.undo));
+  assert.deepEqual(d.db.selectObject('SELECT Amount, NextDueDate, NewAmount FROM RecurringTransactions'), { Amount: -15.49, NextDueDate: '2026-12-28', NewAmount: -17.99 });
+  assert.equal(b.nextDate('2026-01-31', 'Monthly'), '2026-02-28');
+  assert.equal(b.nextDate('2026-12-28', 'Biweekly'), '2027-01-11');
+  assert.deepEqual(b.costs(-642, 'Semiannually'), { month: 107, year: 1284 });
+  assert.throws(() => b.addBill({ payee: 'X', type: 'Bill', amount: -5, frequency: 'Monthly', due: '2026-12-01' }, T), 'no negative amounts typed');
+});

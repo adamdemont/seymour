@@ -43,7 +43,7 @@ export const MODULES = [
   { id: 'videos', group: 'entertainment', section: 'videos', commons: ['Feeds', 'Posts'], needs: ['youtube'] },
   { id: 'sports', group: 'entertainment', commons: ['SportsTeams', 'SportsSeasons'], needs: ['calendars'] },
   { id: 'watchlist', group: 'entertainment', commons: ['PersonWorks', 'MovieDetails', 'TVSeriesDetails', 'TVEpisodeDetails'], needs: ['tvmaze', 'wikidata'] },
-  { id: 'bills', group: 'finances', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
+  { id: 'bills', group: 'finances', section: 'bills', commons: ['ServiceSubscriptions', 'RecurringTransactions'] },
   { id: 'money', group: 'finances', commons: ['Budgets'] },
   { id: 'products', group: 'finances', section: 'products', commons: ['Products', 'ProductPrices', 'Orders', 'OrderItems'], needs: ['storePages'] },
   { id: 'taxes', group: 'finances', commons: ['TaxDocuments'] },

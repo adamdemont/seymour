@@ -342,6 +342,11 @@ sync, so it clears everywhere.
 - `Courses` (commons, offered by an organization: `Courses.Name`, `Courses.CourseURL`, `Courses.DurationHours`) and the
   ones you take in `PersonCourses` (`PersonCourses.Status`, `PersonCourses.StartDate`, `PersonCourses.CompletedDate`,
   `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
+- `RecurringTransactions` (commons, Bills) holds the bills and subscriptions you pay (`RecurringTransactions.PayeeName`,
+  `RecurringTransactions.Amount` signed with money out negative, `RecurringTransactions.Frequency`,
+  `RecurringTransactions.NextDueDate`, `RecurringTransactions.IsAutoPay`, `RecurringTransactions.IsActive`), with Seymour's
+  own `RecurringTransactions.BillType`, `RecurringTransactions.Notes`, `RecurringTransactions.NewAmount` and
+  `RecurringTransactions.NewAmountDate` until commons has them. Marking one paid moves `NextDueDate` on.
 - `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).

@@ -1922,3 +1922,13 @@ span.fr-map-pin { display: block; cursor: default; }
   .fr-contacts__dueRow { grid-template-columns: auto minmax(0, 1fr); }
   .fr-contacts__dueRow .fr-resume__acts { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* Bills (modules redesign, December 15) */
+.fr-bills__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.fr-bills__stat { padding: 10px 14px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.fr-bills__statLabel { color: var(--ink-2); font-size: 0.82rem; }
+.fr-bills__statValue { font-size: 1.35rem; font-weight: 650; color: var(--g, inherit); }
+.fr-bills__amount { text-align: right; }
+.fr-bills__late { color: var(--warn); font-weight: 600; }
+.fr-bills__up { margin-left: 8px; vertical-align: middle; }
+@media (max-width: 640px) { .fr-bills__amount { text-align: left; } }

@@ -1854,4 +1854,34 @@ CREATE TABLE IF NOT EXISTS Interactions (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS InteractionsByContact ON Interactions (ContactPersonID, InteractionDate) WHERE TrashedAt IS NULL;
 
-PRAGMA user_version = 12;
+-- Bills (Finances; modules redesign, December 15): commons 1.20.0 RecurringTransactions, the
+-- bills and subscriptions you pay, added by hand (no bank login). Amount is signed as commons
+-- has it: money out is negative. Seymour's own until commons has them: BillType (Bill,
+-- Subscription, Paycheck), Notes, NewAmount and NewAmountDate (a price change you were told
+-- about), and Semiannually as a Frequency. Marking one paid moves NextDueDate on.
+CREATE TABLE IF NOT EXISTS RecurringTransactions (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  Key TEXT NOT NULL UNIQUE,
+  PayeeName TEXT NOT NULL,
+  PayeeOrganizationID INTEGER REFERENCES Organizations (ID) ON DELETE SET NULL,
+  PayeePersonID INTEGER REFERENCES People (ID) ON DELETE SET NULL,
+  PersonOrganizationID INTEGER REFERENCES PersonOrganizations (ID) ON DELETE SET NULL,
+  CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL,
+  Amount REAL NOT NULL,
+  IsVariableAmount INTEGER NOT NULL DEFAULT 0 CHECK (IsVariableAmount IN (0, 1)),
+  Frequency TEXT NOT NULL CHECK (Frequency IN ('Weekly', 'Biweekly', 'Monthly', 'Quarterly', 'Semiannually', 'Annually')),
+  NextDueDate TEXT NOT NULL CHECK (NextDueDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  EndDate TEXT CHECK (EndDate IS NULL OR EndDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  IsAutoPay INTEGER NOT NULL DEFAULT 0 CHECK (IsAutoPay IN (0, 1)),
+  IsActive INTEGER NOT NULL DEFAULT 1 CHECK (IsActive IN (0, 1)),
+  BillType TEXT NOT NULL DEFAULT 'Bill' CHECK (BillType IN ('Bill', 'Subscription', 'Paycheck')),
+  Notes TEXT,
+  NewAmount REAL,
+  NewAmountDate TEXT CHECK (NewAmountDate IS NULL OR NewAmountDate GLOB '[0-9][0-9][0-9][0-9]*'),
+  TrashedAt INTEGER,
+  CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  CHECK (((PayeeOrganizationID IS NOT NULL) + (PayeePersonID IS NOT NULL)) <= 1)
+) STRICT;
+
+PRAGMA user_version = 13;

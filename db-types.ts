@@ -1224,6 +1224,46 @@ export interface RecordTopicsRow {
   UpdatedAt: number;
 }
 
+/** RecurringTransactions. Bills, subscriptions and paychecks. */
+export interface RecurringTransactionsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  PayeeName: string;
+  /** Links to Organizations. */
+  PayeeOrganizationID: number | null;
+  /** Links to People. */
+  PayeePersonID: number | null;
+  /** Links to PersonOrganizations. The job a paycheck comes from. */
+  PersonOrganizationID: number | null;
+  /** Links to Categories. */
+  CategoryID: number | null;
+  /** Signed: positive = money in. */
+  Amount: number;
+  /** 0 or 1. */
+  IsVariableAmount: number;
+  /** Options: Weekly, Biweekly, Monthly, Quarterly, Annually. */
+  Frequency: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  NextDueDate: string;
+  /** Date: 1985, 1985-09 or 1985-09-09. */
+  EndDate: string | null;
+  /** 0 or 1. */
+  IsAutoPay: number;
+  /** 0 or 1. */
+  IsActive: number;
+  BillType: string;
+  Notes: string | null;
+  NewAmount: number | null;
+  NewAmountDate: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** Requests. */
 export interface RequestsRow {
   ID: number;
@@ -1798,6 +1838,7 @@ export interface Tables {
   Projects: ProjectsRow;
   RecordLinks: RecordLinksRow;
   RecordTopics: RecordTopicsRow;
+  RecurringTransactions: RecurringTransactionsRow;
   Requests: RequestsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;

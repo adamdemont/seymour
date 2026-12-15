@@ -330,6 +330,17 @@ export const SPEC = {
     refs: { PersonID: 'People', ContactPersonID: 'People', OrganizationID: 'Organizations', JobApplicationID: 'JobApplications' },
     parents: ['ContactPersonID'],
   },
+  // Bills (commons RecurringTransactions): what you pay, and when next.
+  RecurringTransactions: {
+    key: 'Key',
+    fixed: ['CreatedAt'],
+    groups: {
+      payee: g('PayeeName', 'PayeeOrganizationID', 'PayeePersonID'), job: g('PersonOrganizationID'), category: g('CategoryID'),
+      amount: g('Amount', 'IsVariableAmount'), schedule: g('Frequency', 'EndDate'), due: g('NextDueDate'), autopay: g('IsAutoPay'), active: g('IsActive'),
+      kind: g('BillType'), notes: g('Notes'), change: g('NewAmount', 'NewAmountDate'), trash: g('TrashedAt'),
+    },
+    refs: { PayeeOrganizationID: 'Organizations', PayeePersonID: 'People', PersonOrganizationID: 'PersonOrganizations', CategoryID: 'Categories' },
+  },
   // Lists (redesign, commons Lists/ListItems): items go with their list.
   Lists: {
     key: 'Key',
@@ -597,4 +608,4 @@ export const SPEC = {
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Feeds', 'People', 'PersonIdentities', 'Posts', 'PostTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'RecordLinks', 'RecordTopics', 'Interests', 'PersonDocuments', 'Lists', 'ListItems',
-  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'Conflicts'];
+  'Organizations', 'Skills', 'Certifications', 'PersonOrganizations', 'PersonEducation', 'PersonSkills', 'PersonCertifications', 'Achievements', 'Courses', 'PersonCourses', 'Contacts', 'Interactions', 'RecurringTransactions', 'Conflicts'];

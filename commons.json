@@ -305,6 +305,18 @@
         "msTimes": true
       }
     },
+    "RecurringTransactions": {
+      "group": "finances",
+      "hash": "dffb8ec598f506fc",
+      "omitted": [
+        "AccountID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "SavedPlaces": {
       "group": "geography",
       "hash": "886c3c50b3251737",
