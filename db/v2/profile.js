@@ -63,7 +63,7 @@ export const V2 = {
   searchBatch(db, start, to) {
     db.exec({ sql: 'DELETE FROM ItemSearch WHERE rowid > ? AND rowid <= ?', bind: [start, to] });
     db.exec({ sql: `INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
-      SELECT i.ID, i.Title, i.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+      SELECT i.ID, i.Name, i.AuthorName, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
       FROM Posts i JOIN PostBodies b ON b.PostID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
   },
   sources: 'Feeds',

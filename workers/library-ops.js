@@ -764,10 +764,10 @@ export class LibraryOps {
       this.db.exec(`UPDATE OfflineCopies SET Bytes = (SELECT ${size} FROM PostBodies b WHERE b.PostID = OfflineCopies.PostID)
         WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM PostBodies b WHERE b.PostID = OfflineCopies.PostID)`);
       const resized = this.db.changes();
-      const articles = this.db.selectObjects(`SELECT i.Key AS key, i.URL AS url, a.WordCount AS words, json_extract(s.Options, '$.fullText') AS sourceFullText
+      const articles = this.db.selectObjects(`SELECT i.Key AS key, i.PostURL AS url, a.WordCount AS words, json_extract(s.Options, '$.fullText') AS sourceFullText
         FROM OfflineCopies o JOIN Posts i ON i.ID = o.PostID JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ArticleDetails a ON a.PostID = i.ID
         LEFT JOIN Feeds s ON s.ID = i.FeedID
-        WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND i.URL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
+        WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND i.PostURL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
       return { applied: true, tables: added || removed || resized ? ['OfflineCopies'] : [], added, removed, articles };
     });
   }

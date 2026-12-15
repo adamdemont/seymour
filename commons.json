@@ -1,5 +1,5 @@
 {
-  "commons": "1.14.0",
+  "commons": "1.16.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -45,14 +45,27 @@
         "UserID"
       ]
     },
+    "Interests": {
+      "group": "taxonomy",
+      "hash": "722672f1a8db5239",
+      "omitted": [
+        "UserID",
+        "TopicID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
     "JobApplications": {
       "group": "career",
-      "hash": "0b50866b012e5621",
+      "hash": "7b7edef1b6943faf",
       "omitted": []
     },
     "JobSearches": {
       "group": "career",
-      "hash": "c013f7f46330f260",
+      "hash": "d160581c893929ca",
       "omitted": []
     },
     "JournalEntries": {
@@ -72,7 +85,7 @@
     },
     "Posts": {
       "group": "feeds",
-      "hash": "e27b19ae9e38b5d5",
+      "hash": "c62fea8525dc5b9d",
       "omitted": [
         "AuthorPersonID",
         "LocalityID",
@@ -100,6 +113,28 @@
       "group": "productivity",
       "hash": "d3d3c929c678a0e4",
       "omitted": []
+    },
+    "RecordLinks": {
+      "group": "content",
+      "hash": "6cf60c72220aaa6d",
+      "omitted": [],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
+    },
+    "RecordTopics": {
+      "group": "taxonomy",
+      "hash": "420455f465c467ed",
+      "omitted": [
+        "TopicID"
+      ],
+      "options": {
+        "keys": true,
+        "trash": true,
+        "msTimes": true
+      }
     },
     "SavedPlaces": {
       "group": "geography",
@@ -152,7 +187,7 @@
     },
     "Watches": {
       "group": "productivity",
-      "hash": "0faf53f2d9eb9e42",
+      "hash": "9caba17c58d7f075",
       "omitted": [
         "UserID"
       ]

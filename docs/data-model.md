@@ -123,10 +123,10 @@ this device's own (`Feeds.Health`, `Feeds.NextFetchAt`).
 
 ### Items
 
-- **Who it's by.** `Posts.Author` is the byline, the account, the host, the person who
+- **Who it's by.** `Posts.AuthorName` is the byline, the account, the host, the person who
   started a thread or the channel's name; `Posts.AuthorKey` is the same in lowercase,
   for matching people.
-- **Mentions.** `Posts.URL` is the item's page and `Posts.URLKey` the same address
+- **Mentions.** `Posts.PostURL` is the item's page and `Posts.URLKey` the same address
   normalized (see Context). `Posts.StoryHash` marks the same story from two sources, or
   cross-posted, so it shows once with "also in" (0.11).
 - **Your choices.** Read, played or watched is `Posts.ReadAt`. `Posts.Progress` is seconds
@@ -280,7 +280,7 @@ sync, so it clears everywhere.
   (`JobSearches.Seen`, `JobSearches.Hits`, `JobSearches.CheckedAt`).
 - `JobApplications` holds the jobs you're tracking (added December 11; commons' shape since
   December 15): the job (`JobApplications.JobTitle`, `JobApplications.Company`,
-  `JobApplications.Location`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
+  `JobApplications.Location`, `JobApplications.PlaceKey`, `JobApplications.JobURL`, `JobApplications.Pay`), the board job
   it came from (`JobApplications.BoardJob`), where it stands (`JobApplications.Status`,
   `JobApplications.StatusAt`, `JobApplications.AppliedAt`, `JobApplications.Priority`), your
   next step (`JobApplications.NextStep`, `JobApplications.NextAt`), who you talked to
@@ -299,6 +299,15 @@ sync, so it clears everywhere.
   [commons.md](commons.md)): `ProductPrices.Price`, `ProductPrices.CurrencyCode`,
   `ProductPrices.InStock`, `ProductPrices.SourceURL`, the day (`ProductPrices.PriceDate`) and
   the moment (`ProductPrices.CreatedAt`), keyed by the product and the moment.
+
+- `RecordLinks` links any two records (commons 1.16.0, [commons.md](commons.md)): each end is a
+  table and a key (`RecordLinks.FromEntityType`, `RecordLinks.FromEntityKey`, `RecordLinks.ToEntityType`,
+  `RecordLinks.ToEntityKey`), with `RecordLinks.RelationType` (Related, Part Of, About, From, At Company,
+  Mentions, Same As, Other) and a `RecordLinks.Note`. A job's company and its feed are linked this way.
+- `RecordTopics` files any record under a category (commons 1.16.0): `RecordTopics.EntityType`,
+  `RecordTopics.EntityKey`, `RecordTopics.CategoryID` and `RecordTopics.IsPrimary`.
+- `Interests` holds what you want gathered (commons 1.16.0): `Interests.Name`, `Interests.Keywords`
+  (comma-separated), `Interests.CategoryID`, `Interests.IsFollowing` and `Interests.SortOrder`.
 
 ### Projects and Tasks
 

@@ -55,7 +55,7 @@ export function buildLibrary(db, { items: ITEMS = 1000, sources: SOURCES = Math.
       bind: [`id${n}`, people[n], `person ${n}`, pick(sources).id] });
   }
   // Fetched an hour after it was published, as a feed checked hourly would be.
-  const itemSql = 'INSERT INTO Posts (Key, FeedID, Section, Kind, Title, Author, URL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt, CreatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?9 + 3600000)';
+  const itemSql = 'INSERT INTO Posts (Key, FeedID, Section, Kind, Name, AuthorName, PostURL, URLKey, PublishedAt, ReadAt, FavoritedAt, DoneAt, StoryHash, TrashedAt, CreatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?9 + 3600000)';
   const urls = [];
   for (let n = 0; n < ITEMS; n += 1) {
     const src = pick(sources);

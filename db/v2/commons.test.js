@@ -68,3 +68,24 @@ test('a template from commons\' TaskTemplates and TaskTemplateItems reads back a
   const [r] = rows(b, 'projects.templates');
   assert.deepEqual(JSON.parse(r.body), { sections: ['Before'], tasks: [{ title: 'Pack', days: 1, priority: 2, section: 'Before' }, { title: 'Go', days: null, priority: 0, section: null }] });
 });
+
+test('commons 1.16.0: a record link, a record topic and an interest sync; the same link made on two devices is one row', async () => {
+  const { linkRecords, topicFor, addInterest, followInterest, removeInterest } = await import('./store-more.js');
+  const { addCategory } = await import('./store.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const cat = addCategory({ name: 'Career', now: T });
+  b.receive(a.make(cat.changes));
+  const job = addJobApplication({ title: 'Engineer', company: 'Acme', now: T });
+  b.receive(a.make(job.changes));
+  const fromA = linkRecords({ table: 'JobApplications', key: job.key }, 'At Company', { table: 'Feeds', key: 'acme-feed' }, T);
+  const fromB = linkRecords({ table: 'JobApplications', key: job.key }, 'At Company', { table: 'Feeds', key: 'acme-feed' }, T + 1);
+  a.receive(b.make(fromB.changes)); b.receive(a.make(fromA.changes));
+  for (const d of [a, b]) assert.equal(d.db.selectValue("SELECT count(*) FROM RecordLinks WHERE RelationType = 'At Company'"), 1);
+  b.receive(a.make(topicFor({ table: 'JobApplications', key: job.key }, cat.key, T, true).changes));
+  assert.equal(b.db.selectValue('SELECT IsPrimary FROM RecordTopics r JOIN Categories c ON c.ID = r.CategoryID'), 1);
+  const i = addInterest({ name: 'Rust jobs', keywords: ['rust', 'systems, embedded'], categoryKey: cat.key, now: T });
+  b.receive(a.make([...i.changes, ...followInterest(i.key, false)]));
+  assert.deepEqual(b.db.selectObject('SELECT Keywords, IsFollowing FROM Interests'), { Keywords: 'rust, systems embedded', IsFollowing: 0 });
+  b.receive(a.make(removeInterest(i.key)));
+  assert.equal(b.db.selectValue('SELECT count(*) FROM Interests'), 0);
+});

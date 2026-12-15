@@ -77,8 +77,8 @@ test('a source sending an item again updates what it sent and keeps what you cho
   const again = b.make([moved.change]);
   a.receive(again); b.receive(mine);
   same(a, b);
-  const row = a.db.selectObject('SELECT i.Title, i.FavoritedAt, i.FiledBy, e.Going, e.GoingNote, e.Status, e.PreviousStartsAt FROM Posts i JOIN EventDetails e ON e.PostID = i.ID');
-  assert.deepEqual(row, { Title: 'Story time (moved)', FavoritedAt: NOW, FiledBy: 'You', Going: 'Going', GoingNote: 'bring the kids', Status: 'Rescheduled', PreviousStartsAt: NOW + 3 * 86400_000 });
+  const row = a.db.selectObject('SELECT i.Name, i.FavoritedAt, i.FiledBy, e.Going, e.GoingNote, e.Status, e.PreviousStartsAt FROM Posts i JOIN EventDetails e ON e.PostID = i.ID');
+  assert.deepEqual(row, { Name: 'Story time (moved)', FavoritedAt: NOW, FiledBy: 'You', Going: 'Going', GoingNote: 'bring the kids', Status: 'Rescheduled', PreviousStartsAt: NOW + 3 * 86400_000 });
 });
 
 test('reading, progress, Done, tags, Up next and thread read points sync; one change marks many read', async () => {
@@ -148,7 +148,7 @@ test('unfollowing, then emptying the Trash on one device: the other follows, and
   b.receive(a.make(store.emptied(gone)));
   same(a, b);
   for (const d of [a, b]) {
-    assert.deepEqual(d.db.selectValues('SELECT Title FROM Posts WHERE Section = \'Forums\''), ['What are you backing up to?']);
+    assert.deepEqual(d.db.selectValues('SELECT Name FROM Posts WHERE Section = \'Forums\''), ['What are you backing up to?']);
     assert.equal(d.db.selectValue('SELECT FeedID FROM Posts WHERE Key = ?', [keys.thread]), null);
   }
 });

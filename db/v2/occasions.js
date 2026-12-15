@@ -16,7 +16,7 @@ const DAY = 86_400_000;
  * @returns {{ originId: number, title: string, startsAt: number, url: string | null }[]}
  */
 export function premieresToOffer(db, now, days = 14) {
-  return db.selectObjects(`SELECT i.ID AS originId, i.Title AS title, v.StartsAt AS startsAt, i.URL AS url
+  return db.selectObjects(`SELECT i.ID AS originId, i.Name AS title, v.StartsAt AS startsAt, i.PostURL AS url
     FROM VideoDetails v JOIN Posts i ON i.ID = v.PostID
     WHERE v.StartsAt BETWEEN ? AND ? AND i.Kind IN ('Premiere', 'Live', 'Upcoming') AND NOT i.InTrash
       AND NOT EXISTS (SELECT 1 FROM Posts o WHERE o.OriginItemID = i.ID)
@@ -37,7 +37,7 @@ export function anniversariesToOffer(db, now, offsetMinutes, days = 7) {
   const local = (/** @type {number} */ t) => new Date(t + offsetMinutes * 60_000);
   const today = local(now);
   const out = [];
-  for (const r of db.selectObjects(`SELECT ID AS originId, Title AS title, Section AS section, FavoritedAt AS at FROM Posts
+  for (const r of db.selectObjects(`SELECT ID AS originId, Name AS title, Section AS section, FavoritedAt AS at FROM Posts
     WHERE IsFavorite AND NOT InTrash AND FavoritedAt < ? AND NOT EXISTS (SELECT 1 FROM Posts o WHERE o.OriginItemID = Posts.ID AND o.AddedBy = 'Occasion')`, [now - 300 * DAY])) {
     const saved = local(r.at);
     for (let y = today.getUTCFullYear(); y <= today.getUTCFullYear() + 1; y += 1) {

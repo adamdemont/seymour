@@ -301,6 +301,27 @@ export interface ImportsRow {
   UndoneAt: number | null;
 }
 
+/** Interests. Subjects a person follows (Gardening, Home repair, AI jobs), each tied to a topic or category and words to match. */
+export interface InterestsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  Name: string;
+  /** Links to Categories. */
+  CategoryID: number | null;
+  /** Words to match, comma-separated, e.g. sourdough, rye bread. */
+  Keywords: string | null;
+  /** 0 or 1. Off = kept but paused. */
+  IsFollowing: number;
+  SortOrder: number | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
 /** ItemOutLinks. */
 export interface ItemOutLinksRow {
   PostID: number;
@@ -336,6 +357,8 @@ export interface JobApplicationsRow {
   JobTitle: string;
   Company: string | null;
   Location: string | null;
+  /** Where the job is: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
+  PlaceKey: string | null;
   JobURL: string | null;
   Pay: string | null;
   BoardJob: string | null;
@@ -377,6 +400,8 @@ export interface JobSearchesRow {
   Key: string;
   Name: string;
   Query: string;
+  /** Where to search: a places key from data.adamdemont.com (e.g. locality:gn4174757, postal:33602), for apps that use the places API instead of copying the places tables. */
+  PlaceKey: string | null;
   Seen: string | null;
   Hits: string | null;
   CheckedAt: number | null;
@@ -566,9 +591,10 @@ export interface PostsRow {
   FeedID: number | null;
   Section: string;
   Kind: string;
-  Title: string;
-  Author: string | null;
-  URL: string | null;
+  /** Title. */
+  Name: string;
+  AuthorName: string | null;
+  PostURL: string | null;
   URLKey: string | null;
   /** UTC milliseconds since 1970. First-fetch time if the feed gives none. */
   PublishedAt: number;
@@ -708,6 +734,53 @@ export interface ProjectsRow {
   Color: string | null;
   ProjectSections: string | null;
   Position: string;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** RecordLinks. Links between any two records in an app (a job at a company, a feed for that company, an article about a place). WorkRelations and ArticleRelations stay for links inside their own tables. */
+export interface RecordLinksRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. JobApplications. */
+  FromEntityType: string;
+  FromEntityID: number | null;
+  /** For records with text keys. */
+  FromEntityKey: string | null;
+  /** e.g. Organizations. */
+  ToEntityType: string;
+  ToEntityID: number | null;
+  ToEntityKey: string | null;
+  /** Options: Related, Part Of, About, From, At Company, Mentions, Same As, Other. Reads from → to: a job "At Company" an organization; a post "From" a feed; an article "About" a place. */
+  RelationType: string;
+  Note: string | null;
+  /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
+  TrashedAt: number | null;
+  /** UTC milliseconds since 1970. */
+  CreatedAt: number;
+  /** UTC milliseconds since 1970. */
+  UpdatedAt: number;
+}
+
+/** RecordTopics. Topics or categories on any record (a feed, a job, a product, an event), so one interest can gather them all. Per-table category links (TaskCategories and the like) still work. */
+export interface RecordTopicsRow {
+  ID: number;
+  /** Stable ID across devices and copies (UUIDv7 or ULID). */
+  Key: string;
+  /** e.g. Feeds. */
+  EntityType: string;
+  EntityID: number | null;
+  /** For records with text keys. */
+  EntityKey: string | null;
+  /** Links to Categories. */
+  CategoryID: number | null;
+  /** 0 or 1. The record's main topic. */
+  IsPrimary: number;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
   /** UTC milliseconds since 1970. */
@@ -1175,7 +1248,7 @@ export interface WatchesRow {
   /** Stable ID across devices and copies (UUIDv7 or ULID). */
   Key: string;
   Name: string;
-  /** Options: Price, Page Change, Search, Feed, Availability, Other. */
+  /** Options: Price, Page Change, Search, Feed, Availability, Weather, Recall, Status, Schedule, Words, Other. Weather: a forecast or alert rule; Recall: recalls for things you own; Status: a service status page; Schedule: a date or timetable; Words: words appearing in feeds or pages. */
   WatchType: string;
   /** What's watched, when it's a record (e.g. Products). */
   EntityType: string | null;
@@ -1228,6 +1301,7 @@ export interface Tables {
   HighlightTags: HighlightTagsRow;
   Highlights: HighlightsRow;
   Imports: ImportsRow;
+  Interests: InterestsRow;
   ItemOutLinks: ItemOutLinksRow;
   ItemRatings: ItemRatingsRow;
   ItemViewings: ItemViewingsRow;
@@ -1253,6 +1327,8 @@ export interface Tables {
   ProjectOptions: ProjectOptionsRow;
   ProjectTrips: ProjectTripsRow;
   Projects: ProjectsRow;
+  RecordLinks: RecordLinksRow;
+  RecordTopics: RecordTopicsRow;
   Requests: RequestsRow;
   SavedPlaces: SavedPlacesRow;
   SavedViews: SavedViewsRow;

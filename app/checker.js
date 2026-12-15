@@ -213,7 +213,7 @@ export async function storeNew(source, feed, now = Date.now(), { again = false }
     const { taskFor } = await import('./tasks.js');
     const made = fresh.filter((c) => c.o === 'put' && c.t === 'Posts').flatMap((c) => {
       const v = /** @type {any} */ (c.v);
-      const base = taskFor({ title: v.Title, section: String(v.Section).toLowerCase(), words: v['ArticleDetails.WordCount'] ?? null,
+      const base = taskFor({ title: v.Name, section: String(v.Section).toLowerCase(), words: v['ArticleDetails.WordCount'] ?? null,
         seconds: v['EpisodeDetails.DurationSeconds'] ?? v['VideoDetails.DurationSeconds'] ?? null, startsAt: v['EventDetails.StartsAt'] ?? null });
       return store.addTask({ title: base.title, estimateMinutes: base.estimateMinutes, dueAt: base.dueAt, fromItemKey: /** @type {string} */ (c.k), fromSourceKey: source.key, now }).changes;
     });

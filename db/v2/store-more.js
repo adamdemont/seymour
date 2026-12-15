@@ -40,7 +40,7 @@ export function addWatch(w) {
   const target = /** @type {Record<string, any>} */ (w.target);
   const v = w.kind === 'Weather'
     ? { WatchType: 'Weather', EntityType: 'SavedPlaces', EntityKey: String(target.place ?? '') || null }
-    : { WatchType: 'Search', Query: String(target.words ?? '') || null };
+    : { WatchType: 'Words', Query: String(target.words ?? '') || null };
   return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Watches', k: key, v: {
     ...v, Name: w.name.trim().slice(0, 120), Rule: JSON.stringify(w.target), LastCheckedAt: w.now, Position: w.now, CreatedAt: w.now,
   } }]) };
@@ -157,3 +157,37 @@ export function productChecked(key, was, found, now) {
 export const productTarget = (/** @type {string} */ key, /** @type {number | null} */ target) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetPrice: target, TargetToldAt: null } }]);
 export const productTold = (/** @type {string} */ key, /** @type {number | null} */ at) => /** @type {Change[]} */ ([{ o: 'set', t: 'Products', k: key, v: { TargetToldAt: at } }]);
 export const removeProduct = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Products', k: key }]);
+
+/**
+ * Links and topics between any two records (commons 1.16.0 RecordLinks, RecordTopics, Interests;
+ * docs/commons.md). A record is its table and Key. Keys come from what they join, so the same link
+ * made on two devices is one row.
+ */
+export const RELATIONS = /** @type {const} */ (['Related', 'Part Of', 'About', 'From', 'At Company', 'Mentions', 'Same As', 'Other']);
+/** @param {{ table: string, key: string }} from @param {string} relation @param {{ table: string, key: string }} to @param {number} now @param {string | null} [note] */
+export function linkRecords(from, relation, to, now, note = null) {
+  const rel = RELATIONS.includes(/** @type {any} */ (relation)) ? relation : 'Other';
+  const key = `${from.table} ${from.key} ${rel} ${to.table} ${to.key}`;
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'RecordLinks', k: key, v: {
+    FromEntityType: from.table, FromEntityKey: from.key, ToEntityType: to.table, ToEntityKey: to.key, RelationType: rel, Note: cut(note, 1000), CreatedAt: now,
+  } }]) };
+}
+export const unlinkRecords = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'RecordLinks', k: key }]);
+/** @param {{ table: string, key: string }} record @param {string} categoryKey @param {number} now @param {boolean} [primary] */
+export function topicFor(record, categoryKey, now, primary = false) {
+  const key = `${record.table} ${record.key} ${categoryKey}`;
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'RecordTopics', k: key, v: {
+    EntityType: record.table, EntityKey: record.key, CategoryID: categoryKey, IsPrimary: primary ? 1 : 0, CreatedAt: now,
+  } }]) };
+}
+export const removeTopic = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'RecordTopics', k: key }]);
+/** @param {{ name: string, keywords?: string[], categoryKey?: string | null, now: number }} i */
+export function addInterest(i) {
+  const key = randomKey();
+  const words = (i.keywords ?? []).map((w) => w.replace(/\s*,\s*/g, ' ').trim()).filter(Boolean).join(', ');
+  return { key, changes: /** @type {Change[]} */ ([{ o: 'put', t: 'Interests', k: key, v: {
+    Name: cut(i.name, 120) ?? 'An interest', Keywords: words || null, CategoryID: i.categoryKey ?? null, IsFollowing: 1, CreatedAt: i.now,
+  } }]) };
+}
+export const followInterest = (/** @type {string} */ key, /** @type {boolean} */ on) => /** @type {Change[]} */ ([{ o: 'set', t: 'Interests', k: key, v: { IsFollowing: on ? 1 : 0 } }]);
+export const removeInterest = (/** @type {string} */ key) => /** @type {Change[]} */ ([{ o: 'del', t: 'Interests', k: key }]);

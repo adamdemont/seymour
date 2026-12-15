@@ -111,8 +111,8 @@ export async function storeFetched(source, f, now) {
   const table = DETAIL_TABLE[source.section];
   /** @type {Record<string, any>} */
   const v = {
-    FeedID: source.key, Section: source.section, Kind: f.kind ?? DEFAULT_KIND[source.section], Title: f.title, Author: f.author ?? null,
-    URL: f.url ?? null, URLKey: page, PublishedAt: f.publishedAt, ChangedAt: f.changedAt ?? null,
+    FeedID: source.key, Section: source.section, Kind: f.kind ?? DEFAULT_KIND[source.section], Name: f.title, AuthorName: f.author ?? null,
+    PostURL: f.url ?? null, URLKey: page, PublishedAt: f.publishedAt, ChangedAt: f.changedAt ?? null,
     StoryHash: page ? await storyHash(page) : null, IsSensitive: bool(f.sensitive), TrackersRemoved: f.trackersRemoved ?? 0,
     AddedBy: 'Source', OriginItemID: null, CreatedAt: now,
     'PostBodies.ExternalID': f.externalId, 'PostBodies.Summary': f.summary ?? null, 'PostBodies.Content': f.content ?? null,
@@ -148,7 +148,7 @@ export async function addArticle(a) {
   const html = a.html ?? null;
   /** @type {Change[]} */
   const changes = [{ o: 'put', t: 'Posts', k: key, v: {
-    FeedID: null, Section: 'Articles', Kind: 'Post', Title: a.title, Author: a.author ?? null, URL: a.url, URLKey: page,
+    FeedID: null, Section: 'Articles', Kind: 'Post', Name: a.title, AuthorName: a.author ?? null, PostURL: a.url, URLKey: page,
     PublishedAt: a.publishedAt ?? a.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: a.now,
     'PostBodies.ExternalID': a.url, 'PostBodies.Summary': a.excerpt ?? null, 'PostBodies.Content': html, 'PostBodies.ImageURL': a.imageUrl ?? null,
     'PostBodies.Links': JSON.stringify(linksIn(html ?? '', a.url)),
@@ -198,7 +198,7 @@ export async function addThread(x) {
   const html = x.html ?? null;
   /** @type {Change[]} */
   const changes = [{ o: 'put', t: 'Posts', k: key, v: {
-    FeedID: null, Section: 'Forums', Kind: 'Thread', Title: x.title, Author: x.author ?? null, URL: x.url, URLKey: page,
+    FeedID: null, Section: 'Forums', Kind: 'Thread', Name: x.title, AuthorName: x.author ?? null, PostURL: x.url, URLKey: page,
     PublishedAt: x.publishedAt ?? x.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: x.now,
     'PostBodies.ExternalID': x.url, 'PostBodies.Content': html, 'PostBodies.Links': JSON.stringify(linksIn(html ?? '', x.url)),
     'ThreadDetails.Forum': x.forum ?? null, 'ThreadDetails.Board': x.board ?? null, 'ThreadDetails.Replies': x.replies ?? 0,
@@ -232,7 +232,7 @@ export async function addEpisode(e) {
   const key = randomKey();
   const page = urlKey(e.pageUrl ?? e.audioUrl);
   return { key, changes: [{ o: 'put', t: 'Posts', k: key, v: {
-    FeedID: null, Section: 'Podcasts', Kind: 'Full', Title: e.title, Author: e.author ?? null, URL: e.pageUrl ?? null, URLKey: page,
+    FeedID: null, Section: 'Podcasts', Kind: 'Full', Name: e.title, AuthorName: e.author ?? null, PostURL: e.pageUrl ?? null, URLKey: page,
     PublishedAt: e.publishedAt ?? e.now, StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
     'PostBodies.ExternalID': e.audioUrl, 'PostBodies.Summary': null, 'PostBodies.Content': e.html ?? null, 'PostBodies.ImageURL': e.imageUrl ?? null,
     'PostBodies.Links': JSON.stringify(linksIn(e.html ?? '', e.pageUrl ?? null)),
@@ -253,7 +253,7 @@ export async function addEvent(e) {
   const key = randomKey();
   const page = urlKey(e.url ?? null);
   /** @type {Record<string, any>} */ const v = {
-    FeedID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: e.url ?? null, URLKey: page, PublishedAt: e.now,
+    FeedID: null, Section: 'Events', Kind: 'Event', Name: e.title, PostURL: e.url ?? null, URLKey: page, PublishedAt: e.now,
     StoryHash: page ? await storyHash(page) : null, AddedBy: 'You', OriginItemID: null, CreatedAt: e.now,
     'PostBodies.ExternalID': e.uid ?? e.url ?? `event:${key}`, 'PostBodies.Summary': e.summary ?? null, 'PostBodies.ImageURL': e.imageUrl ?? null,
     'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt ?? null, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
@@ -273,7 +273,7 @@ export async function addEvent(e) {
  * @param {{ createdAt: number, publishedAt: number, externalId: string, url: string | null }} was what it was added with, kept
  */
 export const editEvent = (key, e, was) => /** @type {Change[]} */ ([{ o: 'put', t: 'Posts', k: key, v: {
-  FeedID: null, Section: 'Events', Kind: 'Event', Title: e.title, URL: was.url, AddedBy: 'You', PublishedAt: was.publishedAt, CreatedAt: was.createdAt,
+  FeedID: null, Section: 'Events', Kind: 'Event', Name: e.title, PostURL: was.url, AddedBy: 'You', PublishedAt: was.publishedAt, CreatedAt: was.createdAt,
   'PostBodies.ExternalID': was.externalId, 'PostBodies.Summary': e.summary,
   'EventDetails.StartsAt': e.startsAt, 'EventDetails.EndsAt': e.endsAt, 'EventDetails.IsAllDay': e.allDay ? 1 : 0,
   'EventDetails.TimeZone': e.zone, 'EventDetails.Place': e.place, 'EventDetails.Recurrence': e.recurrence,
@@ -289,7 +289,7 @@ export function occasion(o) {
   // One made for you by a switch has a key from where it came from, so every device makes the same one.
   const key = o.key ?? randomKey();
   return { key, change: /** @type {Change} */ ({ o: 'put', t: 'Posts', k: key, v: {
-    FeedID: null, Section: 'Events', Kind: 'Occasion', Title: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
+    FeedID: null, Section: 'Events', Kind: 'Occasion', Name: o.title, PublishedAt: o.now, AddedBy: 'Occasion', OriginItemID: o.originKey, CreatedAt: o.now,
     'PostBodies.ExternalID': o.externalId ?? `occasion:${key}`, 'EventDetails.StartsAt': o.startsAt, 'EventDetails.EndsAt': o.endsAt ?? null,
     'EventDetails.IsAllDay': o.allDay ? 1 : 0, 'EventDetails.Place': o.place ?? null, 'EventDetails.OnlineURL': o.onlineUrl ?? null,
   } }) };

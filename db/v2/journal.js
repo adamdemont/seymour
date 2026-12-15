@@ -17,7 +17,7 @@ export function journalTimeline(db, { before = null, limit = 30 } = {}) {
 export function linksOf(/** @type {any} */ db, /** @type {number} */ entryId) {
   return db.selectObjects(`SELECT l.TargetTable AS kind, l.TargetKey AS key,
       CASE l.TargetTable
-        WHEN 'Posts' THEN (SELECT Title FROM Posts WHERE Key = l.TargetKey)
+        WHEN 'Posts' THEN (SELECT Name FROM Posts WHERE Key = l.TargetKey)
         WHEN 'People' THEN (SELECT Name FROM People WHERE Key = l.TargetKey)
         WHEN 'Tasks' THEN (SELECT Title FROM Tasks WHERE Key = l.TargetKey)
         WHEN 'Projects' THEN (SELECT Name FROM Projects WHERE Key = l.TargetKey)

@@ -51,7 +51,7 @@ function fetched(d, s, n, version = 0) {
   const section = d.db.selectValue('SELECT Section FROM Feeds WHERE Key = ?', [s]);
   const kind = SECTIONS.find((x) => x[0] === section)?.[2] ?? 'Post';
   return {
-    FeedID: s, Section: section, Kind: kind, Title: `Item ${n} of ${s}`, PublishedAt: 1_000_000 + n,
+    FeedID: s, Section: section, Kind: kind, Name: `Item ${n} of ${s}`, PublishedAt: 1_000_000 + n,
     'PostBodies.ExternalID': `guid-${n}`, 'PostBodies.Content': `<p>Text of item ${n} cafe${version ? ` version ${version}` : ''}</p>`,
     ...(section === 'Forums' ? { 'ThreadDetails.Replies': version } : { 'ArticleDetails.CommentCount': version }),
   };
@@ -107,7 +107,7 @@ export function act(d, r, stats) {
     else if (which === 2) for (let n = 1 + r.int(4); n > 0; n -= 1) d.set('Posts', k, { Progress: r.int(3000), ProgressAt: 9 + n }); // listening
     else if (which === 3) d.set('Posts', k, { MutedAt: r.chance(0.5) ? 10 : null });
     else if (which === 4) d.set('Posts', k, { 'PostBodies.FullContent': `<p>Whole article ${r.id()}</p>`, 'ArticleDetails.WordCount': r.int(4000) });
-    else d.set('Posts', k, { Title: `Retitled ${r.id()}`, Author: 'Someone' });
+    else d.set('Posts', k, { Name: `Retitled ${r.id()}`, AuthorName: 'Someone' });
     did('item change');
   } else if (roll < 48 && items.length) {
     d.set('Posts', r.pick(items), { CategoryID: allCats.length && r.chance(0.8) ? r.pick(allCats) : null, FiledBy: 'You' }); did('file');
@@ -204,8 +204,8 @@ export function act(d, r, stats) {
     did('source change');
   } else if (roll < 96) {
     const hand = keys(d, 'SELECT Key FROM Posts WHERE FeedID IS NULL');
-    if (hand.length && r.chance(0.5)) d.set('Posts', r.pick(hand), { Title: `Edited ${r.id()}`, Author: 'Me' });
-    else d.put('Posts', `H${r.id()}`, { FeedID: null, Section: 'Articles', Kind: 'Post', Title: 'Saved by hand', PublishedAt: 2_000_000, AddedBy: 'You',
+    if (hand.length && r.chance(0.5)) d.set('Posts', r.pick(hand), { Name: `Edited ${r.id()}`, AuthorName: 'Me' });
+    else d.put('Posts', `H${r.id()}`, { FeedID: null, Section: 'Articles', Kind: 'Post', Name: 'Saved by hand', PublishedAt: 2_000_000, AddedBy: 'You',
       'PostBodies.ExternalID': 'https://saved.example/page', FavoritedAt: 9 });
     did('item by hand');
   } else if (roll < 98) {
@@ -248,7 +248,7 @@ async function joinFromCopy(source, n, now) {
   db.exec(`DELETE FROM SyncOutbox; DELETE FROM SyncState;
     INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all');
     INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
-      SELECT i.ID, i.Title, i.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
+      SELECT i.ID, i.Name, i.AuthorName, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
       FROM Posts i JOIN PostBodies b ON b.PostID = i.ID;`);
   rebuildTotals(db);
   const d = await makeDevice(n, { now, db, clockState: source.clock.state() });

@@ -18,11 +18,11 @@ test('a source page\'s Also by them: the people behind it, their other sources, 
   const gone = src('oldblog', 'Articles', { TrashedAt: NOW });
   const mirror = src('mirror', 'Articles');
   let n = 0;
-  const item = (/** @type {number} */ s, /** @type {string} */ section, v = {}) => add(db, 'Posts', { Key: `i${(n += 1)}`, FeedID: s, Section: section, Kind: 'Post', Title: `t${n}`, PublishedAt: NOW - n, ...v });
-  item(blog, 'Articles', { Author: 'Priya N.', StoryHash: 7 });
+  const item = (/** @type {number} */ s, /** @type {string} */ section, v = {}) => add(db, 'Posts', { Key: `i${(n += 1)}`, FeedID: s, Section: section, Kind: 'Post', Name: `t${n}`, PublishedAt: NOW - n, ...v });
+  item(blog, 'Articles', { AuthorName: 'Priya N.', StoryHash: 7 });
   const ep = item(show, 'Podcasts');
   add(db, 'EpisodeDetails', { PostID: ep, AudioURL: 'a.mp3', People: JSON.stringify([{ name: 'Priya Nair', role: 'guest' }]) });
-  item(gone, 'Articles', { Author: 'Priya N.' });
+  item(gone, 'Articles', { AuthorName: 'Priya N.' });
   item(mirror, 'Articles', { StoryHash: 7 });
   const priya = add(db, 'People', { Key: 'p', Name: 'Priya Nair' });
   add(db, 'PersonIdentities', { Key: 'x1', PersonID: priya, Kind: 'Byline', Value: 'priya n.', Answer: 'Yes' });

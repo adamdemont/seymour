@@ -16,7 +16,7 @@ test('an event typed in, then edited on one device: both devices end the same, k
   // Edited on B: a time instead of all day, new notes, no repeat.
   a.receive(b.make(store.editEvent(made.key, { title: 'Mom’s 60th birthday', startsAt: NOW + 5 * DAY, endsAt: NOW + 5 * DAY + 2 * 3600_000, allDay: false, zone: 'America/New_York', place: 'The diner', summary: 'Bring the cake', recurrence: null }, { createdAt: NOW, publishedAt: NOW, externalId: `event:${made.key}`, url: null })));
   for (const d of [a, b]) {
-    const r = d.db.selectObject(`SELECT i.Title AS title, i.AddedBy AS addedBy, i.CreatedAt AS createdAt, i.FavoritedAt AS favoritedAt, b.Summary AS summary, b.ExternalID AS externalId,
+    const r = d.db.selectObject(`SELECT i.Name AS title, i.AddedBy AS addedBy, i.CreatedAt AS createdAt, i.FavoritedAt AS favoritedAt, b.Summary AS summary, b.ExternalID AS externalId,
       e.StartsAt AS startsAt, e.IsAllDay AS allDay, e.Place AS place, e.Recurrence AS recurrence, e.Going AS going
       FROM Posts i JOIN EventDetails e ON e.PostID = i.ID JOIN PostBodies b ON b.PostID = i.ID WHERE i.Key = ?`, [made.key]);
     assert.deepEqual(r, { title: 'Mom’s 60th birthday', addedBy: 'You', createdAt: NOW, favoritedAt: NOW, summary: 'Bring the cake', externalId: `event:${made.key}`,

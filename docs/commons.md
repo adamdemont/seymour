@@ -13,7 +13,8 @@ Seymour uses it this way (decided December 15, 2026):
   and `npm run commons -- show <Table>`. Build an app-specific table only for something truly unique to Seymour.
 - **The feed core uses commons' names** (library format 4, December 15): Feeds (was Sources, with FeedURL and
   FeedFormat), Posts (was Items), PostTags (was ItemTags), PostBodies (was ItemBodies), FeedID and PostID
-  everywhere. Posts' own columns (Title, URL, Author for Name, PostURL, AuthorName) move next.
+  everywhere; Posts.Name, Posts.PostURL and Posts.AuthorName (library format 5). The rest of commons' Posts
+  columns (StartTime, MediaURL and so on) stay in Seymour's per-section detail tables.
 - **Never edit commons from here.** Something every app would need goes on the "Missing from commons" list at the
   end, for Adam to add there.
 
@@ -100,6 +101,19 @@ Commons added all 13 things Seymour asked for. Seymour now uses each (library fo
 - The 1.14.0 `rebuild`/`switch` fix (rows in linked tables could be deleted) doesn't touch Seymour: it never ran
   either command and has no D1. Its tables are made on each device from `db/v2/schema.sql`.
 - The cost rules are in CLAUDE.md.
+
+### December 15 review (commons 1.14.0 to 1.16.0)
+
+- PR 441 merged while commons was mid-update. `diff` afterward showed only 1.16.0 additions, so nothing was lost.
+- Added (library format 6): `RecordLinks`, `RecordTopics` and `Interests`, keyed by table and Key like every
+  Seymour row. RecordTopics and Interests use Seymour's Categories. The Topics standard list (2,097 rows) isn't
+  copied: `core/topic-words.json` already carries what Seymour uses from it. `PlaceKey` was added on
+  `JobSearches` and `JobApplications`. A words watch's `WatchType` is now commons' `Words` (was Search).
+- Not taken: Posts' MediaType, MediaSizeBytes, SeasonNumber, EpisodeNumber, ReplyCount, ParentExternalID and
+  AuthorHandle. Seymour keeps those in its section detail tables (EpisodeDetails, ThreadDetails, PostDetails).
+  Recalls and Legislators aren't needed until the modules that use them.
+- The screens that use these tables (job to company to feed, gathering, Civic, frost-aware tasks) come with the
+  redesign.
 
 ## Standard lists
 

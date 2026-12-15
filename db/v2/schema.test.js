@@ -44,7 +44,7 @@ const DETAIL = {
 };
 function addItem(/** @type {any} */ db, { section = 'Articles', body = {}, detail = {}, ...fields } = /** @type {any} */ ({})) {
   const k = key('item');
-  const id = insert(db, 'Posts', { Key: k, Section: section, Kind: KINDS[section], Title: 'An item', PublishedAt: T0 + next, ...fields });
+  const id = insert(db, 'Posts', { Key: k, Section: section, Kind: KINDS[section], Name: 'An item', PublishedAt: T0 + next, ...fields });
   insert(db, 'PostBodies', { PostID: id, ExternalID: k, ...body });
   const [table, values] = DETAIL[section];
   insert(db, table, { PostID: id, ...values, ...detail });
@@ -56,7 +56,7 @@ const item = (/** @type {any} */ db, /** @type {number} */ id) => db.selectObjec
 
 test('version 2 loads, and says so', async () => {
   const db = await openLibrary();
-  assert.equal(db.selectValue('PRAGMA user_version'), 4);
+  assert.equal(db.selectValue('PRAGMA user_version'), 6);
 });
 
 // Every column of a synced table either has a sync rule or is listed here as this device's
@@ -193,13 +193,13 @@ test('the running totals stay exact through every kind of change', async () => {
 
 test('search finds items by title, author, text and transcript, and notes and tasks by their words', async () => {
   const db = await openLibrary();
-  const a = addItem(db, { Title: 'Backups that restore', Author: 'Rowan Hale', body: { Content: '<p>Test the <b>restore</b> monthly</p>' } });
-  const e = addItem(db, { section: 'Podcasts', Title: 'The backup that wasn’t', body: { Transcript: 'we lost the café photos' } });
+  const a = addItem(db, { Name: 'Backups that restore', AuthorName: 'Rowan Hale', body: { Content: '<p>Test the <b>restore</b> monthly</p>' } });
+  const e = addItem(db, { section: 'Podcasts', Name: 'The backup that wasn’t', body: { Transcript: 'we lost the café photos' } });
   const hits = (/** @type {string} */ q) => db.selectValues('SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ? ORDER BY rowid', [q]);
   assert.deepEqual(hits('restore'), [a]);
   assert.deepEqual(hits('hale'), [a]);
   assert.deepEqual(hits('cafe'), [e], 'accents are ignored');
-  db.exec({ sql: "UPDATE Posts SET Title = 'Snapshots are not backups' WHERE ID = ?", bind: [a] });
+  db.exec({ sql: "UPDATE Posts SET Name = 'Snapshots are not backups' WHERE ID = ?", bind: [a] });
   assert.deepEqual(hits('snapshots'), [a]);
   const m = insert(db, 'Highlights', { Key: key('m'), Kind: 'Highlight', PostID: a, Quote: 'Test the restore monthly', Note: 'Do this' });
   assert.deepEqual(db.selectValues("SELECT rowid FROM HighlightSearch WHERE HighlightSearch MATCH 'monthly'"), [m]);
@@ -226,9 +226,9 @@ test('addresses match whatever form a link uses', () => {
 test('mentions are found both ways, whichever item arrived first', async () => {
   const db = await openLibrary();
   // The reply that links to the video arrives before the video does.
-  const thread = addItem(db, { section: 'Forums', Title: 'What are you backing up to?',
+  const thread = addItem(db, { section: 'Forums', Name: 'What are you backing up to?',
     body: { Links: JSON.stringify(linksIn('<a href="https://youtu.be/vid1">this video</a>')) } });
-  const video = addItem(db, { section: 'Videos', Title: 'Backups that restore', URL: 'https://www.youtube.com/watch?v=vid1', URLKey: urlKey('https://www.youtube.com/watch?v=vid1') });
+  const video = addItem(db, { section: 'Videos', Name: 'Backups that restore', PostURL: 'https://www.youtube.com/watch?v=vid1', URLKey: urlKey('https://www.youtube.com/watch?v=vid1') });
   const ctx = contextFor(db, thread);
   assert.deepEqual(ctx.mentions.out.map((r) => r.id), [video]);
   assert.deepEqual(contextFor(db, video).mentions.in.map((r) => r.id), [thread]);
@@ -244,10 +244,10 @@ test('people: suggested until you answer, then their work across sections, and N
   const show = addSource(db, 'Podcasts');
   const forum = addSource(db, 'Forums');
   const priya = insert(db, 'People', { Key: key('p'), Name: 'Priya Nair' });
-  const article = addItem(db, { FeedID: blog, Author: 'Priya Nair', Title: 'Storm recovery' });
-  const episode = addItem(db, { section: 'Podcasts', FeedID: show, Title: 'Certificate expiry',
+  const article = addItem(db, { FeedID: blog, AuthorName: 'Priya Nair', Name: 'Storm recovery' });
+  const episode = addItem(db, { section: 'Podcasts', FeedID: show, Name: 'Certificate expiry',
     detail: { People: JSON.stringify([{ name: 'Priya Nair', role: 'guest' }, { name: 'Nell Okafor', role: 'host' }]) } });
-  const thread = addItem(db, { section: 'Forums', FeedID: forum, Author: 'pbx', Title: 'Reverse proxy showdown' });
+  const thread = addItem(db, { section: 'Forums', FeedID: forum, AuthorName: 'pbx', Name: 'Reverse proxy showdown' });
 
   // Nothing confirmed: the byline and the guest are suggestions; pbx isn't (no name to match).
   let ctx = contextFor(db, article);
@@ -268,7 +268,7 @@ test('people: suggested until you answer, then their work across sections, and N
 
   // A byline matching her name at another site is suggested; No keeps it from coming back.
   const other = addSource(db, 'Articles');
-  const elsewhere = addItem(db, { FeedID: other, Author: 'priya nair ' });
+  const elsewhere = addItem(db, { FeedID: other, AuthorName: 'priya nair ' });
   assert.equal(contextFor(db, elsewhere).suggested.length, 1);
   const otherKey = db.selectValue('SELECT Key FROM Feeds WHERE ID = ?', [other]);
   insert(db, 'PersonIdentities', { Key: await identityKey('Byline', 'priya nair', otherKey), PersonID: priya, Kind: 'Byline', Value: 'priya nair', FeedID: other, Answer: 'No' });
@@ -281,17 +281,17 @@ test('related: earlier articles sharing two of the title\'s words, best first; n
   const db = await openLibrary();
   assert.deepEqual(titleWords('The Ring Nebula, and what makes it glow'), ['nebula', 'ring', 'glow']);
   const at = (/** @type {number} */ d) => T0 + d * 86_400_000;
-  const me = addItem(db, { Title: 'Photographing the Ring Nebula with a small telescope', PublishedAt: at(10), StoryHash: 7 });
-  const best = addItem(db, { Title: 'The Ring Nebula through a small telescope', PublishedAt: at(5) });
-  const fromSummary = addItem(db, { Title: 'A night out', PublishedAt: at(4), body: { Summary: '<p>We aimed the telescope at the <b>Ring Nebula</b> at last.</p>' } });
-  addItem(db, { Title: 'Choosing a telescope', PublishedAt: at(3) });
-  addItem(db, { Title: 'The Ring Nebula, closer still', PublishedAt: at(12) });
-  addItem(db, { Title: 'Photographing the Ring Nebula with a small telescope (again)', PublishedAt: at(6), StoryHash: 7 });
-  addItem(db, { section: 'Videos', Title: 'Ring Nebula small telescope', PublishedAt: at(2) });
+  const me = addItem(db, { Name: 'Photographing the Ring Nebula with a small telescope', PublishedAt: at(10), StoryHash: 7 });
+  const best = addItem(db, { Name: 'The Ring Nebula through a small telescope', PublishedAt: at(5) });
+  const fromSummary = addItem(db, { Name: 'A night out', PublishedAt: at(4), body: { Summary: '<p>We aimed the telescope at the <b>Ring Nebula</b> at last.</p>' } });
+  addItem(db, { Name: 'Choosing a telescope', PublishedAt: at(3) });
+  addItem(db, { Name: 'The Ring Nebula, closer still', PublishedAt: at(12) });
+  addItem(db, { Name: 'Photographing the Ring Nebula with a small telescope (again)', PublishedAt: at(6), StoryHash: 7 });
+  addItem(db, { section: 'Videos', Name: 'Ring Nebula small telescope', PublishedAt: at(2) });
   const found = relatedFor(db, me);
   assert.deepEqual(found.map((r) => r.id), [best, fromSummary], 'one shared word is not enough; later, the same story and other sections stay out');
   assert.deepEqual(relatedFor(db, me, { limit: 1 }).map((r) => r.id), [best]);
-  assert.deepEqual(relatedFor(db, addItem(db, { Title: 'On and off', PublishedAt: at(20) })), [], 'nothing to match on');
+  assert.deepEqual(relatedFor(db, addItem(db, { Name: 'On and off', PublishedAt: at(20) })), [], 'nothing to match on');
 });
 
 test('context: the same story, the same subject in other sections, your tasks and notes, each item once', async () => {
@@ -301,13 +301,13 @@ test('context: the same story, the same subject in other sections, your tasks an
   const net = insert(db, 'Categories', { Key: key('c'), Name: 'Networking', ParentID: tech });
   const local = insert(db, 'Categories', { Key: key('c'), Name: 'Local' });
   const backups = insert(db, 'Tags', { Key: key('t'), Name: 'backups' });
-  const me = addItem(db, { section: 'Forums', Title: 'Is a UPS worth it?', CategoryID: homelab, StoryHash: 42 });
-  const crossPost = addItem(db, { section: 'Forums', Title: 'Is a UPS worth it? (cross-posted)', StoryHash: 42 });
-  const sameSub = addItem(db, { section: 'Videos', Title: 'A quiet NAS', CategoryID: homelab });
-  const sameCat = addItem(db, { section: 'Podcasts', Title: 'Routers', CategoryID: net });
-  const sameSection = addItem(db, { section: 'Forums', Title: 'Another thread', CategoryID: homelab });
-  const elsewhere = addItem(db, { section: 'Events', Title: 'Story time', CategoryID: local });
-  const tagged = addItem(db, { section: 'Articles', Title: 'Restore drills', CategoryID: local });
+  const me = addItem(db, { section: 'Forums', Name: 'Is a UPS worth it?', CategoryID: homelab, StoryHash: 42 });
+  const crossPost = addItem(db, { section: 'Forums', Name: 'Is a UPS worth it? (cross-posted)', StoryHash: 42 });
+  const sameSub = addItem(db, { section: 'Videos', Name: 'A quiet NAS', CategoryID: homelab });
+  const sameCat = addItem(db, { section: 'Podcasts', Name: 'Routers', CategoryID: net });
+  const sameSection = addItem(db, { section: 'Forums', Name: 'Another thread', CategoryID: homelab });
+  const elsewhere = addItem(db, { section: 'Events', Name: 'Story time', CategoryID: local });
+  const tagged = addItem(db, { section: 'Articles', Name: 'Restore drills', CategoryID: local });
   insert(db, 'PostTags', { PostID: me, TagID: backups });
   insert(db, 'PostTags', { PostID: tagged, TagID: backups });
   insert(db, 'Tasks', { Key: key('t'), Title: 'Price a UPS', FromItemID: me });
@@ -323,7 +323,7 @@ test('context: the same story, the same subject in other sections, your tasks an
   assert.equal(ctx.count, 1 + 3 + 1 + 1);
   const ids = [...ctx.alsoIn, ...ctx.sameSubject, ...ctx.mentions.out, ...ctx.mentions.in].map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length, 'each item once');
-  const lonely = addItem(db, { section: 'Social', Title: 'Nothing like it' });
+  const lonely = addItem(db, { section: 'Social', Name: 'Nothing like it' });
   assert.equal(contextFor(db, lonely).count, 0, 'an item with nothing connected has an empty panel');
 });
 
@@ -335,10 +335,10 @@ test('two devices merge version 2: details only for the item\'s own section, you
     a.put('Categories', 'C', { Name: 'Local' }),
     a.put('Feeds', 'S', { Section: 'Events', SourceKind: 'Calendar', Name: 'Library events', FeedURL: 'https://lib.example/cal.ics', FeedFormat: 'iCal', CategoryID: 'C' }),
   ];
-  const ev = a.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
+  const ev = a.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Name: 'Story time', PublishedAt: T0,
     'PostBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
   const going = a.set('Posts', 'E', { 'EventDetails.Going': 'Going' });
-  const fav = b.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Title: 'Story time', PublishedAt: T0,
+  const fav = b.put('Posts', 'E', { FeedID: 'S', Section: 'Events', Kind: 'Event', Name: 'Story time', PublishedAt: T0,
     'PostBodies.ExternalID': 'uid-1', 'EventDetails.StartsAt': T0 + 3600000, 'EventDetails.Place': 'Parkside Library' });
   // B fetched the same event before it had the source: the item waits for its link.
   const favSet = b.set('Posts', 'E', { FavoritedAt: 5 });
@@ -356,7 +356,7 @@ test('two devices merge version 2: details only for the item\'s own section, you
     assert.deepEqual(totalsMismatches(d.db), []);
   }
   // A thread's read point and follow sync; its posts don't.
-  const t = a.put('Posts', 'T', { Section: 'Forums', Kind: 'Thread', Title: 'UPS?', PublishedAt: T0, 'PostBodies.ExternalID': 't1', 'ThreadDetails.Replies': 42 });
+  const t = a.put('Posts', 'T', { Section: 'Forums', Kind: 'Thread', Name: 'UPS?', PublishedAt: T0, 'PostBodies.ExternalID': 't1', 'ThreadDetails.Replies': 42 });
   const readTo = a.set('Posts', 'T', { 'ThreadDetails.RepliesRead': 35, 'ThreadDetails.LastReadPostID': 'p35' });
   b.receive([t, readTo]);
   assert.deepEqual(b.db.selectObject('SELECT Replies, RepliesRead, LastReadPostID FROM ThreadDetails'), { Replies: 42, RepliesRead: 35, LastReadPostID: 'p35' });
@@ -396,8 +396,8 @@ test('emptying the Trash keeps favorites of an unfollowed source; restoring brin
   const s = addSource(db, 'Forums', { CategoryID: cat });
   const plain = addItem(db, { section: 'Forums', FeedID: s });
   const fav = addItem(db, { section: 'Forums', FeedID: s, FavoritedAt: T0 });
-  const mine = addItem(db, { Title: 'Deleted by hand', TrashedAt: T0 });
-  const recent = addItem(db, { Title: 'Deleted just now', TrashedAt: T0 + 40 * 86400000 });
+  const mine = addItem(db, { Name: 'Deleted by hand', TrashedAt: T0 });
+  const recent = addItem(db, { Name: 'Deleted just now', TrashedAt: T0 + 40 * 86400000 });
   // Deleting the category takes the source with it, remembered by TrashedWith.
   db.exec({ sql: 'UPDATE Categories SET TrashedAt = ? WHERE ID = ?', bind: [T0, cat] });
   db.exec({ sql: "UPDATE Feeds SET TrashedAt = ?, TrashedWith = 'cat-home' WHERE ID = ?", bind: [T0, s] });
@@ -421,11 +421,11 @@ test('a words watch finds titles that arrived since, holding the words in any ca
   const { QUERIES } = await import('./queries.js');
   const { likeOf, sectionsOf } = await import('../../app/watch-match.js');
   const db = await openLibrary();
-  addItem(db, { Title: 'Hurricane Milton nears the coast', CreatedAt: T0 + 10 });
-  addItem(db, { Title: 'An old HURRICANE story', CreatedAt: T0 - 10 });
-  addItem(db, { section: 'Forums', Title: 'hurricane prep thread', CreatedAt: T0 + 20 });
-  addItem(db, { Title: '50% off everything', CreatedAt: T0 + 30 });
-  addItem(db, { Title: '500 off nothing', CreatedAt: T0 + 30 });
+  addItem(db, { Name: 'Hurricane Milton nears the coast', CreatedAt: T0 + 10 });
+  addItem(db, { Name: 'An old HURRICANE story', CreatedAt: T0 - 10 });
+  addItem(db, { section: 'Forums', Name: 'hurricane prep thread', CreatedAt: T0 + 20 });
+  addItem(db, { Name: '50% off everything', CreatedAt: T0 + 30 });
+  addItem(db, { Name: '500 off nothing', CreatedAt: T0 + 30 });
   const q = /** @type {any} */ (QUERIES)['watches.words'];
   const run = (/** @type {any} */ p) => db.selectObjects(q.sql, q.bind(p)).map((/** @type {any} */ r) => r.title);
   assert.deepEqual(run({ since: T0, like: likeOf('Hurricane'), sections: null }), ['Hurricane Milton nears the coast', 'hurricane prep thread']);
