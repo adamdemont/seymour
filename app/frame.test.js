@@ -3762,6 +3762,50 @@ test('Courses (December 15): off until turned on; a course added in progress wit
   assert.deepEqual(errors, []);
 });
 
+test('Contacts (December 15): off until turned on; a friend to call every 2 weeks shows under Reach out this week until called; a coworker on Work with a logged coffee, removed and undone', { skip, timeout: 120_000 }, async () => {
+  const { page, errors } = await open('/contacts');
+  await page.waitForSelector('.fr-empty:has-text("Contacts is switched off")');
+  await page.locator('.fr-empty button', { hasText: 'Switch it on' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No contacts yet")');
+  await page.getByRole('button', { name: 'Add a contact' }).click();
+  let form = page.getByRole('dialog', { name: 'Add a contact' });
+  await form.getByLabel('Name').fill('Sam Rivera');
+  await form.getByRole('combobox', { name: /^Keep in touch/ }).selectOption('14');
+  await form.getByRole('button', { name: 'Add them' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Sam Rivera"):has-text("Friend · Every 2 weeks · Not in touch yet")');
+  const due = page.locator('.fr-contacts__due');
+  await due.getByText('You haven’t logged a time in touch yet').waitFor();
+  await due.getByRole('button', { name: 'You called Sam Rivera today' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Logged a time in touch with Sam Rivera")');
+  await due.waitFor({ state: 'detached' });
+  await page.waitForSelector('.fr-resume__row:has-text("Sam Rivera"):has-text("(call)")');
+  await page.locator('.fr-modtabs a', { hasText: 'Work' }).click();
+  await page.waitForSelector('.fr-empty:has-text("No work contacts yet")');
+  await page.getByRole('button', { name: 'Add a contact' }).click();
+  form = page.getByRole('dialog', { name: 'Add a contact' });
+  await form.getByLabel('Name').fill('Priya Nair');
+  assert.equal(await form.getByRole('combobox', { name: /^Relationship/ }).inputValue(), 'Coworker', 'the Work tab starts a coworker');
+  await form.getByRole('button', { name: 'Add them' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Priya Nair"):has-text("Coworker · Not in touch yet")');
+  assert.equal(await page.locator('.fr-resume__row').count(), 1, 'Work shows coworkers only');
+  await page.getByRole('button', { name: 'Log a time in touch with Priya Nair' }).click();
+  form = page.getByRole('dialog', { name: 'In touch with Priya Nair' });
+  await form.getByRole('combobox', { name: /^How/ }).selectOption('Coffee');
+  await form.getByLabel('When').fill('2026-12-01');
+  await form.getByLabel('Notes (optional)').fill('Intro to her manager');
+  await form.getByRole('button', { name: 'Log it' }).click();
+  await page.locator('.fr-contacts__past summary', { hasText: '1 time in touch' }).click();
+  await page.waitForSelector('.fr-contacts__history li:has-text("Coffee"):has-text("Intro to her manager")');
+  await page.locator('.fr-resume__row', { hasText: 'Priya Nair' }).getByRole('button', { name: 'Remove', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Remove from Contacts?' }).click();
+  await page.waitForSelector('.fr-toast:has-text("Removed Priya Nair from Contacts")');
+  await page.locator('.fr-toast').getByRole('button', { name: 'Undo' }).click();
+  await page.waitForSelector('.fr-resume__row:has-text("Priya Nair")');
+  await page.locator('.fr-modtabs a', { hasText: 'Everyone' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.fr-resume__row').length === 2);
+  assert.deepEqual(errors, []);
+});
+
 test('Watches (December 11): words watched in Articles find a new title once and list it; paused, resumed, removed; a US place\'s warnings watched from Weather', { skip, timeout: 120_000 }, async () => {
   const { page, errors } = await open('/watches');
   await page.waitForSelector('.fr-empty:has-text("Nothing watched yet")');

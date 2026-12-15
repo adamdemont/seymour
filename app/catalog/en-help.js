@@ -31,6 +31,7 @@ export default {
   'frame.help.about.tasks': 'Everything you mean to do. Quick add at the top reads a day, a time, !priority, #tag, ~estimate, @project and repeats from one line.',
   'frame.help.about.task': 'One task: when it’s due, how it repeats, its reminders, project, tags, notes and steps, and what it came from.',
   'frame.help.about.watches': 'What Seymour is watching for you: new titles with words you pick, and weather warnings for your places. Each tells you once, while Seymour is open.',
+  'frame.help.about.contacts': 'The people you keep in touch with: when you last talked, and who to reach out to this week.',
   'frame.help.about.courses': 'What you’re learning, what you plan to and what you finished: how far along each course is and what’s next.',
   'frame.help.about.schools': 'The schools you went to and the degree, diploma or certificate you earned at each, with when. Résumé’s Copy as text includes them.',
   'frame.help.about.resume': 'Your jobs, skills, achievements and certifications, kept once. Copy as text makes a plain résumé to paste anywhere.',

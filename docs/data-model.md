@@ -341,8 +341,8 @@ sync, so it clears everywhere.
   `PersonEducation.EndDate`, `PersonEducation.Location`, `PersonEducation.PlaceKey`, `PersonEducation.WorkArrangement`). They sync with the journal kind.
 - `Courses` (commons, offered by an organization: `Courses.Name`, `Courses.CourseURL`, `Courses.DurationHours`) and the
   ones you take in `PersonCourses` (`PersonCourses.Status`, `PersonCourses.StartDate`, `PersonCourses.CompletedDate`,
-  and Seymour's own `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
-- `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and Seymour's own
+  `PersonCourses.ProgressPercent` and `PersonCourses.NextStep`).
+- `Contacts` (commons) marks a `People` row as someone you keep in touch with: `Contacts.Relationship` and
   `Contacts.ReachOutEveryDays`; `Interactions` logs each time you were in touch (`Interactions.InteractionType`,
   `Interactions.InteractionDate`, `Interactions.Notes`, `Interactions.ContactPersonID`).
 

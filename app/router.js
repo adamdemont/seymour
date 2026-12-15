@@ -55,6 +55,8 @@ const PATTERNS = [
   ['/schools', 'schools'],
   ['/courses', 'courses'],
   ['/courses/:tab', 'courses'],
+  ['/contacts', 'contacts'],
+  ['/contacts/:tab', 'contacts'],
   ['/cat/:cat', 'category'],
   ['/tag/:tag', 'tag'],
   ['/unfiled', 'unfiled'],

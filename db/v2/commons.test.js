@@ -174,3 +174,26 @@ test('commons Courses: a course you take syncs with its provider, moves along, a
   b.receive(a.make(again.changes));
   assert.deepEqual([b.db.selectValue('SELECT count(*) FROM Courses'), b.db.selectValue('SELECT count(*) FROM PersonCourses')], [1, 2]);
 });
+
+test('commons Contacts: a contact is one row per person on every device; times in touch sync, and the next one is worked out, not stored', async () => {
+  const c = await import('./store-contacts.js');
+  const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
+  const sam = c.addContact({ name: '  Sam   Rivera ', relationship: 'Friend', every: 14 }, T);
+  assert.equal(sam.key, `contact:${sam.personKey}`);
+  const call = c.logInteraction({ personKey: sam.personKey, type: 'Call', date: '2026-12-01', notes: 'Ask about the new job' }, T + 1);
+  b.receive(a.make([...sam.changes, ...call.changes]));
+  assert.deepEqual(b.db.selectObject('SELECT p.Name, c.Relationship, c.ReachOutEveryDays FROM Contacts c JOIN People p ON p.ID = c.PersonID'), { Name: 'Sam Rivera', Relationship: 'Friend', ReachOutEveryDays: 14 });
+  assert.deepEqual(b.db.selectObject('SELECT InteractionType, InteractionDate, Notes, PersonID FROM Interactions'), { InteractionType: 'Call', InteractionDate: '2026-12-01', Notes: 'Ask about the new job', PersonID: null });
+  // an existing person marked as a contact on the other device is the same contact row
+  const again = c.addContact({ name: 'Sam Rivera', personKey: sam.personKey, relationship: 'Family', every: null }, T + 2);
+  a.receive(b.make(again.changes));
+  assert.deepEqual([a.db.selectValue('SELECT count(*) FROM Contacts'), a.db.selectValue('SELECT count(*) FROM People')], [1, 1]);
+  assert.equal(c.dueIn('2026-12-01', 14, '2026-12-10'), 5);
+  assert.equal(c.dueIn('2026-12-01', 14, '2026-12-20'), -5);
+  assert.equal(c.dueIn(null, 30, '2026-12-20'), 0, 'never in touch is due now');
+  assert.equal(c.dueIn('2026-12-01', null, '2026-12-20'), null);
+  assert.throws(() => c.logInteraction({ personKey: sam.personKey, type: 'Call', date: '12/01/2026' }, T));
+  // removing the person takes their contact and times in touch with them
+  a.receive(a.make([{ o: 'del', t: 'People', k: sam.personKey }]));
+  assert.deepEqual([a.db.selectValue('SELECT count(*) FROM Contacts'), a.db.selectValue('SELECT count(*) FROM Interactions')], [0, 0]);
+});

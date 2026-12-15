@@ -446,9 +446,11 @@ export const QUERIES = {
         UNION ALL SELECT 'PersonCertifications', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCertifications p JOIN Certifications c ON c.ID = p.CertificationID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonCourses', p.Key, c.Name, NULL, p.TrashedAt, 0 FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID WHERE p.TrashedAt IS NOT NULL
         UNION ALL SELECT 'PersonEducation', p.Key, p.Credential || ', ' || o.Name, NULL, p.TrashedAt, 0 FROM PersonEducation p JOIN Organizations o ON o.ID = p.OrganizationID WHERE p.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Contacts', c.Key, p.Name, NULL, c.TrashedAt, 0 FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NOT NULL
+        UNION ALL SELECT 'Interactions', i.Key, p.Name || ', ' || i.InteractionDate, NULL, i.TrashedAt, 0 FROM Interactions i JOIN People p ON p.ID = i.ContactPersonID WHERE i.TrashedAt IS NOT NULL
       ) ORDER BY trashedAt DESC LIMIT 500`,
     tables: ['Feeds', 'Posts', 'Categories', 'Tags', 'Projects', 'Tasks', 'JournalEntries', 'Highlights', 'People', 'Goals', 'PersonDocuments', 'Lists', 'ListItems',
-      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses'],
+      'PersonOrganizations', 'Organizations', 'PersonSkills', 'Skills', 'Achievements', 'PersonCertifications', 'Certifications', 'PersonEducation', 'PersonCourses', 'Courses', 'Contacts', 'Interactions'],
     bind: () => [],
     shape: 'rows',
   },
@@ -493,12 +495,14 @@ export const QUERIES = {
         UNION ALL SELECT 7, 'PersonCourses', Key FROM PersonCourses WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PersonOrganizations', Key FROM PersonOrganizations WHERE TrashedAt < ?1
         UNION ALL SELECT 8, 'PersonEducation', Key FROM PersonEducation WHERE TrashedAt < ?1
+        UNION ALL SELECT 6, 'Interactions', Key FROM Interactions WHERE TrashedAt < ?1
+        UNION ALL SELECT 8, 'Contacts', Key FROM Contacts WHERE TrashedAt < ?1
         UNION ALL SELECT 9, 'People', Key FROM People WHERE TrashedAt < ?1
         UNION ALL SELECT 10, 'Feeds', Key FROM Feeds WHERE TrashedAt < ?1
         UNION ALL SELECT 11, 'Tags', Key FROM Tags WHERE TrashedAt < ?1
         UNION ALL SELECT 12, 'Categories', Key FROM Categories WHERE TrashedAt < ?1
       ) ORDER BY o`,
-    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'People', 'Feeds', 'Tags', 'Categories'],
+    tables: ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'PersonDocuments', 'Lists', 'Achievements', 'PersonSkills', 'PersonCertifications', 'PersonCourses', 'PersonOrganizations', 'PersonEducation', 'Interactions', 'Contacts', 'People', 'Feeds', 'Tags', 'Categories'],
     bind: (p) => [p.before],
     shape: 'rows',
   },
@@ -2675,6 +2679,31 @@ export const QUERIES = {
       FROM PersonCourses p JOIN Courses c ON c.ID = p.CourseID JOIN Organizations o ON o.ID = c.OrganizationID
       WHERE p.TrashedAt IS NULL AND p.PersonID IS NULL ORDER BY p.CompletedDate DESC, p.UpdatedAt DESC`,
     tables: ['PersonCourses', 'Courses', 'Organizations'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  // Contacts (redesign): who you keep in touch with, and when you last were.
+  'contacts.list': {
+    sql: `SELECT c.Key AS key, p.Key AS personKey, p.Name AS name, c.Relationship AS relationship, c.ReachOutEveryDays AS every,
+        (SELECT i.InteractionDate FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS lastDate,
+        (SELECT i.InteractionType FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 1) AS lastType,
+        (SELECT count(*) FROM Interactions i WHERE i.ContactPersonID = c.PersonID AND i.TrashedAt IS NULL) AS times
+      FROM Contacts c JOIN People p ON p.ID = c.PersonID WHERE c.TrashedAt IS NULL AND p.TrashedAt IS NULL
+      ORDER BY p.Name COLLATE NOCASE`,
+    tables: ['Contacts', 'People', 'Interactions'],
+    bind: () => [],
+    shape: 'rows',
+  },
+  'contacts.history': {
+    sql: `SELECT i.Key AS key, i.InteractionType AS type, i.InteractionDate AS date, i.Notes AS notes FROM Interactions i
+      WHERE i.ContactPersonID = (SELECT ID FROM People WHERE Key = ?) AND i.TrashedAt IS NULL ORDER BY i.InteractionDate DESC, i.CreatedAt DESC LIMIT 20`,
+    tables: ['Interactions', 'People'],
+    bind: (p) => [p.personKey],
+    shape: 'rows',
+  },
+  'contacts.people': {
+    sql: 'SELECT Key AS key, Name AS name FROM People WHERE TrashedAt IS NULL ORDER BY Name COLLATE NOCASE LIMIT 2000',
+    tables: ['People'],
     bind: () => [],
     shape: 'rows',
   },

@@ -1,5 +1,5 @@
 {
-  "commons": "1.19.0",
+  "commons": "1.20.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -38,7 +38,7 @@
     },
     "Contacts": {
       "group": "people",
-      "hash": "f56f06d4d82ecb9a",
+      "hash": "a9e5071765014a87",
       "omitted": [
         "UserID"
       ],
@@ -195,7 +195,7 @@
     },
     "PersonCourses": {
       "group": "education",
-      "hash": "b4a22c25722a8b59",
+      "hash": "f81dc22fc1630845",
       "omitted": [],
       "options": {
         "keys": true,

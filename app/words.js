@@ -41,6 +41,7 @@ const FILES = {
     resume: () => import('./catalog/en-resume.js'),
     schools: () => import('./catalog/en-schools.js'),
     courses: () => import('./catalog/en-courses.js'),
+    contacts: () => import('./catalog/en-contacts.js'),
     expire: () => import('./catalog/en-expire.js'),
     brief: () => import('./catalog/en-brief.js'),
     rate: () => import('./catalog/en-rate.js'),

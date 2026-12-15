@@ -1791,7 +1791,7 @@ CREATE TABLE IF NOT EXISTS PersonCertifications (
 
 -- Courses (Education; modules redesign, December 15): commons 1.18.1 Courses and PersonCourses.
 -- A course belongs to the school or platform that offers it (Organizations), keyed by both
--- names. ProgressPercent and NextStep are Seymour's own until commons has them.
+-- names. ProgressPercent and NextStep are commons 1.20.0's.
 CREATE TABLE IF NOT EXISTS Courses (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
@@ -1825,8 +1825,8 @@ CREATE TABLE IF NOT EXISTS PersonCourses (
 
 -- Contacts (Personal; modules redesign, December 15): commons 1.18.1 Contacts and Interactions.
 -- A contact is a People row you keep in touch with; its key is "contact:<person key>", one
--- per person. ReachOutEveryDays is Seymour's own (how often you'd like to be in touch) until
--- commons has it. An interaction's PersonID empty = you.
+-- per person. ReachOutEveryDays (commons 1.20.0) is how often you'd like to be in touch.
+-- An interaction's PersonID empty = you.
 CREATE TABLE IF NOT EXISTS Contacts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,

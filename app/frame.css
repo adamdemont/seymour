@@ -1905,3 +1905,20 @@ span.fr-map-pin { display: block; cursor: default; }
 .fr-courses__pct { width: 5.5em; }
 .fr-courses__next { flex: 1; min-width: 220px; }
 .fr-courses__next .fr-input { flex: 1; }
+
+/* Contacts (modules redesign, December 15) */
+.fr-contacts__due { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--g, var(--rule)); border-radius: var(--radius); background: var(--surface); }
+.fr-contacts__dueTitle { margin: 0 0 8px; font-size: 1rem; color: var(--g, inherit); }
+.fr-contacts__dueList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fr-contacts__dueRow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.fr-contacts__person { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.fr-contacts__who { min-width: 0; }
+.fr-contacts__past { margin-top: 4px; font-size: 0.88rem; }
+.fr-contacts__past summary { cursor: pointer; color: var(--ink-2); }
+.fr-contacts__history { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.fr-contacts__notes { color: var(--ink-2); }
+.fr-contacts__forget { margin-left: 6px; padding: 0 6px; min-height: 0; font-size: 0.82rem; }
+@media (max-width: 640px) {
+  .fr-contacts__dueRow { grid-template-columns: auto minmax(0, 1fr); }
+  .fr-contacts__dueRow .fr-resume__acts { grid-column: 1 / -1; justify-content: flex-start; }
+}

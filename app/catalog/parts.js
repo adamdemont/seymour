@@ -29,6 +29,7 @@ export const PARTS = /** @type {const} */ ({
   resume: 'frame.resume.',
   schools: 'frame.schools.',
   courses: 'frame.courses.',
+  contacts: 'frame.contacts.',
   expire: 'frame.expire.',
   brief: 'frame.brief.',
   rows: 'frame.rows.',

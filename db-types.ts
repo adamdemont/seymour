@@ -145,6 +145,7 @@ export interface ContactsRow {
   PersonID: number;
   /** Options: Friend, Family, Coworker, Client, Other. */
   Relationship: string;
+  /** How often to get in touch, in days; empty = no reminder. The next date is worked out, not stored: the latest Interactions.InteractionDate with this person (ContactPersonID) plus these days, or today when there is none. */
   ReachOutEveryDays: number | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
@@ -818,7 +819,9 @@ export interface PersonCoursesRow {
   /** Date: 1985, 1985-09 or 1985-09-09. */
   CompletedDate: string | null;
   CertificateURL: string | null;
+  /** 0 to 100. */
   ProgressPercent: number | null;
+  /** e.g. Finish module 4 quiz. */
   NextStep: string | null;
   /** UTC milliseconds since 1970. In the Trash since; empty = not trashed. */
   TrashedAt: number | null;
