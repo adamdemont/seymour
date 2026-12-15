@@ -150,7 +150,7 @@ function Bookmarks({ itemKey, title, section }) {
             <input class="fr-input fr-bookmark__note" value={b.note ?? ''} placeholder={t('frame.player.bookmarkNote')} aria-label={t('frame.player.bookmarkNoteAt', { at: clock(b.at) })}
               onBlur={(e) => { const v = /** @type {HTMLInputElement} */ (e.currentTarget).value; if ((v.trim() || null) !== (b.note ?? null)) library.change(store.noteMoment(b.key, b.quote, v)); }} />
             <TaskFromMoment item={{ key: itemKey, title, section }} moment={{ key: b.key, quote: b.quote, note: b.note, at: b.at }} label={t('frame.addTask.fromBookmark', { at: clock(b.at) })} />
-            <button type="button" class="fr-iconbtn" aria-label={t('frame.player.removeBookmark', { at: clock(b.at) })} onClick={() => library.change(store.trash('Moments', b.key, Date.now()))}><Icon name="close" /></button>
+            <button type="button" class="fr-iconbtn" aria-label={t('frame.player.removeBookmark', { at: clock(b.at) })} onClick={() => library.change(store.trash('Highlights', b.key, Date.now()))}><Icon name="close" /></button>
           </li>
         ))}
       </ul>

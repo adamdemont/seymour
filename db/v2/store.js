@@ -396,11 +396,11 @@ export function watchedAgain(itemKey, at, now) {
 export const removeViewing = (key, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'ItemViewings', k: key, v: { RemovedAt: at } }]);
 /* Remember this (3.5.4; added November 26). */
 /** A highlight or note to remember, first back on `dueAt` (tomorrow, here). @param {string} momentKey @param {number} dueAt @param {number} now */
-export const rememberMoment = (momentKey, dueAt, now) => toggle('MomentCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
+export const rememberMoment = (momentKey, dueAt, now) => toggle('HighlightCards', momentKey, true, now, { GapDays: 0, DueAt: dueAt, Reps: 0, Lapses: 0, LastAt: null, PausedAt: null });
 /** An answer: the card as core/recall.js nextReview leaves it. @param {string} momentKey @param {{ gapDays: number, dueAt: number, reps: number, lapses: number, lastAt: number }} r */
-export const reviewMoment = (momentKey, r) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { GapDays: r.gapDays, DueAt: r.dueAt, Reps: r.reps, Lapses: r.lapses, LastAt: r.lastAt } }]);
+export const reviewMoment = (momentKey, r) => /** @type {Change[]} */ ([{ o: 'set', t: 'HighlightCards', k: momentKey, v: { GapDays: r.gapDays, DueAt: r.dueAt, Reps: r.reps, Lapses: r.lapses, LastAt: r.lastAt } }]);
 /** Stop remembering it, or go on (at null). @param {string} momentKey @param {number | null} at */
-export const pauseMoment = (momentKey, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'MomentCards', k: momentKey, v: { PausedAt: at } }]);
+export const pauseMoment = (momentKey, at) => /** @type {Change[]} */ ([{ o: 'set', t: 'HighlightCards', k: momentKey, v: { PausedAt: at } }]);
 /** Up next: position is a fractional index (between its neighbors). */
 export const queue = (/** @type {string} */ itemKey, /** @type {string | null} */ position, now = Date.now()) =>
   position == null ? toggle('UpNext', itemKey, false, now) : toggle('UpNext', itemKey, true, now, { Position: position });
@@ -526,7 +526,7 @@ export function editTaxonomy(/** @type {'Categories' | 'Tags'} */ table, /** @ty
  */
 export function addMoment(m) {
   const key = randomKey();
-  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Moments', k: key, v: {
+  return { key, changes: [/** @type {Change} */ ({ o: 'put', t: 'Highlights', k: key, v: {
     Kind: m.kind, ItemID: m.itemKey ?? null, SourceID: m.sourceKey ?? null, Quote: m.quote ?? null, Note: m.note ?? null,
     Anchor: json(m.anchor), AtSeconds: m.atSeconds ?? null, Color: m.color ?? null, CreatedAt: m.now,
   } })] };
@@ -534,7 +534,7 @@ export function addMoment(m) {
 
 /** Your note on a moment changed (its quote stays as it was). */
 export const noteMoment = (/** @type {string} */ key, /** @type {string | null} */ quote, /** @type {string | null} */ note) =>
-  /** @type {Change[]} */ ([{ o: 'set', t: 'Moments', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
+  /** @type {Change[]} */ ([{ o: 'set', t: 'Highlights', k: key, v: { Quote: quote, Note: note?.trim() || null } }]);
 
 /**
  * A task (5.1): typed, or made from a post, a moment or a source's rule. Its history starts
@@ -549,7 +549,7 @@ export function addTask(t) {
     Title: t.title, Notes: t.notes ?? null, Status: t.status ?? 'Open', DueAt: t.dueAt ?? null, DueHasTime: bool(t.dueHasTime), StartAt: t.startAt ?? null,
     IsSomeday: bool(t.someday), Priority: t.priority ?? 0,
     EstimateMinutes: t.estimateMinutes ?? null, ProjectID: t.projectKey ?? null, ParentTaskID: t.parentKey ?? null, Position: t.position ?? '',
-    FromItemID: t.fromItemKey ?? null, FromMomentID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
+    FromItemID: t.fromItemKey ?? null, FromHighlightID: t.fromMomentKey ?? null, FromSourceID: t.fromSourceKey ?? null, CreatedAt: t.now,
   } }), ...taskEvent(key, 'Created', t.now)] };
 }
 /**

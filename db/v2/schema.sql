@@ -556,16 +556,21 @@ CREATE VIEW IF NOT EXISTS PersonSuggestions AS
     WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.SourceID IS NULL OR x.SourceID IS s.SourceID)
   );
 
--------------------------------------------------------------------------------- Moments
+-------------------------------------------------------------------------------- Highlights
 
 -- A highlight, a timestamped bookmark, an item note, an event note, an account note or a
--- "Why I saved it": one record, one Notes table, one search, one export (0.9.4).
-CREATE TABLE IF NOT EXISTS Moments (
+-- "Why I saved it": one record, one Notes table, one search, one export (0.9.4). Commons'
+-- Highlights (December 15); EntityType and EntityID are worked out from Seymour's own links
+-- (ItemID, SourceID), which sync and go with what they're on. Kind is Seymour's own; a note
+-- may have neither a quote nor a moment.
+CREATE TABLE IF NOT EXISTS Highlights (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Kind TEXT NOT NULL,              -- Highlight, Bookmark, Note, Event note, Account note, Why I saved it
   ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE, -- what it's on; empty for an account note
   SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- account notes
+  EntityType TEXT GENERATED ALWAYS AS (CASE WHEN ItemID IS NOT NULL THEN 'Items' WHEN SourceID IS NOT NULL THEN 'Sources' END) VIRTUAL,
+  EntityID INTEGER GENERATED ALWAYS AS (coalesce(ItemID, SourceID)) VIRTUAL,
   Quote TEXT,                      -- the words highlighted, or the transcript line
   Note TEXT,                       -- yours: plain text with Markdown
   Anchor TEXT CHECK (Anchor IS NULL OR json_valid(Anchor)), -- where in the text: a quote selector with prefix and suffix
@@ -575,16 +580,16 @@ CREATE TABLE IF NOT EXISTS Moments (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS MomentsItem ON Moments (ItemID) WHERE ItemID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS MomentsSource ON Moments (SourceID) WHERE SourceID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS MomentsCreated ON Moments (CreatedAt) WHERE TrashedAt IS NULL;
+CREATE INDEX IF NOT EXISTS HighlightsItem ON Highlights (ItemID) WHERE ItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsSource ON Highlights (SourceID) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsCreated ON Highlights (CreatedAt) WHERE TrashedAt IS NULL;
 
 -- A highlight or note you're remembering (3.5.4; the module research, Knowledge top idea 8,
 -- added November 26): when it comes back in Look again (core/recall.js), the gap it was
 -- given, how many times you've answered it and forgotten it. Stopped, it's kept with
 -- PausedAt, so it stays stopped on every device. No due count is ever shown.
-CREATE TABLE IF NOT EXISTS MomentCards (
-  MomentID INTEGER PRIMARY KEY REFERENCES Moments (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS HighlightCards (
+  HighlightID INTEGER PRIMARY KEY REFERENCES Highlights (ID) ON DELETE CASCADE,
   GapDays INTEGER NOT NULL DEFAULT 0,
   DueAt INTEGER,                   -- the start of the day it comes back, here
   Reps INTEGER NOT NULL DEFAULT 0,
@@ -593,30 +598,30 @@ CREATE TABLE IF NOT EXISTS MomentCards (
   PausedAt INTEGER,                -- stopped; empty = remembering
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS MomentCardsDue ON MomentCards (DueAt) WHERE PausedAt IS NULL;
+CREATE INDEX IF NOT EXISTS HighlightCardsDue ON HighlightCards (DueAt) WHERE PausedAt IS NULL;
 
-CREATE TABLE IF NOT EXISTS MomentTags (
-  MomentID INTEGER NOT NULL REFERENCES Moments (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS HighlightTags (
+  HighlightID INTEGER NOT NULL REFERENCES Highlights (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (MomentID, TagID)
+  PRIMARY KEY (HighlightID, TagID)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS MomentTagsTag ON MomentTags (TagID, MomentID);
+CREATE INDEX IF NOT EXISTS HighlightTagsTag ON HighlightTags (TagID, HighlightID);
 
-CREATE VIRTUAL TABLE IF NOT EXISTS MomentSearch USING fts5 (
+CREATE VIRTUAL TABLE IF NOT EXISTS HighlightSearch USING fts5 (
   Quote, Note,
-  content = 'Moments', content_rowid = 'ID',
+  content = 'Highlights', content_rowid = 'ID',
   tokenize = 'unicode61 remove_diacritics 2'
 );
-CREATE TRIGGER IF NOT EXISTS MomentSearchInsert AFTER INSERT ON Moments BEGIN
-  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchInsert AFTER INSERT ON Highlights BEGIN
+  INSERT INTO HighlightSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
 END;
-CREATE TRIGGER IF NOT EXISTS MomentSearchUpdate AFTER UPDATE OF Quote, Note ON Moments BEGIN
-  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
-  INSERT INTO MomentSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchUpdate AFTER UPDATE OF Quote, Note ON Highlights BEGIN
+  INSERT INTO HighlightSearch (HighlightSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+  INSERT INTO HighlightSearch (rowid, Quote, Note) VALUES (new.ID, new.Quote, new.Note);
 END;
-CREATE TRIGGER IF NOT EXISTS MomentSearchDelete AFTER DELETE ON Moments BEGIN
-  INSERT INTO MomentSearch (MomentSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
+CREATE TRIGGER IF NOT EXISTS HighlightSearchDelete AFTER DELETE ON Highlights BEGIN
+  INSERT INTO HighlightSearch (HighlightSearch, rowid, Quote, Note) VALUES ('delete', old.ID, old.Quote, old.Note);
 END;
 
 -------------------------------------------------------------------------------- Lists and rules
@@ -908,7 +913,7 @@ CREATE TABLE IF NOT EXISTS Tasks (
   Reminders TEXT CHECK (Reminders IS NULL OR json_valid(Reminders)), -- [{at | minutesBefore}] (5.3.2)
   WebLinks TEXT CHECK (WebLinks IS NULL OR json_valid(WebLinks)), -- links and attachments: [{title, url}]
   FromItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- the post, event or episode it came from (5.2.1)
-  FromMomentID INTEGER REFERENCES Moments (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
+  FromHighlightID INTEGER REFERENCES Highlights (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
   FromSourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- made by a source's rule (5.2.6)
   SnoozedFrom INTEGER,             -- the original due, kept when snoozed (5.3.3)
   CompletedAt INTEGER,

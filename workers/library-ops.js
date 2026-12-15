@@ -785,7 +785,7 @@ export class LibraryOps {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [], cleared: 0, bytes: 0 };
       const kept = `ItemID NOT IN (SELECT ID FROM Items WHERE IsFavorite)
-        AND ItemID NOT IN (SELECT ItemID FROM Moments WHERE ItemID IS NOT NULL AND TrashedAt IS NULL)`;
+        AND ItemID NOT IN (SELECT ItemID FROM Highlights WHERE ItemID IS NOT NULL AND TrashedAt IS NULL)`;
       let cleared = 0;
       let bytes = 0;
       if (transcripts) {
@@ -2151,7 +2151,7 @@ export function syncError(e) {
 }
 
 /** The tables an import's Undo takes rows out of: those with a Trash. */
-const IMPORT_LEDGER = ['Sources', 'Items', 'Tasks', 'Projects', 'JournalEntries', 'Moments', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
+const IMPORT_LEDGER = ['Sources', 'Items', 'Tasks', 'Projects', 'JournalEntries', 'Highlights', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
 /** Those whose Trash says what a row went with (db/v2/store.js trash). */
 const TRASHED_WITH_TABLES = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
 /** How long Recent imports keeps an import, and its Undo. */

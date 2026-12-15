@@ -329,7 +329,7 @@ test('tasks sync with their tags, and the item a task came from, deleted elsewhe
 
 test('a change for a table this version doesn\'t know is refused, not half-applied', async () => {
   const [a] = await devices(1);
-  assert.throws(() => a.receive([{ h: 'x', o: 'put', t: 'Highlights', k: 'H', v: {} }]), /newer version/);
+  assert.throws(() => a.receive([{ h: 'x', o: 'put', t: 'Holograms', k: 'H', v: {} }]), /newer version/);
   assert.throws(() => a.receive([{ h: 'x', o: 'set', t: 'Items', k: 'P', v: { Mystery: 1 } }]), /isn't in a group/);
 });
 

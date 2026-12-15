@@ -17,7 +17,7 @@ export const COUNTED = /** @type {Record<string, string[]>} */ ({
   Sources: ['name'],
   Items: ['title'], // only sets: titles from a source arrive as puts
   People: ['name', 'note'],
-  Moments: ['text'],
+  Highlights: ['text'],
   SavedViews: ['name'],
   Projects: ['name', 'notes', 'due'],
   Tasks: ['title', 'notes', 'dates', 'project'],

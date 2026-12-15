@@ -165,7 +165,7 @@ export const SPEC = {
     refs: { PersonID: 'People', SourceID: 'Sources' },
     parents: ['PersonID', 'SourceID'],
   },
-  Moments: {
+  Highlights: {
     key: 'Key',
     fixed: ['Kind', 'ItemID', 'SourceID', 'CreatedAt'],
     groups: { text: g('Quote', 'Note'), anchor: g('Anchor', 'AtSeconds'), color: g('Color'), trash: g('TrashedAt') },
@@ -174,22 +174,22 @@ export const SPEC = {
   },
   // A highlight or note you're remembering (3.5.4, added November 26): an answer changes the
   // review fields together; stopping is its own.
-  MomentCards: {
+  HighlightCards: {
     key: 'Key', // "<moment key>"
-    linkKey: ['MomentID'],
+    linkKey: ['HighlightID'],
     fixed: ['CreatedAt'],
     groups: { review: g('GapDays', 'DueAt', 'Reps', 'Lapses', 'LastAt'), paused: g('PausedAt') },
-    refs: { MomentID: 'Moments' },
-    parents: ['MomentID'],
+    refs: { HighlightID: 'Highlights' },
+    parents: ['HighlightID'],
     toggle: true,
   },
-  MomentTags: {
+  HighlightTags: {
     key: 'Key', // "<moment key> <tag key>"
-    linkKey: ['MomentID', 'TagID'],
+    linkKey: ['HighlightID', 'TagID'],
     fixed: ['CreatedAt'],
     groups: {},
-    refs: { MomentID: 'Moments', TagID: 'Tags' },
-    parents: ['MomentID', 'TagID'],
+    refs: { HighlightID: 'Highlights', TagID: 'Tags' },
+    parents: ['HighlightID', 'TagID'],
     toggle: true,
   },
   SavedViews: {
@@ -283,7 +283,7 @@ export const SPEC = {
   },
   Tasks: {
     key: 'Key',
-    fixed: ['FromItemID', 'FromMomentID', 'FromSourceID', 'CreatedAt'],
+    fixed: ['FromItemID', 'FromHighlightID', 'FromSourceID', 'CreatedAt'],
     groups: {
       title: g('Title'),
       notes: g('Notes'),
@@ -300,7 +300,7 @@ export const SPEC = {
       links: g('WebLinks'),
       trash: g('TrashedAt', 'TrashedWith'),
     },
-    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromMomentID: 'Moments', FromSourceID: 'Sources' },
+    refs: { ProjectID: 'Projects', ParentTaskID: 'Tasks', FromItemID: 'Items', FromHighlightID: 'Highlights', FromSourceID: 'Sources' },
     parents: ['ParentTaskID'], // a subtask goes with its task
   },
   TaskTags: {
@@ -443,5 +443,5 @@ export const SPEC = {
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
 export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
-  'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
+  'UpNext', 'ItemRatings', 'ItemViewings', 'Highlights', 'HighlightCards', 'HighlightTags', 'SavedViews', 'MutedWords', 'SavedPlaces', 'Watches', 'WatchHits', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'TaskTemplates', 'TaskTemplateItems', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

@@ -52,7 +52,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
   Social, Podcasts or Videos, fixed when the item is made; `Items.Kind` is the section's own
   kind (a liveblog, a reply, a trailer, a premiere).
 - **Cross-section records belong to the core**, never to a section: `People` and
-  `PersonIdentities`, `Moments`, `UpNext`, `SavedViews`, `MutedWords`, favorites with Done,
+  `PersonIdentities`, `Highlights`, `UpNext`, `SavedViews`, `MutedWords`, favorites with Done,
   and the links between items.
 - **Nothing is removed unless you remove it.** Read items are kept for good (decided
   November 11). Deleting moves things to the Trash, which empties after 30 days or when
@@ -75,7 +75,7 @@ erDiagram
   Items ||--o| EpisodeDetails : "episode"
   Items ||--o| VideoDetails : "video"
   Items ||--o{ ItemOutLinks : "links to"
-  Items ||--o{ Moments : "notes on"
+  Items ||--o{ Highlights : "notes on"
   Items ||--o{ Tasks : "became"
   Items ||--o| UpNext : "queued"
   People ||--o{ PersonIdentities : "appears as"
@@ -104,7 +104,7 @@ in a circle, and a merge must take both (the randomized sync runs found it on No
 when a refusing trigger stopped the sync). The view `CategoryTree` reads the tree the same
 way on every device: a category shows under its parent only when that parent has none of
 its own, and otherwise at the top. `Tags` are shared by items, sources, tasks and moments
-(`ItemTags`, `FeedTags`, `TaskTags`, `MomentTags`); a tag can carry a note and a date for
+(`ItemTags`, `FeedTags`, `TaskTags`, `HighlightTags`); a tag can carry a note and a date for
 its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`, which takes the tag off
 favorites Done that long ago and keeps them favorites). `TagItemOrder` (added in R9) holds
 your own order for a tag's favorites, for its page's Mixed view. Hashtags are not tags:
@@ -203,14 +203,14 @@ say yes (decided November 11):
   their confirmed identities, somewhere you haven't answered about. Suggestions are worked
   out on each device and never stored, so they never conflict.
 
-### Moments
+### Highlights (moments)
 
 A highlight, a timestamped bookmark, an item note, an event note, an account note and a
-"Why I saved it" are one record in `Moments` (0.9.4): one Notes table, one search
-(`MomentSearch`), one export, and a task can link to any of them (`Tasks.FromMomentID`).
-`MomentCards` holds the ones you're remembering (3.5.4, added November 26): when each
-comes back in Look again (`MomentCards.DueAt`), its gap, and how often it was answered and
-forgotten; stopping one sets `MomentCards.PausedAt`.
+"Why I saved it" are one record in `Highlights` (commons, 0.9.4): one Notes table, one search
+(`HighlightSearch`), one export, and a task can link to any of them (`Tasks.FromHighlightID`).
+`HighlightCards` holds the ones you're remembering (3.5.4, added November 26): when each
+comes back in Look again (`HighlightCards.DueAt`), its gap, and how often it was answered and
+forgotten; stopping one sets `HighlightCards.PausedAt`.
 
 ### Journal
 
@@ -311,7 +311,7 @@ sync, so it clears everywhere.
   date, someday, priority, estimate, project and project section, repeat rule, reminders,
   and web links.
 - **Subtasks.** These are tasks with `Tasks.ParentTaskID`.
-- **Where it came from.** `Tasks.FromItemID`, `Tasks.FromMomentID` and
+- **Where it came from.** `Tasks.FromItemID`, `Tasks.FromHighlightID` and
   `Tasks.FromSourceID` link back to the post, the moment or the source rule that made it,
   so the post can show the task's status (5.2.1).
 - **Blocked by.** `TaskDependencies` (commons) holds which tasks block which (5.1.2).
@@ -373,7 +373,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Tags` | name, color, note, clear after Done, position, trash |
 | `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
 | `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
-| `ItemTags`, `FeedTags`, `MomentTags`, `TaskTags`, `TaskDependencies` | switched on and off |
+| `ItemTags`, `FeedTags`, `HighlightTags`, `TaskTags`, `TaskDependencies` | switched on and off |
 | `TaskAmounts` | amount and currency together, switched on and off |
 | `TaskHabits` | times a week; on a break and back together; switched on and off |
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |
@@ -383,7 +383,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `ItemViewings` | removed (when it was is fixed) |
 | `People` | name, note, follow, trash |
 | `PersonIdentities` | person, answer |
-| `Moments` | text, anchor, color, trash |
+| `Highlights` | text, anchor, color, trash |
 | `SavedPlaces` | name; where (label, coordinates, country and time zone together); places key; icon; position; default; trash |
 | `Watches` | name; target; how often; last check; on or paused; position; trash (its type is fixed) |
 | `WatchHits` | notified; dismissed; trash (what it found is fixed) |
@@ -393,7 +393,7 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `JobSearches` | name; what it told you (seen, hits and when, together) (its search is fixed) |
 | `JobApplications` | the job (title, company, where, page and pay together); stage (with when, applied and history); next step; contact; notes |
 | `ApplicationStatusHistory` | nothing: each is written once |
-| `MomentCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
+| `HighlightCards` | review (gap, due, answers and lapses together), stopped, switched on and off |
 | `SavedViews` | name, definition (filters, sort and columns), default, position, trash |
 | `MutedWords` | phrase, scope, expiry, trash |
 | `Projects` | name, area, notes, status, due, color, sections, position, trash |
@@ -490,7 +490,7 @@ a full recount.
 
 `ItemSearch` covers titles, authors, summaries, text and transcripts, ignoring accents; it
 holds only the words. `ItemSearchVocab` (added in R10) lists those words, for Search's Did
-you mean. `MomentSearch` covers notes and quotes, `TaskSearch` task titles and
+you mean. `HighlightSearch` covers notes and quotes, `TaskSearch` task titles and
 notes, and `JournalSearch` journal entries. Search runs all four (`searchLibrary` in `db/v2/search.js`): items newest
 first with counts per section and a line of context, the operators `source:`, `tag:`,
 `in:`, `before:`, `after:`, `is:unread`, `is:saved` and quoted phrases, the last word

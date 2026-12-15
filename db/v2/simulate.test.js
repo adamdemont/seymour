@@ -108,7 +108,7 @@ async function run(/** @type {number} */ seed, steps = 120) {
     () => keys.items.length ? [{ o: 'put', t: 'Tags', k: 't1', v: { Name: 'tag', CreatedAt: NOW } }, ...store.orderInTag('t1', pick(keys.items).key, `p${Math.floor(r.next() * 9)}`, r.next() < 0.5, NOW)] : [],
     () => { if (!keys.items.length) return []; const m = store.addMoment({ kind: 'Highlight', itemKey: pick(keys.items).key, quote: 'A line', note: null, now: NOW }); keys.moments.push(m.key); return m.changes; },
     () => keys.moments.length ? store.noteMoment(pick(keys.moments), 'A line', r.next() < 0.6 ? `Note ${version}` : null) : [],
-    () => keys.moments.length ? (r.next() < 0.5 ? store.trash('Moments', pick(keys.moments), NOW) : store.restored({ Moments: [pick(keys.moments)] })) : [],
+    () => keys.moments.length ? (r.next() < 0.5 ? store.trash('Highlights', pick(keys.moments), NOW) : store.restored({ Highlights: [pick(keys.moments)] })) : [],
     // Saved views, muted words, settings (Home's shared layout too).
     () => store.addView({ section: pick(['Articles', 'Search']), name: `View ${version}`, definition: { q: 'nebula' }, now: NOW }).changes,
     () => { const m = store.addMutedWord({ phrase: pick(['crypto', 'spoilers']), wholeWord: r.next() < 0.5, now: NOW }); keys.muted.push(m.key); return m.changes; },

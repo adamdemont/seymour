@@ -248,7 +248,7 @@ test('Storage (12.10): Clear transcripts and the whole text of articles read let
     ...[1, 2, 3, 4].map((n) => ({ o: 'set', t: 'Items', k: `i${n}`, v: { 'ItemBodies.FullContent': `<p>The whole of ${n}, owls</p>`, 'ItemBodies.Transcript': `0||Words of ${n}` } })),
     { o: 'set', t: 'Items', k: 'i1', v: { ReadAt: 1 } }, { o: 'set', t: 'Items', k: 'i2', v: { ReadAt: 1, FavoritedAt: 2 } },
     { o: 'set', t: 'Items', k: 'i3', v: { ReadAt: 1 } },
-    { o: 'put', t: 'Moments', k: 'm1', v: { Kind: 'Highlight', ItemID: 'i3', Quote: 'owls', CreatedAt: 1 } }]);
+    { o: 'put', t: 'Highlights', k: 'm1', v: { Kind: 'Highlight', ItemID: 'i3', Quote: 'owls', CreatedAt: 1 } }]);
   const before = db.selectValue('SELECT count(*) FROM SyncOutbox');
   assert.deepEqual(ops.query('storage.fetched', {}), { transcripts: 2, transcriptBytes: 26, articles: 1, articleBytes: 27 });
   let r = ops.clearFetched('x1', { transcripts: true });
