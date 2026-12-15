@@ -30,12 +30,12 @@ test('journal entries link to anything, sync, and show in Context and search', a
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
   for (const d of [a, b]) {
     assert.deepEqual(totalsMismatches(d.db), []);
-    const ctx = contextFor(d.db, d.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [ev.key]));
+    const ctx = contextFor(d.db, d.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [ev.key]));
     assert.deepEqual(ctx?.yours.journal.map((j) => [j.date, j.status]), [['2026-11-14', 'Final']], 'the entry shows in the event\'s Context');
     assert.deepEqual(searchLibrary(d.db, 'puppets').journal.map((j) => j.date), ['2026-11-14']);
     const days = journalTimeline(d.db);
     assert.deepEqual(days.map((e) => e.date), ['2026-11-14', '2025-11-14']);
-    assert.deepEqual(days[0].links.map((/** @type {any} */ l) => [l.kind, l.name]), [['Items', 'Story time']]);
+    assert.deepEqual(days[0].links.map((/** @type {any} */ l) => [l.kind, l.name]), [['Posts', 'Story time']]);
     assert.deepEqual(days[1].links.map((/** @type {any} */ l) => [l.kind, l.name]), [['People', 'Priya Nair']], 'the task was unlinked');
     assert.deepEqual(onThisDay(d.db, '2026-11-14').map((e) => [e.title, e.yearsAgo]), [['A year ago', 1]]);
     assert.equal(d.db.selectValue('SELECT count(*) FROM JournalTags'), 1);
@@ -48,7 +48,7 @@ test('emptying the Trash removes a deleted entry and its links', async () => {
   const { emptyTrash } = await import('./trash.js');
   const db = await openLibrary();
   db.exec("INSERT INTO JournalEntries (Key, Body, EntryDate, TrashedAt) VALUES ('j', 'x', '2026-11-01', 1)");
-  db.exec("INSERT INTO JournalLinks (Key, EntryID, TargetTable, TargetKey, LinkedAt) VALUES ('j Items i', 1, 'Items', 'i', 1)");
+  db.exec("INSERT INTO JournalLinks (Key, EntryID, TargetTable, TargetKey, LinkedAt) VALUES ('j Posts i', 1, 'Posts', 'i', 1)");
   assert.deepEqual(emptyTrash(db, 2), { JournalEntries: ['j'] });
   assert.equal(db.selectValue('SELECT count(*) FROM JournalLinks'), 0);
 });

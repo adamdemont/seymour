@@ -1,4 +1,4 @@
-// The Trash in schema version 2 (docs/data-model.md, "Items"): restoring, and emptying.
+// The Trash in schema version 2 (docs/data-model.md, "Posts"): restoring, and emptying.
 //
 // Deleting sets TrashedAt; restoring clears it, with whatever was deleted alongside
 // (TrashedWith names the row it went with). Emptying deletes for good what has been in the
@@ -7,7 +7,7 @@
 // per table, which the library worker sends to the other devices as deletes or sets.
 
 /** Tables with a Trash, children before what they belong to, so links are cleared first. */
-const EMPTY_ORDER = ['JournalEntries', 'Highlights', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Sources', 'Tags', 'Categories'];
+const EMPTY_ORDER = ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'Goals', 'People', 'Feeds', 'Tags', 'Categories'];
 
 /**
  * Deletes for good what was put in the Trash before `before` (now, to empty it at once;
@@ -26,10 +26,10 @@ export function emptyTrash(db, before) {
     (gone[table] ??= []).push(...keys);
   };
   for (const table of EMPTY_ORDER) {
-    if (table === 'Items') {
-      // Items you deleted, and the items of sources being deleted, except favorites.
-      take('Items', `(TrashedAt IS NOT NULL AND TrashedAt < ?1)
-        OR (FavoritedAt IS NULL AND SourceID IN (SELECT ID FROM Sources WHERE TrashedAt IS NOT NULL AND TrashedAt < ?1))`, [before]);
+    if (table === 'Posts') {
+      // Posts you deleted, and the items of sources being deleted, except favorites.
+      take('Posts', `(TrashedAt IS NOT NULL AND TrashedAt < ?1)
+        OR (FavoritedAt IS NULL AND FeedID IN (SELECT ID FROM Feeds WHERE TrashedAt IS NOT NULL AND TrashedAt < ?1))`, [before]);
     } else {
       take(table, 'TrashedAt IS NOT NULL AND TrashedAt < ?', [before]);
     }

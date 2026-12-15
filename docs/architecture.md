@@ -295,7 +295,7 @@ section fills in the same way.
 
 Each entry has an id (its address and catalog key, `frame.section.<id>`), its g-then-letter
 shortcut, and, for a content section, the name its items carry in the library
-(`Items.Section`: `Articles`, `Events`...). The phone's bottom bar is Home, Search, Saved
+(`Posts.Section`: `Articles`, `Events`...). The phone's bottom bar is Home, Search, Saved
 and Tasks (`TAB_BAR`).
 
 ### What a content section is made of
@@ -304,7 +304,7 @@ Every content section is built from the same parts, each in a known place:
 
 | Part | Where | Articles, for example |
 | --- | --- | --- |
-| Its items | One detail table beside `Items` ([data-model.md](data-model.md), Section details), its sync rule ([`db/v2/sync-spec.js`](../db/v2/sync-spec.js)) and its default kind ([`db/v2/store.js`](../db/v2/store.js)) | `ArticleDetails`; kind `Post` |
+| Its items | One detail table beside `Posts` ([data-model.md](data-model.md), Section details), its sync rule ([`db/v2/sync-spec.js`](../db/v2/sync-spec.js)) and its default kind ([`db/v2/store.js`](../db/v2/store.js)) | `ArticleDetails`; kind `Post` |
 | From a feed | One mapping function from what the feed reader parsed to what the library stores ([`db/v2/from-feed.js`](../db/v2/from-feed.js)) | An article's reading time and full-text address |
 | Beyond the feed | Platform readers in `core/`, run by the checker ([`app/checker.js`](../app/checker.js)) after the feed | Forums: `forum-platform.js`, `forum-threads.js`; Social: `social-networks.js`; Videos: `platform-refresh.js` |
 | Its screens | `app/screens/<Section>.jsx` and its item page, each loaded the first time it's shown (`lazyScreen`, [`app/lazy.js`](../app/lazy.js)) and drawn by the frame ([`app/Frame.jsx`](../app/Frame.jsx)) | `Articles.jsx`, `Reader.jsx` |
@@ -321,7 +321,7 @@ Projects, Journal, Moments), their screens, queries, settings and words.
 
 ### What every section gets without asking
 
-Because every section's items are rows in `Items`, the core gives them these with no
+Because every section's items are rows in `Posts`, the core gives them these with no
 code of the section's own:
 
 - **Sync, backup and the Trash:** every write goes through the merge

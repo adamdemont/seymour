@@ -1,6 +1,6 @@
 // An item's text on screen (its summary, what the feed sent, or the whole article): the one
 // place in the app that sets HTML, and only HTML the sanitizer made (security/sanitize.js,
-// through the `seymour-item` Trusted Types policy). Items are cleaned when stored and again
+// through the `seymour-item` Trusted Types policy). Posts are cleaned when stored and again
 // here, the backstop. Links open in a new tab with no referrer; images load with none.
 // Its pictures wait for a tap when Settings says so, show their descriptions as captions,
 // and open whole when tapped (round 14; app/pictures.js, app/picture-dress.js).

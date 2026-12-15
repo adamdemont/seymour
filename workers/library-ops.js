@@ -83,7 +83,7 @@ function touches(/** @type {SchemaProfile} */ profile) {
   m = new Map(Object.keys(SPEC).map((t) => {
     const out = new Set([t, ...Object.keys(SPEC[t].parts ?? {})]);
     for (const l of linksTo(t, SPEC)) { out.add(l.table); for (const p of Object.keys(SPEC[l.table].parts ?? {})) out.add(p); }
-    if (out.has('Items') || out.has('ItemTags')) for (const x of profile.itemTotals) out.add(x);
+    if (out.has('Posts') || out.has('PostTags')) for (const x of profile.itemTotals) out.add(x);
     return [t, [...out]];
   }));
   touchesByProfile.set(profile, m);
@@ -326,9 +326,9 @@ export class LibraryOps {
       this.merger.apply(change);
       this.outbox(change, held);
       tables.add(c.t);
-      // A change to a row's parts (ItemBodies.*) touches that table too.
+      // A change to a row's parts (PostBodies.*) touches that table too.
       for (const col of Object.keys(c.v ?? {})) if (col.includes('.')) tables.add(col.split('.')[0]);
-      if (c.t === 'Items') for (const x of this.profile.itemTotals) tables.add(x);
+      if (c.t === 'Posts') for (const x of this.profile.itemTotals) tables.add(x);
       // Changing something that two devices disagreed about settles it (R16).
       if (c.o === 'set' && COUNTED[c.t] && this.endClashes(c.t, c.ks ?? [/** @type {string} */ (c.k)], Object.keys(c.v ?? {}))) tables.add('Conflicts');
     }
@@ -571,7 +571,7 @@ export class LibraryOps {
   }
 
   /**
-   * Writes columns that stay on this device (Sources.LastFetchedAt, DeviceSettings...),
+   * Writes columns that stay on this device (Feeds.LastFetchedAt, DeviceSettings...),
    * never through the merge. Keys name the rows; table decides the key column. A synced
    * column is refused, so nothing skips the merge and goes unsynced.
    * @param {string} requestId
@@ -613,12 +613,12 @@ export class LibraryOps {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [] };
       for (const w of writes) {
-        const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+        const itemId = this.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [w.item]);
         if (itemId == null) continue;
-        this.db.exec({ sql: 'DELETE FROM EventDates WHERE ItemID = ?', bind: [itemId] });
+        this.db.exec({ sql: 'DELETE FROM EventDates WHERE PostID = ?', bind: [itemId] });
         for (const [start, end] of w.dates.slice(0, 1000)) {
           if (!Number.isFinite(start)) continue;
-          this.db.exec({ sql: 'INSERT INTO EventDates (ItemID, StartsAt, EndsAt) VALUES (?, ?, ?) ON CONFLICT DO NOTHING', bind: [itemId, Math.round(start), end != null && Number.isFinite(end) ? Math.round(end) : null] });
+          this.db.exec({ sql: 'INSERT INTO EventDates (PostID, StartsAt, EndsAt) VALUES (?, ?, ?) ON CONFLICT DO NOTHING', bind: [itemId, Math.round(start), end != null && Number.isFinite(end) ? Math.round(end) : null] });
         }
       }
       return { applied: true, tables: ['EventDates'] };
@@ -664,12 +664,12 @@ export class LibraryOps {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [] };
       for (const w of writes) {
-        const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+        const itemId = this.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [w.item]);
         if (itemId == null) continue;
-        this.db.exec({ sql: 'DELETE FROM ThreadPosts WHERE ItemID = ?', bind: [itemId] });
+        this.db.exec({ sql: 'DELETE FROM ThreadPosts WHERE PostID = ?', bind: [itemId] });
         for (const p of w.posts.slice(0, 1500)) {
           if (!p?.id) continue;
-          this.db.exec({ sql: `INSERT INTO ThreadPosts (ItemID, PostID, ParentPostID, Author, PostedAt, Body, Likes, IsOriginal, Position)
+          this.db.exec({ sql: `INSERT INTO ThreadPosts (PostID, ForumPostID, ParentPostID, Author, PostedAt, Body, Likes, IsOriginal, Position)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
           bind: [itemId, String(p.id), p.parent ?? null, p.author ?? null, Math.round(Number(p.at) || 0), p.html ?? null, Number.isFinite(p.likes) ? p.likes : null, p.original ? 1 : 0, Math.round(Number(p.position) || 0)] });
         }
@@ -702,13 +702,13 @@ export class LibraryOps {
       for (const w of writes) {
         if (!('quiet' in w && w.quiet)) loud = true;
         if (w.o === 'put') {
-          const itemId = this.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [w.item]);
+          const itemId = this.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [w.item]);
           if (itemId == null) { ids.push(null); continue; }
           const cols = values(w.v);
           const at = this.now();
-          const existing = this.db.selectValue('SELECT ID FROM OfflineCopies WHERE ItemID = ? AND Kind = ?', [itemId, w.kind]);
+          const existing = this.db.selectValue('SELECT ID FROM OfflineCopies WHERE PostID = ? AND Kind = ?', [itemId, w.kind]);
           if (existing == null) {
-            const names = ['ItemID', 'Kind', 'CreatedAt', 'UpdatedAt', ...cols.map(([c]) => c)];
+            const names = ['PostID', 'Kind', 'CreatedAt', 'UpdatedAt', ...cols.map(([c]) => c)];
             if (!cols.some(([c]) => c === 'Reason')) { names.push('Reason'); cols.push(['Reason', 'You']); }
             this.db.exec({ sql: `INSERT INTO OfflineCopies (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`, bind: [itemId, w.kind, at, at, ...cols.map(([, v]) => v)] });
             ids.push(Number(this.db.selectValue('SELECT last_insert_rowid()')));
@@ -735,7 +735,7 @@ export class LibraryOps {
   /**
    * The recent-reading cache (0.3.4): the text of the newest unread items, up to the
    * Storage setting's number (0 is off), as copies of the kind Text with the reason Cache.
-   * Items that fall out of the newest, are read, or are deleted leave it; an item already
+   * Posts that fall out of the newest, are read, or are deleted leave it; an item already
    * kept another way keeps its own copy. The text itself is the library's: a copy here
    * says it's kept, counts its size, and keeps housekeeping away from it. Answers with the
    * cached items that have only their feed's text, so the page can get the whole article
@@ -748,25 +748,25 @@ export class LibraryOps {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [], added: 0, removed: 0, articles: [] };
       const n = Math.max(0, Math.floor(Number(limit) || 0));
-      const newest = 'SELECT ID FROM Items WHERE IsUnread ORDER BY PublishedAt DESC LIMIT ?';
+      const newest = 'SELECT ID FROM Posts WHERE IsUnread ORDER BY PublishedAt DESC LIMIT ?';
       const size = "length(CAST(coalesce(b.FullContent, b.Content, b.Summary, '') AS BLOB))";
-      this.db.exec({ sql: `DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND ItemID NOT IN (${newest})`, bind: [n] });
+      this.db.exec({ sql: `DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND PostID NOT IN (${newest})`, bind: [n] });
       const removed = this.db.changes();
       const at = this.now();
       this.db.exec({
-        sql: `INSERT INTO OfflineCopies (ItemID, Kind, Reason, Status, Bytes, CreatedAt, UpdatedAt, CompletedAt)
-          SELECT i.ID, 'Text', 'Cache', 'Done', ${size}, ?, ?, ? FROM (${newest}) w JOIN Items i ON i.ID = w.ID LEFT JOIN ItemBodies b ON b.ItemID = i.ID
-          WHERE NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.ItemID = i.ID AND o.Kind = 'Text')`,
+        sql: `INSERT INTO OfflineCopies (PostID, Kind, Reason, Status, Bytes, CreatedAt, UpdatedAt, CompletedAt)
+          SELECT i.ID, 'Text', 'Cache', 'Done', ${size}, ?, ?, ? FROM (${newest}) w JOIN Posts i ON i.ID = w.ID LEFT JOIN PostBodies b ON b.PostID = i.ID
+          WHERE NOT EXISTS (SELECT 1 FROM OfflineCopies o WHERE o.PostID = i.ID AND o.Kind = 'Text')`,
         bind: [at, at, at, n],
       });
       const added = this.db.changes();
       // A whole article fetched since makes the copy bigger.
-      this.db.exec(`UPDATE OfflineCopies SET Bytes = (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineCopies.ItemID)
-        WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM ItemBodies b WHERE b.ItemID = OfflineCopies.ItemID)`);
+      this.db.exec(`UPDATE OfflineCopies SET Bytes = (SELECT ${size} FROM PostBodies b WHERE b.PostID = OfflineCopies.PostID)
+        WHERE Reason = 'Cache' AND Bytes IS NOT (SELECT ${size} FROM PostBodies b WHERE b.PostID = OfflineCopies.PostID)`);
       const resized = this.db.changes();
       const articles = this.db.selectObjects(`SELECT i.Key AS key, i.URL AS url, a.WordCount AS words, json_extract(s.Options, '$.fullText') AS sourceFullText
-        FROM OfflineCopies o JOIN Items i ON i.ID = o.ItemID JOIN ItemBodies b ON b.ItemID = i.ID LEFT JOIN ArticleDetails a ON a.ItemID = i.ID
-        LEFT JOIN Sources s ON s.ID = i.SourceID
+        FROM OfflineCopies o JOIN Posts i ON i.ID = o.PostID JOIN PostBodies b ON b.PostID = i.ID LEFT JOIN ArticleDetails a ON a.PostID = i.ID
+        LEFT JOIN Feeds s ON s.ID = i.FeedID
         WHERE o.Reason = 'Cache' AND b.FullContent IS NULL AND i.URL IS NOT NULL ORDER BY i.PublishedAt DESC LIMIT 50`);
       return { applied: true, tables: added || removed || resized ? ['OfflineCopies'] : [], added, removed, articles };
     });
@@ -784,24 +784,24 @@ export class LibraryOps {
     const out = this.tx(() => {
       this.db.exec({ sql: 'INSERT INTO AppliedRequests (RequestID, At) VALUES (?, ?) ON CONFLICT DO NOTHING', bind: [requestId, this.now()] });
       if (this.db.changes() === 0) return { applied: false, tables: [], cleared: 0, bytes: 0 };
-      const kept = `ItemID NOT IN (SELECT ID FROM Items WHERE IsFavorite)
-        AND ItemID NOT IN (SELECT ItemID FROM Highlights WHERE ItemID IS NOT NULL AND TrashedAt IS NULL)`;
+      const kept = `PostID NOT IN (SELECT ID FROM Posts WHERE IsFavorite)
+        AND PostID NOT IN (SELECT PostID FROM Highlights WHERE PostID IS NOT NULL AND TrashedAt IS NULL)`;
       let cleared = 0;
       let bytes = 0;
       if (transcripts) {
-        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(Transcript AS BLOB))), 0) FROM ItemBodies WHERE Transcript IS NOT NULL AND ${kept}`)) || 0;
-        this.db.exec(`UPDATE ItemBodies SET Transcript = NULL WHERE Transcript IS NOT NULL AND ${kept}`);
+        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(Transcript AS BLOB))), 0) FROM PostBodies WHERE Transcript IS NOT NULL AND ${kept}`)) || 0;
+        this.db.exec(`UPDATE PostBodies SET Transcript = NULL WHERE Transcript IS NOT NULL AND ${kept}`);
         cleared += this.db.changes();
       }
       if (wholeText) {
-        const read = `${kept} AND ItemID IN (SELECT ID FROM Items WHERE NOT IsUnread)`;
-        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(FullContent AS BLOB))), 0) FROM ItemBodies WHERE FullContent IS NOT NULL AND ${read}`)) || 0;
-        this.db.exec(`UPDATE ItemBodies SET FullContent = NULL WHERE FullContent IS NOT NULL AND ${read}`);
+        const read = `${kept} AND PostID IN (SELECT ID FROM Posts WHERE NOT IsUnread)`;
+        bytes += Number(this.db.selectValue(`SELECT coalesce(sum(length(CAST(FullContent AS BLOB))), 0) FROM PostBodies WHERE FullContent IS NOT NULL AND ${read}`)) || 0;
+        this.db.exec(`UPDATE PostBodies SET FullContent = NULL WHERE FullContent IS NOT NULL AND ${read}`);
         cleared += this.db.changes();
-        this.db.exec(`DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND Kind = 'Text' AND ItemID NOT IN (SELECT ItemID FROM ItemBodies WHERE FullContent IS NOT NULL)
-          AND ItemID IN (SELECT ID FROM Items WHERE NOT IsUnread)`);
+        this.db.exec(`DELETE FROM OfflineCopies WHERE Reason = 'Cache' AND Kind = 'Text' AND PostID NOT IN (SELECT PostID FROM PostBodies WHERE FullContent IS NOT NULL)
+          AND PostID IN (SELECT ID FROM Posts WHERE NOT IsUnread)`);
       }
-      return { applied: true, tables: cleared ? ['ItemBodies', 'Items', 'OfflineCopies'] : [], cleared, bytes };
+      return { applied: true, tables: cleared ? ['PostBodies', 'Posts', 'OfflineCopies'] : [], cleared, bytes };
     });
     // The pages freed go back to the device.
     if (out.cleared) { try { this.db.exec('VACUUM'); } catch { /* the room comes back as the library grows into it */ } }
@@ -1095,9 +1095,9 @@ export class LibraryOps {
     const self = this;
     const count = (/** @type {string} */ sql) => Number(copy.selectValue(sql) ?? 0);
     const counts = {
-      sources: count('SELECT count(*) FROM Sources WHERE TrashedAt IS NULL'),
-      items: count('SELECT count(*) FROM Items WHERE NOT InTrash'),
-      favorites: count('SELECT count(*) FROM Items WHERE IsFavorite AND TrashedAt IS NULL'),
+      sources: count('SELECT count(*) FROM Feeds WHERE TrashedAt IS NULL'),
+      items: count('SELECT count(*) FROM Posts WHERE NOT InTrash'),
+      favorites: count('SELECT count(*) FROM Posts WHERE IsFavorite AND TrashedAt IS NULL'),
       tasks: count('SELECT count(*) FROM Tasks WHERE TrashedAt IS NULL'),
       journal: count('SELECT count(*) FROM JournalEntries WHERE TrashedAt IS NULL'),
     };
@@ -1195,11 +1195,11 @@ export class LibraryOps {
     const old = this.db;
     const stmt = (/** @type {any} */ db, /** @type {string} */ sql) => db.prepare(sql);
     const P = this.profile;
-    const keyOf = { Feeds: stmt(old, `SELECT Key FROM ${P.sources} WHERE ID = ?`), Items: stmt(old, 'SELECT Key FROM Items WHERE ID = ?') };
-    const idOf = { Feeds: stmt(next, `SELECT ID FROM ${P.sources} WHERE Key = ?`), Items: stmt(next, 'SELECT ID FROM Items WHERE Key = ?') };
+    const keyOf = { Feeds: stmt(old, `SELECT Key FROM ${P.sources} WHERE ID = ?`), Posts: stmt(old, 'SELECT Key FROM Posts WHERE ID = ?') };
+    const idOf = { Feeds: stmt(next, `SELECT ID FROM ${P.sources} WHERE Key = ?`), Posts: stmt(next, 'SELECT ID FROM Posts WHERE Key = ?') };
     const one = (/** @type {any} */ s, /** @type {unknown} */ v) => { try { s.bind([v]); return s.step() ? s.get(0) : null; } finally { s.reset(true); } };
     /** This device's number for a feed or item, in the snapshot's numbering; null if it isn't there. */
-    const moved = (/** @type {'Feeds' | 'Items'} */ t, /** @type {unknown} */ id) => {
+    const moved = (/** @type {'Feeds' | 'Posts'} */ t, /** @type {unknown} */ id) => {
       if (id == null) return null;
       const key = one(keyOf[t], id);
       return key == null ? null : one(idOf[t], key);
@@ -1217,11 +1217,11 @@ export class LibraryOps {
     const at = this.now();
     /** Feed and item numbers in a log row, moved; a problem about something not in the snapshot ends. */
     const logRow = (/** @type {any} */ r) => {
-      const out = { ...r, [P.sourceColumn]: moved('Feeds', r[P.sourceColumn]), ItemID: moved('Items', r.ItemID) };
+      const out = { ...r, [P.sourceColumn]: moved('Feeds', r[P.sourceColumn]), PostID: moved('Posts', r.PostID) };
       if (typeof r.Subject === 'string') {
         const m = /^(feed|item):(\d+)$/.exec(r.Subject);
         if (m) {
-          const id = moved(m[1] === 'feed' ? 'Feeds' : 'Items', Number(m[2]));
+          const id = moved(m[1] === 'feed' ? 'Feeds' : 'Posts', Number(m[2]));
           out.Subject = id == null ? `${m[1]}:gone-${m[2]}` : `${m[1]}:${id}`;
           if (id == null && r.ResolvedAt == null) Object.assign(out, { ResolvedAt: at, ResolvedBy: 'Seymour' });
         }
@@ -1241,7 +1241,7 @@ export class LibraryOps {
       copy('Problems', logRow);
       copy('Logs', logRow);
       copy('Requests', logRow);
-      copy(P.offline, (r) => { const ItemID = moved('Items', r.ItemID); return ItemID == null ? null : { ...r, ItemID }; });
+      copy(P.offline, (r) => { const PostID = moved('Posts', r.PostID); return PostID == null ? null : { ...r, PostID }; });
       // Offline files are named by their copy's number, so the numbering carries on from
       // this device's own: a new copy never takes the number of one left out above, whose
       // file waits for the next sweep (core/offline-manager.js).
@@ -1329,7 +1329,7 @@ export class LibraryOps {
     const from = this.state('searchFrom');
     if (from == null) return false;
     const start = Number(from);
-    const to = Number(this.db.selectValue('SELECT ID FROM Items WHERE ID > ? ORDER BY ID LIMIT 1 OFFSET ?', [start, SEARCH_BATCH - 1]) ?? Number.MAX_SAFE_INTEGER);
+    const to = Number(this.db.selectValue('SELECT ID FROM Posts WHERE ID > ? ORDER BY ID LIMIT 1 OFFSET ?', [start, SEARCH_BATCH - 1]) ?? Number.MAX_SAFE_INTEGER);
     this.tx(() => {
       this.profile.searchBatch(this.db, start, to, to === Number.MAX_SAFE_INTEGER);
       if (to === Number.MAX_SAFE_INTEGER) {
@@ -2081,7 +2081,7 @@ export class LibraryOps {
   info() {
     return {
       deviceId: this.deviceId,
-      items: this.db.selectValue('SELECT count(*) FROM Items'),
+      items: this.db.selectValue('SELECT count(*) FROM Posts'),
       feeds: this.db.selectValue(`SELECT count(*) FROM ${this.profile.sources}`),
       outbox: this.db.selectValue(`SELECT count(*) FROM SyncOutbox WHERE ${NOT_HELD}`),
       // Changes kept on this device while a kind is off (What syncs, as switches): made here, and come in.
@@ -2151,9 +2151,9 @@ export function syncError(e) {
 }
 
 /** The tables an import's Undo takes rows out of: those with a Trash. */
-const IMPORT_LEDGER = ['Sources', 'Items', 'Tasks', 'Projects', 'JournalEntries', 'Highlights', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
+const IMPORT_LEDGER = ['Feeds', 'Posts', 'Tasks', 'Projects', 'JournalEntries', 'Highlights', 'Tags', 'Categories', 'People', 'SavedViews', 'MutedWords'];
 /** Those whose Trash says what a row went with (db/v2/store.js trash). */
-const TRASHED_WITH_TABLES = new Set(['Categories', 'Sources', 'Items', 'Tasks']);
+const TRASHED_WITH_TABLES = new Set(['Categories', 'Feeds', 'Posts', 'Tasks']);
 /** How long Recent imports keeps an import, and its Undo. */
 const IMPORT_DAYS = 30;
 

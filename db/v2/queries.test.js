@@ -65,12 +65,12 @@ test('the Taxonomy tab: the tree, what is filed where, tags and Unfiled', async 
   assert.equal(d.ops.query('panel.categoryTotals').find((t) => t.key === null), undefined);
 });
 
-test('the Sources tab, Needs attention and Following', async () => {
+test('the Feeds tab, Needs attention and Following', async () => {
   const { d, blog, plain } = await library();
   const sources = d.ops.query('panel.sources');
   assert.deepEqual(sources.map((s) => [s.name, s.section, s.unread]).sort(), [['Deep Sky Notes', 'articles', 2], ['Parkside Library', 'events', 3], ['Plain Words', 'articles', 1]]);
   assert.equal(d.ops.query('frame.needsAttention').length, 0);
-  d.ops.deviceWrite('w1', [{ table: 'Sources', key: plain.key, values: { Health: 'Broken', ErrorCount: 4 } }]);
+  d.ops.deviceWrite('w1', [{ table: 'Feeds', key: plain.key, values: { Health: 'Broken', ErrorCount: 4 } }]);
     assert.deepEqual(d.ops.query('frame.needsAttention').map((s) => [s.name, s.errors]), [['Plain Words', 4]]);
   d.change(store.fileSource(blog.key, null));
   assert.equal(d.ops.query('frame.following').find((s) => s.key === blog.key)?.categoryKey, null);
@@ -78,9 +78,9 @@ test('the Sources tab, Needs attention and Following', async () => {
 
 test('the Trash lists what was deleted, with what went alongside', async () => {
   const { d, blog, a3, astronomy } = await library();
-  d.change([...store.unfollow(blog.key, NOW), ...store.trash('Items', a3.key, NOW + 1), ...store.trash('Categories', astronomy.key, NOW + 2)]);
+  d.change([...store.unfollow(blog.key, NOW), ...store.trash('Posts', a3.key, NOW + 1), ...store.trash('Categories', astronomy.key, NOW + 2)]);
   const rows = d.ops.query('frame.trash');
-  assert.deepEqual(rows.map((r) => [r.kind, r.name, r.alongside]), [['Categories', 'Astronomy', 0], ['Items', 'On short sentences', 0], ['Sources', 'Deep Sky Notes', 2]]);
+  assert.deepEqual(rows.map((r) => [r.kind, r.name, r.alongside]), [['Categories', 'Astronomy', 0], ['Posts', 'On short sentences', 0], ['Feeds', 'Deep Sky Notes', 2]]);
   assert.deepEqual(counts(d).articles, 0, 'what went to the Trash leaves the counts');
 });
 
@@ -107,7 +107,7 @@ test('restoring and emptying the Trash through changes ends where db/v2/trash.js
   const { emptyTrash, restore } = await import('./trash.js');
   const l = await library();
   const { d, db, hobbies, astronomy, blog, a2, a3 } = l;
-  d.change([...store.favorite(a2.key, NOW), ...store.unfollow(blog.key, NOW), ...store.trash('Items', a3.key, NOW),
+  d.change([...store.favorite(a2.key, NOW), ...store.unfollow(blog.key, NOW), ...store.trash('Posts', a3.key, NOW),
     ...store.trash('Categories', hobbies.key, NOW, { Categories: [astronomy.key] })]);
   /** What db/v2/trash.js would do, worked out and undone. @param {() => any} fn */
   const dryRun = (fn) => { db.exec('SAVEPOINT dry'); try { return fn(); } finally { db.exec('ROLLBACK TO dry'); db.exec('RELEASE dry'); } };
@@ -125,7 +125,7 @@ test('restoring and emptying the Trash through changes ends where db/v2/trash.js
   for (const r of d.ops.query('frame.trashDue', { before: NOW + 1 })) (gone[r.t] ??= []).push(r.key);
   assert.deepEqual(sorted(gone), sorted(dryRun(() => emptyTrash(db, NOW + 1))));
   d.change(store.emptied(gone));
-  assert.equal(db.selectValue('SELECT count(*) FROM Items WHERE Key = ?', [a2.key]), 1, 'the favorite outlives its source');
+  assert.equal(db.selectValue('SELECT count(*) FROM Posts WHERE Key = ?', [a2.key]), 1, 'the favorite outlives its source');
   assert.deepEqual(d.ops.query('frame.trash'), []);
 });
 
@@ -141,7 +141,7 @@ test('the Articles table: unread first by default, filters, search, sorting and 
   assert.deepEqual(titles({ unread: false, fts: '"eyepi"*' }), ['Choosing an eyepiece'], 'search uses the full-text index');
   assert.deepEqual(titles({ unread: false, sort: 'title', asc: true }), ['Choosing an eyepiece', 'On short sentences', 'Seeing the Ring Nebula']);
   assert.deepEqual(titles({ unread: false, sort: 'source', asc: true }).at(-1), 'On short sentences');
-  assert.deepEqual(titles({ unread: false, sort: 'Title; DROP TABLE Items' }), titles({ unread: false }), 'an unknown sort is newest first');
+  assert.deepEqual(titles({ unread: false, sort: 'Title; DROP TABLE Posts' }), titles({ unread: false }), 'an unknown sort is newest first');
   const limited = d.ops.query('articles.list', { unread: false, limit: 2 });
   assert.equal(limited.length, 2);
   assert.equal(limited[0].shown, 3, 'shown counts every match, past the limit');
@@ -167,14 +167,14 @@ test('an article’s excerpt is its summary as plain text, and read time comes f
 
 test('the reader’s article: its text in three forms, the whole article and your choice kept, progress', async () => {
   const { d, blog, a1 } = await library();
-  d.change([{ o: 'set', t: 'Sources', k: blog.key, v: { Options: JSON.stringify({ fullText: 'Summary' }) } }]);
+  d.change([{ o: 'set', t: 'Feeds', k: blog.key, v: { Options: JSON.stringify({ fullText: 'Summary' }) } }]);
   let a = d.ops.query('articles.item', { key: a1.key });
   assert.equal(a.title, 'Seeing the Ring Nebula');
   assert.equal(a.sourceName, 'Deep Sky Notes');
   assert.equal(a.sourceFullText, 'Summary', 'the source’s choice');
   assert.equal(a.fullContent, null);
-  d.change([{ o: 'set', t: 'Items', k: a1.key, v: { 'ItemBodies.FullContent': '<p>The whole thing.</p>', 'ArticleDetails.WordCount': 3 } },
-    { o: 'set', t: 'Items', k: a1.key, v: { 'ArticleDetails.FullTextChoice': 'Full text' } }, ...store.progress(a1.key, 420, NOW)]);
+  d.change([{ o: 'set', t: 'Posts', k: a1.key, v: { 'PostBodies.FullContent': '<p>The whole thing.</p>', 'ArticleDetails.WordCount': 3 } },
+    { o: 'set', t: 'Posts', k: a1.key, v: { 'ArticleDetails.FullTextChoice': 'Full text' } }, ...store.progress(a1.key, 420, NOW)]);
   a = d.ops.query('articles.item', { key: a1.key });
   assert.deepEqual([a.fullContent, a.words, a.fullTextChoice, a.progress], ['<p>The whole thing.</p>', 3, 'Full text', 420]);
   assert.ok(d.ops.query('articles.list', { unread: false, fts: '"whole"' }).some((r) => r.key === a1.key), 'the whole article is searchable');
@@ -249,7 +249,7 @@ test('reading extras: an article’s highlights and notes, and reading stats', a
   const h = store.addMoment({ kind: 'Highlight', itemKey: a1.key, quote: 'the ring', anchor: { prefix: 'Seeing ', suffix: ' nebula' }, now: NOW });
   const n = store.addMoment({ kind: 'Note', itemKey: a1.key, now: NOW + 1 });
   d.change([...h.changes, ...n.changes, ...store.noteMoment(n.key, null, '  Look again in spring. '), ...store.markRead(a1.key, NOW), ...store.markRead(a2.key, NOW - 30 * DAY)]);
-  d.change([{ o: 'set', t: 'Items', k: a1.key, v: { 'ArticleDetails.WordCount': 460 } }]);
+  d.change([{ o: 'set', t: 'Posts', k: a1.key, v: { 'ArticleDetails.WordCount': 460 } }]);
   assert.deepEqual(d.ops.query('articles.moments', { key: a1.key }).map((m) => [m.kind, m.quote, m.note]), [['Highlight', 'the ring', null], ['Note', null, 'Look again in spring.']]);
   d.change(store.trash('Highlights', h.key, NOW));
   assert.equal(d.ops.query('articles.moments', { key: a1.key }).length, 1, 'a removed one leaves the list');
@@ -459,14 +459,14 @@ test('the Journal: the timeline searched and filtered, links named, On this day,
   const row = d.ops.query('journal.list', { fts: 'restore' })[0];
   assert.equal(row.words, 7);
   assert.deepEqual(JSON.parse(row.links), [{ table: 'Tasks', key: task.key, name: 'Bring the kids', section: null }]);
-  assert.deepEqual(JSON.parse(d.ops.query('journal.list', { tag: family.key })[0].links), [{ table: 'Items', key: ev.key, name: 'Story time', section: 'events' }]);
+  assert.deepEqual(JSON.parse(d.ops.query('journal.list', { tag: family.key })[0].links), [{ table: 'Posts', key: ev.key, name: 'Story time', section: 'events' }]);
   assert.equal(d.ops.query('journal.list', { tag: family.key })[0].tags, 'family');
   assert.deepEqual(d.ops.query('journal.counts', {}), { total: 3, drafts: 1 });
   assert.deepEqual(d.ops.query('journal.onThisDay', { today: '2026-11-14' }).map((r) => [r.title, r.yearsAgo]), [['Star party', 1]]);
   assert.deepEqual(d.ops.query('journal.days', { from: '2026-11-01', to: '2026-11-30' }).map((r) => [r.date, r.n]).sort(), [['2026-11-10', 1], ['2026-11-14', 1]]);
   assert.deepEqual(d.ops.query('journal.tags', {}).map((r) => [r.name, r.n]), [['family', 1]]);
   const pick = d.ops.query('journal.pick', { fts: 'story*', like: '%story%' });
-  assert.deepEqual(pick.map((r) => [r.tbl, r.name]), [['Items', 'Story time']]);
+  assert.deepEqual(pick.map((r) => [r.tbl, r.name]), [['Posts', 'Story time']]);
   assert.ok(d.ops.query('journal.pick', {}).some((r) => r.tbl === 'Tasks' && r.name === 'Bring the kids'), 'nothing typed: the latest of each');
 });
 

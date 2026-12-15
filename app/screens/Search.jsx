@@ -144,7 +144,7 @@ export function SearchScreen() {
       library.call('search', { text: typed, section, limit }).then((got) => { if (alive) { setR(got); setBusy(false); } }).catch(() => { if (alive) setBusy(false); });
     };
     const id = setTimeout(run, 150);
-    const off = library.onChange((tables) => { if (tables.includes('Items') || tables.includes('Highlights') || tables.includes('Tasks')) run(); });
+    const off = library.onChange((tables) => { if (tables.includes('Posts') || tables.includes('Highlights') || tables.includes('Tasks')) run(); });
     return () => { alive = false; clearTimeout(id); off(); };
   }, [typed, section, limit]);
   const terms = termsOf(r?.query);

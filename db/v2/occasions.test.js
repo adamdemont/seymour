@@ -8,7 +8,7 @@ const NOW = Date.UTC(2026, 10, 11, 15); // 10 AM in New York
 
 function item(/** @type {any} */ db, /** @type {Record<string, any>} */ v) {
   const cols = Object.keys(v);
-  db.exec({ sql: `INSERT INTO Items (${cols}) VALUES (${cols.map(() => '?')})`, bind: Object.values(v) });
+  db.exec({ sql: `INSERT INTO Posts (${cols}) VALUES (${cols.map(() => '?')})`, bind: Object.values(v) });
   return db.selectValue('SELECT last_insert_rowid()');
 }
 
@@ -16,7 +16,7 @@ test('premieres and streams coming up are offered once, until made into events',
   const db = await openLibrary();
   const add = (/** @type {string} */ k, /** @type {string} */ kind, /** @type {number} */ startsAt) => {
     const id = item(db, { Key: k, Section: 'Videos', Kind: kind, Title: k, PublishedAt: NOW });
-    db.exec({ sql: "INSERT INTO VideoDetails (ItemID, Platform, VideoID, StartsAt) VALUES (?, 'YouTube', ?, ?)", bind: [id, k, startsAt] });
+    db.exec({ sql: "INSERT INTO VideoDetails (PostID, Platform, VideoID, StartsAt) VALUES (?, 'YouTube', ?, ?)", bind: [id, k, startsAt] });
     return id;
   };
   const p = add('premiere', 'Premiere', NOW + DAY);

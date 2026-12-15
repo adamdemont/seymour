@@ -108,18 +108,18 @@ for (const kind of KINDS) {
 
     const [a, b] = await signedIn(f, kind);
     assert.deepEqual((await probe.listLibraries()).map((l) => l.name), ['Personal']);
-    a.put('Sources', 'F', source('https://x.example/feed'));
-    for (let i = 0; i < 20; i += 1) a.put('Items', `I${i}`, item('F', i));
+    a.put('Feeds', 'F', source('https://x.example/feed'));
+    for (let i = 0; i < 20; i += 1) a.put('Posts', `I${i}`, item('F', i));
     assert.equal((await a.ops.sync(a.place)).sent, 21);
     assert.equal((await b.ops.sync(b.place)).received, 21);
-    b.set('Items', 'I3', { ReadAt: 5 });
+    b.set('Posts', 'I3', { ReadAt: 5 });
     assert.equal((await b.ops.sync(b.place)).sent, 1);
     assert.equal((await a.ops.sync(a.place)).received, 1);
     same(a, b);
 
     // A file listed late: device b doesn't see it until the listing catches up.
     cloud.lag = 2;
-    a.set('Items', 'I4', { FavoritedAt: 7 });
+    a.set('Posts', 'I4', { FavoritedAt: 7 });
     await a.ops.sync(a.place);
     assert.equal((await b.ops.sync(b.place)).received, 0);
     cloud.time += 2;
@@ -152,7 +152,7 @@ for (const kind of KINDS) {
     await assert.rejects(lib.read('snapshots/test.seysnap'), { name: 'FolderError', status: 404 });
 
     // And after all that the two devices still agree.
-    b.del('Items', 'I9');
+    b.del('Posts', 'I9');
     await b.ops.sync(b.place);
     await a.ops.sync(a.place);
     same(a, b);
@@ -163,16 +163,16 @@ for (const kind of KINDS) {
   test(`${label}: a snapshot goes up through its upload in pieces, carrying on after failures, and a new device starts from it`, () => withFakes(async (f) => {
     const cloud = f[kind];
     const [a, , c] = await signedIn(f, kind, 3);
-    a.put('Sources', 'F', source('https://x.example/feed'));
+    a.put('Feeds', 'F', source('https://x.example/feed'));
     // Words that don't compress away, so the snapshot is several of the upload's chunks.
     const words = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(4500))));
-    for (let i = 0; i < 300; i += 1) a.put('Items', `I${i}`, item('F', i, { 'ItemBodies.Content': `<p>${words()}</p>` }));
+    for (let i = 0; i < 300; i += 1) a.put('Posts', `I${i}`, item('F', i, { 'PostBodies.Content': `<p>${words()}</p>` }));
     await a.ops.sync(a.place);
     cloud.trouble(nth(PIECE[kind], 2), 'lost').trouble(nth(PIECE[kind], 3), 'busy');
     const made = await a.ops.syncer.writeSnapshot();
     assert.ok(made.size > MiB, `${made.size} bytes`);
     assert.ok(cloud.troubles.every((t) => t.times === 0), 'both troubles happened');
-    a.set('Items', 'I1', { ReadAt: 3 });
+    a.set('Posts', 'I1', { ReadAt: 3 });
     await a.ops.sync(a.place);
     const r = await c.ops.sync(c.place);
     assert.equal(r.error, null);
@@ -185,7 +185,7 @@ for (const kind of KINDS) {
   test(`${label}: a refused token is refreshed once, a rate limit waits as asked, a busy provider is tried again; full storage and an ended sign-in are problems until fixed`, () => withFakes(async (f) => {
     const cloud = f[kind];
     const [a] = await signedIn(f, kind, 1);
-    a.put('Sources', 'F', source('https://x.example/feed'));
+    a.put('Feeds', 'F', source('https://x.example/feed'));
 
     // 401: the token is refused (it ran out early), so it's refreshed and the sync goes on.
     const before = (await a.store.get('sync:default')).access_token;
@@ -199,14 +199,14 @@ for (const kind of KINDS) {
     // 429 with Retry-After: waits that long, then carries on.
     waited.length = 0;
     cloud.trouble(API[kind], 'rate', { seconds: 7 });
-    a.set('Sources', 'F', { Name: 'One' });
+    a.set('Feeds', 'F', { Name: 'One' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error, null);
     assert.ok(waited.includes(7000), `waited ${waited}`);
     // 5xx twice: tried again after a backoff (how it grows is checked below, on its own).
     waited.length = 0;
     cloud.trouble(API[kind], 'busy', { times: 2 });
-    a.set('Sources', 'F', { Name: 'Two' });
+    a.set('Feeds', 'F', { Name: 'Two' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error, null);
     assert.equal(waited.length, 2);
@@ -217,7 +217,7 @@ for (const kind of KINDS) {
 
     // Full: the change waits on this device, and the Logs say so until there's room.
     cloud.full = true;
-    a.set('Sources', 'F', { Name: 'Three' });
+    a.set('Feeds', 'F', { Name: 'Three' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error.code, 'full');
     assert.equal(a.outbox(), 1);
@@ -231,7 +231,7 @@ for (const kind of KINDS) {
     // The sign-in ends at the provider: the refresh is refused, the change waits, and the
     // Logs show sync.signed-out with Reconnect. Which provider and account stay.
     f.server.revokeAll(kind);
-    a.set('Sources', 'F', { Name: 'Four' });
+    a.set('Feeds', 'F', { Name: 'Four' });
     r = await a.ops.sync(a.place);
     assert.equal(r.error.code, 'permission');
     assert.equal(a.outbox(), 1);
@@ -256,7 +256,7 @@ test('Google Drive: a rate limit spelled as 403 is waited out; two devices makin
   let n = 0;
   const realFetch = f.google.fetch.bind(f.google);
   f.google.fetch = async (url, init) => (n++ === 0 ? new Response(JSON.stringify({ error: { code: 403, errors: [{ reason: 'userRateLimitExceeded' }] } }), { status: 403 }) : realFetch(url, init));
-  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
   assert.equal((await a.ops.sync(a.place)).error, null);
   assert.equal(waited.length, 1);
   f.google.fetch = realFetch;
@@ -365,8 +365,8 @@ test('calendar feeds: each feed written beside the library and a link made where
 test('automatic backups: made in backups/ when due, once a day at most, the oldest past Keep deleted, seen from another device, read back for Restore; locked with the library\'s key when it has a passphrase', () => withFakes(async (f) => {
   for (const kind of /** @type {const} */ (['google', 'dropbox', 'microsoft'])) {
     const [a, b] = await signedIn(f, kind, 2);
-    a.put('Sources', 'F', source('https://x.example/feed'));
-    for (let i = 0; i < 5; i += 1) a.put('Items', `I${i}`, item('F', i));
+    a.put('Feeds', 'F', source('https://x.example/feed'));
+    for (let i = 0; i < 5; i += 1) a.put('Posts', `I${i}`, item('F', i));
     assert.equal((await a.ops.sync(a.place)).error, null);
     const first = await a.ops.cloudBackups(a.place, { make: 'due', every: 7, keep: 2, device: 'Device 0' });
     assert.equal(first.applied, true, `${kind}: ${JSON.stringify(first.error)}`);
@@ -389,8 +389,8 @@ test('automatic backups: made in backups/ when due, once a day at most, the olde
   }
   // With a passphrase: one made before is locked when it's set, new ones are locked with the library's key, and restored with it.
   const [c] = await signedIn(f, 'google', 1);
-  c.put('Sources', 'F', source('https://x.example/feed'));
-  c.put('Items', 'I1', item('F', 1));
+  c.put('Feeds', 'F', source('https://x.example/feed'));
+  c.put('Posts', 'I1', item('F', 1));
   const plainFirst = await c.ops.cloudBackups(c.place, { make: 'now', keep: 4, device: 'Device 0' });
   const encrypted = async (/** @type {string} */ name) => new TextDecoder().decode((await c.place.library('Personal').read(`backups/${name}`)).subarray(0, 600)).includes('"encryption":"aes-256-gcm-stream"');
   assert.equal(await encrypted(plainFirst.backups[0].name), false);
@@ -403,7 +403,7 @@ test('automatic backups: made in backups/ when due, once a day at most, the olde
   const head = new TextDecoder().decode(new Uint8Array(await file.slice(0, 600).arrayBuffer()));
   assert.ok(head.includes('"encryption":"aes-256-gcm-stream"') && !head.includes('x.example'), 'encrypted');
   const before = JSON.stringify(c.dump());
-  c.put('Items', 'I2', item('F', 2));
+  c.put('Posts', 'I2', item('F', 2));
   const restored = await c.ops.restoreBackup(file, c.place);
   assert.equal(restored.applied, true, JSON.stringify(restored.error));
   assert.equal(JSON.stringify(c.dump()), before);

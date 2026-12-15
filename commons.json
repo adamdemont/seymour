@@ -1,5 +1,5 @@
 {
-  "commons": "1.12.1",
+  "commons": "1.14.0",
   "defaults": {
     "keys": true,
     "trash": true,
@@ -15,6 +15,16 @@
       "group": "taxonomy",
       "hash": "7f42a9106971775d",
       "omitted": []
+    },
+    "Feeds": {
+      "group": "feeds",
+      "hash": "f36d3105e2d8762e",
+      "omitted": [
+        "UserID",
+        "OrganizationID",
+        "PersonID",
+        "LocalityID"
+      ]
     },
     "FeedTags": {
       "group": "feeds",
@@ -59,6 +69,22 @@
       "group": "people",
       "hash": "7bb9f7d3bbf9a7fb",
       "omitted": []
+    },
+    "Posts": {
+      "group": "feeds",
+      "hash": "e27b19ae9e38b5d5",
+      "omitted": [
+        "AuthorPersonID",
+        "LocalityID",
+        "OrganizationID"
+      ]
+    },
+    "PostTags": {
+      "group": "feeds",
+      "hash": "fc37c96adcf9884e",
+      "omitted": [
+        "UserID"
+      ]
     },
     "ProductPrices": {
       "group": "finances",
@@ -256,17 +282,17 @@
       "reason": "This device's own log, cache or undo record, with its own time columns (Timestamp, At, LastAt); never synced."
     },
     {
-      "table": "ItemBodies",
+      "table": "PostBodies",
       "rule": "id",
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "ItemBodies",
+      "table": "PostBodies",
       "rule": "created-at",
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
     {
-      "table": "ItemBodies",
+      "table": "PostBodies",
       "rule": "updated-at",
       "reason": "Part of an Item, keyed by the item (and its place in it); it arrives, changes and goes with the item."
     },
@@ -296,12 +322,12 @@
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
     {
-      "table": "ItemTags",
+      "table": "PostTags",
       "rule": "id",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
     {
-      "table": "ItemTags",
+      "table": "PostTags",
       "rule": "updated-at",
       "reason": "A link or one row's extra, keyed by the rows it belongs to (WITHOUT ROWID); sync tracks when each part changed."
     },
@@ -311,7 +337,7 @@
       "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
     },
     {
-      "table": "Items",
+      "table": "Posts",
       "rule": "updated-at",
       "reason": "Sync keeps when each column group last changed in its log, so this table has no UpdatedAt; history rows are written once."
     },

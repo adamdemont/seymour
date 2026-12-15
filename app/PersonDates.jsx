@@ -52,7 +52,7 @@ export function PersonDates({ p }) {
   };
   const remove = async (/** @type {any} */ d) => {
     await library.change(store.trashItems([d.key], Date.now()));
-    say(t('frame.pdates.removed', { what: d.title }), () => restoreRow('Items', d.key), t('frame.undo'));
+    say(t('frame.pdates.removed', { what: d.title }), () => restoreRow('Posts', d.key), t('frame.undo'));
   };
   const every = async (/** @type {string} */ choice) => {
     const at = Date.now();

@@ -155,7 +155,7 @@ export function PanelMenu() {
       item(t('frame.menu.markAll'), () => markAll('source', m.key)),
       item(t('frame.menu.unfollow'), async () => {
         await library.change(store.unfollow(m.key, Date.now()));
-        say(t('frame.menu.unfollowed', { name: thing.name }), () => restoreRow('Sources', m.key), t('frame.undo'));
+        say(t('frame.menu.unfollowed', { name: thing.name }), () => restoreRow('Feeds', m.key), t('frame.undo'));
         if (location.pathname.includes(encodeURIComponent(m.key))) navigate(`/${section}`);
       }, true),
     ];

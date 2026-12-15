@@ -84,7 +84,7 @@ export async function followShowFrom(t, where) {
     const keys = eps.filter((e) => !e.readAt && upTo(e)).map((e) => e.key);
     if (keys.length) await library.change(store.markRead(keys, now));
   }
-  await library.deviceWrite([{ table: 'Sources', key: f.key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + 12 * 3600_000 } }]);
+  await library.deviceWrite([{ table: 'Feeds', key: f.key, values: { LastFetchedAt: now, LastSuccessAt: now, ErrorCount: 0, Health: 'Fine', NextFetchAt: now + 12 * 3600_000 } }]);
   // Its next air date, in Events.
   syncOccasions().catch((e) => console.warn('Occasions', e));
   return f.key;

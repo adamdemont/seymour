@@ -32,6 +32,16 @@ dependencies, because CI and Cloudflare builds can't fetch the private repo).
   goes in commons.json `exceptions` ({ table, rule, reason }); `db:check -- --ci` fails only on breaks not listed there.
 <!-- commons:end -->
 
+## Cost rules (Adam, December 15, after a ~$200 D1 bill from reloading data)
+
+- Dev, tests and CI use local resources only (`wrangler dev`, `--local`), never `--remote`.
+- Never bulk-import or reload tables in a live D1. Places come from the https://data.adamdemont.com API (static
+  files) or the commons release's places.sqlite; places-d1.sql.gz is no longer published.
+- Before applying any migration remotely, or adding anything that could cost money (a paid plan, a binding, a
+  service, extra writes or storage), tell Adam what it writes (tables and rough row counts) and the estimated
+  cost, and wait for his OK.
+- Seymour has no D1 today: each device's SQLite is created from `db/v2/schema.sql`.
+
 ## Seymour
 
 Seymour has no server database: each device keeps its library in SQLite, created from `db/v2/schema.sql`, and

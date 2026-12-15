@@ -1,7 +1,7 @@
 // What a social post carries beside its words (modules/social.md; 9.2, 9.3): its pictures
 // and videos with their descriptions, and the parts only posts have, a link's preview card,
 // a poll, the post it quotes or boosts, and whom it replies to. They're kept together in
-// ItemBodies.Media, the pictures as they are and each other part as an entry with its
+// PostBodies.Media, the pictures as they are and each other part as an entry with its
 // `kind`, so a post needs no columns of its own beyond PostDetails. Pure.
 
 /**

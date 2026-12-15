@@ -4,8 +4,8 @@
 import { SPEC, columnsOf } from '../sync/spec.js';
 
 export const BACKUP_TABLES = Object.keys(SPEC);
-/** Ticking Items ticks what its rows link to (0.2.5). */
-export const NEEDS = /** @type {Record<string, string[]>} */ ({ Items: ['Feeds', 'Categories'], Feeds: ['Categories'], ItemTags: ['Items', 'Tags'], FeedTags: ['Feeds', 'Tags'], Titles: ['Categories'], TitleTags: ['Titles', 'Tags'], UpNext: ['Items'] });
+/** Ticking Posts ticks what its rows link to (0.2.5). */
+export const NEEDS = /** @type {Record<string, string[]>} */ ({ Posts: ['Feeds', 'Categories'], Feeds: ['Categories'], PostTags: ['Posts', 'Tags'], FeedTags: ['Feeds', 'Tags'], Titles: ['Categories'], TitleTags: ['Titles', 'Tags'], UpNext: ['Posts'] });
 
 export function withNeeds(/** @type {string[]} */ tables) {
   const out = new Set(tables);

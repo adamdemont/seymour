@@ -48,17 +48,17 @@ export const excerptOf = (text) => String(text ?? '').replace(/^> ?(.*)$/gm, 'â€
 export function linkPath(l) {
   const k = encodeURIComponent(l.key);
   switch (l.table) {
-    case 'Items': return `/${l.section ?? 'articles'}/item/${k}`;
+    case 'Posts': return `/${l.section ?? 'articles'}/item/${k}`;
     case 'People': return `/people/${k}`;
     case 'Tasks': return `/tasks/${k}`;
     case 'Projects': return `/projects/${k}`;
-    case 'Sources': return `/${l.section ?? 'articles'}/source/${k}`;
+    case 'Feeds': return `/${l.section ?? 'articles'}/source/${k}`;
     default: return '/journal';
   }
 }
 
 /** The icon for a link. @param {{ table: string, section?: string | null }} l */
-export const linkIcon = (l) => (l.table === 'Items' || l.table === 'Sources' ? l.section ?? 'articles' : l.table === 'People' ? 'people' : l.table === 'Tasks' ? 'tasks' : 'projects');
+export const linkIcon = (l) => (l.table === 'Posts' || l.table === 'Feeds' ? l.section ?? 'articles' : l.table === 'People' ? 'people' : l.table === 'Tasks' ? 'tasks' : 'projects');
 
 /** The links JSON from a row. @param {string | null | undefined} json @returns {any[]} */
 export const linksOf = (json) => { try { return (JSON.parse(json ?? '[]') ?? []).filter((/** @type {any} */ l) => l && l.key); } catch { return []; } };

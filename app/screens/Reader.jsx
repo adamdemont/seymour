@@ -232,7 +232,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // while the next article loads isn't lost.
   const latest = useRef(/** @type {Record<string, () => void>} */ ({}));
   // f, t and v (6.2.8): the whole article or the feed's version, Add Task, and Aa.
-  const whole = () => { if (a?.fullContent) library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': a.fullTextChoice === 'Summary' ? 'Full text' : 'Summary' } }]); };
+  const whole = () => { if (a?.fullContent) library.change([{ o: 'set', t: 'Posts', k: a.key, v: { 'ArticleDetails.FullTextChoice': a.fullTextChoice === 'Summary' ? 'Full text' : 'Summary' } }]); };
   // Each letter as Settings, Keyboard has it (0.15.3; app/keymap.js).
   latest.current = { [keyOf('reader.next')]: () => go(next), [keyOf('reader.prev')]: () => go(prev), '+': () => stepSize(1), '=': () => stepSize(1), '-': () => stepSize(-1), [keyOf('reader.view')]: () => setAa(!aa), ...(aa ? { Escape: () => setAa(false) } : {}),
     ...(a ? { [keyOf('reader.open')]: openSite, [keyOf('reader.favorite')]: favorite, [keyOf('reader.unread')]: unread, [keyOf('reader.listen')]: listen, [keyOf('reader.whole')]: whole,
@@ -285,7 +285,7 @@ export function ArticleView({ articleKey: key, go: moveTo, scroller, inline = fa
   // Long enough to be worth a summary (6.9).
   const summarizable = Boolean(html) && words >= ARTICLE_AT_LEAST;
   const m = readMinutes(words);
-  const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Items', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
+  const showChoice = (/** @type {'Full text' | 'Summary'} */ c) => library.change([{ o: 'set', t: 'Posts', k: a.key, v: { 'ArticleDetails.FullTextChoice': c } }]);
   return (
     <article class={inline ? 'fr-reader fr-reader--inline' : 'fr-screen fr-reader'} aria-labelledby={inline ? 'fr-reader-title' : 'fr-title'} data-theme={readerTheme()}>
       <div class="fr-reader__bar">

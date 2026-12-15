@@ -364,7 +364,7 @@ housekeeping in the tab in charge, everything that came from YouTube more than 2
 is fetched again, 50 videos to a 1-unit request with 3 seconds between, at most 5,000
 videos a day, and written as the items' puts sent again, so other devices take the fresh
 details instead of fetching them too. When it was fetched is kept in
-`ItemBodies.Details` (`platformAt`). A video that's gone from YouTube (deleted, or private
+`PostBodies.Details` (`platformAt`). A video that's gone from YouTube (deleted, or private
 now) loses all of it: its title becomes its address, and only your own marks, notes, tags
 and place in it stay; if it comes back, the next refresh brings its details back too.
 It runs with Video switched off too (0.13.1), since its videos stay in the library.

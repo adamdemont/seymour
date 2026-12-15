@@ -41,7 +41,7 @@ test('a file from another reader: folders become categories, sections are worked
   const [a, b] = await Promise.all([makeDevice(0), makeDevice(1)]);
   a.make(one.changes); b.make(two.changes);
   assert.equal(JSON.stringify(a.dump()), JSON.stringify(b.dump()));
-  const rows = a.db.selectObjects('SELECT s.Name, s.Section, c.Name AS Cat, p.Name AS Top FROM Sources s LEFT JOIN Categories c ON c.ID = s.CategoryID LEFT JOIN Categories p ON p.ID = c.ParentID ORDER BY s.Name').map((/** @type {any} */ r) => ({ ...r }));
+  const rows = a.db.selectObjects('SELECT s.Name, s.Section, c.Name AS Cat, p.Name AS Top FROM Feeds s LEFT JOIN Categories c ON c.ID = s.CategoryID LEFT JOIN Categories p ON p.ID = c.ParentID ORDER BY s.Name').map((/** @type {any} */ r) => ({ ...r }));
   assert.deepEqual(rows, [
     { Name: 'Byte-Sized', Section: 'Articles', Cat: 'Home lab', Top: 'Technology' },
     { Name: 'Self-Hosted Forum', Section: 'Forums', Cat: 'Home lab', Top: 'Technology' },
@@ -56,7 +56,7 @@ test('Seymour\'s own file reads back exactly, sections and filing included', asy
     <outline text="Local"><outline type="rss" text="Library events" xmlUrl="https://lib.example/feed" category="Events"/></outline>
     <outline type="rss" text="A blog" xmlUrl="https://blog.example/feed"/></body></opml>`, NOW);
   a.make(first.changes);
-  assert.equal(a.db.selectValue("SELECT Section FROM Sources WHERE Name = 'Library events'"), 'Events', 'the file\'s section wins over a guess');
+  assert.equal(a.db.selectValue("SELECT Section FROM Feeds WHERE Name = 'Library events'"), 'Events', 'the file\'s section wins over a guess');
   const out = exportOpml(a.db);
   assert.match(out, /category="Events"/);
   const back = await importOpml(out, NOW);

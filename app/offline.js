@@ -199,7 +199,7 @@ export function startKeeping() {
     started = true;
     keepFavorites();
     timer = window.setInterval(() => keepFavorites(), HOUR);
-    library.onChange((tables) => { if (tables.includes('Items') || tables.includes('Settings') || tables.includes('DeviceSettings')) later(); });
+    library.onChange((tables) => { if (tables.includes('Posts') || tables.includes('Settings') || tables.includes('DeviceSettings')) later(); });
     // Back on Wi-Fi, what waited for it.
     /** @type {any} */ (navigator).connection?.addEventListener?.('change', () => { if (pref('playback.wifiDownloads')) later(); });
   });

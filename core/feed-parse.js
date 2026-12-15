@@ -29,19 +29,19 @@ import { XMLParser, XMLValidator } from 'fast-xml-parser';
  * @property {string | null} commentsUrl
  * @property {string | null} transcriptUrl episodes: the transcript the feed offers, filled in by a module's refinement
  * @property {string | null} chaptersUrl episodes: the chapters file, the same way
- * @property {string | null} [videoKind] videos: Short, Live or Premiere (Items.VideoKind), filled in by a module
- * @property {string | null} [ownType] the type it takes from what it holds, when a module says so (a Short listed apart, Items.ContentType)
+ * @property {string | null} [videoKind] videos: Short, Live or Premiere (Posts.VideoKind), filled in by a module
+ * @property {string | null} [ownType] the type it takes from what it holds, when a module says so (a Short listed apart, Posts.ContentType)
  * @property {boolean} [leaveOut] a module's refinement left it out (a Short while Shorts are hidden): it isn't written
  * @property {string[]} [authors] every author, when the feed names more than one (dc:creator or Atom's author, repeated)
- * @property {MediaPicture[]} [media] the pictures it carries in Media RSS or as image enclosures, when it has any (ItemBodies.Media)
+ * @property {MediaPicture[]} [media] the pictures it carries in Media RSS or as image enclosures, when it has any (PostBodies.Media)
  * @property {Record<string, unknown>} [details] what only one type has (an episode's or a video's details), filled in by a module
  * @property {boolean} [untitled] it had no title, so its name is the start of its text (a social post)
- * @property {boolean} [sensitive] marked sensitive by its author (Items.IsSensitive, 0.7.13): its pictures are blurred until tapped
- * @property {string | null} [parent] posts: the id of the post it replies to (ItemBodies.ParentExternalID)
- * @property {string | null} [thread] posts: the id of its conversation's first post (Items.ThreadExternalID)
- * @property {RepostOf | null} [repostOf] posts: the post it boosts or quotes (ItemBodies.RepostOf)
- * @property {string | null} [timeZone] events: the zone its times are in, an IANA name (ItemBodies.EventTimeZone), filled in by a module
- * @property {string | null} [recurrence] events: its repeat rules, RRULE, RDATE and EXDATE lines (ItemBodies.Recurrence), the same way
+ * @property {boolean} [sensitive] marked sensitive by its author (Posts.IsSensitive, 0.7.13): its pictures are blurred until tapped
+ * @property {string | null} [parent] posts: the id of the post it replies to (PostBodies.ParentExternalID)
+ * @property {string | null} [thread] posts: the id of its conversation's first post (Posts.ThreadExternalID)
+ * @property {RepostOf | null} [repostOf] posts: the post it boosts or quotes (PostBodies.RepostOf)
+ * @property {string | null} [timeZone] events: the zone its times are in, an IANA name (PostBodies.EventTimeZone), filled in by a module
+ * @property {string | null} [recurrence] events: its repeat rules, RRULE, RDATE and EXDATE lines (PostBodies.Recurrence), the same way
  * @property {Record<string, unknown>} extra the item's namespaced elements this reader doesn't use itself
  *   (podcast:transcript, itunes:episodeType...), as parsed, for modules to refine (core/modules.js)
  */
@@ -438,7 +438,7 @@ function icalDate(/** @type {string} */ v, /** @type {Record<string, string>} */
   if (allDay) return { ms: Date.UTC(+y, +mo - 1, +d), allDay: true };
   if (z) return { ms: Date.UTC(+y, +mo - 1, +d, +h, +mi, +(s ?? 0)), allDay: false };
   // Floating or TZID time: taken in the device's zone here; the Calendars module applies
-  // the zone from TZID (ItemBodies.EventTimeZone), from what's kept in extra.ical.
+  // the zone from TZID (PostBodies.EventTimeZone), from what's kept in extra.ical.
   return { ms: new Date(+y, +mo - 1, +d, +h, +mi, +(s ?? 0)).getTime(), allDay: false };
 }
 

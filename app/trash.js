@@ -8,7 +8,7 @@ import { library } from './library.js';
 import { pref, loaded } from './prefs.js';
 
 const DAY = 86_400_000;
-const ORDER = ['JournalEntries', 'Highlights', 'Tasks', 'Items', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Sources', 'Tags', 'Categories'];
+const ORDER = ['JournalEntries', 'Highlights', 'Tasks', 'Posts', 'SavedViews', 'MutedWords', 'Projects', 'People', 'Feeds', 'Tags', 'Categories'];
 
 /** Keys by table, in the order deletes can be applied. @param {{ t: string, key: string }[]} rows */
 function byTable(rows) {
@@ -27,7 +27,7 @@ export async function restoreRow(table, key) {
 /** Deletes one row for good now, with what went with it (a source's items, except favorites). @param {string} table @param {string} key */
 export async function deleteRow(table, key) {
   const alongside = /** @type {{ t: string, key: string }[]} */ (await library.query('frame.trashedWith', { key }));
-  const items = table === 'Sources' ? /** @type {{ key: string }[]} */ (await library.query('frame.sourceItemsDue', { key })).map((r) => ({ t: 'Items', key: r.key })) : [];
+  const items = table === 'Feeds' ? /** @type {{ key: string }[]} */ (await library.query('frame.sourceItemsDue', { key })).map((r) => ({ t: 'Posts', key: r.key })) : [];
   await library.change(store.emptied(byTable([...alongside, ...items, { t: table, key }])));
 }
 

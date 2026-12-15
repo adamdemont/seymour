@@ -128,11 +128,11 @@ function groupOnly(db, q, fts) {
   const kind = q.moment ? ' AND m.Kind = ?' : '';
   const k = q.moment ? [q.moment] : [];
   const notes = q.group !== 'notes' ? [] : fts
-    ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.ItemID AS itemId, m.AtSeconds AS atSeconds,
-        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Items i ON i.ID = m.ItemID
+    ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
       WHERE HighlightSearch MATCH ? AND m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, [fts, ...k])
-    : db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.ItemID AS itemId, m.AtSeconds AS atSeconds,
-        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM Highlights m LEFT JOIN Items i ON i.ID = m.ItemID
+    : db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
+        i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM Highlights m LEFT JOIN Posts i ON i.ID = m.PostID
       WHERE m.TrashedAt IS NULL AND (i.ID IS NULL OR NOT i.InTrash)${kind} ORDER BY m.CreatedAt DESC LIMIT 50`, k);
   const tasks = q.group === 'tasks' && fts ? db.selectObjects(`SELECT t.ID AS id, t.Key AS key, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
     WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 50`, [fts]) : [];
@@ -154,8 +154,8 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   const where = ['NOT i.InTrash'];
   /** @type {any[]} */ const bind = [];
   if (fts) { where.push('i.ID IN (SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH ?)'); bind.push(fts); }
-  if (q.source) { where.push('i.SourceID IN (SELECT ID FROM Sources WHERE Name LIKE ? ESCAPE \'\\\')'); bind.push(`%${q.source.replace(/[%_\\]/g, '\\$&')}%`); }
-  if (q.tag) { where.push('i.ID IN (SELECT t.ItemID FROM ItemTags t JOIN Tags g ON g.ID = t.TagID WHERE lower(g.Name) = lower(?))'); bind.push(q.tag); }
+  if (q.source) { where.push('i.FeedID IN (SELECT ID FROM Feeds WHERE Name LIKE ? ESCAPE \'\\\')'); bind.push(`%${q.source.replace(/[%_\\]/g, '\\$&')}%`); }
+  if (q.tag) { where.push('i.ID IN (SELECT t.PostID FROM PostTags t JOIN Tags g ON g.ID = t.TagID WHERE lower(g.Name) = lower(?))'); bind.push(q.tag); }
   if (q.before != null) { where.push('i.PublishedAt < ?'); bind.push(q.before); }
   if (q.after != null) { where.push('i.PublishedAt >= ?'); bind.push(q.after); }
   if (q.unread) where.push('i.IsUnread');
@@ -164,13 +164,13 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   if (!hasQuery) return { query: q, counts: {}, items: [], notes: [], tasks: [], journal: [], things: [] };
   // in:notes, in:tasks, in:journal or is:highlight: that group alone.
   if (q.group) return { query: q, counts: {}, items: [], things: [], didYouMean: null, ...groupOnly(db, q, fts) };
-  const base = `FROM Items i WHERE ${where.join(' AND ')}`;
+  const base = `FROM Posts i WHERE ${where.join(' AND ')}`;
   const counts = Object.fromEntries(db.selectArrays(`SELECT i.Section, count(*) ${base} GROUP BY 1`, bind));
   const only = section ?? q.section;
   const items = db.selectObjects(`SELECT i.ID AS id, i.Key AS key, i.Section AS section, i.Kind AS kind, i.Title AS title, i.Author AS author, i.PublishedAt AS publishedAt,
-      i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, (SELECT s.Name FROM Sources s WHERE s.ID = i.SourceID) AS sourceName,
+      i.ReadAt AS readAt, i.FavoritedAt AS favoritedAt, (SELECT s.Name FROM Feeds s WHERE s.ID = i.FeedID) AS sourceName,
       b.Summary AS summary, coalesce(b.FullContent, b.Content) AS content, b.Transcript AS transcript
-    ${base.replace('FROM Items i', 'FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID')}${only ? ' AND i.Section = ?' : ''}
+    ${base.replace('FROM Posts i', 'FROM Posts i JOIN PostBodies b ON b.PostID = i.ID')}${only ? ' AND i.Section = ?' : ''}
     ORDER BY i.PublishedAt DESC LIMIT ?`, [...bind, ...(only ? [only] : []), limit])
     .map((/** @type {any} */ r) => {
       const terms = [...q.phrases, ...q.words];
@@ -182,8 +182,8 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
         favoritedAt: r.favoritedAt, sourceName: r.sourceName, context: contextLine(hit?.text ?? inBody ?? body, terms), at: hit ? hit.at : null };
     });
   // Your notes and tasks, by their own indexes.
-  const notes = fts ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.ItemID AS itemId, m.AtSeconds AS atSeconds,
-      i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Items i ON i.ID = m.ItemID
+  const notes = fts ? db.selectObjects(`SELECT m.ID AS id, m.Key AS key, m.Kind AS kind, m.Quote AS quote, m.Note AS note, m.PostID AS itemId, m.AtSeconds AS atSeconds,
+      i.Key AS itemKey, i.Title AS itemTitle, lower(i.Section) AS section FROM HighlightSearch s JOIN Highlights m ON m.ID = s.rowid LEFT JOIN Posts i ON i.ID = m.PostID
     WHERE HighlightSearch MATCH ? AND m.TrashedAt IS NULL ORDER BY m.CreatedAt DESC LIMIT 20`, [fts]) : [];
   const tasks = fts ? db.selectObjects(`SELECT t.ID AS id, t.Key AS key, t.Title AS title, t.Status AS status, t.DueAt AS dueAt FROM TaskSearch s JOIN Tasks t ON t.ID = s.rowid
     WHERE TaskSearch MATCH ? AND t.TrashedAt IS NULL ORDER BY t.Status IN ('Done', 'Dropped'), coalesce(t.DueAt, 9e15) LIMIT 20`, [fts]) : [];
@@ -194,7 +194,7 @@ export function searchLibrary(db, text, { limit = 50, section = null } = {}) {
   const name = [...q.phrases, ...q.words].join(' ').trim();
   const like = `%${name.replace(/[%_\\]/g, '\\$&')}%`;
   const things = name ? [
-    ...db.selectObjects("SELECT 'Source' AS kind, ID AS id, Key AS key, Name AS name, Section AS section FROM Sources WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
+    ...db.selectObjects("SELECT 'Source' AS kind, ID AS id, Key AS key, Name AS name, Section AS section FROM Feeds WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'Category' AS kind, ID AS id, Key AS key, Name AS name, NULL AS section FROM Categories WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'Tag' AS kind, ID AS id, Key AS key, Name AS name, NULL AS section FROM Tags WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),
     ...db.selectObjects("SELECT 'View' AS kind, ID AS id, Key AS key, Name AS name, TableName AS section FROM SavedViews WHERE TrashedAt IS NULL AND Name LIKE ? ESCAPE '\\' LIMIT 8", [like]),

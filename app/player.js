@@ -2,7 +2,7 @@
 // page's whole life, so playback carries on while screens change and the bar shows on every
 // screen. Up next is one list for everything playable (the UpNext table, in your order);
 // playing something takes it off. Where you are is kept every five seconds while playing
-// and whenever it pauses or the page is hidden, as seconds into the item (Items.Progress);
+// and whenever it pauses or the page is hidden, as seconds into the item (Posts.Progress);
 // it syncs, so another device picks up there. Played at 95 percent marks it played (Settings
 // can make it 90, or the very end), and the end moves on to the next in Up next.
 //
@@ -268,7 +268,7 @@ async function loadExtras(p) {
     const cues = r.ok ? parseTranscript(r.text, r.contentType) : [];
     transcript.value = cues;
     transcriptState.value = cues.length ? 'ready' : 'failed';
-    if (cues.length) library.change([{ o: 'set', t: 'Items', k: p.key, v: { 'ItemBodies.Transcript': transcriptLines(cues) } }]).catch(() => {});
+    if (cues.length) library.change([{ o: 'set', t: 'Posts', k: p.key, v: { 'PostBodies.Transcript': transcriptLines(cues) } }]).catch(() => {});
   }
 }
 

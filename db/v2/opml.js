@@ -63,9 +63,9 @@ export function sectionOf(url, title = '') {
  * @param {any} db
  */
 export function exportOpml(db) {
-  const rows = db.selectObjects(`SELECT s.Name AS name, s.Address AS url, s.WebsiteURL AS site, s.Section AS section,
+  const rows = db.selectObjects(`SELECT s.Name AS name, s.FeedURL AS url, s.WebsiteURL AS site, s.Section AS section,
       p.Name AS top, c.Name AS sub, ct.ShownParentID AS hasParent
-    FROM Sources s LEFT JOIN Categories c ON c.ID = s.CategoryID LEFT JOIN CategoryTree ct ON ct.ID = c.ID LEFT JOIN Categories p ON p.ID = ct.ShownParentID
+    FROM Feeds s LEFT JOIN Categories c ON c.ID = s.CategoryID LEFT JOIN CategoryTree ct ON ct.ID = c.ID LEFT JOIN Categories p ON p.ID = ct.ShownParentID
     WHERE s.TrashedAt IS NULL ORDER BY s.Section, s.Name COLLATE NOCASE`);
   return writeOpml(rows.map((/** @type {any} */ r) => ({
     name: r.name, url: r.url, site: r.site, type: r.section,

@@ -170,7 +170,7 @@ function SourceScreenHere() {
   };
   const unfollow = async () => {
     await change(store.unfollow(s.key, Date.now()));
-    say(t('frame.source.unfollowed', { name: s.name }), () => restoreRow('Sources', s.key));
+    say(t('frame.source.unfollowed', { name: s.name }), () => restoreRow('Feeds', s.key));
     navigate(`/${section}`);
   };
   const checkNow = async () => {
@@ -220,7 +220,7 @@ function SourceScreenHere() {
           <button type="button" class="fr-btn" disabled={checking} onClick={checkNow}>{checking ? t('frame.source.checking') : t('frame.source.checkNow')}</button>
         </div>
       </div>
-      <ClashNote table="Sources" rowKey={s.key} />
+      <ClashNote table="Feeds" rowKey={s.key} />
       <div class="fr-toolbar">
         <button type="button" class="fr-btn fr-btn--quiet" onClick={showAll}><Icon name={section} />{t(`frame.source.showAll.${section}`)}</button>
         <HeadMore>

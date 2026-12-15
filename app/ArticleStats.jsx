@@ -54,7 +54,7 @@ function Stats() {
   const never = sources.filter((x) => x.read === 0 && x.items > 0);
   const unfollow = async (/** @type {any} */ x) => {
     await library.change(/** @type {any[]} */ (store.unfollow(x.key, Date.now())));
-    say(t('frame.source.unfollowed', { name: x.name }), () => restoreRow('Sources', x.key));
+    say(t('frame.source.unfollowed', { name: x.name }), () => restoreRow('Feeds', x.key));
   };
   const tiles = /** @type {[string, string][]} */ ([
     [num(s.readSince), t('frame.stats.readWeek')],

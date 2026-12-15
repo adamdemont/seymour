@@ -51,7 +51,7 @@ for (let i = 0; i < all.length; i += 6) {
 
 const cell = (/** @type {unknown} */ v) => String(v ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const lines = [
-  '| | Interest | Section | Name | Feed’s title | Items | Newest | Moved to |',
+  '| | Interest | Section | Name | Feed’s title | Posts | Newest | Moved to |',
   '|---|---|---|---|---|---|---|---|',
   ...results.map((r) => `| ${r.ok ? '✓' : `✗ ${cell(r.why)}`} | ${r.interest} | ${r.section} | ${cell(r.name)} | ${cell(r.title)} | ${r.items ?? ''} | ${r.newest ? new Date(r.newest).toISOString().slice(0, 10) : ''} | ${cell(r.moved)} |`),
 ];

@@ -44,12 +44,12 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 - **One library is one SQLite database file** on each device, in the browser's private file
   storage. Anything secret (cloud sign-in tokens, your own keys) lives outside it, in the
   device's [encrypted store](security.md#secrets-on-the-device).
-- **Everything a source brings is an item.** `Items` holds what every section shares (the
-  table pattern, counts, favorites, Context); `ItemBodies` holds the text; one detail table
+- **Everything a source brings is an item.** `Posts` holds what every section shares (the
+  table pattern, counts, favorites, Context); `PostBodies` holds the text; one detail table
   per section holds that section's own columns: `ArticleDetails`, `EventDetails`,
   `ThreadDetails` (with `ThreadPosts`), `PostDetails`, `EpisodeDetails`, `VideoDetails`.
-- **The six sections are the only kinds.** `Items.Section` is Articles, Events, Forums,
-  Social, Podcasts or Videos, fixed when the item is made; `Items.Kind` is the section's own
+- **The six sections are the only kinds.** `Posts.Section` is Articles, Events, Forums,
+  Social, Podcasts or Videos, fixed when the item is made; `Posts.Kind` is the section's own
   kind (a liveblog, a reply, a trailer, a premiere).
 - **Cross-section records belong to the core**, never to a section: `People` and
   `PersonIdentities`, `Highlights`, `UpNext`, `SavedViews`, `MutedWords`, favorites with Done,
@@ -57,7 +57,7 @@ and how counts stay fast. Written in slice R1 (November 11, 2026) for the new di
 - **Nothing is removed unless you remove it.** Read items are kept for good (decided
   November 11). Deleting moves things to the Trash, which empties after 30 days or when
   you empty it; restoring something brings back what was deleted with it
-  (`Sources.TrashedWith`), and emptying keeps an unfollowed source's favorites.
+  (`Feeds.TrashedWith`), and emptying keeps an unfollowed source's favorites.
 - **Counts come from running totals** kept by triggers, so the panel never counts every
   item.
 
@@ -104,7 +104,7 @@ in a circle, and a merge must take both (the randomized sync runs found it on No
 when a refusing trigger stopped the sync). The view `CategoryTree` reads the tree the same
 way on every device: a category shows under its parent only when that parent has none of
 its own, and otherwise at the top. `Tags` are shared by items, sources, tasks and moments
-(`ItemTags`, `FeedTags`, `TaskTags`, `HighlightTags`); a tag can carry a note and a date for
+(`PostTags`, `FeedTags`, `TaskTags`, `HighlightTags`); a tag can carry a note and a date for
 its page and a clear-after-Done rule (`Tags.ClearAfterDoneDays`, which takes the tag off
 favorites Done that long ago and keeps them favorites). `TagItemOrder` (added in R9) holds
 your own order for a tag's favorites, for its page's Mixed view. Hashtags are not tags:
@@ -112,49 +112,49 @@ they stay in `PostDetails.Hashtags` with their own column and filter (0.5.2).
 
 ### Sources
 
-`Sources` replaces the first build's feeds. A source belongs to one section
-(`Sources.Section`) and has a kind within it (`Sources.SourceKind`: a site, a newsletter, a
+`Feeds` replaces the first build's feeds. A source belongs to one section
+(`Feeds.Section`) and has a kind within it (`Feeds.SourceKind`: a site, a newsletter, a
 calendar, a forum or one thread, an account or a list, a show, a channel or a playlist).
-`Sources.Address` is what Seymour reads; `Sources.PreviousAddresses` keeps moves it
-followed (0.4.6). Filing a source files its items (`Sources.CategoryID`), how much it
-fetches is `Sources.FetchScope` (0.4.5), and its per-source overrides and rules are JSON in
-`Sources.Options` and `Sources.Rules` (0.4.7). Health, fetch times and HTTP validators are
-this device's own (`Sources.Health`, `Sources.NextFetchAt`).
+`Feeds.FeedURL` is what Seymour reads; `Feeds.PreviousAddresses` keeps moves it
+followed (0.4.6). Filing a source files its items (`Feeds.CategoryID`), how much it
+fetches is `Feeds.FetchScope` (0.4.5), and its per-source overrides and rules are JSON in
+`Feeds.Options` and `Feeds.Rules` (0.4.7). Health, fetch times and HTTP validators are
+this device's own (`Feeds.Health`, `Feeds.NextFetchAt`).
 
 ### Items
 
-- **Who it's by.** `Items.Author` is the byline, the account, the host, the person who
-  started a thread or the channel's name; `Items.AuthorKey` is the same in lowercase,
+- **Who it's by.** `Posts.Author` is the byline, the account, the host, the person who
+  started a thread or the channel's name; `Posts.AuthorKey` is the same in lowercase,
   for matching people.
-- **Mentions.** `Items.URL` is the item's page and `Items.URLKey` the same address
-  normalized (see Context). `Items.StoryHash` marks the same story from two sources, or
+- **Mentions.** `Posts.URL` is the item's page and `Posts.URLKey` the same address
+  normalized (see Context). `Posts.StoryHash` marks the same story from two sources, or
   cross-posted, so it shows once with "also in" (0.11).
-- **Your choices.** Read, played or watched is `Items.ReadAt`. `Items.Progress` is seconds
+- **Your choices.** Read, played or watched is `Posts.ReadAt`. `Posts.Progress` is seconds
   into an episode or video, or tenths of a percent through an article, with
-  `Items.ProgressAt` so the next device can offer it rather than apply it silently
-  (0.2.5). A favorite is `Items.FavoritedAt`; finishing one sets `Items.DoneAt`, which
+  `Posts.ProgressAt` so the next device can offer it rather than apply it silently
+  (0.2.5). A favorite is `Posts.FavoritedAt`; finishing one sets `Posts.DoneAt`, which
   leaves the default Favorites filter and keeps the favorite (0.9.3). Muting a thread or a
-  post sets `Items.MutedAt`.
-- **Filing.** `Items.CategoryID` holds only filing by you or a rule (`Items.FiledBy`), and
-  syncs. The source's filing is worked out on each device into `Items.SourceCategoryID`,
-  and `Items.CategoryShown` is yours if you filed it, else the source's: lists, counts and
+  post sets `Posts.MutedAt`.
+- **Filing.** `Posts.CategoryID` holds only filing by you or a rule (`Posts.FiledBy`), and
+  syncs. The source's filing is worked out on each device into `Posts.SourceCategoryID`,
+  and `Posts.CategoryShown` is yours if you filed it, else the source's: lists, counts and
   Context use it. Copying the source's filing into the synced column let two devices that
   got the same changes in different orders disagree for good (the random runs in
   `db/v2/simulate.test.js` found it), so anything a device works out stays its own.
 - **Occasions.** An event made from a post, a premiere, a podcast schedule or a favorite's
-  anniversary is an Events item with `Items.AddedBy` set to Occasion and
-  `Items.OriginItemID` pointing at where it came from (0.13). `db/v2/occasions.js` finds
+  anniversary is an Events item with `Posts.AddedBy` set to Occasion and
+  `Posts.OriginItemID` pointing at where it came from (0.13). `db/v2/occasions.js` finds
   what to offer: premieres and streams starting in the next two weeks, and favorites whose
   anniversary falls in the coming week in your time zone; one you've accepted isn't
   offered again. Dates written inside posts come with the Events slice.
-- **The Trash and favorites.** `Items.InTrash` is worked out: in the Trash yourself, or its
-  source is (`Items.SourceTrashed`), unless it's a favorite. Unfollowing never removes a
-  favorite (0.9.2), so `Items.SourceID` empties rather than deleting the item when a source
+- **The Trash and favorites.** `Posts.InTrash` is worked out: in the Trash yourself, or its
+  source is (`Posts.SourceTrashed`), unless it's a favorite. Unfollowing never removes a
+  favorite (0.9.2), so `Posts.FeedID` empties rather than deleting the item when a source
   is deleted for good; emptying the Trash deletes a source's other items itself.
 
-`ItemBodies` holds the text: `ItemBodies.Summary`, `ItemBodies.Content`,
-`ItemBodies.FullContent` when the whole article was fetched, `ItemBodies.Transcript`, and
-`ItemBodies.Links`, the normalized addresses the text links to.
+`PostBodies` holds the text: `PostBodies.Summary`, `PostBodies.Content`,
+`PostBodies.FullContent` when the whole article was fetched, `PostBodies.Transcript`, and
+`PostBodies.Links`, the normalized addresses the text links to.
 
 ### Section details
 
@@ -252,7 +252,7 @@ sync, so it clears everywhere.
 - `ItemRatings` holds your rating of a movie or special in half stars, 1 to 10 (11.14,
   added November 26).
 - `ItemViewings` holds each time you watched a movie or special again after the first
-  (`Items.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
+  (`Posts.ReadAt`), on its day (`ItemViewings.WatchedAt`); removing one sets
   `ItemViewings.RemovedAt` (11.15, added November 26).
 - `SavedViews` (commons) holds a table's filters, sort, columns and layout under a name in its Views
   menu (0.6).
@@ -360,7 +360,7 @@ device; its columns are fixed (sent with the row) or in groups that keep their n
 deliberate change; links travel as keys. Version 2 adds one rule:
 
 - **Optional parts.** An item's detail table is a part of the item, created only for items
-  of that section. `Items.Section` is fixed, so an item never needs another section's
+  of that section. `Posts.Section` is fixed, so an item never needs another section's
   details, and a change carrying another section's columns doesn't create one.
 
 | Table | Groups that change on their own |
@@ -368,9 +368,9 @@ deliberate change; links travel as keys. Version 2 adds one rule:
 | `Settings` | value |
 | `Categories` | name, color, position, parent, trash |
 | `Tags` | name, color, note, clear after Done, position, trash |
-| `Sources` | name, about, address, filing, status, fetch, options, rules, trash |
-| `Items` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
-| `ItemTags`, `FeedTags`, `HighlightTags`, `TaskTags`, `TaskDependencies` | switched on and off |
+| `Feeds` | name, about, address, filing, status, fetch, options, rules, trash |
+| `Posts` | title, filing, read, progress (coalesced: one per sync), favorite, done, mute, full text, full text choice, transcript, going, ticket, reminders, calendar, read point, follow, you're in, trash |
+| `PostTags`, `FeedTags`, `HighlightTags`, `TaskTags`, `TaskDependencies` | switched on and off |
 | `TaskAmounts` | amount and currency together, switched on and off |
 | `TaskHabits` | times a week; on a break and back together; switched on and off |
 | `HabitDays` | Done, Skip or Rest (its day is fixed) |
@@ -424,8 +424,8 @@ links as keys). Slice R2 hands them to the worker unchanged.
 
 - **What a source sends** (`storeFetched`) is one put: the item, its text and its section's
   details. Its key comes from the source and the item's id there, so two devices that fetch
-  it make one item. Worked out on the way in: `Items.URLKey`, `ItemBodies.Links` and
-  `Items.StoryHash`. Sent again when the source changes it, the put replaces what the source sent and
+  it make one item. Worked out on the way in: `Posts.URLKey`, `PostBodies.Links` and
+  `Posts.StoryHash`. Sent again when the source changes it, the put replaces what the source sent and
   keeps what you chose; a column the source didn't send takes the schema's default.
 - **From a feed to an item** (`db/v2/from-feed.js`): one mapping per section from what
   the feed reader parsed. An episode's audio, season, number, kind, people, transcript and
@@ -456,7 +456,7 @@ so an item appears once.
 | --- | --- |
 | People | `ItemPeople` for this item, then each person's other items with a count per section; suggestions about this item's own byline or guests appear as "Maybe by", with Yes and No |
 | Mentions | `ItemLinks` both ways: what this item links to, and what links here |
-| Also in | Other items with the same `Items.StoryHash` |
+| Also in | Other items with the same `Posts.StoryHash` |
 | Same subject | Other sections' items with the same subcategory, then the same category, then a shared tag, each with its reason |
 | Yours | Tasks made from it and its notes and highlights |
 
@@ -466,11 +466,11 @@ their work comes from and whether you still follow each (for Also follow), and t
 sources that carry the same stories.
 
 **How mentions are found.** When an item is stored, its page address is normalized into
-`Items.URLKey` and the links in its text into `ItemBodies.Links` (`db/v2/links.js`).
+`Posts.URLKey` and the links in its text into `PostBodies.Links` (`db/v2/links.js`).
 Normalizing drops what doesn't name the page: http or https, "www.", a default port, the
 #fragment, tracking parameters, a trailing slash and the order of the query; YouTube's
 short, Shorts, live and embed forms become one. A trigger keeps one `ItemOutLinks` row per
-link, and the `ItemLinks` view joins them to `Items.URLKey`. The match is a join, so an
+link, and the `ItemLinks` view joins them to `Posts.URLKey`. The match is a join, so an
 item that arrives after the one linking to it is found with no work on arrival.
 
 ## Running totals

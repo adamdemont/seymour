@@ -83,7 +83,7 @@ export function perWeek(items, now = Date.now()) {
  * @typedef {() => Promise<Someone[] | null>} Getter a way to the accounts to tick
  */
 
-/** The kind of source an address is, as Sources.SourceKind says it. @param {string} address */
+/** The kind of source an address is, as Feeds.SourceKind says it. @param {string} address */
 function kindOf(address) {
   const at = socialSource(address);
   if (!at) return 'Account';

@@ -36,8 +36,8 @@ test('a device removed on another stops syncing the next time it opens, keeps it
   const folder = new MemoryFolder();
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  a.put('Items', 'P1', item('F', 1));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  a.put('Posts', 'P1', item('F', 1));
   await a.ops.sync(a.place);
   clock += 1000;
   await connect(b);
@@ -60,7 +60,7 @@ test('a device removed on another stops syncing the next time it opens, keeps it
   assert.equal(r.error.code, 'removed');
   assert.equal(b.ops.query('sync.status').folder, null, 'not connected any more');
   assert.deepEqual(b.problems().map((p) => [p.code, JSON.parse(p.params).device]), [['sync.removed', 'Device 0']]);
-  assert.equal(b.dump().Items.length, 1, 'it keeps its own copy');
+  assert.equal(b.dump().Posts.length, 1, 'it keeps its own copy');
   const before = folder.files.size;
   await b.ops.sync(b.place);
   assert.equal(folder.files.size, before, 'and writes nothing more');
@@ -117,12 +117,12 @@ test('Disconnect\'s choices: clearing what came from other devices keeps only wh
   const folder = new MemoryFolder();
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Posts', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   await connect(b);
   await b.ops.sync(b.place);
-  assert.equal(b.dump().Items.length, 3);
+  assert.equal(b.dump().Posts.length, 3);
   b.put('Categories', 'MINE', category('Made here, not synced'));
   assert.equal(b.ops.clearSynced().error.code, 'connected', 'only once disconnected');
   b.ops.syncDisconnect();
@@ -130,8 +130,8 @@ test('Disconnect\'s choices: clearing what came from other devices keeps only wh
   assert.equal(r.applied, true);
   assert.equal(r.kept, 1);
   const left = b.dump();
-  assert.equal(left.Items.length, 0);
-  assert.equal(left.Sources.length, 0);
+  assert.equal(left.Posts.length, 0);
+  assert.equal(left.Feeds.length, 0);
   assert.deepEqual(left.Categories.map((c) => c.Name), ['Made here, not synced']);
   assert.ok(b.db.selectValue("SELECT count(*) FROM Logs WHERE Code = 'sync.cleared'"), 'its Logs stay, and say so');
 
@@ -145,6 +145,6 @@ test('Disconnect\'s choices: clearing what came from other devices keeps only wh
   a.ops.syncDisconnect();
   c.ops.syncer = null;
   assert.equal((await c.ops.sync(c.place)).error.code, 'gone');
-  assert.equal(c.dump().Items.length, 3, 'its copy stays');
+  assert.equal(c.dump().Posts.length, 3, 'its copy stays');
   for (const x of [a, b, c]) x.close();
 });

@@ -12,7 +12,7 @@ each other.
 
 | Service | What a section gets |
 | --- | --- |
-| Items and a detail table | One row per item in `Items` (id, section, kind, source, title, when, state, favorite, done, category, tags) and the section's own columns in its detail table; running totals for the panel's counts |
+| Items and a detail table | One row per item in `Posts` (id, section, kind, source, title, when, state, favorite, done, category, tags) and the section's own columns in its detail table; running totals for the panel's counts |
 | The table pattern | Columns, sort, filters, search, Views, bulk actions, drag targets, the right-click menu, the empty state with the section's Add |
 | The reader | The shared reading view with typography, images, links, Listen, Translate and the selection bar; a section adds blocks, never a second reader |
 | The player and Up next | One queue and one bar; a section's queue view is a slice of it; Count as finished when… with the section's default |

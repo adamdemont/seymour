@@ -52,17 +52,17 @@ test('what sources send is stored with its section\'s details, its links and its
   const { a, b, keys } = await library();
   same(a, b);
   for (const d of [a, b]) {
-    const t = d.db.selectObject('SELECT i.*, x.Replies, x.Board FROM Items i JOIN ThreadDetails x ON x.ItemID = i.ID WHERE i.Key = ?', [keys.thread]);
+    const t = d.db.selectObject('SELECT i.*, x.Replies, x.Board FROM Posts i JOIN ThreadDetails x ON x.PostID = i.ID WHERE i.Key = ?', [keys.thread]);
     assert.deepEqual([t.Replies, t.Board, t.FiledBy, t.CategoryID], [41, 'Backups', null, null]);
     assert.equal(t.CategoryShown, idOf(d, 'Categories', 'homelab'), 'shown under its source\'s filing');
     assert.equal(d.db.selectValue('SELECT count(*) FROM ArticleDetails'), 0);
-    assert.equal(d.db.selectValue('SELECT URLKey FROM Items WHERE Key = ?', [keys.video]), 'youtube.com/watch?v=vid1');
+    assert.equal(d.db.selectValue('SELECT URLKey FROM Posts WHERE Key = ?', [keys.video]), 'youtube.com/watch?v=vid1');
     assert.equal(d.db.selectValue("SELECT IsFree FROM EventDetails"), 1);
     assert.deepEqual(d.db.selectValues('SELECT NameKey FROM EpisodePeople'), ['priya nair']);
     // The reply's link to the video is a mention, both ways, on both devices.
-    const ctx = contextFor(d.db, idOf(d, 'Items', keys.thread));
+    const ctx = contextFor(d.db, idOf(d, 'Posts', keys.thread));
     assert.deepEqual(ctx.mentions.out.map((r) => r.title), ['Backups that restore']);
-    assert.deepEqual(contextFor(d.db, idOf(d, 'Items', keys.video)).mentions.in.map((r) => r.title), ['What are you backing up to?']);
+    assert.deepEqual(contextFor(d.db, idOf(d, 'Posts', keys.video)).mentions.in.map((r) => r.title), ['What are you backing up to?']);
   }
   await assert.rejects(store.storeFetched({ key: keys.cal, section: 'Events' }, { externalId: 'x', title: 'No date', publishedAt: NOW }, NOW), /StartsAt/);
 });
@@ -77,7 +77,7 @@ test('a source sending an item again updates what it sent and keeps what you cho
   const again = b.make([moved.change]);
   a.receive(again); b.receive(mine);
   same(a, b);
-  const row = a.db.selectObject('SELECT i.Title, i.FavoritedAt, i.FiledBy, e.Going, e.GoingNote, e.Status, e.PreviousStartsAt FROM Items i JOIN EventDetails e ON e.ItemID = i.ID');
+  const row = a.db.selectObject('SELECT i.Title, i.FavoritedAt, i.FiledBy, e.Going, e.GoingNote, e.Status, e.PreviousStartsAt FROM Posts i JOIN EventDetails e ON e.PostID = i.ID');
   assert.deepEqual(row, { Title: 'Story time (moved)', FavoritedAt: NOW, FiledBy: 'You', Going: 'Going', GoingNote: 'bring the kids', Status: 'Rescheduled', PreviousStartsAt: NOW + 3 * 86400_000 });
 });
 
@@ -93,15 +93,15 @@ test('reading, progress, Done, tags, Up next and thread read points sync; one ch
   assert.equal(changes.filter((c) => c.ks).length, 1, 'marking three read is one change');
   b.receive(changes);
   same(a, b);
-  assert.deepEqual(b.db.selectObject('SELECT IsUnread, Progress FROM Items WHERE Key = ?', [keys.episode]), { IsUnread: 0, Progress: 1260 });
-  assert.deepEqual(b.db.selectObject('SELECT IsFavorite, IsOpenFavorite FROM Items WHERE Key = ?', [keys.video]), { IsFavorite: 1, IsOpenFavorite: 0 });
+  assert.deepEqual(b.db.selectObject('SELECT IsUnread, Progress FROM Posts WHERE Key = ?', [keys.episode]), { IsUnread: 0, Progress: 1260 });
+  assert.deepEqual(b.db.selectObject('SELECT IsFavorite, IsOpenFavorite FROM Posts WHERE Key = ?', [keys.video]), { IsFavorite: 1, IsOpenFavorite: 0 });
   assert.deepEqual(b.db.selectObject('SELECT RepliesRead, LastReadPostID, FollowedAt FROM ThreadDetails'), { RepliesRead: 35, LastReadPostID: 'p35', FollowedAt: NOW });
   assert.equal(b.db.selectValue('SELECT count(*) FROM UpNext'), 1);
   const off = a.make([...store.tagItem(keys.thread, 'backups', false), ...store.queue(keys.episode, null), ...store.favorite(keys.video, null)]);
   b.receive(off);
   same(a, b);
-  assert.equal(b.db.selectValue('SELECT count(*) FROM ItemTags'), 0);
-  assert.deepEqual(b.db.selectObject('SELECT FavoritedAt, DoneAt FROM Items WHERE Key = ?', [keys.video]), { FavoritedAt: null, DoneAt: null });
+  assert.equal(b.db.selectValue('SELECT count(*) FROM PostTags'), 0);
+  assert.deepEqual(b.db.selectObject('SELECT FavoritedAt, DoneAt FROM Posts WHERE Key = ?', [keys.video]), { FavoritedAt: null, DoneAt: null });
 });
 
 test('people: Yes on one device links everywhere; a later No on the other wins on both', async () => {
@@ -110,11 +110,11 @@ test('people: Yes on one device links everywhere; a later No on the other wins o
   const sentYes = a.make(yes.changes);
   b.receive(sentYes);
   same(a, b);
-  for (const d of [a, b]) assert.equal(contextFor(d.db, idOf(d, 'Items', keys.episode)).people[0].name, 'Priya Nair');
+  for (const d of [a, b]) assert.equal(contextFor(d.db, idOf(d, 'Posts', keys.episode)).people[0].name, 'Priya Nair');
   const no = await store.answerPerson({ personKey: yes.personKey, kind: 'Guest', value: 'priya nair ', answer: 'No', now: NOW + 1000 });
   a.receive(b.make(no.changes));
   same(a, b);
-  for (const d of [a, b]) assert.deepEqual(contextFor(d.db, idOf(d, 'Items', keys.episode)).people, []);
+  for (const d of [a, b]) assert.deepEqual(contextFor(d.db, idOf(d, 'Posts', keys.episode)).people, []);
   assert.equal(a.db.selectValue('SELECT count(*) FROM PersonIdentities'), 1, 'one answer row, from either device');
 });
 
@@ -126,7 +126,7 @@ test('tasks from an item, blocked by another, completed; moments on an item', as
   const sent = a.make([...m.changes, ...t1.changes, ...t2.changes, ...store.blockTask(t1.key, t2.key, true, NOW), ...store.taskStatus(t2.key, 'Done', NOW + 1)]);
   b.receive(sent);
   same(a, b);
-  const ctx = contextFor(b.db, idOf(b, 'Items', keys.thread));
+  const ctx = contextFor(b.db, idOf(b, 'Posts', keys.thread));
   assert.deepEqual(ctx.yours.tasks.map((t) => t.title), ['Set up a monthly restore test']);
   assert.equal(ctx.yours.moments, 1);
   assert.equal(b.db.selectValue('SELECT CompletedAt FROM Tasks WHERE Key = ?', [t2.key]), NOW + 1);
@@ -140,16 +140,16 @@ test('unfollowing, then emptying the Trash on one device: the other follows, and
   const sent = a.make([story.change, ...store.favorite(keys.thread, NOW), ...store.unfollow(keys.forum, NOW)]);
   b.receive(sent);
   same(a, b);
-  assert.equal(a.db.selectValue('SELECT InTrash FROM Items WHERE Key = ?', [story.key]), 1);
+  assert.equal(a.db.selectValue('SELECT InTrash FROM Posts WHERE Key = ?', [story.key]), 1);
   a.db.exec('BEGIN');
   const gone = emptyTrash(a.db, NOW + 1);
   a.db.exec('COMMIT');
-  assert.deepEqual(Object.keys(gone).sort(), ['Items', 'Sources']);
+  assert.deepEqual(Object.keys(gone).sort(), ['Feeds', 'Posts']);
   b.receive(a.make(store.emptied(gone)));
   same(a, b);
   for (const d of [a, b]) {
-    assert.deepEqual(d.db.selectValues('SELECT Title FROM Items WHERE Section = \'Forums\''), ['What are you backing up to?']);
-    assert.equal(d.db.selectValue('SELECT SourceID FROM Items WHERE Key = ?', [keys.thread]), null);
+    assert.deepEqual(d.db.selectValues('SELECT Title FROM Posts WHERE Section = \'Forums\''), ['What are you backing up to?']);
+    assert.equal(d.db.selectValue('SELECT FeedID FROM Posts WHERE Key = ?', [keys.thread]), null);
   }
 });
 
@@ -158,8 +158,8 @@ test('an occasion links back to what it came from', async () => {
   const o = store.occasion({ originKey: keys.video, title: 'Premiere: Backups part 2', startsAt: NOW + 86400_000, onlineUrl: 'https://www.youtube.com/watch?v=vid2', now: NOW });
   b.receive(a.make([o.change]));
   same(a, b);
-  assert.equal(b.db.selectValue('SELECT OriginItemID FROM Items WHERE Key = ?', [o.key]), idOf(b, 'Items', keys.video));
-  assert.equal(b.db.selectValue("SELECT count(*) FROM Items WHERE Section = 'Events' AND AddedBy = 'Occasion'"), 1);
+  assert.equal(b.db.selectValue('SELECT OriginItemID FROM Posts WHERE Key = ?', [o.key]), idOf(b, 'Posts', keys.video));
+  assert.equal(b.db.selectValue("SELECT count(*) FROM Posts WHERE Section = 'Events' AND AddedBy = 'Occasion'"), 1);
 });
 
 test('an article you add from a link: yours, with its text, a favorite or read as you chose, and found by its address', async () => {
@@ -186,12 +186,12 @@ test('a source moved to another section: its items stored again there gain that 
   const ep = await store.storeFetched({ key: src.key, section: 'Podcasts' }, { externalId: 'q1', title: 'Episode one', url: 'https://pod.example/1', publishedAt: NOW,
     details: { AudioURL: 'https://pod.example/1.mp3', DurationSeconds: 1800 } }, NOW + 2);
   assert.equal(ep.key, post.key);
-  const moved = a.make([{ o: 'put', t: 'Sources', k: src.key, v: { Section: 'Podcasts', SourceKind: 'Show', CreatedAt: NOW } }, ep.change]);
+  const moved = a.make([{ o: 'put', t: 'Feeds', k: src.key, v: { Section: 'Podcasts', SourceKind: 'Show', CreatedAt: NOW } }, ep.change]);
   a.receive(mine); b.receive(moved);
   same(a, b);
   for (const d of [a, b]) {
-    assert.deepEqual(d.db.selectObject('SELECT i.Section, i.FavoritedAt, e.AudioURL, e.DurationSeconds FROM Items i JOIN EpisodeDetails e ON e.ItemID = i.ID'),
+    assert.deepEqual(d.db.selectObject('SELECT i.Section, i.FavoritedAt, e.AudioURL, e.DurationSeconds FROM Posts i JOIN EpisodeDetails e ON e.PostID = i.ID'),
       { Section: 'Podcasts', FavoritedAt: NOW + 1, AudioURL: 'https://pod.example/1.mp3', DurationSeconds: 1800 });
-    assert.equal(d.db.selectValue("SELECT Section FROM Sources"), 'Podcasts');
+    assert.equal(d.db.selectValue("SELECT Section FROM Feeds"), 'Podcasts');
   }
 });

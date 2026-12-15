@@ -33,8 +33,8 @@ export function cleanAddress(url) {
 }
 
 export class Logbook {
-  // sourceColumn: what the log tables call a source (SourceID; FeedID was version 1's).
-  constructor(db, { now = () => Date.now(), record = 'Everything', sourceColumn = 'SourceID' } = {}) {
+  // sourceColumn: what the log tables call a source (FeedID; FeedID was version 1's).
+  constructor(db, { now = () => Date.now(), record = 'Everything', sourceColumn = 'FeedID' } = {}) {
     this.src = sourceColumn;
     this.db = db;
     this.now = now;
@@ -101,7 +101,7 @@ export class Logbook {
 
   insertLog({ at, level, code, params, detail, durationMs, feedId, itemId, problemId }) {
     const area = CATALOG[code]?.area ?? 'App';
-    return this.db.selectValue(`INSERT INTO Logs (Timestamp, LogLevel, Source, Code, Params, Detail, DurationMs, ${this.src}, ItemID, ProblemID)
+    return this.db.selectValue(`INSERT INTO Logs (Timestamp, LogLevel, Source, Code, Params, Detail, DurationMs, ${this.src}, PostID, ProblemID)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ID`,
     [at, level, area, code, json(params), clip(detail), durationMs ?? null, feedId ?? null, itemId ?? null, problemId ?? null]);
   }
@@ -119,7 +119,7 @@ export class Logbook {
     if (this.recent.length > RECENT_REQUESTS) this.recent.splice(0, this.recent.length - RECENT_REQUESTS);
     if (!keep && !this.records('Debug')) return;
     this.db.exec({
-      sql: `INSERT INTO Requests (Timestamp, Purpose, Via, Host, Path, Status, Failure, Ms, Bytes, ${this.src}, ItemID, Note)
+      sql: `INSERT INTO Requests (Timestamp, Purpose, Via, Host, Path, Status, Failure, Ms, Bytes, ${this.src}, PostID, Note)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       bind: [at, purpose, via, host, path, status, failure, row.ms, bytes, feedId, itemId, note],
     });
@@ -143,7 +143,7 @@ export class Logbook {
     const subject = subjectFor(entry, { about, feedId, itemId });
     const trail = this.trail(trailOf ?? { feedId, itemId });
     const startLevel = level ?? entry.level;
-    const row = this.db.selectObject(`INSERT INTO Problems (Code, Subject, Source, LogLevel, ${this.src}, ItemID, Params, Detail, Trail, FirstSeenAt, LastSeenAt)
+    const row = this.db.selectObject(`INSERT INTO Problems (Code, Subject, Source, LogLevel, ${this.src}, PostID, Params, Detail, Trail, FirstSeenAt, LastSeenAt)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT (Code, Subject) WHERE ResolvedAt IS NULL DO UPDATE SET
         Count = Count + 1, LastSeenAt = excluded.LastSeenAt, Params = excluded.Params,
@@ -177,7 +177,7 @@ export class Logbook {
     for (const code of codes) {
       const subject = subjectFor(CATALOG[code], { about, feedId, itemId });
       if (!this.openSubjects.has(subject)) continue;
-      const p = this.db.selectObject(`SELECT ID, Params, Count, FirstSeenAt, ${this.src} AS FeedID, ItemID FROM Problems WHERE Code = ? AND Subject = ? AND ResolvedAt IS NULL`, [code, subject]);
+      const p = this.db.selectObject(`SELECT ID, Params, Count, FirstSeenAt, ${this.src} AS FeedID, PostID FROM Problems WHERE Code = ? AND Subject = ? AND ResolvedAt IS NULL`, [code, subject]);
       if (p) ended.push({ code, subject, ...p });
     }
     return ended.map((p) => this.resolve(p, 'Seymour'));
@@ -191,25 +191,25 @@ export class Logbook {
     if (left > 0) this.openSubjects.set(subject, left); else this.openSubjects.delete(subject);
     const params = { ...JSON.parse(problem.Params ?? '{}'), phase, count: problem.Count, since: problem.FirstSeenAt };
     if (this.records('Normal')) {
-      this.insertLog({ at, level: 'Normal', code: problem.code, params, feedId: problem.FeedID, itemId: problem.ItemID, problemId: problem.ID });
+      this.insertLog({ at, level: 'Normal', code: problem.code, params, feedId: problem.FeedID, itemId: problem.PostID, problemId: problem.ID });
     }
     return problem.ID;
   }
 
   // You closed it yourself (for example after fixing a feed's address by hand).
   close(problemId) {
-    const p = this.db.selectObject(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, ${this.src} AS FeedID, ItemID FROM Problems WHERE ID = ? AND ResolvedAt IS NULL`, [problemId]);
+    const p = this.db.selectObject(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, ${this.src} AS FeedID, PostID FROM Problems WHERE ID = ? AND ResolvedAt IS NULL`, [problemId]);
     return p ? this.resolve(p, 'You') : null;
   }
 
   // You hid it: it stays open (and counted) but leaves Needs attention. If it ends and
   // later happens again, it comes back as a new problem.
   dismiss(problemId) {
-    const p = this.db.selectObject(`SELECT Code, Params, ${this.src} AS FeedID, ItemID, LogLevel FROM Problems WHERE ID = ? AND ResolvedAt IS NULL`, [problemId]);
+    const p = this.db.selectObject(`SELECT Code, Params, ${this.src} AS FeedID, PostID, LogLevel FROM Problems WHERE ID = ? AND ResolvedAt IS NULL`, [problemId]);
     if (!p) return;
     this.db.exec({ sql: 'UPDATE Problems SET DismissedAt = ? WHERE ID = ?', bind: [this.now(), problemId] });
     if (this.records('Normal')) {
-      this.insertLog({ at: this.now(), level: 'Normal', code: p.Code, params: { ...JSON.parse(p.Params ?? '{}'), phase: 'dismissed' }, feedId: p.FeedID, itemId: p.ItemID, problemId });
+      this.insertLog({ at: this.now(), level: 'Normal', code: p.Code, params: { ...JSON.parse(p.Params ?? '{}'), phase: 'dismissed' }, feedId: p.FeedID, itemId: p.PostID, problemId });
     }
   }
 
@@ -220,7 +220,7 @@ export class Logbook {
   // 30 days closes itself; errors stay until they're fixed or you close them.
   purge({ keepDays = null, keepRequestDays = 7, maxRequests = 50_000, quietDays = 30 } = {}) {
     const now = this.now();
-    const stale = this.db.selectObjects(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, ${this.src} AS FeedID, ItemID FROM Problems
+    const stale = this.db.selectObjects(`SELECT ID, Code AS code, Params, Count, FirstSeenAt, ${this.src} AS FeedID, PostID FROM Problems
       WHERE ResolvedAt IS NULL AND LogLevel = 'Warning' AND LastSeenAt < ?`, [now - quietDays * 86_400_000]);
     for (const p of stale) this.resolve(p, 'Seymour', 'expired');
     const requestCutoff = now - keepRequestDays * 86_400_000;

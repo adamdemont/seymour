@@ -30,12 +30,12 @@ export const V2 = {
     // Settings → Import and export → Take things out: every source you follow, as OPML.
     opmlExport: (/** @type {any} */ db) => exportOpml(db),
     context: (/** @type {any} */ db, /** @type {any} */ p) => {
-      const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
+      const id = db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [String(p.key ?? '')]);
       return id == null ? null : contextFor(db, id, { perGroup: p.perGroup ?? 3 });
     },
     // Related (6.2.5): earlier articles of yours that share the title's words.
     related: (/** @type {any} */ db, /** @type {any} */ p) => {
-      const id = db.selectValue('SELECT ID FROM Items WHERE Key = ?', [String(p.key ?? '')]);
+      const id = db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [String(p.key ?? '')]);
       return id == null ? [] : relatedFor(db, id, { limit: p.limit ?? 3 });
     },
   },
@@ -48,7 +48,7 @@ export const V2 = {
       db.exec('INSERT INTO TotalsPaused VALUES (1)');
       for (const t of DEVICE_TABLES) db.exec(`DELETE FROM ${t}`);
       db.exec("INSERT INTO ItemSearch (ItemSearch) VALUES ('delete-all')");
-      db.exec(`UPDATE Sources SET Health = 'Fine', ErrorCount = 0, ${SOURCE_STATE.filter((c) => c !== 'Health' && c !== 'ErrorCount').map((c) => `${c} = NULL`).join(', ')}`);
+      db.exec(`UPDATE Feeds SET Health = 'Fine', ErrorCount = 0, ${SOURCE_STATE.filter((c) => c !== 'Health' && c !== 'ErrorCount').map((c) => `${c} = NULL`).join(', ')}`);
       db.exec("DELETE FROM TotalsPaused; DELETE FROM sqlite_sequence WHERE name IN ('SyncOutbox', 'Logs', 'Problems', 'Requests', 'OfflineCopies', 'UndoRows', 'DeviceSettings', 'Imports')");
       db.exec('COMMIT');
     } catch (e) {
@@ -64,12 +64,12 @@ export const V2 = {
     db.exec({ sql: 'DELETE FROM ItemSearch WHERE rowid > ? AND rowid <= ?', bind: [start, to] });
     db.exec({ sql: `INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
       SELECT i.ID, i.Title, i.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
-      FROM Items i JOIN ItemBodies b ON b.ItemID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
+      FROM Posts i JOIN PostBodies b ON b.PostID = i.ID WHERE i.ID > ? AND i.ID <= ?`, bind: [start, to] });
   },
-  sources: 'Sources',
-  sourceColumn: 'SourceID',
+  sources: 'Feeds',
+  sourceColumn: 'FeedID',
   offline: 'OfflineCopies',
   sourceState: SOURCE_STATE,
-  deviceKeys: { Sources: 'Key', DeviceSettings: 'SettingKey' },
-  deviceColumns: { Sources: new Set(SOURCE_STATE) },
+  deviceKeys: { Feeds: 'Key', DeviceSettings: 'SettingKey' },
+  deviceColumns: { Feeds: new Set(SOURCE_STATE) },
 };

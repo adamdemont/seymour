@@ -11,8 +11,8 @@ const strip = (dump) => JSON.stringify(dump);
 
 test('a backup holds the whole library, sent or not, with what\'s in it said first; restoring it brings the library back, and a fresh device gets the same', async () => {
   const a = await syncDevice(0);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 4; n += 1) a.put('Items', `P${n}`, item('F', n, n === 2 ? { FavoritedAt: 1_700_000_000_000 } : {}));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 4; n += 1) a.put('Posts', `P${n}`, item('F', n, n === 2 ? { FavoritedAt: 1_700_000_000_000 } : {}));
   const before = strip(a.dump());
   const r = await a.ops.backupOut({ device: 'The computer' });
   assert.equal(r.applied, true);
@@ -27,8 +27,8 @@ test('a backup holds the whole library, sent or not, with what\'s in it said fir
   assert.equal((await a.ops.backupPeek(new Blob(['not a backup at all']))).error.code, 'not-backup');
 
   // Changed since: restoring the backup takes the library back to it, keeping this device's Logs.
-  a.put('Items', 'P9', item('F', 9));
-  a.del('Items', 'P1');
+  a.put('Posts', 'P9', item('F', 9));
+  a.del('Posts', 'P1');
   const done = await a.ops.restoreBackup(r.blob);
   assert.equal(done.applied, true, JSON.stringify(done.error));
   assert.equal(strip(a.dump()), before);
@@ -39,7 +39,7 @@ test('a backup holds the whole library, sent or not, with what\'s in it said fir
   // A damaged file is refused whole and nothing changes.
   const bytes = new Uint8Array(await r.blob.arrayBuffer());
   bytes[Math.floor(bytes.length / 2)] ^= 0xff;
-  a.put('Items', 'P7', item('F', 7));
+  a.put('Posts', 'P7', item('F', 7));
   const changed = strip(a.dump());
   const bad = await a.ops.restoreBackup(new Blob([bytes]));
   assert.equal(bad.applied, false);
@@ -55,10 +55,10 @@ test('a backup holds the whole library, sent or not, with what\'s in it said fir
 
 test('after a restore, connecting starts a new library from what was restored, and another device joins it; not while it syncs', async () => {
   const a = await syncDevice(0);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Posts', `P${n}`, item('F', n));
   const { blob } = await a.ops.backupOut();
-  a.put('Items', 'P4', item('F', 4));
+  a.put('Posts', 'P4', item('F', 4));
   await a.ops.restoreBackup(blob);
   const folder = new MemoryFolder();
   a.place = folder.view();
@@ -72,7 +72,7 @@ test('after a restore, connecting starts a new library from what was restored, a
   const r = await b.ops.sync(b.place);
   assert.equal(r.error, null);
   await b.ops.searching;
-  assert.equal(b.dump().Items.length, 3);
+  assert.equal(b.dump().Posts.length, 3);
   assert.equal(strip(b.dump()), strip(a.dump()));
   a.close(); b.close();
 });
@@ -84,20 +84,20 @@ test('restoring on a device that syncs restores every device: the cloud\'s libra
   const [a, b, c] = [await make(0), await make(1), await make(2)];
   const connect = (d) => d.ops.syncConnect(d.place, { provider: 'Test folder', deviceName: `Device ${d.n}`, passphrase: PASS });
   await connect(a);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Posts', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   for (const d of [b, c]) { await connect(d); await d.ops.sync(d.place); }
   const { blob } = await a.ops.backupOut({ device: 'Device 0' });
   const backedUp = strip(a.dump());
   // Since the backup: an item on B, one deleted on A; C removed on A.
-  b.put('Items', 'P8', item('F', 8));
+  b.put('Posts', 'P8', item('F', 8));
   await b.ops.sync(b.place);
-  a.del('Items', 'P1');
+  a.del('Posts', 'P1');
   a.ops.syncRemoveDevice(c.id);
   await a.ops.sync(a.place);
   await a.ops.sync(a.place);
-  b.put('Items', 'P9', item('F', 9)); // not sent: gone everywhere, as Restore says
+  b.put('Posts', 'P9', item('F', 9)); // not sent: gone everywhere, as Restore says
 
   assert.equal((await a.ops.restoreBackup(blob)).error.code, 'connected', 'the place is needed');
   const r = await a.ops.restoreBackup(blob, a.place);
@@ -124,13 +124,13 @@ test('restoring on a device that syncs restores every device: the cloud\'s libra
   await b.ops.searching;
   assert.equal(strip(b.dump()), backedUp, 'B has the restored library');
   // And they carry on from there, both ways.
-  b.put('Items', 'P20', item('F', 20));
+  b.put('Posts', 'P20', item('F', 20));
   await b.ops.sync(b.place);
-  a.put('Items', 'P21', item('F', 21));
+  a.put('Posts', 'P21', item('F', 21));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   assert.equal(strip(a.dump()), strip(b.dump()));
-  assert.equal(a.dump().Items.length, 5);
+  assert.equal(a.dump().Posts.length, 5);
   // C was removed before the restore: it stays removed.
   c.ops.syncer = null;
   assert.equal((await c.ops.sync(c.place)).error.code, 'removed');

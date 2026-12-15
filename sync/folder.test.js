@@ -109,15 +109,15 @@ test('two devices sync through the folder on this computer; a permission the bro
     d.place = new LocalFolder({ handle: chosen });
     assert.equal((await d.ops.syncConnect(d.place, { provider: 'Dropbox folder', deviceName: `Computer ${d.n}` })).connected, true);
   }
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  a.put('Items', 'P', item('F', 1));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  a.put('Posts', 'P', item('F', 1));
   assert.equal((await a.ops.sync(a.place)).sent, 2);
   assert.equal((await b.ops.sync(b.place)).received, 2);
   assert.ok(chosen.at('Seymour/Personal').files.has('library.json'));
   assert.ok(chosen.at('Seymour/Personal/devices').files.has(`${a.id}.json`));
 
   permission.state = 'prompt'; // after a restart, until the person allows it again
-  b.set('Items', 'P', { ReadAt: 5 });
+  b.set('Posts', 'P', { ReadAt: 5 });
   let r = await b.ops.sync(b.place);
   assert.equal(r.error.code, 'permission');
   assert.equal(b.outbox(), 1);
@@ -129,7 +129,7 @@ test('two devices sync through the folder on this computer; a permission the bro
   assert.deepEqual(b.problems(), []);
 
   full.on = true;
-  a.set('Items', 'P', { FavoritedAt: 3 });
+  a.set('Posts', 'P', { FavoritedAt: 3 });
   r = await a.ops.sync(a.place);
   assert.equal(r.error.code, 'full');
   [problem] = a.problems();
@@ -149,7 +149,7 @@ test('before connecting, a place shows what it holds: nothing, then a named libr
   assert.deepEqual(await peekPlace(place), []);
   const a = await syncDevice(0);
   assert.equal((await a.ops.syncConnect(place, { provider: 'Dropbox folder', deviceName: 'Pixel', name: ' Home / Work ' })).connected, true);
-  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
   await a.ops.sync(place);
   const [lib] = await peekPlace(place);
   assert.equal(lib.name, 'Home Work', 'a name a folder can hold');

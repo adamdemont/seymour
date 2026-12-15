@@ -709,12 +709,12 @@ test('the panel counts and lists what the library holds, in all three tabs', { s
   assert.deepEqual((await entries(page, '.fr-panel .fr-tabpanel .fr-entry')).slice(0, 3), ['Hobbies 2 unread', 'Astronomy 2 unread', 'Articles 2 unread']);
   await page.fill('.fr-panel input[type="search"]', 'loc');
   assert.deepEqual(await entries(page, '.fr-panel .fr-tabpanel .fr-entry'), ['Local 1 unread', 'Events 1 unread']);
-  // Sources: by section, with health; a broken one shows in Needs attention.
+  // Feeds: by section, with health; a broken one shows in Needs attention.
   await page.locator('.fr-panel [role="tab"]', { hasText: 'Sources' }).click();
   await page.waitForSelector('.fr-panel .fr-entry--source');
   assert.deepEqual(await entries(page, '.fr-panel .fr-entry--source'), ['Deep Sky Notes , Working 2 unread', 'Plain Words , Working 1 unread', 'Parkside Library , Working 1 unread']);
   assert.equal(await page.locator('.fr-panel .fr-attention').count(), 0);
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken', ErrorCount: 3 } }]), seed.keys.plain);
   await page.waitForSelector('.fr-panel .fr-status .fr-attention:has-text("1 needs attention")');
   await page.waitForSelector('.fr-panel .fr-entry--source .fr-health--bad');
   assert.equal(await page.locator('.fr-panel .fr-entry--source .fr-health--bad').count(), 1);
@@ -819,7 +819,7 @@ test('Following: every source with its health, filtered; Pause and Unfollow; the
   await page.selectOption('select[aria-label="Section"]', 'events');
   assert.deepEqual(await names(), ['Parkside Library']);
   await page.selectOption('select[aria-label="Section"]', '');
-  await lib('deviceWrite', [{ table: 'Sources', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
+  await lib('deviceWrite', [{ table: 'Feeds', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
   await page.locator('button', { hasText: 'Broken or moved' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.fr-table tbody tr').length === 1);
   assert.deepEqual(await entries(page, '.fr-table tbody tr .fr-chip'), ['Can’t be read']);
@@ -1230,7 +1230,7 @@ test('Busy sources you rarely open: Following lists the ones filling your unread
   const make = (/** @type {any} */ src, /** @type {string} */ id, /** @type {number} */ n) => Promise.all(Array.from({ length: n }, (_, i) =>
     store.storeFetched({ key: src.key, section: 'Articles' }, { externalId: `${id}-${i}`, title: `${id} ${i}`, publishedAt: at - i * 3600_000 }, at - i * 3600_000)));
   const [w, d, l] = await Promise.all([make(wire, 'wire', 40), make(daily, 'paper', 35), make(loved, 'loved', 40)]);
-  const opened = [...w.slice(0, 1), ...l.slice(0, 10)].map((x) => ({ o: 'set', t: 'Items', k: x.key, v: { Progress: 500, ReadAt: at } }));
+  const opened = [...w.slice(0, 1), ...l.slice(0, 10)].map((x) => ({ o: 'set', t: 'Posts', k: x.key, v: { Progress: 500, ReadAt: at } }));
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...wire.changes, ...daily.changes, ...loved.changes, ...[...w, ...d, ...l].map((x) => x.change), ...opened]);
   await page.evaluate(() => { history.pushState(null, '', '/following'); dispatchEvent(new PopStateEvent('popstate')); });
   const card = page.locator('.fr-busy');
@@ -1264,7 +1264,7 @@ test('A back catalog in Podcasts: keep the newest few from each show and mark th
   const a = await Promise.all(Array.from({ length: 120 }, (_, i) => ep(big, `long-${i}`, i + 1)));
   const b = await Promise.all(Array.from({ length: 5 }, (_, i) => ep(small, `short-${i}`, i + 1)));
   // An old one begun, one favorited, one in Up next: they stay.
-  const kept = [{ o: 'set', t: 'Items', k: a[100].key, v: { Progress: 300, ProgressAt: at } }, ...store.favorite(a[101].key, at), ...store.queue(a[102].key, 'a0', at)];
+  const kept = [{ o: 'set', t: 'Posts', k: a[100].key, v: { Progress: 300, ProgressAt: at } }, ...store.favorite(a[101].key, at), ...store.queue(a[102].key, 'a0', at)];
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...big.changes, ...small.changes, ...[...a, ...b].map((x) => x.change), ...kept]);
   await page.evaluate(() => { history.pushState(null, '', '/podcasts'); dispatchEvent(new PopStateEvent('popstate')); });
   const note = page.locator('.fr-backlog');
@@ -1334,7 +1334,7 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
   await lib('change', seed.changes);
-  await lib('deviceWrite', [{ table: 'Sources', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
+  await lib('deviceWrite', [{ table: 'Feeds', key: seed.keys.plain, values: { Health: 'Broken', ErrorCount: 3 } }]);
   await page.locator('.fr-panel .fr-status .fr-attention').click();
   assert.equal(new URL(page.url()).pathname, '/needs-attention');
   await page.waitForSelector('.fr-rows__row');
@@ -1346,7 +1346,7 @@ test('Needs attention: a broken source with what to do, snoozed for a week and b
   await page.locator('button', { hasText: 'Unsnooze' }).click();
   await page.waitForSelector('.fr-panel .fr-status .fr-attention');
   // Something deleted ten days ago goes when the Trash empties after a week.
-  await lib('change', store.trash('Items', seed.keys.a1, NOW - 10 * DAY));
+  await lib('change', store.trash('Posts', seed.keys.a1, NOW - 10 * DAY));
   await page.goto(served.origin + '/trash', { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-rows__row');
   await page.selectOption('select[aria-label="Empty on its own"]', '7');
@@ -1803,7 +1803,7 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
   ]);
   const news = await Promise.all([item(often, 'Articles', 'today', 5 * 3600_000), item(busy, 'Articles', 'now', 3600_000), item(busy, 'Articles', 'earlier', 2 * 3600_000),
     item(show, 'Podcasts', 'one', 4 * 3600_000), item(busy, 'Articles', 'old', 5 * DAY)]);
-  const opened = olds.slice(0, 6).map((x) => ({ o: 'set', t: 'Items', k: x.key, v: { Progress: 600, ReadAt: at - DAY } }));
+  const opened = olds.slice(0, 6).map((x) => ({ o: 'set', t: 'Posts', k: x.key, v: { Progress: 600, ReadAt: at - DAY } }));
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...often.changes, ...busy.changes, ...show.changes, ...olds.map((x) => x.change), ...news.map((x) => x.change), ...opened]);
   const picks = page.locator('.fr-widget:has(h2:has-text("Today’s picks"))');
   await picks.locator('li').nth(2).waitFor();
@@ -1815,7 +1815,7 @@ test('Today\'s picks: the newest unread from each source, the sources you open m
   assert.match(rows[2], /^Busy Wire now\n/);
   assert.doesNotMatch(rows.join('\n'), /Busy Wire earlier|Busy Wire old/);
   // Read one, and the next unread from that source takes its place.
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { ReadAt: Date.now() } }]), news[1].key);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { ReadAt: Date.now() } }]), news[1].key);
   await picks.locator('li', { hasText: 'Busy Wire earlier' }).waitFor();
   assert.deepEqual(errors, []);
   await context.close();
@@ -2332,7 +2332,7 @@ test('A source’s page: rules, Check now, a new name, words that fold its posts
   const notes = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: served.origin + '/__feed.xml', format: 'RSS', now: NOW });
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg) => page.evaluate(([f, a]) => /** @type {any} */ (window).seymour.library[f](a), [fn, arg]);
   await lib('change', [...seed.changes, ...notes.changes]);
-  await lib('deviceWrite', [{ table: 'Sources', key: notes.key, values: { NextFetchAt: NOW + DAY } }]); // not due: it waits for Check now
+  await lib('deviceWrite', [{ table: 'Feeds', key: notes.key, values: { NextFetchAt: NOW + DAY } }]); // not due: it waits for Check now
   // From a row's source, to its page.
   await page.locator('.fr-art-table tbody tr', { hasText: 'On short sentences' }).locator('a', { hasText: 'Plain Words' }).click();
   await page.waitForFunction(() => /** @type {HTMLInputElement | null} */ (document.querySelector('.fr-source__input'))?.value === 'Plain Words');
@@ -2980,7 +2980,7 @@ test('Settings\' housekeeping: history cleared by kind with Undo (searches, how 
   await page.evaluate(async ([c, a1]) => {
     const s = /** @type {any} */ (window).seymour;
     await s.library.change(c);
-    await s.library.change([{ o: 'set', t: 'Items', k: a1, v: { Progress: 420, ProgressAt: Date.now() } }]);
+    await s.library.change([{ o: 'set', t: 'Posts', k: a1, v: { Progress: 420, ProgressAt: Date.now() } }]);
     await s.setPref('search.recent', ['owls', 'ring nebula']);
   }, [seed.changes, seed.keys.a1]);
   const row = (/** @type {string} */ label) => page.locator('.fr-setrow', { has: page.locator('.fr-setrow__label', { hasText: label }) });
@@ -3303,7 +3303,7 @@ test('The panel\'s menus: New category and New tag; a category renamed, given a 
   assert.deepEqual(await items(), ['Open', 'Add to Articles', 'Mark everything as read', 'Clear the pile', 'Check every source now', 'Hide this count', 'Switch off this section']);
   await page.keyboard.press('Escape');
   await page.waitForSelector('.fr-rowmenu', { state: 'detached' });
-  // Hide this count: Articles' count goes, and its sources' (in Sources) with it; others stay; Undo; then Show this count.
+  // Hide this count: Articles' count goes, and its sources' (in Feeds) with it; others stay; Undo; then Show this count.
   const articlesCount = page.locator('.fr-panel a[data-section="articles"] .fr-count');
   await articlesCount.waitFor();
   await page.locator('.fr-panel a[data-section="articles"]').click({ button: 'right' });
@@ -3712,7 +3712,7 @@ test('Podcasts and the player: play from a row, the bar on every screen, where y
   // The episode's page: its notes, and Resume where you were.
   await page.goto(served.origin + `/podcasts/item/${encodeURIComponent(eps[2].key)}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-episode__notes :text("Notes for Episode three.")');
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { Progress: 12, ProgressAt: Date.now() } }]), eps[2].key);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { Progress: 12, ProgressAt: Date.now() } }]), eps[2].key);
   await page.waitForSelector('button:has-text("Resume at 0:12")');
   await page.locator('button', { hasText: 'Resume at 0:12' }).click();
   await page.waitForFunction(() => { const m = document.querySelector('.fr-pbar__meta')?.textContent ?? ''; const s = Number(m.match(/(\d+):(\d\d) \//)?.[2]); return s >= 9 && s <= 14; });
@@ -3777,7 +3777,7 @@ test('Keys in the players and the reader: space or k, j and l, ← and →, < an
   assert.equal(await transcriptFirst(), true, 'first, when asked');
   await page.evaluate(() => /** @type {any} */ (window).seymour.setPref('access.transcriptFirst', false));
   // The reader: v opens and closes Aa; t makes a task; f switches to the feed's version and back.
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': '<p>The whole article, fetched from the site, with more words.</p>' } }]), seed.keys.a1);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { 'PostBodies.FullContent': '<p>The whole article, fetched from the site, with more words.</p>' } }]), seed.keys.a1);
   await page.goto(served.origin + `/articles/item/${encodeURIComponent(seed.keys.a1)}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.fr-reader__text');
   await page.locator('h1#fr-title').click();
@@ -4013,7 +4013,7 @@ test('Videos: a channel followed with its lengths and a Short left out, a video 
   await page.waitForSelector('button[aria-label="Take Cleaning a mirror off Up next"]');
   const rows = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('videos.list', { unwatched: false, shorts: true }));
   const andromeda = rows.find((/** @type {any} */ r) => r.title === 'Finding Andromeda').key;
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { Progress: 20, ProgressAt: Date.now() } }]), andromeda);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { Progress: 20, ProgressAt: Date.now() } }]), andromeda);
   await page.locator('.fr-vcard__title a', { hasText: 'Finding Andromeda' }).click();
   await page.waitForSelector('.fr-video iframe');
   assert.match(embeds[0], /\/embed\/vid00000001\?.*start=17/, 'it starts a little before where you were');
@@ -5359,7 +5359,7 @@ test('Social accounts: Mastodon signed in on its server, Bluesky with an app pas
   const b1 = await store.storeFetched({ key: sky.key, section: 'Social' }, { externalId: 'at://did:plc:dee/app.bsky.feed.post/3x', url: 'https://bsky.app/profile/dee.bsky.social/post/3x', title: 'A heron', content: '<p>A heron</p>', publishedAt: NOW, details: { Network: 'Bluesky', Account: '@dee.bsky.social' } }, NOW);
   await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...masto.changes, ...sky.changes, m1.change, b1.change]);
   // Keep the network readers out of it: nothing's due.
-  await page.evaluate((ks) => /** @type {any} */ (window).seymour.library.deviceWrite(ks.map((k) => ({ table: 'Sources', key: k, values: { NextFetchAt: Date.now() + 86_400_000 } }))), [masto.key, sky.key]);
+  await page.evaluate((ks) => /** @type {any} */ (window).seymour.library.deviceWrite(ks.map((k) => ({ table: 'Feeds', key: k, values: { NextFetchAt: Date.now() + 86_400_000 } }))), [masto.key, sky.key]);
   await page.evaluate((p) => { history.pushState(null, '', p); dispatchEvent(new PopStateEvent('popstate')); }, `/social/item/${encodeURIComponent(m1.key)}`);
   await page.waitForSelector('.fr-post-page button:has-text("Bookmark")');
   for (const a of ['Like', 'Boost', 'Bookmark']) {
@@ -6484,7 +6484,7 @@ test('Search: as you type, grouped by section with words marked, your things as 
   const old = await store.storeFetched({ key: seed.keys.blog, section: 'Articles' }, { externalId: 'old', title: 'Nebula notes from last year', publishedAt: NOW - 400 * DAY }, NOW);
   const task = store.addTask({ title: 'Buy a nebula filter', now: NOW });
   await lib('change', [...seed.changes, ...show.changes, ep.change, old.change, ...task.changes, ...store.favorite(seed.keys.a1, NOW)]);
-  await lib('change', [{ o: 'set', t: 'Items', k: ep.key, v: { 'ItemBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
+  await lib('change', [{ o: 'set', t: 'Posts', k: ep.key, v: { 'PostBodies.Transcript': '0|Ana|Welcome back\n12.4|Ana|tonight the ring nebula is high in the south' } }]);
   // The / key goes to Search, its box ready.
   await page.keyboard.press('/');
   await page.waitForSelector('.fr-bigsearch input:focus');
@@ -6535,7 +6535,7 @@ test('Search, more: Did you mean, a search saved as a view and opened as a table
   const seed = await seedChanges();
   const lib = (/** @type {string} */ fn, /** @type {any} */ arg, /** @type {any} */ more) => page.evaluate(([f, a, m]) => /** @type {any} */ (window).seymour.library[f](a, m), [fn, arg, more]);
   const site = await store.followSource({ section: 'Articles', kind: 'Site', name: 'Field Notes', address: `${served.origin}/__site/feed`, format: 'RSS', now: NOW });
-  await lib('change', [...seed.changes, ...site.changes, { o: 'set', t: 'Sources', k: site.key, v: { WebsiteURL: `${served.origin}/__site` } }]);
+  await lib('change', [...seed.changes, ...site.changes, { o: 'set', t: 'Feeds', k: site.key, v: { WebsiteURL: `${served.origin}/__site` } }]);
   // A word mistyped: the nearest one the library holds.
   await page.fill('.fr-bigsearch input', 'nebual');
   await page.locator('button', { hasText: 'Did you mean “nebula”?' }).click();
@@ -7017,7 +7017,7 @@ test('Home: its widgets from every section, each opening its table; Needs attent
   await page.waitForSelector('.fr-car__title:has-text("Comets")');
   await page.waitForSelector('.fr-car__btn--main[aria-label="Pause"]');
   // Something wrong: Needs attention comes first.
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
   await page.evaluate(() => { history.pushState(null, '', '/home'); dispatchEvent(new PopStateEvent('popstate')); });
   await page.waitForSelector('.fr-widget h2:has-text("Needs attention")');
   assert.equal((await widgets())[0], 'Needs attention');
@@ -7854,7 +7854,7 @@ test('Settings, Storage: the room used, the library\'s parts and sections, Keep 
   await page.waitForSelector('.fr-storage:has-text("Keep Seymour’s storage")');
   assert.equal(await page.locator('.fr-appnote').count(), 0);
   // Fetched words let go on this device (12.10): a transcript, and an article's whole text once it's read.
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { 'ItemBodies.Transcript': '0|Ana|Welcome back', 'ItemBodies.FullContent': '<p>The whole article.</p>', ReadAt: Date.now() } }]), seed.keys.a1);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { 'PostBodies.Transcript': '0|Ana|Welcome back', 'PostBodies.FullContent': '<p>The whole article.</p>', ReadAt: Date.now() } }]), seed.keys.a1);
   const row = (/** @type {string} */ label) => page.locator('.fr-storage .fr-setrow', { hasText: label });
   await row('Transcripts').locator('button', { hasText: 'Clear transcripts' }).click();
   await page.waitForSelector('[role="status"]:has-text("Your other devices keep theirs")');
@@ -8173,7 +8173,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       await page.goto(served.origin + path, { waitUntil: 'networkidle' });
       await page.waitForFunction(() => /** @type {any} */ (window).seymour?.library?.state?.value?.open === true, null, { timeout: 15000 });
       await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), seed.changes);
-      await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Sources', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
+      await page.evaluate((k) => /** @type {any} */ (window).seymour.library.deviceWrite([{ table: 'Feeds', key: k, values: { Health: 'Broken' } }]), seed.keys.plain);
       if (path.endsWith('trash')) await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), store.unfollow(seed.keys.blog, NOW));
       if (path === '/social') {
         const ada = await store.followSource({ section: 'Social', kind: 'Account', name: 'Ada', address: served.origin + '/@ada.rss', format: 'RSS', platform: 'Mastodon', now: NOW });
@@ -8208,7 +8208,7 @@ test('the frame passes the accessibility checks, light and dark, on a computer a
       if (path === '/journal') {
         // An entry today, linked and tagged, and one a year ago for On this day.
         const d = new Date(); const day = (/** @type {number} */ y) => `${y}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Items', key: seed.keys.a1 }], now: NOW });
+        const a = store.addJournalEntry({ date: day(d.getFullYear()), title: 'Story time', body: '> Free, all ages\n\nThe kids loved it.', status: 'Draft', links: [{ table: 'Posts', key: seed.keys.a1 }], now: NOW });
         const b = store.addJournalEntry({ date: day(d.getFullYear() - 1), title: 'Star party', body: 'Cold, worth it.', now: NOW });
         await page.evaluate((c) => /** @type {any} */ (window).seymour.library.change(c), [...a.changes, ...b.changes]);
         await page.waitForSelector('.fr-jotd');
@@ -8619,7 +8619,7 @@ test('Article summaries (6.9): a long article in a few points by the browser\'s 
   const seed = await seedChanges();
   const long = `<p>${Array.from({ length: 360 }, (_, i) => (i % 40 === 0 ? 'Nebula.' : 'word')).join(' ')}</p>`;
   await page.evaluate(([c, k, k2, html]) => /** @type {any} */ (window).seymour.library.change([...c,
-    { o: 'set', t: 'Items', k, v: { 'ItemBodies.FullContent': html } }, { o: 'set', t: 'Items', k: k2, v: { 'ItemBodies.FullContent': '<p>Just a few words here.</p>' } }]), [seed.changes, seed.keys.a1, seed.keys.a2, long]);
+    { o: 'set', t: 'Posts', k, v: { 'PostBodies.FullContent': html } }, { o: 'set', t: 'Posts', k: k2, v: { 'PostBodies.FullContent': '<p>Just a few words here.</p>' } }]), [seed.changes, seed.keys.a1, seed.keys.a2, long]);
   const go = (/** @type {string} */ k) => page.evaluate((x) => { history.pushState(null, '', `/articles/item/${encodeURIComponent(x)}`); dispatchEvent(new PopStateEvent('popstate')); }, k);
   // No summarizer in this browser: no button.
   await go(seed.keys.a1);
@@ -9457,7 +9457,7 @@ test('A podcast followed in Articles by mistake moves to Podcasts from its page,
   await page.evaluate(() => /** @type {any} */ (window).seymour.checkDue({ all: true }));
   await page.waitForSelector('.fr-art-table tbody th a:has-text("Episode one")');
   const key = await page.evaluate(() => /** @type {any} */ (window).seymour.library.query('articles.list', { unread: false }).then((/** @type {any[]} */ r) => r[0].key));
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Items', k, v: { FavoritedAt: Date.now() } }]), key);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'set', t: 'Posts', k, v: { FavoritedAt: Date.now() } }]), key);
   await page.goto(`${served.origin}/articles/source/${encodeURIComponent(show.key)}`);
   await page.waitForSelector('select[aria-labelledby="src-section"]');
   await page.selectOption('select[aria-labelledby="src-section"]', 'podcasts');
@@ -9866,7 +9866,7 @@ test('Backup: Back up now shows what the file holds and downloads it; Last backu
   await page.waitForSelector('text=/Last backup: (now|this minute|\\d+ min)/');
 
   // Something changed since; a file that isn't a backup is refused; the backup puts it back.
-  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Items', k }]), seed.keys.a1);
+  await page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Posts', k }]), seed.keys.a1);
   await until(page, (k) => /** @type {any} */ (window).seymour.library.query('player.item', { key: k }).then((/** @type {any} */ r) => !r), seed.keys.a1);
   await page.locator('button', { hasText: 'Restore…' }).click();
   const junk = join(tmpdir(), `not-a-backup-${Date.now()}.seymour`);
@@ -9913,7 +9913,7 @@ test('Restore on a device that syncs replaces the library on every device: the o
   const [file] = await Promise.all([first.page.waitForEvent('download'), first.page.locator('dialog[open] button', { hasText: 'Download' }).click()]);
   const saved = join(tmpdir(), `seymour-everywhere-${Date.now()}.seymour`);
   await file.saveAs(saved);
-  await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Items', k }]), seed.keys.a1);
+  await second.page.evaluate((k) => /** @type {any} */ (window).seymour.library.change([{ o: 'del', t: 'Posts', k }]), seed.keys.a1);
   await until(second.page, () => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('sync.status')).then((/** @type {any} */ s) => s.outbox === 0));
   await until(first.page, (k) => /** @type {any} */ (window).seymour.library.sync().then(() => /** @type {any} */ (window).seymour.library.query('player.item', { key: k })).then((/** @type {any} */ r) => !r), seed.keys.a1, { timeout: 30_000 });
 
@@ -10232,7 +10232,7 @@ test('Switching from another app: the guides by kind, one app\'s steps and what 
 test('History from other apps: Overcast\'s shows with what you played and where you stopped, AntennaPod\'s queue as Up next, Inoreader\'s starred articles with their text (R15)', { skip, timeout: 120_000 }, async () => {
   const { page, context, errors } = await open('/settings/io', { bypassCSP: true });
   const drop = (/** @type {string} */ name, /** @type {Buffer} */ buffer, type = 'application/octet-stream') => page.setInputFiles('.fr-drop input', { name, mimeType: type, buffer });
-  const items = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Items'] }).then((/** @type {any} */ d) => d.Items.map((/** @type {any} */ i) => ({ title: i.v.Title, read: i.v.ReadAt, progress: i.v.Progress, by: i.v.AddedBy }))));
+  const items = () => page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Posts'] }).then((/** @type {any} */ d) => d.Posts.map((/** @type {any} */ i) => ({ title: i.v.Title, read: i.v.ReadAt, progress: i.v.Progress, by: i.v.AddedBy }))));
   // Overcast: The Quiet Hour's one episode, played; its audio's address matched past a token.
   const overcast = `<?xml version="1.0" encoding="utf-8"?><opml version="1.0"><head><title>Overcast Podcast Subscriptions</title></head><body><outline text="feeds">
     <outline type="rss" overcastId="1" title="The Quiet Hour" xmlUrl="${served.origin}/__pod.xml">
@@ -10282,7 +10282,7 @@ test('History from other apps: Overcast\'s shows with what you played and where 
   await page.locator('dialog[open] .fr-iconbtn:not(.fr-toast *)').click();
   const moss = (await items()).find((/** @type {any} */ i) => i.title === 'A field guide to moss');
   assert.equal(moss?.by, 'You');
-  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Sources'] }).then((/** @type {any} */ d) => d.Sources.some((/** @type {any} */ s) => /moss/.test(s.v.Address)))), false, 'the feed offered stays unfollowed');
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).seymour.library.request('dump', { tables: ['Feeds'] }).then((/** @type {any} */ d) => d.Feeds.some((/** @type {any} */ s) => /moss/.test(s.v.FeedURL)))), false, 'the feed offered stays unfollowed');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -507,7 +507,7 @@ export class Syncer {
       const file = await this.replica.snapshotIn(bytes(!this.key && this.oldKey && header.encryption === 'aes-256-gcm-stream' ? this.oldKey : this.key));
       const { kept } = this.replica.replaceLibrary(file, { before: this.prunedPoint() });
       progress.loaded = { path, kept, reload: reload !== false, synced: reload || 0 };
-      for (const t of ['Items', 'Feeds']) progress.tables.add(t);
+      for (const t of ['Posts', 'Feeds']) progress.tables.add(t);
       return true;
     } catch (e) {
       if (!['NewerVersion', 'DamagedFile', 'WrongPassphrase'].includes(name(e))) throw e;

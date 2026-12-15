@@ -9,11 +9,11 @@ test('each change has its kind: tasks, journal, settings, your reading; the rest
   assert.equal(kindOf({ o: 'set', t: 'JournalLinks' }), 'journal');
   assert.equal(kindOf({ o: 'set', t: 'Settings' }), 'settings');
   assert.equal(kindOf({ o: 'put', t: 'UpNext' }), 'reading');
-  assert.equal(kindOf({ o: 'set', t: 'Items', v: { ReadAt: 5 } }), 'reading');
-  assert.equal(kindOf({ o: 'set', t: 'Items', v: { Progress: 30, ProgressAt: 9 } }), 'reading');
-  assert.equal(kindOf({ o: 'set', t: 'Items', v: { ReadAt: 5, TrashedAt: 6 } }), null, 'a change that\'s partly something else syncs');
-  assert.equal(kindOf({ o: 'put', t: 'Items', v: { Title: 'x' } }), null);
-  assert.equal(kindOf({ o: 'set', t: 'Sources', v: { Name: 'x' } }), null);
+  assert.equal(kindOf({ o: 'set', t: 'Posts', v: { ReadAt: 5 } }), 'reading');
+  assert.equal(kindOf({ o: 'set', t: 'Posts', v: { Progress: 30, ProgressAt: 9 } }), 'reading');
+  assert.equal(kindOf({ o: 'set', t: 'Posts', v: { ReadAt: 5, TrashedAt: 6 } }), null, 'a change that\'s partly something else syncs');
+  assert.equal(kindOf({ o: 'put', t: 'Posts', v: { Title: 'x' } }), null);
+  assert.equal(kindOf({ o: 'set', t: 'Feeds', v: { Name: 'x' } }), null);
   assert.equal(kindOf({ o: 'del', t: 'Highlights' }), null);
 });
 

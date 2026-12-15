@@ -28,8 +28,8 @@
 //            one replaces an older change to it that hasn't been uploaded yet, so a
 //            device sends one position per sync, not one every few seconds.
 //
-// Device-only columns (Sources.LastFetchedAt...) and columns each device works out for
-// itself (Items.SourceCategoryID, Items.SourceTrashed) are simply not listed, so sync never
+// Device-only columns (Feeds.LastFetchedAt...) and columns each device works out for
+// itself (Posts.SourceCategoryID, Posts.SourceTrashed) are simply not listed, so sync never
 // reads or writes them.
 //
 // Deleting moves a row to the Trash: a set to its "trash" group, which restoring undoes.

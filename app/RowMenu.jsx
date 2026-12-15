@@ -27,8 +27,8 @@ async function rowsDo(keys, what) {
   const n = was.length;
   if (what === 'trash') {
     const going = was.filter((w) => w.trashedAt == null).map((w) => w.key);
-    await library.change(going.flatMap((k) => store.trash('Items', k, now)));
-    say(t('frame.rows.didTrash', { n }), () => library.change(store.restored({ Items: going })), t('frame.undo'));
+    await library.change(going.flatMap((k) => store.trash('Posts', k, now)));
+    say(t('frame.rows.didTrash', { n }), () => library.change(store.restored({ Posts: going })), t('frame.undo'));
   } else if (what === 'fav') {
     await library.change(store.favorite(keys, now));
     say(t('frame.rows.didFav', { n }), () => library.change(was.flatMap((w) => store.favorite(w.key, w.favoritedAt))), t('frame.undo'));

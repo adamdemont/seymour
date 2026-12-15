@@ -198,11 +198,11 @@ test('repeats within a code\'s window fold into one entry, adding up what adds u
   log.event('sync.synced', { provider: 'Dropbox', sent: 1, received: 0 });
   assert.equal(entries(db).length, 2, 'a new entry after the hour');
 
-  log.event('settings.changed', { setting: 'Items per page', from: 200, to: 100 }, { about: 'items_per_page' });
-  log.event('settings.changed', { setting: 'Items per page', from: 100, to: 50 }, { about: 'items_per_page' });
+  log.event('settings.changed', { setting: 'Posts per page', from: 200, to: 100 }, { about: 'items_per_page' });
+  log.event('settings.changed', { setting: 'Posts per page', from: 100, to: 50 }, { about: 'items_per_page' });
   log.event('settings.changed', { setting: 'Theme', from: 'Midnight', to: 'Paper' }, { about: 'theme' });
   rows = entries(db);
-  assert.equal(render(rows[2].Code, JSON.parse(rows[2].Params)), 'Changed Items per page from 200 to 50');
+  assert.equal(render(rows[2].Code, JSON.parse(rows[2].Params)), 'Changed Posts per page from 200 to 50');
   assert.equal(rows.length, 4, 'a different setting is its own entry');
 
   // Codes without a window never fold.

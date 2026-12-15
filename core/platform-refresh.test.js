@@ -27,13 +27,13 @@ const stored = (/** @type {any} */ o = {}) => ({ key: 'k1', id: 'v1', title: 'Ol
 test('what moved is updated, and nothing is sent for a video that stands as it was', () => {
   assert.deepEqual(refreshChanges([stored()], [{ id: 'v1', title: 'Old', description: 'Words', image: 'https://i.ytimg.com/a.jpg', duration: 60 }], clean), []);
   const [c] = refreshChanges([stored()], [{ id: 'v1', title: 'New', description: 'More', image: 'https://i.ytimg.com/b.jpg', duration: 61 }], clean);
-  assert.deepEqual(c, { o: 'put', t: 'Items', k: 'k1', again: true,
-    v: { Title: 'New', 'ItemBodies.Summary': '<p>More</p>', 'ItemBodies.ImageURL': 'https://i.ytimg.com/b.jpg', 'VideoDetails.DurationSeconds': 61 } });
+  assert.deepEqual(c, { o: 'put', t: 'Posts', k: 'k1', again: true,
+    v: { Title: 'New', 'PostBodies.Summary': '<p>More</p>', 'PostBodies.ImageURL': 'https://i.ytimg.com/b.jpg', 'VideoDetails.DurationSeconds': 61 } });
 });
 
 test('a video YouTube no longer has keeps its title, and loses its description, picture and length', () => {
   const [c] = refreshChanges([stored()], [], clean);
-  assert.deepEqual(c.v, { 'ItemBodies.Summary': null, 'ItemBodies.ImageURL': null, 'VideoDetails.DurationSeconds': null });
+  assert.deepEqual(c.v, { 'PostBodies.Summary': null, 'PostBodies.ImageURL': null, 'VideoDetails.DurationSeconds': null });
   assert.deepEqual(refreshChanges([stored({ summary: null, image: null, duration: null })], [], clean), [], 'already removed: nothing to send');
 });
 
@@ -41,6 +41,6 @@ test('an empty title or a picture that isn\'t https is never stored', () => {
   const [c] = refreshChanges([stored()], [{ id: 'v1', title: ' ', description: 'Words', image: 'http://x/a.jpg', duration: 60 }], clean);
   assert.equal(c, undefined);
   const [d] = refreshChanges([stored()], [{ id: 'v1', title: 'Old', description: '', image: null, duration: null }], clean);
-  assert.deepEqual(d.v, { 'ItemBodies.Summary': null }, 'a description YouTube emptied goes; a missing length or picture is left as it was');
+  assert.deepEqual(d.v, { 'PostBodies.Summary': null }, 'a description YouTube emptied goes; a missing length or picture is left as it was');
   assert.deepEqual(refreshChanges([stored()], [{ id: 'v1' }], clean), [], 'an answer with nothing in it changes nothing');
 });

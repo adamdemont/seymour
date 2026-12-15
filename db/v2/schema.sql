@@ -91,11 +91,11 @@ CREATE TABLE IF NOT EXISTS Tags (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
 
--------------------------------------------------------------------------------- Sources
+-------------------------------------------------------------------------------- Feeds
 
 -- Everything you follow: a blog, a newsletter, a calendar, a forum or one thread, a social
 -- account or list, a show, a channel or playlist. One source belongs to one section.
-CREATE TABLE IF NOT EXISTS Sources (
+CREATE TABLE IF NOT EXISTS Feeds (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- derived from the address it was first added with (db/keys.js)
   Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
@@ -103,9 +103,9 @@ CREATE TABLE IF NOT EXISTS Sources (
   Name TEXT NOT NULL,
   Description TEXT,
   WebsiteURL TEXT,
-  Address TEXT NOT NULL,           -- what Seymour reads: a feed, a calendar, an API address, a handle
+  FeedURL TEXT NOT NULL,           -- what Seymour reads: a feed, a calendar, an API address, a handle
   PreviousAddresses TEXT CHECK (PreviousAddresses IS NULL OR json_valid(PreviousAddresses)), -- JSON list: moves followed (0.4.6)
-  Format TEXT NOT NULL,            -- RSS, Atom, JSON Feed, iCal, API, Web page
+  FeedFormat TEXT NOT NULL,        -- RSS, Atom, JSON Feed, iCal, API, Web page
   Platform TEXT,                   -- Mastodon, Bluesky, Discourse, Lemmy, YouTube, PeerTube, Vimeo, Twitch...; empty for plain feeds
   PlatformID TEXT,                 -- that platform's id for it: an account, a channel, a community
   ImageURL TEXT,
@@ -130,21 +130,21 @@ CREATE TABLE IF NOT EXISTS Sources (
   HttpLastModified TEXT,
   BackCatalogCursor TEXT           -- where an unfinished back-catalog fetch carries on
 ) STRICT;
-CREATE INDEX IF NOT EXISTS SourcesSection ON Sources (Section, Name COLLATE NOCASE);
-CREATE INDEX IF NOT EXISTS SourcesAddress ON Sources (Address);
-CREATE INDEX IF NOT EXISTS SourcesCategory ON Sources (CategoryID);
-CREATE INDEX IF NOT EXISTS SourcesNext ON Sources (NextFetchAt) WHERE TrashedAt IS NULL AND Status = 'Following';
+CREATE INDEX IF NOT EXISTS SourcesSection ON Feeds (Section, Name COLLATE NOCASE);
+CREATE INDEX IF NOT EXISTS SourcesAddress ON Feeds (FeedURL);
+CREATE INDEX IF NOT EXISTS SourcesCategory ON Feeds (CategoryID);
+CREATE INDEX IF NOT EXISTS SourcesNext ON Feeds (NextFetchAt) WHERE TrashedAt IS NULL AND Status = 'Following';
 
--------------------------------------------------------------------------------- Items
+-------------------------------------------------------------------------------- Posts
 
 -- Everything a source brings, and everything you add yourself, is an item: an article, an
 -- event, a thread, a post, an episode, a video. This row is the part every section shares
--- (the table pattern, counts, favorites, Context); the rest is in ItemBodies and the
+-- (the table pattern, counts, favorites, Context); the rest is in PostBodies and the
 -- section's detail table.
-CREATE TABLE IF NOT EXISTS Items (
+CREATE TABLE IF NOT EXISTS Posts (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- derived from the source and ExternalID; random for items added by hand
-  SourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- empty for items you added by hand and for occasions; emptying the Trash deletes a source's items itself, except favorites (0.9.2)
+  FeedID INTEGER REFERENCES Feeds (ID) ON DELETE SET NULL, -- empty for items you added by hand and for occasions; emptying the Trash deletes a source's items itself, except favorites (0.9.2)
   Section TEXT NOT NULL,           -- Articles, Events, Forums, Social, Podcasts, Videos
   Kind TEXT NOT NULL,              -- the section's kinds: Post, Newsletter issue, Liveblog, Paywalled; Event, Occasion; Thread; Post, Boost, Reply, Quote, Poll, Photo, Video, Link; Full, Trailer, Bonus; Video, Short, Live, Premiere, Upcoming
   Title TEXT NOT NULL,             -- posts get one made from their text
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS Items (
   IsSensitive INTEGER NOT NULL DEFAULT 0 CHECK (IsSensitive IN (0, 1)), -- marked sensitive by its author: blurred until tapped
   TrackersRemoved INTEGER NOT NULL DEFAULT 0, -- tracking parameters and pixels stripped (0.18.1)
   AddedBy TEXT NOT NULL DEFAULT 'Source', -- Source, You, Rule, Occasion
-  OriginItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- occasions: the post, premiere, episode or favorite an event came from (0.13)
+  OriginItemID INTEGER REFERENCES Posts (ID) ON DELETE SET NULL, -- occasions: the post, premiere, episode or favorite an event came from (0.13)
   -- Your choices:
   CategoryID INTEGER REFERENCES Categories (ID) ON DELETE SET NULL, -- filed by you or a rule; empty = the source's filing (CategoryShown)
   FiledBy TEXT,                    -- You, Rule; empty when it follows its source
@@ -184,57 +184,57 @@ CREATE TABLE IF NOT EXISTS Items (
 ) STRICT;
 -- Lists leave out what's in the Trash, so most indexes do too. ItemsSource and
 -- ItemsCategory hold every item: links need them, and the Trash lists a source's items.
-CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Items (Section, PublishedAt) WHERE NOT InTrash;
-CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Items (Section, PublishedAt) WHERE IsUnread;
+CREATE INDEX IF NOT EXISTS ItemsSectionWhen ON Posts (Section, PublishedAt) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsSectionUnread ON Posts (Section, PublishedAt) WHERE IsUnread;
 -- Home's Newest across sections; what arrived and what you read lately (what's new since
 -- you last looked, the Stats widget) (Quality step 2).
-CREATE INDEX IF NOT EXISTS ItemsWhen ON Items (PublishedAt) WHERE NOT InTrash;
-CREATE INDEX IF NOT EXISTS ItemsArrived ON Items (CreatedAt);
-CREATE INDEX IF NOT EXISTS ItemsReadWhen ON Items (ReadAt) WHERE ReadAt IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsSource ON Items (SourceID, PublishedAt);
-CREATE INDEX IF NOT EXISTS ItemsCategory ON Items (CategoryShown, Section, PublishedAt);
-CREATE INDEX IF NOT EXISTS ItemsFiled ON Items (CategoryID) WHERE CategoryID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsFavorites ON Items (Section, FavoritedAt) WHERE IsFavorite;
-CREATE INDEX IF NOT EXISTS ItemsTrash ON Items (TrashedAt) WHERE TrashedAt IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsStory ON Items (StoryHash) WHERE StoryHash IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsURL ON Items (URLKey) WHERE URLKey IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsAuthor ON Items (AuthorKey) WHERE Author IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsWhen ON Posts (PublishedAt) WHERE NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsArrived ON Posts (CreatedAt);
+CREATE INDEX IF NOT EXISTS ItemsReadWhen ON Posts (ReadAt) WHERE ReadAt IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsSource ON Posts (FeedID, PublishedAt);
+CREATE INDEX IF NOT EXISTS ItemsCategory ON Posts (CategoryShown, Section, PublishedAt);
+CREATE INDEX IF NOT EXISTS ItemsFiled ON Posts (CategoryID) WHERE CategoryID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsFavorites ON Posts (Section, FavoritedAt) WHERE IsFavorite;
+CREATE INDEX IF NOT EXISTS ItemsTrash ON Posts (TrashedAt) WHERE TrashedAt IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsStory ON Posts (StoryHash) WHERE StoryHash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsURL ON Posts (URLKey) WHERE URLKey IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsAuthor ON Posts (AuthorKey) WHERE Author IS NOT NULL;
 -- Same person? suggestions (people.candidates): each byline's sources and sections without reading the items (review, November 20).
-CREATE INDEX IF NOT EXISTS ItemsAuthorPlaces ON Items (AuthorKey, SourceID, Section) WHERE Author IS NOT NULL AND NOT InTrash;
-CREATE INDEX IF NOT EXISTS ItemsOrigin ON Items (OriginItemID) WHERE OriginItemID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS ItemsInProgress ON Items (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
+CREATE INDEX IF NOT EXISTS ItemsAuthorPlaces ON Posts (AuthorKey, FeedID, Section) WHERE Author IS NOT NULL AND NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsOrigin ON Posts (OriginItemID) WHERE OriginItemID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemsInProgress ON Posts (ProgressAt) WHERE Progress IS NOT NULL AND ReadAt IS NULL;
 -- Movies and shows (R13; Quality step 2): their own few items, without reading the rest.
-CREATE INDEX IF NOT EXISTS ItemsScreen ON Items (Kind, ReadAt) WHERE Kind IN ('Episode', 'Movie', 'Special') AND NOT InTrash;
+CREATE INDEX IF NOT EXISTS ItemsScreen ON Posts (Kind, ReadAt) WHERE Kind IN ('Episode', 'Movie', 'Special') AND NOT InTrash;
 
 -- An item knows its source's filing and whether its source is in the Trash: worked out on
--- each device from the synced Sources row, so every device agrees whatever order changes
+-- each device from the synced Feeds row, so every device agrees whatever order changes
 -- arrive in. Only items from a filed or trashed source need the update.
-CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Items
-WHEN new.SourceID IS NOT NULL AND EXISTS (SELECT 1 FROM Sources WHERE ID = new.SourceID AND (CategoryID IS NOT NULL OR TrashedAt IS NOT NULL))
+CREATE TRIGGER IF NOT EXISTS ItemsFromSourceAdded AFTER INSERT ON Posts
+WHEN new.FeedID IS NOT NULL AND EXISTS (SELECT 1 FROM Feeds WHERE ID = new.FeedID AND (CategoryID IS NOT NULL OR TrashedAt IS NOT NULL))
 BEGIN
-  UPDATE Items SET SourceCategoryID = (SELECT CategoryID FROM Sources WHERE ID = new.SourceID),
-    SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID)
+  UPDATE Posts SET SourceCategoryID = (SELECT CategoryID FROM Feeds WHERE ID = new.FeedID),
+    SourceTrashed = (SELECT TrashedAt IS NOT NULL FROM Feeds WHERE ID = new.FeedID)
   WHERE ID = new.ID;
 END;
 -- The same when the link changes: an item that arrived before its source, or whose source
 -- was deleted for good.
-CREATE TRIGGER IF NOT EXISTS ItemsSourceChanged AFTER UPDATE OF SourceID ON Items BEGIN
-  UPDATE Items SET SourceCategoryID = (SELECT CategoryID FROM Sources WHERE ID = new.SourceID),
-    SourceTrashed = coalesce((SELECT TrashedAt IS NOT NULL FROM Sources WHERE ID = new.SourceID), 0)
+CREATE TRIGGER IF NOT EXISTS ItemsSourceChanged AFTER UPDATE OF FeedID ON Posts BEGIN
+  UPDATE Posts SET SourceCategoryID = (SELECT CategoryID FROM Feeds WHERE ID = new.FeedID),
+    SourceTrashed = coalesce((SELECT TrashedAt IS NOT NULL FROM Feeds WHERE ID = new.FeedID), 0)
   WHERE ID = new.ID;
 END;
 -- Filing a source files its items, except those you or a rule filed (theirs comes first).
-CREATE TRIGGER IF NOT EXISTS SourcesFilingToItems AFTER UPDATE OF CategoryID ON Sources BEGIN
-  UPDATE Items SET SourceCategoryID = new.CategoryID WHERE SourceID = new.ID;
+CREATE TRIGGER IF NOT EXISTS SourcesFilingToItems AFTER UPDATE OF CategoryID ON Feeds BEGIN
+  UPDATE Posts SET SourceCategoryID = new.CategoryID WHERE FeedID = new.ID;
 END;
-CREATE TRIGGER IF NOT EXISTS SourcesTrashToItems AFTER UPDATE OF TrashedAt ON Sources
+CREATE TRIGGER IF NOT EXISTS SourcesTrashToItems AFTER UPDATE OF TrashedAt ON Feeds
 WHEN (old.TrashedAt IS NULL) <> (new.TrashedAt IS NULL) BEGIN
-  UPDATE Items SET SourceTrashed = (new.TrashedAt IS NOT NULL) WHERE SourceID = new.ID;
+  UPDATE Posts SET SourceTrashed = (new.TrashedAt IS NOT NULL) WHERE FeedID = new.ID;
 END;
 
 -- The heavy part of each item, read only when it's opened, searched or kept offline.
-CREATE TABLE IF NOT EXISTS ItemBodies (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS PostBodies (
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   ExternalID TEXT NOT NULL,        -- the item's id at its source (RSS guid, iCal UID, post URI...); the page address for items added by hand
   Summary TEXT,                    -- sanitized HTML
   Content TEXT,                    -- sanitized HTML, as the source sent it
@@ -246,12 +246,12 @@ CREATE TABLE IF NOT EXISTS ItemBodies (
   Transcript TEXT,                 -- episodes and videos: the transcript's text, once fetched
   CommentsURL TEXT
 ) STRICT;
-CREATE INDEX IF NOT EXISTS ItemBodiesFull ON ItemBodies (ItemID) WHERE FullContent IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ItemBodiesFull ON PostBodies (PostID) WHERE FullContent IS NOT NULL;
 -- The same event from two calendars shows once (7.3.5).
-CREATE INDEX IF NOT EXISTS ItemBodiesExternal ON ItemBodies (ExternalID);
+CREATE INDEX IF NOT EXISTS ItemBodiesExternal ON PostBodies (ExternalID);
 
 -- Full-text search over titles, authors, text and transcripts. Accents are ignored. The
--- index holds only the words; the text itself stays in Items and ItemBodies.
+-- index holds only the words; the text itself stays in Posts and PostBodies.
 CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearch USING fts5 (
   Title, Author, Summary, Content, Transcript,
   content = '', contentless_delete = 1,
@@ -260,73 +260,73 @@ CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearch USING fts5 (
 -- The words ItemSearch holds, for Search's Did you mean (2.3.3; R10): a view over its index,
 -- nothing stored twice. Added in R10.
 CREATE VIRTUAL TABLE IF NOT EXISTS ItemSearchVocab USING fts5vocab('ItemSearch', 'row');
-CREATE TRIGGER IF NOT EXISTS ItemSearchInsert AFTER INSERT ON ItemBodies BEGIN
+CREATE TRIGGER IF NOT EXISTS ItemSearchInsert AFTER INSERT ON PostBodies BEGIN
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
     SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
-    FROM Items i WHERE i.ID = new.ItemID;
+    FROM Posts i WHERE i.ID = new.PostID;
 END;
-CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateBody AFTER UPDATE OF Summary, Content, FullContent, Transcript ON ItemBodies BEGIN
-  DELETE FROM ItemSearch WHERE rowid = new.ItemID;
+CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateBody AFTER UPDATE OF Summary, Content, FullContent, Transcript ON PostBodies BEGIN
+  DELETE FROM ItemSearch WHERE rowid = new.PostID;
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
     SELECT i.ID, i.Title, i.Author, plain_text(new.Summary), plain_text(coalesce(new.FullContent, new.Content)), new.Transcript
-    FROM Items i WHERE i.ID = new.ItemID;
+    FROM Posts i WHERE i.ID = new.PostID;
 END;
-CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateTitle AFTER UPDATE OF Title, Author ON Items BEGIN
+CREATE TRIGGER IF NOT EXISTS ItemSearchUpdateTitle AFTER UPDATE OF Title, Author ON Posts BEGIN
   DELETE FROM ItemSearch WHERE rowid = new.ID;
   INSERT INTO ItemSearch (rowid, Title, Author, Summary, Content, Transcript)
     SELECT new.ID, new.Title, new.Author, plain_text(b.Summary), plain_text(coalesce(b.FullContent, b.Content)), b.Transcript
-    FROM ItemBodies b WHERE b.ItemID = new.ID;
+    FROM PostBodies b WHERE b.PostID = new.ID;
 END;
-CREATE TRIGGER IF NOT EXISTS ItemSearchDelete AFTER DELETE ON ItemBodies BEGIN
-  DELETE FROM ItemSearch WHERE rowid = old.ItemID;
+CREATE TRIGGER IF NOT EXISTS ItemSearchDelete AFTER DELETE ON PostBodies BEGIN
+  DELETE FROM ItemSearch WHERE rowid = old.PostID;
 END;
 
--- What each item links to, one row per address, kept from ItemBodies.Links on this device.
--- Joined to Items.URLKey it gives Mentions both ways (the ItemLinks view below), so an
+-- What each item links to, one row per address, kept from PostBodies.Links on this device.
+-- Joined to Posts.URLKey it gives Mentions both ways (the ItemLinks view below), so an
 -- item that arrives after the one linking to it is found without any work on arrival.
 CREATE TABLE IF NOT EXISTS ItemOutLinks (
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   URLKey TEXT NOT NULL,
-  PRIMARY KEY (ItemID, URLKey)
+  PRIMARY KEY (PostID, URLKey)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS ItemOutLinksURL ON ItemOutLinks (URLKey, ItemID);
-CREATE TRIGGER IF NOT EXISTS ItemOutLinksInsert AFTER INSERT ON ItemBodies WHEN new.Links IS NOT NULL BEGIN
-  INSERT OR IGNORE INTO ItemOutLinks (ItemID, URLKey) SELECT new.ItemID, value FROM json_each(new.Links) WHERE type = 'text';
+CREATE INDEX IF NOT EXISTS ItemOutLinksURL ON ItemOutLinks (URLKey, PostID);
+CREATE TRIGGER IF NOT EXISTS ItemOutLinksInsert AFTER INSERT ON PostBodies WHEN new.Links IS NOT NULL BEGIN
+  INSERT OR IGNORE INTO ItemOutLinks (PostID, URLKey) SELECT new.PostID, value FROM json_each(new.Links) WHERE type = 'text';
 END;
-CREATE TRIGGER IF NOT EXISTS ItemOutLinksUpdate AFTER UPDATE OF Links ON ItemBodies BEGIN
-  DELETE FROM ItemOutLinks WHERE ItemID = new.ItemID;
-  INSERT OR IGNORE INTO ItemOutLinks (ItemID, URLKey) SELECT new.ItemID, value FROM json_each(coalesce(new.Links, '[]')) WHERE type = 'text';
+CREATE TRIGGER IF NOT EXISTS ItemOutLinksUpdate AFTER UPDATE OF Links ON PostBodies BEGIN
+  DELETE FROM ItemOutLinks WHERE PostID = new.PostID;
+  INSERT OR IGNORE INTO ItemOutLinks (PostID, URLKey) SELECT new.PostID, value FROM json_each(coalesce(new.Links, '[]')) WHERE type = 'text';
 END;
 -- One item linking to another in your library: FromID's text links to ToID's page. An
 -- item linking to itself isn't a mention.
 CREATE VIEW IF NOT EXISTS ItemLinks AS
-  SELECT o.ItemID AS FromID, i.ID AS ToID
-  FROM ItemOutLinks o JOIN Items i ON i.URLKey = o.URLKey
-  WHERE i.ID <> o.ItemID;
+  SELECT o.PostID AS FromID, i.ID AS ToID
+  FROM ItemOutLinks o JOIN Posts i ON i.URLKey = o.URLKey
+  WHERE i.ID <> o.PostID;
 
-CREATE TABLE IF NOT EXISTS ItemTags (
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS PostTags (
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (ItemID, TagID)
+  PRIMARY KEY (PostID, TagID)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS ItemTagsTag ON ItemTags (TagID, ItemID);
+CREATE INDEX IF NOT EXISTS ItemTagsTag ON PostTags (TagID, PostID);
 
 -- Your order for a tag's favorites, when its page shows them Mixed (3.4.2; R9, docs/r9-plan.md).
--- Added in R9: ItemTags' columns can't change once it's on devices.
+-- Added in R9: PostTags' columns can't change once it's on devices.
 CREATE TABLE IF NOT EXISTS TagItemOrder (
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   Position TEXT NOT NULL DEFAULT '', -- a fractional index (db/v2/position.js)
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (TagID, ItemID)
+  PRIMARY KEY (TagID, PostID)
 ) STRICT, WITHOUT ROWID;
 
--- A source's tags: commons' FeedTags (December 15), with FeedID linking to Sources (Seymour's
+-- A source's tags: commons' FeedTags (December 15), with FeedID linking to Feeds (Seymour's
 -- feeds). Synced by the source's and tag's keys; Key stays empty.
 CREATE TABLE IF NOT EXISTS FeedTags (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
-  FeedID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
+  FeedID INTEGER NOT NULL REFERENCES Feeds (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
   Key TEXT UNIQUE,
   TrashedAt INTEGER,
@@ -343,7 +343,7 @@ CREATE INDEX IF NOT EXISTS FeedTagsTag ON FeedTags (TagID, FeedID);
 -- changes); what you choose changes on its own.
 
 CREATE TABLE IF NOT EXISTS ArticleDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   WordCount INTEGER,               -- read time comes from it
   HasImages INTEGER NOT NULL DEFAULT 0 CHECK (HasImages IN (0, 1)),
   CommentCount INTEGER,
@@ -352,7 +352,7 @@ CREATE TABLE IF NOT EXISTS ArticleDetails (
 ) STRICT;
 
 CREATE TABLE IF NOT EXISTS EventDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   StartsAt INTEGER NOT NULL,       -- the first start of a repeating event
   EndsAt INTEGER,
   IsAllDay INTEGER NOT NULL DEFAULT 0 CHECK (IsAllDay IN (0, 1)),
@@ -382,15 +382,15 @@ CREATE INDEX IF NOT EXISTS EventDetailsSeries ON EventDetails (SeriesKey) WHERE 
 -- Every date an event happens on, worked out on each device from its repeat rules for the
 -- range Events shows. One row for an event that doesn't repeat.
 CREATE TABLE IF NOT EXISTS EventDates (
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   StartsAt INTEGER NOT NULL,
   EndsAt INTEGER,
-  PRIMARY KEY (ItemID, StartsAt)
+  PRIMARY KEY (PostID, StartsAt)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS EventDatesStart ON EventDates (StartsAt);
 
 CREATE TABLE IF NOT EXISTS ThreadDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   Forum TEXT,                      -- the forum's name, when the source is a board or a thread
   Board TEXT,
   Replies INTEGER NOT NULL DEFAULT 0,
@@ -408,8 +408,8 @@ CREATE INDEX IF NOT EXISTS ThreadDetailsActivity ON ThreadDetails (LastActivityA
 -- A thread's posts, as fetched on this device: not synced (each device fetches them, and
 -- what you'd read syncs as RepliesRead and LastReadPostID).
 CREATE TABLE IF NOT EXISTS ThreadPosts (
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
-  PostID TEXT NOT NULL,            -- the post's id at the forum
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
+  ForumPostID TEXT NOT NULL,            -- the post's id at the forum
   ParentPostID TEXT,               -- the post it replies to, for the tree (8.2)
   Author TEXT,
   PostedAt INTEGER NOT NULL,
@@ -417,12 +417,12 @@ CREATE TABLE IF NOT EXISTS ThreadPosts (
   Likes INTEGER,
   IsOriginal INTEGER NOT NULL DEFAULT 0 CHECK (IsOriginal IN (0, 1)),
   Position INTEGER NOT NULL,       -- order in the thread
-  PRIMARY KEY (ItemID, PostID)
+  PRIMARY KEY (PostID, ForumPostID)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS ThreadPostsOrder ON ThreadPosts (ItemID, Position);
+CREATE INDEX IF NOT EXISTS ThreadPostsOrder ON ThreadPosts (PostID, Position);
 
 CREATE TABLE IF NOT EXISTS PostDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   Network TEXT NOT NULL,           -- Mastodon, Bluesky, Threads, Tumblr, Pixelfed, Micro.blog...
   Account TEXT NOT NULL,           -- handle@instance, did, or the network's own form
   BoostedBy TEXT,                  -- boosts: the account that boosted it
@@ -439,7 +439,7 @@ CREATE INDEX IF NOT EXISTS PostDetailsAccount ON PostDetails (lower(Account));
 CREATE INDEX IF NOT EXISTS PostDetailsConversation ON PostDetails (Conversation) WHERE Conversation IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS EpisodeDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   DurationSeconds INTEGER,
   Season INTEGER,
   Number INTEGER,
@@ -455,26 +455,26 @@ CREATE TABLE IF NOT EXISTS EpisodeDetails (
 -- An episode's hosts and guests as rows, kept from EpisodeDetails.People on this device, so
 -- People and suggestions find a guest without reading every episode.
 CREATE TABLE IF NOT EXISTS EpisodePeople (
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   NameKey TEXT NOT NULL,           -- lowercase and trimmed, as PersonIdentities.Value
   Role TEXT NOT NULL,              -- Guest, Host
-  PRIMARY KEY (ItemID, NameKey)
+  PRIMARY KEY (PostID, NameKey)
 ) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS EpisodePeopleName ON EpisodePeople (NameKey, ItemID);
+CREATE INDEX IF NOT EXISTS EpisodePeopleName ON EpisodePeople (NameKey, PostID);
 CREATE TRIGGER IF NOT EXISTS EpisodePeopleInsert AFTER INSERT ON EpisodeDetails WHEN new.People IS NOT NULL BEGIN
-  INSERT OR IGNORE INTO EpisodePeople (ItemID, NameKey, Role)
-    SELECT new.ItemID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
+  INSERT OR IGNORE INTO EpisodePeople (PostID, NameKey, Role)
+    SELECT new.PostID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
     FROM json_each(new.People) WHERE value ->> 'name' IS NOT NULL;
 END;
 CREATE TRIGGER IF NOT EXISTS EpisodePeopleUpdate AFTER UPDATE OF People ON EpisodeDetails BEGIN
-  DELETE FROM EpisodePeople WHERE ItemID = new.ItemID;
-  INSERT OR IGNORE INTO EpisodePeople (ItemID, NameKey, Role)
-    SELECT new.ItemID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
+  DELETE FROM EpisodePeople WHERE PostID = new.PostID;
+  INSERT OR IGNORE INTO EpisodePeople (PostID, NameKey, Role)
+    SELECT new.PostID, lower(trim(value ->> 'name')), CASE WHEN lower(value ->> 'role') = 'host' THEN 'Host' ELSE 'Guest' END
     FROM json_each(coalesce(new.People, '[]')) WHERE value ->> 'name' IS NOT NULL;
 END;
 
 CREATE TABLE IF NOT EXISTS VideoDetails (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   Platform TEXT NOT NULL,          -- YouTube, PeerTube, Vimeo, Odysee, Twitch, Kick
   VideoID TEXT NOT NULL,           -- the platform's id, for its player
   DurationSeconds INTEGER,
@@ -513,9 +513,9 @@ CREATE TABLE IF NOT EXISTS PersonIdentities (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   PersonID INTEGER REFERENCES People (ID) ON DELETE CASCADE,
-  Kind TEXT NOT NULL,              -- Byline (Items.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source), TMDB (a person's number there)
-  Value TEXT NOT NULL,             -- lowercase and trimmed, as Items.AuthorKey and the others are matched
-  SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- a byline at one source; empty = anywhere
+  Kind TEXT NOT NULL,              -- Byline (Posts.Author), Account (PostDetails.Account), Guest or Host (EpisodeDetails.People), Channel (a source), TMDB (a person's number there)
+  Value TEXT NOT NULL,             -- lowercase and trimmed, as Posts.AuthorKey and the others are matched
+  FeedID INTEGER REFERENCES Feeds (ID) ON DELETE CASCADE, -- a byline at one source; empty = anywhere
   Answer TEXT NOT NULL,            -- Yes (the same person), No (not them: never suggested again)
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -523,17 +523,17 @@ CREATE TABLE IF NOT EXISTS PersonIdentities (
 CREATE INDEX IF NOT EXISTS PersonIdentitiesPerson ON PersonIdentities (PersonID);
 CREATE INDEX IF NOT EXISTS PersonIdentitiesValue ON PersonIdentities (Kind, Value);
 
--- Items by or with each person, from the identities you confirmed.
+-- Posts by or with each person, from the identities you confirmed.
 CREATE VIEW IF NOT EXISTS ItemPeople AS
-  SELECT i.ID AS ItemID, p.PersonID, 'Byline' AS Role
-    FROM PersonIdentities p JOIN Items i ON i.AuthorKey = p.Value AND (p.SourceID IS NULL OR p.SourceID = i.SourceID)
+  SELECT i.ID AS PostID, p.PersonID, 'Byline' AS Role
+    FROM PersonIdentities p JOIN Posts i ON i.AuthorKey = p.Value AND (p.FeedID IS NULL OR p.FeedID = i.FeedID)
     WHERE p.Kind IN ('Byline', 'Channel') AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL
   UNION
-  SELECT d.ItemID, p.PersonID, 'Account'
+  SELECT d.PostID, p.PersonID, 'Account'
     FROM PersonIdentities p JOIN PostDetails d ON lower(d.Account) = p.Value
     WHERE p.Kind = 'Account' AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL
   UNION
-  SELECT e.ItemID, p.PersonID, p.Kind
+  SELECT e.PostID, p.PersonID, p.Kind
     FROM PersonIdentities p JOIN EpisodePeople e ON e.NameKey = p.Value
     WHERE p.Kind IN ('Guest', 'Host') AND p.Answer = 'Yes' AND p.PersonID IS NOT NULL;
 
@@ -545,15 +545,15 @@ CREATE VIEW IF NOT EXISTS PersonSuggestions AS
     SELECT ID AS PersonID, lower(trim(Name)) AS Value FROM People WHERE TrashedAt IS NULL
     UNION SELECT PersonID, Value FROM PersonIdentities WHERE Answer = 'Yes' AND PersonID IS NOT NULL AND Kind IN ('Byline', 'Guest', 'Host', 'Channel')
   ), seen AS (
-    SELECT DISTINCT n.PersonID, 'Byline' AS Kind, n.Value, i.SourceID
-      FROM names n JOIN Items i ON i.AuthorKey = n.Value AND i.Author IS NOT NULL WHERE i.TrashedAt IS NULL
-    UNION SELECT DISTINCT n.PersonID, 'Guest', n.Value, i.SourceID
-      FROM names n JOIN EpisodePeople e ON e.NameKey = n.Value JOIN Items i ON i.ID = e.ItemID
+    SELECT DISTINCT n.PersonID, 'Byline' AS Kind, n.Value, i.FeedID
+      FROM names n JOIN Posts i ON i.AuthorKey = n.Value AND i.Author IS NOT NULL WHERE i.TrashedAt IS NULL
+    UNION SELECT DISTINCT n.PersonID, 'Guest', n.Value, i.FeedID
+      FROM names n JOIN EpisodePeople e ON e.NameKey = n.Value JOIN Posts i ON i.ID = e.PostID
   )
-  SELECT PersonID, Kind, Value, SourceID FROM seen s
+  SELECT PersonID, Kind, Value, FeedID FROM seen s
   WHERE NOT EXISTS (
     SELECT 1 FROM PersonIdentities x
-    WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.SourceID IS NULL OR x.SourceID IS s.SourceID)
+    WHERE x.Kind = s.Kind AND x.Value = s.Value AND (x.FeedID IS NULL OR x.FeedID IS s.FeedID)
   );
 
 -------------------------------------------------------------------------------- Highlights
@@ -561,16 +561,16 @@ CREATE VIEW IF NOT EXISTS PersonSuggestions AS
 -- A highlight, a timestamped bookmark, an item note, an event note, an account note or a
 -- "Why I saved it": one record, one Notes table, one search, one export (0.9.4). Commons'
 -- Highlights (December 15); EntityType and EntityID are worked out from Seymour's own links
--- (ItemID, SourceID), which sync and go with what they're on. Kind is Seymour's own; a note
+-- (PostID, FeedID), which sync and go with what they're on. Kind is Seymour's own; a note
 -- may have neither a quote nor a moment.
 CREATE TABLE IF NOT EXISTS Highlights (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,
   Kind TEXT NOT NULL,              -- Highlight, Bookmark, Note, Event note, Account note, Why I saved it
-  ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE, -- what it's on; empty for an account note
-  SourceID INTEGER REFERENCES Sources (ID) ON DELETE CASCADE, -- account notes
-  EntityType TEXT GENERATED ALWAYS AS (CASE WHEN ItemID IS NOT NULL THEN 'Items' WHEN SourceID IS NOT NULL THEN 'Sources' END) VIRTUAL,
-  EntityID INTEGER GENERATED ALWAYS AS (coalesce(ItemID, SourceID)) VIRTUAL,
+  PostID INTEGER REFERENCES Posts (ID) ON DELETE CASCADE, -- what it's on; empty for an account note
+  FeedID INTEGER REFERENCES Feeds (ID) ON DELETE CASCADE, -- account notes
+  EntityType TEXT GENERATED ALWAYS AS (CASE WHEN PostID IS NOT NULL THEN 'Posts' WHEN FeedID IS NOT NULL THEN 'Feeds' END) VIRTUAL,
+  EntityID INTEGER GENERATED ALWAYS AS (coalesce(PostID, FeedID)) VIRTUAL,
   Quote TEXT,                      -- the words highlighted, or the transcript line
   Note TEXT,                       -- yours: plain text with Markdown
   Anchor TEXT CHECK (Anchor IS NULL OR json_valid(Anchor)), -- where in the text: a quote selector with prefix and suffix
@@ -580,8 +580,8 @@ CREATE TABLE IF NOT EXISTS Highlights (
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS HighlightsItem ON Highlights (ItemID) WHERE ItemID IS NOT NULL;
-CREATE INDEX IF NOT EXISTS HighlightsSource ON Highlights (SourceID) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsItem ON Highlights (PostID) WHERE PostID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS HighlightsSource ON Highlights (FeedID) WHERE FeedID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS HighlightsCreated ON Highlights (CreatedAt) WHERE TrashedAt IS NULL;
 
 -- A highlight or note you're remembering (3.5.4; the module research, Knowledge top idea 8,
@@ -628,29 +628,29 @@ END;
 
 -- Your rating of a movie or special (11.14; the module research, Library top idea 11, added
 -- November 26): half stars, so 1 to 10 (7 is three and a half), as Letterboxd and IMDb
--- give them. Kept beside Items, as UpNext is.
+-- give them. Kept beside Posts, as UpNext is.
 CREATE TABLE IF NOT EXISTS ItemRatings (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   Stars INTEGER CHECK (Stars BETWEEN 1 AND 10), -- half stars; none = cleared
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
 
 -- A movie or special watched again (11.15, added November 26): each time after the first
--- (Items.ReadAt), on its day, for a diary that counts rewatches. Removing one keeps the
+-- (Posts.ReadAt), on its day, for a diary that counts rewatches. Removing one keeps the
 -- row, so it stays removed on every device.
 CREATE TABLE IF NOT EXISTS ItemViewings (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- random
-  ItemID INTEGER REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER REFERENCES Posts (ID) ON DELETE CASCADE,
   WatchedAt INTEGER NOT NULL,
   RemovedAt INTEGER,               -- empty = kept
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT;
-CREATE INDEX IF NOT EXISTS ItemViewingsItem ON ItemViewings (ItemID, WatchedAt) WHERE RemovedAt IS NULL;
+CREATE INDEX IF NOT EXISTS ItemViewingsItem ON ItemViewings (PostID, WatchedAt) WHERE RemovedAt IS NULL;
 
 -- The one queue the player plays from; each section's queue view is a slice of it (0.8).
 CREATE TABLE IF NOT EXISTS UpNext (
-  ItemID INTEGER PRIMARY KEY REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER PRIMARY KEY REFERENCES Posts (ID) ON DELETE CASCADE,
   Position TEXT NOT NULL,          -- fractional index
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
 ) STRICT, WITHOUT ROWID;
@@ -914,9 +914,9 @@ CREATE TABLE IF NOT EXISTS Tasks (
   RepeatRule TEXT,                 -- an iCalendar RRULE, read back as a sentence (5.3.1)
   Reminders TEXT CHECK (Reminders IS NULL OR json_valid(Reminders)), -- [{at | minutesBefore}] (5.3.2)
   WebLinks TEXT CHECK (WebLinks IS NULL OR json_valid(WebLinks)), -- links and attachments: [{title, url}]
-  FromItemID INTEGER REFERENCES Items (ID) ON DELETE SET NULL, -- the post, event or episode it came from (5.2.1)
+  FromItemID INTEGER REFERENCES Posts (ID) ON DELETE SET NULL, -- the post, event or episode it came from (5.2.1)
   FromHighlightID INTEGER REFERENCES Highlights (ID) ON DELETE SET NULL, -- the highlight, line or timestamp (5.2.4)
-  FromSourceID INTEGER REFERENCES Sources (ID) ON DELETE SET NULL, -- made by a source's rule (5.2.6)
+  FromSourceID INTEGER REFERENCES Feeds (ID) ON DELETE SET NULL, -- made by a source's rule (5.2.6)
   SnoozedFrom INTEGER,             -- the original due, kept when snoozed (5.3.3)
   CompletedAt INTEGER,
   TrashedAt INTEGER,
@@ -1149,7 +1149,7 @@ CREATE TABLE IF NOT EXISTS JournalLinks (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Key TEXT NOT NULL UNIQUE,        -- "<entry key> <table> <target key>"
   EntryID INTEGER REFERENCES JournalEntries (ID) ON DELETE CASCADE,
-  TargetTable TEXT NOT NULL,       -- Items, People, Tasks, Projects, Sources
+  TargetTable TEXT NOT NULL,       -- Posts, People, Tasks, Projects, Feeds
   TargetKey TEXT NOT NULL,
   LinkedAt INTEGER,                -- empty = unlinked
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER))
@@ -1218,7 +1218,7 @@ CREATE INDEX IF NOT EXISTS TitleCacheFetched ON TitleCache (FetchedAt);
 -- file storage, at Path.
 CREATE TABLE IF NOT EXISTS OfflineCopies (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
-  ItemID INTEGER NOT NULL REFERENCES Items (ID) ON DELETE CASCADE,
+  PostID INTEGER NOT NULL REFERENCES Posts (ID) ON DELETE CASCADE,
   Kind TEXT NOT NULL,              -- Text, Images, Thread, Media, Audio, Video
   Reason TEXT NOT NULL,            -- Favorite, Download rule, You, Cache
   Status TEXT NOT NULL DEFAULT 'Queued', -- Queued, Downloading, Paused, Done, Failed
@@ -1232,20 +1232,20 @@ CREATE TABLE IF NOT EXISTS OfflineCopies (
   UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
   CompletedAt INTEGER
 ) STRICT;
-CREATE UNIQUE INDEX IF NOT EXISTS OfflineCopiesItem ON OfflineCopies (ItemID, Kind);
+CREATE UNIQUE INDEX IF NOT EXISTS OfflineCopiesItem ON OfflineCopies (PostID, Kind);
 CREATE INDEX IF NOT EXISTS OfflineCopiesWaiting ON OfflineCopies (CreatedAt) WHERE Status <> 'Done';
 
 -------------------------------------------------------------------------------- Logs (this device only)
 
--- As version 1 (docs/logs.md), with SourceID for FeedID: Needs attention reads Problems.
+-- As version 1 (docs/logs.md), with FeedID for FeedID: Needs attention reads Problems.
 CREATE TABLE IF NOT EXISTS Problems (
   ID INTEGER PRIMARY KEY AUTOINCREMENT,
   Code TEXT NOT NULL,              -- catalog entry, e.g. source.not-found
   Subject TEXT NOT NULL,           -- what it's about: source:12, item:345, sync, storage, connection:youtube...
   Source TEXT NOT NULL,            -- area
   LogLevel TEXT NOT NULL,          -- Warning (worked around) or Error (needs you); can rise while open
-  SourceID INTEGER,
-  ItemID INTEGER,
+  FeedID INTEGER,
+  PostID INTEGER,
   Params TEXT CHECK (Params IS NULL OR json_valid(Params)),
   Detail TEXT,                     -- at most 4 KB
   Trail TEXT CHECK (Trail IS NULL OR json_valid(Trail)),
@@ -1257,7 +1257,7 @@ CREATE TABLE IF NOT EXISTS Problems (
   ResolvedBy TEXT                  -- Seymour or You
 ) STRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS ProblemsOpen ON Problems (Code, Subject) WHERE ResolvedAt IS NULL;
-CREATE INDEX IF NOT EXISTS ProblemsSource ON Problems (SourceID) WHERE ResolvedAt IS NULL AND SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ProblemsSource ON Problems (FeedID) WHERE ResolvedAt IS NULL AND FeedID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ProblemsRecent ON Problems (LastSeenAt);
 
 CREATE TABLE IF NOT EXISTS Logs (
@@ -1266,17 +1266,17 @@ CREATE TABLE IF NOT EXISTS Logs (
   LastAt INTEGER,
   Count INTEGER NOT NULL DEFAULT 1,
   LogLevel TEXT NOT NULL,          -- Normal, Debug, Warning, Error
-  Source TEXT NOT NULL,            -- area: Sources, Items, Organize, Offline and storage, Sync, Downloads, Connections, Data, App
+  Source TEXT NOT NULL,            -- area: Feeds, Posts, Organize, Offline and storage, Sync, Downloads, Connections, Data, App
   Code TEXT NOT NULL,
   Params TEXT CHECK (Params IS NULL OR json_valid(Params)),
   Detail TEXT,
   DurationMs INTEGER,
-  SourceID INTEGER,
-  ItemID INTEGER,
+  FeedID INTEGER,
+  PostID INTEGER,
   ProblemID INTEGER
 ) STRICT;
 CREATE INDEX IF NOT EXISTS LogsTime ON Logs (Timestamp);
-CREATE INDEX IF NOT EXISTS LogsSource ON Logs (SourceID, Timestamp) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS LogsSource ON Logs (FeedID, Timestamp) WHERE FeedID IS NOT NULL;
 CREATE INDEX IF NOT EXISTS LogsProblem ON Logs (ProblemID) WHERE ProblemID IS NOT NULL;
 
 -- What leaves your device: the last requests, when the requests log is on (0.18.2).
@@ -1291,11 +1291,11 @@ CREATE TABLE IF NOT EXISTS Requests (
   Failure TEXT,
   Ms INTEGER NOT NULL,
   Bytes INTEGER,
-  SourceID INTEGER,
-  ItemID INTEGER,
+  FeedID INTEGER,
+  PostID INTEGER,
   Note TEXT
 ) STRICT;
-CREATE INDEX IF NOT EXISTS RequestsSource ON Requests (SourceID, ID) WHERE SourceID IS NOT NULL;
+CREATE INDEX IF NOT EXISTS RequestsSource ON Requests (FeedID, ID) WHERE FeedID IS NOT NULL;
 
 -- What the last few undoable actions changed, so Undo puts it back exactly (0.1.2).
 CREATE TABLE IF NOT EXISTS UndoRows (
@@ -1330,26 +1330,26 @@ CREATE TABLE IF NOT EXISTS AppliedRequests (
 -- The panel's counts, kept exact by the triggers below so nothing counts every item. An
 -- item's share: 1 item and its unread, favorite and open-favorite flags, all 0 while it's
 -- in the Trash. Each trigger takes the old share off where the item was and adds the new
--- share where it is now, so any mix of changes in one update adds up. SourceID 0 holds
+-- share where it is now, so any mix of changes in one update adds up. FeedID 0 holds
 -- items with no source; CategoryID 0 items with no category. Bulk changes put a row in
 -- TotalsPaused, then rebuild the totals in the same transaction (db/v2/totals.js).
 CREATE TABLE IF NOT EXISTS TotalsPaused (Paused INTEGER) STRICT;
 CREATE TABLE IF NOT EXISTS TotalsSection (
   Section TEXT PRIMARY KEY,
-  Items INTEGER NOT NULL DEFAULT 0,
+  Posts INTEGER NOT NULL DEFAULT 0,
   Unread INTEGER NOT NULL DEFAULT 0,
   Favorites INTEGER NOT NULL DEFAULT 0,
   OpenFavorites INTEGER NOT NULL DEFAULT 0
 ) STRICT, WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS TotalsSource (
-  SourceID INTEGER PRIMARY KEY,
-  Items INTEGER NOT NULL DEFAULT 0,
+  FeedID INTEGER PRIMARY KEY,
+  Posts INTEGER NOT NULL DEFAULT 0,
   Unread INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 CREATE TABLE IF NOT EXISTS TotalsCategory (
   CategoryID INTEGER NOT NULL,
   Section TEXT NOT NULL,
-  Items INTEGER NOT NULL DEFAULT 0,
+  Posts INTEGER NOT NULL DEFAULT 0,
   Unread INTEGER NOT NULL DEFAULT 0,
   Favorites INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (CategoryID, Section)
@@ -1357,78 +1357,78 @@ CREATE TABLE IF NOT EXISTS TotalsCategory (
 CREATE TABLE IF NOT EXISTS TotalsTag (
   TagID INTEGER NOT NULL,
   Section TEXT NOT NULL,
-  Items INTEGER NOT NULL DEFAULT 0,
+  Posts INTEGER NOT NULL DEFAULT 0,
   Unread INTEGER NOT NULL DEFAULT 0,
   Favorites INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (TagID, Section)
 ) STRICT, WITHOUT ROWID;
 
-CREATE TRIGGER IF NOT EXISTS TotalsItemAdded AFTER INSERT ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  INSERT INTO TotalsSection (Section, Items, Unread, Favorites, OpenFavorites)
+CREATE TRIGGER IF NOT EXISTS TotalsItemAdded AFTER INSERT ON Posts WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  INSERT INTO TotalsSection (Section, Posts, Unread, Favorites, OpenFavorites)
     VALUES (new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash, new.IsOpenFavorite AND NOT new.InTrash)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread,
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread,
       Favorites = Favorites + excluded.Favorites, OpenFavorites = OpenFavorites + excluded.OpenFavorites;
-  INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
-  INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
+  INSERT INTO TotalsSource (FeedID, Posts, Unread) VALUES (coalesce(new.FeedID, 0), NOT new.InTrash, new.IsUnread)
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread;
+  INSERT INTO TotalsCategory (CategoryID, Section, Posts, Unread, Favorites)
     VALUES (coalesce(new.CategoryShown, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
 END;
 
 -- Tag totals are taken off before the item goes, while its tags still exist.
-CREATE TRIGGER IF NOT EXISTS TotalsItemRemoving BEFORE DELETE ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  UPDATE TotalsTag SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
-    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM ItemTags WHERE ItemID = old.ID);
+CREATE TRIGGER IF NOT EXISTS TotalsItemRemoving BEFORE DELETE ON Posts WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsTag SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM PostTags WHERE PostID = old.ID);
 END;
-CREATE TRIGGER IF NOT EXISTS TotalsItemRemoved AFTER DELETE ON Items WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  UPDATE TotalsSection SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread,
+CREATE TRIGGER IF NOT EXISTS TotalsItemRemoved AFTER DELETE ON Posts WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsSection SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread,
     Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash), OpenFavorites = OpenFavorites - (old.IsOpenFavorite AND NOT old.InTrash)
     WHERE Section = old.Section;
-  UPDATE TotalsSource SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE SourceID = coalesce(old.SourceID, 0);
-  UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+  UPDATE TotalsSource SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE FeedID = coalesce(old.FeedID, 0);
+  UPDATE TotalsCategory SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
     WHERE CategoryID = coalesce(old.CategoryShown, 0) AND Section = old.Section;
 END;
 
 CREATE TRIGGER IF NOT EXISTS TotalsItemChanged
-AFTER UPDATE OF ReadAt, FavoritedAt, DoneAt, MutedAt, TrashedAt, SourceTrashed, CategoryID, SourceCategoryID, SourceID ON Items
+AFTER UPDATE OF ReadAt, FavoritedAt, DoneAt, MutedAt, TrashedAt, SourceTrashed, CategoryID, SourceCategoryID, FeedID ON Posts
 WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  UPDATE TotalsSection SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread,
+  UPDATE TotalsSection SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread,
     Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash), OpenFavorites = OpenFavorites - (old.IsOpenFavorite AND NOT old.InTrash)
     WHERE Section = old.Section;
-  INSERT INTO TotalsSection (Section, Items, Unread, Favorites, OpenFavorites)
+  INSERT INTO TotalsSection (Section, Posts, Unread, Favorites, OpenFavorites)
     VALUES (new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash, new.IsOpenFavorite AND NOT new.InTrash)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread,
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread,
       Favorites = Favorites + excluded.Favorites, OpenFavorites = OpenFavorites + excluded.OpenFavorites;
-  UPDATE TotalsSource SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE SourceID = coalesce(old.SourceID, 0);
-  INSERT INTO TotalsSource (SourceID, Items, Unread) VALUES (coalesce(new.SourceID, 0), NOT new.InTrash, new.IsUnread)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread;
-  UPDATE TotalsCategory SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+  UPDATE TotalsSource SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread WHERE FeedID = coalesce(old.FeedID, 0);
+  INSERT INTO TotalsSource (FeedID, Posts, Unread) VALUES (coalesce(new.FeedID, 0), NOT new.InTrash, new.IsUnread)
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread;
+  UPDATE TotalsCategory SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
     WHERE CategoryID = coalesce(old.CategoryShown, 0) AND Section = old.Section;
-  INSERT INTO TotalsCategory (CategoryID, Section, Items, Unread, Favorites)
+  INSERT INTO TotalsCategory (CategoryID, Section, Posts, Unread, Favorites)
     VALUES (coalesce(new.CategoryShown, 0), new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash)
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
-  UPDATE TotalsTag SET Items = Items - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
-    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM ItemTags WHERE ItemID = new.ID);
-  INSERT INTO TotalsTag (TagID, Section, Items, Unread, Favorites)
-    SELECT TagID, new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash FROM ItemTags WHERE ItemID = new.ID
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+  UPDATE TotalsTag SET Posts = Posts - (NOT old.InTrash), Unread = Unread - old.IsUnread, Favorites = Favorites - (old.IsFavorite AND NOT old.InTrash)
+    WHERE Section = old.Section AND TagID IN (SELECT TagID FROM PostTags WHERE PostID = new.ID);
+  INSERT INTO TotalsTag (TagID, Section, Posts, Unread, Favorites)
+    SELECT TagID, new.Section, NOT new.InTrash, new.IsUnread, new.IsFavorite AND NOT new.InTrash FROM PostTags WHERE PostID = new.ID
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
 END;
 
-CREATE TRIGGER IF NOT EXISTS TotalsTagAdded AFTER INSERT ON ItemTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  INSERT INTO TotalsTag (TagID, Section, Items, Unread, Favorites)
-    SELECT new.TagID, Section, NOT InTrash, IsUnread, IsFavorite AND NOT InTrash FROM Items WHERE ID = new.ItemID
-    ON CONFLICT DO UPDATE SET Items = Items + excluded.Items, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
+CREATE TRIGGER IF NOT EXISTS TotalsTagAdded AFTER INSERT ON PostTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  INSERT INTO TotalsTag (TagID, Section, Posts, Unread, Favorites)
+    SELECT new.TagID, Section, NOT InTrash, IsUnread, IsFavorite AND NOT InTrash FROM Posts WHERE ID = new.PostID
+    ON CONFLICT DO UPDATE SET Posts = Posts + excluded.Posts, Unread = Unread + excluded.Unread, Favorites = Favorites + excluded.Favorites;
 END;
-CREATE TRIGGER IF NOT EXISTS TotalsTagRemoved AFTER DELETE ON ItemTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
-  UPDATE TotalsTag SET Items = Items - (SELECT NOT InTrash FROM Items WHERE ID = old.ItemID),
-    Unread = Unread - (SELECT IsUnread FROM Items WHERE ID = old.ItemID),
-    Favorites = Favorites - (SELECT IsFavorite AND NOT InTrash FROM Items WHERE ID = old.ItemID)
-    WHERE TagID = old.TagID AND Section = (SELECT Section FROM Items WHERE ID = old.ItemID);
+CREATE TRIGGER IF NOT EXISTS TotalsTagRemoved AFTER DELETE ON PostTags WHEN NOT EXISTS (SELECT 1 FROM TotalsPaused) BEGIN
+  UPDATE TotalsTag SET Posts = Posts - (SELECT NOT InTrash FROM Posts WHERE ID = old.PostID),
+    Unread = Unread - (SELECT IsUnread FROM Posts WHERE ID = old.PostID),
+    Favorites = Favorites - (SELECT IsFavorite AND NOT InTrash FROM Posts WHERE ID = old.PostID)
+    WHERE TagID = old.TagID AND Section = (SELECT Section FROM Posts WHERE ID = old.PostID);
 END;
 
 -- Totals for rows that no longer exist are dropped with them.
-CREATE TRIGGER IF NOT EXISTS TotalsSourceGone AFTER DELETE ON Sources BEGIN
-  DELETE FROM TotalsSource WHERE SourceID = old.ID;
+CREATE TRIGGER IF NOT EXISTS TotalsSourceGone AFTER DELETE ON Feeds BEGIN
+  DELETE FROM TotalsSource WHERE FeedID = old.ID;
 END;
 CREATE TRIGGER IF NOT EXISTS TotalsCategoryGone AFTER DELETE ON Categories BEGIN
   DELETE FROM TotalsCategory WHERE CategoryID = old.ID;
@@ -1497,4 +1497,4 @@ CREATE TABLE IF NOT EXISTS SyncHeldIn (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS SyncHeldInKind ON SyncHeldIn (Kind, Stamp);
 
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;

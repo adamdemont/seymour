@@ -51,9 +51,9 @@ test('version 2 libraries sync through a folder, and a new device starts from a 
     a.change([...store.markRead([thread.key, video.key], NOW), ...task.changes]);
     for (let round = 0; round < 4; round += 1) { await a.sync(); await b.sync(); }
     same(a, b);
-    const vid = b.db.selectObject('SELECT ID, IsFavorite, IsUnread FROM Items WHERE Key = ?', [video.key]);
+    const vid = b.db.selectObject('SELECT ID, IsFavorite, IsUnread FROM Posts WHERE Key = ?', [video.key]);
     assert.deepEqual([vid.IsFavorite, vid.IsUnread], [1, 0]);
-    const tid = a.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [thread.key]);
+    const tid = a.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [thread.key]);
     const ctx = contextFor(a.db, tid);
     assert.deepEqual(ctx?.mentions.out.map((r) => r.title), ['Backups that restore']);
     assert.deepEqual(ctx?.yours.tasks.map((t) => t.title), ['Set up a restore test']);
@@ -66,9 +66,9 @@ test('version 2 libraries sync through a folder, and a new device starts from a 
     assert.equal(joined.loaded, true, 'the new device loaded a snapshot');
     while (c.ops.buildSearch()) { /* the search index is built again in pieces */ }
     same(a, b, c);
-    assert.deepEqual(c.db.selectValues("SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH 'restore'"), [c.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [video.key])]);
+    assert.deepEqual(c.db.selectValues("SELECT rowid FROM ItemSearch WHERE ItemSearch MATCH 'restore'"), [c.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [video.key])]);
     assert.equal(c.db.selectValue('SELECT count(*) FROM ItemOutLinks'), 1, 'links travel with their items');
-    assert.deepEqual(contextFor(c.db, c.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [thread.key]))?.mentions.out.map((r) => r.title), ['Backups that restore']);
+    assert.deepEqual(contextFor(c.db, c.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [thread.key]))?.mentions.out.map((r) => r.title), ['Backups that restore']);
     assert.equal(c.db.selectValue('SELECT RepliesRead FROM ThreadDetails'), 35);
     for (const d of [a, b, c]) d.close();
   } finally {
@@ -98,6 +98,6 @@ test('a version 2 backup read into an empty library gives the same library (0.1.
   assert.ok(n > 10);
   assert.equal(JSON.stringify(fresh.dump()), JSON.stringify(a.dump()));
   assert.deepEqual(totalsMismatches(fresh.db), []);
-  assert.equal(contextFor(fresh.db, fresh.db.selectValue('SELECT ID FROM Items WHERE Key = ?', [ep.key]))?.people[0]?.name, 'Priya Nair');
+  assert.equal(contextFor(fresh.db, fresh.db.selectValue('SELECT ID FROM Posts WHERE Key = ?', [ep.key]))?.people[0]?.name, 'Priya Nair');
   a.close(); fresh.close();
 });

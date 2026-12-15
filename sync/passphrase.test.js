@@ -93,8 +93,8 @@ test('a library locked from the start: every file encrypted; joining asks for th
   const info = libraryFile(folder);
   assert.equal(info.encryption.kdf.name, 'argon2id');
   assert.ok(!JSON.stringify(info).includes(PASSPHRASE), 'library.json holds the wrapped key, never the passphrase');
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 5; n += 1) a.put('Items', `P${n}`, item('F', n));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 5; n += 1) a.put('Posts', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   assert.ok(protections(folder).every(([, e]) => e === 'aes-256-gcm'), JSON.stringify(protections(folder)));
   assert.ok(![...folder.files.values()].some((f) => new TextDecoder().decode(f.bytes).includes('x.example')), 'nothing readable in the folder');
@@ -118,10 +118,10 @@ test('a library locked from the start: every file encrypted; joining asks for th
 
   // A planted file anyone could have written: refused.
   folder.files.set(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`, { visibleAt: 0, bytes: await encodeFile({ kind: 'log', library: info.id, device: 'z'.repeat(12), first: 1, last: 1 },
-    [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Sources', k: 'F' }]) });
+    [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Feeds', k: 'F' }]) });
   r = await a.ops.sync(a.place);
   assert.equal(r.stopped, 1);
-  assert.equal(a.dump().Sources.length, 1, 'the planted delete did nothing');
+  assert.equal(a.dump().Feeds.length, 1, 'the planted delete did nothing');
   folder.files.delete(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`);
 
   // A snapshot, encrypted in pieces, and a new device that starts from it.
@@ -142,7 +142,7 @@ test('changing the passphrase keeps every file readable and other devices syncin
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a, PASSPHRASE);
   await connect(b, PASSPHRASE);
-  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   let r = await a.ops.syncChangePassphrase(a.place, 'not it', 'a new passphrase');
@@ -152,7 +152,7 @@ test('changing the passphrase keeps every file readable and other devices syncin
   const [changed] = a.db.selectObjects("SELECT Code, Params FROM Logs WHERE Code = 'sync.passphrase-changed'");
   assert.ok(changed);
   // B holds the same key: it syncs on without asking, and reads A's files, old and new.
-  a.put('Items', 'P', item('F', 1));
+  a.put('Posts', 'P', item('F', 1));
   await a.ops.sync(a.place);
   r = await b.ops.sync(b.place);
   assert.equal(r.error, null);
@@ -175,9 +175,9 @@ test('locking a library later: files are encrypted again in place; another devic
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a);
   await connect(b);
-  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
-  b.put('Items', 'P', item('F', 1));
+  b.put('Posts', 'P', item('F', 1));
   await b.ops.sync(b.place);
   await a.ops.sync(a.place);
   assert.ok(protections(folder).every(([, e]) => e === 'none'));
@@ -186,7 +186,7 @@ test('locking a library later: files are encrypted again in place; another devic
   assert.equal(r.locked, true);
   assert.ok(libraryFile(folder).encryption);
   assert.equal(JSON.parse(a.ops.query('sync.status').folder).locked, true);
-  a.set('Items', 'P', { ReadAt: 3 });
+  a.set('Posts', 'P', { ReadAt: 3 });
   r = await a.ops.sync(a.place);
   assert.equal(r.error, null);
   const mine = protections(folder).filter(([p]) => p.includes(a.id));
@@ -194,7 +194,7 @@ test('locking a library later: files are encrypted again in place; another devic
   assert.equal(folder.snapshots().length, 2, 'a fresh snapshot, encrypted');
 
   // B finds A's files locked: it asks for the passphrase, and its own changes wait.
-  b.set('Items', 'P', { FavoritedAt: 4 });
+  b.set('Posts', 'P', { FavoritedAt: 4 });
   r = await b.ops.sync(b.place);
   assert.equal(r.error.code, 'locked');
   const [problem] = b.problems();
@@ -209,7 +209,7 @@ test('locking a library later: files are encrypted again in place; another devic
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   same(a, b);
-  assert.equal(a.dump().Items[0].FavoritedAt, 4);
+  assert.equal(a.dump().Posts[0].FavoritedAt, 4);
   assert.ok(protections(folder).every(([, e]) => e !== 'none'), `nothing left unencrypted: ${JSON.stringify(protections(folder))}`);
   for (const x of [a, b]) x.close();
 });
@@ -219,8 +219,8 @@ test('removing the passphrase: the current one asked for; library.json carries a
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a, PASSPHRASE);
   await connect(b, PASSPHRASE);
-  a.put('Sources', 'F', source('https://x.example/feed'));
-  for (let n = 1; n <= 3; n += 1) a.put('Items', `P${n}`, item('F', n));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
+  for (let n = 1; n <= 3; n += 1) a.put('Posts', `P${n}`, item('F', n));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   b.put('Categories', 'C', category('News'));
@@ -237,7 +237,7 @@ test('removing the passphrase: the current one asked for; library.json carries a
   assert.equal(info.encryption, undefined);
   assert.equal(typeof info.unlocked.sealed, 'string', 'the proof');
   assert.equal(JSON.parse(a.ops.query('sync.status').folder).locked, false);
-  a.put('Items', 'P4', item('F', 4));
+  a.put('Posts', 'P4', item('F', 4));
   assert.equal((await a.ops.sync(a.place)).error, null);
 
   // B checks the proof with its key, says nothing, reads A's new files and writes its own again.
@@ -247,7 +247,7 @@ test('removing the passphrase: the current one asked for; library.json carries a
   assert.equal(s.received, 1);
   assert.equal(JSON.parse(b.ops.query('sync.status').folder).locked, false);
   assert.deepEqual(b.problems(), []);
-  b.put('Items', 'P5', item('F', 5));
+  b.put('Posts', 'P5', item('F', 5));
   await b.ops.sync(b.place);
   await a.ops.sync(a.place);
   same(a, b);
@@ -267,13 +267,13 @@ test('a passphrase taken away without the proof, or with an old one after it was
   const [a, b] = [await device(0, folder), await device(1, folder)];
   await connect(a, PASSPHRASE);
   await connect(b, PASSPHRASE);
-  a.put('Sources', 'F', source('https://x.example/feed'));
+  a.put('Feeds', 'F', source('https://x.example/feed'));
   await a.ops.sync(a.place);
   await b.ops.sync(b.place);
   const plant = async (info) => {
     folder.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify(info)) });
     folder.files.set(`Personal/logs/${'z'.repeat(12)}-0000000001-0000000001.seylog`, { visibleAt: 0, bytes: await encodeFile({ kind: 'log', library: info.id, device: 'z'.repeat(12), first: 1, last: 1 },
-      [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Sources', k: 'F' }]) });
+      [{ h: '0mvx00000000000zzzzzzzzzzzz', o: 'del', t: 'Feeds', k: 'F' }]) });
   };
   const locked = libraryFile(folder);
   const { encryption, ...open } = locked;
@@ -283,7 +283,7 @@ test('a passphrase taken away without the proof, or with an old one after it was
     b.ops.syncer = null;
     const r = await b.ops.sync(b.place);
     assert.equal(r.stopped, 1, 'the planted file is refused');
-    assert.equal(b.dump().Sources.length, 1);
+    assert.equal(b.dump().Feeds.length, 1);
     assert.equal(JSON.parse(b.ops.query('sync.status').folder).locked, true);
   }
   folder.files.set('Personal/library.json', { visibleAt: 0, bytes: new TextEncoder().encode(JSON.stringify(locked)) });
@@ -304,6 +304,6 @@ test('a passphrase taken away without the proof, or with an old one after it was
   b.ops.syncer = null;
   const r = await b.ops.sync(b.place);
   assert.equal(r.stopped, 1);
-  assert.equal(b.dump().Sources.length, 1);
+  assert.equal(b.dump().Feeds.length, 1);
   a.close(); b.close();
 });
