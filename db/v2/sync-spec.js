@@ -117,13 +117,13 @@ export const SPEC = {
     parents: ['TagID', 'ItemID'],
     toggle: true,
   },
-  SourceTags: {
+  FeedTags: {
     key: 'Key', // "<source key> <tag key>"
-    linkKey: ['SourceID', 'TagID'],
+    linkKey: ['FeedID', 'TagID'],
     fixed: ['CreatedAt'],
-    groups: {},
-    refs: { SourceID: 'Sources', TagID: 'Tags' },
-    parents: ['SourceID', 'TagID'],
+    groups: { trash: g('TrashedAt') },
+    refs: { FeedID: 'Sources', TagID: 'Tags' },
+    parents: ['FeedID', 'TagID'],
     toggle: true,
   },
   UpNext: {
@@ -429,6 +429,6 @@ export const SPEC = {
 
 // The order rows are created in when a snapshot or a fresh device has many at once, so
 // parents come before the rows that need them.
-export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'SourceTags',
+export const ORDER = ['Settings', 'Categories', 'Tags', 'Sources', 'People', 'PersonIdentities', 'Items', 'ItemTags', 'TagItemOrder', 'FeedTags',
   'UpNext', 'ItemRatings', 'ItemViewings', 'Moments', 'MomentCards', 'MomentTags', 'SavedViews', 'MutedWords', 'Places', 'PlaceKeys', 'Watches', 'JobBoards', 'JobSearches', 'JobApplications', 'ApplicationStatusHistory', 'Products', 'ProductPrices', 'Goals', 'Projects', 'ProjectOptions', 'ProjectGoals', 'ProjectTrips', 'ProjectTemplates', 'Tasks', 'TaskTags', 'TaskDependencies', 'TaskAmounts', 'TaskHabits', 'HabitDays', 'TaskEvents',
   'JournalEntries', 'JournalTags', 'JournalLinks', 'DayCheckIns', 'Conflicts'];

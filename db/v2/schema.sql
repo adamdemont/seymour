@@ -322,13 +322,19 @@ CREATE TABLE IF NOT EXISTS TagItemOrder (
   PRIMARY KEY (TagID, ItemID)
 ) STRICT, WITHOUT ROWID;
 
-CREATE TABLE IF NOT EXISTS SourceTags (
-  SourceID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
+-- A source's tags: commons' FeedTags (December 15), with FeedID linking to Sources (Seymour's
+-- feeds). Synced by the source's and tag's keys; Key stays empty.
+CREATE TABLE IF NOT EXISTS FeedTags (
+  ID INTEGER PRIMARY KEY AUTOINCREMENT,
+  FeedID INTEGER NOT NULL REFERENCES Sources (ID) ON DELETE CASCADE,
   TagID INTEGER NOT NULL REFERENCES Tags (ID) ON DELETE CASCADE,
+  Key TEXT UNIQUE,
+  TrashedAt INTEGER,
   CreatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
-  PRIMARY KEY (SourceID, TagID)
-) STRICT, WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS SourceTagsTag ON SourceTags (TagID, SourceID);
+  UpdatedAt INTEGER NOT NULL DEFAULT (CAST(unixepoch('subsec') * 1000 AS INTEGER)),
+  UNIQUE (FeedID, TagID)
+) STRICT;
+CREATE INDEX IF NOT EXISTS FeedTagsTag ON FeedTags (TagID, FeedID);
 
 -------------------------------------------------------------------------------- Section details
 

@@ -69,7 +69,7 @@ async function opmlPlan(text, name) {
     sample: sources.slice(0, 4).map((c) => ({ title: String(c.v.Name ?? ''), meta: t(`frame.section.${String(c.v.Section).toLowerCase()}`) })),
     build: async () => {
       // A source you follow already stays as it is: nothing about it changes.
-      const keep = r.changes.filter((c) => !(c.k && here.has(c.k) && (c.t === 'Sources' || c.t === 'SourceTags')));
+      const keep = r.changes.filter((c) => !(c.k && here.has(c.k) && (c.t === 'Sources' || c.t === 'FeedTags')));
       const n = sources.length - here.size;
       return { changes: keep, what: t('frame.imp.what.sources', { n }) };
     },
